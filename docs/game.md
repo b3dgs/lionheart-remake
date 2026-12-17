@@ -31,5 +31,5 @@ One tile is 16 pixels. Batch G01 sets the scale once, in one class, and every co
 | Point | State |
 |---|---|
 | How the hero swims | TO BE DEFINED by the owner. Pictures and state present, linked to no action |
-| Music of Underworld | The one of the secret stage for now |
+| Music of Underworld | Written: `original/music/underworld.mus`, used by batch G25 |
 | Quality of the brush of the editor | Judged by the owner after batch G14 |

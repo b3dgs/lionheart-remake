@@ -12,6 +12,7 @@ Decoded from the Amiga game. Never edited: the converters read it, the game neve
 | `programs/` | Pictures and texts of the intro, the extro and the menu |
 | `sounds/` | Sound effects as `.wav`, `songs.tsv` and tables of the instruments |
 | `music/` | Sonic Arranger modules, and their replay program `replay.bin` |
+| `music/underworld.*` | **Not original**: new module for Underworld, and its score as text |
 | `screenshots/`, `frames/` | Pictures of an emulator, PAL screen with borders: 720 x 568 for the screenshots |
 | `timelines/` | Measured times of the intro and the extro |
 

@@ -15,7 +15,9 @@ Independent batches, one session each. The owner chooses the order.
 
 Proof that a world is a folder: no change of the code of the other worlds. Converter of the old resources: pictures, levels, places. New behaviours only for its actors and its boss: there is no spec, so
 read the old sources of this world in `old` for the rules of its actors, as a description and not as code to port, and ask the owner what is unclear, in one round.
-Its own story. Music of the secret stage. Swimming stays linked to no action. Files taken: list of `docs/reference/README.md`.
+Its own story. Music: `original/music/underworld.mus`, song 0, a new module made for this stage, 129 s, loops from its start.
+It goes through the same converter and player as the others. It holds no sound effect: the world uses the common ones. If it cannot be played, the music of the
+secret stage, and tell the owner. Swimming stays linked to no action. Files taken: list of `docs/reference/README.md`.
 
 ## G26: third cave, beginner levels
 
