@@ -36,8 +36,8 @@ game needs and the workaround considered. Do not work around it before reporting
 
 The Maven modules are game (shared logic), desktop (AWT launcher) and editor
 (editor launcher of the game data, never shipped). The android Gradle build compiles the sources of game with its own launcher. Keep sources in
-src/main/java and tests in src/test/java of the module they belong to, one package
-per module with its package-info.java. Checkstyle fails every build: write a
+src/main/java and tests in src/test/java of the module they belong to, each module in its
+own package tree, a package-info.java in each package ([docs/architecture.md](docs/architecture.md)). Checkstyle fails every build: write a
 Javadoc block with a summary sentence, @param, @return and @throws on each class,
 method, constructor and field, as the existing sources do, and keep the license
 header unchanged.

@@ -3,6 +3,8 @@
 Each batch: actors, then its stages made complete as G13 did for 1_1: themes, flow, three difficulties, one playtest per stage, comparison with the frames, rows of `docs/levels.md`.
 Declared files of each: its packages of actors, the overrides of its levels, its playtests and tests. A change of a common package goes to the lead.
 The lead writes the exact paths from the table of actors of `docs/architecture.md` before starting them.
+The types of a batch are those of its rows in that table, which wins over the ranges below: 38 to 40 and 54 (pickups) are G08's,
+51 to 53 G15's, 77 to 81, 87 and 88 G20's. The 100 types are the distinct values of `tactic`.
 
 | Batch | Stages | Types, sections to read | Model, effort | After |
 |---|---|---|---|---|

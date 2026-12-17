@@ -37,7 +37,4 @@ seconds, speeds and accelerations.
 | Default view | Wide for now (`scene.Game.VIEW`). TO BE DEFINED by the owner |
 | Wide view on a screen narrower than 4:3 | Never narrower than 320, with borders above and below. TO BE DEFINED by the owner |
 | Scaling of the picture | Fractional, uniform (`FIT`); whole multiples as an option later. TO BE DEFINED by the owner |
-| Types 87 and 88 | Set by batch G20 (enemies 13 and 14 of boss 7), although batch G19 names 82 to 101. TO BE DEFINED by the lead |
-| Pickups 38 to 40 and 54 | Set by batch G08 with the other pickups, although inside the ranges of G17 and G18. TO BE DEFINED by the lead |
 | Type 87 | Named `ThrownPlatform` from its use by boss 7, by inference. TO BE DEFINED when G20 reads its spec |
-| Number of actor types | 100 distinct values of `tactic` (0 to 101 without 1 and 9); the G01 block says 101. TO BE DEFINED by the lead |
