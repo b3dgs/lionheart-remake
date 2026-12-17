@@ -32,7 +32,7 @@ seconds, speeds and accelerations.
 | Point | State |
 |---|---|
 | How the hero swims | TO BE DEFINED by the owner. Pictures and state present, linked to no action |
-| Music of Underworld | The one of the secret stage for now |
+| Music of Underworld | Written: `original/music/underworld.mus`, used by batch G25 |
 | Quality of the brush of the editor | Judged by the owner after batch G14 |
 | Default view | Wide for now (`save.Options.DEFAULT_VIEW`, `scene.Game.VIEW`). TO BE DEFINED by the owner |
 | View of the options at start | The launchers size the frame with `Game.VIEW` before the options are read: `Options.view` is kept but not applied. TO BE DEFINED by G21 |

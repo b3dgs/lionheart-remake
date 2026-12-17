@@ -178,7 +178,7 @@ The 97 to 100 % of the review counted the ground only, not these marks.
 | W1 | A world is a folder. Code only for a new behaviour | Section 9 |
 | W2 | A story is a level set: original story, Underworld, third spider cave | R40, R43 |
 | W4 | Third spider cave: tiles and objects of world 2 with a colour shift, so they are the same objects. No picture is copied from the old remake. The shift is one new colour for each colour, measured in [cave3-colors.tsv](reference/formats/cave3-colors.tsv) and [cave3-sprites.tsv](reference/formats/cave3-sprites.tsv), the level in [cave3-map.tsv](reference/formats/cave3-map.tsv) | Owner, 2026-12-17 |
-| W3 | Underworld added without changing the code of the other worlds. Music of the secret stage for now, a new one to be discussed later | R42 |
+| W3 | Underworld added without changing the code of the other worlds. Its own music, new: `original/music/underworld.mus`. Fallback: the music of the secret stage | R42, owner, 2026-12-17 |
 
 ### Pictures and sounds used
 
@@ -234,5 +234,4 @@ In this order, because the game can start after batch 5 and the editor is needed
 |---|---|
 | Replay program of the music: taken from a music file of the old remake (6,530 bytes), not yet played by the v11 decoder | Batch G03 |
 | How the hero swims | After Underworld works without it |
-| New music for Underworld | Later |
 | Quality of the brush | Trial of step 6 |

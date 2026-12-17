@@ -16,6 +16,13 @@
       "tools": "Bytes 367 to 6896 of music/swamp.sc68"
     },
     {
+      "files": "original/music/underworld.mus, original/music/underworld.txt",
+      "author": "Composed with Claude for the owner of this repository, 2026. Strings, drum samples: Thalion Software GmbH, 1993",
+      "source": "New music. Samples of the modules 2_x and 8_x",
+      "license": "Samples: all rights reserved by their holders. Published by decision of the repository owner",
+      "tools": "Score compiler of the owner"
+    },
+    {
       "files": "original/frames/**, original/screenshots/**",
       "author": "Pictures of Lionheart by Thalion Software GmbH, captured by the owner of this repository",
       "source": "WinUAE",
