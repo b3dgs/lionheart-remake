@@ -1,0 +1,45 @@
+scene	first_frame	last_frame	pictures_per_second	intended	source_address	note
+Black	0	9	-	setup	x_1 00000-00128	Sound already present at sample 0: music started at lion.s:919 just before frame 0
+Sky and fortress fade in	10	57	16.7	15 steps x 3 = 45	x_1 00130-00184	Each step has 1 frame half updated: 200 line colours changed by the CPU while displayed
+Dragon approaches, small	58	533	12.5	1 / 4	x_1 001CE-00318	119 pictures, all 4 frames
+Dragon approaches, large	534	752	10 to 12.5	1 / 4	x_1 001CE-00318	LATE. 47 pictures of 4 to 7 frames. Whole approach 166 pictures, 695 frames against about 667
+Fortress explodes	753	849	16.7	31 passes x 3 = 93	x_1 00352-003E0	3 frames late
+Fortress falls	850	990	50	139 passes x 1	x_1 003E4-00418	Nothing left after 938. By the code the fall starts at 846, under 1 pixel at first (specs/cinematics.md)
+Fade out	991	1029	16.7	15 steps x 3	x_1 0044A-00492	
+Black, part 2 unpacked	1030	1192	-	until tick 1150	lion.s:928-945	LATE by about 29 frames (inferred): tick 1150 at about frame 1158
+Flight over the plain	1193	1740	50; dragon 1/4	500 + 16 x 4	x_2 000AA-001BE	Every frame moves, no repeat before the final fade
+Black	1741	2076	-	until tick 2050	lion.s:949-971	On time: tick 2050 at about frame 2065, then setup
+Story 1	2077	2833	static	751	x_3 00136	+6
+Story 2	2834	3589	static	751	x_3 00166	+5
+Story 3	3590	4266	static	676	x_3 00196	+1
+Fade out	4267	4311	16.7	15 steps, 1 / 3	x_3 0019E	
+Hall fades in	4312	4353	16.7	15 steps, 1 / 3	x_3 001BA	
+Hall without text	4354	4459	static	101	x_3 001C4	+5
+Hall, text 4	4460	5149	static	until position $32 of song 0	x_3 001E6-001F0	5105 ticks from the start of the song
+Text 5, amulet glows	5150	5337	8.33	1 / 6	x_3 0024E, 007B2, 0080E	Exact
+Hall held	5338	5459	static	end of the glow, 18	x_3 00252-0027A, 032D8	About 110 frames are darkenScreen, by the CPU, no wait
+Darkened hall	5460	5462	static	no wait	x_3 0027A	
+Amulet picture without text	5463	5468	static	no wait	x_3 00290	Drawing time of the text
+Text 6	5469	6222	static	751	x_3 002AE	+3
+Second picture without text	6223	6228	static	no wait	x_3 002C8	
+Text 7	6229	6982	static	751	x_3 002E6	+3
+Fade out	6983	7033	16.7	15 steps, 1 / 3	x_3 002F6	Black 7026-7033, with copies by the CPU
+Stone Ilene fades in	7034	7075	16.7	15 steps, 1 / 3	x_3 00354	
+Held	7076	7131	static	51 + 4	x_3 0035E	
+Sparkle 1	7132	7178	12.5	1 / 4	x_3 00370-004CE	10 pictures of 4
+Magic colours fade in	7179	7226	16.7	15 steps, 1 / 3	x_3 00370	
+Magic rises	7227	7425	10	1 / 4, 40 pictures = 160	x_3 00576-0060A	LATE. 5 frames each: unpackFrame 0066E plus the drawing
+Held	7426	7488	static	51 + waits	x_3 00386	
+Sparkle 2	7489	7540	12.5	1 / 4	x_3 00394	
+Sparkle 3	7541	7592	12.5	1 / 4	x_3 003A0	
+Sparkle 4	7593	7632	12.5	1 / 4	x_3 003AC	
+Held	7633	7692	static	51 + waits	x_3 003B0	
+Six flashes	7693	7773	16.7	14 per flash	x_3 003B6-003D8	Exact
+Sparkle 5	7774	7820	12.5	1 / 4	x_3 003DC	
+Ilene alive, colours	7821	7868	16.7	15 steps, 1 / 3	x_3 003E8	
+She opens her eyes	7869	7910	8.33	1 / 6, 8 pictures	x_3 003FC-00424	Exact
+Held	7911	8111	static	201	x_3 00428	Exact
+Fade out	8112	8156	16.7	15 steps, 1 / 3	x_3 00430	
+Valdyn and Ilene fade in	8157	8195	16.7	14 steps, 1 / 3	x_3 0044C	
+Held	8196	8742	static	until position $49 of song 1	x_3 00456-00460	3553 ticks from InitMusic1
+Credits	8743	10562	12.5	1 line / 2	x_3 0086A-009DE, 03CB2	LATE, half speed: 455 pictures of 4 frames. CUT: about 458 of 5597 lines. End, wait for fire and fade missing

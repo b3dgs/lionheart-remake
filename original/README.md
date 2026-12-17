@@ -1,0 +1,19 @@
+# Material of the original game
+
+Decoded from the Amiga game. Never edited: the converters read it, the game never does. The fields are explained in [formats/](../docs/reference/formats/README.md).
+
+| Place | Content |
+|---|---|
+| `levels/` | Tiles and ground of each stage, `.HMA` for the hard version. 1_1 is the version of 1993, before a later test changed it. `7_e` is the map of 7_2 |
+| `stages.tsv`, `entities.tsv`, `enemies.tsv`, `objects.tsv`, `animations.tsv` | Stages, placed objects, types of each world, pictures and animations |
+| `tiles/`, `objects/`, `hero/`, `sprites/`, `pictures/` | Pictures |
+| `backgrounds/`, `colors/`, `tables/` | Parallax layers, colour lists line by line, tables of the 2.5D ground |
+| `screens/` | First screen of 12 stages, built line by line from all this. Good to check a theme |
+| `programs/` | Pictures and texts of the intro, the extro and the menu |
+| `sounds/` | Sound effects as `.wav`, `songs.tsv` and tables of the instruments |
+| `music/` | Sonic Arranger modules, and their replay program `replay.bin` |
+| `screenshots/`, `frames/` | Pictures of an emulator, PAL screen with borders: 720 x 568 for the screenshots |
+| `timelines/` | Measured times of the intro and the extro |
+
+`replay.bin`: 6,530 bytes, taken from a music file of the old remake. It starts with the seven jumps that `SonicArrangerDecoder` asks for.
+Not played yet with the decoder of LionEngine 11: batch G03 does it.

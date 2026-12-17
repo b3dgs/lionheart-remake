@@ -1,0 +1,126 @@
+frame	file	offset	sprites	height	left_x	right_x	y	trail	trail1_left_x	trail1_right_x	trail1_y	trail1_height	trail2_left_x	trail2_right_x	trail2_y	trail2_height
+0	
+1	running	0	2	59	0	0	48	
+2	running	944	2	59	0	0	48	
+3	running	1888	2	59	0	0	48	
+4	running	2832	2	59	0	0	48	
+5	running	3776	2	59	0	0	48	
+6	running	4720	2	59	0	0	48	
+7	running	5664	2	59	0	0	48	
+8	running	6608	2	59	0	0	48	
+9	running	7552	2	59	0	0	48	
+10	running	8496	2	59	0	0	48	
+11	standing	0	2	57	-2	2	48	
+12	jumping	0	2	55	4	-2	48	
+13	jumping	880	2	51	1	1	43	
+14	jumping	1696	3	56	-7	-7	47	
+15	jumping	3040	2	51	-1	1	48	
+16	sliding	0	3	59	-6	-12	49	
+17	sliding	1416	3	64	-2	-17	54	
+18	sliding	2952	3	63	-1	-18	54	
+19	wackeln	0	3	55	-8	-11	48	
+20	wackeln	1320	2	56	4	-7	48	
+21	wackeln	2216	1	56	8	6	48	
+22	wackeln	2664	3	54	-7	-11	48	
+23	handling	0	1	63	7	9	110	
+24	handling	504	2	62	-1	1	109	
+25	handling	1496	3	57	-13	-4	104	
+26	handling	2864	2	62	-2	0	109	
+27	handling	3856	1	64	4	11	111	
+28	handling	4368	2	62	-3	4	109	
+29	handling	5360	2	59	0	2	106	
+30	handling	6304	3	49	-5	-7	96	
+31	handling	7480	2	60	1	1	107	
+32	swinging	0	2	49	9	-9	96	
+33	swinging	784	2	59	1	-1	106	
+34	swinging	1728	2	61	0	0	108	
+35	swinging	2704	2	63	0	0	110	
+36	swinging	3712	2	62	0	0	109	
+37	swinging	4704	2	57	-5	5	104	
+38	swinging	5616	2	53	-11	11	100	
+39	klettern	0	3	65	-7	-9	112	
+40	klettern	1560	2	66	0	1	113	
+41	klettern	2616	2	56	0	2	101	
+42	klettern	3512	3	59	0	0	102	
+43	klettern	4928	4	49	0	-6	89	
+44	klettern	6496	4	45	0	-10	82	
+45	klettern	7936	3	44	0	-3	71	
+46	klettern	8992	3	30	0	-5	49	
+47	klettern	9712	2	34	0	3	48	
+48	klettern	10256	2	41	0	-3	48	
+49	klettern	10912	2	47	0	0	48	
+50	kneeling	0	2	38	-2	2	48	
+51	get_ready	0	2	39	1	-1	48	
+52	get_ready	624	2	45	0	0	48	
+53	get_ready	1344	2	57	-2	2	48	
+54	get_ready	2256	2	64	0	0	48	
+55	attack_vorne	0	2	64	-1	1	48	
+56	attack_vorne	1024	3	57	-3	-13	48	schweif1_1	26	6	-4	14	0	0	0	0
+57	attack_vorne	2392	3	56	-5	-11	48	schweif1_2	36	-3	5	27	0	0	0	0
+58	attack_vorne	3736	2	56	-3	3	48	schweif1_3	32	-16	26	10	16	0	27	10
+59	attack_vorne	4632	3	55	-18	2	48	schweif1_4	17	15	23	12	1	31	24	12
+60	attack_oben	0	2	56	1	-1	48	
+61	attack_oben	896	2	71	-2	2	48	schweif2_1	8	8	1	16	24	-8	2	26
+62	attack_oben	2032	3	59	-16	0	48	schweif2_2	3	28	-10	19	0	0	0	0
+63	rundumschlag	0	2	57	0	0	48	
+64	rundumschlag	912	2	49	0	0	39	
+65	rundumschlag	1696	2	44	0	0	33	
+66	rundumschlag	2400	2	44	-2	2	32	schweif3_1	-5	21	1	11	0	0	0	0
+67	rundumschlag	3104	2	45	1	-1	31	schweif3_2	-6	20	2	13	0	0	0	0
+68	rundumschlag	3824	2	43	1	-2	31	schweif3_3	-4	20	0	9	0	0	0	0
+69	rundumschlag	4512	2	44	4	-6	33	schweif3_4	15	1	1	7	0	0	0	0
+70	rundumschlag	5216	3	48	0	-17	38	schweif3_5	28	4	0	10	12	20	1	10
+71	rundumschlag	6368	3	55	3	-21	47	schweif3_6	31	0	-2	16	15	16	-1	5
+72	rundumschlag	7688	3	65	-4	-14	48	schweif3_7	39	-6	10	19	0	0	0	0
+73	
+74	
+75	
+76	attack_jump	0	2	55	3	-2	48	
+77	attack_jump	880	3	54	-1	-14	47	schweif5_1	26	6	12	13	0	0	0	0
+78	attack_jump	2176	2	63	3	-2	48	schweif5_2	22	-6	0	27	0	0	0	0
+79	attack_jump	3184	1	74	7	9	49	schweif5_3	16	-16	1	20	0	0	1	20
+80	attack_jump	3776	3	57	-18	3	49	schweif5_4	20	12	-16	10	4	28	-14	27
+81	attack_jump	5144	2	56	-8	9	49	schweif5_5	-7	23	-6	47	0	0	0	0
+82	beinfeger	0	2	42	0	0	48	
+83	beinfeger	672	2	41	1	-1	48	
+84	beinfeger	1328	3	40	-6	-10	48	
+85	beinfeger	2288	3	38	-7	-10	48	
+86	beinfeger	3200	3	37	-16	-2	48	
+87	attack_jump	6040	3	50	-12	-1	43	
+88	attack_hangen	0	3	61	2	-18	108	
+89	attack_hangen	1464	2	59	4	-4	106	schweif7_1	21	-5	1	27	0	0	0	0
+90	attack_hangen	2408	2	69	3	-3	108	schweif7_2	23	-6	1	20	7	10	1	20
+91	attack_hangen	3512	3	62	-15	-1	109	schweif7_3	20	12	-10	10	4	28	-8	27
+92	attack_hangen	5000	2	63	-7	7	110	schweif7_4	-6	22	1	47	0	0	0	0
+93	attack_edge	0	2	65	2	-2	112	
+94	attack_edge	1040	3	65	-9	-7	112	
+95	attack_edge	2600	3	64	-12	-4	111	schweif6_1	7	25	5	15	0	0	0	0
+96	attack_edge	4136	3	62	-13	-3	109	schweif6_2	-2	35	7	24	0	0	0	0
+97	attack_edge	5624	3	61	-12	-4	108	schweif6_3	-6	38	13	37	0	0	0	0
+98	attack_slide	0	2	63	7	-10	54	
+99	attack_slide	1008	2	71	7	-10	54	schweif8_1	14	3	0	14	0	0	0	0
+100	attack_slide	2144	3	79	-4	-15	54	schweif8_2	26	6	1	15	10	22	1	15
+101	attack_slide	4040	3	62	-9	-10	53	schweif8_3	-2	34	-11	30	0	0	0	0
+102	attack_slide	5528	3	61	-9	-10	52	schweif8_4	-6	39	4	40	0	0	0	0
+103	die	0	2	56	0	0	48	
+104	die	896	2	56	0	0	48	
+105	die	1792	2	56	5	-5	48	
+106	die	2688	2	56	5	-5	48	
+107	die	3584	2	56	5	-5	48	
+108	happy	0	2	63	0	3	48	
+109	hero_riding	0	2	37	0	3	38	
+110	hero_riding	592	2	37	0	3	38	
+111	hero_riding	1184	2	37	0	3	38	
+112	hero_riding	1776	2	37	0	3	38	
+113	hero_riding	2368	2	52	-7	-4	38	
+114	hero_riding	3200	2	52	-7	-4	38	
+115	hero_riding	4032	2	52	-7	-4	38	schweif9_1	0	-7	0	17	0	9	0	17
+116	hero_riding	4864	2	52	0	3	38	schweif9_2	0	-1	1	13	0	15	1	13
+117	hero_flying	0	2	43	0	3	48	
+118	hero_flying	688	2	43	0	3	48	
+119	hero_flying	1376	2	43	0	3	48	
+120	hero_flying	2064	2	43	0	3	48	
+121	fly_attack	0	2	62	0	-6	48	
+122	fly_attack	992	2	62	0	-6	48	
+123	fly_attack	1984	2	62	0	-6	48	schweif9_1	0	-7	0	17	0	9	0	17
+124	fly_attack	2976	2	62	0	0	48	schweif9_2	0	-1	1	13	0	15	1	13

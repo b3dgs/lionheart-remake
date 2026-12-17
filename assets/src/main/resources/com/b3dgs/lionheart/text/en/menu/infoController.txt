@@ -1,1 +1,0 @@
-Press fire with device to assign,%change player (id) with horizontal if many.

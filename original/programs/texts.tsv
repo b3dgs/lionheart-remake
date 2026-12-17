@@ -1,0 +1,258 @@
+file	offset	x	y	text
+x_1.INT	0461C			 / [0]      THALION / [48] PRESENTS
+x_1.INT	04635			PROGRAMMING / [40] Erwin Kloibhofer / [40] Michael Bittner
+x_1.INT	04664			 / [0] GRAPHICS / [80] Henk Nieborg
+x_1.INT	046A0			 / [0] GAMEDESIGN / [100] Erik Simon
+x_1.INT	0467D			 / [0] MUSIC & SFX / [0] Matthias Steinwachs
+x_5.INT	00F48	0	100	Valdyn crossed the border and flew into / Norka's country. Everything had gone / smoothly until now. / Then he noticed a shape on the horizon / which rapidly grew bigger. One of Norka's / air-ships!
+x_5.INT	01005	0	120	Frantically, Valdyn urged the dragon / to fly faster. Maybe he could still escape! / But the airship grew ever larger. / It had neared to a distance of a few meters / when an explosion sounded and a rapidly / expanding net flew towards Valdyn and / the dragon!
+x_5.INT	010FE	0	140	They were caught by the net and were / swiftly hauled towards the ship. / Valdyn, who was having a hard time with / the panicking dragon, drew his sword and / hacked a way through the tough material. / Just before being drawn into the air-ship, / he jumped out and plummeted towards the / ground!
+x_5.INT	01219	0	160	Due to his new powers, Valdyn had survived / the long fall without even a scratch. / He stood forlornly in the swamps and / watched the air-ship fly out of sight. / He cursed. His mission wouldn't be so / easy now.
+x_3.EXT	039F2	0	128	In the temple, Valdyn took the Lionheart / and put it back in the shrine. As the / jewel returned to it's ancient resting / place, it glowed and sparkled as if to / express satisfaction.
+x_3.EXT	03AA5	0	128	'Our eternal thanks, Valdyn,' said the king / who had entered with two guards. 'The / realm may live in happiness once more.' /  / But Valdyn did not feel happy.
+x_3.EXT	03B3F	0	128	Leaving the surprised king behind him, / Valdyn walked into the chamber where / Ilene's petrified body stood.
+x_3.EXT	03BA9	35	34	The kingdom was saved. But / what did that mean to Valdyn ? / Ilene was gone forever.
+x_3.EXT	03BFB	35	86	Wait! What's this ?
+x_3.EXT	03C0F	35	180	Valdyn stared at the amulet he had / found in the hidden cave. It glowed / with an eerie light!
+x_3.EXT	03C6B	35	180	With trembling hands, he put the / amulet around Ilene's petrified / neck.
+x_3.EXT	03CB5	50	+24 large	Congratulations for
+x_3.EXT	03CCC	10	+100 large	completing LIONHEART !
+x_3.EXT	03CE6	112	+13 large	The staff:
+x_3.EXT	03CF4	113	+60 small	---------------------------
+x_3.EXT	03D13	0	+24 large	Erwin Kloibhofer
+x_3.EXT	03D27	32	+24 small	general programming, Schnitzel-cooking
+x_3.EXT	03D51	0	+24 large	Michael Bittner
+x_3.EXT	03D64	32	+12 small	additional programming, intro, extro,
+x_3.EXT	03D8D	32	+24 small	3D-scroller, ideas, Spaetzle
+x_3.EXT	03DAD	0	+24 large	Henk Nieborg
+x_3.EXT	03DBD	32	+12 small	graphics, animations, ideas & console
+x_3.EXT	03DE6	32	+24 small	inspiration
+x_3.EXT	03DF5	0	+24 large	Erik Simon
+x_3.EXT	03E03	32	+12 small	concept, game design, some colors,
+x_3.EXT	03E29	32	+24 small	curried chicken, beating up the staff
+x_3.EXT	03E52	0	+24 large	Matthias Steinwachs
+x_3.EXT	03E69	32	+12 small	composing, music, sound effects,
+x_3.EXT	03E8D	32	+24 small	funny letters
+x_3.EXT	03E9E	0	+24 large	Matthias Moerstedt
+x_3.EXT	03EB4	32	+12 small	soundroutine patching,
+x_3.EXT	03ECE	32	+24 small	board supervising (sigh)
+x_3.EXT	03EEA	0	+24 large	Jurie Horneman
+x_3.EXT	03EFC	32	+24 small	story writing, ideas, chili con carne
+x_3.EXT	03F25	0	+24 large	Dieter Rottermund
+x_3.EXT	03F3A	32	+48 small	cover illustration
+x_3.EXT	03F50	0	+9 large	Thanks
+x_3.EXT	03F5A	91	+15 small	for testing and help:
+x_3.EXT	03F73	32	+12 small	Manfred Trenz, Karsten Koeper
+x_3.EXT	03F94	32	+12 small	Matthias Rieke, Frans Beumer
+x_3.EXT	03FB4	32	+12 small	Marcel Vloetgraven, Wolfgang Breyha
+x_3.EXT	03FDB	32	+200 small	and Reinhardt Franz.
+x_3.EXT	03FF3	60	+17 large	Personal messages:
+x_3.EXT	04009	62	+100 small	----------------------------------------------------
+x_3.EXT	04041	0	+15 large	ERWIN KLOIBHOFER
+x_3.EXT	04055	0	+8 small	--------------------------------------------------------------------------------
+x_3.EXT	040A9	232	+30 small	programmer
+x_3.EXT	040B7	0	+200 large	Hallo Mutti !
+x_3.EXT	040C8	0	+15 large	JURIE HORNEMAN
+x_3.EXT	040DA	0	+8 small	--------------------------------------------------------------------------------
+x_3.EXT	0412E	249	+30 small	      story
+x_3.EXT	0413D	0	+16 small	I would like to thank my good friends
+x_3.EXT	04166	0	+16 small	Laurens, Marjolein, Tjeerd, Arnoud, Marijke
+x_3.EXT	04195	0	+200 small	and Diana for reasons which they know best.
+x_3.EXT	041C4	0	+15 large	MATTHIAS STEINWACHS
+x_3.EXT	041DB	0	+8 small	--------------------------------------------------------------------------------
+x_3.EXT	0422F	230	+30 small	the soundgod
+x_3.EXT	0423F	0	+16 small	An dieser Stelle moechte ich mich mal bei
+x_3.EXT	0426C	0	+30 small	einigen Leuten bedanken:
+x_3.EXT	04288	0	+16 small	Bei Erwin, Henk, Jurie und Michael fuer die
+x_3.EXT	042B7	0	+16 small	gute Zusammenarbeit, bei Erik, der die
+x_3.EXT	042E1	0	+16 small	Schwelle meiner Kritikfaehigkeit um einige
+x_3.EXT	0430F	0	+16 small	Meter anhob, bei Willi, ueber dessen Post
+x_3.EXT	0433C	0	+16 small	ich mich am meisten freue, bei Matze, der
+x_3.EXT	04369	0	+16 small	sich mal wieder als Retter in der Not
+x_3.EXT	04392	0	+16 small	erwies, bei Anja (sie weiss wofuer) und
+x_3.EXT	043BD	0	+16 small	letztendlich bei C.H., der mir nie ein
+x_3.EXT	043E7	0	+30 small	Vorbild, aber immer ein Ansporn war.
+x_3.EXT	0440F	0	+16 small	Ein kleiner Wunsch zum Schluss:
+x_3.EXT	04432	0	+16 small	Moege all denen, die sich dieses Game
+x_3.EXT	0445B	0	+16 small	kopiert haben, der Amiga unter den
+x_3.EXT	04481	0	+200 small	Haenden verfaulen.
+x_3.EXT	04497	0	+15 large	ERIK SIMON
+x_3.EXT	044A5	0	+8 small	--------------------------------------------------------------------------------
+x_3.EXT	044F9	168	+30 small	concept & gamedesign
+x_3.EXT	04511	0	+16 small	That`s it. This was LIONHEART. At least if
+x_3.EXT	0453F	0	+16 small	you`ve found the secret stage. If you didn`t:
+x_3.EXT	04570	0	+16 small	Take a closer look at the volcano level. Find
+x_3.EXT	045A1	0	+16 small	the hidden level and heal Ilene! I hope you
+x_3.EXT	045D0	0	+40 small	really enjoyed the game.
+x_3.EXT	045EC	0	+16 small	For us, the team, it was over one year of
+x_3.EXT	04619	0	+16 small	hard work. This period contained a lot of
+x_3.EXT	04646	0	+16 small	different experiences. LIONHEART brought us
+x_3.EXT	04675	0	+16 small	fun, triumph and success experiences, but
+x_3.EXT	046A2	0	+16 small	also stress and sometimes frustration. All
+x_3.EXT	046D0	0	+16 small	the time we were aware that doing an
+x_3.EXT	046F8	0	+16 small	action-game on the Amiga probably wouldn`t
+x_3.EXT	04726	0	+16 small	lead to financial success. The whole thing
+x_3.EXT	04754	0	+16 small	was mainly a work of passion. After all
+x_3.EXT	0477F	0	+16 small	these struggles we`re quite proud of our
+x_3.EXT	047AB	0	+16 small	game, of course. But what`s YOUR opinion ?
+x_3.EXT	047D9	0	+16 small	Drop us a few lines and tell us what you
+x_3.EXT	04805	0	+64 small	thought of LIONHEART.
+x_3.EXT	0481E	0	+48 small	Personal tnx are going to:
+x_3.EXT	0483C	0	+24 large	Henk:
+x_3.EXT	04845	32	+24 small	For letting me do all these color palettes.
+x_3.EXT	04874	0	+24 large	Erwin:
+x_3.EXT	0487E	32	+24 small	For working all those weekends.
+x_3.EXT	048A1	0	+24 large	Matthias:
+x_3.EXT	048AE	32	+12 small	For not being as lazy as certain other
+x_3.EXT	048D8	32	+24 small	sound programmers.
+x_3.EXT	048EE	0	+24 large	Wilfried:
+x_3.EXT	048FB	32	+12 small	(What,to WILLI? Yep. Even to Willi)
+x_3.EXT	04922	32	+12 small	for letting us move the deadline
+x_3.EXT	04946	32	+24 small	several times.
+x_3.EXT	04958	0	+24 large	Manfred:
+x_3.EXT	04964	32	+12 small	For some constructive critism and
+x_3.EXT	04989	32	+12 small	all the good fights. Good luck with
+x_3.EXT	049B0	32	+24 small	TARGA on the SNES!
+x_3.EXT	049C6	0	+24 large	Dieter:
+x_3.EXT	049D1	32	+12 small	For doing a fantastic cover artwork
+x_3.EXT	049F8	32	+24 small	(as usual).
+x_3.EXT	04A07	0	+24 large	TEX:
+x_3.EXT	04A0F	32	+12 small	For getting it all started,
+x_3.EXT	04A2E	32	+200 small	so many years ago.
+x_3.EXT	04A44	0	+15 large	HENK NIEBORG
+x_3.EXT	04A54	0	+8 small	--------------------------------------------------------------------------------
+x_3.EXT	04AA8	223	+30 small	graphic artist
+x_3.EXT	04ABA	0	+16 small	Thank you for playing LIONHEART. I hope
+x_3.EXT	04AE5	0	+16 small	you liked my graphics, when you want to
+x_3.EXT	04B10	0	+16 small	say something about it, then please let me
+x_3.EXT	04B3E	0	+16 small	know it, reactions are always welcome.
+x_3.EXT	04B68	0	+16 small	By the way, did you find the hidden amulet,
+x_3.EXT	04B97	0	+16 small	when not then please play it again and take
+x_3.EXT	04BC6	0	+16 small	a better look at the volcano level. There
+x_3.EXT	04BF3	0	+16 small	are more graphics waiting for you to see.
+x_3.EXT	04C20	0	+16 small	I hope to see you again in one of my other
+x_3.EXT	04C4E	0	+16 small	projects, which may be LIONHEART II. But
+x_3.EXT	04C7A	0	+16 small	that`s not only up to me to decide that, it`s
+x_3.EXT	04CAB	0	+32 small	also up to you, you, you (echo)
+x_3.EXT	04CCE	0	+16 small	I had a great year with LIONHEART and
+x_3.EXT	04CF7	0	+16 small	I would like to thank the following
+x_3.EXT	04D1E	0	+40 small	persons for it.
+x_3.EXT	04D31	0	+24 large	Erwin:
+x_3.EXT	04D3B	32	+12 small	For his incredible programming
+x_3.EXT	04D5D	32	+12 small	achievement, and for making my
+x_3.EXT	04D7F	32	+24 small	nose turn blue. (don`t ask)
+x_3.EXT	04D9E	0	+24 large	Erik:
+x_3.EXT	04DA7	32	+12 small	For sharing his knowledge about colors
+x_3.EXT	04DD1	32	+12 small	with me, and for the kick in the ass
+x_3.EXT	04DF9	32	+24 small	when we (Erwin) needed one.
+x_3.EXT	04E18	0	+24 large	Michael:
+x_3.EXT	04E24	32	+12 small	For his great 3D routines and
+x_3.EXT	04E45	32	+24 small	enemy tactics.
+x_3.EXT	04E57	0	+24 large	Matthias:
+x_3.EXT	04E64	32	+24 small	for his unique soundtrack.
+x_3.EXT	04E82	0	+24 large	Willi:
+x_3.EXT	04E8C	32	+24 small	For keeping the dough flow.
+x_3.EXT	04EAB	0	+24 large	Frans:
+x_3.EXT	04EB5	32	+24 small	for bringing me and Erwin together.
+x_3.EXT	04EDC	0	+24 large	MP:
+x_3.EXT	04EE3	32	+24 small	Eat your heart out !
+x_3.EXT	04EFB	0	+24 large	Thanks ...
+x_3.EXT	04F09	0	+12 small	O, bijna vergeten, ik wil nog even mijn hele
+x_3.EXT	04F39	0	+12 small	familie bedanken, mijn moeder, 2 zusjes en
+x_3.EXT	04F67	0	+200 small	m`n broertje.
+x_3.EXT	04F78	0	+15 large	MICHAEL BITTNER
+x_3.EXT	04F8B	0	+8 small	--------------------------------------------------------------------------------
+x_3.EXT	04FDF	233	+30 small	programmer
+x_3.EXT	04FED	0	+12 small	My thanx are going to Erwin, feeding me
+x_3.EXT	05018	0	+18 small	with all those really great Schnitzels...
+x_3.EXT	05045	0	+12 small	Did you enjoy the enemys ? Well, most of
+x_3.EXT	05071	0	+12 small	them were quite hard work, so please don`t
+x_3.EXT	0509F	0	+18 small	kill them that fast !
+x_3.EXT	050B8	0	+40 small	Some Special greetings are going to:
+x_3.EXT	050E0	0	+24 large	Jojo:
+x_3.EXT	050E9	32	+12 small	I don`t know if you`ll ever read this,
+x_3.EXT	05113	32	+12 small	but thanks for all these useful tips
+x_3.EXT	0513B	32	+24 small	over the last few years.
+x_3.EXT	05157	0	+24 large	Matthias & Matthias:
+x_3.EXT	0516F	32	+24 small	Hey out there in the Berglen !
+x_3.EXT	05191	0	+24 large	Jo, the Hippel:
+x_3.EXT	051A4	32	+24 small	Huhu !
+x_3.EXT	051AE	0	+24 large	Manfred:
+x_3.EXT	051BA	32	+12 small	So you played it through ?
+x_3.EXT	051D8	32	+12 small	I can`t wait playing your stunning,
+x_3.EXT	051FF	32	+12 small	megagood looking TARGA !
+x_3.EXT	0521B	32	+12 small	Don`t put too much of this turbo-
+x_3.EXT	05240	32	+24 small	Acetylperoxid into it ...
+x_3.EXT	0525D	0	+200 small	See you later ...
+x_3.EXT	05272	0	+15 large	ERWIN KLOIBHOFER
+x_3.EXT	05286	0	+8 small	--------------------------------------------------------------------------------
+x_3.EXT	052DA	232	+30 small	programmer
+x_3.EXT	052E8	0	+12 small	I would like to thank everybody that
+x_3.EXT	05310	0	+12 small	was involved in creating LIONHEART,
+x_3.EXT	05337	0	+12 small	especially Henk, who gave LIONHEART
+x_3.EXT	0535E	0	+12 small	this special touch with his fantastic
+x_3.EXT	05387	0	+12 small	graphics! Also to Michael, without his
+x_3.EXT	053B1	0	+12 small	help I would have never made it.
+x_3.EXT	053D5	0	+12 small	And to Matthias & Matthias (Berlin)
+x_3.EXT	053FC	0	+12 small	who are responsible for that fabulous
+x_3.EXT	05425	0	+12 small	sound, and for supporting me with
+x_3.EXT	0544A	0	+12 small	their long phonecalls.
+x_3.EXT	05464	0	+12 small	And finally to Erik, who probably
+x_3.EXT	05489	0	+18 small	is the father of LIONHEART...
+x_3.EXT	054AA	0	+12 small	Thank you to Reini, Wolfi, Michael,
+x_3.EXT	054D1	0	+12 small	Maxl, Hubert & Sabine, Manfred,
+x_3.EXT	054F4	0	+12 small	Andi & Petra, Ivi & Petra, Christoph,
+x_3.EXT	0551D	0	+12 small	and last but not least to my brother
+x_3.EXT	05545	0	+18 small	for being good friends...
+x_3.EXT	05562	0	+12 small	Very special thanks to my parents
+x_3.EXT	05587	0	+18 small	that after all made it all possible!
+x_3.EXT	055AF	0	+12 small	Thank you to Fr. Zoccola for her
+x_3.EXT	055D3	0	+18 small	support in the beginning years.
+x_3.EXT	055F6	0	+12 small	Always remember: a program worth using
+x_3.EXT	05620	0	+18 small	is worth buying!
+x_3.EXT	05634	0	+200 small	Don't let the Amiga die...
+x_3.EXT	05652	16	+220 small	See you soon in another THALION - game!
+x_3.EXT	0567D	80	+70 large	T H E   E N D
+x_x.OPT	007A2	235	175	GAME OVER !
+x_x.OPT	00848	292	0	INFO
+x_x.OPT	0084D	0	30	With LIONHEART, you`re holding in your hands
+x_x.OPT	0087A	0	52	the results of 16 months of struggle, enthusiasm and
+x_x.OPT	008AF	0	74	hard work. Four young and idealistic, but never-
+x_x.OPT	008E0	0	96	theless PAID people, put a lot of effort into it.
+x_x.OPT	00912	0	118	Many colleagues called us crazy to make such a
+x_x.OPT	00941	0	140	huge and expensive project on a pirate-tormented
+x_x.OPT	00972	0	162	machine as the Amiga. Instead of stopping to support
+x_x.OPT	009A7	0	184	the Amiga, we`ll let the users decide whether it`s
+x_x.OPT	009DA	0	206	still possible to afford developing high quality
+x_x.OPT	00A0B	0	228	software on this machine or not. If we shouldn`t be
+x_x.OPT	00A3F	0	250	able to cover at least our development costs by
+x_x.OPT	00A6F	0	272	the sales, LIONHEART will be the last action game
+x_x.OPT	00AA1	0	294	by Thalion.
+x_x.OPT	00AAD	280	320	>MORE<
+x_x.OPT	00B1C	0	8	So if you`ve spent your money on this:
+x_x.OPT	00B43	0	30	Thanks for giving us the chance to do something
+x_x.OPT	00B73	0	52	even better next time, possibly.
+x_x.OPT	00B94	0	96	If you`ve copied LIONHEART:
+x_x.OPT	00BB0	0	118	Well, that`s your decision. Life`s a series of decisions
+x_x.OPT	00BE9	0	140	and their results. I hope you won`t run around
+x_x.OPT	00C18	0	162	complaining that there are no good action titles for
+x_x.OPT	00C4D	0	184	your machine anymore. Not we decide to quit
+x_x.OPT	00C79	0	206	developing those for the Amiga. You do. You did.
+x_x.OPT	00CAA	270	290	>RETURN<
+x_x.OPT	00CE0	260	130	Start game
+x_x.OPT	00CEB	278	165	Options
+x_x.OPT	00CF3	250	200	Introduction
+x_x.OPT	00D00	296	250	Quit
+x_x.OPT	00D32	260	130	Start game
+x_x.OPT	00D3D	278	165	Options
+x_x.OPT	00D45	250	200	Introduction
+x_x.OPT	00D52	296	250	Info
+x_x.OPT	00D8E	208	140	Difficulty
+x_x.OPT	00D99	208	175	Joystick
+x_x.OPT	00DA2	208	210	Soundtest
+x_x.OPT	00DAC	292	254	Done
+x_x.OPT	00DB1	266	108	OPTIONS
+x_x.OPT	00DE6	208	200	YES
+x_x.OPT	00DEA	400	200	NO
+x_x.OPT	00DED	246	110	CONTINUE ?
+x_x.OPT	0CD3C	260	254	CREDITS: 3

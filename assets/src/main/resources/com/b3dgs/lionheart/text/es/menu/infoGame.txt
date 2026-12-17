@@ -1,5 +1,0 @@
-Juego lineal clásico con niveles sucesivos desde%la introducción hasta los créditos del juego.
-Nivel jugable individual sin introducción%ni menú, para jugar rápidamente.
-Completa el nivel lo más rápido posible.%Sin elementos, sin monstruos, solo velocidad.
-¡Mantente con vida hasta el último monstruo,%recoge pociones para sobrevivir por más tiempo!
-¡Enfréntate a otros jugadores,%con máxima salud pero sin vidas!

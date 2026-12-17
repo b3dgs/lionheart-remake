@@ -1,0 +1,26 @@
+{
+  "comment": "Origin of the files of this folder and of those taken from the old remake. The converters complete it.",
+  "entries": [
+    {
+      "files": "original/** except the entries below",
+      "author": "Thalion Software GmbH, 1993",
+      "source": "Lionheart for Amiga, decoded by the owner of this repository",
+      "license": "All rights reserved by their holders. Published by decision of the repository owner",
+      "tools": "Decoders of the owner"
+    },
+    {
+      "files": "original/music/replay.bin",
+      "author": "Sonic Arranger replay program, author to be confirmed",
+      "source": "Music files of lionheart-remake v1.3.0, branch old",
+      "license": "Terms of its author. Published by decision of the repository owner",
+      "tools": "Bytes 367 to 6896 of music/swamp.sc68"
+    },
+    {
+      "files": "original/frames/**, original/screenshots/**",
+      "author": "Pictures of Lionheart by Thalion Software GmbH, captured by the owner of this repository",
+      "source": "WinUAE",
+      "license": "All rights reserved by their holders. Published by decision of the repository owner",
+      "tools": "WinUAE, ffmpeg"
+    }
+  ]
+}

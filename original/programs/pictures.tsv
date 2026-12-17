@@ -1,0 +1,67 @@
+file	name	offset	width	height	planes	mask	frames	size
+x_1.INT	landscape	046BE	960	144	4	no	1	69120
+x_1.INT	foreground_0	154BE	64	61	4	yes	1	2440
+x_1.INT	foreground_1	15E46	64	61	4	yes	1	2440
+x_1.INT	foreground_2	167CE	112	33	4	yes	1	2310
+x_1.INT	foreground_3	170D4	64	51	4	yes	1	2040
+x_1.INT	foreground_4	178CC	144	144	4	yes	1	12960
+x_1.INT	foreground_5	1AB6C	224	144	4	no	1	16128
+x_1.INT	gate	1EA6C	112	144	4	no	6	8064
+x_1.INT	corridor_0	2A76C	48	116	4	no	1	2784
+x_1.INT	corridor_1	2B24C	32	95	4	no	1	1520
+x_1.INT	corridor_2	2B83C	80	31	4	no	1	1240
+x_1.INT	corridor_6	2BD14	128	66	4	no	1	4224
+x_1.INT	corridor_4	2CD94	80	62	4	no	1	2480
+x_1.INT	corridor_5	2D744	64	39	4	no	1	1248
+x_1.INT	back	2DC24	112	129	4	yes	1	9030
+x_1.INT	title	2FF6A	192	64	4	yes	1	7680
+x_1.INT	equipment	31D6A	144	94	5	no	9	8460
+x_2.INT	dressing	00000	320	144	5	no	1	28800
+x_2.INT	roar	07080	320	144	5	no	1	28800
+x_4.INT	background	00F70	400	208	5	no	1	52000
+x_4.INT	hero	0DA90	32	57	5	yes	24	1368
+x_4.INT	doorway	15AD0	48	62	5	yes	1	2232
+x_4.INT	dragon_wing	16388	512	94	5	yes	1	36096
+x_4.INT	dragon_head	1F088	864	94	5	yes	1	60912
+x_4.INT	start of the animations continued in x_3.INT	2DE78						16384
+x_3.INT	ride_0		144	140	5	yes	10	65984
+x_3.INT	ride_1		144	140	5	yes	9	61640
+x_3.INT	unused							0
+x_5.INT	story	012EA	128	96	5	no	4	7680
+x_1.EXT	background	038DA	320	208	4	no	1	33280
+x_1.EXT	fortress	0BADA	64	112	4	yes	2	4480
+x_1.EXT	flight_00	0DE0E	128	91	4	no	1	5824
+x_1.EXT	flight_01	0F4D2	128	72	4	no	1	4608
+x_1.EXT	flight_02	106D6	128	69	4	no	1	4416
+x_1.EXT	flight_03	1181A	128	68	4	no	1	4352
+x_1.EXT	flight_04	1291E	128	82	4	no	1	5248
+x_1.EXT	flight_05	13DA2	128	103	4	no	1	6592
+x_1.EXT	flight_06	15766	80	115	4	no	1	4600
+x_1.EXT	flight_07	16962	64	106	4	no	1	3392
+x_1.EXT	flight_08	176A6	96	103	4	no	1	4944
+x_1.EXT	flight_09	189FA	128	92	4	no	1	5888
+x_1.EXT	flight_10	1A0FE	128	70	4	no	1	4480
+x_1.EXT	flight_11	1B282	128	71	4	no	1	4544
+x_1.EXT	smoke	1C442	16	16	4	yes	10	160
+x_1.EXT	explosion	1CA82	32	32	4	yes	12	640
+x_2.EXT	landscape	007E4	640	234	3	no	1	56160
+x_2.EXT	dragon	0E344	128	125	3	no	13	6000
+x_2.EXT	sky colours, 234 lines	213F4						468
+x_2.EXT	hero	215C8	32	47	4	sprite	4	784
+x_2.EXT	copper list	22208						5524
+x_3.EXT	magic	0568C	48	127	5	yes	40	packed, 35837
+x_3.EXT	hall	0E28E	320	256	5	no	1	51200
+x_3.EXT	reunion	1AA8E	320	256	5	no	1	51200
+x_3.EXT	story	2728E	128	96	5	no	5	7680
+x_3.EXT	glow	3088E	48	64	5	no	4	1920
+x_3.EXT	ilene	3268E	144	171	5	no	1	15390
+x_3.EXT	sparkle	362AC	32	27	5	yes	10	648
+x_3.EXT	eyes	37BFC	32	16	5	no	8	320
+x_x.OPT	background	02FD2	240	141	4	no	1	16920
+x_x.OPT	code	071EA						22
+x_x.OPT	title	07200	192	66	4	no	1	6336
+x_x.OPT	code	08AC0						36
+x_x.OPT	emblem	08AE4	96	50	4	no	1	2400
+x_x.OPT	text and copper list	09444						14
+x_x.OPT	hero	09452	64	63	4	sprite	7	2080
+x_x.OPT	texts and black palette	0CD32						86

@@ -1,4 +1,0 @@
-CONTINUAR ?
-SIM
-NÃO
-CRÉDITOS: 

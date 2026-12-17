@@ -1,1 +1,0 @@
-Scegli i livelli della modalità storia,%o l'id del livello da giocare in altre modalità.

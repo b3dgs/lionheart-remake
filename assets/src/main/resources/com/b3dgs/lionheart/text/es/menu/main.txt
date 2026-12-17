@@ -1,5 +1,0 @@
-Iniciar juego
-Continuar
-Opciones
-Introducción
-Salir
