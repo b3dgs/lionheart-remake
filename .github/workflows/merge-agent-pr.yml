@@ -1,0 +1,49 @@
+name: Merge reviewed agent PR
+on:
+  workflow_call:
+    inputs:
+      pr:
+        type: number
+        required: true
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Agent pull request number; starting this workflow as a repository admin approves it
+        type: number
+        required: true
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+  checks: read
+jobs:
+  merge:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ inputs.pr }}
+    steps:
+      - name: Require an admin starter, current checks and a matching commit
+        env:
+          ACTOR: ${{ github.actor }}
+        run: |
+          # The manual start of this workflow (also through auto-merge-agent-prs.yml) by a repository admin is the
+          # approval of the merge: the author of an agent pull request cannot approve it with the same account.
+          permission=$(gh api "repos/$GH_REPO/collaborators/$ACTOR/permission" --jq .permission)
+          test "$permission" = admin || { echo "::error::$ACTOR has the $permission permission, an admin must start the merge"; exit 1; }
+          data=$(gh pr view "$PR" --json headRefOid,headRefName,baseRefName,isCrossRepository,isDraft,mergeStateStatus)
+          jq -e '(.isCrossRepository | not) and (.isDraft | not) and .baseRefName == "main" and
+            (.headRefName | test("^(codex|claude|packet)/")) and
+            .mergeStateStatus == "CLEAN"' <<< "$data"
+          gh pr checks "$PR" --json name,state | jq -e 'any(.[]; .name == "required" and .state == "SUCCESS") and any(.[]; .name == "docs" and .state == "SUCCESS")'
+          before=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          gh pr merge "$PR" --squash --match-head-commit "$(jq -r .headRefOid <<< "$data")"
+          echo "BEFORE=$before" >> "$GITHUB_ENV"
+      - name: Start the builds of main
+        run: |
+          # A push made with the workflow token starts no workflow, so the merge starts the push workflows of main
+          # itself; build.yml computes its tier from the commit main was at before the merge, as for a push.
+          gh workflow run build.yml --ref main -f base="$BEFORE"
+          gh workflow run docs-check.yml --ref main

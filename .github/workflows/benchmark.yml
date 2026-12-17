@@ -1,0 +1,18 @@
+name: Desktop startup benchmark
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+      - run: mvn -B -ntp test-compile
+      - run: |
+          for trial in 1 2 3; do
+            xvfb-run -a mvn -B -ntp -DscreenTest=true test
+            grep 'Desktop startup' desktop/target/surefire-reports/TEST-*.xml >> "$GITHUB_STEP_SUMMARY"
+          done

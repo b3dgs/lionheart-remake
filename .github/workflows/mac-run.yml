@@ -1,0 +1,24 @@
+name: mac-run
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  launch:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+      - run: mvn -B -ntp verify
+      - run: |
+          java -jar desktop/target/lionheart-remake.jar &
+          pid=$!
+          sleep 5
+          kill -0 "$pid"
+          screencapture -x lionheart-remake.png
+          kill "$pid"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: mac-screen
+          path: lionheart-remake.png

@@ -1,0 +1,126 @@
+# Lionheart Remake
+
+[![Build](https://github.com/b3dgs/lionheart-remake/actions/workflows/build.yml/badge.svg)](https://github.com/b3dgs/lionheart-remake/actions/workflows/build.yml)
+
+A remake of the Amiga game Lionheart (Thalion, 1993) on [LionEngine](https://github.com/b3dgs/lionengine) 11, in Java 21,
+with a desktop (AWT) and an Android launcher. The gameplay follows the original, with a picture as close as possible. For now the
+initial scene is a **black screen** at the current display resolution: the game is being rebuilt batch by batch, see
+[docs/batches](docs/batches/README.md) and [docs/game.md](docs/game.md).
+
+The previous remake is kept on the branch [`old`](https://github.com/b3dgs/lionheart-remake/tree/old); its releases, up to `v1.3.0`,
+stay available. The decoded material of the original is in [original](original/README.md), what the original does in
+[docs/reference](docs/reference/README.md).
+
+## Quick start
+
+Install a JDK 21 or 25 and Maven 3.9. Run commands from this repository.
+Both builds use LionEngine 11.0.0-SNAPSHOT from the local Maven repository.
+The script installs the whole engine from the revision pinned in
+[engine.env](scripts/engine.env): it clones or updates the checkout in the
+sibling directory `../lionengine` (or the directory given as argument) and
+skips the installation when the installed engine is already the pinned one.
+
+```sh
+bash scripts/install-engine.sh
+mvn clean verify
+java -jar desktop/target/lionheart-remake.jar
+mvn -q -DskipTests package           # builds the editor launcher as well
+java -jar editor/target/lionheart-remake-editor.jar validate game/src/main/resources
+python3 -I scripts/check-assets.py   # checks the game assets
+```
+
+[scripts/setup-session.sh](scripts/setup-session.sh) is the SessionStart hook of cloud sessions: it prepares the JDK, the proxy and the pinned engine.
+
+Once the engine publishes its snapshots, the same build resolves them from
+Central's snapshot repository and the install step becomes optional.
+
+## Layout
+
+| Path | Content |
+|---|---|
+| [pom.xml](pom.xml) | Maven aggregator, child of [b3dgs-parent](https://github.com/b3dgs/b3dgs-parent) |
+| [game](game) | `lionheart-remake-game`: shared game logic and its headless tests |
+| [desktop](desktop) | `lionheart-remake-desktop`: AWT launcher, its display test and the executable JAR |
+| [android](android) | Gradle application: Android launcher, compiled with the sources of `game` |
+| [editor](editor) | `lionheart-remake-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
+| [.claude/skills/lionengine](.claude/skills/lionengine/SKILL.md) | LionEngine agent pack of the pinned revision: what a coding agent reads to use the engine API |
+
+Checkstyle runs in every build with the [b3dgs-buildtools](https://github.com/b3dgs/b3dgs-buildtools)
+rules and license header: in the Maven `validate` phase for `game` and `desktop`,
+and before the Gradle build for `android`. A violation fails the build.
+
+[.mcp.json](.mcp.json) starts the editor agent server (`serve`), which needs the editor jar built first.
+
+## Engine agent pack
+
+Coding agents learn the engine API from the copy of the engine's
+`docs/agent-pack` in [.claude/skills/lionengine](.claude/skills/lionengine/SKILL.md),
+not from an engine checkout. It lists the tasks with their module, types and
+example, the notes of each area and the public signatures of every module.
+The copy belongs to the revision pinned in
+[engine.env](scripts/engine.env). After changing that revision, refresh the copy. The script downloads only the pack, or reads it
+from a checkout at the pinned revision with `--engine`.
+
+```sh
+python3 -I scripts/engine-pack.py
+python3 -I scripts/engine-pack.py --check --engine ../lionengine
+```
+
+The documentation check compares the recorded revision with the pin, and the
+build compares every file with the engine it installs.
+
+## Android
+
+Install Android SDK Platform 37.2, Build Tools 36.0.0 and platform-tools.
+Set ANDROID_HOME or use android/local.properties. Connect an API 26+ device
+or emulator. The engine's Java modules come from the local Maven repository
+as above. Its Android platform frontend is a source module of the engine's
+Gradle build, so the checkout made by `scripts/install-engine.sh` is needed as well. Only the frontend Java and
+icon resources are imported. The game has no network or storage permissions.
+
+```sh
+./android/gradlew -p android assembleDebug lintDebug
+adb install -r android/build/outputs/apk/debug/lionheart-remake-debug.apk
+adb shell am start -n com.b3dgs.lionheart/.android.GameActivity
+```
+
+Use android/gradlew.bat on Windows. Set `-PengineDir=/absolute/path/to/lionengine`
+to change the checkout.
+
+## Verify the initial scene
+
+The first scene check is [first-scene-check.json](game/src/test/resources/first-scene-check.json).
+- Run `xvfb-run -a mvn -DscreenTest=true verify` on Linux.
+  This checks window bounds, every pixel and shutdown on an isolated screen.
+- With Python 3, Pillow, adb and a dedicated unlocked emulator, run
+  `python3 scripts/check-android.py` after assembling. It installs the APK
+  and checks the focused display on launch and after returning from Home.
+- [GitHub Actions](.github/workflows/build.yml) runs two builds. The engine is
+  installed once per run and cached by its revision. The **short** build, for
+  every pull request, runs on Linux with JDK 21: compilation, checkstyle,
+  headless tests, data checks and the Android compilation. The **long** build
+  adds Windows, JDK 25, the screen test, Android lint and the
+  emulator check, and packages the Windows and Linux applications with their own
+  Java runtime and the Android APK and bundle (the debug APK is for testing
+  only). It runs when a path of
+  [long-build-paths.txt](.github/long-build-paths.txt) changes, when the pull
+  request has the label `full-build`, by hand, for a tag, and daily when main
+  changed since the last long build. macOS is on demand only: run the build
+  workflow by hand with the `macos` input now and then, for example before a
+  release (its hosted runners are often unavailable). The `required` check passes when the
+  planned build passed. Require the checks `required` and `docs` on main; the packaging of the
+  applications and the APK is in the long build, not in separate workflows.
+
+## Optional workflows
+
+The macOS capture and desktop startup benchmark are manual diagnostics.
+The benchmark measures time until AWT reports a visible window, sampled at
+100 ms intervals. The documentation site and agent decision packet workflows
+produce review artifacts without publishing a site or posting to an issue.
+
+Branch updates and merges are manual, restricted to same-repository
+`codex/`, `claude/` and `packet/` branches targeting main. Starting the merge
+workflow as a repository admin is the approval. The merge job checks that
+starter's permission, the build status (`required` and `docs`) and the exact head
+commit. It requires a repository that allows workflow writes and squash merges.
+No unattended merges are enabled.
