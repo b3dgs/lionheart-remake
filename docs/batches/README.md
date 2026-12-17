@@ -5,7 +5,7 @@ One line to paste starts a session. The session reads this page, then only its o
 
 ## What to start, and when
 
-Same line of the table: can run at the same time, in different sessions.
+Same order number: can run at the same time, in different sessions. A session starts when the pull requests of its last column are merged.
 
 | Order | Session | Repository | Orchestrator | Paste | After |
 |---|---|---|---|---|---|
@@ -13,18 +13,25 @@ Same line of the table: can run at the same time, in different sessions.
 | 1 | E0, engine pages to validate | lionengine | Opus, xhigh | `Run batch E0 of <B>engine.md.` | |
 | 2 | R0, clean start | lionheart-remake | Sonnet, medium | `Run batch R0 of docs/batches/repository.md.` | S |
 | 2 | E1, E5 | lionengine | Opus, high | `Run batches E1 and E5 of <B>engine.md. Mode: parallel (max 2).` | E0 validated |
-| 3 | G01 to G05, foundation | lionheart-remake | Opus, high | `Run docs/batches/game-1-foundation.md. Mode: parallel (max 3).` | R0 |
+| 3 | G01, structure and contracts | lionheart-remake | Opus, xhigh | `Run batch G01 of docs/batches/game-1-foundation.md.` | R0 |
 | 3 | E2, E3, E8a | lionengine | Opus, high | `Run batches E2, E3 and E8a of <B>engine.md. Mode: parallel (max 2).` | E1 |
-| 4 | G06 to G11, hero. **You play** | lionheart-remake | Opus, high | `Run docs/batches/game-2-hero.md. Mode: parallel (max 3).` | G05, E3, E5 |
+| 4 | G02 to G05, foundation | lionheart-remake | Opus, high | `Run batches G02, G03, G04 and G05 of docs/batches/game-1-foundation.md. Mode: parallel (max 3).` | G01 |
 | 4 | E4, E6, E9 | lionengine | Opus, high | `Run batches E4, E6 and E9 of <B>engine.md. Mode: parallel (max 3).` | E3, E8a |
-| 5 | G12, G13, stage 1_1. **You play** | lionheart-remake | Opus, high | `Run batches G12 and G13 of docs/batches/game-3-swamp.md. Mode: parallel (max 2).` | G11 |
+| 5 | G06, G08, G09, hero 1 | lionheart-remake | Opus, high | `Run batches G06, G08 and G09 of docs/batches/game-2-hero.md. Mode: parallel (max 3).` | G05, E2, E3, E5 |
 | 5 | E7, E8b, editor | lionengine | Opus, high | `Run batches E7 and E8b of <B>engine.md. Mode: sequential.` | E4, E6 |
-| 6 | G14, brush. **You judge** | lionheart-remake | Opus, high | `Run batch G14 of docs/batches/game-3-swamp.md.` | G13, E7, E8b |
-| 6 | G15 to G20, other worlds. **You play** | lionheart-remake | Opus, high | `Run docs/batches/game-4-worlds.md. Mode: parallel (max 3).` | G13 |
-| 7 | G21 to G24, menu, intro, extro, review. **You play** | lionheart-remake | Fable, high | `Run docs/batches/game-5-screens.md. Mode: parallel (max 3).` | G20 |
-| 8 | G25 to G30, Underworld and the rest | lionheart-remake | Opus, high | `Run batch <n> of docs/batches/game-6-more.md.` | G24, E9 |
+| 6 | G07, G10, G11, hero 2. **You play** | lionheart-remake | Opus, high | `Run batches G07, G10 and G11 of docs/batches/game-2-hero.md. Mode: parallel (max 2).` | G09 |
+| 7 | G12, G13, stage 1_1. **You play** | lionheart-remake | Opus, high | `Run batches G12 and G13 of docs/batches/game-3-swamp.md. Mode: parallel (max 2).` | G11 |
+| 8 | G14, brush. **You judge** | lionheart-remake | Opus, high | `Run batch G14 of docs/batches/game-3-swamp.md.` | G13, E7, E8b |
+| 8 | G15, G16, G17, worlds 1. **You play** | lionheart-remake | Opus, high | `Run batches G15, G16 and G17 of docs/batches/game-4-worlds.md. Mode: parallel (max 3).` | G13 |
+| 9 | G18, G19, worlds 2. **You play** | lionheart-remake | Opus, high | `Run batches G18 and G19 of docs/batches/game-4-worlds.md. Mode: parallel (max 2).` | G17 |
+| 10 | G20, worlds 3. **You play** | lionheart-remake | Opus, high | `Run batch G20 of docs/batches/game-4-worlds.md.` | G19 |
+| 11 | G21, G22, G23, menu, intro, extro | lionheart-remake | Opus, high | `Run batches G21, G22 and G23 of docs/batches/game-5-screens.md. Mode: parallel (max 2).` | G20 |
+| 12 | G24, integrated review. **You play the whole game** | lionheart-remake | Fable, high | `Run batch G24 of docs/batches/game-5-screens.md.` | G23 |
+| 13 | G25 to G30, after the story: one session per batch, order of your choice | lionheart-remake | Opus, high. Sonnet, medium for G26, G27, G28 | `Run batch <n> of docs/batches/game-6-more.md.` | G24. For G30: G14, E9 too |
 
 `<B>` is `https://raw.githubusercontent.com/b3dgs/lionheart-remake/main/docs/batches/`.
+G14 can wait for the engine: the worlds do not need it, and it can run next to them.
+G29 takes one session per mode, each played before the next: `Run mode <speedrun, battle, versus, co-op or network> of batch G29 of docs/batches/game-6-more.md.`
 To spend fewer tokens per day, replace the mode by `sequential`, or name fewer batches.
 
 ## Which model does what
