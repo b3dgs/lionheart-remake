@@ -1,0 +1,33 @@
+name: Prepare game build
+description: Install the JDK and the LionEngine modules of the revision pinned in scripts/engine.env
+inputs:
+  java:
+    description: JDK version
+    default: '21'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+      with:
+        distribution: temurin
+        java-version: ${{ inputs.java }}
+    # The third-party dependencies, never the engine: its own cache below is the only one that restores it, so a
+    # Maven cache saved by an older revision cannot bring back a stale engine.
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: |
+          ~/.m2/repository
+          !~/.m2/repository/com/b3dgs/lionengine
+        key: m2-${{ runner.os }}-${{ hashFiles('pom.xml', 'game/pom.xml', 'desktop/pom.xml', 'scripts/engine.env') }}
+        restore-keys: m2-${{ runner.os }}-
+    # The installed engine and its checkout (the Android build reads its frontend sources), by revision and modules.
+    # The build workflow installs it once, in its engine job; the other jobs restore it here.
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: |
+          ~/.m2/repository/com/b3dgs/lionengine
+          .engine
+        key: engine-${{ runner.os }}-${{ hashFiles('scripts/engine.env', 'scripts/install-engine.sh') }}
+    - name: Install the engine unless the restored one is the pinned one
+      shell: bash
+      run: bash scripts/install-engine.sh .engine

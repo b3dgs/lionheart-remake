@@ -1,0 +1,23 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "first-scene",
+  "steps": 120,
+  "expect": [
+    {
+      "probe": "steps",
+      "equals": 120,
+      "at": 120
+    },
+    {
+      "probe": "time",
+      "atLeast": 1.99,
+      "at": 120
+    },
+    {
+      "probe": "ended",
+      "equals": false,
+      "always": true
+    }
+  ]
+}

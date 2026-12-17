@@ -1,0 +1,18 @@
+name: Auto-merge agent PRs
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Agent PR to merge after successful checks; starting this workflow as a repository admin approves it
+        required: true
+        type: number
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+  checks: read
+jobs:
+  merge:
+    uses: ./.github/workflows/merge-agent-pr.yml
+    with:
+      pr: ${{ inputs.pr }}

@@ -1,0 +1,18 @@
+# Paths whose change runs the long build of build.yml on a pull request: every system, JDK and package it claims.
+# Read by scripts/build-tier.py, the only reader: one pattern per line, matched against the whole path of each changed
+# file (old and new path of a renamed file), case-sensitive; "*" matches any characters, "/" included.
+# A line that matches no file of the repository fails "python3 -I scripts/build-tier.py --check".
+# Add a path when its code behaves differently on another system, JDK or architecture, or changes what is packaged.
+
+# The build itself: what is compiled, with which options, dependencies and engine revision, on which runner.
+pom.xml
+*/pom.xml
+.github/*
+android/*
+scripts/engine.env
+scripts/install-engine.sh
+scripts/build-tier.py
+
+# The launchers: windows, displays and OpenGL contexts of each system.
+desktop/src/main/*
+android/src/main/*

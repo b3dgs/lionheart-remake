@@ -1,0 +1,4 @@
+*.bat text eol=crlf
+android/gradlew text eol=lf
+.claude/skills/lionengine/** text eol=lf
+original/** -text

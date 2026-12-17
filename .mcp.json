@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "editor": {
+      "type": "stdio",
+      "command": "java",
+      "args": ["-jar", "editor/target/lionheart-remake-editor.jar", "serve", "game/src/main/resources"]
+    }
+  }
+}

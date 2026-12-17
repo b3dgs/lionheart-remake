@@ -1,0 +1,24 @@
+name: Update agent branch
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Same-repository agent PR to update from main
+        type: number
+        required: true
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ inputs.pr }}
+    steps:
+      - run: |
+          data=$(gh pr view "$PR" --json headRefOid,headRefName,baseRefName,isCrossRepository)
+          jq -e '(.isCrossRepository | not) and .baseRefName == "main" and (.headRefName | test("^(codex|claude|packet)/"))' <<< "$data"
+          gh api -X PUT "repos/$GH_REPO/pulls/$PR/update-branch" -f expected_head_sha="$(jq -r .headRefOid <<< "$data")"
