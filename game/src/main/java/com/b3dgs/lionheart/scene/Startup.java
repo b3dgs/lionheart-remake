@@ -1,0 +1,79 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.scene;
+
+import java.util.List;
+import java.util.function.Function;
+
+import com.b3dgs.lionengine.Inbox;
+import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.input.InputDevice;
+import com.b3dgs.lionengine.input.Player;
+import com.b3dgs.lionengine.platform.Platform;
+import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.RenderBackend;
+import com.b3dgs.lionengine.runtime.Clock;
+import com.b3dgs.lionengine.runtime.GameLoop;
+import com.b3dgs.lionengine.runtime.SceneManager;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.view.ViewSize;
+
+/**
+ * The wiring of a start: the frame of the logical size, the scenes, the loop at {@link Scale#RATE} that updates them
+ * and presents each frame, the players and their devices, the first scene.
+ */
+final class Startup
+{
+    /**
+     * Wire the game and start the platform.
+     * 
+     * @param platform The platform owning the window.
+     * @param renderer The renderer to attach and to present frames with.
+     * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
+     * @param clock The clock of the loop.
+     */
+    static void run(Platform platform, RenderBackend renderer, Function<Inbox, List<InputDevice>> devices, Clock clock)
+    {
+        platform.attach(renderer);
+        final ViewSize size = new ViewSize(platform.getLogicalWidth(), platform.getLogicalHeight());
+        final CommandBuffer frame = new CommandBuffer(size.width(), size.height(), Game.COMMAND_CAPACITY);
+        final SceneManager scenes = new SceneManager();
+        final Log log = new Log(platform.getLogSink());
+        final GameLoop loop = new GameLoop(Game.loop(Scale.RATE), clock, log, scenes, (a, d) ->
+        {
+            frame.clear();
+            scenes.render(a, d);
+            renderer.present(frame);
+        });
+        final List<Player> players = Actions.createPlayers(Game.PLAYERS);
+        for (final InputDevice device : devices.apply(loop.getInbox()))
+        {
+            players.get(0).assign(device);
+        }
+        scenes.switchTo(new FirstScene(frame, size, players));
+        platform.start(loop, loop.getInbox());
+    }
+
+    /**
+     * Private constructor.
+     */
+    private Startup()
+    {
+        throw new UnsupportedOperationException();
+    }
+}

@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.android;
 
+import java.util.List;
+
 import android.app.Activity;
 import android.graphics.Rect;
 import android.os.Build;
@@ -26,7 +28,8 @@ import com.b3dgs.lionengine.platform.android.AndroidLogSink;
 import com.b3dgs.lionengine.platform.android.AndroidPlatform;
 import com.b3dgs.lionengine.render.opengl.GlRenderBackend;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionheart.Game;
+import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * Android launcher. The platform installs the GL view and observes the activity lifecycle events.
@@ -47,12 +50,13 @@ public final class GameActivity extends Activity
         super.onCreate(state);
 
         final Rect bounds = getWindowBounds();
+        final ViewSize frame = Game.frame(bounds.width(), bounds.height());
         final AndroidPlatform platform = new AndroidPlatform(this,
-                                                             bounds.width(),
-                                                             bounds.height(),
+                                                             frame.width(),
+                                                             frame.height(),
                                                              Game.display(),
                                                              new AndroidLogSink());
-        Game.start(platform, new GlRenderBackend(platform, new Resources()));
+        Game.start(platform, new GlRenderBackend(platform, new Resources()), inbox -> List.of());
     }
 
     /**

@@ -1,0 +1,150 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.scene;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Function;
+
+import com.b3dgs.lionengine.Inbox;
+import com.b3dgs.lionengine.StringTable;
+import com.b3dgs.lionengine.input.InputDevice;
+import com.b3dgs.lionengine.platform.DisplayRequest;
+import com.b3dgs.lionengine.platform.Platform;
+import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.platform.WindowAppearance;
+import com.b3dgs.lionengine.render.RenderBackend;
+import com.b3dgs.lionengine.resources.ClassPathProvider;
+import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.runtime.Clock;
+import com.b3dgs.lionengine.runtime.LoopConfig;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.ViewMode;
+import com.b3dgs.lionheart.view.ViewSize;
+
+/**
+ * The application, shared by the launchers: each launcher owns its window, its renderer and its devices, creates the
+ * platform at the size of {@link #frame(int, int)} and calls {@link #start(Platform, RenderBackend, Function)}.
+ */
+public final class Game
+{
+    /**
+     * Folder of the game resources in the class path: its root, which holds the folders of docs/architecture.md
+     * ({@code strings/}, {@code worlds/}, {@code stories/}, ...). The editor registers it as the root of the data keys.
+     */
+    public static final String RESOURCES = "";
+    /** The view of the game until the options choose one (batch G21). */
+    public static final ViewMode VIEW = ViewMode.WIDE;
+    /** Number of players of the story. */
+    public static final int PLAYERS = 1;
+    /** Maximum number of drawing commands in a frame. */
+    public static final int COMMAND_CAPACITY = 4096;
+
+    /**
+     * Create the display request: the whole display without changing its video mode, the frame fitted with black
+     * borders ({@link ViewSize#SCALING}).
+     * 
+     * @return The display request.
+     */
+    public static DisplayRequest display()
+    {
+        return new DisplayRequest(ScreenMode.FULL_WINDOW, null, null, ViewSize.SCALING, Collections.emptyList());
+    }
+
+    /**
+     * Get the logical frame of the game for a screen, the size to create the platform with.
+     * 
+     * @param screenWidth The width of the screen, in device pixels.
+     * @param screenHeight The height of the screen, in device pixels.
+     * @return The size of the frame of {@link #VIEW}.
+     * @throws IllegalArgumentException If a size is not positive.
+     */
+    public static ViewSize frame(int screenWidth, int screenHeight)
+    {
+        return VIEW.size(screenWidth, screenHeight);
+    }
+
+    /**
+     * Create the loop configuration of an update rate, the other values being the engine defaults.
+     * 
+     * @param rate The update steps per second, {@link Scale#RATE} for the game.
+     * @return The loop configuration.
+     * @throws IllegalArgumentException If the rate is outside the range of {@link LoopConfig}.
+     */
+    public static LoopConfig loop(int rate)
+    {
+        return new LoopConfig(rate,
+                              LoopConfig.DEFAULT_LAG_CAP_SECONDS,
+                              LoopConfig.DEFAULT_TIME_SCALE,
+                              LoopConfig.DEFAULT_SNAP_TOLERANCE_SECONDS,
+                              LoopConfig.DEFAULT_INBOX_CAPACITY);
+    }
+
+    /**
+     * Create the resources of the game, read from the class path under {@link #RESOURCES} on every platform.
+     * 
+     * @return The resources.
+     */
+    public static Resources createResources()
+    {
+        return new Resources(new ClassPathProvider(Game.class.getClassLoader(), RESOURCES));
+    }
+
+    /**
+     * Start the game on the game thread of the calling platform, on the clock of the system.
+     * 
+     * @param platform The platform owning the window.
+     * @param renderer The renderer to attach and to present frames with.
+     * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
+     */
+    public static void start(Platform platform, RenderBackend renderer, Function<Inbox, List<InputDevice>> devices)
+    {
+        start(platform, renderer, devices, System::nanoTime);
+    }
+
+    /**
+     * Start the game on the game thread of the calling platform.
+     * 
+     * @param platform The platform owning the window.
+     * @param renderer The renderer to attach and to present frames with.
+     * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
+     * @param clock The clock of the loop.
+     */
+    public static void start(Platform platform,
+                             RenderBackend renderer,
+                             Function<Inbox, List<InputDevice>> devices,
+                             Clock clock)
+    {
+        final StringTable strings = Strings.load(createResources(), Locale.getDefault().getLanguage());
+        final WindowAppearance window = platform.getCapability(WindowAppearance.class);
+        if (window != null)
+        {
+            window.setTitle(strings.get(Strings.TITLE));
+        }
+        Startup.run(platform, renderer, devices, clock);
+    }
+
+    /**
+     * Private constructor.
+     */
+    private Game()
+    {
+        throw new UnsupportedOperationException();
+    }
+}

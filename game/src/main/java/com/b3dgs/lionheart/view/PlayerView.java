@@ -1,0 +1,180 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.view;
+
+import com.b3dgs.lionengine.camera.Camera;
+import com.b3dgs.lionengine.camera.CameraView;
+import com.b3dgs.lionengine.composition.View;
+import com.b3dgs.lionengine.render.Viewport;
+import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.core.Scale;
+
+/**
+ * The view of one player: its own camera, of {@link Scale#PIXELS_PER_METER} pixels per meter, on its part of the
+ * frame. One view per player, never a global camera: the scene adds the camera to the
+ * {@link com.b3dgs.lionheart.core.Simulation}, which captures it at the start of each step and moves it at its end.
+ * 
+ * <p>
+ * The place of the hero in the view (requirement V3): the original keeps his feet at {@value #HERO_X} of
+ * {@value #ORIGINAL_WIDTH} pixels across and at {@code heroCenter} of {@value #ORIGINAL_HEIGHT} down, {@value #HERO_Y}
+ * when a stage is loaded (docs/reference/specs/camera-display.md, "State" and "Constants and tables"). A taller or
+ * wider view keeps the same proportions of its width and of its height.
+ */
+public final class PlayerView
+{
+    /** Width of the picture of the original, in pixels. */
+    public static final int ORIGINAL_WIDTH = 280;
+    /** Height of the picture of the original, in pixels. */
+    public static final int ORIGINAL_HEIGHT = 208;
+    /** Wanted {@code heroX - screenX} of the original, in pixels (camera-display.md, "Constants and tables"). */
+    public static final int HERO_X = 150;
+    /** Wanted {@code heroY - screenY} of the original when a stage is loaded (camera-display.md, "State"). */
+    public static final int HERO_Y = 152;
+
+    /** Index of the player of the view. */
+    private final int player;
+    /** The camera of the view. */
+    private final Camera camera;
+    /** The view of the engine: the camera and its part of the frame. */
+    private final View view;
+    /** The numbers of the camera read at each frame. */
+    private final CameraView numbers;
+
+    /**
+     * Create the view of a player covering the whole frame.
+     * 
+     * @param player The index of the player.
+     * @param frame The size of the logical frame.
+     */
+    public PlayerView(int player, ViewSize frame)
+    {
+        this(player, new Viewport(0, 0, frame.width(), frame.height()));
+    }
+
+    /**
+     * Create the view of a player on a part of the frame.
+     * 
+     * @param player The index of the player.
+     * @param viewport The part of the logical frame, in pixels.
+     */
+    public PlayerView(int player, Viewport viewport)
+    {
+        super();
+
+        this.player = player;
+        camera = new Camera(viewport.width(), viewport.height(), Scale.toMeters(viewport.width()));
+        view = new View(camera, viewport);
+        numbers = camera.getView();
+    }
+
+    /**
+     * Get the horizontal place of the feet of the hero in this view (requirement V3).
+     * 
+     * @return The place in pixels from the left of the view.
+     */
+    public double getAnchorX()
+    {
+        return HERO_X * (double) getWidth() / ORIGINAL_WIDTH;
+    }
+
+    /**
+     * Get the vertical place of the feet of the hero in this view (requirement V3).
+     * 
+     * @param heroCenter The wanted {@code heroY - screenY} of the original, {@link #HERO_Y} when a stage is loaded.
+     * @return The place in pixels from the top of the view.
+     */
+    public double getAnchorY(int heroCenter)
+    {
+        return heroCenter * (double) getHeight() / ORIGINAL_HEIGHT;
+    }
+
+    /**
+     * Get the horizontal place where an object is drawn in this view, between its last two steps.
+     * 
+     * @param transformable The position of the object.
+     * @param alpha The part of a step elapsed since the last step, given by the loop.
+     * @return The place in pixels from the left of the view.
+     */
+    public double getScreenX(Transformable transformable, double alpha)
+    {
+        final double x = Scale.interpolate(transformable.getPreviousX(), transformable.getX(), alpha);
+        return x * numbers.getScale(alpha) + numbers.getOffsetX(alpha);
+    }
+
+    /**
+     * Get the vertical place where an object is drawn in this view, between its last two steps.
+     * 
+     * @param transformable The position of the object.
+     * @param alpha The part of a step elapsed since the last step, given by the loop.
+     * @return The place in pixels from the top of the view.
+     */
+    public double getScreenY(Transformable transformable, double alpha)
+    {
+        final double y = Scale.interpolate(transformable.getPreviousY(), transformable.getY(), alpha);
+        return numbers.getOffsetY(alpha) - y * numbers.getScale(alpha);
+    }
+
+    /**
+     * Get the index of the player of the view.
+     * 
+     * @return The index of the player.
+     */
+    public int getPlayer()
+    {
+        return player;
+    }
+
+    /**
+     * Get the camera of the view.
+     * 
+     * @return The camera.
+     */
+    public Camera getCamera()
+    {
+        return camera;
+    }
+
+    /**
+     * Get the view of the engine, to draw with.
+     * 
+     * @return The view.
+     */
+    public View getView()
+    {
+        return view;
+    }
+
+    /**
+     * Get the width of the view.
+     * 
+     * @return The width in pixels.
+     */
+    public int getWidth()
+    {
+        return camera.getFrameWidth();
+    }
+
+    /**
+     * Get the height of the view.
+     * 
+     * @return The height in pixels.
+     */
+    public int getHeight()
+    {
+        return camera.getFrameHeight();
+    }
+}

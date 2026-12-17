@@ -8,7 +8,7 @@ A modern remake of Lionheart (Thalion, 1993) on LionEngine 11, with the same gam
 | What the original does, with every number | [reference/](reference/README.md). Read its README before any spec |
 | Pictures, levels, music of the original | [original/](../original/README.md) |
 | What to do now | [batches/](batches/README.md) |
-| How the code is organised | `architecture.md`, written by batch G01 |
+| How the code is organised | [architecture.md](architecture.md), and the reasons in [decisions/](decisions/0001-units-and-scale.md) |
 
 ## Rules of the code
 
@@ -24,7 +24,8 @@ A modern remake of Lionheart (Thalion, 1993) on LionEngine 11, with the same gam
 ## Units
 
 The specs count in pixels, y downwards, and in steps of 1/50 second. The engine uses meters, y upwards, and seconds.
-One tile is 16 pixels. Batch G01 sets the scale once, in one class, and every conversion goes through it.
+One tile is 16 pixels and 1 meter. Every conversion goes through `core.Scale`: pixels and meters, y downwards and upwards, steps and
+seconds, speeds and accelerations.
 
 ## Open points
 
@@ -33,3 +34,10 @@ One tile is 16 pixels. Batch G01 sets the scale once, in one class, and every co
 | How the hero swims | TO BE DEFINED by the owner. Pictures and state present, linked to no action |
 | Music of Underworld | The one of the secret stage for now |
 | Quality of the brush of the editor | Judged by the owner after batch G14 |
+| Default view | Wide for now (`scene.Game.VIEW`). TO BE DEFINED by the owner |
+| Wide view on a screen narrower than 4:3 | Never narrower than 320, with borders above and below. TO BE DEFINED by the owner |
+| Scaling of the picture | Fractional, uniform (`FIT`); whole multiples as an option later. TO BE DEFINED by the owner |
+| Types 87 and 88 | Set by batch G20 (enemies 13 and 14 of boss 7), although batch G19 names 82 to 101. TO BE DEFINED by the lead |
+| Pickups 38 to 40 and 54 | Set by batch G08 with the other pickups, although inside the ranges of G17 and G18. TO BE DEFINED by the lead |
+| Type 87 | Named `ThrownPlatform` from its use by boss 7, by inference. TO BE DEFINED when G20 reads its spec |
+| Number of actor types | 100 distinct values of `tactic` (0 to 101 without 1 and 9); the G01 block says 101. TO BE DEFINED by the lead |

@@ -20,13 +20,18 @@ import com.b3dgs.lionengine.editor.EditorExtension;
 import com.b3dgs.lionengine.editor.EditorRegistry;
 import com.b3dgs.lionengine.editor.EngineExtension;
 import com.b3dgs.lionengine.editor.swing.SwingLauncher;
-import com.b3dgs.lionheart.Game;
+import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.view.ViewMode;
 
 /**
  * The editor launcher of the game: the desktop editor of the engine, its window or its command line, with the
- * extension of the engine and this one, which gives the resource root of the game ({@link Game#RESOURCES}) and its
- * playtest hook ({@link FirstScenePlaytest}). Register here what the game adds: its actions, trait factories and
- * formats.
+ * extension of the engine and this one, which gives the actions of the game, its scale and base view, and its playtest
+ * hook ({@link FirstScenePlaytest}). Register here what the game adds: its trait factories and formats. The data of
+ * the game is at the root of the class path ({@link Game#RESOURCES} is empty), so the data folder given to a command,
+ * {@code game/src/main/resources}, is the root of the keys and no root is added.
  */
 public final class Editor implements EditorExtension
 {
@@ -53,7 +58,12 @@ public final class Editor implements EditorExtension
     @Override
     public void register(EditorRegistry registry)
     {
-        registry.addRoot(Game.RESOURCES);
+        for (final Action action : Actions.LIST)
+        {
+            registry.addAction(action);
+        }
+        registry.setPixelsPerMeter(Scale.PIXELS_PER_METER);
+        registry.setLogicalFrame(ViewMode.BASE.getMinWidth(), ViewMode.BASE.getHeight());
         registry.setPlaytest(new FirstScenePlaytest());
     }
 }

@@ -1,0 +1,312 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.core;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.camera.Camera;
+import com.b3dgs.lionengine.ecs.TraitStorage;
+import com.b3dgs.lionengine.ecs.World;
+import com.b3dgs.lionengine.ecs.WorldConfig;
+import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.input.Player;
+import com.b3dgs.lionengine.physics.BroadPhase;
+import com.b3dgs.lionengine.traits.Collidable;
+import com.b3dgs.lionengine.traits.CollisionSystem;
+import com.b3dgs.lionengine.traits.Jumpable;
+import com.b3dgs.lionengine.traits.Movable;
+import com.b3dgs.lionengine.traits.MovementSystem;
+import com.b3dgs.lionengine.traits.TransformCaptureSystem;
+import com.b3dgs.lionengine.traits.Transformable;
+
+/**
+ * The one world of a play, with its players: the whole state of the game that changes in the step.
+ * 
+ * <p>
+ * It owns the world of the engine, seeded, so that the same seed and the same inputs give the same game; the standard
+ * traits every part shares (position, speed, box, ground) with their systems; the players, each with its own inputs
+ * read as actions; the cameras of the views; the events of the step. There is no other global state: no global hero,
+ * no static field that changes.
+ * 
+ * <p>
+ * One {@link #step(double)}, at {@link Scale#RATE} per second:
+ * <ol>
+ * <li>the inputs of each player advance by one step;</li>
+ * <li>each camera captures its position, the start of its interpolation;</li>
+ * <li>the world runs its systems in the order of their slots ({@link Slots}), then applies the creations and
+ * removals;</li>
+ * <li>the events posted by the systems reach the listeners ({@link Events});</li>
+ * <li>each camera moves: follow, bounds, shake.</li>
+ * </ol>
+ * 
+ * <p>
+ * The drawing reads the state between two steps and changes nothing: it draws each position between its value at the
+ * start of the last step and its value at the end ({@link Scale#interpolate(double, double, double)}). Runtime thread
+ * only.
+ */
+public final class Simulation
+{
+    /** Seed of a play that names none. */
+    public static final long DEFAULT_SEED = WorldConfig.DEFAULT_RANDOM_SEED;
+
+    /** The world of the engine. */
+    private final World world;
+    /** Positions of the objects, meters, center, y upwards. */
+    private final TraitStorage<Transformable> transformables;
+    /** Speeds of the objects, meters per second. */
+    private final TraitStorage<Movable> movables;
+    /** Boxes of the objects, meters. */
+    private final TraitStorage<Collidable> collidables;
+    /** Grounded state and jump of the objects. */
+    private final TraitStorage<Jumpable> jumpables;
+    /** The only collision system of the world, against the objects and, once a stage gives them, the tiles. */
+    private final CollisionSystem collision;
+    /** The players, by index. */
+    private final List<Player> players;
+    /** The cameras of the views. */
+    private final List<Camera> cameras = new ArrayList<>();
+    /** The events of the step. */
+    private final Events events = new Events();
+    /** Number of steps run. */
+    private long steps;
+
+    /**
+     * Create the world of a play.
+     * 
+     * @param seed The seed of the randomness of the world.
+     * @param players The players, by index; their inputs advance in each step.
+     * @throws IllegalArgumentException If there is no player.
+     */
+    public Simulation(long seed, List<Player> players)
+    {
+        super();
+
+        if (players.isEmpty())
+        {
+            throw new IllegalArgumentException("A play needs a player");
+        }
+        this.players = List.copyOf(players);
+        world = new World(new WorldConfig(WorldConfig.DEFAULT_OBJECT_CAPACITY,
+                                          WorldConfig.DEFAULT_TRAIT_CAPACITY,
+                                          seed));
+        transformables = world.register(Transformable.TYPE);
+        movables = world.register(Movable.TYPE);
+        collidables = world.register(Collidable.TYPE);
+        jumpables = world.register(Jumpable.TYPE);
+        collision = new CollisionSystem(world,
+                                        transformables,
+                                        collidables,
+                                        movables,
+                                        jumpables,
+                                        BroadPhase.DEFAULT_CELL_SIZE,
+                                        new TraitStorage<?>[0]);
+        world.addSystem(new TransformCaptureSystem(world, transformables), TransformCaptureSystem.SLOT);
+        world.addSystem(new MovementSystem(world, transformables, movables), MovementSystem.SLOT);
+        world.addSystem(collision, CollisionSystem.SLOT);
+    }
+
+    /**
+     * Add the camera of a view: captured at the start of each step and moved at its end.
+     * 
+     * @param camera The camera.
+     */
+    public void addCamera(Camera camera)
+    {
+        cameras.add(camera);
+    }
+
+    /**
+     * Run one step with the inputs of the devices of each player.
+     * 
+     * @param stepSeconds The duration of the step, {@link Scale#STEP_SECONDS} in the game.
+     */
+    public void step(double stepSeconds)
+    {
+        for (int i = 0; i < players.size(); i++)
+        {
+            players.get(i).getState().advance();
+        }
+        run(stepSeconds);
+    }
+
+    /**
+     * Run one step with recorded inputs: a replay, a playtest, a remote player.
+     * 
+     * @param stepSeconds The duration of the step, {@link Scale#STEP_SECONDS} in the game.
+     * @param inputs The inputs of the step of each player, by index, over the actions of its bindings.
+     * @throws IllegalArgumentException If there is not one input per player.
+     */
+    public void step(double stepSeconds, List<ActionFrame> inputs)
+    {
+        if (inputs.size() != players.size())
+        {
+            throw new IllegalArgumentException("One input per player: " + inputs.size() + " for " + players.size());
+        }
+        for (int i = 0; i < players.size(); i++)
+        {
+            players.get(i).getState().advance(inputs.get(i));
+        }
+        run(stepSeconds);
+    }
+
+    /**
+     * Get the world of the engine: its objects, the traits of each part and the systems at their {@link Slots}.
+     * 
+     * @return The world.
+     */
+    public World getWorld()
+    {
+        return world;
+    }
+
+    /**
+     * Get the positions of the objects.
+     * 
+     * @return The storage of the positions.
+     */
+    public TraitStorage<Transformable> getTransformables()
+    {
+        return transformables;
+    }
+
+    /**
+     * Get the speeds of the objects.
+     * 
+     * @return The storage of the speeds.
+     */
+    public TraitStorage<Movable> getMovables()
+    {
+        return movables;
+    }
+
+    /**
+     * Get the boxes of the objects.
+     * 
+     * @return The storage of the boxes.
+     */
+    public TraitStorage<Collidable> getCollidables()
+    {
+        return collidables;
+    }
+
+    /**
+     * Get the grounded state and the jump of the objects.
+     * 
+     * @return The storage of the jumps.
+     */
+    public TraitStorage<Jumpable> getJumpables()
+    {
+        return jumpables;
+    }
+
+    /**
+     * Get the only collision system of the world: the stage gives it its tiles, the hero and the actors listen to it.
+     * 
+     * @return The collision system.
+     */
+    public CollisionSystem getCollision()
+    {
+        return collision;
+    }
+
+    /**
+     * Get the randomness of the world: the only one the logic draws from. The drawing uses its own.
+     * 
+     * @return The random source of the world.
+     */
+    public RandomSource getRandom()
+    {
+        return world.getRandomSource();
+    }
+
+    /**
+     * Get the events of the step.
+     * 
+     * @return The events.
+     */
+    public Events getEvents()
+    {
+        return events;
+    }
+
+    /**
+     * Get the number of players.
+     * 
+     * @return The number of players, at least one.
+     */
+    public int getPlayerCount()
+    {
+        return players.size();
+    }
+
+    /**
+     * Get a player.
+     * 
+     * @param index The index of the player.
+     * @return The player.
+     * @throws IndexOutOfBoundsException If there is no player of this index.
+     */
+    public Player getPlayer(int index)
+    {
+        return players.get(index);
+    }
+
+    /**
+     * Get the inputs of a player in this step, read as actions by the rules of the game.
+     * 
+     * @param index The index of the player.
+     * @return The inputs of the player.
+     * @throws IndexOutOfBoundsException If there is no player of this index.
+     */
+    public InputState getInput(int index)
+    {
+        return players.get(index).getState();
+    }
+
+    /**
+     * Get the number of steps run.
+     * 
+     * @return The number of steps.
+     */
+    public long getStepCount()
+    {
+        return steps;
+    }
+
+    /**
+     * Run the step once the inputs advanced.
+     * 
+     * @param stepSeconds The duration of the step.
+     */
+    private void run(double stepSeconds)
+    {
+        for (int i = 0; i < cameras.size(); i++)
+        {
+            cameras.get(i).capture();
+        }
+        world.update(stepSeconds);
+        events.dispatch();
+        for (int i = 0; i < cameras.size(); i++)
+        {
+            cameras.get(i).update(stepSeconds);
+        }
+        steps++;
+    }
+}
