@@ -24,9 +24,11 @@ skips the installation when the installed engine is already the pinned one.
 bash scripts/install-engine.sh
 mvn clean verify
 java -jar desktop/target/lionheart-remake.jar
+java -jar desktop/target/lionheart-remake.jar --development   # development build, on the gallery
 mvn -q -DskipTests package           # builds the editor launcher as well
 java -jar editor/target/lionheart-remake-editor.jar validate game/src/main/resources
 python3 -I scripts/check-assets.py   # checks the game assets
+java -jar convert/target/lionheart-remake-convert.jar all --check   # converted files equal to their converters
 ```
 
 [scripts/setup-session.sh](scripts/setup-session.sh) is the SessionStart hook of cloud sessions: it prepares the JDK, the proxy and the pinned engine.
@@ -43,6 +45,7 @@ Central's snapshot repository and the install step becomes optional.
 | [desktop](desktop) | `lionheart-remake-desktop`: AWT launcher, its display test and the executable JAR |
 | [android](android) | Gradle application: Android launcher, compiled with the sources of `game` |
 | [editor](editor) | `lionheart-remake-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
+| [convert](convert) | `lionheart-remake-convert`: converters of `original/` to the resources of `game` (`<converter...\|all> [--check]`), never shipped |
 | [.claude/skills/lionengine](.claude/skills/lionengine/SKILL.md) | LionEngine agent pack of the pinned revision: what a coding agent reads to use the engine API |
 
 Checkstyle runs in every build with the [b3dgs-buildtools](https://github.com/b3dgs/b3dgs-buildtools)

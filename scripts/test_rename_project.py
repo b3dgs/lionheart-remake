@@ -67,15 +67,15 @@ class RenameProjectTest(unittest.TestCase):
     def test_renamed(self):
         """The rename succeeds, moves the packages and sets each identifier."""
         self.assertEqual(0, self.first[0], self.first[1])
-        self.assertTrue((self.root / "game/src/main/java/com/example/stellar/Game.java").is_file())
-        self.assertTrue((self.root / "game/src/main/resources/com/example/stellar/strings/en.json").is_file())
+        self.assertTrue((self.root / "game/src/main/java/com/example/stellar/scene/Game.java").is_file())
+        self.assertTrue((self.root / "game/src/main/resources/strings/en.json").is_file())
         self.assertTrue((self.root / "android/src/main/java/com/example/stellar/android/GameActivity.java").is_file())
         self.assertFalse((self.root / "game/src/main/java/com/b3dgs").exists())
         self.assertIn('applicationId = "com.example.stellar"', (self.root / "android/build.gradle.kts").read_text())
         self.assertIn('android:label="Stellar Rush"', (self.root / "android/src/main/AndroidManifest.xml").read_text())
         self.assertIn("<finalName>stellar-rush</finalName>", (self.root / "desktop/pom.xml").read_text())
         self.assertIn('"game.title": "Stellar Rush"',
-                      (self.root / "game/src/main/resources/com/example/stellar/strings/fr.json").read_text())
+                      (self.root / "game/src/main/resources/strings/fr.json").read_text())
         workflow = self.root / ".github/workflows/build.yml"
         if workflow.is_file():
             self.assertIn("--name StellarRush", workflow.read_text())
