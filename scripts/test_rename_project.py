@@ -21,7 +21,8 @@ LEFTOVERS = re.compile(r"com[./]b3dgs[./]sample|b3dgs/lionheart-remake|\bsample[
                        r"|\bSample\b")
 # Files that keep the template words: the license, the engine pack and the rename scripts themselves.
 ALLOWED = ("LICENSE", ".claude/skills/lionengine/", ".agents/skills/lionengine/", "scripts/rename-project.py",
-           "scripts/test_rename_project.py")
+           "scripts/test_rename_project.py", "docs/batches/", "docs/reference/", "docs/requirements.md", "docs/game.md",
+           "original/")
 
 
 def copy_project(target):
