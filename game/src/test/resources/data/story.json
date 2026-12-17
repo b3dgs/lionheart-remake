@@ -1,0 +1,51 @@
+{
+  "format": "lionheart.story",
+  "version": 1,
+  "title": "story.example",
+  "difficulties": [
+    "data/difficulty.json"
+  ],
+  "start": "first",
+  "stages": [
+    {
+      "id": "first",
+      "stage": "data/stage.json",
+      "links": [
+        {
+          "kind": "next",
+          "to": "second"
+        },
+        {
+          "kind": "secret",
+          "to": "secret",
+          "passage": "cut"
+        }
+      ]
+    },
+    {
+      "id": "secret",
+      "stage": "data/stage.json",
+      "links": [
+        {
+          "kind": "return",
+          "to": "second",
+          "passage": "seamless"
+        }
+      ]
+    },
+    {
+      "id": "second",
+      "stage": "data/stage.json",
+      "links": [
+        {
+          "kind": "condition",
+          "to": "first",
+          "condition": "amulet"
+        },
+        {
+          "kind": "boss-victory"
+        }
+      ]
+    }
+  ]
+}

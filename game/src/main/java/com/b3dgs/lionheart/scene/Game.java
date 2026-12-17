@@ -22,6 +22,7 @@ import java.util.Locale;
 import java.util.function.Function;
 
 import com.b3dgs.lionengine.Inbox;
+import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.platform.DisplayRequest;
@@ -30,17 +31,24 @@ import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.WindowAppearance;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.resources.ClassPathProvider;
+import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.Clock;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.save.Options;
+import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * The application, shared by the launchers: each launcher owns its window, its renderer and its devices, creates the
- * platform at the size of {@link #frame(int, int)} and calls {@link #start(Platform, RenderBackend, Function)}.
+ * The application, shared by the launchers: each launcher owns its window, its renderer, its devices and the storage
+ * of the player, creates the platform at the size of {@link #frame(int, int)} and calls
+ * {@link #start(Platform, RenderBackend, Function, ResourceProvider, boolean)}. The game never names a platform: the
+ * launcher gives the storage ({@code FileStorageProvider.forUserData(Saves.GAME_ID)} on the desktop,
+ * {@code ApplicationStorage.forFilesFolder(context)} on Android) and tells a development build
+ * (docs/decisions/0009-development-build.md).
  */
 public final class Game
 {
@@ -50,7 +58,7 @@ public final class Game
      */
     public static final String RESOURCES = "";
     /** The view of the game until the options choose one (batch G21). */
-    public static final ViewMode VIEW = ViewMode.WIDE;
+    public static final ViewMode VIEW = Options.DEFAULT_VIEW;
     /** Number of players of the story. */
     public static final int PLAYERS = 1;
     /** Maximum number of drawing commands in a frame. */
@@ -112,32 +120,47 @@ public final class Game
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
      * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
+     * @param storage The writable storage of the options and the saves of the player.
+     * @param development {@code true} for a development build: the game starts on the gallery.
      */
-    public static void start(Platform platform, RenderBackend renderer, Function<Inbox, List<InputDevice>> devices)
+    public static void start(Platform platform,
+                             RenderBackend renderer,
+                             Function<Inbox, List<InputDevice>> devices,
+                             ResourceProvider storage,
+                             boolean development)
     {
-        start(platform, renderer, devices, System::nanoTime);
+        start(platform, renderer, devices, storage, development, System::nanoTime);
     }
 
     /**
-     * Start the game on the game thread of the calling platform.
+     * Start the game on the game thread of the calling platform: read the options, choose the language of the texts,
+     * then wire the scenes ({@link Startup}).
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
      * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
+     * @param storage The writable storage of the options and the saves of the player.
+     * @param development {@code true} for a development build: the game starts on the gallery.
      * @param clock The clock of the loop.
      */
     public static void start(Platform platform,
                              RenderBackend renderer,
                              Function<Inbox, List<InputDevice>> devices,
+                             ResourceProvider storage,
+                             boolean development,
                              Clock clock)
     {
-        final StringTable strings = Strings.load(createResources(), Locale.getDefault().getLanguage());
+        final Log log = new Log(platform.getLogSink());
+        final Saves saves = new Saves(storage, log);
+        final Options options = saves.loadOptions();
+        final StringTable strings = Strings.load(createResources(),
+                                                 options.getLanguage(Locale.getDefault().getLanguage()));
         final WindowAppearance window = platform.getCapability(WindowAppearance.class);
         if (window != null)
         {
             window.setTitle(strings.get(Strings.TITLE));
         }
-        Startup.run(platform, renderer, devices, clock);
+        Startup.run(platform, renderer, devices, clock, saves, development);
     }
 
     /**

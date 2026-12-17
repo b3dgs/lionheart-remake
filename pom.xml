@@ -19,6 +19,7 @@
         <module>game</module>
         <module>desktop</module>
         <module>editor</module>
+        <module>convert</module>
     </modules>
     <properties>
         <lionengine.version>11.0.0-SNAPSHOT</lionengine.version>
@@ -70,6 +71,17 @@
                 <groupId>com.b3dgs.lionengine</groupId>
                 <artifactId>lionengine-input-awt</artifactId>
                 <version>${lionengine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.b3dgs.lionengine</groupId>
+                <artifactId>lionengine-resources-file</artifactId>
+                <version>${lionengine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.b3dgs.lionengine</groupId>
+                <artifactId>lionengine-resources-memory</artifactId>
+                <version>${lionengine.version}</version>
+                <scope>test</scope>
             </dependency>
             <dependency>
                 <groupId>com.b3dgs.lionengine</groupId>

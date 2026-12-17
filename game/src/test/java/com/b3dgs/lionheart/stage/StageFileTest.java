@@ -1,0 +1,101 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.stage;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionheart.core.DataExamples;
+
+/**
+ * Test {@link StageFile} on its example, {@code data/stage.json}.
+ */
+final class StageFileTest
+{
+    /** Name of the example. */
+    private static final String EXAMPLE = "stage";
+
+    /**
+     * Test the reading of the example: theme, level, difficulties with their level, objects and rules.
+     */
+    @Test
+    void testExample()
+    {
+        final StageFile stage = StageFile.load(DataExamples.resources(), DataExamples.key(EXAMPLE));
+
+        assertEquals(DataExamples.key("theme"), stage.theme());
+        assertEquals(DataExamples.key("level"), stage.level());
+        assertEquals(3, stage.difficulties().size());
+        assertTrue(stage.getDifficulty("normal").isSameLevel());
+        assertEquals(new StageDifficulty("hard", null, DataExamples.key("level-hard")), stage.getDifficulty("hard"));
+        assertEquals(new StageDifficulty("beginner", DataExamples.key("level-beginner"), null),
+                     stage.getDifficulty("beginner"));
+        assertFalse(stage.getDifficulty("hard").isSameLevel());
+        assertNull(stage.getDifficulty("lionhard"));
+        assertEquals(Map.of("explosion-big", DataExamples.key("actor")), stage.objects());
+        assertEquals(new StageRules(true, null), stage.rules());
+        assertEquals(10, StageFile.ROLES.size());
+    }
+
+    /**
+     * Test the defaults: no object, no rules.
+     */
+    @Test
+    void testDefaults()
+    {
+        final StageFile stage = StageFile.read(DataExamples.change(EXAMPLE,
+                                                                   "\"objects\": {\n    \"explosion-big\": \"data/actor.json\"\n  },\n  \"rules\": {\n    \"ride\": true\n  }",
+                                                                   "\"rules\": {\"loading\": \"a.png\"}"));
+
+        assertEquals(Map.of(), stage.objects());
+        assertEquals(new StageRules(false, new ResourceKey("a.png")), stage.rules());
+        assertEquals(StageRules.DEFAULT, new StageRules(false, null));
+    }
+
+    /**
+     * Test the refusals: another format, a newer version, each missing field, an unknown field, an unknown role, no
+     * difficulty, a version named twice, a level and differences together.
+     */
+    @Test
+    void testRefusals()
+    {
+        for (final String field : new String[]
+        {
+            "theme", "level", "difficulties"
+        })
+        {
+            DataExamples.assertCommonRefusals(StageFile::read, EXAMPLE, StageFile.FORMAT, field);
+        }
+        DataExamples.assertRefused(StageFile::read, EXAMPLE, "\"explosion-big\"", "\"explosion\"", "explosion");
+        DataExamples.assertRefused(StageFile::read, EXAMPLE, "\"ride\": true", "\"ride\": 1", "ride");
+        DataExamples.assertRefused(StageFile::read, EXAMPLE, "\"levels\": \"normal\"", "\"levels\": \"\"", "levels");
+        DataExamples.assertRefused(StageFile::read, EXAMPLE, "\"levels\": \"beginner\"", "\"levels\": \"hard\"",
+                                   "levels");
+        DataExamples.assertRefused(StageFile::read,
+                                   EXAMPLE,
+                                   "\"differences\": \"data/level-hard.json\"",
+                                   "\"differences\": \"data/level-hard.json\", \"level\": \"data/a.json\"",
+                                   "differences");
+    }
+}

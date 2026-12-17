@@ -10,17 +10,17 @@ How the code of the remake is organised. Every batch reads this page; [game.md](
 | `desktop` | AWT launcher: window, keys and pads, `FileStorageProvider.forUserData("lionheart-remake")` | Yes |
 | `android` | Gradle build of the sources of `game` with its activity, `ApplicationStorage.forFilesFolder(context)` | Yes |
 | `editor` | Editor of the data of `game`, with the playtest hook | Never |
-| `convert` | Converters from `original/` to the resources of `game` (created by G01b) | Never |
+| `convert` | Converters from `original/` to the resources of `game`, `java -jar convert/target/lionheart-remake-convert.jar <converter...\|all> [--check]` | Never |
 
 Each module has its own package tree under `com.b3dgs.lionheart`, with a `package-info.java` in each package. `game` never calls another module.
 
 ## Packages of `game` and what each may call
 
-Besides the engine. A package calls only those of its row; nothing calls `scene`, `debug` or `gallery`.
+Besides the engine. A package calls only those of its row; nothing calls `scene`, `debug` or `gallery` (but `convert`, which writes `gallery.Contents`).
 
 | Package | Role | May call | Owner |
 |---|---|---|---|
-| `core` | `Simulation` (the one world of a play), `Scale`, `Slots`, `Events` | engine only | G01, then the lead |
+| `core` | `Simulation` (the one world of a play), `Scale`, `Slots`, `Events`, `DataFiles` | engine only | G01, then the lead |
 | `input` | Actions and default bindings | engine only | G01, G11 |
 | `strings` | Texts in six languages | core | G04, G21 |
 | `sound` | `SoundService`, effects and music | core | G10 |
@@ -33,13 +33,14 @@ Besides the engine. A package calls only those of its row; nothing calls `scene`
 | `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world | core, theme, actor, hero (read only) | G01, G09 |
 | `panel` | Energy, lives, points, keys | core, strings, hero | G10 |
 | `stage` | Readers of world, stage, story, difficulty; rules of a stage (checkpoints, exits, restart) | all of the above | G01b, G13 |
-| `save` | Options and saves through the engine storage | core | G01b, G21 |
+| `save` | Options and saves through the engine storage | core, input, strings, view | G01b, G21 |
 | `menu` | Menus and options screens | core, input, strings, sound, save, view | G21 |
 | `cinematic` | Intro, endings, between worlds | core, input, strings, sound, view | G22, G23 |
 | `scene` | `Game`, `Startup`, the scenes; builds a play: world, systems, views, listeners | all | G01, G13, G21 |
 | `debug`, `gallery` | Debug view (G11); gallery of the converted material (G01b, G05). Development builds only | all, read only | as named |
 
 `convert` has `convert` (command line, G01b), `convert.level` (G02), `convert.picture`, `convert.theme`, `convert.sound` (G03), `convert.text` (G04). It may call `game`.
+A development build ([0009](decisions/0009-development-build.md)): desktop `--development`, Android a debuggable APK with the extra `development`; it starts on the gallery.
 
 ## One step
 
@@ -83,9 +84,29 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `hero/`, `panel/`, `sounds/`, `music/` | Hero, panel, effects, music | G03 |
 | `stories/<story>/story.json`, `difficulties/<difficulty>.json` | Story and difficulty files (`stage`) | G13 |
 | `playtests/` | Editor playtest scripts | G01, G13 |
+| `gallery/<converter>.json` | List of the files each converter wrote (`gallery.Contents`) | `convert`, each run |
+
+Converted files are written again, never edited ([0008](decisions/0008-converted-files.md)): each converter writes its whole output, the same bytes
+for the same input; `--check` lists what differs. A hand change is an override `<name>-override.<ext>` next to the converted file, read instead of it.
 
 User data folder: `options.json` and `saves/<story>-<difficulty>.json`, one save per story and difficulty with a backup copy, written at each
-stage (`save`). Format names `lionheart.<name>`; fields, versions and examples (`game/src/test/resources/data/`) by G01b.
+stage end and in the background (`save`, [0007](decisions/0007-saves.md)).
+
+Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `version` first. The fields are in the Javadoc and the schema of each reader.
+
+| File | Format, version | Reader | Example |
+|---|---|---|---|
+| `worlds/<world>/world.json` | `lionheart.world` 1 | `stage.WorldFile` | `data/world.json` |
+| `worlds/<world>/levels/<stage>/stage.json` | `lionheart.stage` 1 | `stage.StageFile` | `data/stage.json` |
+| `worlds/<world>/theme/<theme>.json` | `lionheart.theme` 1 | `theme.ThemeFile` | `data/theme.json` |
+| `worlds/<world>/sprites/<actor>.json` | `lionheart.actor` 1 | `actor.ActorTypeFile` | `data/actor.json` |
+| `difficulties/<difficulty>.json` | `lionheart.difficulty` 1 | `stage.DifficultyFile` | `data/difficulty.json` |
+| `stories/<story>/story.json` | `lionheart.story` 1 | `stage.StoryFile` | `data/story.json` |
+| `options.json` (user data) | `lionheart.options` 1 | `save.OptionsFile` | `OptionsFileTest` |
+| `saves/<story>-<difficulty>.json` (user data) | `lionheart.save` 1 | `save.ProgressFile` | `ProgressFileTest` |
+| `gallery/<converter>.json` | `lionheart.gallery` 1 | `gallery.Contents` | `game/src/main/resources/gallery/` |
+
+Examples under `game/src/test/resources/`. The editor registers every format, so `validate` checks them.
 
 ## Actors
 

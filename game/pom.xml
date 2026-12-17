@@ -44,5 +44,9 @@
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-test-support</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-resources-memory</artifactId>
+        </dependency>
     </dependencies>
 </project>

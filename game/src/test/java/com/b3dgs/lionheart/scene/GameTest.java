@@ -22,19 +22,26 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.io.OutputStream;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.save.Options;
+import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -122,11 +129,14 @@ final class GameTest
     }
 
     /**
-     * Test the start of the game on a headless platform: the empty world steps at {@link Scale#RATE} and each frame is
-     * presented black.
+     * Run the game on a headless platform for {@link #FRAMES} frames.
+     * 
+     * @param storage The storage of the player.
+     * @param development {@code true} for a development build.
+     * @param warnings The warnings logged by the game.
+     * @return The renderer, with the frames presented.
      */
-    @Test
-    void testStart()
+    private static RecordingBackend run(MemoryProvider storage, boolean development, List<String> warnings)
     {
         final long[] nanos =
         {
@@ -136,17 +146,73 @@ final class GameTest
         final HeadlessPlatform platform = new HeadlessPlatform(frame.width(),
                                                                frame.height(),
                                                                Game.display(),
-                                                               new Log().getSink());
+                                                               (level, message, error) ->
+                                                               {
+                                                                   if (level == LogLevel.WARNING)
+                                                                   {
+                                                                       warnings.add(message.toString());
+                                                                   }
+                                                               });
         final RecordingBackend backend = new RecordingBackend();
 
-        Game.start(platform, backend, inbox -> List.of(), () -> nanos[0]);
+        Game.start(platform, backend, inbox -> List.of(), storage, development, () -> nanos[0]);
         for (int i = 0; i < FRAMES; i++)
         {
             platform.iterate();
             nanos[0] += FRAME_NANOS;
         }
+        return backend;
+    }
+
+    /**
+     * Test the start of the game on a headless platform: the empty world steps at {@link Scale#RATE} and each frame is
+     * presented black; nothing is written in the storage.
+     */
+    @Test
+    void testStart()
+    {
+        final MemoryProvider storage = new MemoryProvider();
+        final List<String> warnings = new ArrayList<>();
+
+        final RecordingBackend backend = run(storage, false, warnings);
 
         assertTrue(backend.getFrameCount() >= FRAMES - 1, () -> "Frames " + backend.getFrameCount());
         assertTrue(backend.getLastFrame().isEmpty());
+        assertTrue(storage.list("").isEmpty(), storage.list("").toString());
+        assertTrue(warnings.isEmpty(), warnings.toString());
+        assertEquals(Options.DEFAULT_VIEW, Game.VIEW);
+    }
+
+    /**
+     * Test that a broken options file never stops the game: it starts with the defaults and a warning.
+     * 
+     * @throws IOException If the file cannot be written.
+     */
+    @Test
+    void testStartBrokenOptions() throws IOException
+    {
+        final MemoryProvider storage = new MemoryProvider();
+        try (OutputStream output = storage.openWrite(Saves.OPTIONS))
+        {
+            output.write("{\"format\": \"lionheart.options\", \"version\": 9}".getBytes(StandardCharsets.UTF_8));
+        }
+        final List<String> warnings = new ArrayList<>();
+
+        final RecordingBackend backend = run(storage, false, warnings);
+
+        assertTrue(backend.getFrameCount() >= FRAMES - 1, () -> "Frames " + backend.getFrameCount());
+        assertEquals(1, warnings.size(), warnings.toString());
+    }
+
+    /**
+     * Test that a development build starts on the gallery, which draws the place in its list.
+     */
+    @Test
+    void testStartDevelopment()
+    {
+        final RecordingBackend backend = run(new MemoryProvider(), true, new ArrayList<>());
+
+        assertTrue(backend.getFrameCount() >= FRAMES - 1, () -> "Frames " + backend.getFrameCount());
+        assertTrue(!backend.getLastFrame().isEmpty());
     }
 }

@@ -42,6 +42,8 @@ final class EditorTest
 {
     /** The data folder of the game. */
     private static final Path DATA = Path.of("..", "game", "src", "main", "resources");
+    /** The examples of the formats of the game. */
+    private static final Path EXAMPLES = Path.of("..", "game", "src", "test", "resources", "data");
     /** The playtest script of the initial scene. */
     private static final Path SCRIPT = DATA.resolve(Game.RESOURCES).resolve("playtests").resolve("first-scene.json");
 
@@ -128,6 +130,30 @@ final class EditorTest
 
         assertEquals("0", result[0], result[1]);
         assertTrue(result[1].contains(" 0 with errors"), result[1]);
+    }
+
+    /**
+     * Test that the examples of the formats of the game are checked by their readers, none skipped, and that a file
+     * refused by its reader is an invalid file.
+     * 
+     * @param folder The folder of the changed example.
+     * @throws IOException If an example cannot be copied.
+     */
+    @Test
+    void testValidateExamples(@TempDir Path folder) throws IOException
+    {
+        final String[] result = launch("validate", EXAMPLES.toString());
+
+        assertEquals("0", result[0], result[1]);
+        assertTrue(result[1].contains(" 0 with errors, 0 skipped"), result[1]);
+
+        Files.writeString(folder.resolve("story.json"),
+                          Files.readString(EXAMPLES.resolve("story.json")).replace("\"to\": \"second\"",
+                                                                                 "\"to\": \"none\""));
+        final String[] refused = launch("validate", folder.toString());
+
+        assertEquals("1", refused[0], refused[1]);
+        assertTrue(refused[1].contains("No stage of id none"), refused[1]);
     }
 
     /**

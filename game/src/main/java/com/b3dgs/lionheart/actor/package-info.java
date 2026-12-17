@@ -15,7 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The common part of the actors: their trait (type, hits, state) and the contract of the registries, later their
+ * The common part of the actors: their trait (type, hits, state), their type files ({@code lionheart.actor}, read by
+ * {@link com.b3dgs.lionheart.actor.ActorTypeFile}) and the contract of the registries, later their
  * life, hits, flash, chains and creation near the views (batch G08). It calls core and the engine; each package of
  * actors below it calls it.
  */

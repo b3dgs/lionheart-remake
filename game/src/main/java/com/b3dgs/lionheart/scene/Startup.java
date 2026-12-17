@@ -30,12 +30,15 @@ import com.b3dgs.lionengine.runtime.Clock;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.gallery.GalleryScene;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * The wiring of a start: the frame of the logical size, the scenes, the loop at {@link Scale#RATE} that updates them
- * and presents each frame, the players and their devices, the first scene.
+ * and presents each frame, the players with the bindings of the options and their devices, the saves written when the
+ * application goes to the background, the first scene, or the gallery in a development build.
  */
 final class Startup
 {
@@ -46,8 +49,15 @@ final class Startup
      * @param renderer The renderer to attach and to present frames with.
      * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
      * @param clock The clock of the loop.
+     * @param saves The options, read, and the saves of the player.
+     * @param development {@code true} to start on the gallery, which leaves to the first scene.
      */
-    static void run(Platform platform, RenderBackend renderer, Function<Inbox, List<InputDevice>> devices, Clock clock)
+    static void run(Platform platform,
+                    RenderBackend renderer,
+                    Function<Inbox, List<InputDevice>> devices,
+                    Clock clock,
+                    Saves saves,
+                    boolean development)
     {
         platform.attach(renderer);
         final ViewSize size = new ViewSize(platform.getLogicalWidth(), platform.getLogicalHeight());
@@ -61,11 +71,29 @@ final class Startup
             renderer.present(frame);
         });
         final List<Player> players = Actions.createPlayers(Game.PLAYERS);
+        for (int i = 0; i < players.size(); i++)
+        {
+            players.get(i).getState().setBindings(saves.getOptions().getBindings(i));
+        }
         for (final InputDevice device : devices.apply(loop.getInbox()))
         {
             players.get(0).assign(device);
         }
-        scenes.switchTo(new FirstScene(frame, size, players));
+        platform.addLifecycleListener(saves);
+        if (development)
+        {
+            scenes.switchTo(new GalleryScene(frame,
+                                             size,
+                                             players.get(0).getState(),
+                                             Game.createResources(),
+                                             renderer.getTextureStore(),
+                                             log,
+                                             () -> scenes.switchTo(new FirstScene(frame, size, players))));
+        }
+        else
+        {
+            scenes.switchTo(new FirstScene(frame, size, players));
+        }
         platform.start(loop, loop.getInbox());
     }
 

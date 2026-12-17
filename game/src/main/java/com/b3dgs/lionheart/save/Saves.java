@@ -1,0 +1,268 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.save;
+
+import java.io.UncheckedIOException;
+import java.util.Arrays;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+import com.b3dgs.lionengine.DefinitionException;
+import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LogLevel;
+import com.b3dgs.lionengine.platform.LifecycleListener;
+import com.b3dgs.lionengine.resources.ResourceException;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.ResourceProvider;
+import com.b3dgs.lionengine.resources.SaveDecoder;
+import com.b3dgs.lionengine.resources.SaveStore;
+
+/**
+ * The options and the progress of the player in the storage of the launcher, through the save store of the engine:
+ * each file written whole, its former content kept as a backup that is read when the file is refused.
+ * 
+ * <p>
+ * Reading never stops the game: a missing file gives the defaults (no options, no progress); a broken file, a file of
+ * another format or of a newer version gives its backup, or the defaults, with a logged warning. Writing happens only
+ * at the end of a stage, when the stage flow calls {@link #write()}, and when the application goes to the background
+ * ({@link #onForegroundChanged(boolean)}), never during the steps; it writes only a file that changed since it was
+ * read or written, and a failed write is logged and tried again the next time. Runtime thread only.
+ */
+public final class Saves implements LifecycleListener
+{
+    /** Id of the game in the per-user data folder of the desktop. */
+    public static final String GAME_ID = "lionheart-remake";
+    /** Key of the options. */
+    public static final ResourceKey OPTIONS = new ResourceKey("options.json");
+    /** Folder of the progress files. */
+    public static final String FOLDER = "saves";
+    /** Form of a name of a story or a difficulty: lowercase, hyphenated. */
+    private static final Pattern NAME = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
+
+    /** The store of the files. */
+    private final SaveStore store;
+    /** The log of the warnings. */
+    private final Log log;
+    /** The options. */
+    private Options options = Options.DEFAULT;
+    /** The bytes of the options as last read or written, {@code null} if never. */
+    private byte[] optionsSaved;
+    /** The key of the progress in play, {@code null} if none. */
+    private ResourceKey progressKey;
+    /** The progress in play, {@code null} if none. */
+    private Progress progress;
+    /** The bytes of the progress in play as last read or written, {@code null} if never. */
+    private byte[] progressSaved;
+
+    /**
+     * Create the saves over the storage of the launcher.
+     * 
+     * @param storage The writable storage: the per-user data folder of the game, or memory in the tests.
+     * @param log The log of the warnings.
+     */
+    public Saves(ResourceProvider storage, Log log)
+    {
+        super();
+
+        store = new SaveStore(storage);
+        this.log = log;
+    }
+
+    /**
+     * Get the key of the progress of a story in a difficulty: {@code saves/<story>-<difficulty>.json}.
+     * 
+     * @param story The name of the story, its folder in {@code stories/}.
+     * @param difficulty The name of the difficulty, its file in {@code difficulties/} without extension.
+     * @return The key.
+     * @throws IllegalArgumentException If a name is not lowercase and hyphenated.
+     */
+    public static ResourceKey getProgressKey(String story, String difficulty)
+    {
+        if (!NAME.matcher(story).matches() || !NAME.matcher(difficulty).matches())
+        {
+            throw new IllegalArgumentException("Names of a save: " + story + ", " + difficulty);
+        }
+        return new ResourceKey(FOLDER + "/" + story + "-" + difficulty + ".json");
+    }
+
+    /**
+     * Read the options once, at the start.
+     * 
+     * @return The options read, or their backup, or the defaults.
+     */
+    public Options loadOptions()
+    {
+        options = read(OPTIONS, OptionsFile::decode, Options.DEFAULT);
+        optionsSaved = OptionsFile.write(options);
+        return options;
+    }
+
+    /**
+     * Get the options.
+     * 
+     * @return The options.
+     */
+    public Options getOptions()
+    {
+        return options;
+    }
+
+    /**
+     * Change the options, written at the next {@link #write()} or background.
+     * 
+     * @param options The options.
+     */
+    public void setOptions(Options options)
+    {
+        this.options = options;
+    }
+
+    /**
+     * Read the progress of a story in a difficulty, which becomes the progress in play.
+     * 
+     * @param story The name of the story.
+     * @param difficulty The name of the difficulty.
+     * @return The progress read, or its backup; empty if there is none: a new game.
+     * @throws IllegalArgumentException If a name is not lowercase and hyphenated.
+     */
+    public Optional<Progress> loadProgress(String story, String difficulty)
+    {
+        progressKey = getProgressKey(story, difficulty);
+        progress = read(progressKey, ProgressFile::decode, null);
+        progressSaved = progress == null ? null : ProgressFile.write(progress);
+        return Optional.ofNullable(progress);
+    }
+
+    /**
+     * Change the progress in play, written at the next {@link #write()} or background.
+     * 
+     * @param story The name of the story.
+     * @param difficulty The name of the difficulty.
+     * @param progress The progress.
+     * @throws IllegalArgumentException If a name is not lowercase and hyphenated.
+     */
+    public void setProgress(String story, String difficulty, Progress progress)
+    {
+        final ResourceKey key = getProgressKey(story, difficulty);
+        if (!key.equals(progressKey))
+        {
+            progressKey = key;
+            progressSaved = null;
+        }
+        this.progress = progress;
+    }
+
+    /**
+     * Get the progress in play.
+     * 
+     * @return The progress, empty if none.
+     */
+    public Optional<Progress> getProgress()
+    {
+        return Optional.ofNullable(progress);
+    }
+
+    /**
+     * Write the options and the progress in play, each only if it changed since it was last read or written: at the
+     * end of each stage (requirement P2) and when the application goes to the background.
+     */
+    public void write()
+    {
+        final byte[] optionsBytes = OptionsFile.write(options);
+        if (!Arrays.equals(optionsBytes, optionsSaved) && write(OPTIONS, optionsBytes))
+        {
+            optionsSaved = optionsBytes;
+        }
+        if (progress != null)
+        {
+            final byte[] progressBytes = ProgressFile.write(progress);
+            if (!Arrays.equals(progressBytes, progressSaved) && write(progressKey, progressBytes))
+            {
+                progressSaved = progressBytes;
+            }
+        }
+    }
+
+    /**
+     * Read a file, its backup if it is refused, else give the defaults.
+     * 
+     * @param <T> The type of the content.
+     * @param key The key of the file.
+     * @param decoder The reader of the file.
+     * @param defaults The content when there is no file to read.
+     * @return The content.
+     */
+    private <T> T read(ResourceKey key, SaveDecoder<T> decoder, T defaults)
+    {
+        try
+        {
+            final T value = store.read(key, decoder);
+            if (store.isLastReadFromBackup())
+            {
+                log.log(LogLevel.WARNING, "Save file refused, its backup read: " + key.path());
+            }
+            return value;
+        }
+        catch (final ResourceException exception)
+        {
+            if (exception.getReason() == ResourceException.Reason.MISSING)
+            {
+                log.log(LogLevel.INFO, "No save file, defaults used: " + key.path());
+            }
+            else
+            {
+                log.log(LogLevel.WARNING, "Save file unreadable, defaults used", exception);
+            }
+        }
+        catch (final DefinitionException exception)
+        {
+            log.log(LogLevel.WARNING, "Save file refused, defaults used", exception);
+        }
+        return defaults;
+    }
+
+    /**
+     * Write a file, its former content kept as its backup.
+     * 
+     * @param key The key of the file.
+     * @param bytes The content.
+     * @return {@code true} if written, {@code false} if the write failed and was logged.
+     */
+    private boolean write(ResourceKey key, byte[] bytes)
+    {
+        try
+        {
+            store.write(key, bytes);
+            return true;
+        }
+        catch (final ResourceException | IllegalStateException | IllegalArgumentException
+                     | UncheckedIOException exception)
+        {
+            log.log(LogLevel.WARNING, "Save file not written, tried again later", exception);
+            return false;
+        }
+    }
+
+    @Override
+    public void onForegroundChanged(boolean foreground)
+    {
+        if (!foreground)
+        {
+            write();
+        }
+    }
+}

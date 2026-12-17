@@ -18,24 +18,32 @@ package com.b3dgs.lionheart.desktop;
 
 import java.awt.DisplayMode;
 import java.awt.GraphicsEnvironment;
+import java.util.Arrays;
 import java.util.List;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.input.awt.AwtInput;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
+import com.b3dgs.lionengine.resources.file.FileStorageProvider;
+import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * Borderless desktop launcher. Close with the system window shortcut.
+ * Borderless desktop launcher. Close with the system window shortcut. The options and the saves go to the per-user
+ * data folder of the game; the argument {@value #DEVELOPMENT} starts a development build, on the gallery
+ * (docs/decisions/0009-development-build.md).
  */
 public final class Desktop
 {
+    /** Argument of a development build. */
+    public static final String DEVELOPMENT = "--development";
+
     /**
      * Main function.
      * 
-     * @param args The arguments (none).
+     * @param args The arguments: none, or {@value #DEVELOPMENT}.
      */
     public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
@@ -47,7 +55,11 @@ public final class Desktop
                                                      frame.height(),
                                                      Game.display(),
                                                      new Log().getSink());
-        Game.start(platform, new AwtRenderBackend(platform), inbox -> List.of(new AwtInput(platform, inbox)));
+        Game.start(platform,
+                   new AwtRenderBackend(platform),
+                   inbox -> List.of(new AwtInput(platform, inbox)),
+                   FileStorageProvider.forUserData(Saves.GAME_ID),
+                   Arrays.asList(args).contains(DEVELOPMENT));
     }
 
     /**

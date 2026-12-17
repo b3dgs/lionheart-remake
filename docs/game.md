@@ -34,7 +34,10 @@ seconds, speeds and accelerations.
 | How the hero swims | TO BE DEFINED by the owner. Pictures and state present, linked to no action |
 | Music of Underworld | The one of the secret stage for now |
 | Quality of the brush of the editor | Judged by the owner after batch G14 |
-| Default view | Wide for now (`scene.Game.VIEW`). TO BE DEFINED by the owner |
+| Default view | Wide for now (`save.Options.DEFAULT_VIEW`, `scene.Game.VIEW`). TO BE DEFINED by the owner |
+| View of the options at start | The launchers size the frame with `Game.VIEW` before the options are read: `Options.view` is kept but not applied. TO BE DEFINED by G21 |
+| Differences of a hard level | A stage names them per difficulty (`StageDifficulty.differences`); their form is TO BE DEFINED by G02, the simplest being a JSON Patch of the level file |
+| Volumes of the options | Music and effects from 0 to 1, full by default. TO BE DEFINED by the owner with G21 |
 | Wide view on a screen narrower than 4:3 | Never narrower than 320, with borders above and below. TO BE DEFINED by the owner |
 | Scaling of the picture | Fractional, uniform (`FIT`); whole multiples as an option later. TO BE DEFINED by the owner |
 | Type 87 | Named `ThrownPlatform` from its use by boss 7, by inference. TO BE DEFINED when G20 reads its spec |

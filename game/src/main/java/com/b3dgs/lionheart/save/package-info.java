@@ -1,0 +1,25 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+/**
+ * The options and the saved progress of the player, in the per-user data folder the launcher gives
+ * ({@code FileStorageProvider.forUserData} on the desktop, {@code ApplicationStorage.forFilesFolder} on Android),
+ * through the {@code SaveStore} of the engine: {@code options.json} and one {@code saves/<story>-<difficulty>.json}
+ * per story and difficulty, each with its backup copy (docs/decisions/0007-saves.md). A missing, broken, unknown or
+ * newer file gives the defaults, or the backup, and a logged warning: it never stops the game. Owner: batch G01b, then
+ * G21. It calls core, input, strings, view and the engine.
+ */
+package com.b3dgs.lionheart.save;

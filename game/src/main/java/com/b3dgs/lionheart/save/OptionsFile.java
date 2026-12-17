@@ -1,0 +1,287 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.save;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.UnaryOperator;
+
+import com.b3dgs.lionengine.Configuration;
+import com.b3dgs.lionengine.JsonObject;
+import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.JsonValue;
+import com.b3dgs.lionengine.JsonWriter;
+import com.b3dgs.lionengine.Parameter;
+import com.b3dgs.lionengine.Schema;
+import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionengine.input.Bindings;
+import com.b3dgs.lionengine.input.InputCodes;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionheart.core.DataFiles;
+import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.ViewMode;
+
+/**
+ * The file of the options, {@code options.json} in the user data folder: strict JSON of the format
+ * {@value #FORMAT}, every member optional with the value of {@link Options#DEFAULT}. The bindings of each player are a
+ * bindings document of the engine ({@code lionengine.bindings}), one per player, over the actions of
+ * {@link Actions#LIST}.
+ * 
+ * <pre>
+ * {"format": "lionheart.options", "version": 1, "view": "wide", "originalFlicker": false, "originalHalfRate": false,
+ *  "filter": "lionengine:none", "swordLevel": false, "assistedJump": false, "language": "system",
+ *  "musicVolume": 1.0, "effectsVolume": 1.0,
+ *  "bindings": [{"format": "lionengine.bindings", "version": 1, "actions": {"left": ["KEY_LEFT"], ...}}]}
+ * </pre>
+ */
+public final class OptionsFile
+{
+    /** Name of the format. */
+    public static final String FORMAT = DataFiles.PREFIX + "options";
+    /** Newest version of the format. */
+    public static final int VERSION = 1;
+    /** The steps from each older version to the next ({@link Migrations}): none yet. */
+    public static final List<UnaryOperator<JsonObject>> MIGRATIONS = List.of();
+
+    /** Members of the root. */
+    private static final Schema SCHEMA = new Schema();
+    /** View. */
+    private static final Parameter<String> VIEW = SCHEMA.choice("view", viewNames())
+                                                        .description("View: original, base or wide (V1).")
+                                                        .defaultValue(fileName(Options.DEFAULT_VIEW));
+    /** Flicker of the original. */
+    private static final Parameter<Boolean> FLICKER = SCHEMA.bool("originalFlicker")
+                                                            .description("Flicker of the original (V4).")
+                                                            .defaultValue(Boolean.FALSE);
+    /** Half rate of the original. */
+    private static final Parameter<Boolean> HALF_RATE = SCHEMA.bool("originalHalfRate")
+                                                              .description("25 pictures in 6_1 and 6_e (V5).")
+                                                              .defaultValue(Boolean.FALSE);
+    /** Output filter. */
+    private static final Parameter<String> FILTER = SCHEMA.registryId("filter")
+                                                          .description("Output filter of the engine (V7).")
+                                                          .defaultValue(Options.DEFAULT.filter());
+    /** Sword level. */
+    private static final Parameter<Boolean> SWORD_LEVEL = SCHEMA.bool("swordLevel")
+                                                                .description("Sword level in the panel (S1).")
+                                                                .defaultValue(Boolean.FALSE);
+    /** Assisted jump. */
+    private static final Parameter<Boolean> ASSISTED_JUMP = SCHEMA.bool("assistedJump")
+                                                                  .description("Assisted jump (P4).")
+                                                                  .defaultValue(Boolean.FALSE);
+    /** Language. */
+    private static final Parameter<String> LANGUAGE = SCHEMA.choice("language", languages())
+                                                            .description("Language of the texts, system by default.")
+                                                            .defaultValue(Options.SYSTEM_LANGUAGE);
+    /** Volume of the music. */
+    private static final Parameter<Double> MUSIC = SCHEMA.real("musicVolume")
+                                                         .description("Volume of the music.")
+                                                         .min(Double.valueOf(0.0))
+                                                         .max(Double.valueOf(1.0))
+                                                         .defaultValue(Double.valueOf(1.0));
+    /** Volume of the effects. */
+    private static final Parameter<Double> EFFECTS = SCHEMA.real("effectsVolume")
+                                                           .description("Volume of the effects.")
+                                                           .min(Double.valueOf(0.0))
+                                                           .max(Double.valueOf(1.0))
+                                                           .defaultValue(Double.valueOf(1.0));
+    /** Bindings of each player. */
+    private static final Parameter<List<JsonValue>> BINDINGS = SCHEMA.value("bindings")
+                                                                     .description("Bindings document of each player.")
+                                                                     .list()
+                                                                     .optional();
+
+    static
+    {
+        SCHEMA.close();
+    }
+
+    /**
+     * Get the schema of the root of the file, for the editor.
+     * 
+     * @return The closed schema.
+     */
+    public static Schema getSchema()
+    {
+        return SCHEMA;
+    }
+
+    /**
+     * Decode the bytes of the file, as the save store reads them.
+     * 
+     * @param key The key of the file.
+     * @param data The bytes of the file.
+     * @return The options.
+     * @throws com.b3dgs.lionengine.DefinitionException If the file is refused, with its name and the field.
+     */
+    public static Options decode(ResourceKey key, byte[] data)
+    {
+        return read(new JsonReader().read(data, key.path()));
+    }
+
+    /**
+     * Read the root of the file, an older version brought to the current one.
+     * 
+     * @param root The root of the document.
+     * @return The options.
+     * @throws com.b3dgs.lionengine.DefinitionException If the document is refused, with its source and the field.
+     */
+    public static Options read(JsonValue root)
+    {
+        final JsonObject object = root.asObject();
+        final int version = new Configuration(object).checkFormat(FORMAT, VERSION);
+        final JsonObject current = Migrations.upgrade(object, version, MIGRATIONS);
+        final Configuration configuration = DataFiles.open(current, FORMAT, VERSION);
+        final ViewMode view = ViewMode.valueOf(VIEW.read(configuration).toUpperCase(Locale.ROOT));
+        final boolean flicker = FLICKER.readBoolean(configuration);
+        final boolean halfRate = HALF_RATE.readBoolean(configuration);
+        final String filter = FILTER.read(configuration);
+        final boolean swordLevel = SWORD_LEVEL.readBoolean(configuration);
+        final boolean assistedJump = ASSISTED_JUMP.readBoolean(configuration);
+        final String language = LANGUAGE.read(configuration);
+        final double music = MUSIC.readDouble(configuration);
+        final double effects = EFFECTS.readDouble(configuration);
+        final List<Bindings> bindings = new ArrayList<>();
+        if (BINDINGS.isPresent(configuration))
+        {
+            for (final JsonValue player : BINDINGS.read(configuration))
+            {
+                bindings.add(Bindings.read(player, Actions.LIST));
+            }
+        }
+        configuration.checkAllRead();
+        return new Options(view,
+                           flicker,
+                           halfRate,
+                           filter,
+                           swordLevel,
+                           assistedJump,
+                           language,
+                           music,
+                           effects,
+                           bindings.isEmpty() ? Options.DEFAULT.bindings() : bindings);
+    }
+
+    /**
+     * Write the options as the bytes of the file.
+     * 
+     * @param options The options.
+     * @return The bytes of the file.
+     */
+    public static byte[] write(Options options)
+    {
+        final JsonWriter writer = new JsonWriter();
+        writer.beginObject();
+        writer.name(Configuration.FORMAT).value(FORMAT);
+        writer.name(Configuration.VERSION).value(VERSION);
+        writer.name(VIEW.getName()).value(fileName(options.view()));
+        writer.name(FLICKER.getName()).value(options.originalFlicker());
+        writer.name(HALF_RATE.getName()).value(options.originalHalfRate());
+        writer.name(FILTER.getName()).value(options.filter());
+        writer.name(SWORD_LEVEL.getName()).value(options.swordLevel());
+        writer.name(ASSISTED_JUMP.getName()).value(options.assistedJump());
+        writer.name(LANGUAGE.getName()).value(options.language());
+        writer.name(MUSIC.getName()).value(options.musicVolume());
+        writer.name(EFFECTS.getName()).value(options.effectsVolume());
+        writer.name(BINDINGS.getName()).beginArray();
+        for (final Bindings bindings : options.bindings())
+        {
+            writeBindings(writer, bindings);
+        }
+        writer.endArray();
+        writer.endObject();
+        return writer.toBytes();
+    }
+
+    /**
+     * Write the bindings of a player as a bindings document of the engine.
+     * 
+     * @param writer The writer.
+     * @param bindings The bindings.
+     */
+    private static void writeBindings(JsonWriter writer, Bindings bindings)
+    {
+        writer.beginObject();
+        writer.name(Configuration.FORMAT).value(Bindings.FORMAT);
+        writer.name(Configuration.VERSION).value(Bindings.VERSION);
+        writer.name(Bindings.ACTIONS).beginObject();
+        for (final Action action : Actions.LIST)
+        {
+            writer.name(action.name()).beginArray();
+            if (bindings.contains(action))
+            {
+                for (final int code : bindings.getCodes(action))
+                {
+                    writer.value(InputCodes.getName(code));
+                }
+            }
+            writer.endArray();
+        }
+        writer.endObject();
+        writer.endObject();
+    }
+
+    /**
+     * Get the name of a view in the file.
+     * 
+     * @param view The view.
+     * @return The name, lowercase.
+     */
+    private static String fileName(ViewMode view)
+    {
+        return view.name().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Get the names of every view in the file.
+     * 
+     * @return The names.
+     */
+    private static String[] viewNames()
+    {
+        final ViewMode[] views = ViewMode.values();
+        final String[] names = new String[views.length];
+        for (int i = 0; i < views.length; i++)
+        {
+            names[i] = fileName(views[i]);
+        }
+        return names;
+    }
+
+    /**
+     * Get the languages of the file: the system, then those of the game.
+     * 
+     * @return The languages.
+     */
+    private static String[] languages()
+    {
+        final List<String> languages = new ArrayList<>();
+        languages.add(Options.SYSTEM_LANGUAGE);
+        languages.addAll(Strings.LANGUAGES);
+        return languages.toArray(new String[0]);
+    }
+
+    /**
+     * Private constructor.
+     */
+    private OptionsFile()
+    {
+        throw new UnsupportedOperationException();
+    }
+}
