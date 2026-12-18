@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -36,23 +37,23 @@ public final class ChainRegistry implements ActorRegistry
     public static final int SWINGING_PLATFORM = 36;
     /** Type 37: the end piece of a chain (section "Types 35 and 37: links of a turning chain"). */
     public static final int CHAIN_END = 37;
-    /** Class of the behaviour RotatingChain. */
+    /** Name of the class of the behaviour RotatingChain. */
     private static final String ROTATING_CHAIN_CLASS = "RotatingChain";
-    /** Class of the behaviour ChainLink. */
+    /** Name of the class of the behaviour ChainLink. */
     private static final String CHAIN_LINK_CLASS = "ChainLink";
-    /** Class of the behaviour SwingingPlatform. */
+    /** Name of the class of the behaviour SwingingPlatform. */
     private static final String SWINGING_PLATFORM_CLASS = "SwingingPlatform";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(ROTATING_CHAIN), ROTATING_CHAIN_CLASS);
-        classes.put(Integer.valueOf(CHAIN_BALL), CHAIN_LINK_CLASS);
-        classes.put(Integer.valueOf(SWINGING_PLATFORM), SWINGING_PLATFORM_CLASS);
-        classes.put(Integer.valueOf(CHAIN_END), CHAIN_LINK_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(ROTATING_CHAIN), ActorFactory.planned(ROTATING_CHAIN_CLASS));
+        factories.put(Integer.valueOf(CHAIN_BALL), ActorFactory.planned(CHAIN_LINK_CLASS));
+        factories.put(Integer.valueOf(SWINGING_PLATFORM), ActorFactory.planned(SWINGING_PLATFORM_CLASS));
+        factories.put(Integer.valueOf(CHAIN_END), ActorFactory.planned(CHAIN_LINK_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -64,8 +65,8 @@ public final class ChainRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

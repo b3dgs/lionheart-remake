@@ -19,20 +19,21 @@ package com.b3dgs.lionheart.actor;
 import java.util.NavigableMap;
 
 /**
- * The registry of a package of actors: the types of the package, each mapped to its class named by behaviour. Each
- * package of actors has exactly one registry, its only file shared with nobody, so that the batches that write actors
- * never edit the same file (docs/architecture.md, "Actors").
+ * The registry of a package of actors: the types of the package, each mapped to the factory of its behaviour, a class
+ * named by behaviour. Each package of actors has exactly one registry, its only file shared with nobody, so that the
+ * batches that write actors never edit the same file (docs/architecture.md, "Actors").
  * 
  * <p>
- * Until the engine of the actors exists (batch G08), a class is given by its simple name, in the package of the
- * registry. A type may map to a class of another package written by an earlier batch, by its qualified name.
+ * A type whose behaviour is not written yet has a planned factory ({@link ActorFactory#planned(String)}) with the
+ * simple name of its class, in the package of the registry. A type may map to a behaviour of another package written by
+ * an earlier batch.
  */
 public interface ActorRegistry
 {
     /**
-     * Get the types of the package and their classes.
+     * Get the types of the package and the factories of their behaviours.
      * 
-     * @return The class of each type, by ascending type, unmodifiable.
+     * @return The factory of each type, by ascending type, unmodifiable.
      */
-    NavigableMap<Integer, String> getClasses();
+    NavigableMap<Integer, ActorFactory> getFactories();
 }

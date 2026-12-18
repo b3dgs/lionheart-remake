@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -30,16 +31,16 @@ public final class SegmentedRegistry implements ActorRegistry
 {
     /** Type 58: a head and twelve parts that take its moves (section "Boss 4"). */
     public static final int SEGMENTED_BOSS = 58;
-    /** Class of the behaviour SegmentedBoss. */
+    /** Name of the class of the behaviour SegmentedBoss. */
     private static final String SEGMENTED_BOSS_CLASS = "SegmentedBoss";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(SEGMENTED_BOSS), SEGMENTED_BOSS_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(SEGMENTED_BOSS), ActorFactory.planned(SEGMENTED_BOSS_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -51,8 +52,8 @@ public final class SegmentedRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

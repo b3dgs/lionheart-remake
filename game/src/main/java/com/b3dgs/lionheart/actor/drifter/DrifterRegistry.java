@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -35,22 +36,22 @@ public final class DrifterRegistry implements ActorRegistry
     public static final int FLOATING_STONE = 59;
     /** Type 61: waits, then rushes past its target (section "61 SecretGhost"). */
     public static final int CHARGER = 61;
-    /** Class of the behaviour BurningPlatform. */
+    /** Name of the class of the behaviour BurningPlatform. */
     private static final String BURNING_PLATFORM_CLASS = "BurningPlatform";
-    /** Class of the behaviour FloatingStone. */
+    /** Name of the class of the behaviour FloatingStone. */
     private static final String FLOATING_STONE_CLASS = "FloatingStone";
-    /** Class of the behaviour Charger. */
+    /** Name of the class of the behaviour Charger. */
     private static final String CHARGER_CLASS = "Charger";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(BURNING_PLATFORM), BURNING_PLATFORM_CLASS);
-        classes.put(Integer.valueOf(FLOATING_STONE), FLOATING_STONE_CLASS);
-        classes.put(Integer.valueOf(CHARGER), CHARGER_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(BURNING_PLATFORM), ActorFactory.planned(BURNING_PLATFORM_CLASS));
+        factories.put(Integer.valueOf(FLOATING_STONE), ActorFactory.planned(FLOATING_STONE_CLASS));
+        factories.put(Integer.valueOf(CHARGER), ActorFactory.planned(CHARGER_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -62,8 +63,8 @@ public final class DrifterRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

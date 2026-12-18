@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -42,34 +43,34 @@ public final class ThrowerRegistry implements ActorRegistry
     public static final int GRENADE_THROWER = 99;
     /** Type 100: falls faster and faster, explodes on the ground (section "100 Granate"). */
     public static final int GRENADE = 100;
-    /** Class of the behaviour Catapult. */
+    /** Name of the class of the behaviour Catapult. */
     private static final String CATAPULT_CLASS = "Catapult";
-    /** Class of the behaviour CatapultStone. */
+    /** Name of the class of the behaviour CatapultStone. */
     private static final String CATAPULT_STONE_CLASS = "CatapultStone";
-    /** Class of the behaviour BarrelThrower. */
+    /** Name of the class of the behaviour BarrelThrower. */
     private static final String BARREL_THROWER_CLASS = "BarrelThrower";
-    /** Class of the behaviour Barrel. */
+    /** Name of the class of the behaviour Barrel. */
     private static final String BARREL_CLASS = "Barrel";
-    /** Class of the behaviour Blast. */
+    /** Name of the class of the behaviour Blast. */
     private static final String BLAST_CLASS = "Blast";
-    /** Class of the behaviour GrenadeThrower. */
+    /** Name of the class of the behaviour GrenadeThrower. */
     private static final String GRENADE_THROWER_CLASS = "GrenadeThrower";
-    /** Class of the behaviour Grenade. */
+    /** Name of the class of the behaviour Grenade. */
     private static final String GRENADE_CLASS = "Grenade";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(CATAPULT), CATAPULT_CLASS);
-        classes.put(Integer.valueOf(CATAPULT_STONE), CATAPULT_STONE_CLASS);
-        classes.put(Integer.valueOf(BARREL_THROWER), BARREL_THROWER_CLASS);
-        classes.put(Integer.valueOf(BARREL), BARREL_CLASS);
-        classes.put(Integer.valueOf(BLAST), BLAST_CLASS);
-        classes.put(Integer.valueOf(GRENADE_THROWER), GRENADE_THROWER_CLASS);
-        classes.put(Integer.valueOf(GRENADE), GRENADE_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(CATAPULT), ActorFactory.planned(CATAPULT_CLASS));
+        factories.put(Integer.valueOf(CATAPULT_STONE), ActorFactory.planned(CATAPULT_STONE_CLASS));
+        factories.put(Integer.valueOf(BARREL_THROWER), ActorFactory.planned(BARREL_THROWER_CLASS));
+        factories.put(Integer.valueOf(BARREL), ActorFactory.planned(BARREL_CLASS));
+        factories.put(Integer.valueOf(BLAST), ActorFactory.planned(BLAST_CLASS));
+        factories.put(Integer.valueOf(GRENADE_THROWER), ActorFactory.planned(GRENADE_THROWER_CLASS));
+        factories.put(Integer.valueOf(GRENADE), ActorFactory.planned(GRENADE_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -81,8 +82,8 @@ public final class ThrowerRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

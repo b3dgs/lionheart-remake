@@ -1,0 +1,226 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "block-crawler-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "breakable-part-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "breakable-tiles-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "checkpoint-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "debris-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "eater-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "explosion-2-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "explosion-3-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "explosion-4-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "explosion-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "freezable-platform-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "generator-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "hole-jumper-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "path-platform-2-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "path-platform-3-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "path-platform-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "pickup-2-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "pickup-3-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "pickup-4-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "pickup-5-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "pickup-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "slope-walker-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    }
+  }
+}

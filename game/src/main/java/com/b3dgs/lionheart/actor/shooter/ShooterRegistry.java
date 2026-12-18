@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -39,25 +40,25 @@ public final class ShooterRegistry implements ActorRegistry
      * jumping shooter").
      */
     public static final int JUMPING_SHOOTER = 21;
-    /** Class of the behaviour TimedShooter. */
+    /** Name of the class of the behaviour TimedShooter. */
     private static final String TIMED_SHOOTER_CLASS = "TimedShooter";
-    /** Class of the behaviour Shot. */
+    /** Name of the class of the behaviour Shot. */
     private static final String SHOT_CLASS = "Shot";
-    /** Class of the behaviour Nest. */
+    /** Name of the class of the behaviour Nest. */
     private static final String NEST_CLASS = "Nest";
-    /** Class of the behaviour JumpingShooter. */
+    /** Name of the class of the behaviour JumpingShooter. */
     private static final String JUMPING_SHOOTER_CLASS = "JumpingShooter";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(TIMED_SHOOTER), TIMED_SHOOTER_CLASS);
-        classes.put(Integer.valueOf(SHOT), SHOT_CLASS);
-        classes.put(Integer.valueOf(NEST), NEST_CLASS);
-        classes.put(Integer.valueOf(JUMPING_SHOOTER), JUMPING_SHOOTER_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(TIMED_SHOOTER), ActorFactory.planned(TIMED_SHOOTER_CLASS));
+        factories.put(Integer.valueOf(SHOT), ActorFactory.planned(SHOT_CLASS));
+        factories.put(Integer.valueOf(NEST), ActorFactory.planned(NEST_CLASS));
+        factories.put(Integer.valueOf(JUMPING_SHOOTER), ActorFactory.planned(JUMPING_SHOOTER_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -69,8 +70,8 @@ public final class ShooterRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

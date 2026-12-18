@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -37,22 +38,22 @@ public final class GroundRegistry implements ActorRegistry
      * a tongue").
      */
     public static final int TONGUE_RISER = 24;
-    /** Class of the behaviour Spike. */
+    /** Name of the class of the behaviour Spike. */
     private static final String SPIKE_CLASS = "Spike";
-    /** Class of the behaviour SinkingPlatform. */
+    /** Name of the class of the behaviour SinkingPlatform. */
     private static final String SINKING_PLATFORM_CLASS = "SinkingPlatform";
-    /** Class of the behaviour TongueRiser. */
+    /** Name of the class of the behaviour TongueRiser. */
     private static final String TONGUE_RISER_CLASS = "TongueRiser";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(SPIKE), SPIKE_CLASS);
-        classes.put(Integer.valueOf(SINKING_PLATFORM), SINKING_PLATFORM_CLASS);
-        classes.put(Integer.valueOf(TONGUE_RISER), TONGUE_RISER_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(SPIKE), ActorFactory.planned(SPIKE_CLASS));
+        factories.put(Integer.valueOf(SINKING_PLATFORM), ActorFactory.planned(SINKING_PLATFORM_CLASS));
+        factories.put(Integer.valueOf(TONGUE_RISER), ActorFactory.planned(TONGUE_RISER_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -64,8 +65,8 @@ public final class GroundRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

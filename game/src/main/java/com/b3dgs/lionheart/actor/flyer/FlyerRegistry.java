@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -34,19 +35,19 @@ public final class FlyerRegistry implements ActorRegistry
      * Type 26: flies between two points; a hit stuns it and the hero can walk on it (section "Type 26: flying shell").
      */
     public static final int SHUTTLE_FLYER = 26;
-    /** Class of the behaviour StraightFlyer. */
+    /** Name of the class of the behaviour StraightFlyer. */
     private static final String STRAIGHT_FLYER_CLASS = "StraightFlyer";
-    /** Class of the behaviour ShuttleFlyer. */
+    /** Name of the class of the behaviour ShuttleFlyer. */
     private static final String SHUTTLE_FLYER_CLASS = "ShuttleFlyer";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(STRAIGHT_FLYER), STRAIGHT_FLYER_CLASS);
-        classes.put(Integer.valueOf(SHUTTLE_FLYER), SHUTTLE_FLYER_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(STRAIGHT_FLYER), ActorFactory.planned(STRAIGHT_FLYER_CLASS));
+        factories.put(Integer.valueOf(SHUTTLE_FLYER), ActorFactory.planned(SHUTTLE_FLYER_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -58,8 +59,8 @@ public final class FlyerRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

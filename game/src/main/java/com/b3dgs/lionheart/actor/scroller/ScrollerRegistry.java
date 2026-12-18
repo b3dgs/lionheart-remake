@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -54,52 +55,52 @@ public final class ScrollerRegistry implements ActorRegistry
     public static final int DELAYED_EXPLOSION = 96;
     /** Type 97: moves by the speed its caster gives (section "97 MagicFire"). */
     public static final int MAGIC_FIRE = 97;
-    /** Class of the behaviour Mount. */
+    /** Name of the class of the behaviour Mount. */
     private static final String MOUNT_CLASS = "Mount";
-    /** Class of the behaviour AimingFlyer. */
+    /** Name of the class of the behaviour AimingFlyer. */
     private static final String AIMING_FLYER_CLASS = "AimingFlyer";
-    /** Class of the behaviour CirclingShooter. */
+    /** Name of the class of the behaviour CirclingShooter. */
     private static final String CIRCLING_SHOOTER_CLASS = "CirclingShooter";
-    /** Class of the behaviour DroppedBall. */
+    /** Name of the class of the behaviour DroppedBall. */
     private static final String DROPPED_BALL_CLASS = "DroppedBall";
-    /** Class of the behaviour MountFireBall. */
+    /** Name of the class of the behaviour MountFireBall. */
     private static final String MOUNT_FIRE_BALL_CLASS = "MountFireBall";
-    /** Class of the behaviour WaveFlyer. */
+    /** Name of the class of the behaviour WaveFlyer. */
     private static final String WAVE_FLYER_CLASS = "WaveFlyer";
-    /** Class of the behaviour MagicCaster. */
+    /** Name of the class of the behaviour MagicCaster. */
     private static final String MAGIC_CASTER_CLASS = "MagicCaster";
-    /** Class of the behaviour FireSpitter. */
+    /** Name of the class of the behaviour FireSpitter. */
     private static final String FIRE_SPITTER_CLASS = "FireSpitter";
-    /** Class of the behaviour TurningFireSpitter. */
+    /** Name of the class of the behaviour TurningFireSpitter. */
     private static final String TURNING_FIRE_SPITTER_CLASS = "TurningFireSpitter";
-    /** Class of the behaviour CrossingFlyer. */
+    /** Name of the class of the behaviour CrossingFlyer. */
     private static final String CROSSING_FLYER_CLASS = "CrossingFlyer";
-    /** Class of the behaviour DriftingMine. */
+    /** Name of the class of the behaviour DriftingMine. */
     private static final String DRIFTING_MINE_CLASS = "DriftingMine";
-    /** Class of the behaviour DelayedExplosion. */
+    /** Name of the class of the behaviour DelayedExplosion. */
     private static final String DELAYED_EXPLOSION_CLASS = "DelayedExplosion";
-    /** Class of the behaviour MagicFire. */
+    /** Name of the class of the behaviour MagicFire. */
     private static final String MAGIC_FIRE_CLASS = "MagicFire";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(MOUNT), MOUNT_CLASS);
-        classes.put(Integer.valueOf(AIMING_FLYER), AIMING_FLYER_CLASS);
-        classes.put(Integer.valueOf(CIRCLING_SHOOTER), CIRCLING_SHOOTER_CLASS);
-        classes.put(Integer.valueOf(DROPPED_BALL), DROPPED_BALL_CLASS);
-        classes.put(Integer.valueOf(MOUNT_FIRE_BALL), MOUNT_FIRE_BALL_CLASS);
-        classes.put(Integer.valueOf(WAVE_FLYER), WAVE_FLYER_CLASS);
-        classes.put(Integer.valueOf(MAGIC_CASTER), MAGIC_CASTER_CLASS);
-        classes.put(Integer.valueOf(FIRE_SPITTER), FIRE_SPITTER_CLASS);
-        classes.put(Integer.valueOf(TURNING_FIRE_SPITTER), TURNING_FIRE_SPITTER_CLASS);
-        classes.put(Integer.valueOf(CROSSING_FLYER), CROSSING_FLYER_CLASS);
-        classes.put(Integer.valueOf(DRIFTING_MINE), DRIFTING_MINE_CLASS);
-        classes.put(Integer.valueOf(DELAYED_EXPLOSION), DELAYED_EXPLOSION_CLASS);
-        classes.put(Integer.valueOf(MAGIC_FIRE), MAGIC_FIRE_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(MOUNT), ActorFactory.planned(MOUNT_CLASS));
+        factories.put(Integer.valueOf(AIMING_FLYER), ActorFactory.planned(AIMING_FLYER_CLASS));
+        factories.put(Integer.valueOf(CIRCLING_SHOOTER), ActorFactory.planned(CIRCLING_SHOOTER_CLASS));
+        factories.put(Integer.valueOf(DROPPED_BALL), ActorFactory.planned(DROPPED_BALL_CLASS));
+        factories.put(Integer.valueOf(MOUNT_FIRE_BALL), ActorFactory.planned(MOUNT_FIRE_BALL_CLASS));
+        factories.put(Integer.valueOf(WAVE_FLYER), ActorFactory.planned(WAVE_FLYER_CLASS));
+        factories.put(Integer.valueOf(MAGIC_CASTER), ActorFactory.planned(MAGIC_CASTER_CLASS));
+        factories.put(Integer.valueOf(FIRE_SPITTER), ActorFactory.planned(FIRE_SPITTER_CLASS));
+        factories.put(Integer.valueOf(TURNING_FIRE_SPITTER), ActorFactory.planned(TURNING_FIRE_SPITTER_CLASS));
+        factories.put(Integer.valueOf(CROSSING_FLYER), ActorFactory.planned(CROSSING_FLYER_CLASS));
+        factories.put(Integer.valueOf(DRIFTING_MINE), ActorFactory.planned(DRIFTING_MINE_CLASS));
+        factories.put(Integer.valueOf(DELAYED_EXPLOSION), ActorFactory.planned(DELAYED_EXPLOSION_CLASS));
+        factories.put(Integer.valueOf(MAGIC_FIRE), ActorFactory.planned(MAGIC_FIRE_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -111,8 +112,8 @@ public final class ScrollerRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

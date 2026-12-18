@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -37,19 +38,19 @@ public final class ClimberRegistry implements ActorRegistry
      * Type 28: every choice from the place of the hero and its counters, no randomness (section "Type 28: big spider").
      */
     public static final int HUNTING_CLIMBER = 28;
-    /** Class of the behaviour DroppingClimber. */
+    /** Name of the class of the behaviour DroppingClimber. */
     private static final String DROPPING_CLIMBER_CLASS = "DroppingClimber";
-    /** Class of the behaviour HuntingClimber. */
+    /** Name of the class of the behaviour HuntingClimber. */
     private static final String HUNTING_CLIMBER_CLASS = "HuntingClimber";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(DROPPING_CLIMBER), DROPPING_CLIMBER_CLASS);
-        classes.put(Integer.valueOf(HUNTING_CLIMBER), HUNTING_CLIMBER_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(DROPPING_CLIMBER), ActorFactory.planned(DROPPING_CLIMBER_CLASS));
+        factories.put(Integer.valueOf(HUNTING_CLIMBER), ActorFactory.planned(HUNTING_CLIMBER_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -61,8 +62,8 @@ public final class ClimberRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

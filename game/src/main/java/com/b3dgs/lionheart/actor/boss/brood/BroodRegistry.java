@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -40,31 +41,31 @@ public final class BroodRegistry implements ActorRegistry
     public static final int FOLLOWING_BOX = 52;
     /** Type 53: an explosion that rises (section "Death of boss 1"). */
     public static final int RISING_EXPLOSION = 53;
-    /** Class of the behaviour BroodBoss. */
+    /** Name of the class of the behaviour BroodBoss. */
     private static final String BROOD_BOSS_CLASS = "BroodBoss";
-    /** Class of the behaviour Egg. */
+    /** Name of the class of the behaviour Egg. */
     private static final String EGG_CLASS = "Egg";
-    /** Class of the behaviour Hatchling. */
+    /** Name of the class of the behaviour Hatchling. */
     private static final String HATCHLING_CLASS = "Hatchling";
-    /** Class of the behaviour Flutterer. */
+    /** Name of the class of the behaviour Flutterer. */
     private static final String FLUTTERER_CLASS = "Flutterer";
-    /** Class of the behaviour FollowingBox. */
+    /** Name of the class of the behaviour FollowingBox. */
     private static final String FOLLOWING_BOX_CLASS = "FollowingBox";
-    /** Class of the behaviour RisingExplosion. */
+    /** Name of the class of the behaviour RisingExplosion. */
     private static final String RISING_EXPLOSION_CLASS = "RisingExplosion";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(BROOD_BOSS), BROOD_BOSS_CLASS);
-        classes.put(Integer.valueOf(EGG), EGG_CLASS);
-        classes.put(Integer.valueOf(HATCHLING), HATCHLING_CLASS);
-        classes.put(Integer.valueOf(FLUTTERER), FLUTTERER_CLASS);
-        classes.put(Integer.valueOf(FOLLOWING_BOX), FOLLOWING_BOX_CLASS);
-        classes.put(Integer.valueOf(RISING_EXPLOSION), RISING_EXPLOSION_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(BROOD_BOSS), ActorFactory.planned(BROOD_BOSS_CLASS));
+        factories.put(Integer.valueOf(EGG), ActorFactory.planned(EGG_CLASS));
+        factories.put(Integer.valueOf(HATCHLING), ActorFactory.planned(HATCHLING_CLASS));
+        factories.put(Integer.valueOf(FLUTTERER), ActorFactory.planned(FLUTTERER_CLASS));
+        factories.put(Integer.valueOf(FOLLOWING_BOX), ActorFactory.planned(FOLLOWING_BOX_CLASS));
+        factories.put(Integer.valueOf(RISING_EXPLOSION), ActorFactory.planned(RISING_EXPLOSION_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -76,8 +77,8 @@ public final class BroodRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

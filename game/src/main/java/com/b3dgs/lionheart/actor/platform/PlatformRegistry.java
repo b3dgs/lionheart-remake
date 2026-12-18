@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -35,19 +36,16 @@ public final class PlatformRegistry implements ActorRegistry
      * platform").
      */
     public static final int FREEZABLE_PLATFORM = 2;
-    /** Class of the behaviour PathPlatform. */
-    private static final String PATH_PLATFORM_CLASS = "PathPlatform";
-    /** Class of the behaviour FreezablePlatform. */
-    private static final String FREEZABLE_PLATFORM_CLASS = "FreezablePlatform";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(PATH_PLATFORM), PATH_PLATFORM_CLASS);
-        classes.put(Integer.valueOf(FREEZABLE_PLATFORM), FREEZABLE_PLATFORM_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(PATH_PLATFORM), ActorFactory.of(PathPlatform.class, PathPlatform::new));
+        factories.put(Integer.valueOf(FREEZABLE_PLATFORM),
+                      ActorFactory.of(FreezablePlatform.class, FreezablePlatform::new));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -59,8 +57,8 @@ public final class PlatformRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

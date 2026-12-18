@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 7,
+  "sheet": "worlds/world-1/sprites/slope-walker.json",
+  "box": {
+    "x": 9,
+    "y": 3,
+    "width": 29,
+    "height": 45
+  },
+  "baseLine": 48
+}
