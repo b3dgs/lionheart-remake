@@ -36,6 +36,11 @@ public final class Slots
     public static final int HERO = 500;
     /** Behaviours of the actors, their speeds and states (package actor and its packages, batch G08). */
     public static final int ACTORS = 1500;
+    /**
+     * Hero against the map and the objects, just after the collision of the engine: ropes, ledges, landing, picture
+     * (package hero, batch G06).
+     */
+    public static final int HERO_CONTACTS = 4100;
     /** Strokes of the hero, hits given and taken (package fight, batch G07). */
     public static final int FIGHT = 4500;
     /** Pickups taken by a hero (package actor, batch G08). */

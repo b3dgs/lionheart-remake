@@ -49,7 +49,7 @@ A development build ([0009](decisions/0009-development-build.md)): desktop `--de
 1. the inputs of each player advance (from the devices, or from recorded `ActionFrame`s in tests and playtests);
 2. each camera captures its position;
 3. the world runs its systems by slot: transform capture (engine, first), hero `Slots.HERO` 500, actors `ACTORS` 1500, movement
-   (engine) 3000, collision (engine) 4000, fight `FIGHT` 4500, pickups `PICKUPS` 4600, spawn `SPAWN` 6000, stage rules `STAGE` 7000;
+   (engine) 3000, collision (engine) 4000, hero contacts `HERO_CONTACTS` 4100, fight `FIGHT` 4500, pickups `PICKUPS` 4600, spawn `SPAWN` 6000, stage rules `STAGE` 7000;
    then the world applies the creations and removals;
 4. `Events.dispatch` gives the events of the step (sound, hit, pickup, end of stage) to the listeners in posting order;
 5. each camera moves (follow, bounds, shake).
@@ -101,6 +101,7 @@ Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `
 | `worlds/<world>/levels/<stage>/stage.json` | `lionheart.stage` 1 | `stage.StageFile` | `data/stage.json` |
 | `worlds/<world>/theme/<theme>.json` | `lionheart.theme` 1 | `theme.ThemeFile` | `data/theme.json` |
 | `worlds/<world>/sprites/<actor>-type.json` | `lionheart.actor` 1 | `actor.ActorTypeFile` | `data/actor.json` |
+| `hero/moves.json` | `lionheart.hero-moves` 1 | `hero.MovesFile` | `data/hero-moves.json` |
 | `difficulties/<difficulty>.json` | `lionheart.difficulty` 1 | `stage.DifficultyFile` | `data/difficulty.json` |
 | `stories/<story>/story.json` | `lionheart.story` 1 | `stage.StoryFile` | `data/story.json` |
 | `options.json` (user data) | `lionheart.options` 1 | `save.OptionsFile` | `OptionsFileTest` |

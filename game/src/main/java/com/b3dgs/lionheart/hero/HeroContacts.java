@@ -34,6 +34,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
+import com.b3dgs.lionheart.core.Slots;
 
 /**
  * The hero against the map and the objects, after the collision of the engine, at {@link #SLOT}: steps 13 to 15 and
@@ -44,7 +45,7 @@ import com.b3dgs.lionheart.core.Simulation;
 final class HeroContacts implements GameSystem, TileContactListener, SolidContactListener
 {
     /** Slot of the system: just after the collision of the engine, before the fight. */
-    public static final int SLOT = CollisionSystem.SLOT + 100;
+    public static final int SLOT = Slots.HERO_CONTACTS;
     /** First ground type of the 60 degree slopes (hero.md, "Speeds by ground type"). */
     static final int STEEP = 6;
     /** First ground type of the 45 degree slopes. */
