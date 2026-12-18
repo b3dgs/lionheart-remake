@@ -163,8 +163,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-build
-      # Resolves the plugins and dependencies of the game too, so that the Maven cache this job saves has them.
-      - run: mvn -B -ntp -q -DskipTests verify
+      # Resolves the plugins and dependencies of the game too, so that the Maven cache this job saves has them: the
+      # scanner of the profile sonar included, skipped here (the desktop job runs it), so that the analysis downloads
+      # nothing from Maven Central, which can refuse a download (429).
+      - run: mvn -B -ntp -q -DskipTests -Psonar -Dsonar.skip=true verify
         shell: bash
   desktop:
     # Short: Linux, JDK 21, headless tests. Long: every system and JDK, with the screen test on Linux. On Linux with
