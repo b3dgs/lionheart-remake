@@ -32,6 +32,9 @@ seconds, speeds and accelerations.
 | Point | State |
 |---|---|
 | How the hero swims | TO BE DEFINED by the owner. Pictures and state present, linked to no action |
+| Swimming pictures of the hero | None copied from `old`: its `hero/valdyn/Valdyn.png` and `.xml` have no swimming picture or animation (the only water variant is `raster/hero/valdyn`, the same poses as on land, drawn in the water). The sheets of `hero/` stop at the 125 pictures of the original, the cells after 124 are free. TO BE DEFINED by the owner: draw or choose the swimming pictures |
+| Durations of the poses of the hero | `hero/hero.json` plays each pose (run, climb, hang, ...) at 4 steps (0.08 s) a picture, a placeholder; the strokes have the exact steps of the original. TO BE DEFINED by the hero batch from the specs of the movements |
+| Body under the sword trail | The files of the original hold the body and its trail drawn together: where the trail covers the body, the body pixel is not recoverable and stays transparent in `hero/hero.png` (a hole only visible when the trail is not drawn, the stages marked with a star in `hero/strokes.json`). TO BE DEFINED: decode the body again without the trail if the hole is seen |
 | Music of Underworld | Written: `original/music/underworld.mus`, used by batch G25 |
 | Quality of the brush of the editor | Judged by the owner after batch G14 |
 | View of the options at start | The launchers size the frame with `Game.VIEW` before the options are read: `Options.view` is kept but not applied. TO BE DEFINED by G21 |

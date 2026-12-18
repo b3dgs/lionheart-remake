@@ -16,15 +16,25 @@
  */
 package com.b3dgs.lionheart.convert.picture;
 
+import java.io.IOException;
 import java.nio.file.Path;
 
 import com.b3dgs.lionheart.convert.Converter;
 import com.b3dgs.lionheart.convert.Output;
 
 /**
- * The converter {@value #NAME}: the pictures of the original to sprite sheets of the actors and the hero, the panel,
- * the fonts and the pictures of the loading. A skeleton that converts nothing yet, registered in the command line for
- * batch G03 to fill.
+ * The converter {@value #NAME}: the pictures of the original. It calls one class for each kind of picture, which
+ * writes its own folder of the resources:
+ * 
+ * <ul>
+ * <li>{@link HeroPictures}: {@code hero/}, the sheets of the hero, its strokes and trails;</li>
+ * <li>{@link PanelPictures}: {@code panel/}, the pictures of the panel and the other small graphics;</li>
+ * <li>{@link Fonts}: {@code panel/fonts/}, the fonts.</li>
+ * </ul>
+ * 
+ * <p>
+ * The sprites of the actors, the pictures of the loading and the parallax layers come with their own class here.
+ * </p>
  */
 public final class PictureConverter implements Converter
 {
@@ -46,8 +56,10 @@ public final class PictureConverter implements Converter
     }
 
     @Override
-    public void convert(Path original, Output output)
+    public void convert(Path original, Output output) throws IOException
     {
-        // Nothing converted yet: batch G03.
+        new HeroPictures().convert(original, output);
+        new PanelPictures().convert(original, output);
+        new Fonts().convert(original, output);
     }
 }

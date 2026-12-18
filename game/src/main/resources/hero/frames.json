@@ -1,0 +1,1996 @@
+{
+  "format": "lionheart.hero-frames",
+  "version": 1,
+  "cell": {
+    "width": 74,
+    "height": 138,
+    "pivotX": 37,
+    "pivotY": 73,
+    "heroToPivot": 18
+  },
+  "comment": "Pixels, y down. x and y are the offsets of the table of the original: the box of a picture is 16 x columns wide, its bottom is heroY + y, its left is heroX + 2 + x. They are already in the pixels of the cell; mirror is the shift to the right to apply to the mirrored picture to be where the original puts it looking left",
+  "frames": [
+    {
+      "picture": 1,
+      "file": "running",
+      "columns": 2,
+      "height": 59,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 2,
+      "file": "running",
+      "columns": 2,
+      "height": 59,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 3,
+      "file": "running",
+      "columns": 2,
+      "height": 59,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 4,
+      "file": "running",
+      "columns": 2,
+      "height": 59,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 5,
+      "file": "running",
+      "columns": 2,
+      "height": 59,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 6,
+      "file": "running",
+      "columns": 2,
+      "height": 59,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 7,
+      "file": "running",
+      "columns": 2,
+      "height": 59,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 8,
+      "file": "running",
+      "columns": 2,
+      "height": 59,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 9,
+      "file": "running",
+      "columns": 2,
+      "height": 59,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 10,
+      "file": "running",
+      "columns": 2,
+      "height": 59,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 11,
+      "file": "standing",
+      "columns": 2,
+      "height": 57,
+      "x": {
+        "left": -2,
+        "right": 2
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 12,
+      "file": "jumping",
+      "columns": 2,
+      "height": 55,
+      "x": {
+        "left": 4,
+        "right": -2
+      },
+      "y": 0,
+      "mirror": 2,
+      "trails": []
+    },
+    {
+      "picture": 13,
+      "file": "jumping",
+      "columns": 2,
+      "height": 51,
+      "x": {
+        "left": 1,
+        "right": 1
+      },
+      "y": -5,
+      "mirror": 2,
+      "trails": []
+    },
+    {
+      "picture": 14,
+      "file": "jumping",
+      "columns": 3,
+      "height": 56,
+      "x": {
+        "left": -7,
+        "right": -7
+      },
+      "y": -1,
+      "mirror": 2,
+      "trails": []
+    },
+    {
+      "picture": 15,
+      "file": "jumping",
+      "columns": 2,
+      "height": 51,
+      "x": {
+        "left": -1,
+        "right": 1
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 16,
+      "file": "sliding",
+      "columns": 3,
+      "height": 59,
+      "x": {
+        "left": -6,
+        "right": -12
+      },
+      "y": 1,
+      "mirror": -2,
+      "trails": []
+    },
+    {
+      "picture": 17,
+      "file": "sliding",
+      "columns": 3,
+      "height": 64,
+      "x": {
+        "left": -2,
+        "right": -17
+      },
+      "y": 6,
+      "mirror": -3,
+      "trails": []
+    },
+    {
+      "picture": 18,
+      "file": "sliding",
+      "columns": 3,
+      "height": 63,
+      "x": {
+        "left": -1,
+        "right": -18
+      },
+      "y": 6,
+      "mirror": -3,
+      "trails": []
+    },
+    {
+      "picture": 19,
+      "file": "wackeln",
+      "columns": 3,
+      "height": 55,
+      "x": {
+        "left": -8,
+        "right": -11
+      },
+      "y": 0,
+      "mirror": -3,
+      "trails": []
+    },
+    {
+      "picture": 20,
+      "file": "wackeln",
+      "columns": 2,
+      "height": 56,
+      "x": {
+        "left": 4,
+        "right": -7
+      },
+      "y": 0,
+      "mirror": -3,
+      "trails": []
+    },
+    {
+      "picture": 21,
+      "file": "wackeln",
+      "columns": 1,
+      "height": 56,
+      "x": {
+        "left": 8,
+        "right": 6
+      },
+      "y": 0,
+      "mirror": -2,
+      "trails": []
+    },
+    {
+      "picture": 22,
+      "file": "wackeln",
+      "columns": 3,
+      "height": 54,
+      "x": {
+        "left": -7,
+        "right": -11
+      },
+      "y": 0,
+      "mirror": -2,
+      "trails": []
+    },
+    {
+      "picture": 23,
+      "file": "handling",
+      "columns": 1,
+      "height": 63,
+      "x": {
+        "left": 7,
+        "right": 9
+      },
+      "y": 62,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 24,
+      "file": "handling",
+      "columns": 2,
+      "height": 62,
+      "x": {
+        "left": -1,
+        "right": 1
+      },
+      "y": 61,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 25,
+      "file": "handling",
+      "columns": 3,
+      "height": 57,
+      "x": {
+        "left": -13,
+        "right": -4
+      },
+      "y": 56,
+      "mirror": -1,
+      "trails": []
+    },
+    {
+      "picture": 26,
+      "file": "handling",
+      "columns": 2,
+      "height": 62,
+      "x": {
+        "left": -2,
+        "right": 0
+      },
+      "y": 61,
+      "mirror": -2,
+      "trails": []
+    },
+    {
+      "picture": 27,
+      "file": "handling",
+      "columns": 1,
+      "height": 64,
+      "x": {
+        "left": 4,
+        "right": 11
+      },
+      "y": 63,
+      "mirror": -1,
+      "trails": []
+    },
+    {
+      "picture": 28,
+      "file": "handling",
+      "columns": 2,
+      "height": 62,
+      "x": {
+        "left": -3,
+        "right": 4
+      },
+      "y": 61,
+      "mirror": 1,
+      "trails": []
+    },
+    {
+      "picture": 29,
+      "file": "handling",
+      "columns": 2,
+      "height": 59,
+      "x": {
+        "left": 0,
+        "right": 2
+      },
+      "y": 58,
+      "mirror": 2,
+      "trails": []
+    },
+    {
+      "picture": 30,
+      "file": "handling",
+      "columns": 3,
+      "height": 49,
+      "x": {
+        "left": -5,
+        "right": -7
+      },
+      "y": 48,
+      "mirror": 4,
+      "trails": []
+    },
+    {
+      "picture": 31,
+      "file": "handling",
+      "columns": 2,
+      "height": 60,
+      "x": {
+        "left": 1,
+        "right": 1
+      },
+      "y": 59,
+      "mirror": 2,
+      "trails": []
+    },
+    {
+      "picture": 32,
+      "file": "swinging",
+      "columns": 2,
+      "height": 49,
+      "x": {
+        "left": 9,
+        "right": -9
+      },
+      "y": 48,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 33,
+      "file": "swinging",
+      "columns": 2,
+      "height": 59,
+      "x": {
+        "left": 1,
+        "right": -1
+      },
+      "y": 58,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 34,
+      "file": "swinging",
+      "columns": 2,
+      "height": 61,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 60,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 35,
+      "file": "swinging",
+      "columns": 2,
+      "height": 63,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 62,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 36,
+      "file": "swinging",
+      "columns": 2,
+      "height": 62,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 61,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 37,
+      "file": "swinging",
+      "columns": 2,
+      "height": 57,
+      "x": {
+        "left": -5,
+        "right": 5
+      },
+      "y": 56,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 38,
+      "file": "swinging",
+      "columns": 2,
+      "height": 53,
+      "x": {
+        "left": -11,
+        "right": 11
+      },
+      "y": 52,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 39,
+      "file": "klettern",
+      "columns": 3,
+      "height": 65,
+      "x": {
+        "left": -7,
+        "right": -9
+      },
+      "y": 64,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 40,
+      "file": "klettern",
+      "columns": 2,
+      "height": 66,
+      "x": {
+        "left": 0,
+        "right": 1
+      },
+      "y": 65,
+      "mirror": 1,
+      "trails": []
+    },
+    {
+      "picture": 41,
+      "file": "klettern",
+      "columns": 2,
+      "height": 56,
+      "x": {
+        "left": 0,
+        "right": 2
+      },
+      "y": 53,
+      "mirror": 2,
+      "trails": []
+    },
+    {
+      "picture": 42,
+      "file": "klettern",
+      "columns": 3,
+      "height": 59,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 54,
+      "mirror": 16,
+      "trails": []
+    },
+    {
+      "picture": 43,
+      "file": "klettern",
+      "columns": 4,
+      "height": 49,
+      "x": {
+        "left": 0,
+        "right": -6
+      },
+      "y": 41,
+      "mirror": 26,
+      "trails": []
+    },
+    {
+      "picture": 44,
+      "file": "klettern",
+      "columns": 4,
+      "height": 45,
+      "x": {
+        "left": 0,
+        "right": -10
+      },
+      "y": 34,
+      "mirror": 22,
+      "trails": []
+    },
+    {
+      "picture": 45,
+      "file": "klettern",
+      "columns": 3,
+      "height": 44,
+      "x": {
+        "left": 0,
+        "right": -3
+      },
+      "y": 23,
+      "mirror": 13,
+      "trails": []
+    },
+    {
+      "picture": 46,
+      "file": "klettern",
+      "columns": 3,
+      "height": 30,
+      "x": {
+        "left": 0,
+        "right": -5
+      },
+      "y": 1,
+      "mirror": 11,
+      "trails": []
+    },
+    {
+      "picture": 47,
+      "file": "klettern",
+      "columns": 2,
+      "height": 34,
+      "x": {
+        "left": 0,
+        "right": 3
+      },
+      "y": 0,
+      "mirror": 3,
+      "trails": []
+    },
+    {
+      "picture": 48,
+      "file": "klettern",
+      "columns": 2,
+      "height": 41,
+      "x": {
+        "left": 0,
+        "right": -3
+      },
+      "y": 0,
+      "mirror": -3,
+      "trails": []
+    },
+    {
+      "picture": 49,
+      "file": "klettern",
+      "columns": 2,
+      "height": 47,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 50,
+      "file": "kneeling",
+      "columns": 2,
+      "height": 38,
+      "x": {
+        "left": -2,
+        "right": 2
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 51,
+      "file": "get_ready",
+      "columns": 2,
+      "height": 39,
+      "x": {
+        "left": 1,
+        "right": -1
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 52,
+      "file": "get_ready",
+      "columns": 2,
+      "height": 45,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 53,
+      "file": "get_ready",
+      "columns": 2,
+      "height": 57,
+      "x": {
+        "left": -2,
+        "right": 2
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 54,
+      "file": "get_ready",
+      "columns": 2,
+      "height": 64,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 55,
+      "file": "attack_vorne",
+      "columns": 2,
+      "height": 64,
+      "x": {
+        "left": -1,
+        "right": 1
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 56,
+      "file": "attack_vorne",
+      "columns": 3,
+      "height": 57,
+      "x": {
+        "left": -3,
+        "right": -13
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": 26,
+            "right": 6
+          },
+          "y": -4,
+          "height": 14
+        }
+      ]
+    },
+    {
+      "picture": 57,
+      "file": "attack_vorne",
+      "columns": 3,
+      "height": 56,
+      "x": {
+        "left": -5,
+        "right": -11
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": 36,
+            "right": -3
+          },
+          "y": 5,
+          "height": 27
+        }
+      ]
+    },
+    {
+      "picture": 58,
+      "file": "attack_vorne",
+      "columns": 2,
+      "height": 56,
+      "x": {
+        "left": -3,
+        "right": 3
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": 32,
+            "right": -16
+          },
+          "y": 26,
+          "height": 10
+        },
+        {
+          "x": {
+            "left": 16,
+            "right": 0
+          },
+          "y": 27,
+          "height": 10
+        }
+      ]
+    },
+    {
+      "picture": 59,
+      "file": "attack_vorne",
+      "columns": 3,
+      "height": 55,
+      "x": {
+        "left": -18,
+        "right": 2
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": 17,
+            "right": 15
+          },
+          "y": 23,
+          "height": 12
+        },
+        {
+          "x": {
+            "left": 1,
+            "right": 31
+          },
+          "y": 24,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "picture": 60,
+      "file": "attack_oben",
+      "columns": 2,
+      "height": 56,
+      "x": {
+        "left": 1,
+        "right": -1
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 61,
+      "file": "attack_oben",
+      "columns": 2,
+      "height": 71,
+      "x": {
+        "left": -2,
+        "right": 2
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": 8,
+            "right": 8
+          },
+          "y": 1,
+          "height": 16
+        },
+        {
+          "x": {
+            "left": 24,
+            "right": -8
+          },
+          "y": 2,
+          "height": 26
+        }
+      ]
+    },
+    {
+      "picture": 62,
+      "file": "attack_oben",
+      "columns": 3,
+      "height": 59,
+      "x": {
+        "left": -16,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": 3,
+            "right": 28
+          },
+          "y": -10,
+          "height": 19
+        }
+      ]
+    },
+    {
+      "picture": 63,
+      "file": "rundumschlag",
+      "columns": 2,
+      "height": 57,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 64,
+      "file": "rundumschlag",
+      "columns": 2,
+      "height": 49,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": -9,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 65,
+      "file": "rundumschlag",
+      "columns": 2,
+      "height": 44,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": -15,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 66,
+      "file": "rundumschlag",
+      "columns": 2,
+      "height": 44,
+      "x": {
+        "left": -2,
+        "right": 2
+      },
+      "y": -16,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": -5,
+            "right": 21
+          },
+          "y": 1,
+          "height": 11
+        }
+      ]
+    },
+    {
+      "picture": 67,
+      "file": "rundumschlag",
+      "columns": 2,
+      "height": 45,
+      "x": {
+        "left": 1,
+        "right": -1
+      },
+      "y": -17,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": -6,
+            "right": 20
+          },
+          "y": 2,
+          "height": 13
+        }
+      ]
+    },
+    {
+      "picture": 68,
+      "file": "rundumschlag",
+      "columns": 2,
+      "height": 43,
+      "x": {
+        "left": 1,
+        "right": -2
+      },
+      "y": -17,
+      "mirror": -1,
+      "trails": [
+        {
+          "x": {
+            "left": -4,
+            "right": 20
+          },
+          "y": 0,
+          "height": 9
+        }
+      ]
+    },
+    {
+      "picture": 69,
+      "file": "rundumschlag",
+      "columns": 2,
+      "height": 44,
+      "x": {
+        "left": 4,
+        "right": -6
+      },
+      "y": -15,
+      "mirror": -2,
+      "trails": [
+        {
+          "x": {
+            "left": 15,
+            "right": 1
+          },
+          "y": 1,
+          "height": 7
+        }
+      ]
+    },
+    {
+      "picture": 70,
+      "file": "rundumschlag",
+      "columns": 3,
+      "height": 48,
+      "x": {
+        "left": 0,
+        "right": -17
+      },
+      "y": -10,
+      "mirror": -1,
+      "trails": [
+        {
+          "x": {
+            "left": 28,
+            "right": 4
+          },
+          "y": 0,
+          "height": 10
+        },
+        {
+          "x": {
+            "left": 12,
+            "right": 20
+          },
+          "y": 1,
+          "height": 10
+        }
+      ]
+    },
+    {
+      "picture": 71,
+      "file": "rundumschlag",
+      "columns": 3,
+      "height": 55,
+      "x": {
+        "left": 3,
+        "right": -21
+      },
+      "y": -1,
+      "mirror": -2,
+      "trails": [
+        {
+          "x": {
+            "left": 31,
+            "right": 0
+          },
+          "y": -2,
+          "height": 16
+        },
+        {
+          "x": {
+            "left": 15,
+            "right": 16
+          },
+          "y": -1,
+          "height": 5
+        }
+      ]
+    },
+    {
+      "picture": 72,
+      "file": "rundumschlag",
+      "columns": 3,
+      "height": 65,
+      "x": {
+        "left": -4,
+        "right": -14
+      },
+      "y": 0,
+      "mirror": -2,
+      "trails": [
+        {
+          "x": {
+            "left": 39,
+            "right": -6
+          },
+          "y": 10,
+          "height": 19
+        }
+      ]
+    },
+    {
+      "picture": 76,
+      "file": "attack_jump",
+      "columns": 2,
+      "height": 55,
+      "x": {
+        "left": 3,
+        "right": -2
+      },
+      "y": 0,
+      "mirror": 1,
+      "trails": []
+    },
+    {
+      "picture": 77,
+      "file": "attack_jump",
+      "columns": 3,
+      "height": 54,
+      "x": {
+        "left": -1,
+        "right": -14
+      },
+      "y": -1,
+      "mirror": 1,
+      "trails": [
+        {
+          "x": {
+            "left": 26,
+            "right": 6
+          },
+          "y": 12,
+          "height": 13
+        }
+      ]
+    },
+    {
+      "picture": 78,
+      "file": "attack_jump",
+      "columns": 2,
+      "height": 63,
+      "x": {
+        "left": 3,
+        "right": -2
+      },
+      "y": 0,
+      "mirror": 1,
+      "trails": [
+        {
+          "x": {
+            "left": 22,
+            "right": -6
+          },
+          "y": 0,
+          "height": 27
+        }
+      ]
+    },
+    {
+      "picture": 79,
+      "file": "attack_jump",
+      "columns": 1,
+      "height": 74,
+      "x": {
+        "left": 7,
+        "right": 9
+      },
+      "y": 1,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": 16,
+            "right": -16
+          },
+          "y": 1,
+          "height": 20
+        },
+        {
+          "x": {
+            "left": 0,
+            "right": 0
+          },
+          "y": 1,
+          "height": 20
+        }
+      ]
+    },
+    {
+      "picture": 80,
+      "file": "attack_jump",
+      "columns": 3,
+      "height": 57,
+      "x": {
+        "left": -18,
+        "right": 3
+      },
+      "y": 1,
+      "mirror": 1,
+      "trails": [
+        {
+          "x": {
+            "left": 20,
+            "right": 12
+          },
+          "y": -16,
+          "height": 10
+        },
+        {
+          "x": {
+            "left": 4,
+            "right": 28
+          },
+          "y": -14,
+          "height": 27
+        }
+      ]
+    },
+    {
+      "picture": 81,
+      "file": "attack_jump",
+      "columns": 2,
+      "height": 56,
+      "x": {
+        "left": -8,
+        "right": 9
+      },
+      "y": 1,
+      "mirror": 1,
+      "trails": [
+        {
+          "x": {
+            "left": -7,
+            "right": 23
+          },
+          "y": -6,
+          "height": 47
+        }
+      ]
+    },
+    {
+      "picture": 82,
+      "file": "beinfeger",
+      "columns": 2,
+      "height": 42,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 83,
+      "file": "beinfeger",
+      "columns": 2,
+      "height": 41,
+      "x": {
+        "left": 1,
+        "right": -1
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 84,
+      "file": "beinfeger",
+      "columns": 3,
+      "height": 40,
+      "x": {
+        "left": -6,
+        "right": -10
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 85,
+      "file": "beinfeger",
+      "columns": 3,
+      "height": 38,
+      "x": {
+        "left": -7,
+        "right": -10
+      },
+      "y": 0,
+      "mirror": -1,
+      "trails": []
+    },
+    {
+      "picture": 86,
+      "file": "beinfeger",
+      "columns": 3,
+      "height": 37,
+      "x": {
+        "left": -16,
+        "right": -2
+      },
+      "y": 0,
+      "mirror": -2,
+      "trails": []
+    },
+    {
+      "picture": 87,
+      "file": "attack_jump",
+      "columns": 3,
+      "height": 50,
+      "x": {
+        "left": -12,
+        "right": -1
+      },
+      "y": -5,
+      "mirror": 3,
+      "trails": []
+    },
+    {
+      "picture": 88,
+      "file": "attack_hangen",
+      "columns": 3,
+      "height": 61,
+      "x": {
+        "left": 2,
+        "right": -18
+      },
+      "y": 60,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 89,
+      "file": "attack_hangen",
+      "columns": 2,
+      "height": 59,
+      "x": {
+        "left": 4,
+        "right": -4
+      },
+      "y": 58,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": 21,
+            "right": -5
+          },
+          "y": 1,
+          "height": 27
+        }
+      ]
+    },
+    {
+      "picture": 90,
+      "file": "attack_hangen",
+      "columns": 2,
+      "height": 69,
+      "x": {
+        "left": 3,
+        "right": -3
+      },
+      "y": 60,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": 23,
+            "right": -6
+          },
+          "y": 1,
+          "height": 20
+        },
+        {
+          "x": {
+            "left": 7,
+            "right": 10
+          },
+          "y": 1,
+          "height": 20
+        }
+      ]
+    },
+    {
+      "picture": 91,
+      "file": "attack_hangen",
+      "columns": 3,
+      "height": 62,
+      "x": {
+        "left": -15,
+        "right": -1
+      },
+      "y": 61,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": 20,
+            "right": 12
+          },
+          "y": -10,
+          "height": 10
+        },
+        {
+          "x": {
+            "left": 4,
+            "right": 28
+          },
+          "y": -8,
+          "height": 27
+        }
+      ]
+    },
+    {
+      "picture": 92,
+      "file": "attack_hangen",
+      "columns": 2,
+      "height": 63,
+      "x": {
+        "left": -7,
+        "right": 7
+      },
+      "y": 62,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": -6,
+            "right": 22
+          },
+          "y": 1,
+          "height": 47
+        }
+      ]
+    },
+    {
+      "picture": 93,
+      "file": "attack_edge",
+      "columns": 2,
+      "height": 65,
+      "x": {
+        "left": 2,
+        "right": -2
+      },
+      "y": 64,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 94,
+      "file": "attack_edge",
+      "columns": 3,
+      "height": 65,
+      "x": {
+        "left": -9,
+        "right": -7
+      },
+      "y": 64,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 95,
+      "file": "attack_edge",
+      "columns": 3,
+      "height": 64,
+      "x": {
+        "left": -12,
+        "right": -4
+      },
+      "y": 63,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": 7,
+            "right": 25
+          },
+          "y": 5,
+          "height": 15
+        }
+      ]
+    },
+    {
+      "picture": 96,
+      "file": "attack_edge",
+      "columns": 3,
+      "height": 62,
+      "x": {
+        "left": -13,
+        "right": -3
+      },
+      "y": 61,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": -2,
+            "right": 35
+          },
+          "y": 7,
+          "height": 24
+        }
+      ]
+    },
+    {
+      "picture": 97,
+      "file": "attack_edge",
+      "columns": 3,
+      "height": 61,
+      "x": {
+        "left": -12,
+        "right": -4
+      },
+      "y": 60,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": -6,
+            "right": 38
+          },
+          "y": 13,
+          "height": 37
+        }
+      ]
+    },
+    {
+      "picture": 98,
+      "file": "attack_slide",
+      "columns": 2,
+      "height": 63,
+      "x": {
+        "left": 7,
+        "right": -10
+      },
+      "y": 6,
+      "mirror": -3,
+      "trails": []
+    },
+    {
+      "picture": 99,
+      "file": "attack_slide",
+      "columns": 2,
+      "height": 71,
+      "x": {
+        "left": 7,
+        "right": -10
+      },
+      "y": 6,
+      "mirror": -3,
+      "trails": [
+        {
+          "x": {
+            "left": 14,
+            "right": 3
+          },
+          "y": 0,
+          "height": 14
+        }
+      ]
+    },
+    {
+      "picture": 100,
+      "file": "attack_slide",
+      "columns": 3,
+      "height": 79,
+      "x": {
+        "left": -4,
+        "right": -15
+      },
+      "y": 6,
+      "mirror": -3,
+      "trails": [
+        {
+          "x": {
+            "left": 26,
+            "right": 6
+          },
+          "y": 1,
+          "height": 15
+        },
+        {
+          "x": {
+            "left": 10,
+            "right": 22
+          },
+          "y": 1,
+          "height": 15
+        }
+      ]
+    },
+    {
+      "picture": 101,
+      "file": "attack_slide",
+      "columns": 3,
+      "height": 62,
+      "x": {
+        "left": -9,
+        "right": -10
+      },
+      "y": 5,
+      "mirror": -3,
+      "trails": [
+        {
+          "x": {
+            "left": -2,
+            "right": 34
+          },
+          "y": -11,
+          "height": 30
+        }
+      ]
+    },
+    {
+      "picture": 102,
+      "file": "attack_slide",
+      "columns": 3,
+      "height": 61,
+      "x": {
+        "left": -9,
+        "right": -10
+      },
+      "y": 4,
+      "mirror": -3,
+      "trails": [
+        {
+          "x": {
+            "left": -6,
+            "right": 39
+          },
+          "y": 4,
+          "height": 40
+        }
+      ]
+    },
+    {
+      "picture": 103,
+      "file": "die",
+      "columns": 2,
+      "height": 56,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 104,
+      "file": "die",
+      "columns": 2,
+      "height": 56,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 105,
+      "file": "die",
+      "columns": 2,
+      "height": 56,
+      "x": {
+        "left": 5,
+        "right": -5
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 106,
+      "file": "die",
+      "columns": 2,
+      "height": 56,
+      "x": {
+        "left": 5,
+        "right": -5
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 107,
+      "file": "die",
+      "columns": 2,
+      "height": 56,
+      "x": {
+        "left": 5,
+        "right": -5
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": []
+    },
+    {
+      "picture": 108,
+      "file": "happy",
+      "columns": 2,
+      "height": 63,
+      "x": {
+        "left": 0,
+        "right": 3
+      },
+      "y": 0,
+      "mirror": 3,
+      "trails": []
+    },
+    {
+      "picture": 109,
+      "file": "hero_riding",
+      "columns": 2,
+      "height": 37,
+      "x": {
+        "left": 0,
+        "right": 3
+      },
+      "y": -10,
+      "mirror": 3,
+      "trails": []
+    },
+    {
+      "picture": 110,
+      "file": "hero_riding",
+      "columns": 2,
+      "height": 37,
+      "x": {
+        "left": 0,
+        "right": 3
+      },
+      "y": -10,
+      "mirror": 3,
+      "trails": []
+    },
+    {
+      "picture": 111,
+      "file": "hero_riding",
+      "columns": 2,
+      "height": 37,
+      "x": {
+        "left": 0,
+        "right": 3
+      },
+      "y": -10,
+      "mirror": 3,
+      "trails": []
+    },
+    {
+      "picture": 112,
+      "file": "hero_riding",
+      "columns": 2,
+      "height": 37,
+      "x": {
+        "left": 0,
+        "right": 3
+      },
+      "y": -10,
+      "mirror": 3,
+      "trails": []
+    },
+    {
+      "picture": 113,
+      "file": "hero_riding",
+      "columns": 2,
+      "height": 52,
+      "x": {
+        "left": -7,
+        "right": -4
+      },
+      "y": -10,
+      "mirror": -11,
+      "trails": []
+    },
+    {
+      "picture": 114,
+      "file": "hero_riding",
+      "columns": 2,
+      "height": 52,
+      "x": {
+        "left": -7,
+        "right": -4
+      },
+      "y": -10,
+      "mirror": -11,
+      "trails": []
+    },
+    {
+      "picture": 115,
+      "file": "hero_riding",
+      "columns": 2,
+      "height": 52,
+      "x": {
+        "left": -7,
+        "right": -4
+      },
+      "y": -10,
+      "mirror": -11,
+      "trails": [
+        {
+          "x": {
+            "left": 0,
+            "right": -7
+          },
+          "y": 0,
+          "height": 17
+        },
+        {
+          "x": {
+            "left": 0,
+            "right": 9
+          },
+          "y": 0,
+          "height": 17
+        }
+      ]
+    },
+    {
+      "picture": 116,
+      "file": "hero_riding",
+      "columns": 2,
+      "height": 52,
+      "x": {
+        "left": 0,
+        "right": 3
+      },
+      "y": -10,
+      "mirror": 3,
+      "trails": [
+        {
+          "x": {
+            "left": 0,
+            "right": -1
+          },
+          "y": 1,
+          "height": 13
+        },
+        {
+          "x": {
+            "left": 0,
+            "right": 15
+          },
+          "y": 1,
+          "height": 13
+        }
+      ]
+    },
+    {
+      "picture": 117,
+      "file": "hero_flying",
+      "columns": 2,
+      "height": 43,
+      "x": {
+        "left": 0,
+        "right": 3
+      },
+      "y": 0,
+      "mirror": 3,
+      "trails": []
+    },
+    {
+      "picture": 118,
+      "file": "hero_flying",
+      "columns": 2,
+      "height": 43,
+      "x": {
+        "left": 0,
+        "right": 3
+      },
+      "y": 0,
+      "mirror": 3,
+      "trails": []
+    },
+    {
+      "picture": 119,
+      "file": "hero_flying",
+      "columns": 2,
+      "height": 43,
+      "x": {
+        "left": 0,
+        "right": 3
+      },
+      "y": 0,
+      "mirror": 3,
+      "trails": []
+    },
+    {
+      "picture": 120,
+      "file": "hero_flying",
+      "columns": 2,
+      "height": 43,
+      "x": {
+        "left": 0,
+        "right": 3
+      },
+      "y": 0,
+      "mirror": 3,
+      "trails": []
+    },
+    {
+      "picture": 121,
+      "file": "fly_attack",
+      "columns": 2,
+      "height": 62,
+      "x": {
+        "left": 0,
+        "right": -6
+      },
+      "y": 0,
+      "mirror": -6,
+      "trails": []
+    },
+    {
+      "picture": 122,
+      "file": "fly_attack",
+      "columns": 2,
+      "height": 62,
+      "x": {
+        "left": 0,
+        "right": -6
+      },
+      "y": 0,
+      "mirror": -6,
+      "trails": []
+    },
+    {
+      "picture": 123,
+      "file": "fly_attack",
+      "columns": 2,
+      "height": 62,
+      "x": {
+        "left": 0,
+        "right": -6
+      },
+      "y": 0,
+      "mirror": -6,
+      "trails": [
+        {
+          "x": {
+            "left": 0,
+            "right": -7
+          },
+          "y": 0,
+          "height": 17
+        },
+        {
+          "x": {
+            "left": 0,
+            "right": 9
+          },
+          "y": 0,
+          "height": 17
+        }
+      ]
+    },
+    {
+      "picture": 124,
+      "file": "fly_attack",
+      "columns": 2,
+      "height": 62,
+      "x": {
+        "left": 0,
+        "right": 0
+      },
+      "y": 0,
+      "mirror": 0,
+      "trails": [
+        {
+          "x": {
+            "left": 0,
+            "right": -1
+          },
+          "y": 1,
+          "height": 13
+        },
+        {
+          "x": {
+            "left": 0,
+            "right": 15
+          },
+          "y": 1,
+          "height": 13
+        }
+      ]
+    }
+  ]
+}
