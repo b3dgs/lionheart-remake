@@ -41,7 +41,7 @@ import com.b3dgs.lionengine.JsonValue;
 public record ThemeLayers(ThemeHorizon horizon, int counter, List<ThemeLayer> list)
 {
     /** Member of the horizon. */
-    private static final String HORIZON = "horizon";
+    private static final String MEMBER_HORIZON = "horizon";
     /** Member of the camera. */
     private static final String CAMERA = "camera";
 
@@ -55,7 +55,7 @@ public record ThemeLayers(ThemeHorizon horizon, int counter, List<ThemeLayer> li
     public static ThemeLayers read(JsonValue layers)
     {
         final JsonObject object = ThemeJson.object(layers);
-        final ThemeHorizon horizon = object.has(HORIZON) ? ThemeHorizon.read(object.get(HORIZON)) : null;
+        final ThemeHorizon horizon = object.has(MEMBER_HORIZON) ? ThemeHorizon.read(object.get(MEMBER_HORIZON)) : null;
         final int counter;
         if (object.has(CAMERA))
         {

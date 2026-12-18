@@ -68,7 +68,7 @@ public final class Debris implements ActorBehaviour
         actor.getAnimation().start(Chunks.STAR);
         life = actors.getRandom().nextInt(LIFE_RANGE) + LIFE_MIN;
         speedX = actor.getRecord().getParam(1) != 0 ? -SPEED_X : SPEED_X;
-        speedY = Scale.toMeters(actors.getRandom().nextInt(RISE_RANGE) + RISE_LOWEST);
+        speedY = Scale.toMeters((double) actors.getRandom().nextInt(RISE_RANGE) + RISE_LOWEST);
     }
 
     @Override

@@ -221,7 +221,7 @@ final class WalkerTest
         final Actor actor = play.getActors().get(id);
         assertTrue(actor.strike(1, Actor.RIGHT));
         final double y = transformable.getY();
-        play.step(BlockCrawler.FROZEN);
+        play.step(BlockCrawler.FROZEN_STEPS);
         assertEquals(y, transformable.getY(), EPSILON);
         play.step(4);
         assertEquals(0, crawler.getCurrent(), "a last turn, then back to its record");

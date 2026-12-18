@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.view;
 
+import java.util.Arrays;
+
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.tilemap.TileMap;
@@ -37,8 +39,8 @@ import com.b3dgs.lionheart.theme.ThemeParts;
  * @param parts The theme of the stage.
  * @param folder The folder of the theme, ending with a slash: the pictures of its layers are there.
  * @param map The tiles of the stage.
- * @param tileRegisters The {@value com.b3dgs.lionheart.theme.ThemeColor#REGISTERS} colour registers the tileset was
- *            drawn with, {@code 0xRRGGBB}.
+ * @param tileRegisters The {@value com.b3dgs.lionheart.theme.ThemeColor#REGISTER_COUNT} colour registers the tileset
+ *            was drawn with, {@code 0xRRGGBB}.
  * @param heroLine The first line of the hero in the picture of the original, {@value Copper#HERO_LINE} by default.
  */
 public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] tileRegisters, int heroLine)
@@ -54,7 +56,7 @@ public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] t
      * 
      * @param resources The resources of the game.
      * @param tileset The key of the tileset file, {@code worlds/<world>/tilesets/<name>.json}.
-     * @return The {@value com.b3dgs.lionheart.theme.ThemeColor#REGISTERS} registers, {@code 0xRRGGBB}.
+     * @return The {@value com.b3dgs.lionheart.theme.ThemeColor#REGISTER_COUNT} registers, {@code 0xRRGGBB}.
      * @throws IllegalArgumentException If the key is not in a folder {@code tilesets}.
      * @throws com.b3dgs.lionengine.resources.ResourceException If the theme cannot be read.
      * @throws com.b3dgs.lionengine.DefinitionException If the theme is refused.
@@ -70,5 +72,41 @@ public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] t
         final String name = path.substring(folder + TILESETS.length());
         final ResourceKey theme = new ResourceKey(path.substring(0, folder) + THEMES + name);
         return ThemeParts.palette(ThemeFile.load(resources, theme).tints());
+    }
+
+    @Override
+    public boolean equals(Object object)
+    {
+        return object instanceof PictureSetup other && Arrays.deepEquals(components(), other.components());
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return Arrays.deepHashCode(components());
+    }
+
+    @Override
+    public String toString()
+    {
+        return "PictureSetup[parts=" + parts + ", folder=" + folder + ", map=" + map + ", tileRegisters="
+               + Arrays.toString(tileRegisters) + ", heroLine=" + heroLine + "]";
+    }
+
+    /**
+     * Get the components, compared and hashed with the content of their arrays.
+     * 
+     * @return The components.
+     */
+    private Object[] components()
+    {
+        return new Object[]
+        {
+            parts,
+            folder,
+            map,
+            tileRegisters,
+            Integer.valueOf(heroLine)
+        };
     }
 }

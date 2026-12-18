@@ -77,7 +77,7 @@ public final class StagePicture implements AutoCloseable
     /** Layer of the foreground of the ride, in front of everything. */
     public static final int LAYER_FOREGROUND = 7;
     /** Key of the pictures of the waves. */
-    public static final ResourceKey WAVES = new ResourceKey("panel/waves.png");
+    public static final ResourceKey WAVES_FILE = new ResourceKey("panel/waves.png");
     /** Width of a picture of the waves: their period on the map (camera-display.md, "What is drawn"). */
     public static final int WAVE_WIDTH = 32;
     /** Height of a picture of the waves (copper.md, "Water", "Surface"). */
@@ -308,7 +308,7 @@ public final class StagePicture implements AutoCloseable
      */
     private Paletted createWaves(ImageCache cache, int frameHeight)
     {
-        final IndexedPicture picture = load(cache, WAVES, WAVE_SOURCES, ThemeWater.SURFACE_COLORS);
+        final IndexedPicture picture = load(cache, WAVES_FILE, WAVE_SOURCES, ThemeWater.SURFACE_COLORS);
         final int[] surface = new int[frameHeight * ThemeWater.SURFACE_COLORS];
         for (int i = 0; i < surface.length; i++)
         {
@@ -423,17 +423,14 @@ public final class StagePicture implements AutoCloseable
         final byte[] slots = new byte[pixels.length];
         for (int i = 0; i < pixels.length; i++)
         {
-            final int rgb = pixels[i] & RGB;
-            int slot = 0;
+            final int slot;
             if (pixels[i] >>> ALPHA != 0)
             {
-                for (int j = 0; j < colors.length && slot == 0; j++)
-                {
-                    if (colors[j] == rgb)
-                    {
-                        slot = j + 1;
-                    }
-                }
+                slot = slotOf(colors, pixels[i] & RGB);
+            }
+            else
+            {
+                slot = 0;
             }
             if (slot == 0)
             {
@@ -442,6 +439,25 @@ public final class StagePicture implements AutoCloseable
             slots[i] = (byte) slot;
         }
         return slots;
+    }
+
+    /**
+     * Get the slot of a colour: its first index in the colours plus one.
+     * 
+     * @param colors The colours, {@code 0xRRGGBB}.
+     * @param rgb The colour, {@code 0xRRGGBB}.
+     * @return The slot, 0 when the colour is not in the colours.
+     */
+    private static int slotOf(int[] colors, int rgb)
+    {
+        for (int i = 0; i < colors.length; i++)
+        {
+            if (colors[i] == rgb)
+            {
+                return i + 1;
+            }
+        }
+        return 0;
     }
 
     /**
@@ -549,8 +565,9 @@ public final class StagePicture implements AutoCloseable
             }
         }
         textures.update(light.palette());
+        final int x = source.x() + copper.getShiftX();
         commands.add(picture.texture(), 0, 0, picture.width(), picture.height())
-                .position(source.x() + copper.getShiftX(), line)
+                .position(x, line)
                 .layer(LAYER_LIGHT)
                 .raster(picture.indexMap(), light.palette());
     }
@@ -580,9 +597,10 @@ public final class StagePicture implements AutoCloseable
             {
                 if (last > first)
                 {
+                    final int lines = last - first;
                     commands.add(plainTextures[i], 0, 0, 1, 1)
                             .position(0, first)
-                            .scale(view.getWidth(), last - first)
+                            .scale(view.getWidth(), lines)
                             .layer(depth);
                 }
             }
@@ -800,12 +818,14 @@ public final class StagePicture implements AutoCloseable
                 final int tile = map.get(column, ty);
                 if (tile != TileMap.EMPTY)
                 {
+                    final int x = column * size - left;
+                    final int y = row * size - top;
                     commands.add(tiles.texture(),
                                  sheet.getCellX(tile),
                                  sheet.getCellY(tile),
                                  size,
                                  size)
-                            .position(column * size - left, row * size - top)
+                            .position(x, y)
                             .layer(LAYER_TILES)
                             .raster(tiles.indexMap(), foregroundPalette);
                 }
@@ -928,6 +948,37 @@ public final class StagePicture implements AutoCloseable
      */
     private record Paletted(IndexedPicture picture, int palette, int[] table)
     {
-        // Data only
+        @Override
+        public boolean equals(Object object)
+        {
+            return object instanceof Paletted other && Arrays.deepEquals(components(), other.components());
+        }
+
+        @Override
+        public int hashCode()
+        {
+            return Arrays.deepHashCode(components());
+        }
+
+        @Override
+        public String toString()
+        {
+            return "Paletted[picture=" + picture + ", palette=" + palette + ", table=" + Arrays.toString(table) + "]";
+        }
+
+        /**
+         * Get the components, compared and hashed with the content of their arrays.
+         * 
+         * @return The components.
+         */
+        private Object[] components()
+        {
+            return new Object[]
+            {
+                picture,
+                Integer.valueOf(palette),
+                table
+            };
+        }
     }
 }

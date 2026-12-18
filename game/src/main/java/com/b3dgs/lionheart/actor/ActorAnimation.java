@@ -45,7 +45,7 @@ public final class ActorAnimation
     /** Code of an advance: the part looped. */
     public static final int LOOPED = 1;
     /** Separator of the name of a part and its number. */
-    private static final String PART = "-";
+    private static final String PART_SEPARATOR = "-";
     /** Suffix of the animation that follows a part played once and then looped. */
     private static final String LOOP = "-loop";
     /** Frame of no animation. */
@@ -91,7 +91,7 @@ public final class ActorAnimation
         {
             return chunk;
         }
-        return chunk + PART + (part + 1);
+        return chunk + PART_SEPARATOR + (part + 1);
     }
 
     /**

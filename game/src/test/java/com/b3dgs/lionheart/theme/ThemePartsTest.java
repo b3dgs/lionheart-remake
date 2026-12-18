@@ -72,7 +72,7 @@ final class ThemePartsTest
         assertEquals(2, foreground.first(421));
         assertEquals(3, foreground.first(435));
 
-        final int[] registers = new int[ThemeColor.REGISTERS];
+        final int[] registers = new int[ThemeColor.REGISTER_COUNT];
         foreground.applyBefore(434, registers);
         assertEquals(0xCCCCCC, registers[1]);
         assertEquals(0x667722, registers[2]);
@@ -88,7 +88,7 @@ final class ThemePartsTest
     {
         final int[] palette = ThemeExample.load().palette();
 
-        assertEquals(ThemeColor.REGISTERS, palette.length);
+        assertEquals(ThemeColor.REGISTER_COUNT, palette.length);
         assertEquals(0xFFFFFF, palette[1]);
         assertEquals(0x777777, palette[ThemeColor.COLORS + 1]);
         assertEquals(0, palette[16]);
@@ -187,13 +187,13 @@ final class ThemePartsTest
     {
         final ThemeParts parts = ThemeExample.change("\"divisor\": 2,\n    \"interlace\": true,", "");
 
-        assertEquals(ThemeSky.DIVISOR, parts.sky().divisor());
+        assertEquals(ThemeSky.DEFAULT_DIVISOR, parts.sky().divisor());
         assertFalse(parts.sky().interlace());
         final ThemeWater water = ThemeExample.change("\"steps\": 8, \"wobble\": true, \"cover\": true, \"margin\": 20",
                                                      "\"cover\": false")
                                              .water();
-        assertEquals(ThemeWater.STEPS, water.steps());
-        assertEquals(ThemeWater.MARGIN, water.margin());
+        assertEquals(ThemeWater.DEFAULT_STEPS, water.steps());
+        assertEquals(ThemeWater.DEFAULT_MARGIN, water.margin());
         assertFalse(water.wobble());
     }
 

@@ -51,7 +51,7 @@ final class ThemeColorTest
             0x000000, 0xEEEEEE
         });
 
-        assertEquals(ThemeColor.REGISTERS, registers.length);
+        assertEquals(ThemeColor.REGISTER_COUNT, registers.length);
         assertEquals(0xEEEEEE, registers[1]);
         assertEquals(0x777777, registers[ThemeColor.COLORS + 1]);
         assertEquals(0, registers[2]);

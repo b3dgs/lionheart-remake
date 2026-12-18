@@ -141,7 +141,7 @@ final class WaterLevelTest
         {
             water.step();
         }
-        assertEquals(rest - 10 * 50 * WaterLevel.CLIMB, water.getRestLine());
+        assertEquals(rest - 10 * 50 * WaterLevel.CLIMB_BY_SPEED, water.getRestLine());
 
         water.start();
         assertEquals(rest, water.getRestLine());

@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.theme;
 
+import java.util.Arrays;
+
 import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonValue;
@@ -43,13 +45,13 @@ import com.b3dgs.lionengine.JsonValue;
 public record ThemeSky(int[] lines, int[] first, int[] second, int[] mean, int divisor, boolean interlace)
 {
     /** Default part of the camera that moves the sky with one playfield (copper.md, "Colours"). */
-    public static final int DIVISOR = 4;
+    public static final int DEFAULT_DIVISOR = 4;
     /** Member of the second colour. */
-    private static final String SECOND = "second";
+    private static final String MEMBER_SECOND = "second";
     /** Member of the mean colour. */
-    private static final String MEAN = "mean";
+    private static final String MEMBER_MEAN = "mean";
     /** Member of the divisor. */
-    private static final String DIVISOR_NAME = "divisor";
+    private static final String MEMBER_DIVISOR = "divisor";
 
     /**
      * Read the sky of a theme file.
@@ -79,13 +81,13 @@ public record ThemeSky(int[] lines, int[] first, int[] second, int[] mean, int d
                 throw ThemeJson.refuse(stop, "The lines of the stops must increase");
             }
             first[i] = ThemeJson.color(stop, "first");
-            second[i] = stop.has(SECOND) ? ThemeJson.color(stop, SECOND) : first[i];
-            mean[i] = stop.has(MEAN) ? ThemeJson.color(stop, MEAN) : first[i];
+            second[i] = stop.has(MEMBER_SECOND) ? ThemeJson.color(stop, MEMBER_SECOND) : first[i];
+            mean[i] = stop.has(MEMBER_MEAN) ? ThemeJson.color(stop, MEMBER_MEAN) : first[i];
         }
-        final int divisor = ThemeJson.integer(object, DIVISOR_NAME, DIVISOR);
+        final int divisor = ThemeJson.integer(object, MEMBER_DIVISOR, DEFAULT_DIVISOR);
         if (divisor < 1)
         {
-            throw ThemeJson.refuse(object.get(DIVISOR_NAME), "The divisor must be positive");
+            throw ThemeJson.refuse(object.get(MEMBER_DIVISOR), "The divisor must be positive");
         }
         return new ThemeSky(lines, first, second, mean, divisor, ThemeJson.flag(object, "interlace"));
     }
@@ -130,6 +132,44 @@ public record ThemeSky(int[] lines, int[] first, int[] second, int[] mean, int d
             case FIRST -> first[stop];
             case SECOND -> second[stop];
             case MEAN -> mean[stop];
+        };
+    }
+
+    @Override
+    public boolean equals(Object object)
+    {
+        return object instanceof ThemeSky other && Arrays.deepEquals(components(), other.components());
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return Arrays.deepHashCode(components());
+    }
+
+    @Override
+    public String toString()
+    {
+        return "ThemeSky[lines=" + Arrays.toString(lines) + ", first=" + Arrays.toString(first) + ", second="
+               + Arrays.toString(second) + ", mean=" + Arrays.toString(mean) + ", divisor=" + divisor + ", interlace="
+               + interlace + "]";
+    }
+
+    /**
+     * Get the components, compared and hashed with the content of their arrays.
+     * 
+     * @return The components.
+     */
+    private Object[] components()
+    {
+        return new Object[]
+        {
+            lines,
+            first,
+            second,
+            mean,
+            Integer.valueOf(divisor),
+            Boolean.valueOf(interlace)
         };
     }
 }

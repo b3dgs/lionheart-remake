@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.theme;
 
+import java.util.Arrays;
+
 import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonValue;
@@ -35,7 +37,7 @@ import com.b3dgs.lionengine.resources.Resources;
  *            none.
  * @param background The list of the colours of the second playfield by line of the background ({@code .BCK}),
  *            {@link ThemeList#NONE} if none.
- * @param palette The {@value ThemeColor#REGISTERS} colour registers of the stage, {@code 0xRRGGBB}
+ * @param palette The {@value ThemeColor#REGISTER_COUNT} colour registers of the stage, {@code 0xRRGGBB}
  *            ({@link ThemeColor#registers(int[])}).
  * @param layers The layers of the background, {@code null} if none.
  * @param ground The 2.5D ground, {@code null} if none.
@@ -52,9 +54,9 @@ public record ThemeParts(ThemeSky sky,
                          ThemeLight light)
 {
     /** Member of the list of the tiles. */
-    private static final String FOREGROUND = "foreground";
+    private static final String MEMBER_FOREGROUND = "foreground";
     /** Member of the list of the second playfield. */
-    private static final String BACKGROUND = "background";
+    private static final String MEMBER_BACKGROUND = "background";
 
     /**
      * Load the parts of a theme file.
@@ -84,17 +86,21 @@ public record ThemeParts(ThemeSky sky,
         if (theme.gradation() != null)
         {
             final JsonObject gradation = ThemeJson.object(theme.gradation());
-            foreground = ThemeList.read(gradation.has(FOREGROUND) ? gradation.get(FOREGROUND) : null);
-            background = ThemeList.read(gradation.has(BACKGROUND) ? gradation.get(BACKGROUND) : null);
+            foreground = ThemeList.read(gradation.has(MEMBER_FOREGROUND) ? gradation.get(MEMBER_FOREGROUND) : null);
+            background = ThemeList.read(gradation.has(MEMBER_BACKGROUND) ? gradation.get(MEMBER_BACKGROUND) : null);
         }
+        final ThemeLayers themeLayers = theme.layers() == null ? null : ThemeLayers.read(theme.layers());
+        final ThemeGround themeGround = theme.ground() == null ? null : ThemeGround.read(theme.ground());
+        final ThemeWater themeWater = theme.water() == null ? null : ThemeWater.read(theme.water());
+        final ThemeLight themeLight = theme.light() == null ? null : ThemeLight.read(theme.light());
         return new ThemeParts(ThemeSky.read(theme.sky()),
                               foreground,
                               background,
                               palette(theme.tints()),
-                              theme.layers() == null ? null : ThemeLayers.read(theme.layers()),
-                              theme.ground() == null ? null : ThemeGround.read(theme.ground()),
-                              theme.water() == null ? null : ThemeWater.read(theme.water()),
-                              theme.light() == null ? null : ThemeLight.read(theme.light()));
+                              themeLayers,
+                              themeGround,
+                              themeWater,
+                              themeLight);
     }
 
     /**
@@ -108,7 +114,7 @@ public record ThemeParts(ThemeSky sky,
     {
         if (tints == null)
         {
-            return new int[ThemeColor.REGISTERS];
+            return new int[ThemeColor.REGISTER_COUNT];
         }
         final JsonArray array = ThemeJson.array(ThemeJson.object(tints), "palette");
         if (array.size() > ThemeColor.COLORS)
@@ -133,5 +139,45 @@ public record ThemeParts(ThemeSky sky,
     public boolean hasTwoPlayfields()
     {
         return layers != null;
+    }
+
+    @Override
+    public boolean equals(Object object)
+    {
+        return object instanceof ThemeParts other && Arrays.deepEquals(components(), other.components());
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return Arrays.deepHashCode(components());
+    }
+
+    @Override
+    public String toString()
+    {
+        return "ThemeParts[sky=" + sky + ", foreground=" + foreground + ", background=" + background + ", palette="
+               + Arrays.toString(palette) + ", layers=" + layers + ", ground=" + ground + ", water=" + water
+               + ", light=" + light + "]";
+    }
+
+    /**
+     * Get the components, compared and hashed with the content of their arrays.
+     * 
+     * @return The components.
+     */
+    private Object[] components()
+    {
+        return new Object[]
+        {
+            sky,
+            foreground,
+            background,
+            palette,
+            layers,
+            ground,
+            water,
+            light
+        };
     }
 }

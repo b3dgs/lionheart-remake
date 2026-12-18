@@ -195,8 +195,9 @@ final class HeroGroundTest
         assertEquals(15, reach(run, Actions.RIGHT, 2.0));
         assertEquals(15, reference(0, 0.0, 2.0, 1));
 
-        run.release();
-        int steps = 0;
+        run.release().step(1);
+        assertEquals(2.0 - RELEASED, run.speedX(), EXACT);
+        int steps = 1;
         while (Double.compare(run.speedX(), 0.0) != 0)
         {
             run.step(1);
@@ -204,7 +205,6 @@ final class HeroGroundTest
         }
         assertEquals(STOP_STEPS, steps);
         assertEquals(Hero.STAND, run.hero().getPicture());
-        assertEquals(2.0 - RELEASED, 2.0 - RELEASED, EXACT);
         stage.close();
         run.close();
     }
@@ -371,7 +371,7 @@ final class HeroGroundTest
             stage.step(1);
         }
         assertEquals(TestStage.FLOOR - FALL_START, stage.feet(), EXACT);
-        assertEquals(HeroSystem.FALL, stage.hero().getPicture());
+        assertEquals(HeroSystem.PICTURE_FALL, stage.hero().getPicture());
 
         stage.release();
         while (stage.hero().isInAir())

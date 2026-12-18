@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.theme;
 
+import java.util.Arrays;
+
 import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonValue;
@@ -63,5 +65,41 @@ public record ThemeLight(String image, int x, int line, int[] sources, int[] off
                               ThemeJson.integer(object, "line"),
                               sources,
                               offsets);
+    }
+
+    @Override
+    public boolean equals(Object object)
+    {
+        return object instanceof ThemeLight other && Arrays.deepEquals(components(), other.components());
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return Arrays.deepHashCode(components());
+    }
+
+    @Override
+    public String toString()
+    {
+        return "ThemeLight[image=" + image + ", x=" + x + ", line=" + line + ", sources=" + Arrays.toString(sources)
+               + ", offsets=" + Arrays.toString(offsets) + "]";
+    }
+
+    /**
+     * Get the components, compared and hashed with the content of their arrays.
+     * 
+     * @return The components.
+     */
+    private Object[] components()
+    {
+        return new Object[]
+        {
+            image,
+            Integer.valueOf(x),
+            Integer.valueOf(line),
+            sources,
+            offsets
+        };
     }
 }

@@ -55,21 +55,21 @@ final class HeroSystem implements GameSystem
     /** Drop at the start of a fall, m (hero.md, "Starts to fall"). */
     static final double FALL_START = Scale.toMeters(2.0);
     /** Picture of a jump (hero.md, "Up"). */
-    static final int JUMP = 12;
+    static final int PICTURE_JUMP = 12;
     /** Picture of the rise. */
-    static final int RISE = 13;
+    static final int PICTURE_RISE = 13;
     /** Picture of the fall (hero.md, "12. Movement"). */
-    static final int FALL = 14;
+    static final int PICTURE_FALL = 14;
     /** Picture of a landing (hero.md, "Stands"). */
-    static final int LAND = 15;
+    static final int PICTURE_LAND = 15;
     /** Picture of the push in the air (hero.md, "9. Pushed"). */
-    static final int HIT = 103;
+    static final int PICTURE_HIT = 103;
     /** First picture along a rope (hero.md, "Left and right"). */
-    static final int ROPE = 23;
+    static final int PICTURE_ROPE = 23;
     /** Picture of the turn at a ledge. */
-    static final int LEDGE_TURN = 40;
+    static final int PICTURE_LEDGE_TURN = 40;
     /** Picture of the first step of a slide, which keeps the direction (hero.md, "Left and right"). */
-    static final int SLIDE = 16;
+    static final int PICTURE_SLIDE = 16;
     /** Effect of the water (hero.md, "4. Water and lava": sound 13). */
     static final int SOUND_WATER = 13;
 
@@ -331,7 +331,7 @@ final class HeroSystem implements GameSystem
                 hero.rightPressed = false;
                 hero.down = false;
                 hero.up = false;
-                hero.picture = hero.air ? HIT : hero.picture;
+                hero.picture = hero.air ? PICTURE_HIT : hero.picture;
             }
             hero.pushed--;
         }
@@ -413,10 +413,10 @@ final class HeroSystem implements GameSystem
      */
     private void turnHanging(Hero hero)
     {
-        hero.picture = ROPE;
+        hero.picture = PICTURE_ROPE;
         if (hero.ledge)
         {
-            hero.picture = LEDGE_TURN;
+            hero.picture = PICTURE_LEDGE_TURN;
             hero.swingFrame = 0;
             hero.swingLock = moves.ledge;
         }
@@ -461,7 +461,7 @@ final class HeroSystem implements GameSystem
      */
     private static void direction(Hero hero, double v)
     {
-        if (hero.pushedFlag || hero.picture == SLIDE)
+        if (hero.pushedFlag || hero.picture == PICTURE_SLIDE)
         {
             return;
         }
@@ -485,10 +485,10 @@ final class HeroSystem implements GameSystem
      */
     private static void initiateSwinging(Hero hero)
     {
-        if (hero.picture >= ROPE && hero.picture <= ROPE_LAST)
+        if (hero.picture >= PICTURE_ROPE && hero.picture <= ROPE_LAST)
         {
             hero.swingLock = 0;
-            hero.swingFrame = SWING_START[hero.picture - ROPE];
+            hero.swingFrame = SWING_START[hero.picture - PICTURE_ROPE];
             hero.swingPower = hero.swingFrame;
         }
     }
@@ -575,7 +575,7 @@ final class HeroSystem implements GameSystem
         hero.jumpPower = Hero.JUMP_ALLOWED;
         if (hero.air && !hero.pushedFlag)
         {
-            hero.picture = RISE;
+            hero.picture = PICTURE_RISE;
         }
         if (!hero.air && !hero.climb && !hero.hang && hero.buffer > 0)
         {
@@ -654,7 +654,7 @@ final class HeroSystem implements GameSystem
     {
         if (!hero.pushedFlag)
         {
-            hero.picture = RISE;
+            hero.picture = PICTURE_RISE;
         }
     }
 
@@ -670,7 +670,7 @@ final class HeroSystem implements GameSystem
         hero.onRope = false;
         hero.ledge = false;
         hero.speedY = moves.jumpSpeed;
-        hero.picture = JUMP;
+        hero.picture = PICTURE_JUMP;
         hero.jumpPower = moves.boost;
         hero.coyote = 0;
         hero.buffer = 0;
@@ -697,7 +697,7 @@ final class HeroSystem implements GameSystem
     {
         if (hero.speedY < 0.0 && !hero.pushedFlag)
         {
-            hero.picture = FALL;
+            hero.picture = PICTURE_FALL;
         }
         if (hero.air)
         {

@@ -43,7 +43,7 @@ public final class Explosion implements ActorBehaviour
     /** Steps between two sounds of the big explosion (objects-common.md, "Type 10", 2). */
     public static final int PERIOD = 8;
     /** Sounds of the big explosion, and small explosions with them (objects-common.md, "Type 10"). */
-    public static final int REMAINING = 4;
+    public static final int EXPLOSION_SOUNDS = 4;
     /**
      * Number of changes of the note of the effect, -2 to 1, drawn even when the sound is refused (objects-common.md,
      * "Type 10", 2.2). The sound service has no note: the draw keeps the randomness of the original.
@@ -65,7 +65,7 @@ public final class Explosion implements ActorBehaviour
     /** Steps counted. */
     private int counted;
     /** Sounds left. */
-    private int remaining = REMAINING;
+    private int remaining = EXPLOSION_SOUNDS;
 
     /**
      * Create the behaviour.
@@ -136,7 +136,7 @@ public final class Explosion implements ActorBehaviour
     /**
      * Get the sounds left.
      * 
-     * @return The sounds left, 0 to {@link #REMAINING}.
+     * @return The sounds left, 0 to {@link #EXPLOSION_SOUNDS}.
      */
     public int getRemaining()
     {

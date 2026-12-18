@@ -120,12 +120,12 @@ final class HeroStateTest
     void testLanding()
     {
         final TestStage stage = new TestStage(TestStage.MOVES, FLAT_X, HIGH);
-        while (stage.hero().isInAir() || stage.hero().getPicture() != HeroSystem.LAND)
+        while (stage.hero().isInAir() || stage.hero().getPicture() != HeroSystem.PICTURE_LAND)
         {
             stage.step(1);
         }
         int steps = 0;
-        while (stage.hero().getPicture() == HeroSystem.LAND)
+        while (stage.hero().getPicture() == HeroSystem.PICTURE_LAND)
         {
             stage.step(1);
             steps++;
@@ -357,7 +357,7 @@ final class HeroStateTest
                     : wanted.get(step - HeroSystem.ORIGINAL_PICTURE_DELAY).intValue();
             assertEquals(shown, original.hero().getPicture(), "Step " + step);
         }
-        assertEquals(HeroSystem.JUMP, wanted.get(0).intValue());
+        assertEquals(HeroSystem.PICTURE_JUMP, wanted.get(0).intValue());
         stage.close();
         original.close();
     }

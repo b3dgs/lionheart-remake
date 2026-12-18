@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.theme;
 
+import java.util.Arrays;
 import java.util.List;
 
 import com.b3dgs.lionengine.JsonArray;
@@ -70,11 +71,11 @@ public record ThemeLayer(String name,
     /** Playfield of the background. */
     public static final int BACKGROUND = 2;
     /** Member of the plain colour. */
-    private static final String COLOR = "color";
+    private static final String MEMBER_COLOR = "color";
     /** Member of the bands. */
-    private static final String BANDS = "bands";
+    private static final String MEMBER_BANDS = "bands";
     /** Member of the scroll. */
-    private static final String SCROLL = "scroll";
+    private static final String MEMBER_SCROLL = "scroll";
 
     /**
      * Read a layer.
@@ -87,15 +88,15 @@ public record ThemeLayer(String name,
     {
         final JsonObject object = ThemeJson.object(layer);
         final String image = ThemeJson.optionalText(object, "image");
-        final int color = object.has(COLOR) ? ThemeJson.color(object, COLOR) : -1;
+        final int color = object.has(MEMBER_COLOR) ? ThemeJson.color(object, MEMBER_COLOR) : -1;
         if (image == null == (color < 0))
         {
             throw ThemeJson.refuse(layer, "A layer has an image or a colour");
         }
         final List<ThemeBand> bands;
-        if (object.has(BANDS))
+        if (object.has(MEMBER_BANDS))
         {
-            final JsonArray array = ThemeJson.array(object, BANDS);
+            final JsonArray array = ThemeJson.array(object, MEMBER_BANDS);
             final ThemeBand[] read = new ThemeBand[array.size()];
             for (int i = 0; i < read.length; i++)
             {
@@ -107,7 +108,7 @@ public record ThemeLayer(String name,
         {
             bands = List.of();
         }
-        final ThemeScroll scroll = object.has(SCROLL) ? ThemeScroll.read(object.get(SCROLL)) : null;
+        final ThemeScroll scroll = object.has(MEMBER_SCROLL) ? ThemeScroll.read(object.get(MEMBER_SCROLL)) : null;
         if (image != null && bands.isEmpty() && scroll == null)
         {
             throw ThemeJson.refuse(layer, "A picture has a scroll or bands");
@@ -135,5 +136,51 @@ public record ThemeLayer(String name,
     public int getColorCount()
     {
         return (1 << planes) - 1;
+    }
+
+    @Override
+    public boolean equals(Object object)
+    {
+        return object instanceof ThemeLayer other && Arrays.deepEquals(components(), other.components());
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return Arrays.deepHashCode(components());
+    }
+
+    @Override
+    public String toString()
+    {
+        return "ThemeLayer[name=" + name + ", image=" + image + ", color=" + color + ", order=" + order
+               + ", playfield=" + playfield + ", planes=" + planes + ", place=" + place + ", bands=" + bands
+               + ", scroll=" + scroll + ", colors=" + Arrays.toString(colors) + ", written=" + written + ", frames="
+               + frames + ", follow=" + follow + "]";
+    }
+
+    /**
+     * Get the components, compared and hashed with the content of their arrays.
+     * 
+     * @return The components.
+     */
+    private Object[] components()
+    {
+        return new Object[]
+        {
+            name,
+            image,
+            Integer.valueOf(color),
+            Integer.valueOf(order),
+            Integer.valueOf(playfield),
+            Integer.valueOf(planes),
+            place,
+            bands,
+            scroll,
+            colors,
+            Integer.valueOf(written),
+            Integer.valueOf(frames),
+            Integer.valueOf(follow)
+        };
     }
 }

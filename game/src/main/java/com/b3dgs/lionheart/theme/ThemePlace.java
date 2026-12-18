@@ -51,15 +51,15 @@ public record ThemePlace(String anchor, int offset, int lines, String end, boole
     /** Anchor of the foreground of the ride. */
     public static final String RIDE_FOREGROUND = "ride-foreground";
     /** Member of the end. */
-    private static final String END = "end";
+    private static final String MEMBER_END = "end";
     /** Member of the alignment. */
     private static final String ALIGN = "align";
     /** Alignment of the bottom. */
-    private static final String BOTTOM = "bottom";
+    private static final String ALIGN_BOTTOM = "bottom";
     /** Member of the stack. */
     private static final String STACK = "stack";
     /** Member of the lines. */
-    private static final String LINES = "lines";
+    private static final String MEMBER_LINES = "lines";
 
     /**
      * Read the place of a layer.
@@ -72,9 +72,9 @@ public record ThemePlace(String anchor, int offset, int lines, String end, boole
     {
         final JsonObject object = ThemeJson.object(place);
         final String anchor = anchor(object, "anchor");
-        final String end = object.has(END) ? anchor(object, END) : null;
+        final String end = object.has(MEMBER_END) ? anchor(object, MEMBER_END) : null;
         final String align = ThemeJson.optionalText(object, ALIGN);
-        if (align != null && !BOTTOM.equals(align) && !TOP.equals(align))
+        if (align != null && !ALIGN_BOTTOM.equals(align) && !TOP.equals(align))
         {
             throw ThemeJson.refuse(object.get(ALIGN), "Unknown alignment: " + align);
         }
@@ -83,16 +83,16 @@ public record ThemePlace(String anchor, int offset, int lines, String end, boole
         {
             throw ThemeJson.refuse(object.get(STACK), "Unknown stack: " + stack);
         }
-        final int lines = ThemeJson.integer(object, LINES, 0);
+        final int lines = ThemeJson.integer(object, MEMBER_LINES, 0);
         if (lines < 0)
         {
-            throw ThemeJson.refuse(object.get(LINES), "The lines must not be negative");
+            throw ThemeJson.refuse(object.get(MEMBER_LINES), "The lines must not be negative");
         }
         return new ThemePlace(anchor,
                               ThemeJson.integer(object, "offset", 0),
                               lines,
                               end,
-                              BOTTOM.equals(align),
+                              ALIGN_BOTTOM.equals(align),
                               stack != null);
     }
 

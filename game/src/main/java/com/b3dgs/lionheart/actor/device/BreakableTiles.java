@@ -46,13 +46,13 @@ import com.b3dgs.lionheart.core.Simulation;
 public final class BreakableTiles implements ActorBehaviour
 {
     /** Columns of the area. */
-    public static final int COLUMNS = 4;
+    public static final int AREA_COLUMNS = 4;
     /** Rows of the area. */
-    public static final int ROWS = 7;
+    public static final int AREA_ROWS = 7;
     /** Distance from the middle of the hero to the left of the area, 22 pixels. */
     private static final double LEFT = Scale.toMeters(22.0);
     /** Most cells of the area of the heroes. */
-    private static final int CELLS = COLUMNS * ROWS * 2;
+    private static final int CELLS = AREA_COLUMNS * AREA_ROWS * 2;
 
     /** The columns of the cells listed. */
     private final int[] columns = new int[CELLS];
@@ -119,9 +119,9 @@ public final class BreakableTiles implements ActorBehaviour
         final double feet = transformable.getY() + box.getOffsetY() - box.getHeight() / 2.0;
         final int left = (int) Math.floor(middle - LEFT);
         final int bottom = (int) Math.floor(feet - Scale.TILE_METERS);
-        for (int row = bottom; row < bottom + ROWS; row++)
+        for (int row = bottom; row < bottom + AREA_ROWS; row++)
         {
-            for (int column = Math.max(1, left); column < left + COLUMNS; column++)
+            for (int column = Math.max(1, left); column < left + AREA_COLUMNS; column++)
             {
                 final double half = Scale.TILE_METERS / 2.0;
                 if ((marks.getMarks(column + half, row + half) & Marks.DESTRUCTIBLE) != 0 && !isListed(column, row))

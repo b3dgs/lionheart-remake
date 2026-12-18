@@ -18,20 +18,20 @@ package com.b3dgs.lionheart.view;
 
 /**
  * The earthquake: a shake of the picture by a table, step by step (docs/reference/specs/camera-display.md,
- * "Earthquake"). It counts {@value #START} steps down and moves the picture during the first 11 of them. The offsets
- * of a step are read with the counter before it decreases. The shake moves what is drawn, never the camera the logic
- * reads.
+ * "Earthquake"). It counts {@value #START_COUNTER} steps down and moves the picture during the first 11 of them. The
+ * offsets of a step are read with the counter before it decreases. The shake moves what is drawn, never the camera the
+ * logic reads.
  */
 public final class Earthquake
 {
     /** Value given to the counter at each start (camera-display.md, "Constants and tables"). */
-    public static final int START = 16;
-    /** Horizontal offset by value of the counter, from 0 to {@value #START}, in pixels. */
+    public static final int START_COUNTER = 16;
+    /** Horizontal offset by value of the counter, from 0 to {@value #START_COUNTER}, in pixels. */
     private static final int[] X =
     {
         0, 0, 0, 0, 0, 0, -2, -2, 2, 2, -1, -1, 1, 1, -2, -2, 2
     };
-    /** Vertical offset by value of the counter, from 0 to {@value #START}, in pixels, Y down. */
+    /** Vertical offset by value of the counter, from 0 to {@value #START_COUNTER}, in pixels, Y down. */
     private static final int[] Y =
     {
         0, 0, 0, 0, 0, 0, -1, -1, 1, 1, -2, -2, 2, 2, -3, -3, 3
@@ -57,7 +57,7 @@ public final class Earthquake
      */
     public void start()
     {
-        counter = START;
+        counter = START_COUNTER;
     }
 
     /**

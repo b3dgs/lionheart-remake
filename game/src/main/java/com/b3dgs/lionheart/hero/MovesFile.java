@@ -118,97 +118,100 @@ public record MovesFile(List<Ground> grounds, Accelerations accelerations, Jump 
                                                                .optional();
 
     /** Accelerations. */
-    private static final Schema ACCELERATIONS = new Schema();
+    private static final Schema ACCELERATIONS_SCHEMA = new Schema();
     /** Acceleration on the ground. */
-    private static final Parameter<Double> ACCEL_GROUND = positive(ACCELERATIONS, NAME_GROUND, PER_STEP_2);
+    private static final Parameter<Double> ACCEL_GROUND = positive(ACCELERATIONS_SCHEMA, NAME_GROUND, PER_STEP_2);
     /** Acceleration in the air. */
-    private static final Parameter<Double> ACCEL_AIR = positive(ACCELERATIONS, "air", PER_STEP_2);
+    private static final Parameter<Double> ACCEL_AIR = positive(ACCELERATIONS_SCHEMA, "air", PER_STEP_2);
     /** Acceleration on his knees or at a ledge. */
-    private static final Parameter<Double> ACCEL_SLOW = positive(ACCELERATIONS, "slow", PER_STEP_2);
+    private static final Parameter<Double> ACCEL_SLOW = positive(ACCELERATIONS_SCHEMA, "slow", PER_STEP_2);
     /** Factor of the accelerations when he looks the other way. */
-    private static final Parameter<Double> TURN = positive(ACCELERATIONS, "turn", "Factor.");
+    private static final Parameter<Double> TURN = positive(ACCELERATIONS_SCHEMA, "turn", "Factor.");
     /** Friction in the air. */
-    private static final Parameter<Double> FRICTION_AIR = positive(ACCELERATIONS, "frictionAir", PER_STEP_2);
+    private static final Parameter<Double> FRICTION_AIR = positive(ACCELERATIONS_SCHEMA, "frictionAir", PER_STEP_2);
     /** Friction on the ground, the stick to a side. */
-    private static final Parameter<Double> FRICTION_SIDE = positive(ACCELERATIONS, "frictionSide", PER_STEP_2);
+    private static final Parameter<Double> FRICTION_SIDE = positive(ACCELERATIONS_SCHEMA, "frictionSide", PER_STEP_2);
     /** Friction on the ground, the stick not to a side. */
-    private static final Parameter<Double> FRICTION_RELEASED = positive(ACCELERATIONS, "frictionReleased", PER_STEP_2);
+    private static final Parameter<Double> FRICTION_RELEASED = positive(ACCELERATIONS_SCHEMA,
+                                                                        "frictionReleased",
+                                                                        PER_STEP_2);
     /** Divisor of the friction, the stick to a side and a ground type below 4. */
-    private static final Parameter<Double> FRICTION_DIVISOR = positive(ACCELERATIONS,
+    private static final Parameter<Double> FRICTION_DIVISOR = positive(ACCELERATIONS_SCHEMA,
                                                                        "frictionSideDivisor",
                                                                        "Divisor.");
     /** Gravity. */
-    private static final Parameter<Double> GRAVITY = positive(ACCELERATIONS, "gravity", PER_STEP_2);
+    private static final Parameter<Double> GRAVITY = positive(ACCELERATIONS_SCHEMA, "gravity", PER_STEP_2);
     /** Fastest fall. */
-    private static final Parameter<Double> FASTEST_FALL = positive(ACCELERATIONS, "fastestFall", PER_STEP);
+    private static final Parameter<Double> FASTEST_FALL = positive(ACCELERATIONS_SCHEMA, "fastestFall", PER_STEP);
 
     /** Jump. */
-    private static final Schema JUMP = new Schema();
+    private static final Schema JUMP_SCHEMA = new Schema();
     /** Upward speed at the start of a jump. */
-    private static final Parameter<Double> JUMP_SPEED = positive(JUMP, "speed", PER_STEP);
+    private static final Parameter<Double> JUMP_SPEED = positive(JUMP_SCHEMA, "speed", PER_STEP);
     /** Boost at the start of a jump. */
-    private static final Parameter<Double> BOOST = positive(JUMP, "boost", PER_STEP);
+    private static final Parameter<Double> BOOST = positive(JUMP_SCHEMA, "boost", PER_STEP);
     /** Boost while flying. */
-    private static final Parameter<Double> BOOST_FLYING = positive(JUMP, "boostFlying", PER_STEP);
+    private static final Parameter<Double> BOOST_FLYING = positive(JUMP_SCHEMA, "boostFlying", PER_STEP);
     /** Boost from a 60 degree slope. */
-    private static final Parameter<Double> BOOST_STEEP = positive(JUMP, "boostSteep", PER_STEP);
+    private static final Parameter<Double> BOOST_STEEP = positive(JUMP_SCHEMA, "boostSteep", PER_STEP);
     /** Horizontal speed of a jump from a 60 degree slope. */
-    private static final Parameter<Double> SPEED_STEEP = positive(JUMP, "speedSteep", PER_STEP);
+    private static final Parameter<Double> SPEED_STEEP = positive(JUMP_SCHEMA, "speedSteep", PER_STEP);
     /** Boost lost at each step. */
-    private static final Parameter<Double> BOOST_LOSS = positive(JUMP, "boostLoss", PER_STEP);
+    private static final Parameter<Double> BOOST_LOSS = positive(JUMP_SCHEMA, "boostLoss", PER_STEP);
     /** Boost at or below which the picture of the rise is shown. */
-    private static final Parameter<Double> BOOST_PICTURE = positive(JUMP, "boostPicture", PER_STEP);
+    private static final Parameter<Double> BOOST_PICTURE = positive(JUMP_SCHEMA, "boostPicture", PER_STEP);
 
     /** Pictures. */
-    private static final Schema PICTURES = new Schema();
+    private static final Schema PICTURES_SCHEMA = new Schema();
     /** Steps on his knees after a landing. */
-    private static final Parameter<Integer> LANDING = steps(PICTURES, "landing");
+    private static final Parameter<Integer> LANDING = steps(PICTURES_SCHEMA, "landing");
     /** Distance run for one picture. */
-    private static final Parameter<Double> RUN = positive(PICTURES, "run", PIXELS);
+    private static final Parameter<Double> RUN = positive(PICTURES_SCHEMA, "run", PIXELS);
     /** Most distance counted in one step of the run. */
-    private static final Parameter<Double> RUN_STEP = positive(PICTURES, "runStep", PIXELS);
+    private static final Parameter<Double> RUN_STEP = positive(PICTURES_SCHEMA, "runStep", PIXELS);
     /** Distance moved along a rope for one picture. */
-    private static final Parameter<Double> HANG_DISTANCE = positive(PICTURES, NAME_HANG, PIXELS);
+    private static final Parameter<Double> HANG_DISTANCE = positive(PICTURES_SCHEMA, NAME_HANG, PIXELS);
     /** Counter of a position of the swing, kept for one step more. */
-    private static final Parameter<Integer> SWING = steps(PICTURES, "swing");
+    private static final Parameter<Integer> SWING = steps(PICTURES_SCHEMA, "swing");
     /** Counter of the picture of the turn at a ledge. */
-    private static final Parameter<Integer> LEDGE = steps(PICTURES, "ledge");
+    private static final Parameter<Integer> LEDGE = steps(PICTURES_SCHEMA, "ledge");
     /** Last value of the counter of the climb up. */
-    private static final Parameter<Integer> CLIMB_UP = steps(PICTURES, "climbUp");
+    private static final Parameter<Integer> CLIMB_UP = steps(PICTURES_SCHEMA, "climbUp");
     /** First value of the counter of the climb down. */
-    private static final Parameter<Integer> CLIMB_DOWN = steps(PICTURES, "climbDown");
+    private static final Parameter<Integer> CLIMB_DOWN = steps(PICTURES_SCHEMA, "climbDown");
     /** Steps of a picture of the climb. */
-    private static final Parameter<Integer> CLIMB = steps(PICTURES, "climb");
+    private static final Parameter<Integer> CLIMB = steps(PICTURES_SCHEMA, "climb");
     /** Counter of the first picture of the wobble. */
-    private static final Parameter<Integer> WOBBLE_FIRST = steps(PICTURES, "wobbleFirst");
+    private static final Parameter<Integer> WOBBLE_FIRST = steps(PICTURES_SCHEMA, "wobbleFirst");
     /** Least counter of a picture of the wobble. */
-    private static final Parameter<Integer> WOBBLE = steps(PICTURES, "wobble");
+    private static final Parameter<Integer> WOBBLE = steps(PICTURES_SCHEMA, "wobble");
     /** Random part of the counter of the wobble, a mask. */
-    private static final Parameter<Integer> WOBBLE_RANDOM = steps(PICTURES, "wobbleRandom");
+    private static final Parameter<Integer> WOBBLE_RANDOM = steps(PICTURES_SCHEMA, "wobbleRandom");
     /** Speed of the first picture of the slide. */
-    private static final Parameter<Double> SLIDE = positive(PICTURES, "slide", PER_STEP);
+    private static final Parameter<Double> SLIDE = positive(PICTURES_SCHEMA, "slide", PER_STEP);
     /** Speed of the second picture of the slide. */
-    private static final Parameter<Double> SLIDE_FAST = positive(PICTURES, "slideFast", PER_STEP);
+    private static final Parameter<Double> SLIDE_FAST = positive(PICTURES_SCHEMA, "slideFast", PER_STEP);
 
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Ground types. */
-    private static final Parameter<List<Configuration>> GROUNDS = SCHEMA.object("grounds", GROUND)
+    private static final Parameter<List<Configuration>> GROUNDS_MEMBER = SCHEMA.object("grounds", GROUND)
                                                                         .description("Speeds of each ground type.")
                                                                         .list()
                                                                         .minCount(LAST + 2)
                                                                         .maxCount(LAST + 2)
                                                                         .required();
     /** Accelerations. */
-    private static final Parameter<Configuration> ACCELERATIONS_MEMBER = SCHEMA.object("accelerations", ACCELERATIONS)
+    private static final Parameter<Configuration> ACCELERATIONS_MEMBER = SCHEMA.object("accelerations",
+                                                                                     ACCELERATIONS_SCHEMA)
                                                                                .description("Accelerations.")
                                                                                .required();
     /** Jump. */
-    private static final Parameter<Configuration> JUMP_MEMBER = SCHEMA.object("jump", JUMP)
+    private static final Parameter<Configuration> JUMP_MEMBER = SCHEMA.object("jump", JUMP_SCHEMA)
                                                                       .description("Jump.")
                                                                       .required();
     /** Pictures. */
-    private static final Parameter<Configuration> PICTURES_MEMBER = SCHEMA.object("pictures", PICTURES)
+    private static final Parameter<Configuration> PICTURES_MEMBER = SCHEMA.object("pictures", PICTURES_SCHEMA)
                                                                           .description("Steps of the pictures.")
                                                                           .required();
 
@@ -216,9 +219,9 @@ public record MovesFile(List<Ground> grounds, Accelerations accelerations, Jump 
     {
         LIMITS.close();
         GROUND.close();
-        ACCELERATIONS.close();
-        JUMP.close();
-        PICTURES.close();
+        ACCELERATIONS_SCHEMA.close();
+        JUMP_SCHEMA.close();
+        PICTURES_SCHEMA.close();
         SCHEMA.close();
     }
 
@@ -313,7 +316,7 @@ public record MovesFile(List<Ground> grounds, Accelerations accelerations, Jump 
     private static List<Ground> readGrounds(Configuration configuration)
     {
         final Ground[] grounds = new Ground[LAST + 2];
-        for (final Configuration entry : GROUNDS.read(configuration))
+        for (final Configuration entry : GROUNDS_MEMBER.read(configuration))
         {
             final int type = TYPE.readInt(entry);
             if (grounds[type + 1] != null)

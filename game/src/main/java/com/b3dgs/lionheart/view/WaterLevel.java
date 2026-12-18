@@ -34,7 +34,7 @@ public final class WaterLevel
     /** Line of the wave before the first step of a start: under any map. */
     public static final int NONE = 32_767;
     /** Rise of the water by unit of speed, in 1/65536 pixel by step. */
-    public static final int CLIMB = 536;
+    public static final int CLIMB_BY_SPEED = 536;
     /**
      * Lines between the line of the wave and the first line drawn under the water (camera-display.md, "What is
      * drawn").
@@ -111,7 +111,7 @@ public final class WaterLevel
      */
     public void step()
     {
-        restLine -= climb * CLIMB;
+        restLine -= climb * CLIMB_BY_SPEED;
         parity = !parity;
         counter = (counter + WAVE_SPEED) % SINE_ENTRIES;
         final int high = SINE[counter] >> HIGH_BYTE;
@@ -131,7 +131,7 @@ public final class WaterLevel
     /**
      * Set the speed of the rise.
      * 
-     * @param speed The speed, in units of {@value #CLIMB} / 65536 pixel by step.
+     * @param speed The speed, in units of {@value #CLIMB_BY_SPEED} / 65536 pixel by step.
      */
     public void setClimb(int speed)
     {

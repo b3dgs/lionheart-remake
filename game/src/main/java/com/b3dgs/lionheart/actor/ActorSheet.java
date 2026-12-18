@@ -49,7 +49,7 @@ import com.b3dgs.lionheart.core.Scale;
 public record ActorSheet(ResourceKey key, double cellWidth, double cellHeight, Map<String, Animation> animations)
 {
     /** Member of the animations. */
-    private static final String ANIMATIONS = "animations";
+    private static final String MEMBER_ANIMATIONS = "animations";
     /** Member of the frames of an animation. */
     private static final String FRAMES = "frames";
     /** Member of the duration of each frame. */
@@ -102,9 +102,9 @@ public record ActorSheet(ResourceKey key, double cellWidth, double cellHeight, M
         final double height = Scale.toMeters(configuration.getInt("cellHeight"));
         final Map<String, Animation> animations = new LinkedHashMap<>();
         final JsonObject object = root.asObject();
-        if (object.has(ANIMATIONS))
+        if (object.has(MEMBER_ANIMATIONS))
         {
-            final JsonObject list = object.get(ANIMATIONS).asObject();
+            final JsonObject list = object.get(MEMBER_ANIMATIONS).asObject();
             for (int i = 0; i < list.size(); i++)
             {
                 animations.put(list.getKey(i), readAnimation(list.getValue(i).asObject()));

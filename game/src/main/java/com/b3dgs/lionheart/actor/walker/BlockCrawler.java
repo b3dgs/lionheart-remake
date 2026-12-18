@@ -49,7 +49,7 @@ public final class BlockCrawler implements ActorBehaviour
     /** Steps of flash after a hit. */
     public static final int FLASH = 15;
     /** Steps frozen after a hit. */
-    public static final int FROZEN = 150;
+    public static final int FROZEN_STEPS = 150;
     /** Directions. */
     public static final int DIRECTIONS = 4;
     /** Parts of the anticlockwise turns after the clockwise ones. */
@@ -125,7 +125,7 @@ public final class BlockCrawler implements ActorBehaviour
         {
             actor.setFlashSteps(FLASH);
             actor.set(Actor.HITABLE, false);
-            frozen = FROZEN;
+            frozen = FROZEN_STEPS;
         }
         if (frozen != 0)
         {

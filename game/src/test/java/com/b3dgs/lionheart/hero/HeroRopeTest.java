@@ -228,7 +228,7 @@ final class HeroRopeTest
 
         assertTrue(stage.hero().isInAir());
         assertEquals(ROPE - LET_GO, stage.feet(), EXACT);
-        assertEquals(HeroSystem.FALL, stage.hero().getPicture());
+        assertEquals(HeroSystem.PICTURE_FALL, stage.hero().getPicture());
         stage.close();
     }
 

@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.theme;
 
+import java.util.Arrays;
+
 import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonValue;
@@ -81,5 +83,40 @@ public record ThemeScroll(int[] numerators, int[] denominators, int wrap, int or
             sum += Math.floorDiv(camera * numerators[i], denominators[i]);
         }
         return wrap > 0 ? Math.floorMod(sum, wrap) : sum;
+    }
+
+    @Override
+    public boolean equals(Object object)
+    {
+        return object instanceof ThemeScroll other && Arrays.deepEquals(components(), other.components());
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return Arrays.deepHashCode(components());
+    }
+
+    @Override
+    public String toString()
+    {
+        return "ThemeScroll[numerators=" + Arrays.toString(numerators) + ", denominators="
+               + Arrays.toString(denominators) + ", wrap=" + wrap + ", origin=" + origin + "]";
+    }
+
+    /**
+     * Get the components, compared and hashed with the content of their arrays.
+     * 
+     * @return The components.
+     */
+    private Object[] components()
+    {
+        return new Object[]
+        {
+            numerators,
+            denominators,
+            Integer.valueOf(wrap),
+            Integer.valueOf(origin)
+        };
     }
 }

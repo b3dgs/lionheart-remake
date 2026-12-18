@@ -87,7 +87,7 @@ public final class Copper
     /** Number of colour registers of the second playfield, from {@value #BACKGROUND_FIRST}. */
     public static final int BACKGROUND_COLORS = 7;
     /** Number of colour registers of the tiles, from 1. */
-    public static final int FOREGROUND_COLORS = ThemeColor.REGISTERS - 1;
+    public static final int FOREGROUND_COLORS = ThemeColor.REGISTER_COUNT - 1;
     /** Registers of the second playfield that take the colour of the lava under its surface (copper.md, "Water"). */
     private static final int COVERED = 3;
 
@@ -104,7 +104,7 @@ public final class Copper
     /** Height of the view. */
     private final int height;
     /** Line of the hero before the requests near it. */
-    private final int heroLine;
+    private final int heroStart;
     /** Columns of the map left of the picture of the original. */
     private final int margin;
     /** Colour of the sky by line of the view, {@code 0xRRGGBB}. */
@@ -120,11 +120,11 @@ public final class Copper
     /** Line after the last line of each layer, in lines of the original. */
     private final int[] end;
     /** The registers while the lines are computed. */
-    private final int[] registers = new int[ThemeColor.REGISTERS];
+    private final int[] registers = new int[ThemeColor.REGISTER_COUNT];
     /** Line where a register gets back the colour of its lost entry, -1 for none. */
-    private final int[] pendingLines = new int[ThemeColor.REGISTERS];
+    private final int[] pendingLines = new int[ThemeColor.REGISTER_COUNT];
     /** Colour a register gets back. */
-    private final int[] pendingColors = new int[ThemeColor.REGISTERS];
+    private final int[] pendingColors = new int[ThemeColor.REGISTER_COUNT];
     /** Left of the view, in pixels of the map. */
     private int left;
     /** Top of the view, in pixels of the map. */
@@ -144,7 +144,7 @@ public final class Copper
     /** First line of the view under the water, the height of the view without water. */
     private int water;
     /** Line of the hero, in lines of the original. */
-    private int hero;
+    private int heroLine;
 
     /**
      * Create the lines of a view of a stage.
@@ -166,7 +166,7 @@ public final class Copper
         this.mapHeight = mapHeight;
         this.width = width;
         this.height = height;
-        this.heroLine = heroLine;
+        heroStart = heroLine;
         margin = parts.hasTwoPlayfields() ? StageCamera.MARGIN_TWO : StageCamera.MARGIN_ONE;
         sky = new int[height];
         foreground = new int[height * FOREGROUND_COLORS];
@@ -288,18 +288,26 @@ public final class Copper
             final int index = layers.size();
             request(first[index] - BAND_REQUEST, first[index] > 0);
         }
-        hero = heroLine;
-        if (!isLost(heroLine + HERO_KEEP))
+        requestHero();
+    }
+
+    /**
+     * Place the hero on his line, moved by the requests of the lines near it, and mark his request.
+     */
+    private void requestHero()
+    {
+        heroLine = heroStart;
+        if (!isLost(heroStart + HERO_KEEP))
         {
-            for (int line = heroLine + HERO_FIRST; line <= heroLine + HERO_LAST; line++)
+            for (int line = heroStart + HERO_FIRST; line <= heroStart + HERO_LAST; line++)
             {
                 if (isLost(line))
                 {
-                    hero = line + HERO_MOVE;
+                    heroLine = line + HERO_MOVE;
                 }
             }
         }
-        request(hero, true);
+        request(heroLine, true);
     }
 
     /**
@@ -609,7 +617,7 @@ public final class Copper
      */
     public int getHeroLine()
     {
-        return hero;
+        return heroLine;
     }
 
     /**

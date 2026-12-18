@@ -68,7 +68,7 @@ public final class Actor
     public static final int LEFT = -1;
 
     /** The type: the column {@code tactic} of {@code original/enemies.tsv}. */
-    private int type = NO_TYPE;
+    private int actorType = NO_TYPE;
     /** Hit points left, {@link #CANNOT_BE_HIT} if it counts no hit. */
     private int hitPoints = CANNOT_BE_HIT;
     /** Number of the state of the behaviour. */
@@ -147,7 +147,7 @@ public final class Actor
      */
     public int getType()
     {
-        return type;
+        return actorType;
     }
 
     /**
@@ -157,7 +157,7 @@ public final class Actor
      */
     public void setType(int type)
     {
-        this.type = type;
+        actorType = type;
     }
 
     /**
@@ -717,7 +717,7 @@ public final class Actor
         this.delay = delay;
         this.sequence = sequence;
         this.front = front;
-        type = kind.getType();
+        actorType = kind.getType();
         hitPoints = kind.getFile().hits();
         animation.setSheet(kind.getSheet());
     }
@@ -764,7 +764,7 @@ public final class Actor
      */
     void reset()
     {
-        type = NO_TYPE;
+        actorType = NO_TYPE;
         hitPoints = CANNOT_BE_HIT;
         state = 0;
         stateSteps = 0;

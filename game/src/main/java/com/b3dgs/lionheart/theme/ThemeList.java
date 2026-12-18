@@ -137,7 +137,7 @@ public final class ThemeList
         {
             throw ThemeJson.refuse(object.get(name), NOT_REGISTER + name);
         }
-        if (register < 1 || register >= ThemeColor.REGISTERS)
+        if (register < 1 || register >= ThemeColor.REGISTER_COUNT)
         {
             throw ThemeJson.refuse(object.get(name), NOT_REGISTER + name);
         }

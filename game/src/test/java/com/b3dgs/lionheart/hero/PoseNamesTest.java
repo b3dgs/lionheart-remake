@@ -44,8 +44,8 @@ final class PoseNamesTest
 
         assertEquals("run", poses.getPose(1));
         assertEquals("stand", poses.getPose(Hero.STAND));
-        assertEquals("jump", poses.getPose(HeroSystem.JUMP));
-        assertEquals("jump", poses.getPose(HeroSystem.FALL));
+        assertEquals("jump", poses.getPose(HeroSystem.PICTURE_JUMP));
+        assertEquals("jump", poses.getPose(HeroSystem.PICTURE_FALL));
         assertEquals("slide", poses.getPose(SLIDE));
         assertEquals("totter", poses.getPose(WOBBLE));
         assertEquals(PoseNames.NONE, poses.getPose(-1));

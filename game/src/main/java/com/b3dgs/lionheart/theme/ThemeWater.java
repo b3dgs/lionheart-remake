@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.theme;
 
+import java.util.Arrays;
+
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonValue;
 
@@ -56,13 +58,13 @@ public record ThemeWater(int line,
     /** Number of colours of the waves. */
     public static final int SURFACE_COLORS = 3;
     /** Steps by picture of the waves by default (copper.md, "Water"). */
-    public static final int STEPS = 4;
+    public static final int DEFAULT_STEPS = 4;
     /** Depth where the hero is lost by default (camera-display.md, "What the hero feels"). */
-    public static final int MARGIN = 64;
+    public static final int DEFAULT_MARGIN = 64;
     /** Radix of the fade. */
     private static final int HEX = 16;
     /** Member of the fade. */
-    private static final String FADE = "fade";
+    private static final String MEMBER_FADE = "fade";
 
     /**
      * Read the water.
@@ -82,14 +84,14 @@ public record ThemeWater(int line,
         final int fade;
         try
         {
-            fade = Integer.parseInt(ThemeJson.text(object, FADE), HEX);
+            fade = Integer.parseInt(ThemeJson.text(object, MEMBER_FADE), HEX);
         }
         catch (final NumberFormatException exception)
         {
-            throw ThemeJson.refuse(object.get(FADE), "A word in hexadecimal is expected");
+            throw ThemeJson.refuse(object.get(MEMBER_FADE), "A word in hexadecimal is expected");
         }
         final int shift = ThemeJson.integer(object, "shift");
-        final int steps = ThemeJson.integer(object, "steps", STEPS);
+        final int steps = ThemeJson.integer(object, "steps", DEFAULT_STEPS);
         if (shift < 0 || steps < 1)
         {
             throw ThemeJson.refuse(object, "The shift must not be negative and the steps positive");
@@ -103,6 +105,48 @@ public record ThemeWater(int line,
                               steps,
                               ThemeJson.flag(object, "wobble"),
                               ThemeJson.flag(object, "cover"),
-                              ThemeJson.integer(object, "margin", MARGIN));
+                              ThemeJson.integer(object, "margin", DEFAULT_MARGIN));
+    }
+
+    @Override
+    public boolean equals(Object object)
+    {
+        return object instanceof ThemeWater other && Arrays.deepEquals(components(), other.components());
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return Arrays.deepHashCode(components());
+    }
+
+    @Override
+    public String toString()
+    {
+        return "ThemeWater[line=" + line + ", shift=" + shift + ", climb=" + climb + ", color=" + color + ", fade="
+               + fade + ", surface=" + Arrays.toString(surface) + ", steps=" + steps + ", wobble=" + wobble
+               + ", cover=" + cover + ", margin=" + margin + "]";
+    }
+
+    /**
+     * Get the components, compared and hashed with the content of their arrays.
+     * 
+     * @return The components.
+     */
+    private Object[] components()
+    {
+        return new Object[]
+        {
+            Integer.valueOf(line),
+            Integer.valueOf(shift),
+            Integer.valueOf(climb),
+            Integer.valueOf(color),
+            Integer.valueOf(fade),
+            surface,
+            Integer.valueOf(steps),
+            Boolean.valueOf(wobble),
+            Boolean.valueOf(cover),
+            Integer.valueOf(margin)
+        };
     }
 }

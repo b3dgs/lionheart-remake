@@ -152,7 +152,7 @@ final class HeroPoses
         if (hero.pendingSteps >= hero.delay)
         {
             hero.shown = copy / 2;
-            hero.shownRight = copy % 2 == 1;
+            hero.shownRight = copy % 2 != 0;
         }
     }
 
@@ -179,7 +179,7 @@ final class HeroPoses
         {
             stand(hero);
         }
-        else if (hero.picture == HeroSystem.LAND && hero.ground < HeroContacts.SLOPE_45 && !hero.left
+        else if (hero.picture == HeroSystem.PICTURE_LAND && hero.ground < HeroContacts.SLOPE_45 && !hero.left
                  && !hero.rightPressed)
         {
             return;
@@ -300,9 +300,9 @@ final class HeroPoses
     private static int nextAlong(int picture)
     {
         final int next = picture + 1;
-        if (next < HeroSystem.ROPE || next > ROPE_LAST)
+        if (next < HeroSystem.PICTURE_ROPE || next > ROPE_LAST)
         {
-            return HeroSystem.ROPE;
+            return HeroSystem.PICTURE_ROPE;
         }
         return next;
     }

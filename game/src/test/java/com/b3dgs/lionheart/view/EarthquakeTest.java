@@ -49,7 +49,7 @@ final class EarthquakeTest
         assertEquals(0, earthquake.getCounter());
 
         earthquake.start();
-        assertEquals(Earthquake.START, earthquake.getCounter());
+        assertEquals(Earthquake.START_COUNTER, earthquake.getCounter());
         final int[] x = new int[X.length];
         final int[] y = new int[Y.length];
         for (int i = 0; i < x.length; i++)
@@ -75,11 +75,11 @@ final class EarthquakeTest
         {
             earthquake.step();
         }
-        assertEquals(Earthquake.START - 5, earthquake.getCounter());
+        assertEquals(Earthquake.START_COUNTER - 5, earthquake.getCounter());
 
         earthquake.start();
         earthquake.step();
         assertEquals(X[0], earthquake.getOffsetX());
-        assertEquals(Earthquake.START - 1, earthquake.getCounter());
+        assertEquals(Earthquake.START_COUNTER - 1, earthquake.getCounter());
     }
 }

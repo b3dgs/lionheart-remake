@@ -60,7 +60,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     /** Distance of the ground that hurts, m (requirement B11: 4 pixels at most). */
     private static final double HAZARD_REACH = Scale.toMeters(4.0);
     /** Distance between the two feet, m (collisions.md: {@code heroX + 12} and {@code heroX + 19}). */
-    private static final double FEET = Scale.toMeters(7.0);
+    private static final double FEET_DISTANCE = Scale.toMeters(7.0);
     /** Highest step he walks up, m (collisions.md, "For one foot": 15 pixels). */
     private static final double STEP_UP = Scale.toMeters(15.0);
     /** Lowest ground found under a foot, and the difference of the feet that keeps only the higher one, m. */
@@ -76,7 +76,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     /** Distance under which two heights are the same, m. */
     private static final double EPSILON = 1.0E-6;
     /** Slopes read around a point. */
-    private static final int SLOPES = 8;
+    private static final int SLOPE_COUNT = 8;
 
     /** Tables of the moves. */
     private final Moves moves;
@@ -99,7 +99,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     /** Area of the search of a slope. */
     private final Box area = new Box();
     /** Slopes found. */
-    private final Slope[] slopes = new Slope[SLOPES];
+    private final Slope[] slopes = new Slope[SLOPE_COUNT];
     /** Ground found by {@link #ground(Hero, double, double)}, m, {@link Double#NaN} for none. */
     private double line;
     /** Feet with ground found by {@link #ground(Hero, double, double)}, {@link GroundContact} values. */
@@ -463,7 +463,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         hero.coyote = 0;
         if (hero.air)
         {
-            hero.picture = HeroSystem.LAND;
+            hero.picture = HeroSystem.PICTURE_LAND;
             hero.landed = moves.landing;
             hero.animCount = 0.0;
             hero.air = false;
@@ -483,7 +483,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     private void startFall(Hero hero, Transformable transformable)
     {
         hero.air = true;
-        hero.picture = HeroSystem.FALL;
+        hero.picture = HeroSystem.PICTURE_FALL;
         hero.wobble = false;
         hero.onRope = false;
         double y = hero.startFeet - HeroSystem.FALL_START;
@@ -530,7 +530,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
      */
     private void ground(Hero hero, double x, double bottom)
     {
-        probe.probe(x, bottom, FEET, STEP_UP, FOOT_DROP, contact);
+        probe.probe(x, bottom, FEET_DISTANCE, STEP_UP, FOOT_DROP, contact);
         final boolean noRope = hero.air || hero.oldGround < 0;
         final boolean ropeOnly = hero.hang && !hero.ledge;
         final boolean left = accept(GroundContact.LEFT, noRope, ropeOnly);
@@ -539,8 +539,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         final double heightRight = contact.getHeight(GroundContact.RIGHT);
         feet = chooseFeet(left, right, heightLeft - heightRight);
         combine(heightLeft, heightRight);
-        final int typeLeft = left ? slope(x - FEET / 2.0, heightLeft) : 0;
-        final int typeRight = right ? slope(x + FEET / 2.0, heightRight) : 0;
+        final int typeLeft = left ? slope(x - FEET_DISTANCE / 2.0, heightLeft) : 0;
+        final int typeRight = right ? slope(x + FEET_DISTANCE / 2.0, heightRight) : 0;
         if (feet == GroundContact.LEFT)
         {
             type = typeLeft;

@@ -45,9 +45,9 @@ public record ThemeHorizon(boolean ride, int divisor, int height, int numerator,
     /** Member of the kind. */
     private static final String KIND = "kind";
     /** Member of the offset. */
-    private static final String OFFSET = "offset";
+    private static final String MEMBER_OFFSET = "offset";
     /** Member of the highest line. */
-    private static final String MAX = "max";
+    private static final String MEMBER_MAX = "max";
 
     /**
      * Read a horizon.
@@ -68,8 +68,8 @@ public record ThemeHorizon(boolean ride, int divisor, int height, int numerator,
                                     0,
                                     1,
                                     1,
-                                    ThemeJson.integer(object, OFFSET),
-                                    ThemeJson.integer(object, MAX));
+                                    ThemeJson.integer(object, MEMBER_OFFSET),
+                                    ThemeJson.integer(object, MEMBER_MAX));
         }
         else if ("ride".equals(kind))
         {
@@ -78,8 +78,8 @@ public record ThemeHorizon(boolean ride, int divisor, int height, int numerator,
                                     ThemeJson.integer(object, "height"),
                                     ThemeJson.integer(object, "numerator"),
                                     ThemeJson.integer(object, "denominator"),
-                                    ThemeJson.integer(object, OFFSET),
-                                    ThemeJson.integer(object, MAX));
+                                    ThemeJson.integer(object, MEMBER_OFFSET),
+                                    ThemeJson.integer(object, MEMBER_MAX));
         }
         else
         {

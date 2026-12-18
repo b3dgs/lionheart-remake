@@ -23,7 +23,7 @@ package com.b3dgs.lionheart.theme;
 public final class ThemeColor
 {
     /** Number of colour registers of a palette of the original, the second half at half brightness. */
-    public static final int REGISTERS = 64;
+    public static final int REGISTER_COUNT = 64;
     /** Number of colours of a palette of the original, before the half brightness. */
     public static final int COLORS = 32;
     /** Opaque alpha. */
@@ -101,14 +101,15 @@ public final class ThemeColor
     }
 
     /**
-     * Get a palette of {@value #REGISTERS} registers: the {@value #COLORS} colours, then the same at half brightness.
+     * Get a palette of {@value #REGISTER_COUNT} registers: the {@value #COLORS} colours, then the same at half
+     * brightness.
      * 
      * @param colors The colours, at most {@value #COLORS}.
      * @return The registers, {@code 0xRRGGBB}.
      */
     public static int[] registers(int[] colors)
     {
-        final int[] registers = new int[REGISTERS];
+        final int[] registers = new int[REGISTER_COUNT];
         for (int i = 0; i < COLORS && i < colors.length; i++)
         {
             registers[i] = colors[i];

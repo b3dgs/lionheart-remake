@@ -510,8 +510,9 @@ public final class Actors
     public boolean reach(Placed record)
     {
         final boolean farther = checkpoint == null
-                                || record.getX() > checkpoint.getX()
-                                || record.getX() == checkpoint.getX() && record.getTop() > checkpoint.getTop();
+                                || Double.compare(record.getX(), checkpoint.getX()) > 0
+                                || Double.compare(record.getX(), checkpoint.getX()) == 0
+                                   && record.getTop() > checkpoint.getTop();
         if (farther)
         {
             checkpoint = record;

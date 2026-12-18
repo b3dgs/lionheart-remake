@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.theme;
 
+import java.util.Arrays;
+
 import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonValue;
@@ -50,7 +52,7 @@ public record ThemeGround(String image,
                           int[] periods)
 {
     /** Member of the divisor. */
-    private static final String DIVISOR = "divisor";
+    private static final String MEMBER_DIVISOR = "divisor";
 
     /**
      * Read the ground.
@@ -72,10 +74,10 @@ public record ThemeGround(String image,
         {
             periods[i] = array.get(i).asInt();
         }
-        final int divisor = ThemeJson.integer(object, DIVISOR);
+        final int divisor = ThemeJson.integer(object, MEMBER_DIVISOR);
         if (divisor < 1)
         {
-            throw ThemeJson.refuse(object.get(DIVISOR), "The divisor must be positive");
+            throw ThemeJson.refuse(object.get(MEMBER_DIVISOR), "The divisor must be positive");
         }
         return new ThemeGround(ThemeJson.text(object, "image"),
                                ThemeJson.colors(object, "colors"),
@@ -101,5 +103,44 @@ public record ThemeGround(String image,
             return periods[Math.max(0, line)];
         }
         return periods[last] + (line - last) * (periods[last] - periods[last - 1]);
+    }
+
+    @Override
+    public boolean equals(Object object)
+    {
+        return object instanceof ThemeGround other && Arrays.deepEquals(components(), other.components());
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return Arrays.deepHashCode(components());
+    }
+
+    @Override
+    public String toString()
+    {
+        return "ThemeGround[image=" + image + ", colors=" + Arrays.toString(colors) + ", written=" + written
+               + ", place=" + place + ", scroll=" + scroll + ", divisor=" + divisor + ", periods="
+               + Arrays.toString(periods) + "]";
+    }
+
+    /**
+     * Get the components, compared and hashed with the content of their arrays.
+     * 
+     * @return The components.
+     */
+    private Object[] components()
+    {
+        return new Object[]
+        {
+            image,
+            colors,
+            Integer.valueOf(written),
+            place,
+            scroll,
+            Integer.valueOf(divisor),
+            periods
+        };
     }
 }
