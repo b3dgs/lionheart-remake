@@ -181,7 +181,7 @@ Bosses are objects: their routine runs in the object pass, before the hero moves
    - the moon and the second playfield (clouds, mountains, marsh) **stay**: the switch changes neither `moon`, the two moon
      sprites nor `dualPlayfield`. The load goes to `LoadMonster` (2323-2324), which does not read the stage flags again
      (2355-2362), and `InitCopper` is not called. Unlike the boss part of 4_1, which clears all three (9379-9383). Seen in
-     `media/videos/stage5_boss.avi` at 20 s: clouds, mountains and marsh are shown, and the moon is behind the clouds at x 168;
+     `media/videos/stage5_boss.avi` at 20 s: clouds, mountains and marsh are shown, and the moon is behind the clouds at x 169;
    - the map of the boss is drawn with the screen shifted by -8512 in x and -848 in y. Coordinates of objects do not change;
    - both explosions become enemy 3 of the set (3857-3858);
    - the boss, enemy 1, is created at 9276, 1238, below the screen, in pose 1.

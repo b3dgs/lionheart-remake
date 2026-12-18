@@ -110,20 +110,32 @@ on the screen (34675-34698).
 
 | | Control word | Hardware position | On the screen |
 |---|---|---|---|
-| Left half | `$42a06200` | x = `$a0` x 2 = 320, lines `$42` to `$62` = 66 to 97 | x 168 to 183, lines 18 to 49 |
-| Right half | `$42a86200` | x = `$a8` x 2 = 336, same lines | x 184 to 199, lines 18 to 49 |
+| Left half | `$42a06200` | x = `$a0` x 2 = 320, lines `$42` to `$62` = 66 to 97 | x 169 to 184, lines 18 to 49 |
+| Right half | `$42a86200` | x = `$a8` x 2 = 336, same lines | x 185 to 200, lines 18 to 49 |
 
-On the screen = hardware position minus the start of the display, `$98` = 152 and `$30` = 48, set by `InitSwampCopper` for the
-stages with two playfields (4437). The view is 280 wide, so the middle of the moon is 44 pixels right of the middle of the view.
+On the screen: x = hardware x + 1 - 152, line = hardware line - 48. The display starts at `$98` = 152 and `$30` = 48, set by
+`InitSwampCopper` for the stages with two playfields (4437). The 1 is the sprite hardware: a sprite is shown 1 low-resolution
+pixel to the right of its coordinate, counted as the display window counts. x is counted from the first pixel shown of the
+playfield of the tiles, which is the first pixel of the window: neither the fetch position nor the fine scroll moves the window.
+The view is 280 wide, so the middle of the moon is 45 pixels right of the middle of the view.
 
+The same pixel applies to every hardware sprite, since it is the hardware and not the code:
+
+| Sprites | Hardware x | On the screen | Where |
+|---|---|---|---|
+| Hearts, sprites 0 and 1 | 152, 168 | 1, 17 | 34640, 34644. Measured: [hud-text.md](../specs/hud-text.md#the-panel-sprites) |
+| Icons, face and digits of the panel, sprites 2 to 7 | 208 to 414 | 57 to 263, hardware x - 151 | 34648-34688, same table of hud-text.md. The digits share the sprites 6 and 7 with the moon |
+| Hero, sprites and not blitter objects, colours 16-31 | `heroX` - `fakeX` + 129 + `offX` | 2 pixels right of `heroX` on the map, 1 from the code and 1 from the hardware | 31516-31520, [hero.md](../specs/hero.md) |
+
+Tiles, enemies and objects are drawn in the playfields and have no such offset.
 - The value is the same constant for the four stages with `MOON`: 1_1, 1_2, 1_3 and 4_1 (33319, 33337, 33353, 33385).
 - It never moves during play. These two words are written nowhere else, except cleared when the boss part of 4_1 starts (9381-9383,
   17103-17105). Only the colours change, with `bergePos`.
 - The sprites go behind both playfields from the line 17 (`moonBack`, 5771-5774): tiles, objects, clouds and mountains hide the moon.
 
 In `original/screenshots/stage1_start.png` the moon **is there**, at this place, but hard to see. A tree, a branch and a cloud hide
-its left and upper parts. What remains, about x 173 to 188 and lines 35 to 49, is one step of colour away from the sky: sky `dd3377` and moon
-`ee3377` on the line 40, sky `ee3388` and moon `ee3399` on the line 48. Its lower edge is on the line 49, as computed.
+its left and upper parts. What remains, lines 35 to 49, is one step of colour away from the sky: sky `dd3377` and moon
+`ee3377` on the line 40, sky `ee3388` and moon `ee3399` on the line 48. Its lower edge is on the line 49, as computed. Placing the picture of the moon over the screenshot, the pixels that differ from the sky fit the picture at x 169, line 18, for 321 of 324 pixels not hidden; at x 168 for 228 of 332.
 
 ## Parallax of world 1 and 4
 
