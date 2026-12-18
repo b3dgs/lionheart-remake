@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.sound;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import org.junit.jupiter.api.Test;
@@ -96,7 +96,7 @@ final class AudioEffectsTest
         @Override
         public boolean post(InboxEvent event)
         {
-            assertTrue(event != null);
+            assertNotNull(event);
             return true;
         }
 
