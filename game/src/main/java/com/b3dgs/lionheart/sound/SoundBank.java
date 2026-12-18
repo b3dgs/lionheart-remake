@@ -86,9 +86,9 @@ public final class SoundBank
     private static final Parameter<Boolean> SYNTHETIC = EFFECT.bool("synthetic")
                                                               .description("Made by synthesis: no sample, silent.")
                                                               .defaultValue(Boolean.FALSE);
-    /** Sample of the effect. */
+    /** File of the recorded sound of the effect. */
     private static final Parameter<String> SAMPLE = EFFECT.text("file")
-                                                          .description("Sample, from the folder sounds/.")
+                                                          .description("File of the recorded sound, from the folder sounds/.")
                                                           .optional();
     /** Length of the sample. */
     private static final Parameter<Integer> LENGTH = EFFECT.integer("length")
