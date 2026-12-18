@@ -77,7 +77,7 @@ final class ConvertTest
      * Read every file under a folder.
      * 
      * @param folder The folder.
-     * @return The content of each file by its path from the folder.
+     * @return The content of each file by its path from the folder, one character for each byte (pictures included).
      * @throws IOException If a file cannot be read.
      */
     private static Map<String, String> read(Path folder) throws IOException
@@ -88,7 +88,7 @@ final class ConvertTest
             for (final Path path : paths.filter(Files::isRegularFile).sorted().toList())
             {
                 files.put(folder.relativize(path).toString().replace('\\', '/'),
-                          Files.readString(path, StandardCharsets.UTF_8));
+                          Files.readString(path, StandardCharsets.ISO_8859_1));
             }
         }
         return files;

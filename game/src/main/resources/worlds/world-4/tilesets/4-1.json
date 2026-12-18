@@ -1,0 +1,391 @@
+{
+  "format": "lionengine.tileset",
+  "version": 1,
+  "image": "worlds/world-4/tilesets/4-1.png",
+  "cellWidth": 16,
+  "cellHeight": 16,
+  "columns": 20,
+  "rows": 29,
+  "tiles": [
+    {
+      "tile": 119,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 120,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 121,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 122,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 123,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 124,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 161,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 162,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 203,
+      "collision": "slope",
+      "slopeLeft": 0.0,
+      "slopeRight": 0.5
+    },
+    {
+      "tile": 204,
+      "collision": "slope",
+      "slopeLeft": 0.5,
+      "slopeRight": 1.0
+    },
+    {
+      "tile": 206,
+      "collision": "slope",
+      "slopeLeft": 0.0,
+      "slopeRight": 0.5
+    },
+    {
+      "tile": 207,
+      "collision": "slope",
+      "slopeLeft": 0.5,
+      "slopeRight": 1.0
+    },
+    {
+      "tile": 211,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 236,
+      "collision": "slope",
+      "slopeLeft": 0.0,
+      "slopeRight": 0.5
+    },
+    {
+      "tile": 237,
+      "collision": "slope",
+      "slopeLeft": 0.5,
+      "slopeRight": 1.0
+    },
+    {
+      "tile": 261,
+      "collision": "slope",
+      "slopeLeft": 0.0,
+      "slopeRight": 0.5
+    },
+    {
+      "tile": 268,
+      "collision": "slope",
+      "slopeLeft": 0.0,
+      "slopeRight": 0.5
+    },
+    {
+      "tile": 269,
+      "collision": "slope",
+      "slopeLeft": 0.5,
+      "slopeRight": 1.0
+    },
+    {
+      "tile": 279,
+      "collision": "slope",
+      "slopeLeft": 1.0,
+      "slopeRight": 0.5
+    },
+    {
+      "tile": 280,
+      "collision": "slope",
+      "slopeLeft": 0.5,
+      "slopeRight": 0.0
+    },
+    {
+      "tile": 287,
+      "collision": "slope",
+      "slopeLeft": 1.0,
+      "slopeRight": 0.5
+    },
+    {
+      "tile": 288,
+      "collision": "slope",
+      "slopeLeft": 0.5,
+      "slopeRight": 0.0
+    },
+    {
+      "tile": 314,
+      "collision": "slope",
+      "slopeLeft": 0.5,
+      "slopeRight": 0.0
+    },
+    {
+      "tile": 325,
+      "collision": "slope",
+      "slopeLeft": 1.0,
+      "slopeRight": 0.5
+    },
+    {
+      "tile": 326,
+      "collision": "slope",
+      "slopeLeft": 0.5,
+      "slopeRight": 0.0
+    },
+    {
+      "tile": 332,
+      "collision": "slope",
+      "slopeLeft": 0.5,
+      "slopeRight": 0.0
+    },
+    {
+      "tile": 335,
+      "collision": "slope",
+      "slopeLeft": 0.5,
+      "slopeRight": 0.0
+    },
+    {
+      "tile": 342,
+      "collision": "slope",
+      "slopeLeft": 1.0,
+      "slopeRight": 0.0
+    },
+    {
+      "tile": 345,
+      "collision": "slope",
+      "slopeLeft": 0.0,
+      "slopeRight": 1.0
+    },
+    {
+      "tile": 347,
+      "collision": "slope",
+      "slopeLeft": 1.0,
+      "slopeRight": 0.0
+    },
+    {
+      "tile": 350,
+      "collision": "slope",
+      "slopeLeft": 0.0,
+      "slopeRight": 1.0
+    },
+    {
+      "tile": 354,
+      "collision": "slope",
+      "slopeLeft": 1.0,
+      "slopeRight": 0.0
+    },
+    {
+      "tile": 357,
+      "collision": "slope",
+      "slopeLeft": 0.0,
+      "slopeRight": 1.0
+    },
+    {
+      "tile": 363,
+      "collision": "slope",
+      "slopeLeft": 1.0,
+      "slopeRight": 0.0
+    },
+    {
+      "tile": 366,
+      "collision": "slope",
+      "slopeLeft": 0.0,
+      "slopeRight": 1.0
+    },
+    {
+      "tile": 374,
+      "collision": "slope",
+      "slopeLeft": 1.0,
+      "slopeRight": 0.0
+    },
+    {
+      "tile": 377,
+      "collision": "slope",
+      "slopeLeft": 0.0,
+      "slopeRight": 1.0
+    },
+    {
+      "tile": 387,
+      "collision": "slope",
+      "slopeLeft": 1.0,
+      "slopeRight": 0.0
+    },
+    {
+      "tile": 389,
+      "collision": "slope",
+      "slopeLeft": 0.0,
+      "slopeRight": 1.0
+    },
+    {
+      "tile": 422,
+      "collision": "slope",
+      "slopeLeft": 1.0,
+      "slopeRight": 0.0
+    },
+    {
+      "tile": 477,
+      "sides": [
+        "left"
+      ]
+    },
+    {
+      "tile": 493,
+      "sides": [
+        "left"
+      ]
+    },
+    {
+      "tile": 504,
+      "collision": "slope",
+      "slopeLeft": 0.0,
+      "slopeRight": 0.5
+    },
+    {
+      "tile": 510,
+      "sides": [
+        "left"
+      ]
+    },
+    {
+      "tile": 516,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 517,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 525,
+      "sides": [
+        "right"
+      ]
+    },
+    {
+      "tile": 528,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 529,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 535,
+      "sides": [
+        "right"
+      ]
+    },
+    {
+      "tile": 541,
+      "sides": [
+        "right"
+      ]
+    },
+    {
+      "tile": 546,
+      "sides": [
+        "left",
+        "top"
+      ]
+    },
+    {
+      "tile": 547,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 548,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 549,
+      "sides": [
+        "right",
+        "top"
+      ]
+    },
+    {
+      "tile": 550,
+      "sides": [
+        "left"
+      ]
+    },
+    {
+      "tile": 553,
+      "sides": [
+        "right"
+      ]
+    },
+    {
+      "tile": 554,
+      "sides": [
+        "left"
+      ]
+    },
+    {
+      "tile": 557,
+      "sides": [
+        "right"
+      ]
+    },
+    {
+      "tile": 559,
+      "sides": [
+        "left"
+      ]
+    },
+    {
+      "tile": 562,
+      "sides": [
+        "right"
+      ]
+    },
+    {
+      "tile": 565,
+      "sides": [
+        "left"
+      ]
+    },
+    {
+      "tile": 568,
+      "sides": [
+        "right"
+      ]
+    }
+  ]
+}

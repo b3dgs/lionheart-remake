@@ -72,6 +72,7 @@ public final class Editor implements EditorExtension
         {
             registry.addAction(action);
         }
+        registry.addRoot("resources");
         registry.setPixelsPerMeter(Scale.PIXELS_PER_METER);
         registry.setLogicalFrame(ViewMode.BASE.getMinWidth(), ViewMode.BASE.getHeight());
         registry.setPlaytest(new FirstScenePlaytest());

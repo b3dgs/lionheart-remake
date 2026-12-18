@@ -1,0 +1,371 @@
+# Levels
+
+The stages of `original/levels` as the files of the game, written by the converter `level` (`convert/`, batch G02). A converted file is
+never edited: change the converter, or write an override beside it ([0008](decisions/0008-converted-files.md)).
+
+## Names and files
+
+`<world>` is `world-<n>` (the number of the world in the original), `<stage>` the name of the original with a hyphen: `1-1`, `2-1`, `1-e`.
+The boss sets and the airship (`1_e`, `5_e`, `6_e`) are stages of their own, after the stage they belong to. 7_2 is `original/levels/7_e`.
+
+| File under `worlds/<world>/` | Holds |
+|---|---|
+| `world.json` | `lionheart.world`: title key `world.<n>`, the stages in the order of the script |
+| `tilesets/<tileset>.json`, `.png` | `lionengine.tileset`: the tile picture (20 columns, tile number = index) and the usual collision of each tile |
+| `levels/<stage>/stage.json` | `lionheart.stage`: theme `worlds/<world>/theme/theme.json`, the level, the difficulties `normal` and `hard` |
+| `levels/<stage>/level.json` | `lionengine.level`: layer `ground` (tiles, marks), layer `objects` (entries, checkpoints, exits) |
+| `levels/<stage>/placement.json` | `lionheart.placement`: the limits of the camera and every object of the record file with its parameters |
+| `levels/<stage>/hard.json` | the differences of the hard level, see below. No file when the hard level is the normal one |
+| `levels/<stage>/hard/level.json`, `placement.json` | the hard level of 1-1, 2-1, 2-2, 3-1, 3-2, whose map has another size (a level of its own) |
+
+Tilesets: `1-1` (stages 1_1, 1_2, 1_3), `1-e`, `2-1` (2_1, 2_2), `3-1` (3_1 to 3_3), `4-1`, `5-1`, `5-e`, `6-1`, `6-e`, `7-1`, `7-2`, `8-1`.
+The theme, the sprites and the pictures of a world go in the same `worlds/world-<n>/` (G03).
+
+## Units and places
+
+Meters from the bottom left of the map, y up, through `core.Scale`. A cell of the level is one meter; `ground` rows are from the bottom.
+
+| Place | Source (`entities.tsv`, type 12, the revive point) | Level file |
+|---|---|---|
+| Start | first parameter 9999. Without one, the screen 0, 0: the hero 144 pixels right, 152 down | entry `start`, at the pixel `x - 6, y + 2` of the record |
+| Checkpoint | first parameter 0 or more, 5555, 7777 | checkpoint `checkpoint-<record>`, the area of the record, `order` by x then y, restart as the start |
+| Exit | first parameter `-n`: stage `n` of the script, `-8888` the secret stage 8_1 | exit `exit-<record>` to the entry `start` of that level, fade |
+| Return from the secret stage | the record -8888 of 4_1 | entry `amulet` |
+| Water | -9999, -9998 | none: in the placement file, with the parameters |
+
+The special parameters 5555 and 7777 (start of a boss part) stay in the placement file with the others: a checkpoint of the level file holds only the place.
+The limits of the camera are `camera` of the placement file: area `x, y, width, height`. 1_e starts at 571 (9136 pixels, game-loop.md). The ride (5_1) keeps its 20 rows; the shift to 103 rows is a rule of the stage.
+Border of the level: the first and last column of the original are walls that keep the hero in the map. The converter writes no cell for them; the game puts the walls at the sides of the level.
+
+## Collision, in the form of the engine
+
+| Original (ground byte) | Tileset file |
+|---|---|
+| bit 5 without a slope | solid side `top` |
+| bit 2, a wall on the right | `right`; bit 3, a wall on the left: `left` (the walls of a cell with a slope are ignored, as the original does) |
+| bit 4, ceiling | `bottom` |
+| slope 1, 2 (30, 45 degrees) | `collision: slope`, `slopeLeft`, `slopeRight`: `1 - h / 16` with the heights of the table of collisions.md, mirrored when bit 3 is set |
+| slope 3 (60 degrees) | steep slope of the engine, two cells for one: bit 5 set `1` to `-1` (top of the ramp), clear `2` to `0` (under it) |
+
+The usual collision of a tile is the ground byte it has most often in the maps of its tileset (the lowest when several have it as often), as measured in
+[collision-exceptions.tsv](reference/formats/collision-exceptions.tsv): 4,936 cells differ, of which 2,008 border and 2,060 replaced by the usual one (74 more
+have both another ground and other marks).
+The flags of the tiles (bits 11 to 15) are marks, numbered from the bit: 0 rope, 1 climbing edge, 2 damaging, 3 deadly, 4 destructible. The marks of a tile
+are the flags that all its cells have; the marks of a cell of the level file (`marks` of the layer `ground`) are the flags it has more, so a cell has exactly the
+flags of the original: the 615 cells that hurt and the 253 cells that cannot be climbed, which the tile usually allows, are kept.
+
+Simplifications, to look at when the first stage is played:
+
+- The heights of a slope are the straight line of the table: the slope 1 and 2 mirrored by bit 3 (`7 - x / 2` of the original is `7.5 - x / 2`, half a pixel).
+- A slope of 60 degrees in the original has a second ramp in the other half of its cell when bit 5 is clear. Only the line of the engine is kept.
+- Slopes 2 with bit 5 set go below their cell (up to 23 pixels): the engine clips them to the cell.
+
+## Hard levels
+
+The differences of a hard level are a JSON Patch (RFC 6902, operations `add`, `remove`, `replace`) in a file of the format `lionheart.differences` 1:
+`{"format": "lionheart.differences", "version": 1, "level": [operations on level.json], "placement": [operations on placement.json]}`.
+`StageDifficulty.differences` names it. A row of tiles that changes is one operation; a list of another size (the objects) is replaced whole.
+Same size of map: 1_2, 1_3, 3_3, 4_1, 7_1, 8_1 (5_1 and 6_1 have the same map but other objects, 7_2, 1_e, 5_e, 6_e have one version).
+
+## Left to the other batches
+
+- The objects are in `placement.json`, not in `level.json`: the engine refuses an object of a registry id that the editor does not know, and the object kinds are
+  registered by the actor batches (G08 and after). They will then move into the layer `objects`.
+- The editor reads the keys of the files from `registry.addRoot("resources")`, to add to `Editor.register`, with the names of the marks.
+
+## Floors and slopes that the replacement moves
+
+For the owner. Position `x`, `y` in cells from the bottom left of the level file; one row of the table is a run of cells of one row.
+Maps `1_1h` and so on are the hard maps that differ from the normal one.
+
+<!-- table written by convert.level.Replacements: do not edit below -->
+
+Cells whose floor or slope appears, disappears or changes: 607. Cells whose walls or ceiling change, not listed: 1855.
+
+| Map | x | y | Cells | What |
+|---|---|---|---|---|
+| 1_1 | 160 | 0 | 1 | slope appears |
+| 1_1 | 214 | 0 | 2 | slope appears |
+| 1_1 | 216 | 1 | 1 | slope disappears |
+| 1_1 | 268 | 3 | 1 | slope disappears |
+| 1_1 | 224 | 4 | 1 | floor appears |
+| 1_1 | 22 | 5 | 2 | floor appears |
+| 1_1 | 81 | 5 | 1 | floor disappears |
+| 1_1 | 93 | 5 | 1 | floor disappears |
+| 1_1 | 224 | 5 | 1 | slope disappears |
+| 1_1 | 80 | 6 | 1 | slope appears |
+| 1_1 | 262 | 6 | 1 | slope disappears |
+| 1_1 | 210 | 7 | 2 | slope appears |
+| 1_1 | 260 | 7 | 1 | slope disappears |
+| 1_1 | 230 | 8 | 1 | slope disappears |
+| 1_1 | 232 | 8 | 1 | floor appears |
+| 1_1 | 315 | 9 | 1 | floor appears |
+| 1_1 | 254 | 10 | 1 | slope disappears |
+| 1_1 | 168 | 14 | 1 | slope changes |
+| 1_1 | 192 | 14 | 1 | slope changes |
+| 1_1 | 326 | 29 | 2 | floor appears |
+| 1_1h | 160 | 0 | 1 | slope appears |
+| 1_1h | 214 | 0 | 2 | slope appears |
+| 1_1h | 216 | 1 | 1 | slope disappears |
+| 1_1h | 268 | 3 | 1 | slope disappears |
+| 1_1h | 224 | 4 | 1 | floor appears |
+| 1_1h | 451 | 4 | 1 | slope appears |
+| 1_1h | 22 | 5 | 2 | floor appears |
+| 1_1h | 81 | 5 | 1 | floor disappears |
+| 1_1h | 93 | 5 | 1 | floor disappears |
+| 1_1h | 224 | 5 | 1 | slope disappears |
+| 1_1h | 80 | 6 | 1 | slope appears |
+| 1_1h | 262 | 6 | 1 | slope disappears |
+| 1_1h | 210 | 7 | 2 | slope appears |
+| 1_1h | 260 | 7 | 1 | slope disappears |
+| 1_1h | 230 | 8 | 1 | slope disappears |
+| 1_1h | 232 | 8 | 1 | floor appears |
+| 1_1h | 402 | 8 | 1 | slope appears |
+| 1_1h | 254 | 10 | 1 | slope disappears |
+| 1_1h | 315 | 10 | 1 | floor appears |
+| 1_1h | 168 | 14 | 1 | slope changes |
+| 1_1h | 192 | 14 | 1 | slope changes |
+| 1_1h | 319 | 24 | 2 | slope appears |
+| 1_1h | 340 | 24 | 2 | slope appears |
+| 2_1 | 73 | 14 | 8 | floor disappears |
+| 2_1 | 62 | 17 | 3 | floor disappears |
+| 2_1 | 43 | 20 | 5 | floor disappears |
+| 2_1h | 73 | 34 | 8 | floor disappears |
+| 2_1h | 62 | 37 | 3 | floor disappears |
+| 2_1h | 41 | 40 | 8 | floor disappears |
+| 1_2 | 331 | 2 | 2 | floor appears |
+| 1_2 | 389 | 8 | 1 | floor appears |
+| 1_2 | 417 | 8 | 1 | floor appears |
+| 1_2 | 359 | 43 | 2 | floor appears |
+| 1_2 | 414 | 43 | 2 | floor appears |
+| 1_2 | 64 | 50 | 2 | floor appears |
+| 1_2 | 27 | 51 | 1 | slope changes |
+| 1_2 | 18 | 56 | 1 | floor disappears |
+| 1_2 | 424 | 61 | 6 | floor appears |
+| 1_2 | 157 | 71 | 14 | floor disappears |
+| 1_2 | 147 | 72 | 9 | floor disappears |
+| 1_2 | 357 | 78 | 2 | slope appears |
+| 1_2 | 359 | 79 | 2 | slope appears |
+| 1_2h | 331 | 2 | 2 | floor appears |
+| 1_2h | 389 | 8 | 1 | floor appears |
+| 1_2h | 417 | 8 | 1 | floor appears |
+| 1_2h | 359 | 43 | 2 | floor appears |
+| 1_2h | 414 | 43 | 2 | floor appears |
+| 1_2h | 64 | 50 | 2 | floor appears |
+| 1_2h | 27 | 51 | 1 | slope changes |
+| 1_2h | 18 | 56 | 1 | floor disappears |
+| 1_2h | 424 | 61 | 6 | floor appears |
+| 1_2h | 157 | 71 | 14 | floor disappears |
+| 1_2h | 147 | 72 | 9 | floor disappears |
+| 1_2h | 357 | 78 | 2 | slope appears |
+| 1_2h | 359 | 79 | 2 | slope appears |
+| 2_2 | 199 | 13 | 2 | floor appears |
+| 2_2 | 195 | 16 | 2 | floor appears |
+| 2_2 | 195 | 21 | 3 | floor appears |
+| 2_2 | 195 | 23 | 1 | floor appears |
+| 2_2 | 156 | 34 | 2 | floor appears |
+| 2_2 | 8 | 40 | 1 | floor appears |
+| 2_2 | 72 | 41 | 2 | floor appears |
+| 2_2 | 104 | 42 | 2 | floor appears |
+| 2_2 | 197 | 44 | 2 | floor appears |
+| 2_2 | 100 | 45 | 2 | floor appears |
+| 2_2 | 99 | 50 | 2 | floor appears |
+| 2_2 | 74 | 55 | 5 | floor disappears |
+| 2_2 | 80 | 55 | 5 | floor disappears |
+| 2_2 | 100 | 55 | 2 | floor appears |
+| 2_2 | 99 | 57 | 1 | floor appears |
+| 2_2 | 156 | 57 | 7 | floor disappears |
+| 2_2 | 123 | 66 | 7 | floor disappears |
+| 2_2 | 41 | 67 | 4 | floor disappears |
+| 2_2 | 109 | 68 | 2 | floor disappears |
+| 2_2h | 199 | 13 | 2 | floor appears |
+| 2_2h | 243 | 15 | 1 | floor appears |
+| 2_2h | 195 | 16 | 2 | floor appears |
+| 2_2h | 239 | 18 | 2 | floor appears |
+| 2_2h | 195 | 21 | 3 | floor appears |
+| 2_2h | 195 | 23 | 1 | floor appears |
+| 2_2h | 239 | 23 | 3 | floor appears |
+| 2_2h | 239 | 25 | 1 | floor appears |
+| 2_2h | 156 | 34 | 2 | floor appears |
+| 2_2h | 8 | 40 | 1 | floor appears |
+| 2_2h | 72 | 41 | 2 | floor appears |
+| 2_2h | 104 | 42 | 2 | floor appears |
+| 2_2h | 197 | 44 | 3 | floor appears |
+| 2_2h | 100 | 45 | 2 | floor appears |
+| 2_2h | 99 | 50 | 2 | floor appears |
+| 2_2h | 74 | 55 | 5 | floor disappears |
+| 2_2h | 80 | 55 | 5 | floor disappears |
+| 2_2h | 100 | 55 | 2 | floor appears |
+| 2_2h | 99 | 57 | 1 | floor appears |
+| 2_2h | 156 | 57 | 7 | floor disappears |
+| 2_2h | 123 | 66 | 7 | floor disappears |
+| 2_2h | 41 | 67 | 4 | floor disappears |
+| 2_2h | 109 | 68 | 2 | floor disappears |
+| 1_3 | 1 | 2 | 1 | floor appears |
+| 1_3 | 53 | 3 | 2 | floor appears |
+| 1_3 | 294 | 29 | 2 | floor appears |
+| 1_3 | 314 | 29 | 2 | floor appears |
+| 1_3 | 514 | 34 | 1 | slope changes |
+| 1_3 | 533 | 34 | 1 | slope changes |
+| 1_3 | 226 | 36 | 1 | floor appears |
+| 1_3 | 210 | 38 | 1 | floor appears |
+| 1_3 | 226 | 38 | 1 | floor appears |
+| 1_3 | 251 | 38 | 1 | floor appears |
+| 1_3 | 54 | 43 | 1 | floor disappears |
+| 1_3 | 54 | 44 | 1 | floor disappears |
+| 1_3 | 50 | 45 | 1 | floor disappears |
+| 1_3 | 50 | 46 | 1 | floor disappears |
+| 1_3 | 46 | 47 | 1 | floor disappears |
+| 1_3 | 227 | 47 | 1 | floor disappears |
+| 1_3 | 46 | 48 | 1 | floor disappears |
+| 1_3 | 251 | 53 | 12 | floor disappears |
+| 1_3 | 268 | 53 | 14 | floor disappears |
+| 1_3 | 287 | 53 | 5 | floor disappears |
+| 1_3h | 1 | 2 | 1 | floor appears |
+| 1_3h | 53 | 3 | 2 | floor appears |
+| 1_3h | 294 | 29 | 2 | floor appears |
+| 1_3h | 514 | 34 | 1 | slope changes |
+| 1_3h | 533 | 34 | 1 | slope changes |
+| 1_3h | 226 | 36 | 1 | floor appears |
+| 1_3h | 210 | 38 | 1 | floor appears |
+| 1_3h | 226 | 38 | 1 | floor appears |
+| 1_3h | 251 | 38 | 1 | floor appears |
+| 1_3h | 54 | 43 | 1 | floor disappears |
+| 1_3h | 54 | 44 | 1 | floor disappears |
+| 1_3h | 50 | 45 | 1 | floor disappears |
+| 1_3h | 50 | 46 | 1 | floor disappears |
+| 1_3h | 46 | 47 | 1 | floor disappears |
+| 1_3h | 227 | 47 | 1 | floor disappears |
+| 1_3h | 46 | 48 | 1 | floor disappears |
+| 1_3h | 251 | 53 | 12 | floor disappears |
+| 1_3h | 268 | 53 | 14 | floor disappears |
+| 1_3h | 287 | 53 | 5 | floor disappears |
+| 3_1 | 77 | 43 | 1 | floor disappears |
+| 3_1 | 31 | 63 | 1 | floor appears |
+| 3_1 | 31 | 64 | 1 | floor appears |
+| 3_1 | 31 | 65 | 1 | floor appears |
+| 3_1 | 31 | 66 | 1 | floor appears |
+| 3_1 | 33 | 73 | 1 | floor appears |
+| 3_1 | 33 | 74 | 1 | floor appears |
+| 3_1h | 77 | 43 | 1 | floor disappears |
+| 3_1h | 31 | 63 | 1 | floor appears |
+| 3_1h | 31 | 64 | 1 | floor appears |
+| 3_1h | 31 | 65 | 1 | floor appears |
+| 3_1h | 31 | 66 | 1 | floor appears |
+| 3_1h | 33 | 73 | 1 | floor appears |
+| 3_1h | 33 | 74 | 1 | floor appears |
+| 3_2 | 378 | 10 | 1 | floor appears |
+| 3_2 | 387 | 10 | 1 | floor appears |
+| 3_2 | 396 | 10 | 1 | floor appears |
+| 3_2 | 270 | 12 | 1 | floor appears |
+| 3_2 | 270 | 13 | 1 | floor appears |
+| 3_2 | 270 | 14 | 1 | floor appears |
+| 3_2 | 270 | 15 | 1 | floor appears |
+| 3_2h | 378 | 10 | 1 | floor appears |
+| 3_2h | 387 | 10 | 1 | floor appears |
+| 3_2h | 396 | 10 | 1 | floor appears |
+| 3_2h | 270 | 12 | 1 | floor appears |
+| 3_2h | 270 | 13 | 1 | floor appears |
+| 3_2h | 270 | 14 | 1 | floor appears |
+| 3_2h | 270 | 15 | 1 | floor appears |
+| 3_3 | 480 | 4 | 1 | floor appears |
+| 3_3 | 540 | 4 | 1 | floor appears |
+| 3_3 | 478 | 6 | 1 | floor appears |
+| 3_3 | 476 | 8 | 2 | floor appears |
+| 3_3 | 547 | 9 | 1 | floor appears |
+| 3_3 | 439 | 24 | 1 | floor appears |
+| 3_3 | 437 | 25 | 1 | floor appears |
+| 3_3 | 435 | 26 | 1 | floor appears |
+| 3_3 | 434 | 27 | 1 | floor appears |
+| 3_3 | 99 | 29 | 1 | floor appears |
+| 3_3 | 99 | 30 | 1 | floor appears |
+| 3_3 | 228 | 30 | 1 | floor appears |
+| 3_3 | 99 | 31 | 1 | floor appears |
+| 3_3 | 228 | 31 | 1 | floor appears |
+| 3_3 | 99 | 32 | 1 | floor appears |
+| 3_3 | 228 | 32 | 1 | floor appears |
+| 3_3 | 228 | 33 | 1 | floor appears |
+| 3_3 | 19 | 38 | 1 | floor disappears |
+| 3_3 | 592 | 38 | 2 | slope disappears |
+| 3_3 | 227 | 40 | 1 | floor appears |
+| 3_3 | 227 | 41 | 1 | floor appears |
+| 3_3 | 140 | 42 | 1 | floor appears |
+| 3_3 | 140 | 43 | 1 | floor appears |
+| 3_3 | 227 | 43 | 1 | floor appears |
+| 3_3 | 140 | 44 | 1 | floor appears |
+| 3_3 | 140 | 45 | 1 | floor appears |
+| 3_3 | 60 | 63 | 1 | floor appears |
+| 3_3 | 60 | 64 | 1 | floor appears |
+| 3_3 | 60 | 65 | 1 | floor appears |
+| 3_3 | 60 | 66 | 1 | floor appears |
+| 3_3h | 480 | 4 | 1 | floor appears |
+| 3_3h | 540 | 4 | 1 | floor appears |
+| 3_3h | 478 | 6 | 1 | floor appears |
+| 3_3h | 476 | 8 | 2 | floor appears |
+| 3_3h | 547 | 9 | 1 | floor appears |
+| 3_3h | 439 | 24 | 1 | floor appears |
+| 3_3h | 437 | 25 | 1 | floor appears |
+| 3_3h | 435 | 26 | 1 | floor appears |
+| 3_3h | 434 | 27 | 1 | floor appears |
+| 3_3h | 99 | 29 | 1 | floor appears |
+| 3_3h | 99 | 30 | 1 | floor appears |
+| 3_3h | 228 | 30 | 1 | floor appears |
+| 3_3h | 99 | 31 | 1 | floor appears |
+| 3_3h | 228 | 31 | 1 | floor appears |
+| 3_3h | 99 | 32 | 1 | floor appears |
+| 3_3h | 228 | 32 | 1 | floor appears |
+| 3_3h | 228 | 33 | 1 | floor appears |
+| 3_3h | 19 | 38 | 1 | floor disappears |
+| 3_3h | 592 | 38 | 2 | slope disappears |
+| 3_3h | 227 | 40 | 1 | floor appears |
+| 3_3h | 227 | 41 | 1 | floor appears |
+| 3_3h | 140 | 42 | 1 | floor appears |
+| 3_3h | 140 | 43 | 1 | floor appears |
+| 3_3h | 227 | 43 | 1 | floor appears |
+| 3_3h | 140 | 44 | 1 | floor appears |
+| 3_3h | 140 | 45 | 1 | floor appears |
+| 3_3h | 60 | 63 | 1 | floor appears |
+| 3_3h | 60 | 64 | 1 | floor appears |
+| 3_3h | 60 | 65 | 1 | floor appears |
+| 3_3h | 60 | 66 | 1 | floor appears |
+| 4_1 | 387 | 2 | 1 | floor disappears |
+| 4_1 | 749 | 5 | 1 | slope appears |
+| 4_1 | 741 | 13 | 1 | floor disappears |
+| 4_1 | 601 | 15 | 1 | slope changes |
+| 4_1 | 594 | 17 | 1 | slope changes |
+| 4_1 | 587 | 19 | 1 | slope changes |
+| 4_1 | 580 | 21 | 1 | slope changes |
+| 4_1 | 865 | 30 | 1 | floor disappears |
+| 4_1h | 387 | 2 | 1 | floor disappears |
+| 4_1h | 749 | 5 | 1 | slope appears |
+| 4_1h | 741 | 13 | 1 | floor disappears |
+| 4_1h | 601 | 15 | 1 | slope changes |
+| 4_1h | 594 | 17 | 1 | slope changes |
+| 4_1h | 587 | 19 | 1 | slope changes |
+| 4_1h | 580 | 21 | 1 | slope changes |
+| 4_1h | 865 | 30 | 1 | floor disappears |
+| 5_e | 159 | 17 | 9 | floor appears |
+| 5_e | 170 | 17 | 7 | floor appears |
+| 5_e | 179 | 17 | 6 | floor appears |
+| 5_e | 167 | 27 | 10 | floor appears |
+| 5_e | 128 | 31 | 7 | floor appears |
+| 5_e | 95 | 34 | 5 | floor appears |
+| 5_e | 118 | 35 | 2 | slope appears |
+| 5_e | 116 | 36 | 2 | slope appears |
+| 5_e | 114 | 37 | 2 | slope appears |
+| 5_e | 112 | 38 | 2 | slope appears |
+| 5_e | 116 | 48 | 1 | floor appears |
+| 5_e | 128 | 49 | 2 | floor appears |
+| 5_e | 133 | 49 | 2 | floor appears |
+| 5_e | 186 | 49 | 5 | floor appears |
+| 5_e | 104 | 51 | 1 | floor appears |
+| 5_e | 132 | 51 | 2 | floor appears |
+| 5_e | 171 | 69 | 5 | floor appears |
+| 8_1 | 41 | 32 | 10 | floor appears |
+| 8_1 | 45 | 43 | 6 | floor appears |
+| 8_1 | 9 | 54 | 1 | floor disappears |
+| 8_1 | 9 | 64 | 1 | floor disappears |
+| 8_1h | 41 | 32 | 10 | floor appears |
+| 8_1h | 45 | 43 | 6 | floor appears |
+| 8_1h | 9 | 54 | 1 | floor disappears |
+| 8_1h | 9 | 64 | 1 | floor disappears |

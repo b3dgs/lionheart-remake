@@ -1,0 +1,92 @@
+{
+  "format": "lionengine.tileset",
+  "version": 1,
+  "image": "worlds/world-6/tilesets/6-e.png",
+  "cellWidth": 16,
+  "cellHeight": 16,
+  "columns": 20,
+  "rows": 6,
+  "tiles": [
+    {
+      "tile": 20,
+      "sides": [
+        "top"
+      ],
+      "marks": [
+        1
+      ]
+    },
+    {
+      "tile": 21,
+      "sides": [
+        "top"
+      ],
+      "marks": [
+        1
+      ]
+    },
+    {
+      "tile": 22,
+      "sides": [
+        "top"
+      ],
+      "marks": [
+        1
+      ]
+    },
+    {
+      "tile": 23,
+      "sides": [
+        "top"
+      ],
+      "marks": [
+        1
+      ]
+    },
+    {
+      "tile": 24,
+      "sides": [
+        "top"
+      ],
+      "marks": [
+        1
+      ]
+    },
+    {
+      "tile": 25,
+      "sides": [
+        "top"
+      ],
+      "marks": [
+        1
+      ]
+    },
+    {
+      "tile": 26,
+      "sides": [
+        "top"
+      ],
+      "marks": [
+        1
+      ]
+    },
+    {
+      "tile": 94,
+      "sides": [
+        "top"
+      ],
+      "marks": [
+        1
+      ]
+    },
+    {
+      "tile": 95,
+      "sides": [
+        "top"
+      ],
+      "marks": [
+        1
+      ]
+    }
+  ]
+}

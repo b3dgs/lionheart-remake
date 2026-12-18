@@ -1,0 +1,9 @@
+{
+  "format": "lionheart.world",
+  "version": 1,
+  "title": "world.7",
+  "stages": [
+    "worlds/world-7/levels/7-1/stage.json",
+    "worlds/world-7/levels/7-2/stage.json"
+  ]
+}

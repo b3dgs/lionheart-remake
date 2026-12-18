@@ -1,0 +1,10 @@
+{
+  "format": "lionengine.tileset",
+  "version": 1,
+  "image": "worlds/world-1/tilesets/1-e.png",
+  "cellWidth": 16,
+  "cellHeight": 16,
+  "columns": 20,
+  "rows": 16,
+  "tiles": []
+}

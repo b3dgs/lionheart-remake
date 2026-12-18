@@ -35,5 +35,7 @@ seconds, speeds and accelerations.
 | Music of Underworld | Written: `original/music/underworld.mus`, used by batch G25 |
 | Quality of the brush of the editor | Judged by the owner after batch G14 |
 | View of the options at start | The launchers size the frame with `Game.VIEW` before the options are read: `Options.view` is kept but not applied. TO BE DEFINED by G21 |
-| Differences of a hard level | A stage names them per difficulty (`StageDifficulty.differences`); their form is TO BE DEFINED by G02, the simplest being a JSON Patch of the level file |
+| Differences of a hard level | Decided by G02: a JSON Patch (RFC 6902) in a file of the format `lionheart.differences` 1, one list of operations for `level.json` and one for `placement.json`; see [levels.md](levels.md) |
+| Objects of a level | `placement.json` holds them until the actor batches register the object kinds for the editor (`setLevelObjects`), then they move into the layer `objects` of the level file. TO BE DEFINED by G08 |
+| 60 degree slopes | The converter keeps one steep slope of the engine for the two ramps of the original cell; the owner looks at it when the stage is played ([levels.md](levels.md)). TO BE DEFINED by the owner |
 | Type 87 | Named `ThrownPlatform` from its use by boss 7, by inference. TO BE DEFINED when G20 reads its spec |

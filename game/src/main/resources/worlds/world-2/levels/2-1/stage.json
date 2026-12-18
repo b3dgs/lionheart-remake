@@ -1,0 +1,15 @@
+{
+  "format": "lionheart.stage",
+  "version": 1,
+  "theme": "worlds/world-2/theme/theme.json",
+  "level": "worlds/world-2/levels/2-1/level.json",
+  "difficulties": [
+    {
+      "levels": "normal"
+    },
+    {
+      "levels": "hard",
+      "level": "worlds/world-2/levels/2-1/hard/level.json"
+    }
+  ]
+}
