@@ -31,15 +31,13 @@ public final class PartRegistry implements ActorRegistry
 {
     /** Type 25: no behaviour of its own: its creator places it (section "Type 25: passive part"). */
     public static final int PASSIVE_PART = 25;
-    /** Name of the class of the behaviour PassivePart. */
-    private static final String PASSIVE_PART_CLASS = "PassivePart";
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(PASSIVE_PART), ActorFactory.planned(PASSIVE_PART_CLASS));
+        factories.put(Integer.valueOf(PASSIVE_PART), ActorFactory.of(PassivePart.class, PassivePart::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
