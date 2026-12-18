@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 22,
+  "sheet": "worlds/world-3/sprites/sinking-platform.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 32,
+    "height": 16
+  },
+  "baseLine": 0
+}

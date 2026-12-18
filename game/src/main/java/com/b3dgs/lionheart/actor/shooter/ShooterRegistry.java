@@ -40,24 +40,16 @@ public final class ShooterRegistry implements ActorRegistry
      * jumping shooter").
      */
     public static final int JUMPING_SHOOTER = 21;
-    /** Name of the class of the behaviour TimedShooter. */
-    private static final String TIMED_SHOOTER_CLASS = "TimedShooter";
-    /** Name of the class of the behaviour Shot. */
-    private static final String SHOT_CLASS = "Shot";
-    /** Name of the class of the behaviour Nest. */
-    private static final String NEST_CLASS = "Nest";
-    /** Name of the class of the behaviour JumpingShooter. */
-    private static final String JUMPING_SHOOTER_CLASS = "JumpingShooter";
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(TIMED_SHOOTER), ActorFactory.planned(TIMED_SHOOTER_CLASS));
-        factories.put(Integer.valueOf(SHOT), ActorFactory.planned(SHOT_CLASS));
-        factories.put(Integer.valueOf(NEST), ActorFactory.planned(NEST_CLASS));
-        factories.put(Integer.valueOf(JUMPING_SHOOTER), ActorFactory.planned(JUMPING_SHOOTER_CLASS));
+        factories.put(Integer.valueOf(TIMED_SHOOTER), ActorFactory.of(TimedShooter.class, TimedShooter::new));
+        factories.put(Integer.valueOf(SHOT), ActorFactory.of(Shot.class, Shot::new));
+        factories.put(Integer.valueOf(NEST), ActorFactory.of(Nest.class, Nest::new));
+        factories.put(Integer.valueOf(JUMPING_SHOOTER), ActorFactory.of(JumpingShooter.class, JumpingShooter::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

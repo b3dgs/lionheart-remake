@@ -1,0 +1,42 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "beginner.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5"
+      ],
+      "comment": "Beginner difficulty added by requirement P1, values chosen by batch G13 (TO BE DEFINED by the owner in docs/game.md): more hearts, tries and continues, strokes twice as strong, the normal levels"
+    },
+    "normal.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5"
+      ],
+      "comment": "Difficulty of the original (docs/reference/specs/game-loop.md, \"New game and difficulty\": hearts, numLives + 1 tries, credits, strength halved in Lionhard)"
+    },
+    "hard.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5"
+      ],
+      "comment": "Difficulty of the original (docs/reference/specs/game-loop.md, \"New game and difficulty\": hearts, numLives + 1 tries, credits, strength halved in Lionhard)"
+    },
+    "lionhard.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5"
+      ],
+      "comment": "Difficulty of the original (docs/reference/specs/game-loop.md, \"New game and difficulty\": hearts, numLives + 1 tries, credits, strength halved in Lionhard)"
+    }
+  }
+}

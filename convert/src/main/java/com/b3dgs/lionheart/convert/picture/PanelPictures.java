@@ -27,19 +27,37 @@ import com.b3dgs.lionheart.convert.Output;
 /**
  * The small graphics of the original ({@code original/sprites}) to the folder {@code panel/}: the pictures of the
  * panel (hearts of the energy, digits of the lives and of the crystals, the crystal, the amulet, the face of the
- * hero), and the other small ones (moon, disks of the loading, waves of the water). Each picture keeps its indexes and
- * its own palette; one of several cells of the same size comes with a sheet file ({@code lionengine.sheet}) with the
- * same name.
+ * hero), and the other small ones (moon, disks of the loading, waves of the water). Each picture keeps its indexes;
+ * one of several cells of the same size comes with a sheet file ({@code lionengine.sheet}) with the same name. A
+ * sprite of the panel takes the colour registers of the panel (docs/reference/specs/hud-text.md, "The panel sprites"):
+ * its index 0 is transparent, as for a hardware sprite, and index v has the colour of the register of its sprite plus
+ * v. The other pictures keep their own palette.
  */
 public final class PanelPictures
 {
     /** Folder of the files. */
     public static final String FOLDER = "panel";
-    /** Pictures: file of the original, name written, width of a cell, height of a cell, or 0 for a single picture. */
+    /**
+     * Pictures: file of the original, name written, width of a cell, height of a cell, or 0 for a single picture,
+     * colour register of the index 0 of a sprite of the panel, or -1 to keep the palette of the file, number of
+     * colours.
+     */
     private static final String[] PICTURES =
     {
-        "hearts;hearts;8;8", "digits;digits;8;16", "thalion;crystal-icon;0;0", "amulet;amulet;0;0", "face;face;0;0",
-        "moon;moon;0;0", "loading_disk;loading-disk;16;16", "insert_disk;insert-disk;16;16", "waves;waves;32;16",
+        "hearts;hearts;8;8;16;4", "digits;digits;8;16;28;4", "thalion;crystal-icon;0;0;20;4", "amulet;amulet;0;0;20;4",
+        "face;face;0;0;16;16", "moon;moon;0;0;-1;0", "loading_disk;loading-disk;16;16;-1;0",
+        "insert_disk;insert-disk;16;16;-1;0", "waves;waves;32;16;-1;0",
+    };
+    /** First colour register of the panel palette. */
+    private static final int FIRST_REGISTER = 16;
+    /**
+     * Panel palette, colour registers 16 to 31 (docs/reference/specs/hud-text.md, "The panel sprites", 29796-29797):
+     * {@code $444 $600 $211 $f00 $667 $447 $000 $bbb $ec0 $520 $844 $ccc $a60 $000 $888 $ccc}.
+     */
+    private static final int[] PANEL_PALETTE =
+    {
+        0x444444, 0x660000, 0x221111, 0xFF0000, 0x666677, 0x444477, 0x000000, 0xBBBBBB, 0xEECC00, 0x552200, 0x884444,
+        0xCCCCCC, 0xAA6600, 0x000000, 0x888888, 0xCCCCCC,
     };
     /** Separator of a path. */
     private static final String SLASH = "/";
@@ -51,6 +69,10 @@ public final class PanelPictures
     private static final int WIDTH = 2;
     /** Index of the field of the height of a cell. */
     private static final int HEIGHT = 3;
+    /** Index of the field of the colour register of the index 0. */
+    private static final int REGISTER = 4;
+    /** Index of the field of the number of colours. */
+    private static final int COLORS = 5;
 
     /**
      * Create the helper, never used.
@@ -73,7 +95,10 @@ public final class PanelPictures
         for (final String picture : PICTURES)
         {
             final String[] fields = picture.split(";");
-            final IndexedPicture source = IndexedPicture.read(original.resolve("sprites" + SLASH + fields[0] + PNG));
+            final IndexedPicture read = IndexedPicture.read(original.resolve("sprites" + SLASH + fields[0] + PNG));
+            final IndexedPicture source = sprite(read,
+                                                 Integer.parseInt(fields[REGISTER]),
+                                                 Integer.parseInt(fields[COLORS]));
             final String file = fields[NAME] + PNG;
             output.write(FOLDER + SLASH + file, source.toPng());
             names.add(file);
@@ -87,6 +112,39 @@ public final class PanelPictures
             }
         }
         output.write(FOLDER + SLASH + "provenance.json", Provenance.bytes(names));
+    }
+
+    /**
+     * Give a sprite of the panel the colours of its registers, its index 0 transparent.
+     * 
+     * @param source The picture as read.
+     * @param register The colour register of the index 0, or -1 to keep the picture as read.
+     * @param colors The number of colours of the sprite.
+     * @return The picture, same indexes.
+     * @throws IOException If an index is beyond the colours of the sprite.
+     */
+    static IndexedPicture sprite(IndexedPicture source, int register, int colors) throws IOException
+    {
+        if (register < 0)
+        {
+            return source;
+        }
+        final int[] palette = new int[colors];
+        System.arraycopy(PANEL_PALETTE, register - FIRST_REGISTER, palette, 0, colors);
+        final IndexedPicture sprite = new IndexedPicture(source.getWidth(), source.getHeight(), palette, 0);
+        for (int y = 0; y < source.getHeight(); y++)
+        {
+            for (int x = 0; x < source.getWidth(); x++)
+            {
+                final int index = source.get(x, y);
+                if (index >= colors)
+                {
+                    throw new IOException("Index " + index + " beyond the " + colors + " colours of a sprite");
+                }
+                sprite.set(x, y, index);
+            }
+        }
+        return sprite;
     }
 
     /**

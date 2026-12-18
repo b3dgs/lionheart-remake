@@ -101,6 +101,46 @@
         "Claude Code"
       ],
       "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "shot-2-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-swamp-tower.md"
+    },
+    "shot-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-swamp-tower.md"
+    },
+    "spike-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-swamp-tower.md"
+    },
+    "timed-shooter-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-swamp-tower.md"
     }
   }
 }

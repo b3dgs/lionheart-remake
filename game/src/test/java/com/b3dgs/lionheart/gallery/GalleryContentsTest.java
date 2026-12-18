@@ -256,6 +256,27 @@ final class GalleryContentsTest
     }
 
     /**
+     * Test that the sheet of an actor shows the hit box of its type file, a frame of four lines over the sprite, and a
+     * sheet without type file none.
+     */
+    @Test
+    void testSpriteBox()
+    {
+        final Canvas canvas = canvas();
+        final SpriteView spike = new SpriteView(canvas, new ResourceKey("worlds/world-1/sprites/spike.json"));
+        assertNotNull(spike.getBox());
+        assertEquals(16.0, Scale.toPixels(spike.getBox().width()), 1.0E-9);
+        assertEquals(32.0, Scale.toPixels(spike.getBox().height()), 1.0E-9);
+        final int withBox = draw(spike, canvas);
+        spike.close();
+        final SpriteView egg = new SpriteView(canvas, new ResourceKey("worlds/world-1/sprites/egg.json"));
+        assertEquals(null, egg.getBox());
+        assertEquals(draw(egg, canvas) + 4, withBox);
+        egg.close();
+        canvas.close();
+    }
+
+    /**
      * Test every level: its tile layers, its sky, some sprites of its world, a camera that scrolls.
      */
     @Test

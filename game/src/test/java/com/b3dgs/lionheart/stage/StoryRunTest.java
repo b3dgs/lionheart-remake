@@ -1,0 +1,220 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.stage;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.resources.ClassPathProvider;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionheart.core.Stock;
+
+/**
+ * Test {@link StoryRun} on the story and the difficulties of the game (docs/reference/specs/game-loop.md, "New game and
+ * difficulty", "What is kept", "Game over and continue", "Order of the stages"; requirement P1).
+ */
+final class StoryRunTest
+{
+    /** The resources of the game. */
+    private static final Resources RESOURCES = new Resources(new ClassPathProvider(StoryRunTest.class.getClassLoader(),
+                                                                                   ""));
+    /** The story of the game. */
+    private static final StoryFile STORY = StoryFile.load(RESOURCES, new ResourceKey("stories/lionheart/story.json"));
+    /** Hearts of a new game in normal. */
+    private static final int HEARTS_NORMAL = 4;
+    /** Hearts of a new game in hard and Lionhard. */
+    private static final int HEARTS_HARD = 3;
+    /** Tries of a new game: {@code numLives} 2. */
+    private static final int TRIES = 3;
+    /** Continues ({@code credits}) in normal. */
+    private static final int CONTINUES_NORMAL = 6;
+    /** Continues in hard and Lionhard. */
+    private static final int CONTINUES_HARD = 3;
+
+    /**
+     * Load a difficulty of the game.
+     * 
+     * @param name The name of the difficulty.
+     * @return The difficulty.
+     */
+    private static DifficultyFile difficulty(String name)
+    {
+        return DifficultyFile.load(RESOURCES, new ResourceKey("difficulties/" + name + ".json"));
+    }
+
+    /**
+     * Test the difficulties of the story: the three of the original, then the beginner, all data (requirement P1).
+     */
+    @Test
+    void testDifficulties()
+    {
+        assertEquals(4, STORY.difficulties().size());
+        assertEquals(new DifficultyFile("difficulty.2", HEARTS_NORMAL, TRIES, CONTINUES_NORMAL, 1.0, "normal"),
+                     difficulty("normal"));
+        assertEquals(new DifficultyFile("difficulty.3", HEARTS_HARD, TRIES, CONTINUES_HARD, 1.0, "hard"),
+                     difficulty("hard"));
+        assertEquals(new DifficultyFile("difficulty.4", HEARTS_HARD, TRIES, CONTINUES_HARD, 0.5, "hard"),
+                     difficulty("lionhard"));
+        final DifficultyFile beginner = difficulty("beginner");
+        assertEquals("normal", beginner.levels());
+        assertTrue(beginner.hearts() > HEARTS_NORMAL);
+        assertTrue(beginner.tries() > TRIES);
+        assertTrue(beginner.continues() > CONTINUES_NORMAL);
+        for (final ResourceKey key : STORY.difficulties())
+        {
+            assertTrue(RESOURCES.exists(key), key::toString);
+        }
+    }
+
+    /**
+     * Test the order of the stages: 1_1 leads to 2_1 by its exit, each stage file exists.
+     */
+    @Test
+    void testStory()
+    {
+        assertEquals("1-1", STORY.start());
+        assertEquals("2-1", STORY.getStage("1-1").links().get(0).to());
+        for (final StoryStage stage : STORY.stages())
+        {
+            assertTrue(RESOURCES.exists(stage.stage()), stage::toString);
+        }
+        assertTrue(STORY.getStage("7-2").links().get(0).isEnd());
+    }
+
+    /**
+     * Test a new game: the first stage from its start, the values of the difficulty given to the stock.
+     */
+    @Test
+    void testNewGame()
+    {
+        final StoryRun run = new StoryRun(STORY, difficulty("hard"));
+        assertEquals("1-1", run.getStage().id());
+        assertEquals(LevelProgress.NO_ORDER, run.getCheckpoint());
+        final Stock stock = Stock.createNewGame();
+        run.give(stock);
+        assertEquals(HEARTS_HARD, stock.getHearts());
+        assertEquals(HEARTS_HARD, stock.getHitPoints());
+        assertEquals(TRIES - 1, stock.getLives());
+        assertEquals(Stock.SWORD_NEW_GAME, stock.getSword());
+        assertEquals(0, stock.getCrystals());
+        assertEquals(CONTINUES_HARD, run.getContinues());
+    }
+
+    /**
+     * Test a stage change: lives, hearts, sword and crystals kept, the hit points full, the checkpoint at the start.
+     */
+    @Test
+    void testStageChange()
+    {
+        final StoryRun run = new StoryRun(STORY, difficulty("normal"));
+        final Stock stock = Stock.createNewGame();
+        run.give(stock);
+        stock.setLives(1);
+        stock.setHitPoints(1);
+        stock.setHearts(5);
+        stock.setCrystals(42);
+        stock.setSword(2);
+        run.setCheckpoint(3);
+        run.take(stock);
+        final StoryLink link = run.chooseLink(new ResourceKey("worlds/world-2/levels/2-1/level.json"),
+                                              id -> new ResourceKey("worlds/world-2/levels/" + id + "/level.json"));
+        assertEquals(LinkKind.NEXT, link.kind());
+        run.follow(link);
+        assertEquals("2-1", run.getStage().id());
+        assertEquals(LevelProgress.NO_ORDER, run.getCheckpoint());
+        final Stock next = Stock.createNewGame();
+        run.give(next);
+        assertEquals(1, next.getLives());
+        assertEquals(5, next.getHearts());
+        assertEquals(5, next.getHitPoints());
+        assertEquals(42, next.getCrystals());
+        assertEquals(2, next.getSword());
+        assertFalse(run.isEnded());
+    }
+
+    /**
+     * Test the choice of a link: by the level of the exit, else the first next, a condition only when met, the end of
+     * the story.
+     */
+    @Test
+    void testLinks()
+    {
+        final StoryRun run = StoryRun.resume(STORY, difficulty("normal"), "4-1", 2, stock(), TRIES, 1, 0L);
+        assertEquals("4-1", run.getStage().id());
+        assertEquals(2, run.getCheckpoint());
+        final Map<String, String> levels = Map.of("8-1", "secret", "5-1", "ride");
+        final StoryLink secret = run.chooseLink(new ResourceKey("secret"), id -> new ResourceKey(levels.get(id)));
+        assertEquals(LinkKind.SECRET, secret.kind());
+        assertEquals(LinkKind.SECRET, run.chooseLink(null, id -> null).kind());
+        final StoryRun last = StoryRun.resume(STORY, difficulty("normal"), "7-2", -1, stock(), TRIES, 1, 0L);
+        last.follow(last.chooseLink(null, id -> null));
+        assertTrue(last.isEnded());
+        last.follow(null);
+        assertTrue(last.isEnded());
+        assertEquals("1-1", StoryRun.resume(STORY, difficulty("normal"), "none", 2, stock(), 1, 1, 0L)
+                                    .getStage()
+                                    .id());
+    }
+
+    /**
+     * Create a stock saved.
+     * 
+     * @return The stock.
+     */
+    private static Stock stock()
+    {
+        return new Stock(5, 2, 0, 2);
+    }
+
+    /**
+     * Test the game over and the continues: a continue gives the tries back, the crystals 0, the stage from its start;
+     * without continue the game starts again from the first stage.
+     */
+    @Test
+    void testContinue()
+    {
+        final StoryRun run = StoryRun.resume(STORY, difficulty("normal"), "2-1", 1, stock(), TRIES, 1, 0L);
+        final Stock stock = Stock.createNewGame();
+        run.give(stock);
+        stock.setCrystals(30);
+        assertFalse(StoryRun.isGameOver(stock));
+        stock.setLives(-1);
+        assertTrue(StoryRun.isGameOver(stock));
+        run.take(stock);
+        assertTrue(run.useContinue());
+        assertEquals(0, run.getContinues());
+        assertEquals("2-1", run.getStage().id());
+        assertEquals(LevelProgress.NO_ORDER, run.getCheckpoint());
+        run.give(stock);
+        assertEquals(TRIES - 1, stock.getLives());
+        assertEquals(0, stock.getCrystals());
+        assertEquals(5, stock.getHitPoints());
+        assertFalse(run.useContinue());
+        assertEquals("1-1", run.getStage().id());
+        assertEquals(CONTINUES_NORMAL, run.getContinues());
+        assertEquals(HEARTS_NORMAL, run.getHearts());
+        assertNull(run.getStory().getStage("none"));
+    }
+}

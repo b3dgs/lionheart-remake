@@ -41,14 +41,15 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * The wiring of a start: the frame of the logical size, the scenes, the loop at {@link Scale#RATE} that updates them
  * and presents each frame, the players with the bindings of the options and their devices, the saves written when the
- * application goes to the background, the play of the test level, or the gallery first in a development build.
+ * application goes to the background, the play of the story from its saved progress (its first stage for a new
+ * game), or the gallery then the test level in a development build.
  */
 final class Startup
 {
     /**
      * Wire the game and start the platform: the players with the bindings of the options, the devices of the launcher
-     * to the first player, the audio at every start, then the play of the test level, or the gallery first in a
-     * development build.
+     * to the first player, the audio at every start, then the play of the story, or the gallery then the test level
+     * in a development build.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
@@ -87,7 +88,8 @@ final class Startup
                                                        audio,
                                                        loop::stop,
                                                        launch.touch(),
-                                                       launch.development());
+                                                       launch.development(),
+                                                       saves);
         final Supplier<Scene> play = () -> services.createPlay(frame, size, players);
         if (launch.development())
         {
