@@ -178,9 +178,10 @@ public final class LoadingPicture implements AutoCloseable
             }
         }
         textures.update(palette);
+        final int pictureTop = top + PICTURE_Y;
         frame.add(texture, 0, 0, width, height)
              .pivot(0, 0)
-             .position((float) left, (float) (top + PICTURE_Y))
+             .position((float) left, (float) pictureTop)
              .layer(LAYER)
              .raster(indexMap, palette);
         final int tint = OPAQUE | fade.getTextColor();
