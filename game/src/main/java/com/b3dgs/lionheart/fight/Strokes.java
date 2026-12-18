@@ -96,8 +96,10 @@ public final class Strokes
             16, 46, 16, 46, -65, -35
         }
     };
-    /** Index of x1 looking right in a zone. */
-    private static final int RIGHT = 2;
+    /** The hero looks to the left: the first two columns of the zone of a stroke. */
+    public static final int FACING_LEFT = 0;
+    /** The hero looks to the right: the last two columns of the zone of a stroke. */
+    public static final int FACING_RIGHT = 2;
     /** Index of y1 in a zone. */
     private static final int TOP = 4;
     /** Distance from {@code heroX} to the middle of the hero, pixels (hero-fight.md, "Hit zones"). */
@@ -212,24 +214,24 @@ public final class Strokes
      * Get the left side of the hit zone of a stroke, from the middle of the hero, m.
      * 
      * @param number The number of the stroke.
-     * @param right {@code true} if he looks to the right.
+     * @param facing {@link #FACING_LEFT} or {@link #FACING_RIGHT}.
      * @return The distance from the middle of the hero, m, positive to the right.
      */
-    public static double getZoneLeft(int number, boolean right)
+    public static double getZoneLeft(int number, int facing)
     {
-        return getZoneX(number, right ? RIGHT : 0);
+        return getZoneX(number, facing);
     }
 
     /**
      * Get the right side of the hit zone of a stroke, from the middle of the hero, m.
      * 
      * @param number The number of the stroke.
-     * @param right {@code true} if he looks to the right.
+     * @param facing {@link #FACING_LEFT} or {@link #FACING_RIGHT}.
      * @return The distance from the middle of the hero, m, positive to the right.
      */
-    public static double getZoneRight(int number, boolean right)
+    public static double getZoneRight(int number, int facing)
     {
-        return getZoneX(number, (right ? RIGHT : 0) + 1);
+        return getZoneX(number, facing + 1);
     }
 
     /**

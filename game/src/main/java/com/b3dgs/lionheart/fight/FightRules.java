@@ -720,11 +720,11 @@ final class FightRules implements HeroFight
         if (strokes.hits(number, index))
         {
             fighter.strength = strokes.getStrength(number, fighter.getSword(), factor);
-            final boolean right = hero.isRight() || number >= Strokes.MOUNT;
+            final int facing = hero.isRight() || number >= Strokes.MOUNT ? Strokes.FACING_RIGHT : Strokes.FACING_LEFT;
             final double middle = transformable.getX();
             final double feet = transformable.getY() - transformable.getHeight() / 2.0;
-            fighter.zoneLeft = middle + Strokes.getZoneLeft(number, right);
-            fighter.zoneRight = middle + Strokes.getZoneRight(number, right);
+            fighter.zoneLeft = middle + Strokes.getZoneLeft(number, facing);
+            fighter.zoneRight = middle + Strokes.getZoneRight(number, facing);
             fighter.zoneTop = feet + Strokes.getZoneTop(number);
             fighter.zoneBottom = feet + Strokes.getZoneBottom(number);
             fighter.pending = true;

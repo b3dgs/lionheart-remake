@@ -226,10 +226,10 @@ final class StrokesTest
         for (int number = 1; number <= StrokesFile.COUNT; number++)
         {
             final int[] zone = ZONES[number - 1];
-            assertEquals(zone[0], Scale.toPixels(Strokes.getZoneLeft(number, false)) + MIDDLE, EXACT);
-            assertEquals(zone[1], Scale.toPixels(Strokes.getZoneRight(number, false)) + MIDDLE, EXACT);
-            assertEquals(zone[2], Scale.toPixels(Strokes.getZoneLeft(number, true)) + MIDDLE, EXACT);
-            assertEquals(zone[3], Scale.toPixels(Strokes.getZoneRight(number, true)) + MIDDLE, EXACT);
+            assertEquals(zone[0], Scale.toPixels(Strokes.getZoneLeft(number, Strokes.FACING_LEFT)) + MIDDLE, EXACT);
+            assertEquals(zone[1], Scale.toPixels(Strokes.getZoneRight(number, Strokes.FACING_LEFT)) + MIDDLE, EXACT);
+            assertEquals(zone[2], Scale.toPixels(Strokes.getZoneLeft(number, Strokes.FACING_RIGHT)) + MIDDLE, EXACT);
+            assertEquals(zone[3], Scale.toPixels(Strokes.getZoneRight(number, Strokes.FACING_RIGHT)) + MIDDLE, EXACT);
             assertEquals(zone[4], -Scale.toPixels(Strokes.getZoneTop(number)), EXACT);
             assertEquals(zone[5], -Scale.toPixels(Strokes.getZoneBottom(number)), EXACT);
         }
