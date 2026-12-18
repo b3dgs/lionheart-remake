@@ -1,0 +1,25 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "level.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5",
+        "lionheart-remake-editor (DuskStage, the brush of the engine editor)"
+      ],
+      "comment": "Short stage made with the brush of the editor (batch G14): its shape drawn as classes of tiles, the tiles found by the brush learnt from the maps of the swamp; the tiles are those of the converted tileset it names, which keeps its own provenance"
+    },
+    "stage.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5"
+      ],
+      "comment": "Stage file of the short dusk stage (batch G14), its level and its theme named by path, the music of world 1"
+    }
+  }
+}

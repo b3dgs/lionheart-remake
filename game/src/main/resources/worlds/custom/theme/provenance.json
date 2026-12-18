@@ -1,0 +1,43 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "dusk.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5",
+        "lionheart-remake-editor (DuskTheme, the theme generator of the engine)"
+      ],
+      "comment": "Dusk theme of the short stage (batch G14): the colours of the theme of 1-1 given by the theme generator of the engine from the key colours of a dusk, 4 bits per component"
+    },
+    "dusk-clouds.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Copy of worlds/world-1/theme/1-1-clouds.png, converted from original/, its colours set by the theme. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "dusk-mountains.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Copy of worlds/world-1/theme/1-1-mountains.png, converted from original/, its colours set by the theme. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "dusk-marsh.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Copy of worlds/world-1/theme/1-1-marsh.png, converted from original/, its colours set by the theme. All rights reserved by their holders, published by decision of the repository owner"
+    }
+  }
+}

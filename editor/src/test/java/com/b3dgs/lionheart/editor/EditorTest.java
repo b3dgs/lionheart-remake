@@ -27,12 +27,16 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.b3dgs.lionengine.editor.EditorLauncher;
+import com.b3dgs.lionengine.editor.EditorRegistry;
 import com.b3dgs.lionengine.editor.EngineExtension;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.scene.Game;
 
 /**
@@ -46,6 +50,10 @@ final class EditorTest
     private static final Path EXAMPLES = Path.of("..", "game", "src", "test", "resources", "data");
     /** The playtest script of the test level. */
     private static final Path SCRIPT = DATA.resolve(Game.RESOURCES).resolve("playtests").resolve("test-level.json");
+    /** The playtest script of the stage 1-1. */
+    private static final Path STAGE_1_1 = DATA.resolve(Game.RESOURCES).resolve("playtests").resolve("stage-1-1.json");
+    /** The playtest script of the stage made with the brush. */
+    private static final Path DUSK = DATA.resolve(Game.RESOURCES).resolve("playtests").resolve("stage-dusk.json");
 
     /**
      * Run a command of the editor of the game.
@@ -175,7 +183,62 @@ final class EditorTest
     }
 
     /**
-     * Test that the hook refuses a level other than the test level.
+     * Test the playtest script of the stage made with the brush (batch G14): the stage loads in the play scene of the
+     * game and the script ends it by its exit, without a restart.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestDusk(@TempDir Path folder) throws IOException
+    {
+        final Path report = folder.resolve("report.json");
+
+        final String[] result = launch("playtest", DUSK.toString(), "--report", report.toString(), DATA.toString());
+
+        assertEquals("0", result[0], result[1]);
+        final String text = Files.readString(report);
+        assertTrue(text.contains("\"stop\": \"ended\""), text);
+        assertTrue(text.contains("\"result\": \"passed\""), text);
+    }
+
+    /**
+     * Test the playtest script of the stage 1-1 through the hook of the game: the stage ends within the script.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestStage11(@TempDir Path folder) throws IOException
+    {
+        final Path report = folder.resolve("report.json");
+
+        final String[] result = launch("playtest", STAGE_1_1.toString(), "--report", report.toString(), DATA.toString());
+
+        assertEquals("0", result[0], result[1]);
+        assertTrue(Files.readString(report).contains("\"result\": \"passed\""), Files.readString(report));
+    }
+
+    /**
+     * Test what the extension gives the editor: the names of the marks of the cells, by bit of
+     * {@link com.b3dgs.lionheart.core.Marks}, and the levels where a play starts.
+     */
+    @Test
+    void testRegister()
+    {
+        final EditorRegistry registry = new EditorRegistry();
+        new EngineExtension().register(registry);
+        new Editor().register(registry);
+
+        assertEquals(List.of("rope", "climbing", "damaging", "deadly", "destructible"), registry.getMarkNames());
+        assertEquals(1 << registry.getMarkNames().indexOf("damaging"), Marks.DAMAGING);
+        assertEquals(1 << registry.getMarkNames().indexOf("destructible"), Marks.DESTRUCTIBLE);
+        assertEquals(List.of(new ResourceKey("worlds/world-1/levels/1-1/level.json"), DuskStage.LEVEL),
+                     registry.getStartLevels());
+    }
+
+    /**
+     * Test that the hook refuses a level that is not a stage file of the game.
      * 
      * @param folder The folder of the changed script.
      * @throws IOException If the script cannot be copied.
@@ -190,6 +253,6 @@ final class EditorTest
         final String[] result = launch("playtest", script.toString(), folder.toString());
 
         assertEquals("2", result[0], result[1]);
-        assertTrue(result[1].contains(PlayScenePlaytest.LEVEL), result[1]);
+        assertTrue(result[1].contains(PlayScenePlaytest.NOT_A_STAGE), result[1]);
     }
 }

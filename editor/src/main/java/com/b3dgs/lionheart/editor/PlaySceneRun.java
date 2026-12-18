@@ -40,6 +40,8 @@ final class PlaySceneRun implements PlaytestRun
     private final RenderBackend backend;
     /** The input of a step, one player. */
     private final ActionFrame[] input = new ActionFrame[1];
+    /** The loads of the scene at the start: one more once the stage ends by an exit. */
+    private final int loads;
 
     /**
      * Create the run.
@@ -55,6 +57,7 @@ final class PlaySceneRun implements PlaytestRun
         this.scene = scene;
         this.frame = frame;
         this.backend = backend;
+        loads = scene.getLoads();
     }
 
     @Override
@@ -84,7 +87,8 @@ final class PlaySceneRun implements PlaytestRun
     @Override
     public boolean isEnded()
     {
-        return scene.getPlay().isQuitWanted();
+        // A stage alone loads again at its end: the exit was taken in the last step.
+        return scene.getLoads() > loads || scene.getPlay().isQuitWanted();
     }
 
     @Override
