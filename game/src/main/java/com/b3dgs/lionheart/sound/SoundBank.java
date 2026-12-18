@@ -17,12 +17,13 @@
 package com.b3dgs.lionheart.sound;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-import com.b3dgs.lionengine.DefinitionException;
-import com.b3dgs.lionengine.JsonArray;
-import com.b3dgs.lionengine.JsonObject;
+import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonValue;
+import com.b3dgs.lionengine.Parameter;
+import com.b3dgs.lionengine.Schema;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.core.DataFiles;
@@ -30,17 +31,101 @@ import com.b3dgs.lionheart.core.DataFiles;
 /**
  * The effects of every module of sounds, read from {@code sounds/sounds.json} ({@code lionheart.sounds}): a module is
  * the sound bank of a music module, and the number of an effect is the same in each (the instrument changes).
+ * 
+ * <pre>
+ * {"format": "lionheart.sounds", "version": 1, "clock": 3546895, "modules": [{"module": "1-x", "effects": [
+ *   {"effect": 1, "note": 47, "period": 960, "rate": 3695, "lock": 20, "priority": 5, "file": "1-x/sample-10.wav",
+ *    "length": 204},
+ *   {"effect": 0, "note": 80, "period": 143, "rate": 24803, "lock": 20, "priority": 3, "synthetic": true,
+ *    "length": 0}]}]}
+ * </pre>
  */
 public final class SoundBank
 {
+    /** Name of the format. */
+    public static final String FORMAT = DataFiles.PREFIX + "sounds";
+    /** Newest version of the format. */
+    public static final int VERSION = 1;
     /** Key of the file. */
     public static final ResourceKey FILE = new ResourceKey("sounds/sounds.json");
     /** Folder of the samples. */
     private static final String FOLDER = "sounds/";
-    /** Member of the sample. */
-    private static final String FILE_MEMBER = "file";
-    /** Format of the file. */
-    private static final String FORMAT = "lionheart.sounds";
+
+    /** Schema of an effect. */
+    private static final Schema EFFECT = new Schema();
+    /** Number of the effect. */
+    private static final Parameter<Integer> NUMBER = EFFECT.integer("effect")
+                                                           .description("Number of the effect, alike in each module.")
+                                                           .required();
+    /** Note of the original. */
+    private static final Parameter<Integer> NOTE = EFFECT.integer("note")
+                                                         .description("Note of the effect in the original.")
+                                                         .min(Integer.valueOf(0))
+                                                         .optional();
+    /** Period of the original. */
+    private static final Parameter<Integer> PERIOD = EFFECT.integer("period")
+                                                           .description("Period of the Amiga of the note.")
+                                                           .min(Integer.valueOf(1))
+                                                           .optional();
+    /** Rate of the sample. */
+    private static final Parameter<Integer> RATE = EFFECT.integer("rate")
+                                                         .description("Samples per second of the period.")
+                                                         .min(Integer.valueOf(1))
+                                                         .optional();
+    /** Lock of the effect. */
+    private static final Parameter<Integer> LOCK = EFFECT.integer("lock")
+                                                         .description("Steps before an effect of lower priority.")
+                                                         .min(Integer.valueOf(0))
+                                                         .required();
+    /** Priority of the effect. */
+    private static final Parameter<Integer> PRIORITY = EFFECT.integer("priority")
+                                                             .description("Priority, the highest wins.")
+                                                             .min(Integer.valueOf(0))
+                                                             .required();
+    /** Effect made by synthesis. */
+    private static final Parameter<Boolean> SYNTHETIC = EFFECT.bool("synthetic")
+                                                              .description("Made by synthesis: no sample, silent.")
+                                                              .defaultValue(Boolean.FALSE);
+    /** Sample of the effect. */
+    private static final Parameter<String> SAMPLE = EFFECT.text("file")
+                                                          .description("Sample, from the folder sounds/.")
+                                                          .optional();
+    /** Length of the sample. */
+    private static final Parameter<Integer> LENGTH = EFFECT.integer("length")
+                                                           .description("Length of the sample in words, 0 for none.")
+                                                           .min(Integer.valueOf(0))
+                                                           .required();
+    /** Schema of a module. */
+    private static final Schema MODULE = new Schema();
+    /** Name of the module. */
+    private static final Parameter<String> NAME = MODULE.text("module")
+                                                        .description("Module of sounds, such as 1-x.")
+                                                        .minLength(1)
+                                                        .required();
+    /** Effects of the module. */
+    private static final Parameter<List<Configuration>> EFFECTS = MODULE.object("effects", EFFECT)
+                                                                                .description("The effects.")
+                                                                                .list()
+                                                                                .required();
+    /** Schema of the file. */
+    private static final Schema SCHEMA = new Schema();
+    /** Clock of the original. */
+    private static final Parameter<Integer> CLOCK = SCHEMA.integer("clock")
+                                                          .description("Clock of the Amiga of the periods, Hz.")
+                                                          .min(Integer.valueOf(1))
+                                                          .optional();
+    /** Modules of the file. */
+    private static final Parameter<List<Configuration>> MODULES = SCHEMA.object("modules", MODULE)
+                                                                                .description("The modules of sounds.")
+                                                                                .list()
+                                                                                .required();
+
+    static
+    {
+        EFFECT.close();
+        MODULE.close();
+        SCHEMA.close();
+    }
 
     /** The effects of each module, by number. */
     private final Map<String, Map<Integer, SoundEffect>> modules = new HashMap<>();
@@ -49,36 +134,58 @@ public final class SoundBank
      * Read the bank from the root of the file.
      * 
      * @param root The root of the file.
-     * @throws DefinitionException If the format is not the one of the file.
+     * @throws com.b3dgs.lionengine.DefinitionException If the file breaks its schema.
      */
     public SoundBank(JsonValue root)
     {
         super();
 
-        final JsonObject object = root.asObject();
-        if (!FORMAT.equals(object.get("format").asString()))
+        final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
+        if (CLOCK.isPresent(configuration))
         {
-            throw new DefinitionException("Not a sounds file", FILE.path(), root.getLine(), root.getColumn(), "$");
+            CLOCK.readInt(configuration);
         }
-        final JsonArray list = object.get("modules").asArray();
-        for (int i = 0; i < list.size(); i++)
+        for (final Configuration module : MODULES.read(configuration))
         {
-            final JsonObject module = list.get(i).asObject();
-            final Map<Integer, SoundEffect> effects = new HashMap<>();
-            final JsonArray rows = module.get("effects").asArray();
-            for (int j = 0; j < rows.size(); j++)
+            final String name = NAME.read(module);
+            if (modules.containsKey(name))
             {
-                final JsonObject row = rows.get(j).asObject();
-                final boolean sample = row.has(FILE_MEMBER) && row.get("length").asInt() > 0;
-                final int effect = row.get("effect").asInt();
-                effects.put(Integer.valueOf(effect),
-                            new SoundEffect(effect,
-                                            row.get("lock").asInt(),
-                                            row.get("priority").asInt(),
-                                            sample ? new ResourceKey(FOLDER + row.get(FILE_MEMBER).asString()) : null));
+                throw module.createError(NAME.getName(), "Module named twice: " + name);
             }
-            modules.put(module.get("module").asString(), effects);
+            final Map<Integer, SoundEffect> effects = new HashMap<>();
+            for (final Configuration row : EFFECTS.read(module))
+            {
+                final SoundEffect effect = readEffect(row);
+                if (effects.put(Integer.valueOf(effect.effect()), effect) != null)
+                {
+                    throw row.createError(NUMBER.getName(), "Effect named twice: " + effect.effect());
+                }
+            }
+            modules.put(name, effects);
         }
+        configuration.checkAllRead();
+    }
+
+    /**
+     * Get the schema of the file, for the editor.
+     * 
+     * @return The schema.
+     */
+    public static Schema getSchema()
+    {
+        return SCHEMA;
+    }
+
+    /**
+     * Read a bank, checked by its schema: the reader of the editor.
+     * 
+     * @param root The root of the file.
+     * @return The bank.
+     * @throws com.b3dgs.lionengine.DefinitionException If the file breaks its schema.
+     */
+    public static SoundBank read(JsonValue root)
+    {
+        return new SoundBank(root);
     }
 
     /**
@@ -87,10 +194,37 @@ public final class SoundBank
      * @param resources The resources of the game.
      * @return The bank.
      * @throws com.b3dgs.lionengine.resources.ResourceException If the file cannot be read.
+     * @throws com.b3dgs.lionengine.DefinitionException If the file breaks its schema.
      */
     public static SoundBank load(Resources resources)
     {
         return new SoundBank(DataFiles.read(resources, FILE));
+    }
+
+    /**
+     * Read an effect: the members of the original are checked and not kept.
+     * 
+     * @param row The effect.
+     * @return The effect.
+     * @throws com.b3dgs.lionengine.DefinitionException If the effect breaks its schema.
+     */
+    private static SoundEffect readEffect(Configuration row)
+    {
+        for (final Parameter<Integer> original : List.of(NOTE, PERIOD, RATE))
+        {
+            if (original.isPresent(row))
+            {
+                original.readInt(row);
+            }
+        }
+        final boolean synthetic = SYNTHETIC.readBoolean(row);
+        final boolean sample = SAMPLE.isPresent(row) && !synthetic;
+        final String file = SAMPLE.isPresent(row) ? SAMPLE.read(row) : null;
+        final int length = LENGTH.readInt(row);
+        return new SoundEffect(NUMBER.readInt(row),
+                               LOCK.readInt(row),
+                               PRIORITY.readInt(row),
+                               sample && length > 0 ? new ResourceKey(FOLDER + file) : null);
     }
 
     /**

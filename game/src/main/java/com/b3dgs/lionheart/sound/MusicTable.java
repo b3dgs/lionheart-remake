@@ -17,27 +17,112 @@
 package com.b3dgs.lionheart.sound;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-import com.b3dgs.lionengine.DefinitionException;
-import com.b3dgs.lionengine.JsonArray;
-import com.b3dgs.lionengine.JsonObject;
+import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonValue;
+import com.b3dgs.lionengine.Parameter;
+import com.b3dgs.lionengine.Schema;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.core.DataFiles;
 
 /**
  * The modules of music and their songs, read from {@code music/music.json} ({@code lionheart.music}).
+ * 
+ * <pre>
+ * {"format": "lionheart.music", "version": 1, "player": "replay.bin", "modules": [{"module": "1-x", "file": "1-x.sa",
+ *  "songs": [{"song": 0, "speed": 9, "rows": 16, "first": 0, "last": 50, "loop": 0, "tempo": 50, "track": 1}]},
+ *  {"module": "intro", "file": "intro.sa", "songs": []}]}
+ * </pre>
  */
 public final class MusicTable
 {
+    /** Name of the format. */
+    public static final String FORMAT = DataFiles.PREFIX + "music";
+    /** Newest version of the format. */
+    public static final int VERSION = 1;
     /** Key of the file. */
     public static final ResourceKey FILE = new ResourceKey("music/music.json");
     /** Folder of the modules. */
     private static final String FOLDER = "music/";
-    /** Format of the file. */
-    private static final String FORMAT = "lionheart.music";
+    /** Description of a position of the score. */
+    private static final String POSITION = "Position of the score of the original.";
+
+    /** Schema of a song. */
+    private static final Schema SONG = new Schema();
+    /** Number of the song. */
+    private static final Parameter<Integer> NUMBER = SONG.integer("song")
+                                                         .description("Number of the song in the game, from 0.")
+                                                         .min(Integer.valueOf(0))
+                                                         .required();
+    /** Members of the original, checked and not kept. */
+    private static final List<Parameter<Integer>> ORIGINAL = List.of(SONG.integer("speed")
+                                                                         .description("Speed of the original.")
+                                                                         .min(Integer.valueOf(1))
+                                                                         .required(),
+                                                                     SONG.integer("rows")
+                                                                         .description("Rows of a pattern.")
+                                                                         .min(Integer.valueOf(1))
+                                                                         .required(),
+                                                                     SONG.integer("first")
+                                                                         .description(POSITION)
+                                                                         .min(Integer.valueOf(0))
+                                                                         .required(),
+                                                                     SONG.integer("last")
+                                                                         .description(POSITION)
+                                                                         .min(Integer.valueOf(0))
+                                                                         .required(),
+                                                                     SONG.integer("loop")
+                                                                         .description(POSITION)
+                                                                         .min(Integer.valueOf(0))
+                                                                         .required(),
+                                                                     SONG.integer("tempo")
+                                                                         .description("Ticks per second.")
+                                                                         .min(Integer.valueOf(1))
+                                                                         .required());
+    /** Track of the decoder. */
+    private static final Parameter<Integer> TRACK = SONG.integer("track")
+                                                        .description("Track of the decoder, from 1.")
+                                                        .min(Integer.valueOf(1))
+                                                        .required();
+    /** Schema of a module. */
+    private static final Schema MODULE = new Schema();
+    /** Name of the module. */
+    private static final Parameter<String> NAME = MODULE.text("module")
+                                                        .description("Module of music, such as 1-x.")
+                                                        .minLength(1)
+                                                        .required();
+    /** File of the module. */
+    private static final Parameter<String> MODULE_FILE = MODULE.text("file")
+                                                               .description("Module, from the folder music/.")
+                                                               .minLength(1)
+                                                               .required();
+    /** Songs of the module. */
+    private static final Parameter<List<Configuration>> SONGS = MODULE.object("songs", SONG)
+                                                                      .description("Songs, none to play by number.")
+                                                                      .list()
+                                                                      .required();
+    /** Schema of the file. */
+    private static final Schema SCHEMA = new Schema();
+    /** Player of the modules. */
+    private static final Parameter<String> PLAYER = SCHEMA.text("player")
+                                                          .description("Player of the modules, from music/.")
+                                                          .minLength(1)
+                                                          .required();
+    /** Modules of the file. */
+    private static final Parameter<List<Configuration>> MODULES = SCHEMA.object("modules", MODULE)
+                                                                        .description("The modules of music.")
+                                                                        .list()
+                                                                        .required();
+
+    static
+    {
+        SONG.close();
+        MODULE.close();
+        SCHEMA.close();
+    }
 
     /** The song of the engine of a song, by module and song. */
     private final Map<Track, Entry> entries = new HashMap<>();
@@ -50,36 +135,72 @@ public final class MusicTable
      * Read the table from the root of the file.
      * 
      * @param root The root of the file.
-     * @throws DefinitionException If the format is not the one of the file.
+     * @throws com.b3dgs.lionengine.DefinitionException If the file breaks its schema.
      */
     public MusicTable(JsonValue root)
     {
         super();
 
-        final JsonObject object = root.asObject();
-        if (!FORMAT.equals(object.get("format").asString()))
+        final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
+        player = new ResourceKey(FOLDER + PLAYER.read(configuration));
+        for (final Configuration module : MODULES.read(configuration))
         {
-            throw new DefinitionException("Not a music file", FILE.path(), root.getLine(), root.getColumn(), "$");
-        }
-        player = new ResourceKey(FOLDER + object.get("player").asString());
-        final JsonArray modules = object.get("modules").asArray();
-        for (int i = 0; i < modules.size(); i++)
-        {
-            final JsonObject module = modules.get(i).asObject();
-            final String name = module.get("module").asString();
-            final ResourceKey file = new ResourceKey(FOLDER + module.get("file").asString());
-            final JsonArray songs = module.get("songs").asArray();
-            if (songs.size() == 0)
+            final String name = NAME.read(module);
+            final ResourceKey file = new ResourceKey(FOLDER + MODULE_FILE.read(module));
+            final List<Configuration> songs = SONGS.read(module);
+            if (songs.isEmpty())
             {
                 plain.put(name, file);
             }
-            for (int j = 0; j < songs.size(); j++)
+            for (final Configuration song : songs)
             {
-                final JsonObject song = songs.get(j).asObject();
-                final int number = song.get("song").asInt();
-                entries.put(new Track(name, number), new Entry(file, song.get("track").asInt()));
+                readSong(name, file, song);
             }
         }
+        configuration.checkAllRead();
+    }
+
+    /**
+     * Read a song: the members of the original are checked and not kept.
+     * 
+     * @param name The name of the module.
+     * @param file The file of the module.
+     * @param song The song.
+     * @throws com.b3dgs.lionengine.DefinitionException If the song breaks its schema or is named twice.
+     */
+    private void readSong(String name, ResourceKey file, Configuration song)
+    {
+        for (final Parameter<Integer> original : ORIGINAL)
+        {
+            original.readInt(song);
+        }
+        final Track track = new Track(name, NUMBER.readInt(song));
+        if (entries.put(track, new Entry(file, TRACK.readInt(song))) != null)
+        {
+            throw song.createError(NUMBER.getName(), "Song named twice: " + track);
+        }
+    }
+
+    /**
+     * Get the schema of the file, for the editor.
+     * 
+     * @return The schema.
+     */
+    public static Schema getSchema()
+    {
+        return SCHEMA;
+    }
+
+    /**
+     * Read a table, checked by its schema: the reader of the editor.
+     * 
+     * @param root The root of the file.
+     * @return The table.
+     * @throws com.b3dgs.lionengine.DefinitionException If the file breaks its schema.
+     */
+    public static MusicTable read(JsonValue root)
+    {
+        return new MusicTable(root);
     }
 
     /**
@@ -88,6 +209,7 @@ public final class MusicTable
      * @param resources The resources of the game.
      * @return The table.
      * @throws com.b3dgs.lionengine.resources.ResourceException If the file cannot be read.
+     * @throws com.b3dgs.lionengine.DefinitionException If the file breaks its schema.
      */
     public static MusicTable load(Resources resources)
     {

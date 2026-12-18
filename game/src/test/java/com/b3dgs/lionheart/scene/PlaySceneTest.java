@@ -1,0 +1,201 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.scene;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.input.Player;
+import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.debug.DebugView;
+import com.b3dgs.lionheart.hero.Hero;
+import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.input.TouchLayout;
+import com.b3dgs.lionheart.input.TouchView;
+import com.b3dgs.lionheart.panel.PanelView;
+import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.StagePicture;
+import com.b3dgs.lionheart.view.ViewSize;
+
+/**
+ * Test {@link PlayScene}: the play of the test level stepped by the devices and the touches of the first player, drawn
+ * with the stage, the hero, the actors, the panel, the touch controls and the debug view of a development build.
+ */
+final class PlaySceneTest
+{
+    /** Size of the frame. */
+    private static final ViewSize SIZE = new ViewSize(320, 240);
+
+    /** Quits seen. */
+    private int quits;
+
+    /**
+     * Create a scene, entered.
+     * 
+     * @param players The players.
+     * @param touch The touch layout, {@code null} for none.
+     * @param development {@code true} for a development build.
+     * @param frame The frame.
+     * @return The scene.
+     */
+    private PlayScene create(List<Player> players, TouchLayout touch, boolean development, CommandBuffer frame)
+    {
+        final Resources resources = Game.createResources();
+        final PlayServices services = new PlayServices(resources,
+                                                       new RecordingBackend(),
+                                                       Strings.load(resources, Strings.REFERENCE),
+                                                       null,
+                                                       () -> quits++,
+                                                       touch,
+                                                       development);
+        final PlayScene scene = (PlayScene) services.createPlay(frame, SIZE, players);
+        scene.enter();
+        return scene;
+    }
+
+    /**
+     * Count the commands of a layer.
+     * 
+     * @param frame The frame.
+     * @param layer The layer.
+     * @return The number of commands.
+     */
+    private static int count(CommandBuffer frame, int layer)
+    {
+        int count = 0;
+        for (int i = 0; i < frame.size(); i++)
+        {
+            if (frame.getLayer(frame.getEntry(i)) == layer)
+            {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Test the drawing: the stage, the hero, the actor, the panel, the touch controls and the debug view.
+     */
+    @Test
+    void testRender()
+    {
+        final CommandBuffer frame = new CommandBuffer(SIZE.width(), SIZE.height(), Game.COMMAND_CAPACITY);
+        final PlayScene scene = create(Actions.createPlayers(1), TouchLayout.DEFAULT, true, frame);
+        for (int i = 0; i < 10; i++)
+        {
+            scene.update(Scale.STEP_SECONDS);
+        }
+        scene.render(1.0, Scale.STEP_SECONDS);
+
+        assertTrue(count(frame, StagePicture.LAYER_SKY) > 0);
+        assertTrue(count(frame, StagePicture.LAYER_TILES) > 0);
+        assertEquals(1, count(frame, StagePicture.LAYER_HERO));
+        assertEquals(1, count(frame, StagePicture.LAYER_OBJECTS));
+        assertTrue(count(frame, PanelView.LAYER) > 0);
+        assertTrue(count(frame, TouchView.LAYER) > 0);
+        assertTrue(count(frame, DebugView.LAYER) > 0);
+        assertNotNull(scene.getTouch());
+        scene.exit();
+        scene.dispose();
+        scene.dispose();
+    }
+
+    /**
+     * Test a release build without touch: no touch controls, no debug view; a pushed hero blinks by steps.
+     */
+    @Test
+    void testRelease()
+    {
+        final CommandBuffer frame = new CommandBuffer(SIZE.width(), SIZE.height(), Game.COMMAND_CAPACITY);
+        final PlayScene scene = create(Actions.createPlayers(1), null, false, frame);
+        scene.update(Scale.STEP_SECONDS);
+        final Hero hero = scene.getPlay().getHeroes().get(scene.getPlay().getHero(0));
+
+        hero.setPushed(PlayDrawing.BLINK * 2);
+        assertTrue(PlayDrawing.isHidden(hero));
+        scene.render(1.0, Scale.STEP_SECONDS);
+        assertEquals(0, count(frame, StagePicture.LAYER_HERO));
+        assertEquals(0, count(frame, TouchView.LAYER));
+        assertEquals(0, count(frame, DebugView.LAYER));
+        assertNull(scene.getTouch());
+
+        hero.setPushed(PlayDrawing.BLINK * 2 + 1);
+        assertFalse(PlayDrawing.isHidden(hero));
+        hero.setPushed(0);
+        assertFalse(PlayDrawing.isHidden(hero));
+        scene.dispose();
+    }
+
+    /**
+     * Test the devices of the first player: a key held moves his hero; the touch of the stroke strikes; back then the
+     * stroke quit.
+     */
+    @Test
+    void testDevices()
+    {
+        final CommandBuffer frame = new CommandBuffer(SIZE.width(), SIZE.height(), Game.COMMAND_CAPACITY);
+        final List<Player> players = Actions.createPlayers(1);
+        final PlayScene scene = create(players, TouchLayout.DEFAULT, false, frame);
+        final InputState state = players.get(0).getState();
+
+        state.press(Key.RIGHT);
+        for (int i = 0; i < 20; i++)
+        {
+            scene.update(Scale.STEP_SECONDS);
+        }
+        state.release(Key.RIGHT);
+        assertTrue(Scale.toPixels(scene.getPlay().getPlace(0).getX()) > 110.0);
+
+        final TouchLayout layout = TouchLayout.DEFAULT;
+        state.setPointer(0, layout.getStrokeX(SIZE.width()), layout.getStrokeY(SIZE.height()), true);
+        scene.update(Scale.STEP_SECONDS);
+        assertTrue(scene.getTouch().isHeld(Actions.ATTACK));
+        state.setPointer(0, 0.0, 0.0, false);
+        scene.update(Scale.STEP_SECONDS);
+
+        state.press(Key.ESCAPE);
+        scene.update(Scale.STEP_SECONDS);
+        state.release(Key.ESCAPE);
+        state.press(Key.CONTROL_LEFT);
+        scene.update(Scale.STEP_SECONDS);
+        assertEquals(1, quits);
+        scene.dispose();
+    }
+
+    /**
+     * Test that a scene needs a player.
+     */
+    @Test
+    void testNoPlayer()
+    {
+        final CommandBuffer frame = new CommandBuffer(SIZE.width(), SIZE.height(), Game.COMMAND_CAPACITY);
+        assertThrows(IllegalArgumentException.class, () -> create(List.of(), null, false, frame));
+    }
+}

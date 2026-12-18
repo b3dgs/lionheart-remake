@@ -31,18 +31,21 @@ import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.OptionsFile;
 import com.b3dgs.lionheart.save.ProgressFile;
 import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.sound.MusicTable;
+import com.b3dgs.lionheart.sound.SoundBank;
 import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StoryFile;
 import com.b3dgs.lionheart.stage.WorldFile;
 import com.b3dgs.lionheart.theme.ThemeFile;
+import com.b3dgs.lionheart.view.HeroFrames;
 import com.b3dgs.lionheart.view.ViewMode;
 
 /**
  * The editor launcher of the game: the desktop editor of the engine, its window or its command line, with the
  * extension of the engine and this one, which gives the actions of the game, its scale and base view, its formats
  * (docs/architecture.md, "Data files": world, stage, theme, actor type, difficulty, story, options, save, gallery list)
- * and its playtest hook ({@link FirstScenePlaytest}). Register here what the game adds: its trait factories and
+ * and its playtest hook ({@link PlayScenePlaytest}). Register here what the game adds: its trait factories and
  * formats. The data of the game is at the root of the class path ({@link Game#RESOURCES} is empty), so the data folder
  * given to a command, {@code game/src/main/resources}, is the root of the keys and no root is added.
  */
@@ -78,7 +81,7 @@ public final class Editor implements EditorExtension
         registry.addRoot("resources");
         registry.setPixelsPerMeter(Scale.PIXELS_PER_METER);
         registry.setLogicalFrame(ViewMode.BASE.getMinWidth(), ViewMode.BASE.getHeight());
-        registry.setPlaytest(new FirstScenePlaytest());
+        registry.setPlaytest(new PlayScenePlaytest());
         registry.addFormat(WorldFile.FORMAT, WorldFile.getSchema(), file -> WorldFile.read(file.root()));
         registry.addFormat(StageFile.FORMAT, StageFile.getSchema(), file -> StageFile.read(file.root()));
         registry.addFormat(ThemeFile.FORMAT, ThemeFile.getSchema(), file -> ThemeFile.read(file.root()));
@@ -90,6 +93,9 @@ public final class Editor implements EditorExtension
         registry.addFormat(StoryFile.FORMAT, StoryFile.getSchema(), file -> StoryFile.read(file.root()));
         registry.addFormat(OptionsFile.FORMAT, OptionsFile.getSchema(), file -> OptionsFile.read(file.root()));
         registry.addFormat(ProgressFile.FORMAT, ProgressFile.getSchema(), file -> ProgressFile.read(file.root()));
+        registry.addFormat(SoundBank.FORMAT, SoundBank.getSchema(), file -> SoundBank.read(file.root()));
+        registry.addFormat(MusicTable.FORMAT, MusicTable.getSchema(), file -> MusicTable.read(file.root()));
+        registry.addFormat(HeroFrames.FORMAT, HeroFrames.getSchema(), file -> HeroFrames.read(file.root()));
         registry.addFormat(Contents.FORMAT, Contents.getSchema(), file -> Contents.read(file.root()));
     }
 }

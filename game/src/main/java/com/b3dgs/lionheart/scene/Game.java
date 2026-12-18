@@ -16,7 +16,6 @@
  */
 package com.b3dgs.lionheart.scene;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
@@ -40,6 +39,7 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.Filters;
 import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -67,13 +67,18 @@ public final class Game
 
     /**
      * Create the display request: the whole display without changing its video mode, the frame fitted with black
-     * borders ({@link ViewSize#SCALING}).
+     * borders ({@link ViewSize#SCALING}), the output filters of the view ({@link Filters#request}, none until the
+     * options choose one, batch G21).
      * 
      * @return The display request.
      */
     public static DisplayRequest display()
     {
-        return new DisplayRequest(ScreenMode.FULL_WINDOW, null, null, ViewSize.SCALING, Collections.emptyList());
+        return new DisplayRequest(ScreenMode.FULL_WINDOW,
+                                  null,
+                                  null,
+                                  ViewSize.SCALING,
+                                  Filters.request(Filters.DEFAULT));
     }
 
     /**
@@ -130,7 +135,7 @@ public final class Game
                              ResourceProvider storage,
                              boolean development)
     {
-        start(platform, renderer, devices, inbox -> null, storage, development, System::nanoTime);
+        start(platform, renderer, new Launch(devices, inbox -> null, storage, development, null, System::nanoTime));
     }
 
     /**
@@ -151,7 +156,7 @@ public final class Game
                              ResourceProvider storage,
                              boolean development)
     {
-        start(platform, renderer, devices, audio, storage, development, System::nanoTime);
+        start(platform, renderer, new Launch(devices, audio, storage, development, null, System::nanoTime));
     }
 
     /**
@@ -171,12 +176,11 @@ public final class Game
                              boolean development,
                              Clock clock)
     {
-        start(platform, renderer, devices, inbox -> null, storage, development, clock);
+        start(platform, renderer, new Launch(devices, inbox -> null, storage, development, null, clock));
     }
 
     /**
-     * Start the game on the game thread of the calling platform: read the options, choose the language of the texts,
-     * then wire the scenes ({@link Startup}).
+     * Start the game on the clock of the system.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
@@ -194,8 +198,21 @@ public final class Game
                              boolean development,
                              Clock clock)
     {
+        start(platform, renderer, new Launch(devices, audio, storage, development, null, clock));
+    }
+
+    /**
+     * Start the game on the game thread of the calling platform: read the options, choose the language of the texts,
+     * then wire the scenes ({@link Startup}).
+     * 
+     * @param platform The platform owning the window.
+     * @param renderer The renderer to attach and to present frames with.
+     * @param launch What the launcher gives: devices, audio, storage, build, touch controls and clock.
+     */
+    public static void start(Platform platform, RenderBackend renderer, Launch launch)
+    {
         final Log log = new Log(platform.getLogSink());
-        final Saves saves = new Saves(storage, log);
+        final Saves saves = new Saves(launch.storage(), log);
         final Options options = saves.loadOptions();
         final StringTable strings = Strings.load(createResources(),
                                                  options.getLanguage(Locale.getDefault().getLanguage()));
@@ -204,7 +221,7 @@ public final class Game
         {
             window.setTitle(strings.get(Strings.TITLE));
         }
-        Startup.run(platform, renderer, devices, audio, clock, saves, development);
+        Startup.run(platform, renderer, launch, saves, strings);
     }
 
     /**

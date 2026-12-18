@@ -12,6 +12,8 @@ val frontend = engine.resolve("android/platform-android/src/main")
 val storage = engine.resolve("android/resources-android/src/main")
 // Audio backend of the platform: AndroidAudioBackend over one AudioTrack, mixed in software by audio-mixer.
 val audio = engine.resolve("android/audio-android/src/main")
+// Input of the platform: AndroidInput, the touches, the keys and the gamepads of the device.
+val input = engine.resolve("android/input-android/src/main")
 require(frontend.resolve("java").isDirectory) { "Set -PengineDir to a LionEngine main checkout" }
 
 android {
@@ -31,7 +33,7 @@ android {
     }
     sourceSets["main"].apply {
         java.directories.addAll(listOf("../game/src/main/java", frontend.resolve("java").path, storage.resolve("java").path,
-                              audio.resolve("java").path))
+                              audio.resolve("java").path, input.resolve("java").path))
         res.directories.add(frontend.resolve("res").path)
         // Game data read from the class path: strings files and the other resources of the game.
         resources.directories.add("../game/src/main/resources")

@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -165,8 +166,8 @@ final class GameTest
     }
 
     /**
-     * Test the start of the game on a headless platform: the empty world steps at {@link Scale#RATE} and each frame is
-     * presented black; nothing is written in the storage.
+     * Test the start of the game on a headless platform: the play of the test level steps at {@link Scale#RATE} and
+     * each frame is presented with its picture; nothing is written in the storage.
      */
     @Test
     void testStart()
@@ -177,7 +178,7 @@ final class GameTest
         final RecordingBackend backend = run(storage, false, warnings);
 
         assertTrue(backend.getFrameCount() >= FRAMES - 1, () -> "Frames " + backend.getFrameCount());
-        assertTrue(backend.getLastFrame().isEmpty());
+        assertFalse(backend.getLastFrame().isEmpty());
         assertTrue(storage.list("").isEmpty(), storage.list("").toString());
         assertTrue(warnings.isEmpty(), warnings.toString());
         assertEquals(Options.DEFAULT_VIEW, Game.VIEW);

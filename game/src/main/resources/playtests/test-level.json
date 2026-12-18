@@ -1,0 +1,114 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "worlds/test/levels/moves/stage.json",
+  "steps": 1300,
+  "input": [
+    {
+      "step": 0,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 178,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 198,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 271,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 291,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 327,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 347,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 383,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 403,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 447,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 467,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 519,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 539,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 812,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 832,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1033,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1053,
+      "action": "jump",
+      "down": false
+    }
+  ],
+  "expect": [
+    {
+      "probe": "x",
+      "atLeast": 2500,
+      "by": 1300
+    },
+    {
+      "probe": "restarts",
+      "equals": 0,
+      "always": true
+    },
+    {
+      "probe": "steps",
+      "equals": 1300,
+      "at": 1300
+    }
+  ],
+  "frames": [
+    0,
+    1300
+  ]
+}

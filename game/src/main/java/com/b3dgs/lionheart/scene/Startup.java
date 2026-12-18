@@ -17,19 +17,18 @@
 package com.b3dgs.lionheart.scene;
 
 import java.util.List;
-import java.util.function.Function;
+import java.util.function.Supplier;
 
-import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
-import com.b3dgs.lionengine.audio.AudioBackend;
+import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.runtime.Clock;
 import com.b3dgs.lionengine.runtime.GameLoop;
+import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.gallery.AudioJukebox;
@@ -42,35 +41,29 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * The wiring of a start: the frame of the logical size, the scenes, the loop at {@link Scale#RATE} that updates them
  * and presents each frame, the players with the bindings of the options and their devices, the saves written when the
- * application goes to the background, the first scene, or the gallery in a development build.
+ * application goes to the background, the play of the test level, or the gallery first in a development build.
  */
 final class Startup
 {
     /**
-     * Wire the game and start the platform.
+     * Wire the game and start the platform: the players with the bindings of the options, the devices of the launcher
+     * to the first player, the audio at every start, then the play of the test level, or the gallery first in a
+     * development build.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
-     * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
-     * @param audio Creates the audio backend of the launcher over the inbox of the loop, {@code null} result for none.
-     * @param clock The clock of the loop.
+     * @param launch What the launcher gives.
      * @param saves The options, read, and the saves of the player.
-     * @param development {@code true} to start on the gallery, which leaves to the first scene.
+     * @param strings The texts of the player.
      */
-    static void run(Platform platform,
-                    RenderBackend renderer,
-                    Function<Inbox, List<InputDevice>> devices,
-                    Function<Inbox, AudioBackend> audio,
-                    Clock clock,
-                    Saves saves,
-                    boolean development)
+    static void run(Platform platform, RenderBackend renderer, Launch launch, Saves saves, StringTable strings)
     {
         platform.attach(renderer);
         final ViewSize size = new ViewSize(platform.getLogicalWidth(), platform.getLogicalHeight());
         final CommandBuffer frame = new CommandBuffer(size.width(), size.height(), Game.COMMAND_CAPACITY);
         final SceneManager scenes = new SceneManager();
         final Log log = new Log(platform.getLogSink());
-        final GameLoop loop = new GameLoop(Game.loop(Scale.RATE), clock, log, scenes, (a, d) ->
+        final GameLoop loop = new GameLoop(Game.loop(Scale.RATE), launch.clock(), log, scenes, (a, d) ->
         {
             frame.clear();
             scenes.render(a, d);
@@ -81,27 +74,35 @@ final class Startup
         {
             players.get(i).getState().setBindings(saves.getOptions().getBindings(i));
         }
-        for (final InputDevice device : devices.apply(loop.getInbox()))
+        for (final InputDevice device : launch.devices().apply(loop.getInbox()))
         {
             players.get(0).assign(device);
         }
         platform.addLifecycleListener(saves);
-        if (development)
+        final Resources resources = Game.createResources();
+        final AudioSetup audio = AudioSetup.create(launch.audio().apply(loop.getInbox()), resources, log);
+        final PlayServices services = new PlayServices(resources,
+                                                       renderer.getTextureStore(),
+                                                       strings,
+                                                       audio,
+                                                       loop::stop,
+                                                       launch.touch(),
+                                                       launch.development());
+        final Supplier<Scene> play = () -> services.createPlay(frame, size, players);
+        if (launch.development())
         {
-            final Resources resources = Game.createResources();
-            final AudioSetup setup = AudioSetup.create(audio.apply(loop.getInbox()), resources, log);
             scenes.switchTo(new GalleryScene(frame,
                                              size,
                                              players.get(0).getState(),
                                              resources,
                                              renderer.getTextureStore(),
                                              log,
-                                             () -> scenes.switchTo(new FirstScene(frame, size, players)),
-                                             AudioJukebox.create(setup, resources)));
+                                             () -> scenes.switchTo(play.get()),
+                                             AudioJukebox.create(audio, resources)));
         }
         else
         {
-            scenes.switchTo(new FirstScene(frame, size, players));
+            scenes.switchTo(play.get());
         }
         platform.start(loop, loop.getInbox());
     }

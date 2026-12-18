@@ -1,0 +1,239 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.scene;
+
+import com.b3dgs.lionengine.graphics.SheetGroup;
+import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelEntry;
+import com.b3dgs.lionengine.level.LevelLayer;
+import com.b3dgs.lionengine.level.LevelMaps;
+import com.b3dgs.lionengine.level.LevelReader;
+import com.b3dgs.lionengine.level.ObjectLayer;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.tilemap.TileMap;
+import com.b3dgs.lionengine.tilemap.TileMarks;
+import com.b3dgs.lionengine.traits.CollisionSystem;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.stage.StageFile;
+import com.b3dgs.lionheart.theme.ThemeParts;
+import com.b3dgs.lionheart.view.StageCamera;
+
+/**
+ * The files of a stage read for a play: the stage file, its level and its maps, its theme, the start of the heroes.
+ * Call {@link #close()} at the end of the play.
+ */
+public final class StageLevel implements AutoCloseable
+{
+    /** Name of the entry where the heroes start. */
+    public static final String START = "start";
+    /** Name of the tile layer of the collision. */
+    public static final String GROUND = "ground";
+    /** Middle of the body right of {@code heroX} of the original, pixels (collisions.md, {@code heroX + 12} to 19). */
+    public static final int HERO_MIDDLE = 16;
+
+    /** The stage file. */
+    private final StageFile file;
+    /** The level. */
+    private final Level level;
+    /** The maps of the level. */
+    private final LevelMaps maps;
+    /** The tiles of the collision. */
+    private final TileMap map;
+    /** The theme of the stage. */
+    private final ThemeParts parts;
+    /** The start of the heroes. */
+    private final LevelEntry start;
+
+    /**
+     * Read a stage.
+     * 
+     * @param resources The resources of the game.
+     * @param group The sheets of the scene, for the tilesets of the level.
+     * @param stage The key of the stage file.
+     * @throws IllegalArgumentException If the level has no start.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a file cannot be read.
+     * @throws com.b3dgs.lionengine.DefinitionException If a file is refused.
+     */
+    public StageLevel(Resources resources, SheetGroup group, ResourceKey stage)
+    {
+        super();
+
+        file = StageFile.load(resources, stage);
+        level = LevelReader.load(resources, file.level(), null, null);
+        start = getStart(level);
+        maps = LevelMaps.create(level, group, resources);
+        map = maps.getMap(GROUND);
+        parts = ThemeParts.load(resources, file.theme());
+    }
+
+    /**
+     * Find the start of a level.
+     * 
+     * @param level The level.
+     * @return The entry {@value #START}: {@code heroX} and the feet of the original, m, y upwards.
+     * @throws IllegalArgumentException If the level has no start.
+     */
+    private static LevelEntry getStart(Level level)
+    {
+        for (final LevelLayer layer : level.layers())
+        {
+            if (layer instanceof final ObjectLayer objects)
+            {
+                for (final LevelEntry entry : objects.entries())
+                {
+                    if (START.equals(entry.name()))
+                    {
+                        return entry;
+                    }
+                }
+            }
+        }
+        throw new IllegalArgumentException("No entry " + START + " in the level");
+    }
+
+    /**
+     * Give the tiles of the level to the collision, as the tests of the hero do.
+     * 
+     * @param collision The collision of the play.
+     */
+    public void setCollision(CollisionSystem collision)
+    {
+        final TileMarks marks = getMarks();
+        collision.setShapeQuery(map);
+        collision.setPlatformQuery(map::queryPlatforms);
+        collision.setSlopeQuery(map::querySlopes);
+        collision.setSideQuery(map::querySides);
+        collision.setMarkQuery(marks == null ? new TileMarks(map) : marks);
+    }
+
+    /**
+     * Get the line of the water for the heroes.
+     * 
+     * @return The line, m, y upwards, {@link Double#NEGATIVE_INFINITY} for none.
+     */
+    public double getWaterLine()
+    {
+        return parts.water() == null ? Double.NEGATIVE_INFINITY : Scale.toMeters(-parts.water().line());
+    }
+
+    /**
+     * Get the columns of the map left of the picture of the original.
+     * 
+     * @return {@link StageCamera#MARGIN_TWO} with two playfields, else {@link StageCamera#MARGIN_ONE}.
+     */
+    public int getMargin()
+    {
+        return parts.hasTwoPlayfields() ? StageCamera.MARGIN_TWO : StageCamera.MARGIN_ONE;
+    }
+
+    /**
+     * Get the start of the heroes.
+     * 
+     * @return The middle of the body, m.
+     */
+    public double getStartX()
+    {
+        return start.x() + Scale.toMeters(HERO_MIDDLE);
+    }
+
+    /**
+     * Get the start of the heroes.
+     * 
+     * @return The feet, m, y upwards.
+     */
+    public double getStartFeet()
+    {
+        return start.y();
+    }
+
+    /**
+     * Get the stage file.
+     * 
+     * @return The stage file.
+     */
+    public StageFile getFile()
+    {
+        return file;
+    }
+
+    /**
+     * Get the level.
+     * 
+     * @return The level.
+     */
+    public Level getLevel()
+    {
+        return level;
+    }
+
+    /**
+     * Get the tiles of the collision.
+     * 
+     * @return The map.
+     */
+    public TileMap getMap()
+    {
+        return map;
+    }
+
+    /**
+     * Get the marks of the tiles of the collision.
+     * 
+     * @return The marks, {@code null} for none.
+     */
+    public TileMarks getMarks()
+    {
+        return maps.getMarks(GROUND);
+    }
+
+    /**
+     * Get the width of the map.
+     * 
+     * @return The width, pixels.
+     */
+    public int getWidthPixels()
+    {
+        return map.getWidth() * map.getTileWidth();
+    }
+
+    /**
+     * Get the height of the map.
+     * 
+     * @return The height, pixels.
+     */
+    public int getHeightPixels()
+    {
+        return map.getHeight() * map.getTileHeight();
+    }
+
+    /**
+     * Get the theme of the stage.
+     * 
+     * @return The theme.
+     */
+    public ThemeParts getParts()
+    {
+        return parts;
+    }
+
+    @Override
+    public void close()
+    {
+        maps.close();
+    }
+}

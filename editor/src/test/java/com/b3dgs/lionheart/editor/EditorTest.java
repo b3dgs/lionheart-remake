@@ -44,8 +44,8 @@ final class EditorTest
     private static final Path DATA = Path.of("..", "game", "src", "main", "resources");
     /** The examples of the formats of the game. */
     private static final Path EXAMPLES = Path.of("..", "game", "src", "test", "resources", "data");
-    /** The playtest script of the initial scene. */
-    private static final Path SCRIPT = DATA.resolve(Game.RESOURCES).resolve("playtests").resolve("first-scene.json");
+    /** The playtest script of the test level. */
+    private static final Path SCRIPT = DATA.resolve(Game.RESOURCES).resolve("playtests").resolve("test-level.json");
 
     /**
      * Run a command of the editor of the game.
@@ -157,7 +157,7 @@ final class EditorTest
     }
 
     /**
-     * Test the playtest script of the initial scene through the hook of the game: one step of the game per step of the
+     * Test the playtest script of the test level through the hook of the game: one step of the game per step of the
      * script, at the rate of the game.
      * 
      * @param folder The folder of the report.
@@ -175,7 +175,7 @@ final class EditorTest
     }
 
     /**
-     * Test that the hook refuses a level other than the initial scene.
+     * Test that the hook refuses a level other than the test level.
      * 
      * @param folder The folder of the changed script.
      * @throws IOException If the script cannot be copied.
@@ -185,11 +185,11 @@ final class EditorTest
     {
         final Path script = folder.resolve("other.json");
         Files.writeString(script,
-                          Files.readString(SCRIPT).replace("\"" + FirstScenePlaytest.LEVEL + "\"", "\"other\""));
+                          Files.readString(SCRIPT).replace("\"" + PlayScenePlaytest.LEVEL + "\"", "\"other\""));
 
         final String[] result = launch("playtest", script.toString(), folder.toString());
 
         assertEquals("2", result[0], result[1]);
-        assertTrue(result[1].contains(FirstScenePlaytest.LEVEL), result[1]);
+        assertTrue(result[1].contains(PlayScenePlaytest.LEVEL), result[1]);
     }
 }
