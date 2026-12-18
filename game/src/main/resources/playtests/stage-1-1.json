@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "worlds/world-1/levels/1-1/stage.json",
-  "steps": 3600,
+  "steps": 3900,
   "input": [
     {
       "step": 0,
@@ -1356,7 +1356,27 @@
     },
     {
       "step": 2832,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2832,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 2832,
       "action": "jump",
+      "down": false
+    },
+    {
+      "step": 2844,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2844,
+      "action": "up",
       "down": false
     },
     {
@@ -1736,26 +1756,216 @@
     },
     {
       "step": 3516,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3516,
       "action": "up",
       "down": false
     },
     {
-      "step": 3540,
+      "step": 3516,
       "action": "jump",
       "down": true
     },
     {
-      "step": 3552,
+      "step": 3528,
       "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3529,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3540,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3540,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3552,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3552,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 3564,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3564,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3564,
+      "action": "attack",
       "down": false
     },
     {
       "step": 3576,
       "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3600,
+      "action": "up",
       "down": true
     },
     {
-      "step": 3588,
+      "step": 3612,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 3612,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3624,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3625,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3636,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 3636,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3648,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 3648,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3660,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3661,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3672,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3708,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 3720,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 3756,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3768,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3769,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3780,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3781,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3792,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 3792,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3816,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 3840,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3852,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3853,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3864,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3865,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3876,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3877,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3888,
       "action": "jump",
       "down": false
     }
@@ -1764,7 +1974,7 @@
     {
       "probe": "x",
       "atLeast": 5200,
-      "by": 3600
+      "by": 3900
     },
     {
       "probe": "restarts",
@@ -1774,6 +1984,6 @@
   ],
   "frames": [
     0,
-    3600
+    3900
   ]
 }

@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.panel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Canvas;
@@ -295,7 +296,7 @@ final class PanelPictureTest
                 else
                 {
                     assertEquals(background, drawn, "Inside pixel " + i + ", " + j);
-                    assertTrue(original != REGISTER_16, "Original inside pixel " + i + ", " + j);
+                    assertNotEquals(REGISTER_16, original, "Original inside pixel " + i + ", " + j);
                     transparent++;
                 }
             }

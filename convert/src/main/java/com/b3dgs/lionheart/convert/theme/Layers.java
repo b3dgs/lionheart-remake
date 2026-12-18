@@ -98,6 +98,14 @@ final class Layers
     private static final String SCROLL = "scroll";
     /** Name of the member of the image. */
     private static final String IMAGE = "image";
+    /** Name of the layer and of its picture. */
+    private static final String NAME_CLOUDS = "clouds";
+    /** Name of the layer and of its picture. */
+    private static final String NAME_MOUNTAINS = "mountains";
+    /** Name of the layer and of its picture. */
+    private static final String NAME_STARS = "stars";
+    /** Name of the layer and of its picture. */
+    private static final String NAME_FOREGROUND = "foreground";
     /** Name of the anchor of the horizon. */
     private static final String HORIZON = "horizon";
     /** Name of the anchor of the top of the view. */
@@ -313,11 +321,11 @@ final class Layers
               .value(first ? HORIZON_OFFSET_HIGH : HORIZON_OFFSET_LOW);
         writer.name("max").value(128).endObject();
         writer.name("list").beginArray();
-        writer.beginObject().name("name").value("clouds").name(IMAGE).value(prefix + "clouds" + PNG);
+        writer.beginObject().name("name").value(NAME_CLOUDS).name(IMAGE).value(prefix + NAME_CLOUDS + PNG);
         writer.name(ORDER).value(0).name(PLAYFIELD).value(2).name(PLANES).value(2);
         writer.name(PLACE).beginObject().name(ANCHOR).value(HORIZON).name(OFFSET).value(0);
         writer.name("stack").value("up").endObject();
-        colors(writer, pictures.read("clouds"), 2, WRITTEN_NONE);
+        colors(writer, pictures.read(NAME_CLOUDS), 2, WRITTEN_NONE);
         writer.name("bands").beginArray();
         for (final int[] band : CLOUDS)
         {
@@ -326,11 +334,11 @@ final class Layers
             writer.name(WRAP).value(WORLD1_WRAP).name(ORIGIN).value(SHIFT).endObject();
         }
         writer.endArray().endObject();
-        writer.beginObject().name("name").value("mountains").name(IMAGE).value(prefix + "mountains" + PNG);
+        writer.beginObject().name("name").value(NAME_MOUNTAINS).name(IMAGE).value(prefix + NAME_MOUNTAINS + PNG);
         writer.name(ORDER).value(1).name(PLAYFIELD).value(2).name(PLANES).value(PLANES_FRONT);
         place(writer, HORIZON, 0, MOUNTAIN_LINES);
         scroll(writer, WORLD1_WRAP, SHIFT, 1, 4);
-        colors(writer, pictures.read("mountains"), PLANES_FRONT, WRITTEN_AT_TOP);
+        colors(writer, pictures.read(NAME_MOUNTAINS), PLANES_FRONT, WRITTEN_AT_TOP);
         writer.endObject();
         writer.endArray().endObject();
     }
@@ -349,14 +357,14 @@ final class Layers
         writer.name(HORIZON).beginObject().name("kind").value("map");
         writer.name(DIVISOR).value(4).name(OFFSET).value(HORIZON_OFFSET_HIGH).name("max").value(128).endObject();
         writer.name("list").beginArray();
-        writer.beginObject().name("name").value("stars").name(IMAGE).value(prefix + "stars" + PNG);
+        writer.beginObject().name("name").value(NAME_STARS).name(IMAGE).value(prefix + NAME_STARS + PNG);
         writer.name(ORDER).value(0).name(PLAYFIELD).value(2).name(PLANES).value(2);
         writer.name(PLACE).beginObject().name(ANCHOR).value(TOP).name(OFFSET).value(0);
         writer.name("end").value(HORIZON);
         writer.name("align").value("bottom").endObject();
         writer.name(SCROLL).beginObject().name(TERMS).beginArray().endArray();
         writer.name(WRAP).value(0).name(ORIGIN).value(STARS_SHIFT).endObject();
-        colors(writer, pictures.read("stars"), 2, WRITTEN_NONE);
+        colors(writer, pictures.read(NAME_STARS), 2, WRITTEN_NONE);
         writer.endObject();
         writer.beginObject().name("name").value("mountains-far").name(IMAGE).value(prefix + "mountains-far" + PNG);
         writer.name(ORDER).value(1).name(PLAYFIELD).value(2).name(PLANES).value(2);
@@ -413,11 +421,11 @@ final class Layers
         place(writer, RIDE_H, -64, 0);
         scroll(writer, 256, 0, 1, 1, 1, RIDE_GROUND_DENOMINATOR);
         writer.endObject();
-        writer.beginObject().name("name").value("foreground").name(IMAGE).value(prefix + "foreground" + PNG);
+        writer.beginObject().name("name").value(NAME_FOREGROUND).name(IMAGE).value(prefix + NAME_FOREGROUND + PNG);
         writer.name(ORDER).value(order).name(PLAYFIELD).value(2).name(PLANES).value(PLANES_FRONT);
         place(writer, "ride-foreground", 0, 0);
         scroll(writer, 256, 0, 1, 1, 1, RIDE_FOREGROUND_DENOMINATOR);
-        colors(writer, pictures.read("foreground"), PLANES_FRONT, WRITTEN_NONE);
+        colors(writer, pictures.read(NAME_FOREGROUND), PLANES_FRONT, WRITTEN_NONE);
         writer.endObject();
         writer.endArray().endObject();
     }

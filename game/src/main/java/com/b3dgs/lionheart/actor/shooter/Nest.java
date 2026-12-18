@@ -116,8 +116,8 @@ public final class Nest implements ActorBehaviour
         final double x = transformable.getX() + Scale.toMeters(WASP_X);
         final double top = transformable.getY() - Scale.toMeters(WASP_Y);
         final int[] params = Shot.params(0, 0, placed.getParam(PARAM_STRENGTH), placed.getParam(PARAM_LIMIT));
-        final Placed record = Units.getShotRecord(kind, x, top, WASP_FLAGS, params);
-        final long wasp = Units.createShot(actors, kind, record);
+        final Placed shotRecord = Units.getShotRecord(kind, x, top, WASP_FLAGS, params);
+        final long wasp = Units.createShot(actors, kind, shotRecord);
         ((Shot) actors.get(wasp).getBehaviour()).setOwner(this);
         final int sound = actor.getKind().getInt(WASP_SOUND, -1);
         if (sound >= 0)

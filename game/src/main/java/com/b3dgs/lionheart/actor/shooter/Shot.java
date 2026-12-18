@@ -293,8 +293,8 @@ public final class Shot implements ActorBehaviour
         speedY -= (int) (((long) targetY << shift) / sum);
         speedX -= speedX >> FRICTION;
         speedY -= speedY >> FRICTION;
-        speedX = Math.max(-limit, Math.min(limit, speedX));
-        speedY = Math.max(-limit, Math.min(limit, speedY));
+        speedX = Math.clamp(speedX, -limit, limit);
+        speedY = Math.clamp(speedY, -limit, limit);
     }
 
     /**

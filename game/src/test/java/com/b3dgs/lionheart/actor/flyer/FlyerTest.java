@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor.flyer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
@@ -189,7 +190,7 @@ final class FlyerTest
         final Actor actor = play.getActors().get(id);
         play.step(1);
         final long shell = flyer.getShell();
-        assertTrue(shell != World.NO_OBJECT);
+        assertNotEquals(World.NO_OBJECT, shell);
         assertEquals(shell, actor.getChainNext());
         assertEquals(Actor.CHAIN, play.getActors().get(shell).getBits(), "its bit in the step of its creation");
         assertEquals(0, play.getActors().get(shell).getAnimation().getPart());

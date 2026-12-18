@@ -113,6 +113,10 @@ public final class Actors
     private Collidable[] pendingBoxes = new Collidable[PENDING];
     /** The number of the creations kept. */
     private int pendingCount;
+    /** Players of the vertical window ({@code yWindow}) set in the pass running, one bit by player. */
+    private int windowsNext;
+    /** Players of the vertical window set in the last pass, read by the cameras, one bit by player. */
+    private int windows;
 
     /**
      * Create the actors of a play and add their systems to its world.
@@ -710,12 +714,42 @@ public final class Actors
     }
 
     /**
+     * Set the vertical window of the camera of a player ({@code yWindow}, camera-display.md, "Camera, vertical", and
+     * objects-common.md, "Spring", "Type 2"): a trembling platform he stands on keeps his view still while he moves by
+     * at most 4 pixels. Cleared at the start of each pass over the actors; the camera reads the flag of the last pass,
+     * as the original moves its camera before its objects in a frame (game-loop.md, steps 15 and 18).
+     * 
+     * @param player The index of the player, {@link Event#NONE} for none (ignored).
+     */
+    public void setWindow(int player)
+    {
+        if (player >= 0)
+        {
+            windowsNext |= 1 << player;
+        }
+    }
+
+    /**
+     * Tell if the camera of a player has its vertical window on ({@code yWindow}): set by the last pass over the
+     * actors.
+     * 
+     * @param player The index of the player.
+     * @return {@code true} if a trembling platform under him set it.
+     */
+    public boolean isWindow(int player)
+    {
+        return (windows & 1 << player) != 0;
+    }
+
+    /**
      * Run the behaviours of the step.
      * 
      * @param stepSeconds The duration of the step, seconds.
      */
     private void step(double stepSeconds)
     {
+        windows = windowsNext;
+        windowsNext = 0;
         final int created = count;
         for (int i = 0; i < created; i++)
         {

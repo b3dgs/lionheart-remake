@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.view;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -34,7 +35,7 @@ import com.b3dgs.lionheart.theme.ThemeParts;
 
 /**
  * Test the moon of 1-1 drawn in the view of the original (docs/reference/formats/copper.md, "Moon" and "Position"): two
- * sprites side by side, columns 168 to 199, lines 18 to 49, fixed on the screen, behind both playfields, its colours
+ * sprites side by side, columns 169 to 200 (a hardware sprite is shown 1 pixel right of its coordinate), lines 18 to 49, fixed on the screen, behind both playfields, its colours
  * one step away from the sky, as in {@code original/screenshots/stage1_start.png}.
  */
 final class StageLightTest
@@ -46,15 +47,15 @@ final class StageLightTest
     /** Line of the view in the screenshot, in pixels of the view. */
     private static final int SCREENSHOT_Y = 38;
     /** First column of the moon (copper.md, "Position"). */
-    private static final int LEFT = 168;
+    private static final int LEFT = 169;
     /** Last column of the moon. */
-    private static final int RIGHT = 199;
+    private static final int RIGHT = 200;
     /** First line of the moon. */
     private static final int TOP = 18;
     /** Last line of the moon: its lower edge. */
     private static final int BOTTOM = 49;
     /** Column of the pixel compared with the screenshot, in the part of the moon not hidden at the start. */
-    private static final int PIXEL_X = 180;
+    private static final int PIXEL_X = 181;
     /** Line of the pixel compared with the screenshot. */
     private static final int PIXEL_Y = 45;
     /** The picture of the moon. */
@@ -78,7 +79,7 @@ final class StageLightTest
     /** Middle of the view of the original. */
     private static final int MIDDLE = PlayerView.ORIGINAL_WIDTH / 2;
     /** Distance of the middle of the moon from the middle of the view (copper.md, "Position"). */
-    private static final int MOON_MIDDLE = 44;
+    private static final int MOON_MIDDLE = 45;
     /** Half the width of the moon. */
     private static final int HALF = 16;
     /** A wider view. */
@@ -158,7 +159,7 @@ final class StageLightTest
 
     /**
      * Test the place of the moon, drawn with colours far from the sky: each pixel it changes is an opaque pixel of
-     * {@code panel/moon.png} placed with its top left at column 168, line 18, so its lower edge is the line 49; nothing
+     * {@code panel/moon.png} placed with its top left at column 169, line 18, so its lower edge is the line 49; nothing
      * changes below. Some of its pixels are hidden by the playfields at the start (a tree, a cloud, the ground).
      * 
      * @throws IOException If the picture cannot be read.
@@ -185,7 +186,7 @@ final class StageLightTest
                     changed++;
                     lowest = Math.max(lowest, y);
                     assertTrue(x >= LEFT && x <= RIGHT && y >= TOP && y <= BOTTOM, x + ", " + y);
-                    assertTrue((moon.getPixel(x - LEFT, y - TOP) & RGB) != 0, x + ", " + y);
+                    assertNotEquals(0, moon.getPixel(x - LEFT, y - TOP) & RGB, x + ", " + y);
                 }
             }
         }
@@ -241,7 +242,7 @@ final class StageLightTest
     }
 
     /**
-     * Test that the moon is fixed on the screen: its middle 44 pixels right of the middle of the view, in the view of
+     * Test that the moon is fixed on the screen: its middle 45 pixels right of the middle of the view, in the view of
      * the original and in a wider one.
      */
     @Test

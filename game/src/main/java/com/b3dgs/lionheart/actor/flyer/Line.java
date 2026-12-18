@@ -55,7 +55,7 @@ final class Line
      */
     static int root(long value)
     {
-        long root = (long) Math.sqrt(value);
+        long root = (long) Math.sqrt((double) value);
         while (root * root > value)
         {
             root--;

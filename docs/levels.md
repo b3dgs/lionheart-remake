@@ -91,6 +91,31 @@ A type file that does not exist yet is left out: its objects are not created. Th
 
 The 1_1 run of `playtests/stage-1-1.json` (normal, from the start to the exit `exit-129`) is played by `scene.StagePlaytestTest`.
 
+## Finding a playtest
+
+`PlaytestSearch` (`game/src/test/java/com/b3dgs/lionheart/scene/`) writes the playtest of a stage. It is a `main`, not a test,
+so the build never runs it. It searches in segments of 12 steps over 12 input options (a beam of 6, scored by the walking
+distance to the next checkpoint or the exit, or by the x of the hero when a stage has no exit), then writes the JSON of the
+playtest with its expectations. The search is seeded and reproducible (the seed orders the options; the simulation seed is fixed).
+
+Compile and take the test classpath (the exec plugin is not available offline), then run it:
+
+```
+mvn -B -q -o -pl game test-compile dependency:build-classpath -Dmdep.outputFile=cp.txt -Dmdep.includeScope=test
+xvfb-run -a java -cp game/target/test-classes:game/target/classes:$(cat game/cp.txt) \
+  com.b3dgs.lionheart.scene.PlaytestSearch <stage.json> <levels> 320x240 <seed> <budget steps> <out.json> [playtest to repair]
+```
+
+Example: `... worlds/world-1/levels/1-1/stage.json normal 320x240 1 4000 /tmp/1-1.json`. The budget is the most steps of the playtest.
+
+When the search stalls (the hero stays in a pit or at a wall), give a partial or older playtest as the last argument: the tool
+reads it back into segments (the keys held at the second step of each segment), then repairs it around the first loss or the
+farthest x, deleting, inserting or replacing segments, and extends it with the beam once it no longer fails. Run on
+`stage-1-1.json` at 320 x 240, it reproduces a run that ends the stage in 3897 steps.
+
+A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
+`StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
+
 ## Left to the other batches
 
 - The objects are in `placement.json`, not in `level.json`: the engine refuses an object of a registry id that the editor does not know, and the object kinds are

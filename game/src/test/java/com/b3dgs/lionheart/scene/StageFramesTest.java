@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Canvas;
@@ -207,7 +208,7 @@ final class StageFramesTest
             {
                 fade.step();
             }
-            assertTrue(fade.getPhase() == LoadingFade.Phase.WAIT, fade.getPhase()::toString);
+            assertSame(LoadingFade.Phase.WAIT, fade.getPhase(), fade.getPhase()::toString);
             final CommandBuffer commands = new CommandBuffer(size.width(), size.height(), CAPACITY);
             picture.render(commands, fade, size.width(), size.height());
             backend.present(commands);

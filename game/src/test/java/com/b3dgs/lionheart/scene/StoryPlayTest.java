@@ -259,7 +259,7 @@ final class StoryPlayTest
         assertEquals(new Track("1-x", 0), PlaySetup.getMusic(play.getStage().getFile()));
         assertEquals(Scale.toMeters(48.0), play.getStage().getWaterLine(), 1.0E-9);
         assertEquals(LevelProgress.NO_ORDER, play.getProgress().getOrder());
-        assertTrue(play.getActors().getSet().getEnemy(15) != null, "Checkpoint type");
+        assertNotNull(play.getActors().getSet().getEnemy(15), "Checkpoint type");
         assertEquals(1, play.getStage().getFile().rules().world());
         assertEquals("normal", play.getStage().getDifficulty().levels());
         assertEquals(new ResourceKey("worlds/world-1/levels/1-1/placement.json"), play.getStage().getPlacement());

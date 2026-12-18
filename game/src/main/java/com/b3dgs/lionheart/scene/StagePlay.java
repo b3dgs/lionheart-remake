@@ -238,7 +238,9 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Create the system that moves the cameras after the stage rules and places the view of each player.
+     * Create the system that moves the cameras after the stage rules and places the view of each player: with the
+     * {@code climbOffset} of his hero ({@link StageCamera#getClimbOffset(Hero)}) and the vertical window set by the
+     * trembling platforms under him ({@link Actors#isWindow(int)}).
      * 
      * @return The system.
      */
@@ -250,7 +252,8 @@ public final class StagePlay implements AutoCloseable
             {
                 final Transformable place = simulation.getTransformables().get(ids[player]);
                 final Hero hero = heroes.get(ids[player]);
-                cameras.get(player).step(getHeroX(place), getHeroY(place), Math.abs(hero.getSpeedX()) <= 0.0, 0, false);
+                cameras.get(player).step(getHeroX(place), getHeroY(place), Math.abs(hero.getSpeedX()) <= 0.0,
+                                          StageCamera.getClimbOffset(hero), actors.isWindow(player));
                 cameras.get(player).place(views.get(player), stage.getMargin());
             }
         };

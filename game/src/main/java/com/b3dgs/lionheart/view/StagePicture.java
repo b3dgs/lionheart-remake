@@ -540,7 +540,7 @@ public final class StagePicture implements AutoCloseable
      * Draw the light: its colours are those of the sky shifted down, the colour of the sky shown, the mean in the
      * modern mode (copper.md, "Moon"; camera-display.md, "Modern mode"). It is fixed on the screen: at the same
      * distance from the middle of the view as in the view of the original (copper.md, "Position": the middle of the
-     * moon 44 pixels right of the middle), whatever the camera and its limits; vertically it follows the sky.
+     * moon 45 pixels right of the middle), whatever the camera and its limits; vertically it follows the sky.
      * 
      * @param commands The buffer.
      * @param frameLine The line of the frame of the first line of the view.

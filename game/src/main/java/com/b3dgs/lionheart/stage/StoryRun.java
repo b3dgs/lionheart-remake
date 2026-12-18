@@ -103,7 +103,7 @@ public final class StoryRun
     /** The points. */
     private long points;
     /** {@code true} with the amulet. */
-    private boolean amulet;
+    private boolean amuletKept;
     /** {@code true} once the last stage is ended. */
     private boolean ended;
 
@@ -150,10 +150,10 @@ public final class StoryRun
         {
             run.stage = stage;
             run.checkpoint = checkpoint;
-            run.hearts = Math.max(1, Math.min(DifficultyFile.MAX_HEARTS, stock.getHearts()));
+            run.hearts = Math.clamp(stock.getHearts(), 1, DifficultyFile.MAX_HEARTS);
             run.sword = stock.getSword();
             run.crystals = stock.getCrystals();
-            run.amulet = stock.hasAmulet();
+            run.amuletKept = stock.hasAmulet();
             run.tries = Math.max(1, tries);
             run.continues = Math.max(0, continues);
             run.points = points;
@@ -174,7 +174,7 @@ public final class StoryRun
         crystals = 0;
         sword = Stock.SWORD_NEW_GAME;
         points = 0L;
-        amulet = false;
+        amuletKept = false;
         ended = false;
     }
 
@@ -191,7 +191,7 @@ public final class StoryRun
         stock.setLives(tries - 1);
         stock.setSword(sword);
         stock.setCrystals(crystals);
-        stock.setAmulet(amulet);
+        stock.setAmulet(amuletKept);
     }
 
     /**
@@ -205,7 +205,7 @@ public final class StoryRun
         tries = Math.max(1, stock.getLives() + 1);
         sword = stock.getSword();
         crystals = stock.getCrystals();
-        amulet = stock.hasAmulet();
+        amuletKept = stock.hasAmulet();
     }
 
     /**
@@ -286,7 +286,7 @@ public final class StoryRun
      */
     private boolean isMet(StoryLink link)
     {
-        return link.kind() != LinkKind.CONDITION || AMULET.equals(link.condition()) && amulet;
+        return link.kind() != LinkKind.CONDITION || AMULET.equals(link.condition()) && amuletKept;
     }
 
     /**
@@ -424,7 +424,7 @@ public final class StoryRun
      */
     public boolean hasAmulet()
     {
-        return amulet;
+        return amuletKept;
     }
 
     /**
