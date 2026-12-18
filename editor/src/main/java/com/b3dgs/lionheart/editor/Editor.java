@@ -76,7 +76,7 @@ public final class Editor implements EditorExtension
     static ResourceKey startLevel()
     {
         final Resources resources = Game.createResources();
-        final StoryFile story = StoryFile.load(resources, PlaySetup.STORY.story());
+        final StoryFile story = StoryFile.load(resources, PlaySetup.ORIGINAL_STORY.story());
         return StageFile.load(resources, story.getStage(story.start()).stage()).level();
     }
 
