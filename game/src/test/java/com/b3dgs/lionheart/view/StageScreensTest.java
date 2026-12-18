@@ -36,9 +36,9 @@ import com.b3dgs.lionheart.theme.ThemeSky;
 
 /**
  * Test the picture of the start of the 12 stages of {@code original/screens} (280 x 208, built by the original line by
- * line, without sprite, object, water or panel) against the picture drawn in the view of the original, with the frame
- * comparison of the engine: a pixel differs when one of its channels differs, and a stage passes below
- * {@value #LIMIT} of different pixels. World 2 is compared on the lines 20 to 191 only: the original leaves the others
+ * line, without sprite, object, water or panel, so drawn without the moon) against the picture drawn in the view of
+ * the original, with the frame comparison of the engine: a pixel differs when one of its channels differs, and a stage
+ * passes below {@value #LIMIT} of different pixels. World 2 is compared on the lines 20 to 191 only: the original leaves the others
  * black behind its panel (docs/reference/formats/copper.md, "Colours").
  * 
  * <p>
@@ -98,6 +98,37 @@ final class StageScreensTest
     }
 
     /**
+     * Remove the light of a theme: the moon is two sprites, fixed on the screen, that the screens of the original do
+     * not have and that do not follow the picture of the original in a wider view.
+     * 
+     * @param parts The theme of the stage.
+     * @return The theme without light.
+     */
+    static ThemeParts withoutLight(ThemeParts parts)
+    {
+        return new ThemeParts(parts.sky(),
+                              parts.foreground(),
+                              parts.background(),
+                              parts.palette(),
+                              parts.layers(),
+                              parts.ground(),
+                              parts.water(),
+                              null);
+    }
+
+    /**
+     * Show the theme as the screens of {@code original/screens} are built: the first colour of the sky
+     * ({@link #firstColor(ThemeParts)}) and no sprite, so no moon ({@link #withoutLight(ThemeParts)}).
+     * 
+     * @param parts The theme of the stage.
+     * @return The theme without alternation and without light.
+     */
+    private static ThemeParts screen(ThemeParts parts)
+    {
+        return withoutLight(firstColor(parts));
+    }
+
+    /**
      * Compare the start of a stage with its screen.
      * 
      * @param stage The stage.
@@ -129,7 +160,7 @@ final class StageScreensTest
                                              size,
                                              PictureOptions.ORIGINAL,
                                              heroLine(stage),
-                                             StageScreensTest::firstColor,
+                                             StageScreensTest::screen,
                                              PictureHook.NONE))
         {
             final int[] pixels = rig.draw();
