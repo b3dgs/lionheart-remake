@@ -54,8 +54,6 @@ public final class Tracks
     private static final int JINGLE_BOSS_7 = 3;
     /** The jingle of the amulet. */
     private static final int JINGLE_AMULET = 1;
-    /** Position of the extro where the song changes. */
-    private static final int EXTRO_CHANGE = 50;
 
     /**
      * Get the song of a stage, at its start, its reload, and after a game over.
@@ -136,7 +134,7 @@ public final class Tracks
      * 
      * @return The song.
      */
-    public static Track intro()
+    public static Track introSong()
     {
         return new Track(INTRO, STAGE_SONG);
     }
@@ -146,20 +144,29 @@ public final class Tracks
      * 
      * @return The song.
      */
-    public static Track extro()
+    public static Track extroSong()
     {
         return new Track(EXTRO, STAGE_SONG);
     }
 
     /**
-     * Get the song of the extro once its position reaches {@value #EXTRO_CHANGE}.
+     * Get the song of the extro once its position reaches 50, for a hero with the amulet.
      * 
-     * @param amulet {@code true} if the hero has the amulet.
-     * @return The song: the first with the amulet, the second without.
+     * @return The song, the first.
      */
-    public static Track extroEnd(boolean amulet)
+    public static Track extroEndWithAmulet()
     {
-        return new Track(EXTRO, amulet ? 1 : 2);
+        return new Track(EXTRO, 1);
+    }
+
+    /**
+     * Get the song of the extro once its position reaches 50, for a hero without the amulet.
+     * 
+     * @return The song, the second.
+     */
+    public static Track extroEndWithoutAmulet()
+    {
+        return new Track(EXTRO, 2);
     }
 
     /**

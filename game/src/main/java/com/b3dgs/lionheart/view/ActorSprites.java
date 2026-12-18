@@ -156,7 +156,7 @@ public final class ActorSprites implements AutoCloseable
                 final double y = view.getScreenY(place, alpha) - Scale.toPixels(actor.getOffsetY());
                 shown.setFrame(cell);
                 shown.setLayer(layer);
-                shown.render(commands, Math.round(x), Math.round(y));
+                shown.render(commands, (double) Math.round(x), (double) Math.round(y));
             }
         }
     }

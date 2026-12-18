@@ -208,11 +208,7 @@ public record HeroFrames(int[] mirrors)
         }
         readNumbers(CELL_MEMBER.read(configuration), CELL_NUMBERS);
         final List<Configuration> frames = FRAMES.read(configuration);
-        int last = 0;
-        for (final Configuration frame : frames)
-        {
-            last = Math.max(last, PICTURE.readInt(frame));
-        }
+        final int last = frames.stream().mapToInt(PICTURE::readInt).max().orElse(0);
         final int[] mirrors = new int[last + 1];
         for (final Configuration frame : frames)
         {

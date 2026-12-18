@@ -12,7 +12,7 @@
     <name>Lionheart Remake Desktop</name>
     <description>Desktop launcher, packaged as the executable lionheart-remake.jar</description>
     <properties>
-        <!-- The binding of sc68 of the engine pinned in scripts/engine.env: the natives of the platforms are shipped. -->
+        <!-- The binding of sc68 of the engine pinned in scripts/engine.env: the natives are shipped. -->
         <sc68.version>3.0.0-SNAPSHOT</sc68.version>
     </properties>
     <dependencies>

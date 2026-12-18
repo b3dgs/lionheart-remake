@@ -77,11 +77,11 @@ public final class LoadingPicture implements AutoCloseable
     /** The sheets of the font. */
     private final SheetGroup group;
     /** The font. */
-    private final BitmapFont font;
+    private final BitmapFont bitmapFont;
     /** The story, lines. */
-    private final String[] story;
+    private final String[] storyLines;
     /** The button. */
-    private final String push;
+    private final String pushText;
     /** The colours of the picture. */
     private final int[] colors;
     /** The table of the palette, the same colours on each line. */
@@ -149,11 +149,11 @@ public final class LoadingPicture implements AutoCloseable
         indexMap = textures.createIndexMap(0, 0, width, height, Math.max(1, colors.length), slots);
         palette = textures.createLinePalette(Math.max(1, colors.length), lines, table);
         group = new SheetGroup(cache);
-        font = new FontLoader(resources).load(group, FONT);
-        font.setLayer(LAYER + 1);
+        bitmapFont = new FontLoader(resources).load(group, FONT);
+        bitmapFont.setLayer(LAYER + 1);
         final String key = STORY + world;
-        story = strings.has(key) ? strings.get(key).split("\n") : new String[0];
-        push = strings.get(PUSH);
+        storyLines = strings.has(key) ? strings.get(key).split("\n") : new String[0];
+        pushText = strings.get(PUSH);
     }
 
     /**
@@ -180,17 +180,18 @@ public final class LoadingPicture implements AutoCloseable
         textures.update(palette);
         frame.add(texture, 0, 0, width, height)
              .pivot(0, 0)
-             .position(left, top + PICTURE_Y)
+             .position((float) left, (float) top + PICTURE_Y)
              .layer(LAYER)
              .raster(indexMap, palette);
         final int tint = OPAQUE | fade.getTextColor();
-        for (int i = 0; i < story.length; i++)
+        for (int i = 0; i < storyLines.length; i++)
         {
-            font.draw(frame, story[i], left, top + STORY_Y + i * STORY_STEP, TextAlign.LEFT, 1, tint);
+            final double y = (double) top + STORY_Y + i * STORY_STEP;
+            bitmapFont.draw(frame, storyLines[i], left, y, TextAlign.LEFT, 1, tint);
         }
         if (fade.isPushVisible())
         {
-            font.draw(frame, push, left + PUSH_X, top + PUSH_Y, TextAlign.LEFT, 1, WHITE);
+            bitmapFont.draw(frame, pushText, (double) left + PUSH_X, (double) top + PUSH_Y, TextAlign.LEFT, 1, WHITE);
         }
     }
 

@@ -226,12 +226,12 @@ final class StrokesTest
         for (int number = 1; number <= StrokesFile.COUNT; number++)
         {
             final int[] zone = ZONES[number - 1];
-            assertEquals(zone[0], Scale.toPixels(Strokes.getZoneX(number, false, false)) + MIDDLE, EXACT);
-            assertEquals(zone[1], Scale.toPixels(Strokes.getZoneX(number, false, true)) + MIDDLE, EXACT);
-            assertEquals(zone[2], Scale.toPixels(Strokes.getZoneX(number, true, false)) + MIDDLE, EXACT);
-            assertEquals(zone[3], Scale.toPixels(Strokes.getZoneX(number, true, true)) + MIDDLE, EXACT);
-            assertEquals(zone[4], -Scale.toPixels(Strokes.getZoneY(number, false)), EXACT);
-            assertEquals(zone[5], -Scale.toPixels(Strokes.getZoneY(number, true)), EXACT);
+            assertEquals(zone[0], Scale.toPixels(Strokes.getZoneLeft(number, false)) + MIDDLE, EXACT);
+            assertEquals(zone[1], Scale.toPixels(Strokes.getZoneRight(number, false)) + MIDDLE, EXACT);
+            assertEquals(zone[2], Scale.toPixels(Strokes.getZoneLeft(number, true)) + MIDDLE, EXACT);
+            assertEquals(zone[3], Scale.toPixels(Strokes.getZoneRight(number, true)) + MIDDLE, EXACT);
+            assertEquals(zone[4], -Scale.toPixels(Strokes.getZoneTop(number)), EXACT);
+            assertEquals(zone[5], -Scale.toPixels(Strokes.getZoneBottom(number)), EXACT);
         }
     }
 
@@ -347,8 +347,9 @@ final class StrokesTest
             twice.append(i == 0 ? "" : ", ").append(String.format(stroke, Integer.valueOf(2)));
         }
         twice.append("]}");
-        assertThrows(DefinitionException.class, () -> read(twice.toString()));
-        final String shortRuns = twice.toString().replaceFirst("\"steps\": 2", "\"steps\": 1");
+        final String doubled = twice.toString();
+        assertThrows(DefinitionException.class, () -> read(doubled));
+        final String shortRuns = doubled.replaceFirst("\"steps\": 2", "\"steps\": 1");
         assertThrows(DefinitionException.class, () -> read(shortRuns));
     }
 

@@ -202,6 +202,6 @@ public final class Fighter
      */
     public int getSword()
     {
-        return Math.max(Strokes.SWORD_MIN, Math.min(Strokes.SWORD_MAX, stock.getSword()));
+        return Math.clamp(stock.getSword(), Strokes.SWORD_MIN, Strokes.SWORD_MAX);
     }
 }

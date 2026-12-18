@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -60,7 +61,7 @@ final class HeroSpritesTest
         assertEquals(frames, new HeroFrames(frames.mirrors()));
         assertEquals(frames.hashCode(), new HeroFrames(frames.mirrors()).hashCode());
         assertNotEquals(frames, new HeroFrames(new int[1]));
-        assertEquals(HeroFrames.FORMAT, "lionheart.hero-frames");
+        assertEquals("lionheart.hero-frames", HeroFrames.FORMAT);
     }
 
     /**
@@ -76,8 +77,8 @@ final class HeroSpritesTest
                          "y": 0, "mirror": 3, "trails": []%s}]}
             """;
         assertEquals(3, HeroFrames.read(new JsonReader().read(text.formatted(""), "frames")).getMirror(1));
-        assertThrows(DefinitionException.class,
-                     () -> HeroFrames.read(new JsonReader().read(text.formatted(", \"other\": 1"), "frames")));
+        final JsonValue other = new JsonReader().read(text.formatted(", \"other\": 1"), "frames");
+        assertThrows(DefinitionException.class, () -> HeroFrames.read(other));
     }
 
     /**

@@ -55,8 +55,6 @@ public final class PlayScene implements Scene
     private final List<ActionFrame> inputs = new ArrayList<>();
     /** The views of the players. */
     private final List<PlayerView> views;
-    /** The images of the scene, {@code null} until entered. */
-    private ImageCache cache;
     /** The play, {@code null} until entered. */
     private StagePlay play;
     /** The drawing, {@code null} until entered. */
@@ -138,7 +136,7 @@ public final class PlayScene implements Scene
     @Override
     public void enter()
     {
-        cache = new ImageCache(services.resources(), services.textures());
+        final ImageCache cache = new ImageCache(services.resources(), services.textures());
         final SheetGroup group = new SheetGroup(cache);
         play = new StagePlay(services.resources(), group, setup, players, views, services.strings());
         drawing = new PlayDrawing(play, services.resources(), cache, group, services.textures(), size.height());

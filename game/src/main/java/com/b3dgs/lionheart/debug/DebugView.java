@@ -16,7 +16,6 @@
  */
 package com.b3dgs.lionheart.debug;
 
-import java.util.List;
 import java.util.Locale;
 
 import com.b3dgs.lionengine.graphics.BitmapFont;
@@ -62,7 +61,7 @@ public final class DebugView
     private static final int ABOVE = 8;
 
     /** The font. */
-    private final BitmapFont font;
+    private final BitmapFont bitmapFont;
     /** The text, reused. */
     private final StringBuilder text = new StringBuilder();
     /** The actors drawn, grown when needed. */
@@ -79,8 +78,8 @@ public final class DebugView
     {
         super();
 
-        font = new FontLoader(resources).load(group, FONT);
-        font.setLayer(LAYER);
+        bitmapFont = new FontLoader(resources).load(group, FONT);
+        bitmapFont.setLayer(LAYER);
     }
 
     /**
@@ -98,7 +97,7 @@ public final class DebugView
                        Heroes heroes,
                        Fights fights,
                        Actors actors,
-                       List<PlayerView> views)
+                       Iterable<PlayerView> views)
     {
         for (final PlayerView view : views)
         {
@@ -107,8 +106,8 @@ public final class DebugView
             for (int player = 0; player < simulation.getPlayerCount(); player++)
             {
                 describe(simulation, heroes, fights.get(player), player);
-                font.draw(frame, text, viewport.x() + LEFT, y, TextAlign.LEFT, 1, HERO);
-                y += font.getLineHeight();
+                bitmapFont.draw(frame, text, (double) viewport.x() + LEFT, y, TextAlign.LEFT, 1, HERO);
+                y += bitmapFont.getLineHeight();
             }
             renderActors(frame, actors, view);
         }
@@ -180,7 +179,7 @@ public final class DebugView
                 final double y = viewport.y() + view.getScreenY(place, 1.0) - ABOVE;
                 text.setLength(0);
                 text.append(actor.getHitPoints());
-                font.draw(frame, text, x, y, TextAlign.LEFT, 1, ACTOR);
+                bitmapFont.draw(frame, text, x, y, TextAlign.LEFT, 1, ACTOR);
             }
         }
     }

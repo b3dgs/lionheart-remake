@@ -128,7 +128,7 @@ public final class SoundBank
     }
 
     /** The effects of each module, by number. */
-    private final Map<String, Map<Integer, SoundEffect>> modules = new HashMap<>();
+    private final Map<String, Map<Integer, SoundEffect>> moduleEffects = new HashMap<>();
 
     /**
      * Read the bank from the root of the file.
@@ -148,7 +148,7 @@ public final class SoundBank
         for (final Configuration module : MODULES.read(configuration))
         {
             final String name = NAME.read(module);
-            if (modules.containsKey(name))
+            if (moduleEffects.containsKey(name))
             {
                 throw module.createError(NAME.getName(), "Module named twice: " + name);
             }
@@ -161,7 +161,7 @@ public final class SoundBank
                     throw row.createError(NUMBER.getName(), "Effect named twice: " + effect.effect());
                 }
             }
-            modules.put(name, effects);
+            moduleEffects.put(name, effects);
         }
         configuration.checkAllRead();
     }
@@ -236,7 +236,7 @@ public final class SoundBank
      */
     public SoundEffect get(String module, int effect)
     {
-        final Map<Integer, SoundEffect> effects = modules.get(module);
+        final Map<Integer, SoundEffect> effects = moduleEffects.get(module);
         if (effects == null)
         {
             return null;
@@ -252,6 +252,6 @@ public final class SoundBank
      */
     public boolean has(String module)
     {
-        return modules.containsKey(module);
+        return moduleEffects.containsKey(module);
     }
 }

@@ -42,9 +42,9 @@ public final class TouchControls
     /** The layout. */
     private TouchLayout layout;
     /** Width of the frame. */
-    private int width;
+    private final int width;
     /** Height of the frame. */
-    private int height;
+    private final int height;
 
     /**
      * Create the controls.

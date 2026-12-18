@@ -163,7 +163,7 @@ public final class StagePlay implements AutoCloseable
             {
                 final Transformable place = simulation.getTransformables().get(ids[player]);
                 final Hero hero = heroes.get(ids[player]);
-                cameras.get(player).step(getHeroX(place), getHeroY(place), hero.getSpeedX() == 0.0, 0, false);
+                cameras.get(player).step(getHeroX(place), getHeroY(place), Math.abs(hero.getSpeedX()) <= 0.0, 0, false);
                 cameras.get(player).place(views.get(player), stage.getMargin());
             }
         };

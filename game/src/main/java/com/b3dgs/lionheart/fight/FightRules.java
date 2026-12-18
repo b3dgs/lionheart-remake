@@ -723,10 +723,10 @@ final class FightRules implements HeroFight
             final boolean right = hero.isRight() || number >= Strokes.MOUNT;
             final double middle = transformable.getX();
             final double feet = transformable.getY() - transformable.getHeight() / 2.0;
-            fighter.zoneLeft = middle + Strokes.getZoneX(number, right, false);
-            fighter.zoneRight = middle + Strokes.getZoneX(number, right, true);
-            fighter.zoneTop = feet + Strokes.getZoneY(number, false);
-            fighter.zoneBottom = feet + Strokes.getZoneY(number, true);
+            fighter.zoneLeft = middle + Strokes.getZoneLeft(number, right);
+            fighter.zoneRight = middle + Strokes.getZoneRight(number, right);
+            fighter.zoneTop = feet + Strokes.getZoneTop(number);
+            fighter.zoneBottom = feet + Strokes.getZoneBottom(number);
             fighter.pending = true;
         }
         if (index == SOUND_INDEX && number != Strokes.DOWNWARD)

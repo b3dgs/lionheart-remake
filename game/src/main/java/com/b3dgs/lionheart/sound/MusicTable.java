@@ -129,7 +129,7 @@ public final class MusicTable
     /** The file of the modules that list no song, such as the intro: they play their songs by number. */
     private final Map<String, ResourceKey> plain = new HashMap<>();
     /** Key of the player. */
-    private final ResourceKey player;
+    private final ResourceKey playerKey;
 
     /**
      * Read the table from the root of the file.
@@ -142,7 +142,7 @@ public final class MusicTable
         super();
 
         final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
-        player = new ResourceKey(FOLDER + PLAYER.read(configuration));
+        playerKey = new ResourceKey(FOLDER + PLAYER.read(configuration));
         for (final Configuration module : MODULES.read(configuration))
         {
             final String name = NAME.read(module);
@@ -240,7 +240,7 @@ public final class MusicTable
      */
     public ResourceKey getPlayer()
     {
-        return player;
+        return playerKey;
     }
 
     /**

@@ -104,8 +104,8 @@ public final class HeroSprites implements AutoCloseable
                        int layer)
     {
         final int level = Math.clamp(sword, 1, SWORDS) - 1;
-        final double x = Math.round(right ? pivotX : pivotX + frames.getMirror(picture));
-        final double y = Math.round(feetY);
+        final double x = (double) Math.round(right ? pivotX : pivotX + frames.getMirror(picture));
+        final double y = (double) Math.round(feetY);
         draw(commands, bodies[level], picture, right, x, y, layer);
         if (trail != NO_TRAIL)
         {

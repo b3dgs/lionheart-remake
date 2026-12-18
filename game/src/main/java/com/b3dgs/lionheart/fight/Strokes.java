@@ -104,7 +104,7 @@ public final class Strokes
     private static final double MIDDLE = 16.0;
 
     /** The strokes, by number - 1. */
-    private final StrokesFile.Stroke[] strokes;
+    private final StrokesFile.Stroke[] entries;
     /** The picture of each index, by number - 1 then index. */
     private final int[][] pictures;
     /** The trail of each index, by number - 1 then index. */
@@ -120,12 +120,12 @@ public final class Strokes
         super();
 
         final List<StrokesFile.Stroke> list = file.strokes();
-        strokes = list.toArray(new StrokesFile.Stroke[0]);
-        pictures = new int[strokes.length][];
-        trails = new boolean[strokes.length][];
-        for (int i = 0; i < strokes.length; i++)
+        entries = list.toArray(new StrokesFile.Stroke[0]);
+        pictures = new int[entries.length][];
+        trails = new boolean[entries.length][];
+        for (int i = 0; i < entries.length; i++)
         {
-            final StrokesFile.Stroke stroke = strokes[i];
+            final StrokesFile.Stroke stroke = entries[i];
             pictures[i] = new int[stroke.length()];
             trails[i] = new boolean[stroke.length()];
             int index = 1;
@@ -147,7 +147,7 @@ public final class Strokes
      */
     public StrokesFile.Stroke get(int number)
     {
-        return strokes[number - 1];
+        return entries[number - 1];
     }
 
     /**
@@ -209,28 +209,60 @@ public final class Strokes
     }
 
     /**
-     * Get a side of the hit zone of a stroke, from the middle of the hero, m.
+     * Get the left side of the hit zone of a stroke, from the middle of the hero, m.
      * 
      * @param number The number of the stroke.
      * @param right {@code true} if he looks to the right.
-     * @param end {@code false} for its left, {@code true} for its right.
      * @return The distance from the middle of the hero, m, positive to the right.
      */
-    public static double getZoneX(int number, boolean right, boolean end)
+    public static double getZoneLeft(int number, boolean right)
     {
-        final int column = (right ? RIGHT : 0) + (end ? 1 : 0);
-        return Scale.toMeters(ZONES[number - 1][column] - MIDDLE);
+        return getZoneX(number, right ? RIGHT : 0);
     }
 
     /**
-     * Get a side of the hit zone of a stroke, from {@code heroY}, m.
+     * Get the right side of the hit zone of a stroke, from the middle of the hero, m.
      * 
      * @param number The number of the stroke.
-     * @param bottom {@code false} for its top, {@code true} for its bottom.
+     * @param right {@code true} if he looks to the right.
+     * @return The distance from the middle of the hero, m, positive to the right.
+     */
+    public static double getZoneRight(int number, boolean right)
+    {
+        return getZoneX(number, (right ? RIGHT : 0) + 1);
+    }
+
+    /**
+     * Get the top of the hit zone of a stroke, from {@code heroY}, m.
+     * 
+     * @param number The number of the stroke.
      * @return The height over {@code heroY}, m, y upwards.
      */
-    public static double getZoneY(int number, boolean bottom)
+    public static double getZoneTop(int number)
     {
-        return Scale.toMeters(-ZONES[number - 1][TOP + (bottom ? 1 : 0)]);
+        return Scale.toMeters(-ZONES[number - 1][TOP]);
+    }
+
+    /**
+     * Get the bottom of the hit zone of a stroke, from {@code heroY}, m.
+     * 
+     * @param number The number of the stroke.
+     * @return The height over {@code heroY}, m, y upwards.
+     */
+    public static double getZoneBottom(int number)
+    {
+        return Scale.toMeters(-ZONES[number - 1][TOP + 1]);
+    }
+
+    /**
+     * Get a side of the hit zone of a stroke, from the middle of the hero, m.
+     * 
+     * @param number The number of the stroke.
+     * @param column The column of the zone.
+     * @return The distance from the middle of the hero, m, positive to the right.
+     */
+    private static double getZoneX(int number, int column)
+    {
+        return Scale.toMeters(ZONES[number - 1][column] - MIDDLE);
     }
 }

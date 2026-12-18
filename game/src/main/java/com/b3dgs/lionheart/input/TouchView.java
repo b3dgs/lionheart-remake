@@ -66,26 +66,19 @@ public final class TouchView
         final TouchLayout layout = controls.getLayout();
         final int width = controls.getWidth();
         final int height = controls.getHeight();
-        final float padX = (float) layout.getPadX(width);
-        final float padY = (float) layout.getPadY(height);
-        final float padRadius = layout.pad() / 2.0F;
+        final double padX = layout.getPadX(width);
+        final double padY = layout.getPadY(height);
+        final double padRadius = layout.pad() / 2.0;
         shapes.layer(LAYER).width(OUTLINE).color(IDLE);
-        shapes.circle(commands, padX, padY, padRadius);
-        final float shift = (float) (padRadius * MARK);
+        shapes.circle(commands, (float) padX, (float) padY, (float) padRadius);
+        final double shift = padRadius * MARK;
         mark(commands, controls.isHeld(Actions.LEFT), padX - shift, padY);
         mark(commands, controls.isHeld(Actions.RIGHT), padX + shift, padY);
         mark(commands, controls.isHeld(Actions.UP), padX, padY - shift);
         mark(commands, controls.isHeld(Actions.DOWN), padX, padY + shift);
-        button(commands,
-               controls.isHeld(Actions.JUMP),
-               (float) layout.getJumpX(width),
-               (float) layout.getJumpY(height),
-               layout.button() / 2.0F);
-        button(commands,
-               controls.isHeld(Actions.ATTACK),
-               (float) layout.getStrokeX(width),
-               (float) layout.getStrokeY(height),
-               layout.button() / 2.0F);
+        final double radius = layout.button() / 2.0;
+        button(commands, controls.isHeld(Actions.JUMP), layout.getJumpX(width), layout.getJumpY(height), radius);
+        button(commands, controls.isHeld(Actions.ATTACK), layout.getStrokeX(width), layout.getStrokeY(height), radius);
     }
 
     /**
@@ -96,9 +89,9 @@ public final class TouchView
      * @param x The centre.
      * @param y The centre.
      */
-    private void mark(CommandBuffer commands, boolean held, float x, float y)
+    private void mark(CommandBuffer commands, boolean held, double x, double y)
     {
-        shapes.color(held ? HELD : IDLE).fillCircle(commands, x, y, MARK_RADIUS);
+        shapes.color(held ? HELD : IDLE).fillCircle(commands, (float) x, (float) y, MARK_RADIUS);
     }
 
     /**
@@ -110,9 +103,9 @@ public final class TouchView
      * @param y The centre.
      * @param radius The radius.
      */
-    private void button(CommandBuffer commands, boolean held, float x, float y, float radius)
+    private void button(CommandBuffer commands, boolean held, double x, double y, double radius)
     {
-        shapes.color(held ? HELD : IDLE).circle(commands, x, y, radius);
-        shapes.fillCircle(commands, x, y, radius * INNER);
+        shapes.color(held ? HELD : IDLE).circle(commands, (float) x, (float) y, (float) radius);
+        shapes.fillCircle(commands, (float) x, (float) y, (float) (radius * INNER));
     }
 }

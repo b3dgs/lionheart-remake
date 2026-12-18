@@ -57,7 +57,7 @@ public final class StageLevel implements AutoCloseable
     /** The theme of the stage. */
     private final ThemeParts parts;
     /** The start of the heroes. */
-    private final LevelEntry start;
+    private final LevelEntry heroStart;
 
     /**
      * Read a stage.
@@ -75,7 +75,7 @@ public final class StageLevel implements AutoCloseable
 
         file = StageFile.load(resources, stage);
         level = LevelReader.load(resources, file.level(), null, null);
-        start = getStart(level);
+        heroStart = getStart(level);
         maps = LevelMaps.create(level, group, resources);
         map = maps.getMap(GROUND);
         parts = ThemeParts.load(resources, file.theme());
@@ -94,16 +94,32 @@ public final class StageLevel implements AutoCloseable
         {
             if (layer instanceof final ObjectLayer objects)
             {
-                for (final LevelEntry entry : objects.entries())
+                final LevelEntry entry = findStart(objects);
+                if (entry != null)
                 {
-                    if (START.equals(entry.name()))
-                    {
-                        return entry;
-                    }
+                    return entry;
                 }
             }
         }
         throw new IllegalArgumentException("No entry " + START + " in the level");
+    }
+
+    /**
+     * Find the start in a layer of objects.
+     * 
+     * @param objects The layer.
+     * @return The entry {@value #START}, {@code null} if the layer has none.
+     */
+    private static LevelEntry findStart(ObjectLayer objects)
+    {
+        for (final LevelEntry entry : objects.entries())
+        {
+            if (START.equals(entry.name()))
+            {
+                return entry;
+            }
+        }
+        return null;
     }
 
     /**
@@ -148,7 +164,7 @@ public final class StageLevel implements AutoCloseable
      */
     public double getStartX()
     {
-        return start.x() + Scale.toMeters(HERO_MIDDLE);
+        return heroStart.x() + Scale.toMeters(HERO_MIDDLE);
     }
 
     /**
@@ -158,7 +174,7 @@ public final class StageLevel implements AutoCloseable
      */
     public double getStartFeet()
     {
-        return start.y();
+        return heroStart.y();
     }
 
     /**

@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.scene.Game;
@@ -90,8 +91,8 @@ final class SoundFilesTest
         assertTrue(bank.has("1-x"));
         assertNotNull(table.get(Tracks.stage(1, "1-1", false)));
         assertNotNull(table.getPlayer());
-        assertEquals(SoundBank.FORMAT, "lionheart.sounds");
-        assertEquals(MusicTable.FORMAT, "lionheart.music");
+        assertEquals("lionheart.sounds", SoundBank.FORMAT);
+        assertEquals("lionheart.music", MusicTable.FORMAT);
         assertNotNull(SoundBank.getSchema());
         assertNotNull(MusicTable.getSchema());
     }
@@ -144,9 +145,8 @@ final class SoundFilesTest
     void testTableRefused()
     {
         assertThrows(DefinitionException.class, () -> table(", \"unknown\": 1"));
-        assertThrows(DefinitionException.class,
-                     () -> MusicTable.read(new JsonReader().read(TABLE.formatted("").replace("\"track\": 2",
-                                                                                              "\"track\": 0"),
-                                                                 "table")));
+        final JsonValue broken = new JsonReader().read(TABLE.formatted("").replace("\"track\": 2", "\"track\": 0"),
+                                                           "table");
+        assertThrows(DefinitionException.class, () -> MusicTable.read(broken));
     }
 }

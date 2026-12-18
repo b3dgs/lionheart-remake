@@ -75,31 +75,54 @@ public final class LoadingFade
     }
 
     /**
+     * Go on by one step, without the button pressed.
+     */
+    public void step()
+    {
+        advance(false);
+    }
+
+    /**
+     * Go on by one step, with the button pressed, which counts only while waiting.
+     */
+    public void stepPressed()
+    {
+        advance(true);
+    }
+
+    /**
      * Go on by one step.
      * 
      * @param button {@code true} if the button is pressed, only counts while waiting.
      */
-    public void step(boolean button)
+    private void advance(boolean button)
     {
         steps++;
         switch (phase)
         {
             case PICTURE_IN -> next(FADE_STEPS, Phase.TEXT_IN);
             case TEXT_IN -> next(FADE_STEPS, Phase.WAIT);
-            case WAIT ->
-            {
-                if (button)
-                {
-                    phase = Phase.TEXT_OUT;
-                    steps = 0;
-                }
-            }
+            case WAIT -> release(button);
             case TEXT_OUT -> next(FADE_STEPS, Phase.PICTURE_OUT);
             case PICTURE_OUT -> next(FADE_STEPS, Phase.DONE);
             default ->
             {
                 // Over.
             }
+        }
+    }
+
+    /**
+     * Leave the wait if the button is pressed.
+     * 
+     * @param button {@code true} if the button is pressed.
+     */
+    private void release(boolean button)
+    {
+        if (button)
+        {
+            phase = Phase.TEXT_OUT;
+            steps = 0;
         }
     }
 

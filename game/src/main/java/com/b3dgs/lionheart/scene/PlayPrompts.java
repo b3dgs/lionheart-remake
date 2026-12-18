@@ -16,8 +16,6 @@
  */
 package com.b3dgs.lionheart.scene;
 
-import java.util.List;
-
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.panel.Prompt;
@@ -48,7 +46,7 @@ public final class PlayPrompts
      * @param inputs The actions of the step of each player.
      * @return {@code true} if the prompt changed.
      */
-    public boolean update(List<ActionFrame> inputs)
+    public boolean update(Iterable<ActionFrame> inputs)
     {
         Prompt next = prompt;
         for (final ActionFrame input : inputs)

@@ -59,30 +59,30 @@ final class LoadingFadeTest
         assertEquals(0, fade.getPictureColor(COLOR));
         assertFalse(fade.isPushVisible());
 
-        fade.step(true);
+        fade.stepPressed();
         assertEquals(0, fade.getPictureLevel());
-        fade.step(true);
+        fade.stepPressed();
         assertEquals(1, fade.getPictureLevel());
         assertEquals(0x111111, fade.getPictureColor(COLOR));
         for (int i = 2; i < LoadingFade.FADE_STEPS - 1; i++)
         {
-            fade.step(true);
+            fade.stepPressed();
         }
         assertEquals(Phase.PICTURE_IN, fade.getPhase());
         assertEquals(14, fade.getPictureLevel());
-        fade.step(true);
+        fade.stepPressed();
         assertEquals(Phase.TEXT_IN, fade.getPhase());
         assertEquals(COLOR, fade.getPictureColor(COLOR));
         assertEquals(0, fade.getTextLevel());
 
         for (int i = 0; i < LoadingFade.LEVEL_STEPS * 2; i++)
         {
-            fade.step(true);
+            fade.stepPressed();
         }
         assertEquals(1, fade.getTextLevel());
         for (int i = LoadingFade.LEVEL_STEPS * 2; i < LoadingFade.FADE_STEPS; i++)
         {
-            fade.step(true);
+            fade.stepPressed();
         }
         assertEquals(Phase.WAIT, fade.getPhase());
         assertEquals(LoadingFade.TEXT_MAX, fade.getTextLevel());
@@ -98,23 +98,23 @@ final class LoadingFadeTest
         final LoadingFade fade = new LoadingFade();
         for (int i = 0; i < LoadingFade.FADE_STEPS * 2; i++)
         {
-            fade.step(true);
+            fade.stepPressed();
         }
         assertEquals(Phase.WAIT, fade.getPhase());
         for (int i = 0; i < LoadingFade.BLINK_STEPS; i++)
         {
             assertTrue(fade.isPushVisible(), "step " + i);
-            fade.step(false);
+            fade.step();
         }
         for (int i = 0; i < LoadingFade.BLINK_STEPS; i++)
         {
             assertFalse(fade.isPushVisible(), "step " + i);
-            fade.step(false);
+            fade.step();
         }
         assertTrue(fade.isPushVisible());
         assertEquals(Phase.WAIT, fade.getPhase());
 
-        fade.step(true);
+        fade.stepPressed();
         assertEquals(Phase.TEXT_OUT, fade.getPhase());
         assertFalse(fade.isPushVisible());
     }
@@ -128,19 +128,19 @@ final class LoadingFadeTest
         final LoadingFade fade = new LoadingFade();
         for (int i = 0; i < LoadingFade.FADE_STEPS * 2; i++)
         {
-            fade.step(false);
+            fade.step();
         }
-        fade.step(true);
+        fade.stepPressed();
 
         assertEquals(LoadingFade.TEXT_MAX, fade.getTextLevel());
         for (int i = 0; i < 4; i++)
         {
-            fade.step(false);
+            fade.step();
         }
         assertEquals(13, fade.getTextLevel());
         for (int i = 4; i < LoadingFade.FADE_STEPS; i++)
         {
-            fade.step(false);
+            fade.step();
         }
         assertEquals(Phase.PICTURE_OUT, fade.getPhase());
         assertEquals(0, fade.getTextLevel());
@@ -148,13 +148,13 @@ final class LoadingFadeTest
 
         for (int i = 0; i < 2; i++)
         {
-            fade.step(false);
+            fade.step();
         }
         assertEquals(0xEE7722, fade.getPictureColor(COLOR));
         for (int i = 2; i < LoadingFade.FADE_STEPS; i++)
         {
             assertFalse(fade.isDone());
-            fade.step(false);
+            fade.step();
         }
         assertTrue(fade.isDone());
         assertEquals(0, fade.getPictureColor(COLOR));

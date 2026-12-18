@@ -41,32 +41,32 @@ public final class PanelView implements AutoCloseable
     /** Colour of the text of the prompt, black. */
     public static final int BLACK = 0xFF000000;
     /** Key of the sheet of the digits. */
-    private static final ResourceKey DIGITS = new ResourceKey("panel/digits.json");
+    private static final ResourceKey DIGITS_KEY = new ResourceKey("panel/digits.json");
     /** Key of the sheet of the hearts. */
-    private static final ResourceKey HEARTS = new ResourceKey("panel/hearts.json");
+    private static final ResourceKey HEARTS_KEY = new ResourceKey("panel/hearts.json");
     /** Key of the icon of the crystals. */
-    private static final ResourceKey CRYSTAL = new ResourceKey("panel/crystal-icon.png");
+    private static final ResourceKey CRYSTAL_KEY = new ResourceKey("panel/crystal-icon.png");
     /** Key of the icon of the amulet. */
-    private static final ResourceKey AMULET = new ResourceKey("panel/amulet.png");
+    private static final ResourceKey AMULET_KEY = new ResourceKey("panel/amulet.png");
     /** Key of the face. */
-    private static final ResourceKey FACE = new ResourceKey("panel/face.png");
+    private static final ResourceKey FACE_KEY = new ResourceKey("panel/face.png");
     /** Key of the font. */
-    private static final ResourceKey FONT = new ResourceKey("panel/fonts/font-panel.fnt");
+    private static final ResourceKey FONT_KEY = new ResourceKey("panel/fonts/font-panel.fnt");
 
     /** The sheets. */
     private final SheetGroup group;
     /** The digits. */
-    private final SpriteSheet digits;
+    private final SpriteSheet digitSheet;
     /** The hearts. */
-    private final SpriteSheet hearts;
+    private final SpriteSheet heartSheet;
     /** The icon of the crystals. */
-    private final Image crystal;
+    private final Image crystalIcon;
     /** The icon of the amulet. */
-    private final Image amulet;
+    private final Image amuletIcon;
     /** The face. */
-    private final Image face;
+    private final Image faceImage;
     /** The font. */
-    private final BitmapFont font;
+    private final BitmapFont bitmapFont;
 
     /**
      * Load the sheets, the pictures and the font.
@@ -82,13 +82,13 @@ public final class PanelView implements AutoCloseable
 
         group = new SheetGroup(cache);
         final SheetLoader sheets = new SheetLoader(resources);
-        digits = sheets.load(group, DIGITS);
-        hearts = sheets.load(group, HEARTS);
-        crystal = cache.load(CRYSTAL);
-        amulet = cache.load(AMULET);
-        face = cache.load(FACE);
-        font = new FontLoader(resources).load(group, FONT);
-        font.setLayer(LAYER);
+        digitSheet = sheets.load(group, DIGITS_KEY);
+        heartSheet = sheets.load(group, HEARTS_KEY);
+        crystalIcon = cache.load(CRYSTAL_KEY);
+        amuletIcon = cache.load(AMULET_KEY);
+        faceImage = cache.load(FACE_KEY);
+        bitmapFont = new FontLoader(resources).load(group, FONT_KEY);
+        bitmapFont.setLayer(LAYER);
     }
 
     /**
@@ -108,21 +108,29 @@ public final class PanelView implements AutoCloseable
             final int top = y + piece.y();
             switch (piece.kind())
             {
-                case HEART -> cell(frame, hearts, piece.value(), left, top);
-                case CRYSTAL_DIGIT, LIVES_DIGIT -> cell(frame, digits, piece.value(), left, top);
-                case CRYSTAL_ICON -> picture(frame, crystal, left, top);
-                case AMULET -> picture(frame, amulet, left, top);
-                case FACE -> picture(frame, face, left, top);
-                case TEXT -> font.draw(frame,
-                                       piece.text(),
-                                       left,
-                                       top,
-                                       TextAlign.LEFT,
-                                       1,
-                                       panel.isFlashWhite() ? WHITE : BLACK);
+                case HEART -> cell(frame, heartSheet, piece.value(), left, top);
+                case CRYSTAL_DIGIT, LIVES_DIGIT -> cell(frame, digitSheet, piece.value(), left, top);
+                case CRYSTAL_ICON -> picture(frame, crystalIcon, left, top);
+                case AMULET -> picture(frame, amuletIcon, left, top);
+                case FACE -> picture(frame, faceImage, left, top);
+                case TEXT -> text(frame, piece.text(), panel.isFlashWhite() ? WHITE : BLACK, left, top);
                 default -> throw new IllegalStateException("Piece of " + piece.kind());
             }
         }
+    }
+
+    /**
+     * Draw a text.
+     * 
+     * @param frame The frame.
+     * @param text The text.
+     * @param color The colour.
+     * @param x The left, in pixels.
+     * @param y The top, in pixels.
+     */
+    private void text(CommandBuffer frame, String text, int color, int x, int y)
+    {
+        bitmapFont.draw(frame, text, x, y, TextAlign.LEFT, 1, color);
     }
 
     /**
@@ -141,7 +149,7 @@ public final class PanelView implements AutoCloseable
                   image.getTextureX() + sheet.getCellX(index),
                   image.getTextureY() + sheet.getCellY(index),
                   sheet.getCellWidth(),
-                  sheet.getCellHeight()).pivot(0, 0).position(x, y).layer(LAYER);
+                  sheet.getCellHeight()).pivot(0, 0).position((float) x, (float) y).layer(LAYER);
     }
 
     /**
@@ -156,7 +164,7 @@ public final class PanelView implements AutoCloseable
     {
         frame.add(image.getTexture(), image.getTextureX(), image.getTextureY(), image.getWidth(), image.getHeight())
              .pivot(0, 0)
-             .position(x, y)
+             .position((float) x, (float) y)
              .layer(LAYER);
     }
 

@@ -84,8 +84,8 @@ public final class Pickup implements ActorBehaviour
         if (actor.getContacts().isTouched())
         {
             final int player = actor.getContacts().getContact();
-            final Placed record = actor.getRecord();
-            final int parameter = record == null ? 0 : record.getParam(1);
+            final Placed placed = actor.getRecord();
+            final int parameter = placed == null ? 0 : placed.getParam(1);
             PickupEffect.apply(actors.getSimulation().getStock(player), actor.getType(), parameter);
             actors.getSimulation().getEvents().pickup(player, id, actor.getType());
             final int sound = getSound(actor.getType());

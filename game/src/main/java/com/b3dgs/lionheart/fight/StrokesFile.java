@@ -119,7 +119,7 @@ public record StrokesFile(List<Stroke> strokes)
     /** Members of the file. */
     private static final Schema SCHEMA = new Schema();
     /** The strokes. */
-    private static final Parameter<List<Configuration>> STROKES = SCHEMA.object("strokes", STROKE)
+    private static final Parameter<List<Configuration>> STROKE_LIST = SCHEMA.object("strokes", STROKE)
                                                                         .description("The strokes.")
                                                                         .list()
                                                                         .minCount(COUNT)
@@ -179,7 +179,7 @@ public record StrokesFile(List<Stroke> strokes)
     {
         final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
         final Stroke[] strokes = new Stroke[COUNT];
-        for (final Configuration entry : STROKES.read(configuration))
+        for (final Configuration entry : STROKE_LIST.read(configuration))
         {
             final int number = NUMBER.readInt(entry);
             if (strokes[number - 1] != null)
