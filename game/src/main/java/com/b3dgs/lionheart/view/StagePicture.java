@@ -486,7 +486,9 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
-     * Draw the picture, inside the renderer of the view.
+     * Draw the picture, inside the renderer of the view. Between two steps the tiles, the layers and the water are
+     * placed from the column and the line of the view rounded as the sprites are ({@link PlayerView#getPixelLeft}),
+     * so an object at rest stays on its tiles at every part of a step.
      * 
      * @param commands The buffer of the frame, with the viewport of the view.
      * @param frame The frame of the view.
@@ -496,8 +498,8 @@ public final class StagePicture implements AutoCloseable
     {
         final int width = view.getWidth();
         final int height = view.getHeight();
-        final int left = frame.getPixelX();
-        final int top = mapHeight - frame.getPixelY() - height;
+        final int left = view.getPixelLeft(frame.getAlpha());
+        final int top = mapHeight - view.getPixelTop(frame.getAlpha());
         copper.compute(left,
                        top,
                        camera.getOriginX(view, frame.getAlpha()),

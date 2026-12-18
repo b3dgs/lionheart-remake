@@ -120,6 +120,37 @@ final class PlayerViewTest
     }
 
     /**
+     * Test the whole column and line of a view between two steps: a sprite at a whole place of the level, rounded, is
+     * drawn where its tiles are, whatever the part of the step (the tiles were one column off for a part of 0.5 to 1
+     * of the fraction of the camera).
+     */
+    @Test
+    void testPixelEdges()
+    {
+        final PlayerView view = new PlayerView(0, new ViewSize(426, 240));
+        final World world = new World();
+        final TraitStorage<Transformable> transformables = world.register(Transformable.TYPE);
+        final long id = world.create();
+        final Transformable object = transformables.add(id);
+        final double x = Scale.toMeters(1000.0);
+        final double y = Scale.toMeters(300.0);
+        object.setPosition(x, y);
+        object.setPreviousPosition(x, y);
+        world.flush();
+        view.getCamera().setPosition(Scale.toMeters(990.0), Scale.toMeters(310.0));
+        view.getCamera().capture();
+        view.getCamera().setPosition(Scale.toMeters(993.0), Scale.toMeters(305.0));
+        for (int i = 0; i <= 20; i++)
+        {
+            final double alpha = i / 20.0;
+            assertEquals(1000L - view.getPixelLeft(alpha), Math.round(view.getScreenX(object, alpha)), "alpha " + alpha);
+            assertEquals(view.getPixelTop(alpha) - 300L, Math.round(view.getScreenY(object, alpha)), "alpha " + alpha);
+        }
+        assertEquals(993 - 213, view.getPixelLeft(1.0));
+        assertEquals(305 + 120, view.getPixelTop(1.0));
+    }
+
+    /**
      * Test a view on a part of the frame: the right half of a split screen.
      */
     @Test
