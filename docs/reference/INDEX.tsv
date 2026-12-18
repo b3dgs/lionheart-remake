@@ -8,13 +8,14 @@ reference/formats/copper.md	## Copper list: 36 bytes per line	25	21	222
 reference/formats/copper.md	### Lines that lose their colours	46	21	276
 reference/formats/copper.md	## Colours: `ShowColors`, 31056-31240	67	25	444
 reference/formats/copper.md	## Moon	92	13	98
-reference/formats/copper.md	## Parallax of world 1 and 4	105	2	7
-reference/formats/copper.md	### Height of the background: `bergePos`	107	9	58
-reference/formats/copper.md	### Layers, from top to bottom	116	36	476
-reference/formats/copper.md	### Second playfield: colours and planes	152	19	224
-reference/formats/copper.md	### How a layer changes	171	6	88
-reference/formats/copper.md	## Parallax of the ride: 4595-5175	177	26	406
-reference/formats/copper.md	## Water: 28966-29602	203	38	675
+reference/formats/copper.md	### Position	105	23	418
+reference/formats/copper.md	## Parallax of world 1 and 4	128	2	7
+reference/formats/copper.md	### Height of the background: `bergePos`	130	9	58
+reference/formats/copper.md	### Layers, from top to bottom	139	36	476
+reference/formats/copper.md	### Second playfield: colours and planes	175	19	224
+reference/formats/copper.md	### How a layer changes	194	6	88
+reference/formats/copper.md	## Parallax of the ride: 4595-5175	200	26	406
+reference/formats/copper.md	## Water: 28966-29602	226	38	675
 reference/formats/geg.md	# `.GEG`, `.HGE`: placed enemies and objects	1	35	444
 reference/formats/geg.md	## Versions	36	6	68
 reference/formats/hero.md	# Hero: animations and sword trails	1	5	60
@@ -109,25 +110,25 @@ reference/specs/bosses.md	### Colours of boss 1	94	39	624
 reference/specs/bosses.md	### Colours of boss 7	133	16	216
 reference/specs/bosses.md	### Horizontal speeds of the 17 balls of boss 7	149	10	124
 reference/specs/bosses.md	## Each frame	159	9	122
-reference/specs/bosses.md	### Start of the fight of boss 1	168	20	388
-reference/specs/bosses.md	### Body of boss 1	188	10	132
-reference/specs/bosses.md	### Boss 1	198	62	1038
-reference/specs/bosses.md	### Objects of boss 1	260	15	388
-reference/specs/bosses.md	### Boss 4	275	41	806
-reference/specs/bosses.md	### Boss 7: before the demon	316	60	1130
-reference/specs/bosses.md	### Boss 7: the demon	376	37	765
-reference/specs/bosses.md	### Metal dragon and airship	413	14	200
-reference/specs/bosses.md	## Events	427	2	2
-reference/specs/bosses.md	### Death of boss 1	429	14	253
-reference/specs/bosses.md	### Death of boss 4	443	6	90
-reference/specs/bosses.md	### Death of boss 7	449	5	53
-reference/specs/bosses.md	### The hero dies	454	11	170
-reference/specs/bosses.md	## Edge cases	465	17	341
-reference/specs/bosses.md	### The statue in colours 3, 4, 5	482	11	252
-reference/specs/bosses.md	## Hardware	493	9	137
-reference/specs/bosses.md	## Display between steps	502	13	194
-reference/specs/bosses.md	## Not established	515	8	137
-reference/specs/bosses.md	## Checked on the recording of boss 7	523	13	202
+reference/specs/bosses.md	### Start of the fight of boss 1	168	24	514
+reference/specs/bosses.md	### Body of boss 1	192	10	132
+reference/specs/bosses.md	### Boss 1	202	62	1038
+reference/specs/bosses.md	### Objects of boss 1	264	15	388
+reference/specs/bosses.md	### Boss 4	279	41	806
+reference/specs/bosses.md	### Boss 7: before the demon	320	60	1130
+reference/specs/bosses.md	### Boss 7: the demon	380	37	765
+reference/specs/bosses.md	### Metal dragon and airship	417	14	200
+reference/specs/bosses.md	## Events	431	2	2
+reference/specs/bosses.md	### Death of boss 1	433	14	253
+reference/specs/bosses.md	### Death of boss 4	447	6	90
+reference/specs/bosses.md	### Death of boss 7	453	5	53
+reference/specs/bosses.md	### The hero dies	458	11	170
+reference/specs/bosses.md	## Edge cases	469	17	341
+reference/specs/bosses.md	### The statue in colours 3, 4, 5	486	11	252
+reference/specs/bosses.md	## Hardware	497	9	137
+reference/specs/bosses.md	## Display between steps	506	13	194
+reference/specs/bosses.md	## Not established	519	8	137
+reference/specs/bosses.md	## Checked on the recording of boss 7	527	13	202
 reference/specs/camera-display.md	# Camera and display	1	5	39
 reference/specs/camera-display.md	## Scope	6	12	191
 reference/specs/camera-display.md	## State	18	32	597
