@@ -1,0 +1,206 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-5/sprites/area-guard.png",
+  "cellWidth": 80,
+  "cellHeight": 68,
+  "columns": 6,
+  "rows": 5,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "warn": {
+      "frames": [
+        26
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "star": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "star-2": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "salt": {
+      "frames": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "frameDuration": 0.06,
+      "frameDurations": [
+        0.06,
+        0.06,
+        0.06,
+        0.06,
+        0.06,
+        0.06,
+        0.06
+      ],
+      "loop": "loop"
+    },
+    "salt-2": {
+      "frames": [
+        10,
+        9,
+        8,
+        7,
+        6,
+        5,
+        4
+      ],
+      "frameDuration": 0.06,
+      "frameDurations": [
+        0.06,
+        0.06,
+        0.06,
+        0.06,
+        0.06,
+        0.06,
+        0.06
+      ],
+      "loop": "loop"
+    },
+    "move": {
+      "frames": [
+        21,
+        22,
+        23,
+        24
+      ],
+      "frameDuration": 0.16,
+      "frameDurations": [
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "loop": "loop"
+    },
+    "move-2": {
+      "frames": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "frameDuration": 0.16,
+      "frameDurations": [
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "loop": "loop"
+    },
+    "atck": {
+      "frames": [
+        14,
+        15,
+        16,
+        15,
+        14
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "atck-2": {
+      "frames": [
+        11,
+        12,
+        13,
+        12,
+        11
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "gehi": {
+      "frames": [
+        3
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "gehi-2": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "turn": {
+      "frames": [
+        25
+      ],
+      "frameDuration": 0.3,
+      "frameDurations": [
+        0.3
+      ],
+      "loop": "once"
+    },
+    "turn-2": {
+      "frames": [
+        25
+      ],
+      "frameDuration": 0.3,
+      "frameDurations": [
+        0.3
+      ],
+      "loop": "once"
+    }
+  },
+  "templates": {
+    "5-e": {
+      "#222200": "#221111",
+      "#337744": "#445544",
+      "#554444": "#443311",
+      "#887777": "#998877",
+      "#CCAA88": "#886633",
+      "#EEEEFF": "#BBBBBB"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 15:0 16:0 17:0 18:0 19:0-6 27:0 28:0-1 29:0 30:0-1 35:0-3 36:0-3 37:0 48:0. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 5_x/25 (type 76). Converted from original/objects, never edited"
+}

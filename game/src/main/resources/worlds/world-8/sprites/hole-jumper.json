@@ -1,0 +1,162 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-8/sprites/hole-jumper.png",
+  "cellWidth": 48,
+  "cellHeight": 46,
+  "columns": 5,
+  "rows": 5,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "frameDuration": 0.16,
+      "frameDurations": [
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "loop": "loop"
+    },
+    "move-2": {
+      "frames": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "frameDuration": 0.16,
+      "frameDurations": [
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "loop": "loop"
+    },
+    "turn": {
+      "frames": [
+        8
+      ],
+      "frameDuration": 0.2,
+      "frameDurations": [
+        0.2
+      ],
+      "loop": "once"
+    },
+    "turn-2": {
+      "frames": [
+        8
+      ],
+      "frameDuration": 0.2,
+      "frameDurations": [
+        0.2
+      ],
+      "loop": "once"
+    },
+    "jump": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "jump-2": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "jump-3": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "jump-4": {
+      "frames": [
+        3
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "jump-5": {
+      "frames": [
+        4
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "jump-6": {
+      "frames": [
+        5
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "jump-7": {
+      "frames": [
+        6
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "jump-8": {
+      "frames": [
+        7
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 23:0-3 24:0-3 25:0 27:0-7 28:0-7. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 8_x/24 (type 3). Converted from original/objects, never edited"
+}

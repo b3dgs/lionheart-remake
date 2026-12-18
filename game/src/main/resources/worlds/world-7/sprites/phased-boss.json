@@ -1,0 +1,350 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-7/sprites/phased-boss.png",
+  "cellWidth": 64,
+  "cellHeight": 68,
+  "columns": 8,
+  "rows": 7,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "star": {
+      "frames": [
+        43,
+        44,
+        45,
+        46,
+        47,
+        46,
+        45,
+        44
+      ],
+      "frameDuration": 0.12,
+      "frameDurations": [
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12
+      ],
+      "loop": "loop"
+    },
+    "warn": {
+      "frames": [
+        48
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "warn-2": {
+      "frames": [
+        49,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02
+      ],
+      "loop": "once"
+    },
+    "warn-3": {
+      "frames": [
+        15,
+        16
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.08,
+        0.02
+      ],
+      "loop": "once"
+    },
+    "warn-4": {
+      "frames": [
+        15,
+        16
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.08,
+        0.02
+      ],
+      "loop": "once"
+    },
+    "warn-5": {
+      "frames": [
+        15,
+        16
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.08,
+        0.02
+      ],
+      "loop": "once"
+    },
+    "warn-6": {
+      "frames": [
+        15,
+        14,
+        13,
+        12,
+        11,
+        10,
+        9,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "loop": "once"
+    },
+    "die": {
+      "frames": [
+        43,
+        44,
+        45,
+        46,
+        47,
+        46,
+        45,
+        44
+      ],
+      "frameDuration": 0.12,
+      "frameDurations": [
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12
+      ],
+      "loop": "loop"
+    },
+    "atck": {
+      "frames": [
+        22,
+        23,
+        24,
+        25,
+        26,
+        25,
+        24,
+        23
+      ],
+      "frameDuration": 0.04,
+      "frameDurations": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "loop": "loop"
+    },
+    "gelo": {
+      "frames": [
+        27,
+        28,
+        29,
+        28,
+        27,
+        28,
+        29,
+        30,
+        29,
+        28,
+        27,
+        28,
+        29,
+        30,
+        31,
+        30,
+        29,
+        28,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.12,
+        0.04,
+        0.04,
+        0.04,
+        0.12,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.12,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.12,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move": {
+      "frames": [
+        43,
+        44,
+        45,
+        46,
+        47,
+        46,
+        45,
+        44
+      ],
+      "frameDuration": 0.12,
+      "frameDurations": [
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12
+      ],
+      "loop": "loop"
+    },
+    "jump": {
+      "frames": [
+        43,
+        44,
+        45,
+        46,
+        47,
+        46,
+        45,
+        44
+      ],
+      "frameDuration": 0.12,
+      "frameDurations": [
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 1:0-15 2:0 3:0-4 4:0-4 5:0-15 6:0-4 9:0-1. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 7_e/0 (type 77). Converted from original/objects, never edited"
+}

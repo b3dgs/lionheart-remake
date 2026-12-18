@@ -1,0 +1,80 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-6/sprites/weak-point.png",
+  "cellWidth": 16,
+  "cellHeight": 16,
+  "columns": 4,
+  "rows": 3,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "warn": {
+      "frames": [
+        10,
+        9,
+        8,
+        7,
+        6,
+        5,
+        4
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "move": {
+      "frames": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "move-loop": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        2,
+        1,
+        0
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 35:0-3 36:0-6. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 6_e/16 (type 101). Converted from original/objects, never edited"
+}

@@ -1,0 +1,174 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-6/sprites/neck-head.png",
+  "cellWidth": 48,
+  "cellHeight": 48,
+  "columns": 4,
+  "rows": 4,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-2": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-3": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-4": {
+      "frames": [
+        3
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-5": {
+      "frames": [
+        4
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-6": {
+      "frames": [
+        5
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-7": {
+      "frames": [
+        6
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-8": {
+      "frames": [
+        12
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-9": {
+      "frames": [
+        11
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-10": {
+      "frames": [
+        10
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-11": {
+      "frames": [
+        9
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-12": {
+      "frames": [
+        8
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-13": {
+      "frames": [
+        7
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "atck": {
+      "frames": [
+        14
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "atck-2": {
+      "frames": [
+        0,
+        1,
+        2,
+        1,
+        0,
+        13
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.02
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 24:0-6 25:0-5 29:0 30:0. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 6_e/6 (type 89). Converted from original/objects, never edited"
+}

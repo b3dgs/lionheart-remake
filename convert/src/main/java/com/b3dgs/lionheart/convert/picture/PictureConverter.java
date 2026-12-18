@@ -29,11 +29,12 @@ import com.b3dgs.lionheart.convert.Output;
  * <ul>
  * <li>{@link HeroPictures}: {@code hero/}, the sheets of the hero, its strokes and trails;</li>
  * <li>{@link PanelPictures}: {@code panel/}, the pictures of the panel and the other small graphics;</li>
- * <li>{@link Fonts}: {@code panel/fonts/}, the fonts.</li>
+ * <li>{@link Fonts}: {@code panel/fonts/}, the fonts;</li>
+ * <li>{@link ActorPictures}: {@code worlds/world-<n>/sprites/}, the sheets of the actors.</li>
  * </ul>
  * 
  * <p>
- * The sprites of the actors, the pictures of the loading and the parallax layers come with their own class here.
+ * The pictures of the loading and the parallax layers come with their own class here.
  * </p>
  */
 public final class PictureConverter implements Converter
@@ -61,5 +62,6 @@ public final class PictureConverter implements Converter
         new HeroPictures().convert(original, output);
         new PanelPictures().convert(original, output);
         new Fonts().convert(original, output);
+        new ActorPictures().convert(original, output);
     }
 }

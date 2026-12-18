@@ -1,0 +1,32 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-6/sprites/shot.png",
+  "cellWidth": 16,
+  "cellHeight": 16,
+  "columns": 3,
+  "rows": 2,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 35:0-4. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 6_x/19 (type 19). Converted from original/objects, never edited"
+}

@@ -1,0 +1,90 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-7/sprites/spitting-head.png",
+  "cellWidth": 16,
+  "cellHeight": 32,
+  "columns": 4,
+  "rows": 3,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        5
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-2": {
+      "frames": [
+        5,
+        4,
+        3,
+        2,
+        1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.2,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "move-3": {
+      "frames": [
+        11
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-4": {
+      "frames": [
+        11,
+        10,
+        9,
+        8,
+        7,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.2,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 3:0-5 4:0-5. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 7_x/8 (type 63). Converted from original/objects, never edited"
+}

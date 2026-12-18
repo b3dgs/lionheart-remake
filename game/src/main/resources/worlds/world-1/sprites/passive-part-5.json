@@ -1,0 +1,78 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-1/sprites/passive-part-5.png",
+  "cellWidth": 16,
+  "cellHeight": 10,
+  "columns": 3,
+  "rows": 2,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-2": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "frameDuration": 0.06,
+      "frameDurations": [
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.06
+      ],
+      "loop": "once"
+    },
+    "move-3": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "frameDuration": 0.06,
+      "frameDurations": [
+        0.16,
+        0.14,
+        0.14,
+        0.14,
+        0.06,
+        0.14,
+        0.14,
+        0.14,
+        0.06
+      ],
+      "loop": "loop"
+    },
+    "star": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 54:0-4. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 1_x/34 (type 25). Converted from original/objects, never edited"
+}

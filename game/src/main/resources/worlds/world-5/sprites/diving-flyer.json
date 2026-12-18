@@ -1,0 +1,80 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-5/sprites/diving-flyer.png",
+  "cellWidth": 16,
+  "cellHeight": 32,
+  "columns": 4,
+  "rows": 3,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        10,
+        9,
+        8,
+        7
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "move-2": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    }
+  },
+  "templates": {
+    "5-e": {
+      "#222200": "#221111",
+      "#337744": "#445544",
+      "#554444": "#443311",
+      "#887777": "#998877",
+      "#CCAA88": "#886633",
+      "#EEEEFF": "#BBBBBB"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 32:0-5 34:0-5. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 5_x/24 (type 75). Converted from original/objects, never edited"
+}

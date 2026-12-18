@@ -1,0 +1,40 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-3/sprites/eater.png",
+  "cellWidth": 32,
+  "cellHeight": 32,
+  "columns": 2,
+  "rows": 2,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "star": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameDuration": 0.04,
+      "frameDurations": [
+        0.04,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "ping-pong"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 11:0-3. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 3_x/9 (type 8). Converted from original/objects, never edited"
+}

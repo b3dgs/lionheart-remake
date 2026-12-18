@@ -1,0 +1,106 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-1/sprites/egg.png",
+  "cellWidth": 16,
+  "cellHeight": 16,
+  "columns": 4,
+  "rows": 3,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        0,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "move-2": {
+      "frames": [
+        8,
+        9,
+        8,
+        9,
+        8,
+        9,
+        10
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "move-3": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "move-4": {
+      "frames": [
+        8,
+        9,
+        8,
+        9,
+        8,
+        9,
+        10
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 1:0-7 4:0-2. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 1_e/0 (type 46). Converted from original/objects, never edited"
+}

@@ -1,0 +1,48 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-5/sprites/blast.png",
+  "cellWidth": 32,
+  "cellHeight": 32,
+  "columns": 3,
+  "rows": 3,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    }
+  },
+  "templates": {
+    "5-e": {
+      "#222200": "#221111",
+      "#337744": "#445544",
+      "#554444": "#443311",
+      "#887777": "#998877",
+      "#CCAA88": "#886633",
+      "#EEEEFF": "#BBBBBB"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 31:0-7. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 5_x/19 (type 70). Converted from original/objects, never edited"
+}

@@ -1,0 +1,39 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-2/sprites/generator.png",
+  "cellWidth": 16,
+  "cellHeight": 16,
+  "columns": 2,
+  "rows": 1,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "star": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "star-2": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    }
+  },
+  "templates": {
+    "2-2": {
+      "#66CCDD": "#66EE66"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 15:0 19:0. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 2_x/9 (type 13). Converted from original/objects, never edited"
+}

@@ -1,0 +1,33 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-5/sprites/catapult-stone.png",
+  "cellWidth": 32,
+  "cellHeight": 32,
+  "columns": 1,
+  "rows": 1,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    }
+  },
+  "templates": {
+    "5-e": {
+      "#222200": "#221111",
+      "#554444": "#443311",
+      "#887777": "#998877",
+      "#CCAA88": "#886633",
+      "#EEEEFF": "#BBBBBB"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 7:0. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 5_x/5 (type 67). Converted from original/objects, never edited"
+}
