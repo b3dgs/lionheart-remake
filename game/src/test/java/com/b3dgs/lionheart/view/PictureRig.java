@@ -158,7 +158,7 @@ final class PictureRig implements AutoCloseable
         final LevelEntry start = start(level);
         camera.startAtHero((int) Math.round(Scale.toPixels(start.x())),
                            (int) Math.round(Scale.toPixels(map.getHeight() - start.y())));
-        camera.place(view, parts.hasTwoPlayfields() ? StageCamera.MARGIN_TWO : StageCamera.MARGIN_ONE, true);
+        camera.snap(view, parts.hasTwoPlayfields() ? StageCamera.MARGIN_TWO : StageCamera.MARGIN_ONE);
         picture = new StagePicture(new PictureSetup(parts, world + "/theme/", map, registers, heroLine),
                                    view,
                                    camera,

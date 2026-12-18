@@ -69,11 +69,11 @@ public final class FreezablePlatform implements ActorBehaviour
         }
         else if (timer == 0 || !animation.is(Chunks.STAR) && code != ActorAnimation.LOOPED)
         {
-            if (actor.isGotHit())
+            if (actor.getContacts().isGotHit())
             {
                 actors.sound(id, HitCheck.SOUND_HIT);
                 actor.setFlashSteps(FLASH);
-                actor.set(Actor.HITABLE, false);
+                actor.clear(Actor.HITABLE);
                 timer = actor.getRecord().getParam(1);
             }
         }
@@ -100,7 +100,7 @@ public final class FreezablePlatform implements ActorBehaviour
         if (!animation.is(Chunks.STAR))
         {
             animation.start(Chunks.STAR);
-            actor.set(Actor.WALKABLE, true);
+            actor.set(Actor.WALKABLE);
         }
         timer--;
         if (timer == 0)
@@ -124,8 +124,8 @@ public final class FreezablePlatform implements ActorBehaviour
     private static void turn(Actor actor)
     {
         actor.getAnimation().start(Chunks.TURN);
-        actor.set(Actor.HITABLE, true);
-        actor.set(Actor.WALKABLE, false);
+        actor.set(Actor.HITABLE);
+        actor.clear(Actor.WALKABLE);
     }
 
     /**

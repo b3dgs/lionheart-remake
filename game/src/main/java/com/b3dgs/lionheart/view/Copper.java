@@ -120,11 +120,7 @@ public final class Copper
     /** Line after the last line of each layer, in lines of the original. */
     private final int[] end;
     /** The registers while the lines are computed. */
-    private final int[] registers = new int[ThemeColor.REGISTER_COUNT];
-    /** Line where a register gets back the colour of its lost entry, -1 for none. */
-    private final int[] pendingLines = new int[ThemeColor.REGISTER_COUNT];
-    /** Colour a register gets back. */
-    private final int[] pendingColors = new int[ThemeColor.REGISTER_COUNT];
+    private final CopperRegisters registers = new CopperRegisters();
     /** Left of the view, in pixels of the map. */
     private int left;
     /** Top of the view, in pixels of the map. */
@@ -206,7 +202,7 @@ public final class Copper
                   : 0;
         water = level == null || level.getLine() == WaterLevel.NONE
                 ? height
-                : Math.max(0, Math.min(height, level.getFirstDrawnLine() - top));
+                : Math.clamp(level.getFirstDrawnLine() - top, 0, height);
         spans();
         requests();
         computeSky(shown);
@@ -379,18 +375,16 @@ public final class Copper
     private void computeForeground()
     {
         final ThemeList list = parts.foreground();
-        System.arraycopy(parts.palette(), 0, registers, 0, registers.length);
-        list.applyBefore(top, registers);
+        registers.start(parts.palette(), list, top);
         int change = list.first(top);
-        Arrays.fill(pendingLines, -1);
         for (int line = 0; line < height; line++)
         {
             final int mapLine = top + line;
-            change = applyLine(list, change, mapLine, isLost(line - shiftY));
+            change = registers.applyLine(list, change, mapLine, isLost(line - shiftY));
             final int offset = line * FOREGROUND_COLORS;
             if (line < water)
             {
-                System.arraycopy(registers, 1, foreground, offset, FOREGROUND_COLORS);
+                registers.copyTo(1, foreground, offset, FOREGROUND_COLORS);
             }
             else
             {
@@ -411,19 +405,17 @@ public final class Copper
     {
         final ThemeList list = parts.background();
         final int start = BACKGROUND_LINE - horizon - shiftY;
-        System.arraycopy(parts.palette(), 0, registers, 0, registers.length);
-        list.applyBefore(start, registers);
+        registers.start(parts.palette(), list, start);
         int change = list.first(start);
-        Arrays.fill(pendingLines, -1);
         for (int line = 0; line < height; line++)
         {
             final int original = line - shiftY;
             resetLayers(original, line == 0);
-            change = applyLine(list, change, start + line, isLost(original));
+            change = registers.applyLine(list, change, start + line, isLost(original));
             final int offset = line * BACKGROUND_COLORS;
             if (line < water)
             {
-                System.arraycopy(registers, BACKGROUND_FIRST, background, offset, BACKGROUND_COLORS);
+                registers.copyTo(BACKGROUND_FIRST, background, offset, BACKGROUND_COLORS);
             }
             else
             {
@@ -436,46 +428,6 @@ public final class Copper
                 }
             }
         }
-    }
-
-    /**
-     * Apply the entries of a line of a list. The entry of a lost line does not reach its register, which gets its
-     * colour back at its next entry, a cycle later ({@link ThemeList#getCycle(int)}), unless the list changes it
-     * before.
-     * 
-     * @param list The list.
-     * @param change The index of the next change.
-     * @param listLine The line of the list.
-     * @param skip {@code true} if the entries of the line are lost.
-     * @return The index of the next change after the line.
-     */
-    private int applyLine(ThemeList list, int change, int listLine, boolean skip)
-    {
-        for (int register = 0; register < pendingLines.length; register++)
-        {
-            if (pendingLines[register] >= 0 && pendingLines[register] <= listLine)
-            {
-                registers[register] = pendingColors[register];
-                pendingLines[register] = -1;
-            }
-        }
-        int next = change;
-        while (next < list.size() && list.getLine(next) <= listLine)
-        {
-            final int register = list.getRegister(next);
-            if (skip && list.getLine(next) == listLine)
-            {
-                pendingLines[register] = listLine + list.getCycle(next);
-                pendingColors[register] = list.getColor(next);
-            }
-            else
-            {
-                registers[register] = list.getColor(next);
-                pendingLines[register] = -1;
-            }
-            next++;
-        }
-        return next;
     }
 
     /**
@@ -496,7 +448,7 @@ public final class Copper
                 {
                     final int[] colors = getColors(i);
                     final int count = Math.min(colors.length, BACKGROUND_COLORS);
-                    System.arraycopy(colors, 0, registers, BACKGROUND_FIRST, count);
+                    registers.write(colors, BACKGROUND_FIRST, count);
                 }
             }
         }

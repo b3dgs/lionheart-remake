@@ -108,7 +108,7 @@ public final class BreakablePart implements ActorBehaviour
         {
             actors.erase(id);
         }
-        else if (actor.isGotHit())
+        else if (actor.getContacts().isGotHit())
         {
             actors.sound(id, HitCheck.SOUND_HIT);
             final Transformable transformable = actors.getTransformable(id);

@@ -110,14 +110,14 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     private int type;
 
     /**
-     * Create the system and listen to the contacts of the collision.
+     * Create the system, without listening to the contacts of the collision: {@link #create} does both.
      * 
      * @param simulation The play.
      * @param moves The tables of the moves.
      * @param heroes The storage of the heroes.
      * @param control The system before the collision.
      */
-    HeroContacts(Simulation simulation, Moves moves, TraitStorage<Hero> heroes, HeroSystem control)
+    private HeroContacts(Simulation simulation, Moves moves, TraitStorage<Hero> heroes, HeroSystem control)
     {
         super();
 
@@ -133,8 +133,23 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         {
             slopes[i] = new Slope();
         }
-        collision.addTileContactListener(this);
-        collision.addSolidContactListener(this);
+    }
+
+    /**
+     * Create the system and listen to the contacts of the collision.
+     * 
+     * @param simulation The play.
+     * @param moves The tables of the moves.
+     * @param heroes The storage of the heroes.
+     * @param control The system before the collision.
+     * @return The system, listening to the collision of the play.
+     */
+    static HeroContacts create(Simulation simulation, Moves moves, TraitStorage<Hero> heroes, HeroSystem control)
+    {
+        final HeroContacts contacts = new HeroContacts(simulation, moves, heroes, control);
+        contacts.collision.addTileContactListener(contacts);
+        contacts.collision.addSolidContactListener(contacts);
+        return contacts;
     }
 
     /**
@@ -155,9 +170,9 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         if (heroes.has(object))
         {
             final Hero hero = heroes.get(object);
-            hero.ceiling |= side == TileSide.CEILING;
-            hero.wall |= side == TileSide.LEFT || side == TileSide.RIGHT;
-            hero.floor |= side == TileSide.FLOOR;
+            hero.step.ceiling |= side == TileSide.CEILING;
+            hero.step.wall |= side == TileSide.LEFT || side == TileSide.RIGHT;
+            hero.step.floor |= side == TileSide.FLOOR;
         }
     }
 
@@ -169,12 +184,12 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
             final Hero hero = heroes.get(object);
             if (side == TileSide.FLOOR)
             {
-                hero.platform = solid;
+                hero.step.platform = solid;
             }
             else
             {
-                hero.wall |= side == TileSide.LEFT || side == TileSide.RIGHT;
-                hero.ceiling |= side == TileSide.CEILING;
+                hero.step.wall |= side == TileSide.LEFT || side == TileSide.RIGHT;
+                hero.step.ceiling |= side == TileSide.CEILING;
             }
         }
     }
@@ -197,18 +212,18 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
      */
     private void step(Hero hero, Transformable transformable)
     {
-        if (hero.letGo)
+        if (hero.step.letGo)
         {
             letGo(hero, transformable);
         }
-        else if (hero.eaten == 0)
+        else if (hero.hurt.eaten == 0)
         {
-            if (hero.ceiling && hero.speedY > 0.0)
+            if (hero.step.ceiling && hero.speedY > 0.0)
             {
                 hero.speedY = -CEILING_SPEED;
                 hero.jumpPower = 0.0;
             }
-            if (hero.wall)
+            if (hero.step.wall)
             {
                 hero.speedX = 0.0;
             }
@@ -218,7 +233,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
             }
             poses.update(hero, transformable);
         }
-        poses.show(hero);
+        HeroPoses.show(hero);
     }
 
     /**
@@ -230,7 +245,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     private void letGo(Hero hero, Transformable transformable)
     {
         startFall(hero, transformable);
-        hero.coyote = 0;
+        hero.assist.coyote = 0;
     }
 
     /**
@@ -259,8 +274,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
      */
     private static boolean canCatch(Hero hero)
     {
-        final boolean free = hero.air || hero.oldGround < 0;
-        return free && !hero.hang && !hero.down && hero.storedSpeedY <= 0.0;
+        final boolean free = hero.air || hero.step.oldGround < 0;
+        return free && !hero.hang && !hero.stick.down && hero.step.storedSpeedY <= 0.0;
     }
 
     /**
@@ -272,7 +287,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
      */
     private boolean findLine(Hero hero, Transformable transformable)
     {
-        final double start = hero.startFeet + HeroSystem.HANDS;
+        final double start = hero.step.startFeet + HeroSystem.HANDS;
         final double end = HeroSystem.feet(transformable) + HeroSystem.HANDS;
         boolean found = false;
         if (end <= start)
@@ -304,25 +319,25 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         hero.hang = true;
         hero.air = false;
         hero.landed = 0;
-        hero.swingFrame = 0;
-        hero.swingLock = 0;
-        hero.coyote = 0;
+        hero.counters.swingFrame = 0;
+        hero.counters.swingLock = 0;
+        hero.assist.coyote = 0;
         hero.ledge = (found & Marks.CLIMBING) != 0;
         hero.ground = slope(transformable.getX(), y);
         hero.entry = hero.ground;
         hero.entryHang = true;
         if (hero.ground == 0)
         {
-            final int d = (int) Math.floor(Scale.toPixels(hero.storedSpeedX * Scale.STEP_SECONDS));
+            final int d = (int) Math.floor(Scale.toPixels(hero.step.storedSpeedX * Scale.STEP_SECONDS));
             if (d != 0)
             {
                 hero.right = d > 0;
             }
-            hero.swingPower = Math.min(Math.abs(d) + 1, SWING_MAX);
+            hero.counters.swingPower = Math.min(Math.abs(d) + 1, SWING_MAX);
         }
         else
         {
-            hero.swingPower = SWING_MAX;
+            hero.counters.swingPower = SWING_MAX;
         }
     }
 
@@ -336,7 +351,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     {
         final double x = transformable.getX();
         final double bottom = HeroSystem.feet(transformable);
-        final boolean object = hero.platform != World.NO_OBJECT;
+        final boolean object = hero.step.platform != World.NO_OBJECT;
         ground(hero, x, bottom);
         boolean thrown = false;
         if (object)
@@ -348,7 +363,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         {
             onRope(hero);
             balance(hero);
-            thrown = hazard(hero, transformable, hero.air ? bottom : hero.startFeet);
+            thrown = hazard(hero, transformable, hero.air ? bottom : hero.step.startFeet);
         }
         if (thrown)
         {
@@ -356,9 +371,9 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         }
         else if (isBlocked(hero, object))
         {
-            HeroSystem.place(transformable, hero.startX, hero.startFeet);
+            HeroSystem.place(transformable, hero.step.startX, hero.step.startFeet);
             hero.speedX = 0.0;
-            stands(hero, transformable, hero.startFeet, hero.oldGround);
+            stands(hero, transformable, hero.step.startFeet, hero.step.oldGround);
         }
         else
         {
@@ -376,8 +391,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
      */
     private boolean isBlocked(Hero hero, boolean object)
     {
-        final boolean steep = type >= STEEP && hero.oldGround < STEEP;
-        return steep && !hero.air && !object && line > hero.startFeet + EPSILON;
+        final boolean steep = type >= STEEP && hero.step.oldGround < STEEP;
+        return steep && !hero.air && !object && line > hero.step.startFeet + EPSILON;
     }
 
     /**
@@ -396,17 +411,17 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         {
             stands(hero, transformable, bottom, type);
         }
-        else if (hero.oldGround < 0 && !hero.air)
+        else if (hero.step.oldGround < 0 && !hero.air)
         {
-            hero.speedX += hero.platformX / 2.0;
-            hero.speedY += hero.platformY / 2.0;
+            hero.speedX += hero.step.platformX / 2.0;
+            hero.speedY += hero.step.platformY / 2.0;
             startFall(hero, transformable);
         }
         else if (hero.air)
         {
             land(hero, transformable, found, type);
         }
-        else if (found && Math.abs(line - hero.startFeet) <= moves.tolerance[type + 1] + EPSILON)
+        else if (found && Math.abs(line - hero.step.startFeet) <= moves.tolerance[type + 1] + EPSILON)
         {
             stands(hero, transformable, line, type);
         }
@@ -428,18 +443,18 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     private void land(Hero hero, Transformable transformable, boolean found, int type)
     {
         final double bottom = HeroSystem.feet(transformable);
-        final double reach = hero.floor ? moves.tolerance[type + 1] : 0.0;
+        final double reach = hero.step.floor ? moves.tolerance[type + 1] : 0.0;
         if (found && hero.speedY <= 0.0 && Math.abs(line - bottom) <= reach + EPSILON)
         {
             stands(hero, transformable, line, type);
         }
         else
         {
-            if (hero.floor)
+            if (hero.step.floor)
             {
                 HeroSystem.place(transformable,
                                  transformable.getX(),
-                                 hero.startFeet + hero.speedY * Scale.STEP_SECONDS);
+                                 hero.step.startFeet + hero.speedY * Scale.STEP_SECONDS);
             }
             HeroSystem.falls(moves, hero);
         }
@@ -460,12 +475,12 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         hero.ground = type;
         hero.entry = type;
         hero.entryHang = hero.hang && type >= 0;
-        hero.coyote = 0;
+        hero.assist.coyote = 0;
         if (hero.air)
         {
             hero.picture = HeroSystem.PICTURE_LAND;
-            hero.landed = moves.landing;
-            hero.animCount = 0.0;
+            hero.landed = moves.pictures.landing;
+            hero.counters.animCount = 0.0;
             hero.air = false;
             if (type >= SLOPE_45 && goesUp(type, hero.speedX))
             {
@@ -486,7 +501,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         hero.picture = HeroSystem.PICTURE_FALL;
         hero.wobble = false;
         hero.onRope = false;
-        double y = hero.startFeet - HeroSystem.FALL_START;
+        double y = hero.step.startFeet - HeroSystem.FALL_START;
         if (hero.hang)
         {
             hero.hang = false;
@@ -495,7 +510,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
             y -= HeroSystem.HANG_DEPTH;
         }
         HeroSystem.place(transformable, transformable.getX(), y);
-        hero.coyote = hero.assisted ? HeroSystem.ASSIST_STEPS : 0;
+        hero.assist.coyote = hero.assist.enabled ? HeroSystem.ASSIST_STEPS : 0;
         HeroSystem.falls(moves, hero);
     }
 
@@ -506,16 +521,16 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
      */
     private void readPlatform(Hero hero)
     {
-        if (movables.has(hero.platform))
+        if (movables.has(hero.step.platform))
         {
-            final Movable movable = movables.get(hero.platform);
-            hero.platformX = movable.getVelocityX();
-            hero.platformY = movable.getVelocityY();
+            final Movable movable = movables.get(hero.step.platform);
+            hero.step.platformX = movable.getVelocityX();
+            hero.step.platformY = movable.getVelocityY();
         }
         else
         {
-            hero.platformX = 0.0;
-            hero.platformY = 0.0;
+            hero.step.platformX = 0.0;
+            hero.step.platformY = 0.0;
         }
     }
 
@@ -531,7 +546,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     private void ground(Hero hero, double x, double bottom)
     {
         probe.probe(x, bottom, FEET_DISTANCE, STEP_UP, FOOT_DROP, contact);
-        final boolean noRope = hero.air || hero.oldGround < 0;
+        final boolean noRope = hero.air || hero.step.oldGround < 0;
         final boolean ropeOnly = hero.hang && !hero.ledge;
         final boolean left = accept(GroundContact.LEFT, noRope, ropeOnly);
         final boolean right = accept(GroundContact.RIGHT, noRope, ropeOnly);
@@ -541,18 +556,12 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         combine(heightLeft, heightRight);
         final int typeLeft = left ? slope(x - FEET_DISTANCE / 2.0, heightLeft) : 0;
         final int typeRight = right ? slope(x + FEET_DISTANCE / 2.0, heightRight) : 0;
-        if (feet == GroundContact.LEFT)
+        type = switch (feet)
         {
-            type = typeLeft;
-        }
-        else if (feet == GroundContact.RIGHT)
-        {
-            type = typeRight;
-        }
-        else
-        {
-            type = Math.max(typeLeft, typeRight);
-        }
+            case GroundContact.LEFT -> typeLeft;
+            case GroundContact.RIGHT -> typeRight;
+            default -> Math.max(typeLeft, typeRight);
+        };
     }
 
     /**
@@ -589,26 +598,20 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
      */
     private void combine(double heightLeft, double heightRight)
     {
-        if (feet == GroundContact.LEFT)
+        line = switch (feet)
         {
-            line = heightLeft;
-            marks = contact.getMarks(GroundContact.LEFT);
-        }
-        else if (feet == GroundContact.RIGHT)
+            case GroundContact.LEFT -> heightLeft;
+            case GroundContact.RIGHT -> heightRight;
+            case GroundContact.BOTH -> (heightLeft + heightRight) / 2.0;
+            default -> Double.NaN;
+        };
+        marks = switch (feet)
         {
-            line = heightRight;
-            marks = contact.getMarks(GroundContact.RIGHT);
-        }
-        else if (feet == GroundContact.BOTH)
-        {
-            line = (heightLeft + heightRight) / 2.0;
-            marks = contact.getMarks(GroundContact.LEFT) | contact.getMarks(GroundContact.RIGHT);
-        }
-        else
-        {
-            line = Double.NaN;
-            marks = 0;
-        }
+            case GroundContact.LEFT -> contact.getMarks(GroundContact.LEFT);
+            case GroundContact.RIGHT -> contact.getMarks(GroundContact.RIGHT);
+            case GroundContact.BOTH -> contact.getMarks(GroundContact.LEFT) | contact.getMarks(GroundContact.RIGHT);
+            default -> 0;
+        };
     }
 
     /**
@@ -677,8 +680,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         if (!hero.wobble && !hero.onRope && !hero.hang)
         {
             hero.wobble = true;
-            hero.wackCount = moves.wobbleFirst;
-            hero.wackFrame = 0;
+            hero.counters.wackCount = moves.pictures.wobbleFirst;
+            hero.counters.wackFrame = 0;
         }
     }
 
@@ -696,8 +699,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         boolean thrown = false;
         if (Math.abs(line - bottom) <= HAZARD_REACH)
         {
-            hero.hazard = marks & (Marks.DEADLY | Marks.DAMAGING);
-            thrown = (hero.hazard & Marks.DEADLY) != 0 || hero.hazard != 0 && hero.pushed == 0;
+            hero.step.hazard = marks & (Marks.DEADLY | Marks.DAMAGING);
+            thrown = (hero.step.hazard & Marks.DEADLY) != 0 || hero.step.hazard != 0 && hero.hurt.pushed == 0;
         }
         if (thrown)
         {
@@ -718,12 +721,12 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
      */
     private int slope(double x, double y)
     {
-        final SlopeQuery query = collision.getSlopeQuery();
+        final SlopeQuery slopeQuery = collision.getSlopeQuery();
         int found = 0;
-        if (query != null)
+        if (slopeQuery != null)
         {
             area.set(x - EPSILON, y - SLOPE_NEAR, 2.0 * EPSILON, 2.0 * SLOPE_NEAR);
-            final int count = Math.min(slopes.length, query.query(area, slopes));
+            final int count = Math.min(slopes.length, slopeQuery.query(area, slopes));
             for (int i = 0; i < count && found == 0; i++)
             {
                 found = typeAt(slopes[i], x, y);

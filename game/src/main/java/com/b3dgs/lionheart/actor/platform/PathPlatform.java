@@ -152,11 +152,29 @@ public final class PathPlatform implements ActorBehaviour
         silent = wait < 0;
     }
 
+    /**
+     * Let the hero stand on the platform, except while it turns.
+     * 
+     * @param actor The trait.
+     * @param animation Its animation.
+     */
+    private static void updateWalkable(Actor actor, ActorAnimation animation)
+    {
+        if (animation.is(Chunks.TURN))
+        {
+            actor.clear(Actor.WALKABLE);
+        }
+        else
+        {
+            actor.set(Actor.WALKABLE);
+        }
+    }
+
     @Override
     public void step(Actors actors, long id, Actor actor)
     {
         final ActorAnimation animation = actor.getAnimation();
-        actor.set(Actor.WALKABLE, !animation.is(Chunks.TURN));
+        updateWalkable(actor, animation);
         if (animation.advance() == ActorAnimation.END)
         {
             if (animation.is(Chunks.TURN) || animation.is(Chunks.WARN) && !animation.start(Chunks.TURN))
@@ -252,12 +270,12 @@ public final class PathPlatform implements ActorBehaviour
      */
     private void spring(Actor actor)
     {
-        if (actor.isTouched() && actor.isHeadBang())
+        if (actor.getContacts().isTouched() && actor.getContacts().isHeadBang())
         {
             bumped = true;
         }
         final int before = spring;
-        press(actor, bumped || actor.isStoodOn());
+        press(actor, bumped || actor.getContacts().isStoodOn());
         final int offset = bumped ? BUMP[before] : SINK[before];
         if (bumped && offset == 0)
         {

@@ -126,7 +126,7 @@ final class PlatformTest
             sinks.add(Integer.valueOf((int) Math.round(-Scale.toPixels(actor.getOffsetY()))));
         }
         assertEquals(List.of(0, 1, 2, 3, 4, 4, 5, 5, 6, 6, 6, 6, 6, 5).stream().map(Integer::valueOf).toList(), sinks);
-        assertTrue(actor.isStoodOn());
+        assertTrue(actor.getContacts().isStoodOn());
     }
 
     /**

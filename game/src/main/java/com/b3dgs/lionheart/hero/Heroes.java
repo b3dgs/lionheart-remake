@@ -48,8 +48,8 @@ public final class Heroes
 
     /** The play. */
     private final Simulation simulation;
-    /** The heroes. */
-    private final TraitStorage<Hero> heroes;
+    /** The storage of the heroes. */
+    private final TraitStorage<Hero> storage;
     /** The moves before the collision. */
     private final HeroSystem control;
     /** The names of the poses. */
@@ -68,11 +68,11 @@ public final class Heroes
 
         this.simulation = simulation;
         this.poses = poses;
-        heroes = simulation.getWorld().register(Hero.TYPE);
+        storage = simulation.getWorld().register(Hero.TYPE);
         final Moves tables = new Moves(moves);
-        control = new HeroSystem(simulation, tables, heroes);
+        control = new HeroSystem(simulation, tables, storage);
         simulation.getWorld().addSystem(control, Slots.HERO);
-        simulation.getWorld().addSystem(new HeroContacts(simulation, tables, heroes, control), HeroContacts.SLOT);
+        simulation.getWorld().addSystem(HeroContacts.create(simulation, tables, storage, control), HeroContacts.SLOT);
     }
 
     /**
@@ -111,9 +111,9 @@ public final class Heroes
         collidable.setSize(WIDTH, HEIGHT);
         collidable.setLayer(CollisionLayers.HERO);
         collidable.setMask(MASK);
-        final Hero hero = heroes.add(id);
+        final Hero hero = storage.add(id);
         hero.player = player;
-        hero.assisted = assistedJump;
+        hero.assist.enabled = assistedJump;
         simulation.setHero(player, id);
         return id;
     }
@@ -127,11 +127,11 @@ public final class Heroes
      */
     public Hero get(long object)
     {
-        if (!heroes.has(object))
+        if (!storage.has(object))
         {
             throw new IllegalArgumentException("Not a hero: " + object);
         }
-        return heroes.get(object);
+        return storage.get(object);
     }
 
     /**
@@ -152,7 +152,7 @@ public final class Heroes
      */
     public TraitStorage<Hero> getStorage()
     {
-        return heroes;
+        return storage;
     }
 
     /**

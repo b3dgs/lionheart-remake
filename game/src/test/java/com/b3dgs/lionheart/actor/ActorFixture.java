@@ -223,7 +223,7 @@ public final class ActorFixture
      */
     public static Placed placed(int number, int type, double x, double top, int flags, int attached, int... params)
     {
-        return new Placed(number, type, type, x, top - 1.0, 1.0, 1.0, attached, 0, flags, params);
+        return new Placed(number, type, type, new PlacedArea(x, top - 1.0, 1.0, 1.0), attached, 0, flags, params);
     }
 
     /**

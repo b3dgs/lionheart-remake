@@ -96,7 +96,7 @@ public final class Eater implements ActorBehaviour
     {
         final ActorAnimation animation = actor.getAnimation();
         final Meals meals = actors.getShared(Meals.class, Meals::new);
-        final int player = actor.getStanding();
+        final int player = actor.getContacts().getStanding();
         if (player != Event.NONE && meals.get(player) == NO_PLANT)
         {
             actors.soundAlways(id, SOUND_BITE);

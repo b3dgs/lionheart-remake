@@ -54,19 +54,13 @@ public final class Placed
     public static final int NO_TYPE = -1;
 
     /** The number of the record in its file, from 1, {@link #NO_RECORD} for a record made by the code. */
-    private final int record;
+    private final int number;
     /** The index of the object in the set of the stage, negative for a place without an object. */
     private final int enemy;
     /** The type: the column {@code tactic} of {@code original/enemies.tsv}, {@link #NO_TYPE} for none. */
     private final int type;
-    /** Left of the area, meters. */
-    private final double x;
-    /** Bottom of the area, meters, y upwards. */
-    private final double y;
-    /** Width of the area, meters. */
-    private final double width;
-    /** Height of the area, meters. */
-    private final double height;
+    /** The area that decides its creation. */
+    private final PlacedArea area;
     /** The number of the record attached to this one, {@link #NO_RECORD} for none. */
     private final int attached;
     /** The initial delay, steps. */
@@ -79,25 +73,19 @@ public final class Placed
     /**
      * Create a record.
      * 
-     * @param record The number of the record in its file, from 1, {@link #NO_RECORD} for a record made by the code.
+     * @param number The number of the record in its file, from 1, {@link #NO_RECORD} for a record made by the code.
      * @param enemy The index of the object in the set of the stage, negative for a place without an object.
      * @param type The type, {@link #NO_TYPE} for none.
-     * @param x The left of the area, meters.
-     * @param y The bottom of the area, meters, y upwards.
-     * @param width The width of the area, meters.
-     * @param height The height of the area, meters.
+     * @param area The area that decides its creation.
      * @param attached The number of the record attached to this one, {@link #NO_RECORD} for none.
      * @param delay The initial delay, steps, 0 or more.
      * @param flags The flags.
      * @param params The parameters, copied.
      */
-    public Placed(int record,
+    public Placed(int number,
                   int enemy,
                   int type,
-                  double x,
-                  double y,
-                  double width,
-                  double height,
+                  PlacedArea area,
                   int attached,
                   int delay,
                   int flags,
@@ -105,13 +93,10 @@ public final class Placed
     {
         super();
 
-        this.record = record;
+        this.number = number;
         this.enemy = enemy;
         this.type = type;
-        this.x = x;
-        this.y = y;
-        this.width = width;
-        this.height = height;
+        this.area = area;
         this.attached = attached;
         this.delay = delay;
         this.flags = flags;
@@ -130,7 +115,7 @@ public final class Placed
      */
     public static Placed at(int type, double x, double top, int... params)
     {
-        return new Placed(NO_RECORD, NO_TYPE, type, x, top, 0.0, 0.0, NO_RECORD, 0, 0, params);
+        return new Placed(NO_RECORD, NO_TYPE, type, new PlacedArea(x, top, 0.0, 0.0), NO_RECORD, 0, 0, params);
     }
 
     /**
@@ -140,7 +125,7 @@ public final class Placed
      */
     public int getRecord()
     {
-        return record;
+        return number;
     }
 
     /**
@@ -170,7 +155,7 @@ public final class Placed
      */
     public double getX()
     {
-        return x;
+        return area.x();
     }
 
     /**
@@ -180,7 +165,7 @@ public final class Placed
      */
     public double getY()
     {
-        return y;
+        return area.y();
     }
 
     /**
@@ -190,7 +175,7 @@ public final class Placed
      */
     public double getTop()
     {
-        return y + height;
+        return area.top();
     }
 
     /**
@@ -200,7 +185,7 @@ public final class Placed
      */
     public double getWidth()
     {
-        return width;
+        return area.width();
     }
 
     /**
@@ -210,7 +195,7 @@ public final class Placed
      */
     public double getHeight()
     {
-        return height;
+        return area.height();
     }
 
     /**
@@ -292,11 +277,11 @@ public final class Placed
     @Override
     public String toString()
     {
-        return "record " + record
+        return "record " + number
                + " type "
                + type
                + " at "
-               + Scale.toPixels(x)
+               + Scale.toPixels(area.x())
                + ","
                + Scale.toPixels(getTop())
                + " params "

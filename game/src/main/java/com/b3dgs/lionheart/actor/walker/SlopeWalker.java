@@ -167,7 +167,7 @@ public final class SlopeWalker implements ActorBehaviour
             transformable.setPosition(transformable.getX(), y);
             actors.sound(id, HitCheck.SOUND_HIT);
             actor.setHitPoints(0);
-            actor.set(Actor.CHECKING, false);
+            actor.clear(Actor.CHECKING);
             actor.setFlashSteps(HitCheck.FLASH_DEATH);
         }
         else

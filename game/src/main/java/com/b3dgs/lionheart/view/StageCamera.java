@@ -26,7 +26,7 @@ import com.b3dgs.lionheart.core.Scale;
  * 
  * <p>
  * At each step, after the hero moved, {@link #step(int, int, boolean, int, boolean)} moves the camera the logic reads
- * ({@link #getScreenX()}, {@link #getScreenY()}), then {@link #place(PlayerView, int, boolean)} gives the camera of
+ * ({@link #getScreenX()}, {@link #getScreenY()}), then {@link #place(PlayerView, int)} gives the camera of
  * the view its place, with the earthquake: the earthquake moves the picture, never the logic. The view shows the map
  * from the column {@code screenX + margin} and the line {@code screenY + 16} of the original
  * (docs/reference/formats/copper.md, "Screen"), moved in a larger view so that the hero keeps his proportion of the
@@ -292,7 +292,7 @@ public final class StageCamera
     {
         final int left = (realScreenX >> FRACTION) + FORCED_LEFT;
         final int right = (realScreenX >> FRACTION) + FORCED_RIGHT;
-        final int whole = Math.max(left, Math.min(right, heroX >> FRACTION));
+        final int whole = Math.clamp(heroX >> FRACTION, left, right);
         return whole << FRACTION | heroX & FRACTION_MASK;
     }
 
@@ -334,7 +334,7 @@ public final class StageCamera
      */
     private int limitX(int x)
     {
-        return Math.max(0, Math.min(getRightLimit(), x));
+        return Math.clamp(x, 0, Math.max(0, getRightLimit()));
     }
 
     /**
@@ -345,7 +345,7 @@ public final class StageCamera
      */
     private int limitY(int y)
     {
-        return Math.max(0, Math.min(getLowerLimit(), y));
+        return Math.clamp(y, 0, Math.max(0, getLowerLimit()));
     }
 
     /**
@@ -355,35 +355,44 @@ public final class StageCamera
      * @param view The view of the player.
      * @param margin The columns of the map left of the picture of the original: {@value #MARGIN_TWO} with two
      *            playfields, {@value #MARGIN_ONE} with one.
-     * @param snap {@code true} to jump without moving between the steps, at a start.
      */
-    public void place(PlayerView view, int margin, boolean snap)
+    public void place(PlayerView view, int margin)
     {
         final int width = view.getWidth();
         final int height = view.getHeight();
         final int wantedLeft = screenX + earthquake.getOffsetX() + margin - getShiftX(view);
         final int wantedTop = screenY + earthquake.getOffsetY() + TOP - getShiftY(view, heroCenter);
-        final int left = Math.max(0, Math.min(mapWidth - width, wantedLeft));
-        final int top = Math.max(0, Math.min(mapHeight - height, wantedTop));
+        final int left = Math.clamp(wantedLeft, 0, Math.max(0, mapWidth - width));
+        final int top = Math.clamp(wantedTop, 0, Math.max(0, mapHeight - height));
         previousClampX = clampX;
         previousClampY = clampY;
         clampX = wantedLeft - left;
         clampY = wantedTop - top;
         final Camera camera = view.getCamera();
         camera.setPosition(Scale.toMeters(left + width / 2.0), Scale.toMeters(mapHeight - top - height / 2.0));
-        if (snap)
-        {
-            camera.capture();
-            previousClampX = clampX;
-            previousClampY = clampY;
-        }
+    }
+
+    /**
+     * Give the camera of a view its place for this step as {@link #place(PlayerView, int)}, and jump there without
+     * moving between the steps, at a start.
+     * 
+     * @param view The view of the player.
+     * @param margin The columns of the map left of the picture of the original: {@value #MARGIN_TWO} with two
+     *            playfields, {@value #MARGIN_ONE} with one.
+     */
+    public void snap(PlayerView view, int margin)
+    {
+        place(view, margin);
+        view.getCamera().capture();
+        previousClampX = clampX;
+        previousClampY = clampY;
     }
 
     /**
      * Get where the picture of the original lies in a view: its columns left of it, the shift of the view
      * ({@link #getShiftX(PlayerView)}) and the move that kept the view in the map, between the last two steps.
      * 
-     * @param view The view, placed by {@link #place(PlayerView, int, boolean)}.
+     * @param view The view, placed by {@link #place(PlayerView, int)}.
      * @param alpha The part of a step elapsed since the last step.
      * @return The column of the view of the column 0 of the picture of the original.
      */
@@ -395,7 +404,7 @@ public final class StageCamera
     /**
      * Get where the picture of the original lies in a view: its lines above it.
      * 
-     * @param view The view, placed by {@link #place(PlayerView, int, boolean)}.
+     * @param view The view, placed by {@link #place(PlayerView, int)}.
      * @param alpha The part of a step elapsed since the last step.
      * @return The line of the view of the line 0 of the picture of the original.
      */

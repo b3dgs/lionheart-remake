@@ -78,9 +78,9 @@ public final class Pickup implements ActorBehaviour
     public void step(Actors actors, long id, Actor actor)
     {
         actor.getAnimation().advance();
-        if (actor.isTouched())
+        if (actor.getContacts().isTouched())
         {
-            actors.getSimulation().getEvents().pickup(actor.getContact(), id, actor.getType());
+            actors.getSimulation().getEvents().pickup(actor.getContacts().getContact(), id, actor.getType());
             final int sound = getSound(actor.getType());
             if (sound != NO_SOUND)
             {

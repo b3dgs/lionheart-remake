@@ -571,7 +571,7 @@ public final class Actors
             {
                 final Actor actor = actorStorage.get(id);
                 actor.latch();
-                actor.setStandTop(getTop(id));
+                actor.getContacts().setStandTop(getTop(id));
                 if (!actor.isErased() && actor.countDelay())
                 {
                     actor.getBehaviour().step(this, id, actor);
@@ -630,7 +630,8 @@ public final class Actors
             if (world.isAlive(id))
             {
                 final Actor actor = actorStorage.get(id);
-                actor.setStanding(actor.isShown() && actor.has(Actor.WALKABLE) ? findStanding(id) : Event.NONE);
+                final boolean walkable = actor.isShown() && actor.has(Actor.WALKABLE);
+                actor.getContacts().setStanding(walkable ? findStanding(id) : Event.NONE);
             }
         }
     }
@@ -654,7 +655,7 @@ public final class Actors
                                                         transformables.get(id),
                                                         collidables.get(id),
                                                         STANDING);
-                actor.touch(player, side == ContactSide.BELOW);
+                actor.getContacts().touch(player, side == ContactSide.BELOW);
             }
         }
     }
@@ -669,7 +670,7 @@ public final class Actors
     private int findStanding(long id)
     {
         final double top = getTop(id);
-        final double before = actorStorage.get(id).getStandTop();
+        final double before = actorStorage.get(id).getContacts().getStandTop();
         final double left = getLeft(id);
         final double right = getRight(id);
         int found = Event.NONE;

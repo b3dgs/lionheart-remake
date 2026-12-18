@@ -17,7 +17,6 @@
 package com.b3dgs.lionheart.hero;
 
 import com.b3dgs.lionengine.ecs.TraitType;
-import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -73,92 +72,30 @@ public final class Hero
     double speedX;
     /** Vertical speed, m/s, positive upwards. */
     double speedY;
-    /** Horizontal speed at the start of the step, the stored one of the spec, m/s. */
-    double storedSpeedX;
-    /** Vertical speed at the start of the step, m/s. */
-    double storedSpeedY;
     /** Jump: {@link #JUMP_ALLOWED}, 0 not allowed, positive the boost left, m/s. */
     double jumpPower;
     /** Ground type, -1 on an object, 0 to 7. */
     int ground;
-    /** Ground type at the start of the step. */
-    int oldGround;
     /** Ground type of the speed entry. */
     int entry;
     /** The speed entry is the one of the hanging table. */
     boolean entryHang;
-    /** Middle of the body at the start of the step, m. */
-    double startX;
-    /** Feet at the start of the step, m. */
-    double startFeet;
     /** Steps left on his knees after a landing. */
     int landed;
     /** Number of the picture wanted ({@code stage} of the spec). */
     int picture;
-    /** Counter of the pictures of the run and of the rope, m. */
-    double animCount;
-    /** Progress of a climb. */
-    int climbCount;
-    /** Direction before a climb up. */
-    boolean climbRight;
-    /** Position of the swing, -3 to 3. */
-    int swingFrame;
-    /** Target of the swing. */
-    int swingPower;
-    /** Delay of the swing. */
-    int swingLock;
-    /** Picture of the wobble, 0 to 3. */
-    int wackFrame;
-    /** Delay of the wobble. */
-    int wackCount;
-    /** Steps of invulnerability left after a hit. */
-    int pushed;
-    /** No control and no change of direction. */
-    boolean pushedFlag;
-    /** Steps since he drowned, 0: not drowned. */
-    int eaten;
-    /** Left pressed in this step. */
-    boolean left;
-    /** Right pressed in this step. */
-    boolean rightPressed;
-    /** Down pressed in this step. */
-    boolean down;
-    /** Up or jump pressed in this step. */
-    boolean up;
-    /** He let go of a rope in this step: no test of the map. */
-    boolean letGo;
-    /** A tile stopped his rise in this step. */
-    boolean ceiling;
-    /** A tile stopped him on a side in this step. */
-    boolean wall;
-    /** A tile carried him up in this step. */
-    boolean floor;
-    /** The object under his feet in this step, {@link World#NO_OBJECT} for none. */
-    long platform;
-    /** Horizontal speed of the object that carried him, m/s. */
-    double platformX;
-    /** Vertical speed of the object that carried him, m/s. */
-    double platformY;
-    /** Marks of the damaging and deadly ground under his feet in this step. */
-    int hazard;
-    /** Assisted jump (requirement P4). */
-    boolean assisted;
-    /** Steps left to jump after he walked off an edge, with the assisted jump. */
-    int coyote;
-    /** Steps left of a jump asked in the air, with the assisted jump. */
-    int buffer;
-    /** Steps from the wish of a picture to its display (requirement P6). */
-    int delay;
-    /** Picture shown. */
-    int shown;
-    /** Direction of the picture shown. */
-    boolean shownRight;
-    /** Picture and direction (picture * 2 + 1 to the right) wanted in the previous step. */
-    int wished;
-    /** Picture and direction (picture * 2 + 1 to the right) being copied. */
-    int pending;
-    /** Steps the picture waiting was wanted in a row. */
-    int pendingSteps;
+    /** The state at the start of the step and what he met during it. */
+    final HeroStep step = new HeroStep();
+    /** The stick of the step. */
+    final HeroStick stick = new HeroStick();
+    /** The counters of the pictures. */
+    final HeroCounters counters = new HeroCounters();
+    /** The push of a hit and the drowning. */
+    final HeroHurt hurt = new HeroHurt();
+    /** The assisted jump. */
+    final HeroAssist assist = new HeroAssist();
+    /** The picture shown and its delay. */
+    final HeroDisplay display = new HeroDisplay();
 
     /**
      * Create a hero in the state of the start of a life.
@@ -178,7 +115,7 @@ public final class Hero
      */
     public int getPicture()
     {
-        return shown;
+        return display.shown;
     }
 
     /**
@@ -198,7 +135,7 @@ public final class Hero
      */
     public boolean isFacingRight()
     {
-        return shownRight;
+        return display.shownRight;
     }
 
     /**
@@ -269,7 +206,7 @@ public final class Hero
      */
     public int getClimbCount()
     {
-        return climbCount;
+        return counters.climbCount;
     }
 
     /**
@@ -361,7 +298,7 @@ public final class Hero
      */
     public int getPushed()
     {
-        return pushed;
+        return hurt.pushed;
     }
 
     /**
@@ -371,7 +308,7 @@ public final class Hero
      */
     public void setPushed(int steps)
     {
-        pushed = steps;
+        hurt.pushed = steps;
     }
 
     /**
@@ -381,7 +318,7 @@ public final class Hero
      */
     public int getHazard()
     {
-        return hazard;
+        return step.hazard;
     }
 
     /**
@@ -391,7 +328,7 @@ public final class Hero
      */
     public boolean isDrowned()
     {
-        return eaten >= HeroSystem.DROWNED;
+        return hurt.eaten >= HeroSystem.DROWNED;
     }
 
     /**
@@ -401,7 +338,7 @@ public final class Hero
      */
     public double getSink()
     {
-        return Scale.toMeters(eaten * SINK_PER_STEP);
+        return Scale.toMeters(hurt.eaten * SINK_PER_STEP);
     }
 
     /**
@@ -411,7 +348,7 @@ public final class Hero
      */
     public boolean isAssistedJump()
     {
-        return assisted;
+        return assist.enabled;
     }
 
     /**
@@ -421,7 +358,7 @@ public final class Hero
      */
     public void setAssistedJump(boolean assisted)
     {
-        this.assisted = assisted;
+        assist.enabled = assisted;
     }
 
     /**
@@ -431,7 +368,7 @@ public final class Hero
      */
     public int getPictureDelay()
     {
-        return delay;
+        return display.delay;
     }
 
     /**
@@ -448,62 +385,13 @@ public final class Hero
         {
             throw new IllegalArgumentException("Negative delay: " + steps);
         }
-        delay = steps;
+        display.delay = steps;
     }
 
     /**
      * Put the state of the start of a life: looking to the right, standing (hero.md, "Variables").
      */
     void reset()
-    {
-        resetFlags();
-        speedX = 0.0;
-        speedY = 0.0;
-        storedSpeedX = 0.0;
-        storedSpeedY = 0.0;
-        jumpPower = JUMP_ALLOWED;
-        ground = 0;
-        oldGround = 0;
-        entry = 0;
-        entryHang = false;
-        landed = 0;
-        picture = STAND;
-        animCount = 0.0;
-        climbCount = 0;
-        swingFrame = 0;
-        swingPower = 0;
-        swingLock = 0;
-        wackFrame = 0;
-        wackCount = 0;
-        pushed = 0;
-        eaten = 0;
-        platform = World.NO_OBJECT;
-        platformX = 0.0;
-        platformY = 0.0;
-        hazard = 0;
-        resetOptions();
-    }
-
-    /**
-     * Put the options and the display of the start: no assisted jump, no picture delay, standing to the right.
-     */
-    private void resetOptions()
-    {
-        assisted = false;
-        coyote = 0;
-        buffer = 0;
-        delay = HeroSystem.PICTURE_DELAY;
-        shown = STAND;
-        shownRight = true;
-        wished = STAND * 2 + 1;
-        pending = wished;
-        pendingSteps = 0;
-    }
-
-    /**
-     * Put the flags of the start of a life: only RIGHT.
-     */
-    private void resetFlags()
     {
         right = true;
         air = false;
@@ -513,15 +401,19 @@ public final class Hero
         climb = false;
         onRope = false;
         kneel = false;
-        climbRight = true;
-        pushedFlag = false;
-        left = false;
-        rightPressed = false;
-        down = false;
-        up = false;
-        letGo = false;
-        ceiling = false;
-        wall = false;
-        floor = false;
+        speedX = 0.0;
+        speedY = 0.0;
+        jumpPower = JUMP_ALLOWED;
+        ground = 0;
+        entry = 0;
+        entryHang = false;
+        landed = 0;
+        picture = STAND;
+        step.reset();
+        stick.reset();
+        counters.reset();
+        hurt.reset();
+        assist.reset();
+        display.reset();
     }
 }

@@ -100,7 +100,10 @@ public final class BlockCrawler implements ActorBehaviour
         direction = Math.floorMod(placed.getParam(2), DIRECTIONS);
         waypoints = Math.max(0, placed.getParamCount() - 2) / 2;
         actor.setBits(Actor.WALKABLE);
-        actor.set(Actor.HITABLE, placed.hasFlag(FLAG_HITABLE));
+        if (placed.hasFlag(FLAG_HITABLE))
+        {
+            actor.set(Actor.HITABLE);
+        }
         current = 0;
         prepare(actor);
     }
@@ -115,16 +118,34 @@ public final class BlockCrawler implements ActorBehaviour
         final int index = current >= 0 ? current : -current - 1;
         steps = actor.getRecord().getParam(FIRST_WAYPOINT + 2 * index);
         actor.getAnimation().start(Chunks.MOVE, direction);
-        actor.set(Actor.WALKABLE, true);
+        actor.set(Actor.WALKABLE);
+    }
+
+    /**
+     * Count one step of the flash: the crawler can be hit again when it ends.
+     * 
+     * @param actor The trait, flashing.
+     */
+    private static void countFlash(Actor actor)
+    {
+        actor.setFlashSteps(actor.getFlashSteps() - 1);
+        if (actor.getFlashSteps() == 0)
+        {
+            actor.set(Actor.HITABLE);
+        }
+        else
+        {
+            actor.clear(Actor.HITABLE);
+        }
     }
 
     @Override
     public void step(Actors actors, long id, Actor actor)
     {
-        if (actor.isGotHit())
+        if (actor.getContacts().isGotHit())
         {
             actor.setFlashSteps(FLASH);
-            actor.set(Actor.HITABLE, false);
+            actor.clear(Actor.HITABLE);
             frozen = FROZEN_STEPS;
         }
         if (frozen != 0)
@@ -132,8 +153,7 @@ public final class BlockCrawler implements ActorBehaviour
             frozen--;
             if (actor.getFlashSteps() != 0)
             {
-                actor.setFlashSteps(actor.getFlashSteps() - 1);
-                actor.set(Actor.HITABLE, actor.getFlashSteps() == 0);
+                countFlash(actor);
             }
             return;
         }
@@ -212,7 +232,7 @@ public final class BlockCrawler implements ActorBehaviour
         {
             if (actor.getRecord().hasFlag(FLAG_TURN_NOT_WALKABLE))
             {
-                actor.set(Actor.WALKABLE, false);
+                actor.clear(Actor.WALKABLE);
             }
             final int sound = actor.getKind().getInt(VALUE_TURN_SOUND, NO_SOUND);
             if (sound != NO_SOUND)
@@ -269,7 +289,7 @@ public final class BlockCrawler implements ActorBehaviour
         halfTurns = 2;
         if (actor.getRecord().hasFlag(FLAG_TURN_NOT_WALKABLE))
         {
-            actor.set(Actor.WALKABLE, false);
+            actor.clear(Actor.WALKABLE);
         }
         half(actor);
     }

@@ -116,7 +116,7 @@ public final class Checkpoint implements ActorBehaviour
     {
         if (!actor.getKind().getBoolean(VALUE_COLUMN, false))
         {
-            return actor.isTouched();
+            return actor.getContacts().isTouched();
         }
         final Simulation simulation = actors.getSimulation();
         final double x = actors.getTransformable(id).getX();

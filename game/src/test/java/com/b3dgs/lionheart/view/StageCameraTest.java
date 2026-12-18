@@ -158,7 +158,7 @@ final class StageCameraTest
         assertEquals(500, camera.getScreenX());
         assertEquals(300, camera.getScreenY());
 
-        camera.place(view, StageCamera.MARGIN_ONE, true);
+        camera.snap(view, StageCamera.MARGIN_ONE);
         final int left = 500 + 2 + StageCamera.MARGIN_ONE;
         final int top = 300 + 3 + StageCamera.TOP;
         assertEquals(left + view.getWidth() / 2.0, Scale.toPixels(view.getCamera().getX()), PRECISION);
@@ -182,12 +182,12 @@ final class StageCameraTest
         assertEquals(23, shiftY);
 
         camera.start(500, 300);
-        camera.place(view, StageCamera.MARGIN_TWO, true);
+        camera.snap(view, StageCamera.MARGIN_TWO);
         assertEquals(shiftX, camera.getOriginX(view, 0.0));
         assertEquals(shiftY, camera.getOriginY(view, 0.0));
 
         camera.start(0, 0);
-        camera.place(view, StageCamera.MARGIN_ONE, false);
+        camera.place(view, StageCamera.MARGIN_ONE);
         assertEquals(StageCamera.MARGIN_ONE, camera.getOriginX(view, 1.0));
         assertEquals(StageCamera.TOP, camera.getOriginY(view, 1.0));
         assertEquals(shiftX, camera.getOriginX(view, 0.0));

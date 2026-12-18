@@ -112,20 +112,20 @@ final class HeroPoses
      * 
      * @param hero The hero.
      */
-    void show(Hero hero)
+    static void show(Hero hero)
     {
         final boolean right = hero.right || isRightOnly(hero.picture);
         final int wish = hero.picture * 2 + (right ? 1 : 0);
-        if (hero.delay == 0)
+        if (hero.display.delay == 0)
         {
-            hero.shown = hero.picture;
-            hero.shownRight = right;
+            hero.display.shown = hero.picture;
+            hero.display.shownRight = right;
         }
         else
         {
-            final int copy = hero.wished;
-            hero.wished = wish;
-            if (copy != hero.shown * 2 + (hero.shownRight ? 1 : 0))
+            final int copy = hero.display.wished;
+            hero.display.wished = wish;
+            if (copy != hero.display.shown * 2 + (hero.display.shownRight ? 1 : 0))
             {
                 copy(hero, copy);
             }
@@ -140,19 +140,19 @@ final class HeroPoses
      */
     private static void copy(Hero hero, int copy)
     {
-        if (copy == hero.pending)
+        if (copy == hero.display.pending)
         {
-            hero.pendingSteps++;
+            hero.display.pendingSteps++;
         }
         else
         {
-            hero.pending = copy;
-            hero.pendingSteps = 1;
+            hero.display.pending = copy;
+            hero.display.pendingSteps = 1;
         }
-        if (hero.pendingSteps >= hero.delay)
+        if (hero.display.pendingSteps >= hero.display.delay)
         {
-            hero.shown = copy / 2;
-            hero.shownRight = copy % 2 != 0;
+            hero.display.shown = copy / 2;
+            hero.display.shownRight = copy % 2 != 0;
         }
     }
 
@@ -179,13 +179,36 @@ final class HeroPoses
         {
             stand(hero);
         }
-        else if (hero.picture == HeroSystem.PICTURE_LAND && hero.ground < HeroContacts.SLOPE_45 && !hero.left
-                 && !hero.rightPressed)
+        else if (!isLanding(hero))
         {
-            return;
+            move(hero, transformable);
         }
-        else if (hero.speedX > 0.0 && hero.ground == HeroContacts.STEEP
-                 || hero.speedX < 0.0 && hero.ground == HeroContacts.STEEP + 1)
+    }
+
+    /**
+     * Tell whether the picture of the landing stays: on a flat ground or a gentle slope, the stick to no side.
+     * 
+     * @param hero The hero.
+     * @return {@code true} if the picture of the landing is kept.
+     */
+    private static boolean isLanding(Hero hero)
+    {
+        return hero.picture == HeroSystem.PICTURE_LAND
+               && hero.ground < HeroContacts.SLOPE_45
+               && !hero.stick.left
+               && !hero.stick.right;
+    }
+
+    /**
+     * Moving on the ground: slide down a steep slope, else run.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     */
+    private void move(Hero hero, Transformable transformable)
+    {
+        if (hero.speedX > 0.0 && hero.ground == HeroContacts.STEEP
+            || hero.speedX < 0.0 && hero.ground == HeroContacts.STEEP + 1)
         {
             slide(hero);
         }
@@ -206,7 +229,7 @@ final class HeroPoses
         if (hero.landed < 0)
         {
             hero.landed = 0;
-            hero.animCount = 0.0;
+            hero.counters.animCount = 0.0;
             if (hero.wobble)
             {
                 wobble(hero);
@@ -227,7 +250,7 @@ final class HeroPoses
     private void run(Hero hero, Transformable transformable)
     {
         hero.landed = 0;
-        hero.animCount += Math.min(Math.abs(hero.speedX) * Scale.STEP_SECONDS, moves.runStep);
+        hero.counters.animCount += Math.min(Math.abs(hero.speedX) * Scale.STEP_SECONDS, moves.pictures.runStep);
         if (hero.onRope)
         {
             hero.onRope = false;
@@ -235,9 +258,9 @@ final class HeroPoses
             hero.air = true;
             HeroSystem.place(transformable, transformable.getX(), HeroSystem.feet(transformable) - Scale.toMeters(1.0));
         }
-        if (hero.animCount >= moves.run - Scale.toMeters(EPSILON_PIXELS))
+        if (hero.counters.animCount >= moves.pictures.run - Scale.toMeters(EPSILON_PIXELS))
         {
-            hero.animCount -= moves.run;
+            hero.counters.animCount -= moves.pictures.run;
             hero.picture++;
             if (hero.picture >= Hero.STAND)
             {
@@ -254,11 +277,11 @@ final class HeroPoses
     private void slide(Hero hero)
     {
         final double speed = Math.abs(hero.speedX);
-        if (speed <= moves.slide)
+        if (speed <= moves.pictures.slide)
         {
             hero.picture = SLIDE;
         }
-        else if (speed <= moves.slideFast)
+        else if (speed <= moves.pictures.slideFast)
         {
             hero.picture = SLIDE + 1;
         }
@@ -278,10 +301,10 @@ final class HeroPoses
         final boolean flat = Double.compare(moves.hangRest[hero.entry + 1], 0.0) == 0;
         if (flat && !hero.ledge && Double.compare(hero.speedX, 0.0) != 0)
         {
-            hero.animCount += Math.abs(hero.speedX) * Scale.STEP_SECONDS;
-            if (hero.animCount >= moves.hang - Scale.toMeters(EPSILON_PIXELS))
+            hero.counters.animCount += Math.abs(hero.speedX) * Scale.STEP_SECONDS;
+            if (hero.counters.animCount >= moves.pictures.hang - Scale.toMeters(EPSILON_PIXELS))
             {
-                hero.animCount = 0.0;
+                hero.counters.animCount = 0.0;
                 hero.picture = nextAlong(hero.picture);
             }
         }
@@ -315,22 +338,22 @@ final class HeroPoses
      */
     private void swing(Hero hero, boolean flat)
     {
-        hero.swingLock--;
+        hero.counters.swingLock--;
         if (hero.ledge || hero.wobble)
         {
-            if (hero.swingLock < 0)
+            if (hero.counters.swingLock < 0)
             {
                 hero.picture = LEDGE;
-                hero.animCount = LEDGE_COUNT;
+                hero.counters.animCount = LEDGE_COUNT;
             }
             return;
         }
-        if (hero.swingLock < 0)
+        if (hero.counters.swingLock < 0)
         {
-            hero.swingLock = moves.swing;
+            hero.counters.swingLock = moves.pictures.swing;
             nextSwing(hero, flat);
         }
-        hero.picture = SWING + hero.swingFrame;
+        hero.picture = SWING + hero.counters.swingFrame;
     }
 
     /**
@@ -341,34 +364,34 @@ final class HeroPoses
      */
     private static void nextSwing(Hero hero, boolean flat)
     {
-        final int power = hero.swingPower;
+        final int power = hero.counters.swingPower;
         if (power > 0)
         {
-            if (hero.swingFrame == power)
+            if (hero.counters.swingFrame == power)
             {
-                hero.swingPower = -power;
-                hero.swingFrame--;
+                hero.counters.swingPower = -power;
+                hero.counters.swingFrame--;
             }
             else
             {
-                hero.swingFrame++;
+                hero.counters.swingFrame++;
             }
         }
         else if (power < 0)
         {
-            if (hero.swingFrame == power)
+            if (hero.counters.swingFrame == power)
             {
-                hero.swingPower = -power - (flat ? 1 : 0);
-                hero.swingFrame++;
+                hero.counters.swingPower = -power - (flat ? 1 : 0);
+                hero.counters.swingFrame++;
             }
             else
             {
-                hero.swingFrame--;
+                hero.counters.swingFrame--;
             }
         }
-        if (!flat && Math.abs(hero.swingPower) != SWING_MAX)
+        if (!flat && Math.abs(hero.counters.swingPower) != SWING_MAX)
         {
-            hero.swingPower = SWING_MAX;
+            hero.counters.swingPower = SWING_MAX;
         }
     }
 
@@ -382,26 +405,26 @@ final class HeroPoses
         hero.right = true;
         if (hero.hang)
         {
-            hero.climbCount++;
-            if (hero.climbCount >= moves.climbUp)
+            hero.counters.climbCount++;
+            if (hero.counters.climbCount >= moves.pictures.climbUp)
             {
                 endUp(hero);
             }
-            else if (hero.climbCount % moves.climb == 0)
+            else if (hero.counters.climbCount % moves.pictures.climb == 0)
             {
-                hero.picture = CLIMB + hero.climbCount / moves.climb;
+                hero.picture = CLIMB + hero.counters.climbCount / moves.pictures.climb;
             }
         }
         else
         {
-            hero.climbCount--;
-            if (hero.climbCount <= 0)
+            hero.counters.climbCount--;
+            if (hero.counters.climbCount <= 0)
             {
                 endDown(hero);
             }
-            else if (hero.climbCount % moves.climb == 0)
+            else if (hero.counters.climbCount % moves.pictures.climb == 0)
             {
-                hero.picture = CLIMB + hero.climbCount / moves.climb;
+                hero.picture = CLIMB + hero.counters.climbCount / moves.pictures.climb;
             }
         }
     }
@@ -426,7 +449,7 @@ final class HeroPoses
         {
             hero.onRope = true;
             hero.wobble = true;
-            hero.right = hero.climbRight;
+            hero.right = hero.counters.climbRight;
             wobble(hero);
         }
     }
@@ -444,9 +467,9 @@ final class HeroPoses
         hero.right = false;
         hero.hang = true;
         hero.entryHang = true;
-        hero.swingFrame = 0;
-        hero.swingLock = 0;
-        hero.swingPower = 2;
+        hero.counters.swingFrame = 0;
+        hero.counters.swingLock = 0;
+        hero.counters.swingPower = 2;
     }
 
     /**
@@ -456,24 +479,24 @@ final class HeroPoses
      */
     private void wobble(Hero hero)
     {
-        hero.wackCount--;
-        if (hero.wackCount < 0)
+        hero.counters.wackCount--;
+        if (hero.counters.wackCount < 0)
         {
             final int r = random.nextInt(BYTE);
-            if (hero.wackFrame == 0)
+            if (hero.counters.wackFrame == 0)
             {
-                hero.wackFrame = 1;
+                hero.counters.wackFrame = 1;
             }
-            else if (hero.wackFrame == WOBBLE_LAST)
+            else if (hero.counters.wackFrame == WOBBLE_LAST)
             {
-                hero.wackFrame = WOBBLE_LAST - 1;
+                hero.counters.wackFrame = WOBBLE_LAST - 1;
             }
             else
             {
-                hero.wackFrame += (r & 1) == 1 ? -1 : 1;
+                hero.counters.wackFrame += (r & 1) == 1 ? -1 : 1;
             }
-            hero.wackCount = moves.wobble + (r >> 1 & moves.wobbleRandom);
+            hero.counters.wackCount = moves.pictures.wobble + (r >> 1 & moves.pictures.wobbleRandom);
         }
-        hero.picture = WOBBLE + hero.wackFrame;
+        hero.picture = WOBBLE + hero.counters.wackFrame;
     }
 }

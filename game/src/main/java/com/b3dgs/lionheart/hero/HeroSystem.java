@@ -192,7 +192,7 @@ final class HeroSystem implements GameSystem
         hero.entry = 0;
         hero.entryHang = false;
         hero.ground = 0;
-        hero.speedY = Math.max(-moves.fastestFall, hero.speedY - moves.gravity);
+        hero.speedY = Math.max(-moves.accelerations.fastestFall, hero.speedY - moves.accelerations.gravity);
     }
 
     @Override
@@ -214,12 +214,12 @@ final class HeroSystem implements GameSystem
     private void step(Hero hero, Transformable transformable, Movable movable)
     {
         begin(hero, transformable);
-        if (hero.eaten == 0 && hero.startFeet <= water - DROWN_DEPTH)
+        if (hero.hurt.eaten == 0 && hero.step.startFeet <= water - DROWN_DEPTH)
         {
-            simulation.getEvents().sound(SOUND_WATER, transformable.getX(), hero.startFeet);
-            hero.eaten = 1;
+            simulation.getEvents().sound(SOUND_WATER, transformable.getX(), hero.step.startFeet);
+            hero.hurt.eaten = 1;
         }
-        if (hero.eaten > 0)
+        if (hero.hurt.eaten > 0)
         {
             drown(hero);
             movable.setVelocity(0.0, 0.0);
@@ -245,7 +245,7 @@ final class HeroSystem implements GameSystem
             horizontal(hero);
         }
         down(hero);
-        if (hero.letGo)
+        if (hero.step.letGo)
         {
             movable.setVelocity(0.0, 0.0);
         }
@@ -264,17 +264,17 @@ final class HeroSystem implements GameSystem
      */
     private static void begin(Hero hero, Transformable transformable)
     {
-        hero.startX = transformable.getX();
-        hero.startFeet = feet(transformable);
-        hero.oldGround = hero.ground;
-        hero.storedSpeedX = hero.speedX;
-        hero.storedSpeedY = hero.speedY;
-        hero.letGo = false;
-        hero.ceiling = false;
-        hero.wall = false;
-        hero.floor = false;
-        hero.hazard = 0;
-        hero.platform = World.NO_OBJECT;
+        hero.step.startX = transformable.getX();
+        hero.step.startFeet = feet(transformable);
+        hero.step.oldGround = hero.ground;
+        hero.step.storedSpeedX = hero.speedX;
+        hero.step.storedSpeedY = hero.speedY;
+        hero.step.letGo = false;
+        hero.step.ceiling = false;
+        hero.step.wall = false;
+        hero.step.floor = false;
+        hero.step.hazard = 0;
+        hero.step.platform = World.NO_OBJECT;
     }
 
     /**
@@ -285,11 +285,11 @@ final class HeroSystem implements GameSystem
     private static void drown(Hero hero)
     {
         hero.right = true;
-        if (hero.eaten < DROWN_SECOND)
+        if (hero.hurt.eaten < DROWN_SECOND)
         {
             hero.picture = DROWN_FIRST;
         }
-        else if (hero.eaten < DROWN_THIRD)
+        else if (hero.hurt.eaten < DROWN_THIRD)
         {
             hero.picture = DROWN_FIRST + 1;
         }
@@ -297,8 +297,8 @@ final class HeroSystem implements GameSystem
         {
             hero.picture = DROWN_FIRST + 2;
         }
-        hero.pushed = 0;
-        hero.eaten = Math.min(DROWNED, hero.eaten + 1);
+        hero.hurt.pushed = 0;
+        hero.hurt.eaten = Math.min(DROWNED, hero.hurt.eaten + 1);
     }
 
     /**
@@ -309,10 +309,10 @@ final class HeroSystem implements GameSystem
      */
     private static void readInput(Hero hero, InputState input)
     {
-        hero.rightPressed = input.isDown(Actions.RIGHT);
-        hero.left = input.isDown(Actions.LEFT) && !hero.rightPressed;
-        hero.down = input.isDown(Actions.DOWN);
-        hero.up = input.isDown(Actions.UP) && !hero.down || input.isDown(Actions.JUMP);
+        hero.stick.right = input.isDown(Actions.RIGHT);
+        hero.stick.left = input.isDown(Actions.LEFT) && !hero.stick.right;
+        hero.stick.down = input.isDown(Actions.DOWN);
+        hero.stick.up = input.isDown(Actions.UP) && !hero.stick.down || input.isDown(Actions.JUMP);
     }
 
     /**
@@ -322,18 +322,18 @@ final class HeroSystem implements GameSystem
      */
     private static void push(Hero hero)
     {
-        if (hero.pushed > 0)
+        if (hero.hurt.pushed > 0)
         {
-            hero.pushedFlag = hero.pushed >= PUSH_CONTROL;
-            if (hero.pushedFlag)
+            hero.hurt.pushedFlag = hero.hurt.pushed >= PUSH_CONTROL;
+            if (hero.hurt.pushedFlag)
             {
-                hero.left = false;
-                hero.rightPressed = false;
-                hero.down = false;
-                hero.up = false;
+                hero.stick.left = false;
+                hero.stick.right = false;
+                hero.stick.down = false;
+                hero.stick.up = false;
                 hero.picture = hero.air ? PICTURE_HIT : hero.picture;
             }
-            hero.pushed--;
+            hero.hurt.pushed--;
         }
     }
 
@@ -349,7 +349,7 @@ final class HeroSystem implements GameSystem
         final double max = hero.entryHang ? moves.hangMax[index] : moves.max[index];
         double v = hero.speedX;
         boolean limited = false;
-        if (hero.left)
+        if (hero.stick.left)
         {
             final double a = acceleration(hero, hero.right);
             if (v >= min)
@@ -359,7 +359,7 @@ final class HeroSystem implements GameSystem
                 v = Math.max(v, min);
             }
         }
-        else if (hero.rightPressed)
+        else if (hero.stick.right)
         {
             final double a = acceleration(hero, !hero.right);
             if (v <= max)
@@ -389,21 +389,21 @@ final class HeroSystem implements GameSystem
         final double a;
         if (hero.air)
         {
-            a = moves.accelerationAir;
+            a = moves.accelerations.air;
         }
         else if (hero.kneel || hero.ledge)
         {
-            a = moves.accelerationSlow;
+            a = moves.accelerations.slow;
         }
         else
         {
-            a = moves.accelerationGround;
+            a = moves.accelerations.ground;
         }
         if (away && hero.hang)
         {
             turnHanging(hero);
         }
-        return away ? a * moves.turn : a;
+        return away ? a * moves.accelerations.turn : a;
     }
 
     /**
@@ -417,8 +417,8 @@ final class HeroSystem implements GameSystem
         if (hero.ledge)
         {
             hero.picture = PICTURE_LEDGE_TURN;
-            hero.swingFrame = 0;
-            hero.swingLock = moves.ledge;
+            hero.counters.swingFrame = 0;
+            hero.counters.swingLock = moves.pictures.ledge;
         }
     }
 
@@ -431,19 +431,19 @@ final class HeroSystem implements GameSystem
      */
     private double friction(Hero hero, double v)
     {
-        final boolean side = hero.left || hero.rightPressed;
+        final boolean side = hero.stick.left || hero.stick.right;
         double f;
         if (hero.air)
         {
-            f = moves.frictionAir;
+            f = moves.accelerations.frictionAir;
         }
         else
         {
-            f = side ? moves.frictionSide : moves.frictionReleased;
+            f = side ? moves.accelerations.frictionSide : moves.accelerations.frictionReleased;
         }
         if (side && hero.ground < HeroContacts.SLOPE_45)
         {
-            f /= moves.frictionSideDivisor;
+            f /= moves.accelerations.frictionSideDivisor;
         }
         final double rest = rest(hero);
         if (v > rest)
@@ -461,7 +461,7 @@ final class HeroSystem implements GameSystem
      */
     private static void direction(Hero hero, double v)
     {
-        if (hero.pushedFlag || hero.picture == PICTURE_SLIDE)
+        if (hero.hurt.pushedFlag || hero.picture == PICTURE_SLIDE)
         {
             return;
         }
@@ -487,9 +487,9 @@ final class HeroSystem implements GameSystem
     {
         if (hero.picture >= PICTURE_ROPE && hero.picture <= ROPE_LAST)
         {
-            hero.swingLock = 0;
-            hero.swingFrame = SWING_START[hero.picture - PICTURE_ROPE];
-            hero.swingPower = hero.swingFrame;
+            hero.counters.swingLock = 0;
+            hero.counters.swingFrame = SWING_START[hero.picture - PICTURE_ROPE];
+            hero.counters.swingPower = hero.counters.swingFrame;
         }
     }
 
@@ -501,7 +501,7 @@ final class HeroSystem implements GameSystem
     private void down(Hero hero)
     {
         hero.kneel = false;
-        if (!hero.down || hero.air || hero.onRope && hero.climb)
+        if (!hero.stick.down || hero.air || hero.onRope && hero.climb)
         {
             return;
         }
@@ -511,7 +511,7 @@ final class HeroSystem implements GameSystem
             hero.right = true;
             hero.speedX = 0.0;
             hero.jumpPower = 0.0;
-            hero.climbCount = moves.climbDown;
+            hero.counters.climbCount = moves.pictures.climbDown;
         }
         else if (hero.hang && !hero.climb)
         {
@@ -535,7 +535,7 @@ final class HeroSystem implements GameSystem
      */
     private static void letGo(Hero hero)
     {
-        hero.letGo = true;
+        hero.step.letGo = true;
     }
 
     /**
@@ -545,9 +545,9 @@ final class HeroSystem implements GameSystem
      */
     private void up(Hero hero)
     {
-        hero.coyote = Math.max(0, hero.coyote - 1);
-        hero.buffer = Math.max(0, hero.buffer - 1);
-        if (!hero.up)
+        hero.assist.coyote = Math.max(0, hero.assist.coyote - 1);
+        hero.assist.buffer = Math.max(0, hero.assist.buffer - 1);
+        if (!hero.stick.up)
         {
             released(hero);
         }
@@ -573,11 +573,11 @@ final class HeroSystem implements GameSystem
     private void released(Hero hero)
     {
         hero.jumpPower = Hero.JUMP_ALLOWED;
-        if (hero.air && !hero.pushedFlag)
+        if (hero.air && !hero.hurt.pushedFlag)
         {
             hero.picture = PICTURE_RISE;
         }
-        if (!hero.air && !hero.climb && !hero.hang && hero.buffer > 0)
+        if (!hero.air && !hero.climb && !hero.hang && hero.assist.buffer > 0)
         {
             jump(hero);
         }
@@ -592,12 +592,12 @@ final class HeroSystem implements GameSystem
     {
         if (!hero.climb && hero.jumpPower < 0.0 && Double.compare(rest(hero), 0.0) == 0)
         {
-            hero.climbRight = hero.right;
+            hero.counters.climbRight = hero.right;
             hero.climb = true;
             hero.right = true;
             hero.speedX = 0.0;
             hero.jumpPower = 0.0;
-            hero.climbCount = -1;
+            hero.counters.climbCount = -1;
         }
     }
 
@@ -608,14 +608,14 @@ final class HeroSystem implements GameSystem
      */
     private void inAir(Hero hero)
     {
-        if (hero.assisted && hero.jumpPower < 0.0)
+        if (hero.assist.enabled && hero.jumpPower < 0.0)
         {
-            if (hero.coyote > 0)
+            if (hero.assist.coyote > 0)
             {
                 jump(hero);
                 return;
             }
-            hero.buffer = ASSIST_STEPS;
+            hero.assist.buffer = ASSIST_STEPS;
         }
         boost(hero);
     }
@@ -629,7 +629,7 @@ final class HeroSystem implements GameSystem
     {
         if (hero.jumpPower > 0.0)
         {
-            hero.jumpPower -= moves.boostLoss;
+            hero.jumpPower -= moves.jump.boostLoss;
             if (hero.jumpPower <= EPSILON)
             {
                 hero.jumpPower = 0.0;
@@ -638,7 +638,7 @@ final class HeroSystem implements GameSystem
             {
                 hero.speedY += hero.jumpPower;
             }
-            if (hero.jumpPower <= moves.boostPicture + EPSILON)
+            if (hero.jumpPower <= moves.jump.boostPicture + EPSILON)
             {
                 rise(hero);
             }
@@ -652,7 +652,7 @@ final class HeroSystem implements GameSystem
      */
     private static void rise(Hero hero)
     {
-        if (!hero.pushedFlag)
+        if (!hero.hurt.pushedFlag)
         {
             hero.picture = PICTURE_RISE;
         }
@@ -669,20 +669,20 @@ final class HeroSystem implements GameSystem
         hero.wobble = false;
         hero.onRope = false;
         hero.ledge = false;
-        hero.speedY = moves.jumpSpeed;
+        hero.speedY = moves.jump.speed;
         hero.picture = PICTURE_JUMP;
-        hero.jumpPower = moves.boost;
-        hero.coyote = 0;
-        hero.buffer = 0;
+        hero.jumpPower = moves.jump.boost;
+        hero.assist.coyote = 0;
+        hero.assist.buffer = 0;
         if (hero.ground < 0)
         {
-            hero.speedX += hero.platformX / PLATFORM_JUMP;
-            hero.speedY += hero.platformY / PLATFORM_JUMP;
+            hero.speedX += hero.step.platformX / PLATFORM_JUMP;
+            hero.speedY += hero.step.platformY / PLATFORM_JUMP;
         }
         else if (hero.ground >= HeroContacts.STEEP)
         {
-            hero.jumpPower = moves.boostSteep;
-            hero.speedX = rest(hero) < 0.0 ? -moves.speedSteep : moves.speedSteep;
+            hero.jumpPower = moves.jump.boostSteep;
+            hero.speedX = rest(hero) < 0.0 ? -moves.jump.speedSteep : moves.jump.speedSteep;
         }
     }
 
@@ -695,7 +695,7 @@ final class HeroSystem implements GameSystem
      */
     private void move(Hero hero, Movable movable)
     {
-        if (hero.speedY < 0.0 && !hero.pushedFlag)
+        if (hero.speedY < 0.0 && !hero.hurt.pushedFlag)
         {
             hero.picture = PICTURE_FALL;
         }

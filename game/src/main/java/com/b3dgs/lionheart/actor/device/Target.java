@@ -53,7 +53,7 @@ public final class Target implements ActorBehaviour
         {
             actor.setFlashSteps(actor.getFlashSteps() - 1);
         }
-        if (actor.isGotHit())
+        if (actor.getContacts().isGotHit())
         {
             actor.setFlashSteps(FLASH);
         }

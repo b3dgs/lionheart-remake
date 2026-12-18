@@ -235,7 +235,7 @@ final class HeroGroundTest
         {
             final int type = (int) row[0];
             final int direction = (int) row[3];
-            final double max = direction > 0 ? row[6] : row[4];
+            final double max = row[direction > 0 ? 6 : 4];
             final TestStage stage = new TestStage(TestStage.SLOPES, row[1], row[2]);
             stage.step(1);
             final double start = stage.x();

@@ -76,7 +76,7 @@ public final class HitCheck
         final boolean runs;
         if (actor.getFlashSteps() == 0)
         {
-            runs = actor.isGotHit() && hit(actors, id, actor, pose);
+            runs = actor.getContacts().isGotHit() && hit(actors, id, actor, pose);
         }
         else if (!actor.isDead())
         {
@@ -103,12 +103,12 @@ public final class HitCheck
     private boolean hit(Actors actors, long id, Actor actor, int pose)
     {
         actors.sound(id, SOUND_HIT);
-        actor.hit(actor.getStrength());
+        actor.hit(actor.getContacts().getStrength());
         pushX = 0.0;
         pushY = 0.0;
         if (actor.isDead())
         {
-            actor.set(Actor.CHECKING, false);
+            actor.clear(Actor.CHECKING);
             actor.setFlashSteps(pose == FALLS ? FLASH_HIT : FLASH_DEATH);
         }
         else
@@ -116,7 +116,7 @@ public final class HitCheck
             if (pose >= 0)
             {
                 actor.getAnimation().start(JUMP, pose);
-                pushX = PUSH * actor.getWay();
+                pushX = PUSH * actor.getContacts().getWay();
             }
             actor.setFlashSteps(FLASH_HIT);
         }

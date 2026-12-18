@@ -18,7 +18,6 @@ package com.b3dgs.lionheart.actor;
 
 import com.b3dgs.lionengine.ecs.TraitType;
 import com.b3dgs.lionengine.ecs.World;
-import com.b3dgs.lionheart.core.Event;
 
 /**
  * The trait of an actor, an object of a stage other than the hero: its type, its behaviour, its record, its bits, its
@@ -82,7 +81,7 @@ public final class Actor
     /** The behaviour, {@code null} until created. */
     private ActorBehaviour behaviour;
     /** The record, {@code null} until created. */
-    private Placed record;
+    private Placed placed;
     /** The bits of the original. */
     private int bits;
     /** The animation. */
@@ -91,8 +90,6 @@ public final class Actor
     private double offsetX;
     /** Vertical offset of the frame of this step, meters, y upwards. */
     private double offsetY;
-    /** Top of its box at the start of the step, meters. */
-    private double standTop;
     /** Horizontal motion of this step, meters. */
     private double motionX;
     /** Vertical motion of this step, meters, y upwards. */
@@ -109,28 +106,8 @@ public final class Actor
     private boolean visible;
     /** {@code true} once erased: it disappears at the end of the step. */
     private boolean erased;
-    /** Player whose hero touched it at the last test, seen in this step, {@link Event#NONE} for none. */
-    private int contact = Event.NONE;
-    /** Player whose hero touches it in this step, seen in the next step. */
-    private int contactNext = Event.NONE;
-    /** {@code true} if the hero touching it hit it with his head. */
-    private boolean headBang;
-    /** {@code true} if the hero touching it hits it with his head, seen in the next step. */
-    private boolean headBangNext;
-    /** Player whose hero stands on it, {@link Event#NONE} for none. */
-    private int standing = Event.NONE;
-    /** {@code true} if a stroke hit it at the last test ({@code GOT_HIT}). */
-    private boolean gotHit;
-    /** {@code true} if a stroke hits it in this step, seen in the next step. */
-    private boolean gotHitNext;
-    /** Strength of the stroke seen. */
-    private int strength;
-    /** Strength of the stroke of this step. */
-    private int strengthNext;
-    /** Way of the push of the stroke seen: {@link #RIGHT} or {@link #LEFT}. */
-    private int way = RIGHT;
-    /** Way of the push of the stroke of this step. */
-    private int wayNext = RIGHT;
+    /** What touched it: the heroes and the strokes. */
+    private final ActorContacts contacts = new ActorContacts();
 
     /**
      * Create an actor in the reset state.
@@ -315,7 +292,7 @@ public final class Actor
      */
     public Placed getRecord()
     {
-        return record;
+        return placed;
     }
 
     /**
@@ -360,21 +337,23 @@ public final class Actor
     }
 
     /**
-     * Set or clear bits.
+     * Set bits.
      * 
      * @param mask The bits.
-     * @param set {@code true} to set them, {@code false} to clear them.
      */
-    public void set(int mask, boolean set)
+    public void set(int mask)
     {
-        if (set)
-        {
-            bits |= mask;
-        }
-        else
-        {
-            bits &= ~mask;
-        }
+        bits |= mask;
+    }
+
+    /**
+     * Clear bits.
+     * 
+     * @param mask The bits.
+     */
+    public void clear(int mask)
+    {
+        bits &= ~mask;
     }
 
     /**
@@ -538,83 +517,13 @@ public final class Actor
     }
 
     /**
-     * Get the player whose hero touched it at the last test ({@code COLLISION}).
+     * Get what touched it: the contact of a hero, a hero standing on it, the stroke of a sword.
      * 
-     * @return The index of the player, {@link Event#NONE} for none.
+     * @return The contacts.
      */
-    public int getContact()
+    public ActorContacts getContacts()
     {
-        return contact;
-    }
-
-    /**
-     * Tell if a hero touched it at the last test.
-     * 
-     * @return {@code true} on a contact.
-     */
-    public boolean isTouched()
-    {
-        return contact != Event.NONE;
-    }
-
-    /**
-     * Tell if the hero touching it hit it with his head ({@code geg_headBang}), valid with a contact.
-     * 
-     * @return {@code true} if he came from below.
-     */
-    public boolean isHeadBang()
-    {
-        return headBang;
-    }
-
-    /**
-     * Get the player whose hero stands on it.
-     * 
-     * @return The index of the player, {@link Event#NONE} for none.
-     */
-    public int getStanding()
-    {
-        return standing;
-    }
-
-    /**
-     * Tell if a hero stands on it.
-     * 
-     * @return {@code true} if one stands on it.
-     */
-    public boolean isStoodOn()
-    {
-        return standing != Event.NONE;
-    }
-
-    /**
-     * Tell if a stroke hit it at the last test ({@code GOT_HIT}).
-     * 
-     * @return {@code true} if it was hit.
-     */
-    public boolean isGotHit()
-    {
-        return gotHit;
-    }
-
-    /**
-     * Get the strength of the stroke that hit it ({@code currHitStrength}).
-     * 
-     * @return The strength, valid with {@link #isGotHit()}.
-     */
-    public int getStrength()
-    {
-        return strength;
-    }
-
-    /**
-     * Get the way of the push of the stroke that hit it.
-     * 
-     * @return {@link #RIGHT} or {@link #LEFT}, valid with {@link #isGotHit()}.
-     */
-    public int getWay()
-    {
-        return way;
+        return contacts;
     }
 
     /**
@@ -631,55 +540,8 @@ public final class Actor
         {
             return false;
         }
-        gotHitNext = true;
-        strengthNext = strength;
-        wayNext = way;
+        contacts.strike(strength, way);
         return true;
-    }
-
-    /**
-     * Record the contact of a hero in this step: the behaviour sees it in the next step.
-     * 
-     * @param player The index of the player.
-     * @param head {@code true} if the hero hits it with his head, from below.
-     */
-    void touch(int player, boolean head)
-    {
-        if (contactNext == Event.NONE)
-        {
-            contactNext = player;
-            headBangNext = head;
-        }
-    }
-
-    /**
-     * Keep the top of its box at the start of a step: a hero standing there stands on it while it sinks or moves.
-     * 
-     * @param top The top, meters.
-     */
-    void setStandTop(double top)
-    {
-        standTop = top;
-    }
-
-    /**
-     * Get the top of its box at the start of the step.
-     * 
-     * @return The top, meters.
-     */
-    double getStandTop()
-    {
-        return standTop;
-    }
-
-    /**
-     * Set the player whose hero stands on it.
-     * 
-     * @param player The index of the player, {@link Event#NONE} for none.
-     */
-    void setStanding(int player)
-    {
-        standing = player;
     }
 
     /**
@@ -687,14 +549,7 @@ public final class Actor
      */
     void latch()
     {
-        contact = contactNext;
-        headBang = headBangNext;
-        contactNext = Event.NONE;
-        headBangNext = false;
-        gotHit = gotHitNext;
-        strength = strengthNext;
-        way = wayNext;
-        gotHitNext = false;
+        contacts.latch();
         motionX = 0.0;
         motionY = 0.0;
     }
@@ -704,16 +559,16 @@ public final class Actor
      * 
      * @param kind The kind.
      * @param behaviour The behaviour.
-     * @param record The record.
+     * @param placed The record.
      * @param delay The initial delay.
      * @param sequence The order of creation.
      * @param front {@code true} to draw it among the objects in front.
      */
-    void prepare(ActorKind kind, ActorBehaviour behaviour, Placed record, int delay, long sequence, boolean front)
+    void prepare(ActorKind kind, ActorBehaviour behaviour, Placed placed, int delay, long sequence, boolean front)
     {
         this.kind = kind;
         this.behaviour = behaviour;
-        this.record = record;
+        this.placed = placed;
         this.delay = delay;
         this.sequence = sequence;
         this.front = front;
@@ -771,7 +626,7 @@ public final class Actor
         flashSteps = 0;
         kind = null;
         behaviour = null;
-        record = null;
+        placed = null;
         bits = 0;
         animation.setSheet(null);
         offsetX = 0.0;
@@ -784,25 +639,7 @@ public final class Actor
         chainNext = World.NO_OBJECT;
         visible = false;
         erased = false;
-        resetContacts();
-    }
-
-    /**
-     * Put the contacts and the strokes back in their reset state.
-     */
-    private void resetContacts()
-    {
-        contact = Event.NONE;
-        contactNext = Event.NONE;
-        headBang = false;
-        headBangNext = false;
-        standing = Event.NONE;
-        gotHit = false;
-        gotHitNext = false;
-        strength = 0;
-        strengthNext = 0;
-        way = RIGHT;
-        wayNext = RIGHT;
+        contacts.reset();
     }
 
     /**
