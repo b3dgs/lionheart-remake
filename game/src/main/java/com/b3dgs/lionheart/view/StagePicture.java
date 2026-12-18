@@ -519,12 +519,12 @@ public final class StagePicture implements AutoCloseable
         renderLight(commands, frameLine);
         final boolean waveStep = water != null && (!options.flicker() || water.isWaveStep());
         final int wavesLine = water == null ? height : water.getLine() + WAVE_TOP - top;
-        final int backgroundEnd = waveStep && options.flicker() ? Math.max(0, Math.min(height, wavesLine)) : height;
+        final int backgroundEnd = waveStep && options.flicker() ? Math.clamp(wavesLine, 0, height) : height;
         renderLayers(commands, backgroundEnd);
         renderGround(commands, backgroundEnd);
         if (waveStep && !options.flicker())
         {
-            renderHalfBackground(commands, Math.max(0, Math.min(height, wavesLine)));
+            renderHalfBackground(commands, Math.clamp(wavesLine, 0, height));
         }
         renderTiles(commands, left, top);
         hook.draw(commands, frame, LAYER_OBJECTS);
@@ -567,7 +567,7 @@ public final class StagePicture implements AutoCloseable
         textures.update(light.palette());
         final int x = source.x() + copper.getShiftX();
         commands.add(picture.texture(), 0, 0, picture.width(), picture.height())
-                .position(x, line)
+                .position((float) x, (float) line)
                 .layer(LAYER_LIGHT)
                 .raster(picture.indexMap(), light.palette());
     }
@@ -599,8 +599,8 @@ public final class StagePicture implements AutoCloseable
                 {
                     final int lines = last - first;
                     commands.add(plainTextures[i], 0, 0, 1, 1)
-                            .position(0, first)
-                            .scale(view.getWidth(), lines)
+                            .position(0, (float) first)
+                            .scale((float) view.getWidth(), (float) lines)
                             .layer(depth);
                 }
             }
@@ -782,7 +782,9 @@ public final class StagePicture implements AutoCloseable
         while (column < width)
         {
             final int length = Math.min(wrap - source, width - column);
-            commands.add(image.texture(), source, row, length, rows).position(column, line).layer(depth);
+            commands.add(image.texture(), source, row, length, rows)
+                    .position((float) column, (float) line)
+                    .layer(depth);
             if (image.indexMap() != 0)
             {
                 commands.raster(image.indexMap(), backgroundPalette);
@@ -825,7 +827,7 @@ public final class StagePicture implements AutoCloseable
                                  sheet.getCellY(tile),
                                  size,
                                  size)
-                            .position(x, y)
+                            .position((float) x, (float) y)
                             .layer(LAYER_TILES)
                             .raster(tiles.indexMap(), foregroundPalette);
                 }
@@ -847,7 +849,7 @@ public final class StagePicture implements AutoCloseable
         if (lines > 0)
         {
             commands.add(sky.texture(), 0, line, view.getWidth(), lines)
-                    .position(0, line)
+                    .position(0, (float) line)
                     .alpha(MEAN)
                     .layer(LAYER_BACKGROUND)
                     .raster(sky.indexMap(), skyPalette);
@@ -872,7 +874,7 @@ public final class StagePicture implements AutoCloseable
         for (int x = -Math.floorMod(left, WAVE_WIDTH); x < view.getWidth(); x += WAVE_WIDTH)
         {
             commands.add(waves.picture().texture(), 0, picture * WAVE_HEIGHT, WAVE_WIDTH, WAVE_HEIGHT)
-                    .position(x, line)
+                    .position((float) x, (float) line)
                     .alpha(alpha)
                     .layer(LAYER_WAVES)
                     .raster(waves.picture().indexMap(), waves.palette());

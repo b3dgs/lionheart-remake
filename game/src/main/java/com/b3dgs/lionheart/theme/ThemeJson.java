@@ -202,7 +202,9 @@ final class ThemeJson
         }
         catch (final IllegalArgumentException exception)
         {
-            throw refuse(value, exception.getMessage());
+            final DefinitionException refused = refuse(value, exception.getMessage());
+            refused.initCause(exception);
+            throw refused;
         }
     }
 
@@ -211,14 +213,14 @@ final class ThemeJson
      * 
      * @param object The object.
      * @param name The name of the member.
-     * @return The colours, {@code 0xRRGGBB}, {@code null} when the member is missing.
+     * @return The colours, {@code 0xRRGGBB}, empty when the member is missing.
      * @throws DefinitionException If the member is not a list of colours.
      */
     static int[] colors(JsonObject object, String name)
     {
         if (!object.has(name))
         {
-            return null;
+            return new int[0];
         }
         final JsonArray array = array(object, name);
         final int[] colors = new int[array.size()];

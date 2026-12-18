@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.gallery;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.Locale;
 
 import com.b3dgs.lionengine.audio.PcmBuffer;
 import com.b3dgs.lionengine.audio.WavDecoder;
@@ -78,7 +79,7 @@ final class AudioView implements View
             {
                 final PcmBuffer pcm = new WavDecoder().decode(input);
                 wave = wave(pcm);
-                info = String.format("%.2f s %d Hz", pcm.getDuration(), pcm.getFormat().sampleRate());
+                info = String.format(Locale.ROOT, "%.2f s %d Hz", pcm.getDuration(), pcm.getFormat().sampleRate());
             }
             catch (final IOException exception)
             {
@@ -108,7 +109,7 @@ final class AudioView implements View
         for (int i = 0; i < frames * channels; i++)
         {
             final int column = (int) ((long) (i / channels) * COLUMNS / frames);
-            columns[column] = Math.max(columns[column], Math.min(1.0, Math.abs((double) samples[i]) / Short.MAX_VALUE));
+            columns[column] = Math.clamp(Math.abs((double) samples[i]) / Short.MAX_VALUE, columns[column], 1.0);
         }
         return columns;
     }

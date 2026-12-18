@@ -293,8 +293,9 @@ final class LevelView implements View
             }
         }
         final double middle = count == 0 ? map.getHeight() / 2.0 : sum / count;
-        return Math.max(0, Math.min((double) pixelHeight - canvas.size().height(),
-                                    middle * map.getTileHeight() - canvas.size().height() * VIEW_BELOW));
+        return Math.clamp(middle * map.getTileHeight() - canvas.size().height() * VIEW_BELOW,
+                          0.0,
+                          Math.max(0.0, (double) pixelHeight - canvas.size().height()));
     }
 
     @Override

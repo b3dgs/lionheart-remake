@@ -206,8 +206,6 @@ public record StageFile(ResourceKey theme,
     public static StageFile read(JsonValue root)
     {
         final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
-        final ResourceKey theme = new ResourceKey(THEME_MEMBER.read(configuration));
-        final ResourceKey level = new ResourceKey(LEVEL_MEMBER.read(configuration));
         final List<StageDifficulty> difficulties = new ArrayList<>();
         final Set<String> names = new HashSet<>();
         for (final Configuration difficulty : DIFFICULTIES_MEMBER.read(configuration))
@@ -235,8 +233,13 @@ public record StageFile(ResourceKey theme,
         {
             rules = StageRules.DEFAULT;
         }
+        final StageFile stage = new StageFile(new ResourceKey(THEME_MEMBER.read(configuration)),
+                                              new ResourceKey(LEVEL_MEMBER.read(configuration)),
+                                              difficulties,
+                                              objects,
+                                              rules);
         configuration.checkAllRead();
-        return new StageFile(theme, level, difficulties, objects, rules);
+        return stage;
     }
 
     /**
@@ -249,23 +252,8 @@ public record StageFile(ResourceKey theme,
     {
         final String levels = LEVELS.read(configuration);
         final int variant = VARIANT.read(configuration);
-        final ResourceKey own;
-        final ResourceKey differences;
-        if (variant == 0)
-        {
-            own = new ResourceKey(OWN.read(configuration));
-            differences = null;
-        }
-        else if (variant == 1)
-        {
-            own = null;
-            differences = new ResourceKey(DIFFERENCES.read(configuration));
-        }
-        else
-        {
-            own = null;
-            differences = null;
-        }
+        final ResourceKey own = variant == 0 ? new ResourceKey(OWN.read(configuration)) : null;
+        final ResourceKey differences = variant == 1 ? new ResourceKey(DIFFERENCES.read(configuration)) : null;
         return new StageDifficulty(levels, own, differences);
     }
 

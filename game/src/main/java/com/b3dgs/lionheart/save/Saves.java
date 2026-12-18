@@ -51,7 +51,7 @@ public final class Saves implements LifecycleListener
     /** Folder of the progress files. */
     public static final String FOLDER = "saves";
     /** Form of a name of a story or a difficulty: lowercase, hyphenated. */
-    private static final Pattern NAME = Pattern.compile("[a-z0-9]++(-[a-z0-9]++)*+");
+    private static final Pattern NAME = Pattern.compile("[\\p{Lower}\\p{Digit}]++(-[\\p{Lower}\\p{Digit}]++)*+");
 
     /** The store of the files. */
     private final SaveStore store;

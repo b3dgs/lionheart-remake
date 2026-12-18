@@ -68,6 +68,9 @@ public record ThemeLayer(String name,
                          int frames,
                          int follow)
 {
+    /** Name of the member of the colours. */
+    private static final String MEMBER_COLORS = "colors";
+
     /** Playfield of the background. */
     public static final int BACKGROUND = 2;
     /** Member of the plain colour. */
@@ -122,7 +125,7 @@ public record ThemeLayer(String name,
                               ThemePlace.read(ThemeJson.member(object, "place")),
                               bands,
                               scroll,
-                              ThemeJson.colors(object, "colors"),
+                              object.has(MEMBER_COLORS) ? ThemeJson.colors(object, MEMBER_COLORS) : null,
                               ThemeJson.integer(object, "written", -1),
                               ThemeJson.integer(object, "frames", 0),
                               ThemeJson.integer(object, "follow", 0));

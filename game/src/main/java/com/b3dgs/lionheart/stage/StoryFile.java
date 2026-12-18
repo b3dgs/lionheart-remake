@@ -175,13 +175,11 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
     public static StoryFile read(JsonValue root)
     {
         final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
-        final String title = TITLE_MEMBER.read(configuration);
         final List<ResourceKey> difficulties = new ArrayList<>();
         for (final String difficulty : DIFFICULTIES_MEMBER.read(configuration))
         {
             difficulties.add(new ResourceKey(difficulty));
         }
-        final String start = START_MEMBER.read(configuration);
         final List<Configuration> stageConfigurations = STAGES_MEMBER.read(configuration);
         final Set<String> ids = new HashSet<>();
         for (final Configuration stage : stageConfigurations)
@@ -192,6 +190,7 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
                 throw stage.createError(ID.getName(), "Stage id used twice: " + id);
             }
         }
+        final String start = START_MEMBER.read(configuration);
         if (!ids.contains(start))
         {
             throw configuration.createError(START_MEMBER.getName(), NO_STAGE + start);
@@ -206,8 +205,9 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
             }
             stages.add(new StoryStage(ID.read(stage), new ResourceKey(FILE.read(stage)), links));
         }
+        final StoryFile story = new StoryFile(TITLE_MEMBER.read(configuration), difficulties, start, stages);
         configuration.checkAllRead();
-        return new StoryFile(title, difficulties, start, stages);
+        return story;
     }
 
     /**
@@ -221,19 +221,19 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
      */
     private static StoryLink readLink(Configuration link, Set<String> ids)
     {
-        final LinkKind kind = LinkKind.fromFileName(KIND.read(link));
         final String to = TO.isPresent(link) ? TO.read(link) : null;
         if (to != null && !ids.contains(to))
         {
             throw link.createError(TO.getName(), NO_STAGE + to);
         }
-        final Passage passage = Passage.fromFileName(PASSAGE.read(link));
         final boolean conditional = CONDITION.isPresent(link);
+        final LinkKind kind = LinkKind.fromFileName(KIND.read(link));
         if (conditional != (kind == LinkKind.CONDITION))
         {
             throw link.createError(conditional ? CONDITION.getName() : KIND.getName(),
                                    "A condition goes with the kind " + LinkKind.CONDITION.getFileName() + " only");
         }
+        final Passage passage = Passage.fromFileName(PASSAGE.read(link));
         return new StoryLink(kind, to, passage, conditional ? CONDITION.read(link) : null);
     }
 

@@ -77,7 +77,7 @@ public record ThemeWater(int line,
     {
         final JsonObject object = ThemeJson.object(water);
         final int[] surface = ThemeJson.colors(object, "surface");
-        if (surface == null || surface.length != SURFACE_COLORS)
+        if (surface.length != SURFACE_COLORS)
         {
             throw ThemeJson.refuse(object, "Three colours of the surface are expected");
         }

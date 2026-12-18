@@ -71,8 +71,6 @@ public record ThemePlace(String anchor, int offset, int lines, String end, boole
     public static ThemePlace read(JsonValue place)
     {
         final JsonObject object = ThemeJson.object(place);
-        final String anchor = anchor(object, "anchor");
-        final String end = object.has(MEMBER_END) ? anchor(object, MEMBER_END) : null;
         final String align = ThemeJson.optionalText(object, ALIGN);
         if (align != null && !ALIGN_BOTTOM.equals(align) && !TOP.equals(align))
         {
@@ -88,6 +86,8 @@ public record ThemePlace(String anchor, int offset, int lines, String end, boole
         {
             throw ThemeJson.refuse(object.get(MEMBER_LINES), "The lines must not be negative");
         }
+        final String anchor = anchor(object, "anchor");
+        final String end = object.has(MEMBER_END) ? anchor(object, MEMBER_END) : null;
         return new ThemePlace(anchor,
                               ThemeJson.integer(object, "offset", 0),
                               lines,

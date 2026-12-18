@@ -51,6 +51,9 @@ public record ThemeGround(String image,
                           int divisor,
                           int[] periods)
 {
+    /** Name of the member of the colours. */
+    private static final String MEMBER_COLORS = "colors";
+
     /** Member of the divisor. */
     private static final String MEMBER_DIVISOR = "divisor";
 
@@ -80,7 +83,7 @@ public record ThemeGround(String image,
             throw ThemeJson.refuse(object.get(MEMBER_DIVISOR), "The divisor must be positive");
         }
         return new ThemeGround(ThemeJson.text(object, "image"),
-                               ThemeJson.colors(object, "colors"),
+                               object.has(MEMBER_COLORS) ? ThemeJson.colors(object, MEMBER_COLORS) : null,
                                ThemeJson.integer(object, "written", -1),
                                ThemePlace.read(ThemeJson.member(object, "place")),
                                ThemeScroll.read(ThemeJson.member(object, "scroll")),

@@ -135,7 +135,7 @@ public final class ThemeColor
             final int digit = (rgb >> shift & BYTE) >> DIGIT_BITS;
             final int step = fade >> (SHORT - 1 - i) * DIGIT_BITS & DIGIT;
             final boolean minus = (fade >> FADE_SIGN - i & 1) != 0;
-            final int value = Math.max(0, Math.min(DIGIT, minus ? digit - step : digit + step));
+            final int value = Math.clamp(minus ? digit - step : digit + step, 0, DIGIT);
             faded = faded << BITS | value * NIBBLE;
         }
         return faded;
