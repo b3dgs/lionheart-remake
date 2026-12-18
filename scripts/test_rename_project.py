@@ -78,7 +78,7 @@ class RenameProjectTest(unittest.TestCase):
                       (self.root / "game/src/main/resources/strings/fr.json").read_text())
         workflow = self.root / ".github/workflows/build.yml"
         if workflow.is_file():
-            self.assertIn("--name StellarRush", workflow.read_text())
+            self.assertIn("--name StellarRush --jar desktop/target/stellar-rush.jar", workflow.read_text())
 
     def test_no_template_identifier_left(self):
         """No identifier of the template remains outside the allowed files."""

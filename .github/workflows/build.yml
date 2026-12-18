@@ -177,15 +177,16 @@ jobs:
       - uses: ./.github/actions/setup-build
         with:
           java: ${{ matrix.java }}
-      # Data checks: scripts that read the repository files only (the editor validate of check-assets runs in EditorTest).
+      # Tests and checks of the scripts and the documents: they read the repository files only.
       - if: matrix.java == 21 && runner.os == 'Linux'
-        name: Data checks
+        name: Script checks
         run: |
           python3 -I scripts/test_build_tier.py
           python3 -I scripts/test_dispatch_check.py
           python3 -I scripts/test_check_assets.py
+          python3 -I scripts/test_check_apk.py
+          python3 -I scripts/test_package_desktop.py
           python3 -I scripts/test_rename_project.py
-          python3 -I scripts/check-assets.py
           python3 -I scripts/build-tier.py --check
           python3 -I scripts/engine-pack.py --check --engine .engine
           python3 -I scripts/check-docs.py
@@ -196,6 +197,13 @@ jobs:
         name: Compile, checkstyle and headless tests
         shell: bash
         run: mvn -B -ntp verify
+      # Data checks, once the launchers of the editor and the converters are built: every data file validated by the
+      # editor, every asset with its provenance, every converted file equal to what its converter writes.
+      - if: matrix.java == 21 && runner.os == 'Linux'
+        name: Data checks
+        run: |
+          python3 -I scripts/check-assets.py --require-editor
+          java -jar convert/target/lionheart-remake-convert.jar all --check
   android:
     # Short: compilation and checkstyle without emulator. Long: lint and the emulator check too.
     needs: [plan, engine]
@@ -254,16 +262,15 @@ jobs:
       - shell: bash
         run: |
           mvn -B -ntp -DskipTests verify
-          mkdir input
-          cp desktop/target/lionheart-remake.jar input/
-          jpackage --type app-image --input input --main-jar lionheart-remake.jar --name LionheartRemake --dest dist
           python=python3
           if [ "$RUNNER_OS" = Windows ]; then python=python; fi
-          "$python" -m zipfile -c "LionheartRemake-${RUNNER_OS}.zip" dist/LionheartRemake
+          # The application image with its own Java runtime, name, icon and version (scripts/package-desktop.py).
+          "$python" -I scripts/package-desktop.py --name LionheartRemake --jar desktop/target/lionheart-remake.jar --dest dist
+          "$python" -I scripts/check-apk.py desktop/target/lionheart-remake.jar
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: LionheartRemake-${{ runner.os }}
-          path: LionheartRemake-${{ runner.os }}.zip
+          path: LionheartRemake-${{ runner.os }}.*
           if-no-files-found: error
   package-android:
     # Long only: the debug APK (for testing) and the unsigned release bundle.
@@ -286,6 +293,8 @@ jobs:
       - run: >-
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
       - run: ./android/gradlew -p android -PengineDir="$PWD/.engine" assembleDebug bundleRelease
+      # No file of original/ in the packages, nor a development file of the data.
+      - run: python3 -I scripts/check-apk.py android/build/outputs/apk/debug/*.apk android/build/outputs/bundle/release/*.aab
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: LionheartRemake-Android

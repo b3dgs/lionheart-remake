@@ -1,6 +1,6 @@
 """Check the game assets: provenance, names, sizes, and the data files through the editor.
 
-Usage (from the repository root): python3 -I scripts/check-assets.py
+Usage (from the repository root): python3 -I scripts/check-assets.py [--require-editor]
 
 Every file under an asset folder (ASSET_FOLDERS) has an entry in the provenance.json of its folder, its name is
 lowercase and hyphenated, its type is listed in LIMITS and its size within the limit of its type; every entry names
@@ -10,7 +10,8 @@ a file of the folder. A provenance.json is strict JSON:
         "tools": ["<tool>", ...], "url": "<required for third-party>", "comment": "<optional>"}}}
 "tools" lists the tools and models that made the file, at least one for a generated file.
 The data files (*.json) are then checked by the "validate" command of the editor of the game, skipped with a line
-when editor/target/*-editor.jar is not built (mvn -q -DskipTests package). Exit code 0 when everything passes.
+when editor/target/*-editor.jar is not built (mvn -q -DskipTests package); with --require-editor (the build of the
+pull request does) a missing jar is a problem. Exit code 0 when everything passes.
 """
 from pathlib import Path
 import json
@@ -19,7 +20,8 @@ import shutil
 import subprocess
 import sys
 
-ASSET_FOLDERS = ("game/src/main/resources", "desktop/src/main/resources", "android/src/main/assets")
+ASSET_FOLDERS = ("game/src/main/resources", "desktop/src/main/resources", "desktop/src/main/package",
+                 "android/src/main/assets")
 PROVENANCE = "provenance.json"
 FORMAT = "game.provenance"
 KIB = 1024
@@ -29,6 +31,7 @@ LIMITS = {
     ".json": 256 * KIB,
     ".png": 2 * MIB,
     ".gif": 2 * MIB,
+    ".ico": 256 * KIB,
     ".fnt": 256 * KIB,
     ".wav": 8 * MIB,
     ".ogg": 8 * MIB,
@@ -126,13 +129,18 @@ def check_folder(folder):
     return count, problems
 
 
-def validate_data(root, folders):
-    """Run the validate command of the editor on the data files; return its problems."""
+def validate_data(root, folders, required=False):
+    """Run the validate command of the editor on the data files; return its problems.
+
+    A missing editor jar, or a missing java, skips the check, or is a problem when it is required."""
     jars = [jar for jar in sorted((root / "editor" / "target").glob("*-editor.jar"))
             if not jar.name.startswith("original-")]
     java = shutil.which("java")
     if not jars or java is None:
-        print("SKIP data files: the editor jar is not built (mvn -q -DskipTests package) or java is missing")
+        message = "the editor jar is not built (mvn -q -DskipTests package) or java is missing"
+        if required:
+            return [f"data files: {message}"]
+        print(f"SKIP data files: {message}")
         return []
     result = subprocess.run([java, "-jar", str(jars[0]), "validate", *map(str, folders)],
                             capture_output=True, text=True, encoding="utf-8", check=False)
@@ -143,7 +151,7 @@ def validate_data(root, folders):
     return []
 
 
-def main(root):
+def main(root, required=False):
     root = Path(root)
     folders = [root / folder for folder in ASSET_FOLDERS if (root / folder).is_dir()]
     count = 0
@@ -152,7 +160,7 @@ def main(root):
         found, issues = check_folder(folder)
         count += found
         problems += issues
-    problems += validate_data(root, folders)
+    problems += validate_data(root, folders, required)
     for problem in problems:
         print(problem)
     print(f"{'FAILED' if problems else 'OK'}: {count} asset file(s), {len(problems)} problem(s)")
@@ -160,4 +168,4 @@ def main(root):
 
 
 if __name__ == "__main__":
-    sys.exit(main("."))
+    sys.exit(main(".", "--require-editor" in sys.argv[1:]))
