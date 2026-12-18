@@ -553,15 +553,16 @@ final class LevelConverterTest
     }
 
     /**
-     * Test that the table of docs/levels.md is the one of the converter.
-     * 
+     * Test that the table of docs/levels.md is the one of the converter. The document is compared with its lines ended
+     * by {@code \n}: a checkout on Windows ends them by {@code \r\n}.
+     *
      * @throws IOException If a file cannot be read.
      */
     @Test
     void testReplacements() throws IOException
     {
-        final String text = Files.readString(Path.of("..", "docs", "levels.md"),
-                                           java.nio.charset.StandardCharsets.UTF_8);
+        final String text = Files.readString(Path.of("..", "docs", "levels.md"), java.nio.charset.StandardCharsets.UTF_8)
+                                 .replace("\r\n", "\n");
 
         assertEquals(text.substring(text.indexOf(Replacements.MARKER) + Replacements.MARKER.length()).strip(),
                      Replacements.report(ORIGINAL).strip());
