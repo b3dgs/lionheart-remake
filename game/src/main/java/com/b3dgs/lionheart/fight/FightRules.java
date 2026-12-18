@@ -1,0 +1,745 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.fight;
+
+import com.b3dgs.lionengine.ecs.World;
+import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.core.Marks;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.core.Simulation;
+import com.b3dgs.lionheart.core.Stock;
+import com.b3dgs.lionheart.hero.Hero;
+import com.b3dgs.lionheart.hero.HeroFight;
+import com.b3dgs.lionheart.input.Actions;
+
+/**
+ * The rules of the fight (docs/reference/specs/hero-fight.md, "Each frame" and "Events"), called by the moves of the
+ * hero: the stroke counter before his moves, then the damage of the ground, the contacts with the enemies, the test
+ * of the zone of the last step and the advance of the stroke after them.
+ */
+final class FightRules implements HeroFight
+{
+    /** Counter of the guard: the index of a ground stroke is the counter minus it ("On the ground"). */
+    static final int GUARD = 6;
+    /** Counter after a stroke ("Advance of a stroke", point 1). */
+    static final int OVER = -10000;
+    /** Lowest ground type of a 60 degree slope ("On the ground"). */
+    static final int STEEP = 6;
+    /** Picture raising or lowering the sword ("Pictures of each index"). */
+    static final int PICTURE_LOWER = 53;
+    /** Picture on guard. */
+    static final int PICTURE_GUARD = 54;
+    /** Picture kneeling, raising or lowering the sword. */
+    static final int PICTURE_KNEEL_LOWER = 51;
+    /** Picture kneeling on guard. */
+    static final int PICTURE_KNEEL_GUARD = 52;
+    /** Index of a stroke with its sound ("Advance of a stroke", point 3). */
+    static final int SOUND_INDEX = 6;
+    /** Effect of a stroke. */
+    static final int SOUND_STROKE = 6;
+    /** Effect of a hit received ("What a hit does", point 3). */
+    static final int SOUND_HURT = 1;
+    /** Effect of the death ("Death"). */
+    static final int SOUND_DEATH = 13;
+    /** Steps of invincibility after a hit ("Damage and death": 135). */
+    static final int PUSHED = 135;
+    /** Hearts lost per hit, whatever the source ("Damage and death": 1). */
+    static final int HEARTS_PER_HIT = 1;
+    /** Rise of a hero thrown back by an enemy, m/s ("Sources of damage": 6). */
+    static final double THROW_UP = Scale.toSpeed(6.0);
+    /** Speed away from the enemy, m/s (2). */
+    static final double THROW_AWAY = Scale.toSpeed(2.0);
+    /** Speed away from the enemy while hanging, m/s (2.5). */
+    static final double THROW_HANGING = Scale.toSpeed(2.5);
+    /** Rise of the feet when thrown back, m ({@code heroY} - 1). */
+    static final double THROW_LIFT = Scale.toMeters(1.0);
+    /** Left of the body for the contacts, from his middle, m ({@code heroX} + 12, the middle at + 16). */
+    static final double BODY_LEFT = Scale.toMeters(-4.0);
+    /** Right of the body, from his middle, m ({@code heroX} + 19). */
+    static final double BODY_RIGHT = Scale.toMeters(3.0);
+    /** Height of the body standing, m (56). */
+    static final double BODY_STAND = Scale.toMeters(56.0);
+    /** Height of the body kneeling, m (32). */
+    static final double BODY_KNEEL = Scale.toMeters(32.0);
+    /** Feet under the hands of a hanging hero, m ("Hit zones": 52). */
+    static final double HANG_FEET = Scale.toMeters(52.0);
+
+    /** The play. */
+    private final Simulation simulation;
+    /** The tables of the strokes. */
+    private final Strokes strokes;
+    /** The fight of each player. */
+    private final Fighter[] fighters;
+    /** The actors, {@code null} for none. */
+    private final Actors actors;
+    /** Factor of the strength of the difficulty. */
+    private double factor = 1.0;
+
+    /**
+     * Create the rules.
+     * 
+     * @param simulation The play.
+     * @param strokes The tables of the strokes.
+     * @param fighters The fight of each player.
+     * @param actors The actors, {@code null} for none.
+     */
+    FightRules(Simulation simulation, Strokes strokes, Fighter[] fighters, Actors actors)
+    {
+        super();
+
+        this.simulation = simulation;
+        this.strokes = strokes;
+        this.fighters = fighters;
+        this.actors = actors;
+    }
+
+    /**
+     * Set the factor of the strength of the strokes.
+     * 
+     * @param factor The factor of the difficulty, 1 for the original rule, 0.5 in Lionhard.
+     */
+    void setFactor(double factor)
+    {
+        this.factor = factor;
+    }
+
+    /**
+     * Start the death of a hero (hero-fight.md, "Death", {@code HeroDead}): a life lost, the sound 13 unless he is
+     * eaten or drowns. Nothing if he dies already.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     */
+    void kill(Hero hero, Transformable transformable)
+    {
+        if (hero.die(transformable))
+        {
+            final Stock stock = fighters[hero.getPlayer()].stock;
+            stock.setLives(stock.getLives() - 1);
+            if (!hero.isEaten())
+            {
+                simulation.getEvents().sound(SOUND_DEATH, transformable.getX(), transformable.getY());
+            }
+        }
+    }
+
+    @Override
+    public boolean count(Hero hero)
+    {
+        final Fighter fighter = fighters[hero.getPlayer()];
+        fighter.fire = !hero.isStickReleased() && simulation.getInput(hero.getPlayer()).isDown(Actions.ATTACK);
+        boolean counts = true;
+        if (fighter.fire && !hero.isClimbing())
+        {
+            fighter.counter++;
+        }
+        else
+        {
+            fighter.disabled = false;
+            if (fighter.type != 0)
+            {
+                fighter.counter++;
+            }
+            else
+            {
+                counts = false;
+                lower(fighter);
+            }
+        }
+        return counts && (fighter.flags & Fighter.FLAG_MOVE) == 0 && !hero.isInAir();
+    }
+
+    /**
+     * No fire and no stroke ("Stroke counter", point 2): the counter goes down to 0, then the flags are cleared.
+     * 
+     * @param fighter His fight.
+     */
+    private static void lower(Fighter fighter)
+    {
+        if (fighter.counter > 0)
+        {
+            fighter.counter--;
+        }
+        else
+        {
+            fighter.counter = 0;
+            fighter.flags = 0;
+        }
+    }
+
+    @Override
+    public void strike(Hero hero, Transformable transformable)
+    {
+        final Fighter fighter = fighters[hero.getPlayer()];
+        final long id = simulation.getHero(hero.getPlayer());
+        fighter.trail = false;
+        if (hero.hasLanded())
+        {
+            if (fighter.counter != 0)
+            {
+                fighter.counter = OVER;
+            }
+            fighter.type = 0;
+        }
+        ground(hero, transformable, id);
+        if (!hero.isDying())
+        {
+            contacts(hero, transformable, fighter, id);
+            test(hero, fighter, id);
+            routine(hero, transformable, fighter);
+        }
+    }
+
+    /**
+     * The damaging and deadly ground found under him in this step ("Sources of damage", "Death"): the throw is done by
+     * his moves; deadly ground kills whatever the invincibility.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param id His object.
+     */
+    private void ground(Hero hero, Transformable transformable, long id)
+    {
+        final int hazard = hero.getHazard();
+        if ((hazard & Marks.DEADLY) != 0)
+        {
+            kill(hero, transformable);
+        }
+        else if ((hazard & Marks.DAMAGING) != 0)
+        {
+            hurt(hero, transformable, id, World.NO_OBJECT);
+        }
+    }
+
+    /**
+     * A hit received ("What a hit does", {@code HeroDamaged}): a heart less, the climb stopped, then the death at 0 or
+     * the sound 1 and the invincibility. Nothing while invincible or dying.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param id His object.
+     * @param source The object that hurts, {@link World#NO_OBJECT} for the ground.
+     */
+    private void hurt(Hero hero, Transformable transformable, long id, long source)
+    {
+        if (hero.getPushed() != 0 || hero.isDying())
+        {
+            return;
+        }
+        final Stock stock = fighters[hero.getPlayer()].stock;
+        stock.setHitPoints(Math.max(0, stock.getHitPoints() - HEARTS_PER_HIT));
+        hero.stopClimb();
+        simulation.getEvents().hit(source, id, HEARTS_PER_HIT);
+        if (stock.getHitPoints() == 0)
+        {
+            kill(hero, transformable);
+        }
+        else
+        {
+            simulation.getEvents().sound(SOUND_HURT, transformable.getX(), transformable.getY());
+            hero.setPushed(PUSHED);
+        }
+    }
+
+    /**
+     * The contacts with the enemies ("Sources of damage"): the first enemy of the list that hurts and touches his body
+     * throws him back and takes a heart; the zone of his stroke is then deleted.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param fighter His fight.
+     * @param id His object.
+     */
+    private void contacts(Hero hero, Transformable transformable, Fighter fighter, long id)
+    {
+        if (actors != null && hero.getPushed() == 0)
+        {
+            touch(hero, transformable, fighter, id);
+        }
+    }
+
+    /**
+     * Find the first enemy that hurts and touches his body.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param fighter His fight.
+     * @param id His object.
+     */
+    private void touch(Hero hero, Transformable transformable, Fighter fighter, long id)
+    {
+        final double middle = transformable.getX();
+        double feet = transformable.getY() - transformable.getHeight() / 2.0;
+        if (hero.isHanging())
+        {
+            feet -= HANG_FEET;
+        }
+        final double top = feet + (hero.isKneeling() ? BODY_KNEEL : BODY_STAND);
+        final World world = simulation.getWorld();
+        for (int i = 0; i < actors.getCount(); i++)
+        {
+            final long enemy = actors.getOrdered(i);
+            if (world.isAlive(enemy) && isDamaging(actors.get(enemy))
+                && meets(middle + BODY_LEFT, middle + BODY_RIGHT, feet, top, enemy))
+            {
+                throwBack(hero, transformable, middle > actors.getCenterX(enemy));
+                hurt(hero, transformable, id, enemy);
+                fighter.pending = false;
+                return;
+            }
+        }
+    }
+
+    /**
+     * Tell whether the contact of an actor hurts: shown, tested, damaging, not blocking.
+     * 
+     * @param actor The actor.
+     * @return {@code true} if it hurts.
+     */
+    private static boolean isDamaging(Actor actor)
+    {
+        return actor.isShown()
+               && actor.has(Actor.CHECKING)
+               && actor.has(Actor.DAMAGING)
+               && !actor.has(Actor.BLOCKING);
+    }
+
+    /**
+     * Throw him back from an enemy ("Sources of damage"): up and away, on a rope away only, climbing up not at all.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param right {@code true} to the right.
+     */
+    private static void throwBack(Hero hero, Transformable transformable, boolean right)
+    {
+        final double way = right ? 1.0 : -1.0;
+        if (hero.isHanging())
+        {
+            if (!hero.isClimbing())
+            {
+                hero.setSpeed(THROW_HANGING * way, hero.getSpeedY());
+            }
+        }
+        else
+        {
+            hero.stopClimb();
+            hero.throwBack(transformable, THROW_AWAY * way, THROW_UP, THROW_LIFT);
+        }
+    }
+
+    /**
+     * The test of the zone of the last step ("A stroke hits"): every enemy that can be hit and meets it is struck, the
+     * downward stroke bounces; the zone is then deleted.
+     * 
+     * @param hero The hero.
+     * @param fighter His fight.
+     * @param id His object.
+     */
+    private void test(Hero hero, Fighter fighter, long id)
+    {
+        if (fighter.pending && actors != null)
+        {
+            final int way = hero.isRight() == (fighter.type != Strokes.SPIN) ? Actor.RIGHT : Actor.LEFT;
+            final World world = simulation.getWorld();
+            for (int i = 0; i < actors.getCount(); i++)
+            {
+                final long enemy = actors.getOrdered(i);
+                if (world.isAlive(enemy)
+                    && actors.get(enemy).isShown()
+                    && meets(fighter.zoneLeft, fighter.zoneRight, fighter.zoneBottom, fighter.zoneTop, enemy)
+                    && actors.get(enemy).strike(fighter.strength, way))
+                {
+                    simulation.getEvents().hit(id, enemy, fighter.strength);
+                    bounce(hero, fighter);
+                }
+            }
+        }
+        fighter.pending = false;
+    }
+
+    /**
+     * The downward stroke bounces when it hits ("The downward stroke bounces"): the counter at 0, no stroke in the air
+     * until fire is released, a fall turned into a rise as fast. The other strokes do not bounce.
+     * 
+     * @param hero The hero.
+     * @param fighter His fight.
+     */
+    private static void bounce(Hero hero, Fighter fighter)
+    {
+        if (fighter.type == Strokes.DOWNWARD)
+        {
+            fighter.counter = 0;
+            fighter.disabled = true;
+            if (hero.getSpeedY() < 0.0)
+            {
+                hero.setSpeed(hero.getSpeedX(), -hero.getSpeedY());
+            }
+        }
+    }
+
+    /**
+     * Tell whether a box meets the one of an actor (28391-28399): {@code x2 >= ex1}, {@code x1 <= ex2},
+     * {@code y2 > ey1}, {@code y1 < ey2}, y downwards.
+     * 
+     * @param left The left of the box, m.
+     * @param right The right, m.
+     * @param bottom The bottom, m, y upwards.
+     * @param top The top, m.
+     * @param enemy The actor.
+     * @return {@code true} if they meet.
+     */
+    private boolean meets(double left, double right, double bottom, double top, long enemy)
+    {
+        return right >= actors.getLeft(enemy)
+               && left <= actors.getRight(enemy)
+               && bottom < actors.getTop(enemy)
+               && top > actors.getBottom(enemy);
+    }
+
+    /**
+     * Run the stroke routine of his state ("Which stroke routine runs"). The mount and the dragon are not in the moves
+     * of the hero yet.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param fighter His fight.
+     */
+    private void routine(Hero hero, Transformable transformable, Fighter fighter)
+    {
+        final int counter = fighter.counter;
+        if (hero.isKneeling())
+        {
+            if (counter != 0)
+            {
+                kneeling(hero, transformable, fighter);
+            }
+        }
+        else if (hero.isHanging())
+        {
+            hanging(hero, transformable, fighter);
+        }
+        else if (hero.isInAir())
+        {
+            if (counter > 0)
+            {
+                air(hero, transformable, fighter);
+            }
+        }
+        else if (counter != 0 && !hero.isClimbing())
+        {
+            ground(hero, transformable, fighter);
+        }
+    }
+
+    /**
+     * Hanging ("Which stroke routine runs"): no stroke while climbing or moving along a rope; a stroke 8 at a ledge or
+     * wobbling, else 9; after a stroke with fire held he may move.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param fighter His fight.
+     */
+    private void hanging(Hero hero, Transformable transformable, Fighter fighter)
+    {
+        if (hero.isClimbing() || !hero.isAtLedge() && Double.compare(hero.getSpeedX(), 0.0) != 0)
+        {
+            return;
+        }
+        if (fighter.counter > 0)
+        {
+            final int number = hero.isAtLedge() || hero.isWobbling() ? Strokes.EDGE : Strokes.ROPE;
+            advance(hero, transformable, fighter, number, fighter.counter);
+        }
+        else if (fighter.counter < 0)
+        {
+            fighter.flags |= Fighter.FLAG_MOVE;
+        }
+    }
+
+    /**
+     * In the air ("In the air"): the downward stroke falling with down and fire, else the jump stroke.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param fighter His fight.
+     */
+    private void air(Hero hero, Transformable transformable, Fighter fighter)
+    {
+        if (hero.isHoldingDown() && hero.getSpeedY() < 0.0)
+        {
+            if (fighter.fire && fighter.disabled)
+            {
+                fighter.counter = 0;
+            }
+            else if (fighter.fire)
+            {
+                fighter.counter = Math.min(fighter.counter, GUARD);
+                advance(hero, transformable, fighter, Strokes.DOWNWARD, fighter.counter);
+                fighter.flags = 0;
+            }
+        }
+        else if (fighter.disabled)
+        {
+            fighter.counter = 0;
+        }
+        else if (fighter.type == Strokes.JUMP || fighter.fire)
+        {
+            advance(hero, transformable, fighter, Strokes.JUMP, fighter.counter);
+            fighter.flags = 0;
+        }
+    }
+
+    /**
+     * On the ground ("On the ground"): the stroke of a 60 degree slope, else the sword raised, the guard, the choice
+     * of the stroke by the stick and its advance.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param fighter His fight.
+     */
+    private void ground(Hero hero, Transformable transformable, Fighter fighter)
+    {
+        final int counter = fighter.counter;
+        if (hero.getGround() >= STEEP)
+        {
+            if (counter > 0)
+            {
+                advance(hero, transformable, fighter, Strokes.SLIDE, counter);
+            }
+            else
+            {
+                fighter.flags |= Fighter.FLAG_MOVE;
+            }
+        }
+        else
+        {
+            fighter.flags &= ~Fighter.FLAG_MOVE;
+            if (counter < 0 || fighter.type == Strokes.SLIDE)
+            {
+                fighter.counter = GUARD;
+                fighter.type = 0;
+            }
+            else if (counter <= GUARD)
+            {
+                raise(hero, fighter);
+            }
+            else
+            {
+                guard(hero, transformable, fighter);
+            }
+        }
+    }
+
+    /**
+     * The sword raised or lowered on the ground ("On the ground", point 3): with fire and a side the stroke starts in
+     * the next step.
+     * 
+     * @param hero The hero.
+     * @param fighter His fight.
+     */
+    private static void raise(Hero hero, Fighter fighter)
+    {
+        hero.setPicture(PICTURE_LOWER);
+        if ((hero.isHoldingLeft() || hero.isHoldingRight()) && fighter.fire)
+        {
+            fighter.counter = GUARD + 1;
+        }
+        else
+        {
+            fighter.type = 0;
+        }
+    }
+
+    /**
+     * On guard ("On the ground", points 4 to 7): down to kneel, else the choice of a stroke and its advance.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param fighter His fight.
+     */
+    private void guard(Hero hero, Transformable transformable, Fighter fighter)
+    {
+        hero.setPicture(PICTURE_GUARD);
+        if (fighter.type == 0 && hero.isHoldingDown())
+        {
+            hero.setKneeling(true);
+            hero.setPicture(PICTURE_KNEEL_GUARD);
+        }
+        else
+        {
+            final boolean side = hero.isHoldingLeft() || hero.isHoldingRight();
+            if (fighter.type == 0)
+            {
+                choose(hero, fighter, side);
+            }
+            if (!side && !hero.isHoldingUp() && !hero.isHoldingDown())
+            {
+                fighter.flags &= ~Fighter.FLAG_DIRECTION;
+            }
+            if (fighter.type == 0 || advance(hero, transformable, fighter, fighter.type, fighter.counter - GUARD))
+            {
+                fighter.counter = GUARD;
+                fighter.type = 0;
+            }
+        }
+    }
+
+    /**
+     * Choose a stroke on guard: up first, then the side he looks to (forward) or the other one (spin), once per press.
+     * 
+     * @param hero The hero.
+     * @param fighter His fight.
+     * @param side {@code true} if left or right is held.
+     */
+    private static void choose(Hero hero, Fighter fighter, boolean side)
+    {
+        if ((fighter.flags & Fighter.FLAG_DIRECTION) != 0)
+        {
+            return;
+        }
+        if (hero.isHoldingUp())
+        {
+            fighter.type = Strokes.UP;
+        }
+        else if (side)
+        {
+            fighter.type = hero.isHoldingRight() == hero.isRight() ? Strokes.FORWARD : Strokes.SPIN;
+        }
+        if (fighter.type != 0)
+        {
+            fighter.flags |= Fighter.FLAG_DIRECTION;
+        }
+    }
+
+    /**
+     * Kneeling ("Kneeling"): the sword raised, the guard, up to stand, left or right for the leg sweep.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param fighter His fight.
+     */
+    private void kneeling(Hero hero, Transformable transformable, Fighter fighter)
+    {
+        final int counter = fighter.counter;
+        fighter.flags &= ~Fighter.FLAG_MOVE;
+        if (counter < 0)
+        {
+            fighter.counter = GUARD;
+            fighter.type = 0;
+        }
+        else if (counter <= GUARD)
+        {
+            hero.setPicture(PICTURE_KNEEL_LOWER);
+            fighter.type = 0;
+        }
+        else if (fighter.type == 0 && hero.isHoldingUp())
+        {
+            hero.setPicture(PICTURE_GUARD);
+            hero.setKneeling(false);
+        }
+        else
+        {
+            hero.setPicture(PICTURE_KNEEL_GUARD);
+            sweep(hero, transformable, fighter);
+        }
+    }
+
+    /**
+     * Kneeling on guard ("Kneeling", points 4 to 6): left or right turns him and starts the leg sweep, once per press.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param fighter His fight.
+     */
+    private void sweep(Hero hero, Transformable transformable, Fighter fighter)
+    {
+        final boolean side = hero.isHoldingLeft() || hero.isHoldingRight();
+        if (fighter.type == 0 && (fighter.flags & Fighter.FLAG_DIRECTION) == 0 && side)
+        {
+            hero.setRight(!hero.isHoldingLeft());
+            fighter.type = Strokes.SWEEP;
+            fighter.flags |= Fighter.FLAG_DIRECTION;
+        }
+        if (!side)
+        {
+            fighter.flags &= ~Fighter.FLAG_DIRECTION;
+        }
+        if (fighter.type != 0)
+        {
+            advance(hero, transformable, fighter, Strokes.SWEEP, fighter.counter - GUARD);
+        }
+        else
+        {
+            fighter.counter = GUARD;
+        }
+    }
+
+    /**
+     * Advance a stroke ("Advance of a stroke", {@code DoFighting}): over at its length, the spin turning him round;
+     * else its zone stored at his place of this step for the test of the next one, the sound at the index 6, its
+     * picture and trail.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param fighter His fight.
+     * @param number The number of the stroke.
+     * @param counter The index, of which the signed low byte counts.
+     * @return {@code true} if the stroke is over.
+     */
+    boolean advance(Hero hero, Transformable transformable, Fighter fighter, int number, int counter)
+    {
+        final int index = (byte) counter;
+        if (index >= strokes.get(number).length())
+        {
+            if (number == Strokes.SPIN)
+            {
+                hero.setRight(!hero.isRight());
+            }
+            fighter.type = 0;
+            fighter.counter = OVER;
+            return true;
+        }
+        fighter.type = number;
+        if (strokes.hits(number, index))
+        {
+            fighter.strength = strokes.getStrength(number, fighter.getSword(), factor);
+            final boolean right = hero.isRight() || number >= Strokes.MOUNT;
+            final double middle = transformable.getX();
+            final double feet = transformable.getY() - transformable.getHeight() / 2.0;
+            fighter.zoneLeft = middle + Strokes.getZoneX(number, right, false);
+            fighter.zoneRight = middle + Strokes.getZoneX(number, right, true);
+            fighter.zoneTop = feet + Strokes.getZoneY(number, false);
+            fighter.zoneBottom = feet + Strokes.getZoneY(number, true);
+            fighter.pending = true;
+        }
+        if (index == SOUND_INDEX && number != Strokes.DOWNWARD)
+        {
+            simulation.getEvents().sound(SOUND_STROKE, transformable.getX(), transformable.getY());
+        }
+        final int picture = strokes.getPicture(number, index);
+        if (picture != Strokes.NO_PICTURE)
+        {
+            hero.setPicture(picture);
+            fighter.trail = strokes.hasTrail(number, index);
+            fighter.trailPicture = picture;
+        }
+        return false;
+    }
+}

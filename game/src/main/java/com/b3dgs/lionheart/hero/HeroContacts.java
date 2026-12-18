@@ -80,6 +80,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
 
     /** Tables of the moves. */
     private final Moves moves;
+    /** The system before the collision, which holds the fight. */
+    private final HeroSystem control;
     /** The pictures. */
     private final HeroPoses poses;
     /** Heroes. */
@@ -123,6 +125,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
 
         this.moves = moves;
         this.heroes = heroes;
+        this.control = control;
         poses = new HeroPoses(moves, simulation.getRandom());
         transformables = simulation.getTransformables();
         movables = simulation.getMovables();
@@ -212,11 +215,16 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
      */
     private void step(Hero hero, Transformable transformable)
     {
+        if (hero.hurt.eaten > 0 || hero.hurt.dead > 0)
+        {
+            HeroPoses.show(hero);
+            return;
+        }
         if (hero.step.letGo)
         {
             letGo(hero, transformable);
         }
-        else if (hero.hurt.eaten == 0)
+        else
         {
             if (hero.step.ceiling && hero.speedY > 0.0)
             {
@@ -233,6 +241,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
             }
             poses.update(hero, transformable);
         }
+        control.getFight().strike(hero, transformable);
         HeroPoses.show(hero);
     }
 
@@ -478,6 +487,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         hero.assist.coyote = 0;
         if (hero.air)
         {
+            hero.step.landing = true;
             hero.picture = HeroSystem.PICTURE_LAND;
             hero.landed = moves.pictures.landing;
             hero.counters.animCount = 0.0;

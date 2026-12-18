@@ -31,9 +31,9 @@ import com.b3dgs.lionheart.core.Event;
  * can only be walked on: the touch from the side is harmless and the sword does nothing. Now and then it snaps.
  * 
  * <p>
- * A hero eaten is known to the play through {@link #getEaten(Actors, int)}: the hero counts the steps he is swallowed
- * and dies at the end (hero-fight.md), the view draws him behind the foreground; the stage releases him at a restart
- * ({@link #release(Actors, int)}).
+ * A hero eaten is posted ({@code Events.eaten}) and known to the play through {@link #getEaten(Actors, int)}: the
+ * hero counts the steps he is swallowed and dies at the end (hero-fight.md), the view draws him behind the
+ * foreground; the stage releases him at a restart ({@link #release(Actors, int)}).
  */
 public final class Eater implements ActorBehaviour
 {
@@ -100,6 +100,7 @@ public final class Eater implements ActorBehaviour
         if (player != Event.NONE && meals.get(player) == NO_PLANT)
         {
             actors.soundAlways(id, SOUND_BITE);
+            actors.getSimulation().getEvents().eaten(player, id);
             meals.set(player, id);
             eating = player;
             animation.start(Chunks.MOVE);

@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 6,
+  "sheet": "worlds/world-1/sprites/nest.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 32,
+    "height": 48
+  },
+  "baseLine": 48
+}

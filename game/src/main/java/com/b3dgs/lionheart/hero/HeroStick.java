@@ -30,6 +30,8 @@ final class HeroStick
     boolean down;
     /** Up or jump pressed in this step. */
     boolean up;
+    /** The stick and fire are read as released in this step: pushed without control or dying. */
+    boolean released;
 
     /**
      * Create a stick at rest.
@@ -48,5 +50,6 @@ final class HeroStick
         right = false;
         down = false;
         up = false;
+        released = false;
     }
 }

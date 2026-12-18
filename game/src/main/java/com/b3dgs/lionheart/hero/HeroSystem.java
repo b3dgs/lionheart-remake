@@ -22,6 +22,7 @@ import com.b3dgs.lionengine.ecs.TraitReader;
 import com.b3dgs.lionengine.ecs.TraitStorage;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.traits.Collidable;
 import com.b3dgs.lionengine.traits.Jumpable;
 import com.b3dgs.lionengine.traits.Movable;
 import com.b3dgs.lionengine.traits.Transformable;
@@ -45,6 +46,10 @@ final class HeroSystem implements GameSystem
     private static final double PLATFORM_JUMP = 4.0;
     /** Value of the counter of the drowning that ends it (hero.md, "3. Eaten or drowned"). */
     public static final int DROWNED = 50;
+    /** Steps of the death, {@code dead} at its start (hero-fight.md, "Damage and death": 75). */
+    public static final int DEATH_STEPS = 75;
+    /** Below this number of steps of the death left he is frozen (hero-fight.md, "Damage and death": 50). */
+    public static final int DEATH_FREEZE = 50;
     /** Distance from the hands to the feet of a hanging hero, m (hero.md, "Variables", {@code spec_flags}). */
     public static final double HANG_DEPTH = Scale.toMeters(52.0);
 
@@ -75,6 +80,30 @@ final class HeroSystem implements GameSystem
 
     /** Push counter from which he has no control (hero.md, "9. Pushed"). */
     private static final int PUSH_CONTROL = 125;
+    /** Steps of the death left from which the second picture shows (hero-fight.md, "Dying by a hit": 66 to 60). */
+    private static final int DEATH_SECOND = 66;
+    /** Steps of the death left from which the third picture shows (59 to 50). */
+    private static final int DEATH_THIRD = 59;
+    /** Pictures of the frozen death by the steps left modulo 10 (49 to 1). */
+    private static final int[] DEATH_FROZEN =
+    {
+        105, 105, 106, 106, 107, 107, 106, 106, 105, 105
+    };
+    /** No fight: he never strikes, nothing stops him. */
+    private static final HeroFight NO_FIGHT = new HeroFight()
+    {
+        @Override
+        public boolean count(Hero hero)
+        {
+            return false;
+        }
+
+        @Override
+        public void strike(Hero hero, Transformable transformable)
+        {
+            // Nothing without a fight.
+        }
+    };
     /** First picture of the drowning. */
     private static final int DROWN_FIRST = 103;
     /** Counter of the drowning from which the second picture shows. */
@@ -105,8 +134,12 @@ final class HeroSystem implements GameSystem
     private final TraitReader<Movable> movables;
     /** Objects with a hero. */
     private final Query query;
+    /** Boxes of the heroes. */
+    private final TraitStorage<Collidable> collidables;
     /** Line of the water, m, negative infinity for none. */
     private double water = Double.NEGATIVE_INFINITY;
+    /** The fight. */
+    private HeroFight fight = NO_FIGHT;
 
     /**
      * Create the system.
@@ -125,6 +158,7 @@ final class HeroSystem implements GameSystem
         heroes = storage.createReader(query);
         transformables = simulation.getTransformables().createReader(query);
         movables = simulation.getMovables().createReader(query);
+        collidables = simulation.getCollidables();
     }
 
     /**
@@ -200,8 +234,34 @@ final class HeroSystem implements GameSystem
     {
         for (int i = 0; i < query.getCount(); i++)
         {
-            step(heroes.get(i), transformables.get(i), movables.get(i));
+            final Hero hero = heroes.get(i);
+            final long id = query.getId(i);
+            if (collidables.has(id))
+            {
+                collidables.get(id).setTrigger(hero.hurt.dead > 0);
+            }
+            step(hero, transformables.get(i), movables.get(i));
         }
+    }
+
+    /**
+     * Set the fight of the heroes.
+     * 
+     * @param fight The fight, {@code null} for none.
+     */
+    void setFight(HeroFight fight)
+    {
+        this.fight = fight != null ? fight : NO_FIGHT;
+    }
+
+    /**
+     * Get the fight of the heroes.
+     * 
+     * @return The fight, one that does nothing if none was given.
+     */
+    HeroFight getFight()
+    {
+        return fight;
     }
 
     /**
@@ -216,7 +276,10 @@ final class HeroSystem implements GameSystem
         begin(hero, transformable);
         if (hero.hurt.eaten == 0 && hero.step.startFeet <= water - DROWN_DEPTH)
         {
-            simulation.getEvents().sound(SOUND_WATER, transformable.getX(), hero.step.startFeet);
+            if (hero.hurt.dead == 0)
+            {
+                simulation.getEvents().sound(SOUND_WATER, transformable.getX(), hero.step.startFeet);
+            }
             hero.hurt.eaten = 1;
         }
         if (hero.hurt.eaten > 0)
@@ -224,10 +287,84 @@ final class HeroSystem implements GameSystem
             drown(hero);
             movable.setVelocity(0.0, 0.0);
         }
+        else if (hero.hurt.dead > 0)
+        {
+            dying(hero, movable);
+        }
         else
         {
             control(hero, movable);
         }
+    }
+
+    /**
+     * A step of the death (hero-fight.md, "Dying by a hit"): the stick released, the stroke counter still counted, 25
+     * steps of flight with the speeds of the hit, the air brake and the gravity, through the ground and the walls (his
+     * box is a trigger: the collision does not stop him), then frozen. He looks right. When the steps are over the
+     * stage must restart.
+     * 
+     * @param hero The hero.
+     * @param movable His velocity.
+     */
+    private void dying(Hero hero, Movable movable)
+    {
+        hero.hurt.dead--;
+        hero.stick.reset();
+        hero.stick.released = true;
+        hero.hurt.freeze = hero.hurt.dead < DEATH_FREEZE;
+        hero.hurt.reallyDead = hero.hurt.dead == 0;
+        fight.count(hero);
+        hero.right = true;
+        if (hero.hurt.freeze)
+        {
+            movable.setVelocity(0.0, 0.0);
+        }
+        else
+        {
+            final double brake = moves.accelerations.frictionAir;
+            if (hero.speedX > 0.0)
+            {
+                hero.speedX = Math.max(0.0, hero.speedX - brake);
+            }
+            else
+            {
+                hero.speedX = Math.min(0.0, hero.speedX + brake);
+            }
+            movable.setVelocity(hero.speedX, hero.speedY);
+            hero.speedY = Math.max(-moves.accelerations.fastestFall, hero.speedY - moves.accelerations.gravity);
+        }
+        if (hero.hurt.dead > 0)
+        {
+            hero.picture = getDeathPicture(hero.hurt.dead);
+        }
+    }
+
+    /**
+     * Get the picture of the death (hero-fight.md, "Dying by a hit").
+     * 
+     * @param dead The steps of the death left, after the decrease, 1 to 74.
+     * @return The picture.
+     */
+    static int getDeathPicture(int dead)
+    {
+        final int picture;
+        if (dead > DEATH_SECOND)
+        {
+            picture = PICTURE_HIT;
+        }
+        else if (dead > DEATH_THIRD)
+        {
+            picture = PICTURE_HIT + 1;
+        }
+        else if (dead >= DEATH_FREEZE)
+        {
+            picture = PICTURE_HIT + 2;
+        }
+        else
+        {
+            picture = DEATH_FROZEN[dead % DEATH_FROZEN.length];
+        }
+        return picture;
     }
 
     /**
@@ -240,6 +377,12 @@ final class HeroSystem implements GameSystem
     {
         readInput(hero, simulation.getInput(hero.player));
         push(hero);
+        if (fight.count(hero))
+        {
+            stop(hero);
+            move(hero, movable);
+            return;
+        }
         if (!hero.climb)
         {
             horizontal(hero);
@@ -254,6 +397,22 @@ final class HeroSystem implements GameSystem
             up(hero);
             move(hero, movable);
         }
+    }
+
+    /**
+     * He stops for the fight (hero-fight.md, "Stroke counter", point 4): the resting speed of his ground or rope,
+     * turned to its side if not 0, a jump allowed again; he stays on his knees if he was.
+     * 
+     * @param hero The hero.
+     */
+    private void stop(Hero hero)
+    {
+        hero.speedX = rest(hero);
+        if (Double.compare(hero.speedX, 0.0) != 0)
+        {
+            hero.right = hero.speedX > 0.0;
+        }
+        hero.jumpPower = Hero.JUMP_ALLOWED;
     }
 
     /**
@@ -274,6 +433,7 @@ final class HeroSystem implements GameSystem
         hero.step.wall = false;
         hero.step.floor = false;
         hero.step.hazard = 0;
+        hero.step.landing = false;
         hero.step.platform = World.NO_OBJECT;
     }
 
@@ -299,6 +459,7 @@ final class HeroSystem implements GameSystem
         }
         hero.hurt.pushed = 0;
         hero.hurt.eaten = Math.min(DROWNED, hero.hurt.eaten + 1);
+        hero.hurt.reallyDead |= hero.hurt.eaten >= DROWNED;
     }
 
     /**
@@ -313,6 +474,7 @@ final class HeroSystem implements GameSystem
         hero.stick.left = input.isDown(Actions.LEFT) && !hero.stick.right;
         hero.stick.down = input.isDown(Actions.DOWN);
         hero.stick.up = input.isDown(Actions.UP) && !hero.stick.down || input.isDown(Actions.JUMP);
+        hero.stick.released = false;
     }
 
     /**
@@ -331,6 +493,7 @@ final class HeroSystem implements GameSystem
                 hero.stick.right = false;
                 hero.stick.down = false;
                 hero.stick.up = false;
+                hero.stick.released = true;
                 hero.picture = hero.air ? PICTURE_HIT : hero.picture;
             }
             hero.hurt.pushed--;

@@ -17,7 +17,8 @@
 package com.b3dgs.lionheart.hero;
 
 /**
- * The harm of a hero: the push of a hit (hero.md, "9. Pushed") and the drowning (hero.md, "3. Eaten or drowned").
+ * The harm of a hero: the push of a hit (hero.md, "9. Pushed"), the drowning (hero.md, "3. Eaten or drowned") and the
+ * death (hero-fight.md, "Death").
  */
 final class HeroHurt
 {
@@ -27,6 +28,12 @@ final class HeroHurt
     boolean pushedFlag;
     /** Steps since he drowned, 0: not drowned. */
     int eaten;
+    /** Steps of the death left, 0: alive ({@code dead} of hero-fight.md, "State"). */
+    int dead;
+    /** He does not move while dying ({@code freeze}). */
+    boolean freeze;
+    /** The death is over, the stage must restart ({@code really_dead}). */
+    boolean reallyDead;
 
     /**
      * Create the harm of the start of a life: none.
@@ -37,12 +44,15 @@ final class HeroHurt
     }
 
     /**
-     * Put the harm of the start of a life: not pushed, not drowned.
+     * Put the harm of the start of a life: not pushed, not drowned, alive.
      */
     void reset()
     {
         pushed = 0;
         pushedFlag = false;
         eaten = 0;
+        dead = 0;
+        freeze = false;
+        reallyDead = false;
     }
 }
