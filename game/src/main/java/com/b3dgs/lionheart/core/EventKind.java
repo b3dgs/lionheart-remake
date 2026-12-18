@@ -31,8 +31,8 @@ public enum EventKind
     /** The end of the stage: player is the index of the player who ends it, value the number of the exit taken. */
     STAGE_END,
     /**
-     * A checkpoint reached (objects-common.md, "Type 12"): player is the index of the player who reaches it, source the
-     * actor, value the number of its record; the stage restarts there (requirement P3).
+     * A checkpoint reached (requirement P3), posted by the rules of the stage: player is the index of the player who
+     * reaches it, no source, value the order of the checkpoint in the level file; the stage restarts there.
      */
     CHECKPOINT,
     /** A hero eaten (objects-common.md, "Type 8"): player is the index of the player eaten, source the plant. */
