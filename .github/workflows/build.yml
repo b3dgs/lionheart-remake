@@ -122,6 +122,10 @@ jobs:
                 ranged
               fi
               ;;
+            *)
+              echo "::error::Not an event of this workflow: '$GITHUB_EVENT_NAME'"
+              exit 1
+              ;;
           esac
           if [ "$tier" = long ]; then
             systems='["ubuntu-latest", "windows-latest"]'
@@ -192,12 +196,14 @@ jobs:
           python3 -I scripts/test_dispatch_check.py
           python3 -I scripts/test_check_assets.py
           python3 -I scripts/test_check_apk.py
+          python3 -I scripts/test_check_sonar.py
           python3 -I scripts/test_package_desktop.py
           python3 -I scripts/test_rename_project.py
           python3 -I scripts/build-tier.py --check
           python3 -I scripts/engine-pack.py --check --engine .engine
           python3 -I scripts/check-docs.py
-      # The token is given to this step only. A pull request is analysed as such: the scanner reads it from the event.
+      # The token is given to this step only, in the variable SONAR_TOKEN that the scanner reads (never on the command
+      # line). A pull request is analysed as such: the scanner reads it from the event.
       - name: Compile, checkstyle and tests (the screen test in the long build on Linux), Sonar on Linux with JDK 21
         shell: bash
         env:
@@ -212,7 +218,7 @@ jobs:
           fi
           if [ -n "$SONAR_TOKEN" ]; then
             options+=(-Psonar -Dsonar.host.url=https://sonarcloud.io -Dsonar.organization=b3dgs
-                      -Dsonar.projectKey=b3dgs_lionheart-remake -Dsonar.qualitygate.wait=true -Dsonar.token="$SONAR_TOKEN")
+                      -Dsonar.projectKey=b3dgs_lionheart-remake -Dsonar.qualitygate.wait=true)
           fi
           "${display[@]}" mvn -B -ntp verify "${options[@]}"
       # Data checks, once the launchers of the editor and the converters are built: every data file validated by the
@@ -253,7 +259,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - if: needs.plan.outputs.tier == 'long'
-        run: python3 -m pip install Pillow
+        run: >-
+          python3 -m pip install --only-binary :all: --require-hashes -r .github/check-android-requirements.txt
       - if: needs.plan.outputs.tier == 'long'
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
@@ -338,8 +345,11 @@ jobs:
       - run: |
           status=0
           check() {
-            if [ "$2" != "$3" ]; then
-              echo "::error::$1 ended with $2, the $TIER tier needs $3"
+            local job="$1"
+            local result="$2"
+            local expected="$3"
+            if [ "$result" != "$expected" ]; then
+              echo "::error::$job ended with $result, the $TIER tier needs $expected"
               status=1
             fi
           }
