@@ -39,7 +39,6 @@ import com.b3dgs.lionheart.panel.PanelLayout;
 import com.b3dgs.lionheart.panel.PanelView;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.view.ActorSprites;
-import com.b3dgs.lionheart.view.Copper;
 import com.b3dgs.lionheart.view.HeroSprites;
 import com.b3dgs.lionheart.view.PictureHook;
 import com.b3dgs.lionheart.view.PictureOptions;
@@ -102,7 +101,7 @@ final class PlayDrawing implements AutoCloseable
                                                     theme.substring(0, theme.lastIndexOf('/') + 1),
                                                     stage.getMap(),
                                                     PictureSetup.getTileRegisters(resources, getTileset(stage)),
-                                                    Copper.HERO_LINE);
+                                                    stage.getFile().rules().heroLine());
         for (int player = 0; player < play.getPlayerCount(); player++)
         {
             final PlayerView view = play.getView(player);
@@ -211,13 +210,17 @@ final class PlayDrawing implements AutoCloseable
     }
 
     /**
-     * Draw the views and the panels.
+     * Draw the views and the panels; nothing while the play is black ({@link StagePlay#isBlack()}).
      * 
      * @param frame The frame.
      * @param alpha The part of a step elapsed since the last step.
      */
     void render(CommandBuffer frame, double alpha)
     {
+        if (play.isBlack())
+        {
+            return;
+        }
         for (int player = 0; player < pictures.size(); player++)
         {
             play.getView(player).getView().render(frame, alpha, renderers.get(player));

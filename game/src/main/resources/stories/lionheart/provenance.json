@@ -1,0 +1,15 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "story.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5"
+      ],
+      "comment": "The story of the original: its stages in the order of the script and their links (docs/reference/specs/game-loop.md, \"Order of the stages\"); the boss sets and the airship are stages of their own (docs/levels.md)"
+    }
+  }
+}

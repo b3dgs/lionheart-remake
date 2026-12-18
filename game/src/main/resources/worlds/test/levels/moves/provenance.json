@@ -19,7 +19,7 @@
       "tools": [
         "Claude Opus 5.5"
       ],
-      "comment": "Test stage of the hero (batch G06); its theme is the one of a converted world, named by path"
+      "comment": "Test stage of the hero (batch G06); its theme is the one of a converted world, named by path; its placement, its training dummy (enemy 0) and its music added by batch G13"
     },
     "dummy-placement.json": {
       "author": "Byron 3D Games Studio",
