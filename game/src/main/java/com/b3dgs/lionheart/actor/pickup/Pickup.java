@@ -20,6 +20,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.core.CollisionLayers;
 
 /**
@@ -29,7 +30,9 @@ import com.b3dgs.lionheart.core.CollisionLayers;
  * after a death.
  * 
  * <p>
- * The effect on the player is {@link PickupEffect}, applied by the listener of the pickups to the stock of the player.
+ * The effect on the player is {@link PickupEffect}, applied in the same step to the stock of the player
+ * ({@link com.b3dgs.lionheart.core.Simulation#getStock(int)}) with the parameter 1 of its record, the level of a sword;
+ * the event then tells the listeners (panel, stage).
  */
 public final class Pickup implements ActorBehaviour
 {
@@ -80,7 +83,11 @@ public final class Pickup implements ActorBehaviour
         actor.getAnimation().advance();
         if (actor.getContacts().isTouched())
         {
-            actors.getSimulation().getEvents().pickup(actor.getContacts().getContact(), id, actor.getType());
+            final int player = actor.getContacts().getContact();
+            final Placed record = actor.getRecord();
+            final int parameter = record == null ? 0 : record.getParam(1);
+            PickupEffect.apply(actors.getSimulation().getStock(player), actor.getType(), parameter);
+            actors.getSimulation().getEvents().pickup(player, id, actor.getType());
             final int sound = getSound(actor.getType());
             if (sound != NO_SOUND)
             {

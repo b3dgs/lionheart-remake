@@ -14,15 +14,25 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package com.b3dgs.lionheart.actor.pickup;
+package com.b3dgs.lionheart.core;
 
 /**
- * The stock of a player that the pickups change (docs/reference/specs/objects-common.md, "State": {@code numCrystals},
- * {@code maxHitPoints}, {@code hitPoints}, {@code numLives}, {@code sword}, {@code amulett}). Kept by the part of the
- * game that owns the player; changed by {@link PickupEffect}.
+ * The stock of a player (docs/reference/specs/hud-text.md, "State"; docs/reference/specs/hero-fight.md, "State":
+ * {@code numCrystals}, {@code maxHitPoints}, {@code hitPoints}, {@code numLives}, {@code sword}, {@code amulett}). One
+ * per player, given by {@link Simulation#getStock(int)}: the pickups change it in their step, the fight takes the hit
+ * points and the lives, the panel draws it. It is kept between the stages of a game and between deaths.
  */
 public final class Stock
 {
+    /** Hearts and hit points at a new game in the normal difficulty (hud-text.md, "State", 1204-1205). */
+    public static final int HEARTS_NEW_GAME = 4;
+    /** Hearts and hit points at a new game in the other difficulties (hud-text.md, "State", 1214-1215). */
+    public static final int HEARTS_NEW_GAME_HARD = 3;
+    /** Lives at a new game or a continue (hud-text.md, "State", 1221). */
+    public static final int LIVES_NEW_GAME = 2;
+    /** Level of the sword at a new game (hero-fight.md, "State", 1207). */
+    public static final int SWORD_NEW_GAME = 1;
+
     /** Crystals, 0 to 99. */
     private int crystals;
     /** Hearts, the most hit points. */
@@ -35,6 +45,17 @@ public final class Stock
     private int sword;
     /** {@code true} once the amulet is taken. */
     private boolean amulet;
+
+    /**
+     * Create the stock of a new game in the normal difficulty.
+     * 
+     * @return The stock: {@link #HEARTS_NEW_GAME} hearts, all full, {@link #LIVES_NEW_GAME} lives, the sword
+     *         {@link #SWORD_NEW_GAME}, no crystal, no amulet.
+     */
+    public static Stock createNewGame()
+    {
+        return new Stock(HEARTS_NEW_GAME, HEARTS_NEW_GAME, LIVES_NEW_GAME, SWORD_NEW_GAME);
+    }
 
     /**
      * Create a stock.

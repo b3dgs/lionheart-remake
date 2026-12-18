@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.actor.pickup;
 
+import com.b3dgs.lionheart.core.Stock;
+
 /**
  * The effect of a pickup on the stock of its player (docs/reference/specs/objects-common.md, "Pickups"), with the
  * bugs of the original that the remake fixes (requirements B6, B7).

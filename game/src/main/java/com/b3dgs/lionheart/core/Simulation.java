@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.core;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.camera.Camera;
@@ -85,6 +86,8 @@ public final class Simulation
     private final List<Camera> cameras = new ArrayList<>();
     /** The object of the hero of each player, by index, {@link World#NO_OBJECT} for none. */
     private final long[] heroes;
+    /** The stock of each player, by index. */
+    private final List<Stock> stocks;
     /** The events of the step. */
     private final Events events = new Events();
     /** Number of steps run. */
@@ -108,6 +111,7 @@ public final class Simulation
         this.players = List.copyOf(players);
         heroes = new long[players.size()];
         Arrays.fill(heroes, World.NO_OBJECT);
+        stocks = Stream.generate(Stock::createNewGame).limit(players.size()).toList();
         world = new World(new WorldConfig(WorldConfig.DEFAULT_OBJECT_CAPACITY,
                                           WorldConfig.DEFAULT_TRAIT_CAPACITY,
                                           seed));
@@ -159,6 +163,19 @@ public final class Simulation
     public long getHero(int player)
     {
         return heroes[player];
+    }
+
+    /**
+     * Get the stock of a player: hearts, hit points, lives, crystals, sword, amulet. Created with the values of a new
+     * game in the normal difficulty; the stage sets those of the difficulty or of a save.
+     * 
+     * @param player The index of the player.
+     * @return His stock, the same object for the whole play.
+     * @throws IndexOutOfBoundsException If there is no player of this index.
+     */
+    public Stock getStock(int player)
+    {
+        return stocks.get(player);
     }
 
     /**
