@@ -7,48 +7,60 @@
       "source": "hand-made",
       "license": "GPL-3.0-or-later",
       "tools": [
-        "text editor"
-      ]
+        "text editor",
+        "git"
+      ],
+      "comment": "English wording of the original (texts.tsv), translations of the old remake, a few texts translated for this repository (docs/game.md, open points)"
     },
     "en.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",
       "license": "GPL-3.0-or-later",
       "tools": [
-        "text editor"
-      ]
+        "text editor",
+        "git"
+      ],
+      "comment": "English wording of the original (texts.tsv), translations of the old remake, a few texts translated for this repository (docs/game.md, open points)"
     },
     "es.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",
       "license": "GPL-3.0-or-later",
       "tools": [
-        "text editor"
-      ]
+        "text editor",
+        "git"
+      ],
+      "comment": "English wording of the original (texts.tsv), translations of the old remake, a few texts translated for this repository (docs/game.md, open points)"
     },
     "fr.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",
       "license": "GPL-3.0-or-later",
       "tools": [
-        "text editor"
-      ]
+        "text editor",
+        "git"
+      ],
+      "comment": "English wording of the original (texts.tsv), translations of the old remake, a few texts translated for this repository (docs/game.md, open points)"
     },
     "it.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",
       "license": "GPL-3.0-or-later",
       "tools": [
-        "text editor"
-      ]
+        "text editor",
+        "git"
+      ],
+      "comment": "English wording of the original (texts.tsv), translations of the old remake, a few texts translated for this repository (docs/game.md, open points)"
     },
     "pt.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",
       "license": "GPL-3.0-or-later",
       "tools": [
-        "text editor"
-      ]
+        "text editor",
+        "git"
+      ],
+      "comment": "English wording of the original (texts.tsv), translations of the old remake, a few texts translated for this repository (docs/game.md, open points)"
     }
   }
 }

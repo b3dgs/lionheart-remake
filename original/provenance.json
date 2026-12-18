@@ -28,6 +28,13 @@
       "source": "WinUAE",
       "license": "All rights reserved by their holders. Published by decision of the repository owner",
       "tools": "WinUAE, ffmpeg"
+    },
+    {
+      "files": "game/src/main/resources/panel/fonts/*.png, *.fnt (accented letters and inverted signs only)",
+      "author": "Drawn in code for this repository from the letters of the original fonts",
+      "source": "convert.picture.Accents: letter of the font and a mark of its own style. Nothing taken from the old remake (its fonts have another style)",
+      "license": "All rights reserved by their holders for the letters; the marks GPL-3.0-or-later. Published by decision of the repository owner",
+      "tools": "lionheart-remake-convert"
     }
   ]
 }

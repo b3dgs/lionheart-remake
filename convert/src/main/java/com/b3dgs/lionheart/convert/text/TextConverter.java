@@ -22,8 +22,9 @@ import com.b3dgs.lionheart.convert.Converter;
 import com.b3dgs.lionheart.convert.Output;
 
 /**
- * The converter {@value #NAME}: the texts of the original to the strings files of the game, six languages. A skeleton
- * that converts nothing yet, registered in the command line for batch G04 to fill.
+ * The converter {@value #NAME}: it writes nothing. The strings files of the game (six languages) are made by hand,
+ * with the wording of the texts of the original for English, the translations of the old remake and the owner's list
+ * of translations to review; {@code TextConverterTest} checks the English strings against {@code texts.tsv}.
  */
 public final class TextConverter implements Converter
 {
@@ -47,6 +48,6 @@ public final class TextConverter implements Converter
     @Override
     public void convert(Path original, Output output)
     {
-        // Nothing converted yet: batch G04.
+        // Nothing converted: the strings files are made by hand.
     }
 }

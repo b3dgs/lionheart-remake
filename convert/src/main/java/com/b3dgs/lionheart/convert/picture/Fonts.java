@@ -21,7 +21,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.b3dgs.lionheart.convert.Output;
 
@@ -212,22 +214,27 @@ public final class Fonts
             final String letters = letters(spec.name());
             final int[] advances = advances(spec.name(), letters.length());
             final int rows = (letters.length() + spec.pageColumns() - 1) / spec.pageColumns();
+            final List<Character> accents = Accents.characters(spec.name(), letters);
+            final int accentRows = (accents.size() + spec.pageColumns() - 1) / spec.pageColumns();
+            final int accentHeight = spec.glyphHeight() + Accents.above(spec.name()) + Accents.below(spec.name());
             final IndexedPicture page = new IndexedPicture(spec.pageColumns() * spec.cellWidth(),
-                                                           rows * spec.glyphHeight(),
+                                                           rows * spec.glyphHeight() + accentRows * accentHeight,
                                                            new int[]
                                                            {
                                                                0, WHITE
                                                            },
                                                            0);
             final StringBuilder chars = new StringBuilder();
+            final Map<Character, int[]> bases = new HashMap<>();
             for (int glyph = 0; glyph < advances.length; glyph++)
             {
-                glyph(spec, source, page, glyph, letters.charAt(glyph), advances[glyph], chars);
+                glyph(spec, source, page, glyph, letters.charAt(glyph), advances[glyph], chars, bases);
             }
+            Accents.draw(spec, page, bases, accents, rows * spec.glyphHeight(), chars);
             final String file = "font-" + spec.name();
             output.write(FOLDER + SLASH + file + PNG, page.toPng());
-            output.write(FOLDER + SLASH + file + FNT,
-                         description(spec, page, letters, chars).getBytes(StandardCharsets.UTF_8));
+            final String description = description(spec, page, letters.length() + accents.size(), chars);
+            output.write(FOLDER + SLASH + file + FNT, description.getBytes(StandardCharsets.UTF_8));
             names.add(file + PNG);
             names.add(file + FNT);
         }
@@ -255,6 +262,7 @@ public final class Fonts
      * @param letter The character.
      * @param advance The advance.
      * @param chars The lines of the characters, completed.
+     * @param bases The base of each letter: x, y, width and advance, completed.
      */
     private static void glyph(Spec spec,
                               IndexedPicture source,
@@ -262,7 +270,8 @@ public final class Fonts
                               int glyph,
                               char letter,
                               int advance,
-                              StringBuilder chars)
+                              StringBuilder chars,
+                              Map<Character, int[]> bases)
     {
         final int sx = glyph % spec.sourceColumns() * spec.cellWidth();
         final int sy = glyph / spec.sourceColumns() * spec.cellHeight();
@@ -291,6 +300,10 @@ public final class Fonts
             }
         }
         final int width = Math.max(1, Math.max(right, Math.min(advance, spec.cellWidth())));
+        bases.put(letter, new int[]
+        {
+            dx, dy, width, advance
+        });
         chars.append("char id=").append((int) letter).append(" x=").append(dx).append(" y=").append(dy)
              .append(" width=").append(width).append(" height=").append(spec.glyphHeight())
              .append(" xoffset=0 yoffset=0 xadvance=").append(advance).append(END);
@@ -301,11 +314,11 @@ public final class Fonts
      * 
      * @param spec The font.
      * @param page The page.
-     * @param letters The characters.
+     * @param count The number of characters with a glyph.
      * @param chars The lines of the characters with a glyph.
      * @return The text of the file.
      */
-    private static String description(Spec spec, IndexedPicture page, String letters, StringBuilder chars)
+    private static String description(Spec spec, IndexedPicture page, int count, StringBuilder chars)
     {
         final StringBuilder text = new StringBuilder();
         text.append("info face=\"lionheart-").append(spec.name()).append("\" size=").append(spec.glyphHeight())
@@ -314,7 +327,7 @@ public final class Fonts
             .append(" scaleW=").append(page.getWidth()).append(" scaleH=").append(page.getHeight())
             .append(" pages=1\n");
         text.append("page id=0 file=\"font-").append(spec.name()).append(PNG).append("\"\n");
-        text.append("chars count=").append(letters.length() + space(spec)).append('\n');
+        text.append("chars count=").append(count + space(spec)).append('\n');
         if (space(spec) > 0)
         {
             text.append("char id=32 x=0 y=0 width=0 height=0 xoffset=0 yoffset=0 xadvance=").append(spec.space())

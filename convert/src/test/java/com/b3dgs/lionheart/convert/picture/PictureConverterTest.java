@@ -281,6 +281,7 @@ final class PictureConverterTest
             }
             final TreeSet<Integer> expected = new TreeSet<>();
             letters.chars().forEach(expected::add);
+            Accents.characters(spec.name(), letters).forEach(c -> expected.add((int) c));
             expected.add((int) ' ');
             codes.sort(null);
             assertEquals(new ArrayList<>(expected), codes, spec.name());
