@@ -97,6 +97,7 @@ final class GroundTest
         final Actor actor = play.getActors().get(id);
         final Transformable transformable = play.getSimulation().getTransformables().get(id);
         play.step(1);
+        assertEquals(3.0, actor.getClip(), EPSILON, "drawn only above the line y of its record");
         assertEquals(4, spike.getPos());
         play.step(1);
         assertEquals(Spike.PEEP, spike.getPos());
@@ -214,6 +215,7 @@ final class GroundTest
         final Actor actor = play.getActors().get(id);
         play.step(2);
         assertEquals(TongueRiser.HIDDEN, alien.getDepth(), "the hero is far");
+        assertEquals(6.0 - 4.0, actor.getClip(), EPSILON, "not drawn below the bottom of its area");
 
         play.hero(0, 5.0 + 1.5 + 2.0, 2.0);
         play.step(1);

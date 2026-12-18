@@ -116,6 +116,7 @@ final class PlayerViewTest
         assertEquals(Scale.PIXELS_PER_METER, view.getCamera().getPixelsPerMeter(), PRECISION);
         assertEquals(160.0 + 8.0, view.getScreenX(object, 0.5), PRECISION);
         assertEquals(120.0 - 32.0, view.getScreenY(object, 0.5), PRECISION);
+        assertEquals(120.0 - 32.0, view.getScreenY(2.0, 0.5), PRECISION, "a line of the level, as an object on it");
     }
 
     /**

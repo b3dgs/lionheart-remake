@@ -67,6 +67,8 @@ public final class Actor
     public static final int RIGHT = 1;
     /** Way of a stroke to the left. */
     public static final int LEFT = -1;
+    /** Clip line of an actor drawn whole: every line of the level is above it. */
+    public static final double NO_CLIP = Double.NEGATIVE_INFINITY;
 
     /** The type: the column {@code tactic} of {@code original/enemies.tsv}. */
     private int actorType = NO_TYPE;
@@ -110,6 +112,8 @@ public final class Actor
     private boolean erased;
     /** What touched it: the heroes and the strokes. */
     private final ActorContacts contacts = new ActorContacts();
+    /** Line under which it is not drawn, meters, y upwards, {@link #NO_CLIP} for none. */
+    private double clip = NO_CLIP;
 
     /**
      * Create an actor in the reset state.
@@ -392,6 +396,28 @@ public final class Actor
     }
 
     /**
+     * Get the line under which it is not drawn: the view draws only the lines of its picture above it, as the spike
+     * above the line of its record and the alien with a tongue above the bottom of its area
+     * (docs/reference/specs/objects-swamp-tower.md, "Type 17: spike" and "Type 24: alien with a tongue").
+     * 
+     * @return The line, meters, y upwards, {@link #NO_CLIP} if it is drawn whole.
+     */
+    public double getClip()
+    {
+        return clip;
+    }
+
+    /**
+     * Set the line under which it is not drawn. It changes nothing of the play, only its picture.
+     * 
+     * @param clip The line, meters, y upwards, {@link #NO_CLIP} to draw it whole.
+     */
+    public void setClip(double clip)
+    {
+        this.clip = clip;
+    }
+
+    /**
      * Get the horizontal motion of this step.
      * 
      * @return The motion, meters.
@@ -643,6 +669,7 @@ public final class Actor
         visible = false;
         erased = false;
         contacts.reset();
+        clip = NO_CLIP;
     }
 
     /**

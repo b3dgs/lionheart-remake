@@ -34,7 +34,7 @@ import com.b3dgs.lionheart.core.Scale;
  * Type 24: an alien that comes out of the ground when the hero is near, opens its mouth and puts out a tongue on which
  * he can walk (docs/reference/specs/objects-swamp-tower.md, "Type 24: alien with a tongue"). A hit on the body does no
  * damage; the hits on the tongue take its points. Killed, the tongue goes back exploding piece by piece, and the alien
- * stays hidden until it is created again.
+ * stays hidden until it is created again. It is not drawn below the bottom of its area ({@link Actor#getClip()}).
  * 
  * <p>
  * Parameter 1: the length of the tongue, in pieces; 2: the pause with the tongue out, steps; 3: the distance at which
@@ -119,6 +119,7 @@ public final class TongueRiser implements ActorBehaviour
         final Placed placed = actor.getRecord();
         actor.setBits(Actor.CHECKING | Actor.HITABLE);
         actor.setHitPoints(placed.getParam(PARAM_HITS));
+        actor.setClip(placed.getY());
         actor.getAnimation().start(Chunks.STAR);
         depth = DEPTH_START;
         count = 0;
