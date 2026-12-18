@@ -172,6 +172,14 @@ final class Layers
     /** Extension of the pictures. */
     private static final String PNG = ".png";
 
+    /** Column of the lines of a band of {@link #CLOUDS}. */
+    private static final int CLOUD_LINES = 0;
+    /** Column of the first row of a band of {@link #CLOUDS}. */
+    private static final int CLOUD_ROW = 1;
+    /** Column of the speed of a band of {@link #CLOUDS}. */
+    private static final int CLOUD_SPEED = 2;
+    /** Column of the first counter of a band of {@link #CLOUDS}. */
+    private static final int CLOUD_COUNTER = 3;
     /** Bands of the clouds, from the lowest: lines, first row, speed (16.16 pixels each frame), first counter. */
     private static final int[][] CLOUDS = {{13, 115, 0x5555, 30}, {13, 102, 0x8000, 45}, {19, 83, 0xAAAA, 142},
                                            {21, 62, 0x10000, 73}, {29, 33, 0x15555, 12}, {33, 0, 0x18000, 111}};
@@ -293,8 +301,9 @@ final class Layers
         writer.name("bands").beginArray();
         for (final int[] band : CLOUDS)
         {
-            writer.beginObject().name(LINES).value(band[0]).name("row").value(band[1]).name("speed").value(band[2]);
-            writer.name(COUNTER).value(band[3]).name(WRAP).value(WORLD1_WRAP).name(ORIGIN).value(SHIFT).endObject();
+            writer.beginObject().name(LINES).value(band[CLOUD_LINES]).name("row").value(band[CLOUD_ROW]);
+            writer.name("speed").value(band[CLOUD_SPEED]).name(COUNTER).value(band[CLOUD_COUNTER]);
+            writer.name(WRAP).value(WORLD1_WRAP).name(ORIGIN).value(SHIFT).endObject();
         }
         writer.endArray().endObject();
         writer.beginObject().name("name").value("mountains").name(IMAGE).value(prefix + "mountains" + PNG);

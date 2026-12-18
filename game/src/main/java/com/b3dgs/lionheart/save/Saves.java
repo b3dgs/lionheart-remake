@@ -50,8 +50,14 @@ public final class Saves implements LifecycleListener
     public static final ResourceKey OPTIONS_KEY = new ResourceKey("options.json");
     /** Folder of the progress files. */
     public static final String FOLDER = "saves";
+    /**
+     * A character of a word of a name: an ASCII lowercase letter or digit (Unicode classes kept to ASCII, since the
+     * name is a file name of every platform).
+     */
+    private static final String WORD = "[\\p{Lower}\\p{Digit}&&\\p{ASCII}]";
     /** Form of a name of a story or a difficulty: lowercase, hyphenated. */
-    private static final Pattern NAME = Pattern.compile("[\\p{Lower}\\p{Digit}]++(-[\\p{Lower}\\p{Digit}]++)*+");
+    private static final Pattern NAME = Pattern.compile(WORD + "++(-" + WORD + "++)*+",
+                                                        Pattern.UNICODE_CHARACTER_CLASS);
 
     /** The store of the files. */
     private final SaveStore store;

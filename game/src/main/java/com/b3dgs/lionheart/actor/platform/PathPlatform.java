@@ -175,12 +175,10 @@ public final class PathPlatform implements ActorBehaviour
     {
         final ActorAnimation animation = actor.getAnimation();
         updateWalkable(actor, animation);
-        if (animation.advance() == ActorAnimation.END)
+        if (animation.advance() == ActorAnimation.END
+            && (animation.is(Chunks.TURN) || animation.is(Chunks.WARN) && !animation.start(Chunks.TURN)))
         {
-            if (animation.is(Chunks.TURN) || animation.is(Chunks.WARN) && !animation.start(Chunks.TURN))
-            {
-                animation.start(Chunks.MOVE);
-            }
+            animation.start(Chunks.MOVE);
         }
         progressX += speedX;
         progressY += speedY;

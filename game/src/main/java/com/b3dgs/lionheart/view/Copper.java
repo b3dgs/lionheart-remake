@@ -202,7 +202,7 @@ public final class Copper
                   : 0;
         water = level == null || level.getLine() == WaterLevel.NONE
                 ? height
-                : Math.clamp(level.getFirstDrawnLine() - top, 0, height);
+                : Math.clamp((long) level.getFirstDrawnLine() - top, 0, height);
         spans();
         requests();
         computeSky(shown);
