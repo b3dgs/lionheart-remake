@@ -35,7 +35,9 @@ import com.b3dgs.lionengine.resources.Resources;
 /**
  * A loading picture of a world, with its story text and "Push button", drawn with the fades of a {@link LoadingFade}
  * (hud-text.md, "Loading pictures"): the picture is 320 x 169 at line 17 of a window of 320 x 240, the story at lines
- * 190, 202 and 214, "Push button" at (120, 230). The window is centred on the frame; a frame smaller than it cuts it.
+ * 190, 202 and 214, "Push button" at (120, 230). The window is centred on the frame; a frame smaller than it cuts
+ * it, except that the window is raised to keep "Push button" whole. Each line of the story is centred in the width of
+ * the window by the width of the font.
  * The colours of the picture are replaced at each step through a palette, as the copper does. Call {@link #close()} at
  * the end.
  */
@@ -167,7 +169,7 @@ public final class LoadingPicture implements AutoCloseable
     public void render(CommandBuffer frame, LoadingFade fade, int frameWidth, int frameHeight)
     {
         final int left = (frameWidth - WINDOW_WIDTH) / 2;
-        final int top = (frameHeight - WINDOW_HEIGHT) / 2;
+        final int top = windowTop(frameHeight, bitmapFont.getLineHeight());
         final int count = Math.max(1, colors.length);
         for (int c = 0; c < colors.length; c++)
         {
@@ -188,12 +190,37 @@ public final class LoadingPicture implements AutoCloseable
         for (int i = 0; i < storyLines.length; i++)
         {
             final double y = (double) top + STORY_Y + i * STORY_STEP;
-            bitmapFont.draw(frame, storyLines[i], left, y, TextAlign.LEFT, 1, tint);
+            final int x = left + centred(bitmapFont.getWidth(storyLines[i], 1));
+            bitmapFont.draw(frame, storyLines[i], x, y, TextAlign.LEFT, 1, tint);
         }
         if (fade.isPushVisible())
         {
             bitmapFont.draw(frame, pushText, (double) left + PUSH_X, (double) top + PUSH_Y, TextAlign.LEFT, 1, WHITE);
         }
+    }
+
+    /**
+     * Get the left of a line of the window, centred in its width.
+     * 
+     * @param textWidth The width of the line in pixels.
+     * @return The left of the line in the window, 0 for a line as wide as the window or wider.
+     */
+    public static int centred(int textWidth)
+    {
+        return Math.max(0, (WINDOW_WIDTH - textWidth) / 2);
+    }
+
+    /**
+     * Get the top of the window in the frame: centred, raised when the frame is too short to show the whole of "Push
+     * button" (its line at {@value #PUSH_Y} and the height of the font).
+     * 
+     * @param frameHeight The height of the frame.
+     * @param lineHeight The height of a line of the font.
+     * @return The top of the window, negative when it is raised.
+     */
+    public static int windowTop(int frameHeight, int lineHeight)
+    {
+        return Math.min((frameHeight - WINDOW_HEIGHT) / 2, frameHeight - PUSH_Y - lineHeight);
     }
 
     /**
