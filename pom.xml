@@ -26,12 +26,16 @@
         <maven-shade-plugin.version>3.6.1</maven-shade-plugin.version>
         <!-- SonarCloud analysis: the profile "sonar" and the JaCoCo coverage come from b3dgs-parent; the host, the
              organization, the project key and the token are given on the command line by the build workflow.
-             Sonar rule ignored for the project:
+             Sonar rules ignored for the project, as lionengine does:
              e1, S4032: asks to remove a package holding only package-info.java; each package of a module is
-             declared with its package-info.java before the batch that fills it (docs/decisions/0002-packages.md). -->
-        <sonar.issue.ignore.multicriteria>e1</sonar.issue.ignore.multicriteria>
+             declared with its package-info.java before the batch that fills it (docs/decisions/0002-packages.md).
+             e2, S1312: asks for a private static final logger; the engine Log is an instance passed explicitly or
+             held by the platform object, never static (the same rule of lionengine, ADR-0031 of the engine). -->
+        <sonar.issue.ignore.multicriteria>e1,e2</sonar.issue.ignore.multicriteria>
         <sonar.issue.ignore.multicriteria.e1.ruleKey>java:S4032</sonar.issue.ignore.multicriteria.e1.ruleKey>
         <sonar.issue.ignore.multicriteria.e1.resourceKey>**/*</sonar.issue.ignore.multicriteria.e1.resourceKey>
+        <sonar.issue.ignore.multicriteria.e2.ruleKey>java:S1312</sonar.issue.ignore.multicriteria.e2.ruleKey>
+        <sonar.issue.ignore.multicriteria.e2.resourceKey>**/*.java</sonar.issue.ignore.multicriteria.e2.resourceKey>
     </properties>
     <dependencyManagement>
         <dependencies>
