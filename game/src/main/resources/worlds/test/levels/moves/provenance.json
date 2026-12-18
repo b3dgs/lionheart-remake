@@ -1,0 +1,25 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "level.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5",
+        "python3"
+      ],
+      "comment": "Test stage of the hero (batch G06): the layout is new, the tiles are those of the converted tileset it names, which keeps its own provenance"
+    },
+    "stage.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5"
+      ],
+      "comment": "Test stage of the hero (batch G06); its theme is the one of a converted world, named by path"
+    }
+  }
+}
