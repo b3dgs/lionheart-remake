@@ -65,6 +65,8 @@ public final class LevelConverter implements Converter
     private static final String SLASH = "/";
     /** Suffix of the level file. */
     private static final String LEVEL_FILE = "/level.json";
+    /** Extension of a JSON file. */
+    private static final String JSON = ".json";
     /** Suffix of the placement file. */
     private static final String PLACEMENT_FILE = "/placement.json";
     /** Name of the member of a level of its own. */
@@ -160,7 +162,7 @@ public final class LevelConverter implements Converter
             {
                 throw new IOException(stage.tileset() + ".png: " + image.getWidth() + "x" + image.getHeight());
             }
-            final String png = key.substring(0, key.length() - ".json".length()) + PNG;
+            final String png = key.substring(0, key.length() - JSON.length()) + PNG;
             put(png, picture, THALION, ORIGINAL_LICENSE);
             put(key,
                 tilesets.get(stage.tileset()).write(png, COLUMNS, image.getHeight() / TILE),
@@ -254,7 +256,7 @@ public final class LevelConverter implements Converter
         writer.beginObject();
         writer.name(MEMBER_FORMAT).value("lionheart.stage");
         writer.name(MEMBER_VERSION).value(1);
-        writer.name("theme").value(stage.getWorldFolder() + "/theme/theme.json");
+        writer.name("theme").value(stage.getWorldFolder() + "/theme/" + stage.getName() + JSON);
         writer.name(MEMBER_LEVEL).value(stage.getFolder() + LEVEL_FILE);
         writer.name("difficulties").beginArray();
         writer.beginObject().name(MEMBER_LEVELS).value("normal").endObject();

@@ -1,7 +1,7 @@
 {
   "format": "lionheart.stage",
   "version": 1,
-  "theme": "worlds/world-6/theme/theme.json",
+  "theme": "worlds/world-6/theme/6-e.json",
   "level": "worlds/world-6/levels/6-e/level.json",
   "difficulties": [
     {

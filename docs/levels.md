@@ -12,7 +12,7 @@ The boss sets and the airship (`1_e`, `5_e`, `6_e`) are stages of their own, aft
 |---|---|
 | `world.json` | `lionheart.world`: title key `world.<n>`, the stages in the order of the script |
 | `tilesets/<tileset>.json`, `.png` | `lionengine.tileset`: the tile picture (20 columns, tile number = index) and the usual collision of each tile |
-| `levels/<stage>/stage.json` | `lionheart.stage`: theme `worlds/<world>/theme/theme.json`, the level, the difficulties `normal` and `hard` |
+| `levels/<stage>/stage.json` | `lionheart.stage`: theme `worlds/<world>/theme/<stage>.json` (one per stage, written by G03), the level, the difficulties `normal` and `hard` |
 | `levels/<stage>/level.json` | `lionengine.level`: layer `ground` (tiles, marks), layer `objects` (entries, checkpoints, exits) |
 | `levels/<stage>/placement.json` | `lionheart.placement`: the limits of the camera and every object of the record file with its parameters |
 | `levels/<stage>/hard.json` | the differences of the hard level, see below. No file when the hard level is the normal one |
