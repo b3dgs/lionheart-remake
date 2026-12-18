@@ -79,4 +79,5 @@ Report in 30 lines at most: done, partial or gap for each item, commands run wit
 
 | Batch | State | Facts the next batches need |
 |---|---|---|
-| | | |
+| G01 | Done | Packages, owners, step order, data files: `docs/architecture.md`, reasons in `docs/decisions/`. Its actor table wins over the type ranges of the batch files (38 to 40 and 54: G08; 51 to 53: G15; 77 to 81, 87, 88: G20). Units only through `core.Scale` (1 tile = 1 m = 16 px). Data files `lionheart.<name>` version 1, examples in `game/src/test/resources/data/`, the editor validates them. Each converter is one class of its own `convert.<kind>` package and lists its files in `gallery/<kind>.json`; `java -jar convert/target/lionheart-remake-convert.jar all --check` must pass; a hand change is a `<name>-override.<ext>` file. Saves: one per story and difficulty in the user data folder, G13 calls `Saves.write()` at each stage end. Development build: desktop `--development`, starts on the gallery |
+| Engine | Pinned at `d75056d5`, with E1 to E9 | Tile sides, steep slopes, cell marks, ropes, projectiles, level places, themes and fades, learnt tiling, debug drawing, frame comparison and level streaming are in the pinned engine: read them in the lionengine skill. G02 writes the collision in the engine form at once, as its block says; G06 has no collision step |

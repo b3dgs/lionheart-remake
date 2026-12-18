@@ -23,14 +23,19 @@ import com.b3dgs.lionengine.editor.PlaytestGame;
 import com.b3dgs.lionengine.editor.PlaytestProbe;
 import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.RenderBackend;
-import com.b3dgs.lionheart.FirstScene;
-import com.b3dgs.lionheart.Game;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.scene.FirstScene;
+import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * The playtest hook of the game: the initial scene run by the editor, one update of {@link Game#RATE} per step of a
- * script. The initial scene has no level file: a script names it {@value #LEVEL}. Replace it with the play scene of
- * the game at a level file when the game has levels.
+ * The playtest hook of the game: the initial scene run by the editor, one step of the game ({@link Scale#STEP_SECONDS})
+ * per step of a script, whatever the rate the editor assumes, the input of the script given to the first player. The
+ * initial scene has no level file: a script names it {@value #LEVEL}. Replace it with the play scene of the game at a
+ * level file when the game has levels (batch G13).
  */
 final class FirstScenePlaytest implements PlaytestGame
 {
@@ -66,8 +71,10 @@ final class FirstScenePlaytest implements PlaytestGame
         {
             throw new IllegalArgumentException("The game plays only the level " + LEVEL + ": " + context.level());
         }
-        return new Run(new FirstScene(context.platform().getLogicalWidth(), context.platform().getLogicalHeight()),
-                       context.backend());
+        final ViewSize size = new ViewSize(context.platform().getLogicalWidth(),
+                                           context.platform().getLogicalHeight());
+        final CommandBuffer frame = new CommandBuffer(size.width(), size.height(), Game.COMMAND_CAPACITY);
+        return new Run(new FirstScene(frame, size, Actions.createPlayers(Game.PLAYERS)), frame, context.backend());
     }
 
     /**
@@ -77,6 +84,8 @@ final class FirstScenePlaytest implements PlaytestGame
     {
         /** The scene. */
         private final FirstScene scene;
+        /** The frame the scene draws in. */
+        private final CommandBuffer frame;
         /** The renderer of the pictures. */
         private final RenderBackend backend;
 
@@ -84,18 +93,20 @@ final class FirstScenePlaytest implements PlaytestGame
          * Create a run.
          * 
          * @param scene The scene in its initial state.
+         * @param frame The frame the scene draws in.
          * @param backend The renderer of the pictures.
          */
-        Run(FirstScene scene, RenderBackend backend)
+        Run(FirstScene scene, CommandBuffer frame, RenderBackend backend)
         {
             this.scene = scene;
+            this.frame = frame;
             this.backend = backend;
         }
 
         @Override
         public void step(ActionFrame input)
         {
-            scene.update(1.0 / Game.RATE);
+            scene.getSimulation().step(Scale.STEP_SECONDS, List.of(input));
         }
 
         @Override
@@ -122,7 +133,10 @@ final class FirstScenePlaytest implements PlaytestGame
         @Override
         public void draw()
         {
-            backend.present(scene.render());
+            frame.clear();
+            // The state at the end of the step: the whole of the last step drawn.
+            scene.render(1.0, Scale.STEP_SECONDS);
+            backend.present(frame);
         }
 
         @Override

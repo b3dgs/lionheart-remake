@@ -10,7 +10,7 @@ for page in Path(".").rglob("*.md"):
     for target in re.findall(r'\]\(([^)# ]+)', page.read_text(encoding="utf-8")):
         if "://" not in target and not (page.parent / target).exists():
             errors.append(f"{page} links to missing {target}")
-for folder in (".", "game", "desktop", "android", "editor"):
+for folder in (".", "game", "desktop", "android", "editor", "convert"):
     if (Path(folder) / "CLAUDE.md").read_text(encoding="utf-8").strip() != "@AGENTS.md":
         errors.append(f"Missing agent import in {folder}")
 for skill in Path(".claude/skills").glob("*/SKILL.md"):

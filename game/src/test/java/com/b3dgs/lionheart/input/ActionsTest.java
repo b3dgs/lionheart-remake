@@ -1,0 +1,112 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.input;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionengine.input.ActionKind;
+import com.b3dgs.lionengine.input.Bindings;
+import com.b3dgs.lionengine.input.GamepadButton;
+import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.input.Player;
+
+/**
+ * Test {@link Actions}: inputs by player, read as actions.
+ */
+final class ActionsTest
+{
+    /**
+     * Test the constructor.
+     * 
+     * @throws ReflectiveOperationException If the constructor is not found.
+     */
+    @Test
+    void testConstructorPrivate() throws ReflectiveOperationException
+    {
+        final Constructor<Actions> constructor = Actions.class.getDeclaredConstructor();
+        constructor.setAccessible(true);
+
+        final InvocationTargetException exception = assertThrows(InvocationTargetException.class,
+                                                                 constructor::newInstance);
+        assertInstanceOf(UnsupportedOperationException.class, exception.getCause());
+    }
+
+    /**
+     * Test that the actions have dense ids from 0, unique names, and are digital.
+     */
+    @Test
+    void testActions()
+    {
+        final Set<String> names = new HashSet<>();
+        for (int i = 0; i < Actions.LIST.size(); i++)
+        {
+            final Action action = Actions.LIST.get(i);
+            assertEquals(i, action.id());
+            assertEquals(ActionKind.DIGITAL, action.kind());
+            assertTrue(names.add(action.name()), action.name());
+        }
+    }
+
+    /**
+     * Test that the default bindings give each action a key and a button.
+     */
+    @Test
+    void testDefaultBindings()
+    {
+        final Bindings bindings = Actions.createDefaultBindings();
+
+        assertEquals(Actions.LIST, bindings.getActions());
+        for (final Action action : Actions.LIST)
+        {
+            assertEquals(2, bindings.getCodes(action).length, action.name());
+        }
+        assertEquals(Key.SPACE, bindings.getCodes(Actions.JUMP)[0]);
+        assertEquals(GamepadButton.X, bindings.getCodes(Actions.ATTACK)[1]);
+    }
+
+    /**
+     * Test that each player has his own inputs: a key pressed for one is not seen by the other.
+     */
+    @Test
+    void testPlayers()
+    {
+        final List<Player> players = Actions.createPlayers(2);
+        assertNotSame(players.get(0).getState(), players.get(1).getState());
+
+        players.get(0).getState().press(Key.LEFT);
+        players.get(0).getState().advance();
+        players.get(1).getState().advance();
+
+        assertTrue(players.get(0).getState().wasPressed(Actions.LEFT));
+        assertFalse(players.get(1).getState().isDown(Actions.LEFT));
+        assertThrows(IllegalArgumentException.class, () -> Actions.createPlayers(0));
+    }
+}

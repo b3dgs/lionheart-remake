@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 3,
+  "sheet": "data/sheet.json",
+  "hits": 2,
+  "box": {
+    "x": -8,
+    "y": -32,
+    "width": 16,
+    "height": 32
+  }
+}

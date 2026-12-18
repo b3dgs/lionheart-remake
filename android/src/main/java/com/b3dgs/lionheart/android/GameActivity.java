@@ -16,7 +16,10 @@
  */
 package com.b3dgs.lionheart.android;
 
+import java.util.List;
+
 import android.app.Activity;
+import android.content.pm.ApplicationInfo;
 import android.graphics.Rect;
 import android.os.Build;
 import android.os.Bundle;
@@ -26,13 +29,21 @@ import com.b3dgs.lionengine.platform.android.AndroidLogSink;
 import com.b3dgs.lionengine.platform.android.AndroidPlatform;
 import com.b3dgs.lionengine.render.opengl.GlRenderBackend;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionheart.Game;
+import com.b3dgs.lionengine.resources.android.ApplicationStorage;
+import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * Android launcher. The platform installs the GL view and observes the activity lifecycle events.
+ * Android launcher. The platform installs the GL view and observes the activity lifecycle events. The options and the
+ * saves go to the private files folder of the application. A debuggable build started with the boolean extra
+ * {@value #DEVELOPMENT} set is a development build, on the gallery (docs/decisions/0009-development-build.md):
+ * {@code adb shell am start -n com.b3dgs.lionheart/.android.GameActivity --ez development true}.
  */
 public final class GameActivity extends Activity
 {
+    /** Boolean extra of the intent of a development build, read by a debuggable build only. */
+    public static final String DEVELOPMENT = "development";
+
     /**
      * Create the activity.
      */
@@ -47,12 +58,28 @@ public final class GameActivity extends Activity
         super.onCreate(state);
 
         final Rect bounds = getWindowBounds();
+        final ViewSize frame = Game.frame(bounds.width(), bounds.height());
         final AndroidPlatform platform = new AndroidPlatform(this,
-                                                             bounds.width(),
-                                                             bounds.height(),
+                                                             frame.width(),
+                                                             frame.height(),
                                                              Game.display(),
                                                              new AndroidLogSink());
-        Game.start(platform, new GlRenderBackend(platform, new Resources()));
+        Game.start(platform,
+                   new GlRenderBackend(platform, new Resources()),
+                   inbox -> List.of(),
+                   ApplicationStorage.forFilesFolder(this),
+                   isDevelopment());
+    }
+
+    /**
+     * Tell if the activity runs a development build: a debuggable build asked with the extra {@value #DEVELOPMENT}.
+     * 
+     * @return {@code true} for a development build.
+     */
+    private boolean isDevelopment()
+    {
+        final boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        return debuggable && getIntent().getBooleanExtra(DEVELOPMENT, false);
     }
 
     /**

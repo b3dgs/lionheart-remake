@@ -1,0 +1,9 @@
+# 0009 Development build
+
+Context: the gallery (G01b, G05) and the debug view (G11) exist in development builds only, on desktop and Android.
+
+Decision: the launcher tells the game (`Game.start(..., development)`), the game never reads a platform. Desktop: the argument `--development`
+(`java -jar desktop/target/lionheart-remake.jar --development`). Android: a debuggable APK started with the boolean extra `development`
+(`adb shell am start -n com.b3dgs.lionheart/.android.GameActivity --ez development true`). A development build starts on the gallery; back leaves it for the game.
+
+Consequences: one jar and one debug APK serve both uses; a normal launch, the screen test and the emulator check are unchanged.

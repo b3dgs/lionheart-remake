@@ -46,6 +46,27 @@ class DispatchCheckTest(unittest.TestCase):
         self.assertEqual(0, code)
         self.assertIn("OK.", out)
 
+    def test_sibling_folders_under_a_wildcard_pass(self):
+        code, out = run(block("S1", "nothing", "`res/worlds/*/levels/**`, `res/worlds/*/world.json`")
+                        + block("S2", "nothing", "`res/worlds/*/sprites/**`, `res/worlds/*/theme/**`"))
+        self.assertEqual(0, code, out)
+
+    def test_wildcards_that_meet_are_found(self):
+        cases = [("`res/worlds/*/levels/**`", "`res/worlds/swamp/**`"),
+                 ("`res/**/strings/**`", "`res/*/strings/en.json`"),
+                 ("`src/**/level/**`", "`src/**/picture/**`"),
+                 ("`res/a*.json`", "`res/*b.json`"),
+                 ("`docs/`", "`docs/levels.md`"),
+                 ("`game`", "`game/**`")]
+        for first, second in cases:
+            with self.subTest(first=first, second=second):
+                code, _ = run(block("S1", "nothing", first) + block("S2", "nothing", second))
+                self.assertEqual(1, code)
+
+    def test_one_star_stays_in_one_folder(self):
+        code, out = run(block("S1", "nothing", "`res/*.json`") + block("S2", "nothing", "`res/strings/en.json`"))
+        self.assertEqual(0, code, out)
+
     def test_dependent_batches_are_not_reported(self):
         text = (block("S1", "nothing", "`game/**`") + block("S2", "S1", "`x/**`")
                 + block("S3", "S2", "game/AGENTS.md"))

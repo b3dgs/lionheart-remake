@@ -1,0 +1,130 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.save;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.DefinitionException;
+import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.input.BindingsBuilder;
+import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.view.ViewMode;
+
+/**
+ * Test {@link OptionsFile}.
+ */
+final class OptionsFileTest
+{
+    /** Key of the file. */
+    private static final ResourceKey KEY = Saves.OPTIONS;
+
+    /**
+     * Read a document.
+     * 
+     * @param text The document.
+     * @return The options.
+     */
+    private static Options read(String text)
+    {
+        return OptionsFile.decode(KEY, text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Test that a file of the format alone gives the defaults: every option of the original off, the default
+     * bindings.
+     */
+    @Test
+    void testDefaults()
+    {
+        final Options options = read("{\"format\": \"lionheart.options\", \"version\": 1}");
+
+        assertEquals(OptionsFile.write(Options.DEFAULT).length, OptionsFile.write(options).length);
+        assertArrayEquals(OptionsFile.write(Options.DEFAULT), OptionsFile.write(options));
+        assertEquals(ViewMode.WIDE, options.view());
+        assertEquals("lionengine:none", options.filter());
+        assertEquals(Options.SYSTEM_LANGUAGE, options.language());
+        assertEquals("fr", options.getLanguage("fr"));
+        assertEquals(1, options.bindings().size());
+    }
+
+    /**
+     * Test that the options written are read again equal, the bindings of each player included.
+     */
+    @Test
+    void testRoundTrip()
+    {
+        final Options options = new Options(ViewMode.ORIGINAL,
+                                            true,
+                                            true,
+                                            "lionengine:crt",
+                                            true,
+                                            true,
+                                            "de",
+                                            0.5,
+                                            0.25,
+                                            List.of(Actions.createDefaultBindings(),
+                                                    new BindingsBuilder().bind(Actions.JUMP, Key.UP)
+                                                                         .bind(Actions.ATTACK, Key.A)
+                                                                         .build()));
+
+        final byte[] bytes = OptionsFile.write(options);
+        final Options read = OptionsFile.decode(KEY, bytes);
+
+        assertArrayEquals(bytes, OptionsFile.write(read));
+        assertEquals(ViewMode.ORIGINAL, read.view());
+        assertEquals("de", read.getLanguage("fr"));
+        assertEquals(0.25, read.effectsVolume());
+        assertArrayEquals(new int[]
+        {
+            Key.UP
+        }, read.getBindings(1).getCodes(Actions.JUMP));
+        assertEquals(0, read.getBindings(1).getCodes(Actions.LEFT).length);
+        assertArrayEquals(Actions.createDefaultBindings().getCodes(Actions.LEFT), read.getBindings(2)
+                                                                                      .getCodes(Actions.LEFT));
+        assertEquals("lionheart.options",
+                     new JsonReader().read(bytes, KEY.path()).asObject().get("format").asString());
+    }
+
+    /**
+     * Test the refusals: another format, a newer version, a value out of range, an unknown member, a broken binding.
+     */
+    @Test
+    void testRefusals()
+    {
+        assertThrows(DefinitionException.class, () -> read("{\"format\": \"lionheart.save\", \"version\": 1}"));
+        assertThrows(DefinitionException.class, () -> read("{\"format\": \"lionheart.options\", \"version\": 2}"));
+        assertThrows(DefinitionException.class,
+                     () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"musicVolume\": 2.0}"));
+        assertThrows(DefinitionException.class,
+                     () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"view\": \"tall\"}"));
+        assertThrows(DefinitionException.class,
+                     () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"other\": 0}"));
+        assertThrows(DefinitionException.class,
+                     () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"bindings\": [{}]}"));
+        assertThrows(DefinitionException.class, () -> read("not json"));
+        assertEquals(0, OptionsFile.MIGRATIONS.size(), "One step per older version");
+    }
+}

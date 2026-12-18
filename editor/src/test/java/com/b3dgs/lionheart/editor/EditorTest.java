@@ -19,7 +19,6 @@ package com.b3dgs.lionheart.editor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -34,7 +33,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.b3dgs.lionengine.editor.EditorLauncher;
 import com.b3dgs.lionengine.editor.EngineExtension;
-import com.b3dgs.lionheart.Game;
+import com.b3dgs.lionheart.scene.Game;
 
 /**
  * Test {@link Editor} on the data of the game.
@@ -43,10 +42,10 @@ final class EditorTest
 {
     /** The data folder of the game. */
     private static final Path DATA = Path.of("..", "game", "src", "main", "resources");
+    /** The examples of the formats of the game. */
+    private static final Path EXAMPLES = Path.of("..", "game", "src", "test", "resources", "data");
     /** The playtest script of the initial scene. */
     private static final Path SCRIPT = DATA.resolve(Game.RESOURCES).resolve("playtests").resolve("first-scene.json");
-    /** The step rate of the playtest bots of the editor. */
-    private static final int PLAYTEST_RATE = 60;
 
     /**
      * Run a command of the editor of the game.
@@ -70,7 +69,7 @@ final class EditorTest
 
     /**
      * Run the agent server of the editor of the game on its data, as the root {@code .mcp.json} starts it.
-     *
+     * 
      * @param requests The JSON-RPC messages, one per line.
      * @return The exit code, then the standard output (the answers), then the standard error (the log).
      */
@@ -134,8 +133,32 @@ final class EditorTest
     }
 
     /**
-     * Test the playtest script of the initial scene through the hook of the game. The bots of the editor run at
-     * {@value #PLAYTEST_RATE} steps per second only.
+     * Test that the examples of the formats of the game are checked by their readers, none skipped, and that a file
+     * refused by its reader is an invalid file.
+     * 
+     * @param folder The folder of the changed example.
+     * @throws IOException If an example cannot be copied.
+     */
+    @Test
+    void testValidateExamples(@TempDir Path folder) throws IOException
+    {
+        final String[] result = launch("validate", EXAMPLES.toString());
+
+        assertEquals("0", result[0], result[1]);
+        assertTrue(result[1].contains(" 0 with errors, 0 skipped"), result[1]);
+
+        Files.writeString(folder.resolve("story.json"),
+                          Files.readString(EXAMPLES.resolve("story.json")).replace("\"to\": \"second\"",
+                                                                                 "\"to\": \"none\""));
+        final String[] refused = launch("validate", folder.toString());
+
+        assertEquals("1", refused[0], refused[1]);
+        assertTrue(refused[1].contains("No stage of id none"), refused[1]);
+    }
+
+    /**
+     * Test the playtest script of the initial scene through the hook of the game: one step of the game per step of the
+     * script, at the rate of the game.
      * 
      * @param folder The folder of the report.
      * @throws IOException If the report cannot be read.
@@ -143,7 +166,6 @@ final class EditorTest
     @Test
     void testPlaytest(@TempDir Path folder) throws IOException
     {
-        assumeTrue(Game.RATE == PLAYTEST_RATE, "The editor bots step at 1/60 s, the game updates at another rate");
         final Path report = folder.resolve("report.json");
 
         final String[] result = launch("playtest", SCRIPT.toString(), "--report", report.toString(), DATA.toString());

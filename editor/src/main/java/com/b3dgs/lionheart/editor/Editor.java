@@ -20,13 +20,28 @@ import com.b3dgs.lionengine.editor.EditorExtension;
 import com.b3dgs.lionengine.editor.EditorRegistry;
 import com.b3dgs.lionengine.editor.EngineExtension;
 import com.b3dgs.lionengine.editor.swing.SwingLauncher;
-import com.b3dgs.lionheart.Game;
+import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionheart.actor.ActorTypeFile;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.gallery.Contents;
+import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.save.OptionsFile;
+import com.b3dgs.lionheart.save.ProgressFile;
+import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.stage.DifficultyFile;
+import com.b3dgs.lionheart.stage.StageFile;
+import com.b3dgs.lionheart.stage.StoryFile;
+import com.b3dgs.lionheart.stage.WorldFile;
+import com.b3dgs.lionheart.theme.ThemeFile;
+import com.b3dgs.lionheart.view.ViewMode;
 
 /**
  * The editor launcher of the game: the desktop editor of the engine, its window or its command line, with the
- * extension of the engine and this one, which gives the resource root of the game ({@link Game#RESOURCES}) and its
- * playtest hook ({@link FirstScenePlaytest}). Register here what the game adds: its actions, trait factories and
- * formats.
+ * extension of the engine and this one, which gives the actions of the game, its scale and base view, its formats
+ * (docs/architecture.md, "Data files": world, stage, theme, actor type, difficulty, story, options, save, gallery list)
+ * and its playtest hook ({@link FirstScenePlaytest}). Register here what the game adds: its trait factories and
+ * formats. The data of the game is at the root of the class path ({@link Game#RESOURCES} is empty), so the data folder
+ * given to a command, {@code game/src/main/resources}, is the root of the keys and no root is added.
  */
 public final class Editor implements EditorExtension
 {
@@ -53,7 +68,21 @@ public final class Editor implements EditorExtension
     @Override
     public void register(EditorRegistry registry)
     {
-        registry.addRoot(Game.RESOURCES);
+        for (final Action action : Actions.LIST)
+        {
+            registry.addAction(action);
+        }
+        registry.setPixelsPerMeter(Scale.PIXELS_PER_METER);
+        registry.setLogicalFrame(ViewMode.BASE.getMinWidth(), ViewMode.BASE.getHeight());
         registry.setPlaytest(new FirstScenePlaytest());
+        registry.addFormat(WorldFile.FORMAT, WorldFile.getSchema(), file -> WorldFile.read(file.root()));
+        registry.addFormat(StageFile.FORMAT, StageFile.getSchema(), file -> StageFile.read(file.root()));
+        registry.addFormat(ThemeFile.FORMAT, ThemeFile.getSchema(), file -> ThemeFile.read(file.root()));
+        registry.addFormat(ActorTypeFile.FORMAT, ActorTypeFile.getSchema(), file -> ActorTypeFile.read(file.root()));
+        registry.addFormat(DifficultyFile.FORMAT, DifficultyFile.getSchema(), file -> DifficultyFile.read(file.root()));
+        registry.addFormat(StoryFile.FORMAT, StoryFile.getSchema(), file -> StoryFile.read(file.root()));
+        registry.addFormat(OptionsFile.FORMAT, OptionsFile.getSchema(), file -> OptionsFile.read(file.root()));
+        registry.addFormat(ProgressFile.FORMAT, ProgressFile.getSchema(), file -> ProgressFile.read(file.root()));
+        registry.addFormat(Contents.FORMAT, Contents.getSchema(), file -> Contents.read(file.root()));
     }
 }

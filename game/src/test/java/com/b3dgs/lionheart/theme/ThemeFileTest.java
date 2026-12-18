@@ -1,0 +1,83 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.theme;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.JsonValue;
+import com.b3dgs.lionheart.core.DataExamples;
+
+/**
+ * Test {@link ThemeFile} on its example, {@code data/theme.json}.
+ */
+final class ThemeFileTest
+{
+    /** Name of the example. */
+    private static final String EXAMPLE = "theme";
+
+    /**
+     * Test the reading of the example: the parts it has kept as written, the others absent.
+     */
+    @Test
+    void testExample()
+    {
+        final ThemeFile theme = ThemeFile.load(DataExamples.resources(), DataExamples.key(EXAMPLE));
+
+        assertEquals(JsonValue.Kind.OBJECT, theme.sky().getKind());
+        assertNotNull(theme.water());
+        assertNull(theme.gradation());
+        assertNull(theme.tints());
+        assertNull(theme.layers());
+        assertNull(theme.ground());
+        assertNull(theme.light());
+        assertNull(theme.ambience());
+    }
+
+    /**
+     * Test that every part of requirement T1 is read.
+     */
+    @Test
+    void testParts()
+    {
+        final ThemeFile theme = ThemeFile.read(DataExamples.change(EXAMPLE,
+                                                                   "\"water\": {}",
+                                                                   "\"gradation\": 1, \"tints\": 2, \"layers\": 3,"
+                                                                                    + " \"ground\": 4, \"water\": 5,"
+                                                                                    + " \"light\": 6, \"ambience\": 7"));
+
+        assertEquals(1, theme.gradation().asInt());
+        assertEquals(2, theme.tints().asInt());
+        assertEquals(3, theme.layers().asInt());
+        assertEquals(4, theme.ground().asInt());
+        assertEquals(5, theme.water().asInt());
+        assertEquals(6, theme.light().asInt());
+        assertEquals(7, theme.ambience().asInt());
+    }
+
+    /**
+     * Test the refusals: another format, a newer version, a missing sky, an unknown field.
+     */
+    @Test
+    void testRefusals()
+    {
+        DataExamples.assertCommonRefusals(ThemeFile::read, EXAMPLE, ThemeFile.FORMAT, "sky");
+    }
+}

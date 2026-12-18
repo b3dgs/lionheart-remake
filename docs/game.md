@@ -8,7 +8,7 @@ A modern remake of Lionheart (Thalion, 1993) on LionEngine 11, with the same gam
 | What the original does, with every number | [reference/](reference/README.md). Read its README before any spec |
 | Pictures, levels, music of the original | [original/](../original/README.md) |
 | What to do now | [batches/](batches/README.md) |
-| How the code is organised | `architecture.md`, written by batch G01 |
+| How the code is organised | [architecture.md](architecture.md), and the reasons in [decisions/](decisions/0001-units-and-scale.md) |
 
 ## Rules of the code
 
@@ -24,7 +24,8 @@ A modern remake of Lionheart (Thalion, 1993) on LionEngine 11, with the same gam
 ## Units
 
 The specs count in pixels, y downwards, and in steps of 1/50 second. The engine uses meters, y upwards, and seconds.
-One tile is 16 pixels. Batch G01 sets the scale once, in one class, and every conversion goes through it.
+One tile is 16 pixels and 1 meter. Every conversion goes through `core.Scale`: pixels and meters, y downwards and upwards, steps and
+seconds, speeds and accelerations.
 
 ## Open points
 
@@ -33,3 +34,6 @@ One tile is 16 pixels. Batch G01 sets the scale once, in one class, and every co
 | How the hero swims | TO BE DEFINED by the owner. Pictures and state present, linked to no action |
 | Music of Underworld | Written: `original/music/underworld.mus`, used by batch G25 |
 | Quality of the brush of the editor | Judged by the owner after batch G14 |
+| View of the options at start | The launchers size the frame with `Game.VIEW` before the options are read: `Options.view` is kept but not applied. TO BE DEFINED by G21 |
+| Differences of a hard level | A stage names them per difficulty (`StageDifficulty.differences`); their form is TO BE DEFINED by G02, the simplest being a JSON Patch of the level file |
+| Type 87 | Named `ThrownPlatform` from its use by boss 7, by inference. TO BE DEFINED when G20 reads its spec |

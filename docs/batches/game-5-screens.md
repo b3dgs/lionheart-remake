@@ -6,7 +6,7 @@ Model: Sonnet. Effort: medium. Depends on: G20.
 
 Files you may edit: package of the menus and its tests, `strings/**`.
 
-Files to read: `specs/menu.md`: "Screens", "Input", "What the values change in the game"; `original/programs/texts.tsv`; requirements S2, S4, P1, P2, V4 to V7; skill area 110.
+Files to read: `specs/menu.md`: "Screens", "Input", "What the values change in the game"; `original/programs/texts.tsv`; requirements S2, S4, P1, P2, V4 to V7; `docs/decisions/0003-views-and-borders.md`; skill area 110.
 
 - Title menu, options, continue and end of game as the original. New pages in the same style: picture, sound, controls, touch, language, choice of the story and of the save.
 - Each page with keyboard, gamepad, mouse and finger, in the six languages and the three views.
