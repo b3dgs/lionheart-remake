@@ -16,59 +16,73 @@
  */
 package com.b3dgs.lionheart.scene;
 
-import java.util.Map;
-
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.sound.Tracks;
 import com.b3dgs.lionheart.stage.StageFile;
 
 /**
- * What a play of one stage is made of until the stage files name their objects (batch G13): the stage file, the
- * placement of its objects and the actor type file of each enemy index of the placement.
+ * What a play scene plays: one stage, or a story in a difficulty (requirement P1).
  * 
- * @param stage The key of the stage file.
- * @param placement The key of the placement file of the objects.
- * @param enemies The actor type file of each enemy index of the placement.
+ * @param stage The key of the stage file played alone, {@code null} for a story.
+ * @param story The key of the story file, {@code null} for a stage alone.
+ * @param difficulty The key of the difficulty file of the story, {@code null} for a stage alone.
  */
-public record PlaySetup(ResourceKey stage, ResourceKey placement, Map<Integer, ResourceKey> enemies)
+public record PlaySetup(ResourceKey stage, ResourceKey story, ResourceKey difficulty)
 {
-    /** Folder of the stage of the test world that the owner plays. */
+    /** Folder of the test stage of the hero. */
     private static final String TEST_STAGE = "worlds/test/levels/moves/";
-    /**
-     * The test level of the hero ({@code worlds/test}), the scene the launchers start on: its training dummy is the
-     * enemy 0 of its placement.
-     */
-    public static final PlaySetup TEST = new PlaySetup(new ResourceKey(TEST_STAGE + "stage.json"),
-                                                       new ResourceKey(TEST_STAGE + "dummy-placement.json"),
-                                                       Map.of(Integer.valueOf(0),
-                                                              new ResourceKey("worlds/test/sprites/dummy-type.json")));
-    /** Separator of the world and the stage in the name of a theme. */
+    /** The test stage of the hero, played alone: its objects and music are in its stage file. */
+    public static final PlaySetup TEST = new PlaySetup(new ResourceKey(TEST_STAGE + "stage.json"), null, null);
+    /** The story of the original game in its normal difficulty, the start of the launchers. */
+    public static final PlaySetup STORY = new PlaySetup(null,
+                                                        new ResourceKey("stories/lionheart/story.json"),
+                                                        new ResourceKey("difficulties/normal.json"));
+
+    /** Separator of the world in the name of a theme file. */
     private static final char SEPARATOR = '-';
-    /** Extension of a theme file. */
+    /** Extension of the theme files. */
     private static final String EXTENSION = ".json";
 
     /**
-     * Create a setup.
+     * Check the setup.
      * 
-     * @param stage The key of the stage file.
-     * @param placement The key of the placement file of the objects.
-     * @param enemies The actor type file of each enemy index of the placement.
+     * @param stage The key of the stage file played alone, {@code null} for a story.
+     * @param story The key of the story file, {@code null} for a stage alone.
+     * @param difficulty The key of the difficulty file of the story, {@code null} for a stage alone.
+     * @throws IllegalArgumentException If it is neither a stage alone nor a story with its difficulty.
      */
     public PlaySetup
     {
-        enemies = Map.copyOf(enemies);
+        if (stage == null == (story == null) || story == null != (difficulty == null))
+        {
+            throw new IllegalArgumentException("A stage alone, or a story with its difficulty");
+        }
     }
 
     /**
-     * Get the music of a stage from the name of its theme file, {@code <world>-<stage>.json} as the converter names
-     * them (the stage file names no music yet, batch G13).
+     * Tell if a story is played.
+     * 
+     * @return {@code true} for a story, {@code false} for a stage alone.
+     */
+    public boolean isStory()
+    {
+        return story != null;
+    }
+
+    /**
+     * Get the music of a stage: the one its rules name, else the stage music of the world of its theme, read from
+     * the name of the theme file ({@code <world>-<stage>.json}).
      * 
      * @param file The stage file.
-     * @return The song of the stage, {@code null} if the name of its theme does not give one.
+     * @return The song, {@code null} if none is named and the theme file is not named after a world.
      */
     public static Track getMusic(StageFile file)
     {
+        if (file.rules().music() != null)
+        {
+            return new Track(file.rules().music(), file.rules().song());
+        }
         final String path = file.theme().path();
         final String name = path.substring(path.lastIndexOf('/') + 1);
         final int separator = name.indexOf(SEPARATOR);
@@ -82,10 +96,10 @@ public record PlaySetup(ResourceKey stage, ResourceKey placement, Map<Integer, R
     }
 
     /**
-     * Tell whether a text is a number of digits.
+     * Tell if a text is a number.
      * 
      * @param text The text.
-     * @return {@code true} for digits only.
+     * @return {@code true} if it has only digits.
      */
     private static boolean isNumber(String text)
     {

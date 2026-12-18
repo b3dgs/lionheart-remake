@@ -1,0 +1,107 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.scene;
+
+import java.util.List;
+
+import com.b3dgs.lionengine.graphics.ImageCache;
+import com.b3dgs.lionengine.graphics.SheetGroup;
+import com.b3dgs.lionengine.input.Player;
+import com.b3dgs.lionheart.view.PlayerView;
+import com.b3dgs.lionheart.view.ViewSize;
+
+/**
+ * A stage loaded in the play scene: its pictures, its {@link StagePlay} and its {@link PlayDrawing}. Call
+ * {@link #close()} when another stage is loaded or the scene ends.
+ */
+final class PlayStage implements AutoCloseable
+{
+    /** The sheets of the stage. */
+    private final SheetGroup group;
+    /** The pictures of the stage. */
+    private final ImageCache cache;
+    /** The play. */
+    private final StagePlay play;
+    /** The drawing. */
+    private final PlayDrawing drawing;
+
+    /**
+     * Load a stage.
+     * 
+     * @param services The services of the launcher.
+     * @param start How the stage starts.
+     * @param players The players.
+     * @param views The view of each player.
+     * @param size The size of the frame.
+     */
+    PlayStage(PlayServices services, StageStart start, List<Player> players, List<PlayerView> views, ViewSize size)
+    {
+        super();
+
+        cache = new ImageCache(services.resources(), services.textures());
+        group = new SheetGroup(cache);
+        play = new StagePlay(services.resources(), group, start, players, views, services.strings());
+        drawing = new PlayDrawing(play, services.resources(), cache, group, services.textures(), size.height());
+    }
+
+    /**
+     * Get the sheets of the stage.
+     * 
+     * @return The sheets.
+     */
+    SheetGroup getGroup()
+    {
+        return group;
+    }
+
+    /**
+     * Get the pictures of the stage.
+     * 
+     * @return The pictures.
+     */
+    ImageCache getCache()
+    {
+        return cache;
+    }
+
+    /**
+     * Get the play.
+     * 
+     * @return The play.
+     */
+    StagePlay getPlay()
+    {
+        return play;
+    }
+
+    /**
+     * Get the drawing.
+     * 
+     * @return The drawing.
+     */
+    PlayDrawing getDrawing()
+    {
+        return drawing;
+    }
+
+    @Override
+    public void close()
+    {
+        drawing.close();
+        play.close();
+    }
+}

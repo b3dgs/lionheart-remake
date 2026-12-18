@@ -1,0 +1,15 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "stage-override.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5"
+      ],
+      "comment": "Stage file of 1-1 written by batch G13 in place of the converted stage.json: the same theme, level and difficulties, with the actor type file of each enemy index of 1_x (from the sheet comments), the roles of the script of the stages (game-loop.md, \"Stage script\") and the rules: loading picture, world, music, water line of InitWater"
+    }
+  }
+}

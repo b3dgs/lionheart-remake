@@ -25,6 +25,7 @@ import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.input.TouchLayout;
+import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -37,7 +38,9 @@ import com.b3dgs.lionheart.view.ViewSize;
  * @param audio The audio of the launcher, {@code null} for none.
  * @param quit Called when the player confirms to quit.
  * @param touch The layout of the touch controls of the first player, {@code null} for none.
- * @param development {@code true} for a development build: the debug view is drawn.
+ * @param development {@code true} for a development build: the debug view is drawn, the test level is played.
+ * @param saves The saves of the user, the progress of a story written at each stage (requirement P2); {@code null}
+ *            for none.
  */
 public record PlayServices(Resources resources,
                            TextureStore textures,
@@ -45,10 +48,34 @@ public record PlayServices(Resources resources,
                            AudioSetup audio,
                            Runnable quit,
                            TouchLayout touch,
-                           boolean development)
+                           boolean development,
+                           Saves saves)
 {
     /**
-     * Create the play scene of the test level.
+     * Create the services without saves.
+     * 
+     * @param resources The resources of the game.
+     * @param textures The texture store of the renderer.
+     * @param strings The texts of the player.
+     * @param audio The audio of the launcher, {@code null} for none.
+     * @param quit Called when the player confirms to quit.
+     * @param touch The layout of the touch controls of the first player, {@code null} for none.
+     * @param development {@code true} for a development build: the debug view is drawn, the test level is played.
+     */
+    public PlayServices(Resources resources,
+                        TextureStore textures,
+                        StringTable strings,
+                        AudioSetup audio,
+                        Runnable quit,
+                        TouchLayout touch,
+                        boolean development)
+    {
+        this(resources, textures, strings, audio, quit, touch, development, null);
+    }
+
+    /**
+     * Create the play scene of the launchers: the test level in a development build, else the story from its saved
+     * progress ({@link PlaySetup#STORY}).
      * 
      * @param frame The frame to draw in.
      * @param size The logical size of the frame.
@@ -57,6 +84,6 @@ public record PlayServices(Resources resources,
      */
     public Scene createPlay(CommandBuffer frame, ViewSize size, List<Player> players)
     {
-        return new PlayScene(frame, size, players, this, PlaySetup.TEST);
+        return new PlayScene(frame, size, players, this, development ? PlaySetup.TEST : PlaySetup.STORY);
     }
 }
