@@ -106,6 +106,19 @@ class CheckAssetsTest(unittest.TestCase):
         self.write(ASSETS.PROVENANCE, '{"format": "game.provenance", "format": "game.provenance"}')
         self.assert_problem("duplicate key")
 
+    def test_provenance_override(self):
+        """A hand file beside converted ones has its entry in provenance-override.json, never in both files."""
+        self.write("en-override.json", "{}")
+        self.assert_problem("en-override.json: no entry")
+        override = {"format": ASSETS.FORMAT, "version": 1, "files": {"en-override.json": dict(ENTRY)}}
+        self.write(ASSETS.PROVENANCE_OVERRIDE, json.dumps(override))
+        self.assertEqual([], self.problems())
+        override["files"]["en.json"] = dict(ENTRY)
+        self.write(ASSETS.PROVENANCE_OVERRIDE, json.dumps(override))
+        self.assert_problem("entry en.json already in")
+        self.write(ASSETS.PROVENANCE_OVERRIDE, json.dumps({"format": ASSETS.FORMAT, "version": 1, "files": {}}))
+        self.assert_problem("en-override.json: no entry")
+
 
 if __name__ == "__main__":
     unittest.main()

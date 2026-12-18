@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -40,21 +41,19 @@ public final class PickupRegistry implements ActorRegistry
     public static final int SWORD = 54;
     /** Type 60: the amulet (section "Type 60: amulet"). */
     public static final int AMULET = 60;
-    /** Class of the behaviour Pickup. */
-    private static final String PICKUP_CLASS = "Pickup";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(CRYSTAL), PICKUP_CLASS);
-        classes.put(Integer.valueOf(SMALL_POTION), PICKUP_CLASS);
-        classes.put(Integer.valueOf(BIG_POTION), PICKUP_CLASS);
-        classes.put(Integer.valueOf(EXTRA_LIFE), PICKUP_CLASS);
-        classes.put(Integer.valueOf(SWORD), PICKUP_CLASS);
-        classes.put(Integer.valueOf(AMULET), PICKUP_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(CRYSTAL), ActorFactory.of(Pickup.class, Pickup::new));
+        factories.put(Integer.valueOf(SMALL_POTION), ActorFactory.of(Pickup.class, Pickup::new));
+        factories.put(Integer.valueOf(BIG_POTION), ActorFactory.of(Pickup.class, Pickup::new));
+        factories.put(Integer.valueOf(EXTRA_LIFE), ActorFactory.of(Pickup.class, Pickup::new));
+        factories.put(Integer.valueOf(SWORD), ActorFactory.of(Pickup.class, Pickup::new));
+        factories.put(Integer.valueOf(AMULET), ActorFactory.of(Pickup.class, Pickup::new));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -66,8 +65,8 @@ public final class PickupRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

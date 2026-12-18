@@ -105,16 +105,16 @@ public final class Fonts
     /** End of the line of a character. */
     private static final String END = " page=0\n";
     /** The fonts: name, source, cell width, cell height, glyph lines, columns of the source, columns of the page. */
-    private static final String[] FONTS =
+    private static final String[] FONTS_SPEC =
     {
         PANEL + ";sprites/font.png;8;5;5;64;16;7;0", LOADING + ";pictures/picture_font.png;16;11;11;76;19;12;6",
         "large;programs/font.png;34;24;22;10;10;23;10",
     };
 
     /**
-     * Create the converter of the fonts.
+     * Create the helper, never used.
      */
-    public Fonts()
+    private Fonts()
     {
         super();
     }
@@ -127,7 +127,7 @@ public final class Fonts
     static List<Spec> specs()
     {
         final List<Spec> specs = new ArrayList<>();
-        for (final String font : FONTS)
+        for (final String font : FONTS_SPEC)
         {
             final String[] f = font.split(";");
             specs.add(new Spec(f[NAME],
@@ -205,7 +205,7 @@ public final class Fonts
      * @param output The output.
      * @throws IOException If a file cannot be read or written.
      */
-    public void convert(Path original, Output output) throws IOException
+    public static void convert(Path original, Output output) throws IOException
     {
         final List<String> names = new ArrayList<>();
         for (final Spec spec : specs())
@@ -214,7 +214,7 @@ public final class Fonts
             final String letters = letters(spec.name());
             final int[] advances = advances(spec.name(), letters.length());
             final int rows = (letters.length() + spec.pageColumns() - 1) / spec.pageColumns();
-            final List<Character> accents = Accents.characters(spec.name(), letters);
+            final List<Character> accents = Accents.characters(letters);
             final int accentRows = (accents.size() + spec.pageColumns() - 1) / spec.pageColumns();
             final int accentHeight = spec.glyphHeight() + Accents.above(spec.name()) + Accents.below(spec.name());
             final IndexedPicture page = new IndexedPicture(spec.pageColumns() * spec.cellWidth(),
@@ -299,7 +299,7 @@ public final class Fonts
                 }
             }
         }
-        final int width = Math.max(1, Math.max(right, Math.min(advance, spec.cellWidth())));
+        final int width = Math.max(1, Math.clamp(advance, right, Math.max(right, spec.cellWidth())));
         bases.put(letter, new int[]
         {
             dx, dy, width, advance

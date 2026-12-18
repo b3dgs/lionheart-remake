@@ -12,13 +12,15 @@ runs:
         distribution: temurin
         java-version: ${{ inputs.java }}
     # The third-party dependencies, never the engine: its own cache below is the only one that restores it, so a
-    # Maven cache saved by an older revision cannot bring back a stale engine.
+    # Maven cache saved by an older revision cannot bring back a stale engine. The key follows the build files and the
+    # build workflow, whose engine job says what is resolved: a change of either saves a new cache.
     - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: |
           ~/.m2/repository
           !~/.m2/repository/com/b3dgs/lionengine
-        key: m2-${{ runner.os }}-${{ hashFiles('pom.xml', 'game/pom.xml', 'desktop/pom.xml', 'scripts/engine.env') }}
+        key: m2-${{ runner.os }}-${{ hashFiles('pom.xml', 'game/pom.xml', 'desktop/pom.xml', 'scripts/engine.env',
+          '.github/workflows/build.yml') }}
         restore-keys: m2-${{ runner.os }}-
     # The installed engine and its checkout (the Android build reads its frontend sources), by revision and modules.
     # The build workflow installs it once, in its engine job; the other jobs restore it here.

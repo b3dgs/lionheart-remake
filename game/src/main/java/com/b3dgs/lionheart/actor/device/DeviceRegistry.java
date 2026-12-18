@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -40,28 +41,18 @@ public final class DeviceRegistry implements ActorRegistry
     public static final int BREAKABLE_TILES = 14;
     /** Type 15: a destructible tile the sword breaks (section "Type 15: destroy part"). */
     public static final int BREAKABLE_PART = 15;
-    /** Class of the behaviour Target. */
-    private static final String TARGET_CLASS = "Target";
-    /** Class of the behaviour Checkpoint. */
-    private static final String CHECKPOINT_CLASS = "Checkpoint";
-    /** Class of the behaviour Generator. */
-    private static final String GENERATOR_CLASS = "Generator";
-    /** Class of the behaviour BreakableTiles. */
-    private static final String BREAKABLE_TILES_CLASS = "BreakableTiles";
-    /** Class of the behaviour BreakablePart. */
-    private static final String BREAKABLE_PART_CLASS = "BreakablePart";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(TARGET), TARGET_CLASS);
-        classes.put(Integer.valueOf(CHECKPOINT), CHECKPOINT_CLASS);
-        classes.put(Integer.valueOf(GENERATOR), GENERATOR_CLASS);
-        classes.put(Integer.valueOf(BREAKABLE_TILES), BREAKABLE_TILES_CLASS);
-        classes.put(Integer.valueOf(BREAKABLE_PART), BREAKABLE_PART_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(TARGET), ActorFactory.of(Target.class, Target::new));
+        factories.put(Integer.valueOf(CHECKPOINT), ActorFactory.of(Checkpoint.class, Checkpoint::new));
+        factories.put(Integer.valueOf(GENERATOR), ActorFactory.of(Generator.class, Generator::new));
+        factories.put(Integer.valueOf(BREAKABLE_TILES), ActorFactory.of(BreakableTiles.class, BreakableTiles::new));
+        factories.put(Integer.valueOf(BREAKABLE_PART), ActorFactory.of(BreakablePart.class, BreakablePart::new));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -73,8 +64,8 @@ public final class DeviceRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

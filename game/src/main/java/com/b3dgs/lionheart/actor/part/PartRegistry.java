@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -30,16 +31,16 @@ public final class PartRegistry implements ActorRegistry
 {
     /** Type 25: no behaviour of its own: its creator places it (section "Type 25: passive part"). */
     public static final int PASSIVE_PART = 25;
-    /** Class of the behaviour PassivePart. */
+    /** Name of the class of the behaviour PassivePart. */
     private static final String PASSIVE_PART_CLASS = "PassivePart";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(PASSIVE_PART), PASSIVE_PART_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(PASSIVE_PART), ActorFactory.planned(PASSIVE_PART_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -51,8 +52,8 @@ public final class PartRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

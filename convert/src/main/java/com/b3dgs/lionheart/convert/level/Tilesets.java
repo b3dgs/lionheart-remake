@@ -153,42 +153,63 @@ public final class Tilesets
         writer.name("tiles").beginArray();
         for (final int tile : getTiles())
         {
-            final Ground ground = Ground.decode(getGround(tile));
-            writer.beginObject();
-            writer.name("tile").value(tile);
-            if (ground.slope())
-            {
-                writer.name("collision").value("slope");
-                writer.name("slopeLeft").value(ground.left());
-                writer.name("slopeRight").value(ground.right());
-            }
-            if (ground.sides() != 0)
-            {
-                writer.name("sides").beginArray();
-                for (final String side : ground.sideNames())
-                {
-                    writer.value(side);
-                }
-                writer.endArray();
-            }
-            final int flags = getMarks(tile);
-            if (flags != 0)
-            {
-                writer.name("marks").beginArray();
-                for (int mark = 0; mark < Integer.SIZE; mark++)
-                {
-                    if ((flags & 1 << mark) != 0)
-                    {
-                        writer.value(mark);
-                    }
-                }
-                writer.endArray();
-            }
-            writer.endObject();
+            writeTile(writer, tile);
         }
         writer.endArray();
         writer.endObject();
         return writer.toBytes();
     }
     // CHECKSTYLE ON: ExecutableStatementCount
+
+    /**
+     * Write a tile of the tileset file.
+     * 
+     * @param writer The writer.
+     * @param tile The tile.
+     */
+    private void writeTile(JsonWriter writer, int tile)
+    {
+        final Ground ground = Ground.decode(getGround(tile));
+        writer.beginObject();
+        writer.name("tile").value(tile);
+        if (ground.slope())
+        {
+            writer.name("collision").value("slope");
+            writer.name("slopeLeft").value(ground.left());
+            writer.name("slopeRight").value(ground.right());
+        }
+        if (ground.sides() != 0)
+        {
+            writer.name("sides").beginArray();
+            for (final String side : ground.sideNames())
+            {
+                writer.value(side);
+            }
+            writer.endArray();
+        }
+        writeMarks(writer, getMarks(tile));
+        writer.endObject();
+    }
+
+    /**
+     * Write the marks of a tile, if any.
+     * 
+     * @param writer The writer.
+     * @param flags The mark flags.
+     */
+    private static void writeMarks(JsonWriter writer, int flags)
+    {
+        if (flags != 0)
+        {
+            writer.name("marks").beginArray();
+            for (int mark = 0; mark < Integer.SIZE; mark++)
+            {
+                if ((flags & 1 << mark) != 0)
+                {
+                    writer.value(mark);
+                }
+            }
+            writer.endArray();
+        }
+    }
 }

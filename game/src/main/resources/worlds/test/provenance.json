@@ -1,0 +1,15 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "world.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5"
+      ],
+      "comment": "Test world of the hero (batch G06), never in a story"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# Lock file of the Python packages of scripts/check-android.py in the long build (build.yml, job android): exact
+# versions with the hashes of their wheels, installed with --require-hashes --only-binary :all:. Pillow has no
+# dependency; the hashes are those of its wheels for CPython 3.12 to 3.14 on Linux x86_64, from PyPI.
+pillow==13.0.0 \
+    --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca \
+    --hash=sha256:5f56499c1a74d2b862beb0c33b8016f99d095858455df9d21583bbbc1c15b582 \
+    --hash=sha256:e91c2b1cbeae768c98752e67e717e283d68dae45717b41f2d91eaee648e37b7d \
+    --hash=sha256:6bce6a29c3898191f4c9998e4d4e8f69790caeabde46e54da4bc235ce5bde683

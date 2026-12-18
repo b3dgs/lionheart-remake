@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -29,6 +30,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.camera.Camera;
+import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.traits.Movable;
@@ -131,8 +133,32 @@ final class SimulationTest
 
         assertTrue(simulation.getInput(0).wasPressed(Actions.ATTACK));
         assertFalse(simulation.getInput(1).isDown(Actions.ATTACK));
-        assertThrows(IllegalArgumentException.class, () -> simulation.step(Scale.STEP_SECONDS, List.of(first)));
+        final List<ActionFrame> single = List.of(first);
+        assertThrows(IllegalArgumentException.class, () -> simulation.step(Scale.STEP_SECONDS, single));
         assertEquals(1L, simulation.getStepCount());
+    }
+
+    /**
+     * Test the heroes of the players: none at the start, then one object each, found back by its player.
+     */
+    @Test
+    void testHeroes()
+    {
+        final Simulation simulation = new Simulation(SEED, Actions.createPlayers(2));
+        assertEquals(World.NO_OBJECT, simulation.getHero(0));
+        assertEquals(Event.NONE, simulation.getPlayerOf(World.NO_OBJECT));
+
+        final long first = simulation.getWorld().create();
+        final long second = simulation.getWorld().create();
+        simulation.setHero(0, first);
+        simulation.setHero(1, second);
+
+        assertEquals(first, simulation.getHero(0));
+        assertEquals(second, simulation.getHero(1));
+        assertEquals(0, simulation.getPlayerOf(first));
+        assertEquals(1, simulation.getPlayerOf(second));
+        assertEquals(Event.NONE, simulation.getPlayerOf(World.NO_OBJECT));
+        assertThrows(IndexOutOfBoundsException.class, () -> simulation.setHero(2, first));
     }
 
     /**
@@ -144,6 +170,8 @@ final class SimulationTest
         final Simulation simulation = new Simulation(SEED, Actions.createPlayers(1));
         final Camera camera = new Camera(WIDTH, HEIGHT, Scale.toMeters(WIDTH));
         simulation.addCamera(camera);
+        assertEquals(1, simulation.getCameraCount());
+        assertSame(camera, simulation.getCamera(0));
         final List<String> order = new ArrayList<>();
         simulation.getEvents().addListener(e -> order.add("event " + e.getKind()));
         simulation.getWorld().addSystem(step ->

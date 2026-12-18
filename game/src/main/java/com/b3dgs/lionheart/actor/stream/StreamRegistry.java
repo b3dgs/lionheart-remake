@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -34,22 +35,22 @@ public final class StreamRegistry implements ActorRegistry
     public static final int SPITTING_HEAD = 63;
     /** Type 64: leaps towards the hero (section "64 SuperFish"). */
     public static final int LEAPER = 64;
-    /** Class of the behaviour StreamMarker. */
+    /** Name of the class of the behaviour StreamMarker. */
     private static final String STREAM_MARKER_CLASS = "StreamMarker";
-    /** Class of the behaviour SpittingHead. */
+    /** Name of the class of the behaviour SpittingHead. */
     private static final String SPITTING_HEAD_CLASS = "SpittingHead";
-    /** Class of the behaviour Leaper. */
+    /** Name of the class of the behaviour Leaper. */
     private static final String LEAPER_CLASS = "Leaper";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(STREAM_MARKER), STREAM_MARKER_CLASS);
-        classes.put(Integer.valueOf(SPITTING_HEAD), SPITTING_HEAD_CLASS);
-        classes.put(Integer.valueOf(LEAPER), LEAPER_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(STREAM_MARKER), ActorFactory.planned(STREAM_MARKER_CLASS));
+        factories.put(Integer.valueOf(SPITTING_HEAD), ActorFactory.planned(SPITTING_HEAD_CLASS));
+        factories.put(Integer.valueOf(LEAPER), ActorFactory.planned(LEAPER_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -61,8 +62,8 @@ public final class StreamRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

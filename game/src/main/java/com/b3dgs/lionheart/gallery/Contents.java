@@ -57,16 +57,18 @@ public record Contents(String converter, List<ResourceKey> files)
 
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
+    /** The names of the converters, as an array. */
+    private static final String[] NAMES = CONVERTERS.toArray(new String[0]);
     /** Converter. */
-    private static final Parameter<String> CONVERTER = SCHEMA.choice("converter", CONVERTERS.toArray(new String[0]))
-                                                             .description("Name of the converter.")
-                                                             .required();
+    private static final Parameter<String> CONVERTER_MEMBER = SCHEMA.choice("converter", NAMES)
+                                                                    .description("Name of the converter.")
+                                                                    .required();
     /** Files. */
-    private static final Parameter<List<String>> FILES = SCHEMA.resourceKey("files")
-                                                               .description("Files the converter wrote, sorted.")
-                                                               .minLength(1)
-                                                               .list()
-                                                               .required();
+    private static final Parameter<List<String>> FILES_MEMBER = SCHEMA.resourceKey("files")
+                                                                      .description("Files the converter wrote, sorted.")
+                                                                      .minLength(1)
+                                                                      .list()
+                                                                      .required();
 
     static
     {
@@ -129,9 +131,9 @@ public record Contents(String converter, List<ResourceKey> files)
     public static Contents read(JsonValue root)
     {
         final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
-        final String converter = CONVERTER.read(configuration);
+        final String converter = CONVERTER_MEMBER.read(configuration);
         final List<ResourceKey> files = new ArrayList<>();
-        for (final String file : FILES.read(configuration))
+        for (final String file : FILES_MEMBER.read(configuration))
         {
             files.add(new ResourceKey(file));
         }
@@ -156,8 +158,8 @@ public record Contents(String converter, List<ResourceKey> files)
         writer.beginObject();
         writer.name(Configuration.FORMAT).value(FORMAT);
         writer.name(Configuration.VERSION).value(VERSION);
-        writer.name(CONVERTER.getName()).value(converter);
-        writer.name(FILES.getName()).beginArray();
+        writer.name(CONVERTER_MEMBER.getName()).value(converter);
+        writer.name(FILES_MEMBER.getName()).beginArray();
         for (final String path : paths)
         {
             writer.value(path);

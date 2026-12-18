@@ -59,7 +59,7 @@ public final class Levels
     /** Name of the entry where the hero comes back from the secret stage. */
     public static final String RETURN = "amulet";
     /** Name of the format of a placement file. */
-    public static final String PLACEMENT = "lionheart.placement";
+    public static final String PLACEMENT_FORMAT = "lionheart.placement";
     /** Version of the format of a placement file. */
     public static final int VERSION = 1;
     /** Parameter of the points of the water. */
@@ -102,7 +102,7 @@ public final class Levels
     {
         super();
 
-        final double heightPixels = map.height() * Scale.TILE_PIXELS;
+        final double heightPixels = (double) map.height() * Scale.TILE_PIXELS;
         final List<LevelEntry> entries = new ArrayList<>();
         final List<LevelCheckpoint> checkpoints = new ArrayList<>();
         final List<LevelExit> exits = new ArrayList<>();
@@ -210,25 +210,49 @@ public final class Levels
                 exits.add(exit(object, heightPixels, Stage.ofScript(-first)));
             }
         }
+        entries.add(0, startEntry(start, heightPixels));
+        checkpoints.addAll(checkpoints(points, heightPixels));
+    }
+    // CHECKSTYLE ON: CyclomaticComplexity
+
+    /**
+     * Make the entry where the hero starts.
+     * 
+     * @param start The start object, {@code null} for the default position.
+     * @param heightPixels The height of the map in pixels.
+     * @return The entry.
+     */
+    private static LevelEntry startEntry(Placement start, double heightPixels)
+    {
         if (start == null)
         {
-            entries.add(0, new LevelEntry(START, Scale.toMeters(SCREEN_X), Scale.toMetersY(SCREEN_Y, heightPixels)));
+            return new LevelEntry(START, Scale.toMeters(SCREEN_X), Scale.toMetersY(SCREEN_Y, heightPixels));
         }
-        else
-        {
-            entries.add(0, new LevelEntry(START, hero(start.x(), HERO_X), heroY(start.y(), heightPixels)));
-        }
+        return new LevelEntry(START, hero(start.x(), HERO_X), heroY(start.y(), heightPixels));
+    }
+
+    /**
+     * Make the checkpoints, sorted by position.
+     * 
+     * @param points The revive points, sorted in place.
+     * @param heightPixels The height of the map in pixels.
+     * @return The checkpoints.
+     */
+    private static List<LevelCheckpoint> checkpoints(List<Placement> points, double heightPixels)
+    {
         points.sort(Comparator.comparingInt(Placement::x)
                               .thenComparingInt(Placement::y)
-                              .thenComparingInt(Placement::record));
+                              .thenComparingInt(Placement::number));
+        final List<LevelCheckpoint> checkpoints = new ArrayList<>();
         int order = 0;
         for (final Placement point : points)
         {
-            checkpoints.add(new LevelCheckpoint("checkpoint-" + point.record(), area(point, heightPixels),
-                                                hero(point.x(), HERO_X), heroY(point.y(), heightPixels), order++));
+            checkpoints.add(new LevelCheckpoint("checkpoint-" + point.number(), area(point, heightPixels),
+                                                hero(point.x(), HERO_X), heroY(point.y(), heightPixels), order));
+            order++;
         }
+        return checkpoints;
     }
-    // CHECKSTYLE ON: CyclomaticComplexity
 
     /**
      * Make the exit of an object.
@@ -240,7 +264,7 @@ public final class Levels
      */
     private static LevelExit exit(Placement object, double heightPixels, Stage target)
     {
-        return new LevelExit("exit-" + object.record(), area(object, heightPixels),
+        return new LevelExit("exit-" + object.number(), area(object, heightPixels),
                              new ResourceKey(target.getFolder() + "/level.json"), START, Transition.FADE);
     }
 
@@ -253,7 +277,7 @@ public final class Levels
      */
     private static double hero(int pixels, int offset)
     {
-        return Scale.toMeters(pixels + offset);
+        return Scale.toMeters((double) pixels + offset);
     }
 
     /**
@@ -265,7 +289,7 @@ public final class Levels
      */
     private static double heroY(int pixels, double heightPixels)
     {
-        return Scale.toMetersY(pixels + HERO_Y, heightPixels);
+        return Scale.toMetersY((double) pixels + HERO_Y, heightPixels);
     }
 
     /**
@@ -277,8 +301,8 @@ public final class Levels
      */
     private static LevelArea area(Placement object, double heightPixels)
     {
-        final double width = Scale.toMeters(object.x2() - object.x());
-        final double height = Scale.toMeters(object.y2() - object.y());
+        final double width = Scale.toMeters((double) object.x2() - object.x());
+        final double height = Scale.toMeters((double) object.y2() - object.y());
         if (width > 0.0 && height > 0.0)
         {
             return new LevelArea(Scale.toMeters(object.x()), Scale.toMetersY(object.y2(), heightPixels), width, height);
@@ -320,10 +344,10 @@ public final class Levels
      */
     private static byte[] placement(Stage stage, OriginalMap map, List<Placement> objects, Map<String, Integer> types)
     {
-        final double heightPixels = map.height() * Scale.TILE_PIXELS;
+        final double heightPixels = (double) map.height() * Scale.TILE_PIXELS;
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
-        writer.name("format").value(PLACEMENT);
+        writer.name("format").value(PLACEMENT_FORMAT);
         writer.name("version").value(VERSION);
         final double left = "1_e".equals(stage.id()) ? Scale.toMeters(BOSS_LEFT) : 0.0;
         writer.name("camera").beginObject();
@@ -336,14 +360,14 @@ public final class Levels
         for (final Placement object : objects)
         {
             writer.beginObject();
-            writer.name("record").value(object.record());
+            writer.name("record").value(object.number());
             writer.name("enemy").value(object.enemy());
             writer.name("type").value(type(stage, object, types));
             writer.name("area").beginArray();
             writer.value(Scale.toMeters(object.x()));
             writer.value(Scale.toMetersY(object.y2(), heightPixels));
-            writer.value(Math.max(0.0, Scale.toMeters(object.x2() - object.x())));
-            writer.value(Math.max(0.0, Scale.toMeters(object.y2() - object.y())));
+            writer.value(Math.max(0.0, Scale.toMeters((double) object.x2() - object.x())));
+            writer.value(Math.max(0.0, Scale.toMeters((double) object.y2() - object.y())));
             writer.endArray();
             writer.name("attached").value(object.attached());
             writer.name("delay").value(Scale.toSeconds(object.delay()));

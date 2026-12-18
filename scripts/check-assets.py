@@ -9,6 +9,9 @@ a file of the folder. A provenance.json is strict JSON:
         "author": "...", "source": "hand-made" | "generated" | "third-party", "license": "<SPDX expression>",
         "tools": ["<tool>", ...], "url": "<required for third-party>", "comment": "<optional>"}}}
 "tools" lists the tools and models that made the file, at least one for a generated file.
+A folder whose provenance.json is written by a converter (docs/decisions/0008-converted-files.md) lists the files made by
+hand beside the converted ones (an override, a data file of the game) in a provenance-override.json of the same form,
+written by hand and never by a converter: its entries are added to those of provenance.json, and a name in both is a problem.
 The data files (*.json) are then checked by the "validate" command of the editor of the game, skipped with a line
 when editor/target/*-editor.jar is not built (mvn -q -DskipTests package); with --require-editor (the build of the
 pull request does) a missing jar is a problem. Exit code 0 when everything passes.
@@ -23,6 +26,7 @@ import sys
 ASSET_FOLDERS = ("game/src/main/resources", "desktop/src/main/resources", "desktop/src/main/package",
                  "android/src/main/assets")
 PROVENANCE = "provenance.json"
+PROVENANCE_OVERRIDE = "provenance-override.json"
 FORMAT = "game.provenance"
 KIB = 1024
 MIB = 1024 * KIB
@@ -106,12 +110,20 @@ def check_folder(folder):
     for directory in sorted([folder, *(p for p in folder.rglob("*") if p.is_dir())]):
         if directory != folder and not NAME.match(directory.name):
             problems.append(f"{directory}: folder name must be lowercase and hyphenated")
-        files = sorted(p for p in directory.iterdir() if p.is_file() and p.name != PROVENANCE)
+        files = sorted(p for p in directory.iterdir()
+                       if p.is_file() and p.name not in (PROVENANCE, PROVENANCE_OVERRIDE))
         provenance = directory / PROVENANCE
         entries = {}
         if provenance.is_file():
             entries, found = read_provenance(provenance)
             problems += found
+        override = directory / PROVENANCE_OVERRIDE
+        if override.is_file():
+            added, found = read_provenance(override)
+            problems += found
+            for name in sorted(set(added) & set(entries)):
+                problems.append(f"{override}: entry {name} already in {provenance}")
+            entries = {**added, **entries}
         for path in files:
             count += 1
             stem, dot, extension = path.name.partition(".")

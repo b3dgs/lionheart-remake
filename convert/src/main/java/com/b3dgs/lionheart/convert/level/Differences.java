@@ -101,7 +101,6 @@ public final class Differences
         }
     }
 
-    // CHECKSTYLE OFF: CyclomaticComplexity
     /**
      * Compare two values at a path.
      * 
@@ -113,44 +112,63 @@ public final class Differences
     {
         if (normal.getKind() == JsonValue.Kind.OBJECT && hard.getKind() == JsonValue.Kind.OBJECT)
         {
-            final JsonObject a = normal.asObject();
-            final JsonObject b = hard.asObject();
-            for (int i = 0; i < a.size(); i++)
-            {
-                final String key = a.getKey(i);
-                if (b.has(key))
-                {
-                    compare(path + SLASH + escape(key), a.getValue(i), b.get(key));
-                }
-                else
-                {
-                    operation("remove", path + SLASH + escape(key), null);
-                }
-            }
-            for (int i = 0; i < b.size(); i++)
-            {
-                if (!a.has(b.getKey(i)))
-                {
-                    operation("add", path + SLASH + escape(b.getKey(i)), b.getValue(i));
-                }
-            }
+            compareObjects(path, normal.asObject(), hard.asObject());
         }
         else if (normal.getKind() == JsonValue.Kind.ARRAY && hard.getKind() == JsonValue.Kind.ARRAY
                  && normal.asArray().size() == hard.asArray().size())
         {
-            final JsonArray a = normal.asArray();
-            final JsonArray b = hard.asArray();
-            for (int i = 0; i < a.size(); i++)
-            {
-                compare(path + SLASH + i, a.get(i), b.get(i));
-            }
+            compareArrays(path, normal.asArray(), hard.asArray());
         }
         else if (!same(normal, hard))
         {
             operation("replace", path, hard);
         }
     }
-    // CHECKSTYLE ON: CyclomaticComplexity
+
+    /**
+     * Compare two objects at a path.
+     * 
+     * @param path The path in the document, a JSON Pointer.
+     * @param a The normal object.
+     * @param b The hard object.
+     */
+    private void compareObjects(String path, JsonObject a, JsonObject b)
+    {
+        for (int i = 0; i < a.size(); i++)
+        {
+            final String key = a.getKey(i);
+            if (b.has(key))
+            {
+                compare(path + SLASH + escape(key), a.getValue(i), b.get(key));
+            }
+            else
+            {
+                operation("remove", path + SLASH + escape(key), null);
+            }
+        }
+        for (int i = 0; i < b.size(); i++)
+        {
+            if (!a.has(b.getKey(i)))
+            {
+                operation("add", path + SLASH + escape(b.getKey(i)), b.getValue(i));
+            }
+        }
+    }
+
+    /**
+     * Compare two arrays of the same size at a path.
+     * 
+     * @param path The path in the document, a JSON Pointer.
+     * @param a The normal array.
+     * @param b The hard array.
+     */
+    private void compareArrays(String path, JsonArray a, JsonArray b)
+    {
+        for (int i = 0; i < a.size(); i++)
+        {
+            compare(path + SLASH + i, a.get(i), b.get(i));
+        }
+    }
 
     /**
      * Check if two values are the same.
@@ -211,22 +229,10 @@ public final class Differences
         switch (value.getKind())
         {
             case OBJECT:
-                writer.beginObject();
-                final JsonObject object = value.asObject();
-                for (int i = 0; i < object.size(); i++)
-                {
-                    put(writer.name(object.getKey(i)), object.getValue(i));
-                }
-                writer.endObject();
+                putObject(writer, value.asObject());
                 break;
             case ARRAY:
-                writer.beginArray();
-                final JsonArray array = value.asArray();
-                for (int i = 0; i < array.size(); i++)
-                {
-                    put(writer, array.get(i));
-                }
-                writer.endArray();
+                putArray(writer, value.asArray());
                 break;
             case STRING:
                 writer.value(value.asString());
@@ -244,6 +250,38 @@ public final class Differences
                 writer.nullValue();
                 break;
         }
+    }
+
+    /**
+     * Write an object.
+     * 
+     * @param writer The writer.
+     * @param object The object.
+     */
+    private static void putObject(JsonWriter writer, JsonObject object)
+    {
+        writer.beginObject();
+        for (int i = 0; i < object.size(); i++)
+        {
+            put(writer.name(object.getKey(i)), object.getValue(i));
+        }
+        writer.endObject();
+    }
+
+    /**
+     * Write an array.
+     * 
+     * @param writer The writer.
+     * @param array The array.
+     */
+    private static void putArray(JsonWriter writer, JsonArray array)
+    {
+        writer.beginArray();
+        for (int i = 0; i < array.size(); i++)
+        {
+            put(writer, array.get(i));
+        }
+        writer.endArray();
     }
 
     /**

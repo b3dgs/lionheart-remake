@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -34,22 +35,22 @@ public final class WeakPointRegistry implements ActorRegistry
     public static final int HEAD_BEAM = 98;
     /** Type 101: carries the hit points of the boss and counts the hits (section "101 Laterne"). */
     public static final int WEAK_POINT = 101;
-    /** Class of the behaviour NeckHead. */
+    /** Name of the class of the behaviour NeckHead. */
     private static final String NECK_HEAD_CLASS = "NeckHead";
-    /** Class of the behaviour HeadBeam. */
+    /** Name of the class of the behaviour HeadBeam. */
     private static final String HEAD_BEAM_CLASS = "HeadBeam";
-    /** Class of the behaviour WeakPoint. */
+    /** Name of the class of the behaviour WeakPoint. */
     private static final String WEAK_POINT_CLASS = "WeakPoint";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(NECK_HEAD), NECK_HEAD_CLASS);
-        classes.put(Integer.valueOf(HEAD_BEAM), HEAD_BEAM_CLASS);
-        classes.put(Integer.valueOf(WEAK_POINT), WEAK_POINT_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(NECK_HEAD), ActorFactory.planned(NECK_HEAD_CLASS));
+        factories.put(Integer.valueOf(HEAD_BEAM), ActorFactory.planned(HEAD_BEAM_CLASS));
+        factories.put(Integer.valueOf(WEAK_POINT), ActorFactory.planned(WEAK_POINT_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -61,8 +62,8 @@ public final class WeakPointRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

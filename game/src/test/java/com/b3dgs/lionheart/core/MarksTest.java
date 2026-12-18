@@ -1,0 +1,62 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.core;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * Test the marks of the cells.
+ */
+final class MarksTest
+{
+    /**
+     * Test the constructor.
+     * 
+     * @throws ReflectiveOperationException If the constructor is not found.
+     */
+    @Test
+    void testConstructorPrivate() throws ReflectiveOperationException
+    {
+        final Constructor<Marks> constructor = Marks.class.getDeclaredConstructor();
+        constructor.setAccessible(true);
+
+        final InvocationTargetException exception = assertThrows(InvocationTargetException.class,
+                                                                 constructor::newInstance);
+        assertInstanceOf(UnsupportedOperationException.class, exception.getCause());
+    }
+
+    /**
+     * Test the masks: the flag {@code n} of the level converter is the bit {@code 1 << n}, one bit each.
+     */
+    @Test
+    void testMasks()
+    {
+        assertEquals(Marks.ROPE, 1 << 0);
+        assertEquals(Marks.CLIMBING, 1 << 1);
+        assertEquals(Marks.DAMAGING, 1 << 2);
+        assertEquals(Marks.DEADLY, 1 << 3);
+        assertEquals(Marks.DESTRUCTIBLE, 1 << 4);
+        assertEquals(0x1F, Marks.ALL);
+    }
+}

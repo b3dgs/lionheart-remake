@@ -200,20 +200,30 @@ public final class GalleryScene implements Scene
         {
             for (final ResourceKey file : Contents.load(resources, converter).files())
             {
-                final Kind kind = Kind.of(file);
-                if (kind != null)
-                {
-                    files.add(file);
-                    if (kind == Kind.SPRITE)
-                    {
-                        sheets.add(file);
-                    }
-                }
+                add(file);
             }
         }
         catch (final ResourceException | DefinitionException exception)
         {
             log.log(LogLevel.WARNING, GALLERY + "no list of the converter " + converter, exception);
+        }
+    }
+
+    /**
+     * Add a file of a list to the gallery, if its kind is shown.
+     * 
+     * @param file The file.
+     */
+    private void add(ResourceKey file)
+    {
+        final Kind kind = Kind.of(file);
+        if (kind != null)
+        {
+            files.add(file);
+            if (kind == Kind.SPRITE)
+            {
+                sheets.add(file);
+            }
         }
     }
 

@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 38,
+  "sheet": "worlds/world-3/sprites/pickup.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 16
+  },
+  "baseLine": 60
+}

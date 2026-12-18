@@ -23,6 +23,7 @@ import java.util.NavigableMap;
 import java.util.NavigableSet;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 import com.b3dgs.lionheart.actor.boss.brood.BroodRegistry;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedRegistry;
@@ -57,9 +58,6 @@ import com.b3dgs.lionheart.actor.walker.WalkerRegistry;
 public final class ActorCatalog
 // CHECKSTYLE ON: ClassDataAbstractionCoupling|ClassFanOutComplexity
 {
-    /** Separator of a package and a class. */
-    private static final char DOT = '.';
-
     /**
      * Create the registry of each package of actors.
      * 
@@ -118,7 +116,7 @@ public final class ActorCatalog
         final NavigableMap<Integer, ActorRegistry> types = new TreeMap<>();
         for (final ActorRegistry registry : list)
         {
-            for (final Integer type : registry.getClasses().keySet())
+            for (final Integer type : registry.getFactories().keySet())
             {
                 final ActorRegistry other = types.put(type, registry);
                 if (other != null)
@@ -172,7 +170,19 @@ public final class ActorCatalog
     }
 
     /**
-     * Get the qualified name of the class of a type: a simple name is in the package of its registry.
+     * Get the factory of the behaviour of a type.
+     * 
+     * @param type The type.
+     * @return The factory, planned when the behaviour is not written yet.
+     * @throws IllegalArgumentException If no registry has the type.
+     */
+    public ActorFactory getFactory(int type)
+    {
+        return getRegistry(type).getFactories().get(Integer.valueOf(type));
+    }
+
+    /**
+     * Get the qualified name of the class of a type: a planned class is in the package of its registry.
      * 
      * @param type The type.
      * @return The qualified name of its class.
@@ -181,17 +191,6 @@ public final class ActorCatalog
     public String getClassName(int type)
     {
         final ActorRegistry registry = getRegistry(type);
-        final String name = registry.getClasses().get(Integer.valueOf(type));
-        final String qualified;
-        if (name.indexOf(DOT) < 0)
-        {
-            final String registryName = registry.getClass().getName();
-            qualified = registryName.substring(0, registryName.lastIndexOf(DOT) + 1) + name;
-        }
-        else
-        {
-            qualified = name;
-        }
-        return qualified;
+        return registry.getFactories().get(Integer.valueOf(type)).getQualifiedName(registry);
     }
 }

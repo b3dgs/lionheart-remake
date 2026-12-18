@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.convert.level;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -230,7 +231,7 @@ public final class Replacements
         {
             change = original.slope() ? Change.SLOPE_DISAPPEARS : Change.FLOOR_DISAPPEARS;
         }
-        else if (original.hasFloor() && (original.slope() || usual.slope()) && !sameShape(original, usual))
+        else if (changesShape(original, usual))
         {
             change = Change.SLOPE_CHANGES;
         }
@@ -243,6 +244,18 @@ public final class Replacements
     // CHECKSTYLE ON: CyclomaticComplexity
 
     /**
+     * Check if a floor of the original changes its shape when replaced.
+     * 
+     * @param original The collision of the original.
+     * @param usual The usual collision of the tile.
+     * @return {@code true} if the original has a floor, a slope on a side, of another shape.
+     */
+    private static boolean changesShape(Ground original, Ground usual)
+    {
+        return original.hasFloor() && (original.slope() || usual.slope()) && !sameShape(original, usual);
+    }
+
+    /**
      * Check if two collisions have the same floor.
      * 
      * @param a The first.
@@ -251,21 +264,29 @@ public final class Replacements
      */
     private static boolean sameShape(Ground a, Ground b)
     {
-        return a.slope() == b.slope() && a.left() == b.left() && a.right() == b.right();
+        return a.slope() == b.slope() && Double.compare(a.left(), b.left()) == 0
+               && Double.compare(a.right(), b.right()) == 0;
     }
 
     /**
      * Write the table below the marker of a document.
      * 
      * @param args The folder of the original, and the document.
-     * @throws IOException If a file cannot be read or written.
+     * @throws UncheckedIOException If a file cannot be read or written.
      */
-    public static void main(String[] args) throws IOException // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
+    public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
         final Path document = Path.of(args[1]);
-        final String text = Files.readString(document, StandardCharsets.UTF_8);
-        final String head = text.substring(0, text.indexOf(MARKER) + MARKER.length());
-        Files.writeString(document, head + "\n\n" + report(Path.of(args[0])), StandardCharsets.UTF_8);
+        try
+        {
+            final String text = Files.readString(document, StandardCharsets.UTF_8);
+            final String head = text.substring(0, text.indexOf(MARKER) + MARKER.length());
+            Files.writeString(document, head + "\n\n" + report(Path.of(args[0])), StandardCharsets.UTF_8);
+        }
+        catch (final IOException exception)
+        {
+            throw new UncheckedIOException(exception);
+        }
     }
 
     /**

@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.resources.memory.MemoryProvider;
@@ -112,9 +113,9 @@ final class DataFilesTest
         DataFiles.open(new JsonReader().read(DOCUMENT, "a.json"), "lionheart.test", 1);
         DataFiles.open(new JsonReader().read(DOCUMENT, "a.json"), "lionheart.test", 2);
 
-        assertThrows(DefinitionException.class,
-                     () -> DataFiles.open(new JsonReader().read(DOCUMENT, "a.json"), "lionheart.other", 1));
-        assertThrows(DefinitionException.class,
-                     () -> DataFiles.open(new JsonReader().read("[]", "a.json"), "lionheart.test", 1));
+        final JsonValue document = new JsonReader().read(DOCUMENT, "a.json");
+        final JsonValue array = new JsonReader().read("[]", "a.json");
+        assertThrows(DefinitionException.class, () -> DataFiles.open(document, "lionheart.other", 1));
+        assertThrows(DefinitionException.class, () -> DataFiles.open(array, "lionheart.test", 1));
     }
 }

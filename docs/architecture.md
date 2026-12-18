@@ -20,7 +20,7 @@ Besides the engine. A package calls only those of its row; nothing calls `scene`
 
 | Package | Role | May call | Owner |
 |---|---|---|---|
-| `core` | `Simulation` (the one world of a play), `Scale`, `Slots`, `Events`, `DataFiles` | engine only | G01, then the lead |
+| `core` | `Simulation` (the one world of a play, its cameras), `Scale`, `Slots`, `Events`, `Marks` (of the cells), `CollisionLayers`, `DataFiles` | engine only | G01, then the lead |
 | `input` | Actions and default bindings | engine only | G01, G11 |
 | `strings` | Texts in six languages | core | G04, G21 |
 | `sound` | `SoundService`, effects and music | core | G10 |
@@ -49,7 +49,7 @@ A development build ([0009](decisions/0009-development-build.md)): desktop `--de
 1. the inputs of each player advance (from the devices, or from recorded `ActionFrame`s in tests and playtests);
 2. each camera captures its position;
 3. the world runs its systems by slot: transform capture (engine, first), hero `Slots.HERO` 500, actors `ACTORS` 1500, movement
-   (engine) 3000, collision (engine) 4000, fight `FIGHT` 4500, pickups `PICKUPS` 4600, spawn `SPAWN` 6000, stage rules `STAGE` 7000;
+   (engine) 3000, collision (engine) 4000, hero contacts `HERO_CONTACTS` 4100, fight `FIGHT` 4500, pickups `PICKUPS` 4600, spawn `SPAWN` 6000, stage rules `STAGE` 7000;
    then the world applies the creations and removals;
 4. `Events.dispatch` gives the events of the step (sound, hit, pickup, end of stage) to the listeners in posting order;
 5. each camera moves (follow, bounds, shake).
@@ -65,6 +65,7 @@ and at the end of the last step (`Scale.interpolate`, the engine camera and tran
 | Randomness | `Simulation.getRandom()`, seeded per world | No `java.util.Random`, no `Math.random` |
 | Inputs | One engine `Player` per player, `Simulation.getInput(player)` | Only actions of `input.Actions`, never keys |
 | Cameras | One per `PlayerView`, registered in `Simulation.addCamera` | The stage sets its bounds, the hero is its target |
+| Heroes | One object per player, `Simulation.setHero` by the hero package | The actors find the heroes through `getHero` and `getPlayerOf`, never through the hero package |
 | Events | `Simulation.getEvents()` | Posted by systems, read by listeners: `SoundService`, panel, stage |
 | Units | `core.Scale` | 1 tile = 1 m = 16 px, y up, 50 steps per second; specs convert only through it |
 
@@ -100,6 +101,8 @@ Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `
 | `worlds/<world>/levels/<stage>/stage.json` | `lionheart.stage` 1 | `stage.StageFile` | `data/stage.json` |
 | `worlds/<world>/theme/<theme>.json` | `lionheart.theme` 1 | `theme.ThemeFile` | `data/theme.json` |
 | `worlds/<world>/sprites/<actor>-type.json` | `lionheart.actor` 1 | `actor.ActorTypeFile` | `data/actor.json` |
+| `worlds/<world>/levels/<stage>/placement.json` | `lionheart.placement` 1 | `actor.PlacementFile` | `PlacementFileTest` |
+| `hero/moves.json` | `lionheart.hero-moves` 1 | `hero.MovesFile` | `data/hero-moves.json` |
 | `difficulties/<difficulty>.json` | `lionheart.difficulty` 1 | `stage.DifficultyFile` | `data/difficulty.json` |
 | `stories/<story>/story.json` | `lionheart.story` 1 | `stage.StoryFile` | `data/story.json` |
 | `options.json` (user data) | `lionheart.options` 1 | `save.OptionsFile` | `OptionsFileTest` |

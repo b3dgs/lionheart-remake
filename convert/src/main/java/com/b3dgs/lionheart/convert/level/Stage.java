@@ -48,7 +48,7 @@ public record Stage(String id, int world, String tileset, String file, Hard hard
     /** Name of the extension of a normal map. */
     private static final String NORMAL = "MAP";
     /** Name of the extension of a hard map. */
-    private static final String HARD = "HMA";
+    private static final String HARD_EXTENSION = "HMA";
 
     // CHECKSTYLE OFF: MultipleStringLiterals|LineLength
     /** Every stage, in the order of the script, each boss set after its stage. */
@@ -110,7 +110,7 @@ public record Stage(String id, int world, String tileset, String file, Hard hard
      */
     public String getMapFile(boolean hard)
     {
-        return file + "." + (hard && this.hard != Hard.NONE ? HARD : NORMAL);
+        return file + "." + (hard && this.hard != Hard.NONE ? HARD_EXTENSION : NORMAL);
     }
 
     /**

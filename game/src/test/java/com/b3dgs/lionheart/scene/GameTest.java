@@ -192,7 +192,7 @@ final class GameTest
     void testStartBrokenOptions() throws IOException
     {
         final MemoryProvider storage = new MemoryProvider();
-        try (OutputStream output = storage.openWrite(Saves.OPTIONS))
+        try (OutputStream output = storage.openWrite(Saves.OPTIONS_KEY))
         {
             output.write("{\"format\": \"lionheart.options\", \"version\": 9}".getBytes(StandardCharsets.UTF_8));
         }

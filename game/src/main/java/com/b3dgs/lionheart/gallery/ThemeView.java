@@ -166,7 +166,7 @@ final class ThemeView implements View
         for (int i = 0; i < layers.size(); i++)
         {
             final ParallaxLayer layer = layers.get(i);
-            layer.setOffset(0.0, height - FLOOR - images.get(i).getHeight());
+            layer.setOffset(0.0, (double) height - FLOOR - images.get(i).getHeight());
             layer.render(canvas.frame(), time * SPEED * (i + 1), 0.0, width, height);
         }
     }

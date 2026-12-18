@@ -44,7 +44,7 @@ final class LevelView implements View
     /** Speed of the camera, in pixels per second. */
     static final double SPEED = 48.0;
     /** Number of sprites shown. */
-    static final int SPRITES = 6;
+    static final int MAX_SPRITES = 6;
     /** Largest width of the sprites shown, in pixels. */
     private static final int MAX_WIDTH = 48;
     /** Margin of the objects asked for around the view, in tiles. */
@@ -97,14 +97,16 @@ final class LevelView implements View
         name = key.path();
         level = LevelReader.load(canvas.resources(), key, null, null);
         group = new SheetGroup(canvas.cache());
-        LevelMaps created = null;
+        final LevelMaps created;
+        boolean done = false;
         try
         {
             created = LevelMaps.create(level, group, canvas.resources());
+            done = true;
         }
         finally
         {
-            if (created == null)
+            if (!done)
             {
                 group.release();
             }
@@ -164,25 +166,36 @@ final class LevelView implements View
         final String prefix = end < 0 ? path : path.substring(0, end) + "/sprites/";
         for (final ResourceKey sheet : sheets)
         {
-            if (sprites.size() < SPRITES && sheet.path().startsWith(prefix))
+            if (sprites.size() < MAX_SPRITES && sheet.path().startsWith(prefix))
             {
-                try
-                {
-                    final SpriteView view = new SpriteView(canvas, sheet);
-                    if (view.getCellWidth() <= MAX_WIDTH)
-                    {
-                        sprites.add(view);
-                    }
-                    else
-                    {
-                        view.close();
-                    }
-                }
-                catch (final ResourceException | DefinitionException | ImageDecodingException exception)
-                {
-                    canvas.log().log(LogLevel.WARNING, "Gallery: no sprite " + sheet, exception);
-                }
+                addSprite(canvas, sheet);
             }
+        }
+    }
+
+    /**
+     * Load a small sprite, if it is narrow enough.
+     * 
+     * @param canvas The canvas.
+     * @param sheet The sprite sheet.
+     */
+    private void addSprite(Canvas canvas, ResourceKey sheet)
+    {
+        try
+        {
+            final SpriteView view = new SpriteView(canvas, sheet);
+            if (view.getCellWidth() <= MAX_WIDTH)
+            {
+                sprites.add(view);
+            }
+            else
+            {
+                view.close();
+            }
+        }
+        catch (final ResourceException | DefinitionException | ImageDecodingException exception)
+        {
+            canvas.log().log(LogLevel.WARNING, "Gallery: no sprite " + sheet, exception);
         }
     }
 
@@ -280,8 +293,9 @@ final class LevelView implements View
             }
         }
         final double middle = count == 0 ? map.getHeight() / 2.0 : sum / count;
-        return Math.max(0, Math.min(pixelHeight - canvas.size().height(),
-                                    middle * map.getTileHeight() - canvas.size().height() * VIEW_BELOW));
+        return Math.clamp(middle * map.getTileHeight() - canvas.size().height() * VIEW_BELOW,
+                          0.0,
+                          Math.max(0.0, (double) pixelHeight - canvas.size().height()));
     }
 
     @Override
@@ -327,7 +341,7 @@ final class LevelView implements View
         }
         for (int i = 0; i < sprites.size(); i++)
         {
-            sprites.get(i).renderAt(canvas, width * (i + 1.0) / (sprites.size() + 1), height - FLOOR, 1);
+            sprites.get(i).renderAt(canvas, width * (i + 1.0) / (sprites.size() + 1), (double) height - FLOOR, 1);
         }
     }
 

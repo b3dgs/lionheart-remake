@@ -138,6 +138,24 @@ public final class ThemeConverter implements Converter
             output.write(folder + SLASH + name, theme(stage, original, sky, lists, palettes.get(stage.id())));
             folders.computeIfAbsent(folder, f -> new ArrayList<>()).add(name);
         }
+        copyBackgrounds(original, output, folders);
+        for (final Map.Entry<String, List<String>> folder : folders.entrySet())
+        {
+            output.write(folder.getKey() + "/provenance.json", provenance(folder.getValue()));
+        }
+    }
+
+    /**
+     * Copy the backgrounds and the loading picture of every stage next to its theme.
+     * 
+     * @param original The folder of the original.
+     * @param output The output.
+     * @param folders The names of the files of each folder, completed.
+     * @throws IOException If a file cannot be read or written.
+     */
+    private static void copyBackgrounds(Path original, Output output, Map<String, List<String>> folders)
+            throws IOException
+    {
         for (final Stage stage : Stage.ALL)
         {
             final String folder = stage.getWorldFolder() + THEME;
@@ -153,10 +171,6 @@ public final class ThemeConverter implements Converter
                              Files.readAllBytes(original.resolve("pictures/" + Loading.source(stage.world()))));
                 folders.get(folder).add(Loading.FILE);
             }
-        }
-        for (final Map.Entry<String, List<String>> folder : folders.entrySet())
-        {
-            output.write(folder.getKey() + "/provenance.json", provenance(folder.getValue()));
         }
     }
 

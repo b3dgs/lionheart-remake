@@ -70,7 +70,7 @@ public enum ViewMode
             throw new IllegalArgumentException("Screen of " + screenWidth + " x " + screenHeight);
         }
         final long proportional = (long) height * screenWidth / screenHeight;
-        final int width = (int) Math.max(minWidth, Math.min(maxWidth, proportional));
+        final int width = Math.clamp(proportional, minWidth, Math.max(minWidth, maxWidth));
         return new ViewSize(width, height);
     }
 

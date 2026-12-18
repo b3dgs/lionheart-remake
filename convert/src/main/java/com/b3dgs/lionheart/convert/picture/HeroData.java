@@ -296,8 +296,8 @@ final class HeroData
         writer.name(LEFT).value(frame.left());
         writer.name(RIGHT).value(frame.right());
         writer.endObject();
-        writer.name(Y).value(frame.y() - HeroFrames.NO_OFFSET);
-        writer.name("mirror").value(frame.left() + frame.right() + frame.boxWidth() - MIRROR_WIDTH);
+        writer.name(Y).value((long) frame.y() - HeroFrames.NO_OFFSET);
+        writer.name("mirror").value((long) frame.left() + frame.right() + frame.boxWidth() - MIRROR_WIDTH);
         writer.name("trails").beginArray();
         for (final Trail trail : frame.trails())
         {

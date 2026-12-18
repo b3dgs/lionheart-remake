@@ -72,14 +72,16 @@ final class SpriteView implements View
         super();
 
         group = new SheetGroup(canvas.cache());
-        SpriteSheet loaded = null;
+        final SpriteSheet loaded;
+        boolean done = false;
         try
         {
             loaded = new SheetLoader(canvas.resources()).load(group, key);
+            done = true;
         }
         finally
         {
-            if (loaded == null)
+            if (!done)
             {
                 group.release();
             }

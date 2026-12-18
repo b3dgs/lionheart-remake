@@ -16,11 +16,17 @@
  */
 package com.b3dgs.lionheart.convert;
 
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -62,8 +68,14 @@ public final class Convert
     static final String TOOL = "lionheart-remake-convert";
     /** Arguments that ask for the help. */
     private static final List<String> HELP = List.of("help", "-h", "--help");
+    /** Prefix of the temporary folder. */
+    private static final String PREFIX = "lionheart-convert";
+    /** Permissions of the temporary folder, for its owner only. */
+    private static final String OWNER_ONLY = "rwx------";
     /** Separator of the folders in a key. */
     private static final char SLASH = '/';
+    /** The log of the failures. */
+    private static final System.Logger LOGGER = System.getLogger(Convert.class.getName());
 
     /**
      * Run the command line, then exit with its code.
@@ -72,7 +84,9 @@ public final class Convert
      */
     public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
-        System.exit(launch(args, System.out, System.err));
+        System.exit(launch(args,
+                         new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8),
+                         new PrintStream(new FileOutputStream(FileDescriptor.err), true, StandardCharsets.UTF_8)));
     }
 
     /**
@@ -141,7 +155,7 @@ public final class Convert
             }
             catch (final IOException | UncheckedIOException | IllegalArgumentException exception)
             {
-                err.println("Conversion failed: " + exception.getMessage());
+                err.println("Conversion failed: " + describe(exception));
             }
         }
         return code;
@@ -169,7 +183,7 @@ public final class Convert
         }
         catch (final IllegalArgumentException exception)
         {
-            err.println(exception.getMessage());
+            err.println(describe(exception));
             err.print(usage(converters));
             arguments = null;
         }
@@ -250,6 +264,29 @@ public final class Convert
     }
 
     /**
+     * Create a temporary folder only its owner can access, where the system supports it.
+     * 
+     * @return The new folder.
+     * @throws IOException If the folder cannot be created.
+     */
+    private static Path temporaryFolder() throws IOException
+    {
+        final FileAttribute<?>[] attributes;
+        if (FileSystems.getDefault().supportedFileAttributeViews().contains("posix"))
+        {
+            attributes = new FileAttribute<?>[]
+            {
+                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString(OWNER_ONLY))
+            };
+        }
+        else
+        {
+            attributes = new FileAttribute<?>[0];
+        }
+        return Files.createTempDirectory(PREFIX, attributes);
+    }
+
+    /**
      * Convert into a temporary folder and compare with the resources.
      * 
      * @param arguments The arguments.
@@ -259,7 +296,7 @@ public final class Convert
      */
     private static int check(Arguments arguments, PrintStream out) throws IOException
     {
-        final Path temporary = Files.createTempDirectory("lionheart-convert");
+        final Path temporary = temporaryFolder();
         try
         {
             final List<String> differences = new ArrayList<>();
@@ -310,10 +347,23 @@ public final class Convert
             }
             catch (final DefinitionException exception)
             {
+                LOGGER.log(System.Logger.Level.WARNING, "List refused, written again: " + list, exception);
                 files = List.of();
             }
         }
         return files;
+    }
+
+    /**
+     * Get the message of a failure, as shown to the user, and keep the failure itself in the debug log.
+     * 
+     * @param exception The failure.
+     * @return The message of the failure.
+     */
+    private static String describe(Exception exception)
+    {
+        LOGGER.log(System.Logger.Level.DEBUG, "Failure of the conversion", exception);
+        return exception.getMessage();
     }
 
     /**

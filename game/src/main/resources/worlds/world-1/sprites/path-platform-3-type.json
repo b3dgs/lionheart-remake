@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 0,
+  "sheet": "worlds/world-1/sprites/path-platform-3.json",
+  "box": {
+    "x": 0,
+    "y": 12,
+    "width": 32,
+    "height": 20
+  },
+  "baseLine": 60
+}

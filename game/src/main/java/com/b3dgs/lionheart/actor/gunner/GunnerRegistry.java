@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -42,32 +43,32 @@ public final class GunnerRegistry implements ActorRegistry
     public static final int DIVING_FLYER = 75;
     /** Type 76: guards its area; one of them is the boss of the ship (section "76 Killer"). */
     public static final int AREA_GUARD = 76;
-    /** Class of the behaviour TurretHead. */
+    /** Name of the class of the behaviour TurretHead. */
     private static final String TURRET_HEAD_CLASS = "TurretHead";
-    /** Class of the behaviour Laser. */
+    /** Name of the class of the behaviour Laser. */
     private static final String LASER_CLASS = "Laser";
-    /** Class of the behaviour LaserFlash. */
+    /** Name of the class of the behaviour LaserFlash. */
     private static final String LASER_FLASH_CLASS = "LaserFlash";
-    /** Class of the behaviour LaserDust. */
+    /** Name of the class of the behaviour LaserDust. */
     private static final String LASER_DUST_CLASS = "LaserDust";
-    /** Class of the behaviour DivingFlyer. */
+    /** Name of the class of the behaviour DivingFlyer. */
     private static final String DIVING_FLYER_CLASS = "DivingFlyer";
-    /** Class of the behaviour AreaGuard. */
+    /** Name of the class of the behaviour AreaGuard. */
     private static final String AREA_GUARD_CLASS = "AreaGuard";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(TURRET_HEAD), TURRET_HEAD_CLASS);
-        classes.put(Integer.valueOf(LASER), LASER_CLASS);
-        classes.put(Integer.valueOf(LASER_FLASH), LASER_FLASH_CLASS);
-        classes.put(Integer.valueOf(LASER_BEAM), LASER_FLASH_CLASS);
-        classes.put(Integer.valueOf(LASER_DUST), LASER_DUST_CLASS);
-        classes.put(Integer.valueOf(DIVING_FLYER), DIVING_FLYER_CLASS);
-        classes.put(Integer.valueOf(AREA_GUARD), AREA_GUARD_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(TURRET_HEAD), ActorFactory.planned(TURRET_HEAD_CLASS));
+        factories.put(Integer.valueOf(LASER), ActorFactory.planned(LASER_CLASS));
+        factories.put(Integer.valueOf(LASER_FLASH), ActorFactory.planned(LASER_FLASH_CLASS));
+        factories.put(Integer.valueOf(LASER_BEAM), ActorFactory.planned(LASER_FLASH_CLASS));
+        factories.put(Integer.valueOf(LASER_DUST), ActorFactory.planned(LASER_DUST_CLASS));
+        factories.put(Integer.valueOf(DIVING_FLYER), ActorFactory.planned(DIVING_FLYER_CLASS));
+        factories.put(Integer.valueOf(AREA_GUARD), ActorFactory.planned(AREA_GUARD_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -79,8 +80,8 @@ public final class GunnerRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

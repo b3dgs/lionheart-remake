@@ -1,0 +1,146 @@
+{
+  "format": "lionheart.hero-moves",
+  "version": 1,
+  "grounds": [
+    {
+      "ground": -1,
+      "min": -2.0,
+      "rest": 0.0,
+      "max": 2.0,
+      "tolerance": 256.0
+    },
+    {
+      "ground": 0,
+      "min": -2.0,
+      "rest": 0.0,
+      "max": 2.0,
+      "tolerance": 4.0,
+      "hang": {
+        "min": -1.0,
+        "rest": 0.0,
+        "max": 1.0
+      }
+    },
+    {
+      "ground": 1,
+      "min": -2.0,
+      "rest": 0.0,
+      "max": 2.0,
+      "tolerance": 4.0,
+      "hang": {
+        "min": -1.0,
+        "rest": 0.0,
+        "max": 1.0
+      }
+    },
+    {
+      "ground": 2,
+      "min": -1.5,
+      "rest": 0.0,
+      "max": 3.0,
+      "tolerance": 5.0,
+      "hang": {
+        "min": 0.5,
+        "rest": 1.0,
+        "max": 1.5
+      }
+    },
+    {
+      "ground": 3,
+      "min": -3.0,
+      "rest": 0.0,
+      "max": 1.5,
+      "tolerance": 5.0,
+      "hang": {
+        "min": -1.5,
+        "rest": -1.0,
+        "max": -0.5
+      }
+    },
+    {
+      "ground": 4,
+      "min": -1.0,
+      "rest": 1.0,
+      "max": 4.0,
+      "tolerance": 6.0,
+      "hang": {
+        "min": 0.5,
+        "rest": 1.0,
+        "max": 1.5
+      }
+    },
+    {
+      "ground": 5,
+      "min": -4.0,
+      "rest": -1.0,
+      "max": 1.0,
+      "tolerance": 6.0,
+      "hang": {
+        "min": -1.5,
+        "rest": -1.0,
+        "max": -0.5
+      }
+    },
+    {
+      "ground": 6,
+      "min": 0.5,
+      "rest": 1.0,
+      "max": 2.0,
+      "tolerance": 10.0,
+      "hang": {
+        "min": 0.5,
+        "rest": 1.0,
+        "max": 1.5
+      }
+    },
+    {
+      "ground": 7,
+      "min": -2.0,
+      "rest": -1.0,
+      "max": -0.5,
+      "tolerance": 10.0,
+      "hang": {
+        "min": -1.5,
+        "rest": -1.0,
+        "max": -0.5
+      }
+    }
+  ],
+  "accelerations": {
+    "ground": 0.15625,
+    "air": 0.125,
+    "slow": 0.0078277587890625,
+    "turn": 2.0,
+    "frictionAir": 0.0625,
+    "frictionSide": 0.125,
+    "frictionReleased": 0.1875,
+    "frictionSideDivisor": 8.0,
+    "gravity": 0.4375,
+    "fastestFall": 8.0
+  },
+  "jump": {
+    "speed": 4.0,
+    "boost": 0.5390625,
+    "boostFlying": 0.421875,
+    "boostSteep": 0.2578125,
+    "speedSteep": 2.5,
+    "boostLoss": 0.0234375,
+    "boostPicture": 0.457763671875
+  },
+  "pictures": {
+    "landing": 10,
+    "run": 6.0,
+    "runStep": 3.0,
+    "hang": 6.0,
+    "swing": 5,
+    "ledge": 4,
+    "climbUp": 55,
+    "climbDown": 51,
+    "climb": 5,
+    "wobbleFirst": 5,
+    "wobble": 7,
+    "wobbleRandom": 7,
+    "slide": 0.625,
+    "slideFast": 1.125
+  }
+}

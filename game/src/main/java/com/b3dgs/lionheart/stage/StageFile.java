@@ -109,45 +109,47 @@ public record StageFile(ResourceKey theme,
                                                           .alternative(MEMBER_DIFFERENCES, DIFFERENCES)
                                                           .optional();
     /** Members of the rules. */
-    private static final Schema RULES = new Schema();
+    private static final Schema RULES_SCHEMA = new Schema();
     /** Ride. */
-    private static final Parameter<Boolean> RIDE = RULES.bool("ride")
+    private static final Parameter<Boolean> RIDE = RULES_SCHEMA.bool("ride")
                                                         .description("The hero rides (script flag REITTIER).")
                                                         .defaultValue(Boolean.FALSE);
     /** Picture shown while loading. */
-    private static final Parameter<String> LOADING = RULES.resourceKey("loading")
+    private static final Parameter<String> LOADING = RULES_SCHEMA.resourceKey("loading")
                                                           .description("Picture while it loads (script flag PICTURE).")
                                                           .minLength(1)
                                                           .optional();
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Theme. */
-    private static final Parameter<String> THEME = SCHEMA.resourceKey("theme")
-                                                         .description("Theme file of the stage.")
-                                                         .minLength(1)
-                                                         .required();
+    private static final Parameter<String> THEME_MEMBER = SCHEMA.resourceKey("theme")
+                                                                .description("Theme file of the stage.")
+                                                                .minLength(1)
+                                                                .required();
     /** Level. */
-    private static final Parameter<String> LEVEL = SCHEMA.resourceKey(MEMBER_LEVEL)
-                                                         .description("Level file of the stage (lionengine.level).")
-                                                         .minLength(1)
-                                                         .required();
+    private static final Parameter<String> LEVEL_MEMBER = SCHEMA.resourceKey(MEMBER_LEVEL)
+                                                                .description(
+                                                                    "Level file of the stage (lionengine.level).")
+                                                                .minLength(1)
+                                                                .required();
     /** Difficulties. */
-    private static final Parameter<List<Configuration>> DIFFICULTIES = SCHEMA.object("difficulties", DIFFICULTY)
-                                                                             .description("Its difficulties.")
-                                                                             .list()
-                                                                             .minCount(1)
-                                                                             .required();
+    private static final Parameter<List<Configuration>> DIFFICULTIES_MEMBER = SCHEMA.object("difficulties", DIFFICULTY)
+                                                                                    .description("Its difficulties.")
+                                                                                    .list()
+                                                                                    .minCount(1)
+                                                                                    .required();
     /** Objects by role. */
-    private static final Parameter<Map<String, String>> OBJECTS = SCHEMA.resourceKey("objects")
-                                                                        .description("Actor type file of each role.")
-                                                                        .minLength(1)
-                                                                        .map(Parameter.Type.CHOICE,
+    private static final Parameter<Map<String, String>> OBJECTS_MEMBER = SCHEMA.resourceKey("objects")
+                                                                               .description(
+                                                                                   "Actor type file of each role.")
+                                                                               .minLength(1)
+                                                                               .map(Parameter.Type.CHOICE,
                                                                              ROLES.toArray(new String[0]))
                                                                         .defaultValue(Map.of());
     /** Rules. */
-    private static final Parameter<Configuration> RULES_MEMBER = SCHEMA.object("rules", RULES)
-                                                                      .description("Rules of the stage.")
-                                                                      .optional();
+    private static final Parameter<Configuration> RULES_MEMBER = SCHEMA.object("rules", RULES_SCHEMA)
+                                                                       .description("Rules of the stage.")
+                                                                       .optional();
 
     static
     {
@@ -204,11 +206,9 @@ public record StageFile(ResourceKey theme,
     public static StageFile read(JsonValue root)
     {
         final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
-        final ResourceKey theme = new ResourceKey(THEME.read(configuration));
-        final ResourceKey level = new ResourceKey(LEVEL.read(configuration));
         final List<StageDifficulty> difficulties = new ArrayList<>();
         final Set<String> names = new HashSet<>();
-        for (final Configuration difficulty : DIFFICULTIES.read(configuration))
+        for (final Configuration difficulty : DIFFICULTIES_MEMBER.read(configuration))
         {
             final StageDifficulty read = readDifficulty(difficulty);
             if (!names.add(read.levels()))
@@ -218,7 +218,7 @@ public record StageFile(ResourceKey theme,
             difficulties.add(read);
         }
         final Map<String, ResourceKey> objects = new LinkedHashMap<>();
-        for (final Map.Entry<String, String> entry : OBJECTS.read(configuration).entrySet())
+        for (final Map.Entry<String, String> entry : OBJECTS_MEMBER.read(configuration).entrySet())
         {
             objects.put(entry.getKey(), new ResourceKey(entry.getValue()));
         }
@@ -233,8 +233,13 @@ public record StageFile(ResourceKey theme,
         {
             rules = StageRules.DEFAULT;
         }
+        final StageFile stage = new StageFile(new ResourceKey(THEME_MEMBER.read(configuration)),
+                                              new ResourceKey(LEVEL_MEMBER.read(configuration)),
+                                              difficulties,
+                                              objects,
+                                              rules);
         configuration.checkAllRead();
-        return new StageFile(theme, level, difficulties, objects, rules);
+        return stage;
     }
 
     /**
@@ -247,23 +252,8 @@ public record StageFile(ResourceKey theme,
     {
         final String levels = LEVELS.read(configuration);
         final int variant = VARIANT.read(configuration);
-        final ResourceKey own;
-        final ResourceKey differences;
-        if (variant == 0)
-        {
-            own = new ResourceKey(OWN.read(configuration));
-            differences = null;
-        }
-        else if (variant == 1)
-        {
-            own = null;
-            differences = new ResourceKey(DIFFERENCES.read(configuration));
-        }
-        else
-        {
-            own = null;
-            differences = null;
-        }
+        final ResourceKey own = variant == 0 ? new ResourceKey(OWN.read(configuration)) : null;
+        final ResourceKey differences = variant == 1 ? new ResourceKey(DIFFERENCES.read(configuration)) : null;
         return new StageDifficulty(levels, own, differences);
     }
 

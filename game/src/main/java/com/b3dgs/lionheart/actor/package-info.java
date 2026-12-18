@@ -15,9 +15,12 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The common part of the actors: their trait (type, hits, state), their type files ({@code lionheart.actor}, read by
- * {@link com.b3dgs.lionheart.actor.ActorTypeFile}) and the contract of the registries, later their
- * life, hits, flash, chains and creation near the views (batch G08). It calls core and the engine; each package of
- * actors below it calls it.
+ * The common part of the actors: their trait (type, hits, state, flash, bits, contacts), their type files
+ * ({@code lionheart.actor}, read by {@link com.b3dgs.lionheart.actor.ActorTypeFile}) with the animations of their
+ * sheet, the records of a level ({@code lionheart.placement}, {@link com.b3dgs.lionheart.actor.PlacementFile}), the
+ * contract of the registries and their factories, and the life of the actors
+ * ({@link com.b3dgs.lionheart.actor.Actors}): the behaviours run in the shared step, the creation just outside the view
+ * of any player and the removal ({@link com.b3dgs.lionheart.actor.ActorSpawn}), the hits, explosions and stars, the
+ * ground of the walkers. It calls core and the engine; each package of actors below it calls it.
  */
 package com.b3dgs.lionheart.actor;

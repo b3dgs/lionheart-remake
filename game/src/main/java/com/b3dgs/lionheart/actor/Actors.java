@@ -1,0 +1,729 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.actor;
+
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Supplier;
+
+import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.ecs.TraitStorage;
+import com.b3dgs.lionengine.ecs.World;
+import com.b3dgs.lionengine.traits.Collidable;
+import com.b3dgs.lionengine.traits.CollisionRole;
+import com.b3dgs.lionengine.traits.CollisionSystem;
+import com.b3dgs.lionengine.traits.ContactSide;
+import com.b3dgs.lionengine.traits.Movable;
+import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.core.CollisionLayers;
+import com.b3dgs.lionheart.core.Event;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.core.Simulation;
+import com.b3dgs.lionheart.core.Slots;
+
+/**
+ * The actors of a play: their trait in the world of the {@link Simulation}, the step of their behaviours, their
+ * contacts with the heroes, their creation near the views and their end (docs/reference/specs/objects.md). Created
+ * once per play by the scene, with the kinds of the stage ({@link ActorSet}) and its cells ({@link Cells}).
+ * 
+ * <p>
+ * Systems, in the world of the play:
+ * <ol>
+ * <li>{@link Slots#ACTORS}: each actor, in the order of creation, sees the contacts and strokes of the last step, then
+ * runs its behaviour unless its initial delay runs, and gets its motion and its box;</li>
+ * <li>{@link Slots#PICKUPS}: the contacts of the heroes with the actors found by the collision of this step, and the
+ * hero standing on each actor that can be walked on, seen in the next step;</li>
+ * <li>{@link Slots#SPAWN}: {@link ActorSpawn}, creation from the records near the views and removal far from them.</li>
+ * </ol>
+ * The actors find the heroes only through {@link Simulation#getHero(int)}, whatever the number of players.
+ */
+public final class Actors
+{
+    /** Effect of an explosion (objects-common.md, "End of an object"). */
+    public static final int SOUND_EXPLOSION = 12;
+    /** Initial delay of an object created by another: neither drawn nor touched before its second step. */
+    public static final int CREATED_DELAY = -2;
+    /** Widest box replaced by a small explosion, 16 pixels. */
+    private static final double SMALL_WIDTH = Scale.toMeters(16.0);
+    /** Half of a small explosion, 8 pixels. */
+    private static final double SMALL_HALF = Scale.toMeters(8.0);
+    /** Half of a big explosion, 16 pixels. */
+    private static final double BIG_HALF = Scale.toMeters(16.0);
+    /** Distance under which a hero stands on an actor, half a pixel. */
+    private static final double STANDING = Scale.toMeters(0.5);
+    /** Actors ready at the start. */
+    private static final int CAPACITY = 256;
+
+    /** The play. */
+    private final Simulation simulation;
+    /** The world of the play. */
+    private final World world;
+    /** The actors. */
+    private final TraitStorage<Actor> actorStorage;
+    /** The positions. */
+    private final TraitStorage<Transformable> transformables;
+    /** The speeds. */
+    private final TraitStorage<Movable> movables;
+    /** The boxes. */
+    private final TraitStorage<Collidable> collidables;
+    /** The kinds of the stage. */
+    private final ActorSet set;
+    /** The cells of the level, {@code null} for none. */
+    private final Cells cells;
+    /** The search of the ground. */
+    private final ActorGround ground;
+    /** The creation and removal near the views. */
+    private final ActorSpawn spawn;
+    /** The actors in the order of creation, the first {@link #count}. */
+    private long[] order = new long[CAPACITY];
+    /** Number of actors in the order. */
+    private int count;
+    /** Last order of creation given. */
+    private long sequence;
+    /** The farthest checkpoint reached, {@code null} for none. */
+    private Placed checkpoint;
+    /** {@code true} if the next debris goes to the right (objects-common.md, "Type 15", 3.4). */
+    private boolean debrisRight;
+    /** The states shared by the actors of a package, by their class. */
+    private final Map<Class<?>, Object> shared = new HashMap<>();
+
+    /**
+     * Create the actors of a play and add their systems to its world.
+     * 
+     * @param simulation The play.
+     * @param set The kinds of the stage.
+     * @param cells The cells of the level, {@code null} for none.
+     */
+    public Actors(Simulation simulation, ActorSet set, Cells cells)
+    {
+        super();
+
+        this.simulation = simulation;
+        this.set = set;
+        this.cells = cells;
+        world = simulation.getWorld();
+        actorStorage = world.register(Actor.TYPE);
+        transformables = simulation.getTransformables();
+        movables = simulation.getMovables();
+        collidables = simulation.getCollidables();
+        ground = new ActorGround(simulation.getCollision());
+        spawn = new ActorSpawn(this);
+        world.addSystem(this::step, Slots.ACTORS);
+        world.addSystem(this::contacts, Slots.PICKUPS);
+        world.addSystem(spawn, Slots.SPAWN);
+    }
+
+    /**
+     * Get the play.
+     * 
+     * @return The play.
+     */
+    public Simulation getSimulation()
+    {
+        return simulation;
+    }
+
+    /**
+     * Get the storage of the actors.
+     * 
+     * @return The storage.
+     */
+    public TraitStorage<Actor> getActors()
+    {
+        return actorStorage;
+    }
+
+    /**
+     * Get the kinds of the stage.
+     * 
+     * @return The kinds.
+     */
+    public ActorSet getSet()
+    {
+        return set;
+    }
+
+    /**
+     * Get the cells of the level.
+     * 
+     * @return The cells, {@code null} for none.
+     */
+    public Cells getCells()
+    {
+        return cells;
+    }
+
+    /**
+     * Get the search of the ground.
+     * 
+     * @return The search, shared by the actors.
+     */
+    public ActorGround getGround()
+    {
+        return ground;
+    }
+
+    /**
+     * Get the creation and the removal near the views.
+     * 
+     * @return The spawn.
+     */
+    public ActorSpawn getSpawn()
+    {
+        return spawn;
+    }
+
+    /**
+     * Get the randomness of the play.
+     * 
+     * @return The randomness of the world.
+     */
+    public RandomSource getRandom()
+    {
+        return simulation.getRandom();
+    }
+
+    /**
+     * Get the position of an actor.
+     * 
+     * @param id The object, alive.
+     * @return Its position.
+     */
+    public Transformable getTransformable(long id)
+    {
+        return transformables.get(id);
+    }
+
+    /**
+     * Get the actor of an object.
+     * 
+     * @param id The object, alive.
+     * @return Its trait.
+     */
+    public Actor get(long id)
+    {
+        return actorStorage.get(id);
+    }
+
+    /**
+     * Copy the actors to draw, in the order of drawing (objects.md, "Draw order"): alive, shown.
+     * 
+     * @param buffer The buffer, at least {@link #getCount()} long.
+     * @return The number of actors copied.
+     */
+    public int copyDrawn(long[] buffer)
+    {
+        int drawn = 0;
+        for (int i = 0; i < count; i++)
+        {
+            final long id = order[i];
+            if (world.isAlive(id) && actorStorage.get(id).isShown())
+            {
+                buffer[drawn] = id;
+                drawn++;
+            }
+        }
+        sortByDrawOrder(buffer, drawn);
+        return drawn;
+    }
+
+    /**
+     * Sort actors by their order of drawing, insertion sort, no allocation.
+     * 
+     * @param buffer The actors.
+     * @param length The number of actors.
+     */
+    private void sortByDrawOrder(long[] buffer, int length)
+    {
+        for (int i = 1; i < length; i++)
+        {
+            final long id = buffer[i];
+            final long key = actorStorage.get(id).getDrawOrder();
+            int j = i - 1;
+            while (j >= 0 && actorStorage.get(buffer[j]).getDrawOrder() > key)
+            {
+                buffer[j + 1] = buffer[j];
+                j--;
+            }
+            buffer[j + 1] = id;
+        }
+    }
+
+    /**
+     * Get the number of actors created and not yet forgotten.
+     * 
+     * @return The number, alive or waiting for the flush.
+     */
+    public int getCount()
+    {
+        return count;
+    }
+
+    /**
+     * Get an actor in the order of creation.
+     * 
+     * @param index The index, from 0 to {@link #getCount()}.
+     * @return The object, alive or waiting for the flush.
+     */
+    public long getOrdered(int index)
+    {
+        return order[index];
+    }
+
+    /**
+     * Create an actor by another object ({@code InitGegner}): placed in this step, it runs in the next one and is
+     * shown from its second step. It is drawn behind.
+     * 
+     * @param kind The kind.
+     * @param placed The record of the object, the one of its creator or one made by the code.
+     * @param x The left of its picture, meters.
+     * @param top The top of its picture, meters, y upwards.
+     * @return The object.
+     */
+    public long create(ActorKind kind, Placed placed, double x, double top)
+    {
+        return create(kind, placed, x, top, CREATED_DELAY, false);
+    }
+
+    /**
+     * Create an actor.
+     * 
+     * @param kind The kind.
+     * @param placed The record of the object.
+     * @param x The left of its picture, meters.
+     * @param top The top of its picture, meters, y upwards.
+     * @param delay The initial delay: positive, steps before it lives; negative, steps before it is shown.
+     * @param front {@code true} to draw it among the objects in front.
+     * @return The object.
+     */
+    public long create(ActorKind kind, Placed placed, double x, double top, int delay, boolean front)
+    {
+        final long id = world.create();
+        final Actor actor = actorStorage.add(id);
+        final Transformable transformable = transformables.add(id);
+        transformable.setPosition(x, top);
+        transformable.setPreviousPosition(x, top);
+        transformable.setSize(kind.getSheet().cellWidth(), kind.getSheet().cellHeight());
+        movables.add(id);
+        final ActorBehaviour behaviour = kind.getFactory().create();
+        sequence++;
+        actor.prepare(kind, behaviour, placed, delay, sequence, front);
+        behaviour.init(this, id, actor);
+        updateBox(actor, collidables.add(id));
+        if (count == order.length)
+        {
+            order = Arrays.copyOf(order, order.length * 2);
+        }
+        order[count] = id;
+        count++;
+        return id;
+    }
+
+    /**
+     * Start an actor again in place, from its record (objects.md, "Attached records", 5): a new behaviour, its
+     * position back to the record.
+     * 
+     * @param id The object, alive.
+     */
+    void restart(long id)
+    {
+        final Actor actor = actorStorage.get(id);
+        final Placed placed = actor.getRecord();
+        final Transformable transformable = transformables.get(id);
+        transformable.setPosition(placed.getX(), placed.getTop());
+        transformable.setPreviousPosition(placed.getX(), placed.getTop());
+        final ActorBehaviour behaviour = actor.getKind().getFactory().create();
+        actor.prepare(actor.getKind(), behaviour, placed, 0, actor.getSequence(), actor.isFront());
+        actor.setChainNext(World.NO_OBJECT);
+        behaviour.init(this, id, actor);
+    }
+
+    /**
+     * Erase an actor ({@code EraseGegner}): it disappears at the end of the step. Its record stays used: it does not
+     * come back. Its chain is not freed.
+     * 
+     * @param id The object.
+     */
+    public void erase(long id)
+    {
+        final Actor actor = actorStorage.get(id);
+        if (!actor.isErased())
+        {
+            actor.erase();
+            world.remove(id);
+        }
+    }
+
+    /**
+     * End an actor by an explosion ({@code InitExplosion}, objects-common.md "End of an object"): erased, an explosion
+     * at the middle of its box, small up to 16 pixels wide, big above; the effect of the explosion if it is visible.
+     * 
+     * @param id The object.
+     */
+    public void explode(long id)
+    {
+        sound(id, SOUND_EXPLOSION);
+        replace(id, ActorSet.EXPLOSION_SMALL);
+    }
+
+    /**
+     * End a pickup by stars ({@code InitStars}): erased, stars at the middle of its box, or a big explosion if it is
+     * wider than 16 pixels; no sound.
+     * 
+     * @param id The object.
+     */
+    public void stars(long id)
+    {
+        replace(id, ActorSet.CRYSTAL_STARS);
+    }
+
+    /**
+     * Erase an actor and create another at the middle of its box.
+     * 
+     * @param id The object.
+     * @param small The role of the object that replaces a box of 16 pixels or less.
+     */
+    private void replace(long id, String small)
+    {
+        final double left = getLeft(id);
+        final double right = getRight(id);
+        final double middle = (getTop(id) + getBottom(id)) / 2.0;
+        erase(id);
+        final boolean narrow = right - left <= SMALL_WIDTH;
+        final ActorKind kind = set.getRole(narrow ? small : ActorSet.EXPLOSION_BIG);
+        if (kind != null)
+        {
+            final double half = narrow ? SMALL_HALF : BIG_HALF;
+            final double x = (left + right) / 2.0 - half;
+            final double top = middle + half;
+            create(kind, Placed.at(kind.getType(), x, top), x, top);
+        }
+    }
+
+    /**
+     * Ask for a sound effect at the place of an actor if it is visible.
+     * 
+     * @param id The object.
+     * @param effect The number of the effect (docs/reference/specs/audio.md).
+     */
+    public void sound(long id, int effect)
+    {
+        if (actorStorage.get(id).isVisible())
+        {
+            soundAlways(id, effect);
+        }
+    }
+
+    /**
+     * Ask for a sound effect at the place of an actor, visible or not ({@code PLAYFX}).
+     * 
+     * @param id The object.
+     * @param effect The number of the effect (docs/reference/specs/audio.md).
+     */
+    public void soundAlways(long id, int effect)
+    {
+        final Transformable transformable = transformables.get(id);
+        simulation.getEvents().sound(effect, transformable.getX(), transformable.getY());
+    }
+
+    /**
+     * Get the left of the box of an actor, its picture if it has no box.
+     * 
+     * @param id The object, alive.
+     * @return The left, meters.
+     */
+    public double getLeft(long id)
+    {
+        final Collidable box = collidables.get(id);
+        return transformables.get(id).getX() + box.getOffsetX() - box.getWidth() / 2.0;
+    }
+
+    /**
+     * Get the right of the box of an actor.
+     * 
+     * @param id The object, alive.
+     * @return The right, meters.
+     */
+    public double getRight(long id)
+    {
+        final Collidable box = collidables.get(id);
+        return transformables.get(id).getX() + box.getOffsetX() + box.getWidth() / 2.0;
+    }
+
+    /**
+     * Get the top of the box of an actor.
+     * 
+     * @param id The object, alive.
+     * @return The top, meters, y upwards.
+     */
+    public double getTop(long id)
+    {
+        final Collidable box = collidables.get(id);
+        return transformables.get(id).getY() + box.getOffsetY() + box.getHeight() / 2.0;
+    }
+
+    /**
+     * Get the bottom of the box of an actor.
+     * 
+     * @param id The object, alive.
+     * @return The bottom, meters, y upwards.
+     */
+    public double getBottom(long id)
+    {
+        final Collidable box = collidables.get(id);
+        return transformables.get(id).getY() + box.getOffsetY() - box.getHeight() / 2.0;
+    }
+
+    /**
+     * Get the middle of the box of an actor ({@code geg_center}).
+     * 
+     * @param id The object, alive.
+     * @return The middle, meters.
+     */
+    public double getCenterX(long id)
+    {
+        return (getLeft(id) + getRight(id)) / 2.0;
+    }
+
+    /**
+     * Reach a checkpoint: the restart is at the farthest one reached, not at the last touched (requirement P3), the
+     * farthest by x, then by y, as the order of the checkpoints of the level file.
+     * 
+     * @param placed The record of the checkpoint.
+     * @return {@code true} if it is the new farthest.
+     */
+    public boolean reach(Placed placed)
+    {
+        final boolean farther = checkpoint == null
+                                || Double.compare(placed.getX(), checkpoint.getX()) > 0
+                                || Double.compare(placed.getX(), checkpoint.getX()) == 0
+                                   && placed.getTop() > checkpoint.getTop();
+        if (farther)
+        {
+            checkpoint = placed;
+        }
+        return farther;
+    }
+
+    /**
+     * Get the farthest checkpoint reached, for the restart of the stage (batch G13).
+     * 
+     * @return The record of the checkpoint, {@code null} for none.
+     */
+    public Placed getCheckpoint()
+    {
+        return checkpoint;
+    }
+
+    /**
+     * Get the way of the next debris: the first of the play goes to the left, then they alternate.
+     * 
+     * @return {@code true} for the right.
+     */
+    public boolean nextDebrisRight()
+    {
+        final boolean right = debrisRight;
+        debrisRight = !debrisRight;
+        return right;
+    }
+
+    /**
+     * Get a state shared by the actors of a package in the play, created at the first call: the parts kept by the
+     * destroy generators, for example.
+     * 
+     * @param <T> The type of the state.
+     * @param type The class of the state.
+     * @param factory Creates the state.
+     * @return The state of the play.
+     */
+    public <T> T getShared(Class<T> type, Supplier<T> factory)
+    {
+        return type.cast(shared.computeIfAbsent(type, key -> factory.get()));
+    }
+
+    /**
+     * Run the behaviours of the step.
+     * 
+     * @param stepSeconds The duration of the step, seconds.
+     */
+    private void step(double stepSeconds)
+    {
+        final int created = count;
+        for (int i = 0; i < created; i++)
+        {
+            final long id = order[i];
+            if (world.isAlive(id))
+            {
+                final Actor actor = actorStorage.get(id);
+                actor.latch();
+                actor.getContacts().setStandTop(getTop(id));
+                if (!actor.isErased() && actor.countDelay())
+                {
+                    actor.getBehaviour().step(this, id, actor);
+                }
+                if (!actor.isErased())
+                {
+                    actor.countStep();
+                    movables.get(id).setVelocity(actor.getMotionX() / stepSeconds, actor.getMotionY() / stepSeconds);
+                    updateBox(actor, collidables.get(id));
+                }
+            }
+        }
+    }
+
+    /**
+     * Place the box of an actor and choose what it meets from its bits.
+     * 
+     * @param actor The actor.
+     * @param box Its box.
+     */
+    private static void updateBox(Actor actor, Collidable box)
+    {
+        final ActorKind kind = actor.getKind();
+        final ActorBox read = kind.getFile().box();
+        final double width = read != null ? read.width() : kind.getSheet().cellWidth();
+        final double height = read != null ? read.height() : kind.getSheet().cellHeight();
+        final double x = read != null ? read.x() : 0.0;
+        final double top = read != null ? read.top() : 0.0;
+        box.setSize(width, height);
+        box.setOffset(x + width / 2.0 + actor.getOffsetX(), top - height / 2.0 + actor.getOffsetY());
+        final boolean shown = actor.isShown();
+        final boolean walkable = shown && actor.has(Actor.WALKABLE);
+        box.setRole(walkable ? CollisionRole.PLATFORM : CollisionRole.NONE);
+        box.setTrigger(!walkable);
+        box.setLayer(walkable ? CollisionLayers.PLATFORM : actor.getBehaviour().getLayer());
+        final int touching = Actor.CHECKING | Actor.HITABLE | Actor.DAMAGING | Actor.WALKABLE;
+        box.setMask(shown && actor.has(touching) ? CollisionLayers.HERO | CollisionLayers.STROKE : 0);
+    }
+
+    /**
+     * Find the contacts of the heroes with the actors in this step, seen in the next step.
+     * 
+     * @param stepSeconds The duration of the step, seconds.
+     */
+    private void contacts(double stepSeconds)
+    {
+        final CollisionSystem collision = simulation.getCollision();
+        for (int i = 0; i < collision.getPairCount(); i++)
+        {
+            touch(collision.getObjectA(i), collision.getObjectB(i));
+            touch(collision.getObjectB(i), collision.getObjectA(i));
+        }
+        for (int i = 0; i < count; i++)
+        {
+            final long id = order[i];
+            if (world.isAlive(id))
+            {
+                final Actor actor = actorStorage.get(id);
+                final boolean walkable = actor.isShown() && actor.has(Actor.WALKABLE);
+                actor.getContacts().setStanding(walkable ? findStanding(id) : Event.NONE);
+            }
+        }
+    }
+
+    /**
+     * Record the contact of a hero with an actor.
+     * 
+     * @param hero The object that may be a hero.
+     * @param id The object that may be an actor.
+     */
+    private void touch(long hero, long id)
+    {
+        final int player = simulation.getPlayerOf(hero);
+        if (player != Event.NONE && actorStorage.has(id))
+        {
+            final Actor actor = actorStorage.get(id);
+            if (actor.isShown() && actor.has(Actor.CHECKING))
+            {
+                final ContactSide side = ContactSide.of(transformables.get(hero),
+                                                        collidables.get(hero),
+                                                        transformables.get(id),
+                                                        collidables.get(id),
+                                                        STANDING);
+                actor.getContacts().touch(player, side == ContactSide.BELOW);
+            }
+        }
+    }
+
+    /**
+     * Find the hero standing on an actor: the bottom of his box on the top of its box, now or at the start of the step
+     * (it may have sunk or moved under him), the two boxes side by side.
+     * 
+     * @param id The actor.
+     * @return The player, {@link Event#NONE} for none.
+     */
+    private int findStanding(long id)
+    {
+        final double top = getTop(id);
+        final double before = actorStorage.get(id).getContacts().getStandTop();
+        final double left = getLeft(id);
+        final double right = getRight(id);
+        int found = Event.NONE;
+        for (int player = simulation.getPlayerCount() - 1; player >= 0; player--)
+        {
+            final long hero = simulation.getHero(player);
+            if (hero != World.NO_OBJECT && world.isAlive(hero) && collidables.has(hero))
+            {
+                final Collidable box = collidables.get(hero);
+                final double x = transformables.get(hero).getX() + box.getOffsetX();
+                final double bottom = transformables.get(hero).getY() + box.getOffsetY() - box.getHeight() / 2.0;
+                final double half = box.getWidth() / 2.0;
+                final double distance = Math.min(Math.abs(bottom - top), Math.abs(bottom - before));
+                if (distance <= STANDING && x + half > left && x - half < right)
+                {
+                    found = player;
+                }
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Forget the actors removed by the last flush.
+     */
+    void compact()
+    {
+        int kept = 0;
+        for (int i = 0; i < count; i++)
+        {
+            final long id = order[i];
+            if (world.isAlive(id) || world.isPending(id))
+            {
+                order[kept] = id;
+                kept++;
+            }
+        }
+        count = kept;
+    }
+
+    /**
+     * Remove every actor, at the next flush: a restart of the stage.
+     */
+    void removeAll()
+    {
+        for (int i = 0; i < count; i++)
+        {
+            final long id = order[i];
+            if (world.isAlive(id) || world.isPending(id))
+            {
+                world.remove(id);
+            }
+        }
+        count = 0;
+    }
+}

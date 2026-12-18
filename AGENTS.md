@@ -70,6 +70,13 @@ when the workflow is started by hand with the `macos` input: do it now and then,
 repository admin is the approval of an agent pull request: its author cannot approve it. The merge then starts
 the build and the docs check of main itself, since a push of the workflow token starts no workflow.
 
+Before the first push of a pull request that changes more than documentation, run `python3 -I scripts/check-sonar.py`
+after `mvn -B verify`, as lionengine does, and fix what it reports: a SonarCloud analysis of the working tree on the
+branch `precheck/<branch>`, compared with the open issues of main, then deleted. It needs `SONAR_TOKEN`, or the
+token the proxy of a cloud session injects for sonarcloud.io; report a blocked analysis apart from a clean one.
+The build workflow sends the analysis of each build from Linux with JDK 21 when the secret `SONAR_TOKEN` is
+available, and a failed quality gate fails the build.
+
 ## Agents and tokens
 
 Route each batch to a model by its kind, as in [docs/agent-workflow.md](docs/agent-workflow.md):

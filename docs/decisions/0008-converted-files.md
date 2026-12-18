@@ -8,3 +8,5 @@ for the same input (tested); the command line then writes its list `gallery/<con
 converter, or write an override `<name>-override.<ext>` next to it, which the game reads instead (`core.DataFiles.resolve`) and no converter writes.
 
 Consequences: `all --check` runs in the tests of `convert`, so a hand edit of a converted file fails the build.
+A file written by hand in a folder that a converter fills (an override, an actor type file, a data file of the game) has its entry in a hand-written
+`provenance-override.json` beside the converted `provenance.json`; `scripts/check-assets.py` adds its entries to those of `provenance.json`, a name in both is a problem.

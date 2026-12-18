@@ -1,0 +1,112 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.view;
+
+import java.util.Arrays;
+
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.tilemap.TileMap;
+import com.b3dgs.lionheart.theme.ThemeFile;
+import com.b3dgs.lionheart.theme.ThemeParts;
+
+/**
+ * What the picture of a stage is drawn from, apart from the view: the theme, its folder, the tiles and the palette they
+ * were drawn with, and the line of the hero.
+ * 
+ * <p>
+ * The palette of the tiles (docs/game.md, "Tileset shared by stages with other palettes"): a tileset holds the colours
+ * of the stage it was drawn for; each colour of a tile is the register of that palette, and is drawn with the colour of
+ * the register in the stage shown. Two stages that share a tileset with other palettes (2-1 and 2-2) thus show their
+ * own colours. The palette of a tileset is the one of the theme of the same name in the folder {@code theme} of its
+ * world ({@link #getTileRegisters(Resources, ResourceKey)}).
+ * </p>
+ * 
+ * @param parts The theme of the stage.
+ * @param folder The folder of the theme, ending with a slash: the pictures of its layers are there.
+ * @param map The tiles of the stage.
+ * @param tileRegisters The {@value com.b3dgs.lionheart.theme.ThemeColor#REGISTER_COUNT} colour registers the tileset
+ *            was drawn with, {@code 0xRRGGBB}.
+ * @param heroLine The first line of the hero in the picture of the original, {@value Copper#HERO_LINE} by default.
+ */
+public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] tileRegisters, int heroLine)
+{
+    /** Folder of the tilesets in a world. */
+    private static final String TILESETS = "/tilesets/";
+    /** Folder of the themes in a world. */
+    private static final String THEMES = "/theme/";
+
+    /**
+     * Get the colour registers a tileset was drawn with: the palette of the theme of the same name, in the folder
+     * {@code theme} beside the folder {@code tilesets} of the tileset.
+     * 
+     * @param resources The resources of the game.
+     * @param tileset The key of the tileset file, {@code worlds/<world>/tilesets/<name>.json}.
+     * @return The {@value com.b3dgs.lionheart.theme.ThemeColor#REGISTER_COUNT} registers, {@code 0xRRGGBB}.
+     * @throws IllegalArgumentException If the key is not in a folder {@code tilesets}.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If the theme cannot be read.
+     * @throws com.b3dgs.lionengine.DefinitionException If the theme is refused.
+     */
+    public static int[] getTileRegisters(Resources resources, ResourceKey tileset)
+    {
+        final String path = tileset.path();
+        final int folder = path.lastIndexOf(TILESETS);
+        if (folder < 0)
+        {
+            throw new IllegalArgumentException("Not a tileset of a world: " + path);
+        }
+        final String name = path.substring(folder + TILESETS.length());
+        final ResourceKey theme = new ResourceKey(path.substring(0, folder) + THEMES + name);
+        return ThemeParts.palette(ThemeFile.load(resources, theme).tints());
+    }
+
+    @Override
+    public boolean equals(Object object)
+    {
+        return object instanceof PictureSetup other && Arrays.deepEquals(components(), other.components());
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return Arrays.deepHashCode(components());
+    }
+
+    @Override
+    public String toString()
+    {
+        return "PictureSetup[parts=" + parts + ", folder=" + folder + ", map=" + map + ", tileRegisters="
+               + Arrays.toString(tileRegisters) + ", heroLine=" + heroLine + "]";
+    }
+
+    /**
+     * Get the components, compared and hashed with the content of their arrays.
+     * 
+     * @return The components.
+     */
+    private Object[] components()
+    {
+        return new Object[]
+        {
+            parts,
+            folder,
+            map,
+            tileRegisters,
+            Integer.valueOf(heroLine)
+        };
+    }
+}

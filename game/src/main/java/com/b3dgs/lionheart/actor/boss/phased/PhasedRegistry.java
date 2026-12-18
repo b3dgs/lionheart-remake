@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -42,34 +43,34 @@ public final class PhasedRegistry implements ActorRegistry
     public static final int THROWN_PLATFORM = 87;
     /** Type 88: a ball of the boss (section "Boss 7: the demon"). */
     public static final int SCATTER_BALL = 88;
-    /** Class of the behaviour PhasedBoss. */
+    /** Name of the class of the behaviour PhasedBoss. */
     private static final String PHASED_BOSS_CLASS = "PhasedBoss";
-    /** Class of the behaviour BossFlyer. */
+    /** Name of the class of the behaviour BossFlyer. */
     private static final String BOSS_FLYER_CLASS = "BossFlyer";
-    /** Class of the behaviour WallLander. */
+    /** Name of the class of the behaviour WallLander. */
     private static final String WALL_LANDER_CLASS = "WallLander";
-    /** Class of the behaviour LanderShot. */
+    /** Name of the class of the behaviour LanderShot. */
     private static final String LANDER_SHOT_CLASS = "LanderShot";
-    /** Class of the behaviour Post. */
+    /** Name of the class of the behaviour Post. */
     private static final String POST_CLASS = "Post";
-    /** Class of the behaviour ThrownPlatform. */
+    /** Name of the class of the behaviour ThrownPlatform. */
     private static final String THROWN_PLATFORM_CLASS = "ThrownPlatform";
-    /** Class of the behaviour ScatterBall. */
+    /** Name of the class of the behaviour ScatterBall. */
     private static final String SCATTER_BALL_CLASS = "ScatterBall";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(PHASED_BOSS), PHASED_BOSS_CLASS);
-        classes.put(Integer.valueOf(BOSS_FLYER), BOSS_FLYER_CLASS);
-        classes.put(Integer.valueOf(WALL_LANDER), WALL_LANDER_CLASS);
-        classes.put(Integer.valueOf(LANDER_SHOT), LANDER_SHOT_CLASS);
-        classes.put(Integer.valueOf(POST), POST_CLASS);
-        classes.put(Integer.valueOf(THROWN_PLATFORM), THROWN_PLATFORM_CLASS);
-        classes.put(Integer.valueOf(SCATTER_BALL), SCATTER_BALL_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(PHASED_BOSS), ActorFactory.planned(PHASED_BOSS_CLASS));
+        factories.put(Integer.valueOf(BOSS_FLYER), ActorFactory.planned(BOSS_FLYER_CLASS));
+        factories.put(Integer.valueOf(WALL_LANDER), ActorFactory.planned(WALL_LANDER_CLASS));
+        factories.put(Integer.valueOf(LANDER_SHOT), ActorFactory.planned(LANDER_SHOT_CLASS));
+        factories.put(Integer.valueOf(POST), ActorFactory.planned(POST_CLASS));
+        factories.put(Integer.valueOf(THROWN_PLATFORM), ActorFactory.planned(THROWN_PLATFORM_CLASS));
+        factories.put(Integer.valueOf(SCATTER_BALL), ActorFactory.planned(SCATTER_BALL_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -81,8 +82,8 @@ public final class PhasedRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

@@ -86,11 +86,10 @@ final class Accents
     /**
      * Get the characters added to a font: those whose letter the font has.
      * 
-     * @param name The name of the font.
      * @param letters The letters of the font.
      * @return The characters, in the order of their glyphs.
      */
-    static List<Character> characters(String name, String letters)
+    static List<Character> characters(String letters)
     {
         final List<Character> characters = new ArrayList<>();
         for (final char c : (MARKED + INVERTED).toCharArray())
@@ -225,7 +224,7 @@ final class Accents
         final String[] rows = MARKS.get(mark);
         final int scale = scale(name);
         final int width = rows[0].length() * scale;
-        final int left = Math.max(0, Math.min(spec.cellWidth() - width, center - width / 2));
+        final int left = Math.clamp((long) center - width / 2, 0, Math.max(0, spec.cellWidth() - width));
         final int markTop;
         if (mark == CEDILLA)
         {

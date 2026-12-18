@@ -1,0 +1,505 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.view;
+
+import com.b3dgs.lionengine.camera.Camera;
+import com.b3dgs.lionheart.core.Scale;
+
+/**
+ * The camera of a player, by the rules of the original (docs/reference/specs/camera-display.md,
+ * "Camera, horizontal" and "Camera, vertical"), in pixels of the map from its top left corner, Y down, as the specs
+ * count. Positions of 16.16 are in 1/65536 pixel.
+ * 
+ * <p>
+ * At each step, after the hero moved, {@link #step(int, int, boolean, int, boolean)} moves the camera the logic reads
+ * ({@link #getScreenX()}, {@link #getScreenY()}), then {@link #place(PlayerView, int)} gives the camera of
+ * the view its place, with the earthquake: the earthquake moves the picture, never the logic. The view shows the map
+ * from the column {@code screenX + margin} and the line {@code screenY + 16} of the original
+ * (docs/reference/formats/copper.md, "Screen"), moved in a larger view so that the hero keeps his proportion of the
+ * view (requirement V3), and kept inside the map.
+ * </p>
+ * 
+ * <p>
+ * Not done here: the rules of world 6 (B of the horizontal camera, {@code 85 / 100} of the vertical one) and of the
+ * stage of the first boss (three cameras): they come with the stage rules of their batches.
+ * </p>
+ */
+public final class StageCamera
+{
+    /** Pixels between the left of the camera and the right limit, from the right of the map (6605-6615). */
+    public static final int RIGHT = 304;
+    /** Lines between the top of the camera and the lower limit, from the bottom of the map (6605-6615). */
+    public static final int BOTTOM = 224;
+    /** Lines of the map above the first line of the picture of the original: the panel (copper.md, "Screen"). */
+    public static final int TOP = 16;
+    /** Columns of the map left of the picture with one playfield (copper.md, "Screen"). */
+    public static final int MARGIN_ONE = 20;
+    /** Columns of the map left of the picture with two playfields (copper.md, "Screen"). */
+    public static final int MARGIN_TWO = 24;
+    /** Wanted {@code heroY - screenY} when a stage is loaded (camera-display.md, "State"). */
+    public static final int HERO_CENTER = 152;
+    /** Place of the hero from the camera at a start: {@code x} (game-loop.md and objects-common.md, "Checkpoint"). */
+    public static final int START_X = 144;
+    /** Place of the hero from the camera at a start: {@code y}. */
+    public static final int START_Y = 152;
+    /** Left edge of the horizontal dead zone, {@code heroX - screenX} (camera-display.md, "Constants and tables"). */
+    public static final int DEAD_LEFT = 134;
+    /** Right edge of the horizontal dead zone. */
+    public static final int DEAD_RIGHT = 166;
+    /** Half height of the vertical dead zone while {@code yWindow} is set. */
+    public static final int DEAD_Y = 4;
+    /** Nearest place of the hero from the left of the camera while the scrolling is forced. */
+    public static final int FORCED_LEFT = 20;
+    /** Farthest place of the hero from the left of the camera while the scrolling is forced. */
+    public static final int FORCED_RIGHT = 230;
+    /** Change of the forced speed by step, in 1/65536 pixel ({@code $1000}). */
+    public static final int FORCE_STEP = 0x1000;
+    /** Bits of the fraction of a position of 16.16. */
+    private static final int FRACTION = 16;
+    /** Mask of the fraction of a position of 16.16. */
+    private static final int FRACTION_MASK = 0xFFFF;
+
+    /** Width of the map, in pixels. */
+    private final int mapWidth;
+    /** Height of the map, in pixels. */
+    private final int mapHeight;
+    /** The earthquake. */
+    private final Earthquake earthquake = new Earthquake();
+    /** Horizontal camera of the logic. */
+    private int screenX;
+    /** Vertical camera of the logic. */
+    private int screenY;
+    /** Camera while the scrolling is forced, 16.16. */
+    private int realScreenX;
+    /** Wanted forced speed, 16.16 pixels by step. */
+    private int forceX;
+    /** Present forced speed, 16.16 pixels by step. */
+    private int currForceX;
+    /** The scrolling is forced ({@code dir_flag}). */
+    private boolean forced;
+    /** Soft return to the normal camera after a forced scrolling ({@code smart_center}). */
+    private boolean smartCenter;
+    /** Wanted {@code heroY - screenY}. */
+    private int heroCenter = HERO_CENTER;
+    /** Columns the view was moved by to stay in the map, at the previous step. */
+    private int previousClampX;
+    /** Lines the view was moved by to stay in the map, at the previous step. */
+    private int previousClampY;
+    /** Columns the view was moved by to stay in the map. */
+    private int clampX;
+    /** Lines the view was moved by to stay in the map. */
+    private int clampY;
+
+    /**
+     * Create the camera of a map.
+     * 
+     * @param mapWidth The width of the map, in pixels.
+     * @param mapHeight The height of the map, in pixels.
+     */
+    public StageCamera(int mapWidth, int mapHeight)
+    {
+        super();
+
+        this.mapWidth = mapWidth;
+        this.mapHeight = mapHeight;
+    }
+
+    /**
+     * Get the shift of a view from the view of the original, so that the hero keeps his proportion of its width
+     * (requirement V3).
+     * 
+     * @param view The view.
+     * @return The columns added left of the column of the original, 0 in the view of the original.
+     */
+    public static int getShiftX(PlayerView view)
+    {
+        return (int) Math.floor(view.getAnchorX()) - PlayerView.HERO_X;
+    }
+
+    /**
+     * Get the shift of a view from the view of the original, so that the hero keeps his proportion of its height.
+     * 
+     * @param view The view.
+     * @param heroCenter The wanted {@code heroY - screenY}.
+     * @return The lines added above the line of the original, 0 in the view of the original.
+     */
+    public static int getShiftY(PlayerView view, int heroCenter)
+    {
+        return (int) Math.floor(view.getAnchorY(heroCenter)) - heroCenter;
+    }
+
+    /**
+     * Start at a place: the camera of a start or a restart, kept in the limits, the forced speed at its wanted value
+     * (camera-display.md, "State"; game-loop.md, "Start and restart").
+     * 
+     * @param x The horizontal camera, {@code startScreenX}.
+     * @param y The vertical camera, {@code startScreenY}.
+     */
+    public void start(int x, int y)
+    {
+        screenX = limitX(x);
+        screenY = limitY(y);
+        realScreenX = screenX << FRACTION;
+        currForceX = forceX;
+        smartCenter = false;
+    }
+
+    /**
+     * Start where the hero stands: the hero is {@value #START_X} and {@value #START_Y} pixels from the camera.
+     * 
+     * @param heroX The horizontal place of the hero, in pixels.
+     * @param heroY The vertical place of the hero, in pixels from the top of the map.
+     */
+    public void startAtHero(int heroX, int heroY)
+    {
+        start(heroX - START_X, heroY - START_Y);
+    }
+
+    /**
+     * Force the scrolling, or stop forcing it ({@code dir_flag}).
+     * 
+     * @param forced {@code true} to force the scrolling.
+     * @param speed The wanted speed, 16.16 pixels by step ({@code forceX}).
+     */
+    public void setForced(boolean forced, int speed)
+    {
+        this.forced = forced;
+        forceX = speed;
+    }
+
+    /**
+     * Set the wanted {@code heroY - screenY}.
+     * 
+     * @param heroCenter The wanted distance, in pixels ({@value #HERO_CENTER}, 144 on the ride).
+     */
+    public void setHeroCenter(int heroCenter)
+    {
+        this.heroCenter = heroCenter;
+    }
+
+    /**
+     * Start an earthquake, or start it again.
+     */
+    public void startEarthquake()
+    {
+        earthquake.start();
+    }
+
+    /**
+     * Move the camera by one step, after the hero moved (camera-display.md, "Camera, horizontal" C and A, and "Camera,
+     * vertical").
+     * 
+     * @param heroX The horizontal place of the hero, 16.16.
+     * @param heroY The vertical place of the hero, in pixels from the top of the map.
+     * @param heroAtRest {@code true} if the fraction of the horizontal speed of the hero is 0.
+     * @param climbOffset The vertical shift of a hero who hangs or climbs ({@code climbOffset}), in pixels.
+     * @param yWindow {@code true} if the vertical dead zone is on in this step.
+     * @return The horizontal place of the hero after the forced scrolling, 16.16.
+     */
+    public int step(int heroX, int heroY, boolean heroAtRest, int climbOffset, boolean yWindow)
+    {
+        earthquake.step();
+        final int old = screenX;
+        int hero = heroX;
+        int camera;
+        if (forced)
+        {
+            smartCenter = true;
+            realScreenX = old << FRACTION | realScreenX & FRACTION_MASK;
+            if (heroAtRest)
+            {
+                realScreenX = realScreenX & ~FRACTION_MASK | heroX & FRACTION_MASK;
+            }
+            if (currForceX < forceX)
+            {
+                currForceX = Math.min(forceX, currForceX + FORCE_STEP);
+            }
+            else if (currForceX > forceX)
+            {
+                currForceX = Math.max(forceX, currForceX - FORCE_STEP);
+            }
+            realScreenX += currForceX;
+            hero = holdHero(hero + currForceX);
+            camera = realScreenX >> FRACTION;
+        }
+        else
+        {
+            if (smartCenter && (heroX >> FRACTION) - old < DEAD_LEFT)
+            {
+                hero = holdHero(hero);
+            }
+            camera = free(heroX, old);
+        }
+        if (camera > getRightLimit())
+        {
+            camera = getRightLimit();
+            forceX = 0;
+            currForceX = 0;
+        }
+        screenX = Math.max(0, camera);
+        screenY = limitY(vertical(heroY, yWindow)) + climbOffset;
+        return hero;
+    }
+
+    /**
+     * Get the camera without forced scrolling, by its dead zone (C).
+     * 
+     * @param heroX The horizontal place of the hero, 16.16.
+     * @param old The camera of the previous step.
+     * @return The camera before the limits.
+     */
+    private int free(int heroX, int old)
+    {
+        final int d = (heroX >> FRACTION) - old;
+        final int camera;
+        if (d > DEAD_RIGHT)
+        {
+            camera = smartCenter ? old + 1 : (heroX >> FRACTION) - DEAD_RIGHT;
+        }
+        else if (d < DEAD_LEFT)
+        {
+            camera = smartCenter ? realScreenX >> FRACTION : (heroX >> FRACTION) - DEAD_LEFT;
+        }
+        else
+        {
+            camera = old;
+            smartCenter = false;
+        }
+        return camera;
+    }
+
+    /**
+     * Keep the hero between the edges of the forced scrolling, his fraction kept (A.5).
+     * 
+     * @param heroX The horizontal place of the hero, 16.16.
+     * @return The place kept.
+     */
+    private int holdHero(int heroX)
+    {
+        final int left = (realScreenX >> FRACTION) + FORCED_LEFT;
+        final int right = (realScreenX >> FRACTION) + FORCED_RIGHT;
+        final int whole = Math.clamp(heroX >> FRACTION, left, right);
+        return whole << FRACTION | heroX & FRACTION_MASK;
+    }
+
+    /**
+     * Get the base value of the vertical camera (camera-display.md, "Camera, vertical", 1).
+     * 
+     * @param heroY The vertical place of the hero.
+     * @param yWindow {@code true} if the vertical dead zone is on.
+     * @return The camera before the limits.
+     */
+    private int vertical(int heroY, boolean yWindow)
+    {
+        final int old = screenY;
+        final int value;
+        if (!yWindow)
+        {
+            value = heroY - heroCenter;
+        }
+        else if (heroY - old > heroCenter + DEAD_Y)
+        {
+            value = heroY - heroCenter - DEAD_Y;
+        }
+        else if (heroY - old < heroCenter - DEAD_Y)
+        {
+            value = heroY - heroCenter + DEAD_Y;
+        }
+        else
+        {
+            value = old;
+        }
+        return value;
+    }
+
+    /**
+     * Keep a horizontal camera in the limits.
+     * 
+     * @param x The camera.
+     * @return The camera kept.
+     */
+    private int limitX(int x)
+    {
+        return Math.clamp(x, 0, Math.max(0, getRightLimit()));
+    }
+
+    /**
+     * Keep a vertical camera in the limits: the lower one, then the upper one.
+     * 
+     * @param y The camera.
+     * @return The camera kept.
+     */
+    private int limitY(int y)
+    {
+        return Math.clamp(y, 0, Math.max(0, getLowerLimit()));
+    }
+
+    /**
+     * Give the camera of a view its place for this step: the camera of the logic moved by the earthquake, shifted for
+     * the size of the view, kept inside the map. Call it between the capture of the camera and its update.
+     * 
+     * @param view The view of the player.
+     * @param margin The columns of the map left of the picture of the original: {@value #MARGIN_TWO} with two
+     *            playfields, {@value #MARGIN_ONE} with one.
+     */
+    public void place(PlayerView view, int margin)
+    {
+        final int width = view.getWidth();
+        final int height = view.getHeight();
+        final int wantedLeft = screenX + earthquake.getOffsetX() + margin - getShiftX(view);
+        final int wantedTop = screenY + earthquake.getOffsetY() + TOP - getShiftY(view, heroCenter);
+        final int left = Math.clamp(wantedLeft, 0, Math.max(0, mapWidth - width));
+        final int top = Math.clamp(wantedTop, 0, Math.max(0, mapHeight - height));
+        previousClampX = clampX;
+        previousClampY = clampY;
+        clampX = wantedLeft - left;
+        clampY = wantedTop - top;
+        final Camera camera = view.getCamera();
+        camera.setPosition(Scale.toMeters(left + width / 2.0), Scale.toMeters(mapHeight - top - height / 2.0));
+    }
+
+    /**
+     * Give the camera of a view its place for this step as {@link #place(PlayerView, int)}, and jump there without
+     * moving between the steps, at a start.
+     * 
+     * @param view The view of the player.
+     * @param margin The columns of the map left of the picture of the original: {@value #MARGIN_TWO} with two
+     *            playfields, {@value #MARGIN_ONE} with one.
+     */
+    public void snap(PlayerView view, int margin)
+    {
+        place(view, margin);
+        view.getCamera().capture();
+        previousClampX = clampX;
+        previousClampY = clampY;
+    }
+
+    /**
+     * Get where the picture of the original lies in a view: its columns left of it, the shift of the view
+     * ({@link #getShiftX(PlayerView)}) and the move that kept the view in the map, between the last two steps.
+     * 
+     * @param view The view, placed by {@link #place(PlayerView, int)}.
+     * @param alpha The part of a step elapsed since the last step.
+     * @return The column of the view of the column 0 of the picture of the original.
+     */
+    public int getOriginX(PlayerView view, double alpha)
+    {
+        return getShiftX(view) + (int) Math.round(Scale.interpolate(previousClampX, clampX, alpha));
+    }
+
+    /**
+     * Get where the picture of the original lies in a view: its lines above it.
+     * 
+     * @param view The view, placed by {@link #place(PlayerView, int)}.
+     * @param alpha The part of a step elapsed since the last step.
+     * @return The line of the view of the line 0 of the picture of the original.
+     */
+    public int getOriginY(PlayerView view, double alpha)
+    {
+        return getShiftY(view, heroCenter) + (int) Math.round(Scale.interpolate(previousClampY, clampY, alpha));
+    }
+
+    /**
+     * Get the horizontal camera of the logic.
+     * 
+     * @return The camera, in pixels of the map.
+     */
+    public int getScreenX()
+    {
+        return screenX;
+    }
+
+    /**
+     * Get the vertical camera of the logic.
+     * 
+     * @return The camera, in pixels from the top of the map.
+     */
+    public int getScreenY()
+    {
+        return screenY;
+    }
+
+    /**
+     * Get the wanted {@code heroY - screenY}.
+     * 
+     * @return The distance, in pixels.
+     */
+    public int getHeroCenter()
+    {
+        return heroCenter;
+    }
+
+    /**
+     * Get the right limit of the camera.
+     * 
+     * @return The limit, {@code mapW x 16 - 304}.
+     */
+    public int getRightLimit()
+    {
+        return mapWidth - RIGHT;
+    }
+
+    /**
+     * Get the lower limit of the camera.
+     * 
+     * @return The limit, {@code mapH x 16 - 224}.
+     */
+    public int getLowerLimit()
+    {
+        return mapHeight - BOTTOM;
+    }
+
+    /**
+     * Get the present forced speed.
+     * 
+     * @return The speed, 16.16 pixels by step.
+     */
+    public int getForce()
+    {
+        return currForceX;
+    }
+
+    /**
+     * Get the earthquake.
+     * 
+     * @return The earthquake.
+     */
+    public Earthquake getEarthquake()
+    {
+        return earthquake;
+    }
+
+    /**
+     * Get the width of the map.
+     * 
+     * @return The width, in pixels.
+     */
+    public int getMapWidth()
+    {
+        return mapWidth;
+    }
+
+    /**
+     * Get the height of the map.
+     * 
+     * @return The height, in pixels.
+     */
+    public int getMapHeight()
+    {
+        return mapHeight;
+    }
+}

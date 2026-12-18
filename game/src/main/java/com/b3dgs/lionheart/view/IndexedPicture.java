@@ -14,19 +14,18 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package com.b3dgs.lionheart.core;
+package com.b3dgs.lionheart.view;
 
 /**
- * Receives the events of each step, after the systems of the world, in the order they were posted.
+ * A picture of the stage given to the renderer: its texture, and the index map that gives each pixel the colour of
+ * its line.
+ * 
+ * @param texture The handle of the texture.
+ * @param indexMap The handle of the index map, 0 for none: the picture is drawn as it is.
+ * @param width The width of the picture.
+ * @param height The height of the picture.
  */
-@FunctionalInterface
-public interface EventListener
+record IndexedPicture(int texture, int indexMap, int width, int height)
 {
-    /**
-     * Receive an event. The listener may change the state of the game, as a system of the step; it may post other
-     * events, received in the same step after the ones already posted. It never keeps the event.
-     * 
-     * @param event The event, valid during the call only.
-     */
-    void onEvent(Event event);
+    // Record
 }

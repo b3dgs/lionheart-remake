@@ -1,0 +1,168 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.hero;
+
+import com.b3dgs.lionengine.ecs.TraitStorage;
+import com.b3dgs.lionengine.ecs.World;
+import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.traits.Collidable;
+import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.core.CollisionLayers;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.core.Simulation;
+import com.b3dgs.lionheart.core.Slots;
+
+/**
+ * The heroes of a play: registers the trait {@link Hero} and the systems of the moves in the world of the play, and
+ * creates the hero of each player. The tiles and the marks of a stage are given to {@code Simulation.getCollision()}
+ * by whoever loads it; the line of its water by {@link #setWaterLine(double)}.
+ */
+public final class Heroes
+{
+    /** Width of the body, m (collisions.md, "Constants and tables": {@code heroX + 12} to {@code heroX + 19}). */
+    public static final double WIDTH = Scale.toMeters(8.0);
+    /** Height of the body, m (collisions.md: the head at {@code oldHeroY - 48}). */
+    public static final double HEIGHT = Scale.toMeters(48.0);
+    /** Pivot of the pictures right of the middle of the body, m ({@code hero/frames.json}, {@code heroToPivot} 18). */
+    public static final double PIVOT_X = Scale.toMeters(2.0);
+    /** Layers the hero meets. */
+    public static final int MASK = CollisionLayers.PLATFORM
+                                   | CollisionLayers.ENEMY
+                                   | CollisionLayers.PICKUP
+                                   | CollisionLayers.SHOT
+                                   | CollisionLayers.DEVICE;
+
+    /** The play. */
+    private final Simulation simulation;
+    /** The storage of the heroes. */
+    private final TraitStorage<Hero> storage;
+    /** The moves before the collision. */
+    private final HeroSystem control;
+    /** The names of the poses. */
+    private final PoseNames poses;
+
+    /**
+     * Register the heroes in a play.
+     * 
+     * @param simulation The play, its tiles given or not yet.
+     * @param moves The moves file.
+     * @param poses The names of the poses.
+     */
+    public Heroes(Simulation simulation, MovesFile moves, PoseNames poses)
+    {
+        super();
+
+        this.simulation = simulation;
+        this.poses = poses;
+        storage = simulation.getWorld().register(Hero.TYPE);
+        final Moves tables = new Moves(moves);
+        control = new HeroSystem(simulation, tables, storage);
+        simulation.getWorld().addSystem(control, Slots.HERO);
+        simulation.getWorld().addSystem(HeroContacts.create(simulation, tables, storage, control), HeroContacts.SLOT);
+    }
+
+    /**
+     * Register the heroes in a play with the files of the game, {@link MovesFile#FILE} and {@link PoseNames#SHEET}.
+     * 
+     * @param simulation The play.
+     * @param resources The resources of the game.
+     * @return The heroes.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a file cannot be read.
+     * @throws com.b3dgs.lionengine.DefinitionException If a file is refused.
+     */
+    public static Heroes load(Simulation simulation, Resources resources)
+    {
+        return new Heroes(simulation, MovesFile.load(resources, MovesFile.FILE), PoseNames.load(resources));
+    }
+
+    /**
+     * Create the hero of a player, standing, looking to the right, and give him to the play
+     * ({@code Simulation.setHero}). The object exists from the end of the step, or at once outside a step.
+     * 
+     * @param player The index of the player.
+     * @param x The middle of his body, m.
+     * @param feet His feet, m, y upwards.
+     * @param assistedJump {@code true} for the assisted jump (requirement P4).
+     * @return The object of the hero.
+     */
+    public long create(int player, double x, double feet, boolean assistedJump)
+    {
+        final World world = simulation.getWorld();
+        final long id = world.create();
+        final Transformable transformable = simulation.getTransformables().add(id);
+        transformable.setSize(WIDTH, HEIGHT);
+        transformable.setPosition(x, feet + HEIGHT / 2.0);
+        simulation.getMovables().add(id);
+        final Collidable collidable = simulation.getCollidables().add(id);
+        collidable.setSize(WIDTH, HEIGHT);
+        collidable.setLayer(CollisionLayers.HERO);
+        collidable.setMask(MASK);
+        final Hero hero = storage.add(id);
+        hero.player = player;
+        hero.assist.enabled = assistedJump;
+        simulation.setHero(player, id);
+        return id;
+    }
+
+    /**
+     * Get the hero of an object.
+     * 
+     * @param object The object of the hero.
+     * @return The hero.
+     * @throws IllegalArgumentException If the object has no hero.
+     */
+    public Hero get(long object)
+    {
+        if (!storage.has(object))
+        {
+            throw new IllegalArgumentException("Not a hero: " + object);
+        }
+        return storage.get(object);
+    }
+
+    /**
+     * Get the name of the pose shown by a hero, the animation of {@code hero/hero.json} of his picture.
+     * 
+     * @param hero The hero.
+     * @return The name of the pose.
+     */
+    public String getPose(Hero hero)
+    {
+        return poses.getPose(hero.getPicture());
+    }
+
+    /**
+     * Get the storage of the heroes.
+     * 
+     * @return The storage.
+     */
+    public TraitStorage<Hero> getStorage()
+    {
+        return storage;
+    }
+
+    /**
+     * Set the line of the water of the stage: a hero whose feet are 64 pixels under it drowns (hero.md, "4. Water and
+     * lava"). Shallower water has no effect on his moves.
+     * 
+     * @param line The line, m, y upwards, {@link Double#NEGATIVE_INFINITY} for none.
+     */
+    public void setWaterLine(double line)
+    {
+        control.setWaterLine(line);
+    }
+}

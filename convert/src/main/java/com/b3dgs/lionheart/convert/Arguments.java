@@ -33,11 +33,11 @@ record Arguments(List<Converter> converters, Path original, Path resources, bool
     /** Every converter. */
     static final String ALL = "all";
     /** Option of the folder of the original material. */
-    static final String ORIGINAL = "--original";
+    static final String OPTION_ORIGINAL = "--original";
     /** Option of the folder of the resources. */
-    static final String RESOURCES = "--resources";
+    static final String OPTION_RESOURCES = "--resources";
     /** Option of the check. */
-    static final String CHECK = "--check";
+    static final String OPTION_CHECK = "--check";
     /** Default folder of the original material, from the root of the repository. */
     static final Path DEFAULT_ORIGINAL = Path.of("original");
     /** Default folder of the resources of the game, from the root of the repository. */
@@ -61,14 +61,14 @@ record Arguments(List<Converter> converters, Path original, Path resources, bool
         while (i < args.length)
         {
             final String arg = args[i];
-            if (ORIGINAL.equals(arg) || RESOURCES.equals(arg))
+            if (OPTION_ORIGINAL.equals(arg) || OPTION_RESOURCES.equals(arg))
             {
                 if (i + 1 >= args.length)
                 {
                     throw new IllegalArgumentException("No folder after " + arg);
                 }
                 final Path folder = Path.of(args[i + 1]);
-                if (ORIGINAL.equals(arg))
+                if (OPTION_ORIGINAL.equals(arg))
                 {
                     original = folder;
                 }
@@ -78,7 +78,7 @@ record Arguments(List<Converter> converters, Path original, Path resources, bool
                 }
                 i++;
             }
-            else if (CHECK.equals(arg))
+            else if (OPTION_CHECK.equals(arg))
             {
                 check = true;
             }
@@ -110,23 +110,20 @@ record Arguments(List<Converter> converters, Path original, Path resources, bool
             throw new IllegalArgumentException("No converter named");
         }
         final List<String> found = new ArrayList<>();
+        final List<Converter> selected = new ArrayList<>();
         for (final Converter converter : known)
         {
             found.add(converter.getName());
+            if (names.contains(ALL) || names.contains(converter.getName()))
+            {
+                selected.add(converter);
+            }
         }
         for (final String name : names)
         {
             if (!ALL.equals(name) && !found.contains(name))
             {
                 throw new IllegalArgumentException("Unknown converter " + name);
-            }
-        }
-        final List<Converter> selected = new ArrayList<>();
-        for (final Converter converter : known)
-        {
-            if (names.contains(ALL) || names.contains(converter.getName()))
-            {
-                selected.add(converter);
             }
         }
         return selected;

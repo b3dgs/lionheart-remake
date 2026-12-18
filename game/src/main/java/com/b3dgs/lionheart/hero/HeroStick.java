@@ -1,0 +1,52 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.hero;
+
+/**
+ * The stick of a hero in this step (hero.md, "7. Joystick"): right wins over left, down over up, the jump button is
+ * up. A push without control clears it.
+ */
+final class HeroStick
+{
+    /** Left pressed in this step. */
+    boolean left;
+    /** Right pressed in this step. */
+    boolean right;
+    /** Down pressed in this step. */
+    boolean down;
+    /** Up or jump pressed in this step. */
+    boolean up;
+
+    /**
+     * Create a stick at rest.
+     */
+    HeroStick()
+    {
+        super();
+    }
+
+    /**
+     * Release every direction.
+     */
+    void reset()
+    {
+        left = false;
+        right = false;
+        down = false;
+        up = false;
+    }
+}

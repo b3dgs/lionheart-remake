@@ -32,7 +32,7 @@ import com.b3dgs.lionheart.convert.Converter;
 import com.b3dgs.lionheart.convert.Output;
 
 /**
- * The converter {@value #NAME}: the sound effects and the music modules of the original.
+ * The converter {@value #CONVERTER_NAME}: the sound effects and the music modules of the original.
  * 
  * <ul>
  * <li>{@code sounds/<module>/sample-<nn>.wav}: the samples played by an effect ({@code original/sounds/<module>/}),
@@ -49,7 +49,7 @@ import com.b3dgs.lionheart.convert.Output;
 public final class SoundConverter implements Converter
 {
     /** Name of the converter. */
-    public static final String NAME = "sound";
+    public static final String CONVERTER_NAME = "sound";
     /** Clock of the sound chip of the original, in Hertz, divided by the period of a note to get a rate. */
     public static final int PAULA_CLOCK = 3_546_895;
     /** Size of the header of a WAV file written by the original decoder. */
@@ -125,7 +125,7 @@ public final class SoundConverter implements Converter
     @Override
     public String getName()
     {
-        return NAME;
+        return CONVERTER_NAME;
     }
 
     @Override
@@ -199,7 +199,7 @@ public final class SoundConverter implements Converter
                                     Map<String, List<String>> files) throws IOException
     {
         final int period = Integer.parseInt(row[PERIOD]);
-        final int rate = Math.round((float) PAULA_CLOCK / period);
+        final int rate = (int) Math.round((double) PAULA_CLOCK / period);
         writer.beginObject();
         writer.name("effect").value(Integer.parseInt(row[EFFECT]));
         writer.name("note").value(Integer.parseInt(row[NOTE]));
@@ -211,8 +211,7 @@ public final class SoundConverter implements Converter
         if (!row[SAMPLE].isEmpty())
         {
             final int sample = Integer.parseInt(row[SAMPLE]);
-            final Path source = Files.isDirectory(folder.resolve(module)) ? folder.resolve(module)
-                                                                          : folder.resolve(SAME_SAMPLES);
+            final Path source = folder.resolve(Files.isDirectory(folder.resolve(module)) ? module : SAME_SAMPLES);
             final byte[] wav = Files.readAllBytes(source.resolve(String.format("%02d.wav", sample)));
             final String sampleName = String.format("sample-%02d.wav", sample);
             final String file = name(module) + SLASH + sampleName;
@@ -249,14 +248,14 @@ public final class SoundConverter implements Converter
                                      Map<String, List<String>> files) throws IOException
     {
         final List<String[]> rows = rows(songs);
-        final List<String> modules = new ArrayList<>();
+        final List<String> modules;
         try (Stream<Path> found = Files.list(folder))
         {
-            found.map(f -> f.getFileName().toString())
+            modules = found.map(f -> f.getFileName().toString())
                  .filter(f -> f.endsWith(ORIGINAL_EXTENSION))
                  .map(f -> f.substring(0, f.length() - ORIGINAL_EXTENSION.length()))
                  .sorted()
-                 .forEach(modules::add);
+                 .toList();
         }
         final List<String> written = files.computeIfAbsent(MUSIC, f -> new ArrayList<>());
         final JsonWriter writer = new JsonWriter();
@@ -336,7 +335,7 @@ public final class SoundConverter implements Converter
         {
             writer.name(names[i]).value(Integer.parseInt(row[i + 1]));
         }
-        writer.name("track").value(Integer.parseInt(row[1]) + 1);
+        writer.name("track").value((long) Integer.parseInt(row[1]) + 1);
         writer.endObject();
     }
 
@@ -360,9 +359,20 @@ public final class SoundConverter implements Converter
             final boolean data = name.endsWith(".json");
             final boolean added = name.startsWith(NEW_MODULE);
             writer.name(name).beginObject();
-            writer.name("author").value(data ? "Byron 3D Games Studio"
-                                             : added ? "Composed with Claude for the owner of this repository, 2026"
-                                                     : "Thalion Software GmbH, 1993");
+            final String author;
+            if (data)
+            {
+                author = "Byron 3D Games Studio";
+            }
+            else if (added)
+            {
+                author = "Composed with Claude for the owner of this repository, 2026";
+            }
+            else
+            {
+                author = "Thalion Software GmbH, 1993";
+            }
+            writer.name("author").value(author);
             writer.name("source").value("generated");
             writer.name("license").value(data ? "GPL-3.0-or-later" : "LicenseRef-Thalion-Lionheart");
             writer.name("tools").beginArray().value(TOOL).endArray();

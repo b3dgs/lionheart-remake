@@ -39,7 +39,7 @@ import com.b3dgs.lionheart.view.ViewMode;
 final class OptionsFileTest
 {
     /** Key of the file. */
-    private static final ResourceKey KEY = Saves.OPTIONS;
+    private static final ResourceKey KEY = Saves.OPTIONS_KEY;
 
     /**
      * Read a document.

@@ -35,8 +35,16 @@ import com.b3dgs.lionheart.gallery.Contents;
  */
 public final class Output
 {
+    /**
+     * A character of a part of a path: an ASCII lowercase letter, digit, hyphen or underscore (Unicode classes kept to
+     * ASCII, since the path is a file name of every platform).
+     */
+    private static final String PART = "[-_\\p{Lower}\\p{Digit}&&\\p{ASCII}]";
+    /** Form of a folder or a name: parts separated by dots. */
+    private static final String SEGMENT = PART + "++(\\." + PART + "++)*+";
     /** Form of a path: folders and a name of lowercase letters, digits, dots, hyphens and underscores. */
-    private static final Pattern PATH = Pattern.compile("[a-z0-9_-]+(\\.[a-z0-9_-]+)*(/[a-z0-9_-]+(\\.[a-z0-9_-]+)*)*");
+    private static final Pattern PATH = Pattern.compile(SEGMENT + "(/" + SEGMENT + ")*+",
+                                                        Pattern.UNICODE_CHARACTER_CLASS);
 
     /** The folder of the files. */
     private final Path root;
