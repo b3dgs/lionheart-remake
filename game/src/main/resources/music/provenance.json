@@ -1,0 +1,141 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "1-e.sa": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "1-x.sa": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "2-x.sa": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "3-x.sa": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "4-x.sa": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "5-x.sa": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "6-e.sa": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "6-x.sa": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "7-x.sa": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "8-x.sa": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "extro.sa": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "intro.sa": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "music.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/"
+    },
+    "replay.bin": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "underworld.sa": {
+      "author": "Composed with Claude for the owner of this repository, 2026",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    }
+  }
+}

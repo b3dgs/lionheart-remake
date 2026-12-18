@@ -39,3 +39,6 @@ seconds, speeds and accelerations.
 | Objects of a level | `placement.json` holds them until the actor batches register the object kinds for the editor (`setLevelObjects`), then they move into the layer `objects` of the level file. TO BE DEFINED by G08 |
 | 60 degree slopes | The converter keeps one steep slope of the engine for the two ramps of the original cell; the owner looks at it when the stage is played ([levels.md](levels.md)). TO BE DEFINED by the owner |
 | Type 87 | Named `ThrownPlatform` from its use by boss 7, by inference. TO BE DEFINED when G20 reads its spec |
+| Synthetic effects | The effects made by synthesis (`fx7`, effect 0 of each module, effects 3 and 4 of `1_e` and `6_e`) have no sample: `sounds.json` marks them `synthetic` with a length of 0. The game plays no sound for them until a sound is chosen. TO BE DEFINED by G10 |
+| Music of Underworld | `underworld.mus` has a table of 32 bytes, the decoder wants 40: the converter inserts the 8 bytes and increases the offsets (`SoundConverter.module`); a module already of 40 bytes is copied. TO BE DEFINED by G25: write the header of 40 bytes in the score compiler, then drop the repair |
+| Samples of `6_e` | `original/sounds` has no folder `6_e`: its effects and its module are the same as `1_e`, so the converter reads the samples of `1_e`. TO BE DEFINED: none, kept as a note |

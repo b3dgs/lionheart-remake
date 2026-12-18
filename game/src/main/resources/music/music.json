@@ -1,0 +1,352 @@
+{
+  "format": "lionheart.music",
+  "version": 1,
+  "player": "replay.bin",
+  "modules": [
+    {
+      "module": "1-e",
+      "file": "1-e.sa",
+      "songs": [
+        {
+          "song": 0,
+          "speed": 8,
+          "rows": 16,
+          "first": 0,
+          "last": 103,
+          "loop": 0,
+          "tempo": 50,
+          "track": 1
+        },
+        {
+          "song": 1,
+          "speed": 6,
+          "rows": 16,
+          "first": 104,
+          "last": 104,
+          "loop": 104,
+          "tempo": 50,
+          "track": 2
+        },
+        {
+          "song": 2,
+          "speed": 6,
+          "rows": 16,
+          "first": 105,
+          "last": 107,
+          "loop": 105,
+          "tempo": 50,
+          "track": 3
+        }
+      ]
+    },
+    {
+      "module": "1-x",
+      "file": "1-x.sa",
+      "songs": [
+        {
+          "song": 0,
+          "speed": 9,
+          "rows": 16,
+          "first": 0,
+          "last": 97,
+          "loop": 0,
+          "tempo": 50,
+          "track": 1
+        },
+        {
+          "song": 1,
+          "speed": 6,
+          "rows": 16,
+          "first": 98,
+          "last": 98,
+          "loop": 98,
+          "tempo": 50,
+          "track": 2
+        }
+      ]
+    },
+    {
+      "module": "2-x",
+      "file": "2-x.sa",
+      "songs": [
+        {
+          "song": 0,
+          "speed": 8,
+          "rows": 16,
+          "first": 0,
+          "last": 61,
+          "loop": 0,
+          "tempo": 50,
+          "track": 1
+        },
+        {
+          "song": 1,
+          "speed": 8,
+          "rows": 16,
+          "first": 62,
+          "last": 62,
+          "loop": 62,
+          "tempo": 50,
+          "track": 2
+        }
+      ]
+    },
+    {
+      "module": "3-x",
+      "file": "3-x.sa",
+      "songs": [
+        {
+          "song": 0,
+          "speed": 8,
+          "rows": 16,
+          "first": 0,
+          "last": 112,
+          "loop": 0,
+          "tempo": 50,
+          "track": 1
+        },
+        {
+          "song": 1,
+          "speed": 6,
+          "rows": 16,
+          "first": 113,
+          "last": 113,
+          "loop": 113,
+          "tempo": 50,
+          "track": 2
+        }
+      ]
+    },
+    {
+      "module": "4-x",
+      "file": "4-x.sa",
+      "songs": [
+        {
+          "song": 0,
+          "speed": 9,
+          "rows": 16,
+          "first": 0,
+          "last": 119,
+          "loop": 0,
+          "tempo": 50,
+          "track": 1
+        },
+        {
+          "song": 1,
+          "speed": 9,
+          "rows": 16,
+          "first": 120,
+          "last": 120,
+          "loop": 120,
+          "tempo": 50,
+          "track": 2
+        },
+        {
+          "song": 2,
+          "speed": 6,
+          "rows": 16,
+          "first": 121,
+          "last": 123,
+          "loop": 121,
+          "tempo": 50,
+          "track": 3
+        }
+      ]
+    },
+    {
+      "module": "5-x",
+      "file": "5-x.sa",
+      "songs": [
+        {
+          "song": 0,
+          "speed": 9,
+          "rows": 16,
+          "first": 0,
+          "last": 140,
+          "loop": 0,
+          "tempo": 50,
+          "track": 1
+        },
+        {
+          "song": 1,
+          "speed": 9,
+          "rows": 16,
+          "first": 141,
+          "last": 141,
+          "loop": 141,
+          "tempo": 50,
+          "track": 2
+        }
+      ]
+    },
+    {
+      "module": "6-e",
+      "file": "6-e.sa",
+      "songs": [
+        {
+          "song": 0,
+          "speed": 8,
+          "rows": 16,
+          "first": 0,
+          "last": 103,
+          "loop": 0,
+          "tempo": 50,
+          "track": 1
+        },
+        {
+          "song": 1,
+          "speed": 6,
+          "rows": 16,
+          "first": 104,
+          "last": 104,
+          "loop": 104,
+          "tempo": 50,
+          "track": 2
+        },
+        {
+          "song": 2,
+          "speed": 6,
+          "rows": 16,
+          "first": 105,
+          "last": 107,
+          "loop": 105,
+          "tempo": 50,
+          "track": 3
+        }
+      ]
+    },
+    {
+      "module": "6-x",
+      "file": "6-x.sa",
+      "songs": [
+        {
+          "song": 0,
+          "speed": 8,
+          "rows": 16,
+          "first": 0,
+          "last": 88,
+          "loop": 0,
+          "tempo": 50,
+          "track": 1
+        },
+        {
+          "song": 1,
+          "speed": 8,
+          "rows": 16,
+          "first": 89,
+          "last": 89,
+          "loop": 89,
+          "tempo": 50,
+          "track": 2
+        }
+      ]
+    },
+    {
+      "module": "7-x",
+      "file": "7-x.sa",
+      "songs": [
+        {
+          "song": 0,
+          "speed": 6,
+          "rows": 16,
+          "first": 91,
+          "last": 143,
+          "loop": 91,
+          "tempo": 50,
+          "track": 1
+        },
+        {
+          "song": 1,
+          "speed": 6,
+          "rows": 16,
+          "first": 0,
+          "last": 89,
+          "loop": 0,
+          "tempo": 50,
+          "track": 2
+        },
+        {
+          "song": 2,
+          "speed": 6,
+          "rows": 16,
+          "first": 145,
+          "last": 147,
+          "loop": 145,
+          "tempo": 50,
+          "track": 3
+        },
+        {
+          "song": 3,
+          "speed": 6,
+          "rows": 16,
+          "first": 148,
+          "last": 152,
+          "loop": 148,
+          "tempo": 50,
+          "track": 4
+        },
+        {
+          "song": 4,
+          "speed": 6,
+          "rows": 16,
+          "first": 153,
+          "last": 153,
+          "loop": 153,
+          "tempo": 50,
+          "track": 5
+        }
+      ]
+    },
+    {
+      "module": "8-x",
+      "file": "8-x.sa",
+      "songs": [
+        {
+          "song": 0,
+          "speed": 12,
+          "rows": 16,
+          "first": 0,
+          "last": 29,
+          "loop": 0,
+          "tempo": 50,
+          "track": 1
+        },
+        {
+          "song": 1,
+          "speed": 6,
+          "rows": 16,
+          "first": 30,
+          "last": 32,
+          "loop": 30,
+          "tempo": 50,
+          "track": 2
+        },
+        {
+          "song": 2,
+          "speed": 6,
+          "rows": 16,
+          "first": 33,
+          "last": 33,
+          "loop": 33,
+          "tempo": 50,
+          "track": 3
+        }
+      ]
+    },
+    {
+      "module": "extro",
+      "file": "extro.sa",
+      "songs": []
+    },
+    {
+      "module": "intro",
+      "file": "intro.sa",
+      "songs": []
+    },
+    {
+      "module": "underworld",
+      "file": "underworld.sa",
+      "songs": []
+    }
+  ]
+}
