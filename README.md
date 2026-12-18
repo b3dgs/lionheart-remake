@@ -37,6 +37,7 @@ mvn -q -DskipTests package           # builds the editor launcher as well
 java -jar editor/target/lionheart-remake-editor.jar validate game/src/main/resources
 python3 -I scripts/check-assets.py   # checks the game assets
 java -jar convert/target/lionheart-remake-convert.jar all --check   # converted files equal to their converters
+python3 -I scripts/check-sonar.py    # SonarCloud check before the first push of a pull request (AGENTS.md)
 ```
 
 [scripts/setup-session.sh](scripts/setup-session.sh) is the SessionStart hook of cloud sessions: it prepares the JDK, the proxy and the pinned engine.
