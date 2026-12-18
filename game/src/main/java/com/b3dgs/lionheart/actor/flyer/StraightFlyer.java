@@ -91,7 +91,7 @@ public final class StraightFlyer implements ActorBehaviour
         if (distance != 0 && !started)
         {
             wave = wave + 1 & WAVE_MASK;
-            final long hero = Units.findHero(actors, id);
+            final long hero = actors.findHero(id);
             started = hero != World.NO_OBJECT && isNear(actors, hero, x, y, distance);
             moves = started;
         }

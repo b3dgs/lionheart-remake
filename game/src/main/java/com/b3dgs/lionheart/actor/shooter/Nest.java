@@ -16,9 +16,6 @@
  */
 package com.b3dgs.lionheart.actor.shooter;
 
-import java.util.IdentityHashMap;
-import java.util.Map;
-
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
@@ -62,29 +59,6 @@ public final class Nest implements ActorBehaviour
     private int counter;
     /** Wasps living. */
     private int living;
-
-    /**
-     * Get the nest that is creating a wasp: the wasp knows it in its initialisation, by its record.
-     * 
-     * @param actors The actors of the play.
-     * @param placed The record of the wasp.
-     * @return The nest, {@code null} for none.
-     */
-    static Nest getOwner(Actors actors, Placed placed)
-    {
-        return getOwners(actors).get(placed);
-    }
-
-    /**
-     * Get the nests creating wasps in a play, by record of the wasp.
-     * 
-     * @param actors The actors of the play.
-     * @return The nests.
-     */
-    private static Map<Placed, Nest> getOwners(Actors actors)
-    {
-        return actors.getShared(Owners.class, Owners::new).nests;
-    }
 
     /**
      * Create the behaviour.
@@ -143,10 +117,8 @@ public final class Nest implements ActorBehaviour
         final double top = transformable.getY() - Scale.toMeters(WASP_Y);
         final int[] params = Shot.params(0, 0, placed.getParam(PARAM_STRENGTH), placed.getParam(PARAM_LIMIT));
         final Placed record = Units.getShotRecord(kind, x, top, WASP_FLAGS, params);
-        final Map<Placed, Nest> owners = getOwners(actors);
-        owners.put(record, this);
-        Units.createShot(actors, kind, record);
-        owners.remove(record);
+        final long wasp = Units.createShot(actors, kind, record);
+        ((Shot) actors.get(wasp).getBehaviour()).setOwner(this);
         final int sound = actor.getKind().getInt(WASP_SOUND, -1);
         if (sound >= 0)
         {
@@ -170,22 +142,5 @@ public final class Nest implements ActorBehaviour
     public int getLiving()
     {
         return living;
-    }
-
-    /**
-     * The nests creating a wasp, by record of the wasp.
-     */
-    private static final class Owners
-    {
-        /** The nests, by identity of the record. */
-        private final Map<Placed, Nest> nests = new IdentityHashMap<>();
-
-        /**
-         * Create the map.
-         */
-        Owners()
-        {
-            super();
-        }
     }
 }

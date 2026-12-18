@@ -24,7 +24,6 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
-import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -80,12 +79,6 @@ public final class TimedShooter implements ActorBehaviour
     private static final int PARAM_HITS = 3;
     /** Largest quotient of a division ({@code divu}). */
     private static final long WORD = 0xFFFF;
-    /** Widest box replaced by a small explosion, pixels. */
-    private static final double SMALL_WIDTH = Scale.toMeters(16.0);
-    /** Half of a small explosion, pixels. */
-    private static final double SMALL_HALF = Scale.toMeters(8.0);
-    /** Half of a big explosion, pixels. */
-    private static final double BIG_HALF = Scale.toMeters(16.0);
 
     /** The reaction to the strokes. */
     private final HitCheck hits = new HitCheck();
@@ -207,7 +200,7 @@ public final class TimedShooter implements ActorBehaviour
      */
     private void aim(Actors actors, long id, Actor actor)
     {
-        final long hero = Units.findHero(actors, id);
+        final long hero = actors.findHero(id);
         final Transformable transformable = actors.getTransformable(id);
         if (hero != World.NO_OBJECT)
         {
@@ -271,19 +264,7 @@ public final class TimedShooter implements ActorBehaviour
     private void die(Actors actors, long id, Actor actor)
     {
         actor.setFlashSteps(0);
-        actors.sound(id, Actors.SOUND_EXPLOSION);
-        final double left = actors.getLeft(id);
-        final double right = actors.getRight(id);
-        final double middle = (actors.getTop(id) + actors.getBottom(id)) / 2.0;
-        final boolean narrow = right - left <= SMALL_WIDTH;
-        final ActorKind kind = actors.getSet().getRole(narrow ? ActorSet.EXPLOSION_SMALL : ActorSet.EXPLOSION_BIG);
-        if (kind != null)
-        {
-            final double half = narrow ? SMALL_HALF : BIG_HALF;
-            final double x = (left + right) / 2.0 - half;
-            final double top = middle + half;
-            actors.create(kind, Placed.at(kind.getType(), x, top), x, top);
-        }
+        actors.burst(id);
         final Placed placed = actor.getRecord();
         if (placed.getRecord() != Placed.NO_RECORD)
         {

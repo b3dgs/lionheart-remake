@@ -191,6 +191,8 @@ final class FlyerTest
         final long shell = flyer.getShell();
         assertTrue(shell != World.NO_OBJECT);
         assertEquals(shell, actor.getChainNext());
+        assertEquals(Actor.CHAIN, play.getActors().get(shell).getBits(), "its bit in the step of its creation");
+        assertEquals(0, play.getActors().get(shell).getAnimation().getPart());
         final Transformable transformable = play.getSimulation().getTransformables().get(id);
         final Transformable place = play.getSimulation().getTransformables().get(shell);
         play.step(3);

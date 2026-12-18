@@ -227,6 +227,9 @@ final class GroundTest
         play.takeEvents();
         play.step(1);
         assertTrue(alien.getTip() != World.NO_OBJECT);
+        assertEquals(Actor.CHECKING | Actor.DAMAGING | Actor.HITABLE,
+                     play.getActors().get(alien.getTip()).getBits(),
+                     "the tip hurts from the step of its creation");
         assertEquals(1, play.countEvents(EventKind.SOUND, 19));
         play.step(10);
         assertEquals(-12, alien.getCount(), "out at 4n");

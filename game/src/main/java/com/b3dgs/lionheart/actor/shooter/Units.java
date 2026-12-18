@@ -16,15 +16,12 @@
  */
 package com.b3dgs.lionheart.actor.shooter;
 
-import com.b3dgs.lionengine.ecs.World;
-import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
 import com.b3dgs.lionheart.core.Scale;
-import com.b3dgs.lionheart.core.Simulation;
 
 /**
  * What the shooters share: the whole pixels of the specs (x to the right, y downwards, docs/reference/specs/
@@ -84,37 +81,6 @@ final class Units
     static double motionY(int stored)
     {
         return Scale.toMeters(stored / (double) ONE);
-    }
-
-    /**
-     * Find the hero an object looks at: the nearest living hero (docs/game.md, "Open points", "Hero of the
-     * actors").
-     * 
-     * @param actors The actors of the play.
-     * @param id The object.
-     * @return The hero, {@link World#NO_OBJECT} for none.
-     */
-    static long findHero(Actors actors, long id)
-    {
-        final Simulation simulation = actors.getSimulation();
-        final Transformable self = actors.getTransformable(id);
-        long found = World.NO_OBJECT;
-        double best = Double.POSITIVE_INFINITY;
-        for (int player = 0; player < simulation.getPlayerCount(); player++)
-        {
-            final long hero = simulation.getHero(player);
-            if (hero != World.NO_OBJECT && simulation.getWorld().isAlive(hero))
-            {
-                final Transformable place = simulation.getTransformables().get(hero);
-                final double distance = Math.abs(place.getX() - self.getX()) + Math.abs(place.getY() - self.getY());
-                if (distance < best)
-                {
-                    best = distance;
-                    found = hero;
-                }
-            }
-        }
-        return found;
     }
 
     /**

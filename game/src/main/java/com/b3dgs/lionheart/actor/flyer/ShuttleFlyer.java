@@ -75,8 +75,6 @@ public final class ShuttleFlyer implements ActorBehaviour
     private long shell = World.NO_OBJECT;
     /** {@code true} once the shell is created. */
     private boolean created;
-    /** {@code true} once the shell has its picture and its bit. */
-    private boolean shellReady;
     /** Count of the wave, 0 to 39. */
     private int wave;
     /** Steps of shaking left. */
@@ -107,13 +105,6 @@ public final class ShuttleFlyer implements ActorBehaviour
         {
             created = true;
             createShell(actors, id, actor);
-        }
-        else if (!shellReady && hasShell(actors))
-        {
-            shellReady = true;
-            final Actor part = actors.get(shell);
-            part.setBits(Actor.CHAIN);
-            part.getAnimation().start(Chunks.MOVE, 0);
         }
         actor.getAnimation().advance();
         wave = (wave + 1) % WAVE_LENGTH;
@@ -213,7 +204,7 @@ public final class ShuttleFlyer implements ActorBehaviour
     }
 
     /**
-     * Create the shell, in front, a part of its chain.
+     * Create the shell, in front, a part of its chain, with its picture and its bit at once.
      * 
      * @param actors The actors of the play.
      * @param id The object.
@@ -232,6 +223,9 @@ public final class ShuttleFlyer implements ActorBehaviour
                                  transformable.getX() + Scale.toMeters(SHELL_X),
                                  transformable.getY() + Scale.toMeters(SHELL_Y),
                                  Placed.FORE_ENEMY);
+        final Actor part = actors.get(shell);
+        part.setBits(Actor.CHAIN);
+        part.getAnimation().start(Chunks.MOVE, 0);
         actor.setChainNext(shell);
     }
 
@@ -243,7 +237,7 @@ public final class ShuttleFlyer implements ActorBehaviour
      */
     private boolean hasShell(Actors actors)
     {
-        return shell != World.NO_OBJECT && actors.getSimulation().getWorld().isAlive(shell);
+        return actors.exists(shell);
     }
 
     /**

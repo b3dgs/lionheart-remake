@@ -274,7 +274,7 @@ public final class JumpingShooter implements ActorBehaviour
      */
     private void act(Actors actors, long id, Actor actor, Transformable transformable)
     {
-        final long hero = Units.findHero(actors, id);
+        final long hero = actors.findHero(id);
         final int centre = Units.x(actors.getCenterX(id));
         final int heroMiddle = hero == World.NO_OBJECT ? centre : Units.heroX(actors, hero) + Units.HERO_MIDDLE;
         final int decision = decide(actors, actor, hero, Math.abs(heroMiddle - centre), Units.y(transformable.getY()));
@@ -440,7 +440,7 @@ public final class JumpingShooter implements ActorBehaviour
      */
     private boolean aim(Actors actors, long id, Actor actor)
     {
-        final long hero = Units.findHero(actors, id);
+        final long hero = actors.findHero(id);
         if (hero == World.NO_OBJECT || Units.heroY(actors, hero) - HERO_HEAD > Units.y(actors.getTop(id)))
         {
             return false;
