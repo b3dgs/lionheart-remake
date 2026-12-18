@@ -79,7 +79,7 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `worlds/<world>/levels/<stage>/stage.json`, its map | Stage file (`stage`) | G02 |
 | `worlds/<world>/tilesets/` | Tile sheets and collisions | G02 |
 | `worlds/<world>/theme/` | Theme file and pictures (`theme`) | G03, G09 |
-| `worlds/<world>/sprites/` | Sheets and an actor type file beside each (`actor`) | G03, actor batches |
+| `worlds/<world>/sprites/` | Sheets `<class>.png` and `.json` (G03), an actor type file `<actor>-type.json` beside them (`actor`) | G03, actor batches |
 | `worlds/test/` | Test stages of the hero | G06 |
 | `hero/`, `panel/`, `sounds/`, `music/` | Hero, panel, effects, music | G03 |
 | `stories/<story>/story.json`, `difficulties/<difficulty>.json` | Story and difficulty files (`stage`) | G13 |
@@ -99,7 +99,7 @@ Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `
 | `worlds/<world>/world.json` | `lionheart.world` 1 | `stage.WorldFile` | `data/world.json` |
 | `worlds/<world>/levels/<stage>/stage.json` | `lionheart.stage` 1 | `stage.StageFile` | `data/stage.json` |
 | `worlds/<world>/theme/<theme>.json` | `lionheart.theme` 1 | `theme.ThemeFile` | `data/theme.json` |
-| `worlds/<world>/sprites/<actor>.json` | `lionheart.actor` 1 | `actor.ActorTypeFile` | `data/actor.json` |
+| `worlds/<world>/sprites/<actor>-type.json` | `lionheart.actor` 1 | `actor.ActorTypeFile` | `data/actor.json` |
 | `difficulties/<difficulty>.json` | `lionheart.difficulty` 1 | `stage.DifficultyFile` | `data/difficulty.json` |
 | `stories/<story>/story.json` | `lionheart.story` 1 | `stage.StoryFile` | `data/story.json` |
 | `options.json` (user data) | `lionheart.options` 1 | `save.OptionsFile` | `OptionsFileTest` |
