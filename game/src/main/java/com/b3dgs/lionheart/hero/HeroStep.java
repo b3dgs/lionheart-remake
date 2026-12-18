@@ -51,6 +51,8 @@ final class HeroStep
     double platformY;
     /** Marks of the damaging and deadly ground under his feet in this step. */
     int hazard;
+    /** He landed in this step. */
+    boolean landing;
 
     /**
      * Create the step of the start of a life.
@@ -76,5 +78,6 @@ final class HeroStep
         platformX = 0.0;
         platformY = 0.0;
         hazard = 0;
+        landing = false;
     }
 }

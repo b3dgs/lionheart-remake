@@ -127,6 +127,17 @@ public final class Events
     }
 
     /**
+     * Post a hero eaten by a plant (objects-common.md, "Type 8"): the fight makes him sink, then die.
+     * 
+     * @param player The index of the player eaten.
+     * @param plant The plant that eats him.
+     */
+    public void eaten(int player, long plant)
+    {
+        post(EventKind.EATEN, player, plant, World.NO_OBJECT, 0, 0.0, 0.0);
+    }
+
+    /**
      * Give each event of the step to each listener, in the order of posting, then empty the queue. An event posted by
      * a listener is given in the same call.
      */

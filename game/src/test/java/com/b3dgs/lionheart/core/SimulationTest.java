@@ -162,6 +162,27 @@ final class SimulationTest
     }
 
     /**
+     * Test the stocks of the players: one each, of a new game, never shared.
+     */
+    @Test
+    void testStocks()
+    {
+        final Simulation simulation = new Simulation(SEED, Actions.createPlayers(2));
+        final Stock first = simulation.getStock(0);
+
+        assertEquals(Stock.HEARTS_NEW_GAME, first.getHearts());
+        assertEquals(Stock.HEARTS_NEW_GAME, first.getHitPoints());
+        assertEquals(Stock.LIVES_NEW_GAME, first.getLives());
+        assertEquals(Stock.SWORD_NEW_GAME, first.getSword());
+        assertEquals(0, first.getCrystals());
+
+        first.setLives(5);
+        assertEquals(Stock.LIVES_NEW_GAME, simulation.getStock(1).getLives());
+        assertEquals(first, simulation.getStock(0));
+        assertThrows(IndexOutOfBoundsException.class, () -> simulation.getStock(2));
+    }
+
+    /**
      * Test the order of a step: the systems by slot, then the events, the camera captured before them.
      */
     @Test

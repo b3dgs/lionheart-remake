@@ -25,6 +25,7 @@ import com.b3dgs.lionengine.audio.ShortSound;
 import com.b3dgs.lionengine.audio.ShortSoundCache;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionheart.sound.AudioSetup;
 
 /**
  * The jukebox over the audio of the engine: the sounds ({@code wav}) are short sounds, the music ({@code sa}) a long
@@ -73,6 +74,22 @@ public final class AudioJukebox implements Jukebox
         {
             loader.setDecoder(MUSIC_EXTENSION, decoder);
         }
+    }
+
+    /**
+     * Create the jukebox of a launcher.
+     * 
+     * @param setup The audio of the launcher.
+     * @param resources The resources of the game.
+     * @return The jukebox, {@link Jukebox#SILENT} without audio.
+     */
+    public static Jukebox create(AudioSetup setup, Resources resources)
+    {
+        if (setup.getAudio() == null)
+        {
+            return Jukebox.SILENT;
+        }
+        return new AudioJukebox(setup.getAudio(), resources, setup.getDecoder());
     }
 
     @Override

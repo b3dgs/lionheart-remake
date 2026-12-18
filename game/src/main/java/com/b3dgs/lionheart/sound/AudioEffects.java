@@ -1,0 +1,83 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.sound;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import com.b3dgs.lionengine.audio.Audio;
+import com.b3dgs.lionengine.audio.AudioBackend;
+import com.b3dgs.lionengine.audio.ShortSound;
+import com.b3dgs.lionengine.audio.ShortSoundCache;
+import com.b3dgs.lionengine.audio.SoundEmitter;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
+
+/**
+ * The effects on the engine audio: one voice, as the original (an effect cuts the one that plays), placed in the world
+ * for the pan by the {@link SoundEmitter}. The samples are decoded when first played.
+ */
+public final class AudioEffects implements EffectOutput, AutoCloseable
+{
+    /** The audio. */
+    private final Audio audio;
+    /** The samples. */
+    private final ShortSoundCache cache;
+    /** The sounds decoded. */
+    private final Map<ResourceKey, ShortSound> sounds = new HashMap<>();
+    /** The place of the sounds. */
+    private final SoundEmitter emitter = new SoundEmitter();
+    /** The voice of the effect that plays. */
+    private int voice = AudioBackend.NO_VOICE;
+
+    /**
+     * Create the output.
+     * 
+     * @param audio The audio of the launcher.
+     * @param resources The resources of the game.
+     */
+    public AudioEffects(Audio audio, Resources resources)
+    {
+        super();
+
+        this.audio = audio;
+        cache = new ShortSoundCache(resources);
+    }
+
+    @Override
+    public void play(SoundEffect effect, double x, double y)
+    {
+        if (voice != AudioBackend.NO_VOICE)
+        {
+            audio.stop(voice);
+        }
+        final ShortSound sound = sounds.computeIfAbsent(effect.file(), cache::loadLazily);
+        emitter.setPosition(x, y);
+        voice = audio.play(sound, effect.priority() + effect.lock(), emitter);
+    }
+
+    @Override
+    public void close()
+    {
+        audio.stopAll();
+        for (final ShortSound sound : sounds.values())
+        {
+            sound.release();
+        }
+        sounds.clear();
+    }
+}

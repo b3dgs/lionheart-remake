@@ -1,0 +1,117 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.panel;
+
+import com.b3dgs.lionheart.view.ViewMode;
+
+/**
+ * Where the parts of the panel are, in pixels of the view (hud-text.md, "The panel sprites"): the original places for
+ * the view of 280 pixels ({@link ViewMode#ORIGINAL}); in a wider view the hearts and the crystals stay at the left
+ * and the amulet, the face and the lives follow the right edge.
+ */
+public final class PanelLayout
+{
+    /** Width of the original view, the panel is made for it. */
+    public static final int BASE_WIDTH = 280;
+    /** Top of the panel. */
+    public static final int TOP = 1;
+    /** Left of the hearts, the same in every view. */
+    public static final int HEARTS_X = 1;
+    /** Width and height of a heart. */
+    public static final int HEART_SIZE = 8;
+    /** Hearts of a row. */
+    public static final int HEARTS_PER_ROW = 4;
+    /** Slots of hearts. */
+    public static final int SLOTS = 8;
+    /** Left of the crystal icon. */
+    public static final int CRYSTAL_ICON_X = 57;
+    /** Left of the tens of the crystals. */
+    public static final int CRYSTAL_TENS_X = 73;
+    /** Left of the amulet, in the original view. */
+    public static final int AMULET_X = 201;
+    /** Left of the face, in the original view. */
+    public static final int FACE_X = 245;
+    /** Left of the tens of the lives, in the original view. */
+    public static final int LIVES_TENS_X = 263;
+    /** Width of a digit. */
+    public static final int DIGIT_WIDTH = 8;
+    /** Left of the first character of a prompt. */
+    public static final int TEXT_X = 3;
+    /** Top of the first line of a prompt. */
+    public static final int TEXT_Y = 3;
+    /** Top of the second line of a prompt. */
+    public static final int TEXT_Y2 = 10;
+    /** Characters of a line of a prompt. */
+    public static final int TEXT_CHARACTERS = 5;
+
+    /** Distance of the right group from its place in the original view. */
+    private final int shift;
+
+    /**
+     * Create the layout of a view.
+     * 
+     * @param width The width of the view, in pixels.
+     */
+    public PanelLayout(int width)
+    {
+        super();
+
+        shift = Math.max(0, width - BASE_WIDTH);
+    }
+
+    /**
+     * Create the layout of a mode, for the width it has on a screen.
+     * 
+     * @param mode The mode.
+     * @param width The width of the view, in pixels.
+     * @return The layout.
+     */
+    public static PanelLayout of(ViewMode mode, int width)
+    {
+        return new PanelLayout(Math.clamp(width, mode.getMinWidth(), Math.max(mode.getMinWidth(), mode.getMaxWidth())));
+    }
+
+    /**
+     * Get the left of the amulet.
+     * 
+     * @return The left, in pixels.
+     */
+    public int getAmuletX()
+    {
+        return AMULET_X + shift;
+    }
+
+    /**
+     * Get the left of the face.
+     * 
+     * @return The left, in pixels.
+     */
+    public int getFaceX()
+    {
+        return FACE_X + shift;
+    }
+
+    /**
+     * Get the left of the tens of the lives.
+     * 
+     * @return The left, in pixels.
+     */
+    public int getLivesX()
+    {
+        return LIVES_TENS_X + shift;
+    }
+}

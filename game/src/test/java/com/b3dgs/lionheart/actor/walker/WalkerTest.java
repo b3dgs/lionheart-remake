@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -257,7 +258,9 @@ final class WalkerTest
 
         play.hero(1, 5.5, 8.0);
         play.step(2);
-        assertEquals(1, play.countEvents(EventKind.SOUND, Eater.SOUND_BITE));
+        final List<String> events = play.takeEvents();
+        assertEquals(1, events.stream().filter(event -> event.startsWith("SOUND " + Eater.SOUND_BITE + " ")).count());
+        assertEquals(1, events.stream().filter("EATEN 0 1"::equals).count());
         assertEquals(id, Eater.getEaten(play.getActors(), 1));
         assertEquals(0L, Eater.getEaten(play.getActors(), 0));
         play.step(40);

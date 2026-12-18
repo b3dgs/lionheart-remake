@@ -5,10 +5,15 @@ plugins {
 
 val engine = file(providers.gradleProperty("engineDir").orElse("../../lionengine").get())
 val engineVersion = "11.0.0-SNAPSHOT"
+val sc68Version = "3.0.0-SNAPSHOT"
 val buildtoolsVersion = "3.0.0-SNAPSHOT"
 val frontend = engine.resolve("android/platform-android/src/main")
 // Storage of the options and saves: ApplicationStorage over the private files folder of the application.
 val storage = engine.resolve("android/resources-android/src/main")
+// Audio backend of the platform: AndroidAudioBackend over one AudioTrack, mixed in software by audio-mixer.
+val audio = engine.resolve("android/audio-android/src/main")
+// Input of the platform: AndroidInput, the touches, the keys and the gamepads of the device.
+val input = engine.resolve("android/input-android/src/main")
 require(frontend.resolve("java").isDirectory) { "Set -PengineDir to a LionEngine main checkout" }
 
 android {
@@ -27,7 +32,8 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
     sourceSets["main"].apply {
-        java.directories.addAll(listOf("../game/src/main/java", frontend.resolve("java").path, storage.resolve("java").path))
+        java.directories.addAll(listOf("../game/src/main/java", frontend.resolve("java").path, storage.resolve("java").path,
+                              audio.resolve("java").path, input.resolve("java").path))
         res.directories.add(frontend.resolve("res").path)
         // Game data read from the class path: strings files and the other resources of the game.
         resources.directories.add("../game/src/main/resources")
@@ -43,9 +49,14 @@ val buildtools = configurations.create("buildtools") { isTransitive = false }
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     for (module in listOf("runtime", "platform-api", "render-opengl", "ecs", "traits", "camera", "composition", "input-api",
-                          "resources-file")) {
+                          "resources-file", "audio-api", "audio-mixer")) {
         implementation("com.b3dgs.lionengine:lionengine-$module:$engineVersion")
     }
+    // The music modules: the decoder of Sonic Arranger, on the AAR of sc68 with libsc68.so for each Android ABI.
+    implementation("com.b3dgs.lionengine:lionengine-audio-codec-sc68:$engineVersion") {
+        exclude(group = "com.b3dgs", module = "sc68")
+    }
+    implementation("com.b3dgs:sc68:$sc68Version:android@aar")
     buildtools("com.b3dgs:b3dgs-buildtools:$buildtoolsVersion")
 }
 

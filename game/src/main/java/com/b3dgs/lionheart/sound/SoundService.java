@@ -46,6 +46,14 @@ public interface SoundService extends Consumer<Event>
     void play(int effect, double x, double y);
 
     /**
+     * End the step, after the dispatch of its events: play what was kept. Nothing by default.
+     */
+    default void step()
+    {
+        // Played at once.
+    }
+
+    /**
      * Play the effect of a {@link EventKind#SOUND} event, ignore the other kinds.
      * 
      * @param event The event.

@@ -1,0 +1,254 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.scene;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.b3dgs.lionengine.composition.ViewFrame;
+import com.b3dgs.lionengine.composition.ViewRenderer;
+import com.b3dgs.lionengine.graphics.ImageCache;
+import com.b3dgs.lionengine.graphics.SheetGroup;
+import com.b3dgs.lionengine.level.LevelLayer;
+import com.b3dgs.lionengine.level.TileLayer;
+import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.TextureStore;
+import com.b3dgs.lionengine.render.Viewport;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.fight.Fighter;
+import com.b3dgs.lionheart.hero.Hero;
+import com.b3dgs.lionheart.hero.Heroes;
+import com.b3dgs.lionheart.panel.PanelLayout;
+import com.b3dgs.lionheart.panel.PanelView;
+import com.b3dgs.lionheart.stage.StageFile;
+import com.b3dgs.lionheart.view.ActorSprites;
+import com.b3dgs.lionheart.view.Copper;
+import com.b3dgs.lionheart.view.HeroSprites;
+import com.b3dgs.lionheart.view.PictureHook;
+import com.b3dgs.lionheart.view.PictureOptions;
+import com.b3dgs.lionheart.view.PictureSetup;
+import com.b3dgs.lionheart.view.PlayerView;
+import com.b3dgs.lionheart.view.StagePicture;
+
+/**
+ * The drawing of a {@link StagePlay}: the picture of the stage in the view of each player (G09), the actors and the
+ * heroes through its hook, the sword trail, the blinking of a pushed hero and the sinking of a drowned one, then the
+ * panel of each player at the top of his view. It changes nothing of the play; call {@link #close()} at the end.
+ */
+final class PlayDrawing implements AutoCloseable
+{
+    /** Steps of the blinking of a pushed hero: hidden when his steps of invulnerability are a multiple of it. */
+    static final int BLINK = 4;
+
+    /** The play. */
+    private final StagePlay play;
+    /** The picture of each view. */
+    private final List<StagePicture> pictures = new ArrayList<>();
+    /** The renderer of each view. */
+    private final List<ViewRenderer> renderers = new ArrayList<>();
+    /** The layout of the panel of each view. */
+    private final List<PanelLayout> layouts = new ArrayList<>();
+    /** The heroes. */
+    private final HeroSprites heroes;
+    /** The actors. */
+    private final ActorSprites actors;
+    /** The panels. */
+    private final PanelView panel;
+
+    /**
+     * Create the drawing.
+     * 
+     * @param play The play.
+     * @param resources The resources of the game.
+     * @param cache The images of the scene.
+     * @param group The sheets of the scene.
+     * @param textures The texture store of the renderer.
+     * @param frameHeight The height of the logical frame.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a picture cannot be read.
+     */
+    PlayDrawing(StagePlay play,
+                Resources resources,
+                ImageCache cache,
+                SheetGroup group,
+                TextureStore textures,
+                int frameHeight)
+    {
+        super();
+
+        this.play = play;
+        heroes = new HeroSprites(resources, cache, group);
+        actors = new ActorSprites(resources, cache, group, play.getActors(), StageFile.ROLES);
+        panel = new PanelView(cache, resources);
+        final StageLevel stage = play.getStage();
+        final String theme = stage.getFile().theme().path();
+        final PictureSetup setup = new PictureSetup(stage.getParts(),
+                                                    theme.substring(0, theme.lastIndexOf('/') + 1),
+                                                    stage.getMap(),
+                                                    PictureSetup.getTileRegisters(resources, getTileset(stage)),
+                                                    Copper.HERO_LINE);
+        for (int player = 0; player < play.getPlayerCount(); player++)
+        {
+            final PlayerView view = play.getView(player);
+            final StagePicture picture = new StagePicture(setup,
+                                                          view,
+                                                          play.getCamera(player),
+                                                          frameHeight,
+                                                          cache,
+                                                          textures,
+                                                          PictureOptions.DEFAULT);
+            pictures.add(picture);
+            final PictureHook hook = createHook(view);
+            renderers.add((buffer, frame) -> picture.render(buffer, frame, hook));
+            layouts.add(PanelLayout.of(Game.VIEW, view.getWidth()));
+        }
+    }
+
+    /**
+     * Get the tileset of the collision layer.
+     * 
+     * @param stage The stage.
+     * @return The key of the tileset.
+     * @throws IllegalArgumentException If the level has no tile layer {@value StageLevel#GROUND}.
+     */
+    private static ResourceKey getTileset(StageLevel stage)
+    {
+        for (final LevelLayer layer : stage.getLevel().layers())
+        {
+            if (layer instanceof final TileLayer tiles && StageLevel.GROUND.equals(tiles.name()))
+            {
+                return tiles.tileset();
+            }
+        }
+        throw new IllegalArgumentException("No tile layer " + StageLevel.GROUND);
+    }
+
+    /**
+     * Create the hook of a view: the actors on their layer, then the heroes of every player on theirs.
+     * 
+     * @param view The view.
+     * @return The hook.
+     */
+    private PictureHook createHook(PlayerView view)
+    {
+        return (commands, frame, layer) ->
+        {
+            if (layer == StagePicture.LAYER_OBJECTS)
+            {
+                actors.render(commands, frame, view, layer);
+            }
+            else if (layer == StagePicture.LAYER_HERO)
+            {
+                for (int player = 0; player < play.getPlayerCount(); player++)
+                {
+                    renderHero(commands, frame, view, player, layer);
+                }
+            }
+        };
+    }
+
+    /**
+     * Draw the hero of a player in a view.
+     * 
+     * @param commands The buffer of the view.
+     * @param frame The frame of the view.
+     * @param view The view.
+     * @param player The player of the hero.
+     * @param layer The layer.
+     */
+    private void renderHero(CommandBuffer commands, ViewFrame frame, PlayerView view, int player, int layer)
+    {
+        final Hero hero = play.getHeroes().get(play.getHero(player));
+        if (isHidden(hero))
+        {
+            return;
+        }
+        final Transformable place = play.getPlace(player);
+        final double alpha = frame.getAlpha();
+        final double x = view.getScreenX(place, alpha) + Scale.toPixels(Heroes.PIVOT_X);
+        final double feet = view.getScreenY(place, alpha) + Scale.toPixels(place.getHeight() / 2.0 + hero.getSink());
+        final Fighter fighter = play.getFights().get(player);
+        final int trail = fighter.isTrailShown() ? fighter.getTrailPicture() : HeroSprites.NO_TRAIL;
+        heroes.render(commands, x, feet, hero.getPicture(), hero.isFacingRight(), fighter.getSword(), trail, layer);
+    }
+
+    /**
+     * Tell whether a pushed hero is hidden in this step (requirement V6: he blinks by steps).
+     * 
+     * @param hero The hero.
+     * @return {@code true} if hidden.
+     */
+    static boolean isHidden(Hero hero)
+    {
+        return hero.getPushed() != 0 && hero.getPushed() % BLINK == 0;
+    }
+
+    /**
+     * Move the effects of the pictures by one step, after a step of the play.
+     */
+    void step()
+    {
+        for (final StagePicture picture : pictures)
+        {
+            picture.step();
+        }
+    }
+
+    /**
+     * Draw the views and the panels.
+     * 
+     * @param frame The frame.
+     * @param alpha The part of a step elapsed since the last step.
+     */
+    void render(CommandBuffer frame, double alpha)
+    {
+        for (int player = 0; player < pictures.size(); player++)
+        {
+            play.getView(player).getView().render(frame, alpha, renderers.get(player));
+        }
+        for (int player = 0; player < pictures.size(); player++)
+        {
+            final Viewport viewport = play.getView(player).getView().getViewport();
+            panel.render(frame, play.getPanel(player), layouts.get(player), viewport.x(), viewport.y());
+        }
+    }
+
+    /**
+     * Get the picture of a view.
+     * 
+     * @param player The player of the view.
+     * @return The picture.
+     */
+    StagePicture getPicture(int player)
+    {
+        return pictures.get(player);
+    }
+
+    @Override
+    public void close()
+    {
+        for (final StagePicture picture : pictures)
+        {
+            picture.close();
+        }
+        panel.close();
+        actors.close();
+        heroes.close();
+    }
+}

@@ -16,21 +16,23 @@
  */
 package com.b3dgs.lionheart.android;
 
-import java.util.List;
-
 import android.app.Activity;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Rect;
-import android.os.Build;
+import android.media.AudioManager;
 import android.os.Bundle;
-import android.util.DisplayMetrics;
 
+import com.b3dgs.lionengine.Inbox;
+import com.b3dgs.lionengine.audio.AudioBackend;
+import com.b3dgs.lionengine.audio.android.AndroidAudioBackend;
 import com.b3dgs.lionengine.platform.android.AndroidLogSink;
 import com.b3dgs.lionengine.platform.android.AndroidPlatform;
 import com.b3dgs.lionengine.render.opengl.GlRenderBackend;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.resources.android.ApplicationStorage;
+import com.b3dgs.lionheart.input.TouchLayout;
 import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.scene.Launch;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -57,7 +59,7 @@ public final class GameActivity extends Activity
     {
         super.onCreate(state);
 
-        final Rect bounds = getWindowBounds();
+        final Rect bounds = Devices.getWindowBounds(this);
         final ViewSize frame = Game.frame(bounds.width(), bounds.height());
         final AndroidPlatform platform = new AndroidPlatform(this,
                                                              frame.width(),
@@ -66,9 +68,31 @@ public final class GameActivity extends Activity
                                                              new AndroidLogSink());
         Game.start(platform,
                    new GlRenderBackend(platform, new Resources()),
-                   inbox -> List.of(),
-                   ApplicationStorage.forFilesFolder(this),
-                   isDevelopment());
+                   new Launch(inbox -> Devices.create(platform, inbox),
+                              this::createAudio,
+                              ApplicationStorage.forFilesFolder(this),
+                              isDevelopment(),
+                              TouchLayout.DEFAULT,
+                              System::nanoTime));
+    }
+
+    /**
+     * Open the audio track of the device.
+     * 
+     * @param inbox The inbox of the loop, which receives the ends of the voices.
+     * @return The backend, {@code null} without a track: the game plays without sound.
+     */
+    private AudioBackend createAudio(Inbox inbox)
+    {
+        try
+        {
+            setVolumeControlStream(AudioManager.STREAM_MUSIC);
+            return new AndroidAudioBackend(this, inbox);
+        }
+        catch (final IllegalStateException exception)
+        {
+            return null;
+        }
     }
 
     /**
@@ -80,22 +104,5 @@ public final class GameActivity extends Activity
     {
         final boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         return debuggable && getIntent().getBooleanExtra(DEVELOPMENT, false);
-    }
-
-    /**
-     * Get the bounds of the activity window, system bars included.
-     * 
-     * @return The window bounds in pixels.
-     */
-    @SuppressWarnings("deprecation")
-    private Rect getWindowBounds()
-    {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
-        {
-            return getWindowManager().getCurrentWindowMetrics().getBounds();
-        }
-        final DisplayMetrics metrics = new DisplayMetrics();
-        getWindowManager().getDefaultDisplay().getRealMetrics(metrics);
-        return new Rect(0, 0, metrics.widthPixels, metrics.heightPixels);
     }
 }

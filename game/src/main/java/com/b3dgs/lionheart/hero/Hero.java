@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.hero;
 
 import com.b3dgs.lionengine.ecs.TraitType;
+import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -339,6 +340,242 @@ public final class Hero
     public double getSink()
     {
         return Scale.toMeters(hurt.eaten * SINK_PER_STEP);
+    }
+
+    /**
+     * Tell whether he is swallowed by an eater or sinks in the water (hero.md, "3. Eaten or drowned").
+     * 
+     * @return {@code true} from the first step of the drowning to the restart.
+     */
+    public boolean isEaten()
+    {
+        return hurt.eaten > 0;
+    }
+
+    /**
+     * Start to be eaten by a plant (hero-fight.md, "Water and eaters"): the same pictures as the drowning, 49 steps,
+     * then the death. Nothing if he is already eaten or drowning.
+     */
+    public void startEaten()
+    {
+        if (hurt.eaten == 0)
+        {
+            hurt.eaten = 1;
+        }
+    }
+
+    /**
+     * Tell whether he dies ({@code dead} of hero-fight.md, "State", not 0).
+     * 
+     * @return {@code true} from the hit that kills him to the restart.
+     */
+    public boolean isDying()
+    {
+        return hurt.dead > 0;
+    }
+
+    /**
+     * Get the steps of the death left.
+     * 
+     * @return The steps, {@link HeroSystem#DEATH_STEPS} at the start of the death, 0 alive or at its end.
+     */
+    public int getDead()
+    {
+        return hurt.dead;
+    }
+
+    /**
+     * Tell whether he no longer moves while dying ({@code freeze}).
+     * 
+     * @return {@code true} once {@link #getDead()} is under {@link HeroSystem#DEATH_FREEZE}.
+     */
+    public boolean isFrozen()
+    {
+        return hurt.freeze;
+    }
+
+    /**
+     * Tell whether the death or the drowning is over and the stage must restart ({@code really_dead}).
+     * 
+     * @return {@code true} until {@link #restart()}.
+     */
+    public boolean isReallyDead()
+    {
+        return hurt.reallyDead;
+    }
+
+    /**
+     * Start the death (hero-fight.md, "Death", {@code HeroDead}): the push and the joystick stop, {@link #getDead()}
+     * is {@link HeroSystem#DEATH_STEPS}. If he was hanging he drops from the rope. The loss of the life is the fight's.
+     * 
+     * @param transformable His position.
+     * @return {@code true} if the death starts, {@code false} if he was already dying.
+     */
+    public boolean die(Transformable transformable)
+    {
+        if (hurt.dead != 0)
+        {
+            return false;
+        }
+        hurt.pushedFlag = true;
+        hurt.pushed = 0;
+        hurt.dead = HeroSystem.DEATH_STEPS;
+        picture = HeroSystem.PICTURE_HIT;
+        if (hang)
+        {
+            hang = false;
+            ledge = false;
+            climb = false;
+            air = true;
+            final double feet = HeroSystem.feet(transformable) - HeroSystem.HANG_DEPTH;
+            HeroSystem.place(transformable, transformable.getX(), feet);
+        }
+        return true;
+    }
+
+    /**
+     * Throw him back after a hit (hero-fight.md, "Sources of damage"): in the air, without jump power, his feet raised.
+     * 
+     * @param transformable His position.
+     * @param x The horizontal speed, m/s.
+     * @param y The vertical speed, m/s, positive upwards.
+     * @param lift The rise of his feet, m.
+     */
+    public void throwBack(Transformable transformable, double x, double y, double lift)
+    {
+        speedX = x;
+        speedY = y;
+        jumpPower = 0.0;
+        air = true;
+        hang = false;
+        ledge = false;
+        climb = false;
+        onRope = false;
+        wobble = false;
+        kneel = false;
+        landed = 0;
+        HeroSystem.place(transformable, transformable.getX(), HeroSystem.feet(transformable) + lift);
+    }
+
+    /**
+     * Stop a climb because of a hit (hero-fight.md, "What a hit does", point 2): the picture of the hit; up a rope he
+     * still hangs, the next step decides whether he holds it.
+     */
+    public void stopClimb()
+    {
+        if (climb)
+        {
+            climb = false;
+            picture = HeroSystem.PICTURE_HIT;
+        }
+    }
+
+    /**
+     * Put the state of the start of a life at a restart (hero-fight.md, "State": not pushed, alive, not eaten), the
+     * player, the assisted jump and the picture delay kept. The place is the stage's.
+     */
+    public void restart()
+    {
+        final boolean assisted = assist.enabled;
+        final int delay = display.delay;
+        reset();
+        assist.enabled = assisted;
+        display.delay = delay;
+    }
+
+    /**
+     * Set the picture wanted in this step ({@code stage} of the spec), by the fight after the moves.
+     * 
+     * @param picture The number of the picture, a cell of {@code hero/hero.json}.
+     */
+    public void setPicture(int picture)
+    {
+        this.picture = picture;
+    }
+
+    /**
+     * Turn him.
+     * 
+     * @param right {@code true} to look to the right.
+     */
+    public void setRight(boolean right)
+    {
+        this.right = right;
+    }
+
+    /**
+     * Put him on his knees or up, by the fight (hero-fight.md, "On the ground", "Kneeling").
+     * 
+     * @param kneel {@code true} to kneel.
+     */
+    public void setKneeling(boolean kneel)
+    {
+        this.kneel = kneel;
+        if (kneel)
+        {
+            landed = 0;
+            speedX = 0.0;
+        }
+    }
+
+    /**
+     * Tell whether he landed in this step.
+     * 
+     * @return {@code true} in the step of the landing.
+     */
+    public boolean hasLanded()
+    {
+        return step.landing;
+    }
+
+    /**
+     * Tell whether the stick of this step is released for him: while pushed without control or dying.
+     * 
+     * @return {@code true} if the stick and fire are read as released.
+     */
+    public boolean isStickReleased()
+    {
+        return stick.released;
+    }
+
+    /**
+     * Tell whether left is held in this step, as his moves read it.
+     * 
+     * @return {@code true} if held.
+     */
+    public boolean isHoldingLeft()
+    {
+        return stick.left;
+    }
+
+    /**
+     * Tell whether right is held in this step, as his moves read it.
+     * 
+     * @return {@code true} if held.
+     */
+    public boolean isHoldingRight()
+    {
+        return stick.right;
+    }
+
+    /**
+     * Tell whether up is held in this step, as his moves read it: up without down, or jump.
+     * 
+     * @return {@code true} if held.
+     */
+    public boolean isHoldingUp()
+    {
+        return stick.up;
+    }
+
+    /**
+     * Tell whether down is held in this step, as his moves read it.
+     * 
+     * @return {@code true} if held.
+     */
+    public boolean isHoldingDown()
+    {
+        return stick.down;
     }
 
     /**

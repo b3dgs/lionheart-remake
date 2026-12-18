@@ -21,7 +21,11 @@ import java.awt.GraphicsEnvironment;
 import java.util.Arrays;
 import java.util.List;
 
+import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LogLevel;
+import com.b3dgs.lionengine.audio.AudioBackend;
+import com.b3dgs.lionengine.audio.javasound.JavaSoundBackend;
 import com.b3dgs.lionengine.input.awt.AwtInput;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
@@ -58,8 +62,28 @@ public final class Desktop
         Game.start(platform,
                    new AwtRenderBackend(platform),
                    inbox -> List.of(new AwtInput(platform, inbox)),
+                   Desktop::createAudio,
                    FileStorageProvider.forUserData(Saves.GAME_ID),
                    Arrays.asList(args).contains(DEVELOPMENT));
+    }
+
+    /**
+     * Open the default sound line.
+     * 
+     * @param inbox The inbox of the loop, which receives the ends of the voices.
+     * @return The backend, {@code null} without a sound line: the game plays without sound.
+     */
+    static AudioBackend createAudio(Inbox inbox)
+    {
+        try
+        {
+            return new JavaSoundBackend(inbox);
+        }
+        catch (final IllegalStateException exception)
+        {
+            new Log().log(LogLevel.INFO, "No sound: " + exception.getMessage());
+            return null;
+        }
     }
 
     /**

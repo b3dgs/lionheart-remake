@@ -30,6 +30,7 @@ import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.core.EventKind;
+import com.b3dgs.lionheart.core.Stock;
 
 /**
  * Test of the pickups (objects-common.md, "Pickups"; requirements B6 and B7): taken by the hero who touches them,
@@ -60,6 +61,8 @@ final class PickupTest
         assertTrue(events.contains(EventKind.SOUND + " " + Pickup.SOUND_PICKUP + " -1"), events::toString);
         assertFalse(play.getSimulation().getWorld().isAlive(id) && !play.getActors().get(id).isErased());
         assertEquals(1, play.count(11), "the stars of a crystal");
+        assertEquals(1, play.getSimulation().getStock(1).getCrystals(), "the stock of the second player");
+        assertEquals(0, play.getSimulation().getStock(0).getCrystals(), "the stock of the first player");
     }
 
     /**

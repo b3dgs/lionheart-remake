@@ -2,13 +2,14 @@
   "format": "game.provenance",
   "version": 1,
   "files": {
-    "first-scene.json": {
+    "test-level.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",
       "license": "GPL-3.0-or-later",
       "tools": [
-        "text editor"
-      ]
+        "Claude Opus 5.5"
+      ],
+      "comment": "Walks the test level of the hero to its end at 50 steps per second, jumping over its steps, holes and deadly ground (batch G11); the jumps were found by a search on the play"
     }
   }
 }

@@ -165,4 +165,14 @@ public final class Heroes
     {
         control.setWaterLine(line);
     }
+
+    /**
+     * Set the fight of the heroes: the package {@code fight} gives it (docs/reference/specs/hero-fight.md).
+     * 
+     * @param fight The fight, {@code null} for none: he never strikes and nothing hurts him.
+     */
+    public void setFight(HeroFight fight)
+    {
+        control.setFight(fight);
+    }
 }

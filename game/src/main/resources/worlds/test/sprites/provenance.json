@@ -1,0 +1,15 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "dummy-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5"
+      ],
+      "comment": "Training dummy of the test world (batch G07): type 6, the special object that flashes when hit, drawn with the converted sheet of the nest it names, which keeps its own provenance"
+    }
+  }
+}

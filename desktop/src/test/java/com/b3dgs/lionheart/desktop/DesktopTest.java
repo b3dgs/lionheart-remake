@@ -170,7 +170,7 @@ final class DesktopTest
             }
         }
         final double coverage = matching / (double) (image.getWidth() * image.getHeight());
-        assertTrue(coverage >= check.getDouble("coverage"),
+        assertTrue(coverage >= check.getDouble("coverage") && coverage <= check.getDouble("most"),
                    () -> check.getString("name") + ": " + check.getString("description") + " Coverage " + coverage);
     }
 

@@ -10,7 +10,7 @@
         "Claude Opus 5.5",
         "python3"
       ],
-      "comment": "Test stage of the hero (batch G06): the layout is new, the tiles are those of the converted tileset it names, which keeps its own provenance"
+      "comment": "Test stage of the hero (batch G06): the layout is new, the tiles are those of the converted tileset it names, which keeps its own provenance; the start entry of the play scene added by batch G11"
     },
     "stage.json": {
       "author": "Byron 3D Games Studio",
@@ -20,6 +20,15 @@
         "Claude Opus 5.5"
       ],
       "comment": "Test stage of the hero (batch G06); its theme is the one of a converted world, named by path"
+    },
+    "dummy-placement.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5"
+      ],
+      "comment": "Objects of the test stage of the hero (batch G07): the training dummy, enemy 0 of the type file worlds/test/sprites/dummy-type.json"
     }
   }
 }
