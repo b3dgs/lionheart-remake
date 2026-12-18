@@ -212,7 +212,7 @@ public final class ActorFixture
     /**
      * Make a record of the level.
      * 
-     * @param record The number of the record.
+     * @param number The number of the record.
      * @param type The type, also its enemy index.
      * @param x The left of its area, meters.
      * @param top The top of its area, meters.
@@ -221,9 +221,9 @@ public final class ActorFixture
      * @param params The parameters.
      * @return The record, its area of 1 by 1 meter, no delay.
      */
-    public static Placed record(int record, int type, double x, double top, int flags, int attached, int... params)
+    public static Placed placed(int number, int type, double x, double top, int flags, int attached, int... params)
     {
-        return new Placed(record, type, type, x, top - 1.0, 1.0, 1.0, attached, 0, flags, params);
+        return new Placed(number, type, type, x, top - 1.0, 1.0, 1.0, attached, 0, flags, params);
     }
 
     /**
@@ -396,8 +396,7 @@ public final class ActorFixture
      */
     public long create(ActorKind kind, double x, double top, int... params)
     {
-        final long id = actors.create(kind, Placed.at(kind.getType(), x, top, params), x, top, 0, false);
-        return id;
+        return actors.create(kind, Placed.at(kind.getType(), x, top, params), x, top, 0, false);
     }
 
     /**

@@ -52,11 +52,11 @@ final class MarksTest
     @Test
     void testMasks()
     {
-        assertEquals(1 << 0, Marks.ROPE);
-        assertEquals(1 << 1, Marks.CLIMBING);
-        assertEquals(1 << 2, Marks.DAMAGING);
-        assertEquals(1 << 3, Marks.DEADLY);
-        assertEquals(1 << 4, Marks.DESTRUCTIBLE);
-        assertEquals(0x1F, Marks.ALL);
+        assertEquals(Marks.ROPE, 1 << 0);
+        assertEquals(Marks.CLIMBING, 1 << 1);
+        assertEquals(Marks.DAMAGING, 1 << 2);
+        assertEquals(Marks.DEADLY, 1 << 3);
+        assertEquals(Marks.DESTRUCTIBLE, 1 << 4);
+        assertEquals(Marks.ALL, 0x1F);
     }
 }

@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -60,10 +61,10 @@ final class ActorSpawnTest
         final ActorFixture play = new ActorFixture(target());
         play.getActors()
             .getSpawn()
-            .setPlacement(ActorFixture.placement(ActorFixture.record(1, TARGET, 20.9, 5.0, 0, 0),
-                                                 ActorFixture.record(2, TARGET, 21.1, 5.0, 0, 0),
-                                                 ActorFixture.record(3, TARGET, 5.0, 5.0, Placed.GENERATED_ONLY, 0),
-                                                 ActorFixture.record(4, TARGET, 40.0, 5.0, 0, 0)));
+            .setPlacement(ActorFixture.placement(ActorFixture.placed(1, TARGET, 20.9, 5.0, 0, 0),
+                                                 ActorFixture.placed(2, TARGET, 21.1, 5.0, 0, 0),
+                                                 ActorFixture.placed(3, TARGET, 5.0, 5.0, Placed.GENERATED_ONLY, 0),
+                                                 ActorFixture.placed(4, TARGET, 40.0, 5.0, 0, 0)));
         play.step(1);
 
         final ActorSpawn spawn = play.getActors().getSpawn();
@@ -88,7 +89,7 @@ final class ActorSpawnTest
         final Placed[] records = new Placed[100];
         for (int i = 0; i < records.length; i++)
         {
-            records[i] = ActorFixture.record(i + 1, TARGET, i % 20, 1.0 + i / 20, 0, 0);
+            records[i] = ActorFixture.placed(i + 1, TARGET, i % 20, 1.0 + i / 20, 0, 0);
         }
         final ActorFixture play = new ActorFixture(target());
         play.getActors().getSpawn().setPlacement(ActorFixture.placement(records));
@@ -107,9 +108,9 @@ final class ActorSpawnTest
         final ActorFixture play = new ActorFixture(target());
         play.getActors()
             .getSpawn()
-            .setPlacement(ActorFixture.placement(ActorFixture.record(1, TARGET, 19.0, 5.0, 0, 0),
-                                                 ActorFixture.record(2, TARGET, 19.0, 7.0, Placed.SMALL_WINDOW, 0),
-                                                 ActorFixture.record(3, TARGET, 19.0, 9.0, Placed.LARGE_WINDOW, 0)));
+            .setPlacement(ActorFixture.placement(ActorFixture.placed(1, TARGET, 19.0, 5.0, 0, 0),
+                                                 ActorFixture.placed(2, TARGET, 19.0, 7.0, Placed.SMALL_WINDOW, 0),
+                                                 ActorFixture.placed(3, TARGET, 19.0, 9.0, Placed.LARGE_WINDOW, 0)));
         play.step(1);
         final ActorSpawn spawn = play.getActors().getSpawn();
         assertEquals(3, play.count(TARGET));
@@ -151,8 +152,8 @@ final class ActorSpawnTest
         play.view(1, 100.0, 0.0);
         play.getActors()
             .getSpawn()
-            .setPlacement(ActorFixture.placement(ActorFixture.record(1, TARGET, 110.0, 5.0, 0, 0),
-                                                 ActorFixture.record(2, TARGET, 60.0, 5.0, 0, 0)));
+            .setPlacement(ActorFixture.placement(ActorFixture.placed(1, TARGET, 110.0, 5.0, 0, 0),
+                                                 ActorFixture.placed(2, TARGET, 60.0, 5.0, 0, 0)));
         play.step(1);
 
         assertTrue(play.getActors().getSpawn().isInitialized(1));
@@ -168,15 +169,15 @@ final class ActorSpawnTest
         final ActorFixture play = new ActorFixture(target());
         play.getActors()
             .getSpawn()
-            .setPlacement(ActorFixture.placement(ActorFixture.record(1, TARGET, 5.0, 5.0, 0, 2),
-                                                 ActorFixture.record(2, TARGET, 30.0, 5.0, 0, 3),
-                                                 ActorFixture.record(3, TARGET, 31.0, 5.0, Placed.GENERATED_ONLY, 0)));
+            .setPlacement(ActorFixture.placement(ActorFixture.placed(1, TARGET, 5.0, 5.0, 0, 2),
+                                                 ActorFixture.placed(2, TARGET, 30.0, 5.0, 0, 3),
+                                                 ActorFixture.placed(3, TARGET, 31.0, 5.0, Placed.GENERATED_ONLY, 0)));
         play.step(1);
 
         final ActorSpawn spawn = play.getActors().getSpawn();
         assertTrue(spawn.isInitialized(2));
         assertFalse(spawn.isInitialized(3));
-        assertTrue(spawn.getObject(2) != World.NO_OBJECT);
+        assertNotEquals(World.NO_OBJECT, spawn.getObject(2));
     }
 
     /**
@@ -187,8 +188,8 @@ final class ActorSpawnTest
     {
         final ActorFixture play = new ActorFixture(target());
         final ActorSpawn spawn = play.getActors().getSpawn();
-        spawn.setPlacement(ActorFixture.placement(ActorFixture.record(1, TARGET, 5.0, 5.0, 0, 0),
-                                                  ActorFixture.record(2, TARGET, 7.0, 5.0, 0, 0)));
+        spawn.setPlacement(ActorFixture.placement(ActorFixture.placed(1, TARGET, 5.0, 5.0, 0, 0),
+                                                  ActorFixture.placed(2, TARGET, 7.0, 5.0, 0, 0)));
         play.step(1);
         play.getActors().erase(spawn.getObject(1));
         play.step(1);
@@ -198,7 +199,7 @@ final class ActorSpawnTest
         spawn.restart(false);
         play.step(1);
         assertEquals(1, play.count(TARGET));
-        assertTrue(spawn.getObject(2) != before);
+        assertNotEquals(before, spawn.getObject(2));
         assertTrue(spawn.isInitialized(1));
         assertEquals(World.NO_OBJECT, spawn.getObject(1));
 
@@ -237,7 +238,7 @@ final class ActorSpawnTest
         final Placed[] records = new Placed[20];
         for (int i = 0; i < records.length; i++)
         {
-            records[i] = ActorFixture.record(i + 1, i % 2 == 0 ? DEBRIS : EATER, i, 8.0, 0, 0, i % 3);
+            records[i] = ActorFixture.placed(i + 1, i % 2 == 0 ? DEBRIS : EATER, i, 8.0, 0, 0, i % 3);
         }
         play.getActors().getSpawn().setPlacement(ActorFixture.placement(records));
         final List<String> places = new ArrayList<>();

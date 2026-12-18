@@ -94,12 +94,12 @@ public final class Checkpoint implements ActorBehaviour
     {
         if (isReached(actors, id, actor))
         {
-            final Placed record = actor.getRecord();
-            if (isCheckpoint(record.getParam(1)))
+            final Placed placed = actor.getRecord();
+            if (isCheckpoint(placed.getParam(1)))
             {
-                actors.reach(record);
+                actors.reach(placed);
             }
-            actors.getShared(Reached.class, Reached::new).records.add(record);
+            actors.getShared(Reached.class, Reached::new).records.add(placed);
             actors.erase(id);
         }
     }

@@ -236,10 +236,13 @@ final class ActorCatalogTest
         assertEquals(WalkerRegistry.class, catalog.getRegistry(WalkerRegistry.EATER).getClass());
         assertEquals(TYPES, catalog.getRegistries().size());
         assertThrows(IllegalArgumentException.class, () -> catalog.getRegistry(1));
-        assertThrows(UnsupportedOperationException.class, () -> catalog.getTypes().remove(Integer.valueOf(0)));
-        assertThrows(UnsupportedOperationException.class,
-                     () -> new WalkerRegistry().getFactories()
-                                                 .put(Integer.valueOf(1), ActorFactory.planned("Other")));
+        final Set<Integer> types = catalog.getTypes();
+        final Integer zero = Integer.valueOf(0);
+        assertThrows(UnsupportedOperationException.class, () -> types.remove(zero));
+        final Map<Integer, ActorFactory> walkers = new WalkerRegistry().getFactories();
+        final Integer one = Integer.valueOf(1);
+        final ActorFactory other = ActorFactory.planned("Other");
+        assertThrows(UnsupportedOperationException.class, () -> walkers.put(one, other));
         assertTrue(catalog.getFactory(WalkerRegistry.EATER).isAvailable());
     }
 
@@ -249,8 +252,8 @@ final class ActorCatalogTest
     @Test
     void testRegistries()
     {
-        assertThrows(IllegalStateException.class,
-                     () -> new ActorCatalog(List.of(new WalkerRegistry(), new WalkerRegistry())));
+        final List<ActorRegistry> twice = List.of(new WalkerRegistry(), new WalkerRegistry());
+        assertThrows(IllegalStateException.class, () -> new ActorCatalog(twice));
 
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>(new HashMap<>(Map.of(Integer.valueOf(200),
                                                                                                   ActorFactory.planned("com.example.Other"))));
@@ -258,6 +261,7 @@ final class ActorCatalogTest
 
         assertEquals("com.example.Other", catalog.getClassName(200));
         assertFalse(catalog.getFactory(200).isAvailable());
-        assertThrows(UnsupportedOperationException.class, () -> catalog.getFactory(200).create());
+        final ActorFactory factory = catalog.getFactory(200);
+        assertThrows(UnsupportedOperationException.class, factory::create);
     }
 }

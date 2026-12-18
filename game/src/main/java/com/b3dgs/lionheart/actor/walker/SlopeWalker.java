@@ -76,10 +76,10 @@ public final class SlopeWalker implements ActorBehaviour
     @Override
     public void init(Actors actors, long id, Actor actor)
     {
-        final Placed record = actor.getRecord();
-        walk = record.getParam(1) * Walk.SPEED_FACTOR;
-        right = record.getParam(2) != 0;
-        actor.setHitPoints(record.getParam(PARAM_HIT_POINTS));
+        final Placed placed = actor.getRecord();
+        walk = placed.getParam(1) * Walk.SPEED_FACTOR;
+        right = placed.getParam(2) != 0;
+        actor.setHitPoints(placed.getParam(PARAM_HIT_POINTS));
         actor.setBits(Actor.HITABLE | Actor.CHECKING | Actor.DAMAGING);
         actor.getAnimation().start(Chunks.MOVE, getPart());
     }

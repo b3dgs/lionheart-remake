@@ -59,12 +59,12 @@ public final class BlockCrawler implements ActorBehaviour
     /** No effect. */
     private static final int NO_SOUND = -1;
     /** Horizontal way of each direction. */
-    private static final int[] WAY_X = new int[]
+    private static final int[] WAY_X =
     {
         1, 0, -1, 0
     };
     /** Vertical way of each direction, upwards. */
-    private static final int[] WAY_Y = new int[]
+    private static final int[] WAY_Y =
     {
         0, -1, 0, 1
     };
@@ -95,12 +95,12 @@ public final class BlockCrawler implements ActorBehaviour
     @Override
     public void init(Actors actors, long id, Actor actor)
     {
-        final Placed record = actor.getRecord();
-        speed = record.getParam(1) * Walk.SPEED_FACTOR;
-        direction = Math.floorMod(record.getParam(2), DIRECTIONS);
-        waypoints = Math.max(0, record.getParamCount() - 2) / 2;
+        final Placed placed = actor.getRecord();
+        speed = placed.getParam(1) * Walk.SPEED_FACTOR;
+        direction = Math.floorMod(placed.getParam(2), DIRECTIONS);
+        waypoints = Math.max(0, placed.getParamCount() - 2) / 2;
         actor.setBits(Actor.WALKABLE);
-        actor.set(Actor.HITABLE, record.hasFlag(FLAG_HITABLE));
+        actor.set(Actor.HITABLE, placed.hasFlag(FLAG_HITABLE));
         current = 0;
         prepare(actor);
     }
@@ -234,31 +234,26 @@ public final class BlockCrawler implements ActorBehaviour
      */
     private boolean next(Actors actors, long id, Actor actor)
     {
-        final Placed record = actor.getRecord();
+        final Placed placed = actor.getRecord();
         boolean goes = true;
-        if (current >= 0 && current + 1 < waypoints)
+        if (current >= 0 && current + 1 < waypoints || current < 0 && current + 1 < 0)
         {
             current++;
             prepare(actor);
         }
-        else if (current >= 0 && current + 1 == waypoints && record.hasFlag(FLAG_PING_PONG))
+        else if (current >= 0 && current + 1 == waypoints && placed.hasFlag(FLAG_PING_PONG))
         {
             current = -(waypoints + 1);
             halfTurn(actor);
             goes = false;
         }
-        else if (current < 0 && current + 1 < 0)
-        {
-            current++;
-            prepare(actor);
-        }
         else
         {
             current = 0;
-            direction = Math.floorMod(record.getParam(2), DIRECTIONS);
+            direction = Math.floorMod(placed.getParam(2), DIRECTIONS);
             final Transformable transformable = actors.getTransformable(id);
-            transformable.setPosition(record.getX(), record.getTop());
-            transformable.setPreviousPosition(record.getX(), record.getTop());
+            transformable.setPosition(placed.getX(), placed.getTop());
+            transformable.setPreviousPosition(placed.getX(), placed.getTop());
             prepare(actor);
         }
         return goes;

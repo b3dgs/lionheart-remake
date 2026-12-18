@@ -52,12 +52,12 @@ public final class Explosion implements ActorBehaviour
     /** Offset of a small explosion from the top left of the box, 8 pixels (objects-common.md, "Type 10", 2.3). */
     private static final double SMALL_OFFSET = Scale.toMeters(8.0);
     /** Horizontal offsets of the small explosions, pixels, by the sounds left after the change: 0, 1, 2, 3. */
-    private static final int[] SMALL_X = new int[]
+    private static final int[] SMALL_X =
     {
         12, -12, 10, -13
     };
     /** Vertical offsets of the small explosions, pixels, downwards, by the sounds left after the change. */
-    private static final int[] SMALL_Y = new int[]
+    private static final int[] SMALL_Y =
     {
         8, -8, -12, 6
     };

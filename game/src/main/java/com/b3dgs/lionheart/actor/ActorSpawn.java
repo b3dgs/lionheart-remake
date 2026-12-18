@@ -132,24 +132,24 @@ public final class ActorSpawn implements GameSystem
     /**
      * Tell if a record is created from the level and not removed for its distance ({@code ALREADY_INITIALIZED}).
      * 
-     * @param record The number of the record.
+     * @param number The number of the record.
      * @return {@code true} if it is used.
      */
-    public boolean isInitialized(int record)
+    public boolean isInitialized(int number)
     {
-        final int index = getIndex(record);
+        final int index = getIndex(number);
         return index >= 0 && initialized[index];
     }
 
     /**
      * Get the object created from the level for a record.
      * 
-     * @param record The number of the record.
+     * @param number The number of the record.
      * @return The object, {@link World#NO_OBJECT} for none.
      */
-    public long getObject(int record)
+    public long getObject(int number)
     {
-        final int index = getIndex(record);
+        final int index = getIndex(number);
         if (index < 0)
         {
             return World.NO_OBJECT;
@@ -160,12 +160,12 @@ public final class ActorSpawn implements GameSystem
     /**
      * Find a record by its number.
      * 
-     * @param record The number of the record.
+     * @param number The number of the record.
      * @return The record, {@code null} for none.
      */
-    public Placed find(int record)
+    public Placed find(int number)
     {
-        final int index = getIndex(record);
+        final int index = getIndex(number);
         if (index < 0)
         {
             return null;
@@ -177,18 +177,18 @@ public final class ActorSpawn implements GameSystem
      * Create the object of a record by another object, a generator ({@code InitGegner} with -1): at the place of the
      * record, refused if the area touches the view of a camera unless allowed. The record is not marked as used.
      * 
-     * @param record The record.
+     * @param placed The record.
      * @param inView {@code true} to create it even if its area is in a view.
      * @return The object, {@link World#NO_OBJECT} if refused.
      */
-    public long generate(Placed record, boolean inView)
+    public long generate(Placed placed, boolean inView)
     {
-        final ActorKind kind = actors.getSet().getEnemy(record.getEnemy());
-        if (kind == null || !kind.getFactory().isAvailable() || !inView && touchesView(record, 0.0))
+        final ActorKind kind = actors.getSet().getEnemy(placed.getEnemy());
+        if (kind == null || !kind.getFactory().isAvailable() || !inView && touchesView(placed, 0.0))
         {
             return World.NO_OBJECT;
         }
-        return actors.create(kind, record, record.getX(), record.getTop());
+        return actors.create(kind, placed, placed.getX(), placed.getTop());
     }
 
     @Override
@@ -207,16 +207,16 @@ public final class ActorSpawn implements GameSystem
     /**
      * Get the index of a record.
      * 
-     * @param record The number of the record.
+     * @param number The number of the record.
      * @return The index, -1 for none.
      */
-    private int getIndex(int record)
+    private int getIndex(int number)
     {
-        if (record < 0 || record >= indexes.length)
+        if (number < 0 || number >= indexes.length)
         {
             return -1;
         }
-        return indexes[record];
+        return indexes[number];
     }
 
     /**
@@ -227,12 +227,12 @@ public final class ActorSpawn implements GameSystem
         final int size = placement.records().size();
         for (int i = 0; i < size; i++)
         {
-            final Placed record = placement.records().get(i);
-            final ActorKind kind = getKind(record);
-            if (!initialized[i] && kind != null && isCreated(record))
+            final Placed placed = placement.records().get(i);
+            final ActorKind kind = getKind(placed);
+            if (!initialized[i] && kind != null && isCreated(placed))
             {
-                createRecord(i, record, kind);
-                attach(record);
+                createRecord(i, placed, kind);
+                attach(placed);
             }
         }
     }
@@ -240,24 +240,24 @@ public final class ActorSpawn implements GameSystem
     /**
      * Tell if a record is created from the level in this step: near a view, in none unless at the start.
      * 
-     * @param record The record.
+     * @param placed The record.
      * @return {@code true} if it is created.
      */
-    private boolean isCreated(Placed record)
+    private boolean isCreated(Placed placed)
     {
-        final boolean near = !record.hasFlag(Placed.GENERATED_ONLY) && touchesView(record, CREATION);
-        return near && (inside || !touchesView(record, 0.0));
+        final boolean near = !placed.hasFlag(Placed.GENERATED_ONLY) && touchesView(placed, CREATION);
+        return near && (inside || !touchesView(placed, 0.0));
     }
 
     /**
      * Get the kind of a record that can be created.
      * 
-     * @param record The record.
+     * @param placed The record.
      * @return The kind, {@code null} for a place without object or a behaviour not written yet.
      */
-    private ActorKind getKind(Placed record)
+    private ActorKind getKind(Placed placed)
     {
-        final ActorKind kind = record.hasObject() ? actors.getSet().getEnemy(record.getEnemy()) : null;
+        final ActorKind kind = placed.hasObject() ? actors.getSet().getEnemy(placed.getEnemy()) : null;
         if (kind == null || !kind.getFactory().isAvailable())
         {
             return null;
@@ -269,17 +269,17 @@ public final class ActorSpawn implements GameSystem
      * Create the object of a record from the level.
      * 
      * @param index The index of the record.
-     * @param record The record.
+     * @param placed The record.
      * @param kind The kind.
      */
-    private void createRecord(int index, Placed record, ActorKind kind)
+    private void createRecord(int index, Placed placed, ActorKind kind)
     {
         objects[index] = actors.create(kind,
-                                       record,
-                                       record.getX(),
-                                       record.getTop(),
-                                       record.getDelay(),
-                                       record.hasFlag(Placed.FORE_ENEMY));
+                                       placed,
+                                       placed.getX(),
+                                       placed.getTop(),
+                                       placed.getDelay(),
+                                       placed.hasFlag(Placed.FORE_ENEMY));
         initialized[index] = true;
     }
 
@@ -317,11 +317,11 @@ public final class ActorSpawn implements GameSystem
     /**
      * Tell if the area of a record touches a window around the view of a camera, the limits included.
      * 
-     * @param record The record.
+     * @param placed The record.
      * @param margin The margin around the view, meters; 0 for the inner window, the view.
      * @return {@code true} if it touches the window of one camera.
      */
-    private boolean touchesView(Placed record, double margin)
+    private boolean touchesView(Placed placed, double margin)
     {
         boolean touches = false;
         for (int i = 0; i < simulation.getCameraCount(); i++)
@@ -331,10 +331,10 @@ public final class ActorSpawn implements GameSystem
             final double bottom = view.getBottom(CURRENT) - margin;
             final double right = view.getLeft(CURRENT) + view.getWidth(CURRENT) + margin;
             final double top = view.getBottom(CURRENT) + view.getHeight(CURRENT) + margin;
-            touches |= record.getX() <= right
-                       && record.getX() + record.getWidth() >= left
-                       && record.getY() <= top
-                       && record.getTop() >= bottom;
+            touches |= placed.getX() <= right
+                       && placed.getX() + placed.getWidth() >= left
+                       && placed.getY() <= top
+                       && placed.getTop() >= bottom;
         }
         return touches;
     }
@@ -416,13 +416,13 @@ public final class ActorSpawn implements GameSystem
      */
     private boolean isFar(long id, Actor actor)
     {
-        final Placed record = actor.getRecord();
+        final Placed placed = actor.getRecord();
         final double margin;
-        if (record.hasFlag(Placed.SMALL_WINDOW))
+        if (placed.hasFlag(Placed.SMALL_WINDOW))
         {
             margin = REMOVAL_SMALL;
         }
-        else if (record.hasFlag(Placed.LARGE_WINDOW))
+        else if (placed.hasFlag(Placed.LARGE_WINDOW))
         {
             margin = REMOVAL_LARGE;
         }

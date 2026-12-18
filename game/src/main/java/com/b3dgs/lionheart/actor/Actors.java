@@ -74,7 +74,7 @@ public final class Actors
     /** The world of the play. */
     private final World world;
     /** The actors. */
-    private final TraitStorage<Actor> actors;
+    private final TraitStorage<Actor> actorStorage;
     /** The positions. */
     private final TraitStorage<Transformable> transformables;
     /** The speeds. */
@@ -117,7 +117,7 @@ public final class Actors
         this.set = set;
         this.cells = cells;
         world = simulation.getWorld();
-        actors = world.register(Actor.TYPE);
+        actorStorage = world.register(Actor.TYPE);
         transformables = simulation.getTransformables();
         movables = simulation.getMovables();
         collidables = simulation.getCollidables();
@@ -145,7 +145,7 @@ public final class Actors
      */
     public TraitStorage<Actor> getActors()
     {
-        return actors;
+        return actorStorage;
     }
 
     /**
@@ -217,7 +217,7 @@ public final class Actors
      */
     public Actor get(long id)
     {
-        return actors.get(id);
+        return actorStorage.get(id);
     }
 
     /**
@@ -232,7 +232,7 @@ public final class Actors
         for (int i = 0; i < count; i++)
         {
             final long id = order[i];
-            if (world.isAlive(id) && actors.get(id).isShown())
+            if (world.isAlive(id) && actorStorage.get(id).isShown())
             {
                 buffer[drawn] = id;
                 drawn++;
@@ -253,9 +253,9 @@ public final class Actors
         for (int i = 1; i < length; i++)
         {
             final long id = buffer[i];
-            final long key = actors.get(id).getDrawOrder();
+            final long key = actorStorage.get(id).getDrawOrder();
             int j = i - 1;
-            while (j >= 0 && actors.get(buffer[j]).getDrawOrder() > key)
+            while (j >= 0 && actorStorage.get(buffer[j]).getDrawOrder() > key)
             {
                 buffer[j + 1] = buffer[j];
                 j--;
@@ -290,31 +290,31 @@ public final class Actors
      * shown from its second step. It is drawn behind.
      * 
      * @param kind The kind.
-     * @param record The record of the object, the one of its creator or one made by the code.
+     * @param placed The record of the object, the one of its creator or one made by the code.
      * @param x The left of its picture, meters.
      * @param top The top of its picture, meters, y upwards.
      * @return The object.
      */
-    public long create(ActorKind kind, Placed record, double x, double top)
+    public long create(ActorKind kind, Placed placed, double x, double top)
     {
-        return create(kind, record, x, top, CREATED_DELAY, false);
+        return create(kind, placed, x, top, CREATED_DELAY, false);
     }
 
     /**
      * Create an actor.
      * 
      * @param kind The kind.
-     * @param record The record of the object.
+     * @param placed The record of the object.
      * @param x The left of its picture, meters.
      * @param top The top of its picture, meters, y upwards.
      * @param delay The initial delay: positive, steps before it lives; negative, steps before it is shown.
      * @param front {@code true} to draw it among the objects in front.
      * @return The object.
      */
-    public long create(ActorKind kind, Placed record, double x, double top, int delay, boolean front)
+    public long create(ActorKind kind, Placed placed, double x, double top, int delay, boolean front)
     {
         final long id = world.create();
-        final Actor actor = actors.add(id);
+        final Actor actor = actorStorage.add(id);
         final Transformable transformable = transformables.add(id);
         transformable.setPosition(x, top);
         transformable.setPreviousPosition(x, top);
@@ -322,7 +322,7 @@ public final class Actors
         movables.add(id);
         final ActorBehaviour behaviour = kind.getFactory().create();
         sequence++;
-        actor.prepare(kind, behaviour, record, delay, sequence, front);
+        actor.prepare(kind, behaviour, placed, delay, sequence, front);
         behaviour.init(this, id, actor);
         updateBox(actor, collidables.add(id));
         if (count == order.length)
@@ -342,13 +342,13 @@ public final class Actors
      */
     void restart(long id)
     {
-        final Actor actor = actors.get(id);
-        final Placed record = actor.getRecord();
+        final Actor actor = actorStorage.get(id);
+        final Placed placed = actor.getRecord();
         final Transformable transformable = transformables.get(id);
-        transformable.setPosition(record.getX(), record.getTop());
-        transformable.setPreviousPosition(record.getX(), record.getTop());
+        transformable.setPosition(placed.getX(), placed.getTop());
+        transformable.setPreviousPosition(placed.getX(), placed.getTop());
         final ActorBehaviour behaviour = actor.getKind().getFactory().create();
-        actor.prepare(actor.getKind(), behaviour, record, 0, actor.getSequence(), actor.isFront());
+        actor.prepare(actor.getKind(), behaviour, placed, 0, actor.getSequence(), actor.isFront());
         actor.setChainNext(World.NO_OBJECT);
         behaviour.init(this, id, actor);
     }
@@ -361,7 +361,7 @@ public final class Actors
      */
     public void erase(long id)
     {
-        final Actor actor = actors.get(id);
+        final Actor actor = actorStorage.get(id);
         if (!actor.isErased())
         {
             actor.erase();
@@ -423,7 +423,7 @@ public final class Actors
      */
     public void sound(long id, int effect)
     {
-        if (actors.get(id).isVisible())
+        if (actorStorage.get(id).isVisible())
         {
             soundAlways(id, effect);
         }
@@ -504,18 +504,18 @@ public final class Actors
      * Reach a checkpoint: the restart is at the farthest one reached, not at the last touched (requirement P3), the
      * farthest by x, then by y, as the order of the checkpoints of the level file.
      * 
-     * @param record The record of the checkpoint.
+     * @param placed The record of the checkpoint.
      * @return {@code true} if it is the new farthest.
      */
-    public boolean reach(Placed record)
+    public boolean reach(Placed placed)
     {
         final boolean farther = checkpoint == null
-                                || Double.compare(record.getX(), checkpoint.getX()) > 0
-                                || Double.compare(record.getX(), checkpoint.getX()) == 0
-                                   && record.getTop() > checkpoint.getTop();
+                                || Double.compare(placed.getX(), checkpoint.getX()) > 0
+                                || Double.compare(placed.getX(), checkpoint.getX()) == 0
+                                   && placed.getTop() > checkpoint.getTop();
         if (farther)
         {
-            checkpoint = record;
+            checkpoint = placed;
         }
         return farther;
     }
@@ -553,13 +553,7 @@ public final class Actors
      */
     public <T> T getShared(Class<T> type, Supplier<T> factory)
     {
-        Object state = shared.get(type);
-        if (state == null)
-        {
-            state = factory.get();
-            shared.put(type, state);
-        }
-        return type.cast(state);
+        return type.cast(shared.computeIfAbsent(type, key -> factory.get()));
     }
 
     /**
@@ -575,7 +569,7 @@ public final class Actors
             final long id = order[i];
             if (world.isAlive(id))
             {
-                final Actor actor = actors.get(id);
+                final Actor actor = actorStorage.get(id);
                 actor.latch();
                 actor.setStandTop(getTop(id));
                 if (!actor.isErased() && actor.countDelay())
@@ -635,7 +629,7 @@ public final class Actors
             final long id = order[i];
             if (world.isAlive(id))
             {
-                final Actor actor = actors.get(id);
+                final Actor actor = actorStorage.get(id);
                 actor.setStanding(actor.isShown() && actor.has(Actor.WALKABLE) ? findStanding(id) : Event.NONE);
             }
         }
@@ -650,9 +644,9 @@ public final class Actors
     private void touch(long hero, long id)
     {
         final int player = simulation.getPlayerOf(hero);
-        if (player != Event.NONE && actors.has(id))
+        if (player != Event.NONE && actorStorage.has(id))
         {
-            final Actor actor = actors.get(id);
+            final Actor actor = actorStorage.get(id);
             if (actor.isShown() && actor.has(Actor.CHECKING))
             {
                 final ContactSide side = ContactSide.of(transformables.get(hero),
@@ -675,7 +669,7 @@ public final class Actors
     private int findStanding(long id)
     {
         final double top = getTop(id);
-        final double before = actors.get(id).getStandTop();
+        final double before = actorStorage.get(id).getStandTop();
         final double left = getLeft(id);
         final double right = getRight(id);
         int found = Event.NONE;

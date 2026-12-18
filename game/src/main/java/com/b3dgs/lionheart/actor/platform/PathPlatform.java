@@ -52,12 +52,12 @@ public final class PathPlatform implements ActorBehaviour
     /** Highest count of the spring. */
     public static final int SPRING_TOP = 10;
     /** Sinking of the spring by its count, pixels downwards (objects-common.md, "Spring", 4). */
-    private static final int[] SINK = new int[]
+    private static final int[] SINK =
     {
         0, 1, 2, 3, 4, 4, 5, 5, 6, 6, 6
     };
     /** Rise of the spring bumped from below by its count, pixels downwards; the count of 10 reads 0. */
-    private static final int[] BUMP = new int[]
+    private static final int[] BUMP =
     {
         -2, -4, -5, -6, -5, -4, -3, -2, -1, 0, 0
     };
@@ -108,28 +108,28 @@ public final class PathPlatform implements ActorBehaviour
     @Override
     public void init(Actors actors, long id, Actor actor)
     {
-        final Placed record = actor.getRecord();
-        speed = record.getParam(1);
-        waypoints = Math.max(0, record.getParamCount() - 1) / WAYPOINT;
+        final Placed placed = actor.getRecord();
+        speed = placed.getParam(1);
+        waypoints = Math.max(0, placed.getParamCount() - 1) / WAYPOINT;
         actor.getAnimation().start(Chunks.MOVE);
         actor.setBits(Actor.CHECKING | Actor.WALKABLE);
         index = 0;
-        prepare(record, 0);
+        prepare(placed, 0);
         pause = FIRST_PAUSE;
     }
 
     /**
      * Prepare a waypoint.
      * 
-     * @param record The record.
+     * @param placed The record.
      * @param waypoint The index of the waypoint.
      */
-    private void prepare(Placed record, int waypoint)
+    private void prepare(Placed placed, int waypoint)
     {
         final int first = 2 + waypoint * WAYPOINT;
-        final int dx = record.getParam(first);
-        final int dy = record.getParam(first + 1);
-        final int wait = record.getParam(first + 2);
+        final int dx = placed.getParam(first);
+        final int dy = placed.getParam(first + 1);
+        final int wait = placed.getParam(first + 2);
         vertical = Math.abs(dy) > Math.abs(dx);
         final int main = vertical ? dy : dx;
         final int other = vertical ? dx : dy;
@@ -159,11 +159,7 @@ public final class PathPlatform implements ActorBehaviour
         actor.set(Actor.WALKABLE, !animation.is(Chunks.TURN));
         if (animation.advance() == ActorAnimation.END)
         {
-            if (animation.is(Chunks.TURN))
-            {
-                animation.start(Chunks.MOVE);
-            }
-            else if (animation.is(Chunks.WARN) && !animation.start(Chunks.TURN))
+            if (animation.is(Chunks.TURN) || animation.is(Chunks.WARN) && !animation.start(Chunks.TURN))
             {
                 animation.start(Chunks.MOVE);
             }
@@ -219,33 +215,33 @@ public final class PathPlatform implements ActorBehaviour
      * 
      * @param actors The actors of the play.
      * @param id The object.
-     * @param record The record.
+     * @param placed The record.
      */
-    private void next(Actors actors, long id, Placed record)
+    private void next(Actors actors, long id, Placed placed)
     {
-        final boolean pingPong = record.hasFlag(FLAG_PING_PONG);
+        final boolean pingPong = placed.hasFlag(FLAG_PING_PONG);
         if (index >= 0 && index + 1 < waypoints)
         {
             index++;
-            prepare(record, index);
+            prepare(placed, index);
         }
         else if (index >= 0 && index + 1 == waypoints && pingPong)
         {
             index = -waypoints;
-            prepare(record, waypoints - 1);
+            prepare(placed, waypoints - 1);
         }
         else if (index < 0 && index + 1 < 0)
         {
             index++;
-            prepare(record, -index - 1);
+            prepare(placed, -index - 1);
         }
         else
         {
             index = 0;
-            prepare(record, 0);
+            prepare(placed, 0);
             final Transformable transformable = actors.getTransformable(id);
-            transformable.setPosition(record.getX(), record.getTop());
-            transformable.setPreviousPosition(record.getX(), record.getTop());
+            transformable.setPosition(placed.getX(), placed.getTop());
+            transformable.setPreviousPosition(placed.getX(), placed.getTop());
         }
     }
 

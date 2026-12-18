@@ -89,14 +89,11 @@ public final class ActorSet
                                   IntFunction<ActorFactory> factories,
                                   Map<ResourceKey, ActorKind> loaded)
     {
-        ActorKind kind = loaded.get(key);
-        if (kind == null)
+        return loaded.computeIfAbsent(key, name ->
         {
-            final ActorTypeFile file = ActorTypeFile.load(resources, key);
-            kind = new ActorKind(key, file, ActorSheet.load(resources, file.sheet()), factories.apply(file.type()));
-            loaded.put(key, kind);
-        }
-        return kind;
+            final ActorTypeFile file = ActorTypeFile.load(resources, name);
+            return new ActorKind(name, file, ActorSheet.load(resources, file.sheet()), factories.apply(file.type()));
+        });
     }
 
     /** The kind of each object of the set, by index. */

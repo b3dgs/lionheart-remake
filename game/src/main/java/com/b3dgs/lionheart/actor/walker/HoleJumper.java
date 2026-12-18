@@ -125,10 +125,10 @@ public final class HoleJumper implements ActorBehaviour
     @Override
     public void init(Actors actors, long id, Actor actor)
     {
-        final Placed record = actor.getRecord();
-        walk = record.getParam(1) * Walk.SPEED_FACTOR;
-        destination = record.getParam(2) * Scale.TILE_PIXELS;
-        right = destination > Walk.toWholePixels(record.getX());
+        final Placed placed = actor.getRecord();
+        walk = placed.getParam(1) * Walk.SPEED_FACTOR;
+        destination = placed.getParam(2) * Scale.TILE_PIXELS;
+        right = destination > Walk.toWholePixels(placed.getX());
         actor.setBits(Actor.HITABLE | Actor.CHECKING | Actor.DAMAGING);
         actor.getAnimation().start(Chunks.MOVE, right ? 0 : 1);
         phase = WALKS;
@@ -229,9 +229,9 @@ public final class HoleJumper implements ActorBehaviour
      */
     private void turn(Actor actor)
     {
-        final Placed record = actor.getRecord();
-        final int start = Walk.toWholePixels(record.getX());
-        destination = destination == start ? record.getParam(2) * Scale.TILE_PIXELS : start;
+        final Placed placed = actor.getRecord();
+        final int start = Walk.toWholePixels(placed.getX());
+        destination = destination == start ? placed.getParam(2) * Scale.TILE_PIXELS : start;
         right = !right;
         actor.getAnimation().start(Chunks.TURN, right ? 1 : 0);
     }

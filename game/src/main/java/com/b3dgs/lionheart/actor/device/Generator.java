@@ -72,13 +72,13 @@ public final class Generator implements ActorBehaviour
         {
             return;
         }
-        final Placed record = actor.getRecord();
-        final int period = record.getParam(2);
-        delay = period != 0 ? period : NEVER;
-        final Placed attached = actors.getSpawn().find(record.getAttached());
-        if (remaining > 0 && attached != null && !isOnce(actors, record, attached))
+        final Placed placed = actor.getRecord();
+        final int period = placed.getParam(2);
+        delay = period == 0 ? NEVER : period;
+        final Placed attached = actors.getSpawn().find(placed.getAttached());
+        if (remaining > 0 && attached != null && !isOnce(actors, placed, attached))
         {
-            generate(actors, id, record, attached);
+            generate(actors, id, placed, attached);
         }
     }
 
@@ -87,16 +87,16 @@ public final class Generator implements ActorBehaviour
      * 
      * @param actors The actors of the play.
      * @param id The generator.
-     * @param record The record of the generator.
+     * @param placed The record of the generator.
      * @param attached The attached record.
      */
-    private void generate(Actors actors, long id, Placed record, Placed attached)
+    private void generate(Actors actors, long id, Placed placed, Placed attached)
     {
-        final long created = actors.getSpawn().generate(attached, record.hasFlag(FLAG_IN_VIEW));
+        final long created = actors.getSpawn().generate(attached, placed.hasFlag(FLAG_IN_VIEW));
         if (created != World.NO_OBJECT)
         {
             remaining--;
-            if (remaining == 0 && record.hasFlag(FLAG_REMOVED))
+            if (remaining == 0 && placed.hasFlag(FLAG_REMOVED))
             {
                 actors.erase(id);
             }
@@ -107,13 +107,13 @@ public final class Generator implements ActorBehaviour
      * Tell if the only object to create is already created from the level (point 4).
      * 
      * @param actors The actors of the play.
-     * @param record The record of the generator.
+     * @param placed The record of the generator.
      * @param attached The attached record.
      * @return {@code true} if nothing is created.
      */
-    private static boolean isOnce(Actors actors, Placed record, Placed attached)
+    private static boolean isOnce(Actors actors, Placed placed, Placed attached)
     {
-        return record.getParam(1) == 1 && actors.getSpawn().isInitialized(attached.getRecord());
+        return placed.getParam(1) == 1 && actors.getSpawn().isInitialized(attached.getRecord());
     }
 
     /**

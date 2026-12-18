@@ -78,9 +78,9 @@ final class DeviceTest
         final ActorFixture play = new ActorFixture(checkpoint);
         play.getActors()
             .getSpawn()
-            .setPlacement(ActorFixture.placement(ActorFixture.record(1, DeviceRegistry.CHECKPOINT, 5.0, 8.0, 0, 0, 1),
-                                                 ActorFixture.record(2, DeviceRegistry.CHECKPOINT, 12.0, 8.0, 0, 0, 2),
-                                                 ActorFixture.record(3,
+            .setPlacement(ActorFixture.placement(ActorFixture.placed(1, DeviceRegistry.CHECKPOINT, 5.0, 8.0, 0, 0, 1),
+                                                 ActorFixture.placed(2, DeviceRegistry.CHECKPOINT, 12.0, 8.0, 0, 0, 2),
+                                                 ActorFixture.placed(3,
                                                                      DeviceRegistry.CHECKPOINT,
                                                                      15.0,
                                                                      8.0,
@@ -101,7 +101,7 @@ final class DeviceTest
         assertEquals(2, actors.getCheckpoint().getRecord());
         final List<Placed> reached = Checkpoint.getReached(actors);
         assertEquals(List.of(Integer.valueOf(2), Integer.valueOf(1), Integer.valueOf(3)),
-                     reached.stream().map(record -> Integer.valueOf(record.getRecord())).toList());
+                     reached.stream().map(placed -> Integer.valueOf(placed.getRecord())).toList());
         assertEquals(0, play.count(DeviceRegistry.CHECKPOINT));
 
         final ActorFixture column = new ActorFixture(ActorFixture.kind(DeviceRegistry.CHECKPOINT,
@@ -109,7 +109,7 @@ final class DeviceTest
                                                                        STILL));
         column.getActors()
               .getSpawn()
-              .setPlacement(ActorFixture.placement(ActorFixture.record(1,
+              .setPlacement(ActorFixture.placement(ActorFixture.placed(1,
                                                                        DeviceRegistry.CHECKPOINT,
                                                                        10.0,
                                                                        8.0,
@@ -135,15 +135,15 @@ final class DeviceTest
                                                    ActorFixture.kind(DeviceRegistry.TARGET, null, STILL));
         play.getActors()
             .getSpawn()
-            .setPlacement(ActorFixture.placement(ActorFixture.record(1, DeviceRegistry.GENERATOR, 5.0, 8.0, 0, 2, 3, 10),
-                                                 ActorFixture.record(2,
+            .setPlacement(ActorFixture.placement(ActorFixture.placed(1, DeviceRegistry.GENERATOR, 5.0, 8.0, 0, 2, 3, 10),
+                                                 ActorFixture.placed(2,
                                                                      DeviceRegistry.TARGET,
                                                                      21.5,
                                                                      8.0,
                                                                      Placed.GENERATED_ONLY,
                                                                      0),
-                                                 ActorFixture.record(3, DeviceRegistry.GENERATOR, 6.0, 8.0, 0, 4, 3, 10),
-                                                 ActorFixture.record(4,
+                                                 ActorFixture.placed(3, DeviceRegistry.GENERATOR, 6.0, 8.0, 0, 4, 3, 10),
+                                                 ActorFixture.placed(4,
                                                                      DeviceRegistry.TARGET,
                                                                      10.0,
                                                                      8.0,
@@ -182,7 +182,7 @@ final class DeviceTest
         play.getCells().setTile(3, 1, 60, true);
         play.getActors()
             .getSpawn()
-            .setPlacement(ActorFixture.placement(ActorFixture.record(1,
+            .setPlacement(ActorFixture.placement(ActorFixture.placed(1,
                                                                      DeviceRegistry.BREAKABLE_TILES,
                                                                      1.0,
                                                                      12.0,
@@ -228,7 +228,7 @@ final class DeviceTest
     @Test
     void testTables()
     {
-        final int[] table = new int[]
+        final int[] table =
         {
             1, 2, 3, 4
         };

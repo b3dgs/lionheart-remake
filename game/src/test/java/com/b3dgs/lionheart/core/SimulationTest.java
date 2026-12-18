@@ -133,7 +133,8 @@ final class SimulationTest
 
         assertTrue(simulation.getInput(0).wasPressed(Actions.ATTACK));
         assertFalse(simulation.getInput(1).isDown(Actions.ATTACK));
-        assertThrows(IllegalArgumentException.class, () -> simulation.step(Scale.STEP_SECONDS, List.of(first)));
+        final List<ActionFrame> single = List.of(first);
+        assertThrows(IllegalArgumentException.class, () -> simulation.step(Scale.STEP_SECONDS, single));
         assertEquals(1L, simulation.getStepCount());
     }
 

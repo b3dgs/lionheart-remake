@@ -50,23 +50,13 @@ public final class Pickup implements ActorBehaviour
      */
     public static int getSound(int type)
     {
-        final int sound;
-        switch (type)
+        return switch (type)
         {
-            case PickupRegistry.BIG_POTION:
-                sound = SOUND_BIG_POTION;
-                break;
-            case PickupRegistry.SMALL_POTION:
-                sound = SOUND_SMALL_POTION;
-                break;
-            case PickupRegistry.AMULET:
-                sound = NO_SOUND;
-                break;
-            default:
-                sound = SOUND_PICKUP;
-                break;
-        }
-        return sound;
+            case PickupRegistry.BIG_POTION -> SOUND_BIG_POTION;
+            case PickupRegistry.SMALL_POTION -> SOUND_SMALL_POTION;
+            case PickupRegistry.AMULET -> NO_SOUND;
+            default -> SOUND_PICKUP;
+        };
     }
 
     /**

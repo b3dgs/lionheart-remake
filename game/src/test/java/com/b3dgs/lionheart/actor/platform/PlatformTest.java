@@ -38,7 +38,7 @@ import com.b3dgs.lionheart.core.Scale;
 final class PlatformTest
 {
     /** Animations of a platform on a path. */
-    private static final String[] PATH = new String[]
+    private static final String[] PATH =
     {
         "move 1 1 once", "warn 3 1 once", "turn 2 1 once"
     };
@@ -54,8 +54,8 @@ final class PlatformTest
      */
     private static long create(ActorFixture play, ActorKind kind, int flags, int... params)
     {
-        final Placed record = ActorFixture.record(1, kind.getType(), 5.0, 8.0, flags, 0, params);
-        final long id = play.getActors().create(kind, record, 5.0, 8.0, 0, false);
+        final Placed placed = ActorFixture.placed(1, kind.getType(), 5.0, 8.0, flags, 0, params);
+        final long id = play.getActors().create(kind, placed, 5.0, 8.0, 0, false);
         play.step(1);
         play.takeEvents();
         return id;

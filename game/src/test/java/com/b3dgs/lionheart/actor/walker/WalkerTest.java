@@ -43,7 +43,7 @@ import com.b3dgs.lionheart.core.Scale;
 final class WalkerTest
 {
     /** Animations of a walker. */
-    private static final String[] WALKER = new String[]
+    private static final String[] WALKER =
     {
         "move 2 4 loop", "move-2 2 4 loop", "turn 2 2 once", "turn-2 2 2 once", "jump 1 1 once", "jump-2 1 1 once",
         "jump-3 1 1 once", "jump-4 1 1 once", "jump-5 1 1 once", "slid 1 1 loop", "slid-2 1 1 loop"
@@ -85,7 +85,7 @@ final class WalkerTest
         final ActorKind kind = walker(WalkerRegistry.HOLE_JUMPER);
         final ActorFixture play = new ActorFixture(kind);
         play.solid(0.0, 0.0, 40.0, 2.0);
-        final long id = play.getActors().create(kind, ActorFixture.record(1, 3, 5.0, 3.0, 0, 0, 100, 8), 5.0, 3.0, 0,
+        final long id = play.getActors().create(kind, ActorFixture.placed(1, 3, 5.0, 3.0, 0, 0, 100, 8), 5.0, 3.0, 0,
                                                 false);
         play.step(2);
         final Transformable transformable = play.getSimulation().getTransformables().get(id);
@@ -119,7 +119,7 @@ final class WalkerTest
         final ActorFixture play = new ActorFixture(kind);
         play.solid(0.0, 0.0, 8.0, 2.0);
         play.solid(10.0, 0.0, 30.0, 2.0);
-        final long id = play.getActors().create(kind, ActorFixture.record(1, 3, 5.0, 3.0, 0, 0, 100, 16), 5.0, 3.0, 0,
+        final long id = play.getActors().create(kind, ActorFixture.placed(1, 3, 5.0, 3.0, 0, 0, 100, 16), 5.0, 3.0, 0,
                                                 false);
         play.step(1);
         final HoleJumper jumper = play.behaviour(id, HoleJumper.class);
@@ -152,7 +152,7 @@ final class WalkerTest
         final ActorFixture play = new ActorFixture(kind);
         play.solid(0.0, 0.0, 40.0, 2.0);
         play.solid(12.0, 2.0, 1.0, 2.0);
-        final long id = play.getActors().create(kind, ActorFixture.record(1, 7, 5.0, 3.0, 0, 0, 100, 1, 2), 5.0, 3.0, 0,
+        final long id = play.getActors().create(kind, ActorFixture.placed(1, 7, 5.0, 3.0, 0, 0, 100, 1, 2), 5.0, 3.0, 0,
                                                 false);
         play.step(1);
         final SlopeWalker walker = play.behaviour(id, SlopeWalker.class);
@@ -201,7 +201,7 @@ final class WalkerTest
         final ActorFixture play = new ActorFixture(kind);
         final long id = play.getActors()
                             .create(kind,
-                                    ActorFixture.record(1, 4, 5.0, 8.0, BlockCrawler.FLAG_HITABLE, 0, 100, 0, 10, 1, 5, 1),
+                                    ActorFixture.placed(1, 4, 5.0, 8.0, BlockCrawler.FLAG_HITABLE, 0, 100, 0, 10, 1, 5, 1),
                                     5.0,
                                     8.0,
                                     0,
