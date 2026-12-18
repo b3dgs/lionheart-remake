@@ -174,6 +174,16 @@ public final class StageLevel implements AutoCloseable
     }
 
     /**
+     * Tell if the stage has water: in its theme or in its rules.
+     * 
+     * @return {@code true} if the stage has water.
+     */
+    public boolean hasWater()
+    {
+        return parts.water() != null || file.rules().hasWater();
+    }
+
+    /**
      * Get the line of the water for the heroes: the water of the theme, else that of the rules of the stage
      * (game-loop.md, "Load of a stage", {@code InitWater}), else the bottom of the map, so a hero who falls out of the
      * map drowns 64 pixels under it and loses a life (docs/game.md, "Open points").

@@ -47,7 +47,15 @@ import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Cells;
+import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.PlacedArea;
+import com.b3dgs.lionheart.actor.flyer.LevelHeight;
+import com.b3dgs.lionheart.actor.ground.WaterLine;
+import com.b3dgs.lionheart.actor.shooter.ShotField;
+import com.b3dgs.lionheart.actor.shooter.TimedShooter;
 import com.b3dgs.lionheart.core.Event;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
@@ -257,6 +265,81 @@ final class StoryPlayTest
         assertEquals(new ResourceKey("worlds/world-1/levels/1-1/placement.json"), play.getStage().getPlacement());
         assertEquals(11.625 + 1.0, play.getPlace(0).getX(), 1.0E-9);
         assertFalse(play.isBlack());
+    }
+
+    /**
+     * Test the values of its stage that the actors read after a load (objects-swamp-tower.md, types 19, 22 and 23):
+     * no automatic scrolling ({@code forceX}) and no boss set ({@code monster}) in 1_1, {@code realWaterLine} 48 pixels
+     * above the bottom of the map, the height of the map.
+     */
+    @Test
+    void testStageValues()
+    {
+        create(StageStart.of(STAGE));
+        final Actors actors = play.getActors();
+        assertEquals(0, ShotField.get(actors).getForceX());
+        assertFalse(ShotField.get(actors).isBoss());
+        assertEquals(Scale.toMeters(48.0), WaterLine.get(actors).getLine(), 1.0E-9);
+        assertEquals(Scale.toMeters(play.getStage().getHeightPixels()),
+                     LevelHeight.get(actors).getHeight(play.getSimulation()),
+                     1.0E-9);
+    }
+
+    /**
+     * Test that a pod killed stays a stump until the stage starts again, a restart included (objects-swamp-tower.md,
+     * "Type 18", {@code DEAD} cleared at 6593-6601).
+     */
+    @Test
+    void testStumpsRevivedAtRestart()
+    {
+        create(StageStart.of(STAGE));
+        final Actors actors = play.getActors();
+        final Placed placed = new Placed(7, 21, 18, new PlacedArea(40.0, 20.0, 2.0, 2.0), 0, 0, 0, new int[]
+        {
+            150, 100, 15
+        });
+        final long pod = createPod(actors, placed);
+        assertTrue(actors.get(pod).strike(15, Actor.RIGHT));
+        step(7);
+        assertTrue(isStump(actors, pod));
+        assertTrue(isStump(actors, createPod(actors, placed)), "its record stays dead");
+
+        play.getHeroes().get(play.getHero(0)).die(play.getPlace(0));
+        waitRestart();
+        assertEquals(1, play.getRestarts(0));
+        assertFalse(isStump(actors, createPod(actors, placed)), "the stage restarted");
+    }
+
+    /**
+     * Tell if a pod is a stump.
+     * 
+     * @param actors The actors of the play.
+     * @param id The pod.
+     * @return {@code true} if it is a stump.
+     */
+    private static boolean isStump(Actors actors, long id)
+    {
+        return ((TimedShooter) actors.get(id).getBehaviour()).isStump();
+    }
+
+    /**
+     * Create a pod of 1_1 (enemy index 21) in the view of the hero.
+     * 
+     * @param actors The actors of the play.
+     * @param placed Its record.
+     * @return Its id.
+     */
+    private long createPod(Actors actors, Placed placed)
+    {
+        final Transformable hero = play.getPlace(0);
+        final long id = actors.create(actors.getSet().getEnemy(21),
+                                      placed,
+                                      hero.getX() + 4.0,
+                                      hero.getY() + 2.0,
+                                      0,
+                                      false);
+        play.getSimulation().getWorld().flush();
+        return id;
     }
 
     /**
