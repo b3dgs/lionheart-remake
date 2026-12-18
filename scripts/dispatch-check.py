@@ -7,11 +7,13 @@ Usage (from the repository root):
 A run file (docs/templates/orchestration-run.md) holds batch blocks, each starting with a heading such as
 "## S1: title". The check reads two fields of each block:
   "Files you may edit": one line, comma-separated paths (backticks optional): a file, a folder (dir/ or dir/**) or a
-      glob (* and ** are allowed); text after " (" is a comment;
+      glob (* and ? match within one folder name, ** any number of folders); text after " (" is a comment;
   "Depends on:": batch ids, or "nothing".
 Two batches can run in parallel unless one depends on the other, directly or through other batches. It fails when a
 block declares no file, or when two parallel batches declare paths that may name a common file (a folder and a file
-in it, two globs whose fixed parts overlap, the same file).
+in it, the same file, two globs that some path matches both). Globs are compared folder by folder: worlds/*/levels/**
+and worlds/*/sprites/** name no common file; within one folder name, two wildcards are compared by their fixed start and
+end only, so the check may report a pair that has no common file, never miss one.
 Exit code 0 when everything holds, 1 otherwise, 2 for a usage error. Standard library only.
 """
 import fnmatch
@@ -58,26 +60,47 @@ def parse(path):
     return batches
 
 
-def normalize(path):
-    return path + "**" if path.endswith("/") else path
+def variants(path):
+    """Return the glob forms of a declared path, as lists of folder names: a plain path names a file or a folder."""
+    path = path.rstrip("/") + "/**" if path.endswith("/") else path
+    forms = [path] if GLOB.search(path) else [path, path + "/**"]
+    return [form.split("/") for form in forms]
 
 
-def fixed_part(path):
-    match = GLOB.search(path)
-    return path if not match else path[:match.start()]
+def fixed_ends(name):
+    """Return the fixed start and the fixed end of one folder name that holds a wildcard."""
+    start = GLOB.search(name).start()
+    end = max(index for index, char in enumerate(name) if GLOB.match(char))
+    return name[:start], name[end + 1:]
+
+
+def name_overlap(first, second):
+    """Tell whether one folder name may match two name patterns (conservative when both hold a wildcard)."""
+    if not GLOB.search(first) and not GLOB.search(second):
+        return first == second
+    if not GLOB.search(first):
+        return fnmatch.fnmatchcase(first, second)
+    if not GLOB.search(second):
+        return fnmatch.fnmatchcase(second, first)
+    (start_a, end_a), (start_b, end_b) = fixed_ends(first), fixed_ends(second)
+    return ((start_a.startswith(start_b) or start_b.startswith(start_a))
+            and (end_a.endswith(end_b) or end_b.endswith(end_a)))
+
+
+def names_overlap(first, second):
+    """Tell whether some path matches two lists of name patterns, ** standing for any number of folders."""
+    if first and first[0] == "**":
+        return names_overlap(first[1:], second) or (bool(second) and names_overlap(first, second[1:]))
+    if second and second[0] == "**":
+        return names_overlap(first, second[1:]) or (bool(first) and names_overlap(first[1:], second))
+    if not first or not second:
+        return not first and not second
+    return name_overlap(first[0], second[0]) and names_overlap(first[1:], second[1:])
 
 
 def overlap(first, second):
-    """Tell whether two declared paths may name a common file (conservative for globs)."""
-    first, second = normalize(first), normalize(second)
-    if not GLOB.search(first) and not GLOB.search(second):
-        return first == second or first.startswith(second + "/") or second.startswith(first + "/")
-    if not GLOB.search(first):
-        return fnmatch.fnmatchcase(first, second) or fixed_part(second).startswith(first + "/")
-    if not GLOB.search(second):
-        return fnmatch.fnmatchcase(second, first) or fixed_part(first).startswith(second + "/")
-    fixed_a, fixed_b = fixed_part(first), fixed_part(second)
-    return fixed_a.startswith(fixed_b) or fixed_b.startswith(fixed_a)
+    """Tell whether two declared paths may name a common file."""
+    return any(names_overlap(a, b) for a in variants(first) for b in variants(second))
 
 
 def ancestors(batches, ident):

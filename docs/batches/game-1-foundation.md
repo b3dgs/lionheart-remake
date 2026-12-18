@@ -33,7 +33,7 @@ Acceptance: an empty world steps 50 times per second and draws at 60 and 144 wit
 
 Model: Sonnet. Effort: medium. Depends on: G01.
 
-Files you may edit: `convert/` package of levels, `game/src/main/resources/worlds/*/levels/**` and `tilesets/**`, `docs/levels.md`.
+Files you may edit: `convert/src/main/java/com/b3dgs/lionheart/convert/level/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/level/**`, `game/src/main/resources/worlds/*/levels/**`, `game/src/main/resources/worlds/*/tilesets/**`, `game/src/main/resources/worlds/*/world.json`, `game/src/main/resources/worlds/*/provenance.json`, `game/src/main/resources/gallery/level.json`, `docs/levels.md`.
 
 Files to read: `docs/architecture.md`; `docs/reference/formats/map.md`, `geg.md`, `stage.md`, `nmy.md` ; `docs/requirements.md` section 7; `docs/reference/specs/game-loop.md`, "Start position and
 checkpoints" and "Order of the stages"; headers of `collision-exceptions.tsv`, `entities.tsv`; the lionengine skill: area 130 and the tasks
@@ -53,7 +53,7 @@ Tests: sizes and counts of `stages.tsv` and `entities.tsv`. Every tile of every 
 
 Model: Sonnet. Effort: medium. Depends on: G01.
 
-Files you may edit: `convert/` packages of pictures and sounds, `game/src/main/resources/worlds/*/{sprites,theme}/**`, `hero/**`, `panel/**`, `sounds/**`, `music/**`, `original/provenance.json`.
+Files you may edit: `convert/src/main/java/com/b3dgs/lionheart/convert/picture/**`, `convert/src/main/java/com/b3dgs/lionheart/convert/theme/**`, `convert/src/main/java/com/b3dgs/lionheart/convert/sound/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/picture/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/theme/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/sound/**`, `game/src/main/resources/worlds/*/sprites/**`, `game/src/main/resources/worlds/*/theme/**`, `game/src/main/resources/hero/**`, `game/src/main/resources/panel/**`, `game/src/main/resources/sounds/**`, `game/src/main/resources/music/**`, `game/src/main/resources/gallery/picture.json`, `game/src/main/resources/gallery/theme.json`, `game/src/main/resources/gallery/sound.json`, `original/provenance.json`.
 
 Files to read: `docs/architecture.md`; `docs/reference/formats/obj.md`, `nmy.md`, `hero.md`, `colors.md`, `copper.md`, `mus.md`, `plf.md`, `pictures.md`; skill areas 050 (sheets, animations, palettes), 170 (Sonic Arranger).
 
@@ -68,7 +68,7 @@ Tests: a converted sprite drawn again equals its source. A theme drawn at the st
 
 Model: Sonnet. Effort: low. Depends on: G01.
 
-Files you may edit: `game/src/main/resources/strings/**`, `convert/` package of texts, `game/src/test/**/strings/**`.
+Files you may edit: `game/src/main/resources/strings/**`, `convert/src/main/java/com/b3dgs/lionheart/convert/text/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/text/**`, `game/src/test/**/strings/**`, `game/src/main/resources/gallery/text.json`.
 
 Files to read: `docs/reference/specs/hud-text.md`, "Story texts", "Glyph table of the loading texts"; `original/programs/texts.tsv`; `text/` of `old`.
 
@@ -80,7 +80,7 @@ Files to read: `docs/reference/specs/hud-text.md`, "Story texts", "Glyph table o
 
 Model: Sonnet. Effort: medium. Depends on: G02, G03, G04.
 
-Files you may edit: `.github/**`, `scripts/**`, `desktop/pom.xml`, `android/build.gradle.kts`, `game/` gallery scene.
+Files you may edit: `.github/**`, `scripts/**`, `desktop/pom.xml`, `android/build.gradle.kts`, `game/src/main/java/com/b3dgs/lionheart/gallery/**`, `game/src/test/java/com/b3dgs/lionheart/gallery/**`.
 
 - Data checks in the short build: `validate`, converted files equal to what the converter writes, provenance.
 - Packages of Windows, Linux and Android with name, icon and version. Size of each in the report. The APK holds no file of `original/`.
