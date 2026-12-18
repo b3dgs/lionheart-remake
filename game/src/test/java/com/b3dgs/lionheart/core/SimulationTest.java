@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -144,6 +145,8 @@ final class SimulationTest
         final Simulation simulation = new Simulation(SEED, Actions.createPlayers(1));
         final Camera camera = new Camera(WIDTH, HEIGHT, Scale.toMeters(WIDTH));
         simulation.addCamera(camera);
+        assertEquals(1, simulation.getCameraCount());
+        assertSame(camera, simulation.getCamera(0));
         final List<String> order = new ArrayList<>();
         simulation.getEvents().addListener(e -> order.add("event " + e.getKind()));
         simulation.getWorld().addSystem(step ->

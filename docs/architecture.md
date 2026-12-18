@@ -20,7 +20,7 @@ Besides the engine. A package calls only those of its row; nothing calls `scene`
 
 | Package | Role | May call | Owner |
 |---|---|---|---|
-| `core` | `Simulation` (the one world of a play), `Scale`, `Slots`, `Events`, `DataFiles` | engine only | G01, then the lead |
+| `core` | `Simulation` (the one world of a play, its cameras), `Scale`, `Slots`, `Events`, `Marks` (of the cells), `DataFiles` | engine only | G01, then the lead |
 | `input` | Actions and default bindings | engine only | G01, G11 |
 | `strings` | Texts in six languages | core | G04, G21 |
 | `sound` | `SoundService`, effects and music | core | G10 |

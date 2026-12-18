@@ -133,6 +133,28 @@ public final class Simulation
     }
 
     /**
+     * Get the number of cameras: one per view of a player.
+     * 
+     * @return The number of cameras.
+     */
+    public int getCameraCount()
+    {
+        return cameras.size();
+    }
+
+    /**
+     * Get a camera, in the order of {@link #addCamera(Camera)}: the actors are created near the view of any of them.
+     * 
+     * @param index The index of the camera, from 0 to {@link #getCameraCount()} excluded.
+     * @return The camera.
+     * @throws IndexOutOfBoundsException If there is no camera of this index.
+     */
+    public Camera getCamera(int index)
+    {
+        return cameras.get(index);
+    }
+
+    /**
      * Run one step with the inputs of the devices of each player.
      * 
      * @param stepSeconds The duration of the step, {@link Scale#STEP_SECONDS} in the game.
