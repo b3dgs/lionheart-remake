@@ -36,5 +36,4 @@ seconds, speeds and accelerations.
 | Quality of the brush of the editor | Judged by the owner after batch G14 |
 | View of the options at start | The launchers size the frame with `Game.VIEW` before the options are read: `Options.view` is kept but not applied. TO BE DEFINED by G21 |
 | Differences of a hard level | A stage names them per difficulty (`StageDifficulty.differences`); their form is TO BE DEFINED by G02, the simplest being a JSON Patch of the level file |
-| Volumes of the options | Music and effects from 0 to 1, full by default. TO BE DEFINED by the owner with G21 |
 | Type 87 | Named `ThrownPlatform` from its use by boss 7, by inference. TO BE DEFINED when G20 reads its spec |

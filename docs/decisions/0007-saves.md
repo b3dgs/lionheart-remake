@@ -8,3 +8,5 @@ each versioned with its migration steps (`Migrations`). A missing file gives the
 warning. Written only when changed, at each stage end (`Saves.write`, by the stage flow) and when the application goes to the background.
 
 Consequences: the game never names a platform and never stops on a save; tests use the engine `MemoryProvider`. G21 adds the screens.
+
+Owner, 2026-12-18: music and effects from 0 to 1, both full by default.
