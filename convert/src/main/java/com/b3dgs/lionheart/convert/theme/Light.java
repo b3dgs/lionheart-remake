@@ -24,10 +24,11 @@ import com.b3dgs.lionheart.convert.level.Stage;
 /**
  * The flag {@code MOON} of the script of a stage as the member {@code light} of its theme
  * ({@code docs/reference/formats/copper.md}, "Moon" and its "Position"): two sprites of 16 x 32 side by side, the
- * picture {@code panel/moon.png} of 32 x 32, its left side at the column 168 and its top on the line 18 of the picture
- * of the original (lines 18 to 49), fixed on the screen, behind both playfields. Its three colours 29, 30 and 31 (the
- * indexes 1, 2 and 3 of the picture, grey {@code 888}, {@code bbb} and {@code eee}) are the sky entries
- * {@code s + 39 + k}, {@code s + 32 + k} and {@code s + 22 + k} on the line {@code 18 + k}, {@code s = 160 - bergePos}.
+ * picture {@code panel/moon.png} of 32 x 32, its left side at the column 169 (columns 169 to 200) and its top on the
+ * line 18 of the picture of the original (lines 18 to 49), fixed on the screen, behind both playfields. Its three
+ * colours 29, 30 and 31 (the indexes 1, 2 and 3 of the picture, grey {@code 888}, {@code bbb} and {@code eee}) are
+ * the sky entries {@code s + 39 + k}, {@code s + 32 + k} and {@code s + 22 + k} on the line {@code 18 + k},
+ * {@code s = 160 - bergePos}.
  * A boss set keeps the moon of the stage it comes from: the switch to 1_e changes neither {@code moon} nor the two
  * sprites ({@code docs/reference/specs/bosses.md}, "Switch to a boss stage", step 3). The boss part of 4_1, which
  * clears it, is a rule of the stage, not of the theme.
@@ -37,8 +38,11 @@ final class Light
     // CHECKSTYLE OFF: MagicNumber
     /** Key of the picture of the moon, written by the converter {@code picture}. */
     static final String IMAGE = "panel/moon.png";
-    /** Column of the left side of the moon in the picture of the original: hardware x 320 minus 152. */
-    static final int X = 168;
+    /**
+     * Column of the left side of the moon in the picture of the original: hardware x 320, plus 1 since a hardware
+     * sprite is shown 1 pixel right of its coordinate, minus 152 (copper.md, "Position").
+     */
+    static final int X = 169;
     /** Line of the top of the moon in the picture of the original: hardware line 66 minus 48. */
     static final int LINE = 18;
     /** The stages with the flag {@code MOON} (copper.md, "Position"). */

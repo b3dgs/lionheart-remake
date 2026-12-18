@@ -182,8 +182,9 @@ final class ThemeConverterTest
 
     /**
      * Test the moon of the stages with the flag {@code MOON} and of 1_e, which keeps the one of 1_3 (copper.md, "Moon"
-     * and "Position"; bosses.md, "Switch to a boss stage", step 3): picture, column 168, line 18, colours 29, 30 and
-     * 31 at the sky entries 39, 32 and 22 from {@code 160 - bergePos}. The other stages have none.
+     * and "Position"; bosses.md, "Switch to a boss stage", step 3): picture, column 169 (a hardware sprite is shown 1
+     * pixel right of its coordinate), line 18, colours 29, 30 and 31 at the sky entries 39, 32 and 22 from
+     * {@code 160 - bergePos}. The other stages have none.
      * 
      * @param folder The output folder.
      * @throws IOException If a file cannot be read or written.
@@ -193,7 +194,7 @@ final class ThemeConverterTest
     {
         new ThemeConverter().convert(ORIGINAL, new Output(folder));
 
-        final String moon = "\"light\":{\"image\":\"panel/moon.png\",\"x\":168,\"line\":18,\"colors\":["
+        final String moon = "\"light\":{\"image\":\"panel/moon.png\",\"x\":169,\"line\":18,\"colors\":["
                             + "{\"source\":\"888\",\"offset\":39},{\"source\":\"bbb\",\"offset\":32},"
                             + "{\"source\":\"eee\",\"offset\":22}]}";
         for (final String stage : new String[]
