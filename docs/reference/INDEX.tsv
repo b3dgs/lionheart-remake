@@ -8,14 +8,14 @@ reference/formats/copper.md	## Copper list: 36 bytes per line	25	21	222
 reference/formats/copper.md	### Lines that lose their colours	46	21	276
 reference/formats/copper.md	## Colours: `ShowColors`, 31056-31240	67	25	444
 reference/formats/copper.md	## Moon	92	13	98
-reference/formats/copper.md	### Position	105	23	418
-reference/formats/copper.md	## Parallax of world 1 and 4	128	2	7
-reference/formats/copper.md	### Height of the background: `bergePos`	130	9	58
-reference/formats/copper.md	### Layers, from top to bottom	139	36	476
-reference/formats/copper.md	### Second playfield: colours and planes	175	19	224
-reference/formats/copper.md	### How a layer changes	194	6	88
-reference/formats/copper.md	## Parallax of the ride: 4595-5175	200	26	406
-reference/formats/copper.md	## Water: 28966-29602	226	38	675
+reference/formats/copper.md	### Position	105	35	737
+reference/formats/copper.md	## Parallax of world 1 and 4	140	2	7
+reference/formats/copper.md	### Height of the background: `bergePos`	142	9	58
+reference/formats/copper.md	### Layers, from top to bottom	151	36	476
+reference/formats/copper.md	### Second playfield: colours and planes	187	19	224
+reference/formats/copper.md	### How a layer changes	206	6	88
+reference/formats/copper.md	## Parallax of the ride: 4595-5175	212	26	406
+reference/formats/copper.md	## Water: 28966-29602	238	38	675
 reference/formats/geg.md	# `.GEG`, `.HGE`: placed enemies and objects	1	35	444
 reference/formats/geg.md	## Versions	36	6	68
 reference/formats/hero.md	# Hero: animations and sword trails	1	5	60
