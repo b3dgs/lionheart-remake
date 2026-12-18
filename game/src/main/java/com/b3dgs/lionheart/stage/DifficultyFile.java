@@ -54,36 +54,37 @@ public record DifficultyFile(String title, int hearts, int tries, int continues,
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Name of the difficulty. */
-    private static final Parameter<String> TITLE = SCHEMA.text("title")
-                                                         .description("Key of its name in the strings.")
-                                                         .minLength(1)
-                                                         .required();
+    private static final Parameter<String> TITLE_MEMBER = SCHEMA.text("title")
+                                                                .description("Key of its name in the strings.")
+                                                                .minLength(1)
+                                                                .required();
     /** Hearts at the start. */
-    private static final Parameter<Integer> HEARTS = SCHEMA.integer("hearts")
-                                                           .description("Hearts at the start of a game.")
-                                                           .min(Integer.valueOf(1))
-                                                           .max(Integer.valueOf(MAX_HEARTS))
-                                                           .required();
+    private static final Parameter<Integer> HEARTS_MEMBER = SCHEMA.integer("hearts")
+                                                                  .description("Hearts at the start of a game.")
+                                                                  .min(Integer.valueOf(1))
+                                                                  .max(Integer.valueOf(MAX_HEARTS))
+                                                                  .required();
     /** Tries of a game. */
-    private static final Parameter<Integer> TRIES = SCHEMA.integer("tries")
-                                                          .description("Tries of a game and of each continue.")
-                                                          .min(Integer.valueOf(1))
-                                                          .required();
+    private static final Parameter<Integer> TRIES_MEMBER = SCHEMA.integer("tries")
+                                                                 .description("Tries of a game and of each continue.")
+                                                                 .min(Integer.valueOf(1))
+                                                                 .required();
     /** Continues of a game. */
-    private static final Parameter<Integer> CONTINUES = SCHEMA.integer("continues")
-                                                              .description("Continues of a game.")
-                                                              .min(Integer.valueOf(0))
-                                                              .required();
+    private static final Parameter<Integer> CONTINUES_MEMBER = SCHEMA.integer("continues")
+                                                                     .description("Continues of a game.")
+                                                                     .min(Integer.valueOf(0))
+                                                                     .required();
     /** Strength of the hero. */
-    private static final Parameter<Double> STRENGTH = SCHEMA.real("strength")
-                                                            .description("Factor of the strength of the strokes.")
-                                                            .min(Double.valueOf(0.0))
-                                                            .required();
+    private static final Parameter<Double> STRENGTH_MEMBER = SCHEMA.real("strength")
+                                                                   .description(
+                                                                       "Factor of the strength of the strokes.")
+                                                                   .min(Double.valueOf(0.0))
+                                                                   .required();
     /** Version of the levels. */
-    private static final Parameter<String> LEVELS = SCHEMA.text("levels")
-                                                          .description("Version of the stages: normal, hard...")
-                                                          .minLength(1)
-                                                          .required();
+    private static final Parameter<String> LEVELS_MEMBER = SCHEMA.text("levels")
+                                                                 .description("Version of the stages: normal, hard...")
+                                                                 .minLength(1)
+                                                                 .required();
 
     static
     {
@@ -124,12 +125,12 @@ public record DifficultyFile(String title, int hearts, int tries, int continues,
     public static DifficultyFile read(JsonValue root)
     {
         final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
-        final DifficultyFile difficulty = new DifficultyFile(TITLE.read(configuration),
-                                                             HEARTS.readInt(configuration),
-                                                             TRIES.readInt(configuration),
-                                                             CONTINUES.readInt(configuration),
-                                                             STRENGTH.readDouble(configuration),
-                                                             LEVELS.read(configuration));
+        final DifficultyFile difficulty = new DifficultyFile(TITLE_MEMBER.read(configuration),
+                                                             HEARTS_MEMBER.readInt(configuration),
+                                                             TRIES_MEMBER.readInt(configuration),
+                                                             CONTINUES_MEMBER.readInt(configuration),
+                                                             STRENGTH_MEMBER.readDouble(configuration),
+                                                             LEVELS_MEMBER.read(configuration));
         configuration.checkAllRead();
         return difficulty;
     }

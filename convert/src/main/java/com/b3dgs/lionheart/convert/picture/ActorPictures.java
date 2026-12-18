@@ -303,16 +303,34 @@ public final class ActorPictures
         {
             for (int x = 0; x < from[FROM_WIDTH]; x++)
             {
-                if (!source.isTransparent(from[0] + x, from[1] + y))
-                {
-                    final int index = source.get(from[0] + x, from[1] + y);
-                    if (index >= colors)
-                    {
-                        throw new IOException("Index outside the palette: " + index);
-                    }
-                    sheet.set(to[0] + x, to[1] + y, index);
-                }
+                copyPixel(source, from[0] + x, from[1] + y, sheet, to[0] + x, to[1] + y, colors);
             }
+        }
+    }
+
+    /**
+     * Copy a pixel of a picture if it is not transparent.
+     * 
+     * @param source The picture of the object.
+     * @param sx The column of the pixel in the source.
+     * @param sy The row of the pixel in the source.
+     * @param sheet The sheet.
+     * @param tx The column of the pixel in the sheet.
+     * @param ty The row of the pixel in the sheet.
+     * @param colors The number of colours of the sheet.
+     * @throws IOException If the index is outside the palette of the sheet.
+     */
+    private static void copyPixel(IndexedPicture source, int sx, int sy, IndexedPicture sheet, int tx, int ty,
+                                  int colors) throws IOException
+    {
+        if (!source.isTransparent(sx, sy))
+        {
+            final int index = source.get(sx, sy);
+            if (index >= colors)
+            {
+                throw new IOException("Index outside the palette: " + index);
+            }
+            sheet.set(tx, ty, index);
         }
     }
 

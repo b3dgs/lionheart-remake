@@ -47,11 +47,11 @@ public final class Saves implements LifecycleListener
     /** Id of the game in the per-user data folder of the desktop. */
     public static final String GAME_ID = "lionheart-remake";
     /** Key of the options. */
-    public static final ResourceKey OPTIONS = new ResourceKey("options.json");
+    public static final ResourceKey OPTIONS_KEY = new ResourceKey("options.json");
     /** Folder of the progress files. */
     public static final String FOLDER = "saves";
     /** Form of a name of a story or a difficulty: lowercase, hyphenated. */
-    private static final Pattern NAME = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
+    private static final Pattern NAME = Pattern.compile("[a-z0-9]++(-[a-z0-9]++)*+");
 
     /** The store of the files. */
     private final SaveStore store;
@@ -106,7 +106,7 @@ public final class Saves implements LifecycleListener
      */
     public Options loadOptions()
     {
-        options = read(OPTIONS, OptionsFile::decode, Options.DEFAULT);
+        options = read(OPTIONS_KEY, OptionsFile::decode, Options.DEFAULT);
         optionsSaved = OptionsFile.write(options);
         return options;
     }
@@ -183,7 +183,7 @@ public final class Saves implements LifecycleListener
     public void write()
     {
         final byte[] optionsBytes = OptionsFile.write(options);
-        if (!Arrays.equals(optionsBytes, optionsSaved) && write(OPTIONS, optionsBytes))
+        if (!Arrays.equals(optionsBytes, optionsSaved) && write(OPTIONS_KEY, optionsBytes))
         {
             optionsSaved = optionsBytes;
         }

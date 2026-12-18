@@ -132,11 +132,11 @@ final class SavesTest
         })
         {
             warnings.clear();
-            put(Saves.OPTIONS.path(), text);
+            put(Saves.OPTIONS_KEY.path(), text);
 
             assertEquals(Options.DEFAULT.view(), saves.loadOptions().view(), text);
             assertEquals(1, warnings.size(), text);
-            assertTrue(warnings.get(0).contains(Saves.OPTIONS.path()), warnings.get(0));
+            assertTrue(warnings.get(0).contains(Saves.OPTIONS_KEY.path()), warnings.get(0));
         }
         put("saves/original-normal.json", "{\"format\": \"lionheart.save\", \"version\": 1}");
         assertEquals(Optional.empty(), saves.loadProgress(STORY, DIFFICULTY));
@@ -151,8 +151,8 @@ final class SavesTest
     @Test
     void testBackup() throws IOException
     {
-        put(Saves.OPTIONS.path(), "broken");
-        put(Saves.OPTIONS.path() + SaveStore.BACKUP_SUFFIX,
+        put(Saves.OPTIONS_KEY.path(), "broken");
+        put(Saves.OPTIONS_KEY.path() + SaveStore.BACKUP_SUFFIX,
             new String(OptionsFile.write(CHANGED), StandardCharsets.UTF_8));
 
         assertEquals(ViewMode.BASE, saves.loadOptions().view());
@@ -172,9 +172,9 @@ final class SavesTest
 
         assertEquals(CHANGED.view(), saves.getOptions().view());
         assertEquals(ViewMode.BASE, create().loadOptions().view());
-        assertTrue(storage.delete(Saves.OPTIONS));
+        assertTrue(storage.delete(Saves.OPTIONS_KEY));
         saves.write();
-        assertFalse(storage.has(Saves.OPTIONS), "Written again unchanged");
+        assertFalse(storage.has(Saves.OPTIONS_KEY), "Written again unchanged");
     }
 
     /**
@@ -209,7 +209,7 @@ final class SavesTest
 
         saves.onForegroundChanged(false);
 
-        assertTrue(storage.has(Saves.OPTIONS));
+        assertTrue(storage.has(Saves.OPTIONS_KEY));
         assertTrue(storage.has(Saves.getProgressKey(STORY, DIFFICULTY)));
     }
 
@@ -226,12 +226,12 @@ final class SavesTest
         failingSaves.write();
 
         assertEquals(1, warnings.size(), warnings.toString());
-        assertFalse(failing.memory.has(Saves.OPTIONS));
+        assertFalse(failing.memory.has(Saves.OPTIONS_KEY));
 
         failing.failing = false;
         failingSaves.write();
 
-        assertTrue(failing.memory.has(Saves.OPTIONS));
+        assertTrue(failing.memory.has(Saves.OPTIONS_KEY));
     }
 
     /**

@@ -34,7 +34,7 @@ import com.b3dgs.lionengine.resources.Resources;
 public final class AudioJukebox implements Jukebox
 {
     /** Extension of the music. */
-    private static final String MUSIC = "sa";
+    private static final String MUSIC_EXTENSION = "sa";
 
     /** The audio. */
     private final Audio audio;
@@ -71,7 +71,7 @@ public final class AudioJukebox implements Jukebox
         music = decoder != null;
         if (music)
         {
-            loader.setDecoder(MUSIC, decoder);
+            loader.setDecoder(MUSIC_EXTENSION, decoder);
         }
     }
 
@@ -79,7 +79,7 @@ public final class AudioJukebox implements Jukebox
     public void play(ResourceKey file)
     {
         stop();
-        if (MUSIC.equals(file.getExtension()))
+        if (MUSIC_EXTENSION.equals(file.getExtension()))
         {
             if (music)
             {

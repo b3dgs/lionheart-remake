@@ -63,37 +63,38 @@ public record ThemeFile(JsonValue sky,
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Sky. */
-    private static final Parameter<JsonValue> SKY = SCHEMA.value("sky")
-                                                          .description("Sky: colours at chosen heights (G09).")
-                                                          .required();
+    private static final Parameter<JsonValue> SKY_MEMBER = SCHEMA.value("sky")
+                                                                 .description("Sky: colours at chosen heights (G09).")
+                                                                 .required();
     /** Gradation. */
-    private static final Parameter<JsonValue> GRADATION = SCHEMA.value("gradation")
-                                                                .description("Gradation of the foreground (G09).")
-                                                                .optional();
+    private static final Parameter<JsonValue> GRADATION_MEMBER = SCHEMA.value("gradation")
+                                                                       .description(
+                                                                           "Gradation of the foreground (G09).")
+                                                                       .optional();
     /** Tints. */
-    private static final Parameter<JsonValue> TINTS = SCHEMA.value("tints")
-                                                            .description("Tints by group (G09).")
-                                                            .optional();
+    private static final Parameter<JsonValue> TINTS_MEMBER = SCHEMA.value("tints")
+                                                                   .description("Tints by group (G09).")
+                                                                   .optional();
     /** Layers. */
-    private static final Parameter<JsonValue> LAYERS = SCHEMA.value("layers")
-                                                             .description("Layers of the background (G09).")
-                                                             .optional();
+    private static final Parameter<JsonValue> LAYERS_MEMBER = SCHEMA.value("layers")
+                                                                    .description("Layers of the background (G09).")
+                                                                    .optional();
     /** Ground. */
-    private static final Parameter<JsonValue> GROUND = SCHEMA.value("ground")
-                                                             .description("2.5D ground (G09).")
-                                                             .optional();
+    private static final Parameter<JsonValue> GROUND_MEMBER = SCHEMA.value("ground")
+                                                                    .description("2.5D ground (G09).")
+                                                                    .optional();
     /** Water. */
-    private static final Parameter<JsonValue> WATER = SCHEMA.value("water")
-                                                            .description("Water or lava (G09).")
-                                                            .optional();
+    private static final Parameter<JsonValue> WATER_MEMBER = SCHEMA.value("water")
+                                                                   .description("Water or lava (G09).")
+                                                                   .optional();
     /** Light. */
-    private static final Parameter<JsonValue> LIGHT = SCHEMA.value("light")
-                                                            .description("Light source, moon or sun (G09).")
-                                                            .optional();
+    private static final Parameter<JsonValue> LIGHT_MEMBER = SCHEMA.value("light")
+                                                                   .description("Light source, moon or sun (G09).")
+                                                                   .optional();
     /** Ambience. */
-    private static final Parameter<JsonValue> AMBIENCE = SCHEMA.value("ambience")
-                                                               .description("Particles and music (G09).")
-                                                               .optional();
+    private static final Parameter<JsonValue> AMBIENCE_MEMBER = SCHEMA.value("ambience")
+                                                                      .description("Particles and music (G09).")
+                                                                      .optional();
 
     static
     {
@@ -134,14 +135,14 @@ public record ThemeFile(JsonValue sky,
     public static ThemeFile read(JsonValue root)
     {
         final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
-        final ThemeFile theme = new ThemeFile(SKY.read(configuration),
-                                              readPart(GRADATION, configuration),
-                                              readPart(TINTS, configuration),
-                                              readPart(LAYERS, configuration),
-                                              readPart(GROUND, configuration),
-                                              readPart(WATER, configuration),
-                                              readPart(LIGHT, configuration),
-                                              readPart(AMBIENCE, configuration));
+        final ThemeFile theme = new ThemeFile(SKY_MEMBER.read(configuration),
+                                              readPart(GRADATION_MEMBER, configuration),
+                                              readPart(TINTS_MEMBER, configuration),
+                                              readPart(LAYERS_MEMBER, configuration),
+                                              readPart(GROUND_MEMBER, configuration),
+                                              readPart(WATER_MEMBER, configuration),
+                                              readPart(LIGHT_MEMBER, configuration),
+                                              readPart(AMBIENCE_MEMBER, configuration));
         configuration.checkAllRead();
         return theme;
     }

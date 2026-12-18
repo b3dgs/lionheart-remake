@@ -32,7 +32,7 @@ import com.b3dgs.lionheart.convert.Converter;
 import com.b3dgs.lionheart.convert.Output;
 
 /**
- * The converter {@value #NAME}: the sound effects and the music modules of the original.
+ * The converter {@value #CONVERTER_NAME}: the sound effects and the music modules of the original.
  * 
  * <ul>
  * <li>{@code sounds/<module>/sample-<nn>.wav}: the samples played by an effect ({@code original/sounds/<module>/}),
@@ -49,7 +49,7 @@ import com.b3dgs.lionheart.convert.Output;
 public final class SoundConverter implements Converter
 {
     /** Name of the converter. */
-    public static final String NAME = "sound";
+    public static final String CONVERTER_NAME = "sound";
     /** Clock of the sound chip of the original, in Hertz, divided by the period of a note to get a rate. */
     public static final int PAULA_CLOCK = 3_546_895;
     /** Size of the header of a WAV file written by the original decoder. */
@@ -125,7 +125,7 @@ public final class SoundConverter implements Converter
     @Override
     public String getName()
     {
-        return NAME;
+        return CONVERTER_NAME;
     }
 
     @Override
@@ -199,7 +199,7 @@ public final class SoundConverter implements Converter
                                     Map<String, List<String>> files) throws IOException
     {
         final int period = Integer.parseInt(row[PERIOD]);
-        final int rate = Math.round((float) PAULA_CLOCK / period);
+        final int rate = (int) Math.round((double) PAULA_CLOCK / period);
         writer.beginObject();
         writer.name("effect").value(Integer.parseInt(row[EFFECT]));
         writer.name("note").value(Integer.parseInt(row[NOTE]));
@@ -336,7 +336,7 @@ public final class SoundConverter implements Converter
         {
             writer.name(names[i]).value(Integer.parseInt(row[i + 1]));
         }
-        writer.name("track").value(Integer.parseInt(row[1]) + 1);
+        writer.name("track").value((long) Integer.parseInt(row[1]) + 1);
         writer.endObject();
     }
 

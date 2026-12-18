@@ -48,17 +48,19 @@ public record WorldFile(String title, List<ResourceKey> stages)
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Name of the world. */
-    private static final Parameter<String> TITLE = SCHEMA.text("title")
-                                                         .description("Key of the name of the world in the strings.")
-                                                         .minLength(1)
-                                                         .required();
-    /** Stages of the world. */
-    private static final Parameter<List<String>> STAGES = SCHEMA.resourceKey("stages")
-                                                                .description("Stage files of the world, in order.")
+    private static final Parameter<String> TITLE_MEMBER = SCHEMA.text("title")
+                                                                .description(
+                                                                    "Key of the name of the world in the strings.")
                                                                 .minLength(1)
-                                                                .list()
-                                                                .minCount(1)
                                                                 .required();
+    /** Stages of the world. */
+    private static final Parameter<List<String>> STAGES_MEMBER = SCHEMA.resourceKey("stages")
+                                                                       .description(
+                                                                           "Stage files of the world, in order.")
+                                                                       .minLength(1)
+                                                                       .list()
+                                                                       .minCount(1)
+                                                                       .required();
 
     static
     {
@@ -110,9 +112,9 @@ public record WorldFile(String title, List<ResourceKey> stages)
     public static WorldFile read(JsonValue root)
     {
         final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
-        final String title = TITLE.read(configuration);
+        final String title = TITLE_MEMBER.read(configuration);
         final List<ResourceKey> stages = new ArrayList<>();
-        for (final String stage : STAGES.read(configuration))
+        for (final String stage : STAGES_MEMBER.read(configuration))
         {
             stages.add(new ResourceKey(stage));
         }

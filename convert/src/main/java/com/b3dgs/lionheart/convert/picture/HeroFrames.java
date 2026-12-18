@@ -140,30 +140,48 @@ final class HeroFrames
         final IndexedPicture trail = new IndexedPicture(CELL, CELL, source.getPalette(), source.getTransparent());
         for (int y = 0; y < CELL; y++)
         {
-            for (int x = 0; x < CELL; x++)
-            {
-                if (!source.isTransparent(cx + x, cy + y))
-                {
-                    final int color = source.get(cx + x, cy + y);
-                    if (frame.inTrail(x, y, color))
-                    {
-                        trail.set(x, y, color);
-                    }
-                    else if (frame.inBox(x, y))
-                    {
-                        body.set(x, y, color);
-                    }
-                    else
-                    {
-                        throw new IllegalStateException("Picture " + frame.stage() + ": a pixel outside its boxes");
-                    }
-                }
-            }
+            splitRow(frame, source, cx, cy, y, body, trail);
         }
         return new IndexedPicture[]
         {
             body, trail
         };
+    }
+
+    /**
+     * Split a row of pixels of a frame between its body and its trail.
+     * 
+     * @param frame The frame.
+     * @param source The file of the original.
+     * @param cx The left of the frame in the source.
+     * @param cy The top of the frame in the source.
+     * @param y The row in the frame.
+     * @param body Receives the pixels of the body.
+     * @param trail Receives the pixels of the trail.
+     * @throws IllegalStateException If a pixel is in neither the box of the picture nor a box of a trail.
+     */
+    private static void splitRow(Frame frame, IndexedPicture source, int cx, int cy, int y, IndexedPicture body,
+                                 IndexedPicture trail)
+    {
+        for (int x = 0; x < CELL; x++)
+        {
+            if (!source.isTransparent(cx + x, cy + y))
+            {
+                final int color = source.get(cx + x, cy + y);
+                if (frame.inTrail(x, y, color))
+                {
+                    trail.set(x, y, color);
+                }
+                else if (frame.inBox(x, y))
+                {
+                    body.set(x, y, color);
+                }
+                else
+                {
+                    throw new IllegalStateException("Picture " + frame.stage() + ": a pixel outside its boxes");
+                }
+            }
+        }
     }
 
     /**

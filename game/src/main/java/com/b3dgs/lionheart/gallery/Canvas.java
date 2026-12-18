@@ -50,7 +50,7 @@ final class Canvas
     /** Colour of the strip behind a text. */
     private static final int STRIP = 0xC0000000;
     /** Key of the font of the labels. */
-    private static final ResourceKey FONT = new ResourceKey("panel/fonts/font-panel.fnt");
+    private static final ResourceKey FONT_KEY = new ResourceKey("panel/fonts/font-panel.fnt");
 
     /** The frame. */
     private final CommandBuffer frame;
@@ -110,7 +110,7 @@ final class Canvas
         try
         {
             fontGroup = new SheetGroup(cache);
-            font = new FontLoader(resources).load(fontGroup, FONT);
+            font = new FontLoader(resources).load(fontGroup, FONT_KEY);
             font.setLayer(LAYER_TOP);
         }
         catch (final ResourceException | DefinitionException exception)
@@ -211,7 +211,11 @@ final class Canvas
     {
         if (font != null)
         {
-            fill(x - 1, y - 1, font.getWidth(text, 1) + 2, font.getLineHeight() + 2, STRIP, LAYER_TOP - 1);
+            final double left = (double) x - 1;
+            final double top = (double) y - 1;
+            final double width = (double) font.getWidth(text, 1) + 2;
+            final double height = (double) font.getLineHeight() + 2;
+            fill(left, top, width, height, STRIP, LAYER_TOP - 1);
             font.draw(frame, text, x, y, TextAlign.LEFT, 1, CommandBuffer.NO_TINT);
         }
     }

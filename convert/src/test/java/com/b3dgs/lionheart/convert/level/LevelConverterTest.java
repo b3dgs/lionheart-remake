@@ -488,8 +488,8 @@ final class LevelConverterTest
     void testGround()
     {
         assertEquals(new Ground(false, 0, 0, Ground.TOP), Ground.decode(0x20));
-        assertEquals(new Ground(false, 0, 0, Ground.RIGHT | Ground.BOTTOM), Ground.decode(0x14));
-        assertEquals(new Ground(false, 0, 0, Ground.LEFT), Ground.decode(0x08));
+        assertEquals(new Ground(false, 0, 0, Ground.SIDE_RIGHT | Ground.BOTTOM), Ground.decode(0x14));
+        assertEquals(new Ground(false, 0, 0, Ground.SIDE_LEFT), Ground.decode(0x08));
         assertTrue(Ground.decode(0).isEmpty());
         assertFalse(Ground.decode(0x04).hasFloor());
         assertEquals(new Ground(true, 1.0, 0.0, 0), Ground.decode(0x02));

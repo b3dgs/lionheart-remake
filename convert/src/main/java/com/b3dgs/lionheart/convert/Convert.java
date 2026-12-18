@@ -19,8 +19,11 @@ package com.b3dgs.lionheart.convert;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -62,6 +65,10 @@ public final class Convert
     static final String TOOL = "lionheart-remake-convert";
     /** Arguments that ask for the help. */
     private static final List<String> HELP = List.of("help", "-h", "--help");
+    /** Prefix of the temporary folder. */
+    private static final String PREFIX = "lionheart-convert";
+    /** Permissions of the temporary folder, for its owner only. */
+    private static final String OWNER_ONLY = "rwx------";
     /** Separator of the folders in a key. */
     private static final char SLASH = '/';
 
@@ -250,6 +257,29 @@ public final class Convert
     }
 
     /**
+     * Create a temporary folder only its owner can access, where the system supports it.
+     * 
+     * @return The new folder.
+     * @throws IOException If the folder cannot be created.
+     */
+    private static Path temporaryFolder() throws IOException
+    {
+        final FileAttribute<?>[] attributes;
+        if (FileSystems.getDefault().supportedFileAttributeViews().contains("posix"))
+        {
+            attributes = new FileAttribute<?>[]
+            {
+                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString(OWNER_ONLY))
+            };
+        }
+        else
+        {
+            attributes = new FileAttribute<?>[0];
+        }
+        return Files.createTempDirectory(PREFIX, attributes);
+    }
+
+    /**
      * Convert into a temporary folder and compare with the resources.
      * 
      * @param arguments The arguments.
@@ -259,7 +289,7 @@ public final class Convert
      */
     private static int check(Arguments arguments, PrintStream out) throws IOException
     {
-        final Path temporary = Files.createTempDirectory("lionheart-convert");
+        final Path temporary = temporaryFolder();
         try
         {
             final List<String> differences = new ArrayList<>();

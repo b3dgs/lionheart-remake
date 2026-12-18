@@ -111,6 +111,18 @@ final class Layers
     private static final String ORIGIN = "origin";
     /** Name of the member of the number of planes. */
     private static final String PLANES = "planes";
+    /** Name of the member {@code layers}. */
+    private static final String LAYERS = "layers";
+    /** Name of the member {@code order}. */
+    private static final String ORDER = "order";
+    /** Name of the member {@code playfield}. */
+    private static final String PLAYFIELD = "playfield";
+    /** Name of the member {@code counter}. */
+    private static final String COUNTER = "counter";
+    /** Name of the member {@code terms}. */
+    private static final String TERMS = "terms";
+    /** Name of the member {@code ground}. */
+    private static final String GROUND = "ground";
     /** Name of the member of a divisor. */
     private static final String DIVISOR = "divisor";
     /** Pixels the picture is drawn from, measured on {@code original/screens}: the second playfield starts in. */
@@ -240,24 +252,24 @@ final class Layers
      */
     private static void writeWorld1(JsonWriter writer, String prefix, boolean first)
     {
-        writer.name("layers").beginObject();
+        writer.name(LAYERS).beginObject();
         writer.name(HORIZON).beginObject().name("kind").value("map");
         writer.name(DIVISOR).value(first ? 4 : 8).name(OFFSET).value(first ? -14 : 19);
         writer.name("max").value(128).endObject();
         writer.name("list").beginArray();
         writer.beginObject().name("name").value("clouds").name(IMAGE).value(prefix + "clouds" + PNG);
-        writer.name("order").value(0).name("playfield").value(2).name(PLANES).value(2);
+        writer.name(ORDER).value(0).name(PLAYFIELD).value(2).name(PLANES).value(2);
         writer.name(PLACE).beginObject().name(ANCHOR).value(HORIZON).name(OFFSET).value(0);
         writer.name("stack").value("up").endObject();
         writer.name("bands").beginArray();
         for (final int[] band : CLOUDS)
         {
             writer.beginObject().name(LINES).value(band[0]).name("row").value(band[1]).name("speed").value(band[2]);
-            writer.name("counter").value(band[3]).name(WRAP).value(160).name(ORIGIN).value(SHIFT).endObject();
+            writer.name(COUNTER).value(band[3]).name(WRAP).value(160).name(ORIGIN).value(SHIFT).endObject();
         }
         writer.endArray().endObject();
         writer.beginObject().name("name").value("mountains").name(IMAGE).value(prefix + "mountains" + PNG);
-        writer.name("order").value(1).name("playfield").value(2).name(PLANES).value(3);
+        writer.name(ORDER).value(1).name(PLAYFIELD).value(2).name(PLANES).value(3);
         place(writer, HORIZON, 0, MOUNTAIN_LINES);
         scroll(writer, 160, SHIFT, 1, 4);
         writer.endObject();
@@ -272,25 +284,25 @@ final class Layers
      */
     private static void writeWorld4(JsonWriter writer, String prefix)
     {
-        writer.name("layers").beginObject();
+        writer.name(LAYERS).beginObject();
         writer.name(HORIZON).beginObject().name("kind").value("map");
         writer.name(DIVISOR).value(4).name(OFFSET).value(-14).name("max").value(128).endObject();
         writer.name("list").beginArray();
         writer.beginObject().name("name").value("stars").name(IMAGE).value(prefix + "stars" + PNG);
-        writer.name("order").value(0).name("playfield").value(2).name(PLANES).value(2);
+        writer.name(ORDER).value(0).name(PLAYFIELD).value(2).name(PLANES).value(2);
         writer.name(PLACE).beginObject().name(ANCHOR).value(TOP).name(OFFSET).value(0);
         writer.name("end").value(HORIZON);
         writer.name("align").value("bottom").endObject();
-        writer.name(SCROLL).beginObject().name("terms").beginArray().endArray();
+        writer.name(SCROLL).beginObject().name(TERMS).beginArray().endArray();
         writer.name(WRAP).value(0).name(ORIGIN).value(STARS_SHIFT).endObject();
         writer.endObject();
         writer.beginObject().name("name").value("mountains-far").name(IMAGE).value(prefix + "mountains-far" + PNG);
-        writer.name("order").value(1).name("playfield").value(2).name(PLANES).value(2);
+        writer.name(ORDER).value(1).name(PLAYFIELD).value(2).name(PLANES).value(2);
         place(writer, HORIZON, 0, FAR_LINES);
         scroll(writer, 256, SHIFT, 1, 8);
         writer.endObject();
         writer.beginObject().name("name").value("mountains-near").name(IMAGE).value(prefix + "mountains-near" + PNG);
-        writer.name("order").value(2).name("playfield").value(2).name(PLANES).value(2);
+        writer.name(ORDER).value(2).name(PLAYFIELD).value(2).name(PLANES).value(2);
         place(writer, HORIZON, FAR_LINES, NEAR_LINES);
         scroll(writer, 256, SHIFT, 1, 4);
         writer.endObject();
@@ -305,11 +317,11 @@ final class Layers
      */
     private static void writeRide(JsonWriter writer, String prefix)
     {
-        writer.name("layers").beginObject();
+        writer.name(LAYERS).beginObject();
         writer.name(HORIZON).beginObject().name("kind").value("ride").name("height").value(224);
         writer.name("numerator").value(100);
         writer.name("denominator").value(120).name(OFFSET).value(-112).name("max").value(128).endObject();
-        writer.name("camera").beginObject().name("counter").value(3).endObject();
+        writer.name("camera").beginObject().name(COUNTER).value(3).endObject();
         writer.name("list").beginArray();
         int order = 0;
         int up = 0;
@@ -322,30 +334,30 @@ final class Layers
             final int[] treetops = TREETOPS[i];
             writer.beginObject().name("name").value("treetops-" + treetops[0]);
             writer.name(IMAGE).value(prefix + "treetops" + treetops[0] + PNG);
-            writer.name("order").value(order++).name("playfield").value(2).name(PLANES).value(2);
+            writer.name(ORDER).value(order++).name(PLAYFIELD).value(2).name(PLANES).value(2);
             place(writer, RIDE_U, -up, treetops[1]);
             scroll(writer, 64, 0, treetops[2], 100);
             writer.endObject();
             up -= treetops[1];
         }
         writer.beginObject().name("name").value("band").name("color").value("233");
-        writer.name("order").value(order++).name("playfield").value(2).name(PLANES).value(2);
+        writer.name(ORDER).value(order++).name(PLAYFIELD).value(2).name(PLANES).value(2);
         place(writer, RIDE_U, 0, 64);
         writer.endObject();
         writer.beginObject().name("name").value("wood").name(IMAGE).value(prefix + "wood" + PNG);
-        writer.name("order").value(order++).name("playfield").value(2).name(PLANES).value(3);
+        writer.name(ORDER).value(order++).name(PLAYFIELD).value(2).name(PLANES).value(3);
         place(writer, RIDE_U, 64, 0);
         scroll(writer, 256, 0, 1, 2);
         writer.endObject();
         mount(writer, "mount-upper", prefix, order++, -88, 13);
         mount(writer, "mount-lower", prefix, order++, -64, -17);
-        writer.beginObject().name("name").value("ground").name(IMAGE).value(prefix + "ground" + PNG);
-        writer.name("order").value(order++).name("playfield").value(1).name(PLANES).value(3);
+        writer.beginObject().name("name").value(GROUND).name(IMAGE).value(prefix + GROUND + PNG);
+        writer.name(ORDER).value(order++).name(PLAYFIELD).value(1).name(PLANES).value(3);
         place(writer, RIDE_H, -64, 0);
         scroll(writer, 256, 0, 1, 1, 1, 6);
         writer.endObject();
         writer.beginObject().name("name").value("foreground").name(IMAGE).value(prefix + "foreground" + PNG);
-        writer.name("order").value(order).name("playfield").value(2).name(PLANES).value(3);
+        writer.name(ORDER).value(order).name(PLAYFIELD).value(2).name(PLANES).value(3);
         place(writer, "ride-foreground", 0, 0);
         scroll(writer, 256, 0, 1, 1, 1, 3);
         writer.endObject();
@@ -365,9 +377,9 @@ final class Layers
     private static void mount(JsonWriter writer, String name, String prefix, int order, int offset, int follow)
     {
         writer.beginObject().name("name").value(name).name(IMAGE).value(prefix + name + PNG);
-        writer.name("order").value(order).name("playfield").value(0).name(PLANES).value(4);
+        writer.name(ORDER).value(order).name(PLAYFIELD).value(0).name(PLANES).value(4);
         place(writer, RIDE_H, offset, 0);
-        writer.name("frames").value(14).name(SCROLL).beginObject().name("terms").beginArray();
+        writer.name("frames").value(14).name(SCROLL).beginObject().name(TERMS).beginArray();
         term(writer, 1, 8);
         writer.endArray().name(WRAP).value(14).name(ORIGIN).value(0).endObject();
         writer.name("follow").value(follow).endObject();
@@ -380,11 +392,11 @@ final class Layers
      */
     private static void writeStrip(JsonWriter writer)
     {
-        writer.name("layers").beginObject();
-        writer.name("camera").beginObject().name("counter").value(3).endObject();
+        writer.name(LAYERS).beginObject();
+        writer.name("camera").beginObject().name(COUNTER).value(3).endObject();
         writer.name("list").beginArray();
         writer.beginObject().name("name").value("strip").name(IMAGE).value("5-1-fakeground" + PNG);
-        writer.name("order").value(0).name("playfield").value(1).name(PLANES).value(3);
+        writer.name(ORDER).value(0).name(PLAYFIELD).value(1).name(PLANES).value(3);
         place(writer, RIDE_H, -80, 0);
         scroll(writer, 16, 0, 1, 1);
         writer.endObject();
@@ -403,7 +415,7 @@ final class Layers
     {
         final Path table = original.resolve("tables/marsh_period.tsv");
         final List<String> lines = Files.readAllLines(table, StandardCharsets.UTF_8);
-        writer.name("ground").beginObject();
+        writer.name(GROUND).beginObject();
         writer.name(IMAGE).value(image);
         place(writer, HORIZON, MOUNTAIN_LINES, GROUND_LINES);
         scroll(writer, 128, GROUND_SHIFT, 1, 2);
@@ -447,7 +459,7 @@ final class Layers
      */
     private static void scroll(JsonWriter writer, int wrap, int origin, int... fractions)
     {
-        writer.name(SCROLL).beginObject().name("terms").beginArray();
+        writer.name(SCROLL).beginObject().name(TERMS).beginArray();
         for (int i = 0; i < fractions.length; i += 2)
         {
             term(writer, fractions[i], fractions[i + 1]);

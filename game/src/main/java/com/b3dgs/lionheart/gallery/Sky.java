@@ -30,7 +30,7 @@ final class Sky
     /** Number of lines of the original sky when the file does not say. */
     private static final int DEFAULT_LINES = 208;
     /** Member of the number of lines. */
-    private static final String LINES = "lines";
+    private static final String MEMBER_LINES = "lines";
     /** Member of the stops. */
     private static final String STOPS = "stops";
     /** Member of the mean colour of a stop. */
@@ -65,9 +65,9 @@ final class Sky
         if (sky != null && sky.getKind() == JsonValue.Kind.OBJECT)
         {
             final JsonObject object = sky.asObject();
-            if (object.has(LINES))
+            if (object.has(MEMBER_LINES))
             {
-                height = Math.max(1, object.get(LINES).asInt());
+                height = Math.max(1, object.get(MEMBER_LINES).asInt());
             }
             if (object.has(STOPS))
             {

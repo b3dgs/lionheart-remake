@@ -149,7 +149,8 @@ final class AudioView implements View
         }
         if (jukebox.isPlaying(key))
         {
-            canvas.fill(width / 2.0 - MARK / 2.0, middle + WAVE_HEIGHT, MARK, MARK, WAVE_COLOR, Canvas.LAYER_SPRITES);
+            canvas.fill(width / 2.0 - MARK / 2.0, (double) middle + WAVE_HEIGHT, MARK, MARK, WAVE_COLOR,
+                        Canvas.LAYER_SPRITES);
         }
     }
 

@@ -35,14 +35,14 @@ import java.util.List;
  * @param slope {@code true} for a slope.
  * @param left The height of the surface at the left of the cell, for a slope.
  * @param right The height of the surface at the right of the cell, for a slope.
- * @param sides The solid sides, a mask of {@link #LEFT}, {@link #RIGHT}, {@link #TOP}, {@link #BOTTOM}.
+ * @param sides The solid sides, a mask of {@link #SIDE_LEFT}, {@link #SIDE_RIGHT}, {@link #TOP}, {@link #BOTTOM}.
  */
 public record Ground(boolean slope, double left, double right, int sides)
 {
     /** Solid side on the left. */
-    public static final int LEFT = 1;
+    public static final int SIDE_LEFT = 1;
     /** Solid side on the right. */
-    public static final int RIGHT = 2;
+    public static final int SIDE_RIGHT = 2;
     /** Solid side on the top. */
     public static final int TOP = 4;
     /** Solid side on the bottom. */
@@ -52,7 +52,7 @@ public record Ground(boolean slope, double left, double right, int sides)
     /** Pixels of a cell. */
     private static final double CELL = 16.0;
     /** Mask of the slope in a ground byte. */
-    private static final int SLOPE = 3;
+    private static final int SLOPE_MASK = 3;
     /** Wall on the right side of the cell. */
     private static final int WALL_RIGHT = 4;
     /** Wall on the left side of the cell, or a slope down to the left. */
@@ -68,7 +68,6 @@ public record Ground(boolean slope, double left, double right, int sides)
     /** Half a cell in pixels. */
     private static final int EIGHT = 8;
 
-    // CHECKSTYLE OFF: CyclomaticComplexity
     /**
      * Decode a ground byte.
      * 
@@ -77,54 +76,101 @@ public record Ground(boolean slope, double left, double right, int sides)
      */
     public static Ground decode(int ground)
     {
-        final int kind = ground & SLOPE;
+        final int kind = ground & SLOPE_MASK;
         final boolean toLeft = (ground & BIT_LEFT) != 0;
         final boolean half = (ground & HALF) != 0;
         final int ceiling = (ground & CEILING) != 0 ? BOTTOM : 0;
         final Ground result;
         if (kind == 0)
         {
-            int sides = ceiling;
-            if (half)
-            {
-                sides |= TOP;
-            }
-            if ((ground & WALL_RIGHT) != 0)
-            {
-                sides |= RIGHT;
-            }
-            if (toLeft)
-            {
-                sides |= LEFT;
-            }
-            result = new Ground(false, 0.0, 0.0, sides);
+            result = new Ground(false, 0.0, 0.0, sides(ground, toLeft, half, ceiling));
         }
         else
         {
-            final double first;
-            final double last;
-            if (kind == SLOPE_30)
-            {
-                first = half ? 0 : EIGHT;
-                last = first + EIGHT;
-            }
-            else if (kind == SLOPE_45)
-            {
-                first = half ? EIGHT : 0;
-                last = first + CELL;
-            }
-            else
-            {
-                first = half ? 0 : -CELL;
-                last = first + 2 * CELL;
-            }
+            final double first = first(kind, half);
+            final double last = first + span(kind);
             final double a = 1.0 - first / CELL;
             final double b = 1.0 - last / CELL;
             result = new Ground(true, toLeft ? b : a, toLeft ? a : b, ceiling);
         }
         return result;
     }
-    // CHECKSTYLE ON: CyclomaticComplexity
+
+    /**
+     * Get the solid sides of a flat cell.
+     * 
+     * @param ground The ground byte.
+     * @param toLeft {@code true} if the left bit is set.
+     * @param half {@code true} if the half bit is set.
+     * @param ceiling The ceiling side, or 0.
+     * @return The solid sides mask.
+     */
+    private static int sides(int ground, boolean toLeft, boolean half, int ceiling)
+    {
+        int sides = ceiling;
+        if (half)
+        {
+            sides |= TOP;
+        }
+        if ((ground & WALL_RIGHT) != 0)
+        {
+            sides |= SIDE_RIGHT;
+        }
+        if (toLeft)
+        {
+            sides |= SIDE_LEFT;
+        }
+        return sides;
+    }
+
+    /**
+     * Get the start height of a slope.
+     * 
+     * @param kind The slope kind.
+     * @param half {@code true} for the half bit.
+     * @return The height in pixels from the bottom.
+     */
+    private static double first(int kind, boolean half)
+    {
+        final double first;
+        if (kind == SLOPE_30)
+        {
+            first = half ? 0 : EIGHT;
+        }
+        else if (kind == SLOPE_45)
+        {
+            first = half ? EIGHT : 0;
+        }
+        else
+        {
+            first = half ? 0 : -CELL;
+        }
+        return first;
+    }
+
+    /**
+     * Get the height covered by a slope in a cell.
+     * 
+     * @param kind The slope kind.
+     * @return The height in pixels.
+     */
+    private static double span(int kind)
+    {
+        final double span;
+        if (kind == SLOPE_30)
+        {
+            span = EIGHT;
+        }
+        else if (kind == SLOPE_45)
+        {
+            span = CELL;
+        }
+        else
+        {
+            span = 2 * CELL;
+        }
+        return span;
+    }
 
     /**
      * Check if the cell has a floor to stand on: a slope or a solid top.

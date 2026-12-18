@@ -98,28 +98,29 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Name of the story. */
-    private static final Parameter<String> TITLE = SCHEMA.text("title")
-                                                         .description("Key of the name of the story in the strings.")
-                                                         .minLength(1)
-                                                         .required();
+    private static final Parameter<String> TITLE_MEMBER = SCHEMA.text("title")
+                                                                .description(
+                                                                    "Key of the name of the story in the strings.")
+                                                                .minLength(1)
+                                                                .required();
     /** Difficulties of the story. */
-    private static final Parameter<List<String>> DIFFICULTIES = SCHEMA.resourceKey("difficulties")
-                                                                      .description("Difficulty files, in order.")
-                                                                      .minLength(1)
-                                                                      .list()
-                                                                      .minCount(1)
-                                                                      .required();
+    private static final Parameter<List<String>> DIFFICULTIES_MEMBER = SCHEMA.resourceKey("difficulties")
+                                                                             .description("Difficulty files, in order.")
+                                                                             .minLength(1)
+                                                                             .list()
+                                                                             .minCount(1)
+                                                                             .required();
     /** First stage. */
-    private static final Parameter<String> START = SCHEMA.text("start")
-                                                         .description("Id of the first stage.")
-                                                         .minLength(1)
-                                                         .required();
+    private static final Parameter<String> START_MEMBER = SCHEMA.text("start")
+                                                                .description("Id of the first stage.")
+                                                                .minLength(1)
+                                                                .required();
     /** Stages of the story. */
-    private static final Parameter<List<Configuration>> STAGES = SCHEMA.object("stages", STAGE)
-                                                                       .description("Stages of the story.")
-                                                                       .list()
-                                                                       .minCount(1)
-                                                                       .required();
+    private static final Parameter<List<Configuration>> STAGES_MEMBER = SCHEMA.object("stages", STAGE)
+                                                                              .description("Stages of the story.")
+                                                                              .list()
+                                                                              .minCount(1)
+                                                                              .required();
 
     static
     {
@@ -174,14 +175,14 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
     public static StoryFile read(JsonValue root)
     {
         final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
-        final String title = TITLE.read(configuration);
+        final String title = TITLE_MEMBER.read(configuration);
         final List<ResourceKey> difficulties = new ArrayList<>();
-        for (final String difficulty : DIFFICULTIES.read(configuration))
+        for (final String difficulty : DIFFICULTIES_MEMBER.read(configuration))
         {
             difficulties.add(new ResourceKey(difficulty));
         }
-        final String start = START.read(configuration);
-        final List<Configuration> stageConfigurations = STAGES.read(configuration);
+        final String start = START_MEMBER.read(configuration);
+        final List<Configuration> stageConfigurations = STAGES_MEMBER.read(configuration);
         final Set<String> ids = new HashSet<>();
         for (final Configuration stage : stageConfigurations)
         {
@@ -193,7 +194,7 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
         }
         if (!ids.contains(start))
         {
-            throw configuration.createError(START.getName(), NO_STAGE + start);
+            throw configuration.createError(START_MEMBER.getName(), NO_STAGE + start);
         }
         final List<StoryStage> stages = new ArrayList<>();
         for (final Configuration stage : stageConfigurations)

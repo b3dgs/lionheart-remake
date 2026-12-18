@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -133,5 +134,47 @@ public record Placement(int record, int enemy, int x, int y, int x2, int y2, int
     public int first()
     {
         return params.length > 0 ? params[0] : 0;
+    }
+
+    @Override
+    public boolean equals(Object object)
+    {
+        return object instanceof Placement other && Arrays.deepEquals(components(), other.components());
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return Arrays.deepHashCode(components());
+    }
+
+    @Override
+    public String toString()
+    {
+        return "Placement[record=" + record + ", enemy=" + enemy + ", x=" + x + ", y=" + y + ", x2=" + x2 + ", y2="
+               + y2 + ", attached=" + attached + ", delay=" + delay + ", flags=" + flags + ", params="
+               + Arrays.toString(params) + "]";
+    }
+
+    /**
+     * Get the components, compared and hashed with the content of their arrays.
+     * 
+     * @return The components.
+     */
+    private Object[] components()
+    {
+        return new Object[]
+        {
+            Integer.valueOf(record),
+            Integer.valueOf(enemy),
+            Integer.valueOf(x),
+            Integer.valueOf(y),
+            Integer.valueOf(x2),
+            Integer.valueOf(y2),
+            Integer.valueOf(attached),
+            Integer.valueOf(delay),
+            Integer.valueOf(flags),
+            params
+        };
     }
 }
