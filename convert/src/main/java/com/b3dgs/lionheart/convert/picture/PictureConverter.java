@@ -59,9 +59,9 @@ public final class PictureConverter implements Converter
     @Override
     public void convert(Path original, Output output) throws IOException
     {
-        new HeroPictures().convert(original, output);
-        new PanelPictures().convert(original, output);
-        new Fonts().convert(original, output);
+        HeroPictures.convert(original, output);
+        PanelPictures.convert(original, output);
+        Fonts.convert(original, output);
         ActorPictures.convert(original, output);
     }
 }

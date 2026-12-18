@@ -127,7 +127,7 @@ final class DesktopTest
         final AtomicReference<Frame> window = new AtomicReference<>();
         for (int attempt = 0; attempt < 100 && game.isAlive() && window.get() == null; attempt++)
         {
-            Thread.sleep(100);
+            game.join(100);
             EventQueue.invokeAndWait(() ->
             {
                 for (final Frame frame : Frame.getFrames())

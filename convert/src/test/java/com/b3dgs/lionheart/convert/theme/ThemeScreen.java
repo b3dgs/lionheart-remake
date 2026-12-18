@@ -31,7 +31,6 @@ import javax.imageio.ImageIO;
 import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonReader;
-import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionheart.convert.level.Stage;
 
 /**
@@ -109,8 +108,6 @@ final class ThemeScreen
     private final int playfields;
     /** Lines of the map, from the top. */
     private int[][] rows;
-    /** Level width, in tiles. */
-    private int mapWidth;
     /** Level height, in tiles. */
     private int mapHeight;
 
@@ -190,7 +187,6 @@ final class ThemeScreen
      */
     private double[] loadLevel(JsonObject level)
     {
-        mapWidth = level.get("width").asInt();
         mapHeight = level.get("height").asInt();
         rows = new int[mapHeight][];
         final JsonArray ground = level.get("layers").asArray().get(0).asObject().get("rows").asArray();

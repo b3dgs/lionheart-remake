@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
 
@@ -127,7 +128,7 @@ final class EventsTest
     {
         final Events events = new Events();
         final List<EventKind> received = new ArrayList<>();
-        final EventListener listener = e -> received.add(e.getKind());
+        final Consumer<Event> listener = e -> received.add(e.getKind());
         events.addListener(listener);
         events.removeListener(listener);
 

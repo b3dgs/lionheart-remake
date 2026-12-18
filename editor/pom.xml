@@ -10,7 +10,8 @@
     <artifactId>lionheart-remake-editor</artifactId>
     <packaging>jar</packaging>
     <name>Lionheart Remake Editor</name>
-    <description>Editor launcher of the game data, packaged as lionheart-remake-editor.jar and never shipped</description>
+    <description>Editor launcher of the game data,
+        packaged as lionheart-remake-editor.jar and never shipped</description>
     <properties>
         <!-- A development tool: never deployed, packaged or depended on by a launcher. -->
         <maven.deploy.skip>true</maven.deploy.skip>
@@ -51,7 +52,7 @@
                             </filters>
                             <transformers>
                                 <transformer
-                                    implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                  implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <mainClass>com.b3dgs.lionheart.editor.Editor</mainClass>
                                 </transformer>
                             </transformers>

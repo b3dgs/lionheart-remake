@@ -16,9 +16,10 @@
  */
 package com.b3dgs.lionheart.sound;
 
+import java.util.function.Consumer;
+
 import com.b3dgs.lionheart.core.Event;
 import com.b3dgs.lionheart.core.EventKind;
-import com.b3dgs.lionheart.core.EventListener;
 
 /**
  * The service that plays the sound effects. The logic never plays a sound: a system posts a
@@ -27,7 +28,7 @@ import com.b3dgs.lionheart.core.EventListener;
  * over the audio of the engine, with the priorities of the original; {@link #SILENT} serves the tests and a game
  * without a sound device.
  */
-public interface SoundService extends EventListener
+public interface SoundService extends Consumer<Event>
 {
     /** A service that plays nothing. */
     SoundService SILENT = (effect, x, y) ->
@@ -50,7 +51,7 @@ public interface SoundService extends EventListener
      * @param event The event.
      */
     @Override
-    default void onEvent(Event event)
+    default void accept(Event event)
     {
         if (event.getKind() == EventKind.SOUND)
         {

@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.core;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import com.b3dgs.lionengine.ecs.World;
 
@@ -33,7 +34,7 @@ public final class Events
     private static final int INITIAL_CAPACITY = 64;
 
     /** The listeners, in the order they were added. */
-    private final List<EventListener> listeners = new ArrayList<>();
+    private final List<Consumer<Event>> listeners = new ArrayList<>();
     /** The entries, the first {@link #count} posted in this step. */
     private Event[] entries = new Event[INITIAL_CAPACITY];
     /** Number of events posted in this step. */
@@ -56,7 +57,7 @@ public final class Events
      * 
      * @param listener The listener.
      */
-    public void addListener(EventListener listener)
+    public void addListener(Consumer<Event> listener)
     {
         listeners.add(listener);
     }
@@ -66,9 +67,16 @@ public final class Events
      * 
      * @param listener The listener.
      */
-    public void removeListener(EventListener listener)
+    public void removeListener(Consumer<Event> listener)
     {
-        listeners.remove(listener);
+        for (int i = 0; i < listeners.size(); i++)
+        {
+            if (listeners.get(i).equals(listener))
+            {
+                listeners.remove(i);
+                return;
+            }
+        }
     }
 
     /**
@@ -129,7 +137,7 @@ public final class Events
             final Event event = entries[i];
             for (int j = 0; j < listeners.size(); j++)
             {
-                listeners.get(j).onEvent(event);
+                listeners.get(j).accept(event);
             }
         }
         count = 0;

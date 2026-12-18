@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.scene.Game;
@@ -76,7 +77,8 @@ final class ContentsTest
         })
         {
             final String changed = text.replace(change[0], change[1]);
-            assertThrows(DefinitionException.class, () -> Contents.read(new JsonReader().read(changed, "a.json")));
+            final JsonValue root = new JsonReader().read(changed, "a.json");
+            assertThrows(DefinitionException.class, () -> Contents.read(root));
         }
     }
 

@@ -53,9 +53,9 @@ public final class PanelPictures
     private static final int HEIGHT = 3;
 
     /**
-     * Create the converter of the panel.
+     * Create the helper, never used.
      */
-    public PanelPictures()
+    private PanelPictures()
     {
         super();
     }
@@ -67,7 +67,7 @@ public final class PanelPictures
      * @param output The output.
      * @throws IOException If a file cannot be read or written.
      */
-    public void convert(Path original, Output output) throws IOException
+    public static void convert(Path original, Output output) throws IOException
     {
         final List<String> names = new ArrayList<>();
         for (final String picture : PICTURES)

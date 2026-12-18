@@ -208,12 +208,12 @@ final class ActorTables
         {
             throw new IOException("Unknown stage: " + stage);
         }
-        final int count = 1 << Integer.parseInt(row[STAGE_DEPTH]);
         final String[] list = row[STAGE_COLORS].split(SPACE);
         if (list.length != LIST)
         {
             throw new IOException("Palette of " + stage + " has " + list.length + " colours");
         }
+        final int count = 1 << Integer.parseInt(row[STAGE_DEPTH]);
         final int[] palette = new int[count + 1];
         for (int i = 0; i < count; i++)
         {

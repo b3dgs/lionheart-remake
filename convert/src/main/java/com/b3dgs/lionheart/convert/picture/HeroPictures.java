@@ -75,9 +75,9 @@ public final class HeroPictures
     private static final String STROKES_JSON = "strokes.json";
 
     /**
-     * Create the converter of the hero.
+     * Create the helper, never used.
      */
-    public HeroPictures()
+    private HeroPictures()
     {
         super();
     }
@@ -119,7 +119,7 @@ public final class HeroPictures
      * @param output The output.
      * @throws IOException If a file cannot be read or written.
      */
-    public void convert(Path original, Output output) throws IOException
+    public static void convert(Path original, Output output) throws IOException
     {
         final Map<Integer, Frame> frames = HeroFrames.read(original);
         final Map<String, IndexedPicture> files = new HashMap<>();
