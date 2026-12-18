@@ -36,14 +36,16 @@ Model: Sonnet. Effort: medium. Depends on: G01.
 Files you may edit: `convert/` package of levels, `game/src/main/resources/worlds/*/levels/**` and `tilesets/**`, `docs/levels.md`.
 
 Files to read: `docs/architecture.md`; `docs/reference/formats/map.md`, `geg.md`, `stage.md`, `nmy.md` ; `docs/requirements.md` section 7; `docs/reference/specs/game-loop.md`, "Start position and
-checkpoints" and "Order of the stages"; headers of `collision-exceptions.tsv`, `entities.tsv`.
+checkpoints" and "Order of the stages"; headers of `collision-exceptions.tsv`, `entities.tsv`; the lionengine skill: area 130 and the tasks
+"Make slope tiles", "Make tiles solid on some sides only", "Mark cells", "Hang from a rope", "Mark the entries, checkpoints and exits".
 
 - All stages of `original/levels`, normal and hard, to the level format of the engine: tiles with their usual collision, marks over the cells of
   `collision-exceptions.tsv` for the 868 cells kept, border automatic, the 2,060 others replaced.
 - Objects with their parameters, starts, checkpoints, exits, limits of the cameras. Hard as differences of one level, except 1_1, 2_1, 2_2, 3_1, 3_2. Fix B5.
 - `docs/levels.md`: places where a floor or a slope appears or disappears after the replacement, for the owner to look at.
-- Until E1 and E2 are in the pinned engine: write the sides, steep floors, ropes and edges as properties of the tiles and the cells. The final step
-  to the form of the engine is done in G06.
+- Collision written at once in the form of the pinned engine, which has E1 and E2; no properties of its own: slopes, steep floors included, with
+  `Tileset.setSlope`; walls, floors and ceilings solid by side with `TileSides`; hurting cells, ropes and climbing edges with `TileMarks`; starts,
+  checkpoints and exits with `LevelEntry`, `LevelCheckpoint`, `LevelExit`. A shape the engine cannot hold: stop it and report it, as AGENTS.md says.
 
 Tests: sizes and counts of `stages.tsv` and `entities.tsv`. Every tile of every cell equal to the source. The converter run twice gives the same bytes.
 

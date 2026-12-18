@@ -7,7 +7,7 @@ Order: G06, G08, G09 in parallel. Then G07 and G10 in parallel. Then G11.
 
 Model: Opus. Effort: high (feel of the game). Depends on: G05, E3.
 
-Files you may edit: package and tests of the hero, `worlds/test/**`, converter of the collision (final step of G02).
+Files you may edit: package and tests of the hero, `worlds/test/**`. The collision of the levels is already in the engine form (G02).
 
 Files to read: `docs/architecture.md`; `specs/hero.md`: "Constants and tables", "Each frame", "Table of the transitions", "Events"; `specs/collisions.md`: "Each frame"; requirements P4 to P7, B11 to B13.
 
