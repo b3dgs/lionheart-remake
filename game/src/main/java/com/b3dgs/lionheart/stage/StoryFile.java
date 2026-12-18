@@ -181,15 +181,7 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
             difficulties.add(new ResourceKey(difficulty));
         }
         final List<Configuration> stageConfigurations = STAGES_MEMBER.read(configuration);
-        final Set<String> ids = new HashSet<>();
-        for (final Configuration stage : stageConfigurations)
-        {
-            final String id = ID.read(stage);
-            if (!ids.add(id))
-            {
-                throw stage.createError(ID.getName(), "Stage id used twice: " + id);
-            }
-        }
+        final Set<String> ids = readIds(stageConfigurations);
         final String start = START_MEMBER.read(configuration);
         if (!ids.contains(start))
         {
@@ -208,6 +200,27 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
         final StoryFile story = new StoryFile(TITLE_MEMBER.read(configuration), difficulties, start, stages);
         configuration.checkAllRead();
         return story;
+    }
+
+    /**
+     * Read the ids of the stages, all of them before any link is checked, since a link can lead to a later stage.
+     * 
+     * @param stages The objects of the stages.
+     * @return The ids of the stages.
+     * @throws com.b3dgs.lionengine.DefinitionException If an id is used twice.
+     */
+    private static Set<String> readIds(List<Configuration> stages)
+    {
+        final Set<String> ids = new HashSet<>();
+        for (final Configuration stage : stages)
+        {
+            final String id = ID.read(stage);
+            if (!ids.add(id))
+            {
+                throw stage.createError(ID.getName(), "Stage id used twice: " + id);
+            }
+        }
+        return ids;
     }
 
     /**
