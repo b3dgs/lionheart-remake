@@ -1,0 +1,137 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.theme;
+
+import com.b3dgs.lionengine.JsonArray;
+import com.b3dgs.lionengine.JsonObject;
+import com.b3dgs.lionengine.JsonValue;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
+
+/**
+ * The parts of a theme file read with their members (requirement T1), for the drawing of a stage.
+ * 
+ * <pre>
+ * "gradation": {"foreground": {"1": [{"line": 16, "color": "ccc"}]}, "background": {"9": [...]}}
+ * "tints": {"palette": ["015", "ccc", ...]}
+ * </pre>
+ * 
+ * @param sky The sky.
+ * @param foreground The list of the colours of the tiles by line of the map ({@code .FOR}), {@link ThemeList#NONE} if
+ *            none.
+ * @param background The list of the colours of the second playfield by line of the background ({@code .BCK}),
+ *            {@link ThemeList#NONE} if none.
+ * @param palette The {@value ThemeColor#REGISTERS} colour registers of the stage, {@code 0xRRGGBB}
+ *            ({@link ThemeColor#registers(int[])}).
+ * @param layers The layers of the background, {@code null} if none.
+ * @param ground The 2.5D ground, {@code null} if none.
+ * @param water The water or the lava, {@code null} if none.
+ * @param light The light source, {@code null} if none.
+ */
+public record ThemeParts(ThemeSky sky,
+                         ThemeList foreground,
+                         ThemeList background,
+                         int[] palette,
+                         ThemeLayers layers,
+                         ThemeGround ground,
+                         ThemeWater water,
+                         ThemeLight light)
+{
+    /** Member of the list of the tiles. */
+    private static final String FOREGROUND = "foreground";
+    /** Member of the list of the second playfield. */
+    private static final String BACKGROUND = "background";
+
+    /**
+     * Load the parts of a theme file.
+     * 
+     * @param resources The resources of the game.
+     * @param key The key of the theme file.
+     * @return The parts.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If the file cannot be read.
+     * @throws com.b3dgs.lionengine.DefinitionException If the file is refused.
+     */
+    public static ThemeParts load(Resources resources, ResourceKey key)
+    {
+        return of(ThemeFile.load(resources, key));
+    }
+
+    /**
+     * Read the parts of a theme.
+     * 
+     * @param theme The theme file.
+     * @return The parts.
+     * @throws com.b3dgs.lionengine.DefinitionException If a part is refused.
+     */
+    public static ThemeParts of(ThemeFile theme)
+    {
+        ThemeList foreground = ThemeList.NONE;
+        ThemeList background = ThemeList.NONE;
+        if (theme.gradation() != null)
+        {
+            final JsonObject gradation = ThemeJson.object(theme.gradation());
+            foreground = ThemeList.read(gradation.has(FOREGROUND) ? gradation.get(FOREGROUND) : null);
+            background = ThemeList.read(gradation.has(BACKGROUND) ? gradation.get(BACKGROUND) : null);
+        }
+        return new ThemeParts(ThemeSky.read(theme.sky()),
+                              foreground,
+                              background,
+                              palette(theme.tints()),
+                              theme.layers() == null ? null : ThemeLayers.read(theme.layers()),
+                              theme.ground() == null ? null : ThemeGround.read(theme.ground()),
+                              theme.water() == null ? null : ThemeWater.read(theme.water()),
+                              theme.light() == null ? null : ThemeLight.read(theme.light()));
+    }
+
+    /**
+     * Read the colour registers of the tints.
+     * 
+     * @param tints The part of the theme, {@code null} for none: every register black.
+     * @return The registers.
+     * @throws com.b3dgs.lionengine.DefinitionException If the part is refused.
+     */
+    public static int[] palette(JsonValue tints)
+    {
+        if (tints == null)
+        {
+            return new int[ThemeColor.REGISTERS];
+        }
+        final JsonArray array = ThemeJson.array(ThemeJson.object(tints), "palette");
+        if (array.size() > ThemeColor.COLORS)
+        {
+            throw ThemeJson.refuse(array, "At most " + ThemeColor.COLORS + " colours are expected");
+        }
+        final int[] colors = new int[array.size()];
+        for (int i = 0; i < colors.length; i++)
+        {
+            colors[i] = ThemeJson.color(array.get(i));
+        }
+        return ThemeColor.registers(colors);
+    }
+
+    /**
+     * Tell if the stage has two playfields: the layers of the background behind the tiles
+     * (docs/reference/formats/copper.md, "Screen"). The first column then shows the map 24 pixels right of the camera,
+     * 20 with one playfield.
+     * 
+     * @return {@code true} if the theme has layers.
+     */
+    public boolean hasTwoPlayfields()
+    {
+        return layers != null;
+    }
+}

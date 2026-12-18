@@ -1,0 +1,53 @@
+{
+  "format": "lionheart.theme",
+  "version": 1,
+  "comment": "A theme with every part, for the tests of the view: not a stage of the game.",
+  "sky": {
+    "lines": 208,
+    "divisor": 2,
+    "interlace": true,
+    "stops": [
+      {"line": 0, "first": "100"},
+      {"line": 120, "first": "200", "second": "300", "mean": "250000"}
+    ]
+  },
+  "gradation": {
+    "foreground": {
+      "1": [{"line": 0, "color": "ccc"}, {"line": 434, "color": "8a4"}],
+      "2": [{"line": 420, "color": "672"}]
+    },
+    "background": {
+      "9": [{"line": 100, "color": "111"}, {"line": 148, "color": "222"}]
+    }
+  },
+  "tints": {
+    "palette": ["000", "fff", "888", "444", "f00", "0f0", "00f", "ff0", "0ff", "888", "777", "666", "555", "444",
+                "333", "222"]
+  },
+  "layers": {
+    "horizon": {"kind": "map", "divisor": 4, "offset": -14, "max": 128},
+    "camera": {"counter": 0},
+    "list": [
+      {"name": "far", "color": "345", "order": 0, "playfield": 2, "planes": 3,
+       "place": {"anchor": "top", "offset": 20, "lines": 10}},
+      {"name": "clouds", "image": "clouds.png", "order": 1, "playfield": 2, "planes": 2,
+       "place": {"anchor": "horizon", "offset": 0, "stack": "up"},
+       "bands": [{"lines": 5, "row": 0, "speed": 21845, "counter": 30, "wrap": 160, "origin": 8},
+                 {"lines": 5, "row": 5, "speed": 65536, "counter": 0, "wrap": 160}],
+       "colors": ["a00", "0a0", "00a"], "written": 0}
+    ]
+  },
+  "ground": {
+    "image": "ground.png",
+    "colors": ["123", "456"],
+    "written": 0,
+    "place": {"anchor": "horizon", "offset": 6, "lines": 20},
+    "scroll": {"terms": [{"num": 1, "den": 2}], "wrap": 128, "origin": 7},
+    "divisor": 256,
+    "periods": [160, 170, 180]
+  },
+  "water": {"line": -48, "shift": 3, "climb": 50, "color": "014", "fade": "7501",
+            "surface": ["164", "043", "021"], "steps": 8, "wobble": true, "cover": true, "margin": 20},
+  "light": {"image": "panel/moon.png", "x": 200, "line": 18,
+            "colors": [{"source": "888", "offset": 39}, {"source": "bbb", "offset": 32}, {"source": "eee", "offset": 22}]}
+}

@@ -48,5 +48,10 @@
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-resources-memory</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-render-awt</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 </project>
