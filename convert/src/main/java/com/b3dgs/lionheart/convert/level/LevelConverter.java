@@ -34,6 +34,7 @@ import javax.imageio.ImageIO;
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.Converter;
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.convert.theme.Loading;
 
 /**
  * The converter {@value #NAME}: the stages of {@code original/levels}, normal and hard, to the level format of the
@@ -267,9 +268,19 @@ public final class LevelConverter implements Converter
         }
         writer.endObject();
         writer.endArray();
-        if (stage.ride())
+        final String loading = Loading.picture(stage);
+        if (stage.ride() || loading != null)
         {
-            writer.name("rules").beginObject().name("ride").value(true).endObject();
+            writer.name("rules").beginObject();
+            if (stage.ride())
+            {
+                writer.name("ride").value(true);
+            }
+            if (loading != null)
+            {
+                writer.name("loading").value(loading);
+            }
+            writer.endObject();
         }
         writer.endObject();
         return writer.toBytes();

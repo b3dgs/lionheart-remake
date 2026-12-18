@@ -716,5 +716,259 @@
       "753",
       "641"
     ]
+  },
+  "layers": {
+    "horizon": {
+      "kind": "ride",
+      "height": 224,
+      "numerator": 100,
+      "denominator": 120,
+      "offset": -112,
+      "max": 128
+    },
+    "camera": {
+      "counter": 3
+    },
+    "list": [
+      {
+        "name": "treetops-1",
+        "image": "5-1-treetops1.png",
+        "order": 0,
+        "playfield": 2,
+        "planes": 2,
+        "place": {
+          "anchor": "ride-u",
+          "offset": -92,
+          "lines": 8
+        },
+        "scroll": {
+          "terms": [
+            {
+              "num": 16,
+              "den": 100
+            }
+          ],
+          "wrap": 64,
+          "origin": 0
+        }
+      },
+      {
+        "name": "treetops-2",
+        "image": "5-1-treetops2.png",
+        "order": 1,
+        "playfield": 2,
+        "planes": 2,
+        "place": {
+          "anchor": "ride-u",
+          "offset": -84,
+          "lines": 12
+        },
+        "scroll": {
+          "terms": [
+            {
+              "num": 20,
+              "den": 100
+            }
+          ],
+          "wrap": 64,
+          "origin": 0
+        }
+      },
+      {
+        "name": "treetops-3",
+        "image": "5-1-treetops3.png",
+        "order": 2,
+        "playfield": 2,
+        "planes": 2,
+        "place": {
+          "anchor": "ride-u",
+          "offset": -72,
+          "lines": 16
+        },
+        "scroll": {
+          "terms": [
+            {
+              "num": 25,
+              "den": 100
+            }
+          ],
+          "wrap": 64,
+          "origin": 0
+        }
+      },
+      {
+        "name": "treetops-4",
+        "image": "5-1-treetops4.png",
+        "order": 3,
+        "playfield": 2,
+        "planes": 2,
+        "place": {
+          "anchor": "ride-u",
+          "offset": -56,
+          "lines": 24
+        },
+        "scroll": {
+          "terms": [
+            {
+              "num": 33,
+              "den": 100
+            }
+          ],
+          "wrap": 64,
+          "origin": 0
+        }
+      },
+      {
+        "name": "treetops-5",
+        "image": "5-1-treetops5.png",
+        "order": 4,
+        "playfield": 2,
+        "planes": 2,
+        "place": {
+          "anchor": "ride-u",
+          "offset": -32,
+          "lines": 32
+        },
+        "scroll": {
+          "terms": [
+            {
+              "num": 50,
+              "den": 100
+            }
+          ],
+          "wrap": 64,
+          "origin": 0
+        }
+      },
+      {
+        "name": "band",
+        "color": "233",
+        "order": 5,
+        "playfield": 2,
+        "planes": 2,
+        "place": {
+          "anchor": "ride-u",
+          "offset": 0,
+          "lines": 64
+        }
+      },
+      {
+        "name": "wood",
+        "image": "5-1-wood.png",
+        "order": 6,
+        "playfield": 2,
+        "planes": 3,
+        "place": {
+          "anchor": "ride-u",
+          "offset": 64
+        },
+        "scroll": {
+          "terms": [
+            {
+              "num": 1,
+              "den": 2
+            }
+          ],
+          "wrap": 256,
+          "origin": 0
+        }
+      },
+      {
+        "name": "mount-upper",
+        "image": "5-1-mount-upper.png",
+        "order": 7,
+        "playfield": 0,
+        "planes": 4,
+        "place": {
+          "anchor": "ride-h",
+          "offset": -88
+        },
+        "frames": 14,
+        "scroll": {
+          "terms": [
+            {
+              "num": 1,
+              "den": 8
+            }
+          ],
+          "wrap": 14,
+          "origin": 0
+        },
+        "follow": 13
+      },
+      {
+        "name": "mount-lower",
+        "image": "5-1-mount-lower.png",
+        "order": 8,
+        "playfield": 0,
+        "planes": 4,
+        "place": {
+          "anchor": "ride-h",
+          "offset": -64
+        },
+        "frames": 14,
+        "scroll": {
+          "terms": [
+            {
+              "num": 1,
+              "den": 8
+            }
+          ],
+          "wrap": 14,
+          "origin": 0
+        },
+        "follow": -17
+      },
+      {
+        "name": "ground",
+        "image": "5-1-ground.png",
+        "order": 9,
+        "playfield": 1,
+        "planes": 3,
+        "place": {
+          "anchor": "ride-h",
+          "offset": -64
+        },
+        "scroll": {
+          "terms": [
+            {
+              "num": 1,
+              "den": 1
+            },
+            {
+              "num": 1,
+              "den": 6
+            }
+          ],
+          "wrap": 256,
+          "origin": 0
+        }
+      },
+      {
+        "name": "foreground",
+        "image": "5-1-foreground.png",
+        "order": 10,
+        "playfield": 2,
+        "planes": 3,
+        "place": {
+          "anchor": "ride-foreground",
+          "offset": 0
+        },
+        "scroll": {
+          "terms": [
+            {
+              "num": 1,
+              "den": 1
+            },
+            {
+              "num": 1,
+              "den": 3
+            }
+          ],
+          "wrap": 256,
+          "origin": 0
+        }
+      }
+    ]
   }
 }

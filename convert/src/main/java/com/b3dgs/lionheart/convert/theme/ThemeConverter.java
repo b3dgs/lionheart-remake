@@ -43,8 +43,14 @@ import com.b3dgs.lionheart.convert.level.Stage;
  * palette;</li>
  * <li>{@code gradation}: {@code foreground} and {@code background}, each by colour register the changes {@code [line,
  * colour]} where the colour differs from the previous one (the line of the entry is its index minus 16);</li>
- * <li>{@code tints.palette}: the 32 colours of the palette of the stage.</li>
+ * <li>{@code tints.palette}: the 32 colours of the palette of the stage;</li>
+ * <li>{@code layers} and {@code ground}: the parallax layers, if the stage has some ({@link Layers}).</li>
  * </ul>
+ * 
+ * <p>
+ * The folder of a theme also holds the pictures of its layers and the picture shown while its world loads
+ * ({@link Loading}), copied from {@code original/}, and the provenance of all its files.
+ * </p>
  */
 public final class ThemeConverter implements Converter
 {
@@ -54,6 +60,10 @@ public final class ThemeConverter implements Converter
     public static final int VIEW_LINES = 240;
     /** Number of entries before the first line in a list of colours. */
     private static final int LIST_OFFSET = 16;
+    /** Folder of the themes in a world. */
+    private static final String THEME = "/theme";
+    /** Separator of a path. */
+    private static final String SLASH = "/";
     /** Name of the tool. */
     private static final String TOOL = "lionheart-remake-convert";
     /** Name of the member of the format. */
@@ -123,10 +133,26 @@ public final class ThemeConverter implements Converter
         final Map<String, List<String>> folders = new TreeMap<>();
         for (final Stage stage : Stage.ALL)
         {
-            final String folder = stage.getWorldFolder() + "/theme";
+            final String folder = stage.getWorldFolder() + THEME;
             final String name = stage.getName() + ".json";
-            output.write(folder + "/" + name, theme(stage, sky, lists, palettes.get(stage.id())));
+            output.write(folder + SLASH + name, theme(stage, original, sky, lists, palettes.get(stage.id())));
             folders.computeIfAbsent(folder, f -> new ArrayList<>()).add(name);
+        }
+        for (final Stage stage : Stage.ALL)
+        {
+            final String folder = stage.getWorldFolder() + THEME;
+            for (final String source : Layers.sources(stage))
+            {
+                final String name = Layers.name(source);
+                output.write(folder + SLASH + name, Files.readAllBytes(original.resolve("backgrounds/" + source)));
+                folders.get(folder).add(name);
+            }
+            if (Loading.picture(stage) != null)
+            {
+                output.write(folder + SLASH + Loading.FILE,
+                             Files.readAllBytes(original.resolve("pictures/" + Loading.source(stage.world()))));
+                folders.get(folder).add(Loading.FILE);
+            }
         }
         for (final Map.Entry<String, List<String>> folder : folders.entrySet())
         {
@@ -138,12 +164,15 @@ public final class ThemeConverter implements Converter
      * Write the theme of a stage.
      * 
      * @param stage The stage.
+     * @param original The folder of the original.
      * @param sky The rows of the skies.
      * @param lists The rows of the lists.
      * @param palette The palette of the stage.
      * @return The bytes.
+     * @throws IOException If a table cannot be read.
      */
-    private static byte[] theme(Stage stage, List<String[]> sky, List<String[]> lists, String[] palette)
+    private static byte[] theme(Stage stage, Path original, List<String[]> sky, List<String[]> lists, String[] palette)
+            throws IOException
     {
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
@@ -159,6 +188,10 @@ public final class ThemeConverter implements Converter
         }
         writer.endArray();
         writer.endObject();
+        if (Layers.has(stage))
+        {
+            Layers.write(writer, stage, original);
+        }
         writer.endObject();
         return writer.toBytes();
     }

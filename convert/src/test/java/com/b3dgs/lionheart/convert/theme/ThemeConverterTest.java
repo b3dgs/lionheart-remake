@@ -16,8 +16,10 @@
  */
 package com.b3dgs.lionheart.convert.theme;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -76,5 +78,51 @@ final class ThemeConverterTest
         assertTrue(theme.contains("\"repeat-last\""));
         final String plain = Files.readString(folder.resolve("worlds/world-2/theme/2-1.json"), StandardCharsets.UTF_8);
         assertFalse(plain.contains("\"gradation\""));
+    }
+
+    /**
+     * Test the pictures of the loading, the layers of the themes and the same bytes for two runs.
+     * 
+     * @param folder The output folder.
+     * @throws IOException If a file cannot be read or written.
+     */
+    @Test
+    void testLoadingAndLayers(@TempDir Path folder) throws IOException
+    {
+        new ThemeConverter().convert(ORIGINAL, new Output(folder));
+
+        for (final int world : new int[]{1, 3, 4, 5, 6, 7})
+        {
+            assertArrayEquals(Files.readAllBytes(ORIGINAL.resolve("pictures/" + world + "_x.png")),
+                              Files.readAllBytes(folder.resolve("worlds/world-" + world + "/theme/loading.png")),
+                              String.valueOf(world));
+        }
+        assertFalse(Files.exists(folder.resolve("worlds/world-2/theme/loading.png")));
+        assertEquals("worlds/world-4/theme/loading.png", Loading.picture(stage("4_1")));
+        assertNull(Loading.picture(stage("1_2")));
+        final String first = Files.readString(folder.resolve("worlds/world-1/theme/1-1.json"), StandardCharsets.UTF_8);
+        assertTrue(first.contains("\"name\": \"clouds\""));
+        assertTrue(first.contains("\"name\": \"mountains\""));
+        assertTrue(first.contains("\"ground\""));
+        assertTrue(Files.isRegularFile(folder.resolve("worlds/world-1/theme/1-1-clouds.png")));
+        assertTrue(Files.isRegularFile(folder.resolve("worlds/world-4/theme/4-1-mountains-far.png")));
+        assertTrue(Files.isRegularFile(folder.resolve("worlds/world-5/theme/5-1-treetops5.png")));
+        final String none = Files.readString(folder.resolve("worlds/world-3/theme/3-1.json"), StandardCharsets.UTF_8);
+        assertFalse(none.contains("\"layers\""));
+        final Path again = folder.resolveSibling("again");
+        new ThemeConverter().convert(ORIGINAL, new Output(again));
+        assertArrayEquals(Files.readAllBytes(folder.resolve("worlds/world-1/theme/1-1.json")),
+                          Files.readAllBytes(again.resolve("worlds/world-1/theme/1-1.json")));
+    }
+
+    /**
+     * Get a stage.
+     * 
+     * @param id The identifier.
+     * @return The stage.
+     */
+    private static Stage stage(String id)
+    {
+        return Stage.ALL.stream().filter(stage -> stage.id().equals(id)).findFirst().orElseThrow();
     }
 }

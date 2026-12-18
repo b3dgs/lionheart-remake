@@ -1906,5 +1906,216 @@
       "753",
       "641"
     ]
+  },
+  "layers": {
+    "horizon": {
+      "kind": "map",
+      "divisor": 8,
+      "offset": 19,
+      "max": 128
+    },
+    "list": [
+      {
+        "name": "clouds",
+        "image": "1-3-clouds.png",
+        "order": 0,
+        "playfield": 2,
+        "planes": 2,
+        "place": {
+          "anchor": "horizon",
+          "offset": 0,
+          "stack": "up"
+        },
+        "bands": [
+          {
+            "lines": 13,
+            "row": 115,
+            "speed": 21845,
+            "counter": 30,
+            "wrap": 160,
+            "origin": 8
+          },
+          {
+            "lines": 13,
+            "row": 102,
+            "speed": 32768,
+            "counter": 45,
+            "wrap": 160,
+            "origin": 8
+          },
+          {
+            "lines": 19,
+            "row": 83,
+            "speed": 43690,
+            "counter": 142,
+            "wrap": 160,
+            "origin": 8
+          },
+          {
+            "lines": 21,
+            "row": 62,
+            "speed": 65536,
+            "counter": 73,
+            "wrap": 160,
+            "origin": 8
+          },
+          {
+            "lines": 29,
+            "row": 33,
+            "speed": 87381,
+            "counter": 12,
+            "wrap": 160,
+            "origin": 8
+          },
+          {
+            "lines": 33,
+            "row": 0,
+            "speed": 98304,
+            "counter": 111,
+            "wrap": 160,
+            "origin": 8
+          }
+        ]
+      },
+      {
+        "name": "mountains",
+        "image": "1-3-mountains.png",
+        "order": 1,
+        "playfield": 2,
+        "planes": 3,
+        "place": {
+          "anchor": "horizon",
+          "offset": 0,
+          "lines": 64
+        },
+        "scroll": {
+          "terms": [
+            {
+              "num": 1,
+              "den": 4
+            }
+          ],
+          "wrap": 160,
+          "origin": 8
+        }
+      }
+    ]
+  },
+  "ground": {
+    "image": "1-3-marsh.png",
+    "place": {
+      "anchor": "horizon",
+      "offset": 64,
+      "lines": 96
+    },
+    "scroll": {
+      "terms": [
+        {
+          "num": 1,
+          "den": 2
+        }
+      ],
+      "wrap": 128,
+      "origin": 7
+    },
+    "divisor": 256,
+    "periods": [
+      161,
+      165,
+      169,
+      173,
+      177,
+      181,
+      185,
+      189,
+      193,
+      197,
+      201,
+      205,
+      209,
+      213,
+      217,
+      221,
+      225,
+      229,
+      233,
+      237,
+      241,
+      245,
+      249,
+      253,
+      257,
+      261,
+      265,
+      269,
+      273,
+      277,
+      281,
+      285,
+      289,
+      293,
+      297,
+      301,
+      305,
+      309,
+      313,
+      317,
+      321,
+      325,
+      329,
+      333,
+      337,
+      341,
+      345,
+      349,
+      353,
+      357,
+      361,
+      365,
+      369,
+      373,
+      377,
+      381,
+      385,
+      389,
+      393,
+      397,
+      401,
+      405,
+      409,
+      413,
+      417,
+      421,
+      425,
+      429,
+      433,
+      437,
+      441,
+      445,
+      449,
+      453,
+      457,
+      461,
+      465,
+      469,
+      473,
+      477,
+      481,
+      485,
+      489,
+      493,
+      497,
+      501,
+      505,
+      509,
+      513,
+      517,
+      521,
+      525,
+      529,
+      533,
+      537,
+      541
+    ]
   }
 }

@@ -10,5 +10,8 @@
     {
       "levels": "hard"
     }
-  ]
+  ],
+  "rules": {
+    "loading": "worlds/world-6/theme/loading.png"
+  }
 }

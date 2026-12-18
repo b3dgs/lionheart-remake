@@ -11,5 +11,8 @@
       "levels": "hard",
       "level": "worlds/world-1/levels/1-1/hard/level.json"
     }
-  ]
+  ],
+  "rules": {
+    "loading": "worlds/world-1/theme/loading.png"
+  }
 }

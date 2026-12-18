@@ -11,5 +11,8 @@
       "levels": "hard",
       "differences": "worlds/world-4/levels/4-1/hard.json"
     }
-  ]
+  ],
+  "rules": {
+    "loading": "worlds/world-4/theme/loading.png"
+  }
 }

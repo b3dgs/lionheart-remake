@@ -48,5 +48,33 @@
       "753",
       "641"
     ]
+  },
+  "layers": {
+    "camera": {
+      "counter": 3
+    },
+    "list": [
+      {
+        "name": "strip",
+        "image": "5-1-fakeground.png",
+        "order": 0,
+        "playfield": 1,
+        "planes": 3,
+        "place": {
+          "anchor": "ride-h",
+          "offset": -80
+        },
+        "scroll": {
+          "terms": [
+            {
+              "num": 1,
+              "den": 1
+            }
+          ],
+          "wrap": 16,
+          "origin": 0
+        }
+      }
+    ]
   }
 }

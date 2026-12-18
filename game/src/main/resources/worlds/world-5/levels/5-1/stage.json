@@ -12,6 +12,7 @@
     }
   ],
   "rules": {
-    "ride": true
+    "ride": true,
+    "loading": "worlds/world-5/theme/loading.png"
   }
 }
