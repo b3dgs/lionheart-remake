@@ -28,8 +28,8 @@ import com.b3dgs.lionheart.convert.level.Stage;
  * {@code docs/reference/formats/copper.md}, "Water", and {@code docs/reference/specs/camera-display.md}, "Water" and
  * "What the hero feels". A boss set (script 0) has no row of the script: it is not a stage but a switch inside the
  * stage it comes from ({@code docs/reference/specs/bosses.md}, "Switch to a boss stage" and "Metal dragon and airship",
- * {@code game-loop.md}, "Order of the stages" and "Boss sets"), so it keeps the flags of that stage with the
- * changes of its switch ({@link #BOSS_SETS}).
+ * {@code game-loop.md}, "Order of the stages" and "Boss sets"), so it keeps the flags of that stage, its water
+ * included by decision of the owner ({@link #BOSS_SETS}).
  */
 final class Water
 {
@@ -48,17 +48,14 @@ final class Water
                                                       "7_2",
                                                       "8_1");
     /**
-     * The boss sets, with the stage they come from and the changes of their switch (bosses.md, "Switch to a boss
-     * stage", steps 2 and 3, and "Metal dragon and airship"; game-loop.md, "Order of the stages" and "Boss sets"):
-     * 1_e from 1_3, whose switch turns the water effect off (the second background and the moon are kept); 5_e from
-     * 5_1, the airship, whose switch loads nothing; 6_e from 6_1.
+     * The boss sets, with the stage they come from (bosses.md, "Switch to a boss stage", steps 2 and 3, and "Metal
+     * dragon and airship"; game-loop.md, "Order of the stages" and "Boss sets"): 1_e from 1_3, 5_e from 5_1 (the
+     * airship, whose switch loads nothing), 6_e from 6_1. The switch to 1_e keeps the second background and the moon;
+     * it turns the water effect off in the original (bosses.md, step 3), but the owner keeps the water of 1_3 there
+     * (decision of 2026-12-18, docs/game.md, "Water and lava of the boss parts"): a performance constraint of the
+     * Amiga, not a graphic choice. So each boss set has the water of the stage it comes from.
      */
-    private static final Map<String, BossSet> BOSS_SETS = Map.of("1_e",
-                                                                 new BossSet("1_3", true),
-                                                                 "5_e",
-                                                                 new BossSet("5_1", false),
-                                                                 "6_e",
-                                                                 new BossSet("6_1", false));
+    private static final Map<String, String> BOSS_SETS = Map.of("1_e", "1_3", "5_e", "5_1", "6_e", "6_1");
     /** World of the lava. */
     private static final int LAVA_WORLD = 4;
     /** World of the deep water. */
@@ -92,10 +89,9 @@ final class Water
      * @param stage The stage.
      * @return The identifier of the stage of the flags.
      */
-    private static String flags(Stage stage)
+    static String flags(Stage stage)
     {
-        final BossSet set = BOSS_SETS.get(stage.id());
-        return set == null ? stage.id() : set.parent();
+        return BOSS_SETS.getOrDefault(stage.id(), stage.id());
     }
 
     /**
@@ -113,13 +109,11 @@ final class Water
      * Check if the stage has water or lava.
      *
      * @param stage The stage.
-     * @return {@code true} if it has the flag {@code WATER}, or the stage it comes from for a boss set whose switch
-     *         keeps the water.
+     * @return {@code true} if it has the flag {@code WATER}, or the stage it comes from for a boss set.
      */
     static boolean has(Stage stage)
     {
-        final BossSet set = BOSS_SETS.get(stage.id());
-        return WATER.contains(flags(stage)) && (set == null || !set.waterOff());
+        return WATER.contains(flags(stage));
     }
 
     /**
@@ -188,16 +182,5 @@ final class Water
     private Water()
     {
         throw new UnsupportedOperationException();
-    }
-
-    /**
-     * A boss set: a switch inside the stage it comes from.
-     * 
-     * @param parent The stage it comes from, whose flags it keeps.
-     * @param waterOff {@code true} if its switch turns the water effect off.
-     */
-    private record BossSet(String parent, boolean waterOff)
-    {
-        // Data only.
     }
 }

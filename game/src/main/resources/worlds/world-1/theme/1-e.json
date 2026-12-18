@@ -50,5 +50,40 @@
       "753",
       "641"
     ]
+  },
+  "water": {
+    "line": -48,
+    "shift": 3,
+    "climb": 0,
+    "color": "014",
+    "fade": "7501",
+    "surface": [
+      "164",
+      "043",
+      "021"
+    ],
+    "steps": 4,
+    "wobble": true,
+    "cover": false,
+    "margin": 64
+  },
+  "light": {
+    "image": "panel/moon.png",
+    "x": 168,
+    "line": 18,
+    "colors": [
+      {
+        "source": "888",
+        "offset": 39
+      },
+      {
+        "source": "bbb",
+        "offset": 32
+      },
+      {
+        "source": "eee",
+        "offset": 22
+      }
+    ]
   }
 }

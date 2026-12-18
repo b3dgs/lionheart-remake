@@ -1810,5 +1810,24 @@
     "wobble": true,
     "cover": false,
     "margin": 64
+  },
+  "light": {
+    "image": "panel/moon.png",
+    "x": 168,
+    "line": 18,
+    "colors": [
+      {
+        "source": "888",
+        "offset": 39
+      },
+      {
+        "source": "bbb",
+        "offset": 32
+      },
+      {
+        "source": "eee",
+        "offset": 22
+      }
+    ]
   }
 }
