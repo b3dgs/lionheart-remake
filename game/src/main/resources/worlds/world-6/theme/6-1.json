@@ -1,0 +1,1104 @@
+{
+  "format": "lionheart.theme",
+  "version": 1,
+  "sky": {
+    "lines": 208,
+    "extend": "repeat-last",
+    "stops": [
+      {
+        "line": 0,
+        "first": "020",
+        "second": "020",
+        "mean": "002200"
+      },
+      {
+        "line": 11,
+        "first": "020",
+        "second": "021",
+        "mean": "002209"
+      },
+      {
+        "line": 21,
+        "first": "021",
+        "second": "021",
+        "mean": "002211"
+      },
+      {
+        "line": 31,
+        "first": "021",
+        "second": "022",
+        "mean": "00221a"
+      },
+      {
+        "line": 41,
+        "first": "022",
+        "second": "022",
+        "mean": "002222"
+      },
+      {
+        "line": 51,
+        "first": "022",
+        "second": "023",
+        "mean": "00222b"
+      },
+      {
+        "line": 61,
+        "first": "023",
+        "second": "023",
+        "mean": "002233"
+      },
+      {
+        "line": 71,
+        "first": "023",
+        "second": "024",
+        "mean": "00223c"
+      },
+      {
+        "line": 80,
+        "first": "024",
+        "second": "024",
+        "mean": "002244"
+      },
+      {
+        "line": 87,
+        "first": "024",
+        "second": "025",
+        "mean": "00224d"
+      },
+      {
+        "line": 93,
+        "first": "025",
+        "second": "025",
+        "mean": "002255"
+      },
+      {
+        "line": 100,
+        "first": "025",
+        "second": "026",
+        "mean": "00225e"
+      },
+      {
+        "line": 106,
+        "first": "026",
+        "second": "026",
+        "mean": "002266"
+      },
+      {
+        "line": 112,
+        "first": "026",
+        "second": "027",
+        "mean": "00226f"
+      },
+      {
+        "line": 119,
+        "first": "027",
+        "second": "027",
+        "mean": "002277"
+      },
+      {
+        "line": 125,
+        "first": "027",
+        "second": "028",
+        "mean": "002280"
+      },
+      {
+        "line": 132,
+        "first": "028",
+        "second": "028",
+        "mean": "002288"
+      },
+      {
+        "line": 138,
+        "first": "028",
+        "second": "029",
+        "mean": "002291"
+      },
+      {
+        "line": 144,
+        "first": "029",
+        "second": "029",
+        "mean": "002299"
+      },
+      {
+        "line": 149,
+        "first": "029",
+        "second": "129",
+        "mean": "092299"
+      },
+      {
+        "line": 154,
+        "first": "129",
+        "second": "129",
+        "mean": "112299"
+      },
+      {
+        "line": 158,
+        "first": "129",
+        "second": "229",
+        "mean": "1a2299"
+      },
+      {
+        "line": 163,
+        "first": "229",
+        "second": "229",
+        "mean": "222299"
+      },
+      {
+        "line": 167,
+        "first": "229",
+        "second": "329",
+        "mean": "2b2299"
+      },
+      {
+        "line": 172,
+        "first": "329",
+        "second": "329",
+        "mean": "332299"
+      },
+      {
+        "line": 176,
+        "first": "329",
+        "second": "439",
+        "mean": "3c2b99"
+      },
+      {
+        "line": 181,
+        "first": "429",
+        "second": "439",
+        "mean": "442b99"
+      },
+      {
+        "line": 186,
+        "first": "429",
+        "second": "539",
+        "mean": "4d2b99"
+      },
+      {
+        "line": 190,
+        "first": "529",
+        "second": "539",
+        "mean": "552b99"
+      },
+      {
+        "line": 195,
+        "first": "529",
+        "second": "639",
+        "mean": "5e2b99"
+      },
+      {
+        "line": 199,
+        "first": "629",
+        "second": "639",
+        "mean": "662b99"
+      },
+      {
+        "line": 204,
+        "first": "629",
+        "second": "739",
+        "mean": "6f2b99"
+      },
+      {
+        "line": 208,
+        "first": "729",
+        "second": "739",
+        "mean": "772b99"
+      },
+      {
+        "line": 212,
+        "first": "729",
+        "second": "839",
+        "mean": "802b99"
+      },
+      {
+        "line": 215,
+        "first": "829",
+        "second": "839",
+        "mean": "882b99"
+      },
+      {
+        "line": 218,
+        "first": "829",
+        "second": "939",
+        "mean": "912b99"
+      },
+      {
+        "line": 221,
+        "first": "929",
+        "second": "939",
+        "mean": "992b99"
+      },
+      {
+        "line": 224,
+        "first": "929",
+        "second": "a39",
+        "mean": "a22b99"
+      },
+      {
+        "line": 228,
+        "first": "a29",
+        "second": "a39",
+        "mean": "aa2b99"
+      },
+      {
+        "line": 231,
+        "first": "a29",
+        "second": "b39",
+        "mean": "b32b99"
+      },
+      {
+        "line": 233,
+        "first": "a29",
+        "second": "b3a",
+        "mean": "b32ba2"
+      },
+      {
+        "line": 234,
+        "first": "b29",
+        "second": "b3a",
+        "mean": "bb2ba2"
+      },
+      {
+        "line": 237,
+        "first": "b29",
+        "second": "c3a",
+        "mean": "c42ba2"
+      },
+      {
+        "line": 240,
+        "first": "c29",
+        "second": "c3a",
+        "mean": "cc2ba2"
+      },
+      {
+        "line": 244,
+        "first": "c29",
+        "second": "d3a",
+        "mean": "d52ba2"
+      },
+      {
+        "line": 247,
+        "first": "d29",
+        "second": "d3a",
+        "mean": "dd2ba2"
+      },
+      {
+        "line": 250,
+        "first": "d29",
+        "second": "e3a",
+        "mean": "e62ba2"
+      },
+      {
+        "line": 253,
+        "first": "e29",
+        "second": "e3a",
+        "mean": "ee2ba2"
+      },
+      {
+        "line": 256,
+        "first": "e1a",
+        "second": "e1b",
+        "mean": "ee11b3"
+      },
+      {
+        "line": 257,
+        "first": "e1a",
+        "second": "e1a",
+        "mean": "ee11aa"
+      },
+      {
+        "line": 259,
+        "first": "e19",
+        "second": "e2a",
+        "mean": "ee1aa2"
+      },
+      {
+        "line": 261,
+        "first": "e29",
+        "second": "e2a",
+        "mean": "ee22a2"
+      },
+      {
+        "line": 262,
+        "first": "e29",
+        "second": "e29",
+        "mean": "ee2299"
+      },
+      {
+        "line": 263,
+        "first": "e29",
+        "second": "e39",
+        "mean": "ee2b99"
+      },
+      {
+        "line": 265,
+        "first": "e38",
+        "second": "e39",
+        "mean": "ee3391"
+      },
+      {
+        "line": 267,
+        "first": "e38",
+        "second": "e49",
+        "mean": "ee3c91"
+      },
+      {
+        "line": 268,
+        "first": "e38",
+        "second": "e48",
+        "mean": "ee3c88"
+      },
+      {
+        "line": 269,
+        "first": "e48",
+        "second": "e48",
+        "mean": "ee4488"
+      },
+      {
+        "line": 271,
+        "first": "e47",
+        "second": "e58",
+        "mean": "ee4d80"
+      },
+      {
+        "line": 272,
+        "first": "e47",
+        "second": "f58",
+        "mean": "f74d80"
+      },
+      {
+        "line": 274,
+        "first": "e57",
+        "second": "f57",
+        "mean": "f75577"
+      },
+      {
+        "line": 276,
+        "first": "e57",
+        "second": "f67",
+        "mean": "f75e77"
+      },
+      {
+        "line": 277,
+        "first": "e56",
+        "second": "f67",
+        "mean": "f75e6f"
+      },
+      {
+        "line": 278,
+        "first": "e66",
+        "second": "f67",
+        "mean": "f7666f"
+      },
+      {
+        "line": 280,
+        "first": "e66",
+        "second": "f76",
+        "mean": "f76f66"
+      },
+      {
+        "line": 282,
+        "first": "e76",
+        "second": "f76",
+        "mean": "f77766"
+      },
+      {
+        "line": 283,
+        "first": "e75",
+        "second": "f76",
+        "mean": "f7775e"
+      },
+      {
+        "line": 284,
+        "first": "e75",
+        "second": "f86",
+        "mean": "f7805e"
+      },
+      {
+        "line": 286,
+        "first": "e85",
+        "second": "f85",
+        "mean": "f78855"
+      },
+      {
+        "line": 288,
+        "first": "f85",
+        "second": "f95",
+        "mean": "ff9155"
+      },
+      {
+        "line": 291,
+        "first": "f95",
+        "second": "f96",
+        "mean": "ff995e"
+      },
+      {
+        "line": 293,
+        "first": "f96",
+        "second": "fa6",
+        "mean": "ffa266"
+      },
+      {
+        "line": 295,
+        "first": "f96",
+        "second": "fa7",
+        "mean": "ffa26f"
+      },
+      {
+        "line": 296,
+        "first": "fa6",
+        "second": "fa7",
+        "mean": "ffaa6f"
+      },
+      {
+        "line": 298,
+        "first": "fa7",
+        "second": "fb7",
+        "mean": "ffb377"
+      },
+      {
+        "line": 300,
+        "first": "fa7",
+        "second": "fb8",
+        "mean": "ffb380"
+      },
+      {
+        "line": 301,
+        "first": "fb7",
+        "second": "fb8",
+        "mean": "ffbb80"
+      },
+      {
+        "line": 302,
+        "first": "fb8",
+        "second": "fb8",
+        "mean": "ffbb88"
+      },
+      {
+        "line": 303,
+        "first": "fb8",
+        "second": "fc8",
+        "mean": "ffc488"
+      },
+      {
+        "line": 304,
+        "first": "fb8",
+        "second": "fc9",
+        "mean": "ffc491"
+      },
+      {
+        "line": 306,
+        "first": "fc8",
+        "second": "fc9",
+        "mean": "ffcc91"
+      },
+      {
+        "line": 307,
+        "first": "fc9",
+        "second": "fc9",
+        "mean": "ffcc99"
+      },
+      {
+        "line": 308,
+        "first": "fc9",
+        "second": "fd9",
+        "mean": "ffd599"
+      },
+      {
+        "line": 309,
+        "first": "fc9",
+        "second": "fda",
+        "mean": "ffd5a2"
+      },
+      {
+        "line": 311,
+        "first": "fda",
+        "second": "fda",
+        "mean": "ffddaa"
+      },
+      {
+        "line": 313,
+        "first": "fda",
+        "second": "fea",
+        "mean": "ffe6aa"
+      },
+      {
+        "line": 314,
+        "first": "fda",
+        "second": "feb",
+        "mean": "ffe6b3"
+      },
+      {
+        "line": 316,
+        "first": "feb",
+        "second": "feb",
+        "mean": "ffeebb"
+      },
+      {
+        "line": 318,
+        "first": "feb",
+        "second": "ffc",
+        "mean": "fff7c4"
+      }
+    ]
+  },
+  "gradation": {
+    "foreground": {
+      "1": [
+        {
+          "line": 64,
+          "color": "ba9"
+        },
+        {
+          "line": 104,
+          "color": "caa"
+        },
+        {
+          "line": 134,
+          "color": "cab"
+        },
+        {
+          "line": 154,
+          "color": "dac"
+        },
+        {
+          "line": 184,
+          "color": "ead"
+        },
+        {
+          "line": 214,
+          "color": "eae"
+        },
+        {
+          "line": 250,
+          "color": "dbd"
+        },
+        {
+          "line": 310,
+          "color": "ccc"
+        },
+        {
+          "line": 362,
+          "color": "ccb"
+        },
+        {
+          "line": 372,
+          "color": "dca"
+        },
+        {
+          "line": 382,
+          "color": "dc9"
+        },
+        {
+          "line": 392,
+          "color": "ec8"
+        },
+        {
+          "line": 402,
+          "color": "fc7"
+        },
+        {
+          "line": 412,
+          "color": "fc6"
+        }
+      ],
+      "2": [
+        {
+          "line": 65,
+          "color": "8a7"
+        },
+        {
+          "line": 105,
+          "color": "9a8"
+        },
+        {
+          "line": 135,
+          "color": "9a9"
+        },
+        {
+          "line": 165,
+          "color": "aaa"
+        },
+        {
+          "line": 195,
+          "color": "bab"
+        },
+        {
+          "line": 225,
+          "color": "bac"
+        },
+        {
+          "line": 251,
+          "color": "aab"
+        },
+        {
+          "line": 311,
+          "color": "9aa"
+        },
+        {
+          "line": 363,
+          "color": "9a9"
+        },
+        {
+          "line": 373,
+          "color": "aa8"
+        },
+        {
+          "line": 383,
+          "color": "ba7"
+        },
+        {
+          "line": 393,
+          "color": "ca6"
+        },
+        {
+          "line": 403,
+          "color": "da5"
+        },
+        {
+          "line": 413,
+          "color": "ea4"
+        }
+      ],
+      "3": [
+        {
+          "line": 66,
+          "color": "685"
+        },
+        {
+          "line": 106,
+          "color": "786"
+        },
+        {
+          "line": 136,
+          "color": "787"
+        },
+        {
+          "line": 166,
+          "color": "888"
+        },
+        {
+          "line": 196,
+          "color": "989"
+        },
+        {
+          "line": 226,
+          "color": "98a"
+        },
+        {
+          "line": 262,
+          "color": "889"
+        },
+        {
+          "line": 312,
+          "color": "788"
+        },
+        {
+          "line": 364,
+          "color": "787"
+        },
+        {
+          "line": 374,
+          "color": "886"
+        },
+        {
+          "line": 384,
+          "color": "985"
+        },
+        {
+          "line": 394,
+          "color": "a84"
+        },
+        {
+          "line": 404,
+          "color": "b83"
+        },
+        {
+          "line": 414,
+          "color": "c82"
+        }
+      ],
+      "4": [
+        {
+          "line": 67,
+          "color": "352"
+        },
+        {
+          "line": 107,
+          "color": "453"
+        },
+        {
+          "line": 137,
+          "color": "454"
+        },
+        {
+          "line": 167,
+          "color": "555"
+        },
+        {
+          "line": 197,
+          "color": "656"
+        },
+        {
+          "line": 227,
+          "color": "657"
+        },
+        {
+          "line": 263,
+          "color": "556"
+        },
+        {
+          "line": 323,
+          "color": "455"
+        },
+        {
+          "line": 365,
+          "color": "454"
+        },
+        {
+          "line": 375,
+          "color": "553"
+        },
+        {
+          "line": 385,
+          "color": "652"
+        },
+        {
+          "line": 395,
+          "color": "751"
+        },
+        {
+          "line": 405,
+          "color": "850"
+        },
+        {
+          "line": 415,
+          "color": "950"
+        }
+      ],
+      "5": [
+        {
+          "line": 68,
+          "color": "141"
+        },
+        {
+          "line": 108,
+          "color": "242"
+        },
+        {
+          "line": 138,
+          "color": "243"
+        },
+        {
+          "line": 168,
+          "color": "344"
+        },
+        {
+          "line": 198,
+          "color": "445"
+        },
+        {
+          "line": 228,
+          "color": "446"
+        },
+        {
+          "line": 274,
+          "color": "345"
+        },
+        {
+          "line": 366,
+          "color": "344"
+        },
+        {
+          "line": 376,
+          "color": "443"
+        },
+        {
+          "line": 386,
+          "color": "542"
+        },
+        {
+          "line": 396,
+          "color": "641"
+        },
+        {
+          "line": 406,
+          "color": "740"
+        }
+      ],
+      "6": [
+        {
+          "line": 69,
+          "color": "030"
+        },
+        {
+          "line": 119,
+          "color": "131"
+        },
+        {
+          "line": 149,
+          "color": "132"
+        },
+        {
+          "line": 169,
+          "color": "233"
+        },
+        {
+          "line": 199,
+          "color": "334"
+        },
+        {
+          "line": 275,
+          "color": "233"
+        },
+        {
+          "line": 367,
+          "color": "232"
+        },
+        {
+          "line": 377,
+          "color": "332"
+        },
+        {
+          "line": 387,
+          "color": "431"
+        },
+        {
+          "line": 397,
+          "color": "531"
+        },
+        {
+          "line": 407,
+          "color": "630"
+        }
+      ],
+      "10": [
+        {
+          "line": 70,
+          "color": "060"
+        },
+        {
+          "line": 120,
+          "color": "061"
+        },
+        {
+          "line": 150,
+          "color": "062"
+        },
+        {
+          "line": 180,
+          "color": "163"
+        },
+        {
+          "line": 210,
+          "color": "164"
+        },
+        {
+          "line": 246,
+          "color": "165"
+        },
+        {
+          "line": 286,
+          "color": "164"
+        },
+        {
+          "line": 368,
+          "color": "163"
+        },
+        {
+          "line": 378,
+          "color": "262"
+        },
+        {
+          "line": 388,
+          "color": "362"
+        },
+        {
+          "line": 398,
+          "color": "461"
+        },
+        {
+          "line": 408,
+          "color": "560"
+        }
+      ],
+      "11": [
+        {
+          "line": 71,
+          "color": "376"
+        },
+        {
+          "line": 121,
+          "color": "477"
+        },
+        {
+          "line": 151,
+          "color": "478"
+        },
+        {
+          "line": 181,
+          "color": "579"
+        },
+        {
+          "line": 211,
+          "color": "67a"
+        },
+        {
+          "line": 247,
+          "color": "67b"
+        },
+        {
+          "line": 287,
+          "color": "57a"
+        },
+        {
+          "line": 369,
+          "color": "579"
+        },
+        {
+          "line": 379,
+          "color": "678"
+        },
+        {
+          "line": 389,
+          "color": "777"
+        },
+        {
+          "line": 399,
+          "color": "876"
+        },
+        {
+          "line": 409,
+          "color": "975"
+        }
+      ],
+      "12": [
+        {
+          "line": 72,
+          "color": "164"
+        },
+        {
+          "line": 122,
+          "color": "265"
+        },
+        {
+          "line": 152,
+          "color": "266"
+        },
+        {
+          "line": 182,
+          "color": "367"
+        },
+        {
+          "line": 212,
+          "color": "468"
+        },
+        {
+          "line": 248,
+          "color": "469"
+        },
+        {
+          "line": 370,
+          "color": "468"
+        },
+        {
+          "line": 380,
+          "color": "567"
+        },
+        {
+          "line": 390,
+          "color": "666"
+        },
+        {
+          "line": 400,
+          "color": "765"
+        },
+        {
+          "line": 410,
+          "color": "864"
+        }
+      ],
+      "13": [
+        {
+          "line": 73,
+          "color": "043"
+        },
+        {
+          "line": 123,
+          "color": "144"
+        },
+        {
+          "line": 153,
+          "color": "145"
+        },
+        {
+          "line": 183,
+          "color": "246"
+        },
+        {
+          "line": 213,
+          "color": "347"
+        },
+        {
+          "line": 249,
+          "color": "348"
+        },
+        {
+          "line": 371,
+          "color": "347"
+        },
+        {
+          "line": 381,
+          "color": "446"
+        },
+        {
+          "line": 391,
+          "color": "545"
+        },
+        {
+          "line": 401,
+          "color": "644"
+        },
+        {
+          "line": 411,
+          "color": "743"
+        }
+      ]
+    }
+  },
+  "tints": {
+    "palette": [
+      "055",
+      "ccc",
+      "9aa",
+      "788",
+      "455",
+      "345",
+      "233",
+      "da0",
+      "b60",
+      "930",
+      "164",
+      "57a",
+      "469",
+      "348",
+      "610",
+      "420",
+      "000",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "420",
+      "753",
+      "641"
+    ]
+  }
+}
