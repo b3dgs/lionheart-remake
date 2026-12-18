@@ -244,6 +244,12 @@ final class SavesTest
         assertThrows(IllegalArgumentException.class, () -> Saves.getProgressKey("Original", DIFFICULTY));
         assertThrows(IllegalArgumentException.class, () -> Saves.getProgressKey(STORY, "../normal"));
         assertThrows(IllegalArgumentException.class, () -> Saves.getProgressKey(STORY, ""));
+        assertEquals(new ResourceKey("saves/w2-3-normal.json"), Saves.getProgressKey("w2-3", DIFFICULTY));
+        assertThrows(IllegalArgumentException.class, () -> Saves.getProgressKey("cave-", DIFFICULTY));
+        assertThrows(IllegalArgumentException.class, () -> Saves.getProgressKey("-cave", DIFFICULTY));
+        assertThrows(IllegalArgumentException.class, () -> Saves.getProgressKey("third--cave", DIFFICULTY));
+        assertThrows(IllegalArgumentException.class, () -> Saves.getProgressKey(STORY, "caf\u00e9"));
+        assertThrows(IllegalArgumentException.class, () -> Saves.getProgressKey(STORY, "normal_2"));
     }
 
     /**

@@ -19,7 +19,6 @@ package com.b3dgs.lionheart.save;
 import java.io.UncheckedIOException;
 import java.util.Arrays;
 import java.util.Optional;
-import java.util.regex.Pattern;
 
 import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.Log;
@@ -50,14 +49,6 @@ public final class Saves implements LifecycleListener
     public static final ResourceKey OPTIONS_KEY = new ResourceKey("options.json");
     /** Folder of the progress files. */
     public static final String FOLDER = "saves";
-    /**
-     * A character of a word of a name: an ASCII lowercase letter or digit (Unicode classes kept to ASCII, since the
-     * name is a file name of every platform).
-     */
-    private static final String WORD = "[\\p{Lower}\\p{Digit}&&\\p{ASCII}]";
-    /** Form of a name of a story or a difficulty: lowercase, hyphenated. */
-    private static final Pattern NAME = Pattern.compile(WORD + "++(-" + WORD + "++)*+",
-                                                        Pattern.UNICODE_CHARACTER_CLASS);
 
     /** The store of the files. */
     private final SaveStore store;
@@ -98,11 +89,41 @@ public final class Saves implements LifecycleListener
      */
     public static ResourceKey getProgressKey(String story, String difficulty)
     {
-        if (!NAME.matcher(story).matches() || !NAME.matcher(difficulty).matches())
+        if (!isName(story) || !isName(difficulty))
         {
             throw new IllegalArgumentException("Names of a save: " + story + ", " + difficulty);
         }
         return new ResourceKey(FOLDER + "/" + story + "-" + difficulty + ".json");
+    }
+
+    /**
+     * Tell if a name of a story or a difficulty is lowercase and hyphenated: words of ASCII lowercase letters and
+     * digits joined by one hyphen. Checked without a regular expression: the Unicode classes of Sonar need the flag
+     * {@code UNICODE_CHARACTER_CLASS}, which the regular expressions of Android refuse.
+     * 
+     * @param name The name.
+     * @return {@code true} if it is lowercase and hyphenated, a file name of every platform.
+     */
+    private static boolean isName(String name)
+    {
+        boolean word = false;
+        for (int i = 0; i < name.length(); i++)
+        {
+            final char c = name.charAt(i);
+            if (c >= 'a' && c <= 'z' || c >= '0' && c <= '9')
+            {
+                word = true;
+            }
+            else if (c == '-' && word)
+            {
+                word = false;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        return word;
     }
 
     /**
