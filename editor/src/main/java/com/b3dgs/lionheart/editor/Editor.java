@@ -24,6 +24,7 @@ import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionheart.actor.ActorTypeFile;
 import com.b3dgs.lionheart.actor.PlacementFile;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.fight.StrokesFile;
 import com.b3dgs.lionheart.gallery.Contents;
 import com.b3dgs.lionheart.hero.MovesFile;
 import com.b3dgs.lionheart.input.Actions;
@@ -84,6 +85,7 @@ public final class Editor implements EditorExtension
         registry.addFormat(ActorTypeFile.FORMAT, ActorTypeFile.getSchema(), file -> ActorTypeFile.read(file.root()));
         registry.addFormat(PlacementFile.FORMAT, PlacementFile.getSchema(), file -> PlacementFile.read(file.root()));
         registry.addFormat(MovesFile.FORMAT, MovesFile.getSchema(), file -> MovesFile.read(file.root()));
+        registry.addFormat(StrokesFile.FORMAT, StrokesFile.getSchema(), file -> StrokesFile.read(file.root()));
         registry.addFormat(DifficultyFile.FORMAT, DifficultyFile.getSchema(), file -> DifficultyFile.read(file.root()));
         registry.addFormat(StoryFile.FORMAT, StoryFile.getSchema(), file -> StoryFile.read(file.root()));
         registry.addFormat(OptionsFile.FORMAT, OptionsFile.getSchema(), file -> OptionsFile.read(file.root()));
