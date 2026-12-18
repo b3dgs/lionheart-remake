@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.core;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
@@ -82,6 +83,8 @@ public final class Simulation
     private final List<Player> players;
     /** The cameras of the views. */
     private final List<Camera> cameras = new ArrayList<>();
+    /** The object of the hero of each player, by index, {@link World#NO_OBJECT} for none. */
+    private final long[] heroes;
     /** The events of the step. */
     private final Events events = new Events();
     /** Number of steps run. */
@@ -103,6 +106,8 @@ public final class Simulation
             throw new IllegalArgumentException("A play needs a player");
         }
         this.players = List.copyOf(players);
+        heroes = new long[players.size()];
+        Arrays.fill(heroes, World.NO_OBJECT);
         world = new World(new WorldConfig(WorldConfig.DEFAULT_OBJECT_CAPACITY,
                                           WorldConfig.DEFAULT_TRAIT_CAPACITY,
                                           seed));
@@ -130,6 +135,51 @@ public final class Simulation
     public void addCamera(Camera camera)
     {
         cameras.add(camera);
+    }
+
+    /**
+     * Set the object of the hero of a player, created by the hero package: the actors find the heroes through it.
+     * 
+     * @param player The index of the player.
+     * @param object The object of his hero, {@link World#NO_OBJECT} when he has none.
+     * @throws IndexOutOfBoundsException If there is no player of this index.
+     */
+    public void setHero(int player, long object)
+    {
+        heroes[player] = object;
+    }
+
+    /**
+     * Get the object of the hero of a player.
+     * 
+     * @param player The index of the player.
+     * @return The object of his hero, {@link World#NO_OBJECT} when he has none.
+     * @throws IndexOutOfBoundsException If there is no player of this index.
+     */
+    public long getHero(int player)
+    {
+        return heroes[player];
+    }
+
+    /**
+     * Get the player whose hero is an object.
+     * 
+     * @param object The object.
+     * @return The index of the player, {@link Event#NONE} when the object is the hero of no player.
+     */
+    public int getPlayerOf(long object)
+    {
+        if (object != World.NO_OBJECT)
+        {
+            for (int i = 0; i < heroes.length; i++)
+            {
+                if (heroes[i] == object)
+                {
+                    return i;
+                }
+            }
+        }
+        return Event.NONE;
     }
 
     /**

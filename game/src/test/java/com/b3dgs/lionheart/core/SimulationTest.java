@@ -30,6 +30,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.camera.Camera;
+import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.traits.Movable;
@@ -134,6 +135,29 @@ final class SimulationTest
         assertFalse(simulation.getInput(1).isDown(Actions.ATTACK));
         assertThrows(IllegalArgumentException.class, () -> simulation.step(Scale.STEP_SECONDS, List.of(first)));
         assertEquals(1L, simulation.getStepCount());
+    }
+
+    /**
+     * Test the heroes of the players: none at the start, then one object each, found back by its player.
+     */
+    @Test
+    void testHeroes()
+    {
+        final Simulation simulation = new Simulation(SEED, Actions.createPlayers(2));
+        assertEquals(World.NO_OBJECT, simulation.getHero(0));
+        assertEquals(Event.NONE, simulation.getPlayerOf(World.NO_OBJECT));
+
+        final long first = simulation.getWorld().create();
+        final long second = simulation.getWorld().create();
+        simulation.setHero(0, first);
+        simulation.setHero(1, second);
+
+        assertEquals(first, simulation.getHero(0));
+        assertEquals(second, simulation.getHero(1));
+        assertEquals(0, simulation.getPlayerOf(first));
+        assertEquals(1, simulation.getPlayerOf(second));
+        assertEquals(Event.NONE, simulation.getPlayerOf(World.NO_OBJECT));
+        assertThrows(IndexOutOfBoundsException.class, () -> simulation.setHero(2, first));
     }
 
     /**

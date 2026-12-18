@@ -20,7 +20,7 @@ Besides the engine. A package calls only those of its row; nothing calls `scene`
 
 | Package | Role | May call | Owner |
 |---|---|---|---|
-| `core` | `Simulation` (the one world of a play, its cameras), `Scale`, `Slots`, `Events`, `Marks` (of the cells), `DataFiles` | engine only | G01, then the lead |
+| `core` | `Simulation` (the one world of a play, its cameras), `Scale`, `Slots`, `Events`, `Marks` (of the cells), `CollisionLayers`, `DataFiles` | engine only | G01, then the lead |
 | `input` | Actions and default bindings | engine only | G01, G11 |
 | `strings` | Texts in six languages | core | G04, G21 |
 | `sound` | `SoundService`, effects and music | core | G10 |
@@ -65,6 +65,7 @@ and at the end of the last step (`Scale.interpolate`, the engine camera and tran
 | Randomness | `Simulation.getRandom()`, seeded per world | No `java.util.Random`, no `Math.random` |
 | Inputs | One engine `Player` per player, `Simulation.getInput(player)` | Only actions of `input.Actions`, never keys |
 | Cameras | One per `PlayerView`, registered in `Simulation.addCamera` | The stage sets its bounds, the hero is its target |
+| Heroes | One object per player, `Simulation.setHero` by the hero package | The actors find the heroes through `getHero` and `getPlayerOf`, never through the hero package |
 | Events | `Simulation.getEvents()` | Posted by systems, read by listeners: `SoundService`, panel, stage |
 | Units | `core.Scale` | 1 tile = 1 m = 16 px, y up, 50 steps per second; specs convert only through it |
 
