@@ -23,13 +23,13 @@ import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.audio.ShortSound;
 import com.b3dgs.lionengine.audio.ShortSoundCache;
-import com.b3dgs.lionengine.audio.SoundEmitter;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
- * The effects on the engine audio: one voice, as the original (an effect cuts the one that plays), placed in the world
- * for the pan by the {@link SoundEmitter}. The samples are decoded when first played.
+ * The effects on the engine audio: one voice, as the original (an effect cuts the one that plays), at full gain and
+ * centered, as the original plays them on one voice whatever the place of their source (docs/reference/specs/audio.md,
+ * "Sound effects"). The samples are decoded when first played.
  */
 public final class AudioEffects implements EffectOutput, AutoCloseable
 {
@@ -39,8 +39,6 @@ public final class AudioEffects implements EffectOutput, AutoCloseable
     private final ShortSoundCache cache;
     /** The sounds decoded. */
     private final Map<ResourceKey, ShortSound> sounds = new HashMap<>();
-    /** The place of the sounds. */
-    private final SoundEmitter emitter = new SoundEmitter();
     /** The voice of the effect that plays. */
     private int voice = AudioBackend.NO_VOICE;
 
@@ -66,8 +64,7 @@ public final class AudioEffects implements EffectOutput, AutoCloseable
             audio.stop(voice);
         }
         final ShortSound sound = sounds.computeIfAbsent(effect.file(), cache::loadLazily);
-        emitter.setPosition(x, y);
-        voice = audio.play(sound, effect.priority() + effect.lock(), emitter);
+        voice = audio.play(sound, effect.priority() + effect.lock());
     }
 
     @Override
