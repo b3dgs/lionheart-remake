@@ -74,6 +74,14 @@ final class PanelPictureTest
     private static final int CHANNELS = 3;
     /** Shift of the alpha. */
     private static final int ALPHA = 24;
+    /** Mask of the colour, without the alpha. */
+    private static final int RGB = 0xFFFFFF;
+    /** Colour 16 of the panel palette, {@code $444}, the colour of the index 0 of the hearts, never shown. */
+    private static final int REGISTER_16 = 0x444444;
+    /** Column of the empty slot in the sheet of the hearts (hud-text.md, "The hearts", type 2). */
+    private static final int EMPTY_HEART = 2;
+    /** Column of the frame that the panel does not cover, between the crystals and the face. */
+    private static final int FREE_X = 150;
     /** The texts. */
     private static final StringTable STRINGS = new StringTableBuilder("en").put(Panel.PAUSE, "PAUSE")
                                                                           .put(Panel.OK_TO, "OK TO")
@@ -217,5 +225,81 @@ final class PanelPictureTest
         }
         final double mean = difference / (double) (compared * CHANNELS);
         assertTrue(compared > 0 && mean <= FACE_TOLERANCE, () -> "Mean difference " + mean);
+    }
+
+    /**
+     * Test the digits against the panel of the original (hud-text.md, "Digits"): the tens of the lives, a 0, drawn with
+     * the colours of the screenshot, {@code $000 $888 $ccc}, value 0 transparent.
+     * 
+     * @throws IOException If a picture cannot be read.
+     */
+    @Test
+    void testDigitsAsOriginal() throws IOException
+    {
+        final PanelLayout layout = PanelLayout.of(ViewMode.ORIGINAL, WIDTH);
+        final int[] pixels = draw(layout);
+        final PixelBuffer digits = read(PANEL.resolve("digits.png"));
+        final PixelBuffer screenshot = read(SCREENSHOT);
+        final int background = pixels[PanelLayout.TOP * WIDTH + FREE_X];
+        int opaque = 0;
+        for (int j = 0; j < digits.getHeight(); j++)
+        {
+            for (int i = 0; i < PanelLayout.DIGIT_WIDTH; i++)
+            {
+                final int x = layout.getLivesX() + i;
+                final int y = PanelLayout.TOP + j;
+                final int drawn = pixels[y * WIDTH + x] & RGB;
+                if (digits.getPixel(i, j) >>> ALPHA != 0)
+                {
+                    final int original = screenshot.getPixel(2 * (SCREENSHOT_X + x), 2 * (SCREENSHOT_Y + y)) & RGB;
+                    assertEquals(original, drawn, "Digit pixel " + i + ", " + j);
+                    opaque++;
+                }
+                else
+                {
+                    assertEquals(background & RGB, drawn, "Transparent digit pixel " + i + ", " + j);
+                }
+            }
+        }
+        assertTrue(opaque > 0);
+        assertEquals(0xCCCCCC, pixels[(PanelLayout.TOP + 3) * WIDTH + layout.getLivesX() + 4] & RGB);
+    }
+
+    /**
+     * Test an empty heart against the panel of the original (hud-text.md, "The hearts"): slot 4 of a new game, its
+     * outline as in the screenshot, its inside transparent, where the original shows the playfield and not the colour
+     * 16.
+     * 
+     * @throws IOException If a picture cannot be read.
+     */
+    @Test
+    void testEmptyHeartAsOriginal() throws IOException
+    {
+        final int[] pixels = draw(PanelLayout.of(ViewMode.ORIGINAL, WIDTH));
+        final PixelBuffer hearts = read(PANEL.resolve("hearts.png"));
+        final PixelBuffer screenshot = read(SCREENSHOT);
+        final int background = pixels[PanelLayout.TOP * WIDTH + FREE_X] & RGB;
+        int transparent = 0;
+        for (int j = 0; j < PanelLayout.HEART_SIZE; j++)
+        {
+            for (int i = 0; i < PanelLayout.HEART_SIZE; i++)
+            {
+                final int x = PanelLayout.HEARTS_X + i;
+                final int y = PanelLayout.TOP + PanelLayout.HEART_SIZE + j;
+                final int drawn = pixels[y * WIDTH + x] & RGB;
+                final int original = screenshot.getPixel(2 * (SCREENSHOT_X + x), 2 * (SCREENSHOT_Y + y)) & RGB;
+                if (hearts.getPixel(EMPTY_HEART * PanelLayout.HEART_SIZE + i, j) >>> ALPHA != 0)
+                {
+                    assertEquals(original, drawn, "Outline pixel " + i + ", " + j);
+                }
+                else
+                {
+                    assertEquals(background, drawn, "Inside pixel " + i + ", " + j);
+                    assertTrue(original != REGISTER_16, "Original inside pixel " + i + ", " + j);
+                    transparent++;
+                }
+            }
+        }
+        assertTrue(transparent > 0);
     }
 }
