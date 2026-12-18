@@ -224,7 +224,7 @@ final class Accents
         final String[] rows = MARKS.get(mark);
         final int scale = scale(name);
         final int width = rows[0].length() * scale;
-        final int left = Math.clamp(center - width / 2, 0, Math.max(0, spec.cellWidth() - width));
+        final int left = Math.clamp((long) center - width / 2, 0, Math.max(0, spec.cellWidth() - width));
         final int markTop;
         if (mark == CEDILLA)
         {
