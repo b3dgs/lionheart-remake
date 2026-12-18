@@ -17,7 +17,7 @@ The types of a batch are those of its rows in that table, which wins over the ra
 
 In parallel: G15, G16 and G17 first, then G18 and G19, then G20. Requirements to apply: G15: P10 to P12. G18: P9 (arc). G19: V5, B3, B4, B17. G20: P11, B17, rising water.
 
-Boss parts (G15, G18, G19, G20): the switch keeps the whole display of the stage, background and foreground, water or lava and moon included; only the music and the other rules follow the original (owner, docs/game.md "Display of the boss parts").
+Boss parts (G15, G18, G19, G20): the switch keeps the whole display of the stage, background and foreground, water or lava and moon included; only the music and the other rules follow the original. The cuts of the original were performance decisions, not design (owner, docs/game.md "Display of the boss parts").
 
 Tests: numbers of each type. Phases of each boss with their lengths, at 50 steps. A boss beaten by a playtest.
 
