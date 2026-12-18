@@ -1,7 +1,7 @@
 """Install the debug game on a dedicated emulator and check the first scene on launch and resume.
 
 The first scene check is game/src/test/resources/first-scene-check.json, the one the desktop screen test reads:
-the share of the pixels within "tolerance" of "color" (per channel) must reach "coverage".
+the share of the pixels within "tolerance" of "color" (per channel) must be between "coverage" and "most".
 """
 from io import BytesIO
 from pathlib import Path
@@ -40,7 +40,7 @@ def check_frame(application, check):
             continue
         image = Image.open(BytesIO(adb("exec-out", "screencap", "-p"))).convert("RGB")
         share = coverage(image, color, check["tolerance"])
-        if share >= check["coverage"]:
+        if check["coverage"] <= share <= check["most"]:
             print(f"First scene {check['name']}", image.size, f"coverage {share:.3f}")
             return
     raise RuntimeError(f"First scene check {check['name']} failed: {check['description']} Coverage {share}")

@@ -1,9 +1,10 @@
 {
   "format": "game.first-scene-check",
   "version": 1,
-  "name": "black-screen",
-  "description": "The first frame covers the display with opaque black.",
+  "name": "play-scene",
+  "description": "The first frame shows the play scene of the test level, not a black screen: at most 90 % of the display is black (the bars of an other shape of screen included).",
   "color": "#000000",
-  "tolerance": 0,
-  "coverage": 1.0
+  "tolerance": 8,
+  "coverage": 0.0,
+  "most": 0.9
 }
