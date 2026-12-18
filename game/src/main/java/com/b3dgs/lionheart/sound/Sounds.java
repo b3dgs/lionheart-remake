@@ -1,0 +1,109 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.sound;
+
+import com.b3dgs.lionengine.audio.Audio;
+import com.b3dgs.lionengine.audio.AudioStreamDecoder;
+import com.b3dgs.lionengine.resources.Resources;
+
+/**
+ * The sounds of a play, for the scene (batch G11). It creates the effects and the music over the audio of the launcher
+ * and the data files, and does what the scene has to call:
+ * <ul>
+ * <li>{@code simulation.getEvents().addListener(sounds.getEffects())}, once;</li>
+ * <li>{@link #play(Track)} at each case of {@link Tracks} (a stage load, a boss, the amulet), {@link #stop()} at a
+ * quit;</li>
+ * <li>{@link #step()} in each step, after {@code Simulation.step}, which dispatched the events;</li>
+ * <li>{@link #close()} at the end of the scene.</li>
+ * </ul>
+ */
+public final class Sounds implements AutoCloseable
+{
+    /** The effects output. */
+    private final AudioEffects effectsOutput;
+    /** The music output. */
+    private final AudioMusic musicOutput;
+    /** The effects. */
+    private final EffectService effects;
+    /** The music. */
+    private final MusicService music;
+
+    /**
+     * Read the data files and create the sounds.
+     * 
+     * @param audio The audio of the launcher.
+     * @param resources The resources of the game.
+     * @param decoder The decoder of the modules of music, {@code null} for none: no music.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a data file cannot be read.
+     */
+    public Sounds(Audio audio, Resources resources, AudioStreamDecoder decoder)
+    {
+        super();
+
+        effectsOutput = new AudioEffects(audio, resources);
+        musicOutput = new AudioMusic(audio, resources, decoder);
+        effects = new EffectService(SoundBank.load(resources), effectsOutput);
+        music = new MusicService(MusicTable.load(resources), musicOutput);
+    }
+
+    /**
+     * Get the listener of the events of a simulation.
+     * 
+     * @return The effects.
+     */
+    public SoundService getEffects()
+    {
+        return effects;
+    }
+
+    /**
+     * Play a song, and follow its module for the effects.
+     * 
+     * @param track The song of {@link Tracks}, {@code null} to leave the music as it is.
+     */
+    public void play(Track track)
+    {
+        if (track != null)
+        {
+            music.play(track);
+            effects.setModule(music.getModule());
+        }
+    }
+
+    /**
+     * Stop the music.
+     */
+    public void stop()
+    {
+        music.stop();
+    }
+
+    /**
+     * End a step: play the effect kept.
+     */
+    public void step()
+    {
+        effects.step();
+    }
+
+    @Override
+    public void close()
+    {
+        musicOutput.close();
+        effectsOutput.close();
+    }
+}

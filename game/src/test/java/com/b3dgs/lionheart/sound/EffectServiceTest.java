@@ -1,0 +1,153 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.sound;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.core.Simulation;
+import com.b3dgs.lionheart.core.Slots;
+import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.scene.Game;
+
+/**
+ * Test {@link EffectService} and {@link SoundBank}: which effect of the step is kept, the synthetic effects, the module.
+ */
+final class EffectServiceTest
+{
+    /** A bank of two modules. */
+    private static final String BANK = """
+        {"format":"lionheart.sounds","version":1,"modules":[
+          {"module":"a","effects":[
+            {"effect":1,"lock":20,"priority":5,"file":"a/one.wav","length":10},
+            {"effect":2,"lock":20,"priority":0,"file":"a/two.wav","length":10},
+            {"effect":3,"lock":20,"priority":9,"synthetic":true,"length":0}]},
+          {"module":"b","effects":[
+            {"effect":1,"lock":20,"priority":5,"file":"b/one.wav","length":10}]}]}
+        """;
+
+    /** The files played. */
+    private final List<String> played = new ArrayList<>();
+    /** The service. */
+    private final EffectService service = new EffectService(new SoundBank(new JsonReader().read(BANK, "test")),
+                                                            (effect, x, y) -> played.add(effect.file().path() + " "
+                                                                                         + x + " " + y));
+
+    /**
+     * Test that the effect with the highest priority of a step is the only one played, with its place.
+     */
+    @Test
+    void testOneEffectPerStep()
+    {
+        service.setModule("a");
+        service.play(2, 1.0, 1.0);
+        service.play(1, 3.0, 4.0);
+        service.play(2, 5.0, 6.0);
+        service.step();
+
+        assertEquals(List.of("sounds/a/one.wav 3.0 4.0"), played);
+    }
+
+    /**
+     * Test that the lock of a strong effect keeps a weak one away in the next steps.
+     */
+    @Test
+    void testLockAcrossSteps()
+    {
+        service.setModule("a");
+        service.play(1, 0.0, 0.0);
+        service.step();
+        service.play(2, 0.0, 0.0);
+        service.step();
+
+        assertEquals(1, played.size());
+    }
+
+    /**
+     * Test that a synthetic effect plays nothing, and that the module gives the sample.
+     */
+    @Test
+    void testSyntheticAndModule()
+    {
+        service.setModule("a");
+        service.play(3, 0.0, 0.0);
+        service.step();
+        assertTrue(played.isEmpty());
+
+        service.setModule("b");
+        service.play(1, 0.0, 0.0);
+        service.step();
+        assertEquals(List.of("sounds/b/one.wav 0.0 0.0"), played);
+
+        service.setModule(null);
+        service.play(1, 0.0, 0.0);
+        service.step();
+        assertEquals(1, played.size());
+    }
+
+    /**
+     * Test that the events of a step reach the service as listener, and the effect is played after the dispatch.
+     */
+    @Test
+    void testListenerOfTheSimulation()
+    {
+        final Simulation simulation = new Simulation(Simulation.DEFAULT_SEED, Actions.createPlayers(1));
+        service.setModule("a");
+        simulation.getEvents().addListener(service);
+        simulation.getWorld().addSystem(step ->
+        {
+            simulation.getEvents().sound(2, 1.0, 1.0);
+            simulation.getEvents().sound(1, 2.0, 2.0);
+        }, Slots.FIGHT);
+
+        simulation.step(Scale.STEP_SECONDS);
+        assertTrue(played.isEmpty());
+        service.step();
+
+        assertEquals(List.of("sounds/a/one.wav 2.0 2.0"), played);
+    }
+
+    /**
+     * Test the bank of the game: every module has its effects, a synthetic one has no sample, an unknown one is
+     * {@code null}.
+     */
+    @Test
+    void testBankOfTheGame()
+    {
+        final SoundBank bank = SoundBank.load(Game.createResources());
+
+        assertTrue(bank.has("1-x"));
+        assertFalse(bank.has("9-x"));
+        assertNotNull(bank.get("1-e", 1));
+        assertEquals(new ResourceKey("sounds/1-e/sample-10.wav"), bank.get("1-e", 1).file());
+        assertEquals(5, bank.get("1-e", 1).priority());
+        assertFalse(bank.get("1-e", 0).isAudible());
+        assertNull(bank.get("1-e", 999));
+        assertNull(bank.get("9-x", 1));
+    }
+}

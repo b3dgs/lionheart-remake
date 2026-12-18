@@ -21,10 +21,14 @@ import java.util.List;
 import android.app.Activity;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Rect;
+import android.media.AudioManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 
+import com.b3dgs.lionengine.Inbox;
+import com.b3dgs.lionengine.audio.AudioBackend;
+import com.b3dgs.lionengine.audio.android.AndroidAudioBackend;
 import com.b3dgs.lionengine.platform.android.AndroidLogSink;
 import com.b3dgs.lionengine.platform.android.AndroidPlatform;
 import com.b3dgs.lionengine.render.opengl.GlRenderBackend;
@@ -67,8 +71,28 @@ public final class GameActivity extends Activity
         Game.start(platform,
                    new GlRenderBackend(platform, new Resources()),
                    inbox -> List.of(),
+                   this::createAudio,
                    ApplicationStorage.forFilesFolder(this),
                    isDevelopment());
+    }
+
+    /**
+     * Open the audio track of the device.
+     * 
+     * @param inbox The inbox of the loop, which receives the ends of the voices.
+     * @return The backend, {@code null} without a track: the game plays without sound.
+     */
+    private AudioBackend createAudio(Inbox inbox)
+    {
+        try
+        {
+            setVolumeControlStream(AudioManager.STREAM_MUSIC);
+            return new AndroidAudioBackend(this, inbox);
+        }
+        catch (final IllegalStateException exception)
+        {
+            return null;
+        }
     }
 
     /**

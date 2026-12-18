@@ -24,6 +24,7 @@ import java.util.function.Function;
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
+import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.Platform;
@@ -45,8 +46,8 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * The application, shared by the launchers: each launcher owns its window, its renderer, its devices and the storage
  * of the player, creates the platform at the size of {@link #frame(int, int)} and calls
- * {@link #start(Platform, RenderBackend, Function, ResourceProvider, boolean)}. The game never names a platform: the
- * launcher gives the storage ({@code FileStorageProvider.forUserData(Saves.GAME_ID)} on the desktop,
+ * {@link #start(Platform, RenderBackend, Function, Function, ResourceProvider, boolean)}. The game never names a
+ * platform: the launcher gives the storage ({@code FileStorageProvider.forUserData(Saves.GAME_ID)} on the desktop,
  * {@code ApplicationStorage.forFilesFolder(context)} on Android) and tells a development build
  * (docs/decisions/0009-development-build.md).
  */
@@ -115,7 +116,7 @@ public final class Game
     }
 
     /**
-     * Start the game on the game thread of the calling platform, on the clock of the system.
+     * Start the game without sound, on the clock of the system.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
@@ -129,12 +130,32 @@ public final class Game
                              ResourceProvider storage,
                              boolean development)
     {
-        start(platform, renderer, devices, storage, development, System::nanoTime);
+        start(platform, renderer, devices, inbox -> null, storage, development, System::nanoTime);
     }
 
     /**
-     * Start the game on the game thread of the calling platform: read the options, choose the language of the texts,
-     * then wire the scenes ({@link Startup}).
+     * Start the game on the clock of the system.
+     * 
+     * @param platform The platform owning the window.
+     * @param renderer The renderer to attach and to present frames with.
+     * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
+     * @param audio Creates the audio backend of the launcher over the inbox of the loop, returns {@code null} for none
+     *            (no line, no sound).
+     * @param storage The writable storage of the options and the saves of the player.
+     * @param development {@code true} for a development build: the game starts on the gallery.
+     */
+    public static void start(Platform platform,
+                             RenderBackend renderer,
+                             Function<Inbox, List<InputDevice>> devices,
+                             Function<Inbox, AudioBackend> audio,
+                             ResourceProvider storage,
+                             boolean development)
+    {
+        start(platform, renderer, devices, audio, storage, development, System::nanoTime);
+    }
+
+    /**
+     * Start the game without sound, on a clock.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
@@ -150,6 +171,29 @@ public final class Game
                              boolean development,
                              Clock clock)
     {
+        start(platform, renderer, devices, inbox -> null, storage, development, clock);
+    }
+
+    /**
+     * Start the game on the game thread of the calling platform: read the options, choose the language of the texts,
+     * then wire the scenes ({@link Startup}).
+     * 
+     * @param platform The platform owning the window.
+     * @param renderer The renderer to attach and to present frames with.
+     * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
+     * @param audio Creates the audio backend of the launcher over the inbox of the loop, {@code null} result for none.
+     * @param storage The writable storage of the options and the saves of the player.
+     * @param development {@code true} for a development build: the game starts on the gallery.
+     * @param clock The clock of the loop.
+     */
+    public static void start(Platform platform,
+                             RenderBackend renderer,
+                             Function<Inbox, List<InputDevice>> devices,
+                             Function<Inbox, AudioBackend> audio,
+                             ResourceProvider storage,
+                             boolean development,
+                             Clock clock)
+    {
         final Log log = new Log(platform.getLogSink());
         final Saves saves = new Saves(storage, log);
         final Options options = saves.loadOptions();
@@ -160,7 +204,7 @@ public final class Game
         {
             window.setTitle(strings.get(Strings.TITLE));
         }
-        Startup.run(platform, renderer, devices, clock, saves, development);
+        Startup.run(platform, renderer, devices, audio, clock, saves, development);
     }
 
     /**

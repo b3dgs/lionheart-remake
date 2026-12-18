@@ -11,6 +11,10 @@
     <packaging>jar</packaging>
     <name>Lionheart Remake Desktop</name>
     <description>Desktop launcher, packaged as the executable lionheart-remake.jar</description>
+    <properties>
+        <!-- The binding of sc68 of the engine pinned in scripts/engine.env: the natives of the platforms are shipped. -->
+        <sc68.version>3.0.0-SNAPSHOT</sc68.version>
+    </properties>
     <dependencies>
         <dependency>
             <groupId>${project.groupId}</groupId>
@@ -28,6 +32,59 @@
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-resources-file</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-audio-javasound</artifactId>
+            <version>${lionengine.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs</groupId>
+            <artifactId>sc68</artifactId>
+            <version>${sc68.version}</version>
+            <classifier>natives-linux</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs</groupId>
+            <artifactId>sc68</artifactId>
+            <version>${sc68.version}</version>
+            <classifier>natives-linux-arm64</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs</groupId>
+            <artifactId>sc68</artifactId>
+            <version>${sc68.version}</version>
+            <classifier>natives-linux-arm32</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs</groupId>
+            <artifactId>sc68</artifactId>
+            <version>${sc68.version}</version>
+            <classifier>natives-linux-x86</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs</groupId>
+            <artifactId>sc68</artifactId>
+            <version>${sc68.version}</version>
+            <classifier>natives-macos</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs</groupId>
+            <artifactId>sc68</artifactId>
+            <version>${sc68.version}</version>
+            <classifier>natives-windows</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs</groupId>
+            <artifactId>sc68</artifactId>
+            <version>${sc68.version}</version>
+            <classifier>natives-windows-arm64</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs</groupId>
+            <artifactId>sc68</artifactId>
+            <version>${sc68.version}</version>
+            <classifier>natives-windows-x86</classifier>
         </dependency>
     </dependencies>
     <build>

@@ -21,18 +21,22 @@ import java.util.function.Function;
 
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.RenderBackend;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.Clock;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.gallery.AudioJukebox;
 import com.b3dgs.lionheart.gallery.GalleryScene;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -48,6 +52,7 @@ final class Startup
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
      * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
+     * @param audio Creates the audio backend of the launcher over the inbox of the loop, {@code null} result for none.
      * @param clock The clock of the loop.
      * @param saves The options, read, and the saves of the player.
      * @param development {@code true} to start on the gallery, which leaves to the first scene.
@@ -55,6 +60,7 @@ final class Startup
     static void run(Platform platform,
                     RenderBackend renderer,
                     Function<Inbox, List<InputDevice>> devices,
+                    Function<Inbox, AudioBackend> audio,
                     Clock clock,
                     Saves saves,
                     boolean development)
@@ -82,13 +88,16 @@ final class Startup
         platform.addLifecycleListener(saves);
         if (development)
         {
+            final Resources resources = Game.createResources();
+            final AudioSetup setup = AudioSetup.create(audio.apply(loop.getInbox()), resources, log);
             scenes.switchTo(new GalleryScene(frame,
                                              size,
                                              players.get(0).getState(),
-                                             Game.createResources(),
+                                             resources,
                                              renderer.getTextureStore(),
                                              log,
-                                             () -> scenes.switchTo(new FirstScene(frame, size, players))));
+                                             () -> scenes.switchTo(new FirstScene(frame, size, players)),
+                                             AudioJukebox.create(setup, resources)));
         }
         else
         {
