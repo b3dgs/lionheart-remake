@@ -28,7 +28,7 @@ import java.util.Map;
 /**
  * A placed object of {@code original/entities.tsv} and the types of {@code original/enemies.tsv}.
  * 
- * @param record The number of the record in its file, from 1.
+ * @param number The number of the record in its file, from 1.
  * @param enemy The index in the types of the world, negative for a place without an object.
  * @param x The left of the area, pixels of the map.
  * @param y The top of the area, pixels of the map, down.
@@ -39,7 +39,7 @@ import java.util.Map;
  * @param flags The flags.
  * @param params The parameters.
  */
-public record Placement(int record, int enemy, int x, int y, int x2, int y2, int attached, int delay, int flags,
+public record Placement(int number, int enemy, int x, int y, int x2, int y2, int attached, int delay, int flags,
                         int[] params)
 {
     /** Type of the revive point: start, checkpoint and exit (docs/reference/specs/objects-common.md). */
@@ -54,6 +54,26 @@ public record Placement(int record, int enemy, int x, int y, int x2, int y2, int
     private static final String SLASH = "/";
     /** Number of the columns of {@code entities.tsv}. */
     private static final int COLUMNS = 12;
+    /** Index of the column of the record number in {@code entities.tsv}. */
+    private static final int COLUMN_RECORD = 2;
+    /** Index of the column of the enemy index in {@code entities.tsv}. */
+    private static final int COLUMN_ENEMY = 3;
+    /** Index of the column of the left of the area in {@code entities.tsv}. */
+    private static final int COLUMN_X = 4;
+    /** Index of the column of the top of the area in {@code entities.tsv}. */
+    private static final int COLUMN_Y = 5;
+    /** Index of the column of the right of the area in {@code entities.tsv}. */
+    private static final int COLUMN_X2 = 6;
+    /** Index of the column of the bottom of the area in {@code entities.tsv}. */
+    private static final int COLUMN_Y2 = 7;
+    /** Index of the column of the attached record in {@code entities.tsv}. */
+    private static final int COLUMN_ATTACHED = 8;
+    /** Index of the column of the initial delay in {@code entities.tsv}. */
+    private static final int COLUMN_DELAY = 9;
+    /** Index of the column of the flags, in hexadecimal in {@code entities.tsv}. */
+    private static final int COLUMN_FLAGS = 10;
+    /** Index of the column of the parameters, separated by spaces in {@code entities.tsv}. */
+    private static final int COLUMN_PARAMS = 11;
 
     // CHECKSTYLE OFF: MagicNumber
     /**
@@ -75,7 +95,7 @@ public record Placement(int record, int enemy, int x, int y, int x2, int y2, int
             {
                 throw new IOException("entities.tsv: " + cells.length + " columns in " + line);
             }
-            final String paras = cells[11].trim();
+            final String paras = cells[COLUMN_PARAMS].trim();
             final int[] params;
             if (paras.isEmpty())
             {
@@ -91,15 +111,15 @@ public record Placement(int record, int enemy, int x, int y, int x2, int y2, int
                 }
             }
             result.computeIfAbsent(cells[0] + SLASH + cells[1], key -> new ArrayList<>())
-                  .add(new Placement(Integer.parseInt(cells[2]),
-                                     Integer.parseInt(cells[3]),
-                                     Integer.parseInt(cells[4]),
-                                     Integer.parseInt(cells[5]),
-                                     Integer.parseInt(cells[6]),
-                                     Integer.parseInt(cells[7]),
-                                     Integer.parseInt(cells[8]),
-                                     Integer.parseInt(cells[9]),
-                                     Integer.parseInt(cells[10], 16),
+                  .add(new Placement(Integer.parseInt(cells[COLUMN_RECORD]),
+                                     Integer.parseInt(cells[COLUMN_ENEMY]),
+                                     Integer.parseInt(cells[COLUMN_X]),
+                                     Integer.parseInt(cells[COLUMN_Y]),
+                                     Integer.parseInt(cells[COLUMN_X2]),
+                                     Integer.parseInt(cells[COLUMN_Y2]),
+                                     Integer.parseInt(cells[COLUMN_ATTACHED]),
+                                     Integer.parseInt(cells[COLUMN_DELAY]),
+                                     Integer.parseInt(cells[COLUMN_FLAGS], 16),
                                      params));
         }
         return result;
@@ -151,7 +171,7 @@ public record Placement(int record, int enemy, int x, int y, int x2, int y2, int
     @Override
     public String toString()
     {
-        return "Placement[record=" + record + ", enemy=" + enemy + ", x=" + x + ", y=" + y + ", x2=" + x2 + ", y2="
+        return "Placement[number=" + number + ", enemy=" + enemy + ", x=" + x + ", y=" + y + ", x2=" + x2 + ", y2="
                + y2 + ", attached=" + attached + ", delay=" + delay + ", flags=" + flags + ", params="
                + Arrays.toString(params) + "]";
     }
@@ -165,7 +185,7 @@ public record Placement(int record, int enemy, int x, int y, int x2, int y2, int
     {
         return new Object[]
         {
-            Integer.valueOf(record),
+            Integer.valueOf(number),
             Integer.valueOf(enemy),
             Integer.valueOf(x),
             Integer.valueOf(y),

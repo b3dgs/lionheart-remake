@@ -79,7 +79,7 @@ public record Ground(boolean slope, double left, double right, int sides)
         final int kind = ground & SLOPE_MASK;
         final boolean toLeft = (ground & BIT_LEFT) != 0;
         final boolean half = (ground & HALF) != 0;
-        final int ceiling = (ground & CEILING) != 0 ? BOTTOM : 0;
+        final int ceiling = (ground & CEILING) == 0 ? 0 : BOTTOM;
         final Ground result;
         if (kind == 0)
         {
@@ -132,20 +132,12 @@ public record Ground(boolean slope, double left, double right, int sides)
      */
     private static double first(int kind, boolean half)
     {
-        final double first;
-        if (kind == SLOPE_30)
+        return switch (kind)
         {
-            first = half ? 0 : EIGHT;
-        }
-        else if (kind == SLOPE_45)
-        {
-            first = half ? EIGHT : 0;
-        }
-        else
-        {
-            first = half ? 0 : -CELL;
-        }
-        return first;
+            case SLOPE_30 -> half ? 0 : EIGHT;
+            case SLOPE_45 -> half ? EIGHT : 0;
+            default -> half ? 0 : -CELL;
+        };
     }
 
     /**
@@ -156,20 +148,12 @@ public record Ground(boolean slope, double left, double right, int sides)
      */
     private static double span(int kind)
     {
-        final double span;
-        if (kind == SLOPE_30)
+        return switch (kind)
         {
-            span = EIGHT;
-        }
-        else if (kind == SLOPE_45)
-        {
-            span = CELL;
-        }
-        else
-        {
-            span = 2 * CELL;
-        }
-        return span;
+            case SLOPE_30 -> EIGHT;
+            case SLOPE_45 -> CELL;
+            default -> 2 * CELL;
+        };
     }
 
     /**

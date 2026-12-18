@@ -78,9 +78,9 @@ public final class ActorPictures
     private static final int MAX_WIDTH = 2048;
 
     /**
-     * Create the converter of the sprites of the actors.
+     * Create the helper, never used.
      */
-    public ActorPictures()
+    private ActorPictures()
     {
         super();
     }
@@ -92,7 +92,7 @@ public final class ActorPictures
      * @param output The output.
      * @throws IOException If a file cannot be read or written.
      */
-    public void convert(Path original, Output output) throws IOException
+    public static void convert(Path original, Output output) throws IOException
     {
         final Map<String, List<String>> folders = new TreeMap<>();
         for (final ActorSheet sheet : sheets(original))
@@ -344,7 +344,7 @@ public final class ActorPictures
     static int columns(int count, int width)
     {
         final int square = (int) Math.ceil(Math.sqrt(count));
-        return Math.max(1, Math.min(square, MAX_WIDTH / width));
+        return Math.clamp(square, 1, Math.max(1, MAX_WIDTH / width));
     }
 
     /**

@@ -195,8 +195,8 @@ final class ActorPicturesTest
     @Test
     void testSameBytes(@TempDir Path first, @TempDir Path second) throws IOException
     {
-        new ActorPictures().convert(ORIGINAL, new Output(first));
-        new ActorPictures().convert(ORIGINAL, new Output(second));
+        ActorPictures.convert(ORIGINAL, new Output(first));
+        ActorPictures.convert(ORIGINAL, new Output(second));
 
         try (Stream<Path> files = Files.walk(first))
         {

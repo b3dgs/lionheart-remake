@@ -242,13 +242,14 @@ public final class Levels
     {
         points.sort(Comparator.comparingInt(Placement::x)
                               .thenComparingInt(Placement::y)
-                              .thenComparingInt(Placement::record));
+                              .thenComparingInt(Placement::number));
         final List<LevelCheckpoint> checkpoints = new ArrayList<>();
         int order = 0;
         for (final Placement point : points)
         {
-            checkpoints.add(new LevelCheckpoint("checkpoint-" + point.record(), area(point, heightPixels),
-                                                hero(point.x(), HERO_X), heroY(point.y(), heightPixels), order++));
+            checkpoints.add(new LevelCheckpoint("checkpoint-" + point.number(), area(point, heightPixels),
+                                                hero(point.x(), HERO_X), heroY(point.y(), heightPixels), order));
+            order++;
         }
         return checkpoints;
     }
@@ -263,7 +264,7 @@ public final class Levels
      */
     private static LevelExit exit(Placement object, double heightPixels, Stage target)
     {
-        return new LevelExit("exit-" + object.record(), area(object, heightPixels),
+        return new LevelExit("exit-" + object.number(), area(object, heightPixels),
                              new ResourceKey(target.getFolder() + "/level.json"), START, Transition.FADE);
     }
 
@@ -359,7 +360,7 @@ public final class Levels
         for (final Placement object : objects)
         {
             writer.beginObject();
-            writer.name("record").value(object.record());
+            writer.name("record").value(object.number());
             writer.name("enemy").value(object.enemy());
             writer.name("type").value(type(stage, object, types));
             writer.name("area").beginArray();

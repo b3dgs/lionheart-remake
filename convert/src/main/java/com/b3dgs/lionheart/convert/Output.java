@@ -36,8 +36,9 @@ import com.b3dgs.lionheart.gallery.Contents;
 public final class Output
 {
     /** Form of a path: folders and a name of lowercase letters, digits, dots, hyphens and underscores. */
-    private static final Pattern PATH = Pattern.compile("[a-z0-9_-]++(\\.[a-z0-9_-]++)*+"
-                                                         + "(/[a-z0-9_-]++(\\.[a-z0-9_-]++)*+)*+");
+    private static final Pattern PATH = Pattern.compile("[\\p{Lower}\\p{Digit}_-]++(\\.[\\p{Lower}\\p{Digit}_-]++)*+"
+                                                        + "(/[\\p{Lower}\\p{Digit}_-]++"
+                                                        + "(\\.[\\p{Lower}\\p{Digit}_-]++)*+)*+");
 
     /** The folder of the files. */
     private final Path root;

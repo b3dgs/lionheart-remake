@@ -229,22 +229,10 @@ public final class Differences
         switch (value.getKind())
         {
             case OBJECT:
-                writer.beginObject();
-                final JsonObject object = value.asObject();
-                for (int i = 0; i < object.size(); i++)
-                {
-                    put(writer.name(object.getKey(i)), object.getValue(i));
-                }
-                writer.endObject();
+                putObject(writer, value.asObject());
                 break;
             case ARRAY:
-                writer.beginArray();
-                final JsonArray array = value.asArray();
-                for (int i = 0; i < array.size(); i++)
-                {
-                    put(writer, array.get(i));
-                }
-                writer.endArray();
+                putArray(writer, value.asArray());
                 break;
             case STRING:
                 writer.value(value.asString());
@@ -262,6 +250,38 @@ public final class Differences
                 writer.nullValue();
                 break;
         }
+    }
+
+    /**
+     * Write an object.
+     * 
+     * @param writer The writer.
+     * @param object The object.
+     */
+    private static void putObject(JsonWriter writer, JsonObject object)
+    {
+        writer.beginObject();
+        for (int i = 0; i < object.size(); i++)
+        {
+            put(writer.name(object.getKey(i)), object.getValue(i));
+        }
+        writer.endObject();
+    }
+
+    /**
+     * Write an array.
+     * 
+     * @param writer The writer.
+     * @param array The array.
+     */
+    private static void putArray(JsonWriter writer, JsonArray array)
+    {
+        writer.beginArray();
+        for (int i = 0; i < array.size(); i++)
+        {
+            put(writer, array.get(i));
+        }
+        writer.endArray();
     }
 
     /**

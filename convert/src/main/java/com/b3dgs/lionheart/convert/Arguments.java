@@ -110,23 +110,20 @@ record Arguments(List<Converter> converters, Path original, Path resources, bool
             throw new IllegalArgumentException("No converter named");
         }
         final List<String> found = new ArrayList<>();
+        final List<Converter> selected = new ArrayList<>();
         for (final Converter converter : known)
         {
             found.add(converter.getName());
+            if (names.contains(ALL) || names.contains(converter.getName()))
+            {
+                selected.add(converter);
+            }
         }
         for (final String name : names)
         {
             if (!ALL.equals(name) && !found.contains(name))
             {
                 throw new IllegalArgumentException("Unknown converter " + name);
-            }
-        }
-        final List<Converter> selected = new ArrayList<>();
-        for (final Converter converter : known)
-        {
-            if (names.contains(ALL) || names.contains(converter.getName()))
-            {
-                selected.add(converter);
             }
         }
         return selected;

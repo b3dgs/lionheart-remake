@@ -62,6 +62,6 @@ public final class PictureConverter implements Converter
         new HeroPictures().convert(original, output);
         new PanelPictures().convert(original, output);
         new Fonts().convert(original, output);
-        new ActorPictures().convert(original, output);
+        ActorPictures.convert(original, output);
     }
 }

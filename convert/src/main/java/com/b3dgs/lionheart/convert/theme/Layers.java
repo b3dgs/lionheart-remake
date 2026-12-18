@@ -112,7 +112,7 @@ final class Layers
     /** Name of the member of the number of planes. */
     private static final String PLANES = "planes";
     /** Name of the member {@code layers}. */
-    private static final String LAYERS = "layers";
+    private static final String LAYERS_MEMBER = "layers";
     /** Name of the member {@code order}. */
     private static final String ORDER = "order";
     /** Name of the member {@code playfield}. */
@@ -125,6 +125,36 @@ final class Layers
     private static final String GROUND = "ground";
     /** Name of the member of a divisor. */
     private static final String DIVISOR = "divisor";
+    /** Offset of the horizon of the first level of world 1 and of world 4, in lines. */
+    private static final int HORIZON_OFFSET_HIGH = -14;
+    /** Offset of the horizon of the other levels of world 1, in lines. */
+    private static final int HORIZON_OFFSET_LOW = 19;
+    /** Width in pixels of the pictures of world 1, where their scroll wraps. */
+    private static final int WORLD1_WRAP = 160;
+    /** Number of planes of the layers drawn in front, of eight colours. */
+    private static final int PLANES_FRONT = 3;
+    /** Pixels the camera moves each frame in place of the hero, in the ride. */
+    private static final int CAMERA_COUNTER = 3;
+    /** Height of the picture of the ride, in lines. */
+    private static final int RIDE_HEIGHT = 224;
+    /** Denominator of the horizon of the ride. */
+    private static final int RIDE_DENOMINATOR = 120;
+    /** Offset of the horizon of the ride, in lines. */
+    private static final int RIDE_OFFSET = -112;
+    /** Offset from {@code h} of the upper part of the mount, in lines. */
+    private static final int MOUNT_UPPER_OFFSET = -88;
+    /** Offset from the hero of the upper part of the mount, in pixels. */
+    private static final int MOUNT_UPPER_FOLLOW = 13;
+    /** Offset from the hero of the lower part of the mount, in pixels. */
+    private static final int MOUNT_LOWER_FOLLOW = -17;
+    /** Number of pictures of the mount side by side, and wrap of its scroll. */
+    private static final int MOUNT_FRAMES = 14;
+    /** Denominator of the second term of the scroll of the ground of the ride. */
+    private static final int RIDE_GROUND_DENOMINATOR = 6;
+    /** Denominator of the second term of the scroll of the foreground of the ride. */
+    private static final int RIDE_FOREGROUND_DENOMINATOR = 3;
+    /** Offset from {@code h} of the strip of 5_e, in lines. */
+    private static final int STRIP_OFFSET = -80;
     /** Pixels the picture is drawn from, measured on {@code original/screens}: the second playfield starts in. */
     private static final int SHIFT = 8;
     /** Pixels the picture of the marsh and the lava is drawn from, measured on {@code original/screens}. */
@@ -139,8 +169,6 @@ final class Layers
     private static final int MOUNTAIN_LINES = 64;
     /** Number of lines of the marsh and lava. */
     private static final int GROUND_LINES = 96;
-    /** Folder of the pictures. */
-    private static final String BACKGROUNDS = "backgrounds/";
     /** Extension of the pictures. */
     private static final String PNG = ".png";
 
@@ -252,9 +280,10 @@ final class Layers
      */
     private static void writeWorld1(JsonWriter writer, String prefix, boolean first)
     {
-        writer.name(LAYERS).beginObject();
+        writer.name(LAYERS_MEMBER).beginObject();
         writer.name(HORIZON).beginObject().name("kind").value("map");
-        writer.name(DIVISOR).value(first ? 4 : 8).name(OFFSET).value(first ? -14 : 19);
+        writer.name(DIVISOR).value(first ? 4 : 8).name(OFFSET)
+              .value(first ? HORIZON_OFFSET_HIGH : HORIZON_OFFSET_LOW);
         writer.name("max").value(128).endObject();
         writer.name("list").beginArray();
         writer.beginObject().name("name").value("clouds").name(IMAGE).value(prefix + "clouds" + PNG);
@@ -265,13 +294,13 @@ final class Layers
         for (final int[] band : CLOUDS)
         {
             writer.beginObject().name(LINES).value(band[0]).name("row").value(band[1]).name("speed").value(band[2]);
-            writer.name(COUNTER).value(band[3]).name(WRAP).value(160).name(ORIGIN).value(SHIFT).endObject();
+            writer.name(COUNTER).value(band[3]).name(WRAP).value(WORLD1_WRAP).name(ORIGIN).value(SHIFT).endObject();
         }
         writer.endArray().endObject();
         writer.beginObject().name("name").value("mountains").name(IMAGE).value(prefix + "mountains" + PNG);
-        writer.name(ORDER).value(1).name(PLAYFIELD).value(2).name(PLANES).value(3);
+        writer.name(ORDER).value(1).name(PLAYFIELD).value(2).name(PLANES).value(PLANES_FRONT);
         place(writer, HORIZON, 0, MOUNTAIN_LINES);
-        scroll(writer, 160, SHIFT, 1, 4);
+        scroll(writer, WORLD1_WRAP, SHIFT, 1, 4);
         writer.endObject();
         writer.endArray().endObject();
     }
@@ -284,9 +313,9 @@ final class Layers
      */
     private static void writeWorld4(JsonWriter writer, String prefix)
     {
-        writer.name(LAYERS).beginObject();
+        writer.name(LAYERS_MEMBER).beginObject();
         writer.name(HORIZON).beginObject().name("kind").value("map");
-        writer.name(DIVISOR).value(4).name(OFFSET).value(-14).name("max").value(128).endObject();
+        writer.name(DIVISOR).value(4).name(OFFSET).value(HORIZON_OFFSET_HIGH).name("max").value(128).endObject();
         writer.name("list").beginArray();
         writer.beginObject().name("name").value("stars").name(IMAGE).value(prefix + "stars" + PNG);
         writer.name(ORDER).value(0).name(PLAYFIELD).value(2).name(PLANES).value(2);
@@ -317,11 +346,12 @@ final class Layers
      */
     private static void writeRide(JsonWriter writer, String prefix)
     {
-        writer.name(LAYERS).beginObject();
-        writer.name(HORIZON).beginObject().name("kind").value("ride").name("height").value(224);
+        writer.name(LAYERS_MEMBER).beginObject();
+        writer.name(HORIZON).beginObject().name("kind").value("ride").name("height").value(RIDE_HEIGHT);
         writer.name("numerator").value(100);
-        writer.name("denominator").value(120).name(OFFSET).value(-112).name("max").value(128).endObject();
-        writer.name("camera").beginObject().name(COUNTER).value(3).endObject();
+        writer.name("denominator").value(RIDE_DENOMINATOR).name(OFFSET).value(RIDE_OFFSET)
+              .name("max").value(128).endObject();
+        writer.name("camera").beginObject().name(COUNTER).value(CAMERA_COUNTER).endObject();
         writer.name("list").beginArray();
         int order = 0;
         int up = 0;
@@ -334,32 +364,38 @@ final class Layers
             final int[] treetops = TREETOPS[i];
             writer.beginObject().name("name").value("treetops-" + treetops[0]);
             writer.name(IMAGE).value(prefix + "treetops" + treetops[0] + PNG);
-            writer.name(ORDER).value(order++).name(PLAYFIELD).value(2).name(PLANES).value(2);
+            writer.name(ORDER).value(order).name(PLAYFIELD).value(2).name(PLANES).value(2);
+            order++;
             place(writer, RIDE_U, -up, treetops[1]);
             scroll(writer, 64, 0, treetops[2], 100);
             writer.endObject();
             up -= treetops[1];
         }
         writer.beginObject().name("name").value("band").name("color").value("233");
-        writer.name(ORDER).value(order++).name(PLAYFIELD).value(2).name(PLANES).value(2);
+        writer.name(ORDER).value(order).name(PLAYFIELD).value(2).name(PLANES).value(2);
+        order++;
         place(writer, RIDE_U, 0, 64);
         writer.endObject();
         writer.beginObject().name("name").value("wood").name(IMAGE).value(prefix + "wood" + PNG);
-        writer.name(ORDER).value(order++).name(PLAYFIELD).value(2).name(PLANES).value(3);
+        writer.name(ORDER).value(order).name(PLAYFIELD).value(2).name(PLANES).value(PLANES_FRONT);
+        order++;
         place(writer, RIDE_U, 64, 0);
         scroll(writer, 256, 0, 1, 2);
         writer.endObject();
-        mount(writer, "mount-upper", prefix, order++, -88, 13);
-        mount(writer, "mount-lower", prefix, order++, -64, -17);
+        mount(writer, "mount-upper", prefix, order, MOUNT_UPPER_OFFSET, MOUNT_UPPER_FOLLOW);
+        order++;
+        mount(writer, "mount-lower", prefix, order, -64, MOUNT_LOWER_FOLLOW);
+        order++;
         writer.beginObject().name("name").value(GROUND).name(IMAGE).value(prefix + GROUND + PNG);
-        writer.name(ORDER).value(order++).name(PLAYFIELD).value(1).name(PLANES).value(3);
+        writer.name(ORDER).value(order).name(PLAYFIELD).value(1).name(PLANES).value(PLANES_FRONT);
+        order++;
         place(writer, RIDE_H, -64, 0);
-        scroll(writer, 256, 0, 1, 1, 1, 6);
+        scroll(writer, 256, 0, 1, 1, 1, RIDE_GROUND_DENOMINATOR);
         writer.endObject();
         writer.beginObject().name("name").value("foreground").name(IMAGE).value(prefix + "foreground" + PNG);
-        writer.name(ORDER).value(order).name(PLAYFIELD).value(2).name(PLANES).value(3);
+        writer.name(ORDER).value(order).name(PLAYFIELD).value(2).name(PLANES).value(PLANES_FRONT);
         place(writer, "ride-foreground", 0, 0);
-        scroll(writer, 256, 0, 1, 1, 1, 3);
+        scroll(writer, 256, 0, 1, 1, 1, RIDE_FOREGROUND_DENOMINATOR);
         writer.endObject();
         writer.endArray().endObject();
     }
@@ -379,9 +415,9 @@ final class Layers
         writer.beginObject().name("name").value(name).name(IMAGE).value(prefix + name + PNG);
         writer.name(ORDER).value(order).name(PLAYFIELD).value(0).name(PLANES).value(4);
         place(writer, RIDE_H, offset, 0);
-        writer.name("frames").value(14).name(SCROLL).beginObject().name(TERMS).beginArray();
+        writer.name("frames").value(MOUNT_FRAMES).name(SCROLL).beginObject().name(TERMS).beginArray();
         term(writer, 1, 8);
-        writer.endArray().name(WRAP).value(14).name(ORIGIN).value(0).endObject();
+        writer.endArray().name(WRAP).value(MOUNT_FRAMES).name(ORIGIN).value(0).endObject();
         writer.name("follow").value(follow).endObject();
     }
 
@@ -392,12 +428,12 @@ final class Layers
      */
     private static void writeStrip(JsonWriter writer)
     {
-        writer.name(LAYERS).beginObject();
-        writer.name("camera").beginObject().name(COUNTER).value(3).endObject();
+        writer.name(LAYERS_MEMBER).beginObject();
+        writer.name("camera").beginObject().name(COUNTER).value(CAMERA_COUNTER).endObject();
         writer.name("list").beginArray();
         writer.beginObject().name("name").value("strip").name(IMAGE).value("5-1-fakeground" + PNG);
-        writer.name(ORDER).value(0).name(PLAYFIELD).value(1).name(PLANES).value(3);
-        place(writer, RIDE_H, -80, 0);
+        writer.name(ORDER).value(0).name(PLAYFIELD).value(1).name(PLANES).value(PLANES_FRONT);
+        place(writer, RIDE_H, STRIP_OFFSET, 0);
         scroll(writer, 16, 0, 1, 1);
         writer.endObject();
         writer.endArray().endObject();

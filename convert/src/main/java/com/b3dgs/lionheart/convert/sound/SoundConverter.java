@@ -211,8 +211,7 @@ public final class SoundConverter implements Converter
         if (!row[SAMPLE].isEmpty())
         {
             final int sample = Integer.parseInt(row[SAMPLE]);
-            final Path source = Files.isDirectory(folder.resolve(module)) ? folder.resolve(module)
-                                                                          : folder.resolve(SAME_SAMPLES);
+            final Path source = folder.resolve(Files.isDirectory(folder.resolve(module)) ? module : SAME_SAMPLES);
             final byte[] wav = Files.readAllBytes(source.resolve(String.format("%02d.wav", sample)));
             final String sampleName = String.format("sample-%02d.wav", sample);
             final String file = name(module) + SLASH + sampleName;
@@ -249,14 +248,14 @@ public final class SoundConverter implements Converter
                                      Map<String, List<String>> files) throws IOException
     {
         final List<String[]> rows = rows(songs);
-        final List<String> modules = new ArrayList<>();
+        final List<String> modules;
         try (Stream<Path> found = Files.list(folder))
         {
-            found.map(f -> f.getFileName().toString())
+            modules = found.map(f -> f.getFileName().toString())
                  .filter(f -> f.endsWith(ORIGINAL_EXTENSION))
                  .map(f -> f.substring(0, f.length() - ORIGINAL_EXTENSION.length()))
                  .sorted()
-                 .forEach(modules::add);
+                 .toList();
         }
         final List<String> written = files.computeIfAbsent(MUSIC, f -> new ArrayList<>());
         final JsonWriter writer = new JsonWriter();
@@ -360,9 +359,20 @@ public final class SoundConverter implements Converter
             final boolean data = name.endsWith(".json");
             final boolean added = name.startsWith(NEW_MODULE);
             writer.name(name).beginObject();
-            writer.name("author").value(data ? "Byron 3D Games Studio"
-                                             : added ? "Composed with Claude for the owner of this repository, 2026"
-                                                     : "Thalion Software GmbH, 1993");
+            final String author;
+            if (data)
+            {
+                author = "Byron 3D Games Studio";
+            }
+            else if (added)
+            {
+                author = "Composed with Claude for the owner of this repository, 2026";
+            }
+            else
+            {
+                author = "Thalion Software GmbH, 1993";
+            }
+            writer.name("author").value(author);
             writer.name("source").value("generated");
             writer.name("license").value(data ? "GPL-3.0-or-later" : "LicenseRef-Thalion-Lionheart");
             writer.name("tools").beginArray().value(TOOL).endArray();
