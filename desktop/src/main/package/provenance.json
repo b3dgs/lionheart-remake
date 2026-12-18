@@ -1,0 +1,26 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "icon.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "scripts/make-icons.py",
+        "Pillow"
+      ],
+      "comment": "The face of the hero of the panel (game/src/main/resources/panel/face.png, converted from original/), enlarged, on a dark square. Icon of the Linux application. The Android launcher icons, android/src/main/res/mipmap-*/ic_launcher.png, are the same picture scaled by the same script"
+    },
+    "icon.ico": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "scripts/make-icons.py",
+        "Pillow"
+      ],
+      "comment": "The same picture at 16 to 256 pixels. Icon of the Windows application"
+    }
+  }
+}

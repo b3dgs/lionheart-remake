@@ -1,0 +1,106 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-6/sprites/turning-fire-spitter.png",
+  "cellWidth": 32,
+  "cellHeight": 62,
+  "columns": 5,
+  "rows": 4,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        10,
+        9,
+        8,
+        7
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "move-2": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "turn": {
+      "frames": [
+        16,
+        15,
+        14,
+        13,
+        12
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "turn-2": {
+      "frames": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 29:0-5 30:0-5 31:0-4. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 6_x/13 (type 93). Converted from original/objects, never edited"
+}

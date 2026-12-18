@@ -1,0 +1,60 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "4-1.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "4-1-stars.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "4-1-mountains-far.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "4-1-mountains-near.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "4-1-lava.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "loading.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "panel/insert-disk.png",
+  "cellWidth": 16,
+  "cellHeight": 16,
+  "columns": 8,
+  "rows": 1,
+  "comment": "Converted from original/sprites, never edited"
+}

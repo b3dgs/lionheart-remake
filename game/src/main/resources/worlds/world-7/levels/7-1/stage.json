@@ -1,0 +1,18 @@
+{
+  "format": "lionheart.stage",
+  "version": 1,
+  "theme": "worlds/world-7/theme/7-1.json",
+  "level": "worlds/world-7/levels/7-1/level.json",
+  "difficulties": [
+    {
+      "levels": "normal"
+    },
+    {
+      "levels": "hard",
+      "differences": "worlds/world-7/levels/7-1/hard.json"
+    }
+  ],
+  "rules": {
+    "loading": "worlds/world-7/theme/loading.png"
+  }
+}

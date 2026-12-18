@@ -1,0 +1,209 @@
+{
+  "format": "lionengine.tileset",
+  "version": 1,
+  "image": "worlds/world-7/tilesets/7-1.png",
+  "cellWidth": 16,
+  "cellHeight": 16,
+  "columns": 20,
+  "rows": 20,
+  "tiles": [
+    {
+      "tile": 2,
+      "sides": [
+        "right"
+      ]
+    },
+    {
+      "tile": 24,
+      "sides": [
+        "left"
+      ]
+    },
+    {
+      "tile": 29,
+      "sides": [
+        "right"
+      ]
+    },
+    {
+      "tile": 51,
+      "sides": [
+        "left"
+      ]
+    },
+    {
+      "tile": 59,
+      "sides": [
+        "right"
+      ]
+    },
+    {
+      "tile": 81,
+      "sides": [
+        "left"
+      ]
+    },
+    {
+      "tile": 89,
+      "sides": [
+        "right"
+      ]
+    },
+    {
+      "tile": 111,
+      "sides": [
+        "left"
+      ]
+    },
+    {
+      "tile": 119,
+      "sides": [
+        "right"
+      ]
+    },
+    {
+      "tile": 141,
+      "sides": [
+        "left"
+      ]
+    },
+    {
+      "tile": 148,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 149,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 150,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 168,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 206,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 207,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 208,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 209,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 254,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 255,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 256,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 257,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 258,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 259,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 260,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 261,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 262,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 299,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 300,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 301,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 302,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 334,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 335,
+      "sides": [
+        "top"
+      ]
+    }
+  ]
+}

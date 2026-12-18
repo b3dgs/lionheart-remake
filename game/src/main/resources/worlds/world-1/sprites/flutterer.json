@@ -1,0 +1,42 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-1/sprites/flutterer.png",
+  "cellWidth": 32,
+  "cellHeight": 29,
+  "columns": 4,
+  "rows": 3,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 9:0-9. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 1_e/4 (type 51). Converted from original/objects, never edited"
+}

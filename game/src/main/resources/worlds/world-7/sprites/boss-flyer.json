@@ -1,0 +1,166 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-7/sprites/boss-flyer.png",
+  "cellWidth": 48,
+  "cellHeight": 80,
+  "columns": 4,
+  "rows": 4,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "star": {
+      "frames": [
+        9
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "star-2": {
+      "frames": [
+        8
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move": {
+      "frames": [
+        5
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-2": {
+      "frames": [
+        4
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "jump": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameDuration": 0.1,
+      "frameDurations": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "loop": "once"
+    },
+    "jump-2": {
+      "frames": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "frameDuration": 0.1,
+      "frameDurations": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "loop": "once"
+    },
+    "slid": {
+      "frames": [
+        7
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "slid-2": {
+      "frames": [
+        6
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "warn": {
+      "frames": [
+        11
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "warn-2": {
+      "frames": [
+        10
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "atck": {
+      "frames": [
+        13
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "atck-2": {
+      "frames": [
+        12
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "gehi": {
+      "frames": [
+        15
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "gehi-2": {
+      "frames": [
+        14
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 11:0-3 12:0 13:0 14:0 15:0 16:0 17:0 18:0 19:0 20:0 21:0 22:0 23:0. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 7_e/9 (type 78). Converted from original/objects, never edited"
+}

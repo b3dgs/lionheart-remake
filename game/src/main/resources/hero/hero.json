@@ -1,0 +1,558 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "hero/hero.png",
+  "cellWidth": 74,
+  "cellHeight": 138,
+  "columns": 13,
+  "rows": 10,
+  "pivotX": 37,
+  "pivotY": 73,
+  "animations": {
+    "run": {
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "stand": {
+      "frames": [
+        11
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08
+      ],
+      "loop": "once"
+    },
+    "jump": {
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "slide": {
+      "frames": [
+        16,
+        17,
+        18
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "totter": {
+      "frames": [
+        19,
+        20,
+        21,
+        22
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "hang": {
+      "frames": [
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "swing": {
+      "frames": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "climb": {
+      "frames": [
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "kneel": {
+      "frames": [
+        50
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08
+      ],
+      "loop": "once"
+    },
+    "ready": {
+      "frames": [
+        51,
+        52,
+        53,
+        54
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "die": {
+      "frames": [
+        103,
+        104,
+        105,
+        106,
+        107
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "happy": {
+      "frames": [
+        108
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08
+      ],
+      "loop": "once"
+    },
+    "ride": {
+      "frames": [
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "fly": {
+      "frames": [
+        117,
+        118,
+        119,
+        120
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "fly-attack": {
+      "frames": [
+        121,
+        122,
+        123,
+        124
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "stroke-up": {
+      "frames": [
+        60,
+        61,
+        62,
+        62,
+        61,
+        60
+      ],
+      "frameDuration": 0.04,
+      "frameDurations": [
+        0.06,
+        0.06,
+        0.06,
+        0.06,
+        0.04,
+        0.04
+      ],
+      "loop": "once"
+    },
+    "stroke-spin": {
+      "frames": [
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72
+      ],
+      "frameDuration": 0.04,
+      "frameDurations": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "loop": "once"
+    },
+    "stroke-forward": {
+      "frames": [
+        55,
+        56,
+        57,
+        58,
+        59,
+        59,
+        58,
+        57,
+        56,
+        55
+      ],
+      "frameDuration": 0.04,
+      "frameDurations": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "loop": "once"
+    },
+    "stroke-leg-sweep": {
+      "frames": [
+        82,
+        83,
+        84,
+        85,
+        86,
+        85,
+        84,
+        83,
+        82
+      ],
+      "frameDuration": 0.04,
+      "frameDurations": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.08,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "loop": "once"
+    },
+    "stroke-jump": {
+      "frames": [
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        81
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.06,
+        0.02
+      ],
+      "loop": "once"
+    },
+    "stroke-downward": {
+      "frames": [
+        87
+      ],
+      "frameDuration": 0.14,
+      "frameDurations": [
+        0.14
+      ],
+      "loop": "once"
+    },
+    "stroke-slide": {
+      "frames": [
+        98,
+        99,
+        100,
+        101,
+        102
+      ],
+      "frameDuration": 0.04,
+      "frameDurations": [
+        0.06,
+        0.06,
+        0.06,
+        0.06,
+        0.04
+      ],
+      "loop": "once"
+    },
+    "stroke-edge": {
+      "frames": [
+        93,
+        94,
+        95,
+        96,
+        97,
+        97,
+        96,
+        95,
+        94,
+        93,
+        39
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.06,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.08,
+        0.02
+      ],
+      "loop": "once"
+    },
+    "stroke-rope": {
+      "frames": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        35
+      ],
+      "frameDuration": 0.04,
+      "frameDurations": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "loop": "once"
+    },
+    "stroke-mount": {
+      "frames": [
+        113,
+        114,
+        115,
+        116,
+        116,
+        115,
+        114,
+        113
+      ],
+      "frameDuration": 0.04,
+      "frameDurations": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "loop": "once"
+    },
+    "stroke-dragon": {
+      "frames": [
+        121,
+        122,
+        123,
+        124,
+        124,
+        123,
+        122,
+        121
+      ],
+      "frameDuration": 0.04,
+      "frameDurations": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "loop": "once"
+    }
+  },
+  "templates": {
+    "sword-1": {
+      "#88BB88": "#99AA99",
+      "#779977": "#778877",
+      "#667766": "#666666"
+    },
+    "sword-2": {
+      "#88BB88": "#44BB66",
+      "#779977": "#229900",
+      "#667766": "#006600"
+    },
+    "sword-3": {
+      "#88BB88": "#DDCC00",
+      "#779977": "#998800",
+      "#667766": "#776600"
+    },
+    "sword-4": {
+      "#88BB88": "#FFDD00",
+      "#779977": "#FF6600",
+      "#667766": "#FF3300"
+    }
+  },
+  "comment": "Cell = number of the picture in the table of the original. Pivot: line of heroY, 18 pixels right of heroX. Converted from original/hero, never edited"
+}

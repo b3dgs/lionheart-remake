@@ -1,0 +1,110 @@
+{
+  "format": "lionheart.placement",
+  "version": 1,
+  "camera": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 50.0,
+    "height": 27.0
+  },
+  "objects": [
+    {
+      "record": 1,
+      "enemy": 6,
+      "type": 89,
+      "area": [
+        28.75,
+        12.375,
+        3.0,
+        2.5625
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 10240,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 2,
+      "enemy": 16,
+      "type": 101,
+      "area": [
+        32.0,
+        14.0,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 40960,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 3,
+      "enemy": 13,
+      "type": 99,
+      "area": [
+        33.0,
+        14.0,
+        2.0,
+        2.25
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 32768,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 4,
+      "enemy": 8,
+      "type": 62,
+      "area": [
+        36.0,
+        13.0,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 32768,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 5,
+      "enemy": -1,
+      "type": -1,
+      "area": [
+        -128.0,
+        27.0,
+        128.0,
+        0.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": []
+    },
+    {
+      "record": 6,
+      "enemy": -1,
+      "type": -1,
+      "area": [
+        -128.0,
+        27.0,
+        128.0,
+        0.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": []
+    }
+  ]
+}

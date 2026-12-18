@@ -1,0 +1,80 @@
+{
+  "format": "lionheart.theme",
+  "version": 1,
+  "sky": {
+    "lines": 208,
+    "extend": "repeat-last",
+    "stops": [
+      {
+        "line": 0,
+        "first": "000",
+        "second": "000",
+        "mean": "000000"
+      }
+    ]
+  },
+  "tints": {
+    "palette": [
+      "000",
+      "bbb",
+      "863",
+      "987",
+      "431",
+      "211",
+      "454",
+      "b31",
+      "000",
+      "000",
+      "000",
+      "000",
+      "000",
+      "000",
+      "000",
+      "000",
+      "000",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "420",
+      "753",
+      "641"
+    ]
+  },
+  "layers": {
+    "camera": {
+      "counter": 3
+    },
+    "list": [
+      {
+        "name": "strip",
+        "image": "5-1-fakeground.png",
+        "order": 0,
+        "playfield": 1,
+        "planes": 3,
+        "place": {
+          "anchor": "ride-h",
+          "offset": -80
+        },
+        "scroll": {
+          "terms": [
+            {
+              "num": 1,
+              "den": 1
+            }
+          ],
+          "wrap": 16,
+          "origin": 0
+        }
+      }
+    ]
+  }
+}

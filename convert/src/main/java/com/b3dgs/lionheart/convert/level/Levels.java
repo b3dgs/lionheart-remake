@@ -1,0 +1,364 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.convert.level;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+
+import com.b3dgs.lionengine.JsonObject;
+import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.JsonWriter;
+import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelArea;
+import com.b3dgs.lionengine.level.LevelCheckpoint;
+import com.b3dgs.lionengine.level.LevelEntry;
+import com.b3dgs.lionengine.level.LevelExit;
+import com.b3dgs.lionengine.level.LevelLayer;
+import com.b3dgs.lionengine.level.LevelObject;
+import com.b3dgs.lionengine.level.LevelReferences;
+import com.b3dgs.lionengine.level.LevelShape;
+import com.b3dgs.lionengine.level.LevelWriter;
+import com.b3dgs.lionengine.level.ObjectLayer;
+import com.b3dgs.lionengine.level.TileLayer;
+import com.b3dgs.lionengine.level.Transition;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionheart.core.Scale;
+
+/**
+ * One level of a stage: its level file of the engine (tiles with their marks, starts, checkpoints, exits) and its
+ * placement file of the game (the objects with their parameters, the limits of the camera).
+ * 
+ * <p>
+ * Positions are meters from the bottom left of the map, through {@link Scale}. The hero is put at the pixel
+ * {@code x - 6, y + 2} of the record of a revive point (docs/reference/specs/game-loop.md, "Start position and
+ * checkpoints"). A stage without a start record starts at the screen {@code 0, 0}, the hero 144 pixels to the right
+ * and 152 down. An exit to stage {@code n} of the script leads to the entry {@value #START} of that stage.
+ */
+// CHECKSTYLE OFF: ClassDataAbstractionCoupling
+public final class Levels
+// CHECKSTYLE ON: ClassDataAbstractionCoupling
+{
+    /** Name of the entry where the hero starts. */
+    public static final String START = "start";
+    /** Name of the entry where the hero comes back from the secret stage. */
+    public static final String RETURN = "amulet";
+    /** Name of the format of a placement file. */
+    public static final String PLACEMENT = "lionheart.placement";
+    /** Version of the format of a placement file. */
+    public static final int VERSION = 1;
+    /** Parameter of the points of the water. */
+    private static final int WATER_HIGH = -9999;
+    /** Parameter of the points of the water, in hard. */
+    private static final int WATER_LOW = -9998;
+    /** Offset of the hero from the revive point, pixels. */
+    private static final int HERO_X = -6;
+    /** Offset of the hero from the revive point, pixels. */
+    private static final int HERO_Y = 2;
+    /** Start of the hero from the screen 0, 0, pixels. */
+    private static final int SCREEN_X = 144;
+    /** Start of the hero from the screen 0, 0, pixels. */
+    private static final int SCREEN_Y = 152;
+    /** Left limit of the camera of 1_e, pixels. */
+    private static final int BOSS_LEFT = 9136;
+    /** Number of the secret stage in the script. */
+    private static final int SECRET_STAGE = 14;
+    /** Name of the tile layer. */
+    private static final String GROUND = "ground";
+    /** Name of the object layer. */
+    private static final String OBJECTS = "objects";
+
+    /** The bytes of the level file. */
+    private final byte[] level;
+    /** The bytes of the placement file. */
+    private final byte[] placement;
+
+    /**
+     * Convert a level.
+     * 
+     * @param stage The stage.
+     * @param map The map, normal or hard.
+     * @param tilesets The usual collision of the tileset of the stage.
+     * @param objects The objects, in the order of the records.
+     * @param types The types of the objects, {@link Placement#readTypes}.
+     */
+    public Levels(Stage stage, OriginalMap map, Tilesets tilesets, List<Placement> objects,
+                  Map<String, Integer> types)
+    {
+        super();
+
+        final double heightPixels = map.height() * Scale.TILE_PIXELS;
+        final List<LevelEntry> entries = new ArrayList<>();
+        final List<LevelCheckpoint> checkpoints = new ArrayList<>();
+        final List<LevelExit> exits = new ArrayList<>();
+        places(stage, heightPixels, objects, types, entries, checkpoints, exits);
+        final List<LevelLayer> layers = new ArrayList<>();
+        layers.add(tiles(stage, map, tilesets));
+        layers.add(new ObjectLayer(OBJECTS, List.<LevelObject>of(), List.<LevelShape>of(), entries, checkpoints,
+                                   exits));
+        final JsonObject properties = new JsonReader().read("{}", "properties").asObject();
+        level = LevelWriter.write(new Level(map.width(), map.height(), 1.0, layers, properties, LevelReferences.NONE));
+        placement = placement(stage, map, objects, types);
+    }
+
+    /**
+     * Get the level file.
+     * 
+     * @return The bytes.
+     */
+    public byte[] getLevel()
+    {
+        return level.clone();
+    }
+
+    /**
+     * Get the placement file.
+     * 
+     * @return The bytes.
+     */
+    public byte[] getPlacement()
+    {
+        return placement.clone();
+    }
+
+    /**
+     * Make the tile layer, with the marks of the cells that the marks of their tile do not give.
+     * 
+     * @param stage The stage.
+     * @param map The map.
+     * @param tilesets The usual collision.
+     * @return The layer, rows from the bottom.
+     */
+    private static TileLayer tiles(Stage stage, OriginalMap map, Tilesets tilesets)
+    {
+        final int width = map.width();
+        final int height = map.height();
+        final int[] tiles = new int[width * height];
+        final int[] marks = new int[width * height];
+        boolean any = false;
+        for (int ty = 0; ty < height; ty++)
+        {
+            for (int tx = 0; tx < width; tx++)
+            {
+                final int from = map.index(tx, height - 1 - ty);
+                final int tile = map.tiles()[from];
+                tiles[ty * width + tx] = tile;
+                final int own = map.flags()[from] & ~tilesets.getMarks(tile);
+                marks[ty * width + tx] = own;
+                any |= own != 0;
+            }
+        }
+        final ResourceKey tileset = new ResourceKey(stage.getTilesetKey());
+        return any ? new TileLayer(GROUND, tileset, width, height, tiles, null, marks)
+                   : new TileLayer(GROUND, tileset, width, height, tiles, null);
+    }
+
+    // CHECKSTYLE OFF: CyclomaticComplexity
+    /**
+     * Find the start, the checkpoints and the exits among the objects.
+     * 
+     * @param stage The stage.
+     * @param heightPixels The height of the map in pixels.
+     * @param objects The objects.
+     * @param types The types of the objects.
+     * @param entries Receives the entries.
+     * @param checkpoints Receives the checkpoints.
+     * @param exits Receives the exits.
+     */
+    private static void places(Stage stage, double heightPixels, List<Placement> objects, Map<String, Integer> types,
+                               List<LevelEntry> entries, List<LevelCheckpoint> checkpoints, List<LevelExit> exits)
+    {
+        Placement start = null;
+        final List<Placement> points = new ArrayList<>();
+        for (final Placement object : objects)
+        {
+            if (type(stage, object, types) != Placement.REVIVE)
+            {
+                continue;
+            }
+            final int first = object.first();
+            if (first == Placement.START)
+            {
+                start = object;
+            }
+            else if (first >= 0)
+            {
+                points.add(object);
+            }
+            else if (first == Placement.SECRET)
+            {
+                entries.add(new LevelEntry(RETURN, hero(object.x(), HERO_X), heroY(object.y(), heightPixels)));
+                exits.add(exit(object, heightPixels, Stage.ofScript(SECRET_STAGE)));
+            }
+            else if (first != WATER_HIGH && first != WATER_LOW && first != -1)
+            {
+                exits.add(exit(object, heightPixels, Stage.ofScript(-first)));
+            }
+        }
+        if (start == null)
+        {
+            entries.add(0, new LevelEntry(START, Scale.toMeters(SCREEN_X), Scale.toMetersY(SCREEN_Y, heightPixels)));
+        }
+        else
+        {
+            entries.add(0, new LevelEntry(START, hero(start.x(), HERO_X), heroY(start.y(), heightPixels)));
+        }
+        points.sort(Comparator.comparingInt(Placement::x)
+                              .thenComparingInt(Placement::y)
+                              .thenComparingInt(Placement::record));
+        int order = 0;
+        for (final Placement point : points)
+        {
+            checkpoints.add(new LevelCheckpoint("checkpoint-" + point.record(), area(point, heightPixels),
+                                                hero(point.x(), HERO_X), heroY(point.y(), heightPixels), order++));
+        }
+    }
+    // CHECKSTYLE ON: CyclomaticComplexity
+
+    /**
+     * Make the exit of an object.
+     * 
+     * @param object The object.
+     * @param heightPixels The height of the map.
+     * @param target The stage it leads to.
+     * @return The exit.
+     */
+    private static LevelExit exit(Placement object, double heightPixels, Stage target)
+    {
+        return new LevelExit("exit-" + object.record(), area(object, heightPixels),
+                             new ResourceKey(target.getFolder() + "/level.json"), START, Transition.FADE);
+    }
+
+    /**
+     * Get the position of the hero from the x of a revive point.
+     * 
+     * @param pixels The x of the object.
+     * @param offset The offset of the hero.
+     * @return The position in meters.
+     */
+    private static double hero(int pixels, int offset)
+    {
+        return Scale.toMeters(pixels + offset);
+    }
+
+    /**
+     * Get the position of the hero from the y of a revive point.
+     * 
+     * @param pixels The y of the object, down.
+     * @param heightPixels The height of the map.
+     * @return The position in meters, up.
+     */
+    private static double heroY(int pixels, double heightPixels)
+    {
+        return Scale.toMetersY(pixels + HERO_Y, heightPixels);
+    }
+
+    /**
+     * Get the area of an object, one meter wide at least.
+     * 
+     * @param object The object.
+     * @param heightPixels The height of the map.
+     * @return The area, its bottom left corner and its size.
+     */
+    private static LevelArea area(Placement object, double heightPixels)
+    {
+        final double width = Scale.toMeters(object.x2() - object.x());
+        final double height = Scale.toMeters(object.y2() - object.y());
+        if (width > 0.0 && height > 0.0)
+        {
+            return new LevelArea(Scale.toMeters(object.x()), Scale.toMetersY(object.y2(), heightPixels), width, height);
+        }
+        return new LevelArea(Scale.toMeters(object.x()), Scale.toMetersY(object.y(), heightPixels) - 1.0, 1.0, 1.0);
+    }
+
+    /**
+     * Get the type of an object.
+     * 
+     * @param stage The stage.
+     * @param object The object.
+     * @param types The types.
+     * @return The type, {@code -1} for a place without an object.
+     */
+    private static int type(Stage stage, Placement object, Map<String, Integer> types)
+    {
+        if (object.enemy() < 0)
+        {
+            return -1;
+        }
+        final Integer type = types.get(stage.objects() + "/" + object.enemy());
+        if (type == null)
+        {
+            throw new IllegalArgumentException("No object " + object.enemy() + " in " + stage.objects());
+        }
+        return type.intValue();
+    }
+
+    // CHECKSTYLE OFF: ExecutableStatementCount
+    /**
+     * Write the placement file.
+     * 
+     * @param stage The stage.
+     * @param map The map.
+     * @param objects The objects.
+     * @param types The types.
+     * @return The bytes.
+     */
+    private static byte[] placement(Stage stage, OriginalMap map, List<Placement> objects, Map<String, Integer> types)
+    {
+        final double heightPixels = map.height() * Scale.TILE_PIXELS;
+        final JsonWriter writer = new JsonWriter();
+        writer.beginObject();
+        writer.name("format").value(PLACEMENT);
+        writer.name("version").value(VERSION);
+        final double left = "1_e".equals(stage.id()) ? Scale.toMeters(BOSS_LEFT) : 0.0;
+        writer.name("camera").beginObject();
+        writer.name("x").value(left);
+        writer.name("y").value(0.0);
+        writer.name("width").value(map.width() - left);
+        writer.name("height").value((double) map.height());
+        writer.endObject();
+        writer.name(OBJECTS).beginArray();
+        for (final Placement object : objects)
+        {
+            writer.beginObject();
+            writer.name("record").value(object.record());
+            writer.name("enemy").value(object.enemy());
+            writer.name("type").value(type(stage, object, types));
+            writer.name("area").beginArray();
+            writer.value(Scale.toMeters(object.x()));
+            writer.value(Scale.toMetersY(object.y2(), heightPixels));
+            writer.value(Math.max(0.0, Scale.toMeters(object.x2() - object.x())));
+            writer.value(Math.max(0.0, Scale.toMeters(object.y2() - object.y())));
+            writer.endArray();
+            writer.name("attached").value(object.attached());
+            writer.name("delay").value(Scale.toSeconds(object.delay()));
+            writer.name("flags").value(object.flags());
+            writer.name("params").beginArray();
+            for (final int param : object.params())
+            {
+                writer.value(param);
+            }
+            writer.endArray();
+            writer.endObject();
+        }
+        writer.endArray();
+        writer.endObject();
+        return writer.toBytes();
+    }
+    // CHECKSTYLE ON: ExecutableStatementCount
+}

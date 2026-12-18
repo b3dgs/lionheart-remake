@@ -24,8 +24,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -149,11 +155,82 @@ final class StringsTest
             for (final String form : forms(table, key))
             {
                 form.codePoints()
-                    .filter(c -> Strings.FONT_CHARACTERS.indexOf(c) < 0)
+                    .filter(c -> c != '\n' && Strings.FONT_CHARACTERS.indexOf(c) < 0)
                     .forEach(c -> missing.add(table.getLanguage() + " " + key + " U+" + Integer.toHexString(c)));
             }
         }
         return missing;
+    }
+
+    /**
+     * Read the advance of each glyph of a font of the game.
+     * 
+     * @param name The name of the font.
+     * @return The advance in pixels by character.
+     * @throws IOException If the font cannot be read.
+     */
+    private static Map<Integer, Integer> advances(String name) throws IOException
+    {
+        final Map<Integer, Integer> advances = new HashMap<>();
+        try (InputStream input = StringsTest.class.getResourceAsStream("/panel/fonts/font-" + name + ".fnt"))
+        {
+            final Matcher matcher = Pattern.compile("char id=(\\d+) .*xadvance=(\\d+)")
+                                           .matcher(new String(input.readAllBytes(), StandardCharsets.UTF_8));
+            while (matcher.find())
+            {
+                advances.put(Integer.valueOf(matcher.group(1)), Integer.valueOf(matcher.group(2)));
+            }
+        }
+        return advances;
+    }
+
+    /**
+     * Get the problems of a text against its font: a character without glyph, a width above the place of its key.
+     * 
+     * @param table The texts.
+     * @param key The key.
+     * @param font The advances of the font of the key.
+     * @param upper <code>true</code> if the font draws capitals only.
+     * @param width The place of the key in pixels.
+     * @param lines The place of the key in lines.
+     * @return The problems.
+     */
+    private static List<String> fit(StringTable table,
+                                    String key,
+                                    Map<Integer, Integer> font,
+                                    boolean upper,
+                                    int width,
+                                    int lines)
+    {
+        final List<String> problems = new ArrayList<>();
+        for (final String form : forms(table, key))
+        {
+            final String[] rows = (upper ? form.toUpperCase(Locale.ROOT) : form).replace("{0}", "000").split("\n");
+            if (rows.length > lines)
+            {
+                problems.add(table.getLanguage() + " " + key + " lines " + rows.length);
+            }
+            for (final String row : rows)
+            {
+                int sum = 0;
+                for (final int c : row.codePoints().toArray())
+                {
+                    if (font.containsKey(c))
+                    {
+                        sum += font.get(c).intValue();
+                    }
+                    else
+                    {
+                        problems.add(table.getLanguage() + " " + key + " glyph U+" + Integer.toHexString(c));
+                    }
+                }
+                if (sum > width)
+                {
+                    problems.add(table.getLanguage() + " " + key + " width " + sum);
+                }
+            }
+        }
+        return problems;
     }
 
     /**
@@ -216,6 +293,48 @@ final class StringsTest
         assertEquals(Strings.FONT_CHARACTERS.length(), Strings.FONT_CHARACTERS.chars().distinct().count());
         final StringTable table = new StringTableBuilder("en").put("a", "\u4e2d").build();
         assertEquals(List.of("en a U+4e2d"), missingCharacters(table));
+    }
+
+    /**
+     * Test that each text has the glyphs of the font of its key and fits its place: the capitals of the panel in 72
+     * pixels, the story texts in the 320 pixels of the loading picture, the menu texts in 250 pixels.
+     * 
+     * @throws IOException If a font cannot be read.
+     */
+    @Test
+    void testTextsFitTheirPlace() throws IOException
+    {
+        final Map<Integer, Integer> panel = advances("panel");
+        final Map<Integer, Integer> loading = advances("loading");
+        final Map<Integer, Integer> large = advances("large");
+        final List<String> problems = new ArrayList<>();
+        for (final String language : Strings.LANGUAGES)
+        {
+            final StringTable table = loadFile(language);
+            for (final String key : table.getKeys())
+            {
+                if (key.startsWith("hud."))
+                {
+                    problems.addAll(fit(table, key, panel, true, 72, 1));
+                }
+                else if (key.startsWith("story."))
+                {
+                    problems.addAll(fit(table, key, loading, false, 320, 8));
+                }
+                else if (key.startsWith("loading."))
+                {
+                    problems.addAll(fit(table, key, loading, false, 320, 1));
+                }
+                else if (!Strings.TITLE.equals(key))
+                {
+                    problems.addAll(fit(table, key, large, false, 250, 1));
+                }
+            }
+        }
+        assertEquals(List.of(), problems);
+        final StringTable table = new StringTableBuilder("en").put("a", "AAAAAAAAAAAAA").put("b", "\u4e2d").build();
+        assertEquals(1, fit(table, "a", panel, true, 72, 1).size());
+        assertEquals(1, fit(table, "b", panel, true, 72, 1).size());
     }
 
     /**

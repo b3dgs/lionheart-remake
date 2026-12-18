@@ -1,0 +1,10 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "panel/digits.png",
+  "cellWidth": 8,
+  "cellHeight": 16,
+  "columns": 10,
+  "rows": 1,
+  "comment": "Converted from original/sprites, never edited"
+}

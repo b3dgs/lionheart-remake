@@ -1,0 +1,10 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "panel/waves.png",
+  "cellWidth": 32,
+  "cellHeight": 16,
+  "columns": 1,
+  "rows": 7,
+  "comment": "Converted from original/sprites, never edited"
+}

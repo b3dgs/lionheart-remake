@@ -1,0 +1,544 @@
+{
+  "format": "lionheart.hero-strokes",
+  "version": 1,
+  "comment": "Steps of 1/50 second. runs: the picture of the sheet shown for a number of steps, and whether the sword trail of that picture is drawn (false for a picture without one, or for a stroke that is coming back)",
+  "strokes": [
+    {
+      "number": 1,
+      "name": "up",
+      "animation": "stroke-up",
+      "strength": 10,
+      "length": 17,
+      "hitFrom": 8,
+      "hitTo": 13,
+      "counter": 6,
+      "runs": [
+        {
+          "picture": 60,
+          "steps": 3,
+          "trail": false
+        },
+        {
+          "picture": 61,
+          "steps": 3,
+          "trail": true
+        },
+        {
+          "picture": 62,
+          "steps": 3,
+          "trail": true
+        },
+        {
+          "picture": 62,
+          "steps": 3,
+          "trail": false
+        },
+        {
+          "picture": 61,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 60,
+          "steps": 2,
+          "trail": false
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "name": "spin",
+      "animation": "stroke-spin",
+      "strength": 10,
+      "length": 21,
+      "hitFrom": 17,
+      "hitTo": 19,
+      "counter": 6,
+      "runs": [
+        {
+          "picture": 63,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 64,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 65,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 66,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 67,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 68,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 69,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 70,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 71,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 72,
+          "steps": 2,
+          "trail": true
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "name": "forward",
+      "animation": "stroke-forward",
+      "strength": 10,
+      "length": 21,
+      "hitFrom": 10,
+      "hitTo": 15,
+      "counter": 6,
+      "runs": [
+        {
+          "picture": 55,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 56,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 57,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 58,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 59,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 59,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 58,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 57,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 56,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 55,
+          "steps": 2,
+          "trail": false
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "name": "leg-sweep",
+      "animation": "stroke-leg-sweep",
+      "strength": 10,
+      "length": 21,
+      "hitFrom": 9,
+      "hitTo": 15,
+      "counter": 6,
+      "runs": [
+        {
+          "picture": 82,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 83,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 84,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 85,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 86,
+          "steps": 4,
+          "trail": false
+        },
+        {
+          "picture": 85,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 84,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 83,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 82,
+          "steps": 2,
+          "trail": false
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "name": "jump",
+      "animation": "stroke-jump",
+      "strength": 10,
+      "length": 15,
+      "hitFrom": 7,
+      "hitTo": 13,
+      "counter": 0,
+      "runs": [
+        {
+          "picture": 76,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 77,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 78,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 79,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 80,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 81,
+          "steps": 3,
+          "trail": true
+        },
+        {
+          "picture": 81,
+          "steps": 1,
+          "trail": false
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "name": "downward",
+      "animation": "stroke-downward",
+      "strength": 15,
+      "length": 8,
+      "hitFrom": 2,
+      "hitTo": 6,
+      "counter": 0,
+      "runs": [
+        {
+          "picture": 87,
+          "steps": 7,
+          "trail": false
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "name": "slide",
+      "animation": "stroke-slide",
+      "strength": 10,
+      "length": 15,
+      "hitFrom": 7,
+      "hitTo": 10,
+      "counter": 0,
+      "runs": [
+        {
+          "picture": 98,
+          "steps": 3,
+          "trail": false
+        },
+        {
+          "picture": 99,
+          "steps": 3,
+          "trail": true
+        },
+        {
+          "picture": 100,
+          "steps": 3,
+          "trail": true
+        },
+        {
+          "picture": 101,
+          "steps": 3,
+          "trail": true
+        },
+        {
+          "picture": 102,
+          "steps": 2,
+          "trail": true
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "name": "edge",
+      "animation": "stroke-edge",
+      "strength": 10,
+      "length": 25,
+      "hitFrom": 15,
+      "hitTo": 19,
+      "counter": 0,
+      "runs": [
+        {
+          "picture": 93,
+          "steps": 3,
+          "trail": false
+        },
+        {
+          "picture": 94,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 95,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 96,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 97,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 97,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 96,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 95,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 94,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 93,
+          "steps": 4,
+          "trail": false
+        },
+        {
+          "picture": 39,
+          "steps": 1,
+          "trail": false
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "name": "rope",
+      "animation": "stroke-rope",
+      "strength": 10,
+      "length": 13,
+      "hitFrom": 6,
+      "hitTo": 11,
+      "counter": 0,
+      "runs": [
+        {
+          "picture": 88,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 89,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 90,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 91,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 92,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 35,
+          "steps": 2,
+          "trail": false
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "name": "mount",
+      "animation": "stroke-mount",
+      "strength": 10,
+      "length": 17,
+      "hitFrom": 8,
+      "hitTo": 13,
+      "counter": 0,
+      "runs": [
+        {
+          "picture": 113,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 114,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 115,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 116,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 116,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 115,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 114,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 113,
+          "steps": 2,
+          "trail": false
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "name": "dragon",
+      "animation": "stroke-dragon",
+      "strength": 10,
+      "length": 17,
+      "hitFrom": 8,
+      "hitTo": 13,
+      "counter": 0,
+      "runs": [
+        {
+          "picture": 121,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 122,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 123,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 124,
+          "steps": 2,
+          "trail": true
+        },
+        {
+          "picture": 124,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 123,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 122,
+          "steps": 2,
+          "trail": false
+        },
+        {
+          "picture": 121,
+          "steps": 2,
+          "trail": false
+        }
+      ]
+    }
+  ]
+}

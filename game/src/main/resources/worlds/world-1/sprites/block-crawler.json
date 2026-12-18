@@ -1,0 +1,182 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-1/sprites/block-crawler.png",
+  "cellWidth": 32,
+  "cellHeight": 32,
+  "columns": 5,
+  "rows": 4,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        0,
+        1,
+        2
+      ],
+      "frameDuration": 0.16,
+      "frameDurations": [
+        0.16,
+        0.16,
+        0.16
+      ],
+      "loop": "loop"
+    },
+    "move-2": {
+      "frames": [
+        5,
+        6,
+        7
+      ],
+      "frameDuration": 0.16,
+      "frameDurations": [
+        0.16,
+        0.16,
+        0.16
+      ],
+      "loop": "loop"
+    },
+    "move-3": {
+      "frames": [
+        10,
+        11,
+        12
+      ],
+      "frameDuration": 0.16,
+      "frameDurations": [
+        0.16,
+        0.16,
+        0.16
+      ],
+      "loop": "loop"
+    },
+    "move-4": {
+      "frames": [
+        15,
+        16,
+        17
+      ],
+      "frameDuration": 0.16,
+      "frameDurations": [
+        0.16,
+        0.16,
+        0.16
+      ],
+      "loop": "loop"
+    },
+    "turn": {
+      "frames": [
+        3,
+        4,
+        7
+      ],
+      "frameDuration": 0.06,
+      "frameDurations": [
+        0.06,
+        0.06,
+        0.06
+      ],
+      "loop": "once"
+    },
+    "turn-2": {
+      "frames": [
+        8,
+        9,
+        10
+      ],
+      "frameDuration": 0.06,
+      "frameDurations": [
+        0.06,
+        0.06,
+        0.06
+      ],
+      "loop": "once"
+    },
+    "turn-3": {
+      "frames": [
+        13,
+        14,
+        17
+      ],
+      "frameDuration": 0.06,
+      "frameDurations": [
+        0.06,
+        0.06,
+        0.06
+      ],
+      "loop": "once"
+    },
+    "turn-4": {
+      "frames": [
+        18,
+        19,
+        0
+      ],
+      "frameDuration": 0.06,
+      "frameDurations": [
+        0.06,
+        0.06,
+        0.06
+      ],
+      "loop": "once"
+    },
+    "turn-5": {
+      "frames": [
+        19,
+        18,
+        17
+      ],
+      "frameDuration": 0.06,
+      "frameDurations": [
+        0.06,
+        0.06,
+        0.06
+      ],
+      "loop": "once"
+    },
+    "turn-6": {
+      "frames": [
+        4,
+        3,
+        2
+      ],
+      "frameDuration": 0.06,
+      "frameDurations": [
+        0.06,
+        0.06,
+        0.06
+      ],
+      "loop": "once"
+    },
+    "turn-7": {
+      "frames": [
+        9,
+        8,
+        7
+      ],
+      "frameDuration": 0.06,
+      "frameDurations": [
+        0.06,
+        0.06,
+        0.06
+      ],
+      "loop": "once"
+    },
+    "turn-8": {
+      "frames": [
+        14,
+        13,
+        12
+      ],
+      "frameDuration": 0.06,
+      "frameDurations": [
+        0.06,
+        0.06,
+        0.06
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 24:0-4 25:0-4 26:0-4 27:0-4. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 1_x/7 (type 4). Converted from original/objects, never edited"
+}

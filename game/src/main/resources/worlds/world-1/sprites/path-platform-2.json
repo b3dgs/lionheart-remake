@@ -1,0 +1,24 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-1/sprites/path-platform-2.png",
+  "cellWidth": 32,
+  "cellHeight": 16,
+  "columns": 1,
+  "rows": 1,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 12:0. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 1_x/2 (type 0). Converted from original/objects, never edited"
+}

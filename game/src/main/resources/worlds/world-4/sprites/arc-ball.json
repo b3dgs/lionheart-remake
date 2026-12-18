@@ -1,0 +1,48 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-4/sprites/arc-ball.png",
+  "cellWidth": 16,
+  "cellHeight": 16,
+  "columns": 3,
+  "rows": 3,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        6,
+        7,
+        8
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "move-2": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 3:0-5 4:0-2. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 4_x/8 (type 57). Converted from original/objects, never edited"
+}

@@ -1,0 +1,44 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-3/sprites/hiding-thrower.png",
+  "cellWidth": 32,
+  "cellHeight": 32,
+  "columns": 2,
+  "rows": 2,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-2": {
+      "frames": [
+        1
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move-3": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 44:0-2. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 3_x/34 (type 43). Converted from original/objects, never edited"
+}

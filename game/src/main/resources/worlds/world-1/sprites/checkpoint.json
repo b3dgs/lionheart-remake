@@ -1,0 +1,24 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-1/sprites/checkpoint.png",
+  "cellWidth": 16,
+  "cellHeight": 16,
+  "columns": 1,
+  "rows": 1,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "star": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 33:0. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 1_x/15 (type 12). Converted from original/objects, never edited"
+}

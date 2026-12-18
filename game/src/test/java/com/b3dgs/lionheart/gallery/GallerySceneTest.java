@@ -144,34 +144,40 @@ final class GallerySceneTest
 
         scene.enter();
 
-        assertEquals(List.of(new ResourceKey("a.json"), new ResourceKey("p/one.png"), new ResourceKey("p/two.png")),
-                     scene.getFiles());
+        assertEquals(List.of(new ResourceKey("p/one.png"), new ResourceKey("p/two.png")),
+                     scene.getFiles(),
+                     "A data file with nothing to show is left out");
         assertEquals(Contents.CONVERTERS.size() - 2, warnings.size(), warnings.toString());
         assertEquals(0, scene.getIndex());
-        assertNull(scene.getImage());
-
-        tap(scene, Key.RIGHT);
-
-        assertEquals(1, scene.getIndex());
-        final Image image = scene.getImage();
-        assertNotNull(image);
-        assertEquals(WIDTH, image.getWidth());
+        final Image first = scene.getImage();
+        assertNotNull(first);
+        assertEquals(WIDTH, first.getWidth());
         frame.clear();
         scene.render(0.0, Scale.STEP_SECONDS);
         backend.present(frame);
         assertEquals(3, backend.getLastFrame().size(), "Picture, bar, place in the list");
 
-        tap(scene, Key.LEFT);
-        tap(scene, Key.UP);
+        tap(scene, Key.RIGHT);
 
-        assertEquals(2, scene.getIndex(), "Wrapped to the last file");
+        assertEquals(1, scene.getIndex());
+        assertTrue(first.isReleased());
+        final Image image = scene.getImage();
+        assertNotNull(image);
+
+        tap(scene, Key.RIGHT);
+
+        assertEquals(0, scene.getIndex(), "Wrapped to the first file");
         assertTrue(image.isReleased());
+
+        tap(scene, Key.LEFT);
+
+        assertEquals(1, scene.getIndex(), "Wrapped to the last file");
 
         tap(scene, Key.ESCAPE);
 
         assertEquals(1, left);
         scene.exit();
-        assertTrue(scene.getImage() == null);
+        assertNull(scene.getImage());
         scene.dispose();
     }
 

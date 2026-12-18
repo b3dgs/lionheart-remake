@@ -50,6 +50,14 @@ class CheckAssetsTest(unittest.TestCase):
             self.assertEqual(0, ASSETS.main(self.root))
         self.assertIn("SKIP data files", output.getvalue())
 
+    def test_editor_required(self):
+        """Without the editor jar, a required validation is a problem and a skipped one is not."""
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(1, ASSETS.main(self.root, True))
+        self.assertIn("data files: the editor jar is not built", output.getvalue())
+        self.assertNotIn("SKIP", output.getvalue())
+
     def test_missing_entry(self):
         """A file without an entry fails."""
         self.write("fr.json", "{}")

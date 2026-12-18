@@ -1,0 +1,52 @@
+{
+  "format": "lionheart.theme",
+  "version": 1,
+  "sky": {
+    "lines": 208,
+    "extend": "repeat-last",
+    "stops": [
+      {
+        "line": 0,
+        "first": "000",
+        "second": "000",
+        "mean": "000000"
+      }
+    ]
+  },
+  "tints": {
+    "palette": [
+      "000",
+      "ccc",
+      "9aa",
+      "788",
+      "455",
+      "345",
+      "233",
+      "da0",
+      "b60",
+      "930",
+      "164",
+      "57a",
+      "469",
+      "348",
+      "610",
+      "420",
+      "000",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "420",
+      "753",
+      "641"
+    ]
+  }
+}

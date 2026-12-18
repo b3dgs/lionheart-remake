@@ -1,0 +1,99 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-2/sprites/passive-part.png",
+  "cellWidth": 48,
+  "cellHeight": 36,
+  "columns": 3,
+  "rows": 3,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "star": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "move": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "move-2": {
+      "frames": [
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "atck": {
+      "frames": [
+        6
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    }
+  },
+  "templates": {
+    "2-2": {
+      "#112200": "#440000",
+      "#113322": "#113311",
+      "#114444": "#114411",
+      "#221111": "#111111",
+      "#223300": "#661100",
+      "#225500": "#991100",
+      "#226655": "#226622",
+      "#332222": "#222222",
+      "#332244": "#111144",
+      "#333355": "#222277",
+      "#336666": "#337733",
+      "#339988": "#339933",
+      "#443322": "#333322",
+      "#554433": "#444433",
+      "#557700": "#CC3300",
+      "#664499": "#333399",
+      "#66CCDD": "#66EE66",
+      "#775544": "#555544",
+      "#7766AA": "#4444EE",
+      "#88AA00": "#FF6600",
+      "#BB9977": "#999977"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 9:0-6. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 2_x/4 (type 25). Converted from original/objects, never edited"
+}

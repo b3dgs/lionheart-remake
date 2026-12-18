@@ -16,20 +16,85 @@
  */
 package com.b3dgs.lionheart.convert.level;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 
+import javax.imageio.ImageIO;
+
+import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.Converter;
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.convert.theme.Loading;
 
 /**
  * The converter {@value #NAME}: the stages of {@code original/levels}, normal and hard, to the level format of the
- * engine, their tilesets, and the stage files of the game. A skeleton that converts nothing yet, registered in the
- * command line for batch G02 to fill.
+ * engine, their tilesets, and the stage and world files of the game. For each world, {@code worlds/world-<n>}:
+ * 
+ * <ul>
+ * <li>{@code world.json} and the {@code tilesets/<tileset>.json} and {@code .png} of its tile pictures;</li>
+ * <li>{@code levels/<stage>/stage.json}, {@code level.json} (engine format: tiles, marks, entries, checkpoints,
+ * exits), {@code placement.json} (the objects, the limits of the camera);</li>
+ * <li>the hard version: {@code hard.json} (differences, {@link Differences}), or {@code hard/level.json} and
+ * {@code hard/placement.json} for a level of its own (1_1, 2_1, 2_2, 3_1, 3_2).</li>
+ * </ul>
  */
 public final class LevelConverter implements Converter
 {
     /** Name of the converter. */
     public static final String NAME = "level";
+    /** Author of the files made from the original. */
+    private static final String THALION = "Thalion Software GmbH, 1993";
+    /** License of the files made from the original. */
+    private static final String ORIGINAL_LICENSE = "LicenseRef-Thalion-Lionheart";
+    /** Author of the files of the structure of the game. */
+    private static final String OWNER = "Byron 3D Games Studio";
+    /** License of the files of the structure of the game. */
+    private static final String OWN_LICENSE = "GPL-3.0-or-later";
+    /** Tool of the files. */
+    private static final String TOOL = "lionheart-remake-convert";
+    /** Separator of a stage and its version. */
+    private static final String SLASH = "/";
+    /** Suffix of the level file. */
+    private static final String LEVEL_FILE = "/level.json";
+    /** Extension of a JSON file. */
+    private static final String JSON = ".json";
+    /** Suffix of the placement file. */
+    private static final String PLACEMENT_FILE = "/placement.json";
+    /** Name of the member of a level of its own. */
+    private static final String MEMBER_LEVEL = NAME;
+    /** Name of the member of the format. */
+    private static final String MEMBER_FORMAT = "format";
+    /** Name of the member of the version. */
+    private static final String MEMBER_VERSION = "version";
+    /** Name of the member of the version of the levels. */
+    private static final String MEMBER_LEVELS = "levels";
+    /** Name of the folder of the hard version of a level of its own. */
+    private static final String HARD_FOLDER = "/hard";
+    /** Name of the file of the differences. */
+    private static final String HARD_FILE = "/hard.json";
+    /** Name of the file of a stage. */
+    private static final String STAGE_FILE = "/stage.json";
+    /** Extension of the pictures. */
+    private static final String PNG = ".png";
+    /** Width of the tile pictures, in tiles. */
+    private static final int COLUMNS = 20;
+    /** Size of a tile, in pixels. */
+    private static final int TILE = 16;
+
+    /** The files to write, by path. */
+    private final Map<String, byte[]> files = new TreeMap<>();
+    /** The provenance of the files, by path: author, license. */
+    private final Map<String, String[]> origins = new HashMap<>();
 
     /**
      * Create the converter.
@@ -46,8 +111,256 @@ public final class LevelConverter implements Converter
     }
 
     @Override
-    public void convert(Path original, Output output)
+    public void convert(Path original, Output output) throws IOException
     {
-        // Nothing converted yet: batch G02.
+        files.clear();
+        origins.clear();
+        final Material material = Material.read(original);
+        final Map<String, List<Placement>> placements = Placement.read(original);
+        final Map<String, Integer> types = Placement.readTypes(original);
+        final Map<String, OriginalMap> maps = material.maps();
+        final Map<String, Tilesets> tilesets = material.tilesets();
+        writeTilesets(original, tilesets);
+        for (final Stage stage : Stage.ALL)
+        {
+            convert(stage, maps, tilesets.get(stage.tileset()), placements, types);
+        }
+        writeWorlds();
+        final Set<String> folders = new TreeSet<>();
+        for (final String path : files.keySet())
+        {
+            folders.add(path.substring(0, path.lastIndexOf('/')));
+        }
+        for (final String folder : folders)
+        {
+            files.put(folder + "/provenance.json", provenance(folder));
+        }
+        for (final Map.Entry<String, byte[]> file : files.entrySet())
+        {
+            output.write(file.getKey(), file.getValue());
+        }
+    }
+
+    /**
+     * Write the tilesets: the picture as it is and its file.
+     * 
+     * @param original The folder of the original.
+     * @param tilesets The usual collisions, by tileset.
+     * @throws IOException If a picture cannot be read.
+     */
+    private void writeTilesets(Path original, Map<String, Tilesets> tilesets) throws IOException
+    {
+        for (final Stage stage : Stage.ALL)
+        {
+            final String key = stage.getTilesetKey();
+            if (files.containsKey(key))
+            {
+                continue;
+            }
+            final byte[] picture = Files.readAllBytes(original.resolve("tiles").resolve(stage.tileset() + PNG));
+            final java.awt.image.BufferedImage image = ImageIO.read(new java.io.ByteArrayInputStream(picture));
+            if (image.getWidth() != COLUMNS * TILE || image.getHeight() % TILE != 0)
+            {
+                throw new IOException(stage.tileset() + ".png: " + image.getWidth() + "x" + image.getHeight());
+            }
+            final String png = key.substring(0, key.length() - JSON.length()) + PNG;
+            put(png, picture, THALION, ORIGINAL_LICENSE);
+            put(key,
+                tilesets.get(stage.tileset()).write(png, COLUMNS, image.getHeight() / TILE),
+                THALION,
+                ORIGINAL_LICENSE);
+        }
+    }
+
+    /**
+     * Convert a stage.
+     * 
+     * @param stage The stage.
+     * @param maps The maps, by stage and hard flag.
+     * @param tilesets The usual collision of its tileset.
+     * @param placements The objects, by stage and hard flag.
+     * @param types The types of the objects.
+     */
+    private void convert(Stage stage, Map<String, OriginalMap> maps, Tilesets tilesets,
+                         Map<String, List<Placement>> placements, Map<String, Integer> types)
+    {
+        final String folder = stage.getFolder();
+        final Levels normal = new Levels(stage, maps.get(stage.id() + SLASH + 0), tilesets,
+                                         objects(stage, placements, 0), types);
+        put(folder + LEVEL_FILE, normal.getLevel(), THALION, ORIGINAL_LICENSE);
+        put(folder + PLACEMENT_FILE, normal.getPlacement(), THALION, ORIGINAL_LICENSE);
+        String[] hardMember = null;
+        if (stage.hard() != Stage.Hard.NONE)
+        {
+            final Levels hard = new Levels(stage, maps.get(stage.id() + SLASH + 1), tilesets,
+                                           objects(stage, placements, 1), types);
+            hardMember = convertHard(stage, normal, hard);
+        }
+        put(folder + STAGE_FILE, stageFile(stage, hardMember), OWNER, OWN_LICENSE);
+    }
+
+    /**
+     * Write the hard version of a stage.
+     * 
+     * @param stage The stage.
+     * @param normal The normal level.
+     * @param hard The hard level.
+     * @return The member of the stage file and its key, {@code null} when the hard level is the normal one.
+     */
+    private String[] convertHard(Stage stage, Levels normal, Levels hard)
+    {
+        final String folder = stage.getFolder();
+        String[] member = null;
+        if (stage.hard() == Stage.Hard.OWN)
+        {
+            put(folder + HARD_FOLDER + LEVEL_FILE, hard.getLevel(), THALION, ORIGINAL_LICENSE);
+            put(folder + HARD_FOLDER + PLACEMENT_FILE, hard.getPlacement(), THALION, ORIGINAL_LICENSE);
+            member = new String[]{MEMBER_LEVEL, folder + HARD_FOLDER + LEVEL_FILE};
+        }
+        else
+        {
+            final List<byte[]> level = Differences.compare(normal.getLevel(), hard.getLevel());
+            final List<byte[]> placement = Differences.compare(normal.getPlacement(), hard.getPlacement());
+            if (!level.isEmpty() || !placement.isEmpty())
+            {
+                put(folder + HARD_FILE, Differences.write(level, placement), THALION, ORIGINAL_LICENSE);
+                member = new String[]{"differences", folder + HARD_FILE};
+            }
+        }
+        return member;
+    }
+
+    /**
+     * Get the objects of a stage.
+     * 
+     * @param stage The stage.
+     * @param placements The objects, by stage and hard flag.
+     * @param hard {@code 1} for the hard version.
+     * @return The objects, those of the normal version when the stage has no hard objects.
+     */
+    private static List<Placement> objects(Stage stage, Map<String, List<Placement>> placements, int hard)
+    {
+        final List<Placement> found = placements.get(stage.id() + SLASH + hard);
+        return found != null ? found : placements.get(stage.id() + SLASH + 0);
+    }
+
+    /**
+     * Write a stage file.
+     * 
+     * @param stage The stage.
+     * @param hard The member of the hard difficulty and its key, {@code null} for the same level.
+     * @return The bytes.
+     */
+    private static byte[] stageFile(Stage stage, String[] hard)
+    {
+        final JsonWriter writer = new JsonWriter();
+        writer.beginObject();
+        writer.name(MEMBER_FORMAT).value("lionheart.stage");
+        writer.name(MEMBER_VERSION).value(1);
+        writer.name("theme").value(stage.getWorldFolder() + "/theme/" + stage.getName() + JSON);
+        writer.name(MEMBER_LEVEL).value(stage.getFolder() + LEVEL_FILE);
+        writer.name("difficulties").beginArray();
+        writer.beginObject().name(MEMBER_LEVELS).value("normal").endObject();
+        writer.beginObject().name(MEMBER_LEVELS).value("hard");
+        if (hard != null)
+        {
+            writer.name(hard[0]).value(hard[1]);
+        }
+        writer.endObject();
+        writer.endArray();
+        final String loading = Loading.picture(stage);
+        if (stage.ride() || loading != null)
+        {
+            writer.name("rules").beginObject();
+            if (stage.ride())
+            {
+                writer.name("ride").value(true);
+            }
+            if (loading != null)
+            {
+                writer.name("loading").value(loading);
+            }
+            writer.endObject();
+        }
+        writer.endObject();
+        return writer.toBytes();
+    }
+
+    /**
+     * Write the file of each world.
+     */
+    private void writeWorlds()
+    {
+        final Map<Integer, List<Stage>> worlds = new LinkedHashMap<>();
+        for (final Stage stage : Stage.ALL)
+        {
+            worlds.computeIfAbsent(Integer.valueOf(stage.world()), key -> new ArrayList<>()).add(stage);
+        }
+        for (final Map.Entry<Integer, List<Stage>> world : new TreeMap<>(worlds).entrySet())
+        {
+            final JsonWriter writer = new JsonWriter();
+            writer.beginObject();
+            writer.name(MEMBER_FORMAT).value("lionheart.world");
+            writer.name(MEMBER_VERSION).value(1);
+            writer.name("title").value("world." + world.getKey());
+            writer.name("stages").beginArray();
+            for (final Stage stage : world.getValue())
+            {
+                writer.value(stage.getFolder() + STAGE_FILE);
+            }
+            writer.endArray();
+            writer.endObject();
+            put(world.getValue().get(0).getWorldFolder() + "/world.json", writer.toBytes(), OWNER, OWN_LICENSE);
+        }
+    }
+
+    /**
+     * Add a file.
+     * 
+     * @param path The path in the resources.
+     * @param bytes The content.
+     * @param author The author.
+     * @param license The license.
+     */
+    private void put(String path, byte[] bytes, String author, String license)
+    {
+        files.put(path, bytes);
+        origins.put(path, new String[]{author, license});
+    }
+
+    /**
+     * Write the provenance of a folder.
+     * 
+     * @param folder The folder.
+     * @return The bytes.
+     */
+    private byte[] provenance(String folder)
+    {
+        final JsonWriter writer = new JsonWriter();
+        writer.beginObject();
+        writer.name(MEMBER_FORMAT).value("game.provenance");
+        writer.name(MEMBER_VERSION).value(1);
+        writer.name("files").beginObject();
+        for (final String path : new TreeSet<>(files.keySet()))
+        {
+            final String[] origin = origins.get(path);
+            if (origin != null && path.substring(0, path.lastIndexOf('/')).equals(folder))
+            {
+                writer.name(path.substring(folder.length() + 1)).beginObject();
+                writer.name("author").value(origin[0]);
+                writer.name("source").value("generated");
+                writer.name("license").value(origin[1]);
+                writer.name("tools").beginArray().value(TOOL).endArray();
+                if (origin[1].equals(ORIGINAL_LICENSE))
+                {
+                    writer.name("comment").value("Converted from original/. All rights reserved by their holders,"
+                                                 + " published by decision of the repository owner");
+                }
+                writer.endObject();
+            }
+        }
+        writer.endObject();
+        writer.endObject();
+        return new String(writer.toBytes(), StandardCharsets.UTF_8).getBytes(StandardCharsets.UTF_8);
     }
 }

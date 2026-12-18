@@ -1,0 +1,164 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-7/sprites/wall-lander.png",
+  "cellWidth": 48,
+  "cellHeight": 64,
+  "columns": 3,
+  "rows": 3,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "warn": {
+      "frames": [
+        6,
+        7
+      ],
+      "frameDuration": 0.2,
+      "frameDurations": [
+        0.2,
+        0.5
+      ],
+      "loop": "once"
+    },
+    "warn-2": {
+      "frames": [
+        6
+      ],
+      "frameDuration": 0.2,
+      "frameDurations": [
+        0.2
+      ],
+      "loop": "once"
+    },
+    "warn-3": {
+      "frames": [
+        0,
+        8
+      ],
+      "frameDuration": 0.2,
+      "frameDurations": [
+        0.2,
+        0.5
+      ],
+      "loop": "once"
+    },
+    "warn-4": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.2,
+      "frameDurations": [
+        0.2
+      ],
+      "loop": "once"
+    },
+    "move": {
+      "frames": [
+        3
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "star": {
+      "frames": [
+        6
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "star-2": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "slid": {
+      "frames": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "slid-2": {
+      "frames": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "turn": {
+      "frames": [
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "turn-2": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 26:0-6 30:0 31:0. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 7_e/10 (type 79). Converted from original/objects, never edited"
+}

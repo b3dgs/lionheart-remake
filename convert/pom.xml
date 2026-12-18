@@ -21,6 +21,33 @@
             <artifactId>lionheart-remake-game</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-audio-codec-sc68</artifactId>
+            <version>${lionengine.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs</groupId>
+            <artifactId>sc68</artifactId>
+            <version>3.0.0-SNAPSHOT</version>
+            <classifier>natives-linux</classifier>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs</groupId>
+            <artifactId>sc68</artifactId>
+            <version>3.0.0-SNAPSHOT</version>
+            <classifier>natives-windows</classifier>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs</groupId>
+            <artifactId>sc68</artifactId>
+            <version>3.0.0-SNAPSHOT</version>
+            <classifier>natives-macos</classifier>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
     <build>
         <finalName>lionheart-remake-convert</finalName>

@@ -26,7 +26,7 @@ import com.b3dgs.lionheart.core.DataFiles;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * An actor type file, {@code worlds/<world>/sprites/<actor>.json}, next to the sprite sheet of the actor: its type
+ * An actor type file, {@code worlds/<world>/sprites/<actor>-type.json}, next to the sprite sheet of the actor: its type
  * (the behaviour of docs/architecture.md, "Actors"), its sheet, its hit points, its box and the values of its
  * behaviour.
  * 

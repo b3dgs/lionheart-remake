@@ -1,0 +1,478 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.convert.theme;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.b3dgs.lionengine.JsonWriter;
+import com.b3dgs.lionheart.convert.level.Stage;
+
+/**
+ * The parallax layers of a stage ({@code docs/reference/formats/copper.md}, "Parallax of world 1 and 4" and
+ * "Parallax of
+ * the ride"), written as the members {@code layers} and {@code ground} of its theme, and the pictures they draw,
+ * copied
+ * from {@code original/backgrounds} into the theme folder of the world ({@code 1_1-clouds.png} becomes
+ * {@code 1-1-clouds.png}). A stage without a layer has neither member. Lines are lines of the view of the original,
+ * 0 to 207 from the top of the screen; pictures are drawn from the pixel {@code origin} of their scroll.
+ * 
+ * <p>
+ * The member {@code layers}:
+ * </p>
+ * <ul>
+ * <li>{@code horizon}: the line {@code bergePos} the layers hang from, {@code kind} {@code map}: {@code min(max,
+ * (mapHeight x 16 - cameraY) / divisor + offset)}; {@code kind} {@code ride}: {@code min(max, (h - height) x
+ * numerator /
+ * denominator + offset)} with {@code h = mapHeight x 16 - cameraY}, rounded towards 0;</li>
+ * <li>{@code camera} (ride only): {@code counter}, the pixels the camera moves each frame in place of the hero;</li>
+ * <li>{@code list}: the layers, {@code order} 0 being the farthest, each with {@code name}, {@code image} (a file
+ * of the
+ * theme folder), {@code playfield} (1 or 2, 0 for sprites) and {@code planes}; {@code place}: {@code anchor}
+ * ({@code top}, {@code horizon}, {@code ride-u}: {@code horizon + 64}, {@code ride-h}: {@code h}, {@code
+ * ride-foreground}: {@code (h - 64) x 120 / 100 - 45}), {@code offset} from the anchor, {@code lines} (none: down
+ * to the
+ * end of the view), {@code end} (the anchor where it stops, for a layer that starts at the top) and {@code align}
+ * ({@code bottom}: the last row of the picture on the last line); {@code scroll}: the horizontal position of the
+ * left of
+ * the view in the picture, {@code (sum of the terms: camera x num / den, each rounded down) mod wrap}, plus
+ * {@code origin} (no term: fixed); {@code bands} (clouds): from the horizon upward, the bands of {@code lines},
+ * from the
+ * picture {@code row}, moving by {@code speed} (16.16 pixels each frame) from the {@code counter} (pixels), the
+ * counter
+ * wrapping at {@code wrap}; {@code frames} (mount): the number of pictures side by side, chosen like a scroll;
+ * {@code follow} (mount): the layer follows the hero at this pixel offset; the mount is placed from {@code h} minus
+ * {@code s}, the lower height of its picture (41 to 46 lines);</li>
+ * </ul>
+ * 
+ * <p>
+ * The member {@code ground} is the 2.5D ground (marsh, lava): its {@code image}, {@code place} and {@code scroll}
+ * as a
+ * layer for the line 0, and {@code periods}, the period of each line: the line {@code n} is shifted by
+ * {@code periods[n] x d / divisor} with {@code d} the scroll.
+ * </p>
+ */
+final class Layers
+{
+    // CHECKSTYLE OFF: LineLength|MagicNumber|MultipleStringLiterals|ExecutableStatementCount
+    /** Stage 1_1. */
+    private static final String ID_11 = "1_1";
+    /** Stage 1_2. */
+    private static final String ID_12 = "1_2";
+    /** Stage 1_3. */
+    private static final String ID_13 = "1_3";
+    /** Stage 4_1. */
+    private static final String ID_41 = "4_1";
+    /** Stage 5_1. */
+    private static final String ID_51 = "5_1";
+    /** Stage 5_e. */
+    private static final String ID_5E = "5_e";
+    /** Name of the member of the place. */
+    private static final String PLACE = "place";
+    /** Name of the member of the anchor. */
+    private static final String ANCHOR = "anchor";
+    /** Name of the member of the offset. */
+    private static final String OFFSET = "offset";
+    /** Name of the member of the number of lines. */
+    private static final String LINES = "lines";
+    /** Name of the member of the scroll. */
+    private static final String SCROLL = "scroll";
+    /** Name of the member of the image. */
+    private static final String IMAGE = "image";
+    /** Name of the anchor of the horizon. */
+    private static final String HORIZON = "horizon";
+    /** Name of the anchor of the top of the view. */
+    private static final String TOP = "top";
+    /** Name of the anchor of the line {@code horizon + 64} of the ride. */
+    private static final String RIDE_U = "ride-u";
+    /** Name of the anchor of the line {@code h} of the ride. */
+    private static final String RIDE_H = "ride-h";
+    /** Name of the member of the wrap. */
+    private static final String WRAP = "wrap";
+    /** Name of the member of the origin. */
+    private static final String ORIGIN = "origin";
+    /** Name of the member of the number of planes. */
+    private static final String PLANES = "planes";
+    /** Name of the member of a divisor. */
+    private static final String DIVISOR = "divisor";
+    /** Pixels the picture is drawn from, measured on {@code original/screens}: the second playfield starts in. */
+    private static final int SHIFT = 8;
+    /** Pixels the picture of the marsh and the lava is drawn from, measured on {@code original/screens}. */
+    private static final int GROUND_SHIFT = 7;
+    /** Pixels the picture of the stars is drawn from, measured on {@code original/screens} (4_1). */
+    private static final int STARS_SHIFT = 23;
+    /** Number of lines of the near mountains of world 4. */
+    private static final int NEAR_LINES = 13;
+    /** Number of lines of the far mountains of world 4. */
+    private static final int FAR_LINES = 51;
+    /** Number of lines of the mountains of world 1. */
+    private static final int MOUNTAIN_LINES = 64;
+    /** Number of lines of the marsh and lava. */
+    private static final int GROUND_LINES = 96;
+    /** Folder of the pictures. */
+    private static final String BACKGROUNDS = "backgrounds/";
+    /** Extension of the pictures. */
+    private static final String PNG = ".png";
+
+    /** Bands of the clouds, from the lowest: lines, first row, speed (16.16 pixels each frame), first counter. */
+    private static final int[][] CLOUDS = {{13, 115, 0x5555, 30}, {13, 102, 0x8000, 45}, {19, 83, 0xAAAA, 142},
+                                           {21, 62, 0x10000, 73}, {29, 33, 0x15555, 12}, {33, 0, 0x18000, 111}};
+    /** Treetops of the ride, from the front: picture, lines, and numerator of the speed (over 100). */
+    private static final int[][] TREETOPS = {{5, 32, 50}, {4, 24, 33}, {3, 16, 25}, {2, 12, 20}, {1, 8, 16}};
+
+    /**
+     * Check if the stage has parallax layers.
+     * 
+     * @param stage The stage.
+     * @return {@code true} if it has.
+     */
+    static boolean has(Stage stage)
+    {
+        return !sources(stage).isEmpty() || ID_5E.equals(stage.id());
+    }
+
+    /**
+     * Get the pictures of a stage, as the names of their original file in {@code original/backgrounds}.
+     * 
+     * @param stage The stage.
+     * @return The names, without folder.
+     */
+    static List<String> sources(Stage stage)
+    {
+        final String id = stage.id();
+        final List<String> sources = new ArrayList<>();
+        if (ID_11.equals(id) || ID_12.equals(id) || ID_13.equals(id))
+        {
+            sources.add(id + "-clouds" + PNG);
+            sources.add(id + "-mountains" + PNG);
+            sources.add(id + "-marsh" + PNG);
+        }
+        else if (ID_41.equals(id))
+        {
+            sources.add(id + "-stars" + PNG);
+            sources.add(id + "-mountains_far" + PNG);
+            sources.add(id + "-mountains_near" + PNG);
+            sources.add(id + "-lava" + PNG);
+        }
+        else if (ID_51.equals(id))
+        {
+            for (final int[] treetops : TREETOPS)
+            {
+                sources.add(id + "-treetops" + treetops[0] + PNG);
+            }
+            sources.add(id + "-wood" + PNG);
+            sources.add(id + "-mount_upper" + PNG);
+            sources.add(id + "-mount_lower" + PNG);
+            sources.add(id + "-fakeground" + PNG);
+            sources.add(id + "-ground" + PNG);
+            sources.add(id + "-foreground" + PNG);
+        }
+        return sources;
+    }
+
+    /**
+     * Get the name of a picture in the resources.
+     * 
+     * @param source The name of the original file.
+     * @return The name in the theme folder: lowercase, hyphenated.
+     */
+    static String name(String source)
+    {
+        return source.replace('_', '-');
+    }
+
+    /**
+     * Write the members {@code layers} and {@code ground} of the theme of a stage, if it has layers.
+     * 
+     * @param writer The writer, in the object of the theme.
+     * @param stage The stage.
+     * @param original The folder of the original.
+     * @throws IOException If a table cannot be read.
+     */
+    static void write(JsonWriter writer, Stage stage, Path original) throws IOException
+    {
+        final String id = stage.id();
+        final String prefix = stage.getName() + "-";
+        if (ID_11.equals(id) || ID_12.equals(id) || ID_13.equals(id))
+        {
+            writeWorld1(writer, prefix, ID_11.equals(id));
+            writeGround(writer, prefix + "marsh" + PNG, original);
+        }
+        else if (ID_41.equals(id))
+        {
+            writeWorld4(writer, prefix);
+            writeGround(writer, prefix + "lava" + PNG, original);
+        }
+        else if (ID_51.equals(id))
+        {
+            writeRide(writer, prefix);
+        }
+        else if (ID_5E.equals(id))
+        {
+            writeStrip(writer);
+        }
+    }
+
+    /**
+     * Write the layers of world 1.
+     * 
+     * @param writer The writer.
+     * @param prefix The prefix of the pictures.
+     * @param first {@code true} for the first level, which has a higher horizon.
+     */
+    private static void writeWorld1(JsonWriter writer, String prefix, boolean first)
+    {
+        writer.name("layers").beginObject();
+        writer.name(HORIZON).beginObject().name("kind").value("map");
+        writer.name(DIVISOR).value(first ? 4 : 8).name(OFFSET).value(first ? -14 : 19);
+        writer.name("max").value(128).endObject();
+        writer.name("list").beginArray();
+        writer.beginObject().name("name").value("clouds").name(IMAGE).value(prefix + "clouds" + PNG);
+        writer.name("order").value(0).name("playfield").value(2).name(PLANES).value(2);
+        writer.name(PLACE).beginObject().name(ANCHOR).value(HORIZON).name(OFFSET).value(0);
+        writer.name("stack").value("up").endObject();
+        writer.name("bands").beginArray();
+        for (final int[] band : CLOUDS)
+        {
+            writer.beginObject().name(LINES).value(band[0]).name("row").value(band[1]).name("speed").value(band[2]);
+            writer.name("counter").value(band[3]).name(WRAP).value(160).name(ORIGIN).value(SHIFT).endObject();
+        }
+        writer.endArray().endObject();
+        writer.beginObject().name("name").value("mountains").name(IMAGE).value(prefix + "mountains" + PNG);
+        writer.name("order").value(1).name("playfield").value(2).name(PLANES).value(3);
+        place(writer, HORIZON, 0, MOUNTAIN_LINES);
+        scroll(writer, 160, SHIFT, 1, 4);
+        writer.endObject();
+        writer.endArray().endObject();
+    }
+
+    /**
+     * Write the layers of world 4.
+     * 
+     * @param writer The writer.
+     * @param prefix The prefix of the pictures.
+     */
+    private static void writeWorld4(JsonWriter writer, String prefix)
+    {
+        writer.name("layers").beginObject();
+        writer.name(HORIZON).beginObject().name("kind").value("map");
+        writer.name(DIVISOR).value(4).name(OFFSET).value(-14).name("max").value(128).endObject();
+        writer.name("list").beginArray();
+        writer.beginObject().name("name").value("stars").name(IMAGE).value(prefix + "stars" + PNG);
+        writer.name("order").value(0).name("playfield").value(2).name(PLANES).value(2);
+        writer.name(PLACE).beginObject().name(ANCHOR).value(TOP).name(OFFSET).value(0);
+        writer.name("end").value(HORIZON);
+        writer.name("align").value("bottom").endObject();
+        writer.name(SCROLL).beginObject().name("terms").beginArray().endArray();
+        writer.name(WRAP).value(0).name(ORIGIN).value(STARS_SHIFT).endObject();
+        writer.endObject();
+        writer.beginObject().name("name").value("mountains-far").name(IMAGE).value(prefix + "mountains-far" + PNG);
+        writer.name("order").value(1).name("playfield").value(2).name(PLANES).value(2);
+        place(writer, HORIZON, 0, FAR_LINES);
+        scroll(writer, 256, SHIFT, 1, 8);
+        writer.endObject();
+        writer.beginObject().name("name").value("mountains-near").name(IMAGE).value(prefix + "mountains-near" + PNG);
+        writer.name("order").value(2).name("playfield").value(2).name(PLANES).value(2);
+        place(writer, HORIZON, FAR_LINES, NEAR_LINES);
+        scroll(writer, 256, SHIFT, 1, 4);
+        writer.endObject();
+        writer.endArray().endObject();
+    }
+
+    /**
+     * Write the layers of the ride.
+     * 
+     * @param writer The writer.
+     * @param prefix The prefix of the pictures.
+     */
+    private static void writeRide(JsonWriter writer, String prefix)
+    {
+        writer.name("layers").beginObject();
+        writer.name(HORIZON).beginObject().name("kind").value("ride").name("height").value(224);
+        writer.name("numerator").value(100);
+        writer.name("denominator").value(120).name(OFFSET).value(-112).name("max").value(128).endObject();
+        writer.name("camera").beginObject().name("counter").value(3).endObject();
+        writer.name("list").beginArray();
+        int order = 0;
+        int up = 0;
+        for (int i = TREETOPS.length - 1; i >= 0; i--)
+        {
+            up += TREETOPS[i][1];
+        }
+        for (int i = TREETOPS.length - 1; i >= 0; i--)
+        {
+            final int[] treetops = TREETOPS[i];
+            writer.beginObject().name("name").value("treetops-" + treetops[0]);
+            writer.name(IMAGE).value(prefix + "treetops" + treetops[0] + PNG);
+            writer.name("order").value(order++).name("playfield").value(2).name(PLANES).value(2);
+            place(writer, RIDE_U, -up, treetops[1]);
+            scroll(writer, 64, 0, treetops[2], 100);
+            writer.endObject();
+            up -= treetops[1];
+        }
+        writer.beginObject().name("name").value("band").name("color").value("233");
+        writer.name("order").value(order++).name("playfield").value(2).name(PLANES).value(2);
+        place(writer, RIDE_U, 0, 64);
+        writer.endObject();
+        writer.beginObject().name("name").value("wood").name(IMAGE).value(prefix + "wood" + PNG);
+        writer.name("order").value(order++).name("playfield").value(2).name(PLANES).value(3);
+        place(writer, RIDE_U, 64, 0);
+        scroll(writer, 256, 0, 1, 2);
+        writer.endObject();
+        mount(writer, "mount-upper", prefix, order++, -88, 13);
+        mount(writer, "mount-lower", prefix, order++, -64, -17);
+        writer.beginObject().name("name").value("ground").name(IMAGE).value(prefix + "ground" + PNG);
+        writer.name("order").value(order++).name("playfield").value(1).name(PLANES).value(3);
+        place(writer, RIDE_H, -64, 0);
+        scroll(writer, 256, 0, 1, 1, 1, 6);
+        writer.endObject();
+        writer.beginObject().name("name").value("foreground").name(IMAGE).value(prefix + "foreground" + PNG);
+        writer.name("order").value(order).name("playfield").value(2).name(PLANES).value(3);
+        place(writer, "ride-foreground", 0, 0);
+        scroll(writer, 256, 0, 1, 1, 1, 3);
+        writer.endObject();
+        writer.endArray().endObject();
+    }
+
+    /**
+     * Write a part of the mount, drawn as sprites at the line {@code h + offset - s}, {@code s} its lower height.
+     * 
+     * @param writer The writer.
+     * @param name The name of the layer.
+     * @param prefix The prefix of the pictures.
+     * @param order The order of the layer.
+     * @param offset The offset from {@code h}.
+     * @param follow The offset from the hero.
+     */
+    private static void mount(JsonWriter writer, String name, String prefix, int order, int offset, int follow)
+    {
+        writer.beginObject().name("name").value(name).name(IMAGE).value(prefix + name + PNG);
+        writer.name("order").value(order).name("playfield").value(0).name(PLANES).value(4);
+        place(writer, RIDE_H, offset, 0);
+        writer.name("frames").value(14).name(SCROLL).beginObject().name("terms").beginArray();
+        term(writer, 1, 8);
+        writer.endArray().name(WRAP).value(14).name(ORIGIN).value(0).endObject();
+        writer.name("follow").value(follow).endObject();
+    }
+
+    /**
+     * Write the strip of 5_e, drawn above the ground with the picture of the ride.
+     * 
+     * @param writer The writer.
+     */
+    private static void writeStrip(JsonWriter writer)
+    {
+        writer.name("layers").beginObject();
+        writer.name("camera").beginObject().name("counter").value(3).endObject();
+        writer.name("list").beginArray();
+        writer.beginObject().name("name").value("strip").name(IMAGE).value("5-1-fakeground" + PNG);
+        writer.name("order").value(0).name("playfield").value(1).name(PLANES).value(3);
+        place(writer, RIDE_H, -80, 0);
+        scroll(writer, 16, 0, 1, 1);
+        writer.endObject();
+        writer.endArray().endObject();
+    }
+
+    /**
+     * Write the 2.5D ground: marsh or lava.
+     * 
+     * @param writer The writer.
+     * @param image The picture.
+     * @param original The folder of the original.
+     * @throws IOException If the table cannot be read.
+     */
+    private static void writeGround(JsonWriter writer, String image, Path original) throws IOException
+    {
+        final Path table = original.resolve("tables/marsh_period.tsv");
+        final List<String> lines = Files.readAllLines(table, StandardCharsets.UTF_8);
+        writer.name("ground").beginObject();
+        writer.name(IMAGE).value(image);
+        place(writer, HORIZON, MOUNTAIN_LINES, GROUND_LINES);
+        scroll(writer, 128, GROUND_SHIFT, 1, 2);
+        writer.name(DIVISOR).value(256);
+        writer.name("periods").beginArray();
+        for (int i = 1; i < lines.size(); i++)
+        {
+            if (!lines.get(i).isBlank())
+            {
+                writer.value(Integer.parseInt(lines.get(i).split("\t")[1]));
+            }
+        }
+        writer.endArray().endObject();
+    }
+
+    /**
+     * Write the place of a layer.
+     * 
+     * @param writer The writer.
+     * @param anchor The anchor.
+     * @param offset The offset from the anchor, in lines.
+     * @param lines The number of lines, 0 for down to the end of the view.
+     */
+    private static void place(JsonWriter writer, String anchor, int offset, int lines)
+    {
+        writer.name(PLACE).beginObject().name(ANCHOR).value(anchor).name(OFFSET).value(offset);
+        if (lines > 0)
+        {
+            writer.name(LINES).value(lines);
+        }
+        writer.endObject();
+    }
+
+    /**
+     * Write the scroll of a layer.
+     * 
+     * @param writer The writer.
+     * @param wrap The width of the repetition, in pixels.
+     * @param origin The pixel of the picture shown first at the camera 0.
+     * @param fractions The terms of the position, each a numerator and a denominator.
+     */
+    private static void scroll(JsonWriter writer, int wrap, int origin, int... fractions)
+    {
+        writer.name(SCROLL).beginObject().name("terms").beginArray();
+        for (int i = 0; i < fractions.length; i += 2)
+        {
+            term(writer, fractions[i], fractions[i + 1]);
+        }
+        writer.endArray().name(WRAP).value(wrap).name(ORIGIN).value(origin).endObject();
+    }
+
+    /**
+     * Write a term of a scroll.
+     * 
+     * @param writer The writer.
+     * @param numerator The numerator.
+     * @param denominator The denominator.
+     */
+    private static void term(JsonWriter writer, int numerator, int denominator)
+    {
+        writer.beginObject().name("num").value(numerator).name("den").value(denominator).endObject();
+    }
+
+    /**
+     * Create the helper, never used.
+     */
+    private Layers()
+    {
+        throw new UnsupportedOperationException();
+    }
+    // CHECKSTYLE ON: LineLength|MagicNumber|MultipleStringLiterals|ExecutableStatementCount
+}

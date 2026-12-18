@@ -1,0 +1,36 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-3/sprites/lid-shooter.png",
+  "cellWidth": 32,
+  "cellHeight": 32,
+  "columns": 2,
+  "rows": 1,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "atck": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
+    },
+    "atck-2": {
+      "frames": [
+        0,
+        1
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02,
+        0.1
+      ],
+      "loop": "loop"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 4:0-1. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 3_x/2 (type 31). Converted from original/objects, never edited"
+}

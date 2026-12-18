@@ -1,0 +1,28 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/world-3/sprites/chain-link.png",
+  "cellWidth": 16,
+  "cellHeight": 16,
+  "columns": 2,
+  "rows": 2,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        0,
+        1,
+        2
+      ],
+      "frameDuration": 0.1,
+      "frameDurations": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "loop": "loop"
+    }
+  },
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 28:0-2. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 3_x/23 (type 35). Converted from original/objects, never edited"
+}
