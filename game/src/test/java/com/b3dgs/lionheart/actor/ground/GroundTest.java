@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.ground;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
@@ -71,7 +71,7 @@ final class GroundTest
      * @param params The parameters.
      * @return The record.
      */
-    private static Placed record(int type, double x, double top, double width, double height, int... params)
+    private static Placed placedRecord(int type, double x, double top, double width, double height, int... params)
     {
         return new Placed(1, type, type, new PlacedArea(x, top - height, width, height), 0, 0, 0, params);
     }
@@ -91,7 +91,7 @@ final class GroundTest
                                                  "{\"peepSound\": 17}",
                                                  "star 1 1 once");
         final ActorFixture play = new ActorFixture(kind);
-        final Placed placed = record(17, 5.0, 3.0, 1.0, 2.0, 50, 50);
+        final Placed placed = placedRecord(17, 5.0, 3.0, 1.0, 2.0, 50, 50);
         final long id = flush(play, play.getActors().create(kind, placed, 5.0, 3.0, 0, false));
         final Spike spike = play.behaviour(id, Spike.class);
         final Actor actor = play.getActors().get(id);
@@ -136,7 +136,7 @@ final class GroundTest
     {
         final ActorKind kind = ActorFixture.kind(GroundRegistry.SPIKE, 16, 32, 0, null, "star 1 1 once");
         final ActorFixture play = new ActorFixture(kind);
-        play.getActors().create(kind, record(17, 5.0, 3.0, 1.0, 2.0, 0, 0), 5.0, 3.0, 0, false);
+        play.getActors().create(kind, placedRecord(17, 5.0, 3.0, 1.0, 2.0, 0, 0), 5.0, 3.0, 0, false);
         play.step(40);
         assertEquals(0, play.countEvents(EventKind.SOUND, 17));
     }
@@ -210,7 +210,7 @@ final class GroundTest
                                                                        piece),
                                                                 Map.of()));
         final long id = flush(play, play.getActors()
-                            .create(riser, record(24, 5.0, 6.0, 3.0, 4.0, 3, 20, 64, 4), 5.0, 6.0, 0, false));
+                            .create(riser, placedRecord(24, 5.0, 6.0, 3.0, 4.0, 3, 20, 64, 4), 5.0, 6.0, 0, false));
         final TongueRiser alien = play.behaviour(id, TongueRiser.class);
         final Actor actor = play.getActors().get(id);
         play.step(2);
@@ -225,10 +225,10 @@ final class GroundTest
         assertEquals(0, alien.getCount());
         play.step(4);
         assertEquals(1, alien.getCount(), "the mouth is open");
-        assertTrue((actor.getBits() & Actor.DAMAGING) != 0);
+        assertNotEquals(0, actor.getBits() & Actor.DAMAGING);
         play.takeEvents();
         play.step(1);
-        assertTrue(alien.getTip() != World.NO_OBJECT);
+        assertNotEquals(World.NO_OBJECT, alien.getTip());
         assertEquals(Actor.CHECKING | Actor.DAMAGING | Actor.HITABLE,
                      play.getActors().get(alien.getTip()).getBits(),
                      "the tip hurts from the step of its creation");
@@ -253,6 +253,6 @@ final class GroundTest
         assertEquals(0, play.count(PartRegistry.PASSIVE_PART), "the tongue went back");
         play.step(100);
         assertEquals(TongueRiser.HIDDEN, alien.getDepth(), "it stays hidden");
-        assertFalse((actor.getBits() & Actor.DAMAGING) != 0);
+        assertEquals(0, actor.getBits() & Actor.DAMAGING);
     }
 }

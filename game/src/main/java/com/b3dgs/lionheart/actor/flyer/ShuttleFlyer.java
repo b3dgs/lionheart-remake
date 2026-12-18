@@ -76,9 +76,9 @@ public final class ShuttleFlyer implements ActorBehaviour
     /** {@code true} once the shell is created. */
     private boolean created;
     /** Count of the wave, 0 to 39. */
-    private int wave;
+    private int waveCount;
     /** Steps of shaking left. */
-    private int warn;
+    private int warnCount;
     /** Steps of the pause left. */
     private int pause;
 
@@ -107,10 +107,10 @@ public final class ShuttleFlyer implements ActorBehaviour
             createShell(actors, id, actor);
         }
         actor.getAnimation().advance();
-        wave = (wave + 1) % WAVE_LENGTH;
-        if (warn != 0)
+        waveCount = (waveCount + 1) % WAVE_LENGTH;
+        if (warnCount != 0)
         {
-            warn--;
+            warnCount--;
         }
         if (actor.getFlashSteps() != 0)
         {
@@ -126,7 +126,7 @@ public final class ShuttleFlyer implements ActorBehaviour
             line.turn(Units.x(transformable.getX()), Units.y(transformable.getY()));
             actor.setMotion(Units.motionX(line.getSpeedX()), Units.motionY(line.getSpeedY()));
         }
-        actor.setOffset(Scale.toMeters(SHAKING[warn >> 1]), -Scale.toMeters(WAVE[wave >> WAVE_SHIFT]));
+        actor.setOffset(Scale.toMeters(SHAKING[warnCount >> 1]), -Scale.toMeters(WAVE[waveCount >> WAVE_SHIFT]));
         placeShell(actors, actor, transformable);
     }
 
@@ -141,7 +141,7 @@ public final class ShuttleFlyer implements ActorBehaviour
     {
         if (pause == SHAKE)
         {
-            warn = WARN;
+            warnCount = WARN;
             actor.set(Actor.HITABLE);
             if (hasShell(actors))
             {

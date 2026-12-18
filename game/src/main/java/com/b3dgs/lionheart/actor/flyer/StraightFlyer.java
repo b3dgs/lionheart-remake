@@ -54,7 +54,7 @@ public final class StraightFlyer implements ActorBehaviour
     /** The line. */
     private final Line line = new Line();
     /** Count of the wave. */
-    private int wave;
+    private int waveCount;
     /** {@code true} once started, with a distance of the start. */
     private boolean started;
 
@@ -90,7 +90,7 @@ public final class StraightFlyer implements ActorBehaviour
         boolean moves = true;
         if (distance != 0 && !started)
         {
-            wave = wave + 1 & WAVE_MASK;
+            waveCount = waveCount + 1 & WAVE_MASK;
             final long hero = actors.findHero(id);
             started = hero != World.NO_OBJECT && isNear(actors, hero, x, y, distance);
             moves = started;
@@ -103,7 +103,7 @@ public final class StraightFlyer implements ActorBehaviour
         {
             actor.setMotion(Units.motionX(line.getSpeedX()), Units.motionY(line.getSpeedY()));
         }
-        actor.setOffset(0.0, -Scale.toMeters(WAVE[wave >> WAVE_SHIFT]));
+        actor.setOffset(0.0, -Scale.toMeters(WAVE[waveCount >> WAVE_SHIFT]));
     }
 
     /**

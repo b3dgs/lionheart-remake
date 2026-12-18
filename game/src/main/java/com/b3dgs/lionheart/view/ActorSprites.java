@@ -185,7 +185,7 @@ public final class ActorSprites implements AutoCloseable
      */
     static int getShownRows(long top, long line, int height)
     {
-        return (int) Math.max(0L, Math.min(height, line - top));
+        return (int) Math.clamp(line - top, 0L, height);
     }
 
     /**

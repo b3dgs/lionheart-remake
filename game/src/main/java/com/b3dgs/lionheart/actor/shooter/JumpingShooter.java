@@ -140,7 +140,7 @@ public final class JumpingShooter implements ActorBehaviour
     /** Phase, {@link #GROUND} to {@link #FALLING}. */
     private int phase;
     /** Steps crouched left. */
-    private int crouch;
+    private int crouchLeft;
     /** Upward speed, 16.16. */
     private int lift;
     /** Count of the shots: below 0 before a shot, above 0 the pause after a salvo. */
@@ -284,20 +284,35 @@ public final class JumpingShooter implements ActorBehaviour
         }
         else
         {
-            if (decision == WALKS)
-            {
-                actor.setMotion(Units.motionX(right ? -walk : walk), 0.0);
-            }
-            else
-            {
-                stand(actors, id, actor, transformable);
-            }
-            if (right && heroMiddle < centre || !right && heroMiddle > centre)
-            {
-                actor.getAnimation().start(Chunks.TURN, right ? 0 : 1);
-                right = !right;
-                actor.setMotion(0.0, 0.0);
-            }
+            walkOrStand(actors, id, actor, transformable, decision, heroMiddle - centre);
+        }
+    }
+
+    /**
+     * Walk or stand, then turn to the hero when it is behind.
+     *
+     * @param actors The actors of the play.
+     * @param id The object.
+     * @param actor Its trait.
+     * @param transformable Its position.
+     * @param decision The decision, {@link #WALKS} or else stand.
+     * @param offset The middle of the hero minus its middle, pixels.
+     */
+    private void walkOrStand(Actors actors, long id, Actor actor, Transformable transformable, int decision, int offset)
+    {
+        if (decision == WALKS)
+        {
+            actor.setMotion(Units.motionX(right ? -walk : walk), 0.0);
+        }
+        else
+        {
+            stand(actors, id, actor, transformable);
+        }
+        if (right && offset < 0 || !right && offset > 0)
+        {
+            actor.getAnimation().start(Chunks.TURN, right ? 0 : 1);
+            right = !right;
+            actor.setMotion(0.0, 0.0);
         }
     }
 
@@ -401,7 +416,7 @@ public final class JumpingShooter implements ActorBehaviour
     {
         justLeft = true;
         actor.getAnimation().start(Chunks.JUMP, right ? 0 : JUMP_LEFT);
-        crouch = phase == GROUND ? CROUCH : CROUCH_AGAIN;
+        crouchLeft = phase == GROUND ? CROUCH : CROUCH_AGAIN;
         phase = CROUCHED;
         actor.setMotion(0.0, 0.0);
     }
@@ -416,12 +431,12 @@ public final class JumpingShooter implements ActorBehaviour
     private void crouched(Actors actors, long id, Actor actor)
     {
         actor.setMotion(0.0, 0.0);
-        crouch--;
-        if (crouch <= 0)
+        crouchLeft--;
+        if (crouchLeft <= 0)
         {
             lift = RISE_FAR;
         }
-        else if (crouch > REACH || !aim(actors, id, actor))
+        else if (crouchLeft > REACH || !aim(actors, id, actor))
         {
             return;
         }
@@ -447,12 +462,12 @@ public final class JumpingShooter implements ActorBehaviour
         }
         final ActorGround ground = actors.getGround();
         final double feet = getFeet(actors, id, actor);
-        final double x = actors.getCenterX(id) + Scale.toMeters((right ? AHEAD : -AHEAD) * (double) crouch);
+        final double x = actors.getCenterX(id) + Scale.toMeters((right ? AHEAD : -AHEAD) * (double) crouchLeft);
         final boolean found = ground.find(x, feet + LANDING_START, LANDING_CELLS)
                               && ground.getSlope() < ActorGround.SLOPE_60;
         if (found)
         {
-            lift = getRise(Units.y(feet) - Units.y(ground.getHeight()), crouch);
+            lift = getRise(Units.y(feet) - Units.y(ground.getHeight()), crouchLeft);
         }
         return found;
     }

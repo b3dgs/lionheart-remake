@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.gallery;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -270,7 +271,7 @@ final class GalleryContentsTest
         final int withBox = draw(spike, canvas);
         spike.close();
         final SpriteView egg = new SpriteView(canvas, new ResourceKey("worlds/world-1/sprites/egg.json"));
-        assertEquals(null, egg.getBox());
+        assertNull(egg.getBox());
         assertEquals(draw(egg, canvas) + 4, withBox);
         egg.close();
         canvas.close();

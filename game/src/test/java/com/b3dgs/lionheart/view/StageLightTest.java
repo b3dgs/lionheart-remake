@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.view;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -185,7 +186,7 @@ final class StageLightTest
                     changed++;
                     lowest = Math.max(lowest, y);
                     assertTrue(x >= LEFT && x <= RIGHT && y >= TOP && y <= BOTTOM, x + ", " + y);
-                    assertTrue((moon.getPixel(x - LEFT, y - TOP) & RGB) != 0, x + ", " + y);
+                    assertNotEquals(0, moon.getPixel(x - LEFT, y - TOP) & RGB, x + ", " + y);
                 }
             }
         }

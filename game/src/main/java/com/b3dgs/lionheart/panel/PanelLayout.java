@@ -84,7 +84,8 @@ public final class PanelLayout
      */
     public static PanelLayout of(ViewMode mode, int width)
     {
-        return new PanelLayout(Math.min(width, Math.max(mode.getMinWidth(), mode.getMaxWidth())));
+        final int widest = Math.max(mode.getMinWidth(), mode.getMaxWidth());
+        return new PanelLayout(Math.min(width, widest));
     }
 
     /**

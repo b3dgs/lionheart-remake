@@ -37,16 +37,16 @@ final class Water
     /** The stages with the flag {@code INTERLACE}. */
     private static final List<String> INTERLACE = List.of("1_1", "3_1", "4_1", "5_1", "8_1");
     /** The stages with the flag {@code WATER}. */
-    private static final List<String> WATER = List.of("1_1",
-                                                      "1_2",
-                                                      "1_3",
-                                                      "3_1",
-                                                      "3_2",
-                                                      "3_3",
-                                                      "4_1",
-                                                      "7_1",
-                                                      "7_2",
-                                                      "8_1");
+    private static final List<String> WATER_STAGES = List.of("1_1",
+                                                             "1_2",
+                                                             "1_3",
+                                                             "3_1",
+                                                             "3_2",
+                                                             "3_3",
+                                                             "4_1",
+                                                             "7_1",
+                                                             "7_2",
+                                                             "8_1");
     /**
      * The boss sets, with the stage they come from (bosses.md, "Switch to a boss stage", steps 2 and 3, and "Metal
      * dragon and airship"; game-loop.md, "Order of the stages" and "Boss sets"): 1_e from 1_3, 5_e from 5_1 (the
@@ -56,6 +56,36 @@ final class Water
      * Amiga, not a graphic choice. So each boss set has the water of the stage it comes from.
      */
     private static final Map<String, String> BOSS_SETS = Map.of("1_e", "1_3", "5_e", "5_1", "6_e", "6_1");
+    /** Line of the lava. */
+    private static final int LINE_LAVA = -46;
+    /** Line of the deep water. */
+    private static final int LINE_DEEP = -128;
+    /** Line of the water. */
+    private static final int LINE_WATER = -48;
+    /** Shift of the lava and the last stage. */
+    private static final int SHIFT_FIRE = 5;
+    /** Shift of the water. */
+    private static final int SHIFT_WATER = 3;
+    /** Climb of the rising stage. */
+    private static final int CLIMB_RISING = 50;
+    /** Steps of the lava. */
+    private static final int STEPS_LAVA = 8;
+    /** Steps of the water. */
+    private static final int STEPS_WATER = 4;
+    /** Margin of the last stage. */
+    private static final int MARGIN_LAST = 20;
+    /** Margin of the others. */
+    private static final int MARGIN = 64;
+    /** Colours of the surface of the lava and the last stage. */
+    private static final String[] SURFACE_FIRE =
+    {
+        "fb0", "f80", "e40"
+    };
+    /** Colours of the surface of the water. */
+    private static final String[] SURFACE_WATER =
+    {
+        "164", "043", "021"
+    };
     /** World of the lava. */
     private static final int LAVA_WORLD = 4;
     /** World of the deep water. */
@@ -113,7 +143,7 @@ final class Water
      */
     static boolean has(Stage stage)
     {
-        return WATER.contains(flags(stage));
+        return WATER_STAGES.contains(flags(stage));
     }
 
     /**
@@ -122,58 +152,121 @@ final class Water
      * @param writer The writer, in the object of the theme.
      * @param stage The stage.
      */
-    // CHECKSTYLE IGNORE LINE: CyclomaticComplexity|NPathComplexity
     static void write(JsonWriter writer, Stage stage)
     {
-        // CHECKSTYLE OFF: MagicNumber
         final boolean lava = stage.world() == LAVA_WORLD;
         final boolean last = LAST.equals(stage.id());
-        final int line;
-        final int shift;
-        if (lava)
-        {
-            line = -46;
-            shift = 5;
-        }
-        else if (last)
-        {
-            line = 0;
-            shift = 5;
-        }
-        else if (stage.world() == DEEP_WORLD)
-        {
-            line = -128;
-            shift = 1;
-        }
-        else
-        {
-            line = -48;
-            shift = 3;
-        }
+        final boolean fire = lava || last;
+        final int[] geometry = geometry(stage, lava, last);
         writer.name("water").beginObject();
-        writer.name("line").value(line);
-        writer.name("shift").value(shift);
-        writer.name("climb").value(RISING.equals(stage.id()) ? 50 : 0);
-        writer.name("color").value(lava ? "d20" : last ? "920" : "014");
-        writer.name("fade").value(lava ? "3a66" : last ? "3914" : "7501");
+        writer.name("line").value(geometry[0]);
+        writer.name("shift").value(geometry[1]);
+        writer.name("climb").value(RISING.equals(stage.id()) ? CLIMB_RISING : 0);
+        writer.name("color").value(color(lava, last));
+        writer.name("fade").value(fade(lava, last));
         writer.name("surface").beginArray();
-        for (final String colour : lava || last ? new String[]
-        {
-            "fb0", "f80", "e40"
-        } : new String[]
-        {
-            "164", "043", "021"
-        })
+        for (final String colour : fire ? SURFACE_FIRE : SURFACE_WATER)
         {
             writer.value(colour);
         }
         writer.endArray();
-        writer.name("steps").value(lava ? 8 : 4);
+        writer.name("steps").value(lava ? STEPS_LAVA : STEPS_WATER);
         writer.name("wobble").value(!lava);
         writer.name("cover").value(lava);
-        writer.name("margin").value(last ? 20 : 64);
+        writer.name("margin").value(last ? MARGIN_LAST : MARGIN);
         writer.endObject();
-        // CHECKSTYLE ON: MagicNumber
+    }
+
+    /**
+     * Get the line and the shift of the water of a stage.
+     *
+     * @param stage The stage.
+     * @param lava {@code true} for the lava.
+     * @param last {@code true} for the last stage.
+     * @return The line then the shift.
+     */
+    private static int[] geometry(Stage stage, boolean lava, boolean last)
+    {
+        final int[] geometry;
+        if (lava)
+        {
+            geometry = new int[]
+            {
+                LINE_LAVA, SHIFT_FIRE
+            };
+        }
+        else if (last)
+        {
+            geometry = new int[]
+            {
+                0, SHIFT_FIRE
+            };
+        }
+        else if (stage.world() == DEEP_WORLD)
+        {
+            geometry = new int[]
+            {
+                LINE_DEEP, 1
+            };
+        }
+        else
+        {
+            geometry = new int[]
+            {
+                LINE_WATER, SHIFT_WATER
+            };
+        }
+        return geometry;
+    }
+
+    /**
+     * Get the colour of the water.
+     *
+     * @param lava {@code true} for the lava.
+     * @param last {@code true} for the last stage.
+     * @return The colour.
+     */
+    private static String color(boolean lava, boolean last)
+    {
+        final String color;
+        if (lava)
+        {
+            color = "d20";
+        }
+        else if (last)
+        {
+            color = "920";
+        }
+        else
+        {
+            color = "014";
+        }
+        return color;
+    }
+
+    /**
+     * Get the fade of the water.
+     *
+     * @param lava {@code true} for the lava.
+     * @param last {@code true} for the last stage.
+     * @return The fade.
+     */
+    private static String fade(boolean lava, boolean last)
+    {
+        final String fade;
+        if (lava)
+        {
+            fade = "3a66";
+        }
+        else if (last)
+        {
+            fade = "3914";
+        }
+        else
+        {
+            fade = "7501";
+        }
+        return fade;
     }
 
     /**

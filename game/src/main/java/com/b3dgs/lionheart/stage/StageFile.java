@@ -52,7 +52,7 @@ import com.b3dgs.lionheart.view.Copper;
  * </pre>
  * 
  * <p>
- * The objects of a level are in its placement file ({@code lionheart.placement}), {@value #PLACEMENT} beside the
+ * The objects of a level are in its placement file ({@code lionheart.placement}), {@value #PLACEMENT_FILE} beside the
  * level file unless the stage names another for its own level; {@code actors} gives the actor type file of each
  * enemy index of the records (the {@code .NMY} of the world).
  * 
@@ -73,7 +73,7 @@ public record StageFile(ResourceKey theme,
                         StageRules rules)
 {
     /** Name of the placement file beside a level file. */
-    public static final String PLACEMENT = "placement.json";
+    public static final String PLACEMENT_FILE = "placement.json";
     /** Name of the format. */
     public static final String FORMAT = DataFiles.PREFIX + "stage";
     /** Newest version of the format. */
@@ -387,7 +387,7 @@ public record StageFile(ResourceKey theme,
 
     /**
      * Get the placement file of the level a difficulty plays: {@link #placement()} for the level of the stage if
-     * named, else {@value #PLACEMENT} beside the level file.
+     * named, else {@value #PLACEMENT_FILE} beside the level file.
      * 
      * @param difficulty The difficulty, {@code null} for the level of the stage.
      * @return The key of the placement file, which may not exist.
@@ -400,7 +400,7 @@ public record StageFile(ResourceKey theme,
             return placement;
         }
         final String path = played.path();
-        return new ResourceKey(path.substring(0, path.lastIndexOf('/') + 1) + PLACEMENT);
+        return new ResourceKey(path.substring(0, path.lastIndexOf('/') + 1) + PLACEMENT_FILE);
     }
 
     /**

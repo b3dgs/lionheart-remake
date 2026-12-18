@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor.part;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -87,7 +88,7 @@ final class PartTest
         final long id = flush(play, play.create(kind, 5.0, 6.0));
         final Actor actor = play.getActors().get(id);
         assertEquals(0, actor.getBits());
-        assertEquals(null, actor.getAnimation().getChunk(), "the creator chooses the animation");
+        assertNull(actor.getAnimation().getChunk(), "the creator chooses the animation");
         actor.setFlashSteps(10);
         play.step(4);
         final Transformable transformable = play.getSimulation().getTransformables().get(id);

@@ -239,8 +239,8 @@ public final class PlayScene implements Scene
      */
     private ResourceKey getLevelOf(String id)
     {
-        final StoryStage stage = run.getStory().getStage(id);
-        return stage == null ? null : StageFile.load(services.resources(), stage.stage()).level();
+        final StoryStage storyStage = run.getStory().getStage(id);
+        return storyStage == null ? null : StageFile.load(services.resources(), storyStage.stage()).level();
     }
 
     /**

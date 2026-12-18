@@ -40,7 +40,7 @@ public final class SinkingPlatform implements ActorBehaviour
     public static final int RISE = 2;
 
     /** Sinking, half pixels. */
-    private int sink;
+    private int sunk;
 
     /**
      * Create the behaviour.
@@ -55,7 +55,7 @@ public final class SinkingPlatform implements ActorBehaviour
     {
         actor.getAnimation().start(Chunks.STAR);
         actor.setBits(Actor.CHECKING | Actor.WALKABLE);
-        sink = 0;
+        sunk = 0;
     }
 
     @Override
@@ -64,9 +64,9 @@ public final class SinkingPlatform implements ActorBehaviour
         actor.getAnimation().advance();
         if (actor.getContacts().isStoodOn())
         {
-            sink += SINK;
+            sunk += SINK;
         }
-        sink = Math.max(0, sink - RISE);
+        sunk = Math.max(0, sunk - RISE);
         final double line = WaterLine.get(actors).getLine();
         if (!Double.isNaN(line))
         {
@@ -74,7 +74,7 @@ public final class SinkingPlatform implements ActorBehaviour
             final int target = Units.y(line + actor.getKind().getFile().baseLine());
             actor.setMotion(0.0, -Scale.toMeters(target - (double) Units.y(transformable.getY())));
         }
-        actor.setOffset(0.0, -Scale.toMeters(sink >> 1));
+        actor.setOffset(0.0, -Scale.toMeters(sunk >> 1));
     }
 
     /**
@@ -84,6 +84,6 @@ public final class SinkingPlatform implements ActorBehaviour
      */
     public int getSink()
     {
-        return sink;
+        return sunk;
     }
 }
