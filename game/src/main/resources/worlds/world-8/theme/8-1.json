@@ -4,6 +4,8 @@
   "sky": {
     "lines": 208,
     "extend": "repeat-last",
+    "divisor": 4,
+    "interlace": true,
     "stops": [
       {
         "line": 0,
@@ -408,5 +410,21 @@
       "753",
       "641"
     ]
+  },
+  "water": {
+    "line": -48,
+    "shift": 3,
+    "climb": 0,
+    "color": "014",
+    "fade": "7501",
+    "surface": [
+      "164",
+      "043",
+      "021"
+    ],
+    "steps": 4,
+    "wobble": true,
+    "cover": false,
+    "margin": 64
   }
 }

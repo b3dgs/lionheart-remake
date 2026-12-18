@@ -1,0 +1,17 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 21,
+  "sheet": "worlds/world-1/sprites/jumping-shooter.json",
+  "box": {
+    "x": 10,
+    "y": 2,
+    "width": 22,
+    "height": 46
+  },
+  "baseLine": 47,
+  "values": {
+    "shotEnemy": 23,
+    "shotSound": 18
+  }
+}

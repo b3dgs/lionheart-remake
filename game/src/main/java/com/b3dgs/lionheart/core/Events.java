@@ -127,6 +127,19 @@ public final class Events
     }
 
     /**
+     * Post a checkpoint reached (requirement P3): the stage restarts there. Posted by the rules of the stage when a
+     * hero reaches a checkpoint of the level farther than the one kept, so each checkpoint once.
+     *
+     * @param player The index of the player who reaches it.
+     * @param order The order of the checkpoint in the level file, the value of the event; the source is none, a
+     *            checkpoint of the level file is not an object.
+     */
+    public void checkpoint(int player, int order)
+    {
+        post(EventKind.CHECKPOINT, player, World.NO_OBJECT, World.NO_OBJECT, order, 0.0, 0.0);
+    }
+
+    /**
      * Post a hero eaten by a plant (objects-common.md, "Type 8"): the fight makes him sink, then die.
      * 
      * @param player The index of the player eaten.

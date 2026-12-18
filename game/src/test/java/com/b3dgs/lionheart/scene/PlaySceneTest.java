@@ -75,7 +75,7 @@ final class PlaySceneTest
                                                        () -> quits++,
                                                        touch,
                                                        development);
-        final PlayScene scene = (PlayScene) services.createPlay(frame, SIZE, players);
+        final PlayScene scene = new PlayScene(frame, SIZE, players, services, PlaySetup.TEST);
         scene.enter();
         return scene;
     }

@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 25,
+  "sheet": "worlds/world-8/sprites/passive-part.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 10
+  },
+  "baseLine": 60
+}

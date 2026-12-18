@@ -1,0 +1,14 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 23,
+  "sheet": "worlds/world-8/sprites/straight-flyer.json",
+  "hits": 1,
+  "box": {
+    "x": 6,
+    "y": 4,
+    "width": 22,
+    "height": 23
+  },
+  "baseLine": 60
+}

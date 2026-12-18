@@ -35,18 +35,14 @@ public final class FlyerRegistry implements ActorRegistry
      * Type 26: flies between two points; a hit stuns it and the hero can walk on it (section "Type 26: flying shell").
      */
     public static final int SHUTTLE_FLYER = 26;
-    /** Name of the class of the behaviour StraightFlyer. */
-    private static final String STRAIGHT_FLYER_CLASS = "StraightFlyer";
-    /** Name of the class of the behaviour ShuttleFlyer. */
-    private static final String SHUTTLE_FLYER_CLASS = "ShuttleFlyer";
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(STRAIGHT_FLYER), ActorFactory.planned(STRAIGHT_FLYER_CLASS));
-        factories.put(Integer.valueOf(SHUTTLE_FLYER), ActorFactory.planned(SHUTTLE_FLYER_CLASS));
+        factories.put(Integer.valueOf(STRAIGHT_FLYER), ActorFactory.of(StraightFlyer.class, StraightFlyer::new));
+        factories.put(Integer.valueOf(SHUTTLE_FLYER), ActorFactory.of(ShuttleFlyer.class, ShuttleFlyer::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

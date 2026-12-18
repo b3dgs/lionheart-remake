@@ -38,21 +38,15 @@ public final class GroundRegistry implements ActorRegistry
      * a tongue").
      */
     public static final int TONGUE_RISER = 24;
-    /** Name of the class of the behaviour Spike. */
-    private static final String SPIKE_CLASS = "Spike";
-    /** Name of the class of the behaviour SinkingPlatform. */
-    private static final String SINKING_PLATFORM_CLASS = "SinkingPlatform";
-    /** Name of the class of the behaviour TongueRiser. */
-    private static final String TONGUE_RISER_CLASS = "TongueRiser";
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(SPIKE), ActorFactory.planned(SPIKE_CLASS));
-        factories.put(Integer.valueOf(SINKING_PLATFORM), ActorFactory.planned(SINKING_PLATFORM_CLASS));
-        factories.put(Integer.valueOf(TONGUE_RISER), ActorFactory.planned(TONGUE_RISER_CLASS));
+        factories.put(Integer.valueOf(SPIKE), ActorFactory.of(Spike.class, Spike::new));
+        factories.put(Integer.valueOf(SINKING_PLATFORM), ActorFactory.of(SinkingPlatform.class, SinkingPlatform::new));
+        factories.put(Integer.valueOf(TONGUE_RISER), ActorFactory.of(TongueRiser.class, TongueRiser::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

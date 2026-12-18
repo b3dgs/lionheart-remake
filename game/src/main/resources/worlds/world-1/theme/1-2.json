@@ -4,6 +4,8 @@
   "sky": {
     "lines": 208,
     "extend": "repeat-last",
+    "divisor": 4,
+    "interlace": false,
     "stops": [
       {
         "line": 0,
@@ -1986,6 +1988,11 @@
           "offset": 0,
           "stack": "up"
         },
+        "colors": [
+          "fca",
+          "e9a",
+          "b79"
+        ],
         "bands": [
           {
             "lines": 13,
@@ -2057,12 +2064,28 @@
           ],
           "wrap": 160,
           "origin": 8
-        }
+        },
+        "colors": [
+          "ffc",
+          "ce8",
+          "ab7",
+          "796",
+          "475",
+          "254",
+          "143"
+        ],
+        "written": 0
       }
     ]
   },
   "ground": {
     "image": "1-2-marsh.png",
+    "colors": [
+      "def",
+      "bde",
+      "9cd"
+    ],
+    "written": 0,
     "place": {
       "anchor": "horizon",
       "offset": 64,
@@ -2177,5 +2200,21 @@
       537,
       541
     ]
+  },
+  "water": {
+    "line": -48,
+    "shift": 3,
+    "climb": 0,
+    "color": "014",
+    "fade": "7501",
+    "surface": [
+      "164",
+      "043",
+      "021"
+    ],
+    "steps": 4,
+    "wobble": true,
+    "cover": false,
+    "margin": 64
   }
 }

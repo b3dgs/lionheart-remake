@@ -1,0 +1,16 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 17,
+  "sheet": "worlds/world-1/sprites/spike.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 32
+  },
+  "baseLine": 60,
+  "values": {
+    "peepSound": 17
+  }
+}

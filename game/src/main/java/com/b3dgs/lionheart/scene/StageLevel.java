@@ -28,14 +28,16 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionengine.tilemap.TileMarks;
 import com.b3dgs.lionengine.traits.CollisionSystem;
+import com.b3dgs.lionheart.actor.Cells;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.stage.StageDifficulty;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.theme.ThemeParts;
 import com.b3dgs.lionheart.view.StageCamera;
 
 /**
- * The files of a stage read for a play: the stage file, its level and its maps, its theme, the start of the heroes.
- * Call {@link #close()} at the end of the play.
+ * The files of a stage read for a play: the stage file, the level of a difficulty and its maps, its theme, the start
+ * of the heroes, the cells the actors change. Call {@link #close()} at the end of the play.
  */
 public final class StageLevel implements AutoCloseable
 {
@@ -58,6 +60,10 @@ public final class StageLevel implements AutoCloseable
     private final ThemeParts parts;
     /** The start of the heroes. */
     private final LevelEntry heroStart;
+    /** The difficulty played. */
+    private final StageDifficulty difficulty;
+    /** The cells the actors change. */
+    private final StageCells cells;
 
     /**
      * Read a stage.
@@ -65,20 +71,25 @@ public final class StageLevel implements AutoCloseable
      * @param resources The resources of the game.
      * @param group The sheets of the scene, for the tilesets of the level.
      * @param stage The key of the stage file.
+     * @param levels The version of the levels of the difficulty ({@code normal}, {@code hard}); the first of the stage
+     *            if it is not played in this version.
      * @throws IllegalArgumentException If the level has no start.
      * @throws com.b3dgs.lionengine.resources.ResourceException If a file cannot be read.
      * @throws com.b3dgs.lionengine.DefinitionException If a file is refused.
      */
-    public StageLevel(Resources resources, SheetGroup group, ResourceKey stage)
+    public StageLevel(Resources resources, SheetGroup group, ResourceKey stage, String levels)
     {
         super();
 
         file = StageFile.load(resources, stage);
-        level = LevelReader.load(resources, file.level(), null, null);
+        difficulty = file.getDifficultyOrFirst(levels);
+        level = LevelReader.load(resources, file.getLevel(difficulty), null, null);
         heroStart = getStart(level);
         maps = LevelMaps.create(level, group, resources);
         map = maps.getMap(GROUND);
         parts = ThemeParts.load(resources, file.theme());
+        final TileMarks marks = maps.getMarks(GROUND);
+        cells = new StageCells(map, marks == null ? new TileMarks(map) : marks);
     }
 
     /**
@@ -129,22 +140,72 @@ public final class StageLevel implements AutoCloseable
      */
     public void setCollision(CollisionSystem collision)
     {
-        final TileMarks marks = getMarks();
-        collision.setShapeQuery(map);
-        collision.setPlatformQuery(map::queryPlatforms);
-        collision.setSlopeQuery(map::querySlopes);
-        collision.setSideQuery(map::querySides);
-        collision.setMarkQuery(marks == null ? new TileMarks(map) : marks);
+        cells.setCollision(collision);
     }
 
     /**
-     * Get the line of the water for the heroes.
+     * Get the cells of the level that the actors change.
      * 
-     * @return The line, m, y upwards, {@link Double#NEGATIVE_INFINITY} for none.
+     * @return The cells.
+     */
+    public Cells getCells()
+    {
+        return cells;
+    }
+
+    /**
+     * Get the difficulty played.
+     * 
+     * @return The difficulty of the stage.
+     */
+    public StageDifficulty getDifficulty()
+    {
+        return difficulty;
+    }
+
+    /**
+     * Get the placement file of the level played.
+     * 
+     * @return The key of the placement file, which may not exist.
+     */
+    public ResourceKey getPlacement()
+    {
+        return file.getPlacement(difficulty);
+    }
+
+    /**
+     * Tell if the stage has water: in its theme or in its rules.
+     * 
+     * @return {@code true} if the stage has water.
+     */
+    public boolean hasWater()
+    {
+        return parts.water() != null || file.rules().hasWater();
+    }
+
+    /**
+     * Get the line of the water for the heroes: the water of the theme, else that of the rules of the stage
+     * (game-loop.md, "Load of a stage", {@code InitWater}), else the bottom of the map, so a hero who falls out of the
+     * map drowns 64 pixels under it and loses a life (docs/game.md, "Open points").
+     * 
+     * @return The line, m, y upwards.
      */
     public double getWaterLine()
     {
-        return parts.water() == null ? Double.NEGATIVE_INFINITY : Scale.toMeters(-parts.water().line());
+        final double line;
+        if (parts.water() != null)
+        {
+            line = Scale.toMeters(-parts.water().line());
+        }
+        else if (file.rules().hasWater())
+        {
+            line = Scale.toMeters(file.rules().water());
+        }
+        else
+        {
+            line = 0.0;
+        }
+        return line;
     }
 
     /**

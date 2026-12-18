@@ -1,0 +1,48 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.scene;
+
+import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.resources.ResourceKey;
+
+/**
+ * How a stage starts in a play: the stage, the version of its levels and the strength of the strokes of the
+ * difficulty, the farthest checkpoint, and the black steps of the original.
+ * 
+ * @param stage The key of the stage file.
+ * @param levels The version of the levels of the difficulty ({@code normal}, {@code hard}).
+ * @param strength The factor of the strength of the strokes of the difficulty.
+ * @param checkpoint The order of the farthest checkpoint, {@link LevelProgress#NO_ORDER} for the start of the stage.
+ * @param waits {@code true} for the black steps after a load and a death (game-loop.md, "The 43 black frames of a
+ *            lost life"), {@code false} to play at once, as the test stages and their playtests do.
+ */
+public record StageStart(ResourceKey stage, String levels, double strength, int checkpoint, boolean waits)
+{
+    /** Version of the levels of the normal difficulty. */
+    public static final String NORMAL = "normal";
+
+    /**
+     * Start a stage at once, in its normal levels, with the strength of the original, from its start.
+     * 
+     * @param stage The key of the stage file.
+     * @return The start.
+     */
+    public static StageStart of(ResourceKey stage)
+    {
+        return new StageStart(stage, NORMAL, 1.0, LevelProgress.NO_ORDER, false);
+    }
+}
