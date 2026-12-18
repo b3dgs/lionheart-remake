@@ -32,6 +32,8 @@ LIMITS = {
     ".fnt": 256 * KIB,
     ".wav": 8 * MIB,
     ".ogg": 8 * MIB,
+    ".sa": 256 * KIB,
+    ".bin": 16 * KIB,
     ".tmj": MIB,
     ".tsj": 256 * KIB,
     ".vert": 64 * KIB,
