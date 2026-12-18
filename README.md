@@ -1,6 +1,14 @@
 # Lionheart Remake
 
-[![Build](https://github.com/b3dgs/lionheart-remake/actions/workflows/build.yml/badge.svg)](https://github.com/b3dgs/lionheart-remake/actions/workflows/build.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/b3dgs/lionheart-remake/build.yml?branch=main&label=build&logo=github)](https://github.com/b3dgs/lionheart-remake/actions/workflows/build.yml?query=branch%3Amain)
+[![Version](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fb3dgs%2Flionheart-remake%2Fmain%2Fpom.xml&query=%2F*%5Blocal-name%28%29%3D%27project%27%5D%2F*%5Blocal-name%28%29%3D%27version%27%5D&label=version&color=yellow)](https://github.com/b3dgs/lionheart-remake/releases)
+[![Java](https://img.shields.io/badge/Java-21%2B-orange?logo=openjdk&logoColor=white)](#quick-start)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-blue)](#layout)
+[![License](https://img.shields.io/github/license/b3dgs/lionheart-remake)](LICENSE)
+
+[![Quality gate](https://img.shields.io/sonar/quality_gate/b3dgs_lionheart-remake?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/summary/overall?id=b3dgs_lionheart-remake)
+[![Coverage](https://img.shields.io/sonar/coverage/b3dgs_lionheart-remake?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_lionheart-remake&metric=coverage)
+[![Tests](https://img.shields.io/sonar/tests/b3dgs_lionheart-remake?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_lionheart-remake&metric=tests)
 
 A remake of the Amiga game Lionheart (Thalion, 1993) on [LionEngine](https://github.com/b3dgs/lionengine) 11, in Java 21,
 with a desktop (AWT) and an Android launcher. The gameplay follows the original, with a picture as close as possible. For now the
@@ -101,7 +109,10 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
 - [GitHub Actions](.github/workflows/build.yml) runs two builds. The engine is
   installed once per run and cached by its revision. The **short** build, for
   every pull request, runs on Linux with JDK 21: compilation, checkstyle,
-  headless tests, data checks and the Android compilation. The **long** build
+  headless tests, data checks and the Android compilation. Both builds send the
+  [SonarCloud analysis](https://sonarcloud.io/summary/overall?id=b3dgs_lionheart-remake)
+  from Linux with JDK 21 when the secret `SONAR_TOKEN` is available (not for
+  pull requests from forks): a failed quality gate fails the build. The **long** build
   adds Windows, JDK 25, the screen test, Android lint and the
   emulator check, and packages the Windows and Linux applications with their own
   Java runtime and the Android APK and bundle (the debug APK is for testing

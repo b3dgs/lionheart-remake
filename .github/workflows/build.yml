@@ -7,6 +7,8 @@
 #   with their own Java runtime, Android APK and bundle).
 # - macOS only on demand: start the workflow by hand with the input "macos" (now and then, e.g. before a release). Its
 #   hosted runners are often unavailable, and a job never acquired would fail every long build.
+# Both builds send the SonarCloud analysis from Linux with JDK 21 when the secret SONAR_TOKEN is available, and a failed
+# quality gate fails them.
 # The job "required" passes when every job of the planned tier passed and no other job ran. Require it, and "docs".
 name: build
 
@@ -161,7 +163,10 @@ jobs:
       - run: mvn -B -ntp -q -DskipTests verify
         shell: bash
   desktop:
-    # Short: Linux, JDK 21, headless tests. Long: every system and JDK, with the screen test on Linux.
+    # Short: Linux, JDK 21, headless tests. Long: every system and JDK, with the screen test on Linux. On Linux with
+    # JDK 21, in both builds, the SonarCloud analysis when the token is available (not for pull requests from forks nor
+    # for tags): the scanner of the profile "sonar" (b3dgs-parent) runs in the verify phase of the same build and reads
+    # the JaCoCo reports, and a failed quality gate fails this job.
     needs: [plan, engine]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.tier != 'none' }}
     strategy:
@@ -173,6 +178,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          # The whole history where Sonar runs, for its new-code detection and the blame of each line.
+          fetch-depth: ${{ matrix.java == 21 && runner.os == 'Linux' && '0' || '1' }}
           persist-credentials: false
       - uses: ./.github/actions/setup-build
         with:
@@ -190,13 +197,24 @@ jobs:
           python3 -I scripts/build-tier.py --check
           python3 -I scripts/engine-pack.py --check --engine .engine
           python3 -I scripts/check-docs.py
-      - if: runner.os == 'Linux' && needs.plan.outputs.tier == 'long'
-        name: Compile, checkstyle and tests with the screen test
-        run: xvfb-run -a mvn -B -ntp -DscreenTest=true verify
-      - if: runner.os != 'Linux' || needs.plan.outputs.tier != 'long'
-        name: Compile, checkstyle and headless tests
+      # The token is given to this step only. A pull request is analysed as such: the scanner reads it from the event.
+      - name: Compile, checkstyle and tests (the screen test in the long build on Linux), Sonar on Linux with JDK 21
         shell: bash
-        run: mvn -B -ntp verify
+        env:
+          SCREEN_TEST: ${{ runner.os == 'Linux' && needs.plan.outputs.tier == 'long' }}
+          SONAR_TOKEN: ${{ matrix.java == 21 && runner.os == 'Linux' && github.ref_type != 'tag' && secrets.SONAR_TOKEN || '' }}
+        run: |
+          display=()
+          options=()
+          if [ "$SCREEN_TEST" = true ]; then
+            display=(xvfb-run -a)
+            options=(-DscreenTest=true)
+          fi
+          if [ -n "$SONAR_TOKEN" ]; then
+            options+=(-Psonar -Dsonar.host.url=https://sonarcloud.io -Dsonar.organization=b3dgs
+                      -Dsonar.projectKey=b3dgs_lionheart-remake -Dsonar.qualitygate.wait=true -Dsonar.token="$SONAR_TOKEN")
+          fi
+          "${display[@]}" mvn -B -ntp verify "${options[@]}"
       # Data checks, once the launchers of the editor and the converters are built: every data file validated by the
       # editor, every asset with its provenance, every converted file equal to what its converter writes.
       - if: matrix.java == 21 && runner.os == 'Linux'
