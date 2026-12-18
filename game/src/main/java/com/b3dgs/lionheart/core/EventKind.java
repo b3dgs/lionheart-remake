@@ -29,5 +29,12 @@ public enum EventKind
     /** A pickup: player is the index of the player who takes it, source the actor taken, value its type. */
     PICKUP,
     /** The end of the stage: player is the index of the player who ends it, value the number of the exit taken. */
-    STAGE_END;
+    STAGE_END,
+    /**
+     * A checkpoint reached (objects-common.md, "Type 12"): player is the index of the player who reaches it, source the
+     * actor, value the number of its record; the stage restarts there (requirement P3).
+     */
+    CHECKPOINT,
+    /** A hero eaten (objects-common.md, "Type 8"): player is the index of the player eaten, source the plant. */
+    EATEN;
 }

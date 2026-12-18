@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -35,19 +36,19 @@ public final class DuelRegistry implements ActorRegistry
     public static final int DUELIST = 41;
     /** Type 42: blocks the way behind the duelist (section "Type 42: post"). */
     public static final int BARRIER = 42;
-    /** Class of the behaviour Duelist. */
+    /** Name of the class of the behaviour Duelist. */
     private static final String DUELIST_CLASS = "Duelist";
-    /** Class of the behaviour Barrier. */
+    /** Name of the class of the behaviour Barrier. */
     private static final String BARRIER_CLASS = "Barrier";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(DUELIST), DUELIST_CLASS);
-        classes.put(Integer.valueOf(BARRIER), BARRIER_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(DUELIST), ActorFactory.planned(DUELIST_CLASS));
+        factories.put(Integer.valueOf(BARRIER), ActorFactory.planned(BARRIER_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -59,8 +60,8 @@ public final class DuelRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

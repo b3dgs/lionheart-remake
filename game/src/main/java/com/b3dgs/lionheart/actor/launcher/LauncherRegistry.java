@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -42,34 +43,34 @@ public final class LauncherRegistry implements ActorRegistry
     public static final int HIDING_THROWER = 43;
     /** Type 44: a thrown stone (section "Type 44: stone of the window man"). */
     public static final int THROWN_STONE = 44;
-    /** Class of the behaviour BallLauncher. */
+    /** Name of the class of the behaviour BallLauncher. */
     private static final String BALL_LAUNCHER_CLASS = "BallLauncher";
-    /** Class of the behaviour BouncingBall. */
+    /** Name of the class of the behaviour BouncingBall. */
     private static final String BOUNCING_BALL_CLASS = "BouncingBall";
-    /** Class of the behaviour LidShooter. */
+    /** Name of the class of the behaviour LidShooter. */
     private static final String LID_SHOOTER_CLASS = "LidShooter";
-    /** Class of the behaviour ArcShot. */
+    /** Name of the class of the behaviour ArcShot. */
     private static final String ARC_SHOT_CLASS = "ArcShot";
-    /** Class of the behaviour WallCannon. */
+    /** Name of the class of the behaviour WallCannon. */
     private static final String WALL_CANNON_CLASS = "WallCannon";
-    /** Class of the behaviour HidingThrower. */
+    /** Name of the class of the behaviour HidingThrower. */
     private static final String HIDING_THROWER_CLASS = "HidingThrower";
-    /** Class of the behaviour ThrownStone. */
+    /** Name of the class of the behaviour ThrownStone. */
     private static final String THROWN_STONE_CLASS = "ThrownStone";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(BALL_LAUNCHER), BALL_LAUNCHER_CLASS);
-        classes.put(Integer.valueOf(BOUNCING_BALL), BOUNCING_BALL_CLASS);
-        classes.put(Integer.valueOf(LID_SHOOTER), LID_SHOOTER_CLASS);
-        classes.put(Integer.valueOf(ARC_SHOT), ARC_SHOT_CLASS);
-        classes.put(Integer.valueOf(WALL_CANNON), WALL_CANNON_CLASS);
-        classes.put(Integer.valueOf(HIDING_THROWER), HIDING_THROWER_CLASS);
-        classes.put(Integer.valueOf(THROWN_STONE), THROWN_STONE_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(BALL_LAUNCHER), ActorFactory.planned(BALL_LAUNCHER_CLASS));
+        factories.put(Integer.valueOf(BOUNCING_BALL), ActorFactory.planned(BOUNCING_BALL_CLASS));
+        factories.put(Integer.valueOf(LID_SHOOTER), ActorFactory.planned(LID_SHOOTER_CLASS));
+        factories.put(Integer.valueOf(ARC_SHOT), ActorFactory.planned(ARC_SHOT_CLASS));
+        factories.put(Integer.valueOf(WALL_CANNON), ActorFactory.planned(WALL_CANNON_CLASS));
+        factories.put(Integer.valueOf(HIDING_THROWER), ActorFactory.planned(HIDING_THROWER_CLASS));
+        factories.put(Integer.valueOf(THROWN_STONE), ActorFactory.planned(THROWN_STONE_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -81,8 +82,8 @@ public final class LauncherRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

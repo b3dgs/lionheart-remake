@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -38,28 +39,28 @@ public final class EruptionRegistry implements ActorRegistry
     public static final int FIRE_ARC = 56;
     /** Type 57: a ball of the arc (section "Type 57: fire ball of the arc"). */
     public static final int ARC_BALL = 57;
-    /** Class of the behaviour Fountain. */
+    /** Name of the class of the behaviour Fountain. */
     private static final String FOUNTAIN_CLASS = "Fountain";
-    /** Class of the behaviour FountainPiece. */
+    /** Name of the class of the behaviour FountainPiece. */
     private static final String FOUNTAIN_PIECE_CLASS = "FountainPiece";
-    /** Class of the behaviour FountainStone. */
+    /** Name of the class of the behaviour FountainStone. */
     private static final String FOUNTAIN_STONE_CLASS = "FountainStone";
-    /** Class of the behaviour FireArc. */
+    /** Name of the class of the behaviour FireArc. */
     private static final String FIRE_ARC_CLASS = "FireArc";
-    /** Class of the behaviour ArcBall. */
+    /** Name of the class of the behaviour ArcBall. */
     private static final String ARC_BALL_CLASS = "ArcBall";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(FOUNTAIN), FOUNTAIN_CLASS);
-        classes.put(Integer.valueOf(FOUNTAIN_PIECE), FOUNTAIN_PIECE_CLASS);
-        classes.put(Integer.valueOf(FOUNTAIN_STONE), FOUNTAIN_STONE_CLASS);
-        classes.put(Integer.valueOf(FIRE_ARC), FIRE_ARC_CLASS);
-        classes.put(Integer.valueOf(ARC_BALL), ARC_BALL_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(FOUNTAIN), ActorFactory.planned(FOUNTAIN_CLASS));
+        factories.put(Integer.valueOf(FOUNTAIN_PIECE), ActorFactory.planned(FOUNTAIN_PIECE_CLASS));
+        factories.put(Integer.valueOf(FOUNTAIN_STONE), ActorFactory.planned(FOUNTAIN_STONE_CLASS));
+        factories.put(Integer.valueOf(FIRE_ARC), ActorFactory.planned(FIRE_ARC_CLASS));
+        factories.put(Integer.valueOf(ARC_BALL), ActorFactory.planned(ARC_BALL_CLASS));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -71,8 +72,8 @@ public final class EruptionRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

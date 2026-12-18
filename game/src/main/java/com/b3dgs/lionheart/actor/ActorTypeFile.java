@@ -33,21 +33,23 @@ import com.b3dgs.lionheart.core.Scale;
  * <p>
  * Units: the box is written in pixels of the specs, its offset from the pivot of the sprite with y downwards
  * ({@code original/objects.tsv}, {@code box_x} to {@code box_height}); the reader gives meters, y upwards, through
- * {@link Scale}. The values of the behaviour are a placeholder kept as written, for the batch of the type to read
- * with its own schema.
+ * {@link Scale}. The base line is the distance from the position to the feet ({@code base_line} of
+ * {@code original/enemies.tsv}, objects.md "Objects on the ground"), written in pixels, read in meters. The values of
+ * the behaviour are kept as written, for the type to read with its own schema.
  * 
  * <pre>
  * {"format": "lionheart.actor", "version": 1, "type": 3, "sheet": "worlds/swamp/sprites/frog.json", "hits": 2,
- *  "box": {"x": -8, "y": -16, "width": 16, "height": 16}, "values": {}}
+ *  "box": {"x": -8, "y": -16, "width": 16, "height": 16}, "baseLine": 24, "values": {}}
  * </pre>
  * 
  * @param type The type: the column {@code tactic} of {@code original/enemies.tsv}.
  * @param sheet The key of the sprite sheet file.
  * @param hits The hit points, {@link Actor#CANNOT_BE_HIT} if the actor counts no hit.
  * @param box The box, {@code null} if the actor has none.
+ * @param baseLine The distance from the position to the feet, meters, 0 if none.
  * @param values The values of the behaviour, {@code null} if none.
  */
-public record ActorTypeFile(int type, ResourceKey sheet, int hits, ActorBox box, JsonValue values)
+public record ActorTypeFile(int type, ResourceKey sheet, int hits, ActorBox box, double baseLine, JsonValue values)
 {
     /** Name of the format. */
     public static final String FORMAT = DataFiles.PREFIX + "actor";
@@ -95,6 +97,12 @@ public record ActorTypeFile(int type, ResourceKey sheet, int hits, ActorBox box,
     private static final Parameter<Configuration> BOX_MEMBER = SCHEMA.object("box", BOX)
                                                                     .description("Box of the actor.")
                                                                     .optional();
+    /** Base line. */
+    private static final Parameter<Integer> BASE_LINE = SCHEMA.integer("baseLine")
+                                                              .description("Distance from the position to the feet, "
+                                                                           + "pixels.")
+                                                              .min(Integer.valueOf(0))
+                                                              .defaultValue(Integer.valueOf(0));
     /** Values of the behaviour. */
     private static final Parameter<JsonValue> VALUES = SCHEMA.value("values")
                                                              .description("Values of the behaviour of the type.")
@@ -155,8 +163,9 @@ public record ActorTypeFile(int type, ResourceKey sheet, int hits, ActorBox box,
         {
             box = null;
         }
+        final double baseLine = Scale.toMeters(BASE_LINE.readInt(configuration));
         final JsonValue values = VALUES.isPresent(configuration) ? VALUES.read(configuration) : null;
         configuration.checkAllRead();
-        return new ActorTypeFile(type, sheet, hits, box, values);
+        return new ActorTypeFile(type, sheet, hits, box, baseLine, values);
     }
 }

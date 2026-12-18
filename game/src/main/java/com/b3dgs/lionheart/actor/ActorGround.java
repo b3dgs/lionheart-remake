@@ -1,0 +1,299 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.actor;
+
+import com.b3dgs.lionengine.physics.Box;
+import com.b3dgs.lionengine.physics.ShapeQuery;
+import com.b3dgs.lionengine.physics.SideQuery;
+import com.b3dgs.lionengine.physics.SidedBox;
+import com.b3dgs.lionengine.physics.Slope;
+import com.b3dgs.lionengine.physics.SlopeQuery;
+import com.b3dgs.lionengine.physics.TileSides;
+import com.b3dgs.lionengine.traits.CollisionSystem;
+import com.b3dgs.lionengine.traits.GroundContact;
+import com.b3dgs.lionengine.traits.GroundKind;
+import com.b3dgs.lionengine.traits.GroundProbe;
+import com.b3dgs.lionheart.core.Marks;
+import com.b3dgs.lionheart.core.Scale;
+
+/**
+ * The search of the ground of an actor on one column ({@code EnemyGroundCheck}, docs/reference/specs/objects.md,
+ * "Objects on the ground"), on the tiles the stage gave to the collision of the engine: the height of the first floor
+ * from a cell downwards, its value as in the original and the walls seen on either side.
+ * 
+ * <p>
+ * The value: the low byte is the slope code of the original (collisions.md, "Height of the ground"): 0 flat, 2 and 3
+ * for 30 degrees, 4 and 5 for 45 degrees, 6 and 7 for 60 degrees, even when it goes down to the right; plus
+ * {@link #WALL_RIGHT}, {@link #WALL_LEFT} and {@link #HURTS}. Units: meters, y upwards.
+ */
+public final class ActorGround
+{
+    /** Slope code of a flat ground. */
+    public static final int FLAT = 0;
+    /** Slope code of the 30 degrees slope going down to the right; + 1 when it goes down to the left. */
+    public static final int SLOPE_30 = 2;
+    /** Slope code of the 45 degrees slope going down to the right; + 1 when it goes down to the left. */
+    public static final int SLOPE_45 = 4;
+    /** Slope code of the 60 degrees slope going down to the right; + 1 when it goes down to the left. */
+    public static final int SLOPE_60 = 6;
+    /** Mask of the slope code in the value. */
+    public static final int SLOPE = 0xFF;
+    /** Bit of a wall on the right: the cell on the right has a wall on its left side. */
+    public static final int WALL_RIGHT = 1 << 8;
+    /** Bit of a wall on the left: the cell on the left has a wall on its right side. */
+    public static final int WALL_LEFT = 1 << 9;
+    /** Bit of a ground that hurts or kills. */
+    public static final int HURTS = 1 << 15;
+    /** Gradient under which a slope is of 30 degrees (0.5 per meter). */
+    private static final double GRADIENT_30 = 0.75;
+    /** Gradient under which a slope is of 45 degrees (1 per meter), above of 60 degrees (2 per meter). */
+    private static final double GRADIENT_45 = 1.5;
+    /** Size of the area that finds a slope or a wall at a point. */
+    private static final double POINT = 0.125;
+    /** Results of a query. */
+    private static final int RESULTS = 8;
+
+    /** The collision of the world. */
+    private final CollisionSystem collision;
+    /** The probe of the ground. */
+    private final GroundProbe probe;
+    /** The ground found. */
+    private final GroundContact contact = new GroundContact();
+    /** The area of a query. */
+    private final Box area = new Box();
+    /** The slopes found. */
+    private final Slope[] slopes = new Slope[RESULTS];
+    /** The sided cells found. */
+    private final SidedBox[] sides = new SidedBox[RESULTS];
+    /** The solid boxes found. */
+    private final Box[] boxes = new Box[RESULTS];
+    /** Height of the ground found. */
+    private double height;
+    /** Value of the ground found. */
+    private int value;
+    /** {@code true} if a ground was found. */
+    private boolean found;
+
+    /**
+     * Create the search.
+     * 
+     * @param collision The collision of the world, with the tiles of the stage once given.
+     */
+    public ActorGround(CollisionSystem collision)
+    {
+        super();
+
+        this.collision = collision;
+        probe = new GroundProbe(collision);
+        for (int i = 0; i < RESULTS; i++)
+        {
+            slopes[i] = new Slope();
+            sides[i] = new SidedBox();
+            boxes[i] = new Box();
+        }
+    }
+
+    /**
+     * Search the ground on a column, from the cell that holds a point down over a number of cells.
+     * 
+     * @param x The column, meters.
+     * @param y The height where the search starts, meters, y upwards: its cell is the first searched.
+     * @param cells The number of cells searched.
+     * @return {@code true} if a ground was found.
+     */
+    public boolean find(double x, double y, int cells)
+    {
+        final double top = Math.floor(y) + Scale.TILE_METERS;
+        probe.probe(x, top, 0.0, 0.0, cells * Scale.TILE_METERS, contact);
+        final int foot = contact.isFound(GroundContact.LEFT) ? GroundContact.LEFT : GroundContact.RIGHT;
+        found = contact.isFound(foot);
+        value = 0;
+        height = Double.NEGATIVE_INFINITY;
+        if (found)
+        {
+            height = contact.getHeight(foot);
+            if ((contact.getMarks(foot) & (Marks.DAMAGING | Marks.DEADLY)) != 0)
+            {
+                value |= HURTS;
+            }
+            if (contact.getKind(foot) == GroundKind.SLOPE)
+            {
+                value |= getSlope(x, height);
+            }
+        }
+        final double bottom = found ? height : top - cells * Scale.TILE_METERS;
+        value |= getWalls(x, top, bottom);
+        return found;
+    }
+
+    /**
+     * Get the code of the slope under a point.
+     * 
+     * @param x The column, meters.
+     * @param y The height of the floor, meters.
+     * @return The slope code, {@link #FLAT} if none is found.
+     */
+    private int getSlope(double x, double y)
+    {
+        final SlopeQuery query = collision.getSlopeQuery();
+        int code = FLAT;
+        if (query != null)
+        {
+            area.set(x, y, POINT, POINT);
+            final int count = Math.min(RESULTS, query.query(area, slopes));
+            for (int i = 0; i < count; i++)
+            {
+                final Slope slope = slopes[i];
+                if (x >= slope.getMinX() && x <= slope.getMaxX())
+                {
+                    code = getCode(slope.getGradient());
+                }
+            }
+        }
+        return code;
+    }
+
+    /**
+     * Get the slope code of a gradient.
+     * 
+     * @param gradient The gradient, meters up per meter to the right.
+     * @return The slope code.
+     */
+    private static int getCode(double gradient)
+    {
+        final double steep = Math.abs(gradient);
+        final int code;
+        if (steep < GRADIENT_30)
+        {
+            code = SLOPE_30;
+        }
+        else if (steep < GRADIENT_45)
+        {
+            code = SLOPE_45;
+        }
+        else
+        {
+            code = SLOPE_60;
+        }
+        return gradient > 0.0 ? code + 1 : code;
+    }
+
+    /**
+     * Get the walls on either side of the cells searched above the ground.
+     * 
+     * @param x The column, meters.
+     * @param top The top of the first cell searched, meters.
+     * @param bottom The bottom of the search, meters.
+     * @return The bits of the walls.
+     */
+    private int getWalls(double x, double top, double bottom)
+    {
+        final double column = Math.floor(x) + Scale.TILE_METERS / 2.0;
+        int walls = 0;
+        for (double row = top - Scale.TILE_METERS / 2.0; row > bottom; row -= Scale.TILE_METERS)
+        {
+            if (isWall(column + Scale.TILE_METERS, row, TileSides.LEFT))
+            {
+                walls |= WALL_RIGHT;
+            }
+            if (isWall(column - Scale.TILE_METERS, row, TileSides.RIGHT))
+            {
+                walls |= WALL_LEFT;
+            }
+        }
+        return walls;
+    }
+
+    /**
+     * Tell if a cell is a wall on one side.
+     * 
+     * @param x The center of the cell, meters.
+     * @param y The center of the cell, meters.
+     * @param side The side of the cell that faces the column.
+     * @return {@code true} if it stops on this side.
+     */
+    private boolean isWall(double x, double y, int side)
+    {
+        area.set(x, y, POINT, POINT);
+        boolean wall = false;
+        final SideQuery sided = collision.getSideQuery();
+        if (sided != null)
+        {
+            final int count = Math.min(RESULTS, sided.query(area, sides));
+            for (int i = 0; i < count; i++)
+            {
+                wall |= sides[i].has(side);
+            }
+        }
+        final ShapeQuery shapes = collision.getShapeQuery();
+        if (shapes != null)
+        {
+            wall |= shapes.query(area, boxes) > 0;
+        }
+        return wall;
+    }
+
+    /**
+     * Get the height of the ground found by the last search.
+     * 
+     * @return The top of the floor, meters, y upwards; negative infinity if none.
+     */
+    public double getHeight()
+    {
+        return height;
+    }
+
+    /**
+     * Get the value of the ground found by the last search.
+     * 
+     * @return The slope code in the low byte, with {@link #WALL_RIGHT}, {@link #WALL_LEFT}, {@link #HURTS}.
+     */
+    public int getValue()
+    {
+        return value;
+    }
+
+    /**
+     * Get the slope code of the ground found by the last search.
+     * 
+     * @return The slope code, {@link #FLAT} for a flat ground.
+     */
+    public int getSlope()
+    {
+        return value & SLOPE;
+    }
+
+    /**
+     * Tell if the ground found by the last search hurts.
+     * 
+     * @return {@code true} if it is marked damaging or deadly.
+     */
+    public boolean isHurting()
+    {
+        return (value & HURTS) != 0;
+    }
+
+    /**
+     * Tell if the last search found a ground.
+     * 
+     * @return {@code true} if found.
+     */
+    public boolean isFound()
+    {
+        return found;
+    }
+}

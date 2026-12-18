@@ -41,6 +41,7 @@ import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 import com.b3dgs.lionheart.actor.walker.WalkerRegistry;
 
@@ -194,12 +195,12 @@ final class ActorCatalogTest
             final List<String> owners = new ArrayList<>();
             batches.forEach((batch, types) ->
             {
-                if (types.containsAll(registry.getClasses().keySet()))
+                if (types.containsAll(registry.getFactories().keySet()))
                 {
                     owners.add(batch);
                 }
             });
-            assertEquals(1, owners.size(), () -> name + " " + registry.getClasses().keySet() + " in " + owners);
+            assertEquals(1, owners.size(), () -> name + " " + registry.getFactories().keySet() + " in " + owners);
         }
     }
 
@@ -237,7 +238,9 @@ final class ActorCatalogTest
         assertThrows(IllegalArgumentException.class, () -> catalog.getRegistry(1));
         assertThrows(UnsupportedOperationException.class, () -> catalog.getTypes().remove(Integer.valueOf(0)));
         assertThrows(UnsupportedOperationException.class,
-                     () -> new WalkerRegistry().getClasses().put(Integer.valueOf(1), "Other"));
+                     () -> new WalkerRegistry().getFactories()
+                                                 .put(Integer.valueOf(1), ActorFactory.planned("Other")));
+        assertTrue(catalog.getFactory(WalkerRegistry.EATER).isAvailable());
     }
 
     /**
@@ -249,10 +252,12 @@ final class ActorCatalogTest
         assertThrows(IllegalStateException.class,
                      () -> new ActorCatalog(List.of(new WalkerRegistry(), new WalkerRegistry())));
 
-        final NavigableMap<Integer, String> classes = new TreeMap<>(new HashMap<>(Map.of(Integer.valueOf(200),
-                                                                                         "com.example.Other")));
-        final ActorCatalog catalog = new ActorCatalog(List.of(() -> classes));
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>(new HashMap<>(Map.of(Integer.valueOf(200),
+                                                                                                  ActorFactory.planned("com.example.Other"))));
+        final ActorCatalog catalog = new ActorCatalog(List.of(() -> factories));
 
         assertEquals("com.example.Other", catalog.getClassName(200));
+        assertFalse(catalog.getFactory(200).isAvailable());
+        assertThrows(UnsupportedOperationException.class, () -> catalog.getFactory(200).create());
     }
 }

@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -36,25 +37,17 @@ public final class WalkerRegistry implements ActorRegistry
     public static final int SLOPE_WALKER = 7;
     /** Type 8: eats the hero who stands on it, harmless from the side (section "Type 8: Mampfer"). */
     public static final int EATER = 8;
-    /** Class of the behaviour HoleJumper. */
-    private static final String HOLE_JUMPER_CLASS = "HoleJumper";
-    /** Class of the behaviour BlockCrawler. */
-    private static final String BLOCK_CRAWLER_CLASS = "BlockCrawler";
-    /** Class of the behaviour SlopeWalker. */
-    private static final String SLOPE_WALKER_CLASS = "SlopeWalker";
-    /** Class of the behaviour Eater. */
-    private static final String EATER_CLASS = "Eater";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(HOLE_JUMPER), HOLE_JUMPER_CLASS);
-        classes.put(Integer.valueOf(BLOCK_CRAWLER), BLOCK_CRAWLER_CLASS);
-        classes.put(Integer.valueOf(SLOPE_WALKER), SLOPE_WALKER_CLASS);
-        classes.put(Integer.valueOf(EATER), EATER_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(HOLE_JUMPER), ActorFactory.of(HoleJumper.class, HoleJumper::new));
+        factories.put(Integer.valueOf(BLOCK_CRAWLER), ActorFactory.of(BlockCrawler.class, BlockCrawler::new));
+        factories.put(Integer.valueOf(SLOPE_WALKER), ActorFactory.of(SlopeWalker.class, SlopeWalker::new));
+        factories.put(Integer.valueOf(EATER), ActorFactory.of(Eater.class, Eater::new));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -66,8 +59,8 @@ public final class WalkerRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }

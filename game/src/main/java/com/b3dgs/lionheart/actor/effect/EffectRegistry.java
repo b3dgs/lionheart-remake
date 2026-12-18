@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
@@ -34,20 +35,16 @@ public final class EffectRegistry implements ActorRegistry
     public static final int SMALL_EXPLOSION = 11;
     /** Type 16: thrown with a random life, then removed (section "Type 16: destroyed part"). */
     public static final int DEBRIS = 16;
-    /** Class of the behaviour Explosion. */
-    private static final String EXPLOSION_CLASS = "Explosion";
-    /** Class of the behaviour Debris. */
-    private static final String DEBRIS_CLASS = "Debris";
-    /** The class of each type. */
-    private static final NavigableMap<Integer, String> CLASSES;
+    /** The factory of each type. */
+    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, String> classes = new TreeMap<>();
-        classes.put(Integer.valueOf(BIG_EXPLOSION), EXPLOSION_CLASS);
-        classes.put(Integer.valueOf(SMALL_EXPLOSION), EXPLOSION_CLASS);
-        classes.put(Integer.valueOf(DEBRIS), DEBRIS_CLASS);
-        CLASSES = Collections.unmodifiableNavigableMap(classes);
+        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        factories.put(Integer.valueOf(BIG_EXPLOSION), ActorFactory.of(Explosion.class, Explosion::new));
+        factories.put(Integer.valueOf(SMALL_EXPLOSION), ActorFactory.of(Explosion.class, Explosion::new));
+        factories.put(Integer.valueOf(DEBRIS), ActorFactory.of(Debris.class, Debris::new));
+        FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
     /**
@@ -59,8 +56,8 @@ public final class EffectRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, String> getClasses()
+    public NavigableMap<Integer, ActorFactory> getFactories()
     {
-        return CLASSES;
+        return FACTORIES;
     }
 }
