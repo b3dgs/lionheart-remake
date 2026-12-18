@@ -202,7 +202,7 @@ public final class PathPlatform implements ActorBehaviour
                 endLeg(actors, id, actor);
             }
         }
-        spring(actor);
+        spring(actors, actor);
     }
 
     /**
@@ -262,15 +262,21 @@ public final class PathPlatform implements ActorBehaviour
     }
 
     /**
-     * Run the spring (objects-common.md, "Spring"): its offset moves the picture and the box the hero stands on.
+     * Run the spring (objects-common.md, "Spring"): its offset moves the picture and the box the hero stands on. Not
+     * bumped and warning, it sets the vertical window of the camera of the hero on it (step 2).
      * 
+     * @param actors The actors of the play.
      * @param actor The trait.
      */
-    private void spring(Actor actor)
+    private void spring(Actors actors, Actor actor)
     {
         if (actor.getContacts().isTouched() && actor.getContacts().isHeadBang())
         {
             bumped = true;
+        }
+        if (!bumped && actor.getAnimation().is(Chunks.WARN))
+        {
+            actors.setWindow(actor.getContacts().getStanding());
         }
         final int before = spring;
         press(actor, bumped || actor.getContacts().isStoodOn());
