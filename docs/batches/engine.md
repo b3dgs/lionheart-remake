@@ -21,6 +21,7 @@ validated by the owner, then code. The engine documents never cite the original 
 | E9 | Next level loaded during the play | Sonnet, medium | E3 | `level`, `composition` |
 | E7 | Editor: blocks, stage map, import | Opus, high | E4, E6 | `editor`, `editor-swing`, `edit-live` |
 | E8b | Editor: themes, palettes | Opus, high | E7, E8a | `editor`, `editor-swing`, `graphics` (generator only) |
+| E10 | Climb down from a line, issue #1382 | Opus, high | E2 | `traits` |
 
 Each declared module is `lionengine-<name>/**`, its package of `lionengine-examples`, its feature page, and the sources of its generated documents.
 
@@ -69,4 +70,35 @@ Docs: the standard list of the skill. Add an example, as the engine does for eac
 | E8a, E8b | ADR-0439 to 0440, 0441 to 0442 | Frames at 0, 50 and 100 % of a fade. Limit to 4 bits. Round trip of the file |
 | E9 | ADR-0443 | Longest step during the load and the change, on the JVM and Android, under the budget of the engine |
 
-After the merge: the lead asks for the pin of `lionheart-remake` to move, in its next batch, with `scripts/engine-pack.py`.
+
+## E10: climb down from a line
+
+Issue [#1382](https://github.com/b3dgs/lionengine/issues/1382), written by the game on 2026-12-18: a hero standing on a rope climbs down in
+51 steps of 1/50 s to hang from it (the original: `specs/hero.md`, "Down" and "Climb"). `HangSystem` climbs only up. Flow A, full: a public contract
+grows, so one ADR.
+
+Files to read: the issue; `docs/features/ropes-and-climbing-edges.md`; `HangSystem`, `Hanger`, `HangState`, `HangEvent`, `HangListener` and their tests;
+`RopeExample`. Nothing else up front.
+Build tier: standard. Reserved IDs: ADR-0444; a new `REQ-STD-*` only if the decisions do not fit in `REQ-STD-024`.
+
+Decisions of the owner, option A recommended. "Accept all A" in the paste line is the validation, written in "Decisions of the owner" of the feature page:
+
+| Decision | A | B |
+|---|---|---|
+| 1. Call | `HangSystem.descend(id)`, the mirror of `climb(id)`: `false` with nothing changed when it does not apply | `climb(id)` goes down when the object stands on a line |
+| 2. Lines | A line under the feet: the cells under the bottom of the box whose marks meet a kind with `climb` set that the hanger catches (`setKinds`), at the height of the kind; the object grounded on it | Ropes only: kinds with `move` and `climb` |
+| 3. Refused | In the air, no such line, or the box hanging from the line overlaps a shape of `setShapeQuery` | Only in the air |
+| 4. During the climb | `CLIMBING` for `getClimbDuration()`, `getClimbLeft()` counts down, no gravity and no fall; the transform moves at the end, as for `climb` (the animation is the game's) | The transform slides along the climb |
+| 5. Direction | `Hanger.isDescending()`, the state `CLIMBING` both ways: no new value of an enum a game may switch on | A new `HangState.DESCENDING` |
+| 6. Events | `CLIMB` at the start, as `climb` sends it, `isDescending()` telling the direction; `CATCH` at the end, hanging from the line, hands on it, X of the hands kept, velocity 0, not grounded | A new `HangEvent.DESCEND` |
+| 7. Feature page | The page `ropes-and-climbing-edges.md` gains the climb down in its objective, behavior, tests and a batch 2; "standing and walking on a rope" stays out of scope but for the climb down | A new feature page |
+
+Tests that prove it: an object standing on a rope line and one on a ledge line climb down: `true`, `CLIMBING` with `isDescending()` for the duration,
+then `HANGING` with the hands at `getLineY()`, the listener told `CLIMB` then `CATCH`; then it moves along, climbs up, lets go, jumps as before.
+`false` and nothing changed in the air, on a line of a kind without `climb`, on a kind the hanger does not catch, and when the hanging box would
+overlap a solid shape. The existing tests unchanged. `RopeExample` climbs down once. The device test of the ropes on the API 26 emulator if the tier asks.
+
+Then: answer the issue with the pull request, close it at the merge.
+
+After the merge: the lead asks for the pin of `lionheart-remake` to move, in its next batch, with `scripts/engine-pack.py`. After E10, that batch
+also replaces the ropes and ledges of `hero.HeroContacts` by `HangSystem` (open point "Hang of the engine").

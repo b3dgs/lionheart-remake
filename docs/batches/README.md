@@ -19,6 +19,7 @@ Same order number: can run at the same time, in different sessions. A session st
 | 4 | E4, E6, E9 | lionengine | Opus, high | `Run batches E4, E6 and E9 of <B>engine.md. Mode: parallel (max 3).` | E3, E8a |
 | 5 | G06, G08, G09, hero 1 | lionheart-remake | Opus, high | `Run batches G06, G08 and G09 of docs/batches/game-2-hero.md. Mode: parallel (max 3).` | G05, E2, E3, E5 |
 | 5 | E7, E8b, editor | lionengine | Opus, high | `Run batches E7 and E8b of <B>engine.md. Mode: sequential.` | E4, E6 |
+| 6 | E10, climb down (lionengine#1382) | lionengine | Opus, high | `Run batch E10 of <B>engine.md. Decisions: accept all A.` | E2 |
 | 6 | G07, G10, G11, hero 2. **You play** | lionheart-remake | Opus, high | `Run batches G07, G10 and G11 of docs/batches/game-2-hero.md. Mode: parallel (max 2).` | G09 |
 | 7 | G12, G13, stage 1_1. **You play** | lionheart-remake | Opus, high | `Run batches G12 and G13 of docs/batches/game-3-swamp.md. Mode: parallel (max 2).` | G11 |
 | 8 | G14, brush. **You judge** | lionheart-remake | Opus, high | `Run batch G14 of docs/batches/game-3-swamp.md.` | G13, E7, E8b |
