@@ -135,13 +135,16 @@ public final class Shot implements ActorBehaviour
     {
         final Placed placed = actor.getRecord();
         actor.getAnimation().start(Chunks.MOVE);
-        actor.setBits(Actor.CHECKING | Actor.DAMAGING | (placed.hasFlag(DESTRUCTIBLE) ? Actor.HITABLE : 0));
+        actor.setBits(Actor.CHECKING
+                      | Actor.DAMAGING
+                      | Actor.DAMAGING_ONLY
+                      | (placed.hasFlag(DESTRUCTIBLE) ? Actor.HITABLE : 0));
         speedX = getLong(placed, PARAM_X);
         speedY = getLong(placed, PARAM_Y);
         strength = placed.getParam(PARAM_STRENGTH);
         limit = placed.getParam(PARAM_LIMIT) * Units.HUNDREDTHS;
         wallDelay = WALL_DELAY;
-        owner = Nest.getOwner(actors, placed);
+        owner = null;
     }
 
     @Override
@@ -208,6 +211,16 @@ public final class Shot implements ActorBehaviour
     }
 
     /**
+     * Give the shot the nest that made it, which counts it until it ends: the nest sets it at the creation.
+     * 
+     * @param nest The nest.
+     */
+    void setOwner(Nest nest)
+    {
+        owner = nest;
+    }
+
+    /**
      * Lower the count of its nest, once.
      */
     private void release()
@@ -256,7 +269,7 @@ public final class Shot implements ActorBehaviour
      */
     private void home(Actors actors, long id)
     {
-        final long hero = Units.findHero(actors, id);
+        final long hero = actors.findHero(id);
         if (hero == World.NO_OBJECT)
         {
             return;

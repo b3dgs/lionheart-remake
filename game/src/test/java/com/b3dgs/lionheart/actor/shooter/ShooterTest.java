@@ -193,7 +193,8 @@ final class ShooterTest
     }
 
     /**
-     * Test a shot ("Type 19"): it moves at its stored speed, the parameters are longs in two words; it explodes at the
+     * Test a shot ("Type 19"): {@code DAMAGING_ONLY}; it moves at its stored speed, the parameters are longs in two
+     * words; it explodes at the
      * contact of the hero; it stops at walls from its 11th step only.
      */
     @Test
@@ -209,7 +210,9 @@ final class ShooterTest
         play.step(4);
         assertEquals(5.0 + Scale.toMeters(4.0), transformable.getX(), EPSILON);
         assertEquals(8.0 + Scale.toMeters(2.0), transformable.getY(), EPSILON);
-        assertEquals(Actor.CHECKING | Actor.DAMAGING, play.getActors().get(id).getBits(), "not destructible");
+        assertEquals(Actor.CHECKING | Actor.DAMAGING | Actor.DAMAGING_ONLY,
+                     play.getActors().get(id).getBits(),
+                     "not destructible, hurts without throwing back (10305-10335)");
 
         play.hero(0, transformable.getX() + 0.5, transformable.getY() - 1.0);
         play.step(2);

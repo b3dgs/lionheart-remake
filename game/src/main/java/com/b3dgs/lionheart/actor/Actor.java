@@ -59,6 +59,8 @@ public final class Actor
     public static final int CHECKING = 1 << 12;
     /** Bit: its contact hurts the hero ({@code DAMAGING_NMY}). */
     public static final int DAMAGING = 1 << 11;
+    /** Bit: its contact hurts without throwing the hero back, as a shot ({@code DAMAGING_ONLY}). */
+    public static final int DAMAGING_ONLY = 1 << 10;
     /** Bit: part of a chain, never removed for its distance ({@code SPRITE_CHAIN}). */
     public static final int CHAIN = 1 << 9;
     /** Way of a stroke to the right. */
@@ -319,7 +321,8 @@ public final class Actor
     /**
      * Get the bits.
      * 
-     * @return The bits of the original: {@link #WALKABLE}, {@link #CHECKING}, {@link #DAMAGING}, {@link #HITABLE}.
+     * @return The bits of the original: {@link #WALKABLE}, {@link #CHECKING}, {@link #DAMAGING},
+     *         {@link #DAMAGING_ONLY}, {@link #HITABLE}.
      */
     public int getBits()
     {

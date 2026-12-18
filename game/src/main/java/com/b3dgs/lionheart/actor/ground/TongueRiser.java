@@ -104,10 +104,6 @@ public final class TongueRiser implements ActorBehaviour
     private long tip = World.NO_OBJECT;
     /** The pieces, {@link World#NO_OBJECT} for none. */
     private long[] pieces = new long[0];
-    /** {@code true} once the tip has its picture and its bits. */
-    private boolean tipReady;
-    /** {@code true} once each piece has its picture and its bits. */
-    private boolean[] piecesReady = new boolean[0];
 
     /**
      * Create the behaviour.
@@ -130,13 +126,11 @@ public final class TongueRiser implements ActorBehaviour
         tip = World.NO_OBJECT;
         pieces = new long[Math.max(0, placed.getParam(1))];
         Arrays.fill(pieces, World.NO_OBJECT);
-        piecesReady = new boolean[pieces.length];
     }
 
     @Override
     public void step(Actors actors, long id, Actor actor)
     {
-        prepareParts(actors);
         if (actor.getFlashSteps() != 0)
         {
             actor.setFlashSteps(actor.getFlashSteps() - 1);
@@ -192,7 +186,7 @@ public final class TongueRiser implements ActorBehaviour
      */
     private void comeOut(Actors actors, long id, Actor actor)
     {
-        final long hero = Units.findHero(actors, id);
+        final long hero = actors.findHero(id);
         if (hero == World.NO_OBJECT)
         {
             return;
@@ -292,13 +286,7 @@ public final class TongueRiser implements ActorBehaviour
         {
             if ((c & PIECE_MASK) == PIECE_STEP && k < pieces.length)
             {
-                piecesReady[k] = false;
-                pieces[k] = out ? create(actors,
-                                         actor,
-                                         PIECE_ENEMY,
-                                         baseX + Scale.toMeters(way * PIECE * (double) k),
-                                         baseTop,
-                                         PIECE_FLAGS)
+                pieces[k] = out ? createPiece(actors, actor, baseX + Scale.toMeters(way * PIECE * (double) k), baseTop)
                                 : remove(actors, pieces[k]);
             }
             moveTip(actors, baseX + Scale.toMeters(way * TIP_STEP * (double) (c - 2)));
@@ -321,7 +309,7 @@ public final class TongueRiser implements ActorBehaviour
     }
 
     /**
-     * Create the tip, with the effect of the tongue.
+     * Create the tip, harmful and with its picture at once, with the effect of the tongue.
      * 
      * @param actors The actors of the play.
      * @param id The object.
@@ -337,34 +325,35 @@ public final class TongueRiser implements ActorBehaviour
         {
             actors.sound(id, sound);
         }
-        tipReady = false;
-        return create(actors, actor, TIP_ENEMY, x, top, TIP_FLAGS);
+        final long part = create(actors, actor, TIP_ENEMY, x, top, TIP_FLAGS);
+        if (part != World.NO_OBJECT)
+        {
+            final Actor created = actors.get(part);
+            created.getAnimation().start(Chunks.STAR, right ? 0 : 1);
+            created.setBits(pause < 0 ? 0 : Actor.CHECKING | Actor.DAMAGING | Actor.HITABLE);
+        }
+        return part;
     }
 
     /**
-     * Give their picture and their bits to the parts created in the last step: the tip harmful, the pieces walkable.
+     * Create a piece of the tongue, walkable, with its picture.
      * 
      * @param actors The actors of the play.
+     * @param actor Its trait.
+     * @param x The left, meters.
+     * @param top The top, meters, y upwards.
+     * @return The piece, {@link World#NO_OBJECT} if the set has none.
      */
-    private void prepareParts(Actors actors)
+    private static long createPiece(Actors actors, Actor actor, double x, double top)
     {
-        if (!tipReady && isAlive(actors, tip))
+        final long part = create(actors, actor, PIECE_ENEMY, x, top, PIECE_FLAGS);
+        if (part != World.NO_OBJECT)
         {
-            tipReady = true;
-            final Actor part = actors.get(tip);
-            part.getAnimation().start(Chunks.STAR, right ? 0 : 1);
-            part.setBits(pause < 0 ? 0 : Actor.CHECKING | Actor.DAMAGING | Actor.HITABLE);
+            final Actor created = actors.get(part);
+            created.getAnimation().start(Chunks.STAR);
+            created.setBits(Actor.CHECKING | Actor.HITABLE | Actor.WALKABLE);
         }
-        for (int i = 0; i < pieces.length; i++)
-        {
-            if (!piecesReady[i] && isAlive(actors, pieces[i]))
-            {
-                piecesReady[i] = true;
-                final Actor part = actors.get(pieces[i]);
-                part.getAnimation().start(Chunks.STAR);
-                part.setBits(Actor.CHECKING | Actor.HITABLE | Actor.WALKABLE);
-            }
-        }
+        return part;
     }
 
     /**
@@ -498,7 +487,7 @@ public final class TongueRiser implements ActorBehaviour
     }
 
     /**
-     * Tell if a part lives.
+     * Tell if a part lives, or waits for the flush of its creation, and is not erased.
      * 
      * @param actors The actors of the play.
      * @param part The part.
@@ -506,9 +495,7 @@ public final class TongueRiser implements ActorBehaviour
      */
     private static boolean isAlive(Actors actors, long part)
     {
-        return part != World.NO_OBJECT
-               && actors.getSimulation().getWorld().isAlive(part)
-               && !actors.get(part).isErased();
+        return actors.exists(part);
     }
 
     /**
