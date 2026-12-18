@@ -75,7 +75,7 @@ public record PlayServices(Resources resources,
 
     /**
      * Create the play scene of the launchers: the test level in a development build, else the story from its saved
-     * progress ({@link PlaySetup#STORY}).
+     * progress ({@link PlaySetup#ORIGINAL_STORY}).
      * 
      * @param frame The frame to draw in.
      * @param size The logical size of the frame.
@@ -84,6 +84,6 @@ public record PlayServices(Resources resources,
      */
     public Scene createPlay(CommandBuffer frame, ViewSize size, List<Player> players)
     {
-        return new PlayScene(frame, size, players, this, development ? PlaySetup.TEST : PlaySetup.STORY);
+        return new PlayScene(frame, size, players, this, development ? PlaySetup.TEST : PlaySetup.ORIGINAL_STORY);
     }
 }

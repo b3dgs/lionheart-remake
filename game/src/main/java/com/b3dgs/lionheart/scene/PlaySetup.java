@@ -35,7 +35,7 @@ public record PlaySetup(ResourceKey stage, ResourceKey story, ResourceKey diffic
     /** The test stage of the hero, played alone: its objects and music are in its stage file. */
     public static final PlaySetup TEST = new PlaySetup(new ResourceKey(TEST_STAGE + "stage.json"), null, null);
     /** The story of the original game in its normal difficulty, the start of the launchers. */
-    public static final PlaySetup STORY = new PlaySetup(null,
+    public static final PlaySetup ORIGINAL_STORY = new PlaySetup(null,
                                                         new ResourceKey("stories/lionheart/story.json"),
                                                         new ResourceKey("difficulties/normal.json"));
 
