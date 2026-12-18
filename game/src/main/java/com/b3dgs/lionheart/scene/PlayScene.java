@@ -19,25 +19,39 @@ package com.b3dgs.lionheart.scene;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.b3dgs.lionengine.graphics.ImageCache;
-import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Player;
+import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.runtime.Scene;
+import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.debug.DebugView;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.input.TouchControls;
 import com.b3dgs.lionheart.sound.Sounds;
+import com.b3dgs.lionheart.stage.DifficultyFile;
+import com.b3dgs.lionheart.stage.StageFile;
+import com.b3dgs.lionheart.stage.StoryLink;
+import com.b3dgs.lionheart.stage.StoryRun;
+import com.b3dgs.lionheart.stage.StoryStage;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * The scene of the play of one stage, the one the launchers start on: the {@link StagePlay} of the test level,
- * stepped with the actions of the devices of each player and the touch controls of the first one, drawn by
- * {@link PlayDrawing}, with its sounds and, in a development build, the debug view. Each player has his view, side by
- * side.
+ * The scene of the play, the one the launchers start on: a stage alone (the test level of a development build) or a
+ * story in a difficulty from its saved progress. Each stage is a {@link StagePlay}, stepped with the actions of the
+ * devices of each player and the touch controls of the first one, drawn by {@link PlayDrawing}, with its sounds and,
+ * in a development build, the debug view. Each player has his view, side by side.
+ * 
+ * <p>
+ * The flow of a story (game-loop.md, "Events"): a stage loads, shows its loading picture until the fire button if its
+ * rules name one, then plays; an exit ends it, the progress is saved (requirement P2) and the stage of the link of the
+ * story loads; a death restarts at the farthest checkpoint; with no try left a continue is spent, the stage going on
+ * from its start, or without one the game starts again from the first stage. A stage alone gives its tries back at a
+ * game over.
+ * </p>
  */
 public final class PlayScene implements Scene
 {
@@ -49,31 +63,37 @@ public final class PlayScene implements Scene
     private final List<Player> players;
     /** The services of the launcher. */
     private final PlayServices services;
-    /** The stage played. */
+    /** What is played. */
     private final PlaySetup setup;
     /** The actions of each player in a step. */
     private final List<ActionFrame> inputs = new ArrayList<>();
     /** The views of the players. */
     private final List<PlayerView> views;
-    /** The play, {@code null} until entered. */
+    /** The game of the story, {@code null} for a stage alone. */
+    private StoryRun run;
+    /** The stage loaded, {@code null} until entered. */
+    private PlayStage stage;
+    /** The play of the stage, {@code null} until entered. */
     private StagePlay play;
-    /** The drawing, {@code null} until entered. */
-    private PlayDrawing drawing;
     /** The sounds, {@code null} for none. */
     private Sounds sounds;
-    /** The touch controls of the first player, {@code null} for none. */
+    /** The touch controls, {@code null} for none. */
     private PlayTouch touch;
-    /** The debug view, {@code null} for none. */
+    /** The debug view, {@code null} outside a development build. */
     private DebugView debug;
+    /** The loading picture shown, {@code null} when none. */
+    private PlayLoading loading;
+    /** The loads of a stage since the scene was entered. */
+    private int loads;
 
     /**
-     * Create the scene; the stage is read when it is entered.
+     * Create the scene.
      * 
      * @param frame The frame to draw in.
      * @param size The logical size of the frame.
-     * @param players The players, by index.
+     * @param players The players, by index, at least one.
      * @param services The services of the launcher.
-     * @param setup The stage played.
+     * @param setup What is played.
      * @throws IllegalArgumentException If there is no player.
      */
     public PlayScene(CommandBuffer frame, ViewSize size, List<Player> players, PlayServices services, PlaySetup setup)
@@ -97,9 +117,9 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Get the play.
+     * Get the play of the stage.
      * 
-     * @return The play, {@code null} until the scene is entered.
+     * @return The play, {@code null} before {@link #enter()}.
      */
     public StagePlay getPlay()
     {
@@ -107,9 +127,39 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Get the touch controls of the first player.
+     * Get the game of the story.
      * 
-     * @return The controls, {@code null} for none.
+     * @return The game, {@code null} for a stage alone.
+     */
+    public StoryRun getRun()
+    {
+        return run;
+    }
+
+    /**
+     * Tell if the loading picture is shown.
+     * 
+     * @return {@code true} while it shows.
+     */
+    public boolean isLoading()
+    {
+        return loading != null;
+    }
+
+    /**
+     * Get the loads of a stage since the scene was entered.
+     * 
+     * @return The count, 1 after {@link #enter()}.
+     */
+    public int getLoads()
+    {
+        return loads;
+    }
+
+    /**
+     * Get the touch controls.
+     * 
+     * @return The controls, {@code null} if the launcher has no touch.
      */
     public TouchControls getTouch()
     {
@@ -117,38 +167,196 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Run one step with recorded actions: a playtest, a replay.
+     * Run a step with the actions of each player: the loading picture, else the play and the flow of the story.
      * 
-     * @param actions The actions of the step of each player, by index.
+     * @param actions The actions of each player.
      */
     public void step(List<ActionFrame> actions)
     {
+        if (loading != null)
+        {
+            if (loading.step(actions.get(0)))
+            {
+                loading.close();
+                loading = null;
+                play.setSounds(sounds);
+            }
+            return;
+        }
         if (play.step(actions))
         {
-            drawing.step();
+            stage.getDrawing().step();
         }
         if (play.isQuitWanted() && services.quit() != null)
         {
             services.quit().run();
+        }
+        else if (play.isEnded())
+        {
+            endStage(play.getExit());
+        }
+        else if (play.isGameOver())
+        {
+            gameOver();
+        }
+        else if (run != null && play.getProgress().getOrder() != run.getCheckpoint())
+        {
+            run.setCheckpoint(play.getProgress().getOrder());
+            run.take(play.getStock(0));
+            StorySaves.keep(services.saves(), setup, run, false);
+        }
+    }
+
+    /**
+     * End the stage by an exit: the stock is kept, the link of the story followed, the progress written, the next
+     * stage loaded. A stage alone starts again.
+     * 
+     * @param exit The exit taken.
+     */
+    private void endStage(LevelExit exit)
+    {
+        if (run == null)
+        {
+            load(StageStart.of(setup.stage()), null);
+            return;
+        }
+        run.take(play.getStock(play.getProgress().getExitPlayer()));
+        final StoryLink link = run.chooseLink(exit.level(), this::getLevelOf);
+        run.follow(link);
+        if (run.isEnded())
+        {
+            run.newGame();
+        }
+        StorySaves.keep(services.saves(), setup, run, true);
+        loadStory();
+    }
+
+    /**
+     * Get the level file of a stage of the story, as the exits name it.
+     * 
+     * @param id The id of the stage.
+     * @return The key of its level file, {@code null} for none.
+     */
+    private ResourceKey getLevelOf(String id)
+    {
+        final StoryStage stage = run.getStory().getStage(id);
+        return stage == null ? null : StageFile.load(services.resources(), stage.stage()).level();
+    }
+
+    /**
+     * Go on after a game over: a continue, or a new game. A stage alone gives the tries of a new game back.
+     */
+    private void gameOver()
+    {
+        if (run == null)
+        {
+            for (int player = 0; player < players.size(); player++)
+            {
+                play.getStock(player).setLives(Stock.LIVES_NEW_GAME);
+            }
+            play.continueGame();
+        }
+        else if (run.useContinue())
+        {
+            for (int player = 0; player < players.size(); player++)
+            {
+                final Stock stock = play.getStock(player);
+                run.give(stock);
+                play.getPanel(player).refresh();
+            }
+            play.continueGame();
+            StorySaves.keep(services.saves(), setup, run, false);
+        }
+        else
+        {
+            StorySaves.keep(services.saves(), setup, run, true);
+            loadStory();
+        }
+    }
+
+    /**
+     * Load the stage reached by the game of the story, at its farthest checkpoint.
+     */
+    private void loadStory()
+    {
+        final DifficultyFile difficulty = run.getDifficulty();
+        load(new StageStart(run.getStage().stage(),
+                            difficulty.levels(),
+                            difficulty.strength(),
+                            run.getCheckpoint(),
+                            true),
+             run);
+    }
+
+    /**
+     * Load a stage: its play and drawing, the stock of the game, its loading picture.
+     * 
+     * @param start How the stage starts.
+     * @param game The game of the story, {@code null} for a stage alone.
+     */
+    private void load(StageStart start, StoryRun game)
+    {
+        closePlay();
+        stage = new PlayStage(services, start, players, views, size);
+        play = stage.getPlay();
+        if (game != null)
+        {
+            for (int player = 0; player < players.size(); player++)
+            {
+                game.give(play.getStock(player));
+                play.getPanel(player).refresh();
+            }
+        }
+        if (debug == null && services.development())
+        {
+            debug = new DebugView(services.resources(), stage.getGroup());
+        }
+        loads++;
+        if (game != null && play.getStage().getFile().rules().loading() != null)
+        {
+            loading = new PlayLoading(services, stage, size);
+        }
+        else
+        {
+            play.setSounds(sounds);
+        }
+    }
+
+    /**
+     * Close the play of the stage and its drawing.
+     */
+    private void closePlay()
+    {
+        if (loading != null)
+        {
+            loading.close();
+            loading = null;
+        }
+        if (stage != null)
+        {
+            stage.close();
+            stage = null;
+            play = null;
         }
     }
 
     @Override
     public void enter()
     {
-        final ImageCache cache = new ImageCache(services.resources(), services.textures());
-        final SheetGroup group = new SheetGroup(cache);
-        play = new StagePlay(services.resources(), group, setup, players, views, services.strings());
-        drawing = new PlayDrawing(play, services.resources(), cache, group, services.textures(), size.height());
         sounds = services.audio() == null ? null : services.audio().createSounds();
-        play.setSounds(sounds);
         if (services.touch() != null)
         {
             touch = new PlayTouch(services.touch(), size, services.textures());
         }
-        if (services.development())
+        if (setup.isStory())
         {
-            debug = new DebugView(services.resources(), group);
+            run = StorySaves.start(services, setup);
+            StorySaves.keep(services.saves(), setup, run, false);
+            loadStory();
+        }
+        else
+        {
+            load(StageStart.of(setup.stage()), null);
         }
     }
 
@@ -173,12 +381,17 @@ public final class PlayScene implements Scene
     @Override
     public void render(double alpha, double unscaledDeltaSeconds)
     {
-        drawing.render(frame, alpha);
+        if (loading != null)
+        {
+            loading.render(frame, size);
+            return;
+        }
+        stage.getDrawing().render(frame, alpha);
         if (touch != null)
         {
             touch.render(frame);
         }
-        if (debug != null)
+        if (debug != null && !play.isBlack())
         {
             debug.render(frame, play.getSimulation(), play.getHeroes(), play.getFights(), play.getActors(), views);
         }
@@ -206,14 +419,6 @@ public final class PlayScene implements Scene
             touch.close();
             touch = null;
         }
-        if (drawing != null)
-        {
-            drawing.close();
-            drawing = null;
-        }
-        if (play != null)
-        {
-            play.close();
-        }
+        closePlay();
     }
 }

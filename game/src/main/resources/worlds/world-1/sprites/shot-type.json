@@ -1,0 +1,14 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 19,
+  "sheet": "worlds/world-1/sprites/shot.json",
+  "hits": 1,
+  "box": {
+    "x": 3,
+    "y": 3,
+    "width": 11,
+    "height": 11
+  },
+  "baseLine": 60
+}

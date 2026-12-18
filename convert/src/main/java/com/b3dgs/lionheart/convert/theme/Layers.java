@@ -25,6 +25,7 @@ import java.util.List;
 
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.level.Stage;
+import com.b3dgs.lionheart.convert.picture.IndexedPicture;
 
 /**
  * The parallax layers of a stage ({@code docs/reference/formats/copper.md}, "Parallax of world 1 and 4" and
@@ -171,6 +172,22 @@ final class Layers
     private static final int GROUND_LINES = 96;
     /** Extension of the pictures. */
     private static final String PNG = ".png";
+    /** Folder of the pictures of the layers in the original. */
+    private static final String BACKGROUNDS = "backgrounds/";
+    /** Lines before their first line where the mountains of world 1, the marsh and the lava write their colours. */
+    private static final int WRITTEN_AT_TOP = 0;
+    /** Lines before their first line where the far mountains of world 4 write their colours (interrupt of h - 2). */
+    private static final int WRITTEN_FAR = 2;
+    /** A layer that does not write its colours: the list of the background gives them. */
+    private static final int WRITTEN_NONE = -1;
+    /** Mask of a colour channel. */
+    private static final int CHANNEL = 0xFF;
+    /** Bits of a colour channel. */
+    private static final int CHANNEL_BITS = 8;
+    /** Number of the channels of a colour. */
+    private static final int CHANNELS = 3;
+    /** Value of a channel of 8 bits that repeats one digit: 0x11. */
+    private static final int REPEATED = 0x11;
 
     /** Column of the lines of a band of {@link #CLOUDS}. */
     private static final int CLOUD_LINES = 0;
@@ -253,25 +270,25 @@ final class Layers
      * @param writer The writer, in the object of the theme.
      * @param stage The stage.
      * @param original The folder of the original.
-     * @throws IOException If a table cannot be read.
+     * @throws IOException If a table or a picture cannot be read.
      */
     static void write(JsonWriter writer, Stage stage, Path original) throws IOException
     {
         final String id = stage.id();
-        final String prefix = stage.getName() + "-";
+        final Pictures pictures = new Pictures(original.resolve(BACKGROUNDS), id + "-", stage.getName() + "-");
         if (ID_11.equals(id) || ID_12.equals(id) || ID_13.equals(id))
         {
-            writeWorld1(writer, prefix, ID_11.equals(id));
-            writeGround(writer, prefix + "marsh" + PNG, original);
+            writeWorld1(writer, pictures, ID_11.equals(id));
+            writeGround(writer, pictures, "marsh", original);
         }
         else if (ID_41.equals(id))
         {
-            writeWorld4(writer, prefix);
-            writeGround(writer, prefix + "lava" + PNG, original);
+            writeWorld4(writer, pictures);
+            writeGround(writer, pictures, "lava", original);
         }
         else if (ID_51.equals(id))
         {
-            writeRide(writer, prefix);
+            writeRide(writer, pictures);
         }
         else if (ID_5E.equals(id))
         {
@@ -283,11 +300,13 @@ final class Layers
      * Write the layers of world 1.
      * 
      * @param writer The writer.
-     * @param prefix The prefix of the pictures.
+     * @param pictures The pictures of the stage.
      * @param first {@code true} for the first level, which has a higher horizon.
+     * @throws IOException If a picture cannot be read.
      */
-    private static void writeWorld1(JsonWriter writer, String prefix, boolean first)
+    private static void writeWorld1(JsonWriter writer, Pictures pictures, boolean first) throws IOException
     {
+        final String prefix = pictures.prefix();
         writer.name(LAYERS_MEMBER).beginObject();
         writer.name(HORIZON).beginObject().name("kind").value("map");
         writer.name(DIVISOR).value(first ? 4 : 8).name(OFFSET)
@@ -298,6 +317,7 @@ final class Layers
         writer.name(ORDER).value(0).name(PLAYFIELD).value(2).name(PLANES).value(2);
         writer.name(PLACE).beginObject().name(ANCHOR).value(HORIZON).name(OFFSET).value(0);
         writer.name("stack").value("up").endObject();
+        colors(writer, pictures.read("clouds"), 2, WRITTEN_NONE);
         writer.name("bands").beginArray();
         for (final int[] band : CLOUDS)
         {
@@ -310,6 +330,7 @@ final class Layers
         writer.name(ORDER).value(1).name(PLAYFIELD).value(2).name(PLANES).value(PLANES_FRONT);
         place(writer, HORIZON, 0, MOUNTAIN_LINES);
         scroll(writer, WORLD1_WRAP, SHIFT, 1, 4);
+        colors(writer, pictures.read("mountains"), PLANES_FRONT, WRITTEN_AT_TOP);
         writer.endObject();
         writer.endArray().endObject();
     }
@@ -318,10 +339,12 @@ final class Layers
      * Write the layers of world 4.
      * 
      * @param writer The writer.
-     * @param prefix The prefix of the pictures.
+     * @param pictures The pictures of the stage.
+     * @throws IOException If a picture cannot be read.
      */
-    private static void writeWorld4(JsonWriter writer, String prefix)
+    private static void writeWorld4(JsonWriter writer, Pictures pictures) throws IOException
     {
+        final String prefix = pictures.prefix();
         writer.name(LAYERS_MEMBER).beginObject();
         writer.name(HORIZON).beginObject().name("kind").value("map");
         writer.name(DIVISOR).value(4).name(OFFSET).value(HORIZON_OFFSET_HIGH).name("max").value(128).endObject();
@@ -333,16 +356,19 @@ final class Layers
         writer.name("align").value("bottom").endObject();
         writer.name(SCROLL).beginObject().name(TERMS).beginArray().endArray();
         writer.name(WRAP).value(0).name(ORIGIN).value(STARS_SHIFT).endObject();
+        colors(writer, pictures.read("stars"), 2, WRITTEN_NONE);
         writer.endObject();
         writer.beginObject().name("name").value("mountains-far").name(IMAGE).value(prefix + "mountains-far" + PNG);
         writer.name(ORDER).value(1).name(PLAYFIELD).value(2).name(PLANES).value(2);
         place(writer, HORIZON, 0, FAR_LINES);
         scroll(writer, 256, SHIFT, 1, 8);
+        colors(writer, pictures.read("mountains_far"), 2, WRITTEN_FAR);
         writer.endObject();
         writer.beginObject().name("name").value("mountains-near").name(IMAGE).value(prefix + "mountains-near" + PNG);
         writer.name(ORDER).value(2).name(PLAYFIELD).value(2).name(PLANES).value(2);
         place(writer, HORIZON, FAR_LINES, NEAR_LINES);
         scroll(writer, 256, SHIFT, 1, 4);
+        colors(writer, pictures.read("mountains_near"), 2, WRITTEN_NONE);
         writer.endObject();
         writer.endArray().endObject();
     }
@@ -351,10 +377,12 @@ final class Layers
      * Write the layers of the ride.
      * 
      * @param writer The writer.
-     * @param prefix The prefix of the pictures.
+     * @param pictures The pictures of the stage.
+     * @throws IOException If a picture cannot be read.
      */
-    private static void writeRide(JsonWriter writer, String prefix)
+    private static void writeRide(JsonWriter writer, Pictures pictures) throws IOException
     {
+        final String prefix = pictures.prefix();
         writer.name(LAYERS_MEMBER).beginObject();
         writer.name(HORIZON).beginObject().name("kind").value("ride").name("height").value(RIDE_HEIGHT);
         writer.name("numerator").value(100);
@@ -362,24 +390,7 @@ final class Layers
               .name("max").value(128).endObject();
         writer.name("camera").beginObject().name(COUNTER).value(CAMERA_COUNTER).endObject();
         writer.name("list").beginArray();
-        int order = 0;
-        int up = 0;
-        for (int i = TREETOPS.length - 1; i >= 0; i--)
-        {
-            up += TREETOPS[i][1];
-        }
-        for (int i = TREETOPS.length - 1; i >= 0; i--)
-        {
-            final int[] treetops = TREETOPS[i];
-            writer.beginObject().name("name").value("treetops-" + treetops[0]);
-            writer.name(IMAGE).value(prefix + "treetops" + treetops[0] + PNG);
-            writer.name(ORDER).value(order).name(PLAYFIELD).value(2).name(PLANES).value(2);
-            order++;
-            place(writer, RIDE_U, -up, treetops[1]);
-            scroll(writer, 64, 0, treetops[2], 100);
-            writer.endObject();
-            up -= treetops[1];
-        }
+        int order = writeTreetops(writer, pictures);
         writer.beginObject().name("name").value("band").name("color").value("233");
         writer.name(ORDER).value(order).name(PLAYFIELD).value(2).name(PLANES).value(2);
         order++;
@@ -390,6 +401,7 @@ final class Layers
         order++;
         place(writer, RIDE_U, 64, 0);
         scroll(writer, 256, 0, 1, 2);
+        colors(writer, pictures.read("wood"), PLANES_FRONT, WRITTEN_NONE);
         writer.endObject();
         mount(writer, "mount-upper", prefix, order, MOUNT_UPPER_OFFSET, MOUNT_UPPER_FOLLOW);
         order++;
@@ -405,8 +417,41 @@ final class Layers
         writer.name(ORDER).value(order).name(PLAYFIELD).value(2).name(PLANES).value(PLANES_FRONT);
         place(writer, "ride-foreground", 0, 0);
         scroll(writer, 256, 0, 1, 1, 1, RIDE_FOREGROUND_DENOMINATOR);
+        colors(writer, pictures.read("foreground"), PLANES_FRONT, WRITTEN_NONE);
         writer.endObject();
         writer.endArray().endObject();
+    }
+
+    /**
+     * Write the treetops of the ride, from the farthest, stacked upward from {@code horizon + 64}.
+     * 
+     * @param writer The writer, in the list of the layers.
+     * @param pictures The pictures of the stage.
+     * @return The order of the next layer.
+     * @throws IOException If a picture cannot be read.
+     */
+    private static int writeTreetops(JsonWriter writer, Pictures pictures) throws IOException
+    {
+        int order = 0;
+        int up = 0;
+        for (int i = TREETOPS.length - 1; i >= 0; i--)
+        {
+            up += TREETOPS[i][1];
+        }
+        for (int i = TREETOPS.length - 1; i >= 0; i--)
+        {
+            final int[] treetops = TREETOPS[i];
+            writer.beginObject().name("name").value("treetops-" + treetops[0]);
+            writer.name(IMAGE).value(pictures.prefix() + "treetops" + treetops[0] + PNG);
+            writer.name(ORDER).value(order).name(PLAYFIELD).value(2).name(PLANES).value(2);
+            order++;
+            place(writer, RIDE_U, -up, treetops[1]);
+            scroll(writer, 64, 0, treetops[2], 100);
+            colors(writer, pictures.read("treetops" + treetops[0]), 2, WRITTEN_NONE);
+            writer.endObject();
+            up -= treetops[1];
+        }
+        return order;
     }
 
     /**
@@ -452,16 +497,19 @@ final class Layers
      * Write the 2.5D ground: marsh or lava.
      * 
      * @param writer The writer.
-     * @param image The picture.
+     * @param pictures The pictures of the stage.
+     * @param part The part of the name of the picture: {@code marsh} or {@code lava}.
      * @param original The folder of the original.
-     * @throws IOException If the table cannot be read.
+     * @throws IOException If the table or the picture cannot be read.
      */
-    private static void writeGround(JsonWriter writer, String image, Path original) throws IOException
+    private static void writeGround(JsonWriter writer, Pictures pictures, String part, Path original)
+            throws IOException
     {
         final Path table = original.resolve("tables/marsh_period.tsv");
         final List<String> lines = Files.readAllLines(table, StandardCharsets.UTF_8);
         writer.name(GROUND).beginObject();
-        writer.name(IMAGE).value(image);
+        writer.name(IMAGE).value(pictures.prefix() + part + PNG);
+        colors(writer, pictures.read(part), 2, WRITTEN_AT_TOP);
         place(writer, HORIZON, MOUNTAIN_LINES, GROUND_LINES);
         scroll(writer, 128, GROUND_SHIFT, 1, 2);
         writer.name(DIVISOR).value(256);
@@ -474,6 +522,56 @@ final class Layers
             }
         }
         writer.endArray().endObject();
+    }
+
+    /**
+     * Write the colours of a picture of the second playfield: the colours of its indexes 1 and up, which are also the
+     * values of the registers 9 and up (copper.md, "Second playfield: colours and planes"), and the lines before its
+     * first line where the layer writes them in the registers, if it does: else the list of the background gives
+     * them.
+     * 
+     * @param writer The writer, in the object of the layer.
+     * @param picture The picture.
+     * @param planes The planes of the layer: {@code 2^planes - 1} colours.
+     * @param written The lines before its first line where it writes them, {@link #WRITTEN_NONE} if it does not.
+     */
+    private static void colors(JsonWriter writer, IndexedPicture picture, int planes, int written)
+    {
+        final int[] palette = picture.getPalette();
+        final int count = (1 << planes) - 1;
+        if (palette.length <= count)
+        {
+            throw new IllegalArgumentException("Too few colours in a picture of " + planes + " planes");
+        }
+        writer.name("colors").beginArray();
+        for (int i = 1; i <= count; i++)
+        {
+            writer.value(color(palette[i]));
+        }
+        writer.endArray();
+        if (written != WRITTEN_NONE)
+        {
+            writer.name("written").value(written);
+        }
+    }
+
+    /**
+     * Get the text of a colour: three digits when it is a colour of the Amiga, else six.
+     * 
+     * @param rgb The colour, {@code 0xRRGGBB}.
+     * @return The text, lowercase.
+     */
+    static String color(int rgb)
+    {
+        final StringBuilder digits = new StringBuilder(CHANNELS);
+        boolean amiga = true;
+        for (int channel = CHANNELS - 1; channel >= 0; channel--)
+        {
+            final int value = rgb >> channel * CHANNEL_BITS & CHANNEL;
+            amiga &= value % REPEATED == 0;
+            digits.append(Integer.toHexString(value / REPEATED));
+        }
+        return amiga ? digits.toString() : String.format("%06x", Integer.valueOf(rgb));
     }
 
     /**
@@ -530,6 +628,28 @@ final class Layers
     private Layers()
     {
         throw new UnsupportedOperationException();
+    }
+
+    /**
+     * The pictures of the layers of a stage.
+     * 
+     * @param folder The folder of the pictures in the original.
+     * @param source The prefix of their names in the original, {@code 1_1-} for example.
+     * @param prefix The prefix of their names in the theme folder, {@code 1-1-} for example.
+     */
+    private record Pictures(Path folder, String source, String prefix)
+    {
+        /**
+         * Read a picture of the original.
+         * 
+         * @param part The part of its name after the prefix, without extension, as in the original.
+         * @return The picture.
+         * @throws IOException If the picture cannot be read.
+         */
+        IndexedPicture read(String part) throws IOException
+        {
+            return IndexedPicture.read(folder.resolve(source + part + PNG));
+        }
     }
     // CHECKSTYLE ON: LineLength|MagicNumber|MultipleStringLiterals|ExecutableStatementCount
 }

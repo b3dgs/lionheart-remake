@@ -67,6 +67,30 @@ The differences of a hard level are a JSON Patch (RFC 6902, operations `add`, `r
 `StageDifficulty.differences` names it. A row of tiles that changes is one operation; a list of another size (the objects) is replaced whole.
 Same size of map: 1_2, 1_3, 3_3, 4_1, 7_1, 8_1 (5_1 and 6_1 have the same map but other objects, 7_2, 1_e, 5_e, 6_e have one version).
 
+## A stage in play
+
+Batch G13. The stage file names, besides its theme, level and difficulties:
+
+| Member | Holds | Default |
+|---|---|---|
+| `placement` | the placement file of its level | `placement.json` beside the level file; a level of a difficulty has its own beside it |
+| `actors` | the actor type file of each enemy index of the records (`"15": "worlds/world-1/sprites/checkpoint-type.json"`) | none: no object is created |
+| `objects` | the type file of each role of the stage script | none |
+| `rules.world`, `rules.loading` | the world of the story text and the picture shown while the stage loads, until the fire button | none |
+| `rules.music`, `rules.song` | the module of `music/` and its song | the stage music of the world of the name of the theme |
+| `rules.heroLine` | the first line of the hero of the copper list | 51 |
+| `rules.water` | the water line, pixels above the bottom of the map (`InitWater`: 48, 128 in world 3, 46 in 4_1, 0 for the lava of 7_2) | none: the hero drowns 64 pixels under the bottom of the map |
+
+A type file that does not exist yet is left out: its objects are not created. The play follows the checkpoints and the exits of the level file
+(`stage.StageProgress`, the engine `LevelProgress`): the restart is at the farthest checkpoint by `order` (P3), an exit ends the stage unless the hero dies
+(B1). The story (`stories/lionheart/story.json`) chooses the next stage: the link whose stage plays the level the exit names, else its `next` link.
+
+| Stage | Override | Difficulties | What it adds |
+|---|---|---|---|
+| 1_1 | `levels/1-1/stage-override.json` | normal `level.json`, hard `hard/level.json`; beginner plays normal | actors 0 to 35 of `1_x`, roles 13, 14, 17, 19, 34, 35, loading picture of world 1, music `1-x` song 0, water 48 |
+
+The 1_1 run of `playtests/stage-1-1.json` (normal, from the start to the exit `exit-129`) is played by `scene.StagePlaytestTest`.
+
 ## Left to the other batches
 
 - The objects are in `placement.json`, not in `level.json`: the engine refuses an object of a registry id that the editor does not know, and the object kinds are

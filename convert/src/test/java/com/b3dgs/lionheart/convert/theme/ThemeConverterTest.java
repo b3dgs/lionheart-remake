@@ -116,6 +116,80 @@ final class ThemeConverterTest
     }
 
     /**
+     * Test the text of a colour: three digits for a colour of the Amiga, six otherwise.
+     */
+    @Test
+    void testColor()
+    {
+        assertEquals("fea", Layers.color(0xFFEEAA));
+        assertEquals("000", Layers.color(0x000000));
+        assertEquals("ffeea9", Layers.color(0xFFEEA9));
+    }
+
+    /**
+     * Test the colours of the layers and of the ground, and where they are written (copper.md, "Second playfield:
+     * colours and planes"), the members of the sky (flag {@code INTERLACE}, divisor of world 6) and the water
+     * (copper.md, "Water").
+     * 
+     * @param folder The output folder.
+     * @throws IOException If a file cannot be read or written.
+     */
+    @Test
+    void testColorsSkyAndWater(@TempDir Path folder) throws IOException
+    {
+        new ThemeConverter().convert(ORIGINAL, new Output(folder));
+
+        final String first = compact(folder, "world-1/theme/1-1.json");
+        assertTrue(first.contains("\"colors\":[\"fea\",\"ec7\",\"d97\",\"a76\",\"655\",\"435\",\"325\"],\"written\":0"),
+                   first);
+        assertTrue(first.contains("\"colors\":[\"98c\",\"76d\",\"55d\"],\"written\":0"), first);
+        assertTrue(first.contains("\"colors\":[\"fc8\",\"f96\",\"b65\"],\"bands\""), first);
+        assertTrue(first.contains("\"divisor\":4,\"interlace\":true"), first);
+        assertTrue(first.contains("\"water\":{\"line\":-48,\"shift\":3,\"climb\":0,\"color\":\"014\",\"fade\":\"7501\""),
+                   first);
+        assertTrue(compact(folder, "world-1/theme/1-2.json").contains("\"colors\":[\"def\",\"bde\",\"9cd\"]"));
+        final String volcano = compact(folder, "world-4/theme/4-1.json");
+        assertTrue(volcano.contains("\"colors\":[\"987\",\"756\",\"326\"],\"written\":2"), volcano);
+        assertTrue(volcano.contains("\"colors\":[\"924\",\"814\",\"714\"],\"written\":0"), volcano);
+        assertTrue(volcano.contains("\"color\":\"d20\",\"fade\":\"3a66\",\"surface\":[\"fb0\",\"f80\",\"e40\"],"
+                                    + "\"steps\":8,\"wobble\":false,\"cover\":true,\"margin\":64"),
+                   volcano);
+        final String deep = compact(folder, "world-3/theme/3-2.json");
+        assertTrue(deep.contains("\"interlace\":false"), deep);
+        assertTrue(deep.contains("\"line\":-128,\"shift\":1"), deep);
+        assertTrue(compact(folder, "world-7/theme/7-1.json").contains("\"climb\":50"));
+        assertTrue(compact(folder, "world-7/theme/7-2.json").contains("\"line\":0,\"shift\":5"));
+        assertTrue(compact(folder, "world-7/theme/7-2.json").contains("\"margin\":20"));
+        final String sixth = compact(folder, "world-6/theme/6-1.json");
+        assertTrue(sixth.contains("\"divisor\":2"), sixth);
+        assertFalse(sixth.contains("\"water\""));
+        assertFalse(compact(folder, "world-2/theme/2-1.json").contains("\"water\""));
+        assertFalse(first.contains("\"light\""));
+        final String swamp = compact(folder, "world-1/theme/1-e.json");
+        assertTrue(swamp.contains("\"interlace\":false"), swamp);
+        assertFalse(swamp.contains("\"water\""));
+        final String airship = compact(folder, "world-5/theme/5-e.json");
+        assertTrue(airship.contains("\"divisor\":4,\"interlace\":true"), airship);
+        assertFalse(airship.contains("\"water\""));
+        final String dragon = compact(folder, "world-6/theme/6-e.json");
+        assertTrue(dragon.contains("\"divisor\":2,\"interlace\":false"), dragon);
+        assertFalse(dragon.contains("\"water\""));
+    }
+
+    /**
+     * Read a converted file without its spaces and line breaks.
+     * 
+     * @param folder The output folder.
+     * @param file The file under {@code worlds}.
+     * @return The text.
+     * @throws IOException If the file cannot be read.
+     */
+    private static String compact(Path folder, String file) throws IOException
+    {
+        return Files.readString(folder.resolve("worlds/" + file), StandardCharsets.UTF_8).replaceAll("\\s", "");
+    }
+
+    /**
      * Get a stage.
      * 
      * @param id The identifier.

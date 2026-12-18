@@ -31,6 +31,8 @@ import com.b3dgs.lionengine.graphics.FrameComparison;
 import com.b3dgs.lionengine.graphics.FrameDifference;
 import com.b3dgs.lionengine.graphics.PixelBuffer;
 import com.b3dgs.lionengine.graphics.PngDecoder;
+import com.b3dgs.lionheart.theme.ThemeParts;
+import com.b3dgs.lionheart.theme.ThemeSky;
 
 /**
  * Test the picture of the start of the 12 stages of {@code original/screens} (280 x 208, built by the original line by
@@ -76,6 +78,26 @@ final class StageScreensTest
     }
 
     /**
+     * Show the first colour of each entry of the sky: the screens of {@code original/screens} are built with it, as the
+     * even steps of the original, also in the stages with the flag {@code INTERLACE}.
+     * 
+     * @param parts The theme of the stage.
+     * @return The theme with a sky that does not alternate.
+     */
+    static ThemeParts firstColor(ThemeParts parts)
+    {
+        final ThemeSky sky = parts.sky();
+        return new ThemeParts(new ThemeSky(sky.lines(), sky.first(), sky.second(), sky.mean(), sky.divisor(), false),
+                              parts.foreground(),
+                              parts.background(),
+                              parts.palette(),
+                              parts.layers(),
+                              parts.ground(),
+                              parts.water(),
+                              parts.light());
+    }
+
+    /**
      * Compare the start of a stage with its screen.
      * 
      * @param stage The stage.
@@ -103,7 +125,12 @@ final class StageScreensTest
         }
         final String folder = System.getProperty(PICTURES);
         final ViewSize size = new ViewSize(PlayerView.ORIGINAL_WIDTH, PlayerView.ORIGINAL_HEIGHT);
-        try (PictureRig rig = new PictureRig(stage, size, PictureOptions.ORIGINAL, heroLine(stage)))
+        try (PictureRig rig = new PictureRig(stage,
+                                             size,
+                                             PictureOptions.ORIGINAL,
+                                             heroLine(stage),
+                                             StageScreensTest::firstColor,
+                                             PictureHook.NONE))
         {
             final int[] pixels = rig.draw();
             final FrameComparison comparison = new FrameComparison(0, 0, 0, 255, LIMIT);
