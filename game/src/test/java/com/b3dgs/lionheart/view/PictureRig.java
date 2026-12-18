@@ -17,18 +17,12 @@
 package com.b3dgs.lionheart.view;
 
 import java.awt.Canvas;
-import java.awt.image.BufferedImage;
-import java.awt.image.IndexColorModel;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.UnaryOperator;
-
-import javax.imageio.ImageIO;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.graphics.ImageCache;
@@ -53,30 +47,17 @@ import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.stage.StageFile;
-import com.b3dgs.lionheart.theme.ThemeGround;
-import com.b3dgs.lionheart.theme.ThemeLayer;
-import com.b3dgs.lionheart.theme.ThemeLayers;
 import com.b3dgs.lionheart.theme.ThemeParts;
 
 /**
  * Draw the start of a stage of the game in a view, with the renderer of the desktop, and capture the frame. The hero
- * stands at the entry {@code start} of the level; the camera starts as the original does.
- * 
- * <p>
- * Until the converter writes them in the theme files, the colours of the layers and of the ground are read here from
- * the palettes of their pictures (the colours of the indexes 1 and up).
- * </p>
+ * stands at the entry {@code start} of the level; the camera starts as the original does. The theme is the one of
+ * the stage, as the converter writes it.
  */
 final class PictureRig implements AutoCloseable
 {
-    /** The resources of the game, in the folder of the module. */
-    static final Path RESOURCES = Path.of("src", "main", "resources");
     /** Capacity of the buffer of the frame. */
     private static final int CAPACITY = 8192;
-    /** Lines before their first line where the mountains of world 1 write their colours. */
-    static final int WRITTEN_MOUNTAINS = 0;
-    /** Lines before their first line where the far mountains of world 4 write their colours. */
-    static final int WRITTEN_FAR = 2;
     /** Name of the entry of the start. */
     private static final String START = "start";
 
@@ -151,7 +132,7 @@ final class PictureRig implements AutoCloseable
         final Level level = LevelReader.load(resources, file.level(), null, null);
         maps = LevelMaps.create(level, group, resources);
         final TileMap map = maps.getMaps().get(0);
-        final ThemeParts parts = change.apply(withColors(ThemeParts.load(resources, file.theme()), world + "/theme/"));
+        final ThemeParts parts = change.apply(ThemeParts.load(resources, file.theme()));
         final int[] registers = PictureSetup.getTileRegisters(resources, tileset(level));
         view = new PlayerView(0, size);
         camera = new StageCamera(map.getWidth() * map.getTileWidth(), map.getHeight() * map.getTileHeight());
@@ -210,112 +191,6 @@ final class PictureRig implements AutoCloseable
             }
         }
         throw new IllegalStateException("No start");
-    }
-
-    /**
-     * Give the layers and the ground the colours of the palettes of their pictures.
-     * 
-     * @param parts The theme.
-     * @param folder The folder of the theme.
-     * @return The theme with the colours.
-     */
-    static ThemeParts withColors(ThemeParts parts, String folder)
-    {
-        ThemeLayers layers = parts.layers();
-        if (layers != null)
-        {
-            final List<ThemeLayer> list = new ArrayList<>();
-            for (final ThemeLayer layer : layers.list())
-            {
-                if (layer.image() != null && layer.colors() == null && layer.playfield() == ThemeLayer.BACKGROUND)
-                {
-                    list.add(new ThemeLayer(layer.name(),
-                                            layer.image(),
-                                            layer.color(),
-                                            layer.order(),
-                                            layer.playfield(),
-                                            layer.planes(),
-                                            layer.place(),
-                                            layer.bands(),
-                                            layer.scroll(),
-                                            palette(folder + layer.image(), layer.getColorCount()),
-                                            written(layer.name()),
-                                            layer.frames(),
-                                            layer.follow()));
-                }
-                else
-                {
-                    list.add(layer);
-                }
-            }
-            layers = new ThemeLayers(layers.horizon(), layers.counter(), List.copyOf(list));
-        }
-        ThemeGround ground = parts.ground();
-        if (ground != null && ground.colors() == null)
-        {
-            ground = new ThemeGround(ground.image(),
-                                     palette(folder + ground.image(), 3),
-                                     0,
-                                     ground.place(),
-                                     ground.scroll(),
-                                     ground.divisor(),
-                                     ground.periods());
-        }
-        return new ThemeParts(parts.sky(),
-                              parts.foreground(),
-                              parts.background(),
-                              parts.palette(),
-                              layers,
-                              ground,
-                              parts.water(),
-                              parts.light());
-    }
-
-    /**
-     * Get the lines before its first line where a layer writes its colours (copper.md, "Second playfield: colours
-     * and planes": the mountains of world 1 and the far mountains of world 4, the latter at the interrupt of
-     * {@code h - 2}).
-     * 
-     * @param name The name of the layer.
-     * @return The lines, -1 if it does not write them.
-     */
-    private static int written(String name)
-    {
-        if ("mountains".equals(name))
-        {
-            return WRITTEN_MOUNTAINS;
-        }
-        if ("mountains-far".equals(name))
-        {
-            return WRITTEN_FAR;
-        }
-        return -1;
-    }
-
-    /**
-     * Read the colours of the indexes 1 and up of an indexed picture.
-     * 
-     * @param key The key of the picture.
-     * @param count The number of colours.
-     * @return The colours, {@code 0xRRGGBB}.
-     */
-    private static int[] palette(String key, int count)
-    {
-        try
-        {
-            final BufferedImage image = ImageIO.read(RESOURCES.resolve(key).toFile());
-            final IndexColorModel model = (IndexColorModel) image.getColorModel();
-            final int[] colors = new int[count];
-            for (int i = 0; i < count; i++)
-            {
-                colors[i] = model.getRGB(i + 1) & 0xFFFFFF;
-            }
-            return colors;
-        }
-        catch (final IOException exception)
-        {
-            throw new UncheckedIOException(exception);
-        }
     }
 
     /**

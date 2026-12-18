@@ -4,6 +4,8 @@
   "sky": {
     "lines": 208,
     "extend": "repeat-last",
+    "divisor": 2,
+    "interlace": false,
     "stops": [
       {
         "line": 0,
