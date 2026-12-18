@@ -397,6 +397,7 @@ public final class StagePlay implements AutoCloseable
         simulation.getMovables().get(id).setVelocity(0.0, 0.0);
         fights.restart(player);
         heroes.get(id).setSpeed(0.0, 0.0);
+        StageActors.start(actors);
         actors.getSpawn().restart(false);
         startCamera(player);
         panels.get(player).refresh();
