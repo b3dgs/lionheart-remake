@@ -165,6 +165,15 @@ final class ThemeConverterTest
         assertFalse(sixth.contains("\"water\""));
         assertFalse(compact(folder, "world-2/theme/2-1.json").contains("\"water\""));
         assertFalse(first.contains("\"light\""));
+        final String swamp = compact(folder, "world-1/theme/1-e.json");
+        assertTrue(swamp.contains("\"interlace\":false"), swamp);
+        assertFalse(swamp.contains("\"water\""));
+        final String airship = compact(folder, "world-5/theme/5-e.json");
+        assertTrue(airship.contains("\"divisor\":4,\"interlace\":true"), airship);
+        assertFalse(airship.contains("\"water\""));
+        final String dragon = compact(folder, "world-6/theme/6-e.json");
+        assertTrue(dragon.contains("\"divisor\":2,\"interlace\":false"), dragon);
+        assertFalse(dragon.contains("\"water\""));
     }
 
     /**

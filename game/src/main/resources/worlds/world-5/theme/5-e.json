@@ -5,7 +5,7 @@
     "lines": 208,
     "extend": "repeat-last",
     "divisor": 4,
-    "interlace": false,
+    "interlace": true,
     "stops": [
       {
         "line": 0,
