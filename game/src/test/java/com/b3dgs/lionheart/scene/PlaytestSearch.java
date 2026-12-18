@@ -26,7 +26,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
-import java.util.Random;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -82,10 +81,14 @@ public final class PlaytestSearch
     private static final int COST_CLIMB = 20;
     /** Distance of a tile that cannot reach the target. */
     private static final int FAR = 100000;
+    /** Multiplier of the linear congruential generator that shuffles the options (Knuth, MMIX). */
+    private static final long LCG_MULTIPLIER = 6_364_136_223_846_793_005L;
+    /** Increment of the linear congruential generator that shuffles the options (Knuth, MMIX). */
+    private static final long LCG_INCREMENT = 1_442_695_040_888_963_407L;
+    /** Bits dropped from the state of the generator, the low bits being the weakest. */
+    private static final int LCG_SHIFT = 33;
     /** Score of a run that ends the stage. */
     private static final double ENDED = 1e9;
-    /** Most bytes of a playtest. */
-    private static final int MAX_SCRIPT = 1 << 24;
     /** Resources of the game. */
     private static final Resources RESOURCES = Game.createResources();
 
@@ -124,9 +127,12 @@ public final class PlaytestSearch
         {
             list.add(Integer.valueOf(i));
         }
-        if (seed != 0L)
+        long state = seed;
+        for (int i = list.size() - 1; seed != 0L && i > 0; i--)
         {
-            java.util.Collections.shuffle(list, new Random(seed));
+            state = state * LCG_MULTIPLIER + LCG_INCREMENT;
+            final int j = (int) Long.remainderUnsigned(state >>> LCG_SHIFT, i + 1L);
+            list.set(j, list.set(i, list.get(j)));
         }
         order = list.stream().mapToInt(Integer::intValue).toArray();
     }
@@ -243,7 +249,7 @@ public final class PlaytestSearch
             int diff = 0;
             for (int i = 0; i < held.length; i++)
             {
-                diff += held[i] != down[i] ? 1 : 0;
+                diff += held[i] == down[i] ? 0 : 1;
             }
             if (diff < bestDiff)
             {
@@ -292,7 +298,7 @@ public final class PlaytestSearch
                 {
                     if (down[a.id()] != before[a.id()])
                     {
-                        events.append(events.length() > 0 ? ",\n" : "")
+                        events.append(events.isEmpty() ? "" : ",\n")
                               .append("    {\n      \"step\": ")
                               .append(step)
                               .append(",\n      \"action\": \"")
