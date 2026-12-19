@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -181,7 +182,7 @@ final class World7BossTest
             assertTrue(play.getBossSwitch().isWholeFight());
             step(play, 1);
             assertTrue(play.getBossSwitch().isSwitched());
-            assertEquals(null, play.getBossSwitch().getMusic(), "the music of the stage goes on");
+            assertNull(play.getBossSwitch().getMusic(), "the music of the stage goes on");
             assertEquals(Tracks.stage(7, "7-2", false), PlaySetup.getMusic(play.getStage().getFile()));
             step(play, 300);
             assertFalse(play.isEnded());
@@ -346,7 +347,7 @@ final class World7BossTest
         {
             actors.get(flyer).strike(200, Actor.RIGHT);
         }
-        else if (fight.getState() == PhasedBoss.WAIT && actors.exists(fight.getStatue()) && steps % 20 == 0)
+        else if (fight.getState() == PhasedBoss.WAITING && actors.exists(fight.getStatue()) && steps % 20 == 0)
         {
             fight.hitStatue();
         }

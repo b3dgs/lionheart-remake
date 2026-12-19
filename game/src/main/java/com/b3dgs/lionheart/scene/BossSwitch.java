@@ -127,8 +127,6 @@ final class BossSwitch
     static final int AMULET_POSE = 350;
     /** The pair of values of a point. */
     private static final int PAIR = 2;
-    /** Start of the name of a checkpoint of a level, before its record. */
-    private static final String CHECKPOINT = "checkpoint-";
 
     /**
      * Get the story of a start, for its boss parts.
@@ -155,110 +153,6 @@ final class BossSwitch
         final StoryFile story = getStory(resources, start);
         final ResourceKey host = story == null ? null : BossLinks.getHost(story, start.stage());
         return host != null ? host : start.stage();
-    }
-
-    /**
-     * Get the order of the checkpoint of the boss point of a stage: the checkpoint of the level named after the record
-     * of parameter {@value Checkpoint#BOSS} ({@code checkpoint-<record>}). A boss part played alone starts there.
-     * 
-     * @param resources The resources of the game.
-     * @param stage The stage.
-     * @return The order, {@link LevelProgress#NO_ORDER} for none.
-     */
-    private static int getBossPointOrder(Resources resources, StageLevel stage)
-    {
-        int order = LevelProgress.NO_ORDER;
-        if (resources.exists(stage.getPlacement()))
-        {
-            for (final Placed placed : PlacementFile.load(resources, stage.getPlacement()).records())
-            {
-                if (isBossPoint(placed))
-                {
-                    order = BossCheckpoints.findOrder(stage, CHECKPOINT + placed.getRecord());
-                }
-            }
-        }
-        return order;
-    }
-
-    /**
-     * Tell if a record is the boss point.
-     * 
-     * @param placed The record.
-     * @return {@code true} for a parameter 1 of {@value Checkpoint#BOSS}.
-     */
-    private static boolean isBossPoint(Placed placed)
-    {
-        return isPoint(placed, Checkpoint.BOSS);
-    }
-
-    /**
-     * Tell if a record is a revive point of a parameter.
-     * 
-     * @param placed The record.
-     * @param value The parameter 1.
-     * @return {@code true} if the record has it.
-     */
-    private static boolean isPoint(Placed placed, int value)
-    {
-        return placed.getParamCount() > 0 && placed.getParam(1) == value;
-    }
-
-    /**
-     * Tell if a stage switches to its boss part in place: its placement has a revive point of parameter
-     * {@value Checkpoint#VOLCANO}.
-     * 
-     * @param resources The resources of the game.
-     * @param stage The stage.
-     * @return {@code true} if it has one.
-     */
-    private static boolean hasVolcanoPoint(Resources resources, StageLevel stage)
-    {
-        if (resources.exists(stage.getPlacement()))
-        {
-            for (final Placed placed : PlacementFile.load(resources, stage.getPlacement()).records())
-            {
-                if (isPoint(placed, Checkpoint.VOLCANO))
-                {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Tell if a set has a boss whose whole fight starts again after a death: a kind with {@value #WHOLE_FIGHT}.
-     * 
-     * @param set The set of the stage.
-     * @return {@code true} if it has one.
-     */
-    private static boolean hasWholeFight(ActorSet set)
-    {
-        for (final ActorKind kind : set.getEnemies().values())
-        {
-            if (kind.getBoolean(WHOLE_FIGHT, false))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Find the line of the hero of a boss part switched in place: the {@value #HERO_LINE} of a kind of its set.
-     * 
-     * @param set The set of the stage.
-     * @return The line, {@link #NO_LINE} for none.
-     */
-    private static int findHeroLine(ActorSet set)
-    {
-        int line = NO_LINE;
-        for (final ActorKind kind : set.getEnemies().values())
-        {
-            line = Math.max(line, kind.getInt(HERO_LINE, NO_LINE));
-        }
-        return line;
     }
 
     /** The resources of the game. */
@@ -365,7 +259,7 @@ final class BossSwitch
         if (story != null && BossLinks.getHost(story, start.stage()) != null)
         {
             bossPart = start.stage();
-            startOrder = getBossPointOrder(resources, stage);
+            startOrder = BossPoints.getBossPointOrder(resources, stage);
         }
         else
         {
@@ -373,9 +267,9 @@ final class BossSwitch
             startOrder = start.checkpoint();
         }
         world = stage.getFile().rules().world();
-        volcano = bossPart == null && hasVolcanoPoint(resources, stage);
+        volcano = bossPart == null && BossPoints.hasVolcanoPoint(resources, stage);
         secret = story != null && BossLinks.getReturn(story, start.stage()) != null;
-        wholeFight = bossPart == null && !volcano && hasWholeFight(actors.getSet());
+        wholeFight = bossPart == null && !volcano && BossPoints.hasWholeFight(actors.getSet());
         if (isActive())
         {
             simulation.getWorld().addSystem(stepSeconds -> update(), SLOT);
@@ -668,7 +562,7 @@ final class BossSwitch
     {
         for (final Placed placed : Checkpoint.getReached(actors))
         {
-            if (isPoint(placed, value))
+            if (BossPoints.isPoint(placed, value))
             {
                 return true;
             }
@@ -897,7 +791,7 @@ final class BossSwitch
         zone.heroCenterEnd = StageCamera.HERO_CENTER;
         music = Tracks.boss4();
         victory.song = music;
-        zone.heroLine = findHeroLine(actors.getSet());
+        zone.heroLine = BossPoints.findHeroLine(actors.getSet());
         switched = true;
     }
 
@@ -913,7 +807,7 @@ final class BossSwitch
         zone.cageRight = mapWidth;
         zone.heroCenter = StageCamera.HERO_CENTER;
         zone.heroCenterEnd = StageCamera.HERO_CENTER;
-        zone.heroLine = findHeroLine(actors.getSet());
+        zone.heroLine = BossPoints.findHeroLine(actors.getSet());
         switched = true;
     }
 

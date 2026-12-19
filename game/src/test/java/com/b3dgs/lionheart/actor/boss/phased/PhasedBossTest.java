@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor.boss.phased;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -119,7 +120,7 @@ final class PhasedBossTest
         play.killFlyer(1000);
         play.step(1);
         assertEquals(PhasedBoss.SINK, play.getFight().getState());
-        final int sink = play.until(PhasedBoss.WAIT, 100);
+        final int sink = play.until(PhasedBoss.WAITING, 100);
         assertTrue(sink >= 28 && sink <= 30, () -> "4 pixels per step: " + sink);
         assertEquals(0, play.getFight().getLava());
         assertEquals(199, play.getActors().getCells().getTile(12, 32 - 17));
@@ -245,7 +246,7 @@ final class PhasedBossTest
         play.step(15);
         assertEquals(WallLander.TURN, statue.getMode());
         play.step(1);
-        assertFalse(statue.getMode() == WallLander.TURN, "16 steps the first time");
+        assertNotEquals(WallLander.TURN, statue.getMode(), "16 steps the first time");
         play.getFight().hitStatue();
         play.step(1);
         assertEquals(6, statue.getHitPoints());
@@ -400,7 +401,7 @@ final class PhasedBossTest
         play.until(PhasedBoss.RISE, 400);
         play.step(2);
         play.killFlyer(2000);
-        play.until(PhasedBoss.WAIT, 100);
+        play.until(PhasedBoss.WAITING, 100);
         play.killStatue();
         assertEquals(1, play.until(PhasedBoss.STAND, 10));
         assertEquals(204, play.until(PhasedBoss.FRONT, 300));
@@ -411,6 +412,18 @@ final class PhasedBossTest
         assertEquals(368.0 + 29.0 - 72.0, boss.getY(), 1.0E-9);
         assertTrue(actor.has(Actor.HITABLE) && actor.has(Actor.DAMAGING));
         assertEquals(8, boss.getParts());
+    }
+
+    /**
+     * Test the attacks of the demon once up: walk, jump, platforms and homing shots, fall, walk back, balls.
+     */
+    @Test
+    void testBeatenAttacks()
+    {
+        final PhasedPlay play = new PhasedPlay();
+        final long id = play.place(PhasedPlay.BOSS, BOSS_X, BOSS_Y);
+        final PhasedBoss boss = play.getFixture().behaviour(id, PhasedBoss.class);
+        standUp(play);
         assertEquals(48, play.until(PhasedBoss.WALK, 100));
         assertEquals(96, play.until(PhasedBoss.LEAP, 200));
         assertEquals(293.0, boss.getX(), 1.0E-9);
@@ -434,6 +447,32 @@ final class PhasedBossTest
         assertEquals(197.0, boss.getX(), 1.0E-9, "then to the left");
         assertEquals(248, play.until(PhasedBoss.FALL, 400) - 54);
         assertEquals(17, boss.getBalls());
+    }
+
+    /**
+     * Test the death of the demon beaten by 5 downward strokes, then the pose of the end.
+     */
+    @Test
+    void testBeatenHits()
+    {
+        final PhasedPlay play = new PhasedPlay();
+        final long id = play.place(PhasedPlay.BOSS, BOSS_X, BOSS_Y);
+        final PhasedBoss boss = play.getFixture().behaviour(id, PhasedBoss.class);
+        final Actor actor = play.getActors().get(id);
+        standUp(play);
+        play.until(PhasedBoss.WALK, 100);
+        play.until(PhasedBoss.LEAP, 200);
+        play.until(PhasedBoss.PLATFORMS, 100);
+        play.until(PhasedBoss.FALL, 700);
+        play.takeEarthquake();
+        while (boss.getOffset() < 0.0)
+        {
+            play.step(1);
+        }
+        play.takeEarthquake();
+        play.until(PhasedBoss.UP, 100);
+        play.until(PhasedBoss.LEAP, 200);
+        play.until(PhasedBoss.FALL, 400);
         play.until(PhasedBoss.WALK, 200);
         play.setFightType(0);
         actor.strike(60, Actor.RIGHT);
@@ -466,5 +505,23 @@ final class PhasedBossTest
         assertTrue(part.takeDefeatSong());
         assertFalse(play.getActors().exists(id));
         assertEquals(0, play.getFixture().count(PhasedPlay.PART));
+    }
+
+    /**
+     * Play the fight up to the demon standing up, without checking.
+     *
+     * @param play The play.
+     */
+    private static void standUp(PhasedPlay play)
+    {
+        play.until(PhasedBoss.RISE, 400);
+        play.step(2);
+        play.killFlyer(2000);
+        play.until(PhasedBoss.WAITING, 100);
+        play.killStatue();
+        play.until(PhasedBoss.STAND, 10);
+        play.until(PhasedBoss.FRONT, 300);
+        play.until(PhasedBoss.SHAPE, 300);
+        play.until(PhasedBoss.UP, 400);
     }
 }

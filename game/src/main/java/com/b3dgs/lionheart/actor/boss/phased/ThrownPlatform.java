@@ -44,7 +44,7 @@ public final class ThrownPlatform implements ActorBehaviour
     /** The top, pixels from the top of the map. */
     private double y;
     /** Speed, 16.16 pixels per step, right and down positive. */
-    private int[] speed;
+    private int[] velocity;
     /** Steps of flight left. */
     private int flight;
 
@@ -64,7 +64,7 @@ public final class ThrownPlatform implements ActorBehaviour
         final Placed placed = actor.getRecord();
         final int dx = placed.getParam(PARAM_X);
         final int dy = placed.getParam(PARAM_Y);
-        speed = Units.aim(dx, dy, SPEED);
+        velocity = Units.aim(dx, dy, SPEED);
         flight = Units.distance(dx, dy) / PIXELS;
         x = Units.x(actors, id);
         y = Units.y(actors, id);
@@ -82,8 +82,8 @@ public final class ThrownPlatform implements ActorBehaviour
         if (flight > 0)
         {
             flight--;
-            x += speed[0] / (double) Units.ONE;
-            y += speed[1] / (double) Units.ONE;
+            x += velocity[0] / (double) Units.ONE;
+            y += velocity[1] / (double) Units.ONE;
         }
         Units.moveTo(actors, id, actor, x, y);
     }

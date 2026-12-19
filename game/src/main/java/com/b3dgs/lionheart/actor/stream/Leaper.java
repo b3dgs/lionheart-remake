@@ -86,15 +86,15 @@ public final class Leaper implements ActorBehaviour
     /** Vertical speed, 16.16, positive downwards. */
     private int speedY;
     /** Gravity, 16.16, positive downwards. */
-    private int gravity;
+    private int fall;
     /** Leaps left after the one under way. */
-    private int jumps;
+    private int jumpsLeft;
     /** Shot counter. */
     private int shotCounter;
     /** {@code true} in the phase "leap", else "swim". */
     private boolean leaping;
     /** {@code true} until the turn of a leap. */
-    private boolean turn;
+    private boolean turning;
     /** {@code true} if it faces right. */
     private boolean right;
     /** First part of its animation. */
@@ -123,11 +123,11 @@ public final class Leaper implements ActorBehaviour
         base = right ? 0 : LEFT;
         start(actor, base);
         speedY = 0;
-        gravity = -GRAVITY;
-        jumps = JUMPS;
+        fall = -GRAVITY;
+        jumpsLeft = JUMPS;
         shotCounter = 0;
         leaping = false;
-        turn = false;
+        turning = false;
         leaps = 0;
         shots = 0;
     }
@@ -151,15 +151,15 @@ public final class Leaper implements ActorBehaviour
         else if (y + LEAP_LINE < line)
         {
             leaping = true;
-            turn = true;
+            turning = true;
             shotCounter = SHOT_DELAY;
-            gravity = GRAVITY;
+            fall = GRAVITY;
             speedY >>= 1;
             start(actor, base + LEAP);
             Units.sound(actors, id, actor, LEAP_SOUND);
             leaps++;
         }
-        speedY = Math.max(UP_LIMIT, Math.min(DOWN_LIMIT, speedY + gravity));
+        speedY = Math.clamp(speedY + fall, UP_LIMIT, DOWN_LIMIT);
         actor.setMotion(0.0, Units.down(speedY));
     }
 
@@ -180,19 +180,19 @@ public final class Leaper implements ActorBehaviour
         {
             shoot(actors, id, actor);
         }
-        else if (jumps > 0 && y >= line && ended)
+        else if (jumpsLeft > 0 && y >= line && ended)
         {
-            gravity = -GRAVITY;
-            if (turn)
+            fall = -GRAVITY;
+            if (turning)
             {
-                turn = false;
+                turning = false;
                 start(actor, base + TURN);
                 Units.sound(actors, id, actor, LEAP_SOUND);
             }
             else
             {
                 leaping = false;
-                jumps--;
+                jumpsLeft--;
                 start(actor, base);
             }
         }
@@ -261,7 +261,7 @@ public final class Leaper implements ActorBehaviour
      */
     public int getJumps()
     {
-        return jumps;
+        return jumpsLeft;
     }
 
     /**

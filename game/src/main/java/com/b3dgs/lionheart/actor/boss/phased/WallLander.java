@@ -112,7 +112,7 @@ public final class WallLander implements ActorBehaviour
     /** Steps in the mode. */
     private int steps;
     /** Way of a jump: 1 right, -1 left. */
-    private int side;
+    private int sideSign;
     /** {@code true} when it faces right. */
     private boolean right;
     /** {@code true} until the first turn is over. */
@@ -128,7 +128,7 @@ public final class WallLander implements ActorBehaviour
     /** Its hit points. */
     private int hitPoints;
     /** Flash counter. */
-    private int flash;
+    private int flashSteps;
     /** Shots made. */
     private int shots;
     /** Jumps made. */
@@ -204,14 +204,14 @@ public final class WallLander implements ActorBehaviour
             hitPoints -= taken;
             actor.setHitPoints(Math.max(1, hitPoints));
             actors.sound(id, SOUND_HIT);
-            flash = FLASH;
+            flashSteps = FLASH;
         }
-        else if (flash > 0)
+        else if (flashSteps > 0)
         {
-            flash--;
+            flashSteps--;
         }
-        actor.setFlashSteps(flash);
-        if (flash > 0)
+        actor.setFlashSteps(flashSteps);
+        if (flashSteps > 0)
         {
             actor.clear(Actor.DAMAGING);
         }
@@ -347,9 +347,9 @@ public final class WallLander implements ActorBehaviour
         {
             if (!shot)
             {
-                side = heroX < x + SIDE ? -1 : 1;
+                sideSign = heroX < x + SIDE ? -1 : 1;
             }
-            right = side > 0;
+            right = sideSign > 0;
             shot = false;
             landed = false;
             speedY = -JUMP_SPEED;
@@ -387,7 +387,7 @@ public final class WallLander implements ActorBehaviour
             }
             else
             {
-                x += side;
+                x += sideSign;
             }
         }
         else if (steps >= LANDED_STEPS)

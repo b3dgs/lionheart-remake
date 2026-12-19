@@ -43,7 +43,7 @@ import com.b3dgs.lionheart.core.Scale;
  * <li>{@value #SLEEP}: the figure sleeps 151 steps, changes its animation, waits 151 steps, creates the flyer;</li>
  * <li>{@value #RISE}: the lava rises 1 pixel each 2 steps, 116 at most, until the flyer dies;</li>
  * <li>{@value #SINK}: the lava and the posts go down; at the end the statue of the map becomes an object;</li>
- * <li>{@value #WAIT}: until the statue dies;</li>
+ * <li>{@value #WAITING}: until the statue dies;</li>
  * <li>{@value #STAND}, {@value #FRONT}, {@value #SHAPE}: it stands up (204 steps), comes to the front (116 steps, 29
  * pixels), changes shape (276 steps), then moves by (-11, -72), hurts and can be hit;</li>
  * <li>the demon: {@value #UP} stands up with its 8 parts (48 steps), {@value #WALK} walks 96 pixels, {@value #LEAP}
@@ -93,7 +93,7 @@ public final class PhasedBoss implements ActorBehaviour
     /** State 1: the lava goes down. */
     public static final int SINK = 1;
     /** State 2: waits for the death of the statue. */
-    public static final int WAIT = 2;
+    public static final int WAITING = 2;
     /** State 3: stands up. */
     public static final int STAND = 3;
     /** State 4: comes to the front. */
@@ -328,7 +328,7 @@ public final class PhasedBoss implements ActorBehaviour
     /** The vertical speed of the offset, 1/64 pixel per step, upwards. */
     private int speed;
     /** {@code true} while the gravity acts (flag 2). */
-    private boolean gravity;
+    private boolean falling;
     /** {@code true} when the animation runs at each step (flag 1). */
     private boolean fullRate;
     /** Steps of the animation at the quarter rate. */
@@ -338,7 +338,7 @@ public final class PhasedBoss implements ActorBehaviour
     /** Hit points. */
     private int hitPoints;
     /** Flash counter. */
-    private int flash;
+    private int flashSteps;
     /** Palette of the colours 7 to 15, -1 for the colours of the stage. */
     private int palette;
     /** Walk counter. */
@@ -346,13 +346,13 @@ public final class PhasedBoss implements ActorBehaviour
     /** {@code true} when the last walk went right. */
     private boolean walkedRight;
     /** {@code true} when the next attack is the balls (flag 3). */
-    private boolean balls;
+    private boolean ballsNext;
     /** {@code true} once the fall landed. */
     private boolean landed;
     /** The parts. */
-    private long[] parts = new long[0];
+    private long[] partIds = new long[0];
     /** Platforms thrown. */
-    private int platforms;
+    private int platformCount;
     /** Homing shots. */
     private int shots;
     /** Balls thrown. */
@@ -379,7 +379,7 @@ public final class PhasedBoss implements ActorBehaviour
         palette = -1;
         offset = 0;
         speed = 0;
-        gravity = false;
+        falling = false;
         fullRate = false;
         BossPart.get(actors).setBoss(id);
         enter(actors, SLEEP);
@@ -468,7 +468,7 @@ public final class PhasedBoss implements ActorBehaviour
             case SLEEP -> sleep(actors, actor);
             case RISE -> rise(actors);
             case SINK -> sink(actors, actor);
-            case WAIT -> waitStatue(actors, actor);
+            case WAITING -> waitStatue(actors, actor);
             default -> change(actors, id, actor, state);
         }
     }
@@ -535,7 +535,7 @@ public final class PhasedBoss implements ActorBehaviour
                 Units.launch(actors, kind, place[0], place[1], Placed.LARGE_WINDOW);
             }
             palette = 0;
-            enter(actors, WAIT);
+            enter(actors, WAITING);
         }
     }
 
@@ -599,22 +599,22 @@ public final class PhasedBoss implements ActorBehaviour
      */
     private boolean hit(Actors actors, long id, Actor actor)
     {
-        if (flash > 0)
+        if (flashSteps > 0)
         {
-            flash--;
-            if (flash == 0)
+            flashSteps--;
+            if (flashSteps == 0)
             {
                 actor.set(Actor.DAMAGING | Actor.HITABLE);
             }
         }
-        actor.setFlashSteps(flash);
+        actor.setFlashSteps(flashSteps);
         boolean dead = false;
-        if (actor.getContacts().isGotHit() && flash == 0 && isDownward(actors, id))
+        if (actor.getContacts().isGotHit() && flashSteps == 0 && isDownward(actors, id))
         {
             actors.sound(id, SOUND_HIT);
             hits++;
-            flash = FLASH;
-            actor.setFlashSteps(flash);
+            flashSteps = FLASH;
+            actor.setFlashSteps(flashSteps);
             actor.clear(Actor.DAMAGING | Actor.HITABLE);
             hitPoints -= actor.getContacts().getStrength();
             actor.setHitPoints(Math.max(1, hitPoints));
@@ -690,7 +690,7 @@ public final class PhasedBoss implements ActorBehaviour
     {
         enter(actors, UP);
         actor.getAnimation().start(DIE);
-        createParts(actors, id, actor);
+        createParts(actors, actor);
     }
 
     /**
@@ -737,7 +737,7 @@ public final class PhasedBoss implements ActorBehaviour
     {
         if (steps == LEAP_GRAVITY)
         {
-            gravity = true;
+            falling = true;
             speed = LEAP_SPEED;
         }
         else if (steps == LEAP_UPPER)
@@ -748,14 +748,14 @@ public final class PhasedBoss implements ActorBehaviour
         }
         else if (steps == LEAP_TOP)
         {
-            gravity = false;
+            falling = false;
             speed = 0;
-            enter(actors, balls ? BALLS : PLATFORMS);
-            if (balls)
+            enter(actors, ballsNext ? BALLS : PLATFORMS);
+            if (ballsNext)
             {
                 BossRandom.get(actors).reseed(BALL_SEED);
             }
-            balls = !balls;
+            ballsNext = !ballsNext;
         }
     }
 
@@ -783,7 +783,7 @@ public final class PhasedBoss implements ActorBehaviour
                 shoot(actors, id, actor);
             }
         }
-        if (steps >= PLATFORMS_END || flash != 0)
+        if (steps >= PLATFORMS_END || flashSteps != 0)
         {
             startFall(actors);
         }
@@ -806,7 +806,7 @@ public final class PhasedBoss implements ActorBehaviour
             final int down = PLATFORM_GOALS[index][1];
             Units.launch(actors, kind, x + PLATFORM_X, PLATFORM_Y, Placed.LARGE_WINDOW, aside, down);
             actors.sound(id, SOUND_PLATFORM);
-            platforms++;
+            platformCount++;
         }
     }
 
@@ -883,7 +883,7 @@ public final class PhasedBoss implements ActorBehaviour
      */
     private void startFall(Actors actors)
     {
-        gravity = true;
+        falling = true;
         speed = 0;
         landed = false;
         enter(actors, FALL);
@@ -912,7 +912,7 @@ public final class PhasedBoss implements ActorBehaviour
      */
     private boolean applyGravity()
     {
-        if (gravity)
+        if (falling)
         {
             offset -= speed;
             speed -= GRAVITY;
@@ -920,7 +920,7 @@ public final class PhasedBoss implements ActorBehaviour
             {
                 offset = 0;
                 speed = 0;
-                gravity = false;
+                falling = false;
                 return true;
             }
         }
@@ -941,7 +941,7 @@ public final class PhasedBoss implements ActorBehaviour
         final double lift = Scale.toMeters(-offset / OFFSET_UNIT);
         final ActorAnimation animation = actor.getAnimation();
         actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY() + lift);
-        for (final long part : parts)
+        for (final long part : partIds)
         {
             if (actors.exists(part)
                 && actors.get(part).getBehaviour() instanceof final PassivePart driven)
@@ -956,17 +956,16 @@ public final class PhasedBoss implements ActorBehaviour
      * Create the eight parts at its place, driven by it, playing its chunk.
      *
      * @param actors The actors of the play.
-     * @param id The object.
      * @param actor Its trait.
      */
-    private void createParts(Actors actors, long id, Actor actor)
+    private void createParts(Actors actors, Actor actor)
     {
         final int[] range = actor.getKind().getInts(PARTS);
         if (range.length != 2 || range[1] < range[0])
         {
             return;
         }
-        parts = new long[range[1] - range[0] + 1];
+        partIds = new long[range[1] - range[0] + 1];
         int count = 0;
         for (int enemy = range[0]; enemy <= range[1]; enemy++)
         {
@@ -979,11 +978,11 @@ public final class PhasedBoss implements ActorBehaviour
                 {
                     driven.setMarks(PassivePart.DRIVEN);
                 }
-                parts[count] = part;
+                partIds[count] = part;
                 count++;
             }
         }
-        parts = Arrays.copyOf(parts, count);
+        partIds = Arrays.copyOf(partIds, count);
     }
 
     /**
@@ -996,7 +995,7 @@ public final class PhasedBoss implements ActorBehaviour
     private void startAll(Actors actors, Actor actor, String chunk)
     {
         actor.getAnimation().start(chunk);
-        for (final long part : parts)
+        for (final long part : partIds)
         {
             if (actors.exists(part))
             {
@@ -1013,7 +1012,7 @@ public final class PhasedBoss implements ActorBehaviour
      */
     private void erase(Actors actors, boolean explode)
     {
-        for (final long part : parts)
+        for (final long part : partIds)
         {
             if (actors.exists(part) && !actors.get(part).isErased())
             {
@@ -1027,7 +1026,7 @@ public final class PhasedBoss implements ActorBehaviour
                 }
             }
         }
-        parts = new long[0];
+        partIds = new long[0];
     }
 
     /**
@@ -1112,7 +1111,7 @@ public final class PhasedBoss implements ActorBehaviour
      */
     public int getParts()
     {
-        return parts.length;
+        return partIds.length;
     }
 
     /**
@@ -1122,7 +1121,7 @@ public final class PhasedBoss implements ActorBehaviour
      */
     public int getPlatforms()
     {
-        return platforms;
+        return platformCount;
     }
 
     /**

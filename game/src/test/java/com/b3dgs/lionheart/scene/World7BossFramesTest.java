@@ -152,7 +152,7 @@ final class World7BossFramesTest
         {
             actors.get(flyer).strike(200, Actor.RIGHT);
         }
-        else if (fight.getState() == PhasedBoss.WAIT && actors.exists(fight.getStatue()) && steps % 20 == 0)
+        else if (fight.getState() == PhasedBoss.WAITING && actors.exists(fight.getStatue()) && steps % 20 == 0)
         {
             fight.hitStatue();
         }
@@ -246,7 +246,7 @@ final class World7BossFramesTest
     {
         check(ViewMode.ORIGINAL, PhasedFight.NONE, START_STEPS, "7-2-start.png");
         check(ViewMode.ORIGINAL, PhasedBoss.RISE, 230, "7-2-lava.png");
-        check(ViewMode.ORIGINAL, PhasedBoss.WAIT, 120, "7-2-statue.png");
+        check(ViewMode.ORIGINAL, PhasedBoss.WAITING, 120, "7-2-statue.png");
         check(ViewMode.ORIGINAL, PhasedBoss.WALK, 40, "7-2-demon.png");
         check(ViewMode.WIDE, PhasedFight.NONE, START_STEPS, "7-2-wide.png");
     }

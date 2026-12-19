@@ -77,7 +77,7 @@ public final class SpittingHead implements ActorBehaviour
     /** Shots made. */
     private int shots;
     /** {@code true} if it was under the water in its last step. */
-    private boolean under;
+    private boolean underWater;
 
     /**
      * Create the behaviour.
@@ -96,7 +96,7 @@ public final class SpittingHead implements ActorBehaviour
         counter = 0;
         opened = false;
         shots = 0;
-        under = false;
+        underWater = false;
     }
 
     @Override
@@ -110,8 +110,8 @@ public final class SpittingHead implements ActorBehaviour
         }
         if (!hits.check(actors, id, actor, HitCheck.FALLS))
         {
-            under = Units.water(actors) - UNDER < Units.y(actors.getTransformable(id).getY());
-            if (!under)
+            underWater = Units.water(actors) - UNDER < Units.y(actors.getTransformable(id).getY());
+            if (!underWater)
             {
                 count(actors, id, actor);
             }
@@ -197,6 +197,6 @@ public final class SpittingHead implements ActorBehaviour
      */
     public boolean isUnder()
     {
-        return under;
+        return underWater;
     }
 }

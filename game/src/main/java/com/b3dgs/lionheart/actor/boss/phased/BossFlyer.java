@@ -112,21 +112,21 @@ public final class BossFlyer implements ActorBehaviour
     /** Steps in the mode. */
     private int steps;
     /** Slides left. */
-    private int slides;
+    private int slidesLeft;
     /** Next place read. */
-    private int place;
+    private int placeIndex;
     /** The x of the slide. */
     private int destination;
     /** Speed of the attack, 16.16, right and down positive. */
     private int[] speed = new int[2];
     /** Steps of the attack. */
-    private int attack;
+    private int attackSteps;
     /** Wait before the way back. */
     private int delay;
     /** Its hit points. */
     private int hitPoints;
     /** Flash counter. */
-    private int flash;
+    private int flashSteps;
     /** {@code true} when it faces right. */
     private boolean right;
 
@@ -146,10 +146,10 @@ public final class BossFlyer implements ActorBehaviour
         y = Units.y(actors, id);
         hitPoints = Math.max(1, actor.getKind().getFile().hits());
         actor.setHitPoints(hitPoints);
-        place = 1;
+        placeIndex = 1;
         mode = ARRIVE;
         steps = 0;
-        flash = 0;
+        flashSteps = 0;
         right = false;
         start(actor, Chunks.STAR);
         Units.moveTo(actors, id, actor, x, y);
@@ -159,11 +159,11 @@ public final class BossFlyer implements ActorBehaviour
     public void step(Actors actors, long id, Actor actor)
     {
         actor.getAnimation().advance();
-        if (flash > 0)
+        if (flashSteps > 0)
         {
-            flash--;
+            flashSteps--;
         }
-        actor.setFlashSteps(flash);
+        actor.setFlashSteps(flashSteps);
         if (hit(actors, id, actor))
         {
             return;
@@ -176,7 +176,7 @@ public final class BossFlyer implements ActorBehaviour
             case WAIT -> waitBack(actor);
             case COME -> come(actor);
             case STAND -> stand(actors, id, actor);
-            case ATTACK -> attack(actor);
+            case ATTACK -> attack();
             case BACK -> back(actor);
             default -> hurt(actor);
         }
@@ -206,8 +206,8 @@ public final class BossFlyer implements ActorBehaviour
             }
             else
             {
-                flash = FLASH;
-                actor.setFlashSteps(flash);
+                flashSteps = FLASH;
+                actor.setFlashSteps(flashSteps);
                 enter(actor, HURT, GEHI);
                 actor.setBits(0);
             }
@@ -223,7 +223,7 @@ public final class BossFlyer implements ActorBehaviour
         y = Math.min(BACK_LINE, y + FLY_SPEED);
         if (y >= BACK_LINE)
         {
-            slides = FIRST_SLIDES;
+            slidesLeft = FIRST_SLIDES;
             mode = WAIT;
             steps = 0;
         }
@@ -238,11 +238,11 @@ public final class BossFlyer implements ActorBehaviour
     {
         if (steps >= WAIT_STEPS)
         {
-            if (slides > 0)
+            if (slidesLeft > 0)
             {
-                slides--;
-                destination = MIDDLE + PLACE * PLACES[place];
-                place = (place + 1) % PLACES.length;
+                slidesLeft--;
+                destination = MIDDLE + PLACE * PLACES[placeIndex];
+                placeIndex = (placeIndex + 1) % PLACES.length;
                 right = destination > x;
                 enter(actor, SLIDE, Chunks.SLID);
             }
@@ -310,21 +310,19 @@ public final class BossFlyer implements ActorBehaviour
             final int dx = heroX == Units.NO_HERO ? 0 : heroX - (int) x;
             final int dy = heroY == Units.NO_HERO ? 0 : heroY - AIM_HEIGHT - (int) y;
             speed = Units.aim(dx, dy, ATTACK_SPEED);
-            attack = Units.distance(dx, dy) / FLY_SPEED + ATTACK_EXTRA;
+            attackSteps = Units.distance(dx, dy) / FLY_SPEED + ATTACK_EXTRA;
             enter(actor, ATTACK, Chunks.ATCK);
         }
     }
 
     /**
      * Mode 5: a straight line for distance / 4 + 6 steps, then the way back after 40 steps.
-     *
-     * @param actor Its trait.
      */
-    private void attack(Actor actor)
+    private void attack()
     {
         x += speed[0] / (double) Units.ONE;
         y += speed[1] / (double) Units.ONE;
-        if (steps >= attack)
+        if (steps >= attackSteps)
         {
             delay = BACK_DELAY;
             mode = BACK;
@@ -353,7 +351,7 @@ public final class BossFlyer implements ActorBehaviour
         y = Math.max(BACK_LINE, y - FLY_SPEED);
         if (y <= BACK_LINE && actor.getAnimation().isEnded())
         {
-            slides = SLIDES;
+            slidesLeft = SLIDES;
             enter(actor, WAIT, Chunks.STAR);
         }
     }

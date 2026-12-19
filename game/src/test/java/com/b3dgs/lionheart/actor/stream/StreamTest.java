@@ -286,9 +286,9 @@ final class StreamTest
         final Transformable place = play.getActors().getTransformable(spit);
         assertEquals(5.0 + Scale.toMeters(2 + 3), place.getX(), EPSILON);
         assertEquals(8.0 - Scale.toMeters(17), place.getY(), EPSILON);
-        final Placed record = play.getActors().get(spit).getRecord();
-        assertEquals(0, record.getFlags() & Shot.DESTRUCTIBLE, "not breakable");
-        assertEquals(2 << 16, record.getParam(1) << 16 | record.getParam(2), "2 pixels to the left");
+        final Placed placed = play.getActors().get(spit).getRecord();
+        assertEquals(0, placed.getFlags() & Shot.DESTRUCTIBLE, "not breakable");
+        assertEquals(2 << 16, placed.getParam(1) << 16 | placed.getParam(2), "2 pixels to the left");
         play.step(19);
         assertEquals(2, actor.getAnimation().getPart(), "the opening played once, back to the closed part");
         play.step(pause + 22 - 19 - 1);
@@ -384,11 +384,11 @@ final class StreamTest
         }
         assertEquals(10, step - leapStep, "10 steps after the leap");
         play.getSimulation().getWorld().flush();
-        final Placed record = play.getActors().get(find(play.getActors(), SHOT)).getRecord();
-        assertEquals(Shot.DESTRUCTIBLE, record.getFlags() & Shot.DESTRUCTIBLE);
-        assertEquals(-2, record.getParam(1), "2 pixels to the right");
-        assertEquals(Leaper.HOMING, record.getParam(5));
-        assertEquals(Leaper.LIMIT, record.getParam(6));
+        final Placed placed = play.getActors().get(find(play.getActors(), SHOT)).getRecord();
+        assertEquals(Shot.DESTRUCTIBLE, placed.getFlags() & Shot.DESTRUCTIBLE);
+        assertEquals(-2, placed.getParam(1), "2 pixels to the right");
+        assertEquals(Leaper.HOMING, placed.getParam(5));
+        assertEquals(Leaper.LIMIT, placed.getParam(6));
         int lowest = 0;
         int highest = 0;
         double bottom = place.getY();

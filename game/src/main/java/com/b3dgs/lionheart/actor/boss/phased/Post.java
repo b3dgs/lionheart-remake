@@ -108,23 +108,26 @@ public final class Post implements ActorBehaviour
     private void cycle()
     {
         steps++;
-        if (phase == WAIT_LOW || phase == WAIT_HIGH)
+        switch (phase)
         {
-            if (steps >= WAIT)
+            case WAIT_LOW, WAIT_HIGH ->
             {
-                phase = phase == WAIT_LOW ? RISE : FALL;
-                steps = 0;
+                if (steps >= WAIT)
+                {
+                    phase = phase == WAIT_LOW ? RISE : FALL;
+                    steps = 0;
+                }
             }
-        }
-        else if (phase == RISE)
-        {
-            height++;
-            next(HIGH, WAIT_HIGH);
-        }
-        else
-        {
-            height--;
-            next(LOW, WAIT_LOW);
+            case RISE ->
+            {
+                height++;
+                next(HIGH, WAIT_HIGH);
+            }
+            default ->
+            {
+                height--;
+                next(LOW, WAIT_LOW);
+            }
         }
     }
 
