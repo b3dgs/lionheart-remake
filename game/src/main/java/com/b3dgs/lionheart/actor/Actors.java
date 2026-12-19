@@ -81,8 +81,8 @@ public final class Actors
     private final TraitStorage<Movable> movables;
     /** The boxes. */
     private final TraitStorage<Collidable> collidables;
-    /** The kinds of the stage. */
-    private final ActorSet set;
+    /** The kinds of the stage, then of its boss part when it has a set of its own. */
+    private ActorSet set;
     /** The cells of the level, {@code null} for none. */
     private final Cells cells;
     /** The search of the ground. */
@@ -117,6 +117,8 @@ public final class Actors
     private int windowsNext;
     /** Players of the vertical window set in the last pass, read by the cameras, one bit by player. */
     private int windows;
+    /** Passes over the actors since the start of the play. */
+    private long steps;
 
     /**
      * Create the actors of a play and add their systems to its world.
@@ -184,6 +186,28 @@ public final class Actors
     public ActorSet getSet()
     {
         return set;
+    }
+
+    /**
+     * Give the kinds of the boss part with a set of its own ({@code monster}, game-loop.md, "Boss sets"): the records
+     * of its placement and the objects created from then on take their kinds from it.
+     * 
+     * @param set The kinds of the boss part.
+     */
+    public void setSet(ActorSet set)
+    {
+        this.set = set;
+    }
+
+    /**
+     * Get the passes over the actors since the start of the play: in world 6, where a frame of the original has two
+     * steps (objects-castle-flight.md, "Units"), an odd count is the first step of a frame.
+     * 
+     * @return The count, 0 before the first pass.
+     */
+    public long getSteps()
+    {
+        return steps;
     }
 
     /**
@@ -738,6 +762,7 @@ public final class Actors
      */
     private void step(double stepSeconds)
     {
+        steps++;
         windows = windowsNext;
         windowsNext = 0;
         final int created = count;

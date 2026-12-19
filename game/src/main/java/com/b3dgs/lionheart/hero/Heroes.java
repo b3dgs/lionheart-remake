@@ -193,6 +193,18 @@ public final class Heroes
     }
 
     /**
+     * Set whether the heroes have no ground ({@code noGround}): during the retreat of the metal dragon they fall
+     * through its deck (objects-castle-flight.md, "101 Laterne", 6; collisions.md, "TestBlocks": no ground and no solid
+     * object, as a dead hero).
+     * 
+     * @param noGround {@code true} for no ground.
+     */
+    public void setNoGround(boolean noGround)
+    {
+        control.setNoGround(noGround);
+    }
+
+    /**
      * Set the flight of the stage (hero.md, "Flight, world 6"): none, the flight of a stage where the hero on the
      * ground flies, or the flight of a boss part where the saddle of the dragon decides it ({@link Hero#setFlying}).
      * 

@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.actor.part;
 
+import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
@@ -31,8 +32,8 @@ import com.b3dgs.lionheart.core.Scale;
  * <p>
  * Marks: {@link #DISAPPEAR} disappears in the next step; {@link #TRUNK} the trunk of a boss, wobbling, telling its
  * owner when it is hit; {@link #DRIVEN} moves by the speed its owner gives; {@link #HALF_RATE} advances its animation
- * every second step. Without a mark it stays where its owner puts it. The marks 5 to 7 of the flying dragon and its
- * neck are not written (docs/game.md, "Open points", "Passive parts of the dragon").
+ * every second step; {@link #DRAGON} and {@link #SADDLE} the flying dragon of the hero; {@link #NECK} a part of the
+ * neck of the metal dragon, moved to the place its owner gives. Without a mark it stays where its owner puts it.
  */
 public final class PassivePart implements ActorBehaviour
 {
@@ -53,6 +54,11 @@ public final class PassivePart implements ActorBehaviour
     public static final int DRAGON = 1 << 5;
     /** Mark 6, with {@link #DRAGON}: the saddle, which carries the hero and moves by its own table. */
     public static final int SADDLE = 1 << 6;
+    /**
+     * Mark 7: a part of the neck of the metal dragon (objects-swamp-tower.md, "Type 25", "Neck"): it goes to the place
+     * its owner gives from the {@code drachenTable}, without speed nor offset of its own.
+     */
+    public static final int NECK = 1 << 7;
     /** Steps of a picture of the flying dragon ({@code var14} from 2 down to below 0). */
     public static final int DRAGON_RATE = 3;
     /** Moves of the saddle up at each picture, pixels ({@code s}, objects-swamp-tower.md, "Flying dragon", 2). */
@@ -100,6 +106,10 @@ public final class PassivePart implements ActorBehaviour
     private int saddle;
     /** The hero stood on the saddle when it last changed its picture. */
     private boolean carrying;
+    /** Place given by the owner of a part of the neck, left, meters, {@link Double#NaN} for none. */
+    private double placeX = Double.NaN;
+    /** Place given by the owner of a part of the neck, top, meters, y upwards. */
+    private double placeTop;
 
     /**
      * Get an entry of the sine table ({@code sinus}, 33163): 16384 x sin(2 pi i / 512), cut towards 0.
@@ -130,6 +140,7 @@ public final class PassivePart implements ActorBehaviour
         dragonSteps = DRAGON_RATE - 1;
         saddle = 0;
         carrying = false;
+        placeX = Double.NaN;
     }
 
     @Override
@@ -138,6 +149,10 @@ public final class PassivePart implements ActorBehaviour
         if ((marks & DRAGON) != 0)
         {
             dragon(actor);
+        }
+        else if ((marks & NECK) != 0)
+        {
+            neck(actors, id, actor);
         }
         else
         {
@@ -174,6 +189,34 @@ public final class PassivePart implements ActorBehaviour
         {
             actor.setFlashSteps(actor.getFlashSteps() - 1);
         }
+    }
+
+    /**
+     * A step of a part of the neck: it goes to the place of its owner.
+     * 
+     * @param actors The actors of the play.
+     * @param id The part.
+     * @param actor Its trait.
+     */
+    private void neck(Actors actors, long id, Actor actor)
+    {
+        if (!Double.isNaN(placeX))
+        {
+            final Transformable place = actors.getTransformable(id);
+            actor.setMotion(placeX - place.getX(), placeTop - place.getY());
+        }
+    }
+
+    /**
+     * Give the place of a part of the neck ({@link #NECK}), reached in its next step.
+     * 
+     * @param x The left, meters.
+     * @param top The top, meters, y upwards.
+     */
+    public void setPlace(double x, double top)
+    {
+        placeX = x;
+        placeTop = top;
     }
 
     /**

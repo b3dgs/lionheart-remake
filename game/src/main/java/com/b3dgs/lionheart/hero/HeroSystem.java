@@ -142,6 +142,8 @@ final class HeroSystem implements GameSystem
     private double rideGround = Double.NaN;
     /** Counter of the ride ({@code fakeX} of the layers), pixels. */
     private int rideCounter;
+    /** The heroes have no ground ({@code noGround}): they fall through the map and the solid objects. */
+    private boolean noGround;
     /** The flight of the stage: {@link HeroFlight#NONE}, {@link HeroFlight#STAGE} or {@link HeroFlight#PART}. */
     private int flight = HeroFlight.NONE;
     /** The fight. */
@@ -208,6 +210,16 @@ final class HeroSystem implements GameSystem
     void setRideGround(double line)
     {
         rideGround = line;
+    }
+
+    /**
+     * Set whether the heroes have no ground ({@code noGround}, collisions.md, "TestBlocks"), as a dead hero.
+     * 
+     * @param noGround {@code true} for no ground.
+     */
+    void setNoGround(boolean noGround)
+    {
+        this.noGround = noGround;
     }
 
     /**
@@ -293,7 +305,7 @@ final class HeroSystem implements GameSystem
             final long id = query.getId(i);
             if (collidables.has(id))
             {
-                collidables.get(id).setTrigger(hero.hurt.dead > 0);
+                collidables.get(id).setTrigger(hero.hurt.dead > 0 || noGround);
             }
             step(hero, transformables.get(i), movables.get(i));
         }

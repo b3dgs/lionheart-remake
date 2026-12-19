@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.actor.scroller;
 
+import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Actors;
@@ -264,6 +265,46 @@ final class Units
     static boolean isLeftOfScreen(Actors actors, long id, int margin)
     {
         return x(actors.getTransformable(id).getX()) + margin < x(actors.getGround().getScreenX());
+    }
+
+    /**
+     * Tell whether this step is the first of a frame of world 6, where a frame has two steps, the first with
+     * {@code forceX}, the second without and with {@code dontFlash} (objects-castle-flight.md, "Units").
+     *
+     * @param actors The actors of the play.
+     * @return {@code true} for the first step of a frame: an odd pass over the actors.
+     */
+    static boolean isFirstStep(Actors actors)
+    {
+        return (actors.getSteps() & 1L) == 1L;
+    }
+
+    /**
+     * Get the whole pixel of the left of the screen ({@code screenX}).
+     *
+     * @param actors The actors of the play.
+     * @return The x, pixels.
+     */
+    static int screenX(Actors actors)
+    {
+        return x(actors.getGround().getScreenX());
+    }
+
+    /**
+     * Set the place of an object at once, without a move drawn in between.
+     *
+     * @param actors The actors of the play.
+     * @param id The object.
+     * @param x The left, whole pixels.
+     * @param y The top, whole pixels, y downwards.
+     */
+    static void jump(Actors actors, long id, int x, int y)
+    {
+        final double left = Scale.toMeters(x);
+        final double top = -Scale.toMeters(y);
+        final Transformable transformable = actors.getTransformable(id);
+        transformable.setPosition(left, top);
+        transformable.setPreviousPosition(left, top);
     }
 
     /**

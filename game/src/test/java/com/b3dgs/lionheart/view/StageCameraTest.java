@@ -118,6 +118,27 @@ final class StageCameraTest
     }
 
     /**
+     * Test the forced scrolling of the flight (objects-castle-flight.md, "101 Laterne", 3): the speed by step moves by
+     * {@code 0x400}, {@code 0x1000} by picture of two steps for a speed by picture twice the one by step; the retreat of
+     * -2 pixels by step is reached after 128 steps, 64 pictures.
+     */
+    @Test
+    void testForcedFlight()
+    {
+        final StageCamera camera = new StageCamera(WIDTH, HEIGHT);
+        camera.setFlight(true);
+        camera.start(300, 0);
+        camera.setForced(true, -2 * ONE);
+        for (int i = 1; i <= 128; i++)
+        {
+            step(camera, 400, 400);
+            assertEquals(-i * StageCamera.FLIGHT_FORCE_STEP, camera.getForce());
+        }
+        step(camera, 400, 400);
+        assertEquals(-2 * ONE, camera.getForce(), "the retreat reached");
+    }
+
+    /**
      * Test the forced scrolling: the speed reaches the wanted one by {@code 0x1000} each step, the hero is kept 20 to
      * 230 pixels right of the camera, the right limit stops the scrolling for good.
      */

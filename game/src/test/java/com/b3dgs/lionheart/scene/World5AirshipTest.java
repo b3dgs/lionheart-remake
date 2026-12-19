@@ -154,14 +154,14 @@ final class World5AirshipTest
             final double heroX = Scale.toPixels(play.getPlace(0).getX()) - now;
             assertEquals(before[0], heroX, 4.0, "the hero keeps his place on the screen");
             assertEquals(before[1], feet(play), 5.0, "and his height over the bottom of the map");
-            assertEquals(BossSwitch.OWN_FORCE, ShotField.get(play.getActors()).getForceX());
+            assertEquals(0x8000, ShotField.get(play.getActors()).getForceX(), "force of the guard of 5_e");
             assertTrue(ShotField.get(play.getActors()).isBoss());
             assertEquals(Copper.HERO_LINE, boss.getHeroLine(Copper.HERO_LINE));
             assertNotNull(play.getActors().getSpawn().find(61), "the helmsman, record 61 of 5_e");
             assertEquals(76, play.getActors().getSpawn().find(61).getType());
             assertEquals(StageCamera.RIDE_CENTER, play.getCamera(0).getHeroCenter(), 1.0, "from 144");
             step(play, 40);
-            assertEquals(BossSwitch.OWN_CENTER, play.getCamera(0).getHeroCenter(), "to 176 by 1 per step");
+            assertEquals(176, play.getCamera(0).getHeroCenter(), "to 176 by 1 per step");
         }
     }
 

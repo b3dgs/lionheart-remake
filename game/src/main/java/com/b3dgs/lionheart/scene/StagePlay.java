@@ -29,8 +29,10 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.boss.weakpoint.DragonFight;
 import com.b3dgs.lionheart.actor.scroller.Flight;
 import com.b3dgs.lionheart.actor.scroller.Mount;
+import com.b3dgs.lionheart.actor.shooter.ShotField;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.core.Slots;
@@ -366,13 +368,21 @@ public final class StagePlay implements AutoCloseable
         {
             actors.getGround().setScreenX(Scale.toMeters(cameras.get(0).getScreenX()));
         }
+        if (flight)
+        {
+            Flight.get(actors).setScreenTop(Scale.toMetersY(cameras.get(0).getScreenY(), stage.getHeightPixels()));
+        }
     }
 
     /**
      * Give the flight its facts after the actors moved (hero.md, "Flight, world 6", "8. Flight", "19. Picture", case
      * 1): the orders of the joystick of the hero, which the dragon obeys at its next step; in a boss part the saddle
      * tells if he flies; the {@code dracheOffset} of a flying hero drops the camera; on the dragon the scrolling is
-     * forced while its speed is not 0 ({@code dir_flag} = {@code currForceX} not 0), not forced off it.
+     * forced while its speed is not 0 ({@code dir_flag} = {@code currForceX} not 0), off it while {@code forceX} is
+     * below 0, the retreat of the metal dragon (hero.md, "19. Picture", case 1.2). The metal dragon is told whether the
+     * hero stands on the ground of the map and whether he hangs on a rope ({@link DragonFight#setHero(boolean,
+     * boolean)}); once its lantern was hit, it gives the forced scrolling and the ground of the heroes
+     * (objects-castle-flight.md, "101 Laterne", 3 and 6).
      * 
      * @param hero The hero.
      * @param camera His camera.
@@ -388,7 +398,25 @@ public final class StagePlay implements AutoCloseable
         camera.setDrop(hero.isFlying() ? facts.getDrop() : 0);
         if (!hero.isInAir())
         {
-            camera.setForced(hero.isFlying() && camera.getForce() != 0);
+            final boolean forced;
+            if (hero.isFlying())
+            {
+                forced = camera.getForce() != 0;
+            }
+            else
+            {
+                forced = ShotField.get(actors).getForceX() < 0;
+            }
+            camera.setForced(forced);
+        }
+        final DragonFight fight = DragonFight.get(actors);
+        final boolean standing = !hero.isInAir() && hero.getGround() >= 0 && !hero.isFlying();
+        fight.setHero(standing && !hero.isHanging() && !hero.isOnRope(), hero.isOnRope());
+        if (fight.isControlled())
+        {
+            ShotField.get(actors).setForceX(fight.getForceX());
+            camera.setForced(camera.isForced(), fight.getForceX());
+            heroes.setNoGround(fight.isNoGround());
         }
     }
 

@@ -13,6 +13,16 @@
   "values": {
     "hitSound": 55,
     "attackSound": 56,
-    "landSound": 2
+    "landSound": 2,
+    "cage": [
+      1,
+      3
+    ],
+    "force": 32768,
+    "screen": 16,
+    "heroCenter": [
+      144,
+      176
+    ]
   }
 }

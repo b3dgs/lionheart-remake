@@ -35,21 +35,15 @@ public final class WeakPointRegistry implements ActorRegistry
     public static final int HEAD_BEAM = 98;
     /** Type 101: carries the hit points of the boss and counts the hits (section "101 Laterne"). */
     public static final int WEAK_POINT = 101;
-    /** Name of the class of the behaviour NeckHead. */
-    private static final String NECK_HEAD_CLASS = "NeckHead";
-    /** Name of the class of the behaviour HeadBeam. */
-    private static final String HEAD_BEAM_CLASS = "HeadBeam";
-    /** Name of the class of the behaviour WeakPoint. */
-    private static final String WEAK_POINT_CLASS = "WeakPoint";
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(NECK_HEAD), ActorFactory.planned(NECK_HEAD_CLASS));
-        factories.put(Integer.valueOf(HEAD_BEAM), ActorFactory.planned(HEAD_BEAM_CLASS));
-        factories.put(Integer.valueOf(WEAK_POINT), ActorFactory.planned(WEAK_POINT_CLASS));
+        factories.put(Integer.valueOf(NECK_HEAD), ActorFactory.of(NeckHead.class, NeckHead::new));
+        factories.put(Integer.valueOf(HEAD_BEAM), ActorFactory.of(HeadBeam.class, HeadBeam::new));
+        factories.put(Integer.valueOf(WEAK_POINT), ActorFactory.of(WeakPoint.class, WeakPoint::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

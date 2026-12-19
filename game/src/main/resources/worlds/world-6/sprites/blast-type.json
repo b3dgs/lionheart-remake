@@ -1,0 +1,16 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 70,
+  "sheet": "worlds/world-6/sprites/blast.json",
+  "box": {
+    "x": 4,
+    "y": 4,
+    "width": 24,
+    "height": 24
+  },
+  "baseLine": 33,
+  "values": {
+    "drift": 4
+  }
+}

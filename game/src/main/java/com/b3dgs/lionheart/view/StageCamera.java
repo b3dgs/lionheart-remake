@@ -87,6 +87,12 @@ public final class StageCamera
     public static final int RIDE_SPEED = 3 << 16;
     /** Change of the forced speed by step, in 1/65536 pixel ({@code $1000}). */
     public static final int FORCE_STEP = 0x1000;
+    /**
+     * Change of the forced speed by step of the flight, in 1/65536 pixel: {@code $1000} by picture of two steps, for a
+     * speed by step half the one by picture (objects-castle-flight.md, "101 Laterne", 3: n x n / 32 pixels after n
+     * pictures).
+     */
+    public static final int FLIGHT_FORCE_STEP = 0x400;
     /** Forced speed of the flight, 16.16 pixels by step: 1 pixel by picture of two steps (camera-display.md). */
     public static final int FLIGHT_SPEED = 1 << 15;
     /** Move of the camera of the flight without forced scrolling, pixels by step: 2 by picture (B). */
@@ -363,14 +369,7 @@ public final class StageCamera
             {
                 realScreenX = realScreenX & ~FRACTION_MASK | heroX & FRACTION_MASK;
             }
-            if (currForceX < forceX)
-            {
-                currForceX = Math.min(forceX, currForceX + FORCE_STEP);
-            }
-            else if (currForceX > forceX)
-            {
-                currForceX = Math.max(forceX, currForceX - FORCE_STEP);
-            }
+            currForceX = approach(currForceX, forceX, flight ? FLIGHT_FORCE_STEP : FORCE_STEP);
             realScreenX += currForceX;
             hero = holdHero(hero + currForceX);
             camera = realScreenX >> FRACTION;
@@ -392,6 +391,23 @@ public final class StageCamera
         screenX = Math.max(0, camera);
         screenY = limitY(vertical(heroY, yWindow)) + climbOffset;
         return hero;
+    }
+
+    /**
+     * Bring a speed towards a wanted one by a step at most.
+     * 
+     * @param speed The speed.
+     * @param wanted The wanted speed.
+     * @param change The step.
+     * @return The new speed.
+     */
+    private static int approach(int speed, int wanted, int change)
+    {
+        if (speed < wanted)
+        {
+            return Math.min(wanted, speed + change);
+        }
+        return Math.max(wanted, speed - change);
     }
 
     /**

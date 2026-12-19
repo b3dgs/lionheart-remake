@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 96,
+  "sheet": "worlds/world-6/sprites/delayed-explosion.json",
+  "box": {
+    "x": 4,
+    "y": 4,
+    "width": 24,
+    "height": 24
+  },
+  "baseLine": 33
+}

@@ -86,9 +86,8 @@ import com.b3dgs.lionheart.view.StageCamera;
  * ({@link StageLevel#switchMap(ResourceKey)}), every actor is removed, the screen goes to {@code screenX mod 16} plus
  * {@value #SCREEN}, the hero is moved by the same columns and keeps his height over the bottom of the map, the forced
  * scrolling takes the speed {@value #FORCE}. Its values are in the type file of a kind of its set that has
- * {@value #CAGE}; without one, those of the switch without a load ({@link #OWN_CAGE_RIGHT}, {@link #OWN_FORCE},
- * {@link #OWN_SCREEN}, {@link #OWN_CENTER}). A restart goes to the start of the level of the boss part, at the height
- * of the feet of the hero at the switch (requirement B3).
+ * {@value #CAGE} (the guard of 5_e, the dragon of 6_e), its records spawn from its own set. A restart goes to the start
+ * of the level of the boss part, at the height of the feet of the hero at the switch (requirement B3).
  *
  * <p>
  * A secret stage (a link {@link com.b3dgs.lionheart.stage.LinkKind#RETURN}, {@link BossLinks#getReturn}) ends when the
@@ -113,14 +112,6 @@ final class BossSwitch
     static final String FORCE = "force";
     /** Name of the value of the type file of a boss part with its own map: the columns added to the screen. */
     static final String SCREEN = "screen";
-    /** Right of the cage of the switch without a load, tiles from the right of the map (game-loop.md, "Boss sets"). */
-    static final int OWN_CAGE_RIGHT = 3;
-    /** Speed of the forced scrolling of the switch without a load, 16.16 pixels by step: 0.5 (game-loop.md). */
-    static final int OWN_FORCE = 0x8000;
-    /** Columns added to {@code screenX mod 16} by the switch without a load (bosses.md, "Metal dragon and airship"). */
-    static final int OWN_SCREEN = 16;
-    /** Final {@code heroY - screenY} of the switch without a load (camera-display.md, "176": 1_e and 5_e). */
-    static final int OWN_CENTER = 176;
     /** Columns of a tile, for the screen of a switch: {@code screenX mod 16}. */
     private static final int TILE = 16;
     /** No hero line of the boss part: the one of the stage. */
@@ -758,12 +749,12 @@ final class BossSwitch
         mapHeight = stage.getHeightPixels();
         placePart(set);
         final ActorKind values = findValues(set);
-        setCage(getInts(values, CAGE));
-        force = values == null ? OWN_FORCE : values.getInt(FORCE, OWN_FORCE);
+        setCage(values.getInts(CAGE));
+        force = values.getInt(FORCE, 0);
         ShotField.get(actors).setForceX(force);
         ShotField.get(actors).setBoss(true);
-        setCenter(getInts(values, HERO_CENTER));
-        final int screen = values == null ? OWN_SCREEN : values.getInt(SCREEN, OWN_SCREEN);
+        setCenter(values.getInts(HERO_CENTER));
+        final int screen = values.getInt(SCREEN, 0);
         for (int player = 0; player < cameras.size(); player++)
         {
             move(player, screen, mapHeight - oldHeight);
@@ -781,55 +772,41 @@ final class BossSwitch
     /**
      * Set the cage of a boss part with its own map.
      * 
-     * @param cage The left and the right of the cage, tiles from the left and from the right of the map; else
-     *            {@value Scale#TILE_PIXELS} pixels and {@value #OWN_CAGE_RIGHT} tiles.
+     * @param cage The left and the right of the cage, tiles from the left and from the right of the map.
      */
     private void setCage(int[] cage)
     {
-        final boolean given = cage.length == PAIR;
-        cageLeft = given ? cage[0] * Scale.TILE_PIXELS : Scale.TILE_PIXELS;
-        cageRight = mapWidth - (given ? cage[1] : OWN_CAGE_RIGHT) * Scale.TILE_PIXELS;
+        cageLeft = cage[0] * Scale.TILE_PIXELS;
+        cageRight = mapWidth - cage[1] * Scale.TILE_PIXELS;
     }
 
     /**
      * Set the centre of the hero of a boss part with its own map.
      * 
-     * @param center The first and the last {@code heroY - screenY}; else the present one, then {@value #OWN_CENTER}.
+     * @param center The first and the last {@code heroY - screenY}; without them, the present one kept.
      */
     private void setCenter(int[] center)
     {
         final boolean given = center.length == PAIR;
-        final int present = cameras.isEmpty() ? OWN_CENTER : cameras.get(0).getHeroCenter();
+        final int present = cameras.isEmpty() ? StageCamera.HERO_CENTER : cameras.get(0).getHeroCenter();
         heroCenter = given ? center[0] : present;
-        heroCenterEnd = given ? center[1] : OWN_CENTER;
+        heroCenterEnd = given ? center[1] : present;
     }
 
     /**
-     * Give the actors the boss part: every actor removed, its records when its set is the one of the stage, its set,
-     * the values of its stage.
+     * Give the actors the boss part: every actor removed, its set ({@link Actors#setSet(ActorSet)}), the records of its
+     * placement, the values of its stage.
      * 
      * @param set The kinds of the boss part.
      */
     private void placePart(ActorSet set)
     {
         actors.getSpawn().restart(true);
-        final boolean records = file.actors().equals(stage.getFile().actors())
-                                && resources.exists(stage.getPlacement());
+        actors.setSet(set);
+        final boolean records = resources.exists(stage.getPlacement());
         actors.getSpawn().setPlacement(records ? PlacementFile.load(resources, stage.getPlacement()) : empty());
         BossPart.get(actors).start(set, mapHeight);
         StageActors.setStageValues(actors, stage);
-    }
-
-    /**
-     * Get the values of a name of a kind.
-     * 
-     * @param kind The kind, {@code null} for none.
-     * @param name The name of the values.
-     * @return The values, empty for none.
-     */
-    private static int[] getInts(ActorKind kind, String name)
-    {
-        return kind == null ? new int[0] : kind.getInts(name);
     }
 
     /**
@@ -897,9 +874,10 @@ final class BossSwitch
      * {@value #CAGE}.
      * 
      * @param set The kinds of the boss part.
-     * @return The kind, {@code null} for none.
+     * @return The kind.
+     * @throws IllegalStateException If no kind of the set has the values of the switch.
      */
-    private static ActorKind findValues(ActorSet set)
+    private ActorKind findValues(ActorSet set)
     {
         for (final ActorKind kind : set.getEnemies().values())
         {
@@ -908,7 +886,7 @@ final class BossSwitch
                 return kind;
             }
         }
-        return null;
+        throw new IllegalStateException("No " + CAGE + " in the kinds of " + bossPart.path());
     }
 
     /**
@@ -1008,8 +986,9 @@ final class BossSwitch
     }
 
     /**
-     * Count the pose of the end once a hero stands after the victory or the amulet, then end the stage (game-loop.md,
-     * "End of a stage").
+     * Count the pose of the end once a hero stands after the victory or the amulet, or rides his dragon (requirement
+     * B17: the riding hero never clears {@code landed} in the original), then end the stage (game-loop.md, "End of a
+     * stage").
      */
     private void end()
     {
@@ -1019,7 +998,7 @@ final class BossSwitch
             {
                 final long id = simulation.getHero(player);
                 final Hero hero = id == World.NO_OBJECT ? null : heroes.get(id);
-                if (hero != null && !hero.isInAir() && hero.getLanded() == 0 && !hero.isDying())
+                if (hero != null && isCelebrating(hero))
                 {
                     happy = request;
                 }
@@ -1030,6 +1009,22 @@ final class BossSwitch
             happy--;
             ended = happy == 0;
         }
+    }
+
+    /**
+     * Tell if a hero can start the pose of the end: he stands, his landing over, or he rides his dragon (requirement
+     * B17).
+     * 
+     * @param hero The hero.
+     * @return {@code true} if he can.
+     */
+    private static boolean isCelebrating(Hero hero)
+    {
+        if (hero.isDying())
+        {
+            return false;
+        }
+        return hero.isFlying() || !hero.isInAir() && hero.getLanded() == 0;
     }
 
     /**

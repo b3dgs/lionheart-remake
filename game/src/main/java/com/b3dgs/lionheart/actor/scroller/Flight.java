@@ -40,6 +40,8 @@ public final class Flight
     private boolean carried;
     /** The {@code dracheOffset} of the saddle, pixels. */
     private int drop;
+    /** Top of the screen of the first player ({@code screenY}), m, y upwards. */
+    private double screenTop;
 
     /**
      * Get the facts of the flight of a play.
@@ -130,6 +132,26 @@ public final class Flight
     public boolean isCarried()
     {
         return carried;
+    }
+
+    /**
+     * Set the top of the screen of the first player ({@code screenY}), after the cameras moved.
+     * 
+     * @param screenTop The top, m, y upwards.
+     */
+    public void setScreenTop(double screenTop)
+    {
+        this.screenTop = screenTop;
+    }
+
+    /**
+     * Get the top of the screen of the first player ({@code screenY}).
+     * 
+     * @return The top, m, y upwards.
+     */
+    public double getScreenTop()
+    {
+        return screenTop;
     }
 
     /**
