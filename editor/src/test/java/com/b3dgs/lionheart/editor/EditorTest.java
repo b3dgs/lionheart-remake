@@ -264,8 +264,8 @@ final class EditorTest
         final String text = Files.readString(STAGE_1_1);
         Files.writeString(script,
                           text.replace("\"expect\": [",
-                                       "\"expect\": [{\"probe\": \"sfx0\", \"equals\": true, \"by\": 3921},"
-                                                       + "{\"probe\": \"pickups\", \"atLeast\": 1, \"by\": 3921},"));
+                                       "\"expect\": [{\"probe\": \"sfx0\", \"equals\": true, \"by\": 2800},"
+                                                       + "{\"probe\": \"pickups\", \"atLeast\": 1, \"by\": 2800},"));
         final Path report = folder.resolve("report.json");
 
         try

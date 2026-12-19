@@ -488,7 +488,7 @@ final class LevelConverterTest
                 }
             }
         }
-        assertEquals(3, listed);
+        assertEquals(8, listed);
         final ObjectLayer own = (ObjectLayer) read(files.get("worlds/world-3/levels/3-1/hard/level.json")).layers()
                                                                                                          .get(1);
         final List<LevelCheckpoint> hard = own.checkpoints();

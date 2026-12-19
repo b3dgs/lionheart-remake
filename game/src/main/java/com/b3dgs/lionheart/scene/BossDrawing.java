@@ -43,6 +43,7 @@ import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.stage.StageFile;
+import com.b3dgs.lionheart.view.BossColours;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.StagePicture;
 
@@ -51,42 +52,17 @@ import com.b3dgs.lionheart.view.StagePicture;
  * at the position of the boss, shifted by its sway, in its colours, behind the tiles of the stage as the body of the
  * original is behind the picture of the ground (docs/reference/specs/bosses.md, "Start of the fight of boss 1", "Body
  * of boss 1", "Hardware"). The values of the type file of the boss: {@value BossBody#BANK}, {@value BossBody#OFFSET}
- * and {@value #COLOURS}, the colours 1 to 7 of the bank, replaced by those of the boss. It changes nothing of the play.
+ * and {@value BossBody#PALETTE}, the colours 1 to 7 of the bank, replaced by those of the boss ({@link BossColours}).
+ * It changes nothing of the play.
  */
 final class BossDrawing implements AutoCloseable
 {
-    /** Name of the value of the type file: the colours 1 to 7 of the bank, 12-bit words. */
-    static final String COLOURS = "bodyColours";
     /** Values of the bank. */
     private static final int BANK_VALUES = 4;
     /** Index of the rows of the bank. */
     private static final int BANK_ROWS = 3;
     /** Index of the columns of the bank. */
     private static final int BANK_COLUMNS = 2;
-    /** Bits of a channel of a 12-bit word. */
-    private static final int NIBBLE = 4;
-    /** Mask of a channel of a 12-bit word. */
-    private static final int CHANNEL = 0xF;
-    /** A channel of 4 bits to 8 bits. */
-    private static final int WIDEN = 0x11;
-    /** Opaque alpha. */
-    private static final int OPAQUE = 0xFF00_0000;
-    /** Bits of a byte. */
-    private static final int BYTE = 8;
-
-    /**
-     * Convert a colour of 12 bits to an opaque colour of 32 bits.
-     * 
-     * @param rgb The colour, {@code 0xRGB}.
-     * @return The colour, {@code 0xFFRRGGBB}.
-     */
-    static int toArgb(int rgb)
-    {
-        final int red = (rgb >> (NIBBLE + NIBBLE) & CHANNEL) * WIDEN;
-        final int green = (rgb >> NIBBLE & CHANNEL) * WIDEN;
-        final int blue = (rgb & CHANNEL) * WIDEN;
-        return OPAQUE | red << (BYTE + BYTE) | green << BYTE | blue;
-    }
 
     /** The play. */
     private final StagePlay play;
@@ -212,22 +188,14 @@ final class BossDrawing implements AutoCloseable
     private Sprite getSprite(ActorKind kind)
     {
         final List<Integer> key = Arrays.stream(frameColours).boxed().toList();
-        Sprite sprite = sprites.get(key);
-        if (sprite == null)
+        return sprites.computeIfAbsent(key, k ->
         {
             final SpriteSheet sheet = bank.getTileset().getSheet();
-            final int[] keys = kind.getInts(COLOURS);
-            ColorMapping mapping = ColorMapping.NONE;
-            for (int i = 0; i < keys.length && i + 1 < frameColours.length; i++)
-            {
-                mapping = mapping.with(toArgb(keys[i]), toArgb(frameColours[i + 1]));
-            }
+            final ColorMapping mapping = BossColours.getMapping(kind.getInts(BossBody.PALETTE), frameColours);
             final Image image = cache.bake(sheet.getImage(), ColorTransform.NONE.withMapping(mapping));
             baked.add(image);
-            sprite = new Sprite(sheet, image);
-            sprites.put(key, sprite);
-        }
-        return sprite;
+            return new Sprite(sheet, image);
+        });
     }
 
     @Override

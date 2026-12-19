@@ -458,6 +458,34 @@ public final class Hero
     }
 
     /**
+     * Stop him at a side of a blocking object (collisions.md, "Contacts with the objects", second pass): his middle
+     * moved beside it, no horizontal speed.
+     *
+     * @param transformable His position.
+     * @param x His middle, m.
+     */
+    public void blockSide(Transformable transformable, double x)
+    {
+        speedX = 0.0;
+        HeroSystem.place(transformable, x, HeroSystem.feet(transformable));
+    }
+
+    /**
+     * Stop his head under a blocking object (collisions.md, "Contacts with the objects", second pass): his feet moved
+     * under it, falling, without jump power.
+     *
+     * @param transformable His position.
+     * @param feet His feet, m.
+     * @param y The vertical speed, m/s, positive upwards.
+     */
+    public void blockHead(Transformable transformable, double feet, double y)
+    {
+        speedY = y;
+        jumpPower = 0.0;
+        HeroSystem.place(transformable, transformable.getX(), feet);
+    }
+
+    /**
      * Stop a climb because of a hit (hero-fight.md, "What a hit does", point 2): the picture of the hit; up a rope he
      * still hangs, the next step decides whether he holds it.
      */

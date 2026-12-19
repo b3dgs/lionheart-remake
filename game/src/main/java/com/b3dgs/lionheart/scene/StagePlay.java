@@ -181,7 +181,7 @@ public final class StagePlay implements AutoCloseable
         actors = StageActors.create(resources, simulation, stage);
         fights = Fights.load(simulation, resources, heroes, actors);
         fights.setStrength(start.strength());
-        progress = new StageProgress(simulation, heroes, stage.getLevel());
+        progress = new StageProgress(simulation, heroes, fights.getHeroBody(), stage.getLevel());
         boss = BossSwitch.create(resources, start, simulation, heroes, actors, cameras, stage);
         progress.setOrder(boss.getStartOrder());
         ids = new long[players.size()];

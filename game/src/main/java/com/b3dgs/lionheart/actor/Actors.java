@@ -792,8 +792,9 @@ public final class Actors
     }
 
     /**
-     * Place the box of an actor and choose what it meets from its bits: a walkable one carries the hero (a platform), a
-     * blocking one stops him at its sides (solid, collisions.md "Contacts with the objects", second pass).
+     * Place the box of an actor and choose what it meets from its bits: a walkable one carries the hero (a platform);
+     * a blocking one is a trigger, the fight puts him beside it (collisions.md "Contacts with the objects", second
+     * pass).
      * 
      * @param actor The actor.
      * @param box Its box.
@@ -815,8 +816,9 @@ public final class Actors
     }
 
     /**
-     * Choose the role of the box of an actor: a walkable one is a platform, a blocking one whose behaviour is solid
-     * stops the hero, the others are triggers on the layer of their behaviour.
+     * Choose the role of the box of an actor: a walkable one is a platform, the others are triggers on the layer of
+     * their behaviour. A blocking one is not a solid: the original stops the hero at its sides only, never on its top
+     * (collisions.md, "Contacts with the objects", second pass).
      * 
      * @param actor The actor.
      * @param box Its box.
@@ -825,23 +827,17 @@ public final class Actors
     private static void setRole(Actor actor, Collidable box, boolean shown)
     {
         final boolean walkable = shown && actor.has(Actor.WALKABLE);
-        final boolean blocking = shown && !walkable && actor.has(Actor.BLOCKING) && actor.getBehaviour().isSolid();
         if (walkable)
         {
             box.setRole(CollisionRole.PLATFORM);
             box.setLayer(CollisionLayers.PLATFORM);
-        }
-        else if (blocking)
-        {
-            box.setRole(CollisionRole.SOLID);
-            box.setLayer(CollisionLayers.PLATFORM | actor.getBehaviour().getLayer());
         }
         else
         {
             box.setRole(CollisionRole.NONE);
             box.setLayer(actor.getBehaviour().getLayer());
         }
-        box.setTrigger(!walkable && !blocking);
+        box.setTrigger(!walkable);
     }
 
     /**

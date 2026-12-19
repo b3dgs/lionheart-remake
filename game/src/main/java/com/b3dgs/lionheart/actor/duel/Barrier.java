@@ -57,13 +57,6 @@ public final class Barrier implements ActorBehaviour
     }
 
     @Override
-    public boolean isSolid()
-    {
-        // The post blocks the way behind the duelist ("Type 42: post").
-        return true;
-    }
-
-    @Override
     public void step(Actors actors, long id, Actor actor)
     {
         if (lowering)

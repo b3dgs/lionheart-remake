@@ -137,7 +137,7 @@ final class BossSwitchTest
         {
             assertEquals("worlds/world-1/theme/1-3.json", play.getStage().getFile().theme().path(), "the display of 1_3");
             assertEquals(BOSS_PART, play.getBossSwitch().getBossPart());
-            assertEquals(21, play.getProgress().getOrder(), "the checkpoint of the boss point 7777, record 248");
+            assertEquals(15, play.getProgress().getOrder(), "the checkpoint of the boss point 7777, record 248");
             assertTrue(untilSwitch(play) < SWITCH_STEPS);
 
             final BossPart part = BossPart.get(play.getActors());

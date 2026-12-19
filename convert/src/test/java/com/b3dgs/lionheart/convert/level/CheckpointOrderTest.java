@@ -146,7 +146,7 @@ final class CheckpointOrderTest
     @Test
     void testLoad()
     {
-        assertSame(CheckpointOrder.NONE, CheckpointOrder.load(stage("1_2")));
+        assertSame(CheckpointOrder.NONE, CheckpointOrder.load(stage("4_1")));
         assertEquals(6, CheckpointOrder.load(stage("1_1")).records().size());
     }
 }

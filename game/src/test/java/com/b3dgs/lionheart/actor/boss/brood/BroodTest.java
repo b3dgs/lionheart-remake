@@ -30,6 +30,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.ecs.World;
+import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
@@ -517,6 +518,24 @@ final class BroodTest
         final int y = place(play, id)[1];
         play.step(5);
         assertEquals(y - 10, place(play, id)[1], "leaves at 2 pixels per step");
+    }
+
+    /**
+     * Test the aim of the flutterer: its vertical speed is (heroY - 50 - y) / 100 with {@code heroY} the feet of the
+     * hero, not the middle of his place (bosses.md, "Objects of boss 1").
+     */
+    @Test
+    void testFluttererAimsAtTheFeet()
+    {
+        final ActorFixture play = play(BOSS_VALUES);
+        final ActorKind kind = play.getActors().getSet().getEnemy(BroodRegistry.FLUTTERER);
+        final long id = Brood.create(play.getActors(), kind, 9400, 770, false);
+        final Transformable hero = play.getHeroPlace(0);
+        hero.setSize(1.0, 3.25);
+        hero.setPosition(hero.getX(), Scale.toMeters(128) + 3.25 / 2.0);
+        hero.setPreviousPosition(hero.getX(), hero.getY());
+        play.step(2);
+        assertEquals(773, place(play, id)[1], "(1120 - 50 - 770) / 100 = 3 pixels per step");
     }
 
     /**
