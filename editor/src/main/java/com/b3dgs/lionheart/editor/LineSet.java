@@ -41,8 +41,9 @@ import com.b3dgs.lionengine.tilemap.TileCollision;
  * 
  * <p>
  * The pairs come from the {@link TileAdjacency} of the engine, learnt from the same maps. A column learnt is a seen
- * vertical sequence; two columns side by side fit when every pair of values they make in a row was seen, the sky
- * taken above them and the fill below.
+ * vertical sequence; two columns side by side fit when every pair of values they make in a row fits, the sky
+ * taken above them and the fill below. A pair fits when it was seen, or, for a set {@link #withEdges(LineEdges)}, when
+ * the pixels of its touching edges agree (batch F9): the joins seen only are the default, as learnt.
  * </p>
  */
 public final class LineSet
@@ -54,7 +55,7 @@ public final class LineSet
     /** No offset between two kinds: they cannot follow each other. */
     static final int NONE = Integer.MIN_VALUE;
     /** Half cells of the floor line above the bottom of its cell. */
-    private static final int FLOOR = 2;
+    private static final int FLOOR_HALVES = 2;
     /** Mask of an int as a long. */
     private static final long INT_MASK = 0xFFFF_FFFFL;
 
@@ -67,7 +68,7 @@ public final class LineSet
      * @return The columns learnt.
      * @throws IllegalArgumentException If a layer is of another tileset.
      */
-    public static LineSet learn(TileAdjacency adjacency, int sky, List<TileLayer> layers)
+    public static LineSet learn(TileAdjacency adjacency, int sky, Iterable<TileLayer> layers)
     {
         final LineSet set = new LineSet(adjacency, sky);
         final LineLearner learner = new LineLearner(set);
@@ -130,6 +131,8 @@ public final class LineSet
     private final TileClasses classes;
     /** The pairs of the tileset. */
     private final TileAdjacency adjacency;
+    /** The edges of the tiles that accept the pairs not seen, {@code null} for the pairs seen only. */
+    private final LineEdges edges;
     /** The value around the lines. */
     private final int sky;
     /** The class of the floor, -1 for none. */
@@ -146,7 +149,7 @@ public final class LineSet
     private final Map<Group, int[][]> arrays = new HashMap<>();
     /** The cells above the top of the columns by group. */
     private final Map<Group, int[]> aboves = new HashMap<>();
-    /** The unseen pairs of the columns side by side. */
+    /** The pairs that do not fit of the columns side by side. */
     private final Map<Join, byte[]> cores = new HashMap<>();
 
     /**
@@ -159,6 +162,7 @@ public final class LineSet
     {
         this.adjacency = adjacency;
         this.sky = sky;
+        edges = null;
         classes = adjacency.getClasses();
         surface = new boolean[classes.getCount()];
         int found = -1;
@@ -189,6 +193,7 @@ public final class LineSet
     LineSet(LineSet other, int fill, Map<Group, List<Stack>> kept)
     {
         adjacency = other.adjacency;
+        edges = other.edges;
         classes = other.classes;
         sky = other.sky;
         floor = other.floor;
@@ -207,6 +212,46 @@ public final class LineSet
             }
         }
         fills.put(Integer.valueOf(fill), Integer.valueOf(count));
+    }
+
+    /**
+     * Create the same set with another judge of its pairs.
+     * 
+     * @param other The other set.
+     * @param edges The edges of the tiles, {@code null} for the pairs seen only.
+     */
+    private LineSet(LineSet other, LineEdges edges)
+    {
+        adjacency = other.adjacency;
+        this.edges = edges;
+        classes = other.classes;
+        sky = other.sky;
+        floor = other.floor;
+        slopes.putAll(other.slopes);
+        surface = other.surface.clone();
+        fills.putAll(other.fills);
+        stacks.putAll(other.stacks);
+    }
+
+    /**
+     * Get the same columns, their pairs fitting when seen or when their edges agree (batch F9).
+     * 
+     * @param edges The edges of the tiles of the set, {@code null} for the pairs seen only.
+     * @return The set judged by the edges.
+     */
+    public LineSet withEdges(LineEdges edges)
+    {
+        return new LineSet(this, edges);
+    }
+
+    /**
+     * Get the edges that judge the pairs not seen.
+     * 
+     * @return The edges, {@code null} for the pairs seen only.
+     */
+    public LineEdges getEdges()
+    {
+        return edges;
     }
 
     /**
@@ -293,7 +338,8 @@ public final class LineSet
         {
             final int top = Math.floorDiv(left, Line.HALVES) - 1;
             final boolean fits = Math.floorMod(left, Line.HALVES) == 0 && floor >= 0;
-            return new Column(tx, top, 1, fits ? new Kind(List.of(Integer.valueOf(floor)), FLOOR, FLOOR) : null);
+            final Kind kind = new Kind(List.of(Integer.valueOf(floor)), FLOOR_HALVES, FLOOR_HALVES);
+            return new Column(tx, top, 1, fits ? kind : null);
         }
         final int low = Math.floorDiv(Math.min(left, right), Line.HALVES);
         final int high = Math.ceilDiv(Math.max(left, right), Line.HALVES) - 1;
@@ -332,7 +378,7 @@ public final class LineSet
         final Column column;
         if (top == floor)
         {
-            column = column(tx, Line.HALVES * ty + FLOOR, Line.HALVES * ty + FLOOR);
+            column = column(tx, Line.HALVES * ty + FLOOR_HALVES, Line.HALVES * ty + FLOOR_HALVES);
         }
         else
         {
@@ -380,6 +426,20 @@ public final class LineSet
     boolean seen(int direction, int first, int second)
     {
         return adjacency.getCount(direction, first, second) > 0;
+    }
+
+    /**
+     * Tell if a pair fits: seen in the maps, or accepted by the edges of its tiles when the set has them.
+     * 
+     * @param direction {@link TileAdjacency#HORIZONTAL} (left then right) or {@link TileAdjacency#VERTICAL} (lower
+     *            then upper).
+     * @param first The first value.
+     * @param second The second value.
+     * @return {@code true} if it fits.
+     */
+    boolean fits(int direction, int first, int second)
+    {
+        return seen(direction, first, second) || edges != null && edges.accepts(direction, first, second);
     }
 
     /**
@@ -516,7 +576,8 @@ public final class LineSet
     }
 
     /**
-     * Get the unseen pairs of the columns of two groups side by side: their cells, the sky above and the fill under.
+     * Get the pairs that do not fit of the columns of two groups side by side: their cells, the sky above and the fill
+     * under.
      * 
      * @param left The group on the left.
      * @param right The group on the right.
@@ -546,7 +607,7 @@ public final class LineSet
     }
 
     /**
-     * Count the unseen pairs of two columns side by side.
+     * Count the pairs that do not fit of two columns side by side.
      * 
      * @param left The column on the left.
      * @param right The column on the right.
@@ -562,7 +623,7 @@ public final class LineSet
         {
             final int a = at(left.cells(), left.above(), d, fill);
             final int b = at(right.cells(), right.above(), d + right.offset(), fill);
-            if (!seen(TileAdjacency.HORIZONTAL, a, b))
+            if (!fits(TileAdjacency.HORIZONTAL, a, b))
             {
                 cost++;
             }
@@ -571,7 +632,7 @@ public final class LineSet
     }
 
     /**
-     * Count the unseen pairs of a column with the sky beside it.
+     * Count the pairs that do not fit of a column with the sky beside it.
      * 
      * @param group The group.
      * @param index The column in the group.
@@ -589,24 +650,24 @@ public final class LineSet
     }
 
     /**
-     * Tell if a value has an unseen pair with the sky beside it.
+     * Tell if a value has a pair that does not fit with the sky beside it.
      * 
      * @param value The value.
      * @param left {@code true} for the sky on its left.
-     * @return 1 if unseen, 0 if seen.
+     * @return 1 if it does not fit, 0 if it fits.
      */
     private int besideSky(int value, boolean left)
     {
-        final boolean seen;
+        final boolean fit;
         if (left)
         {
-            seen = seen(TileAdjacency.HORIZONTAL, sky, value);
+            fit = fits(TileAdjacency.HORIZONTAL, sky, value);
         }
         else
         {
-            seen = seen(TileAdjacency.HORIZONTAL, value, sky);
+            fit = fits(TileAdjacency.HORIZONTAL, value, sky);
         }
-        return seen ? 0 : 1;
+        return fit ? 0 : 1;
     }
 
     /**

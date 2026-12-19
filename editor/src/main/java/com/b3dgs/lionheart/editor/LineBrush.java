@@ -16,15 +16,8 @@
  */
 package com.b3dgs.lionheart.editor;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
-
-import com.b3dgs.lionengine.edit.live.LevelEdits;
-import com.b3dgs.lionengine.level.TileLayer;
-import com.b3dgs.lionengine.tilemap.TileClasses;
-import com.b3dgs.lionengine.tilemap.TileMap;
 
 /**
  * The line tool of the editor (batch F6): a line of ground drawn as a polyline is written with the columns of a
@@ -56,14 +49,14 @@ public final class LineBrush
      * @return The line drawn.
      * @throws IllegalArgumentException If the line leaves the grid on a side or the bottom is out of it.
      */
-    public static Drawn draw(LineSet set, int fill, Grid grid, Line line, int bottom, long seed)
+    public static LineDrawn draw(LineSet set, int fill, LineGrid grid, Line line, int bottom, long seed)
     {
         final List<LineSet.Column> columns = set.columns(line);
-        if (columns.get(0).tx() < 0 || columns.get(columns.size() - 1).tx() >= grid.getWidth())
+        if (columns.get(0).tx() < 0 || columns.get(columns.size() - 1).tx() >= grid.width())
         {
             throw new IllegalArgumentException("The line leaves the grid");
         }
-        if (bottom < 0 || bottom >= grid.getHeight())
+        if (bottom < 0 || bottom >= grid.height())
         {
             throw new IllegalArgumentException("Bottom out of the grid: " + bottom);
         }
@@ -76,233 +69,5 @@ public final class LineBrush
     private LineBrush()
     {
         throw new UnsupportedOperationException();
-    }
-
-    /**
-     * The values of a tile layer, rows from the bottom.
-     */
-    public static final class Grid
-    {
-        /**
-         * Get the values of a tile layer.
-         * 
-         * @param layer The layer.
-         * @return The grid.
-         */
-        public static Grid of(TileLayer layer)
-        {
-            final int[] values = new int[layer.width() * layer.height()];
-            for (int ty = 0; ty < layer.height(); ty++)
-            {
-                for (int tx = 0; tx < layer.width(); tx++)
-                {
-                    values[ty * layer.width() + tx] = BrushMeasure.valueAt(layer, tx, ty);
-                }
-            }
-            return new Grid(layer.width(), layer.height(), values);
-        }
-
-        /**
-         * Get a grid of one value.
-         * 
-         * @param width The width.
-         * @param height The height.
-         * @param value The value of every cell.
-         * @return The grid.
-         */
-        public static Grid filled(int width, int height, int value)
-        {
-            final int[] values = new int[width * height];
-            Arrays.fill(values, value);
-            return new Grid(width, height, values);
-        }
-
-        /** The width. */
-        private final int width;
-        /** The height. */
-        private final int height;
-        /** The values. */
-        private final int[] values;
-
-        /**
-         * Create a grid.
-         * 
-         * @param width The width.
-         * @param height The height.
-         * @param values The values, {@code ty * width + tx}, kept.
-         */
-        public Grid(int width, int height, int[] values)
-        {
-            if (values.length != width * height)
-            {
-                throw new IllegalArgumentException("Values do not match the size");
-            }
-            this.width = width;
-            this.height = height;
-            this.values = values.clone();
-        }
-
-        /**
-         * Get the width.
-         * 
-         * @return The width.
-         */
-        public int getWidth()
-        {
-            return width;
-        }
-
-        /**
-         * Get the height.
-         * 
-         * @return The height.
-         */
-        public int getHeight()
-        {
-            return height;
-        }
-
-        /**
-         * Get a value.
-         * 
-         * @param tx The column.
-         * @param ty The row from the bottom.
-         * @return The value.
-         */
-        public int get(int tx, int ty)
-        {
-            return values[ty * width + tx];
-        }
-
-        /**
-         * Get a copy of the values.
-         * 
-         * @return The values, {@code ty * width + tx}.
-         */
-        public int[] getValues()
-        {
-            return values.clone();
-        }
-    }
-
-    /**
-     * A line drawn.
-     */
-    public static final class Drawn
-    {
-        /** The values after. */
-        private final Grid after;
-        /** The cells written. */
-        private final boolean[] written;
-        /** The cells reported. */
-        private final boolean[] reported;
-        /** The count of drawn cells. */
-        private final int drawnCount;
-        /** The count of drawn cells reported. */
-        private final int reportedCount;
-
-        /**
-         * Create the line drawn.
-         * 
-         * @param after The values after.
-         * @param written The cells written, kept.
-         * @param reported The cells reported, kept.
-         * @param drawnCount The count of drawn cells.
-         * @param reportedCount The count of drawn cells reported.
-         */
-        Drawn(Grid after, boolean[] written, boolean[] reported, int drawnCount, int reportedCount)
-        {
-            this.after = after;
-            this.written = written;
-            this.reported = reported;
-            this.drawnCount = drawnCount;
-            this.reportedCount = reportedCount;
-        }
-
-        /**
-         * Get the values after.
-         * 
-         * @return The grid after.
-         */
-        public Grid getAfter()
-        {
-            return after;
-        }
-
-        /**
-         * Tell if a cell was written.
-         * 
-         * @param tx The column.
-         * @param ty The row.
-         * @return {@code true} if written.
-         */
-        public boolean isWritten(int tx, int ty)
-        {
-            return written[ty * after.getWidth() + tx];
-        }
-
-        /**
-         * Tell if a cell is reported.
-         * 
-         * @param tx The column.
-         * @param ty The row.
-         * @return {@code true} if reported.
-         */
-        public boolean isReported(int tx, int ty)
-        {
-            return reported[ty * after.getWidth() + tx];
-        }
-
-        /**
-         * Get the count of the drawn cells.
-         * 
-         * @return The count.
-         */
-        public int getDrawn()
-        {
-            return drawnCount;
-        }
-
-        /**
-         * Get the count of the drawn cells reported.
-         * 
-         * @return The count.
-         */
-        public int getReported()
-        {
-            return reportedCount;
-        }
-
-        /**
-         * Get the cells written, as the edits of a tile layer.
-         * 
-         * @return The cells, rows from the bottom then columns.
-         */
-        public List<LevelEdits.Cell> cells()
-        {
-            final List<LevelEdits.Cell> cells = new ArrayList<>();
-            for (int ty = 0; ty < after.getHeight(); ty++)
-            {
-                for (int tx = 0; tx < after.getWidth(); tx++)
-                {
-                    if (isWritten(tx, ty))
-                    {
-                        final int value = after.get(tx, ty);
-                        if (value == TileClasses.EMPTY_VALUE)
-                        {
-                            cells.add(new LevelEdits.Cell(tx, ty, TileMap.EMPTY, 0));
-                        }
-                        else
-                        {
-                            cells.add(new LevelEdits.Cell(tx,
-                                                          ty,
-                                                          TileClasses.tileOf(value),
-                                                          TileClasses.orientationOf(value)));
-                        }
-                    }
-                }
-            }
-            return cells;
-        }
     }
 }
