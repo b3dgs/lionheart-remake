@@ -163,6 +163,19 @@ to beat: `... scene.RouteSearch <stage.json> <playtest or -> <out.json> <hold st
 [foe-type.json]`. It found `stage-3-1.json` (5221 steps, no restart) segment by segment: ride the moving blocks and jump while
 they turn, since they cannot be walked on while turning. Where the searches of 1-2, 1-3, 2-2, 3-2 and 3-3 stopped: batch G15c.
 
+World 7 (batch G20c, from the owner's recordings of the original, normal, 320 x 240). `stage-7-1.json` (3088 steps, the original
+about 3880): `RouteSearch` toward the blocks and floors of the tower segment by segment, holds of 8 steps, beam 8 to 12, look 24,
+one hit point allowed per segment. Three places need a scan of the step instead of the beam, each from a saved prefix: the swing of
+mode 2 at 23, 44 grows only when the hero kneels while it goes down and stands while it goes up (objects-swamp-tower.md, type 36),
+so the route kneels or stands by the way the hero moves against the middle of the swing for 220 steps, then jumps up through the
+floor at 45; on the floor at 60 the hero takes the two potions (31, 60 and 12, 60), waits at x 11.4 in the shallow water for the
+turning platform of 21, 69 (one turn in 1638 steps) and runs onto it; from the platform at 129 the jump to the block of 18, 132 is
+the one of a scan over the run before it. The water rises from 3 m to about 115 m on the way. `stage-7-2.json` (11,771 steps, the
+original about 6500): a beam over holds of 12 steps and 18 options (those of `RouteSearch` with jump and attack together), width 10,
+look 24, scored by the phase of the fight (`actor.boss.phased.PhasedFight`), the hit points of its foe (flyer, statue, demon), the
+hit points of the hero and his distance to the foe, a loss always last; the flyer takes about 5000 steps from the posts, the
+statue falls to the shots struck back, the demon to 23 strokes (docs/game.md, "Playtests of world 7").
+
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
 

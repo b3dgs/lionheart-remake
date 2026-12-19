@@ -69,6 +69,26 @@
         "a beam search toward goals on the headless play (batch P2, scene.RouteSearch)"
       ],
       "comment": "Plays the stage 3-1 in its normal levels from its start to its exit at 50 steps per second (batch P2, 320 x 240), with no restart: rides the moving blocks (jumps while they turn), beats the duelist on the bridge, climbs the blocks to the tree island, the rocks and the tower ledges to the top route; the inputs were found by a beam search over holds of 4 to 6 steps toward hand-placed goals, segment by segment"
+    },
+    "stage-7-1.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5",
+        "a beam search toward goals on the headless play (batch G20c, scene.RouteSearch)"
+      ],
+      "comment": "Plays the stage 7-1 in its normal levels from its start to its exit to 7-2 at 50 steps per second (batch G20c, 320 x 240), with no restart, ahead of the rising water: the route of the owner's recording of the original, the blocks and floors of the tower, the swing of 23, 44 pumped (kneel on the way down, stand on the way up) until it throws the hero through the floor at 45, the two potions of the floor at 60, a wait there for the turning platform of 21, 69 that carries him to the left ledges, the fast wheel of 21, 86 and the blocks to the exit; goals by scene.RouteSearch segment by segment, the pumping, the waits and the jumps by scans of their step"
+    },
+    "stage-7-2.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5",
+        "a beam search on the headless play scored by the phases of boss 7 (batch G20c)"
+      ],
+      "comment": "Plays the stage 7-2 in its normal levels from its start to boss 7 beaten and the end of the story at 50 steps per second (batch G20c, 320 x 240), with no restart: on the posts above the lava the flyer struck to death, the shots of the statue struck back at it, the demon struck by downward strokes, then the pose of the victory; the inputs were found by a beam search over holds of 12 steps scored by the phase of the fight, the hit points of its foe and of the hero"
     }
   }
 }
