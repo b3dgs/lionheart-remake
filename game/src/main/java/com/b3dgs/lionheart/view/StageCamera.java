@@ -102,14 +102,6 @@ public final class StageCamera
     private boolean smartCenter;
     /** Wanted {@code heroY - screenY}. */
     private int heroCenter = HERO_CENTER;
-    /** Columns the view was moved by to stay in the map, at the previous step. */
-    private int previousClampX;
-    /** Lines the view was moved by to stay in the map, at the previous step. */
-    private int previousClampY;
-    /** Columns the view was moved by to stay in the map. */
-    private int clampX;
-    /** Lines the view was moved by to stay in the map. */
-    private int clampY;
 
     /**
      * Create the camera of a map.
@@ -417,10 +409,6 @@ public final class StageCamera
         final int wantedTop = screenY + earthquake.getOffsetY() + TOP - getShiftY(view, heroCenter);
         final int left = Math.clamp(wantedLeft, 0, Math.max(0, mapWidth - width));
         final int top = Math.clamp(wantedTop, 0, Math.max(0, mapHeight - height));
-        previousClampX = clampX;
-        previousClampY = clampY;
-        clampX = wantedLeft - left;
-        clampY = wantedTop - top;
         final Camera camera = view.getCamera();
         camera.setPosition(Scale.toMeters(left + width / 2.0), Scale.toMeters(mapHeight - top - height / 2.0));
     }
@@ -437,33 +425,33 @@ public final class StageCamera
     {
         place(view, margin);
         view.getCamera().capture();
-        previousClampX = clampX;
-        previousClampY = clampY;
     }
 
     /**
      * Get where the picture of the original lies in a view: its columns left of it, the shift of the view
-     * ({@link #getShiftX(PlayerView)}) and the move that kept the view in the map, between the last two steps.
+     * ({@link #getShiftX(PlayerView)}). The move that keeps the view inside the map is not added: the layers are
+     * placed from the view as it is shown, so a view stopped at a side of the map stops its layers too, whatever
+     * the camera of the logic does behind it.
      * 
-     * @param view The view, placed by {@link #place(PlayerView, int)}.
-     * @param alpha The part of a step elapsed since the last step.
+     * @param view The view.
      * @return The column of the view of the column 0 of the picture of the original.
      */
-    public int getOriginX(PlayerView view, double alpha)
+    public static int getOriginX(PlayerView view)
     {
-        return getShiftX(view) + (int) Math.round(Scale.interpolate(previousClampX, clampX, alpha));
+        return getShiftX(view);
     }
 
     /**
-     * Get where the picture of the original lies in a view: its lines above it.
+     * Get where the picture of the original lies in a view: its lines above it, the shift of the view
+     * ({@link #getShiftY(PlayerView, int)}), without the move that keeps the view inside the map, as
+     * {@link #getOriginX(PlayerView)}.
      * 
-     * @param view The view, placed by {@link #place(PlayerView, int)}.
-     * @param alpha The part of a step elapsed since the last step.
+     * @param view The view.
      * @return The line of the view of the line 0 of the picture of the original.
      */
-    public int getOriginY(PlayerView view, double alpha)
+    public int getOriginY(PlayerView view)
     {
-        return getShiftY(view, heroCenter) + (int) Math.round(Scale.interpolate(previousClampY, clampY, alpha));
+        return getShiftY(view, heroCenter);
     }
 
     /**
