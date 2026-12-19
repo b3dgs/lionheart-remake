@@ -318,6 +318,17 @@ public final class ActorFixture
     }
 
     /**
+     * Get the place of the hero of a player.
+     * 
+     * @param player The player.
+     * @return His place.
+     */
+    public Transformable getHeroPlace(int player)
+    {
+        return places[player];
+    }
+
+    /**
      * Run steps.
      * 
      * @param count The number of steps.

@@ -126,7 +126,8 @@ final class Brood
         {
             return otherwise;
         }
-        return y(BossPart.get(actors), actors.getSimulation().getTransformables().get(hero).getY());
+        final Transformable place = actors.getSimulation().getTransformables().get(hero);
+        return y(BossPart.get(actors), place.getY() - place.getHeight() / 2.0);
     }
 
     /**

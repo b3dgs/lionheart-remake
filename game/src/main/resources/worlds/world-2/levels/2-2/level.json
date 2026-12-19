@@ -122,20 +122,6 @@
           "order": 0
         },
         {
-          "name": "checkpoint-33",
-          "area": [
-            53.0,
-            39.0,
-            2.0,
-            2.0
-          ],
-          "restart": [
-            52.625,
-            40.875
-          ],
-          "order": 1
-        },
-        {
           "name": "checkpoint-34",
           "area": [
             56.0,
@@ -147,7 +133,7 @@
             55.625,
             58.875
           ],
-          "order": 2
+          "order": 1
         },
         {
           "name": "checkpoint-39",
@@ -161,7 +147,7 @@
             69.625,
             52.875
           ],
-          "order": 3
+          "order": 2
         },
         {
           "name": "checkpoint-45",
@@ -175,7 +161,7 @@
             89.625,
             49.875
           ],
-          "order": 4
+          "order": 3
         },
         {
           "name": "checkpoint-10",
@@ -189,7 +175,7 @@
             105.625,
             62.875
           ],
-          "order": 5
+          "order": 4
         },
         {
           "name": "checkpoint-66",
@@ -202,6 +188,20 @@
           "restart": [
             150.625,
             51.875
+          ],
+          "order": 5
+        },
+        {
+          "name": "checkpoint-33",
+          "area": [
+            53.0,
+            39.0,
+            2.0,
+            2.0
+          ],
+          "restart": [
+            52.625,
+            40.875
           ],
           "order": 6
         }

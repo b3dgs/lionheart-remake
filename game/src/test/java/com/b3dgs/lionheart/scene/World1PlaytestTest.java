@@ -159,6 +159,33 @@ final class World1PlaytestTest
     }
 
     /**
+     * Test that the script of 1_2 ends the stage at its exit, the owner's straight route (batch G15c).
+     */
+    @Test
+    void testStage12()
+    {
+        try (StagePlay play = run("playtests/stage-1-2.json", "worlds/world-1/levels/1-2/stage.json", StagePlay::isEnded))
+        {
+            assertEquals(0, play.getProgress().getExitPlayer());
+        }
+    }
+
+    /**
+     * Test that the script of 1_3 reaches its boss point, where the play switches to the boss part 1_e, the owner's
+     * straight route (batch G15c).
+     */
+    @Test
+    void testStage13()
+    {
+        try (StagePlay play = run("playtests/stage-1-3.json",
+                                  "worlds/world-1/levels/1-3/stage.json",
+                                  p -> p.getBossSwitch().isSwitched()))
+        {
+            assertFalse(play.isEnded());
+        }
+    }
+
+    /**
      * Test that the script beats the boss of 1_e, played in 1_3 from its boss point: the victory ends the stage.
      */
     @Test
