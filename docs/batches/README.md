@@ -30,6 +30,7 @@ Same order number: can run at the same time, in different sessions. A session st
 | 10 | G18c, playtests of worlds 4 to 6 and 8. **You record**: one run of each stage in the original | lionheart-remake | Opus, high | `Run batch G18c of docs/batches/game-4-worlds.md.` with the recordings attached | G19 |
 | 10 | G20, worlds 3. **You play** | lionheart-remake | Opus, high | `Run batch G20 of docs/batches/game-4-worlds.md.` | G19 |
 | 10 | G14b, object frames in the editor, engine pin moved | lionheart-remake | Opus, high | `Run batch G14b of docs/batches/game-3-swamp.md.` | E11 merged |
+| 11 | G20c, playtests of world 7. **You record**: one run of 7_1 and of 7_2 in the original | lionheart-remake | Opus, high | `Run batch G20c of docs/batches/game-4-worlds.md.` with the recordings attached | G20 |
 | 11 | G21, G22, G23, menu, intro, extro | lionheart-remake | Opus, high | `Run batches G21, G22 and G23 of docs/batches/game-5-screens.md. Mode: parallel (max 2).` | G20 |
 | 12 | G24, integrated review. **You play the whole game** | lionheart-remake | Fable, high | `Run batch G24 of docs/batches/game-5-screens.md.` | G23 |
 | 13 | G25 to G30, after the story: one session per batch, order of your choice | lionheart-remake | Opus, high. Sonnet, medium for G26, G27, G28 | `Run batch <n> of docs/batches/game-6-more.md.` | G24. For G30: G14, E9 too |

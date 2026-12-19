@@ -16,8 +16,9 @@ The types of a batch are those of its rows in that table, which wins over the ra
 | G15c | playtests left: 1_2, 1_3, 2_2, 3_2, 3_3 | none to read first; the notes below | Opus, high | G17 merged |
 | G18c | playtests of 4_1 and its boss, 8_1, 5_1, 5_e, 6_1, 6_e | none to read first; the notes below and the reports of G18, G19a, G19b | Opus, high | G19 merged, the owner's recordings |
 | G20 | 7_1, 7_2 | `objects-castle-flight.md`: types 62 to 64; `bosses.md`: "Boss 7" and its death, "The statue in colours 3, 4, 5" | Opus, high | G18 |
+| G20c | playtests of 7_1 and 7_2 | none to read first; the notes below and the reports of G20a, G20b | Opus, high | G20 merged, the owner's recordings |
 
-In parallel: G15, G16 and G17 first, then G18 and G19, then G20. G18 and G19 make no playtest (owner, 2026-12-19): G18c makes them from the owner's recordings, as G15c. Requirements to apply: G15: P10 to P12. G18: P9 (arc). G19: V5, B3, B4, B17. G20: P11, B17, rising water.
+In parallel: G15, G16 and G17 first, then G18 and G19, then G20. G18, G19 and G20 make no playtest (owner, 2026-12-19): G18c and G20c make them from the owner's recordings, as G15c. Requirements to apply: G15: P10 to P12. G18: P9 (arc). G19: V5, B3, B4, B17. G20: P11, B17, rising water.
 
 Boss parts (G15, G18, G19, G20): the switch keeps the whole display of the stage, background and foreground, water or lava and moon included; only the music and the other rules follow the original. The cuts of the original were performance decisions, not design (owner, docs/game.md "Display of the boss parts"). The sky of the boss part of 4_1 stays normal; the owner judges it when playing G18 (the original blacks its first 17 entries).
 
@@ -79,3 +80,23 @@ A game bug found on the way: stop that stage and report it to the lead with the 
 | 5_e | The airship start, forceX 0.5 pixel per step, to the helmsman beaten | Barrels (effect 2 at each bounce, blast 19 steps after the second); catapult effect 53, turret 51, laser warning 52; helmsman hit 55, stroke 56, six hits about 106 to 112 steps apart; pose of 150 steps, then 6_1. A death restarts at the start of the airship |
 | 6_1 | Entry `start` (9.0, 15.5), to the boss point 7777 (x about 11258 px) | On the saddle by step 4, pictures 117 to 120; the screen 0.5 px per step; fire balls every 21 steps; up and down move the dragon 2 px per step; flyers 90 to 97, the mines light up within 70 px |
 | 6_e | From the boss point 7777 of 6_1, switched in place to the map of 800 px, to the metal dragon beaten | The hero lands on a new dragon that does not shoot; the records spawn about 200 steps later: head (460, 193), lantern (512, 192), thrower (528, 172); a beam every 100 steps or more, an attack when the hero stands on the deck; the lantern takes 4 hits, each blinks, shakes the screen and makes it retreat, the hero falls; at the 4th the head and the neck explode; victory pose of 200 steps once the hero rides his dragon, then 7_1 |
+
+## G20c: the playtests of world 7
+
+G20 (G20a 7_1, G20b 7_2, run file [run-worlds-3.md](run-worlds-3.md)) makes no playtest (owner, 2026-12-19): boss 7 is beaten in
+headless tests. Each stage gets `playtests/stage-<stage>.json` (7-1 to its exit, 7-2 to boss 7 beaten and the end of the story), a
+test that runs it in `World7PlaytestTest` with the expectations of the route (effects, poses, carried, the rising water and lava), and
+its first touch order of the checkpoints in the order file of L13 (docs/levels.md, "Order of the checkpoints").
+
+The owner's recordings, tools and method: as G15c above (one recording per stage, frames by `ffmpeg`, goals and waypoints seeded from
+them, search segment by segment from a saved prefix). The water of 7_1 rises from the start: a route that waits drowns. Where each
+playtest starts and what it expects: the notes of the reports of G20a and G20b, written here by the lead when they are merged.
+
+Files you may edit: `game/src/main/resources/playtests/` (new playtests, `provenance.json`), `World7PlaytestTest`, `PlaytestSearch`,
+`RouteSearch` and their tests, the order files of L13, docs/levels.md ("Finding a playtest").
+A game bug found on the way: stop that stage and report it to the lead with the type, the file that owns it and the change wanted.
+
+| Stage | Start and goal | What the run expects (G20 reports) |
+|---|---|---|
+| 7_1 | Entry `start`, to the exit to 7_2 | Written by the lead when G20a is merged |
+| 7_2 | Entry `start`, to boss 7 beaten | Written by the lead when G20b is merged |
