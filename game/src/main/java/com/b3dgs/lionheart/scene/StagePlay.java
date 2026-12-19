@@ -44,6 +44,7 @@ import com.b3dgs.lionheart.stage.StageProgress;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.StageCamera;
 
+// CHECKSTYLE OFF: ClassFanOutComplexity
 /**
  * The play of one stage, without drawing: the world of the {@link Simulation}, the collision of the tiles of its
  * level, a hero per player at the start of the level or at its farthest checkpoint, the actors of its placement and of
@@ -66,7 +67,13 @@ import com.b3dgs.lionheart.view.StageCamera;
  * </p>
  */
 public final class StagePlay implements AutoCloseable
+// CHECKSTYLE ON: ClassFanOutComplexity
 {
+    /** Number of effect numbers a playtest can tell apart (the audio table has 73). */
+    public static final int EFFECTS = 80;
+
+    /** What a playtest reads of the events. */
+    private final PlayLog log = new PlayLog();
     /** Slot of the cameras of the views, after the stage rules. */
     public static final int CAMERA_SLOT = Slots.STAGE + 500;
     /** Steps without the game after a load: the three waits for a video frame. */
@@ -167,6 +174,7 @@ public final class StagePlay implements AutoCloseable
         this.views = List.copyOf(views);
         stage = new StageLevel(resources, group, BossSwitch.getPlayed(resources, start), start.levels());
         simulation = new Simulation(Simulation.DEFAULT_SEED, players);
+        simulation.getEvents().addListener(log);
         stage.setCollision(simulation.getCollision());
         heroes = Heroes.load(simulation, resources);
         heroes.setWaterLine(stage.getWaterLine());
@@ -174,7 +182,7 @@ public final class StagePlay implements AutoCloseable
         fights = Fights.load(simulation, resources, heroes, actors);
         fights.setStrength(start.strength());
         progress = new StageProgress(simulation, heroes, stage.getLevel());
-        boss = new BossSwitch(resources, start, simulation, heroes, actors, cameras, stage);
+        boss = BossSwitch.create(resources, start, simulation, heroes, actors, cameras, stage);
         progress.setOrder(boss.getStartOrder());
         ids = new long[players.size()];
         restarts = new int[players.size()];
@@ -361,6 +369,7 @@ public final class StagePlay implements AutoCloseable
         final boolean stepped = prompts.getPrompt() == Prompt.NONE && !gameOver && !isEnded() && wait == 0;
         if (stepped)
         {
+            log.clear();
             simulation.step(Scale.STEP_SECONDS, inputs);
             playBossSong();
             if (sounds != null)
@@ -436,6 +445,28 @@ public final class StagePlay implements AutoCloseable
                 }
             }
         }
+    }
+
+    /**
+     * Place the hero of a player at a point of the level, standing, his speed and velocity cleared, his camera started
+     * there: the start of a play from the cursor of the editor (engine ADR-0446). The checkpoints are unchanged, so a
+     * death restarts at the farthest checkpoint, or at the start of the stage.
+     * 
+     * @param player The index of the player.
+     * @param x The middle of the hero, meters from the left of the level.
+     * @param feet The feet of the hero, meters from the bottom of the level, y upwards.
+     * @throws IndexOutOfBoundsException If the player is not one of the play.
+     */
+    public void place(int player, double x, double feet)
+    {
+        final long id = ids[player];
+        final Transformable place = simulation.getTransformables().get(id);
+        final double y = feet + place.getHeight() / 2.0;
+        place.setPosition(x, y);
+        place.setPreviousPosition(x, y);
+        simulation.getMovables().get(id).setVelocity(0.0, 0.0);
+        heroes.get(id).setSpeed(0.0, 0.0);
+        startCamera(player);
     }
 
     /**
@@ -685,6 +716,39 @@ public final class StagePlay implements AutoCloseable
     public Panel getPanel(int player)
     {
         return panels.get(player);
+    }
+
+    /**
+     * Tell whether an effect was asked in the last step, played or not (the events the sound service reads).
+     * 
+     * @param effect The number of the effect, from 0 to {@link #EFFECTS} excluded.
+     * @return {@code true} if it was asked.
+     */
+    public boolean isHeard(int effect)
+    {
+        return log.isHeard(effect);
+    }
+
+    /**
+     * Get the pickups taken since the start of the play: crystals, potions and the rest.
+     * 
+     * @return The count.
+     */
+    public int getPickups()
+    {
+        return log.getPickups();
+    }
+
+    /**
+     * Tell whether the hero of a player stands on a walkable actor, carried by it.
+     * 
+     * @param player The index of the player.
+     * @return {@code true} if he stands on an object (ground type -1).
+     */
+    public boolean isCarried(int player)
+    {
+        final Hero hero = heroes.get(ids[player]);
+        return !hero.isInAir() && hero.getGround() < 0;
     }
 
     /**

@@ -25,6 +25,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
@@ -128,6 +130,51 @@ final class PlatformTest
         }
         assertEquals(List.of(0, 1, 2, 3, 4, 4, 5, 5, 6, 6, 6, 6, 6, 5).stream().map(Integer::valueOf).toList(), sinks);
         assertTrue(actor.getContacts().isStoodOn());
+    }
+
+    /**
+     * Test the shake of the turning platform before its turn (objects-common.md, "Spring", 4: the offset of the spring
+     * is added to the offset of the frame, objects.md, "GetOffset"): its box follows the offsets of the frames of
+     * {@code WARN} (1 pixel up, 1 down, 4 up, the first ones of object 10 of world 1, original/animations.tsv), then
+     * comes back with {@code TURN}; pressed by a hero, the sink of the spring adds to them.
+     */
+    @Test
+    void testWarnShift()
+    {
+        final ActorKind base = ActorFixture.kind(PlatformRegistry.PATH_PLATFORM, null, PATH);
+        final JsonValue offsets = new JsonReader().read("""
+            {"format": "lionheart.offsets", "version": 1, "animations": {"warn": {"offsetX": 0, "offsetY": 0,
+             "offsets": [[0, -1], [0, 1], [0, -4]]}}}
+            """, "test/0-offsets.json");
+        final ActorKind kind = new ActorKind(base.getKey(),
+                                             base.getFile(),
+                                             base.getSheet().withOffsets(offsets),
+                                             base.getFactory());
+        final ActorFixture play = new ActorFixture(kind);
+        final long id = create(play, kind, 0, 0, 0, 0, 150);
+        final Actor actor = play.getActors().get(id);
+        final double top = play.getActors().getTop(id);
+
+        final List<Integer> lifts = new ArrayList<>();
+        for (int step = 1; step <= 7; step++)
+        {
+            play.step(1);
+            lifts.add(Integer.valueOf((int) Math.round(Scale.toPixels(play.getActors().getTop(id) - top))));
+        }
+        assertEquals(List.of(0, 0, 1, -1, 4, 0, 0).stream().map(Integer::valueOf).toList(), lifts);
+
+        final ActorFixture pressed = new ActorFixture(kind);
+        final long sprung = create(pressed, kind, PathPlatform.FLAG_SPRING, 0, 0, 0, 150);
+        final Actor spring = pressed.getActors().get(sprung);
+        final List<Integer> sinks = new ArrayList<>();
+        for (int step = 1; step <= 5; step++)
+        {
+            pressed.hero(0, 5.5, pressed.getActors().getTop(sprung));
+            pressed.step(1);
+            sinks.add(Integer.valueOf((int) Math.round(-Scale.toPixels(spring.getOffsetY()))));
+        }
+        assertEquals(List.of(0, 0, 0, 3, -1).stream().map(Integer::valueOf).toList(), sinks);
+        assertFalse(actor.getAnimation().is(Chunks.WARN));
     }
 
     /**

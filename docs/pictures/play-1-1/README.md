@@ -10,3 +10,6 @@ Frames of the desktop build after the remarks of the owner's play of 1-1 (2026-1
 | `liana-catch-1280x720.png` | The hero at the step he catches a liana, drawn where the step ends (F1) |
 | `1-1-water-1280x720.png` | The hero half under water: the wobble of the lines and his water colours (F2) |
 | `1-1-water-320x240-x3.png` | The same at the base view, scaled 3 times (F2) |
+| `hero-half-water-1280x720.png` | Second remarks: only the lines of the hero under the surface wobble (H1) |
+| `original-loading-1280x800.png` | `--original`: the loading picture whole in the 320 x 240 frame, window 640 x 480 (H2) |
+| `original-play-1280x800.png` | `--original`: the play in 280 x 208 at its place in the frame, black around it (H2) |

@@ -26,7 +26,8 @@ import com.b3dgs.lionengine.render.CommandBuffer;
  * The wobble of the lines under the surface of the water (docs/reference/formats/copper.md, "Water", "Wobble";
  * camera-display.md, "Edge cases"): each group of {@value #GROUP_LINES} lines from the surface down is shifted to the
  * right by its own value, 0 to 6 pixels. The values are a queue, the last one new at each step, so the movement goes
- * up by one group per step. The hero is shifted as one block, by the value of the group of his feet.
+ * up by one group per step. The sprites move as the tiles: each of their lines under the surface by the value of the
+ * group of that line.
  * 
  * <p>
  * Each step: {@code count += speed}, from 512 on {@code count -= 512} and {@code speed} is drawn, 7 or 8; the new value
@@ -37,7 +38,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
  * 
  * <p>
  * Each frame of a view: {@link #fill(int, int, int)} writes the shift of each line of the frame in a line scroll,
- * {@link #render(CommandBuffer, int)} adds it to the frame after the layer of the objects.
+ * {@link #render(CommandBuffer, int)} adds it to the frame after the layer of the hero.
  * </p>
  */
 public final class WaterWobble

@@ -1,0 +1,18 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 43,
+  "sheet": "worlds/world-3/sprites/hiding-thrower.json",
+  "hits": 30,
+  "box": {
+    "x": 8,
+    "y": 4,
+    "width": 15,
+    "height": 28
+  },
+  "baseLine": 32,
+  "values": {
+    "stoneEnemy": 35,
+    "riseSound": 35
+  }
+}

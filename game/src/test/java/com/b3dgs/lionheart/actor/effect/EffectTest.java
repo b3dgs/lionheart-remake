@@ -19,6 +19,9 @@ package com.b3dgs.lionheart.actor.effect;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionheart.actor.ActorFixture;
@@ -26,6 +29,9 @@ import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.sound.EffectService;
+import com.b3dgs.lionheart.sound.SoundBank;
 
 /**
  * Test of the effects (objects-common.md, "Type 10", "Type 11", "Type 16"): explosions and debris.
@@ -83,6 +89,90 @@ final class EffectTest
         }
         assertEquals(4, sounds);
         assertEquals(0, play.count(EffectRegistry.BIG_EXPLOSION));
+    }
+
+    /**
+     * Test the change of the note of each sound of the big explosion: -2 to 1 half tones, drawn with the randomness of
+     * the world (objects-common.md "Type 10", 2.2; game-loop.md, line 9148): the same seed gives the same notes, and the
+     * four values come.
+     */
+    @Test
+    void testNotes()
+    {
+        final List<Integer> first = notes(10);
+        assertEquals(first, notes(10));
+        assertEquals(40, first.size());
+        for (int notes = Explosion.LOWEST_NOTE; notes < Explosion.LOWEST_NOTE + Explosion.NOTES; notes++)
+        {
+            assertTrue(first.contains(Integer.valueOf(notes)), "note " + notes + " in " + first);
+        }
+        for (final Integer notes : first)
+        {
+            assertTrue(notes.intValue() >= -2 && notes.intValue() <= 1, first::toString);
+        }
+    }
+
+    /**
+     * Test that each sound of the big explosion posts its change of note after the effect 12, and that the effect
+     * service plays the effect 12 of 1_x shifted by it.
+     */
+    @Test
+    void testNoteHeard()
+    {
+        final ActorFixture play = explosions(null);
+        final List<String> heard = new ArrayList<>();
+        final EffectService sounds = new EffectService(SoundBank.load(Game.createResources()),
+                                                       (effect, notes, x, y) -> heard.add(effect.effect()
+                                                                                          + " "
+                                                                                          + notes));
+        sounds.setModule("1-x");
+        play.getSimulation().getEvents().addListener(sounds);
+        final long id = play.create(play.getActors().getSet().getRole("explosion-big"), 5.0, 8.0);
+        play.step(1);
+        sounds.step();
+        play.takeEvents();
+        final List<String> expected = new ArrayList<>();
+        for (int step = 1; step <= 32; step++)
+        {
+            play.step(1);
+            sounds.step();
+            final List<String> events = play.takeEvents();
+            if (step % 8 == 0)
+            {
+                final int notes = play.behaviour(id, Explosion.class).getNotes();
+                assertEquals(EventKind.SOUND_NOTE + " " + notes + " -1", events.get(events.size() - 1), events::toString);
+                expected.add(Actors.SOUND_EXPLOSION + " " + notes);
+            }
+        }
+        assertEquals(expected, heard);
+    }
+
+    /**
+     * Get the changes of the note of big explosions, one after the other, with the seed of the fixture.
+     * 
+     * @param count The number of big explosions.
+     * @return The changes, 4 by explosion.
+     */
+    private static List<Integer> notes(int count)
+    {
+        final ActorFixture play = explosions(null);
+        final ActorKind big = play.getActors().getSet().getRole("explosion-big");
+        final List<Integer> notes = new ArrayList<>();
+        for (int i = 0; i < count; i++)
+        {
+            final long id = play.create(big, 5.0, 8.0);
+            play.step(1);
+            for (int step = 1; step <= 32; step++)
+            {
+                play.step(1);
+                if (step % 8 == 0)
+                {
+                    notes.add(Integer.valueOf(play.behaviour(id, Explosion.class).getNotes()));
+                }
+            }
+            play.step(16);
+        }
+        return notes;
     }
 
     /**

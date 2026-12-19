@@ -46,6 +46,19 @@ public interface SoundService extends Consumer<Event>
     void play(int effect, double x, double y);
 
     /**
+     * Change the note of the effect that waits for the end of the step, the last accepted one of this step: the
+     * original adds to {@code fxFreq} after {@code PlayFX}, so the change also falls on an effect accepted before
+     * when the one just asked was refused (objects-common.md "Type 10", 2.2). Nothing if no effect waits. Nothing by
+     * default.
+     * 
+     * @param notes The change, in half tones (the periods of the table of the original are about 2^(1/12) apart).
+     */
+    default void shift(int notes)
+    {
+        // No note.
+    }
+
+    /**
      * End the step, after the dispatch of its events: play what was kept. Nothing by default.
      */
     default void step()
@@ -54,7 +67,8 @@ public interface SoundService extends Consumer<Event>
     }
 
     /**
-     * Play the effect of a {@link EventKind#SOUND} event, ignore the other kinds.
+     * Play the effect of a {@link EventKind#SOUND} event, change its note by a {@link EventKind#SOUND_NOTE} event,
+     * ignore the other kinds.
      * 
      * @param event The event.
      */
@@ -64,6 +78,10 @@ public interface SoundService extends Consumer<Event>
         if (event.getKind() == EventKind.SOUND)
         {
             play(event.getValue(), event.getX(), event.getY());
+        }
+        else if (event.getKind() == EventKind.SOUND_NOTE)
+        {
+            shift(event.getValue());
         }
     }
 }

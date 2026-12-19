@@ -36,5 +36,10 @@ public enum EventKind
      */
     CHECKPOINT,
     /** A hero eaten (objects-common.md, "Type 8"): player is the index of the player eaten, source the plant. */
-    EATEN;
+    EATEN,
+    /**
+     * A change of the note of the sound effect that waits for the end of the step (objects-common.md, "Type 10", 2.2):
+     * value is the change in half tones, x and y the place of the object that asks it.
+     */
+    SOUND_NOTE;
 }

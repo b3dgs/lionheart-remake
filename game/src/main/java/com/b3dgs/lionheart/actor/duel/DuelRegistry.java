@@ -36,18 +36,14 @@ public final class DuelRegistry implements ActorRegistry
     public static final int DUELIST = 41;
     /** Type 42: blocks the way behind the duelist (section "Type 42: post"). */
     public static final int BARRIER = 42;
-    /** Name of the class of the behaviour Duelist. */
-    private static final String DUELIST_CLASS = "Duelist";
-    /** Name of the class of the behaviour Barrier. */
-    private static final String BARRIER_CLASS = "Barrier";
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(DUELIST), ActorFactory.planned(DUELIST_CLASS));
-        factories.put(Integer.valueOf(BARRIER), ActorFactory.planned(BARRIER_CLASS));
+        factories.put(Integer.valueOf(DUELIST), ActorFactory.of(Duelist.class, Duelist::new));
+        factories.put(Integer.valueOf(BARRIER), ActorFactory.of(Barrier.class, Barrier::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

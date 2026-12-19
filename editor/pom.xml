@@ -27,6 +27,11 @@
             <artifactId>lionengine-editor-swing</artifactId>
             <version>${lionengine.version}</version>
         </dependency>
+        <dependency>
+            <!-- The keys of the window of a play from the cursor. -->
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-input-awt</artifactId>
+        </dependency>
     </dependencies>
     <build>
         <finalName>lionheart-remake-editor</finalName>

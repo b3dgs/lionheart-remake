@@ -212,6 +212,29 @@ final class BossSwitch
     private Track song;
 
     /**
+     * Create the switch of a play, so that the play depends on its contract and not on its construction.
+     * 
+     * @param resources The resources of the game.
+     * @param start How the stage starts.
+     * @param simulation The play.
+     * @param heroes The heroes.
+     * @param actors The actors.
+     * @param cameras The cameras of the original of each player.
+     * @param stage The stage loaded.
+     * @return The switch.
+     */
+    static BossSwitch create(Resources resources,
+                             StageStart start,
+                             Simulation simulation,
+                             Heroes heroes,
+                             Actors actors,
+                             List<StageCamera> cameras,
+                             StageLevel stage)
+    {
+        return new BossSwitch(resources, start, simulation, heroes, actors, cameras, stage);
+    }
+
+    /**
      * Create the switch of a play.
      * 
      * @param resources The resources of the game.
