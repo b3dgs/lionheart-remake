@@ -403,9 +403,11 @@ final class PlayDrawing implements AutoCloseable
         {
             return;
         }
+        // The saved options reach the play with the options menu (G21): the default draws at the rate of the screen
+        final double shown = PictureOptions.DEFAULT.getAlpha(play.isFlight(), play.getSteps(), alpha);
         for (int player = 0; player < pictures.size(); player++)
         {
-            play.getView(player).getView().render(frame, alpha, renderers.get(player));
+            play.getView(player).getView().render(frame, shown, renderers.get(player));
         }
         for (int player = 0; player < pictures.size(); player++)
         {

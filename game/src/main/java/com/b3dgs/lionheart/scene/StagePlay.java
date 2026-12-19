@@ -782,6 +782,26 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
+     * Tell if the stage is one of the flight (world 6).
+     * 
+     * @return {@code true} for a stage of the flight.
+     */
+    public boolean isFlight()
+    {
+        return flight;
+    }
+
+    /**
+     * Get the number of steps played by the actors of the stage.
+     * 
+     * @return The steps.
+     */
+    public long getSteps()
+    {
+        return actors.getSteps();
+    }
+
+    /**
      * Get the actors.
      * 
      * @return The actors.

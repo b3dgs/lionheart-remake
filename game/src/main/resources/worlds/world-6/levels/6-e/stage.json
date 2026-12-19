@@ -31,7 +31,11 @@
     "16": "worlds/world-6/sprites/weak-point-type.json",
     "17": "worlds/world-6/sprites/rising-explosion-type.json"
   },
-  "objects": {},
+  "objects": {
+    "explosion-big": "worlds/world-6/sprites/explosion-type.json",
+    "explosion-small": "worlds/world-6/sprites/explosion-2-type.json",
+    "crystal-stars": "worlds/world-6/sprites/passive-part-type.json"
+  },
   "rules": {
     "world": 6,
     "music": "6-e",

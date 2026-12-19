@@ -26,7 +26,7 @@ Besides the engine. A package calls only those of its row; nothing calls `scene`
 | `sound` | `SoundService`, effects and music | core | G10 |
 | `theme` | Tiles, parallax and colour effects of a world | core | G09 |
 | `actor` | `Actor` trait, `ActorRegistry`, spawn and pickup systems | core | G08 |
-| `actor.<behaviour>` | The types of the table below, one registry each | core, actor, actor.boss | table below |
+| `actor.<behaviour>` | The types of the table below, one registry each | core, actor, actor.boss; a boss also `actor.part` (the parts it drives) | table below |
 | `actor.catalog` | `ActorCatalog`: every registry, one owner per type | actor.* | G01, G08 |
 | `hero` | Moves of the hero, from the actions of his player | core, input | G06 |
 | `fight` | Strokes, hits given and taken | core, input, hero, actor | G07 |
@@ -138,8 +138,8 @@ package has one batch. Class names are planned; the batch writes them.
 | `boss.segmented` | G18 | 58 SegmentedBoss |
 | `thrower` | G19 | 66 Catapult, 67 CatapultStone, 68 BarrelThrower, 69 Barrel, 70 Blast, 99 GrenadeThrower, 100 Grenade |
 | `gunner` | G19 | 65 TurretHead, 71 Laser, 72, 73 LaserFlash, 74 LaserDust, 75 DivingFlyer, 76 AreaGuard |
-| `scroller` | G19 | 82 Mount, 83 AimingFlyer, 84 CirclingShooter, 85 DroppedBall, 86 MountFireBall, 90 WaveFlyer, 91 MagicCaster, 92 FireSpitter, 93 TurningFireSpitter, 94 CrossingFlyer, 95 DriftingMine, 96 DelayedExplosion, 97 MagicFire |
-| `boss.weakpoint` | G19 | 89 NeckHead, 98 HeadBeam, 101 WeakPoint |
+| `scroller` | G19 | 82 Mount, 83 AimingFlyer, 84 CirclingShooter, 85 DroppedBall, 86 MountFireBall, 90 WaveFlyer, 91 MagicCaster, 92 FireSpitter, 93 TurningFireSpitter, 94 CrossingFlyer, 95 DriftingMine, 96 DelayedExplosion, 97 MagicFire; helpers `Flight`, `FlightFactories`, `FlashHits` |
+| `boss.weakpoint` | G19 | 89 NeckHead, 98 HeadBeam, 101 WeakPoint; the fight `DragonFight` |
 | `stream` | G20 | 62 StreamMarker, 63 SpittingHead, 64 Leaper |
 | `boss.phased` | G20 | 77 PhasedBoss, 78 BossFlyer, 79 WallLander, 80 LanderShot, 81 Post, 87 ThrownPlatform, 88 ScatterBall |
 
