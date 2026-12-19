@@ -24,6 +24,7 @@ import java.util.List;
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LogLevel;
+import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.audio.javasound.JavaSoundBackend;
 import com.b3dgs.lionengine.input.awt.AwtInput;
@@ -33,6 +34,7 @@ import com.b3dgs.lionengine.platform.WindowSize;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
 import com.b3dgs.lionengine.resources.file.FileStorageProvider;
+import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -78,7 +80,21 @@ public final class Desktop
                    inbox -> List.of(new AwtInput(platform, inbox)),
                    Desktop::createAudio,
                    FileStorageProvider.forUserData(Saves.GAME_ID),
-                   Arrays.asList(args).contains(DEVELOPMENT));
+                   Arrays.asList(args).contains(DEVELOPMENT),
+                   getMaxFrameRate(original));
+    }
+
+    /**
+     * Get the frame rate cap of the loop (engine ADR-0448): one frame per update step on the original display, 50 per
+     * second as on a PAL display whatever the refresh rate of the monitor; the refresh rate otherwise, the drawing
+     * interpolated between steps.
+     * 
+     * @param original {@code true} for the original display ({@value #ORIGINAL}).
+     * @return {@link Scale#RATE} on the original display, {@link LoopDriver#UNCAPPED} otherwise.
+     */
+    static int getMaxFrameRate(boolean original)
+    {
+        return original ? Scale.RATE : LoopDriver.UNCAPPED;
     }
 
     /**

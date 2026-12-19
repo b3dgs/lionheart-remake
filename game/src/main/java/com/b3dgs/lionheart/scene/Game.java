@@ -22,6 +22,7 @@ import java.util.function.Function;
 
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.input.InputDevice;
@@ -105,19 +106,23 @@ public final class Game
     }
 
     /**
-     * Create the loop configuration of an update rate, the other values being the engine defaults.
+     * Create the loop configuration of an update rate and a frame rate cap, the other values being the engine
+     * defaults.
      * 
      * @param rate The update steps per second, {@link Scale#RATE} for the game.
+     * @param maxFrameRate The highest frames per second the platform presents, {@link LoopDriver#UNCAPPED} for the
+     *            refresh rate of the display, {@code rate} for one frame per step (the original display).
      * @return The loop configuration.
-     * @throws IllegalArgumentException If the rate is outside the range of {@link LoopConfig}.
+     * @throws IllegalArgumentException If the rate or the cap is outside the range of {@link LoopConfig}.
      */
-    public static LoopConfig loop(int rate)
+    public static LoopConfig loop(int rate, int maxFrameRate)
     {
         return new LoopConfig(rate,
                               LoopConfig.DEFAULT_LAG_CAP_SECONDS,
                               LoopConfig.DEFAULT_TIME_SCALE,
                               LoopConfig.DEFAULT_SNAP_TOLERANCE_SECONDS,
-                              LoopConfig.DEFAULT_INBOX_CAPACITY);
+                              LoopConfig.DEFAULT_INBOX_CAPACITY,
+                              maxFrameRate);
     }
 
     /**
@@ -145,7 +150,14 @@ public final class Game
                              ResourceProvider storage,
                              boolean development)
     {
-        start(platform, renderer, new Launch(devices, inbox -> null, storage, development, null, System::nanoTime));
+        final Launch launch = new Launch(devices,
+                                         inbox -> null,
+                                         storage,
+                                         development,
+                                         null,
+                                         System::nanoTime,
+                                         LoopDriver.UNCAPPED);
+        start(platform, renderer, launch);
     }
 
     /**
@@ -166,7 +178,14 @@ public final class Game
                              ResourceProvider storage,
                              boolean development)
     {
-        start(platform, renderer, new Launch(devices, audio, storage, development, null, System::nanoTime));
+        final Launch launch = new Launch(devices,
+                                         audio,
+                                         storage,
+                                         development,
+                                         null,
+                                         System::nanoTime,
+                                         LoopDriver.UNCAPPED);
+        start(platform, renderer, launch);
     }
 
     /**
@@ -186,7 +205,14 @@ public final class Game
                              boolean development,
                              Clock clock)
     {
-        start(platform, renderer, new Launch(devices, inbox -> null, storage, development, null, clock));
+        final Launch launch = new Launch(devices,
+                                         inbox -> null,
+                                         storage,
+                                         development,
+                                         null,
+                                         clock,
+                                         LoopDriver.UNCAPPED);
+        start(platform, renderer, launch);
     }
 
     /**
@@ -208,7 +234,38 @@ public final class Game
                              boolean development,
                              Clock clock)
     {
-        start(platform, renderer, new Launch(devices, audio, storage, development, null, clock));
+        final Launch launch = new Launch(devices,
+                                         audio,
+                                         storage,
+                                         development,
+                                         null,
+                                         clock,
+                                         LoopDriver.UNCAPPED);
+        start(platform, renderer, launch);
+    }
+
+    /**
+     * Start the game on the clock of the system, its frames capped (engine ADR-0448).
+     * 
+     * @param platform The platform owning the window.
+     * @param renderer The renderer to attach and to present frames with.
+     * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
+     * @param audio Creates the audio backend of the launcher over the inbox of the loop, {@code null} result for none.
+     * @param storage The writable storage of the options and the saves of the player.
+     * @param development {@code true} for a development build: the game starts on the gallery.
+     * @param maxFrameRate The highest frames per second the platform presents, {@link LoopDriver#UNCAPPED} for the
+     *            refresh rate of the display, {@link Scale#RATE} for one frame per update step (the original display).
+     */
+    public static void start(Platform platform,
+                             RenderBackend renderer,
+                             Function<Inbox, List<InputDevice>> devices,
+                             Function<Inbox, AudioBackend> audio,
+                             ResourceProvider storage,
+                             boolean development,
+                             int maxFrameRate)
+    {
+        final Launch launch = new Launch(devices, audio, storage, development, null, System::nanoTime, maxFrameRate);
+        start(platform, renderer, launch);
     }
 
     /**
