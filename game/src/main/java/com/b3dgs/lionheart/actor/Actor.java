@@ -364,23 +364,24 @@ public final class Actor
     }
 
     /**
-     * Get the horizontal offset of the frame of this step.
+     * Get the horizontal offset of the frame of this step: the one of its behaviour and the one of the chunk played
+     * ({@code drawX = x + d2 + geg_chunkOffX}, docs/reference/specs/objects.md, "One object in the step", 7).
      * 
      * @return The offset, meters.
      */
     public double getOffsetX()
     {
-        return offsetX;
+        return offsetX + animation.getChunkOffsetX();
     }
 
     /**
-     * Get the vertical offset of the frame of this step.
+     * Get the vertical offset of the frame of this step: the one of its behaviour and the one of the chunk played.
      * 
      * @return The offset, meters, y upwards.
      */
     public double getOffsetY()
     {
-        return offsetY;
+        return offsetY + animation.getChunkOffsetY();
     }
 
     /**

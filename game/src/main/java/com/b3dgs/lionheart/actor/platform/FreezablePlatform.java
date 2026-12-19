@@ -30,7 +30,8 @@ import com.b3dgs.lionheart.core.CollisionLayers;
  * destroyed. Hit, it finishes its turn, stops walkable for parameter 1 steps of its timer, warns, then turns again.
  * 
  * <p>
- * Parameter 1: the freezing time, steps.
+ * Parameter 1: the freezing time, steps. Only the end of {@code WARN} turns it again (step 2: "only WARN has one"): the
+ * frozen {@code STAR} of the converted sheet is played once, its end holds the freeze.
  */
 public final class FreezablePlatform implements ActorBehaviour
 {
@@ -67,7 +68,7 @@ public final class FreezablePlatform implements ActorBehaviour
             actors.setWindow(actor.getContacts().getStanding());
         }
         final int code = animation.advance();
-        if (code == ActorAnimation.END)
+        if (code == ActorAnimation.END && animation.is(Chunks.WARN))
         {
             turn(actor);
         }

@@ -71,7 +71,12 @@ public final class Fights
         {
             fighters[player] = new Fighter(simulation.getStock(player));
         }
-        rules = new FightRules(simulation, strokes, fighters, actors);
+        final HeroBodies body = new HeroBodies(this.heroes, simulation.getTransformables());
+        rules = new FightRules(simulation, strokes, fighters, actors, body);
+        if (actors != null)
+        {
+            actors.setHeroBody(body);
+        }
         heroes.setFight(rules);
         simulation.getWorld().addSystem(this::step, Slots.FIGHT);
     }

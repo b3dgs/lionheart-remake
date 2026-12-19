@@ -39,14 +39,22 @@ import com.b3dgs.lionheart.core.Scale;
  * same sheet through the engine.
  * 
  * <p>
- * Units: the size of a cell in meters, through {@link Scale}; the durations of the frames as written, in seconds.
+ * Units: the size of a cell in meters, through {@link Scale}; the durations of the frames as written, in seconds. An
+ * animation may have the offsets of the original ({@link ActorOffsets}): {@code "offsetX"} and {@code "offsetY"} for
+ * its chunk, {@code "offsets"} a list of {@code [x, y]} for its frames, pixels, y downwards; the engine does not read
+ * them.
  * 
  * @param key The key of the sheet file.
  * @param cellWidth The width of a cell, meters.
  * @param cellHeight The height of a cell, meters.
  * @param animations The animations by name, in the order of the file, unmodifiable.
+ * @param offsets The offsets by name of animation, only for the animations that have some, unmodifiable.
  */
-public record ActorSheet(ResourceKey key, double cellWidth, double cellHeight, Map<String, Animation> animations)
+public record ActorSheet(ResourceKey key,
+                         double cellWidth,
+                         double cellHeight,
+                         Map<String, Animation> animations,
+                         Map<String, ActorOffsets> offsets)
 {
     /** Member of the animations. */
     private static final String MEMBER_ANIMATIONS = "animations";
@@ -58,6 +66,12 @@ public record ActorSheet(ResourceKey key, double cellWidth, double cellHeight, M
     private static final String DURATION = "frameDuration";
     /** Member of the loop. */
     private static final String LOOP = "loop";
+    /** Member of the horizontal offset of the chunk. */
+    private static final String OFFSET_X = "offsetX";
+    /** Member of the vertical offset of the chunk. */
+    private static final String OFFSET_Y = "offsetY";
+    /** Member of the offset of each frame. */
+    private static final String OFFSETS = "offsets";
 
     /**
      * Keep the values.
@@ -66,10 +80,25 @@ public record ActorSheet(ResourceKey key, double cellWidth, double cellHeight, M
      * @param cellWidth The width of a cell, meters.
      * @param cellHeight The height of a cell, meters.
      * @param animations The animations by name, in the order of the file.
+     * @param offsets The offsets by name of animation.
      */
     public ActorSheet
     {
         animations = Collections.unmodifiableMap(new LinkedHashMap<>(animations));
+        offsets = Map.copyOf(offsets);
+    }
+
+    /**
+     * Keep the values of a sheet without offsets.
+     * 
+     * @param key The key of the sheet file.
+     * @param cellWidth The width of a cell, meters.
+     * @param cellHeight The height of a cell, meters.
+     * @param animations The animations by name, in the order of the file.
+     */
+    public ActorSheet(ResourceKey key, double cellWidth, double cellHeight, Map<String, Animation> animations)
+    {
+        this(key, cellWidth, cellHeight, animations, Map.of());
     }
 
     /**
@@ -101,16 +130,22 @@ public record ActorSheet(ResourceKey key, double cellWidth, double cellHeight, M
         final double width = Scale.toMeters(configuration.getInt("cellWidth"));
         final double height = Scale.toMeters(configuration.getInt("cellHeight"));
         final Map<String, Animation> animations = new LinkedHashMap<>();
+        final Map<String, ActorOffsets> offsets = new LinkedHashMap<>();
         final JsonObject object = root.asObject();
         if (object.has(MEMBER_ANIMATIONS))
         {
             final JsonObject list = object.get(MEMBER_ANIMATIONS).asObject();
             for (int i = 0; i < list.size(); i++)
             {
-                animations.put(list.getKey(i), readAnimation(list.getValue(i).asObject()));
+                final JsonObject animation = list.getValue(i).asObject();
+                animations.put(list.getKey(i), readAnimation(animation));
+                if (animation.has(OFFSET_X) || animation.has(OFFSET_Y) || animation.has(OFFSETS))
+                {
+                    offsets.put(list.getKey(i), readOffsets(animation));
+                }
             }
         }
-        return new ActorSheet(key, width, height, animations);
+        return new ActorSheet(key, width, height, animations, offsets);
     }
 
     /**
@@ -139,6 +174,29 @@ public record ActorSheet(ResourceKey key, double cellWidth, double cellHeight, M
             }
         }
         return new Animation(cells, durations, readLoop(animation));
+    }
+
+    /**
+     * Read the offsets of an animation.
+     * 
+     * @param animation The animation.
+     * @return The offsets, 0 where none is written.
+     */
+    private static ActorOffsets readOffsets(JsonObject animation)
+    {
+        final int chunkX = animation.has(OFFSET_X) ? animation.get(OFFSET_X).asInt() : 0;
+        final int chunkY = animation.has(OFFSET_Y) ? animation.get(OFFSET_Y).asInt() : 0;
+        final JsonArray frames = animation.has(OFFSETS) ? animation.get(OFFSETS).asArray() : null;
+        final int count = frames != null ? frames.size() : 0;
+        final int[] framesX = new int[count];
+        final int[] framesY = new int[count];
+        for (int i = 0; i < count; i++)
+        {
+            final JsonArray pair = frames.get(i).asArray();
+            framesX[i] = pair.get(0).asInt();
+            framesY[i] = pair.get(1).asInt();
+        }
+        return new ActorOffsets(chunkX, chunkY, framesX, framesY);
     }
 
     /**
@@ -173,5 +231,16 @@ public record ActorSheet(ResourceKey key, double cellWidth, double cellHeight, M
     public Animation getAnimation(String name)
     {
         return animations.get(name);
+    }
+
+    /**
+     * Get the offsets of an animation.
+     * 
+     * @param name The name of the animation.
+     * @return The offsets, {@link ActorOffsets#NONE} if it has none.
+     */
+    public ActorOffsets getOffsets(String name)
+    {
+        return offsets.getOrDefault(name, ActorOffsets.NONE);
     }
 }
