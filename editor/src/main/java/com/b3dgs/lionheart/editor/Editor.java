@@ -111,6 +111,8 @@ public final class Editor implements EditorExtension
         registry.setPixelsPerMeter(Scale.PIXELS_PER_METER);
         registry.setLogicalFrame(ViewMode.BASE.getMinWidth(), ViewMode.BASE.getHeight());
         registry.setPlaytest(new PlayScenePlaytest());
+        registry.getLevelHooks().addDrawing(new PlacementDrawing());
+        registry.getLevelHooks().setPlayFrom(new CursorPlay());
         registry.setMarkNames(MARK_NAMES);
         registry.setStartLevels(List.of(startLevel(), DuskStage.LEVEL));
         registry.addFormat(WorldFile.FORMAT, WorldFile.getSchema(), file -> WorldFile.read(file.root()));
