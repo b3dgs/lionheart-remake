@@ -57,7 +57,7 @@ final class BrushPictures
      */
     static void write(Resources resources,
                       ResourceKey tileset,
-                      BrushMeasure.Filled filled,
+                      FilledArea filled,
                       int margin,
                       int zoom,
                       Colors colors,

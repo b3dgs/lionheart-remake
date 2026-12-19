@@ -134,7 +134,7 @@ public final class DuskStage
         }
         final File data = new File(args[0]);
         final Resources resources = new Resources(new FileProvider(data));
-        final byte[] level = level(resources).bytes();
+        final byte[] level = makeLevel(resources).bytes();
         final byte[] theme = DuskTheme.generate(resources, BASE_THEME, PICTURES);
         try
         {
@@ -168,7 +168,7 @@ public final class DuskStage
      * @param resources The resources of the game.
      * @return The level made.
      */
-    public static Made level(Resources resources)
+    public static Made makeLevel(Resources resources)
     {
         final List<Level> learnt = new ArrayList<>();
         for (final ResourceKey key : LEARNT)

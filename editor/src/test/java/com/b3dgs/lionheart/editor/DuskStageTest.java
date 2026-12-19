@@ -51,7 +51,7 @@ final class DuskStageTest
     @Test
     void testLevel() throws IOException
     {
-        final DuskStage.Made made = DuskStage.level(RESOURCES);
+        final DuskStage.Made made = DuskStage.makeLevel(RESOURCES);
 
         assertEquals(REPORTED, made.reported());
         assertArrayEquals(Files.readAllBytes(new File(DATA, DuskStage.LEVEL.path()).toPath()), made.bytes());

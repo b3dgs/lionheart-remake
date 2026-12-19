@@ -30,7 +30,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Random;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
@@ -343,7 +342,7 @@ public final class BrushMeasure
                       .forEach(entry -> brush.learn(entry.getValue()));
                 learnt = stage;
             }
-            final Filled filled = fill(brush, byKey.get(area.level()), area, SEED + i);
+            final FilledArea filled = fill(brush, byKey.get(area.level()), area, SEED + i);
             left.add(filled);
             if (pictures != null && i < PICTURES)
             {
@@ -530,7 +529,7 @@ public final class BrushMeasure
      * @param seed The seed of the fill.
      * @return The area filled.
      */
-    static Filled fill(LevelBrush brush, Level level, Area area, long seed)
+    static FilledArea fill(LevelBrush brush, Level level, Area area, long seed)
     {
         final int index = groundIndex(level);
         final TileLayer layer = (TileLayer) level.layers().get(index);
@@ -579,7 +578,7 @@ public final class BrushMeasure
                 unfilled++;
             }
         }
-        return new Filled(area, width, layer.height(), before, after, reported, fill.getReported(), unfilled);
+        return new FilledArea(area, width, layer.height(), before, after, reported, fill.getReported(), unfilled);
     }
 
     /**
@@ -602,90 +601,6 @@ public final class BrushMeasure
         // Value.
     }
 
-    /**
-     * An area filled: the values of the whole layer before and after, {@code tile * 8 + orientation}, rows from the
-     * bottom.
-     * 
-     * @param area The area.
-     * @param width The width of the layer.
-     * @param height The height of the layer.
-     * @param before The values before.
-     * @param after The values after.
-     * @param reported The cells reported, where nothing fits.
-     * @param reportedCount The count of the cells reported.
-     * @param unfilled The cells reported whose class has no value at all.
-     */
-    public record Filled(Area area,
-                         int width,
-                         int height,
-                         int[] before,
-                         int[] after,
-                         boolean[] reported,
-                         int reportedCount,
-                         int unfilled)
-    {
-        @Override
-        public boolean equals(Object object)
-        {
-            return object instanceof Filled(Area otherArea,
-                                            int otherWidth,
-                                            int otherHeight,
-                                            int[] otherBefore,
-                                            int[] otherAfter,
-                                            boolean[] otherReported,
-                                            int otherCount,
-                                            int otherUnfilled)
-                   && area.equals(otherArea)
-                   && width == otherWidth
-                   && height == otherHeight
-                   && reportedCount == otherCount
-                   && unfilled == otherUnfilled
-                   && Arrays.equals(before, otherBefore)
-                   && Arrays.equals(after, otherAfter)
-                   && Arrays.equals(reported, otherReported);
-        }
-
-        @Override
-        public int hashCode()
-        {
-            return Objects.hash(area, width, height, reportedCount, unfilled)
-                   + 31 * (Arrays.hashCode(before) + 31 * (Arrays.hashCode(after) + 31 * Arrays.hashCode(reported)));
-        }
-
-        @Override
-        public String toString()
-        {
-            return "Filled[area=" + area
-                   + ", width=" + width
-                   + ", height=" + height
-                   + ", before=" + Arrays.toString(before)
-                   + ", after=" + Arrays.toString(after)
-                   + ", reported=" + Arrays.toString(reported)
-                   + ", reportedCount=" + reportedCount
-                   + ", unfilled=" + unfilled + "]";
-        }
-
-        /**
-         * Count the cells of the area whose value is the one before.
-         * 
-         * @return The count.
-         */
-        int same()
-        {
-            int same = 0;
-            for (int ty = area.ty(); ty < area.ty() + AREA_HEIGHT; ty++)
-            {
-                for (int tx = area.tx(); tx < area.tx() + AREA_WIDTH; tx++)
-                {
-                    if (before[ty * width + tx] == after[ty * width + tx])
-                    {
-                        same++;
-                    }
-                }
-            }
-            return same;
-        }
-    }
 
     /**
      * The outcome of the areas of a set of tiles.
@@ -740,7 +655,7 @@ public final class BrushMeasure
          * 
          * @param filled The area filled.
          */
-        void add(Filled filled)
+        void add(FilledArea filled)
         {
             painted += AREA_WIDTH * AREA_HEIGHT;
             reported += filled.reportedCount();
