@@ -31,15 +31,13 @@ public final class SegmentedRegistry implements ActorRegistry
 {
     /** Type 58: a head and twelve parts that take its moves (section "Boss 4"). */
     public static final int SEGMENTED_BOSS = 58;
-    /** Name of the class of the behaviour SegmentedBoss. */
-    private static final String SEGMENTED_BOSS_CLASS = "SegmentedBoss";
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(SEGMENTED_BOSS), ActorFactory.planned(SEGMENTED_BOSS_CLASS));
+        factories.put(Integer.valueOf(SEGMENTED_BOSS), ActorFactory.of(SegmentedBoss.class, SegmentedBoss::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

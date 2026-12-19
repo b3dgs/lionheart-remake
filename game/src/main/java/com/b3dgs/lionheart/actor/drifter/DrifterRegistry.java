@@ -36,21 +36,15 @@ public final class DrifterRegistry implements ActorRegistry
     public static final int FLOATING_STONE = 59;
     /** Type 61: waits, then rushes past its target (section "61 SecretGhost"). */
     public static final int CHARGER = 61;
-    /** Name of the class of the behaviour BurningPlatform. */
-    private static final String BURNING_PLATFORM_CLASS = "BurningPlatform";
-    /** Name of the class of the behaviour FloatingStone. */
-    private static final String FLOATING_STONE_CLASS = "FloatingStone";
-    /** Name of the class of the behaviour Charger. */
-    private static final String CHARGER_CLASS = "Charger";
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(BURNING_PLATFORM), ActorFactory.planned(BURNING_PLATFORM_CLASS));
-        factories.put(Integer.valueOf(FLOATING_STONE), ActorFactory.planned(FLOATING_STONE_CLASS));
-        factories.put(Integer.valueOf(CHARGER), ActorFactory.planned(CHARGER_CLASS));
+        factories.put(Integer.valueOf(BURNING_PLATFORM), ActorFactory.of(BurningPlatform.class, BurningPlatform::new));
+        factories.put(Integer.valueOf(FLOATING_STONE), ActorFactory.of(FloatingStone.class, FloatingStone::new));
+        factories.put(Integer.valueOf(CHARGER), ActorFactory.of(Charger.class, Charger::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
