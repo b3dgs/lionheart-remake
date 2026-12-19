@@ -43,33 +43,19 @@ public final class PhasedRegistry implements ActorRegistry
     public static final int THROWN_PLATFORM = 87;
     /** Type 88: a ball of the boss (section "Boss 7: the demon"). */
     public static final int SCATTER_BALL = 88;
-    /** Name of the class of the behaviour PhasedBoss. */
-    private static final String PHASED_BOSS_CLASS = "PhasedBoss";
-    /** Name of the class of the behaviour BossFlyer. */
-    private static final String BOSS_FLYER_CLASS = "BossFlyer";
-    /** Name of the class of the behaviour WallLander. */
-    private static final String WALL_LANDER_CLASS = "WallLander";
-    /** Name of the class of the behaviour LanderShot. */
-    private static final String LANDER_SHOT_CLASS = "LanderShot";
-    /** Name of the class of the behaviour Post. */
-    private static final String POST_CLASS = "Post";
-    /** Name of the class of the behaviour ThrownPlatform. */
-    private static final String THROWN_PLATFORM_CLASS = "ThrownPlatform";
-    /** Name of the class of the behaviour ScatterBall. */
-    private static final String SCATTER_BALL_CLASS = "ScatterBall";
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(PHASED_BOSS), ActorFactory.planned(PHASED_BOSS_CLASS));
-        factories.put(Integer.valueOf(BOSS_FLYER), ActorFactory.planned(BOSS_FLYER_CLASS));
-        factories.put(Integer.valueOf(WALL_LANDER), ActorFactory.planned(WALL_LANDER_CLASS));
-        factories.put(Integer.valueOf(LANDER_SHOT), ActorFactory.planned(LANDER_SHOT_CLASS));
-        factories.put(Integer.valueOf(POST), ActorFactory.planned(POST_CLASS));
-        factories.put(Integer.valueOf(THROWN_PLATFORM), ActorFactory.planned(THROWN_PLATFORM_CLASS));
-        factories.put(Integer.valueOf(SCATTER_BALL), ActorFactory.planned(SCATTER_BALL_CLASS));
+        factories.put(Integer.valueOf(PHASED_BOSS), ActorFactory.of(PhasedBoss.class, PhasedBoss::new));
+        factories.put(Integer.valueOf(BOSS_FLYER), ActorFactory.of(BossFlyer.class, BossFlyer::new));
+        factories.put(Integer.valueOf(WALL_LANDER), ActorFactory.of(WallLander.class, WallLander::new));
+        factories.put(Integer.valueOf(LANDER_SHOT), ActorFactory.of(LanderShot.class, LanderShot::new));
+        factories.put(Integer.valueOf(POST), ActorFactory.of(Post.class, Post::new));
+        factories.put(Integer.valueOf(THROWN_PLATFORM), ActorFactory.of(ThrownPlatform.class, ThrownPlatform::new));
+        factories.put(Integer.valueOf(SCATTER_BALL), ActorFactory.of(ScatterBall.class, ScatterBall::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

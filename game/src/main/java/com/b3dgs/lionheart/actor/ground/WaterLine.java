@@ -77,6 +77,8 @@ public final class WaterLine
     private int counter;
     /** Line of the wave, pixels from the top of the map ({@code realWaterLine}). */
     private int real;
+    /** {@code true} when the water is lava ({@code lava}, the stage of the last boss): it hurts, nobody drowns. */
+    private boolean lava;
 
     /**
      * Get the line of a play.
@@ -207,6 +209,27 @@ public final class WaterLine
     public void setClimb(int climb)
     {
         this.climb = climb;
+    }
+
+    /**
+     * Tell that the water is lava (hero.md, "4. Water and lava"): a hero whose feet are 20 pixels under its line is
+     * hurt and thrown up, and does not drown; given by the last boss at each start of its stage.
+     *
+     * @param lava {@code true} for lava.
+     */
+    public void setLava(boolean lava)
+    {
+        this.lava = lava;
+    }
+
+    /**
+     * Tell if the water is lava.
+     *
+     * @return {@code true} for lava.
+     */
+    public boolean isLava()
+    {
+        return lava;
     }
 
     /**

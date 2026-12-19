@@ -223,7 +223,8 @@ public final class StagePlay implements AutoCloseable
     /**
      * Move the water of the stage by one step, before the heroes and the actors, and give its line to the heroes, who
      * drown under it (copper.md, "Water: 28966-29602"; hero.md, "4. Water and lava": {@code realWaterLine}). A stage
-     * without the water of a theme keeps the line given at the load.
+     * without the water of a theme keeps the line given at the load. Nobody drowns in the lava: it hurts
+     * ({@link WaterLine#isLava()}, the fight).
      */
     private void stepWater()
     {
@@ -231,7 +232,7 @@ public final class StagePlay implements AutoCloseable
         water.step();
         if (water.isMoving())
         {
-            heroes.setWaterLine(water.getLine());
+            heroes.setWaterLine(water.isLava() ? Double.NEGATIVE_INFINITY : water.getLine());
         }
     }
 
@@ -602,8 +603,9 @@ public final class StagePlay implements AutoCloseable
 
     /**
      * Restart a player at the farthest checkpoint, after his death: the stage is not loaded again, the actors alive are
-     * created again, the killed ones stay dead, but on the ride before its boss part and in a stage whose water rises
-     * all come back (game-loop.md, "Start and restart", point 8: world 7), the water starts again at its rest line,
+     * created again, the killed ones stay dead, but on the ride before its boss part, in a stage whose water rises and
+     * in a stage whose whole fight starts again ({@link BossSwitch#isWholeFight()}) all come back (game-loop.md, "Start
+     * and restart", point 8: world 7; bosses.md, "The hero dies"), the water starts again at its rest line,
      * and the scrolling is forced again. The music goes on. In the map of a boss part
      * the restart is at the start of its level (requirement B3: the original goes on to the far end of the airship).
      * 
@@ -622,7 +624,7 @@ public final class StagePlay implements AutoCloseable
         fights.restart(player);
         heroes.get(id).setSpeed(0.0, 0.0);
         StageActors.start(actors);
-        final boolean every = WaterLine.get(actors).isRising() || ride && !boss.isSwitched();
+        final boolean every = WaterLine.get(actors).isRising() || ride && !boss.isSwitched() || boss.isWholeFight();
         actors.getSpawn().restart(every);
         boss.restart();
         startRide(cameras.get(player));

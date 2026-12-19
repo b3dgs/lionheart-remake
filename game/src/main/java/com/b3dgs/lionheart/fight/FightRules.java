@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
@@ -73,6 +74,10 @@ final class FightRules implements HeroFight
     static final double THROW_UP_ONLY = Scale.toSpeed(3.0);
     /** Rise of the feet when hurt by an enemy with {@code DAMAGING_ONLY}, m ({@code heroY} - 2). */
     static final double THROW_LIFT_ONLY = Scale.toMeters(2.0);
+    /** Depth of the feet under the line of the lava from which it hurts, pixels (hero.md, "4. Water and lava"). */
+    static final int LAVA_DEPTH_PIXELS = 20;
+    /** Depth of the feet under the line of the lava from which it hurts, m. */
+    static final double LAVA_DEPTH = Scale.toMeters(LAVA_DEPTH_PIXELS);
     /** The play. */
     private final Simulation simulation;
     /** The tables of the strokes. */
@@ -223,6 +228,34 @@ final class FightRules implements HeroFight
         {
             hurt(hero, transformable, id, World.NO_OBJECT);
         }
+        else if (isInLava(hero, transformable))
+        {
+            hero.stopClimb();
+            hero.throwBack(transformable, hero.getSpeedX(), THROW_UP_ONLY, THROW_LIFT_ONLY);
+            hurt(hero, transformable, id, World.NO_OBJECT);
+        }
+    }
+
+    /**
+     * Tell whether a hero is in the lava (hero.md, "4. Water and lava"; hero-fight.md, "Sources of damage": lava of
+     * 7_2): not hurt, his feet {@value #LAVA_DEPTH_PIXELS} pixels or more under the line of the lava ({@code heroY - 20
+     * >= realWaterLine}). He is then thrown up at 3 pixels per step, his feet 2 pixels higher, in the air, and loses a
+     * heart.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @return {@code true} if the lava hurts him.
+     */
+    private boolean isInLava(Hero hero, Transformable transformable)
+    {
+        if (actors == null || hero.getPushed() != 0 || hero.isDying())
+        {
+            return false;
+        }
+        final WaterLine water = WaterLine.get(actors);
+        final double line = water.getLine();
+        final double feet = transformable.getY() - transformable.getHeight() / 2.0;
+        return water.isLava() && !Double.isNaN(line) && feet <= line - LAVA_DEPTH;
     }
 
     /**

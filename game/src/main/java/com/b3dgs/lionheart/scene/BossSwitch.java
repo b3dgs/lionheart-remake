@@ -87,6 +87,11 @@ import com.b3dgs.lionheart.view.StageCamera;
  * of the level of the boss part, at the height of the feet of the hero at the switch (requirement B3).
  *
  * <p>
+ * A stage whose own set has a boss with {@value #WHOLE_FIGHT} is the fight of that boss (7_2): it switches at its
+ * first step, without a cage nor a music of its own, and the whole fight starts again after each death, every record
+ * back ({@link #isWholeFight()}).
+ *
+ * <p>
  * A secret stage (a link {@link com.b3dgs.lionheart.stage.LinkKind#RETURN}, {@link BossLinks#getReturn}) ends when the
  * amulet is picked up: its jingle, no object hurts any more, and once a hero stands the pose of {@value #AMULET_POSE}
  * steps, then the stage ends as after a boss (objects-common.md, "Type 60: amulet"; game-loop.md, "End of a stage").
@@ -109,6 +114,11 @@ final class BossSwitch
     static final String FORCE = "force";
     /** Name of the value of the type file of a boss part with its own map: the columns added to the screen. */
     static final String SCREEN = "screen";
+    /**
+     * Name of the value of the type file of a boss of the set of a stage whose whole fight starts again at each start
+     * and after each death (bosses.md, "The hero dies": boss 7).
+     */
+    static final String WHOLE_FIGHT = "wholeFight";
     /** Columns of a tile, for the screen of a switch: {@code screenX mod 16}. */
     private static final int TILE = 16;
     /** No hero line of the boss part: the one of the stage. */
@@ -218,6 +228,24 @@ final class BossSwitch
     }
 
     /**
+     * Tell if a set has a boss whose whole fight starts again after a death: a kind with {@value #WHOLE_FIGHT}.
+     * 
+     * @param set The set of the stage.
+     * @return {@code true} if it has one.
+     */
+    private static boolean hasWholeFight(ActorSet set)
+    {
+        for (final ActorKind kind : set.getEnemies().values())
+        {
+            if (kind.getBoolean(WHOLE_FIGHT, false))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Find the line of the hero of a boss part switched in place: the {@value #HERO_LINE} of a kind of its set.
      * 
      * @param set The set of the stage.
@@ -263,6 +291,8 @@ final class BossSwitch
     private final boolean volcano;
     /** {@code true} for a secret stage, ended by the amulet. */
     private final boolean secret;
+    /** {@code true} if the stage is the fight of a boss of its own set, which starts again whole after a death. */
+    private final boolean wholeFight;
     /** The world of the boss part, for the jingle of its defeat. */
     private int world;
     /** {@code true} once the switch is done. */
@@ -345,7 +375,8 @@ final class BossSwitch
         world = stage.getFile().rules().world();
         volcano = bossPart == null && hasVolcanoPoint(resources, stage);
         secret = story != null && BossLinks.getReturn(story, start.stage()) != null;
-        if (bossPart != null || volcano || secret)
+        wholeFight = bossPart == null && !volcano && hasWholeFight(actors.getSet());
+        if (isActive())
         {
             simulation.getWorld().addSystem(stepSeconds -> update(), SLOT);
             simulation.getWorld().addSystem(stepSeconds -> protect(), PROTECTION_SLOT);
@@ -354,6 +385,17 @@ final class BossSwitch
         {
             simulation.getEvents().addListener(this::listen);
         }
+    }
+
+    /**
+     * Tell if the stage has rules of a boss part: a boss part, a switch in place, a secret stage or the whole fight of
+     * a boss.
+     * 
+     * @return {@code true} if its rules run at each step.
+     */
+    private boolean isActive()
+    {
+        return bossPart != null || volcano || secret || wholeFight;
     }
 
     /**
@@ -397,6 +439,17 @@ final class BossSwitch
     boolean isSwitched()
     {
         return switched;
+    }
+
+    /**
+     * Tell if the stage is the fight of a boss of its own set, which starts again whole after a death: every record
+     * comes back at a restart (bosses.md, "The hero dies": boss 7).
+     * 
+     * @return {@code true} for such a stage.
+     */
+    boolean isWholeFight()
+    {
+        return wholeFight;
     }
 
     /**
@@ -568,6 +621,10 @@ final class BossSwitch
         else if (volcano && (isPointReached(Checkpoint.VOLCANO) || actors.exists(BossPart.get(actors).getBoss())))
         {
             startVolcano();
+        }
+        else if (wholeFight)
+        {
+            startWholeFight();
         }
     }
 
@@ -840,6 +897,22 @@ final class BossSwitch
         zone.heroCenterEnd = StageCamera.HERO_CENTER;
         music = Tracks.boss4();
         victory.song = music;
+        zone.heroLine = findHeroLine(actors.getSet());
+        switched = true;
+    }
+
+    /**
+     * Start the fight of a stage that is the fight of its boss, at its first step (bosses.md, "Boss 7: before the
+     * demon": a stage of its own, no cage): the music of the stage goes on, the earthquakes, the victory and the pose
+     * of the end are those of a boss part.
+     */
+    void startWholeFight()
+    {
+        BossPart.get(actors).start(actors.getSet(), mapHeight);
+        zone.cageLeft = 0;
+        zone.cageRight = mapWidth;
+        zone.heroCenter = StageCamera.HERO_CENTER;
+        zone.heroCenterEnd = StageCamera.HERO_CENTER;
         zone.heroLine = findHeroLine(actors.getSet());
         switched = true;
     }
