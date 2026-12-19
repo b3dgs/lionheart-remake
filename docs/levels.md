@@ -124,6 +124,24 @@ ran a beam over the same 12 options scored by the pickups taken and the distance
 then the crystals) until the hero had taken them, then called `PlaytestSearch.search(start, budget, false)` from a class of the
 same package (not committed), which extends the start with the beam, without the repair that would rewrite the detour.
 
+Options of the search (batch P1), as system properties before the class name (`java -Dplaytest.beam=12 ... PlaytestSearch`):
+`playtest.waypoints` (tiles `x,y;x,y`, Y up, passed in order before the exit, instead of the checkpoints, which may lie on
+other branches), `playtest.reach` (`2,4`: the distances from the middle of the hero that pass a waypoint), `playtest.extend`
+(`true`: extend the playtest given as the last argument with the beam, without the repair), `playtest.options` (12, or 18 with
+the strokes left, up, down, jump and jump left or right), `playtest.beam` (6), `playtest.lookahead` (48 steps played after each
+segment, a loss in them counting as a loss) and `playtest.aheadHolds` (`true`: hold the keys of the segment in them),
+`playtest.heart` (cost of a heart lost, 300, a tile costing 10), `playtest.kill` (score of an explosion heard, 0: more makes the
+beam farm a generator), `playtest.seg` (12). A restart costs 1,000,000: a playtest never has one. A stage that hosts a boss part
+(1-3) ends at the switch to it; a boss part (1-e, played from the boss point of its host) is scored by the hits on the boss, its
+phases and the distance to its head in its windows, with a beam of `playtest.bossBeam` (24) in them, until its victory. The
+written playtest expects every event probe its route meets (`scene.PlaytestSearch.Route`, the same probes as below).
+Search from the last good state: cut a playtest at a segment (`steps` a multiple of 12), add held keys by hand where the beam
+will not take a loss it needs (2-2: strike through the two small spiders at x 82), then extend it.
+
+Runs of P1 (normal, 320 x 240): `stage-1-e.json`, seed 1, budget 7000, defaults (3596 steps, six hits, one heart lost).
+`stage-2-1.json`, seed 2, `beam=12 options=18 heart=1000 kill=200`, budget 1920, then extended with `aheadHolds=true lookahead=24
+heart=300 waypoints=85,6` (2294 steps, never hurt).
+
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
 

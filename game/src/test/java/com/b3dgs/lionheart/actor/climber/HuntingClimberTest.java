@@ -28,6 +28,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.ecs.World;
+import com.b3dgs.lionengine.traits.CollisionRole;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorFixture;
@@ -381,6 +382,31 @@ final class HuntingClimberTest
         assertEquals(HuntingClimber.DEAD, spider.getMode());
         assertTrue(actor.getAnimation().is("dead"));
         assertEquals(0, spider.getHeight() >> 4, 1);
+    }
+
+    /**
+     * Test that the body stops the hero while it lives ("Type 28: big spider", State: BLOCKING; collisions.md,
+     * "Contacts with the objects", second pass): a solid box, none once dead.
+     */
+    @Test
+    void testSolid()
+    {
+        final ActorFixture play = play(100, 5, 10, 200);
+        final long id = spider(play);
+        final HuntingClimber spider = play.behaviour(id, HuntingClimber.class);
+        assertTrue(spider.isSolid());
+        play.step(2);
+        assertEquals(CollisionRole.SOLID, play.getSimulation().getCollidables().get(id).getRole());
+        int steps = 0;
+        while (spider.getMode() != HuntingClimber.POISON && steps < 100)
+        {
+            play.step(1);
+            steps++;
+        }
+        assertTrue(play.getActors().get(spider.getHeadId()).strike(5, Actor.RIGHT));
+        play.step(2);
+        assertEquals(HuntingClimber.DYING, spider.getMode());
+        assertNotEquals(CollisionRole.SOLID, play.getSimulation().getCollidables().get(id).getRole());
     }
 
     /**
