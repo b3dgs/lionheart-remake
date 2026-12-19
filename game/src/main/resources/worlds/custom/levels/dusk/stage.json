@@ -1,0 +1,15 @@
+{
+  "format": "lionheart.stage",
+  "version": 1,
+  "theme": "worlds/custom/theme/dusk.json",
+  "level": "worlds/custom/levels/dusk/level.json",
+  "difficulties": [
+    {
+      "levels": "normal"
+    }
+  ],
+  "rules": {
+    "music": "1-x",
+    "song": 0
+  }
+}

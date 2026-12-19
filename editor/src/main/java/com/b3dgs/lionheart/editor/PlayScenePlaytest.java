@@ -18,30 +18,36 @@ package com.b3dgs.lionheart.editor;
 
 import java.util.List;
 
+import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.editor.PlaytestContext;
 import com.b3dgs.lionengine.editor.PlaytestGame;
 import com.b3dgs.lionengine.editor.PlaytestProbe;
 import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.scene.PlayScene;
 import com.b3dgs.lionheart.scene.PlayServices;
 import com.b3dgs.lionheart.scene.PlaySetup;
+import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * The playtest hook of the game: a script of {@code playtests/} plays the stage it names, the test level of the hero
- * ({@link PlaySetup#TEST}), in the play scene of the launchers, one step of the game at {@link Scale#RATE} per step of
- * the script, without sound, touch controls or debug view.
+ * The playtest hook of the game: a script of {@code playtests/} plays the stage file it names (the test level of the
+ * hero {@link PlaySetup#TEST}, a stage of a world or a stage made in the editor) alone, in the play scene of the
+ * launchers, one step of the game at {@link Scale#RATE} per step of the script, without sound, touch controls or debug
+ * view. The run ends when the stage ends by an exit (batch G14), or when the play wants to quit.
  */
 final class PlayScenePlaytest implements PlaytestGame
 {
-    /** The level a script names: the stage file of the test level. */
+    /** The stage file of the test level. */
     static final String LEVEL = PlaySetup.TEST.stage().path();
+    /** Start of the refusal of a level that is not a stage file of the game. */
+    static final String NOT_A_STAGE = "The game plays only a stage file: ";
     /** Probe of the steps run. */
     static final String STEPS = "steps";
     /** Probe of the simulated time. */
@@ -101,9 +107,13 @@ final class PlayScenePlaytest implements PlaytestGame
     @Override
     public PlaytestRun start(PlaytestContext context)
     {
-        if (!LEVEL.equals(context.level().path()))
+        try
         {
-            throw new IllegalArgumentException("The game plays only the level " + LEVEL + ": " + context.level());
+            StageFile.load(context.resources(), context.level());
+        }
+        catch (final ResourceException | DefinitionException exception)
+        {
+            throw new IllegalArgumentException(NOT_A_STAGE + context.level(), exception);
         }
         final ViewSize size = new ViewSize(context.platform().getLogicalWidth(),
                                            context.platform().getLogicalHeight());
@@ -116,7 +126,8 @@ final class PlayScenePlaytest implements PlaytestGame
                                                        null,
                                                        false);
         final List<Player> players = Actions.createPlayers(Game.PLAYERS);
-        final PlayScene scene = new PlayScene(frame, size, players, services, PlaySetup.TEST);
+        final PlaySetup setup = new PlaySetup(context.level(), null, null);
+        final PlayScene scene = new PlayScene(frame, size, players, services, setup);
         scene.enter();
         return new PlaySceneRun(scene, frame, context.backend());
     }

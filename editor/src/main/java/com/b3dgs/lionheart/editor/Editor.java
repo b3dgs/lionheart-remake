@@ -16,13 +16,18 @@
  */
 package com.b3dgs.lionheart.editor;
 
+import java.util.List;
+
 import com.b3dgs.lionengine.editor.EditorExtension;
 import com.b3dgs.lionengine.editor.EditorRegistry;
 import com.b3dgs.lionengine.editor.EngineExtension;
 import com.b3dgs.lionengine.editor.swing.SwingLauncher;
 import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.actor.ActorTypeFile;
 import com.b3dgs.lionheart.actor.PlacementFile;
+import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.fight.StrokesFile;
 import com.b3dgs.lionheart.gallery.Contents;
@@ -31,6 +36,7 @@ import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.OptionsFile;
 import com.b3dgs.lionheart.save.ProgressFile;
 import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.scene.PlaySetup;
 import com.b3dgs.lionheart.sound.MusicTable;
 import com.b3dgs.lionheart.sound.SoundBank;
 import com.b3dgs.lionheart.stage.DifficultyFile;
@@ -45,12 +51,35 @@ import com.b3dgs.lionheart.view.ViewMode;
  * The editor launcher of the game: the desktop editor of the engine, its window or its command line, with the
  * extension of the engine and this one, which gives the actions of the game, its scale and base view, its formats
  * (docs/architecture.md, "Data files": world, stage, theme, actor type, difficulty, story, options, save, gallery list)
- * and its playtest hook ({@link PlayScenePlaytest}). Register here what the game adds: its trait factories and
- * formats. The data of the game is at the root of the class path ({@link Game#RESOURCES} is empty), so the data folder
- * given to a command, {@code game/src/main/resources}, is the root of the keys and no root is added.
+ * and its playtest hook ({@link PlayScenePlaytest}, any stage file), the names of the marks of its cells and the levels
+ * where a play starts, for the stage map (the start of the story, and the stage made with the brush, played alone); a
+ * stage file is checked with the levels it plays ({@link StageChecks}). Register here what the game adds: its trait
+ * factories and formats. The brush of the editor is measured by {@link BrushMeasure}; {@link DuskStage} made a short
+ * stage with it. The data of the game is at the root of the class path ({@link Game#RESOURCES} is empty), so the data
+ * folder given to a command, {@code game/src/main/resources}, is
+ * the root of the keys and no root is added.
  */
 public final class Editor implements EditorExtension
 {
+    /**
+     * The names of the marks of the cells, by bit from the lowest: the bits of {@link Marks}, which the converter
+     * writes over the tiles where the original differs from the usual collision (requirements, "Collision from the
+     * tile").
+     */
+    static final List<String> MARK_NAMES = List.of("rope", "climbing", "damaging", "deadly", "destructible");
+
+    /**
+     * Get the level where the story starts: the level of the stage of the start of the story of the game.
+     * 
+     * @return The key of the level file.
+     */
+    static ResourceKey startLevel()
+    {
+        final Resources resources = Game.createResources();
+        final StoryFile story = StoryFile.load(resources, PlaySetup.ORIGINAL_STORY.story());
+        return StageFile.load(resources, story.getStage(story.start()).stage()).level();
+    }
+
     /**
      * Open the editor window on the data folders given, or on none, when a display is there; otherwise run a command
      * of the editor with the extension of the game, then exit with its code.
@@ -82,8 +111,10 @@ public final class Editor implements EditorExtension
         registry.setPixelsPerMeter(Scale.PIXELS_PER_METER);
         registry.setLogicalFrame(ViewMode.BASE.getMinWidth(), ViewMode.BASE.getHeight());
         registry.setPlaytest(new PlayScenePlaytest());
+        registry.setMarkNames(MARK_NAMES);
+        registry.setStartLevels(List.of(startLevel(), DuskStage.LEVEL));
         registry.addFormat(WorldFile.FORMAT, WorldFile.getSchema(), file -> WorldFile.read(file.root()));
-        registry.addFormat(StageFile.FORMAT, StageFile.getSchema(), file -> StageFile.read(file.root()));
+        registry.addFormat(StageFile.FORMAT, StageFile.getSchema(), StageChecks::check);
         registry.addFormat(ThemeFile.FORMAT, ThemeFile.getSchema(), file -> ThemeFile.read(file.root()));
         registry.addFormat(ActorTypeFile.FORMAT, ActorTypeFile.getSchema(), file -> ActorTypeFile.read(file.root()));
         registry.addFormat(PlacementFile.FORMAT, PlacementFile.getSchema(), file -> PlacementFile.read(file.root()));

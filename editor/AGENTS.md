@@ -1,7 +1,9 @@
 # Editor
 The engine editor with the extensions of this game: a development tool, never shipped.
 No launcher, Android or jpackage input depends on it. Keep only registration here:
-the resource root, actions, trait factories, formats and the playtest hook of the game.
+the resource root, actions, trait factories, formats, marks, start levels, the checks of a stage and the playtest hook
+of the game, plus the headless tools of the brush (`BrushMeasure`, `DuskStage`, `DuskTheme`, `StageChecks`), never
+called by the game ([docs/editor.md](../docs/editor.md)).
 The launcher is `SwingLauncher` of `lionengine-editor-swing`, as the agent pack's task
 "Give a game its editor launcher" shows. Build `editor/target/lionheart-remake-editor.jar` with
 `mvn -q -DskipTests package`, then run `java -jar editor/target/lionheart-remake-editor.jar` from the root:

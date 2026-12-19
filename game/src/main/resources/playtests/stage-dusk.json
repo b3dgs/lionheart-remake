@@ -1,0 +1,39 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "worlds/custom/levels/dusk/stage.json",
+  "steps": 700,
+  "input": [
+    {
+      "step": 0,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 275,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 295,
+      "action": "jump",
+      "down": false
+    }
+  ],
+  "expect": [
+    {
+      "probe": "ended",
+      "equals": true,
+      "by": 700
+    },
+    {
+      "probe": "restarts",
+      "equals": 0,
+      "always": true
+    }
+  ],
+  "frames": [
+    0,
+    300
+  ]
+}
