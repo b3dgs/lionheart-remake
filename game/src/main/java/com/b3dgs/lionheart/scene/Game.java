@@ -40,6 +40,7 @@ import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.Filters;
+import com.b3dgs.lionheart.view.OriginalScreen;
 import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -82,13 +83,15 @@ public final class Game
     }
 
     /**
-     * Get the logical frame of the original display, whatever the screen.
+     * Get the logical frame of the original display, whatever the screen: the base view of 320 x 240, the screen of
+     * the loading pictures, in which the play draws its picture of 280 x 208 ({@link OriginalScreen}); start the game
+     * with a {@link Launch} whose {@link Launch#original()} is {@code true}.
      * 
-     * @return The size of the frame of {@link ViewMode#ORIGINAL}.
+     * @return The size of {@link OriginalScreen#FRAME}.
      */
     public static ViewSize frameOriginal()
     {
-        return ViewMode.ORIGINAL.size(ViewMode.ORIGINAL.getMaxWidth(), 1);
+        return OriginalScreen.FRAME;
     }
 
     /**
@@ -167,6 +170,32 @@ public final class Game
                              boolean development)
     {
         start(platform, renderer, new Launch(devices, audio, storage, development, null, System::nanoTime));
+    }
+
+    /**
+     * Start the game on the clock of the system, in the original display or in the view of the frame.
+     * 
+     * @param platform The platform owning the window, of the size of {@link #frameOriginal()} for the original display.
+     * @param renderer The renderer to attach and to present frames with.
+     * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
+     * @param audio Creates the audio backend of the launcher over the inbox of the loop, returns {@code null} for none
+     *            (no line, no sound).
+     * @param storage The writable storage of the options and the saves of the player.
+     * @param development {@code true} for a development build: the game starts on the gallery.
+     * @param original {@code true} for the original display: the play draws its picture of 280 x 208 at the place of
+     *            the Amiga in the frame ({@link OriginalScreen}).
+     */
+    public static void start(Platform platform,
+                             RenderBackend renderer,
+                             Function<Inbox, List<InputDevice>> devices,
+                             Function<Inbox, AudioBackend> audio,
+                             ResourceProvider storage,
+                             boolean development,
+                             boolean original)
+    {
+        start(platform,
+              renderer,
+              new Launch(devices, audio, storage, development, null, System::nanoTime, original));
     }
 
     /**
