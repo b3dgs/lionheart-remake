@@ -142,6 +142,12 @@ Runs of P1 (normal, 320 x 240): `stage-1-e.json`, seed 1, budget 7000, defaults 
 `stage-2-1.json`, seed 2, `beam=12 options=18 heart=1000 kill=200`, budget 1920, then extended with `aheadHolds=true lookahead=24
 heart=300 waypoints=85,6` (2294 steps, never hurt).
 
+`RouteSearch` (same package, batch P2) extends a playtest toward hand-placed goals `x,feet,radius,mode` (mode 0 pass, 1 stand,
+2 carried), over holds of N steps, with a beam, a look ahead with the keys released, a number of hurts allowed and an enemy type
+to beat: `... scene.RouteSearch <stage.json> <playtest or -> <out.json> <hold steps> <most holds> <beam> <look> <goals> [hurts]
+[foe-type.json]`. It found `stage-3-1.json` (5221 steps, no restart) segment by segment: ride the moving blocks and jump while
+they turn, since they cannot be walked on while turning. Where the searches of 1-2, 1-3, 2-2, 3-2 and 3-3 stopped: batch G15c.
+
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
 

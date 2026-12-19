@@ -13,6 +13,7 @@ The types of a batch are those of its rows in that table, which wins over the ra
 | G17 | 3_1, 3_2, 3_3 | `objects-swamp-tower.md`: types 29 to 44 | Opus, high | G13 |
 | G18 | 4_1, its boss, 8_1 | `objects-swamp-tower.md`: types 48 to 57; `objects-castle-flight.md`: types 59, 61; `bosses.md`: "Boss 4" and its death; secret point in `game-loop.md`, "Order of the stages" | Opus, high | G17 |
 | G19 | 5_1, 5_e, 6_1, 6_e | `hero.md`: "Ride, world 5", "Flight, world 6"; `collisions.md`: "Fire balls of the flight"; `objects-castle-flight.md`: types 65 to 76, 82 to 101; `bosses.md`: "Metal dragon and airship" | Opus, high | G15 |
+| G15c | playtests left: 1_2, 1_3, 2_2, 3_2, 3_3 | none to read first; the notes below | Opus, high | G17 merged |
 | G20 | 7_1, 7_2 | `objects-castle-flight.md`: types 62 to 64; `bosses.md`: "Boss 7" and its death, "The statue in colours 3, 4, 5" | Opus, high | G18 |
 
 In parallel: G15, G16 and G17 first, then G18 and G19, then G20. Requirements to apply: G15: P10 to P12. G18: P9 (arc). G19: V5, B3, B4, B17. G20: P11, B17, rising water.
@@ -22,3 +23,32 @@ Boss parts (G15, G18, G19, G20): the switch keeps the whole display of the stage
 Tests: numbers of each type. Phases of each boss with their lengths, at 50 steps. A boss beaten by a playtest.
 
 **The owner plays** in three times: G15 to G17, G18 and G19, G20. The lead opens one pull request each time.
+
+## G15c: the playtests left of worlds 1 to 3
+
+G15 to G17 and the follow-ups P1 and P2 left five stages without a playtest that reaches the exit: 1_2, 1_3, 2_2, 3_2 and 3_3.
+Each one gets `playtests/stage-<stage>.json`, a test that runs it in `World1PlaytestTest`, `World2PlaytestTest` or
+`World3PlaytestTest` with the expectations of the route (effects, poses, carried), and its first touch order of the checkpoints
+in the order file of L13 (docs/levels.md, "Order of the checkpoints").
+
+Tools: `scene.PlaytestSearch` (waypoints, beam, heart cost) and `scene.RouteSearch` (goals `x,feet,radius,mode`, holds, hurts),
+both in docs/levels.md, "Finding a playtest". Search segment by segment from a saved prefix, never from the start for each try;
+run only the test class needed, the whole verify once at the end.
+
+**The owner's recordings.** The owner records a run of each stage in the original (WinUAE, one file per stage, 25 frames per
+second, half size, H.264) and attaches them to the session; with the WinUAE input recording when possible. Turn each one into
+frames (`ffmpeg -i <file> -vf "fps=5,tile=5x4" sheet-%02d.png` in the scratchpad), read them with the Read tool, and seed the
+goals or waypoints of the search with its route and the timing of its jumps. Without a recording, use the notes below.
+
+| Stage | Where the search stopped | Owner tips and what to check |
+|---|---|---|
+| 1_2 | x 424, y 46, step 6700, on the lower route below the exit (434, 84) | Climb the column of small ledges at x 320 to 324 (rows 30 to 64) to the branch y 73 (338, 364, 395, 416). The turning stones (`FreezablePlatform`) must be struck downward in a jump to stop them before standing on them; it works in the remake |
+| 1_3 | Not tried (long stage) | Owner: wait close to the spike area (records 129 to 137, x 235 to 243, row 23) and a beetle comes within seconds and carries the hero. Candidate: record 132, path-platform-3 at (239, 28), parameters 0, 0, 0, 200 (speed 0, no waypoint in the placement): check that its path is read; if the converter drops it, that is a converter bug for the lead. The water from x 92 to 115 at the bottom has no ground and drowns: not the route. The vine wall under the canopy is cut with standing and jump strokes |
+| 2_2 | x 88 to 91, y 50 to 52, step 2500, after checkpoints 1, 3, 33, 34, 39, 45 | The shaft of small spiders, a zig-zag of ledges at x 95 to 104, rows 42 to 61, up to checkpoint 10 (106, 61). The beam will not pay the one heart of striking through the two spiders at x 82: seed it by hand. Prefix of P1: 2112 steps |
+| 3_2 | x 360.19, feet 11, step 3700, after checkpoint 115 | A gap from x 360 to 367 on row 10 that no jump crosses; the rotating chain arms (records 138 to 140) start at x 378. Owner clip: stand still on the plank of an arm while it swings, cross plank to plank, jump at the top of the arc onto the next rock. Check how the arms are reached; a gap the original crosses is a game bug for the lead |
+| 3_3 | x 188.9, feet 19, step 3323, on the descending pillars toward (200, 15), after checkpoint 36 | The pit at x 16 to 22 and the duel cost hit points: keep a heart for the rest |
+
+Files you may edit: `game/src/main/resources/playtests/` (new playtests, `provenance.json`), the World playtest tests,
+`PlaytestSearch`, `RouteSearch` and their tests, the order files of L13, docs/levels.md ("Finding a playtest").
+A game bug found on the way (a platform that does not carry, a missing path): stop that stage and report it to the lead with the
+type, the file that owns it and the change wanted.
