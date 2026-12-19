@@ -86,6 +86,19 @@ Owns across systems: hero on the flying dragon, its fire balls on the enemies, t
 
 Acceptance: tests of each type, of the flight and of the metal dragon pass, the dragon beaten, B3 and B17 in headless tests, 5-e and 6-e reached at 7777 in a play test; `mvn -B -q verify` of `game` and `convert` passes; `java -jar convert/target/lionheart-remake-convert.jar all --check` shows no difference.
 
+## L14: 4_1 with the amulet
+Model: Sonnet. Effort: medium (an agreed rule of the story on existing classes, docs/agent-workflow.md "Model routing"). Depends on: G18, G19a.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/stage/StageProgress.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayScene.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StageStart.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayLoading.java`, `game/src/test/java/com/b3dgs/lionheart/stage/StageProgress*.java`, `game/src/test/java/com/b3dgs/lionheart/scene/PlayScene*.java`, `game/src/test/java/com/b3dgs/lionheart/scene/AmuletReturn*.java`
+
+- When the amulet is owned (`stage.StoryRun.hasAmulet`), 4_1 starts at its level entry `amulet` (578.625, 6.875), not `start`: at the
+  return from 8_1 and at any later load of 4_1 (`game-loop.md` "Order of the stages": 8_1, amulet taken, pose of 350 steps, then 4_1
+  loaded again). Its secret exit (-8888, exit 76 of the level) then acts as a plain checkpoint, and the loading picture of 4_1 is not
+  shown (docs/game.md "Layers and loading pictures").
+
+Owns across systems: the return from 8_1 to 4_1.
+
+Acceptance: headless tests of the three rules pass; `mvn -B -q verify` of `game` passes.
+
 ## Final pass
 
 - [ ] Every batch reported; each gap is routed to a later batch, the playtest notes to G18c.
