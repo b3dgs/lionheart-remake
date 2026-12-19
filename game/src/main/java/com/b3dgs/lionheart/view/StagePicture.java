@@ -28,6 +28,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.tilemap.TileMap;
+import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.theme.ThemeBand;
 import com.b3dgs.lionheart.theme.ThemeColor;
 import com.b3dgs.lionheart.theme.ThemeGround;
@@ -37,6 +38,7 @@ import com.b3dgs.lionheart.theme.ThemeParts;
 import com.b3dgs.lionheart.theme.ThemePlace;
 import com.b3dgs.lionheart.theme.ThemeWater;
 
+// CHECKSTYLE OFF: ClassFanOutComplexity
 /**
  * The picture of a stage in the view of a player: the sky, the light, the layers and the 2.5D ground of the second
  * playfield, the tiles, the objects and the hero given by a {@link PictureHook}, the waves, the foreground of the ride
@@ -65,6 +67,7 @@ import com.b3dgs.lionheart.theme.ThemeWater;
  * </p>
  */
 public final class StagePicture implements AutoCloseable
+// CHECKSTYLE ON: ClassFanOutComplexity
 {
     /** Layer of the sky, colour 0 behind everything. */
     public static final int LAYER_SKY = 0;
@@ -186,6 +189,32 @@ public final class StagePicture implements AutoCloseable
                         TextureStore textures,
                         PictureOptions options)
     {
+        this(setup, view, camera, frameHeight, cache, textures, options, null);
+    }
+
+    /**
+     * Create the picture of a stage of a play for a view: the water is the line of the play, stepped by the play
+     * ({@link WaterLine}).
+     * 
+     * @param setup What the picture is drawn from.
+     * @param view The view of the player.
+     * @param camera The camera of the view.
+     * @param frameHeight The height of the logical frame: the palettes are by line of the frame.
+     * @param cache The images of the scene.
+     * @param textures The texture store of the renderer.
+     * @param options The options of the picture.
+     * @param line The line of the water of the play, {@code null} for a line of its own, stepped by the picture.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a picture cannot be read.
+     */
+    public StagePicture(PictureSetup setup,
+                        PlayerView view,
+                        StageCamera camera,
+                        int frameHeight,
+                        ImageCache cache,
+                        TextureStore textures,
+                        PictureOptions options,
+                        WaterLine line)
+    {
         super();
 
         this.setup = setup;
@@ -204,9 +233,7 @@ public final class StagePicture implements AutoCloseable
                             setup.heroLine());
         counters = new LayerCounters(parts.layers());
         alternation = new SkyAlternation(parts.sky().interlace());
-        water = parts.water() == null
-                ? null
-                : new WaterLevel(parts.water(), mapHeight, view.getHeight(), frameHeight);
+        water = createWater(line, view.getHeight(), frameHeight);
 
         skyTable = new int[frameHeight];
         foregroundTable = new int[frameHeight * Copper.FOREGROUND_COLORS];
@@ -224,6 +251,32 @@ public final class StagePicture implements AutoCloseable
         ground = parts.ground() == null ? null : loadGround(cache, parts.ground());
         light = parts.light() == null ? null : createLight(cache, parts.light(), frameHeight);
         waves = water == null ? null : createWaves(cache, frameHeight);
+    }
+
+    /**
+     * Create the water of the picture, if the theme has some.
+     * 
+     * @param line The line of the water of the play, {@code null} for a line of its own.
+     * @param lines The height of the view.
+     * @param frameHeight The height of the logical frame.
+     * @return The water, {@code null} without water in the theme.
+     */
+    private WaterLevel createWater(WaterLine line, int lines, int frameHeight)
+    {
+        final WaterLevel level;
+        if (parts.water() == null)
+        {
+            level = null;
+        }
+        else if (line == null)
+        {
+            level = new WaterLevel(parts.water(), mapHeight, lines, frameHeight);
+        }
+        else
+        {
+            level = new WaterLevel(parts.water(), line, lines, frameHeight);
+        }
+        return level;
     }
 
     /**
@@ -489,8 +542,9 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
-     * Move the effects by one step: the counters of the layers, the alternation of the sky, the water and its wobble.
-     * They are one step ahead of the rest (camera-display.md, "Order"), so call it in the step before the picture.
+     * Move the effects by one step: the counters of the layers, the alternation of the sky, the water and its wobble
+     * (the line of the water of a play is taken as the play stepped it). They are one step ahead of the rest
+     * (camera-display.md, "Order"), so call it in the step before the picture, after the step of the play.
      */
     public void step()
     {

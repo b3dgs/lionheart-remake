@@ -34,6 +34,7 @@ import com.b3dgs.lionheart.actor.shooter.TimedShooter;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.stage.StageFile;
+import com.b3dgs.lionheart.theme.ThemeWater;
 import com.b3dgs.lionheart.view.StageCamera;
 
 /**
@@ -75,7 +76,8 @@ final class StageActors
      * Give the actors what they read of their stage: no boss set; on the ride the forced scrolling of the ride the
      * shots follow ({@code forceX}, {@link StageCamera#RIDE_SPEED}) and the ground of the objects where the map has
      * none ({@code realFakeGround}, {@link ActorGround#RIDE}), else neither (objects-castle-flight.md, "State"); the
-     * line of the water ({@code realWaterLine}, none without water), the height of the level (objects-swamp-tower.md,
+     * line of the water ({@code realWaterLine}: the water of the theme, which moves at each step, else the line of the
+     * rules, none without water), the height of the level (objects-swamp-tower.md,
      * types 19, 22 and 23).
      * 
      * @param actors The actors of the stage.
@@ -88,9 +90,30 @@ final class StageActors
         field.setForceX(getForce(ride, Mount.findKind(actors.getSet()) != null));
         field.setBoss(false);
         actors.getGround().setRide(ride ? ActorGround.RIDE : Double.NaN);
-        WaterLine.get(actors).set(stage.hasWater() ? stage.getWaterLine() : Double.NaN);
+        setWater(WaterLine.get(actors), stage);
         LevelHeight.get(actors).set(Scale.toMeters(stage.getHeightPixels()));
         start(actors);
+    }
+
+    /**
+     * Give the line of the water its stage: the water of the theme (copper.md, "Water": rest line, wave, rise at each
+     * start), else the line of the rules without wave, else none.
+     * 
+     * @param line The line of the water of the play.
+     * @param stage The stage.
+     */
+    private static void setWater(WaterLine line, StageLevel stage)
+    {
+        final ThemeWater water = stage.getParts().water();
+        if (water != null)
+        {
+            final int height = stage.getHeightPixels();
+            line.setWater(height, height + water.line(), water.shift(), water.climb());
+        }
+        else
+        {
+            line.set(stage.hasWater() ? stage.getWaterLine() : Double.NaN);
+        }
     }
 
     /**
@@ -111,13 +134,16 @@ final class StageActors
 
     /**
      * Start the stage again for the actors: the stumps of the timed shooters are forgotten (objects-swamp-tower.md,
-     * "Type 18", 6593-6601). Called at the load of a stage and at each restart.
+     * "Type 18", 6593-6601); the water is back at its rest line with the speed of its rise (game-loop.md, "Start and
+     * restart", point 7: the original does it in world 7 only, the only world where the line moves). Called at the
+     * load of a stage and at each restart.
      * 
      * @param actors The actors of the stage.
      */
     static void start(Actors actors)
     {
         TimedShooter.revive(actors);
+        WaterLine.get(actors).start();
     }
 
     /**

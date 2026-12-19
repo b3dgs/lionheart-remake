@@ -31,6 +31,7 @@ import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.fight.Fighter;
 import com.b3dgs.lionheart.hero.Hero;
@@ -163,7 +164,8 @@ final class PlayDrawing implements AutoCloseable
                                                           frameHeight,
                                                           cache,
                                                           textures,
-                                                          PictureOptions.DEFAULT);
+                                                          PictureOptions.DEFAULT,
+                                                          WaterLine.get(play.getActors()));
             pictures.add(picture);
             final SpriteWater water = stage.getParts().water() == null
                                       ? null

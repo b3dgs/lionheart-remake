@@ -27,11 +27,13 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.theme.ThemeExample;
 import com.b3dgs.lionheart.theme.ThemeWater;
 
 /**
- * Test {@link WaterLevel} by docs/reference/specs/camera-display.md, "Water".
+ * Test {@link WaterLevel} by docs/reference/specs/camera-display.md, "Water": a line of its own for a picture without
+ * play, the line of the play read at each step.
  */
 final class WaterLevelTest
 {
@@ -150,5 +152,29 @@ final class WaterLevelTest
         water.setRestLine(100);
         water.step();
         assertEquals(100 << 16, water.getRestLine());
+    }
+
+    /**
+     * Test the water of a play: the line of the play read at each step of the drawing, never stepped by it, the parity
+     * of the waves its own.
+     */
+    @Test
+    void testPlayLine()
+    {
+        final ThemeWater theme = ThemeExample.load().water();
+        final WaterLine line = WaterLine.create();
+        line.setWater(MAP_HEIGHT, MAP_HEIGHT - 48, 3, 50);
+        final WaterLevel water = new WaterLevel(theme, line, MAP_HEIGHT, MAP_HEIGHT);
+        assertEquals(WaterLevel.NONE, water.getLine(), "no wave before the first step");
+        line.step();
+        line.step();
+        water.step();
+        assertEquals(line.getRealLine(), water.getLine());
+        assertEquals(line.getCounter(), water.getCounter());
+        assertEquals(2 * WaterLevel.WAVE_SPEED, line.getCounter(), "stepped by the play only");
+        assertEquals((MAP_HEIGHT - 48 << 16) - 2 * 50 * WaterLevel.CLIMB_BY_SPEED, water.getRestLine());
+        assertFalse(water.isWaveStep());
+        water.start();
+        assertEquals(MAP_HEIGHT - 48 - 1, line.getRest(), "the line of the play is started by the play");
     }
 }

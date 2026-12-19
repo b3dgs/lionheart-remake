@@ -19,7 +19,8 @@
  * docs/reference/specs/objects-castle-flight.md.
  * 
  * <p>
- * Its types and their classes are in {@link StreamRegistry}, the only registry of the package. It calls core, actor
- * and the engine.
+ * Its types and their classes are in {@link StreamRegistry}, the only registry of the package. It calls core, actor,
+ * the stage facts of actor.ground ({@code WaterLine}) and actor.shooter ({@code ShotField}, {@code Shot}) and the
+ * engine.
  */
 package com.b3dgs.lionheart.actor.stream;
