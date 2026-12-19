@@ -16,12 +16,14 @@
  */
 package com.b3dgs.lionheart.view;
 
+import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionheart.theme.ThemeWater;
 
 /**
  * The level of the water of a stage, step by step (docs/reference/specs/camera-display.md, "Level, each step"): the
- * rest line, its rise, the wave and the parity of the pictures of the waves. Lines in pixels of the map from its top,
- * Y down; the rest line in 1/65536 pixel.
+ * rest line, its rise, the wave and the parity of the pictures of the waves, and the wobble of the lines under the
+ * surface ({@link WaterWobble}) if the water of the theme has it. Lines in pixels of the map from its top, Y down; the
+ * rest line in 1/65536 pixel.
  */
 public final class WaterLevel
 {
@@ -40,6 +42,8 @@ public final class WaterLevel
      * drawn").
      */
     public static final int DRAWN = 17;
+    /** Seed of the random source of the wobble, a source of the drawing (game.md, "Rules of the code"). */
+    public static final long WOBBLE_SEED = 0x5EE_D0F7_A7E4L;
     /** Bits of the fraction of the rest line. */
     private static final int FRACTION = 16;
     /** Shift of an entry of the sine table to its high byte. */
@@ -59,6 +63,8 @@ public final class WaterLevel
     private final ThemeWater water;
     /** Height of the map, in pixels. */
     private final int mapHeight;
+    /** The wobble of the lines under the surface, {@code null} if the water does not wobble or is not drawn. */
+    private final WaterWobble wobble;
     /** Rest line, 16.16 ({@code waterLine}). */
     private int restLine;
     /** Speed of the rise ({@code waterClimbSpeed}). */
@@ -78,10 +84,38 @@ public final class WaterLevel
      */
     public WaterLevel(ThemeWater water, int mapHeight)
     {
+        this(water, mapHeight, null);
+    }
+
+    /**
+     * Create the water of a stage drawn in a view, at its rest line, with its wobble if the water of the theme has it.
+     * 
+     * @param water The water of the theme.
+     * @param mapHeight The height of the map, in pixels.
+     * @param lines The height of the view.
+     * @param frameLines The height of the logical frame.
+     */
+    public WaterLevel(ThemeWater water, int mapHeight, int lines, int frameLines)
+    {
+        this(water,
+             mapHeight,
+             water.wobble() ? new WaterWobble(new RandomSource(WOBBLE_SEED), lines, frameLines) : null);
+    }
+
+    /**
+     * Create the water of a stage, at its rest line.
+     * 
+     * @param water The water of the theme.
+     * @param mapHeight The height of the map, in pixels.
+     * @param wobble The wobble of the lines under the surface, {@code null} for none.
+     */
+    private WaterLevel(ThemeWater water, int mapHeight, WaterWobble wobble)
+    {
         super();
 
         this.water = water;
         this.mapHeight = mapHeight;
+        this.wobble = wobble;
         start();
     }
 
@@ -116,6 +150,10 @@ public final class WaterLevel
         counter = (counter + WAVE_SPEED) % SINE_ENTRIES;
         final int high = SINE[counter] >> HIGH_BYTE;
         line = (restLine >> FRACTION) + (high >> water.shift());
+        if (wobble != null)
+        {
+            wobble.step();
+        }
     }
 
     /**
@@ -197,6 +235,16 @@ public final class WaterLevel
     public int getCounter()
     {
         return counter;
+    }
+
+    /**
+     * Get the wobble of the lines under the surface.
+     * 
+     * @return The wobble, {@code null} if the water does not wobble or is not drawn.
+     */
+    public WaterWobble getWobble()
+    {
+        return wobble;
     }
 
     /**

@@ -27,6 +27,9 @@ import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.audio.javasound.JavaSoundBackend;
 import com.b3dgs.lionengine.input.awt.AwtInput;
+import com.b3dgs.lionengine.platform.DisplayRequest;
+import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.platform.WindowSize;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
 import com.b3dgs.lionengine.resources.file.FileStorageProvider;
@@ -44,20 +47,31 @@ public final class Desktop
     /** Argument of a development build. */
     public static final String DEVELOPMENT = "--development";
 
+    /** Argument of the original display: 280 x 208 in a window at a whole scale, 50 steps per second. */
+    public static final String ORIGINAL = "--original";
+
+    /** Width kept free on the screen around the original window, in pixels. */
+    static final int MARGIN_WIDTH = 40;
+    /** Height kept free on the screen around the original window, in pixels. */
+    static final int MARGIN_HEIGHT = 100;
+
     /**
      * Main function.
      * 
-     * @param args The arguments: none, or {@value #DEVELOPMENT}.
+     * @param args The arguments: none, or {@value #DEVELOPMENT} and {@value #ORIGINAL}, in any order.
      */
     public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
         final DisplayMode mode = GraphicsEnvironment.getLocalGraphicsEnvironment()
                                                     .getDefaultScreenDevice()
                                                     .getDisplayMode();
-        final ViewSize frame = Game.frame(mode.getWidth(), mode.getHeight());
+        final boolean original = Arrays.asList(args).contains(ORIGINAL);
+        final ViewSize frame = original ? Game.frameOriginal() : Game.frame(mode.getWidth(), mode.getHeight());
         final AwtPlatform platform = new AwtPlatform(frame.width(),
                                                      frame.height(),
-                                                     Game.display(),
+                                                     original ? displayOriginal(mode.getWidth(),
+                                                                                     mode.getHeight())
+                                                              : Game.display(),
                                                      new Log().getSink());
         Game.start(platform,
                    new AwtRenderBackend(platform),
@@ -65,6 +79,29 @@ public final class Desktop
                    Desktop::createAudio,
                    FileStorageProvider.forUserData(Saves.GAME_ID),
                    Arrays.asList(args).contains(DEVELOPMENT));
+    }
+
+    /**
+     * Create the display request of the original display: a window of the largest whole scale of the original frame
+     * that fits the screen, keeping {@value #MARGIN_WIDTH} by {@value #MARGIN_HEIGHT} pixels free for the border and
+     * the task bar (TO BE DEFINED: the simplest rule). The video mode and its refresh rate are never changed.
+     * 
+     * @param screenWidth The width of the screen, in device pixels.
+     * @param screenHeight The height of the screen, in device pixels.
+     * @return The request, {@link ScreenMode#WINDOWED}.
+     */
+    static DisplayRequest displayOriginal(int screenWidth, int screenHeight)
+    {
+        final ViewSize frame = Game.frameOriginal();
+        final int scale = Math.clamp(Math.min((screenWidth - MARGIN_WIDTH) / frame.width(),
+                                            (screenHeight - MARGIN_HEIGHT) / frame.height()),
+                                  1,
+                                  Integer.MAX_VALUE);
+        return new DisplayRequest(ScreenMode.WINDOWED,
+                                  null,
+                                  new WindowSize(frame.width() * scale, frame.height() * scale),
+                                  Game.display().scalingPolicy(),
+                                  Game.display().filters());
     }
 
     /**

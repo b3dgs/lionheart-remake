@@ -1,0 +1,108 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.fight;
+
+import com.b3dgs.lionengine.ecs.TraitStorage;
+import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.actor.HeroBody;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.hero.Hero;
+
+/**
+ * The body of the heroes for their contacts with the objects (docs/reference/specs/collisions.md, "Contacts with the
+ * objects"): {@code heroX + 12} to {@code heroX + 19}, the middle at {@code + 16}; the bottom at his feet, 52 pixels
+ * under his hands on a rope; the top 32 pixels above when kneeling, 56 else. The same body takes the pickups and the
+ * blows of the enemies.
+ */
+final class HeroBodies implements HeroBody
+{
+    /** Left of the body, from his middle, m ({@code heroX} + 12, the middle at + 16). */
+    static final double LEFT = Scale.toMeters(-4.0);
+    /** Right of the body, from his middle, m ({@code heroX} + 19). */
+    static final double RIGHT = Scale.toMeters(3.0);
+    /** Height of the body standing, m (56). */
+    static final double STAND = Scale.toMeters(56.0);
+    /** Height of the body kneeling, m (32). */
+    static final double KNEEL = Scale.toMeters(32.0);
+    /** Feet under the hands of a hanging hero, m ("Hit zones": 52). */
+    static final double HANG_FEET = Scale.toMeters(52.0);
+    /** Head above the feet at the start of the step, m ({@code oldHeroY - 55}). */
+    static final double OLD_HEAD = Scale.toMeters(55.0);
+
+    /** The heroes. */
+    private final TraitStorage<Hero> heroes;
+    /** Positions of the objects. */
+    private final TraitStorage<Transformable> transformables;
+
+    /**
+     * Create the body of the heroes.
+     * 
+     * @param heroes The heroes.
+     * @param transformables The positions of the objects.
+     */
+    HeroBodies(TraitStorage<Hero> heroes, TraitStorage<Transformable> transformables)
+    {
+        super();
+
+        this.heroes = heroes;
+        this.transformables = transformables;
+    }
+
+    /**
+     * Get the feet of a hero at the end of his moves.
+     * 
+     * @param transformable His position.
+     * @return The feet, m, y upwards.
+     */
+    private static double feet(Transformable transformable)
+    {
+        return transformable.getY() - transformable.getHeight() / 2.0;
+    }
+
+    @Override
+    public double getLeft(long hero)
+    {
+        return transformables.get(hero).getX() + LEFT;
+    }
+
+    @Override
+    public double getRight(long hero)
+    {
+        return transformables.get(hero).getX() + RIGHT;
+    }
+
+    @Override
+    public double getBottom(long hero)
+    {
+        final double feet = feet(transformables.get(hero));
+        return heroes.has(hero) && heroes.get(hero).isHanging() ? feet - HANG_FEET : feet;
+    }
+
+    @Override
+    public double getTop(long hero)
+    {
+        final double kneeling = heroes.has(hero) && heroes.get(hero).isKneeling() ? KNEEL : STAND;
+        return getBottom(hero) + kneeling;
+    }
+
+    @Override
+    public double getOldHead(long hero)
+    {
+        final Transformable transformable = transformables.get(hero);
+        return transformable.getPreviousY() - transformable.getHeight() / 2.0 + OLD_HEAD;
+    }
+}

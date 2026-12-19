@@ -43,6 +43,12 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.platform.DisplayRequest;
+import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.platform.WindowSize;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * Test {@link Desktop}.
@@ -191,5 +197,23 @@ final class DesktopTest
             close &= Math.abs((rgb >> shift & CHANNEL) - (color >> shift & CHANNEL)) <= tolerance;
         }
         return close;
+    }
+
+    /**
+     * Test the request of the original display: windowed, the largest whole scale of 280 x 208 fitting the screen,
+     * the frame of the original, the loop at the rate of the game.
+     */
+    @Test
+    void testDisplayOriginal()
+    {
+        final DisplayRequest request = Desktop.displayOriginal(1920, 1080);
+
+        assertEquals(ScreenMode.WINDOWED, request.screenMode());
+        assertNull(request.displayMode());
+        assertEquals(new WindowSize(280 * 4, 208 * 4), request.windowSize());
+        assertEquals(new ViewSize(280, 208), Game.frameOriginal());
+        assertEquals(new WindowSize(280 * 3, 208 * 3), Desktop.displayOriginal(1280, 800).windowSize());
+        assertEquals(new WindowSize(280, 208), Desktop.displayOriginal(200, 100).windowSize());
+        assertEquals(Scale.RATE, Game.loop(Scale.RATE).updateRate());
     }
 }

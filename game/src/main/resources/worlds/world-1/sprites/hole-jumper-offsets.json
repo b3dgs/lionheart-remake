@@ -1,0 +1,122 @@
+{
+  "format": "lionheart.offsets",
+  "version": 1,
+  "animations": {
+    "jump": {
+      "offsetX": 2,
+      "offsetY": -8,
+      "offsets": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "jump-2": {
+      "offsetX": 2,
+      "offsetY": -8,
+      "offsets": [
+        [
+          1,
+          -14
+        ]
+      ]
+    },
+    "jump-3": {
+      "offsetX": 2,
+      "offsetY": -8,
+      "offsets": [
+        [
+          0,
+          -8
+        ]
+      ]
+    },
+    "jump-4": {
+      "offsetX": 2,
+      "offsetY": -8,
+      "offsets": [
+        [
+          0,
+          -2
+        ]
+      ]
+    },
+    "jump-5": {
+      "offsetX": 2,
+      "offsetY": -8,
+      "offsets": [
+        [
+          -2,
+          0
+        ]
+      ]
+    },
+    "jump-6": {
+      "offsetX": 2,
+      "offsetY": -8,
+      "offsets": [
+        [
+          -2,
+          -15
+        ]
+      ]
+    },
+    "jump-7": {
+      "offsetX": 2,
+      "offsetY": -8,
+      "offsets": [
+        [
+          1,
+          -8
+        ]
+      ]
+    },
+    "jump-8": {
+      "offsetX": 2,
+      "offsetY": -8,
+      "offsets": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "turn": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          -16,
+          0
+        ]
+      ]
+    },
+    "turn-2": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          -16,
+          0
+        ],
+        [
+          -17,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    }
+  }
+}

@@ -27,7 +27,9 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Test the picture of the start of the stages of {@code original/screens} in the base and wide views (requirements V1
- * to V3): where the larger view holds the whole picture of the original around the hero, it shows it unchanged.
+ * to V3): where the larger view holds the whole picture of the original around the hero, at its place, it shows it
+ * unchanged. A larger view kept inside the map is not compared: its layers stop with it while the camera of the original
+ * goes on (owner, play of 1-1), so they differ from the original.
  * 
  * <p>
  * With the system property {@value StageScreensTest#PICTURES} naming a folder, the test writes there the picture of
@@ -76,7 +78,8 @@ final class StageViewsTest
      * @param original The pixels of the view of the original.
      * @param rig The rig of the larger view, its frame drawn.
      * @param pixels The pixels of the larger view.
-     * @return The share of the pixels that differ, -1 if the view does not hold the picture of the original.
+     * @return The share of the pixels that differ, -1 if the view does not hold the picture of the original or is
+     *         kept inside the map: its layers then follow the view, not the camera of the original.
      */
     private static double share(int[] original, PictureRig rig, int[] pixels)
     {
@@ -85,7 +88,8 @@ final class StageViewsTest
         final int y = rig.getCamera().getScreenY() + StageCamera.TOP - copper.getTop();
         final int width = copper.getWidth();
         final boolean inside = x >= 0 && x + PlayerView.ORIGINAL_WIDTH <= width;
-        if (!inside || y < 0 || y + PlayerView.ORIGINAL_HEIGHT > copper.getHeight())
+        final boolean kept = x != StageCamera.getOriginX(rig.getView()) || y != rig.getCamera().getOriginY(rig.getView());
+        if (!inside || kept || y < 0 || y + PlayerView.ORIGINAL_HEIGHT > copper.getHeight())
         {
             return -1.0;
         }

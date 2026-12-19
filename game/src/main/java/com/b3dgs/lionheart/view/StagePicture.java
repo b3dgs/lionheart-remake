@@ -53,6 +53,13 @@ import com.b3dgs.lionheart.theme.ThemeWater;
  * </p>
  * 
  * <p>
+ * Under the surface of a water that wobbles ({@link ThemeWater#wobble()}), the lines of the playfields, the objects
+ * included, are shifted to the right by groups of {@value WaterWobble#GROUP_LINES} ({@link WaterWobble}): a line scroll
+ * after the layer {@link #LAYER_OBJECTS}. The hero, a sprite of the original, is shifted as one block by
+ * {@link #getWobble(int)} of the line of his feet; the waves are not shifted.
+ * </p>
+ * 
+ * <p>
  * Each step: {@link #step()} after the logic (the counters of the clouds, the parity of the sky and of the waves, the
  * water). Each frame, inside the renderer of the view: {@link #render(CommandBuffer, ViewFrame, PictureHook)}.
  * </p>
@@ -96,9 +103,9 @@ public final class StagePicture implements AutoCloseable
     /** Opacity of what the original shows one step out of two, without the option "original flicker" (V4). */
     private static final float MEAN = 0.5F;
     /** Mask of the colour of a pixel. */
-    private static final int RGB = 0xFFFFFF;
+    static final int RGB = 0xFFFFFF;
     /** Shift of the alpha of a pixel. */
-    private static final int ALPHA = 24;
+    static final int ALPHA = 24;
 
     /** What the picture is drawn from. */
     private final PictureSetup setup;
@@ -189,7 +196,9 @@ public final class StagePicture implements AutoCloseable
                             setup.heroLine());
         counters = new LayerCounters(parts.layers());
         alternation = new SkyAlternation(parts.sky().interlace());
-        water = parts.water() == null ? null : new WaterLevel(parts.water(), mapHeight);
+        water = parts.water() == null
+                ? null
+                : new WaterLevel(parts.water(), mapHeight, view.getHeight(), frameHeight);
 
         skyTable = new int[frameHeight];
         foregroundTable = new int[frameHeight * Copper.FOREGROUND_COLORS];
@@ -395,7 +404,7 @@ public final class StagePicture implements AutoCloseable
      * @param rgb The colour, {@code 0xRRGGBB}.
      * @return The register, -1 if none.
      */
-    private static int lowest(int[] registers, int rgb)
+    static int lowest(int[] registers, int rgb)
     {
         int found = -1;
         for (int register = registers.length - 1; register >= 0; register--)
@@ -472,8 +481,8 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
-     * Move the effects by one step: the counters of the layers, the alternation of the sky, the water. They are one
-     * step ahead of the rest (camera-display.md, "Order"), so call it in the step before the picture.
+     * Move the effects by one step: the counters of the layers, the alternation of the sky, the water and its wobble.
+     * They are one step ahead of the rest (camera-display.md, "Order"), so call it in the step before the picture.
      */
     public void step()
     {
@@ -502,8 +511,8 @@ public final class StagePicture implements AutoCloseable
         final int top = mapHeight - view.getPixelTop(frame.getAlpha());
         copper.compute(left,
                        top,
-                       camera.getOriginX(view, frame.getAlpha()),
-                       camera.getOriginY(view, frame.getAlpha()),
+                       StageCamera.getOriginX(view),
+                       camera.getOriginY(view),
                        alternation.getShown(options.flicker()),
                        counters,
                        water);
@@ -529,11 +538,48 @@ public final class StagePicture implements AutoCloseable
         }
         renderTiles(commands, left, top);
         hook.draw(commands, frame, LAYER_OBJECTS);
+        renderWobble(commands, frameLine);
         hook.draw(commands, frame, LAYER_HERO);
         if (waveStep)
         {
             renderWaves(commands, left, wavesLine);
         }
+    }
+
+    /**
+     * Shift the lines under the surface drawn so far, up to the objects, by the wobble of the water.
+     * 
+     * @param commands The buffer.
+     * @param frameLine The line of the frame of the first line of the view.
+     */
+    private void renderWobble(CommandBuffer commands, int frameLine)
+    {
+        if (hasWobble() && water.getWobble().fill(frameLine, copper.getWaterLine(), view.getHeight()))
+        {
+            water.getWobble().render(commands, LAYER_OBJECTS);
+        }
+    }
+
+    /**
+     * Tell if the water wobbles.
+     * 
+     * @return {@code true} if the stage has water and it wobbles.
+     */
+    private boolean hasWobble()
+    {
+        return water != null && water.getWobble() != null;
+    }
+
+    /**
+     * Get the shift of a line of the view by the wobble of the water, as computed by the last frame.
+     * 
+     * @param line The line of the view.
+     * @return The shift to the right in pixels: 0 above the water or without wobble, else the value of the group of
+     *         {@value WaterWobble#GROUP_LINES} lines of the line, counted from the first line under the surface.
+     */
+    public int getWobble(int line)
+    {
+        return hasWobble() ? water.getWobble().getShift(line, copper.getWaterLine()) : 0;
     }
 
     /**
@@ -735,12 +781,44 @@ public final class StagePicture implements AutoCloseable
         final int first = copper.getFirst(index) + copper.getShiftY();
         final int last = options.groundContinued() ? end : Math.min(end, copper.getEnd(index) + copper.getShiftY());
         final int d = theme.scroll().position(copper.getLayersX());
+        final int width = ground.width();
         for (int line = Math.max(0, first); line < last; line++)
         {
             final int n = line - first;
             final int x = theme.period(n) * d / theme.divisor() + theme.scroll().origin();
-            renderRows(commands, ground, x, Math.min(n, ground.height() - 1), line, 1, LAYER_BACKGROUND);
+            final int repeat = getGroundRepeat(theme.period(n), width);
+            renderGroundLine(commands, x, repeat, Math.min(n, ground.height() - 1), line);
         }
+    }
+
+    /**
+     * Get the columns after which a line of the 2.5D ground repeats: {@code period[n] / 2} (copper.md, "Marsh and
+     * lava": "The picture repeats every period[n] / 2 pixels on the line n"), at least 1 and at most the width of the
+     * picture.
+     * 
+     * @param period The period of the line, {@code period[n]}.
+     * @param width The width of the picture.
+     * @return The columns of the repetition.
+     */
+    public static int getGroundRepeat(int period, int width)
+    {
+        return Math.clamp(period / 2, 1, Math.max(1, width));
+    }
+
+    /**
+     * Get the column of a line of the 2.5D ground shown at the column 0 of the view. The original shows the column
+     * {@code x} at its column 0 and never reads left of the picture; a wider view starts {@code shiftX} columns left of
+     * it, which is the same picture one or more repetitions of the line further right.
+     * 
+     * @param x The column of the picture at the column 0 of the picture of the original.
+     * @param shiftX The columns of the view left of the picture of the original.
+     * @param repeat The columns after which the line repeats ({@link #getGroundRepeat(int, int)}).
+     * @return The column of the picture, {@code x - shiftX} when it is not negative.
+     */
+    public static int getGroundStart(int x, int shiftX, int repeat)
+    {
+        final int start = x - shiftX;
+        return start >= 0 ? start : Math.floorMod(start, repeat);
     }
 
     /**
@@ -809,6 +887,64 @@ public final class StagePicture implements AutoCloseable
             }
             column += length;
             source = 0;
+        }
+    }
+
+    /**
+     * Draw one line of the 2.5D ground across the view. The columns of the picture of the original are drawn from
+     * {@code x}, as the original does; the columns of a wider view left of them come from one or more repetitions of
+     * the line further right ({@link #getGroundStart(int, int, int)}); after the last column of the picture, the line
+     * goes on from the column one or more repetitions back.
+     * 
+     * @param commands The buffer.
+     * @param x The column of the picture at the column 0 of the picture of the original.
+     * @param repeat The columns after which the line repeats ({@link #getGroundRepeat(int, int)}).
+     * @param row The row of the picture.
+     * @param line The line of the view.
+     */
+    private void renderGroundLine(CommandBuffer commands, int x, int repeat, int row, int line)
+    {
+        final int width = view.getWidth();
+        final int pictureWidth = ground.width();
+        final int start = x - copper.getShiftX();
+        int column = 0;
+        int source = start;
+        if (start < 0)
+        {
+            column = Math.min(-start, width);
+            renderGroundSpan(commands, getGroundStart(x, copper.getShiftX(), repeat), row, 0, line, column);
+            source = 0;
+        }
+        while (column < width)
+        {
+            final int length = Math.min(pictureWidth - source, width - column);
+            if (length > 0)
+            {
+                renderGroundSpan(commands, source, row, column, line, length);
+                column += length;
+            }
+            source = pictureWidth % repeat;
+        }
+    }
+
+    /**
+     * Draw columns of a row of the 2.5D ground at a place of the view.
+     * 
+     * @param commands The buffer.
+     * @param source The first column of the picture.
+     * @param row The row of the picture.
+     * @param column The column of the view.
+     * @param line The line of the view.
+     * @param length The number of columns.
+     */
+    private void renderGroundSpan(CommandBuffer commands, int source, int row, int column, int line, int length)
+    {
+        commands.add(ground.texture(), source, row, length, 1)
+                .position((float) column, (float) line)
+                .layer(LAYER_BACKGROUND);
+        if (ground.indexMap() != 0)
+        {
+            commands.raster(ground.indexMap(), backgroundPalette);
         }
     }
 

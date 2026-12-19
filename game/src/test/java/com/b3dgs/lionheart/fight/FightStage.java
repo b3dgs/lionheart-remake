@@ -181,6 +181,37 @@ final class FightStage
     }
 
     /**
+     * Create an actor of a type file of the resources, its kind loaded with the factory of its type.
+     * 
+     * @param type The type file.
+     * @param placed The record, its type the type of the factory.
+     * @return The object, alive after one step.
+     */
+    long addActor(String type, Placed placed)
+    {
+        final ActorKind kind = ActorKind.load(DataExamples.resources(),
+                                              new ResourceKey(type),
+                                              new ActorCatalog().getFactory(placed.getType()));
+        return actors.create(kind, placed, placed.getX(), placed.getTop(), 0, false);
+    }
+
+    /**
+     * Put the hero of the first player at a place, still: he falls from there in the next steps.
+     * 
+     * @param x His middle, pixels.
+     * @param feet His feet, pixels, y upwards.
+     * @return This stage.
+     */
+    FightStage drop(double x, double feet)
+    {
+        final Transformable transformable = place(0);
+        final double y = Scale.toMeters(feet) + transformable.getHeight() / 2.0;
+        transformable.setPosition(Scale.toMeters(x), y);
+        transformable.setPreviousPosition(Scale.toMeters(x), y);
+        return this;
+    }
+
+    /**
      * Hold an action of the first player in the next steps.
      * 
      * @param action The action.

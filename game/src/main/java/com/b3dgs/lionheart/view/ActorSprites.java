@@ -30,6 +30,7 @@ import com.b3dgs.lionengine.graphics.SheetLoader;
 import com.b3dgs.lionengine.graphics.Sprite;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
@@ -44,6 +45,14 @@ import com.b3dgs.lionheart.core.Scale;
  * shows, its top left corner at its place moved by the offset of its frame, as a white silhouette while it flashes
  * (requirement V6). An actor with a clip line ({@link Actor#getClip()}) shows only the lines of its picture above
  * it. It changes nothing of the play; call {@link #close()} at the end of the scene.
+ * 
+ * <p>
+ * The objects are part of the playfield of the tiles in the original (camera-display.md, "Layers, from front to
+ * back"): each pixel of a sheet is drawn with the register of its colour in the palette the tiles were drawn with, and
+ * takes the colour of that register on its line of the screen, from the line palette of the tiles
+ * ({@link StagePicture#getForegroundPalette()}): the gradation of the sky by bands, and under the surface the colours
+ * of the water. A colour of no register is drawn as it is, so is the white silhouette of a flash.
+ * </p>
  */
 public final class ActorSprites implements AutoCloseable
 {
@@ -66,6 +75,12 @@ public final class ActorSprites implements AutoCloseable
     private final List<Image> baked = new ArrayList<>();
     /** The actors to draw, grown when needed. */
     private long[] drawn = new long[0];
+    /** The texture store of the renderer. */
+    private final TextureStore textures;
+    /** The registers the tiles were drawn with, {@code 0xRRGGBB}. */
+    private final int[] registers;
+    /** The index map of the registers of each sheet, created at its first drawing. */
+    private final Map<ResourceKey, Integer> indexMaps = new HashMap<>();
 
     /**
      * Load the sheets of the kinds of the stage.
@@ -75,13 +90,24 @@ public final class ActorSprites implements AutoCloseable
      * @param group The sheets of the scene.
      * @param actors The actors of the play.
      * @param roles The roles of the stage whose sheets are loaded at once.
+     * @param textures The texture store of the renderer.
+     * @param registers The registers the tiles were drawn with, {@code 0xRRGGBB}
+     *            ({@link PictureSetup#tileRegisters()}).
      * @throws com.b3dgs.lionengine.resources.ResourceException If a sheet cannot be read.
      */
-    public ActorSprites(Resources resources, ImageCache cache, SheetGroup group, Actors actors, List<String> roles)
+    public ActorSprites(Resources resources,
+                        ImageCache cache,
+                        SheetGroup group,
+                        Actors actors,
+                        List<String> roles,
+                        TextureStore textures,
+                        int[] registers)
     {
         super();
 
         this.actors = actors;
+        this.textures = textures;
+        this.registers = registers.clone();
         this.cache = cache;
         this.group = group;
         loader = new SheetLoader(resources);
@@ -122,14 +148,64 @@ public final class ActorSprites implements AutoCloseable
     }
 
     /**
-     * Draw the actors seen in a view.
+     * Get the index map of the registers of a sheet, created the first time.
+     * 
+     * @param key The key of the sheet.
+     * @param image The picture of the sheet.
+     * @return The handle of the index map, {@value Copper#FOREGROUND_COLORS} colours.
+     */
+    private int getIndexMap(ResourceKey key, Image image)
+    {
+        final Integer known = indexMaps.get(key);
+        if (known != null)
+        {
+            return known.intValue();
+        }
+        final int[] pixels = image.copyToBuffer().copyPixels();
+        final int handle = textures.createIndexMap(image.getTextureX(),
+                                                   image.getTextureY(),
+                                                   image.getWidth(),
+                                                   image.getHeight(),
+                                                   Copper.FOREGROUND_COLORS,
+                                                   getSlots(pixels, registers));
+        indexMaps.put(key, Integer.valueOf(handle));
+        return handle;
+    }
+
+    /**
+     * Get the slots of the pixels of a sheet: the lowest register of their colour, 0 for a transparent pixel, a colour
+     * of no register or the register 0 (drawn as it is).
+     * 
+     * @param pixels The pixels, ARGB.
+     * @param registers The registers, {@code 0xRRGGBB}.
+     * @return The slots, by row: the slot {@code r} takes the colour {@code r - 1} of the line palette of the tiles,
+     *         the register {@code r}.
+     */
+    public static byte[] getSlots(int[] pixels, int[] registers)
+    {
+        final byte[] slots = new byte[pixels.length];
+        for (int i = 0; i < pixels.length; i++)
+        {
+            if (pixels[i] >>> StagePicture.ALPHA != 0)
+            {
+                final int register = StagePicture.lowest(registers, pixels[i] & StagePicture.RGB);
+                slots[i] = (byte) Math.clamp(register, 0, Copper.FOREGROUND_COLORS);
+            }
+        }
+        return slots;
+    }
+
+    /**
+     * Draw the actors seen in a view, with the colours of the registers of their lines.
      * 
      * @param commands The buffer of the view.
      * @param frame The frame of the view.
      * @param view The view of the player.
      * @param layer The layer of the commands.
+     * @param palette The line palette of the tiles of the view ({@link StagePicture#getForegroundPalette()}),
+     *            {@link CommandBuffer#NO_RASTER} to draw the sheets as they are.
      */
-    public void render(CommandBuffer commands, ViewFrame frame, PlayerView view, int layer)
+    public void render(CommandBuffer commands, ViewFrame frame, PlayerView view, int layer, int palette)
     {
         if (drawn.length < actors.getCount())
         {
@@ -143,35 +219,63 @@ public final class ActorSprites implements AutoCloseable
             final Actor actor = actors.get(id);
             final int cell = actor.getAnimation().getFrame();
             final ActorKind kind = actor.getKind();
-            if (cell < 0 || kind == null)
+            if (cell >= 0 && kind != null)
             {
-                continue;
+                renderActor(commands, view, alpha, id, cell, layer, palette);
             }
-            final ResourceKey key = kind.getSheet().key();
-            final Sprite sprite = actor.isFlashShown() ? flashes.get(key) : getSprite(key);
-            final Sprite shown = sprite == null ? getSprite(key) : sprite;
-            if (cell < shown.getFrameCount())
-            {
-                final Transformable place = actors.getTransformable(id);
-                final double x = view.getScreenX(place, alpha) + Scale.toPixels(actor.getOffsetX());
-                final double y = view.getScreenY(place, alpha) - Scale.toPixels(actor.getOffsetY());
-                final long left = Math.round(x);
-                final long top = Math.round(y);
-                final double clip = actor.getClip();
-                if (Double.isInfinite(clip))
-                {
-                    shown.setFrame(cell);
-                    shown.setLayer(layer);
-                    shown.render(commands, (double) left, (double) top);
-                }
-                else
-                {
-                    final long line = Math.round(view.getScreenY(clip, alpha));
-                    final SpriteSheet sheet = group.get(key);
-                    final int rows = getShownRows(top, line, sheet.getCellHeight(cell));
-                    renderClipped(commands, shown, sheet, cell, layer, left, top, rows);
-                }
-            }
+        }
+    }
+
+    /**
+     * Draw an actor seen in a view.
+     * 
+     * @param commands The buffer of the view.
+     * @param view The view of the player.
+     * @param alpha The part of a step elapsed since the last step.
+     * @param id The actor.
+     * @param cell The cell of its sheet.
+     * @param layer The layer of the commands.
+     * @param palette The line palette of the tiles of the view, {@link CommandBuffer#NO_RASTER} for none.
+     */
+    private void renderActor(CommandBuffer commands,
+                             PlayerView view,
+                             double alpha,
+                             long id,
+                             int cell,
+                             int layer,
+                             int palette)
+    {
+        final Actor actor = actors.get(id);
+        final ResourceKey key = actor.getKind().getSheet().key();
+        final Sprite sprite = actor.isFlashShown() ? flashes.get(key) : getSprite(key);
+        final Sprite shown = sprite == null ? getSprite(key) : sprite;
+        if (cell >= shown.getFrameCount())
+        {
+            return;
+        }
+        final int before = commands.size();
+        final Transformable place = actors.getTransformable(id);
+        final double x = view.getScreenX(place, alpha) + Scale.toPixels(actor.getOffsetX());
+        final double y = view.getScreenY(place, alpha) - Scale.toPixels(actor.getOffsetY());
+        final long left = Math.round(x);
+        final long top = Math.round(y);
+        final double clip = actor.getClip();
+        if (Double.isInfinite(clip))
+        {
+            shown.setFrame(cell);
+            shown.setLayer(layer);
+            shown.render(commands, (double) left, (double) top);
+        }
+        else
+        {
+            final long line = Math.round(view.getScreenY(clip, alpha));
+            final SpriteSheet sheet = group.get(key);
+            final int rows = getShownRows(top, line, sheet.getCellHeight(cell));
+            renderClipped(commands, shown, sheet, cell, layer, left, top, rows);
+        }
+        if (palette != CommandBuffer.NO_RASTER && !actor.isFlashShown() && commands.size() == before + 1)
+        {
+            commands.raster(getIndexMap(key, shown.getImage()), palette);
         }
     }
 
@@ -233,6 +337,11 @@ public final class ActorSprites implements AutoCloseable
     @Override
     public void close()
     {
+        for (final Integer handle : indexMaps.values())
+        {
+            textures.release(handle.intValue());
+        }
+        indexMaps.clear();
         for (final Image image : baked)
         {
             if (!image.isReleased())

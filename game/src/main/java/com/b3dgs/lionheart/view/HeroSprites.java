@@ -16,14 +16,22 @@
  */
 package com.b3dgs.lionheart.view;
 
+import java.util.Arrays;
+import java.util.Set;
+import java.util.TreeSet;
+
 import com.b3dgs.lionengine.graphics.ColorTransform;
 import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
+import com.b3dgs.lionengine.graphics.IndexMap;
+import com.b3dgs.lionengine.graphics.LinePalette;
+import com.b3dgs.lionengine.graphics.RasterPalette;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.SheetLoader;
 import com.b3dgs.lionengine.graphics.Sprite;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 
@@ -32,6 +40,12 @@ import com.b3dgs.lionengine.resources.Resources;
  * moves chose ({@code Hero.getPicture()}), in the colours of the sword level (the templates {@code sword-1} to
  * {@code sword-4} of both sheets, hero-fight.md "Sword levels"), mirrored when he looks left, moved by the shift of
  * {@code hero/frames.json}. It changes nothing of the play; call {@link #close()} at the end of the scene.
+ * 
+ * <p>
+ * The hero is a sprite of the original, not part of the playfield of the tiles: he keeps his colours above the water
+ * and takes them changed by the fade of the water under it, line by line ({@link #createWater(TextureStore, int, int)}
+ * and {@link SpriteWater}).
+ * </p>
  */
 public final class HeroSprites implements AutoCloseable
 {
@@ -54,6 +68,10 @@ public final class HeroSprites implements AutoCloseable
     private final Sprite[] trails = new Sprite[SWORDS];
     /** The images baked, released at the end. */
     private final Image[] baked = new Image[SWORDS * 2];
+    /** The colours of every picture, all different, {@code 0xRRGGBB}. */
+    private final int[] colors;
+    /** The index map of each baked image by its colours. */
+    private final IndexMap[] indexMaps = new IndexMap[SWORDS * 2];
 
     /**
      * Load the sheets and bake the colours of each sword level.
@@ -80,6 +98,58 @@ public final class HeroSprites implements AutoCloseable
             bodies[i] = new Sprite(body, baked[i]);
             trails[i] = new Sprite(trail, baked[SWORDS + i]);
         }
+        colors = getColors(baked);
+        final RasterPalette sources = SpriteWater.getPalette(colors, 0);
+        for (int i = 0; i < baked.length; i++)
+        {
+            indexMaps[i] = cache.bakeIndexMap(baked[i], sources);
+        }
+    }
+
+    /**
+     * Get the colours of pictures.
+     * 
+     * @param images The pictures.
+     * @return The colours of their pixels that are not transparent, all different, in ascending order,
+     *         {@code 0xRRGGBB}.
+     */
+    private static int[] getColors(Image... images)
+    {
+        final Set<Integer> found = new TreeSet<>();
+        for (final Image image : images)
+        {
+            for (final int pixel : image.copyToBuffer().copyPixels())
+            {
+                if (pixel >>> StagePicture.ALPHA != 0)
+                {
+                    found.add(Integer.valueOf(pixel & StagePicture.RGB));
+                }
+            }
+        }
+        return found.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    /**
+     * Create the colours of the hero in the water of a view.
+     * 
+     * @param textures The texture store of the renderer.
+     * @param fade The fade of the water, a word ({@link com.b3dgs.lionheart.theme.ThemeWater#fade()}).
+     * @param lines The height of the logical frame.
+     * @return The colours, closed by the caller.
+     */
+    public SpriteWater createWater(TextureStore textures, int fade, int lines)
+    {
+        return SpriteWater.create(textures, colors, fade, lines);
+    }
+
+    /**
+     * Get the colours of every picture of the hero and of his trail.
+     * 
+     * @return The colours, all different, in ascending order, {@code 0xRRGGBB}.
+     */
+    public int[] getColors()
+    {
+        return colors.clone();
     }
 
     /**
@@ -103,7 +173,37 @@ public final class HeroSprites implements AutoCloseable
                        int trail,
                        int layer)
     {
+        render(commands, pivotX, feetY, picture, right, sword, trail, layer, null);
+    }
+
+    /**
+     * Draw the hero with the colours of the lines of a view.
+     * 
+     * @param commands The buffer of the view.
+     * @param pivotX The place of the pivot of the picture in the view: two pixels right of the middle of his body.
+     * @param feetY The line of his feet in the view, plus the sinking.
+     * @param picture The picture, a cell of the sheet.
+     * @param right {@code true} looking right, {@code false} mirrored.
+     * @param sword The sword level, 1 to {@value #SWORDS}.
+     * @param trail The picture of the trail, {@link #NO_TRAIL} for none.
+     * @param layer The layer of the commands.
+     * @param water The colours of the water of the view ({@link #createWater(TextureStore, int, int)}), {@code null}
+     *            to draw the pictures as they are.
+     */
+    public void render(CommandBuffer commands,
+                       double pivotX,
+                       double feetY,
+                       int picture,
+                       boolean right,
+                       int sword,
+                       int trail,
+                       int layer,
+                       SpriteWater water)
+    {
         final int level = Math.clamp(sword, 1, SWORDS) - 1;
+        final LinePalette palette = water == null ? null : water.getPalette();
+        bodies[level].setRaster(palette == null ? null : indexMaps[level], palette);
+        trails[level].setRaster(palette == null ? null : indexMaps[SWORDS + level], palette);
         final double x = (double) Math.round(right ? pivotX : pivotX + frames.getMirror(picture));
         final double y = (double) Math.round(feetY);
         draw(commands, bodies[level], picture, right, x, y, layer);
@@ -145,6 +245,14 @@ public final class HeroSprites implements AutoCloseable
     @Override
     public void close()
     {
+        for (final IndexMap map : indexMaps)
+        {
+            if (map != null && !map.isReleased())
+            {
+                map.release();
+            }
+        }
+        Arrays.fill(indexMaps, null);
         for (final Image image : baked)
         {
             if (image != null && !image.isReleased())

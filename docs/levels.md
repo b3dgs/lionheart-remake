@@ -111,7 +111,7 @@ Example: `... worlds/world-1/levels/1-1/stage.json normal 320x240 1 4000 /tmp/1-
 When the search stalls (the hero stays in a pit or at a wall), give a partial or older playtest as the last argument: the tool
 reads it back into segments (the keys held at the second step of each segment), then repairs it around the first loss or the
 farthest x, deleting, inserting or replacing segments, and extends it with the beam once it no longer fails. Run on
-`stage-1-1.json` at 320 x 240, it reproduces a run that ends the stage in 3897 steps.
+`stage-1-1.json` at 320 x 240, it reproduces a run that ends the stage in 3921 steps (re-recorded by F3 after the platform and pickup fixes).
 
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.

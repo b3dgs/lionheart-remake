@@ -254,6 +254,15 @@
       ],
       "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
     },
+    "duelist-offsets.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
     "duelist.json": {
       "author": "Thalion Software GmbH, 1993",
       "source": "generated",
@@ -372,6 +381,15 @@
       "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
     },
     "hiding-thrower.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "hole-jumper-offsets.json": {
       "author": "Thalion Software GmbH, 1993",
       "source": "generated",
       "license": "LicenseRef-Thalion-Lionheart",
@@ -588,6 +606,15 @@
       "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
     },
     "shuttle-flyer.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "sinking-platform-offsets.json": {
       "author": "Thalion Software GmbH, 1993",
       "source": "generated",
       "license": "LicenseRef-Thalion-Lionheart",
