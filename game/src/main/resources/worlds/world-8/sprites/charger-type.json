@@ -1,0 +1,14 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 61,
+  "sheet": "worlds/world-8/sprites/charger.json",
+  "hits": 50,
+  "box": {
+    "x": 7,
+    "y": 2,
+    "width": 18,
+    "height": 27
+  },
+  "baseLine": 60
+}

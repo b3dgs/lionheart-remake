@@ -1,0 +1,18 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 29,
+  "sheet": "worlds/world-8/sprites/ball-launcher.json",
+  "hits": 30,
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 32,
+    "height": 32
+  },
+  "baseLine": 32,
+  "values": {
+    "ballEnemy": 1,
+    "ballSound": 28
+  }
+}

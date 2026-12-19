@@ -1,0 +1,25 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 58,
+  "sheet": "worlds/world-4/sprites/segmented-boss.json",
+  "hits": 400,
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 48,
+    "height": 64
+  },
+  "baseLine": 124,
+  "values": {
+    "parts": [
+      10,
+      21
+    ],
+    "hurtingParts": 4,
+    "hitSound": 46,
+    "jumpSound": 22,
+    "happy": 200,
+    "heroLine": 17
+  }
+}
