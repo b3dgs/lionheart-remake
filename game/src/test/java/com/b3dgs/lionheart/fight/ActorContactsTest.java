@@ -81,7 +81,7 @@ final class ActorContactsTest
      * @param params The parameters.
      * @return The record.
      */
-    private static Placed record(int type, double x, double top, int flags, int... params)
+    private static Placed placed(int type, double x, double top, int flags, int... params)
     {
         return new Placed(1,
                           1,
@@ -143,7 +143,7 @@ final class ActorContactsTest
     {
         final FightStage stage = new FightStage(HERO_X, DROP);
         final long id = stage.addActor("worlds/world-1/sprites/path-platform-type.json",
-                                       record(0, PLATFORM_X, PLATFORM_TOP, PathPlatform.FLAG_SPRING, 0, 0, 0, -1));
+                                       placed(0, PLATFORM_X, PLATFORM_TOP, PathPlatform.FLAG_SPRING, 0, 0, 0, -1));
         stage.step(1);
         final double rest = Scale.toPixels(stage.actors().getTop(id));
         land(stage);
@@ -167,7 +167,7 @@ final class ActorContactsTest
     {
         final FightStage stage = new FightStage(HERO_X, DROP);
         final long id = stage.addActor("worlds/world-1/sprites/sinking-platform-type.json",
-                                       record(22, PLATFORM_X, PLATFORM_TOP, 0));
+                                       placed(22, PLATFORM_X, PLATFORM_TOP, 0));
         stage.step(1);
         final double rest = Scale.toPixels(stage.actors().getTop(id));
         land(stage);
@@ -191,7 +191,7 @@ final class ActorContactsTest
         final int freeze = 150;
         final FightStage stage = new FightStage(HERO_X, ROPE);
         final long id = stage.addActor("worlds/world-1/sprites/freezable-platform-type.json",
-                                       record(2, PLATFORM_X, PLATFORM_TOP, 0, freeze));
+                                       placed(2, PLATFORM_X, PLATFORM_TOP, 0, freeze));
         stage.step(1);
         final Actor actor = stage.actors().get(id);
         assertTrue(actor.strike(1, Actor.RIGHT));
@@ -226,7 +226,7 @@ final class ActorContactsTest
         stage.step(1);
         final double bottom = FightStage.FLOOR + (HEAD + BODY) / 2.0;
         final long over = stage.addActor(CRYSTAL_FILE,
-                                         record(CRYSTAL, FightStage.FLAT_X - 8.0, bottom + 16.0, 0));
+                                         placed(CRYSTAL, FightStage.FLAT_X - 8.0, bottom + 16.0, 0));
         stage.takeEvents();
         stage.step(3);
 
@@ -236,7 +236,7 @@ final class ActorContactsTest
         final FightStage above = new FightStage(FightStage.FLAT_X, FightStage.FLOOR);
         above.step(1);
         final long out = above.addActor(CRYSTAL_FILE,
-                                        record(CRYSTAL, FightStage.FLAT_X - 8.0, FightStage.FLOOR + BODY + 16.0, 0));
+                                        placed(CRYSTAL, FightStage.FLAT_X - 8.0, FightStage.FLOOR + BODY + 16.0, 0));
         above.takeEvents();
         above.step(3);
 
@@ -254,7 +254,7 @@ final class ActorContactsTest
     {
         final FightStage walk = new FightStage(FightStage.FLAT_X, FightStage.FLOOR);
         walk.step(1);
-        walk.addActor(CRYSTAL_FILE, record(CRYSTAL, FightStage.FLAT_X + 32.0, FightStage.FLOOR + 16.0, 0));
+        walk.addActor(CRYSTAL_FILE, placed(CRYSTAL, FightStage.FLAT_X + 32.0, FightStage.FLOOR + 16.0, 0));
         walk.takeEvents();
         walk.hold(Actions.RIGHT, true);
         long taken = 0;
@@ -267,7 +267,7 @@ final class ActorContactsTest
 
         final FightStage jump = new FightStage(FightStage.FLAT_X, FightStage.FLOOR);
         jump.step(1);
-        jump.addActor(CRYSTAL_FILE, record(CRYSTAL, FightStage.FLAT_X - 8.0, FightStage.FLOOR + BODY + 32.0, 0));
+        jump.addActor(CRYSTAL_FILE, placed(CRYSTAL, FightStage.FLAT_X - 8.0, FightStage.FLOOR + BODY + 32.0, 0));
         jump.step(3);
         assertEquals(0L, countPickups(jump), "out of reach standing");
         jump.hold(Actions.UP, true);
@@ -292,7 +292,7 @@ final class ActorContactsTest
     {
         final FightStage stage = new FightStage(FightStage.FLAT_X, FightStage.FLOOR);
         final long id = stage.addActor(JUMPER_FILE,
-                                       record(3, 1900.0, FightStage.FLOOR + JUMPER_BASE, 0, 50, 150));
+                                       placed(3, 1900.0, FightStage.FLOOR + JUMPER_BASE, 0, 50, 150));
         final Actor actor = stage.actors().get(id);
         stage.step(1);
         final HoleJumper jumper = (HoleJumper) actor.getBehaviour();
@@ -323,7 +323,7 @@ final class ActorContactsTest
         final FightStage stage = new FightStage(FightStage.FLAT_X, FightStage.FLOOR);
         final double feet = ROPE + 4.0;
         final long id = stage.addActor(JUMPER_FILE,
-                                       record(3, ROPE_X - 24.0, feet + JUMPER_BASE, 0, 50, 95));
+                                       placed(3, ROPE_X - 24.0, feet + JUMPER_BASE, 0, 50, 95));
         final Actor actor = stage.actors().get(id);
         stage.step(1);
         final HoleJumper jumper = (HoleJumper) actor.getBehaviour();

@@ -53,7 +53,7 @@ record ActorSheet(String folder,
                   List<String> served)
 {
     /** Member of the animations. */
-    private static final String ANIMATIONS = "animations";
+    private static final String ANIMATIONS_NODE = "animations";
     /** Duration of a step of the original in seconds is 1 / this. */
     private static final double STEPS = 50.0;
     /** Scale of a hexadecimal digit. */
@@ -167,7 +167,7 @@ record ActorSheet(String folder,
     {
         final JsonWriter writer = header("lionheart.offsets");
         boolean any = false;
-        writer.name(ANIMATIONS).beginObject();
+        writer.name(ANIMATIONS_NODE).beginObject();
         for (final Map.Entry<String, ActorAnimations.Animation> entry : animations.entrySet())
         {
             final ActorAnimations.Animation animation = entry.getValue();
@@ -210,7 +210,7 @@ record ActorSheet(String folder,
         writer.name("rows").value(picture.getHeight() / cellHeight);
         writer.name("pivotX").value(0);
         writer.name("pivotY").value(0);
-        writer.name(ANIMATIONS).beginObject();
+        writer.name(ANIMATIONS_NODE).beginObject();
         for (final Map.Entry<String, ActorAnimations.Animation> animation : animations.entrySet())
         {
             animation(writer, animation.getKey(), animation.getValue());

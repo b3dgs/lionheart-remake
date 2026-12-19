@@ -79,7 +79,7 @@ public record ActorSheet(ResourceKey key,
     /** Members of the root of an offsets file. */
     private static final Schema ROOT_SCHEMA = new Schema();
     /** Animations with offsets, by name. */
-    private static final Parameter<JsonValue> ANIMATIONS = ROOT_SCHEMA.value(MEMBER_ANIMATIONS)
+    private static final Parameter<JsonValue> ANIMATIONS_NODE = ROOT_SCHEMA.value(MEMBER_ANIMATIONS)
                                                                       .description("Offsets by name of animation.")
                                                                       .required();
     /** Members of an animation of an offsets file. */
@@ -93,7 +93,7 @@ public record ActorSheet(ResourceKey key,
                                                              .description("Offset of the chunk, pixels, down.")
                                                              .defaultValue(Integer.valueOf(0));
     /** Offset of each frame. */
-    private static final Parameter<JsonValue> OFFSETS = SCHEMA.value(MEMBER_OFFSETS)
+    private static final Parameter<JsonValue> OFFSETS_NODE = SCHEMA.value(MEMBER_OFFSETS)
                                                               .description("Offset [x, y] of each frame, pixels.")
                                                               .optional();
 
@@ -215,7 +215,9 @@ public record ActorSheet(ResourceKey key,
         final Configuration configuration = new Configuration(animation.asObject());
         final int chunkX = OFFSET_X.readInt(configuration);
         final int chunkY = OFFSET_Y.readInt(configuration);
-        final JsonArray frames = OFFSETS.isPresent(configuration) ? OFFSETS.read(configuration).asArray() : null;
+        final JsonArray frames = OFFSETS_NODE.isPresent(configuration)
+                                                                     ? OFFSETS_NODE.read(configuration).asArray()
+                                                                     : null;
         final int count = frames != null ? frames.size() : 0;
         final int[] framesX = new int[count];
         final int[] framesY = new int[count];
@@ -242,7 +244,7 @@ public record ActorSheet(ResourceKey key,
     public ActorSheet withOffsets(JsonValue root)
     {
         final Configuration configuration = DataFiles.open(root, OFFSETS_FORMAT, OFFSETS_VERSION);
-        final JsonObject list = ANIMATIONS.read(configuration).asObject();
+        final JsonObject list = ANIMATIONS_NODE.read(configuration).asObject();
         final Map<String, ActorOffsets> read = new LinkedHashMap<>();
         for (int i = 0; i < list.size(); i++)
         {

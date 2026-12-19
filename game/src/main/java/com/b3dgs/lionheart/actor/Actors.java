@@ -800,27 +800,15 @@ public final class Actors
         updateBox(actor, box);
         if (platform && box.getRole() == CollisionRole.PLATFORM)
         {
-            sweepOffset(transformables.get(id), box.getOffsetX() - oldX, box.getOffsetY() - oldY);
-        }
-    }
-
-    /**
-     * Let the collision see the move of the box of a walkable actor by its offset (the spring of a platform, the
-     * sinking, the wave of a flyer): the box starts the step where it was, as if the object had moved, so that the
-     * hero standing on it is carried up and down with it instead of being left inside or above it. The previous
-     * position is the start of the step only, kept for the interpolation of the picture, which is drawn at the
-     * position and the offset: it moves the same way.
-     * 
-     * @param transformable The position of the actor.
-     * @param shiftX The move of the box by its offset in this step, m.
-     * @param shiftY The move of the box by its offset in this step, m, upwards.
-     */
-    private static void sweepOffset(Transformable transformable, double shiftX, double shiftY)
-    {
-        if (shiftX != 0.0 || shiftY != 0.0)
-        {
-            transformable.setPreviousPosition(transformable.getPreviousX() - shiftX,
-                                              transformable.getPreviousY() - shiftY);
+            // The box starts the step where it was, so that the hero standing on it is carried with it.
+            final double shiftX = box.getOffsetX() - oldX;
+            final double shiftY = box.getOffsetY() - oldY;
+            if (Double.compare(shiftX, 0.0) != 0 || Double.compare(shiftY, 0.0) != 0)
+            {
+                final Transformable transformable = transformables.get(id);
+                transformable.setPreviousPosition(transformable.getPreviousX() - shiftX,
+                                                  transformable.getPreviousY() - shiftY);
+            }
         }
     }
 

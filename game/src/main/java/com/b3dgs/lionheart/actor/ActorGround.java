@@ -127,30 +127,34 @@ public final class ActorGround
         height = Double.NEGATIVE_INFINITY;
         found = false;
         double from = top;
-        for (int i = 0; i <= cells && from >= limit; i++)
+        boolean searching = true;
+        for (int i = 0; searching && i <= cells && from >= limit; i++)
         {
             probe.probe(x, from, 0.0, 0.0, from - limit, contact);
             final int foot = contact.isFound(GroundContact.LEFT) ? GroundContact.LEFT : GroundContact.RIGHT;
-            if (!contact.isFound(foot))
+            if (contact.isFound(foot))
             {
-                break;
-            }
-            final int marks = contact.getMarks(foot);
-            if ((marks & (Marks.DAMAGING | Marks.DEADLY)) != 0)
-            {
-                value |= HURTS;
-            }
-            if ((marks & Marks.ROPE) == 0)
-            {
-                found = true;
-                height = contact.getHeight(foot);
-                if (contact.getKind(foot) == GroundKind.SLOPE)
+                final int marks = contact.getMarks(foot);
+                if ((marks & (Marks.DAMAGING | Marks.DEADLY)) != 0)
                 {
-                    value |= getSlope(x, height);
+                    value |= HURTS;
                 }
-                break;
+                if ((marks & Marks.ROPE) == 0)
+                {
+                    found = true;
+                    searching = false;
+                    height = contact.getHeight(foot);
+                    value |= contact.getKind(foot) == GroundKind.SLOPE ? getSlope(x, height) : 0;
+                }
+                else
+                {
+                    from = contact.getHeight(foot) - ROPE_SKIP;
+                }
             }
-            from = contact.getHeight(foot) - ROPE_SKIP;
+            else
+            {
+                searching = false;
+            }
         }
         final double bottom = found ? height : limit;
         value |= getWalls(x, top, bottom);

@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -81,7 +82,7 @@ final class ActorSheetOffsetsTest
             final JsonValue animations = read(offsets).asObject().get("animations");
             final String first = animations.asObject().getKey(0);
             assertNotNull(sheet.getAnimation(first), offsets);
-            assertTrue(sheet.getOffsets(first) != ActorOffsets.NONE, offsets);
+            assertNotSame(ActorOffsets.NONE, sheet.getOffsets(first), offsets);
         }
     }
 
@@ -112,11 +113,11 @@ final class ActorSheetOffsetsTest
         final String key = "worlds/world-1/sprites/hole-jumper";
         final ActorSheet sheet = ActorSheet.read(new ResourceKey(key + ".json"), read(key + ".json"));
         final JsonReader reader = new JsonReader();
-        assertThrows(DefinitionException.class,
-                     () -> sheet.withOffsets(reader.read("{\"format\": \"lionheart.other\", \"version\": 1,"
-                                                         + " \"animations\": {}}", "a.json")));
-        assertThrows(DefinitionException.class,
-                     () -> sheet.withOffsets(reader.read("{\"format\": \"lionheart.offsets\", \"version\": 1,"
-                                                         + " \"animations\": {\"jump\": {\"bad\": 1}}}", "a.json")));
+        final JsonValue other = reader.read("{\"format\": \"lionheart.other\", \"version\": 1,"
+                                            + " \"animations\": {}}", "a.json");
+        final JsonValue bad = reader.read("{\"format\": \"lionheart.offsets\", \"version\": 1,"
+                                          + " \"animations\": {\"jump\": {\"bad\": 1}}}", "a.json");
+        assertThrows(DefinitionException.class, () -> sheet.withOffsets(other));
+        assertThrows(DefinitionException.class, () -> sheet.withOffsets(bad));
     }
 }

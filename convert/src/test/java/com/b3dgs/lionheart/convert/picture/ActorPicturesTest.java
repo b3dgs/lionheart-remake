@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.convert.picture;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -239,7 +240,7 @@ final class ActorPicturesTest
         {
             -2, 0
         }, all.get("jump-3").offsets().get(0));
-        assertEquals(null, animations("1,0 1,1 0,-3").get("move").chunk(), "no offset, none written");
+        assertNull(animations("1,0 1,1 0,-3").get("move").chunk(), "no offset, none written");
     }
 
     /**

@@ -18,10 +18,13 @@ package com.b3dgs.lionheart.convert.picture;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.IntStream;
 
 /**
  * The animations of an actor, from the frames of a chunk of {@code original/animations.tsv}. A chunk is a list of
@@ -319,5 +322,58 @@ final class ActorAnimations
      */
     record Animation(List<Integer> cells, List<Integer> steps, String loop, int[] chunk, List<int[]> offsets)
     {
+        /**
+         * Compare by content, the arrays included.
+         * 
+         * @param object The other object.
+         * @return {@code true} if equal.
+         */
+        @Override
+        public boolean equals(Object object)
+        {
+            if (this == object)
+            {
+                return true;
+            }
+            if (!(object instanceof Animation other))
+            {
+                return false;
+            }
+            return cells.equals(other.cells)
+                   && steps.equals(other.steps)
+                   && Objects.equals(loop, other.loop)
+                   && Arrays.equals(chunk, other.chunk)
+                   && offsets.size() == other.offsets.size()
+                   && IntStream.range(0, offsets.size())
+                                                .allMatch(i -> Arrays.equals(offsets.get(i), other.offsets.get(i)));
+        }
+
+        /**
+         * Hash by content, the arrays included.
+         * 
+         * @return The hash.
+         */
+        @Override
+        public int hashCode()
+        {
+            int result = Objects.hash(cells, steps, loop) * 31 + Arrays.hashCode(chunk);
+            for (final int[] offset : offsets)
+            {
+                result = result * 31 + Arrays.hashCode(offset);
+            }
+            return result;
+        }
+
+        /**
+         * Describe the content, the arrays included.
+         * 
+         * @return The description.
+         */
+        @Override
+        public String toString()
+        {
+            return "Animation[cells=" + cells + ", steps=" + steps + ", loop=" + loop + ", chunk="
+                   + Arrays.toString(chunk) + ", offsets=" + offsets.stream().map(Arrays::toString).toList() + "]";
+        }
     }
 }

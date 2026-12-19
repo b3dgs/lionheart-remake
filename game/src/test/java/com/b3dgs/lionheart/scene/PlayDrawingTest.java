@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -269,13 +270,13 @@ final class PlayDrawingTest
                     {
                         actors++;
                         assertEquals(palette, command.getLinePalette());
-                        assertTrue(command.getIndexMap() != CommandBuffer.NO_RASTER);
+                        assertNotEquals(CommandBuffer.NO_RASTER, command.getIndexMap());
                     }
                     else if (command.getLayer() == StagePicture.LAYER_HERO)
                     {
                         heroes++;
-                        assertTrue(command.getLinePalette() != CommandBuffer.NO_RASTER);
-                        assertTrue(command.getLinePalette() != palette);
+                        assertNotEquals(CommandBuffer.NO_RASTER, command.getLinePalette());
+                        assertNotEquals(palette, command.getLinePalette());
                     }
                 }
             }

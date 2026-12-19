@@ -43,7 +43,7 @@ public final class WaterLevel
      */
     public static final int DRAWN = 17;
     /** Seed of the random source of the wobble, a source of the drawing (game.md, "Rules of the code"). */
-    public static final long WOBBLE_SEED = 0x5EED0F7A7E4L;
+    public static final long WOBBLE_SEED = 0x5EE_D0F7_A7E4L;
     /** Bits of the fraction of the rest line. */
     private static final int FRACTION = 16;
     /** Shift of an entry of the sine table to its high byte. */

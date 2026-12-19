@@ -93,9 +93,10 @@ public final class Desktop
     static DisplayRequest displayOriginal(int screenWidth, int screenHeight)
     {
         final ViewSize frame = Game.frameOriginal();
-        final int scale = Math.max(1,
-                                   Math.min((screenWidth - MARGIN_WIDTH) / frame.width(),
-                                            (screenHeight - MARGIN_HEIGHT) / frame.height()));
+        final int scale = Math.clamp(Math.min((screenWidth - MARGIN_WIDTH) / frame.width(),
+                                            (screenHeight - MARGIN_HEIGHT) / frame.height()),
+                                  1,
+                                  Integer.MAX_VALUE);
         return new DisplayRequest(ScreenMode.WINDOWED,
                                   null,
                                   new WindowSize(frame.width() * scale, frame.height() * scale),
