@@ -82,6 +82,16 @@ public final class Game
     }
 
     /**
+     * Get the logical frame of the original display, whatever the screen.
+     * 
+     * @return The size of the frame of {@link ViewMode#ORIGINAL}.
+     */
+    public static ViewSize frameOriginal()
+    {
+        return ViewMode.ORIGINAL.size(ViewMode.ORIGINAL.getMaxWidth(), 1);
+    }
+
+    /**
      * Get the logical frame of the game for a screen, the size to create the platform with.
      * 
      * @param screenWidth The width of the screen, in device pixels.

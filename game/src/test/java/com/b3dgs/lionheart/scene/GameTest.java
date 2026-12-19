@@ -216,4 +216,13 @@ final class GameTest
         assertTrue(backend.getFrameCount() >= FRAMES - 1, () -> "Frames " + backend.getFrameCount());
         assertTrue(!backend.getLastFrame().isEmpty());
     }
+
+    /**
+     * Test the frame of the original display, 280 x 208 whatever the screen.
+     */
+    @Test
+    void testFrameOriginal()
+    {
+        assertEquals(new ViewSize(280, 208), Game.frameOriginal());
+    }
 }
