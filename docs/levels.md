@@ -153,7 +153,7 @@ written playtest expects every event probe its route meets (`scene.PlaytestSearc
 Search from the last good state: cut a playtest at a segment (`steps` a multiple of 12), add held keys by hand where the beam
 will not take a loss it needs (2-2: strike through the two small spiders at x 82), then extend it.
 
-Runs of P1 (normal, 320 x 240): `stage-1-e.json`, seed 1, budget 7000, defaults (3596 steps, six hits, one heart lost).
+Runs of P1 (normal, 320 x 240): `stage-1-e.json`, seed 1, budget 7000, defaults (3596 steps, six hits, one heart lost; 3597 once the pose of the end lasts its 200 steps, G18).
 `stage-2-1.json`, seed 2, `beam=12 options=18 heart=1000 kill=200`, budget 1920, then extended with `aheadHolds=true lookahead=24
 heart=300 waypoints=85,6` (2294 steps, never hurt).
 
@@ -187,6 +187,10 @@ takes a pickup (`sfx0`, `pickups`) and never drowns (`sfx13`). The route of `sta
 effects of a crystal (`sfx0`) and of the potions (`sfx4` small, `sfx3` big), landing, stroke, hit, explosion, the warning of a
 platform, a stroke forward and in the air, hang, swing, slide and carried by a platform; it is never hurt (`sfx1`) and never
 kneels, climbs or wobbles at an edge.
+
+4_1 (batch G18): types 48 (11 fountains), 55 (70 burning stones), 56 (26 fire arcs), 59 (6 floating stones), 58 (the boss, record x 860);
+water (lava) line 46; the boss part starts in place at the first point 5555 (x 866 to 892, bottom 19) or when the boss is created, hero line 17;
+its secret exit (-8888, without the amulet) leads to 8_1. 8_1: at least 7 chargers (61), the amulet at (287, 45), then back to 4_1.
 
 ## Left to the other batches
 

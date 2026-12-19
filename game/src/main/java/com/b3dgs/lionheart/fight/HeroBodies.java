@@ -25,8 +25,8 @@ import com.b3dgs.lionheart.hero.Hero;
 /**
  * The body of the heroes for their contacts with the objects (docs/reference/specs/collisions.md, "Contacts with the
  * objects"): {@code heroX + 12} to {@code heroX + 19}, the middle at {@code + 16}; the bottom at his feet, 52 pixels
- * under his hands on a rope; the top 32 pixels above when kneeling, 56 else. The same body takes the pickups and the
- * blows of the enemies.
+ * under his hands on a rope; the top 32 pixels above when kneeling, 40 on the mount, 56 else. The same body takes
+ * the pickups and the blows of the enemies.
  */
 final class HeroBodies implements HeroBody
 {
@@ -38,6 +38,8 @@ final class HeroBodies implements HeroBody
     static final double STAND = Scale.toMeters(56.0);
     /** Height of the body kneeling, m (32). */
     static final double KNEEL = Scale.toMeters(32.0);
+    /** Height of the body on the mount, m (collisions.md, "Contacts with the objects": 40 with {@code riding}). */
+    static final double RIDE = Scale.toMeters(40.0);
     /** Feet under the hands of a hanging hero, m ("Hit zones": 52). */
     static final double HANG_FEET = Scale.toMeters(52.0);
     /** Head above the feet at the start of the step, m ({@code oldHeroY - 55}). */
@@ -95,8 +97,27 @@ final class HeroBodies implements HeroBody
     @Override
     public double getTop(long hero)
     {
-        final double kneeling = heroes.has(hero) && heroes.get(hero).isKneeling() ? KNEEL : STAND;
-        return getBottom(hero) + kneeling;
+        return getBottom(hero) + getHeight(hero);
+    }
+
+    /**
+     * Get the height of the body of a hero.
+     * 
+     * @param hero The hero.
+     * @return {@link #KNEEL} kneeling, {@link #RIDE} on the mount or the dragon ({@code flying}), else {@link #STAND}.
+     */
+    private double getHeight(long hero)
+    {
+        double height = STAND;
+        if (heroes.has(hero) && heroes.get(hero).isKneeling())
+        {
+            height = KNEEL;
+        }
+        else if (heroes.has(hero) && (heroes.get(hero).isRiding() || heroes.get(hero).isFlying()))
+        {
+            height = RIDE;
+        }
+        return height;
     }
 
     @Override

@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
@@ -40,12 +41,15 @@ import com.b3dgs.lionheart.actor.boss.brood.BroodBoss;
 import com.b3dgs.lionheart.actor.shooter.ShotField;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Stock;
+import com.b3dgs.lionheart.hero.Hero;
+import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.StoryFile;
 import com.b3dgs.lionheart.stage.StoryRun;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.Copper;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -63,6 +67,14 @@ final class BossSwitchTest
     static final ResourceKey HOST = new ResourceKey("worlds/world-1/levels/1-3/stage.json");
     /** The resources of the game. */
     private static final Resources RESOURCES = Game.createResources();
+    /** The stage of boss 4, switched in place. */
+    private static final ResourceKey VOLCANO = new ResourceKey("worlds/world-4/levels/4-1/stage.json");
+    /** A point 5555 of 4_1, m. */
+    private static final double VOLCANO_X = 867.0;
+    /** The feet at the point 5555 of 4_1, m. */
+    private static final double VOLCANO_FEET = 19.0;
+    /** Capacity of the commands of a frame. */
+    private static final int CAPACITY = 8192;
     /** Most steps before the switch. */
     private static final int SWITCH_STEPS = 200;
 
@@ -180,7 +192,8 @@ final class BossSwitchTest
 
     /**
      * Test the victory: with its hit points at 0 it dies at the end of its ground attack (P12), the objects no longer
-     * hurt (P11), the stage ends 200 steps after the hero stands, and the story goes on from 1_3 to 3_1 through 1_e.
+     * hurt (P11), the stage ends 200 steps after the hero stands, the hero in his end pose (picture 108), and the story
+     * goes on from 1_3 to 3_1 through 1_e.
      */
     @Test
     void testVictory()
@@ -213,14 +226,24 @@ final class BossSwitchTest
                     assertFalse(actors.get(id).has(Actor.DAMAGING), "nothing hurts after the victory");
                 }
             }
+            final Hero hero = play.getHeroes().get(play.getHero(0));
             int end = 0;
+            int pose = 0;
             while (!play.isEnded() && end < 400)
             {
                 step(play, 1);
                 end++;
+                if (pose > 0 || hero.getPicture() == 108)
+                {
+                    assertEquals(108, hero.getPicture(), "the hero end pose, picture 108");
+                    pose++;
+                }
             }
             assertTrue(play.isBossVictory());
             assertTrue(end <= 200, () -> "the pose of 200 steps once the hero stands: " + play.isEnded());
+            final int poseSteps = pose;
+            assertTrue(poseSteps > 0 && poseSteps <= 200, () -> "the picture 108 to the end: " + poseSteps);
+            assertFalse(Heroes.isHappy(hero), "the control given back at the end of the pose");
             assertNull(play.getExit());
             assertEquals(0, play.getRestarts(0));
         }
@@ -258,5 +281,44 @@ final class BossSwitchTest
     private static void keepHero(StagePlay play)
     {
         play.getStock(0).setHitPoints(play.getStock(0).getHearts());
+    }
+
+    /**
+     * Test that the picture takes the hero line of the boss part once switched: 51 in 4_1, 17 after its point 5555
+     * (copper.md; docs/game.md, "Hero line and camera rules"), moved by at most 6 lines by the requests near it.
+     */
+    @Test
+    void testHeroLineDrawn()
+    {
+        final RecordingBackend backend = new RecordingBackend();
+        final ImageCache cache = new ImageCache(RESOURCES, backend);
+        final ViewSize size = new ViewSize(320, 240);
+        try (StagePlay play = new StagePlay(RESOURCES,
+                                            new SheetGroup(cache),
+                                            new StageStart(VOLCANO, StageStart.NORMAL, 1.0, -1, false),
+                                            Actions.createPlayers(1),
+                                            PlayTouch.split(size, 1),
+                                            Strings.load(RESOURCES, Strings.REFERENCE));
+             PlayDrawing drawing = new PlayDrawing(play, RESOURCES, cache, new SheetGroup(cache), backend, size.height()))
+        {
+            final CommandBuffer commands = new CommandBuffer(size.width(), size.height(), CAPACITY);
+            drawing.step();
+            drawing.render(commands, 0.0);
+            assertTrue(drawing.getPicture(0).getCopper().getHeroLine() >= Copper.HERO_LINE + Copper.HERO_FIRST);
+            play.place(0, VOLCANO_X, VOLCANO_FEET);
+            final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
+            int steps = 0;
+            while (!play.getBossSwitch().isSwitched() && steps < SWITCH_STEPS)
+            {
+                play.step(inputs);
+                drawing.step();
+                steps++;
+            }
+            assertTrue(play.getBossSwitch().isSwitched());
+            commands.clear();
+            drawing.render(commands, 0.0);
+            final int line = drawing.getPicture(0).getCopper().getHeroLine();
+            assertTrue(line >= 17 && line <= 17 + Copper.HERO_LAST + Copper.HERO_MOVE, () -> "line " + line);
+        }
     }
 }

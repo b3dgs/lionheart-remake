@@ -241,6 +241,78 @@ public final class Hero
     }
 
     /**
+     * Tell whether he sits on the mount (hero.md, "Ride, world 5": {@code riding}): the line of his ground is the one
+     * of the ride, in the air too while nothing of the map is under him; on a platform he does not.
+     * 
+     * @return {@code true} if riding.
+     */
+    public boolean isRiding()
+    {
+        return counters.riding;
+    }
+
+    /**
+     * Tell whether he flies on his dragon (hero.md, "Flight, world 6": {@code flying}).
+     * 
+     * @return {@code true} if flying.
+     */
+    public boolean isFlying()
+    {
+        return counters.flying;
+    }
+
+    /**
+     * Set whether he flies: the saddle of the dragon decides it in a boss part (hero.md, "Flight, world 6": "In the
+     * boss part, {@code flying} is decided by the dragon when it changes its picture").
+     * 
+     * @param flying {@code true} if the saddle carries him.
+     */
+    public void setFlying(boolean flying)
+    {
+        counters.flying = flying;
+    }
+
+    /**
+     * Tell whether he orders his dragon up ({@code flying_up}, hero.md, "8. Flight").
+     * 
+     * @return {@code true} for up.
+     */
+    public boolean isFlyingUp()
+    {
+        return counters.flyingUp;
+    }
+
+    /**
+     * Tell whether he orders his dragon down ({@code flying_down}, hero.md, "8. Flight"); down wins over up.
+     * 
+     * @return {@code true} for down.
+     */
+    public boolean isFlyingDown()
+    {
+        return counters.flyingDown;
+    }
+
+    /**
+     * Get the picture of the mount of the ride (copper.md, "Parallax of the ride": {@code fakeX / 8} mod 14).
+     * 
+     * @return The picture, 0 to 13, 0 outside a ride.
+     */
+    public int getMount()
+    {
+        return counters.mount;
+    }
+
+    /**
+     * Get the vertical offset of the mount and of its rider (hero.md, "Ride, world 5"): only the drawing changes.
+     * 
+     * @return The offset, pixels, y downwards: 0 when he does not ride.
+     */
+    public int getMountOffset()
+    {
+        return counters.riding ? HeroRide.getOffset(counters.mount) : 0;
+    }
+
+    /**
      * Get the horizontal speed.
      * 
      * @return The speed, m/s, positive to the right.
@@ -529,100 +601,33 @@ public final class Hero
     }
 
     /**
-     * Tell whether the stick of this step is released for him: while pushed without control or dying.
+     * Get the stick of this step, as the moves of the hero read it.
      * 
-     * @return {@code true} if the stick and fire are read as released.
+     * @return The stick.
      */
-    public boolean isStickReleased()
+    public HeroStick getStick()
     {
-        return stick.released;
+        return stick;
     }
 
     /**
-     * Tell whether left is held in this step, as his moves read it.
+     * Get the assisted jump of the player that he follows (requirement P4).
      * 
-     * @return {@code true} if held.
+     * @return The assisted jump.
      */
-    public boolean isHoldingLeft()
+    public HeroAssist getAssist()
     {
-        return stick.left;
+        return assist;
     }
 
     /**
-     * Tell whether right is held in this step, as his moves read it.
+     * Get the picture shown and its delay (requirement P6).
      * 
-     * @return {@code true} if held.
+     * @return The display.
      */
-    public boolean isHoldingRight()
+    public HeroDisplay getDisplay()
     {
-        return stick.right;
-    }
-
-    /**
-     * Tell whether up is held in this step, as his moves read it: up without down, or jump.
-     * 
-     * @return {@code true} if held.
-     */
-    public boolean isHoldingUp()
-    {
-        return stick.up;
-    }
-
-    /**
-     * Tell whether down is held in this step, as his moves read it.
-     * 
-     * @return {@code true} if held.
-     */
-    public boolean isHoldingDown()
-    {
-        return stick.down;
-    }
-
-    /**
-     * Tell whether the jump is assisted (requirement P4).
-     * 
-     * @return {@code true} if assisted.
-     */
-    public boolean isAssistedJump()
-    {
-        return assist.enabled;
-    }
-
-    /**
-     * Set the assisted jump (requirement P4, the option {@code assistedJump} of the player).
-     * 
-     * @param assisted {@code true} to assist the jump.
-     */
-    public void setAssistedJump(boolean assisted)
-    {
-        assist.enabled = assisted;
-    }
-
-    /**
-     * Get the steps from the wish of a picture to its display.
-     * 
-     * @return The steps.
-     */
-    public int getPictureDelay()
-    {
-        return display.delay;
-    }
-
-    /**
-     * Set the steps from the wish of a picture to its display: {@link HeroSystem#PICTURE_DELAY} in the remake,
-     * {@link HeroSystem#ORIGINAL_PICTURE_DELAY} to compare with the original (requirement P6). A picture must be wanted
-     * that many steps in a row to be shown.
-     * 
-     * @param steps The steps, 0 or more.
-     * @throws IllegalArgumentException If negative.
-     */
-    public void setPictureDelay(int steps)
-    {
-        if (steps < 0)
-        {
-            throw new IllegalArgumentException("Negative delay: " + steps);
-        }
-        display.delay = steps;
+        return display;
     }
 
     /**

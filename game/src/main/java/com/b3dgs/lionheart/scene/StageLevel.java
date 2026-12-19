@@ -16,6 +16,9 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelEntry;
@@ -38,6 +41,12 @@ import com.b3dgs.lionheart.view.StageCamera;
 /**
  * The files of a stage read for a play: the stage file, the level of a difficulty and its maps, its theme, the start
  * of the heroes, the cells the actors change. Call {@link #close()} at the end of the play.
+ *
+ * <p>
+ * A boss part with a map of its own (the airship of 5_e, the metal dragon of 6_e) replaces the level and its maps in
+ * the same play ({@link #switchMap(ResourceKey)}, docs/reference/specs/game-loop.md, "Boss sets"): the stage file, its
+ * theme and its rules stay those of the stage, the cells given to the actors and the collision follow the new map.
+ * </p>
  */
 public final class StageLevel implements AutoCloseable
 {
@@ -48,22 +57,38 @@ public final class StageLevel implements AutoCloseable
     /** Middle of the body right of {@code heroX} of the original, pixels (collisions.md, {@code heroX + 12} to 19). */
     public static final int HERO_MIDDLE = 16;
 
+    /** The resources of the game. */
+    private final Resources resources;
+    /** The sheets of the scene, for the tilesets of a level. */
+    private final SheetGroup group;
+    /** The version of the levels of the difficulty. */
+    private final String levels;
     /** The stage file. */
     private final StageFile file;
-    /** The level. */
-    private final Level level;
-    /** The maps of the level. */
-    private final LevelMaps maps;
-    /** The tiles of the collision. */
-    private final TileMap map;
     /** The theme of the stage. */
     private final ThemeParts parts;
-    /** The start of the heroes. */
-    private final LevelEntry heroStart;
     /** The difficulty played. */
     private final StageDifficulty difficulty;
-    /** The cells the actors change. */
-    private final StageCells cells;
+    /** The cells the actors change, which follow the map played. */
+    private final CellsLink link = new CellsLink();
+    /** The maps of every level read, closed at the end of the play. */
+    private final List<LevelMaps> read = new ArrayList<>();
+    /** The level. */
+    private Level level;
+    /** The maps of the level. */
+    private LevelMaps maps;
+    /** The tiles of the collision. */
+    private TileMap map;
+    /** The start of the heroes. */
+    private LevelEntry heroStart;
+    /** The cells of the map played. */
+    private StageCells cells;
+    /** The placement file of the level played. */
+    private ResourceKey placement;
+    /** The collision of the play, {@code null} before it is given. */
+    private CollisionSystem collision;
+    /** The count of the maps switched in the play: 0 for the map of the stage. */
+    private int version;
 
     /**
      * Read a stage.
@@ -81,15 +106,62 @@ public final class StageLevel implements AutoCloseable
     {
         super();
 
+        this.resources = resources;
+        this.group = group;
+        this.levels = levels;
         file = StageFile.load(resources, stage);
         difficulty = file.getDifficultyOrFirst(levels);
-        level = LevelReader.load(resources, file.getLevel(difficulty), null, null);
+        parts = ThemeParts.load(resources, file.theme());
+        read(file.getLevel(difficulty));
+        placement = file.getPlacement(difficulty);
+    }
+
+    /**
+     * Read a level and make it the one played: its maps, the start of the heroes, its cells.
+     * 
+     * @param key The level file.
+     */
+    private void read(ResourceKey key)
+    {
+        level = LevelReader.load(resources, key, null, null);
         heroStart = getStart(level);
         maps = LevelMaps.create(level, group, resources);
+        read.add(maps);
         map = maps.getMap(GROUND);
-        parts = ThemeParts.load(resources, file.theme());
         final TileMarks marks = maps.getMarks(GROUND);
         cells = new StageCells(map, marks == null ? new TileMarks(map) : marks);
+        if (collision != null)
+        {
+            cells.setCollision(collision);
+        }
+    }
+
+    /**
+     * Play the map of a boss part in place of the map of the stage, in the same play (game-loop.md, "Boss sets": "the
+     * map and the objects of the airship are already there", or the files of the set loaded): its level of the
+     * difficulty, its maps, its start and its placement; the collision and the cells of the actors follow it. The
+     * stage file, its theme and its rules are kept.
+     * 
+     * @param part The stage file of the boss part.
+     * @throws IllegalArgumentException If its level has no start.
+     */
+    public void switchMap(ResourceKey part)
+    {
+        final StageFile partFile = StageFile.load(resources, part);
+        final StageDifficulty partDifficulty = partFile.getDifficultyOrFirst(levels);
+        read(partFile.getLevel(partDifficulty));
+        placement = partFile.getPlacement(partDifficulty);
+        version++;
+    }
+
+    /**
+     * Get the count of the maps switched in the play: the drawing draws the map again when it changes.
+     * 
+     * @return 0 for the map of the stage, 1 after the switch to the map of its boss part.
+     */
+    public int getVersion()
+    {
+        return version;
     }
 
     /**
@@ -140,17 +212,28 @@ public final class StageLevel implements AutoCloseable
      */
     public void setCollision(CollisionSystem collision)
     {
+        this.collision = collision;
         cells.setCollision(collision);
     }
 
     /**
-     * Get the cells of the level that the actors change.
+     * Get the cells of the map played.
      * 
      * @return The cells.
      */
     public Cells getCells()
     {
         return cells;
+    }
+
+    /**
+     * Get the cells given to the actors: those of the map played, also after a switch of the map.
+     * 
+     * @return The cells.
+     */
+    public Cells getActorCells()
+    {
+        return link;
     }
 
     /**
@@ -170,7 +253,7 @@ public final class StageLevel implements AutoCloseable
      */
     public ResourceKey getPlacement()
     {
-        return file.getPlacement(difficulty);
+        return placement;
     }
 
     /**
@@ -311,6 +394,42 @@ public final class StageLevel implements AutoCloseable
     @Override
     public void close()
     {
-        maps.close();
+        for (final LevelMaps closed : read)
+        {
+            closed.close();
+        }
+        read.clear();
+    }
+
+    /**
+     * The cells given to the actors: those of the map played, also after a switch of the map.
+     */
+    private final class CellsLink implements Cells
+    {
+        /**
+         * Create the link.
+         */
+        CellsLink()
+        {
+            super();
+        }
+
+        @Override
+        public int getTile(int column, int row)
+        {
+            return cells.getTile(column, row);
+        }
+
+        @Override
+        public void setTile(int column, int row, int tile, boolean keepMarks)
+        {
+            cells.setTile(column, row, tile, keepMarks);
+        }
+
+        @Override
+        public void clearGround(int column, int row)
+        {
+            cells.clearGround(column, row);
+        }
     }
 }

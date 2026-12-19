@@ -1,0 +1,17 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 95,
+  "sheet": "worlds/world-6/sprites/drifting-mine.json",
+  "hits": 115,
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 16
+  },
+  "baseLine": 15,
+  "values": {
+    "explosionEnemy": 18
+  }
+}

@@ -17,17 +17,40 @@
 package com.b3dgs.lionheart.view;
 
 /**
- * The options of the picture of a stage (requirements V4 and V7, and "What 240 lines ask for").
+ * The options of the picture of a stage (requirements V4, V5 and V7, and "What 240 lines ask for").
  * 
  * @param flicker {@code true} for the option "original flicker": the two colours of the sky and the waves shown one
  *            step out of two, as the original. {@code false} by default: their mean, without flicker.
  * @param groundContinued {@code true} to continue the 2.5D ground below its 96 lines of the original with the same
  *            progression, the default; {@code false} to stop it there, as the original.
+ * @param halfRate {@code true} for the option "original 25 pictures": 6_1 and 6_e show only the state after the
+ *            second step of each picture of the original (objects-castle-flight.md, "Display between steps").
+ *            {@code false} by default: drawn at the rate of the screen, between two steps.
  */
-public record PictureOptions(boolean flicker, boolean groundContinued)
+public record PictureOptions(boolean flicker, boolean groundContinued, boolean halfRate)
 {
-    /** The options by default: no flicker, the ground continued. */
-    public static final PictureOptions DEFAULT = new PictureOptions(false, true);
-    /** The options of the original: flicker, the ground of 96 lines. */
-    public static final PictureOptions ORIGINAL = new PictureOptions(true, false);
+    /** The options by default: no flicker, the ground continued, the rate of the screen. */
+    public static final PictureOptions DEFAULT = new PictureOptions(false, true, false);
+    /** The options of the original: flicker, the ground of 96 lines, 25 pictures in the flight. */
+    public static final PictureOptions ORIGINAL = new PictureOptions(true, false, true);
+
+    /**
+     * Get the part of a step drawn (requirement V5). In a stage of the flight, where a picture of the original has two
+     * steps, the option "original 25 pictures" shows the state after the second step of each picture, without
+     * drawing in between: after the first step (an odd count) the state before it, after the second the state after
+     * it. Else the part given by the loop.
+     * 
+     * @param flight {@code true} in a stage of the flight, 6_1 or 6_e.
+     * @param steps The steps of the play ({@link com.b3dgs.lionheart.actor.Actors#getSteps()}).
+     * @param alpha The part of a step elapsed since the last step, given by the loop.
+     * @return The part of a step to draw.
+     */
+    public double getAlpha(boolean flight, long steps, double alpha)
+    {
+        if (!halfRate || !flight)
+        {
+            return alpha;
+        }
+        return (steps & 1L) == 0L ? 1.0 : 0.0;
+    }
 }

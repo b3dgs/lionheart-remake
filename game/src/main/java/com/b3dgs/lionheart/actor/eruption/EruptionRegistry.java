@@ -39,27 +39,17 @@ public final class EruptionRegistry implements ActorRegistry
     public static final int FIRE_ARC = 56;
     /** Type 57: a ball of the arc (section "Type 57: fire ball of the arc"). */
     public static final int ARC_BALL = 57;
-    /** Name of the class of the behaviour Fountain. */
-    private static final String FOUNTAIN_CLASS = "Fountain";
-    /** Name of the class of the behaviour FountainPiece. */
-    private static final String FOUNTAIN_PIECE_CLASS = "FountainPiece";
-    /** Name of the class of the behaviour FountainStone. */
-    private static final String FOUNTAIN_STONE_CLASS = "FountainStone";
-    /** Name of the class of the behaviour FireArc. */
-    private static final String FIRE_ARC_CLASS = "FireArc";
-    /** Name of the class of the behaviour ArcBall. */
-    private static final String ARC_BALL_CLASS = "ArcBall";
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(FOUNTAIN), ActorFactory.planned(FOUNTAIN_CLASS));
-        factories.put(Integer.valueOf(FOUNTAIN_PIECE), ActorFactory.planned(FOUNTAIN_PIECE_CLASS));
-        factories.put(Integer.valueOf(FOUNTAIN_STONE), ActorFactory.planned(FOUNTAIN_STONE_CLASS));
-        factories.put(Integer.valueOf(FIRE_ARC), ActorFactory.planned(FIRE_ARC_CLASS));
-        factories.put(Integer.valueOf(ARC_BALL), ActorFactory.planned(ARC_BALL_CLASS));
+        factories.put(Integer.valueOf(FOUNTAIN), ActorFactory.of(Fountain.class, Fountain::new));
+        factories.put(Integer.valueOf(FOUNTAIN_PIECE), ActorFactory.of(FountainPiece.class, FountainPiece::new));
+        factories.put(Integer.valueOf(FOUNTAIN_STONE), ActorFactory.of(FountainStone.class, FountainStone::new));
+        factories.put(Integer.valueOf(FIRE_ARC), ActorFactory.of(FireArc.class, FireArc::new));
+        factories.put(Integer.valueOf(ARC_BALL), ActorFactory.of(ArcBall.class, ArcBall::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

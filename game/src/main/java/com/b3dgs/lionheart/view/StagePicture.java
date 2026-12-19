@@ -84,6 +84,14 @@ public final class StagePicture implements AutoCloseable
     public static final int LAYER_FOREGROUND = 7;
     /** Key of the pictures of the waves. */
     public static final ResourceKey WAVES_FILE = new ResourceKey("panel/waves.png");
+    /**
+     * Height of the lower part of the mount at the offset 0, lines: {@code s} = 42 - offset, 41 to 46 (copper.md,
+     * "Parallax of the ride"). The table 5179-5190 is not in the specs: inferred from its range and the offsets of the
+     * mount (hero.md, "Ride, world 5"), TO BE DEFINED by a frame of the original.
+     */
+    public static final int MOUNT_LOWER = 42;
+    /** Columns from {@code heroX} of the original to the middle of the hero (collisions.md: {@code heroX + 16}). */
+    private static final int HERO_MIDDLE = 16;
     /** Width of a picture of the waves: their period on the map (camera-display.md, "What is drawn"). */
     public static final int WAVE_WIDTH = 32;
     /** Height of a picture of the waves (copper.md, "Water", "Surface"). */
@@ -299,7 +307,7 @@ public final class StagePicture implements AutoCloseable
                     ThemeColor.OPAQUE | layer.color()
                 }));
             }
-            else if (layer.playfield() != 0)
+            else
             {
                 final int[] colors = layer.playfield() == ThemeLayer.BACKGROUND ? layer.colors() : null;
                 layerPictures[i] = load(cache, setup.folder() + layer.image(), colors);
@@ -653,33 +661,104 @@ public final class StagePicture implements AutoCloseable
         for (int i = 0; i < list.size(); i++)
         {
             final ThemeLayer layer = list.get(i);
-            final int depth = getLayer(layer);
-            final int end = depth == LAYER_BACKGROUND ? backgroundEnd : view.getHeight();
-            final int first = Math.max(0, copper.getFirst(i) + shiftY);
-            final int last = Math.min(end, copper.getEnd(i) + shiftY);
-            if (plainTextures[i] != 0)
+            if (layer.playfield() != 0)
             {
-                if (last > first)
-                {
-                    final int lines = last - first;
-                    commands.add(plainTextures[i], 0, 0, 1, 1)
-                            .position(0, (float) first)
-                            .scale((float) view.getWidth(), (float) lines)
-                            .layer(depth);
-                }
-            }
-            else if (layerPictures[i] != null)
-            {
-                if (layer.bands().isEmpty())
-                {
-                    renderLayer(commands, i, first, last, depth);
-                }
-                else
-                {
-                    renderBands(commands, i, end, depth);
-                }
+                renderLayerOf(commands, layer, i, backgroundEnd, shiftY);
             }
         }
+    }
+
+    /**
+     * Draw one layer of a playfield.
+     * 
+     * @param commands The buffer.
+     * @param layer The layer.
+     * @param i The index of the layer.
+     * @param backgroundEnd The line of the view where the second playfield stops.
+     * @param shiftY The vertical shift of the copper.
+     */
+    private void renderLayerOf(CommandBuffer commands, ThemeLayer layer, int i, int backgroundEnd, int shiftY)
+    {
+        final int depth = getLayer(layer);
+        final int end = depth == LAYER_BACKGROUND ? backgroundEnd : view.getHeight();
+        final int first = Math.max(0, copper.getFirst(i) + shiftY);
+        final int last = Math.min(end, copper.getEnd(i) + shiftY);
+        if (plainTextures[i] != 0)
+        {
+            if (last > first)
+            {
+                final int lines = last - first;
+                commands.add(plainTextures[i], 0, 0, 1, 1)
+                        .position(0, (float) first)
+                        .scale((float) view.getWidth(), (float) lines)
+                        .layer(depth);
+            }
+        }
+        else if (layerPictures[i] != null)
+        {
+            if (layer.bands().isEmpty())
+            {
+                renderLayer(commands, i, first, last, depth);
+            }
+            else
+            {
+                renderBands(commands, i, end, depth);
+            }
+        }
+    }
+
+    /**
+     * Draw the mount of the ride, the sprites of the layers of the playfield 0 (copper.md, "Parallax of the ride"),
+     * on the layer of the hero: the part of each picture of the mount, placed from the hero by its {@code follow},
+     * from the line of its layer minus the height {@code s} of the lower part ({@link #MOUNT_LOWER} minus the offset
+     * of the mount), {@code s} lines at most. Call it from the hook before the hero.
+     * 
+     * @param commands The buffer of the frame, with the viewport of the view.
+     * @param heroColumn The column of the view of the middle of the hero.
+     * @param mount The picture of the mount, 0 to 13.
+     * @param offset The vertical offset of the mount, pixels, y downwards.
+     */
+    public void renderMount(CommandBuffer commands, int heroColumn, int mount, int offset)
+    {
+        if (parts.layers() == null)
+        {
+            return;
+        }
+        final int lower = MOUNT_LOWER - offset;
+        final List<ThemeLayer> list = parts.layers().list();
+        for (int i = 0; i < list.size(); i++)
+        {
+            final ThemeLayer layer = list.get(i);
+            final IndexedPicture image = layerPictures[i];
+            if (layer.playfield() == 0 && layer.frames() > 0 && image != null)
+            {
+                final int width = image.width() / layer.frames();
+                final int rows = Math.min(image.height(), lower);
+                final int line = copper.getFirst(i) + copper.getShiftY() - lower;
+                final int left = heroColumn - HERO_MIDDLE + layer.follow();
+                commands.add(image.texture(), Math.floorMod(mount, layer.frames()) * width, 0, width, rows)
+                        .position((float) left, (float) line)
+                        .layer(LAYER_HERO);
+            }
+        }
+    }
+
+    /**
+     * Tell whether the stage has a mount to draw: a layer of sprites with pictures (the ride).
+     * 
+     * @return {@code true} if a mount is drawn by {@link #renderMount(CommandBuffer, int, int, int)}.
+     */
+    public boolean hasMount()
+    {
+        boolean found = false;
+        if (parts.layers() != null)
+        {
+            for (final ThemeLayer layer : parts.layers().list())
+            {
+                found |= layer.playfield() == 0 && layer.frames() > 0;
+            }
+        }
+        return found;
     }
 
     /**
@@ -1033,6 +1112,17 @@ public final class StagePicture implements AutoCloseable
                     .layer(LAYER_WAVES)
                     .raster(waves.picture().indexMap(), waves.palette());
         }
+    }
+
+    /**
+     * Set the first line of the hero in the picture of the original, from the next frame: the line of a boss part once
+     * switched ({@link Copper#setHeroStart(int)}).
+     * 
+     * @param line The line, {@value Copper#HERO_LINE} by default.
+     */
+    public void setHeroLine(int line)
+    {
+        copper.setHeroStart(line);
     }
 
     /**

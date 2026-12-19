@@ -29,7 +29,8 @@ import com.b3dgs.lionheart.core.Slots;
 /**
  * The heroes of a play: registers the trait {@link Hero} and the systems of the moves in the world of the play, and
  * creates the hero of each player. The tiles and the marks of a stage are given to {@code Simulation.getCollision()}
- * by whoever loads it; the line of its water by {@link #setWaterLine(double)}.
+ * by whoever loads it; the line of its water by {@link #setWaterLine(double)}, the ground of a ride by
+ * {@link #setRideGround(double)}.
  */
 public final class Heroes
 {
@@ -45,6 +46,18 @@ public final class Heroes
                                    | CollisionLayers.PICKUP
                                    | CollisionLayers.SHOT
                                    | CollisionLayers.DEVICE;
+    /**
+     * Height of the ground of the ride over the bottom of the map, m (hero.md, "Ride, world 5": {@code fakeGround} =
+     * map height x 16 - 80).
+     */
+    public static final double RIDE_GROUND = Scale.toMeters(80.0);
+    /**
+     * Height of the invented ground of the flight over the bottom of the map, m (game-loop.md, "Start and restart",
+     * point 2: world 6, {@code fakeGround} = map height x 16 - 128).
+     */
+    public static final double FLIGHT_GROUND = Scale.toMeters(128.0);
+    /** Pixels added to the counter of the ride by step (copper.md, "Parallax of the ride": +3 per frame). */
+    public static final int RIDE_COUNTER = 3;
 
     /** The play. */
     private final Simulation simulation;
@@ -146,6 +159,29 @@ public final class Heroes
     }
 
     /**
+     * Tell whether a hero takes the pose of the victory (hero.md, "6. Victory": {@code happy} not 0).
+     *
+     * @param hero The hero.
+     * @return {@code true} while he takes it.
+     */
+    public static boolean isHappy(Hero hero)
+    {
+        return hero.counters.happy;
+    }
+
+    /**
+     * Start or end the pose of the victory of a hero (hero.md, "6. Victory"): while it lasts the stick and fire are
+     * read as released and he shows the picture 108 to the right (hero.md, "20. End").
+     *
+     * @param hero The hero.
+     * @param happy {@code true} to take the pose, {@code false} to give the control back.
+     */
+    public static void setHappy(Hero hero, boolean happy)
+    {
+        hero.counters.happy = happy;
+    }
+
+    /**
      * Get the storage of the heroes.
      * 
      * @return The storage.
@@ -164,6 +200,64 @@ public final class Heroes
     public void setWaterLine(double line)
     {
         control.setWaterLine(line);
+    }
+
+    /**
+     * Set the ride of the stage (hero.md, "Ride, world 5"; collisions.md, "Invented ground"): wherever the map has no
+     * ground above it, the ground is this line, flat; a hero on it sits on the mount. Each step moves the counter of
+     * the ride by {@value #RIDE_COUNTER} pixels, which chooses the picture of the mount.
+     * 
+     * @param line The line, m, y upwards ({@link #RIDE_GROUND} over the bottom of the map), {@link Double#NaN} for no
+     *            ride.
+     */
+    public void setRideGround(double line)
+    {
+        control.setRideGround(line);
+    }
+
+    /**
+     * Set whether the heroes have no ground ({@code noGround}): during the retreat of the metal dragon they fall
+     * through its deck (objects-castle-flight.md, "101 Laterne", 6; collisions.md, "TestBlocks": no ground and no solid
+     * object, as a dead hero).
+     * 
+     * @param noGround {@code true} for no ground.
+     */
+    public void setNoGround(boolean noGround)
+    {
+        control.setNoGround(noGround);
+    }
+
+    /**
+     * Set the flight of the stage (hero.md, "Flight, world 6"): none, the flight of a stage where the hero on the
+     * ground flies, or the flight of a boss part where the saddle of the dragon decides it ({@link Hero#setFlying}).
+     * 
+     * @param flight {@code true} for a stage of the flight.
+     * @param part {@code true} in its boss part.
+     */
+    public void setFlight(boolean flight, boolean part)
+    {
+        final int mode;
+        if (!flight)
+        {
+            mode = HeroFlight.NONE;
+        }
+        else
+        {
+            mode = part ? HeroFlight.PART : HeroFlight.STAGE;
+        }
+        control.setFlight(mode);
+    }
+
+    /**
+     * Get the vertical offset of a picture of the mount of the ride, for its drawing and the one of its rider (hero.md,
+     * "Ride, world 5": 0, -1, -2, -3, -1, 1, 1, 0, -1, -2, -4, -1, 1, 1).
+     * 
+     * @param mount The picture of the mount, 0 to 13.
+     * @return The offset, pixels, y downwards.
+     */
+    public static int getMountOffset(int mount)
+    {
+        return HeroRide.getOffset(mount);
     }
 
     /**

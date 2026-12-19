@@ -36,7 +36,8 @@ import com.b3dgs.lionheart.stage.StageFile;
  * A boss set is a switch inside its stage (bosses.md, "Switch to a boss stage"): 1_e keeps the row of 1_3 but both
  * explosions become its enemy 3 (bosses.md, "Swamp switch", step 3; objects-common.md, "Constants and tables"), and
  * the other numbers of 1_3 name no enemy of the set 1_e; 5_e keeps the row and the set of 5_1, the switch to the
- * airship loading nothing (bosses.md, "Metal dragon and airship"). The specs give no number for 6_e: it has no role.
+ * airship loading nothing (bosses.md, "Metal dragon and airship"). The specs give no number for 6_e: it keeps the
+ * row of 6_1 (TO BE DEFINED, docs/game.md "Kinds of a stage"), its enemies 9, 10 and 1 being of the same kinds.
  * </p>
  */
 final class Roles
@@ -65,6 +66,11 @@ final class Roles
     {
         3, 2, NONE, NONE, NONE, 9, 13, 15, 14, 16
     };
+    /** Row of 6_1 and of its boss set 6_e. */
+    private static final int[] FLIGHT =
+    {
+        9, 10, NONE, NONE, NONE, 1, NONE, NONE, NONE, NONE
+    };
     /** Numbers of the roles, in the order of {@link StageFile#ROLES}, by stage. */
     private static final Map<String, int[]> NUMBERS = Map.ofEntries(Map.entry("1_1", SWAMP),
                                                                     Map.entry("1_2", SWAMP),
@@ -86,11 +92,8 @@ final class Roles
                                                                     }),
                                                                     Map.entry("5_1", RIDE),
                                                                     Map.entry("5_e", RIDE),
-                                                                    Map.entry("6_1", new int[]
-                                                                    {
-                                                                        9, 10, NONE, NONE, NONE, 1, NONE, NONE, NONE,
-                                                                        NONE
-                                                                    }),
+                                                                    Map.entry("6_1", FLIGHT),
+                                                                    Map.entry("6_e", FLIGHT),
                                                                     Map.entry("7_1", new int[]
                                                                     {
                                                                         12, 13, NONE, NONE, NONE, 18, 4, 6, 5, 17

@@ -140,7 +140,7 @@ final class FightRules implements HeroFight
     public boolean count(Hero hero)
     {
         final Fighter fighter = fighters[hero.getPlayer()];
-        fighter.fire = !hero.isStickReleased() && simulation.getInput(hero.getPlayer()).isDown(Actions.ATTACK);
+        fighter.fire = !hero.getStick().isReleased() && simulation.getInput(hero.getPlayer()).isDown(Actions.ATTACK);
         boolean counts = true;
         if (fighter.fire && !hero.isClimbing())
         {
@@ -159,7 +159,8 @@ final class FightRules implements HeroFight
                 lower(fighter);
             }
         }
-        return counts && (fighter.flags & Fighter.FLAG_MOVE) == 0 && !hero.isInAir();
+        final boolean keepsMoves = hero.isInAir() || hero.isRiding() || hero.isFlying();
+        return counts && (fighter.flags & Fighter.FLAG_MOVE) == 0 && !keepsMoves;
     }
 
     /**
@@ -417,14 +418,55 @@ final class FightRules implements HeroFight
     }
 
     /**
-     * Run the stroke routine of his state ("Which stroke routine runs"). The mount and the dragon are not in the moves
-     * of the hero yet.
+     * Run the stroke routine of his state ("Which stroke routine runs"): on the dragon, not in the air, the stroke 11;
+     * on the mount, not in the air, the stroke 10.
      * 
      * @param hero The hero.
      * @param transformable His position.
      * @param fighter His fight.
      */
     private void routine(Hero hero, Transformable transformable, Fighter fighter)
+    {
+        if (hero.isFlying() && !hero.isInAir())
+        {
+            mount(hero, transformable, fighter, Strokes.DRAGON);
+        }
+        else if (hero.isRiding() && !hero.isInAir())
+        {
+            mount(hero, transformable, fighter, Strokes.MOUNT);
+        }
+        else
+        {
+            unmounted(hero, transformable, fighter);
+        }
+    }
+
+    /**
+     * On the mount or the dragon, not in the air ("Which stroke routine runs"): the stroke 10 or 11 while the counter
+     * is above 0 and the fight is not disabled, the bits of the flags cleared.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param fighter His fight.
+     * @param stroke The stroke: {@link Strokes#MOUNT} or {@link Strokes#DRAGON}.
+     */
+    private void mount(Hero hero, Transformable transformable, Fighter fighter, int stroke)
+    {
+        if (fighter.counter > 0 && !fighter.disabled)
+        {
+            advance(hero, transformable, fighter, stroke, fighter.counter);
+            fighter.flags = 0;
+        }
+    }
+
+    /**
+     * Run the stroke routine of his state when he does not sit on the mount.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param fighter His fight.
+     */
+    private void unmounted(Hero hero, Transformable transformable, Fighter fighter)
     {
         final int counter = fighter.counter;
         if (hero.isKneeling())
@@ -485,7 +527,7 @@ final class FightRules implements HeroFight
      */
     private void air(Hero hero, Transformable transformable, Fighter fighter)
     {
-        if (hero.isHoldingDown() && hero.getSpeedY() < 0.0)
+        if (hero.getStick().isDown() && hero.getSpeedY() < 0.0)
         {
             if (fighter.fire && fighter.disabled)
             {
@@ -560,7 +602,7 @@ final class FightRules implements HeroFight
     private static void raise(Hero hero, Fighter fighter)
     {
         hero.setPicture(PICTURE_LOWER);
-        if ((hero.isHoldingLeft() || hero.isHoldingRight()) && fighter.fire)
+        if ((hero.getStick().isLeft() || hero.getStick().isRight()) && fighter.fire)
         {
             fighter.counter = GUARD + 1;
         }
@@ -580,19 +622,19 @@ final class FightRules implements HeroFight
     private void guard(Hero hero, Transformable transformable, Fighter fighter)
     {
         hero.setPicture(PICTURE_GUARD);
-        if (fighter.type == 0 && hero.isHoldingDown())
+        if (fighter.type == 0 && hero.getStick().isDown())
         {
             hero.setKneeling(true);
             hero.setPicture(PICTURE_KNEEL_GUARD);
         }
         else
         {
-            final boolean side = hero.isHoldingLeft() || hero.isHoldingRight();
+            final boolean side = hero.getStick().isLeft() || hero.getStick().isRight();
             if (fighter.type == 0)
             {
                 choose(hero, fighter, side);
             }
-            if (!side && !hero.isHoldingUp() && !hero.isHoldingDown())
+            if (!side && !hero.getStick().isUp() && !hero.getStick().isDown())
             {
                 fighter.flags &= ~Fighter.FLAG_DIRECTION;
             }
@@ -617,13 +659,13 @@ final class FightRules implements HeroFight
         {
             return;
         }
-        if (hero.isHoldingUp())
+        if (hero.getStick().isUp())
         {
             fighter.type = Strokes.UP;
         }
         else if (side)
         {
-            fighter.type = hero.isHoldingRight() == hero.isRight() ? Strokes.FORWARD : Strokes.SPIN;
+            fighter.type = hero.getStick().isRight() == hero.isRight() ? Strokes.FORWARD : Strokes.SPIN;
         }
         if (fighter.type != 0)
         {
@@ -652,7 +694,7 @@ final class FightRules implements HeroFight
             hero.setPicture(PICTURE_KNEEL_LOWER);
             fighter.type = 0;
         }
-        else if (fighter.type == 0 && hero.isHoldingUp())
+        else if (fighter.type == 0 && hero.getStick().isUp())
         {
             hero.setPicture(PICTURE_GUARD);
             hero.setKneeling(false);
@@ -673,10 +715,10 @@ final class FightRules implements HeroFight
      */
     private void sweep(Hero hero, Transformable transformable, Fighter fighter)
     {
-        final boolean side = hero.isHoldingLeft() || hero.isHoldingRight();
+        final boolean side = hero.getStick().isLeft() || hero.getStick().isRight();
         if (fighter.type == 0 && (fighter.flags & Fighter.FLAG_DIRECTION) == 0 && side)
         {
-            hero.setRight(!hero.isHoldingLeft());
+            hero.setRight(!hero.getStick().isLeft());
             fighter.type = Strokes.SWEEP;
             fighter.flags |= Fighter.FLAG_DIRECTION;
         }

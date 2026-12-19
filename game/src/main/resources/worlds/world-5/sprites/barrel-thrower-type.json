@@ -1,0 +1,17 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 68,
+  "sheet": "worlds/world-5/sprites/barrel-thrower.json",
+  "hits": 30,
+  "box": {
+    "x": 7,
+    "y": 0,
+    "width": 27,
+    "height": 36
+  },
+  "baseLine": 36,
+  "values": {
+    "barrelEnemy": 18
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 30,
+  "sheet": "worlds/world-4/sprites/bouncing-ball.json",
+  "hits": 30,
+  "box": {
+    "x": 10,
+    "y": 10,
+    "width": 45,
+    "height": 45
+  },
+  "baseLine": 59,
+  "values": {
+    "bounceSound": 30
+  }
+}

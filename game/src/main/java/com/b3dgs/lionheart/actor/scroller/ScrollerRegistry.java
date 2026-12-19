@@ -55,51 +55,21 @@ public final class ScrollerRegistry implements ActorRegistry
     public static final int DELAYED_EXPLOSION = 96;
     /** Type 97: moves by the speed its caster gives (section "97 MagicFire"). */
     public static final int MAGIC_FIRE = 97;
-    /** Name of the class of the behaviour Mount. */
-    private static final String MOUNT_CLASS = "Mount";
-    /** Name of the class of the behaviour AimingFlyer. */
-    private static final String AIMING_FLYER_CLASS = "AimingFlyer";
-    /** Name of the class of the behaviour CirclingShooter. */
-    private static final String CIRCLING_SHOOTER_CLASS = "CirclingShooter";
-    /** Name of the class of the behaviour DroppedBall. */
-    private static final String DROPPED_BALL_CLASS = "DroppedBall";
-    /** Name of the class of the behaviour MountFireBall. */
-    private static final String MOUNT_FIRE_BALL_CLASS = "MountFireBall";
-    /** Name of the class of the behaviour WaveFlyer. */
-    private static final String WAVE_FLYER_CLASS = "WaveFlyer";
-    /** Name of the class of the behaviour MagicCaster. */
-    private static final String MAGIC_CASTER_CLASS = "MagicCaster";
-    /** Name of the class of the behaviour FireSpitter. */
-    private static final String FIRE_SPITTER_CLASS = "FireSpitter";
-    /** Name of the class of the behaviour TurningFireSpitter. */
-    private static final String TURNING_FIRE_SPITTER_CLASS = "TurningFireSpitter";
-    /** Name of the class of the behaviour CrossingFlyer. */
-    private static final String CROSSING_FLYER_CLASS = "CrossingFlyer";
-    /** Name of the class of the behaviour DriftingMine. */
-    private static final String DRIFTING_MINE_CLASS = "DriftingMine";
-    /** Name of the class of the behaviour DelayedExplosion. */
-    private static final String DELAYED_EXPLOSION_CLASS = "DelayedExplosion";
-    /** Name of the class of the behaviour MagicFire. */
-    private static final String MAGIC_FIRE_CLASS = "MagicFire";
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(MOUNT), ActorFactory.planned(MOUNT_CLASS));
-        factories.put(Integer.valueOf(AIMING_FLYER), ActorFactory.planned(AIMING_FLYER_CLASS));
-        factories.put(Integer.valueOf(CIRCLING_SHOOTER), ActorFactory.planned(CIRCLING_SHOOTER_CLASS));
-        factories.put(Integer.valueOf(DROPPED_BALL), ActorFactory.planned(DROPPED_BALL_CLASS));
-        factories.put(Integer.valueOf(MOUNT_FIRE_BALL), ActorFactory.planned(MOUNT_FIRE_BALL_CLASS));
-        factories.put(Integer.valueOf(WAVE_FLYER), ActorFactory.planned(WAVE_FLYER_CLASS));
-        factories.put(Integer.valueOf(MAGIC_CASTER), ActorFactory.planned(MAGIC_CASTER_CLASS));
-        factories.put(Integer.valueOf(FIRE_SPITTER), ActorFactory.planned(FIRE_SPITTER_CLASS));
-        factories.put(Integer.valueOf(TURNING_FIRE_SPITTER), ActorFactory.planned(TURNING_FIRE_SPITTER_CLASS));
-        factories.put(Integer.valueOf(CROSSING_FLYER), ActorFactory.planned(CROSSING_FLYER_CLASS));
-        factories.put(Integer.valueOf(DRIFTING_MINE), ActorFactory.planned(DRIFTING_MINE_CLASS));
-        factories.put(Integer.valueOf(DELAYED_EXPLOSION), ActorFactory.planned(DELAYED_EXPLOSION_CLASS));
-        factories.put(Integer.valueOf(MAGIC_FIRE), ActorFactory.planned(MAGIC_FIRE_CLASS));
+        factories.put(Integer.valueOf(MOUNT), ActorFactory.of(Mount.class, Mount::new));
+        factories.put(Integer.valueOf(AIMING_FLYER), ActorFactory.of(AimingFlyer.class, AimingFlyer::new));
+        factories.put(Integer.valueOf(CIRCLING_SHOOTER), ActorFactory.of(CirclingShooter.class, CirclingShooter::new));
+        factories.put(Integer.valueOf(DROPPED_BALL), ActorFactory.of(DroppedBall.class, DroppedBall::new));
+        factories.put(Integer.valueOf(MOUNT_FIRE_BALL), ActorFactory.of(MountFireBall.class, MountFireBall::new));
+        FlightFactories.put(factories);
+        factories.put(Integer.valueOf(DELAYED_EXPLOSION),
+                      ActorFactory.of(DelayedExplosion.class, DelayedExplosion::new));
+        factories.put(Integer.valueOf(MAGIC_FIRE), ActorFactory.of(MagicFire.class, MagicFire::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

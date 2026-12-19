@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 98,
+  "sheet": "worlds/world-6/sprites/head-beam.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 288,
+    "height": 11
+  },
+  "baseLine": 60
+}

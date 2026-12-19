@@ -26,6 +26,7 @@ import com.b3dgs.lionengine.ecs.GameSystem;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelCheckpoint;
+import com.b3dgs.lionengine.level.LevelEntry;
 import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.level.LevelLayer;
 import com.b3dgs.lionengine.level.ObjectLayer;
@@ -52,6 +53,8 @@ public final class StageProgress implements GameSystem
 {
     /** Name of the entry where the heroes start. */
     public static final String START = "start";
+    /** Name of the entry where the heroes start with the amulet, in the level that has it (4_1, after 8_1). */
+    public static final String AMULET = "amulet";
 
     /** The play. */
     private final Simulation simulation;
@@ -65,13 +68,15 @@ public final class StageProgress implements GameSystem
     private final Set<Integer> orders = new HashSet<>();
     /** The box of a hero, by its middle. */
     private final Box box = new Box();
+    /** {@code true} when the heroes start at the entry {@value #AMULET}: the exits are plain checkpoints. */
+    private final boolean atAmulet;
     /** The exit taken, {@code null} until the stage ends. */
     private LevelExit exit;
     /** The player who took the exit, -1 for none. */
     private int exitPlayer = -1;
 
     /**
-     * Create the rules over a level.
+     * Create the rules over a level, started at its entry {@value #START}.
      * 
      * @param simulation The play.
      * @param heroes The heroes.
@@ -80,11 +85,28 @@ public final class StageProgress implements GameSystem
      */
     public StageProgress(Simulation simulation, Heroes heroes, Level level)
     {
+        this(simulation, heroes, level, false);
+    }
+
+    /**
+     * Create the rules over a level. With the amulet owned, a level that has the entry {@value #AMULET} starts there,
+     * and its exits end nothing: the secret exit of 4_1 is then a plain checkpoint (game-loop.md, "Order of the
+     * stages").
+     * 
+     * @param simulation The play.
+     * @param heroes The heroes.
+     * @param level The level played, with its entry {@value #START}.
+     * @param amulet {@code true} if the heroes own the amulet.
+     * @throws IllegalArgumentException If the level has no entry {@value #START}.
+     */
+    public StageProgress(Simulation simulation, Heroes heroes, Level level, boolean amulet)
+    {
         super();
 
         this.simulation = simulation;
         this.heroes = heroes;
-        progress = new LevelProgress(level, START);
+        atAmulet = amulet && hasEntry(level, AMULET);
+        progress = new LevelProgress(level, atAmulet ? AMULET : START);
         for (final LevelLayer layer : level.layers())
         {
             if (layer instanceof final ObjectLayer objects)
@@ -96,6 +118,54 @@ public final class StageProgress implements GameSystem
                 }
             }
         }
+    }
+
+    /**
+     * Tell if a level has an entry.
+     * 
+     * @param level The level.
+     * @param name The name of the entry.
+     * @return {@code true} if a layer of objects has it.
+     */
+    private static boolean hasEntry(Level level, String name)
+    {
+        for (final LevelLayer layer : level.layers())
+        {
+            if (layer instanceof final ObjectLayer objects && hasEntry(objects, name))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Tell if a layer of objects has an entry.
+     * 
+     * @param objects The layer.
+     * @param name The name of the entry.
+     * @return {@code true} if it has it.
+     */
+    private static boolean hasEntry(ObjectLayer objects, String name)
+    {
+        for (final LevelEntry entry : objects.entries())
+        {
+            if (name.equals(entry.name()))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Tell if the heroes start at the entry {@value #AMULET}.
+     * 
+     * @return {@code true} if they do: the stage has no loading picture and its exits end nothing.
+     */
+    public boolean isAtAmulet()
+    {
+        return atAmulet;
     }
 
     /**
@@ -190,7 +260,7 @@ public final class StageProgress implements GameSystem
                     simulation.getEvents().checkpoint(player, progress.getOrder());
                 }
                 final LevelExit met = progress.getExit();
-                if (met != null)
+                if (met != null && !atAmulet)
                 {
                     exit = met;
                     exitPlayer = player;

@@ -1,0 +1,18 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 93,
+  "sheet": "worlds/world-6/sprites/turning-fire-spitter.json",
+  "hits": 150,
+  "box": {
+    "x": 2,
+    "y": 11,
+    "width": 24,
+    "height": 43
+  },
+  "baseLine": 60,
+  "values": {
+    "shotEnemy": 19,
+    "shotSound": 60
+  }
+}

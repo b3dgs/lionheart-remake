@@ -36,8 +36,16 @@ import com.b3dgs.lionheart.hero.Hero;
  * </p>
  * 
  * <p>
- * Not done here: the rules of world 6 (B of the horizontal camera, {@code 85 / 100} of the vertical one) and of the
- * stage of the first boss (three cameras): they come with the stage rules of their batches.
+ * The camera of the flight of world 6 ({@link #setFlight(boolean)}): without forced scrolling the camera goes by
+ * {@value #FLIGHT_MOVE} pixel by step towards the place of the hero that goes from 40 pixels at the start of the map
+ * to the right as it advances (B), the vertical camera is {@code (heroY - heroCenter + drop) x 85 / 100} with the
+ * {@code dracheOffset} of a flying hero ({@link #setDrop(int)}); the full {@code climbOffset} of 44 there is not
+ * done (no rope in world 6). Each step of the play is a call of {@code DoHero}, two by picture in world 6
+ * (camera-display.md, "Order"): the camera moves by half of the original by step, {@link #FLIGHT_SPEED} forced.
+ * </p>
+ * 
+ * <p>
+ * Not done here: the stage of the first boss (three cameras).
  * </p>
  */
 public final class StageCamera
@@ -73,17 +81,41 @@ public final class StageCamera
      * rules are not done here).
      */
     public static final int CLIMB_OFFSET = 52;
+    /** Wanted {@code heroY - screenY} on the ride (game-loop.md, "Load of a stage", point 5: 144). */
+    public static final int RIDE_CENTER = 144;
+    /** Forced speed of the ride, 16.16 pixels by step (camera-display.md, "The three cameras": 3 in 5_1, line 3363). */
+    public static final int RIDE_SPEED = 3 << 16;
     /** Change of the forced speed by step, in 1/65536 pixel ({@code $1000}). */
     public static final int FORCE_STEP = 0x1000;
+    /**
+     * Change of the forced speed by step of the flight, in 1/65536 pixel: {@code $1000} by picture of two steps, for a
+     * speed by step half the one by picture (objects-castle-flight.md, "101 Laterne", 3: n x n / 32 pixels after n
+     * pictures).
+     */
+    public static final int FLIGHT_FORCE_STEP = 0x400;
+    /** Forced speed of the flight, 16.16 pixels by step: 1 pixel by picture of two steps (camera-display.md). */
+    public static final int FLIGHT_SPEED = 1 << 15;
+    /** Move of the camera of the flight without forced scrolling, pixels by step: 2 by picture (B). */
+    public static final int FLIGHT_MOVE = 1;
+    /** Dead zone of the camera of the flight without forced scrolling, pixels (B: {@code e > 2}). */
+    private static final int FLIGHT_DEAD = 2;
+    /** Place of the hero at the start of the map in the camera of the flight, pixels (B: + 40). */
+    private static final int FLIGHT_PLACE = 40;
+    /** Part of the camera added to the place of the hero in the camera of the flight (B: {@code old x 100 / 250}). */
+    private static final int FLIGHT_PART = 250;
+    /** Part of the vertical camera of the flight ({@code x 85 / 100}). */
+    private static final int FLIGHT_VERTICAL = 85;
+    /** Hundred. */
+    private static final int HUNDRED = 100;
     /** Bits of the fraction of a position of 16.16. */
     private static final int FRACTION = 16;
     /** Mask of the fraction of a position of 16.16. */
     private static final int FRACTION_MASK = 0xFFFF;
 
     /** Width of the map, in pixels. */
-    private final int mapWidth;
+    private int mapWidth;
     /** Height of the map, in pixels. */
-    private final int mapHeight;
+    private int mapHeight;
     /** The earthquake. */
     private final Earthquake earthquake = new Earthquake();
     /** Horizontal camera of the logic. */
@@ -102,6 +134,10 @@ public final class StageCamera
     private boolean smartCenter;
     /** Wanted {@code heroY - screenY}. */
     private int heroCenter = HERO_CENTER;
+    /** {@code true} for the camera of the flight of world 6. */
+    private boolean flight;
+    /** Drop of the vertical camera of the flight: the {@code dracheOffset} of a flying hero, else 0. */
+    private int drop;
 
     /**
      * Create the camera of a map.
@@ -115,6 +151,19 @@ public final class StageCamera
 
         this.mapWidth = mapWidth;
         this.mapHeight = mapHeight;
+    }
+
+    /**
+     * Set the map of the camera: the map of a boss part played in place of the map of the stage (game-loop.md, "Boss
+     * sets"). Call {@link #start(int, int)} after it.
+     * 
+     * @param width The width of the map, in pixels.
+     * @param height The height of the map, in pixels.
+     */
+    public void setMap(int width, int height)
+    {
+        mapWidth = width;
+        mapHeight = height;
     }
 
     /**
@@ -227,6 +276,57 @@ public final class StageCamera
     }
 
     /**
+     * Force the scrolling, or stop forcing it ({@code dir_flag}), the wanted speed kept: the hero on the ride sets it
+     * while he sits on the mount (camera-display.md, "State").
+     * 
+     * @param forced {@code true} to force the scrolling.
+     */
+    public void setForced(boolean forced)
+    {
+        this.forced = forced;
+    }
+
+    /**
+     * Tell whether the scrolling is forced ({@code dir_flag}).
+     * 
+     * @return {@code true} if forced.
+     */
+    public boolean isForced()
+    {
+        return forced;
+    }
+
+    /**
+     * Use the camera of the flight of world 6, or not (camera-display.md, B and "Camera, vertical").
+     * 
+     * @param flight {@code true} for the camera of the flight.
+     */
+    public void setFlight(boolean flight)
+    {
+        this.flight = flight;
+    }
+
+    /**
+     * Tell whether the camera is the one of the flight.
+     * 
+     * @return {@code true} for the camera of the flight.
+     */
+    public boolean isFlight()
+    {
+        return flight;
+    }
+
+    /**
+     * Set the drop of the vertical camera of the flight for the next step.
+     * 
+     * @param drop The {@code dracheOffset} of the saddle when the hero flies, else 0, pixels.
+     */
+    public void setDrop(int drop)
+    {
+        this.drop = drop;
+    }
+
+    /**
      * Set the wanted {@code heroY - screenY}.
      * 
      * @param heroCenter The wanted distance, in pixels ({@value #HERO_CENTER}, 144 on the ride).
@@ -265,18 +365,11 @@ public final class StageCamera
         {
             smartCenter = true;
             realScreenX = old << FRACTION | realScreenX & FRACTION_MASK;
-            if (heroAtRest)
+            if (heroAtRest && !flight)
             {
                 realScreenX = realScreenX & ~FRACTION_MASK | heroX & FRACTION_MASK;
             }
-            if (currForceX < forceX)
-            {
-                currForceX = Math.min(forceX, currForceX + FORCE_STEP);
-            }
-            else if (currForceX > forceX)
-            {
-                currForceX = Math.max(forceX, currForceX - FORCE_STEP);
-            }
+            currForceX = approach(currForceX, forceX, flight ? FLIGHT_FORCE_STEP : FORCE_STEP);
             realScreenX += currForceX;
             hero = holdHero(hero + currForceX);
             camera = realScreenX >> FRACTION;
@@ -287,7 +380,7 @@ public final class StageCamera
             {
                 hero = holdHero(hero);
             }
-            camera = free(heroX, old);
+            camera = flight ? flightFree(heroX, old) : free(heroX, old);
         }
         if (camera > getRightLimit())
         {
@@ -298,6 +391,23 @@ public final class StageCamera
         screenX = Math.max(0, camera);
         screenY = limitY(vertical(heroY, yWindow)) + climbOffset;
         return hero;
+    }
+
+    /**
+     * Bring a speed towards a wanted one by a step at most.
+     * 
+     * @param speed The speed.
+     * @param wanted The wanted speed.
+     * @param change The step.
+     * @return The new speed.
+     */
+    private static int approach(int speed, int wanted, int change)
+    {
+        if (speed < wanted)
+        {
+            return Math.min(wanted, speed + change);
+        }
+        return Math.max(wanted, speed - change);
     }
 
     /**
@@ -328,6 +438,34 @@ public final class StageCamera
     }
 
     /**
+     * Get the camera of the flight without forced scrolling (B): towards the place {@code old x 100 / 250 + 40} of the
+     * hero, by {@value #FLIGHT_MOVE} by step out of a dead zone of {@value #FLIGHT_DEAD} pixels.
+     * 
+     * @param heroX The horizontal place of the hero, 16.16.
+     * @param old The camera of the previous step.
+     * @return The camera before the limits.
+     */
+    private int flightFree(int heroX, int old)
+    {
+        smartCenter = false;
+        final int e = old * HUNDRED / FLIGHT_PART + FLIGHT_PLACE - ((heroX >> FRACTION) - old);
+        final int camera;
+        if (e > FLIGHT_DEAD)
+        {
+            camera = old - FLIGHT_MOVE;
+        }
+        else if (e < -FLIGHT_DEAD)
+        {
+            camera = old + FLIGHT_MOVE;
+        }
+        else
+        {
+            camera = old;
+        }
+        return camera;
+    }
+
+    /**
      * Keep the hero between the edges of the forced scrolling, his fraction kept (A.5).
      * 
      * @param heroX The horizontal place of the hero, 16.16.
@@ -352,7 +490,11 @@ public final class StageCamera
     {
         final int old = screenY;
         final int value;
-        if (!yWindow)
+        if (flight)
+        {
+            value = Math.max(0, (heroY - heroCenter + drop) * FLIGHT_VERTICAL / HUNDRED);
+        }
+        else if (!yWindow)
         {
             value = heroY - heroCenter;
         }

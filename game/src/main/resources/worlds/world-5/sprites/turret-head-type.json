@@ -1,0 +1,17 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 65,
+  "sheet": "worlds/world-5/sprites/turret-head.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 48,
+    "height": 54
+  },
+  "baseLine": 60,
+  "values": {
+    "shotEnemy": 1,
+    "shotSound": 51
+  }
+}

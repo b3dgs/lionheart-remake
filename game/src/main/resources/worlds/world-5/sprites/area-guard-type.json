@@ -1,0 +1,28 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 76,
+  "sheet": "worlds/world-5/sprites/area-guard.json",
+  "box": {
+    "x": 7,
+    "y": 0,
+    "width": 38,
+    "height": 65
+  },
+  "baseLine": 67,
+  "values": {
+    "hitSound": 55,
+    "attackSound": 56,
+    "landSound": 2,
+    "cage": [
+      1,
+      3
+    ],
+    "force": 32768,
+    "screen": 16,
+    "heroCenter": [
+      144,
+      176
+    ]
+  }
+}

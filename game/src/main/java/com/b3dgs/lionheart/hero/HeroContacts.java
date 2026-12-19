@@ -113,6 +113,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     private int marks;
     /** Ground type found: the greater of the feet, the right one if equal (collisions.md, "Both feet"). */
     private int type;
+    /** The line found is the ground of the ride (collisions.md, "Invented ground"). */
+    private boolean invented;
 
     /**
      * Create the system, without listening to the contacts of the collision: {@link #create} does both.
@@ -221,6 +223,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     {
         if (hero.hurt.eaten > 0 || hero.hurt.dead > 0)
         {
+            keepOverRide(transformable);
             HeroPoses.show(hero);
             return;
         }
@@ -239,14 +242,31 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
             {
                 hero.speedX = 0.0;
             }
+            invented = false;
             if (!catchLine(hero, transformable))
             {
                 stand(hero, transformable);
             }
-            poses.update(hero, transformable);
+            hero.counters.riding = invented && hero.step.platform == World.NO_OBJECT;
+            poses.update(hero, transformable, control.getFlight());
         }
         control.getFight().strike(hero, transformable);
         HeroPoses.show(hero);
+    }
+
+    /**
+     * Keep a dying hero over the ground of the ride (hero.md, "17. Store": in world 5 he does not go below
+     * {@code fakeGround}; hero-fight.md, "Dying by a hit").
+     * 
+     * @param transformable His position.
+     */
+    private void keepOverRide(Transformable transformable)
+    {
+        final double ride = control.getRideGround();
+        if (!Double.isNaN(ride) && HeroSystem.feet(transformable) < ride)
+        {
+            HeroSystem.place(transformable, transformable.getX(), ride);
+        }
     }
 
     /**
@@ -458,7 +478,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     {
         final double bottom = HeroSystem.feet(transformable);
         final double reach = hero.step.floor ? moves.tolerance[type + 1] : 0.0;
-        if (found && hero.speedY <= 0.0 && Math.abs(line - bottom) <= reach + EPSILON)
+        final boolean through = invented && bottom <= line + EPSILON;
+        if (found && hero.speedY <= 0.0 && (Math.abs(line - bottom) <= reach + EPSILON || through))
         {
             stands(hero, transformable, line, type);
         }
@@ -634,6 +655,25 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
             case GroundContact.RIGHT -> typeRight;
             default -> Math.max(typeLeft, typeRight);
         };
+        invent();
+    }
+
+    /**
+     * The ground of the ride (collisions.md, "Invented ground"): its line, flat, both feet, without marks, when no
+     * ground of the map is found or the one found is not above it. A hero who passed it in his fall lands on it
+     * ({@link #land(Hero, Transformable, boolean, int)}).
+     */
+    private void invent()
+    {
+        final double ride = control.getRideGround();
+        if (!Double.isNaN(ride) && (feet == GroundContact.NONE || line <= ride + EPSILON))
+        {
+            line = ride;
+            feet = GroundContact.BOTH;
+            marks = 0;
+            type = 0;
+            invented = true;
+        }
     }
 
     /**
