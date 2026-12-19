@@ -46,14 +46,24 @@ public final class OriginalScreen
     public static final int PICTURE_HEIGHT = PlayerView.ORIGINAL_HEIGHT;
 
     /**
-     * Get the left of the picture of the play in the frame.
+     * Get the left of the picture of the play in the frame, for a stage with two playfields (worlds 1 and 4, the
+     * ride).
      * 
-     * @param twoPlayfields {@code true} for a stage with two playfields (worlds 1 and 4, the ride).
-     * @return The left, in pixels of the frame: 23 with two playfields, 19 with one.
+     * @return The left, in pixels of the frame: 23.
      */
-    public static int getLeft(boolean twoPlayfields)
+    public static int getLeftTwo()
     {
-        return (twoPlayfields ? PICTURE_LEFT_TWO : PICTURE_LEFT_ONE) - FRAME_LEFT;
+        return PICTURE_LEFT_TWO - FRAME_LEFT;
+    }
+
+    /**
+     * Get the left of the picture of the play in the frame, for a stage with one playfield.
+     * 
+     * @return The left, in pixels of the frame: 19.
+     */
+    public static int getLeftOne()
+    {
+        return PICTURE_LEFT_ONE - FRAME_LEFT;
     }
 
     /**
@@ -70,22 +80,22 @@ public final class OriginalScreen
      * Get the viewport of a player in the picture of the play: the picture split side by side between the players,
      * the odd pixels to the last one.
      * 
-     * @param twoPlayfields {@code true} for a stage with two playfields.
+     * @param left The left of the picture in the frame, {@link #getLeftTwo()} or {@link #getLeftOne()}.
      * @param player The player, from 0.
      * @param players The number of players, at least 1.
      * @return The viewport, in pixels of the frame.
      * @throws IllegalArgumentException If the player is not one of the players.
      */
-    public static Viewport getViewport(boolean twoPlayfields, int player, int players)
+    public static Viewport getViewport(int left, int player, int players)
     {
         if (players < 1 || player < 0 || player >= players)
         {
             throw new IllegalArgumentException("Player " + player + " of " + players);
         }
         final int width = PICTURE_WIDTH / players;
-        final int left = getLeft(twoPlayfields) + player * width;
+        final int x = left + player * width;
         final int last = player == players - 1 ? PICTURE_WIDTH - width * players : 0;
-        return new Viewport(left, getTop(), width + last, PICTURE_HEIGHT);
+        return new Viewport(x, getTop(), width + last, PICTURE_HEIGHT);
     }
 
     /**

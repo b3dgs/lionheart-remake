@@ -69,7 +69,7 @@ public final class Explosion implements ActorBehaviour
     /** Sounds left. */
     private int remaining = EXPLOSION_SOUNDS;
     /** Change of the note of the last sound, in half tones. */
-    private int notes;
+    private int variant;
 
     /**
      * Create the behaviour.
@@ -117,8 +117,8 @@ public final class Explosion implements ActorBehaviour
         if (actor.getKind().getBoolean(VALUE_SOUND, true))
         {
             actors.soundAlways(id, Actors.SOUND_EXPLOSION);
-            notes = actors.getRandom().nextInt(NOTES) + LOWEST_NOTE;
-            actors.getSimulation().getEvents().soundNote(notes, actors.getLeft(id), actors.getTop(id));
+            variant = actors.getRandom().nextInt(NOTES) + LOWEST_NOTE;
+            actors.getSimulation().getEvents().soundNote(variant, actors.getLeft(id), actors.getTop(id));
         }
     }
 
@@ -147,7 +147,7 @@ public final class Explosion implements ActorBehaviour
      */
     public int getNotes()
     {
-        return notes;
+        return variant;
     }
 
     /**

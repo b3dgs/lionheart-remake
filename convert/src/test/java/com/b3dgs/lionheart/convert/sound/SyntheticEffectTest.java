@@ -97,7 +97,7 @@ final class SyntheticEffectTest
             }
             peak = Math.max(peak, Math.abs(value));
         }
-        assertEquals(259, crossings, 3);
+        assertEquals(259.0F, (float) crossings, 3.0F);
         assertEquals(127 * 58 * 4, peak);
     }
 

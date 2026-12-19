@@ -308,11 +308,11 @@ final class OriginalDisplayTest
     @Test
     void testScreen()
     {
-        assertEquals(new ViewSize(320, 240), OriginalScreen.FRAME);
-        assertEquals(23, OriginalScreen.getLeft(true));
-        assertEquals(19, OriginalScreen.getLeft(false));
+        assertEquals(OriginalScreen.FRAME, new ViewSize(320, 240));
+        assertEquals(23, OriginalScreen.getLeftTwo());
+        assertEquals(19, OriginalScreen.getLeftOne());
         assertEquals(0, OriginalScreen.getTop());
-        assertEquals(new Viewport(23, 0, 140, 208), OriginalScreen.getViewport(true, 0, 2));
-        assertEquals(new Viewport(163, 0, 140, 208), OriginalScreen.getViewport(true, 1, 2));
+        assertEquals(new Viewport(23, 0, 140, 208), OriginalScreen.getViewport(OriginalScreen.getLeftTwo(), 0, 2));
+        assertEquals(new Viewport(163, 0, 140, 208), OriginalScreen.getViewport(OriginalScreen.getLeftTwo(), 1, 2));
     }
 }

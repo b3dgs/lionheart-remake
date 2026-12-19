@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.convert.sound;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -148,17 +149,38 @@ final class EffectFiles
         }
         final byte[] wav = SyntheticEffect.render(row, Files.readAllBytes(music.resolve(module + ".mus")), period);
         final ByteBuffer content = ByteBuffer.wrap(wav);
-        Written written = synthetics.get(content);
-        if (written == null)
+        try
         {
-            final long frames = (wav.length - PaulaWave.HEADER) / Short.BYTES;
-            written = new Written(write(module,
-                                        String.format("synthetic-note-%02d.wav", Integer.valueOf(note)),
-                                        wav),
-                                  frames * MILLIS / PaulaWave.rate(period));
-            synthetics.put(content, written);
+            return synthetics.computeIfAbsent(content, key -> store(module, note, wav, period));
         }
-        return written;
+        catch (final UncheckedIOException exception)
+        {
+            throw new IOException(exception);
+        }
+    }
+
+    /**
+     * Write a synthetic effect.
+     *
+     * @param module The module in the original.
+     * @param note The note.
+     * @param wav The content.
+     * @param period The period of the note.
+     * @return The file written, with its duration.
+     * @throws UncheckedIOException If the file cannot be written.
+     */
+    private Written store(String module, int note, byte[] wav, int period)
+    {
+        final long frames = (wav.length - PaulaWave.HEADER) / Short.BYTES;
+        try
+        {
+            return new Written(write(module, String.format("synthetic-note-%02d.wav", Integer.valueOf(note)), wav),
+                               frames * MILLIS / PaulaWave.rate(period));
+        }
+        catch (final IOException exception)
+        {
+            throw new UncheckedIOException(exception);
+        }
     }
 
     /**

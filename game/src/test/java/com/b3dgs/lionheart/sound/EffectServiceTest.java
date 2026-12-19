@@ -55,7 +55,7 @@ final class EffectServiceTest
     private final List<String> played = new ArrayList<>();
     /** The service. */
     private final EffectService service = new EffectService(new SoundBank(new JsonReader().read(BANK, "test")),
-                                                            this::record);
+                                                            this::keep);
 
     /**
      * Keep an effect played: its file, its place, and its change of note when not 0.
@@ -65,7 +65,7 @@ final class EffectServiceTest
      * @param x The horizontal place.
      * @param y The vertical place.
      */
-    private void record(SoundEffect effect, int notes, double x, double y)
+    private void keep(SoundEffect effect, int notes, double x, double y)
     {
         played.add(effect.file().path() + " " + x + " " + y + (notes == 0 ? "" : " " + notes));
     }

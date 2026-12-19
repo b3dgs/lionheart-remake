@@ -154,7 +154,7 @@ public final class PlayScene implements Scene
         final List<PlayerView> views = new ArrayList<>(players);
         for (int player = 0; player < players; player++)
         {
-            views.add(new PlayerView(player, OriginalScreen.getViewport(true, player, players)));
+            views.add(new PlayerView(player, OriginalScreen.getViewport(OriginalScreen.getLeftTwo(), player, players)));
         }
         return views;
     }
@@ -165,10 +165,11 @@ public final class PlayScene implements Scene
      */
     private void placeOriginal()
     {
-        final boolean two = play.getStage().getParts().hasTwoPlayfields();
+        final int left = play.getStage().getParts().hasTwoPlayfields() ? OriginalScreen.getLeftTwo()
+                                                                   : OriginalScreen.getLeftOne();
         for (int player = 0; player < views.size(); player++)
         {
-            views.get(player).getView().setViewport(OriginalScreen.getViewport(two, player, views.size()));
+            views.get(player).getView().setViewport(OriginalScreen.getViewport(left, player, views.size()));
         }
     }
 

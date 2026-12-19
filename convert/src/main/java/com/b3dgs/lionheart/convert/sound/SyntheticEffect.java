@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.convert.sound;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
+import java.util.Arrays;
 
 /**
  * The sound of a synthetic instrument played as an effect, rendered as the player of the original makes it on voice 3
@@ -141,7 +142,7 @@ public final class SyntheticEffect
             while (clock >= next)
             {
                 position = (position + 1) % length;
-                next += ticks.periods()[(int) Math.min(heard - 1, next / TICK_CLOCKS)];
+                next += ticks.periods()[(int) Math.min((long) heard - 1, next / TICK_CLOCKS)];
             }
             final int volume = ticks.volumes()[(int) (clock / TICK_CLOCKS)];
             final int value = module[waveform + position] * volume * WORD;
@@ -163,12 +164,6 @@ public final class SyntheticEffect
      */
     public static Ticks ticks(String[] instrument, byte[] module, int period)
     {
-        final int volume = Integer.parseInt(instrument[VOLUME]);
-        final int fineTune = Integer.parseInt(instrument[FINE_TUNE]);
-        int vibratoDelay = Integer.parseInt(instrument[VIBRATO_DELAY]);
-        final int speed = Integer.parseInt(instrument[VIBRATO_SPEED]);
-        final int depth = Integer.parseInt(instrument[VIBRATO_DEPTH]);
-        final int delay = Integer.parseInt(instrument[VOLUME_DELAY]);
         final int steps = Integer.parseInt(instrument[VOLUME_LENGTH]);
         final int table = ByteBuffer.wrap(module).getInt(VOLUME_TABLES_OFFSET)
                           + Integer.parseInt(instrument[VOLUME_TABLE]) * TABLE;
@@ -176,9 +171,15 @@ public final class SyntheticEffect
         {
             throw new IllegalArgumentException("Volume table without end: " + String.join(SPACE, instrument));
         }
+        final int delay = Integer.parseInt(instrument[VOLUME_DELAY]);
         final int count = steps * delay;
         final int[] periods = new int[count];
         final int[] volumes = new int[count];
+        final int volume = Integer.parseInt(instrument[VOLUME]);
+        final int fineTune = Integer.parseInt(instrument[FINE_TUNE]);
+        int vibratoDelay = Integer.parseInt(instrument[VIBRATO_DELAY]);
+        final int speed = Integer.parseInt(instrument[VIBRATO_SPEED]);
+        final int depth = Integer.parseInt(instrument[VIBRATO_DEPTH]);
         int vibratoPosition = 0;
         for (int tick = 0; tick < count; tick++)
         {
@@ -253,6 +254,26 @@ public final class SyntheticEffect
         public int count()
         {
             return periods.length;
+        }
+
+        @Override
+        public boolean equals(Object object)
+        {
+            return object instanceof Ticks(int[] otherPeriods, int[] otherVolumes)
+                   && Arrays.equals(periods, otherPeriods)
+                   && Arrays.equals(volumes, otherVolumes);
+        }
+
+        @Override
+        public int hashCode()
+        {
+            return 31 * Arrays.hashCode(periods) + Arrays.hashCode(volumes);
+        }
+
+        @Override
+        public String toString()
+        {
+            return "Ticks[periods=" + Arrays.toString(periods) + ", volumes=" + Arrays.toString(volumes) + "]";
         }
     }
 }
