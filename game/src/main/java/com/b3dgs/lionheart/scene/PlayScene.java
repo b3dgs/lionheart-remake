@@ -36,6 +36,7 @@ import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StoryLink;
 import com.b3dgs.lionheart.stage.StoryRun;
 import com.b3dgs.lionheart.stage.StoryStage;
+import com.b3dgs.lionheart.view.OriginalScreen;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -83,6 +84,8 @@ public final class PlayScene implements Scene
     private DebugView debug;
     /** The loading picture shown, {@code null} when none. */
     private PlayLoading loading;
+    /** {@code true} for the original display. */
+    private final boolean original;
     /** The loads of a stage since the scene was entered. */
     private int loads;
 
@@ -98,6 +101,29 @@ public final class PlayScene implements Scene
      */
     public PlayScene(CommandBuffer frame, ViewSize size, List<Player> players, PlayServices services, PlaySetup setup)
     {
+        this(frame, size, players, services, setup, false);
+    }
+
+    /**
+     * Create the scene, in the original display or in the view of the frame.
+     * 
+     * @param frame The frame to draw in.
+     * @param size The logical size of the frame.
+     * @param players The players, by index, at least one.
+     * @param services The services of the launcher.
+     * @param setup What is played.
+     * @param original {@code true} for the original display: the views share the picture of 280 x 208 placed in the
+     *            frame as the Amiga placed it ({@link OriginalScreen}), the rest of the frame black; {@code false} for
+     *            views that share the whole frame.
+     * @throws IllegalArgumentException If there is no player.
+     */
+    public PlayScene(CommandBuffer frame,
+                     ViewSize size,
+                     List<Player> players,
+                     PlayServices services,
+                     PlaySetup setup,
+                     boolean original)
+    {
         super();
 
         if (players.isEmpty())
@@ -109,10 +135,40 @@ public final class PlayScene implements Scene
         this.players = List.copyOf(players);
         this.services = services;
         this.setup = setup;
-        views = PlayTouch.split(size, players.size());
+        this.original = original;
+        views = original ? splitOriginal(players.size()) : PlayTouch.split(size, players.size());
         for (int player = 0; player < players.size(); player++)
         {
             inputs.add(new ActionFrame(Actions.LIST));
+        }
+    }
+
+    /**
+     * Create the views of the original display, at the place of a stage with two playfields until a stage is loaded.
+     * 
+     * @param players The number of players.
+     * @return The views, by player.
+     */
+    private static List<PlayerView> splitOriginal(int players)
+    {
+        final List<PlayerView> views = new ArrayList<>(players);
+        for (int player = 0; player < players; player++)
+        {
+            views.add(new PlayerView(player, OriginalScreen.getViewport(true, player, players)));
+        }
+        return views;
+    }
+
+    /**
+     * Place the views of the original display at the left of the picture of the loaded stage: it depends on its
+     * playfields (copper.md, "Screen").
+     */
+    private void placeOriginal()
+    {
+        final boolean two = play.getStage().getParts().hasTwoPlayfields();
+        for (int player = 0; player < views.size(); player++)
+        {
+            views.get(player).getView().setViewport(OriginalScreen.getViewport(two, player, views.size()));
         }
     }
 
@@ -299,6 +355,10 @@ public final class PlayScene implements Scene
         closePlay();
         stage = new PlayStage(services, start, players, views, size);
         play = stage.getPlay();
+        if (original)
+        {
+            placeOriginal();
+        }
         if (game != null)
         {
             for (int player = 0; player < players.size(); player++)

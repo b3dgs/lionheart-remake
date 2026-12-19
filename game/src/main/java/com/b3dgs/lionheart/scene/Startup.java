@@ -90,7 +90,7 @@ final class Startup
                                                        launch.touch(),
                                                        launch.development(),
                                                        saves);
-        final Supplier<Scene> play = () -> services.createPlay(frame, size, players);
+        final Supplier<Scene> play = () -> services.createPlay(frame, size, players, launch.original());
         if (launch.development())
         {
             scenes.switchTo(new GalleryScene(frame,
