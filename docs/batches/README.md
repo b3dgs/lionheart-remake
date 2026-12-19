@@ -75,6 +75,11 @@ Report in 30 lines at most: done, partial or gap for each item, commands run wit
 5. When the table says "You play": the pull request says where the packages are, what to try in 10 lines at most, and what is known to be missing.
    The owner's remarks are done in the same session, then it is merged.
 6. Updates the state below in the pull request. It is the memory between sessions: short facts, no story.
+7. Keeps the game in line with the specs (owner, 2026-12-19). `docs/reference` is generated from a private repository and never
+   edited here. When a spec was missing, unclear or wrong, or a fix departs from the original: what the original does and what was
+   decided go in `docs/game.md`, a departure decided by the owner in `docs/requirements.md`, and the pull request lists, under
+   "For the reference repository", the exact question or correction for the owner to send there. A fix that only follows a spec
+   gap is named so, not called a bug.
 
 ## State
 
