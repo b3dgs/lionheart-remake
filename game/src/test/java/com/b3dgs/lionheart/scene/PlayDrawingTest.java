@@ -32,12 +32,15 @@ import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.PlayerView;
+import com.b3dgs.lionheart.view.StagePicture;
 import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -65,6 +68,8 @@ final class PlayDrawingTest
     private static final int LEAST_JUMP = 40;
     /** Precision of a place, pixels. */
     private static final double PRECISION = 1.0E-6;
+    /** Capacity of the buffer of a frame. */
+    private static final int CAPACITY = 8192;
 
     /**
      * Create the play of 1_1.
@@ -223,6 +228,60 @@ final class PlayDrawingTest
                              PRECISION,
                              () -> "Alpha " + alpha);
             }
+        }
+    }
+
+    /**
+     * Test the colours of the actors and of the hero in the frame of 1_1: every actor that does not flash is drawn
+     * with the line palette of the tiles of its view and an index map of its registers, the hero with the line palette
+     * of the water of the view (copper.md, "Water", "Colours under the surface").
+     */
+    @Test
+    void testColors()
+    {
+        final ViewSize size = new ViewSize(320, 240);
+        final RecordingBackend backend = new RecordingBackend();
+        final ImageCache cache = new ImageCache(RESOURCES, backend);
+        try (StagePlay play = create(size, cache);
+             PlayDrawing drawing = new PlayDrawing(play, RESOURCES, cache, new SheetGroup(cache), backend, size.height()))
+        {
+            final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
+            final boolean[] down = new boolean[Actions.LIST.size()];
+            final boolean[] before = new boolean[Actions.LIST.size()];
+            final CommandBuffer commands = new CommandBuffer(size.width(), size.height(), CAPACITY);
+            final int palette = drawing.getPicture(0).getForegroundPalette();
+            int actors = 0;
+            int heroes = 0;
+            for (int step = 0; step < LAND + WALK * 4 && actors == 0; step++)
+            {
+                down[Actions.RIGHT.id()] = step >= LAND;
+                hold(inputs.get(0), down, before);
+                if (play.step(inputs))
+                {
+                    drawing.step();
+                }
+                commands.clear();
+                drawing.render(commands, 1.0);
+                backend.present(commands);
+                for (final RecordedCommand command : backend.getLastFrame())
+                {
+                    if (command.getLayer() == StagePicture.LAYER_OBJECTS)
+                    {
+                        actors++;
+                        assertEquals(palette, command.getLinePalette());
+                        assertTrue(command.getIndexMap() != CommandBuffer.NO_RASTER);
+                    }
+                    else if (command.getLayer() == StagePicture.LAYER_HERO)
+                    {
+                        heroes++;
+                        assertTrue(command.getLinePalette() != CommandBuffer.NO_RASTER);
+                        assertTrue(command.getLinePalette() != palette);
+                    }
+                }
+            }
+            final int drawn = actors;
+            assertTrue(drawn > 0, () -> "Actors " + drawn);
+            assertTrue(heroes > 0);
         }
     }
 }

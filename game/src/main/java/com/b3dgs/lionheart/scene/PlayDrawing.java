@@ -44,12 +44,15 @@ import com.b3dgs.lionheart.view.PictureHook;
 import com.b3dgs.lionheart.view.PictureOptions;
 import com.b3dgs.lionheart.view.PictureSetup;
 import com.b3dgs.lionheart.view.PlayerView;
+import com.b3dgs.lionheart.view.SpriteWater;
 import com.b3dgs.lionheart.view.StagePicture;
 
 /**
  * The drawing of a {@link StagePlay}: the picture of the stage in the view of each player (G09), the actors and the
  * heroes through its hook, the sword trail, the blinking of a pushed hero and the sinking of a drowned one, then the
- * panel of each player at the top of his view. It changes nothing of the play; call {@link #close()} at the end.
+ * panel of each player at the top of his view. The actors take the colours of the tiles of their lines, the heroes the
+ * colours of the water under its surface, and both the wobble of the water (copper.md, "Water"). It changes nothing
+ * of the play; call {@link #close()} at the end.
  */
 final class PlayDrawing implements AutoCloseable
 {
@@ -62,6 +65,8 @@ final class PlayDrawing implements AutoCloseable
     private final List<StagePicture> pictures = new ArrayList<>();
     /** The renderer of each view. */
     private final List<ViewRenderer> renderers = new ArrayList<>();
+    /** The colours of the heroes in the water of each view, empty without water. */
+    private final List<SpriteWater> waters = new ArrayList<>();
     /** The layout of the panel of each view. */
     private final List<PanelLayout> layouts = new ArrayList<>();
     /** The heroes. */
@@ -97,7 +102,6 @@ final class PlayDrawing implements AutoCloseable
 
         this.play = play;
         heroes = new HeroSprites(resources, cache, group);
-        actors = new ActorSprites(resources, cache, group, play.getActors(), StageFile.ROLES);
         panel = new PanelView(cache, resources);
         hanging = new boolean[play.getPlayerCount()];
         caught = new boolean[play.getPlayerCount()];
@@ -112,6 +116,13 @@ final class PlayDrawing implements AutoCloseable
                                                     stage.getMap(),
                                                     PictureSetup.getTileRegisters(resources, getTileset(stage)),
                                                     stage.getFile().rules().heroLine());
+        actors = new ActorSprites(resources,
+                                  cache,
+                                  group,
+                                  play.getActors(),
+                                  StageFile.ROLES,
+                                  textures,
+                                  setup.tileRegisters());
         for (int player = 0; player < play.getPlayerCount(); player++)
         {
             final PlayerView view = play.getView(player);
@@ -123,7 +134,14 @@ final class PlayDrawing implements AutoCloseable
                                                           textures,
                                                           PictureOptions.DEFAULT);
             pictures.add(picture);
-            final PictureHook hook = createHook(view);
+            final SpriteWater water = stage.getParts().water() == null
+                                      ? null
+                                      : heroes.createWater(textures, stage.getParts().water().fade(), frameHeight);
+            if (water != null)
+            {
+                waters.add(water);
+            }
+            final PictureHook hook = createHook(view, picture, water);
             renderers.add((buffer, frame) -> picture.render(buffer, frame, hook));
             layouts.add(PanelLayout.of(Game.VIEW, view.getWidth()));
         }
@@ -149,39 +167,53 @@ final class PlayDrawing implements AutoCloseable
     }
 
     /**
-     * Create the hook of a view: the actors on their layer, then the heroes of every player on theirs.
+     * Create the hook of a view: the actors on their layer with the colours of the tiles, then the heroes of every
+     * player on theirs with the colours of the water.
      * 
      * @param view The view.
+     * @param picture The picture of the view.
+     * @param water The colours of the heroes in the water of the view, {@code null} without water.
      * @return The hook.
      */
-    private PictureHook createHook(PlayerView view)
+    private PictureHook createHook(PlayerView view, StagePicture picture, SpriteWater water)
     {
         return (commands, frame, layer) ->
         {
             if (layer == StagePicture.LAYER_OBJECTS)
             {
-                actors.render(commands, frame, view, layer);
+                actors.render(commands, frame, view, layer, picture.getForegroundPalette());
             }
             else if (layer == StagePicture.LAYER_HERO)
             {
+                if (water != null)
+                {
+                    water.update(frame.getViewport().y() + picture.getCopper().getWaterLine());
+                }
                 for (int player = 0; player < play.getPlayerCount(); player++)
                 {
-                    renderHero(commands, frame, view, player, layer);
+                    renderHero(commands, frame, view, picture, water, player);
                 }
             }
         };
     }
 
     /**
-     * Draw the hero of a player in a view.
+     * Draw the hero of a player in a view, shifted as one block by the wobble of the line of his feet
+     * (camera-display.md, "Edge cases": "Under water the hero is shifted to the right as a whole").
      * 
      * @param commands The buffer of the view.
      * @param frame The frame of the view.
      * @param view The view.
+     * @param picture The picture of the view.
+     * @param water The colours of the heroes in the water of the view, {@code null} without water.
      * @param player The player of the hero.
-     * @param layer The layer.
      */
-    private void renderHero(CommandBuffer commands, ViewFrame frame, PlayerView view, int player, int layer)
+    private void renderHero(CommandBuffer commands,
+                            ViewFrame frame,
+                            PlayerView view,
+                            StagePicture picture,
+                            SpriteWater water,
+                            int player)
     {
         final Hero hero = play.getHeroes().get(play.getHero(player));
         if (isHidden(hero))
@@ -189,11 +221,20 @@ final class PlayDrawing implements AutoCloseable
             return;
         }
         final double alpha = frame.getAlpha();
-        final double x = getHeroX(view, player, alpha) + Scale.toPixels(Heroes.PIVOT_X);
         final double feet = getHeroFeet(view, player, alpha) + Scale.toPixels(hero.getSink());
+        final int wobble = picture.getWobble((int) Math.floor(feet));
+        final double x = getHeroX(view, player, alpha) + Scale.toPixels(Heroes.PIVOT_X) + wobble;
         final Fighter fighter = play.getFights().get(player);
         final int trail = fighter.isTrailShown() ? fighter.getTrailPicture() : HeroSprites.NO_TRAIL;
-        heroes.render(commands, x, feet, hero.getPicture(), hero.isFacingRight(), fighter.getSword(), trail, layer);
+        heroes.render(commands,
+                      x,
+                      feet,
+                      hero.getPicture(),
+                      hero.isFacingRight(),
+                      fighter.getSword(),
+                      trail,
+                      StagePicture.LAYER_HERO,
+                      water);
     }
 
     /**
@@ -302,6 +343,10 @@ final class PlayDrawing implements AutoCloseable
         for (final StagePicture picture : pictures)
         {
             picture.close();
+        }
+        for (final SpriteWater water : waters)
+        {
+            water.close();
         }
         panel.close();
         actors.close();

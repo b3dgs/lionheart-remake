@@ -53,6 +53,13 @@ import com.b3dgs.lionheart.theme.ThemeWater;
  * </p>
  * 
  * <p>
+ * Under the surface of a water that wobbles ({@link ThemeWater#wobble()}), the lines of the playfields, the objects
+ * included, are shifted to the right by groups of {@value WaterWobble#GROUP_LINES} ({@link WaterWobble}): a line scroll
+ * after the layer {@link #LAYER_OBJECTS}. The hero, a sprite of the original, is shifted as one block by
+ * {@link #getWobble(int)} of the line of his feet; the waves are not shifted.
+ * </p>
+ * 
+ * <p>
  * Each step: {@link #step()} after the logic (the counters of the clouds, the parity of the sky and of the waves, the
  * water). Each frame, inside the renderer of the view: {@link #render(CommandBuffer, ViewFrame, PictureHook)}.
  * </p>
@@ -96,9 +103,9 @@ public final class StagePicture implements AutoCloseable
     /** Opacity of what the original shows one step out of two, without the option "original flicker" (V4). */
     private static final float MEAN = 0.5F;
     /** Mask of the colour of a pixel. */
-    private static final int RGB = 0xFFFFFF;
+    static final int RGB = 0xFFFFFF;
     /** Shift of the alpha of a pixel. */
-    private static final int ALPHA = 24;
+    static final int ALPHA = 24;
 
     /** What the picture is drawn from. */
     private final PictureSetup setup;
@@ -189,7 +196,9 @@ public final class StagePicture implements AutoCloseable
                             setup.heroLine());
         counters = new LayerCounters(parts.layers());
         alternation = new SkyAlternation(parts.sky().interlace());
-        water = parts.water() == null ? null : new WaterLevel(parts.water(), mapHeight);
+        water = parts.water() == null
+                ? null
+                : new WaterLevel(parts.water(), mapHeight, view.getHeight(), frameHeight);
 
         skyTable = new int[frameHeight];
         foregroundTable = new int[frameHeight * Copper.FOREGROUND_COLORS];
@@ -395,7 +404,7 @@ public final class StagePicture implements AutoCloseable
      * @param rgb The colour, {@code 0xRRGGBB}.
      * @return The register, -1 if none.
      */
-    private static int lowest(int[] registers, int rgb)
+    static int lowest(int[] registers, int rgb)
     {
         int found = -1;
         for (int register = registers.length - 1; register >= 0; register--)
@@ -472,8 +481,8 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
-     * Move the effects by one step: the counters of the layers, the alternation of the sky, the water. They are one
-     * step ahead of the rest (camera-display.md, "Order"), so call it in the step before the picture.
+     * Move the effects by one step: the counters of the layers, the alternation of the sky, the water and its wobble.
+     * They are one step ahead of the rest (camera-display.md, "Order"), so call it in the step before the picture.
      */
     public void step()
     {
@@ -529,11 +538,48 @@ public final class StagePicture implements AutoCloseable
         }
         renderTiles(commands, left, top);
         hook.draw(commands, frame, LAYER_OBJECTS);
+        renderWobble(commands, frameLine);
         hook.draw(commands, frame, LAYER_HERO);
         if (waveStep)
         {
             renderWaves(commands, left, wavesLine);
         }
+    }
+
+    /**
+     * Shift the lines under the surface drawn so far, up to the objects, by the wobble of the water.
+     * 
+     * @param commands The buffer.
+     * @param frameLine The line of the frame of the first line of the view.
+     */
+    private void renderWobble(CommandBuffer commands, int frameLine)
+    {
+        if (hasWobble() && water.getWobble().fill(frameLine, copper.getWaterLine(), view.getHeight()))
+        {
+            water.getWobble().render(commands, LAYER_OBJECTS);
+        }
+    }
+
+    /**
+     * Tell if the water wobbles.
+     * 
+     * @return {@code true} if the stage has water and it wobbles.
+     */
+    private boolean hasWobble()
+    {
+        return water != null && water.getWobble() != null;
+    }
+
+    /**
+     * Get the shift of a line of the view by the wobble of the water, as computed by the last frame.
+     * 
+     * @param line The line of the view.
+     * @return The shift to the right in pixels: 0 above the water or without wobble, else the value of the group of
+     *         {@value WaterWobble#GROUP_LINES} lines of the line, counted from the first line under the surface.
+     */
+    public int getWobble(int line)
+    {
+        return hasWobble() ? water.getWobble().getShift(line, copper.getWaterLine()) : 0;
     }
 
     /**
