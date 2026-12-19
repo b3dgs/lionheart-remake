@@ -110,7 +110,7 @@ public final class Post implements ActorBehaviour
         steps++;
         switch (phase)
         {
-            case WAIT_LOW, WAIT_HIGH -> wait(phase == WAIT_LOW ? RISE : FALL);
+            case WAIT_LOW, WAIT_HIGH -> pause(phase == WAIT_LOW ? RISE : FALL);
             case RISE ->
             {
                 height++;
@@ -129,7 +129,7 @@ public final class Post implements ActorBehaviour
      *
      * @param after The phase after the wait.
      */
-    private void wait(int after)
+    private void pause(int after)
     {
         if (steps >= WAIT)
         {
