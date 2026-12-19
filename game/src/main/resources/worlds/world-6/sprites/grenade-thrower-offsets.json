@@ -1,0 +1,32 @@
+{
+  "format": "lionheart.offsets",
+  "version": 1,
+  "animations": {
+    "jump": {
+      "offsetX": -4,
+      "offsetY": 3,
+      "offsets": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    }
+  }
+}

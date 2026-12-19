@@ -326,6 +326,15 @@
       ],
       "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
     },
+    "hole-jumper-offsets.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
     "hole-jumper.json": {
       "author": "Thalion Software GmbH, 1993",
       "source": "generated",
@@ -336,6 +345,15 @@
       "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
     },
     "hole-jumper.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "jumping-shooter-offsets.json": {
       "author": "Thalion Software GmbH, 1993",
       "source": "generated",
       "license": "LicenseRef-Thalion-Lionheart",
@@ -398,6 +416,15 @@
       ],
       "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
     },
+    "passive-part-3-offsets.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
     "passive-part-3.json": {
       "author": "Thalion Software GmbH, 1993",
       "source": "generated",
@@ -452,6 +479,15 @@
       ],
       "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
     },
+    "passive-part-offsets.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
     "passive-part.json": {
       "author": "Thalion Software GmbH, 1993",
       "source": "generated",
@@ -480,6 +516,15 @@
       "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
     },
     "path-platform-2.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "path-platform-3-offsets.json": {
       "author": "Thalion Software GmbH, 1993",
       "source": "generated",
       "license": "LicenseRef-Thalion-Lionheart",
@@ -794,6 +839,15 @@
       ],
       "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
     },
+    "timed-shooter-offsets.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
     "timed-shooter.json": {
       "author": "Thalion Software GmbH, 1993",
       "source": "generated",
@@ -804,6 +858,15 @@
       "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
     },
     "timed-shooter.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "tongue-riser-offsets.json": {
       "author": "Thalion Software GmbH, 1993",
       "source": "generated",
       "license": "LicenseRef-Thalion-Lionheart",
