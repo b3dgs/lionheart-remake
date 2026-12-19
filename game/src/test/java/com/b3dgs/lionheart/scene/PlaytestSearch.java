@@ -68,11 +68,14 @@ import com.b3dgs.lionheart.view.ViewSize;
  * <p>
  * System properties: {@code playtest.seg}, the steps of a segment ({@value #SEG} by default);
  * {@code playtest.lookahead}, the steps played with no key after each segment of the beam, a loss in them counting as
- * a loss ({@value #LOOKAHEAD}); {@code playtest.beam}, the width of the beam (6 by default), {@code playtest.bossBeam} while the
+ * a loss ({@value #LOOKAHEAD}); {@code playtest.aheadHolds}, {@code true} to hold the keys of the segment in them;
+ * {@code playtest.heart}, the cost of a heart lost (300, a straight tile costing 10);
+ * {@code playtest.kill}, the score of an explosion heard, an enemy beaten (0); {@code playtest.beam}, the width of the beam (6 by default), {@code playtest.bossBeam} while the
  * boss can be hit (24); {@code playtest.options}, the options to use (the first 12 of {@link #OPTIONS} by default,
  * all in a boss part); {@code playtest.waypoints}, the tiles
  * to pass in order before the exit, as {@code x,y;x,y} (Y up), instead of the checkpoints; {@code playtest.extend},
- * {@code true} to extend the playtest given with the beam instead of repairing it. A stage that hosts a boss
+ * {@code true} to extend the playtest given with the beam instead of repairing it; {@code playtest.reach}, the
+ * distances in x and y from the middle of the hero that pass a waypoint ({@code 2,4} tiles). A stage that hosts a boss
  * part ends at the switch to it; a boss part is played from its boss point, scored by the hits on the boss, with the
  * strokes added to the options, until its victory.
  * </p>
@@ -118,9 +121,11 @@ public final class PlaytestSearch
     private static final double HEAD_Y = 4.0;
     /** Place of the hero while the brood boss waits for its dive, left of it, m: its lowest point is 150 pixels left. */
     private static final double DIVE_AHEAD = 7.0;
-    /** Cost of a restart in the boss part. */
-    private static final double BOSS_RESTART = 1e6;
-    /** Cost of a heart lost. */
+    /** Cost of a restart: a playtest has none. */
+    private static final double RESTART = 1e6;
+    /** Effect of an explosion (an enemy beaten). */
+    private static final int SOUND_EXPLOSION = 12;
+    /** Cost of a heart lost by default. */
     private static final double HEART = 300.0;
     /** Cost of a loss of life. */
     private static final double LOSS = 5000.0;
@@ -130,6 +135,8 @@ public final class PlaytestSearch
     private static final int COST_DIAGONAL = 14;
     /** Extra cost of a climb of the distance map. */
     private static final int COST_CLIMB = 20;
+    /** Tiles looked at around the hero when his own cannot reach the target. */
+    private static final int AROUND = 3;
     /** Distance of a tile that cannot reach the target. */
     private static final int FAR = 100000;
     /** Multiplier of the linear congruential generator that shuffles the options (Knuth, MMIX). */
@@ -153,8 +160,18 @@ public final class PlaytestSearch
     private final long seed;
     /** The steps held by a segment. */
     final int seg;
-    /** The steps played with no key after a segment to see a loss coming. */
+    /** The steps played after a segment to see a loss coming. */
     private final int lookahead;
+    /** {@code true} to hold the keys of the last segment in the steps played after it, {@code false} for none. */
+    private final boolean aheadHolds;
+    /** The distance in x to a waypoint that counts as passed, tiles. */
+    private final double reachX;
+    /** The distance in y to a waypoint that counts as passed, tiles. */
+    private final double reachY;
+    /** The cost of a heart lost. */
+    private final double heart;
+    /** The score of an explosion heard (an enemy beaten). */
+    private final double kill;
     /** The width of the beam. */
     private final int beam;
     /** The width of the beam while the boss can be hit. */
@@ -192,9 +209,15 @@ public final class PlaytestSearch
         this.seed = seed;
         seg = Integer.getInteger("playtest.seg", SEG).intValue();
         lookahead = Integer.getInteger("playtest.lookahead", LOOKAHEAD).intValue();
+        aheadHolds = Boolean.getBoolean("playtest.aheadHolds");
         beam = Integer.getInteger("playtest.beam", BEAM).intValue();
+        heart = Double.parseDouble(System.getProperty("playtest.heart", String.valueOf(HEART)));
+        kill = Double.parseDouble(System.getProperty("playtest.kill", "0"));
         bossBeam = Integer.getInteger("playtest.bossBeam", BOSS_BEAM).intValue();
         waypoints = parseWaypoints(System.getProperty("playtest.waypoints", ""));
+        final String[] reach = System.getProperty("playtest.reach", REACH_X + "," + REACH_Y).split(",");
+        reachX = Double.parseDouble(reach[0]);
+        reachY = Double.parseDouble(reach[1]);
         order = shuffle(seed, BASE_OPTIONS);
     }
 
@@ -630,6 +653,8 @@ public final class PlaytestSearch
         private double bestX;
         /** The segment of the farthest x. */
         private int bestSeg;
+        /** The explosions heard (effect {@value #SOUND_EXPLOSION}): the enemies beaten. */
+        private int explosions;
         /** The probes met, {@code null} to skip them. */
         private Route route;
 
@@ -705,13 +730,17 @@ public final class PlaytestSearch
      */
     private void follow(StagePlay play, Track track)
     {
+        if (play.isHeard(SOUND_EXPLOSION))
+        {
+            track.explosions++;
+        }
         if (track.waypoint < waypoints.length)
         {
             final var place = play.getPlace(0);
             final int[] w = waypoints[track.waypoint];
             final double dx = place.getX() - (w[0] + 0.5);
             final double dy = place.getY() - place.getHeight() / 2.0 - (w[1] + 0.5);
-            if (Math.abs(dx) <= REACH_X && Math.abs(dy) <= REACH_Y)
+            if (Math.abs(dx) <= reachX && Math.abs(dy) <= reachY)
             {
                 track.waypoint++;
             }
@@ -928,8 +957,8 @@ public final class PlaytestSearch
             final int cy = (int) Math.floor(place.getY() - place.getHeight() / 2.0 + 0.5);
             final var hero = play.getHeroes().get(play.getHero(0));
             final int restarts = play.getRestarts(0);
-            final double losses = LOSS * restarts + (hero.isDying() || hero.isEaten() ? LOSS : 0.0)
-                                  + HEART * (play.getStock(0).getHearts() - play.getStock(0).getHitPoints());
+            final double losses = RESTART * restarts + (hero.isDying() || hero.isEaten() ? LOSS : 0.0)
+                                  + heart * (play.getStock(0).getHearts() - play.getStock(0).getHitPoints());
             final boolean ended = done(play) && restarts == 0;
             final boolean wide = boss && window(play);
             final double near = boss ? BOSS_NEAR * near(play, place) : 0.0;
@@ -944,11 +973,11 @@ public final class PlaytestSearch
             else if (boss)
             {
                 score = BOSS + (victory ? VICTORY : 0.0) + track.hits * BOSS_HIT + track.phases * BOSS_PHASE - near
-                        - losses - ahead - BOSS_RESTART * restarts;
+                        - losses - ahead;
             }
             else if (dists.length == 0)
             {
-                score = x * COST_STRAIGHT - losses - ahead;
+                score = x * COST_STRAIGHT - losses - ahead + kill * track.explosions;
             }
             else
             {
@@ -956,21 +985,51 @@ public final class PlaytestSearch
                 final int py = Math.max(0, Math.min(height - 1, cy));
                 final int next = waypoints.length > 0 ? track.waypoint : order + 1;
                 final int target = Math.min(dists.length - 1, next);
-                final int[][] dd = dists[target];
-                int y = py;
-                while (y < height - 1 && dd[px][y] == Integer.MAX_VALUE && y < py + 2)
-                {
-                    y++;
-                }
-                final int d = (dd[px][y] == Integer.MAX_VALUE ? FAR : dd[px][y]) - FAR * target;
-                score = -d - losses - ahead;
+                final int d = distance(dists[target], px, py) - FAR * target;
+                score = -d - losses - ahead + kill * track.explosions;
             }
             return new Node(segs, score, cx, cy, wide);
         }
     }
 
     /**
-     * Play steps with no key after a segment and count the losses that come.
+     * Get the distance of the hero to a target: that of his tile, or of the tiles up to two above, or of the nearest
+     * tile around that reaches the target (a tile closed by the sides of the map) plus the way to it.
+     * 
+     * @param dd The distances to the target, by tile.
+     * @param px The tile x of the hero.
+     * @param py The tile y of the hero.
+     * @return The distance, {@link #FAR} if none reaches the target.
+     */
+    private int distance(int[][] dd, int px, int py)
+    {
+        int y = py;
+        while (y < height - 1 && dd[px][y] == Integer.MAX_VALUE && y < py + 2)
+        {
+            y++;
+        }
+        if (dd[px][y] != Integer.MAX_VALUE)
+        {
+            return dd[px][y];
+        }
+        int best = FAR;
+        for (int dx = -AROUND; dx <= AROUND; dx++)
+        {
+            for (int dy = -AROUND; dy <= AROUND; dy++)
+            {
+                final int nx = px + dx;
+                final int ny = py + dy;
+                if (nx >= 0 && ny >= 0 && nx < width && ny < height && dd[nx][ny] != Integer.MAX_VALUE)
+                {
+                    best = Math.min(best, dd[nx][ny] + COST_STRAIGHT * (Math.abs(dx) + Math.abs(dy)));
+                }
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Play steps after a segment, with no key or holding its keys, and count the losses that come.
      * 
      * @param play The play, at the end of the segment.
      * @param last The option of the last segment, its keys released at the first step.
@@ -982,6 +1041,11 @@ public final class PlaytestSearch
         final int hitPoints = play.getStock(0).getHitPoints();
         final boolean lost = failed(play);
         final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
+        final boolean[] down = held(last, 1, -1);
+        if (!aheadHolds)
+        {
+            Arrays.fill(down, false);
+        }
         final boolean[] before = held(last, 1, -1);
         for (int i = 0; i < lookahead && !done(play); i++)
         {
@@ -989,15 +1053,16 @@ public final class PlaytestSearch
             in.clear();
             for (final Action a : Actions.LIST)
             {
-                in.setDigital(a, false, false, i == 0 && before[a.id()]);
+                final int id = a.id();
+                in.setDigital(a, down[id], false, i == 0 && before[id] && !down[id]);
             }
             play.step(inputs);
             if (!lost && failed(play))
             {
-                return LOSS + LOSS * (play.getRestarts(0) - restarts);
+                return LOSS + RESTART * (play.getRestarts(0) - restarts);
             }
         }
-        return HEART * Math.max(0, hitPoints - play.getStock(0).getHitPoints());
+        return heart * Math.max(0, hitPoints - play.getStock(0).getHitPoints());
     }
 
     /**

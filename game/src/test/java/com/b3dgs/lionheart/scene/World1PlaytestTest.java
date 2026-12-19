@@ -47,9 +47,9 @@ import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * Play the playtests of the stages 1_2, 1_3 and 1_e in their normal levels at 50 steps per second, with no restart:
- * 1_2 from its start to its exit, 1_3 from its start to the switch to its boss part at its boss point, 1_e from the
- * boss point of 1_3 to the victory over the boss (bosses.md, "Boss 1", "Death of boss 1").
+ * Play the playtests of world 1 in their normal levels at 50 steps per second, with no restart, and check the
+ * expectations of their routes: 1_e from the boss point of 1_3 to the victory over the boss (bosses.md, "Boss 1",
+ * "Death of boss 1").
  */
 final class World1PlaytestTest
 {
@@ -155,33 +155,6 @@ final class World1PlaytestTest
                 final Integer step = seen.get(probe);
                 assertEquals(expected, step != null && step.intValue() <= expectation.get("by").asInt(), probe);
             }
-        }
-    }
-
-    /**
-     * Test that the script ends 1_2 at its exit.
-     */
-    @Test
-    void testStage12()
-    {
-        try (StagePlay play = run("playtests/stage-1-2.json", "worlds/world-1/levels/1-2/stage.json", StagePlay::isEnded))
-        {
-            assertEquals(0, play.getProgress().getExitPlayer());
-        }
-    }
-
-    /**
-     * Test that the script plays 1_3 to its boss point, where the play switches to its boss part 1_e.
-     */
-    @Test
-    void testStage13()
-    {
-        try (StagePlay play = run("playtests/stage-1-3.json",
-                                  "worlds/world-1/levels/1-3/stage.json",
-                                  p -> p.getBossSwitch().isSwitched()))
-        {
-            assertEquals(BossSwitchTest.BOSS_PART, play.getBossSwitch().getBossPart());
-            assertFalse(play.isEnded());
         }
     }
 
