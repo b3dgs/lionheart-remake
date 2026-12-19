@@ -278,6 +278,36 @@ final class PictureRig implements AutoCloseable
     }
 
     /**
+     * Get the resources.
+     * 
+     * @return The resources.
+     */
+    Resources getResources()
+    {
+        return resources;
+    }
+
+    /**
+     * Get the images.
+     * 
+     * @return The images.
+     */
+    ImageCache getCache()
+    {
+        return cache;
+    }
+
+    /**
+     * Get the sheets.
+     * 
+     * @return The sheets.
+     */
+    SheetGroup getGroup()
+    {
+        return group;
+    }
+
+    /**
      * Get the camera.
      * 
      * @return The camera.
