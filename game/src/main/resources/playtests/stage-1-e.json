@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "worlds/world-1/levels/1-e/stage.json",
-  "steps": 2276,
+  "steps": 2277,
   "input": [
     {
       "step": 0,
@@ -2169,7 +2169,7 @@
     {
       "probe": "x",
       "atLeast": 9158,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "restarts",
@@ -2179,96 +2179,96 @@
     {
       "probe": "sfx2",
       "equals": true,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "sfx6",
       "equals": true,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "sfx7",
       "equals": true,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "sfx12",
       "equals": true,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "sfx13",
       "equals": false,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "sfx21",
       "equals": true,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "becameJump",
       "equals": true,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "becameKneel",
       "equals": true,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "becameReady",
       "equals": true,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "becameRun",
       "equals": true,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "becameStand",
       "equals": true,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "becameStrokeDownward",
       "equals": true,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "becameStrokeForward",
       "equals": true,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "becameStrokeJump",
       "equals": true,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "becameStrokeLegSweep",
       "equals": true,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "becameStrokeSpin",
       "equals": true,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "becameStrokeUp",
       "equals": true,
-      "by": 2276
+      "by": 2277
     },
     {
       "probe": "carried",
       "equals": true,
-      "by": 2276
+      "by": 2277
     }
   ],
   "frames": [
     0,
-    2276
+    2277
   ]
 }

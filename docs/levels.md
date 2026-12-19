@@ -174,7 +174,7 @@ Runs of G15c (normal, 320 x 240), each following the straight route of the owner
 exit (to the boss point for 1-3), without secret, detour or pickup off the way: goals placed on the route of the recording,
 searched by `RouteSearch` segment by segment, with hand holds where the timing matters. Steps against the recording:
 `stage-1-1.json` 2800 (about 2716, the old run 3921), `stage-1-2.json` 7389 (8005, one hurt), `stage-1-3.json` 11288 (about 12470,
-four hits, to the boss point), `stage-1-e.json` 2276 (the owner's route under the boss, the old 3596), `stage-2-1.json` 1266 (about
+four hits, to the boss point), `stage-1-e.json` 2277 (the owner's route under the boss, the old 3597), `stage-2-1.json` 1266 (about
 2110, the two big spiders killed), `stage-2-2.json` 3160 (5717, the two big spiders killed, three hurts), `stage-3-1.json` 4572 (about 6343, where the owner dies once to the duelist; one hurt),
 `stage-3-2.json` 4418 (6376, one hurt), `stage-3-3.json` 8120 (about 9951, four hurts). `StagePlaytestTest`, `World1PlaytestTest`,
 `World2PlaytestTest` and `World3PlaytestTest` replay them.

@@ -342,13 +342,11 @@ final class FightRules implements HeroFight
         {
             hero.blockHead(transformable, actors.getBottom(enemy) - BLOCK_HEAD, -BLOCK_FALL);
         }
-        else if (right)
-        {
-            hero.blockSide(transformable, actors.getRight(enemy) + BLOCK_RIGHT);
-        }
         else
         {
-            hero.blockSide(transformable, actors.getLeft(enemy) - BLOCK_LEFT);
+            hero.setSpeed(0.0, hero.getSpeedY());
+            final double x = right ? actors.getRight(enemy) + BLOCK_RIGHT : actors.getLeft(enemy) - BLOCK_LEFT;
+            transformable.setPosition(x, transformable.getY());
         }
     }
 
