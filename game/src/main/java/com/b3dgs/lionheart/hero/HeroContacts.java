@@ -23,6 +23,7 @@ import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.physics.Box;
 import com.b3dgs.lionengine.physics.Slope;
 import com.b3dgs.lionengine.physics.SlopeQuery;
+import com.b3dgs.lionengine.traits.Collidable;
 import com.b3dgs.lionengine.traits.CollisionSystem;
 import com.b3dgs.lionengine.traits.GroundContact;
 import com.b3dgs.lionengine.traits.GroundProbe;
@@ -90,6 +91,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     private final TraitStorage<Transformable> transformables;
     /** Velocities of the objects. */
     private final TraitStorage<Movable> movables;
+    /** Boxes of the objects. */
+    private final TraitStorage<Collidable> collidables;
     /** The objects with a hero. */
     private final Query query;
     /** The collision of the play. */
@@ -129,6 +132,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         poses = new HeroPoses(moves, simulation.getRandom());
         transformables = simulation.getTransformables();
         movables = simulation.getMovables();
+        collidables = simulation.getCollidables();
         query = control.getQuery();
         collision = simulation.getCollision();
         probe = new GroundProbe(collision);
@@ -367,6 +371,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         {
             type = MovesFile.OBJECT;
             readPlatform(hero);
+            onObject(hero, x, bottom);
         }
         else if (!Double.isNaN(line))
         {
@@ -542,6 +547,63 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
             hero.step.platformX = 0.0;
             hero.step.platformY = 0.0;
         }
+    }
+
+    /**
+     * Balance on an object (collisions.md, "Objects" and "Balance"): the object is searched at the columns of both
+     * feet ({@code ScanEnemies}), so a foot beyond the side of its box has no ground and he wobbles at its edge as at
+     * the edge of the map. A foot over a ground of the map at the same height as the object stands too. Taking the
+     * object clears {@code FORCE_WACKELN} (rule 3 of the choice).
+     * 
+     * @param hero The hero.
+     * @param x The middle of the body, m.
+     * @param bottom The feet, m.
+     */
+    private void onObject(Hero hero, double x, double bottom)
+    {
+        hero.onRope = false;
+        if (collidables.has(hero.step.platform) && transformables.has(hero.step.platform))
+        {
+            final Collidable box = collidables.get(hero.step.platform);
+            final double middle = transformables.get(hero.step.platform).getX() + box.getOffsetX();
+            final double half = box.getWidth() / 2.0;
+            final boolean left = isOnObject(x - FEET_DISTANCE / 2.0, middle, half)
+                                 || isOnMap(GroundContact.LEFT, bottom);
+            final boolean right = isOnObject(x + FEET_DISTANCE / 2.0, middle, half)
+                                  || isOnMap(GroundContact.RIGHT, bottom);
+            feet = chooseFeet(left, right, 0.0);
+            if (feet != GroundContact.NONE)
+            {
+                balance(hero);
+            }
+        }
+    }
+
+    /**
+     * Tell whether a column of a foot is over a box, its sides included (collisions.md: {@code x1 <= column <= x2}).
+     * 
+     * @param column The column of the foot, m.
+     * @param middle The middle of the box, m.
+     * @param half The half width of the box, m.
+     * @return {@code true} if over it.
+     */
+    private static boolean isOnObject(double column, double middle, double half)
+    {
+        return Math.abs(column - middle) <= half + EPSILON;
+    }
+
+    /**
+     * Tell whether the map has a ground at the feet under a foot, as found by the last search.
+     * 
+     * @param foot The foot.
+     * @param bottom The feet, m.
+     * @return {@code true} if a ground of the map is at the height of the feet.
+     */
+    private boolean isOnMap(int foot, double bottom)
+    {
+        return contact.isFound(foot)
+               && (contact.getMarks(foot) & Marks.ROPE) == 0
+               && Math.abs(contact.getHeight(foot) - bottom) <= EPSILON;
     }
 
     /**

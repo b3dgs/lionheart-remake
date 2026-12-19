@@ -84,6 +84,26 @@ public record PlayServices(Resources resources,
      */
     public Scene createPlay(CommandBuffer frame, ViewSize size, List<Player> players)
     {
-        return new PlayScene(frame, size, players, this, development ? PlaySetup.TEST : PlaySetup.ORIGINAL_STORY);
+        return createPlay(frame, size, players, false);
+    }
+
+    /**
+     * Create the play scene of the launchers, in the original display or in the view of the frame.
+     * 
+     * @param frame The frame to draw in.
+     * @param size The logical size of the frame.
+     * @param players The players, by index.
+     * @param original {@code true} for the original display: the picture of the play is 280 x 208 at the place of the
+     *            Amiga in the frame ({@link com.b3dgs.lionheart.view.OriginalScreen}).
+     * @return The scene.
+     */
+    public Scene createPlay(CommandBuffer frame, ViewSize size, List<Player> players, boolean original)
+    {
+        return new PlayScene(frame,
+                             size,
+                             players,
+                             this,
+                             development ? PlaySetup.TEST : PlaySetup.ORIGINAL_STORY,
+                             original);
     }
 }

@@ -43,6 +43,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.WindowSize;
@@ -200,8 +201,9 @@ final class DesktopTest
     }
 
     /**
-     * Test the request of the original display: windowed, the largest whole scale of 280 x 208 fitting the screen,
-     * the frame of the original, the loop at the rate of the game.
+     * Test the request of the original display: windowed, the largest whole scale of the frame of 320 x 240 fitting
+     * the screen less the margins, so that the loading pictures and the menus are whole; the play draws its picture of
+     * 280 x 208 inside it; the loop at the rate of the game.
      */
     @Test
     void testDisplayOriginal()
@@ -210,10 +212,13 @@ final class DesktopTest
 
         assertEquals(ScreenMode.WINDOWED, request.screenMode());
         assertNull(request.displayMode());
-        assertEquals(new WindowSize(280 * 4, 208 * 4), request.windowSize());
-        assertEquals(new ViewSize(280, 208), Game.frameOriginal());
-        assertEquals(new WindowSize(280 * 3, 208 * 3), Desktop.displayOriginal(1280, 800).windowSize());
-        assertEquals(new WindowSize(280, 208), Desktop.displayOriginal(200, 100).windowSize());
-        assertEquals(Scale.RATE, Game.loop(Scale.RATE).updateRate());
+        assertEquals(new WindowSize(320 * 4, 240 * 4), request.windowSize());
+        assertEquals(new ViewSize(320, 240), Game.frameOriginal());
+        assertEquals(new WindowSize(320 * 2, 240 * 2), Desktop.displayOriginal(1280, 800).windowSize());
+        assertEquals(new WindowSize(320 * 3, 240 * 3), Desktop.displayOriginal(1280, 1024).windowSize());
+        assertEquals(new WindowSize(320, 240), Desktop.displayOriginal(200, 100).windowSize());
+        assertEquals(Scale.RATE, Game.loop(Scale.RATE, LoopDriver.UNCAPPED).updateRate());
+        assertEquals(Scale.RATE, Desktop.getMaxFrameRate(true), "one frame per step on the original display");
+        assertEquals(LoopDriver.UNCAPPED, Desktop.getMaxFrameRate(false));
     }
 }

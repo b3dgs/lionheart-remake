@@ -62,7 +62,8 @@ final class EventsTest
         events.pickup(1, 5L, 38);
         events.stageEnd(0, 1);
         events.eaten(1, 9L);
-        assertEquals(5, events.getCount());
+        events.soundNote(-2, 3.0, 4.0);
+        assertEquals(6, events.getCount());
         assertEquals(EventKind.HIT, events.get(1).getKind());
         events.dispatch();
 
@@ -70,7 +71,8 @@ final class EventsTest
                              "HIT -1 3 4 2 0.0 0.0",
                              "PICKUP 1 5 " + World.NO_OBJECT + " 38 0.0 0.0",
                              "STAGE_END 0 " + World.NO_OBJECT + " " + World.NO_OBJECT + " 1 0.0 0.0",
-                             "EATEN 1 9 " + World.NO_OBJECT + " 0 0.0 0.0"),
+                             "EATEN 1 9 " + World.NO_OBJECT + " 0 0.0 0.0",
+                             "SOUND_NOTE -1 " + World.NO_OBJECT + " " + World.NO_OBJECT + " -2 3.0 4.0"),
                      received);
         assertEquals(0, events.getCount());
     }

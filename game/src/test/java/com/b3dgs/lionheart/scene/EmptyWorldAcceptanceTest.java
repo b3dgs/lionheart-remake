@@ -25,6 +25,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
@@ -92,7 +93,7 @@ final class EmptyWorldAcceptanceTest
         });
         final CommandBuffer frame = new CommandBuffer(FRAME.width(), FRAME.height(), CAPACITY);
         final List<double[]> drawn = new ArrayList<>();
-        final GameLoop loop = new GameLoop(Game.loop(Scale.RATE), () -> nanos[0], new Log(), simulation::step, (a, d) ->
+        final GameLoop loop = new GameLoop(Game.loop(Scale.RATE, LoopDriver.UNCAPPED), () -> nanos[0], new Log(), simulation::step, (a, d) ->
         {
             frame.clear();
             view.getView().render(frame, a, (buffer, f) ->

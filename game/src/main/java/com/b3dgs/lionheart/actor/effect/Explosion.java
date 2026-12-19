@@ -46,9 +46,11 @@ public final class Explosion implements ActorBehaviour
     public static final int EXPLOSION_SOUNDS = 4;
     /**
      * Number of changes of the note of the effect, -2 to 1, drawn even when the sound is refused (objects-common.md,
-     * "Type 10", 2.2). The sound service has no note: the draw keeps the randomness of the original.
+     * "Type 10", 2.2; game-loop.md, line 9148: + (r and 3) - 2).
      */
-    private static final int NOTES = 4;
+    public static final int NOTES = 4;
+    /** Lowest change of the note of the effect, in half tones. */
+    public static final int LOWEST_NOTE = -2;
     /** Offset of a small explosion from the top left of the box, 8 pixels (objects-common.md, "Type 10", 2.3). */
     private static final double SMALL_OFFSET = Scale.toMeters(8.0);
     /** Horizontal offsets of the small explosions, pixels, by the sounds left after the change: 0, 1, 2, 3. */
@@ -66,6 +68,8 @@ public final class Explosion implements ActorBehaviour
     private int counted;
     /** Sounds left. */
     private int remaining = EXPLOSION_SOUNDS;
+    /** Change of the note of the last sound, in half tones. */
+    private int variant;
 
     /**
      * Create the behaviour.
@@ -101,18 +105,20 @@ public final class Explosion implements ActorBehaviour
     }
 
     /**
-     * Ask for the sound of the explosion with a note drawn at random, unless the type file forbids it.
+     * Ask for the sound of the explosion with a change of its note drawn with the randomness of the world, -2 to 1
+     * half tones, unless the type file forbids it.
      * 
      * @param actors The actors of the play.
      * @param id The big explosion.
      * @param actor Its trait.
      */
-    private static void sound(Actors actors, long id, Actor actor)
+    private void sound(Actors actors, long id, Actor actor)
     {
         if (actor.getKind().getBoolean(VALUE_SOUND, true))
         {
             actors.soundAlways(id, Actors.SOUND_EXPLOSION);
-            actors.getRandom().nextInt(NOTES);
+            variant = actors.getRandom().nextInt(NOTES) + LOWEST_NOTE;
+            actors.getSimulation().getEvents().soundNote(variant, actors.getLeft(id), actors.getTop(id));
         }
     }
 
@@ -131,6 +137,17 @@ public final class Explosion implements ActorBehaviour
             final double top = actors.getTop(id) - SMALL_OFFSET - Scale.toMeters(SMALL_Y[remaining]);
             actors.create(kind, Placed.at(kind.getType(), x, top), x, top, Actors.CREATED_DELAY, true);
         }
+    }
+
+    /**
+     * Get the change of the note of the last sound.
+     * 
+     * @return The change, {@link #LOWEST_NOTE} to {@link #LOWEST_NOTE} + {@link #NOTES} - 1 half tones, 0 before the
+     *         first sound.
+     */
+    public int getNotes()
+    {
+        return variant;
     }
 
     /**
