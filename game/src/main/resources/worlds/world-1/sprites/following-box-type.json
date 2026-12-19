@@ -1,0 +1,20 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 52,
+  "sheet": "worlds/world-1/sprites/following-box.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 48,
+    "height": 9
+  },
+  "baseLine": 60,
+  "values": {
+    "offset": [
+      10,
+      8
+    ],
+    "role": "platform"
+  }
+}

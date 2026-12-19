@@ -1,0 +1,21 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 47,
+  "sheet": "worlds/world-1/sprites/hatchling.json",
+  "hits": 10,
+  "box": {
+    "x": 0,
+    "y": 16,
+    "width": 16,
+    "height": 16
+  },
+  "baseLine": 32,
+  "values": {
+    "ground": 1088,
+    "limits": [
+      9100,
+      9800
+    ]
+  }
+}

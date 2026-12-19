@@ -1,0 +1,16 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 51,
+  "sheet": "worlds/world-1/sprites/flutterer.json",
+  "box": {
+    "x": 4,
+    "y": 4,
+    "width": 23,
+    "height": 18
+  },
+  "baseLine": 61,
+  "values": {
+    "overlayEnemy": 5
+  }
+}

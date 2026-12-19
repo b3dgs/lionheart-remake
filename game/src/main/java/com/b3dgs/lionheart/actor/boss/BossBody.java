@@ -1,0 +1,64 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.actor.boss;
+
+/**
+ * A boss whose body is a picture of tiles drawn behind the objects, as the playfield of the original
+ * (docs/reference/specs/bosses.md, "Body of boss 1", "Hardware": "A port can draw it as one picture at boss position +
+ * sway"). The scene draws the picture chosen from the bank of the level of the boss part, at the position of the boss,
+ * shifted by its sway, in its colours. The bank, the place of the body against the position and the pictures are values
+ * of the type file of the boss ({@link #BANK}, {@link #OFFSET}).
+ */
+public interface BossBody
+{
+    /** Name of the value of the type file: the bank, left column, top row from the top, columns and rows. */
+    String BANK = "bodyBank";
+    /** Name of the value of the type file: the top left corner of the body from the position, pixels, y down. */
+    String OFFSET = "bodyOffset";
+    /** A body not drawn. */
+    int NO_PICTURE = -1;
+    /** Number of colours of the body: the registers 0 to 7. */
+    int COLOURS = 8;
+
+    /**
+     * Get the picture of the body shown.
+     * 
+     * @return The column of the picture in the bank, added to its left column; {@link #NO_PICTURE} for none.
+     */
+    int getPicture();
+
+    /**
+     * Get the horizontal shift of the drawing of the body and its parts: the sway.
+     * 
+     * @return The shift, pixels to the right.
+     */
+    int getShiftX();
+
+    /**
+     * Get the vertical shift of the drawing of the body and its parts: the sway.
+     * 
+     * @return The shift, pixels downwards.
+     */
+    int getShiftY();
+
+    /**
+     * Get the colours of the body in this step.
+     * 
+     * @param colours The colours 0 to 7, written as 12-bit words {@code 0xRGB}, {@link #COLOURS} long.
+     */
+    void getColours(int[] colours);
+}

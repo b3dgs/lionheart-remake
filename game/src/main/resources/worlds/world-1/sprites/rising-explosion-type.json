@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 53,
+  "sheet": "worlds/world-1/sprites/rising-explosion.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 32,
+    "height": 32
+  },
+  "baseLine": 60
+}

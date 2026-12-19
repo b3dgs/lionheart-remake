@@ -21,7 +21,6 @@ import java.util.List;
 
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.composition.LevelProgress;
-import com.b3dgs.lionengine.ecs.GameSystem;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Player;
@@ -103,10 +102,12 @@ public final class StagePlay implements AutoCloseable
     private final List<Panel> panels = new ArrayList<>();
     /** The prompts. */
     private final PlayPrompts prompts = new PlayPrompts();
+    /** The switch to the boss part of the stage. */
+    private final BossSwitch boss;
     /** The restarts of each player. */
     private final int[] restarts;
     /** The music of the stage. */
-    private final Track music;
+    private Track music;
     /** {@code true} for the waits of the original. */
     private final boolean waits;
     /** The sounds, {@code null} for none. */
@@ -164,7 +165,7 @@ public final class StagePlay implements AutoCloseable
             throw new IllegalArgumentException("One view per player: " + views.size() + FOR + players.size());
         }
         this.views = List.copyOf(views);
-        stage = new StageLevel(resources, group, start.stage(), start.levels());
+        stage = new StageLevel(resources, group, BossSwitch.getPlayed(resources, start), start.levels());
         simulation = new Simulation(Simulation.DEFAULT_SEED, players);
         stage.setCollision(simulation.getCollision());
         heroes = Heroes.load(simulation, resources);
@@ -173,12 +174,13 @@ public final class StagePlay implements AutoCloseable
         fights = Fights.load(simulation, resources, heroes, actors);
         fights.setStrength(start.strength());
         progress = new StageProgress(simulation, heroes, stage.getLevel());
-        progress.setOrder(start.checkpoint());
+        boss = new BossSwitch(resources, start, simulation, heroes, actors, cameras, stage);
+        progress.setOrder(boss.getStartOrder());
         ids = new long[players.size()];
         restarts = new int[players.size()];
         createPlayers(strings);
         simulation.getWorld().addSystem(progress, Slots.STAGE);
-        simulation.getWorld().addSystem(createCameraSystem(), CAMERA_SLOT);
+        simulation.getWorld().addSystem(this::stepCameras, CAMERA_SLOT);
         music = PlaySetup.getMusic(stage.getFile());
         waits = start.waits();
         if (waits)
@@ -238,25 +240,22 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Create the system that moves the cameras after the stage rules and places the view of each player: with the
-     * {@code climbOffset} of his hero ({@link StageCamera#getClimbOffset(Hero)}) and the vertical window set by the
-     * trembling platforms under him ({@link Actors#isWindow(int)}).
+     * Move the cameras after the stage rules and place the view of each player: with the {@code climbOffset} of his
+     * hero ({@link StageCamera#getClimbOffset(Hero)}) and the vertical window set by the trembling platforms under him
+     * ({@link Actors#isWindow(int)}).
      * 
-     * @return The system.
+     * @param stepSeconds The duration of the step, seconds.
      */
-    private GameSystem createCameraSystem()
+    private void stepCameras(double stepSeconds)
     {
-        return stepSeconds ->
+        for (int player = 0; player < ids.length; player++)
         {
-            for (int player = 0; player < ids.length; player++)
-            {
-                final Transformable place = simulation.getTransformables().get(ids[player]);
-                final Hero hero = heroes.get(ids[player]);
-                cameras.get(player).step(getHeroX(place), getHeroY(place), Math.abs(hero.getSpeedX()) <= 0.0,
-                                          StageCamera.getClimbOffset(hero), actors.isWindow(player));
-                cameras.get(player).place(views.get(player), stage.getMargin());
-            }
-        };
+            final Transformable place = simulation.getTransformables().get(ids[player]);
+            final Hero hero = heroes.get(ids[player]);
+            cameras.get(player).step(getHeroX(place), getHeroY(place), Math.abs(hero.getSpeedX()) <= 0.0,
+                                      StageCamera.getClimbOffset(hero), actors.isWindow(player));
+            cameras.get(player).place(views.get(player), stage.getMargin());
+        }
     }
 
     /**
@@ -363,6 +362,7 @@ public final class StagePlay implements AutoCloseable
         if (stepped)
         {
             simulation.step(Scale.STEP_SECONDS, inputs);
+            playBossSong();
             if (sounds != null)
             {
                 sounds.step();
@@ -375,6 +375,26 @@ public final class StagePlay implements AutoCloseable
             wait--;
         }
         return stepped;
+    }
+
+    /**
+     * Play the music the boss part asks for: its music at the switch, kept for the continues; its jingle at the
+     * victory.
+     */
+    private void playBossSong()
+    {
+        final Track song = boss.takeSong();
+        if (song != null)
+        {
+            if (song.equals(boss.getMusic()))
+            {
+                music = song;
+            }
+            if (sounds != null)
+            {
+                sounds.play(song);
+            }
+        }
     }
 
     /**
@@ -437,6 +457,7 @@ public final class StagePlay implements AutoCloseable
         heroes.get(id).setSpeed(0.0, 0.0);
         StageActors.start(actors);
         actors.getSpawn().restart(false);
+        boss.restart();
         startCamera(player);
         panels.get(player).refresh();
         restarts[player]++;
@@ -481,13 +502,33 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Tell if the stage has ended by an exit.
+     * Tell if the stage has ended: by an exit, or by the victory over its boss ({@link #isBossVictory()}).
      * 
-     * @return {@code true} once an exit is taken.
+     * @return {@code true} once an exit is taken or the boss beaten.
      */
     public boolean isEnded()
     {
-        return progress.getExit() != null;
+        return progress.getExit() != null || boss.isEnded();
+    }
+
+    /**
+     * Tell if the stage has ended by the victory over its boss.
+     * 
+     * @return {@code true} once the boss is beaten and the pose of the end is over.
+     */
+    public boolean isBossVictory()
+    {
+        return boss.isEnded();
+    }
+
+    /**
+     * Get the switch to the boss part.
+     * 
+     * @return The switch.
+     */
+    BossSwitch getBossSwitch()
+    {
+        return boss;
     }
 
     /**
