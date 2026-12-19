@@ -1,6 +1,8 @@
 # Run: G18 and G19, worlds 4, 5, 6 and 8
 
-Mode: parallel (max 2). G18 and G19a run together; G19b starts when G19a is merged.
+Mode: parallel (max 2). G18 and G19a run together; G19b starts when both are merged and takes their switch gaps. Meanwhile the lead
+gives 4_1 its entry `amulet` when the amulet is owned (`stage.StageProgress`, `scene.PlayScene`, the exit -8888 a plain checkpoint, no
+loading picture).
 Branch: `claude/dazzling-hypatia-zkq8v7`. Batch file: [game-4-worlds.md](game-4-worlds.md). G19 is split by world (G19a world 5,
 G19b world 6): both change the hero, the fight and the view, too much for one subagent.
 
@@ -61,8 +63,8 @@ Owns across systems: hero on the mount and the shots of the ride, the restart an
 Acceptance: tests of each type and of the ride pass, the airship beaten, B3 and B4 in headless tests; `mvn -B -q verify` of `game` and `convert` passes; `java -jar convert/target/lionheart-remake-convert.jar all --check` shows no difference.
 
 ## G19b: world 6 (6_1, the flight, the metal dragon 6_e)
-Model: Opus. Effort: high (the flight of the hero, the camera of world 6, a boss, docs/agent-workflow.md "Model routing"). Depends on: G19a.
-Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/thrower/**`, `game/src/main/java/com/b3dgs/lionheart/actor/scroller/**`, `game/src/main/java/com/b3dgs/lionheart/actor/boss/weakpoint/**`, `game/src/main/java/com/b3dgs/lionheart/actor/part/**`, `game/src/main/java/com/b3dgs/lionheart/hero/**`, `game/src/main/java/com/b3dgs/lionheart/fight/**`, `game/src/main/java/com/b3dgs/lionheart/view/**`, `game/src/main/java/com/b3dgs/lionheart/scene/StagePlay.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StageLevel.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayStage.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayDrawing.java`, `game/src/main/java/com/b3dgs/lionheart/stage/StoryRun.java`, `game/src/main/java/com/b3dgs/lionheart/stage/StageProgress.java`, `game/src/test/java/com/b3dgs/lionheart/actor/thrower/**`, `game/src/test/java/com/b3dgs/lionheart/actor/scroller/**`, `game/src/test/java/com/b3dgs/lionheart/actor/boss/weakpoint/**`, `game/src/test/java/com/b3dgs/lionheart/actor/part/**`, `game/src/test/java/com/b3dgs/lionheart/hero/**`, `game/src/test/java/com/b3dgs/lionheart/fight/**`, `game/src/test/java/com/b3dgs/lionheart/view/**`, `game/src/test/java/com/b3dgs/lionheart/stage/StoryRun*.java`, `game/src/test/java/com/b3dgs/lionheart/scene/World6*.java`, `game/src/main/resources/worlds/world-6/**`, `docs/pictures/6-1/**`, `docs/pictures/6-e/**`
+Model: Opus. Effort: high (the flight of the hero, the camera of world 6, a boss, docs/agent-workflow.md "Model routing"). Depends on: G19a, G18.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/thrower/**`, `game/src/main/java/com/b3dgs/lionheart/actor/scroller/**`, `game/src/main/java/com/b3dgs/lionheart/actor/boss/weakpoint/**`, `game/src/main/java/com/b3dgs/lionheart/actor/part/**`, `game/src/main/java/com/b3dgs/lionheart/hero/**`, `game/src/main/java/com/b3dgs/lionheart/fight/**`, `game/src/main/java/com/b3dgs/lionheart/view/**`, `game/src/main/java/com/b3dgs/lionheart/scene/StagePlay.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StageLevel.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayStage.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayDrawing.java`, `game/src/main/java/com/b3dgs/lionheart/stage/StoryRun.java`, `game/src/main/java/com/b3dgs/lionheart/stage/BossLinks.java`, `game/src/main/java/com/b3dgs/lionheart/scene/BossSwitch.java`, `game/src/main/java/com/b3dgs/lionheart/scene/BossDrawing.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StageActors.java`, `game/src/main/java/com/b3dgs/lionheart/actor/ActorGround.java`, `game/src/test/java/com/b3dgs/lionheart/scene/BossSwitchTest.java`, `game/src/test/java/com/b3dgs/lionheart/stage/BossLinks*.java`, `game/src/test/java/com/b3dgs/lionheart/scene/World5*.java`, `game/src/test/java/com/b3dgs/lionheart/actor/gunner/**`, `game/src/main/java/com/b3dgs/lionheart/actor/gunner/**`, `game/src/test/java/com/b3dgs/lionheart/actor/thrower/**`, `game/src/test/java/com/b3dgs/lionheart/actor/scroller/**`, `game/src/test/java/com/b3dgs/lionheart/actor/boss/weakpoint/**`, `game/src/test/java/com/b3dgs/lionheart/actor/part/**`, `game/src/test/java/com/b3dgs/lionheart/hero/**`, `game/src/test/java/com/b3dgs/lionheart/fight/**`, `game/src/test/java/com/b3dgs/lionheart/view/**`, `game/src/test/java/com/b3dgs/lionheart/stage/StoryRun*.java`, `game/src/test/java/com/b3dgs/lionheart/scene/World6*.java`, `game/src/main/resources/worlds/world-6/**`, `docs/pictures/5-e/**`, `docs/pictures/6-1/**`, `docs/pictures/6-e/**`
 
 - The flight: `hero.md` "Flight, world 6", stroke 11, `collisions.md` "Fire balls of the flight" (B9 in docs/game.md "Fight not
   done"), the dragon, its saddle and its neck (type 25 marks 5 to 7, docs/game.md "Passive parts of the dragon"), the camera of world 6
@@ -72,11 +74,17 @@ Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/thrower/**`, `
   70 Blast of G19a reused). The metal dragon 6_e: `bosses.md` "Metal dragon and airship", reached at point 7777 without a load; dead:
   200 steps, then 7_1. Roles of 6_e (docs/game.md "Kinds of a stage"). Requirement B17: after a last hit given in the air, the victory
   starts at the first step where the hero is back on his dragon. A change of `scene.BossSwitch` goes to the lead.
-- Pictures of 6_1 and 6_e beside the original.
+- Left by G18 and G19a, first: the switch at point 7777 loads the map and placement of the boss part when it has its own (5-e, 6-e),
+  in place, without a load picture (`scene.BossSwitch`, which throws "No boss in 5-e/stage.json" today): the airship of 5-e is the
+  placed record 61 (flag bit 0), placed at screen x mod 16 + 16, cage 16 to (map width - 3) x 16, forceX 0.5 pixel per step, hero
+  centre 144 to 176; a restart goes to the start of the airship (B3, tested). The hero line of a boss part (`BossSwitch.getHeroLine`,
+  17 in the boss part of 4_1) given to the picture. One ride fact in `actor.ActorGround` (realFakeGround) instead of `GunnerRide`,
+  `ThrowerRide`, `ScrollerRide`, and the ShotField forceX of the ride set by `StageActors`, not by `StagePlay` each step.
+- Pictures of 5_e, 6_1 and 6_e beside the original.
 
 Owns across systems: hero on the flying dragon, its fire balls on the enemies, the camera of world 6, the victory over the metal dragon.
 
-Acceptance: tests of each type, of the flight and of the metal dragon pass, the dragon beaten and B17 in headless tests; `mvn -B -q verify` of `game` and `convert` passes; `java -jar convert/target/lionheart-remake-convert.jar all --check` shows no difference.
+Acceptance: tests of each type, of the flight and of the metal dragon pass, the dragon beaten, B3 and B17 in headless tests, 5-e and 6-e reached at 7777 in a play test; `mvn -B -q verify` of `game` and `convert` passes; `java -jar convert/target/lionheart-remake-convert.jar all --check` shows no difference.
 
 ## Final pass
 
