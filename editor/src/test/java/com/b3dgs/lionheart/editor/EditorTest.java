@@ -220,6 +220,39 @@ final class EditorTest
     }
 
     /**
+     * Test that an expectation on an effect the route never meets reports failed: the stage 1-1 takes no pickup, so
+     * the script expecting the effect of a pickup and a pickup count fails.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the changed script cannot be written or deleted, or the report read.
+     */
+    @Test
+    void testPlaytestFailsWhenEffectNotPlayed(@TempDir Path folder) throws IOException
+    {
+        final Path script = STAGE_1_1.resolveSibling("test-missing-effect.json");
+        final String text = Files.readString(STAGE_1_1);
+        Files.writeString(script,
+                          text.replace("\"expect\": [",
+                                       "\"expect\": [{\"probe\": \"sfx0\", \"equals\": true, \"by\": 3921},"
+                                                       + "{\"probe\": \"pickups\", \"atLeast\": 1, \"by\": 3921},"));
+        final Path report = folder.resolve("report.json");
+
+        try
+        {
+            final String[] result = launch("playtest", script.toString(), "--report", report.toString(), DATA.toString());
+
+            assertEquals("1", result[0], result[1]);
+            final String content = Files.readString(report);
+            assertTrue(content.contains("\"result\": \"failed\""), content);
+            assertTrue(content.contains("\"probe\": \"sfx0\""), content);
+        }
+        finally
+        {
+            Files.deleteIfExists(script);
+        }
+    }
+
+    /**
      * Test what the extension gives the editor: the names of the marks of the cells, by bit of
      * {@link com.b3dgs.lionheart.core.Marks}, and the levels where a play starts.
      */

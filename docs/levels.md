@@ -116,6 +116,25 @@ farthest x, deleting, inserting or replacing segments, and extends it with the b
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
 
+## What a playtest expects
+
+A playtest checks what happens on the way, not only how far it goes. The editor hook (`PlayScenePlaytest`) and
+`StagePlaytestTest` (which replays the script without the editor) read the same probes:
+
+| Probe | Kind | Meaning |
+|---|---|---|
+| `steps`, `time`, `x`, `feet`, `hitPoints`, `restarts`, `pose` | number or text | where the hero is and how he is |
+| `sfxN` (N = 0 to 72) | event | the effect N of the audio table asked in the step (the events the sound service reads): 0 pickup, 1 hurt, 2 landing, 6 sword stroke, 7 hit, 12 explosion, 13 death or water, 15 platform warning |
+| `becameX` (`becameJump`, `becameStrokeForward`, `becameTotter`...) | event | the hero changes to the pose X of `hero/hero.json` (camel case of its name) in the step |
+| `pickups` | number | crystals and pickups taken since the start |
+| `carried` | bool | the hero stands on a walkable actor |
+
+Rule: each stage's playtest expects the effects, poses and contacts its route meets, as `{"probe": "sfx6", "equals": true,
+"by": <last step>}`, without recording the route again. An expectation of something the route never meets fails the playtest
+(`EditorTest.testPlaytestFailsWhenEffectNotPlayed`). The route of 1_1 meets landing, stroke, hit, explosion, hurt, the warning of a
+platform, a stroke in the air, kneel, hang, climb, slide, the wobble at an edge (`becameTotter`) and carried by a platform; it never
+takes a pickup (`sfx0`, `pickups`) and never drowns (`sfx13`).
+
 ## Left to the other batches
 
 - The objects are in `placement.json`, not in `level.json`: the engine refuses an object of a registry id that the editor does not know, and the object kinds are
