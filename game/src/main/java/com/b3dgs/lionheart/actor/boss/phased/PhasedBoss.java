@@ -397,7 +397,7 @@ public final class PhasedBoss implements ActorBehaviour
             final double lastX = x;
             if (state < UP)
             {
-                before(actors, id, actor, state);
+                before(actors, actor, state);
             }
             else if (!hit(actors, id, actor))
             {
@@ -456,11 +456,10 @@ public final class PhasedBoss implements ActorBehaviour
      * Run a state before the demon.
      *
      * @param actors The actors of the play.
-     * @param id The object.
      * @param actor Its trait.
      * @param state The state.
      */
-    private void before(Actors actors, long id, Actor actor, int state)
+    private void before(Actors actors, Actor actor, int state)
     {
         steps++;
         switch (state)
@@ -469,7 +468,7 @@ public final class PhasedBoss implements ActorBehaviour
             case RISE -> rise(actors);
             case SINK -> sink(actors, actor);
             case WAITING -> waitStatue(actors, actor);
-            default -> change(actors, id, actor, state);
+            default -> change(actors, actor, state);
         }
     }
 
@@ -558,11 +557,10 @@ public final class PhasedBoss implements ActorBehaviour
      * States 3 to 5: stands up, comes to the front (palette 1), changes shape, then becomes the demon.
      *
      * @param actors The actors of the play.
-     * @param id The object.
      * @param actor Its trait.
      * @param state The state.
      */
-    private void change(Actors actors, long id, Actor actor, int state)
+    private void change(Actors actors, Actor actor, int state)
     {
         if (state == STAND && steps >= STAND_STEPS)
         {
@@ -675,7 +673,7 @@ public final class PhasedBoss implements ActorBehaviour
             case LEAP -> leap(actors, actor);
             case PLATFORMS -> platforms(actors, id, actor);
             case BALLS -> balls(actors, actor);
-            default -> fall(actors, id, actor);
+            default -> fall(actors, actor);
         }
     }
 
@@ -893,10 +891,9 @@ public final class PhasedBoss implements ActorBehaviour
      * stand up.
      *
      * @param actors The actors of the play.
-     * @param id The object.
      * @param actor Its trait.
      */
-    private void fall(Actors actors, long id, Actor actor)
+    private void fall(Actors actors, Actor actor)
     {
         if (landed && steps >= GROUND_STEPS)
         {
