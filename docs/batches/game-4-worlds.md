@@ -14,9 +14,10 @@ The types of a batch are those of its rows in that table, which wins over the ra
 | G18 | 4_1, its boss, 8_1 | `objects-swamp-tower.md`: types 48 to 57; `objects-castle-flight.md`: types 59, 61; `bosses.md`: "Boss 4" and its death; secret point in `game-loop.md`, "Order of the stages" | Opus, high | G17 |
 | G19 | 5_1, 5_e, 6_1, 6_e | `hero.md`: "Ride, world 5", "Flight, world 6"; `collisions.md`: "Fire balls of the flight"; `objects-castle-flight.md`: types 65 to 76, 82 to 101; `bosses.md`: "Metal dragon and airship" | Opus, high | G15 |
 | G15c | playtests left: 1_2, 1_3, 2_2, 3_2, 3_3 | none to read first; the notes below | Opus, high | G17 merged |
+| G18c | playtests of 4_1 and its boss, 8_1, 5_1, 5_e, 6_1, 6_e | none to read first; the notes below and the reports of G18, G19a, G19b | Opus, high | G19 merged, the owner's recordings |
 | G20 | 7_1, 7_2 | `objects-castle-flight.md`: types 62 to 64; `bosses.md`: "Boss 7" and its death, "The statue in colours 3, 4, 5" | Opus, high | G18 |
 
-In parallel: G15, G16 and G17 first, then G18 and G19, then G20. Requirements to apply: G15: P10 to P12. G18: P9 (arc). G19: V5, B3, B4, B17. G20: P11, B17, rising water.
+In parallel: G15, G16 and G17 first, then G18 and G19, then G20. G18 and G19 make no playtest (owner, 2026-12-19): G18c makes them from the owner's recordings, as G15c. Requirements to apply: G15: P10 to P12. G18: P9 (arc). G19: V5, B3, B4, B17. G20: P11, B17, rising water.
 
 Boss parts (G15, G18, G19, G20): the switch keeps the whole display of the stage, background and foreground, water or lava and moon included; only the music and the other rules follow the original. The cuts of the original were performance decisions, not design (owner, docs/game.md "Display of the boss parts"). The sky of the boss part of 4_1 stays normal; the owner judges it when playing G18 (the original blacks its first 17 entries).
 
@@ -52,3 +53,20 @@ Files you may edit: `game/src/main/resources/playtests/` (new playtests, `proven
 `PlaytestSearch`, `RouteSearch` and their tests, the order files of L13, docs/levels.md ("Finding a playtest").
 A game bug found on the way (a platform that does not carry, a missing path): stop that stage and report it to the lead with the
 type, the file that owns it and the change wanted.
+
+## G18c: the playtests of worlds 4 to 6 and 8
+
+G18 and G19 (G19a world 5, G19b world 6, run file [run-worlds-2.md](run-worlds-2.md)) make no playtest (owner, 2026-12-19): their
+bosses are beaten in headless tests. Each stage gets `playtests/stage-<stage>.json` (4-1 to the boss part and the boss beaten, 8-1 to
+the amulet, 5-1 to the airship and 5-e beaten, 6-1 to the dragon and 6-e beaten), a test that runs it in `World4PlaytestTest`,
+`World5PlaytestTest`, `World6PlaytestTest` or `World8PlaytestTest` with the expectations of the route (effects, poses, carried, the
+ride and the flight), and its first touch order of the checkpoints in the order file of L13 (docs/levels.md, "Order of the
+checkpoints").
+
+The owner's recordings, tools and method: as G15c above (one recording per stage, frames by `ffmpeg`, goals and waypoints seeded from
+them, search segment by segment from a saved prefix). Where each playtest starts and what it expects: the notes of the reports of G18,
+G19a and G19b, written here by the lead when they are merged.
+
+Files you may edit: `game/src/main/resources/playtests/` (new playtests, `provenance.json`), the World playtest tests of worlds 4 to
+6 and 8, `PlaytestSearch`, `RouteSearch` and their tests, the order files of L13, docs/levels.md ("Finding a playtest").
+A game bug found on the way: stop that stage and report it to the lead with the type, the file that owns it and the change wanted.

@@ -27,6 +27,7 @@ Same order number: can run at the same time, in different sessions. A session st
 | 9 | G15c, playtests left of worlds 1 to 3. **You record**: one run of each stage in the original | lionheart-remake | Opus, high | `Run batch G15c of docs/batches/game-4-worlds.md.` with the recordings attached | G17 |
 | 9 | G18, G19, worlds 2. **You play** | lionheart-remake | Opus, high | `Run batches G18 and G19 of docs/batches/game-4-worlds.md. Mode: parallel (max 2).` | G17 |
 | 9 | E11, object frames in the editor (lionengine#1397) | lionengine | Opus, high | `Run batch E11 of <B>engine.md. Decisions: accept all A.` | E7 |
+| 10 | G18c, playtests of worlds 4 to 6 and 8. **You record**: one run of each stage in the original | lionheart-remake | Opus, high | `Run batch G18c of docs/batches/game-4-worlds.md.` with the recordings attached | G19 |
 | 10 | G20, worlds 3. **You play** | lionheart-remake | Opus, high | `Run batch G20 of docs/batches/game-4-worlds.md.` | G19 |
 | 10 | G14b, object frames in the editor, engine pin moved | lionheart-remake | Opus, high | `Run batch G14b of docs/batches/game-3-swamp.md.` | E11 merged |
 | 11 | G21, G22, G23, menu, intro, extro | lionheart-remake | Opus, high | `Run batches G21, G22 and G23 of docs/batches/game-5-screens.md. Mode: parallel (max 2).` | G20 |
