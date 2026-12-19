@@ -10,5 +10,35 @@
     {
       "levels": "hard"
     }
-  ]
+  ],
+  "actors": {
+    "0": "worlds/world-7/sprites/phased-boss-type.json",
+    "1": "worlds/world-7/sprites/passive-part-type.json",
+    "2": "worlds/world-7/sprites/passive-part-2-type.json",
+    "3": "worlds/world-7/sprites/passive-part-3-type.json",
+    "4": "worlds/world-7/sprites/passive-part-4-type.json",
+    "5": "worlds/world-7/sprites/passive-part-5-type.json",
+    "6": "worlds/world-7/sprites/passive-part-6-type.json",
+    "7": "worlds/world-7/sprites/passive-part-7-type.json",
+    "8": "worlds/world-7/sprites/passive-part-8-type.json",
+    "9": "worlds/world-7/sprites/boss-flyer-type.json",
+    "10": "worlds/world-7/sprites/wall-lander-type.json",
+    "11": "worlds/world-7/sprites/lander-shot-type.json",
+    "12": "worlds/world-7/sprites/post-type.json",
+    "13": "worlds/world-7/sprites/thrown-platform-type.json",
+    "14": "worlds/world-7/sprites/scatter-ball-type.json",
+    "15": "worlds/world-7/sprites/shot-type.json",
+    "16": "worlds/world-7/sprites/explosion-type.json",
+    "17": "worlds/world-7/sprites/explosion-2-type.json"
+  },
+  "objects": {
+    "explosion-big": "worlds/world-7/sprites/explosion-type.json",
+    "explosion-small": "worlds/world-7/sprites/explosion-2-type.json"
+  },
+  "rules": {
+    "world": 7,
+    "music": "7-x",
+    "song": 1,
+    "water": 0
+  }
 }

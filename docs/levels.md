@@ -29,7 +29,7 @@ Meters from the bottom left of the map, y up, through `core.Scale`. A cell of th
 |---|---|---|
 | Start | first parameter 9999. Without one, the screen 0, 0: the hero 144 pixels right, 152 down | entry `start`, at the pixel `x - 6, y + 2` of the record |
 | Checkpoint | first parameter 0 or more, 5555, 7777 | checkpoint `checkpoint-<record>`, the area of the record, `order` by x then y, restart as the start |
-| Exit | first parameter `-n`: stage `n` of the script, `-8888` the secret stage 8_1 | exit `exit-<record>` to the entry `start` of that level, fade |
+| Exit | first parameter `-n` (stage `n` of the script), `-8888` the secret exit | exit `exit-<record>` to the stage the story gives (`stories/lionheart/story.json`: the `next` link, else the only non-secret link; the `secret` link for `-8888`), entry `start` (`amulet` for a `return` link), fade; no fitting link fails the conversion |
 | Return from the secret stage | the record -8888 of 4_1 | entry `amulet` |
 | Water | -9999, -9998 | none: in the placement file, with the parameters |
 
@@ -75,7 +75,7 @@ Batch G13. The stage file names, besides its theme, level and difficulties:
 |---|---|---|
 | `placement` | the placement file of its level | `placement.json` beside the level file; a level of a difficulty has its own beside it |
 | `actors` | the actor type file of each enemy index of the records (`"15": "worlds/world-1/sprites/checkpoint-type.json"`) | none: no object is created |
-| `objects` | the type file of each role of the stage script | none |
+| `objects` | the type file of each role of the stage script (`convert.level.Roles`) | none |
 | `rules.world`, `rules.loading` | the world of the story text and the picture shown while the stage loads, until the fire button | none |
 | `rules.music`, `rules.song` | the module of `music/` and its song | the stage music of the world of the name of the theme |
 | `rules.heroLine` | the first line of the hero of the copper list | 51 |
@@ -85,9 +85,9 @@ A type file that does not exist yet is left out: its objects are not created. Th
 (`stage.StageProgress`, the engine `LevelProgress`): the restart is at the farthest checkpoint by `order` (P3), an exit ends the stage unless the hero dies
 (B1). The story (`stories/lionheart/story.json`) chooses the next stage: the link whose stage plays the level the exit names, else its `next` link.
 
-| Stage | Override | Difficulties | What it adds |
-|---|---|---|---|
-| 1_1 | `levels/1-1/stage-override.json` | normal `level.json`, hard `hard/level.json`; beginner plays normal | actors 0 to 35 of `1_x`, roles 13, 14, 17, 19, 34, 35, loading picture of world 1, music `1-x` song 0, water 48 |
+The converter writes these members in every `stage.json` (batch L11): the actors of the set of the stage that have a sheet, the roles, and
+`rules` (`world`, `music`, `song`, `heroLine` 17 in worlds 2 and 6, `water` with the WATER flag, `ride`, `loading`). No stage has an override.
+1_1, for example: actors 0 to 35 of `1_x`, roles 13, 14, 17, 19, 34, 35, loading picture of world 1, music `1-x` song 0, water 48.
 
 The 1_1 run of `playtests/stage-1-1.json` (normal, from the start to the exit `exit-129`) is played by `scene.StagePlaytestTest`.
 

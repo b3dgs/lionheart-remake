@@ -10,5 +10,32 @@
     {
       "levels": "hard"
     }
-  ]
+  ],
+  "actors": {
+    "0": "worlds/world-6/sprites/mount-type.json",
+    "1": "worlds/world-6/sprites/passive-part-type.json",
+    "2": "worlds/world-6/sprites/passive-part-2-type.json",
+    "3": "worlds/world-6/sprites/passive-part-3-type.json",
+    "4": "worlds/world-6/sprites/mount-fire-ball-type.json",
+    "5": "worlds/world-6/sprites/checkpoint-type.json",
+    "6": "worlds/world-6/sprites/neck-head-type.json",
+    "7": "worlds/world-6/sprites/passive-part-4-type.json",
+    "8": "worlds/world-6/sprites/stream-marker-type.json",
+    "9": "worlds/world-6/sprites/explosion-type.json",
+    "10": "worlds/world-6/sprites/explosion-2-type.json",
+    "11": "worlds/world-6/sprites/delayed-explosion-type.json",
+    "12": "worlds/world-6/sprites/head-beam-type.json",
+    "13": "worlds/world-6/sprites/grenade-thrower-type.json",
+    "14": "worlds/world-6/sprites/grenade-type.json",
+    "15": "worlds/world-6/sprites/blast-type.json",
+    "16": "worlds/world-6/sprites/weak-point-type.json",
+    "17": "worlds/world-6/sprites/rising-explosion-type.json"
+  },
+  "objects": {},
+  "rules": {
+    "world": 6,
+    "music": "6-e",
+    "song": 0,
+    "heroLine": 17
+  }
 }

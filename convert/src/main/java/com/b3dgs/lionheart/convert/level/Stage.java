@@ -114,22 +114,13 @@ public record Stage(String id, int world, String tileset, String file, Hard hard
     }
 
     /**
-     * Get a stage by its number in the script.
+     * Check if the stage is a boss set, a part of another stage with no row in the script.
      * 
-     * @param script The number, from 1.
-     * @return The stage.
-     * @throws IllegalArgumentException If no stage has this number.
+     * @return {@code true} for a boss set (script number 0).
      */
-    public static Stage ofScript(int script)
+    public boolean isBossSet()
     {
-        for (final Stage stage : ALL)
-        {
-            if (stage.script == script)
-            {
-                return stage;
-            }
-        }
-        throw new IllegalArgumentException("No stage " + script);
+        return script == 0;
     }
 
     /**
