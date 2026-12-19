@@ -22,10 +22,16 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
+import java.util.function.Function;
 
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelExit;
+import com.b3dgs.lionengine.level.LevelLayer;
+import com.b3dgs.lionengine.level.LevelReader;
+import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.resources.ClassPathProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
@@ -174,6 +180,53 @@ final class StoryRunTest
         assertEquals("1-1", StoryRun.resume(STORY, difficulty("normal"), "none", 2, stock(), 1, 1, 0L)
                                     .getStage()
                                     .id());
+    }
+
+    /**
+     * Test that each exit of the converted levels, normal and hard, makes {@link StoryRun#chooseLink} take the link of
+     * the story it was written from: the link whose stage plays the level of the exit, entered at its start or, for a
+     * link {@code return}, at its way back (1-1 to 2-1 by {@code next}, 4-1 to 8-1 by {@code secret}).
+     */
+    @Test
+    void testExitsOfTheLevels()
+    {
+        final Function<String, ResourceKey> levelOf = id -> StageFile.load(RESOURCES, STORY.getStage(id).stage())
+                                                                     .level();
+        int count = 0;
+        for (final StoryStage stage : STORY.stages())
+        {
+            final StageFile file = StageFile.load(RESOURCES, stage.stage());
+            final StoryRun run = StoryRun.resume(STORY, difficulty("normal"), stage.id(), LevelProgress.NO_ORDER, stock(),
+                                                 TRIES, 1, 0L);
+            for (final StageDifficulty version : file.difficulties())
+            {
+                final Level level = LevelReader.load(RESOURCES, file.getLevel(version), null, null);
+                for (final LevelLayer layer : level.layers())
+                {
+                    if (layer instanceof final ObjectLayer objects)
+                    {
+                        for (final LevelExit exit : objects.exits())
+                        {
+                            final StoryLink link = run.chooseLink(exit.level(), levelOf);
+                            assertEquals(exit.level(), levelOf.apply(link.to()), stage.id());
+                            assertEquals(link.kind() == LinkKind.RETURN ? "amulet" : "start", exit.entry());
+                            count++;
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue(count > 0);
+        final StoryRun first = StoryRun.resume(STORY, difficulty("normal"), "1-1", LevelProgress.NO_ORDER, stock(),
+                                                   TRIES, 1, 0L);
+        final StoryLink next = first.chooseLink(new ResourceKey("worlds/world-2/levels/2-1/level.json"), levelOf);
+        assertEquals(LinkKind.NEXT, next.kind());
+        assertEquals("2-1", next.to());
+        final StoryRun cave = StoryRun.resume(STORY, difficulty("normal"), "4-1", LevelProgress.NO_ORDER, stock(),
+                                                  TRIES, 1, 0L);
+        final StoryLink secret = cave.chooseLink(new ResourceKey("worlds/world-8/levels/8-1/level.json"), levelOf);
+        assertEquals(LinkKind.SECRET, secret.kind());
+        assertEquals("8-1", secret.to());
     }
 
     /**

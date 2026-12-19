@@ -82,6 +82,8 @@ public final class ActorPictures
     private static final int OBJECT_HEIGHT = 4;
     /** Width in pixels of the largest texture. */
     private static final int MAX_WIDTH = 2048;
+    /** End of the name of the type file of a sheet, written with the actors of its class. */
+    private static final String TYPE_FILE = "-type" + JSON;
 
     /**
      * Create the helper, never used.
@@ -119,6 +121,27 @@ public final class ActorPictures
         {
             output.write(folder.getKey() + SLASH + "provenance.json", Provenance.bytes(folder.getValue()));
         }
+    }
+
+    /**
+     * Get the type file of each actor that has a sheet: {@code <world folder>/sprites/<sheet>-type.json}, the file of
+     * the actors the comment of the sheet lists. The file may not be written yet.
+     * 
+     * @param original The folder {@code original}.
+     * @return The key of the type file, by actor as {@code set/enemy}, such as {@code 1_x/0}.
+     * @throws IOException If a file cannot be read or is not as expected.
+     */
+    public static Map<String, String> typeFiles(Path original) throws IOException
+    {
+        final Map<String, String> files = new TreeMap<>();
+        for (final ActorSheet sheet : sheets(original))
+        {
+            for (final String actor : sheet.served())
+            {
+                files.put(actor.substring(0, actor.indexOf(' ')), sheet.folder() + SLASH + sheet.name() + TYPE_FILE);
+            }
+        }
+        return files;
     }
 
     /**

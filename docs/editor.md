@@ -251,7 +251,7 @@ copies of those of 1-1, coloured by the theme.
 | Objects placed from a list with their picture; drawing of what a type does (path, reach, generator) | Not done. The objects of a stage are in its placement file, not in the object layer of its level (docs/game.md, "Objects of a level"), and the window has no drawing hook for a game over the level view: engine change request to write, with the move of the placements |
 | Play from the cursor | Not done. The window has no command that starts the game of a launcher at a point of the level (the playtest hook gets a level and a seed only): engine change request to write |
 | Checks: object without ground | TO BE DEFINED with the move of the placements into the level |
-| Stage map | Drawn from the exits of the levels: the exits of the original name their target by the number of the stage in the script (1-1 exits to 2-1 in the map), and the story file links the stages. The map does not follow the story |
+| Stage map | Done by L11: drawn from the exits of the levels, which the converter writes from the story file (L11): the map follows the story (1-1 exits to 2-1, the secret exit of 4-1 to 8-1) |
 | Brush palette | At a window 1280 pixels wide, choosing `Brush` widens the palette over the level view (the view is hidden); seen under xvfb |
 
 ## Ideas to go further, not coded

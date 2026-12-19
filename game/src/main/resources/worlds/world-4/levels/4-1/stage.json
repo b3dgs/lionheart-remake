@@ -12,7 +12,50 @@
       "differences": "worlds/world-4/levels/4-1/hard.json"
     }
   ],
+  "actors": {
+    "0": "worlds/world-4/sprites/fountain-type.json",
+    "1": "worlds/world-4/sprites/fountain-piece-type.json",
+    "2": "worlds/world-4/sprites/fountain-stone-type.json",
+    "3": "worlds/world-4/sprites/bouncing-ball-type.json",
+    "4": "worlds/world-4/sprites/bouncing-ball-2-type.json",
+    "5": "worlds/world-4/sprites/bouncing-ball-3-type.json",
+    "6": "worlds/world-4/sprites/burning-platform-type.json",
+    "7": "worlds/world-4/sprites/fire-arc-type.json",
+    "8": "worlds/world-4/sprites/arc-ball-type.json",
+    "9": "worlds/world-4/sprites/segmented-boss-type.json",
+    "10": "worlds/world-4/sprites/passive-part-type.json",
+    "11": "worlds/world-4/sprites/passive-part-2-type.json",
+    "12": "worlds/world-4/sprites/passive-part-3-type.json",
+    "13": "worlds/world-4/sprites/passive-part-4-type.json",
+    "14": "worlds/world-4/sprites/passive-part-5-type.json",
+    "15": "worlds/world-4/sprites/passive-part-6-type.json",
+    "16": "worlds/world-4/sprites/passive-part-7-type.json",
+    "17": "worlds/world-4/sprites/passive-part-8-type.json",
+    "18": "worlds/world-4/sprites/passive-part-9-type.json",
+    "19": "worlds/world-4/sprites/passive-part-10-type.json",
+    "20": "worlds/world-4/sprites/passive-part-11-type.json",
+    "21": "worlds/world-4/sprites/passive-part-12-type.json",
+    "24": "worlds/world-4/sprites/floating-stone-type.json",
+    "25": "worlds/world-4/sprites/pickup-type.json",
+    "26": "worlds/world-4/sprites/pickup-2-type.json",
+    "27": "worlds/world-4/sprites/pickup-3-type.json",
+    "28": "worlds/world-4/sprites/explosion-type.json",
+    "29": "worlds/world-4/sprites/checkpoint-type.json",
+    "30": "worlds/world-4/sprites/generator-type.json",
+    "31": "worlds/world-4/sprites/pickup-4-type.json",
+    "32": "worlds/world-4/sprites/explosion-2-type.json",
+    "33": "worlds/world-4/sprites/explosion-3-type.json"
+  },
+  "objects": {
+    "explosion-big": "worlds/world-4/sprites/explosion-3-type.json",
+    "explosion-small": "worlds/world-4/sprites/explosion-2-type.json",
+    "crystal-stars": "worlds/world-4/sprites/explosion-type.json"
+  },
   "rules": {
-    "loading": "worlds/world-4/theme/loading.png"
+    "loading": "worlds/world-4/theme/loading.png",
+    "world": 4,
+    "music": "4-x",
+    "song": 0,
+    "water": 46
   }
 }

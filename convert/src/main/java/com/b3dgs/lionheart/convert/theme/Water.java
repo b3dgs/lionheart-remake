@@ -29,9 +29,10 @@ import com.b3dgs.lionheart.convert.level.Stage;
  * "What the hero feels". A boss set (script 0) has no row of the script: it is not a stage but a switch inside the
  * stage it comes from ({@code docs/reference/specs/bosses.md}, "Switch to a boss stage" and "Metal dragon and airship",
  * {@code game-loop.md}, "Order of the stages" and "Boss sets"), so it keeps the flags of that stage, its water
- * included by decision of the owner ({@link #BOSS_SETS}).
+ * included by decision of the owner ({@link #BOSS_SETS}). The converter of the stages takes the line of the water of
+ * its rules here ({@link #line(Stage)}), so both files give the same water.
  */
-final class Water
+public final class Water
 {
     // CHECKSTYLE OFF: MagicNumber|MultipleStringLiterals
     /** The stages with the flag {@code INTERLACE}. */
@@ -119,7 +120,7 @@ final class Water
      * @param stage The stage.
      * @return The identifier of the stage of the flags.
      */
-    static String flags(Stage stage)
+    public static String flags(Stage stage)
     {
         return BOSS_SETS.getOrDefault(stage.id(), stage.id());
     }
@@ -141,9 +142,24 @@ final class Water
      * @param stage The stage.
      * @return {@code true} if it has the flag {@code WATER}, or the stage it comes from for a boss set.
      */
-    static boolean has(Stage stage)
+    public static boolean has(Stage stage)
     {
         return WATER_STAGES.contains(flags(stage));
+    }
+
+    /**
+     * Get the line of the water or the lava of a stage, as the stage rules hold it ({@code InitWater},
+     * camera-display.md, "What the hero feels"): 48, 128 in world 3, 46 for the lava of world 4, 0 for the lava of
+     * 7_2.
+     *
+     * @param stage The stage, with water ({@link #has(Stage)}).
+     * @return The line, pixels above the bottom of the map.
+     */
+    public static int line(Stage stage)
+    {
+        final boolean lava = stage.world() == LAVA_WORLD;
+        final boolean last = LAST.equals(stage.id());
+        return -geometry(stage, lava, last)[0];
     }
 
     /**

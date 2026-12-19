@@ -34,7 +34,11 @@ import javax.imageio.ImageIO;
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.Converter;
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.convert.picture.ActorPictures;
 import com.b3dgs.lionheart.convert.theme.Loading;
+import com.b3dgs.lionheart.convert.theme.Water;
+import com.b3dgs.lionheart.sound.Track;
+import com.b3dgs.lionheart.sound.Tracks;
 
 /**
  * The converter {@value #NAME}: the stages of {@code original/levels}, normal and hard, to the level format of the
@@ -44,9 +48,16 @@ import com.b3dgs.lionheart.convert.theme.Loading;
  * <li>{@code world.json} and the {@code tilesets/<tileset>.json} and {@code .png} of its tile pictures;</li>
  * <li>{@code levels/<stage>/stage.json}, {@code level.json} (engine format: tiles, marks, entries, checkpoints,
  * exits), {@code placement.json} (the objects, the limits of the camera);</li>
+ * <li>the stage file whole: its levels, the type file of each enemy index of its set of objects that has a sheet
+ * ({@link ActorPictures#typeFiles}), the objects of its roles ({@link Roles}) and its rules: ride, loading picture,
+ * world, music and song ({@link Tracks#stage}), first line of the hero and line of the water ({@link Water});</li>
  * <li>the hard version: {@code hard.json} (differences, {@link Differences}), or {@code hard/level.json} and
  * {@code hard/placement.json} for a level of its own (1_1, 2_1, 2_2, 3_1, 3_2).</li>
  * </ul>
+ * 
+ * <p>
+ * The exits of the levels lead where the story of the game says ({@link Exits}).
+ * </p>
  */
 public final class LevelConverter implements Converter
 {
@@ -90,6 +101,13 @@ public final class LevelConverter implements Converter
     private static final int COLUMNS = 20;
     /** Size of a tile, in pixels. */
     private static final int TILE = 16;
+    /**
+     * First line of the hero in the copper list in the worlds 2 and 6 (docs/reference/formats/copper.md, "Lines that
+     * lose their colours"; {@code view.Copper}); the others keep the default of the stage file.
+     */
+    private static final int HERO_LINE_HIGH = 17;
+    /** The worlds whose hero starts at {@link #HERO_LINE_HIGH}. */
+    private static final Set<Integer> HERO_LINE_WORLDS = Set.of(Integer.valueOf(2), Integer.valueOf(6));
 
     /** The files to write, by path. */
     private final Map<String, byte[]> files = new TreeMap<>();
@@ -120,10 +138,20 @@ public final class LevelConverter implements Converter
         final Map<String, Integer> types = Placement.readTypes(original);
         final Map<String, OriginalMap> maps = material.maps();
         final Map<String, Tilesets> tilesets = material.tilesets();
+        final Map<String, String> typeFiles = ActorPictures.typeFiles(original);
+        final Exits exits = Exits.load();
         writeTilesets(original, tilesets);
         for (final Stage stage : Stage.ALL)
         {
-            convert(stage, maps, tilesets.get(stage.tileset()), placements, types);
+            final Levels normal = new Levels(stage, maps.get(stage.id() + SLASH + 0), tilesets.get(stage.tileset()),
+                                             objects(stage, placements, 0), types, exits);
+            Levels hard = null;
+            if (stage.hard() != Stage.Hard.NONE)
+            {
+                hard = new Levels(stage, maps.get(stage.id() + SLASH + 1), tilesets.get(stage.tileset()),
+                                  objects(stage, placements, 1), types, exits);
+            }
+            convert(stage, normal, hard, typeFiles);
         }
         writeWorlds();
         final Set<String> folders = new TreeSet<>();
@@ -176,27 +204,17 @@ public final class LevelConverter implements Converter
      * Convert a stage.
      * 
      * @param stage The stage.
-     * @param maps The maps, by stage and hard flag.
-     * @param tilesets The usual collision of its tileset.
-     * @param placements The objects, by stage and hard flag.
-     * @param types The types of the objects.
+     * @param normal The normal level.
+     * @param hard The hard level, {@code null} for none.
+     * @param typeFiles The type file of each actor that has a sheet, by {@code set/enemy}.
      */
-    private void convert(Stage stage, Map<String, OriginalMap> maps, Tilesets tilesets,
-                         Map<String, List<Placement>> placements, Map<String, Integer> types)
+    private void convert(Stage stage, Levels normal, Levels hard, Map<String, String> typeFiles)
     {
         final String folder = stage.getFolder();
-        final Levels normal = new Levels(stage, maps.get(stage.id() + SLASH + 0), tilesets,
-                                         objects(stage, placements, 0), types);
         put(folder + LEVEL_FILE, normal.getLevel(), THALION, ORIGINAL_LICENSE);
         put(folder + PLACEMENT_FILE, normal.getPlacement(), THALION, ORIGINAL_LICENSE);
-        String[] hardMember = null;
-        if (stage.hard() != Stage.Hard.NONE)
-        {
-            final Levels hard = new Levels(stage, maps.get(stage.id() + SLASH + 1), tilesets,
-                                           objects(stage, placements, 1), types);
-            hardMember = convertHard(stage, normal, hard);
-        }
-        put(folder + STAGE_FILE, stageFile(stage, hardMember), OWNER, OWN_LICENSE);
+        final String[] hardMember = hard != null ? convertHard(stage, normal, hard) : null;
+        put(folder + STAGE_FILE, stageFile(stage, hardMember, typeFiles), OWNER, OWN_LICENSE);
     }
 
     /**
@@ -249,9 +267,11 @@ public final class LevelConverter implements Converter
      * 
      * @param stage The stage.
      * @param hard The member of the hard difficulty and its key, {@code null} for the same level.
+     * @param typeFiles The type file of each actor that has a sheet, by {@code set/enemy}.
      * @return The bytes.
+     * @throws IllegalStateException If the object of a role has no type file.
      */
-    private static byte[] stageFile(Stage stage, String[] hard)
+    private static byte[] stageFile(Stage stage, String[] hard, Map<String, String> typeFiles)
     {
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
@@ -268,22 +288,95 @@ public final class LevelConverter implements Converter
         }
         writer.endObject();
         writer.endArray();
-        final String loading = Loading.picture(stage);
-        if (stage.ride() || loading != null)
-        {
-            writer.name("rules").beginObject();
-            if (stage.ride())
-            {
-                writer.name("ride").value(true);
-            }
-            if (loading != null)
-            {
-                writer.name("loading").value(loading);
-            }
-            writer.endObject();
-        }
+        writeActors(writer, stage, typeFiles);
+        writeRoles(writer, stage, typeFiles);
+        writeRules(writer, stage);
         writer.endObject();
         return writer.toBytes();
+    }
+
+    /**
+     * Write the member {@code actors}: the type file of each enemy index of the set of the stage that has a sheet.
+     * 
+     * @param writer The writer, in the root object.
+     * @param stage The stage.
+     * @param typeFiles The type file of each actor that has a sheet, by {@code set/enemy}.
+     */
+    private static void writeActors(JsonWriter writer, Stage stage, Map<String, String> typeFiles)
+    {
+        final String prefix = stage.objects() + SLASH;
+        final Map<Integer, String> actors = new TreeMap<>();
+        for (final Map.Entry<String, String> actor : typeFiles.entrySet())
+        {
+            if (actor.getKey().startsWith(prefix))
+            {
+                actors.put(Integer.valueOf(actor.getKey().substring(prefix.length())), actor.getValue());
+            }
+        }
+        writer.name("actors").beginObject();
+        for (final Map.Entry<Integer, String> actor : actors.entrySet())
+        {
+            writer.name(actor.getKey().toString()).value(actor.getValue());
+        }
+        writer.endObject();
+    }
+
+    /**
+     * Write the member {@code objects}: the type file of the object of each role of the stage ({@link Roles}).
+     * 
+     * @param writer The writer, in the root object.
+     * @param stage The stage.
+     * @param typeFiles The type file of each actor that has a sheet, by {@code set/enemy}.
+     * @throws IllegalStateException If the object of a role has no type file.
+     */
+    private static void writeRoles(JsonWriter writer, Stage stage, Map<String, String> typeFiles)
+    {
+        writer.name("objects").beginObject();
+        for (final Map.Entry<String, Integer> role : Roles.of(stage).entrySet())
+        {
+            final String actor = stage.objects() + SLASH + role.getValue();
+            final String file = typeFiles.get(actor);
+            if (file == null)
+            {
+                throw new IllegalStateException("Stage " + stage.getName() + ": the " + role.getKey() + " " + actor
+                                                + " has no sheet");
+            }
+            writer.name(role.getKey()).value(file);
+        }
+        writer.endObject();
+    }
+
+    /**
+     * Write the member {@code rules}.
+     * 
+     * @param writer The writer, in the root object.
+     * @param stage The stage.
+     */
+    private static void writeRules(JsonWriter writer, Stage stage)
+    {
+        writer.name("rules").beginObject();
+        if (stage.ride())
+        {
+            writer.name("ride").value(true);
+        }
+        final String loading = Loading.picture(stage);
+        if (loading != null)
+        {
+            writer.name("loading").value(loading);
+        }
+        writer.name("world").value(stage.world());
+        final Track track = Tracks.stage(stage.world(), stage.getName(), stage.isBossSet());
+        writer.name("music").value(track.module());
+        writer.name("song").value(track.song());
+        if (HERO_LINE_WORLDS.contains(Integer.valueOf(stage.world())))
+        {
+            writer.name("heroLine").value(HERO_LINE_HIGH);
+        }
+        if (Water.has(stage))
+        {
+            writer.name("water").value(Water.line(stage));
+        }
+        writer.endObject();
     }
 
     /**
