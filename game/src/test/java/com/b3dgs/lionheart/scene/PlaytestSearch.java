@@ -613,7 +613,8 @@ public final class PlaytestSearch
             {
                 json.append(",\n    {\n      \"probe\": \"")
                     .append(probe)
-                    .append("\",\n      \"equals\": true,\n      \"by\": ")
+                    .append("pickups".equals(probe) ? "\",\n      \"atLeast\": 1,\n      \"by\": "
+                                                    : "\",\n      \"equals\": true,\n      \"by\": ")
                     .append(steps)
                     .append("\n    }");
             }

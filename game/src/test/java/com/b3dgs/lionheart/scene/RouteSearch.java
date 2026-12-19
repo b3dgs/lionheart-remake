@@ -626,10 +626,12 @@ public final class RouteSearch
         probes.putIfAbsent(Run.SFX + DEATH, Boolean.FALSE);
         probes.forEach((probe, met) -> expect.append(String.format(Locale.ROOT,
                                                                    ",%n    {%n      \"probe\": \"%s\",%n"
-                                                                                   + "      \"equals\": %b,%n"
+                                                                                   + "      %s,%n"
                                                                                    + "      \"by\": %d%n    }",
                                                                    probe,
-                                                                   met,
+                                                                   "pickups".equals(probe)
+                                                                       ? "\"atLeast\": 1"
+                                                                       : "\"equals\": " + met,
                                                                    Integer.valueOf(steps))));
         return String.format(Locale.ROOT,
                              "{%n  \"format\": \"lionengine.playtest\",%n  \"version\": 1,%n  \"level\": \"%s\",%n"
