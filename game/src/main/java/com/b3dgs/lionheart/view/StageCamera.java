@@ -73,6 +73,10 @@ public final class StageCamera
      * rules are not done here).
      */
     public static final int CLIMB_OFFSET = 52;
+    /** Wanted {@code heroY - screenY} on the ride (game-loop.md, "Load of a stage", point 5: 144). */
+    public static final int RIDE_CENTER = 144;
+    /** Forced speed of the ride, 16.16 pixels by step (camera-display.md, "The three cameras": 3 in 5_1, line 3363). */
+    public static final int RIDE_SPEED = 3 << 16;
     /** Change of the forced speed by step, in 1/65536 pixel ({@code $1000}). */
     public static final int FORCE_STEP = 0x1000;
     /** Bits of the fraction of a position of 16.16. */
@@ -224,6 +228,27 @@ public final class StageCamera
     {
         this.forced = forced;
         forceX = speed;
+    }
+
+    /**
+     * Force the scrolling, or stop forcing it ({@code dir_flag}), the wanted speed kept: the hero on the ride sets it
+     * while he sits on the mount (camera-display.md, "State").
+     * 
+     * @param forced {@code true} to force the scrolling.
+     */
+    public void setForced(boolean forced)
+    {
+        this.forced = forced;
+    }
+
+    /**
+     * Tell whether the scrolling is forced ({@code dir_flag}).
+     * 
+     * @return {@code true} if forced.
+     */
+    public boolean isForced()
+    {
+        return forced;
     }
 
     /**

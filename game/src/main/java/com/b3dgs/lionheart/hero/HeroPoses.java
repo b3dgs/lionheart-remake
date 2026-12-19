@@ -80,14 +80,20 @@ final class HeroPoses
     }
 
     /**
-     * Choose the picture of the step (hero.md, "19. Picture"): the first case that applies.
+     * Choose the picture of the step (hero.md, "19. Picture"): the first case that applies. On the mount (case 2) he
+     * looks right and shows the rider of the picture of the mount; the stroke 10 is chosen by the fight after.
      * 
      * @param hero The hero.
      * @param transformable His position.
      */
     void update(Hero hero, Transformable transformable)
     {
-        if (hero.kneel)
+        if (hero.riding && !hero.air)
+        {
+            hero.right = true;
+            hero.picture = HeroRide.getRider(hero.mount);
+        }
+        else if (hero.kneel)
         {
             hero.picture = KNEEL;
         }

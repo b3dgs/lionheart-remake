@@ -1,0 +1,17 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 66,
+  "sheet": "worlds/world-5/sprites/catapult.json",
+  "box": {
+    "x": 52,
+    "y": 9,
+    "width": 12,
+    "height": 17
+  },
+  "baseLine": 60,
+  "values": {
+    "stoneEnemy": 5,
+    "stoneSound": 53
+  }
+}

@@ -57,12 +57,6 @@ public final class ScrollerRegistry implements ActorRegistry
     public static final int MAGIC_FIRE = 97;
     /** Name of the class of the behaviour Mount. */
     private static final String MOUNT_CLASS = "Mount";
-    /** Name of the class of the behaviour AimingFlyer. */
-    private static final String AIMING_FLYER_CLASS = "AimingFlyer";
-    /** Name of the class of the behaviour CirclingShooter. */
-    private static final String CIRCLING_SHOOTER_CLASS = "CirclingShooter";
-    /** Name of the class of the behaviour DroppedBall. */
-    private static final String DROPPED_BALL_CLASS = "DroppedBall";
     /** Name of the class of the behaviour MountFireBall. */
     private static final String MOUNT_FIRE_BALL_CLASS = "MountFireBall";
     /** Name of the class of the behaviour WaveFlyer. */
@@ -88,9 +82,9 @@ public final class ScrollerRegistry implements ActorRegistry
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(MOUNT), ActorFactory.planned(MOUNT_CLASS));
-        factories.put(Integer.valueOf(AIMING_FLYER), ActorFactory.planned(AIMING_FLYER_CLASS));
-        factories.put(Integer.valueOf(CIRCLING_SHOOTER), ActorFactory.planned(CIRCLING_SHOOTER_CLASS));
-        factories.put(Integer.valueOf(DROPPED_BALL), ActorFactory.planned(DROPPED_BALL_CLASS));
+        factories.put(Integer.valueOf(AIMING_FLYER), ActorFactory.of(AimingFlyer.class, AimingFlyer::new));
+        factories.put(Integer.valueOf(CIRCLING_SHOOTER), ActorFactory.of(CirclingShooter.class, CirclingShooter::new));
+        factories.put(Integer.valueOf(DROPPED_BALL), ActorFactory.of(DroppedBall.class, DroppedBall::new));
         factories.put(Integer.valueOf(MOUNT_FIRE_BALL), ActorFactory.planned(MOUNT_FIRE_BALL_CLASS));
         factories.put(Integer.valueOf(WAVE_FLYER), ActorFactory.planned(WAVE_FLYER_CLASS));
         factories.put(Integer.valueOf(MAGIC_CASTER), ActorFactory.planned(MAGIC_CASTER_CLASS));
