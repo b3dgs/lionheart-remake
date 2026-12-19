@@ -80,15 +80,46 @@ final class HeroPoses
     }
 
     /**
+     * The picture on the dragon (hero.md, "19. Picture", case 1): on the ground of a stage of the flight he flies
+     * outside a boss part; flying, the pictures 117 to 120 go by {@code blowingInTheWind}.
+     * 
+     * @param hero The hero.
+     * @param flight The flight of the stage.
+     * @return {@code true} if he flies on the ground: he looks right.
+     */
+    private static boolean fly(Hero hero, int flight)
+    {
+        if (flight == HeroFlight.STAGE && !hero.air)
+        {
+            hero.flying = true;
+        }
+        final boolean flies = flight != HeroFlight.NONE && hero.flying && !hero.air;
+        if (flies)
+        {
+            hero.blowing++;
+            hero.picture = HeroFlight.getPicture(hero.blowing);
+        }
+        return flies;
+    }
+
+    /**
      * Choose the picture of the step (hero.md, "19. Picture"): the first case that applies. On the mount (case 2) he
-     * looks right and shows the rider of the picture of the mount; the stroke 10 is chosen by the fight after.
+     * looks right and shows the rider of the picture of the mount; the stroke 10 is chosen by the fight after. On the
+     * ground of a stage of the flight (case 1) he flies outside a boss part; flying, he looks right and shows the
+     * pictures 117 to 120; the stroke 11 is chosen by the fight after.
      * 
      * @param hero The hero.
      * @param transformable His position.
+     * @param flight The flight of the stage: {@link HeroFlight#NONE}, {@link HeroFlight#STAGE} or
+     *            {@link HeroFlight#PART}.
      */
-    void update(Hero hero, Transformable transformable)
+    void update(Hero hero, Transformable transformable, int flight)
     {
-        if (hero.riding && !hero.air)
+        if (fly(hero, flight))
+        {
+            hero.right = true;
+        }
+        else if (hero.riding && !hero.air)
         {
             hero.right = true;
             hero.picture = HeroRide.getRider(hero.mount);

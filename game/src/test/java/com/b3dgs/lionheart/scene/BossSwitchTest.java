@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
@@ -46,6 +47,7 @@ import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.StoryFile;
 import com.b3dgs.lionheart.stage.StoryRun;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.Copper;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -63,6 +65,14 @@ final class BossSwitchTest
     static final ResourceKey HOST = new ResourceKey("worlds/world-1/levels/1-3/stage.json");
     /** The resources of the game. */
     private static final Resources RESOURCES = Game.createResources();
+    /** The stage of boss 4, switched in place. */
+    private static final ResourceKey VOLCANO = new ResourceKey("worlds/world-4/levels/4-1/stage.json");
+    /** A point 5555 of 4_1, m. */
+    private static final double VOLCANO_X = 867.0;
+    /** The feet at the point 5555 of 4_1, m. */
+    private static final double VOLCANO_FEET = 19.0;
+    /** Capacity of the commands of a frame. */
+    private static final int CAPACITY = 8192;
     /** Most steps before the switch. */
     private static final int SWITCH_STEPS = 200;
 
@@ -258,5 +268,44 @@ final class BossSwitchTest
     private static void keepHero(StagePlay play)
     {
         play.getStock(0).setHitPoints(play.getStock(0).getHearts());
+    }
+
+    /**
+     * Test that the picture takes the hero line of the boss part once switched: 51 in 4_1, 17 after its point 5555
+     * (copper.md; docs/game.md, "Hero line and camera rules"), moved by at most 6 lines by the requests near it.
+     */
+    @Test
+    void testHeroLineDrawn()
+    {
+        final RecordingBackend backend = new RecordingBackend();
+        final ImageCache cache = new ImageCache(RESOURCES, backend);
+        final ViewSize size = new ViewSize(320, 240);
+        try (StagePlay play = new StagePlay(RESOURCES,
+                                            new SheetGroup(cache),
+                                            new StageStart(VOLCANO, StageStart.NORMAL, 1.0, -1, false),
+                                            Actions.createPlayers(1),
+                                            PlayTouch.split(size, 1),
+                                            Strings.load(RESOURCES, Strings.REFERENCE));
+             PlayDrawing drawing = new PlayDrawing(play, RESOURCES, cache, new SheetGroup(cache), backend, size.height()))
+        {
+            final CommandBuffer commands = new CommandBuffer(size.width(), size.height(), CAPACITY);
+            drawing.step();
+            drawing.render(commands, 0.0);
+            assertTrue(drawing.getPicture(0).getCopper().getHeroLine() >= Copper.HERO_LINE + Copper.HERO_FIRST);
+            play.place(0, VOLCANO_X, VOLCANO_FEET);
+            final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
+            int steps = 0;
+            while (!play.getBossSwitch().isSwitched() && steps < SWITCH_STEPS)
+            {
+                play.step(inputs);
+                drawing.step();
+                steps++;
+            }
+            assertTrue(play.getBossSwitch().isSwitched());
+            commands.clear();
+            drawing.render(commands, 0.0);
+            final int line = drawing.getPicture(0).getCopper().getHeroLine();
+            assertTrue(line >= 17 && line <= 17 + Copper.HERO_LAST + Copper.HERO_MOVE, () -> "line " + line);
+        }
     }
 }

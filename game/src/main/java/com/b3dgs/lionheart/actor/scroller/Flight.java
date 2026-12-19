@@ -1,0 +1,144 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.actor.scroller;
+
+import com.b3dgs.lionheart.actor.Actors;
+
+/**
+ * The facts of the flight of world 6 shared by the dragon of the hero, its parts and its fire balls
+ * (docs/reference/specs/objects-castle-flight.md, "State", "82 Flugdrache", "86 FireBall"): the orders of the joystick
+ * ({@code flying_up}, {@code flying_down}) the scene gives after each step, so the dragon obeys them one step later;
+ * the fire ball tested in this step ({@code whatFireball}); whether the saddle carries the hero and its
+ * {@code dracheOffset}, which the scene gives to the hero and to the camera. One per play.
+ */
+public final class Flight
+{
+    /** Fire balls in turn. */
+    public static final int FIRE_BALLS = 3;
+
+    /** Order up of the joystick. */
+    private boolean up;
+    /** Order down of the joystick. */
+    private boolean down;
+    /** The fire ball tested in this step, 0 to 2. */
+    private int tested;
+    /** The saddle carries the hero. */
+    private boolean carried;
+    /** The {@code dracheOffset} of the saddle, pixels. */
+    private int drop;
+
+    /**
+     * Get the facts of the flight of a play.
+     * 
+     * @param actors The actors of the play.
+     * @return The facts, one per play.
+     */
+    public static Flight get(Actors actors)
+    {
+        return actors.getShared(Flight.class, Flight::new);
+    }
+
+    /**
+     * Create the facts: no order, the fire ball 0, not carried.
+     */
+    private Flight()
+    {
+        super();
+    }
+
+    /**
+     * Set the orders of the joystick for the next step of the dragon (hero.md, "8. Flight").
+     * 
+     * @param up {@code true} for up.
+     * @param down {@code true} for down, which wins.
+     */
+    public void setOrders(boolean up, boolean down)
+    {
+        this.up = up;
+        this.down = down;
+    }
+
+    /**
+     * Tell the order up.
+     * 
+     * @return {@code true} for up.
+     */
+    public boolean isUp()
+    {
+        return up;
+    }
+
+    /**
+     * Tell the order down.
+     * 
+     * @return {@code true} for down.
+     */
+    public boolean isDown()
+    {
+        return down;
+    }
+
+    /**
+     * Go to the next fire ball tested ({@code whatFireball}: 0, 1, 2, 0...).
+     */
+    void nextTested()
+    {
+        tested = (tested + 1) % FIRE_BALLS;
+    }
+
+    /**
+     * Get the fire ball tested against the enemies in this step.
+     * 
+     * @return Its number, 0 to 2.
+     */
+    public int getTested()
+    {
+        return tested;
+    }
+
+    /**
+     * Set what the saddle tells.
+     * 
+     * @param carried {@code true} if the hero stood on it at its last picture.
+     * @param drop Its {@code dracheOffset}, pixels.
+     */
+    void setSaddle(boolean carried, int drop)
+    {
+        this.carried = carried;
+        this.drop = drop;
+    }
+
+    /**
+     * Tell whether the saddle carries the hero: he flies, in a boss part ({@code flying}).
+     * 
+     * @return {@code true} if carried.
+     */
+    public boolean isCarried()
+    {
+        return carried;
+    }
+
+    /**
+     * Get the {@code dracheOffset} of the saddle: the drop of the vertical camera of the flight.
+     * 
+     * @return The offset, pixels.
+     */
+    public int getDrop()
+    {
+        return drop;
+    }
+}

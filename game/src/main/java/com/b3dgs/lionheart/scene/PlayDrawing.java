@@ -51,8 +51,9 @@ import com.b3dgs.lionheart.view.StagePicture;
  * The drawing of a {@link StagePlay}: the picture of the stage in the view of each player (G09), the actors and the
  * heroes through its hook, the sword trail, the blinking of a pushed hero and the sinking of a drowned one, then the
  * panel of each player at the top of his view. The actors take the colours of the tiles of their lines, the heroes the
- * colours of the water under its surface, and both the wobble of the water (copper.md, "Water"). It changes nothing
- * of the play; call {@link #close()} at the end.
+ * colours of the water under its surface, and both the wobble of the water (copper.md, "Water"). The first line of
+ * the hero is the one of the boss part once switched, and the pictures follow the map of a boss part played in place.
+ * It changes nothing of the play; call {@link #close()} at the end.
  */
 final class PlayDrawing implements AutoCloseable
 {
@@ -69,10 +70,22 @@ final class PlayDrawing implements AutoCloseable
     private final List<SpriteWater> waters = new ArrayList<>();
     /** The layout of the panel of each view. */
     private final List<PanelLayout> layouts = new ArrayList<>();
+    /** The resources of the game. */
+    private final Resources resources;
+    /** The images of the scene. */
+    private final ImageCache cache;
+    /** The sheets of the scene. */
+    private final SheetGroup group;
+    /** The texture store of the renderer. */
+    private final TextureStore textures;
+    /** The height of the logical frame. */
+    private final int frameHeight;
     /** The heroes. */
     private final HeroSprites heroes;
-    /** The actors. */
-    private final ActorSprites actors;
+    /** The actors, drawn with the colours of the tiles of the map played. */
+    private ActorSprites actors;
+    /** The map drawn: the version of the stage ({@link StageLevel#getVersion()}). */
+    private int version;
     /** The body of the boss of the boss part. */
     private final BossDrawing boss;
     /** The panels. */
@@ -103,6 +116,11 @@ final class PlayDrawing implements AutoCloseable
         super();
 
         this.play = play;
+        this.resources = resources;
+        this.cache = cache;
+        this.group = group;
+        this.textures = textures;
+        this.frameHeight = frameHeight;
         heroes = new HeroSprites(resources, cache, group);
         boss = new BossDrawing(play, resources, cache, group);
         panel = new PanelView(cache, resources);
@@ -112,13 +130,23 @@ final class PlayDrawing implements AutoCloseable
         {
             hanging[player] = play.getHeroes().get(play.getHero(player)).isHanging();
         }
+        createPictures();
+    }
+
+    /**
+     * Create the pictures of the map played, the actors drawn with the colours of its tiles, and the renderer of each
+     * view: at the start, and again after the switch to the map of a boss part.
+     */
+    private void createPictures()
+    {
         final StageLevel stage = play.getStage();
+        version = stage.getVersion();
         final String theme = stage.getFile().theme().path();
         final PictureSetup setup = new PictureSetup(stage.getParts(),
                                                     theme.substring(0, theme.lastIndexOf('/') + 1),
                                                     stage.getMap(),
                                                     PictureSetup.getTileRegisters(resources, getTileset(stage)),
-                                                    stage.getFile().rules().heroLine());
+                                                    getHeroLine());
         actors = new ActorSprites(resources,
                                   cache,
                                   group,
@@ -148,6 +176,36 @@ final class PlayDrawing implements AutoCloseable
             renderers.add((buffer, frame) -> picture.render(buffer, frame, hook));
             layouts.add(PanelLayout.of(Game.VIEW, view.getWidth()));
         }
+    }
+
+    /**
+     * Close the pictures, the colours of the water and the actors drawn.
+     */
+    private void closePictures()
+    {
+        for (final StagePicture picture : pictures)
+        {
+            picture.close();
+        }
+        for (final SpriteWater water : waters)
+        {
+            water.close();
+        }
+        actors.close();
+        pictures.clear();
+        waters.clear();
+        renderers.clear();
+        layouts.clear();
+    }
+
+    /**
+     * Get the first line of the hero in the picture: the line of the stage, or of its boss part once switched.
+     * 
+     * @return The line of the original.
+     */
+    private int getHeroLine()
+    {
+        return play.getBossSwitch().getHeroLine(play.getStage().getFile().rules().heroLine());
     }
 
     /**
@@ -314,8 +372,15 @@ final class PlayDrawing implements AutoCloseable
      */
     void step()
     {
+        if (version != play.getStage().getVersion())
+        {
+            closePictures();
+            createPictures();
+        }
+        final int line = getHeroLine();
         for (final StagePicture picture : pictures)
         {
+            picture.setHeroLine(line);
             picture.step();
         }
         for (int player = 0; player < hanging.length; player++)
@@ -363,16 +428,8 @@ final class PlayDrawing implements AutoCloseable
     @Override
     public void close()
     {
-        for (final StagePicture picture : pictures)
-        {
-            picture.close();
-        }
-        for (final SpriteWater water : waters)
-        {
-            water.close();
-        }
+        closePictures();
         panel.close();
-        actors.close();
         boss.close();
         heroes.close();
     }

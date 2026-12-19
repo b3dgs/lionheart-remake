@@ -73,6 +73,16 @@ public final class Hero
     boolean riding;
     /** The picture of the mount of the ride, 0 to 13, from the counter of the play. Kept at a restart. */
     int mount;
+    /** He stands on his dragon of world 6, or flew from it ({@code flying}). */
+    boolean flying;
+    /** Order of the dragon: up ({@code flying_up}), for the next step of the dragon. */
+    boolean flyingUp;
+    /** Order of the dragon: down ({@code flying_down}), for the next step of the dragon. */
+    boolean flyingDown;
+    /** Fire was pressed with the stick centred on the dragon: up makes him jump ({@code jumpAllowed}). */
+    boolean flightJump;
+    /** Counter of the pictures on the dragon ({@code blowingInTheWind}). */
+    int blowing;
     /** Horizontal speed, m/s, positive to the right. */
     double speedX;
     /** Vertical speed, m/s, positive upwards. */
@@ -253,6 +263,47 @@ public final class Hero
     public boolean isRiding()
     {
         return riding;
+    }
+
+    /**
+     * Tell whether he flies on his dragon (hero.md, "Flight, world 6": {@code flying}).
+     * 
+     * @return {@code true} if flying.
+     */
+    public boolean isFlying()
+    {
+        return flying;
+    }
+
+    /**
+     * Set whether he flies: the saddle of the dragon decides it in a boss part (hero.md, "Flight, world 6": "In the
+     * boss part, {@code flying} is decided by the dragon when it changes its picture").
+     * 
+     * @param flying {@code true} if the saddle carries him.
+     */
+    public void setFlying(boolean flying)
+    {
+        this.flying = flying;
+    }
+
+    /**
+     * Tell whether he orders his dragon up ({@code flying_up}, hero.md, "8. Flight").
+     * 
+     * @return {@code true} for up.
+     */
+    public boolean isFlyingUp()
+    {
+        return flyingUp;
+    }
+
+    /**
+     * Tell whether he orders his dragon down ({@code flying_down}, hero.md, "8. Flight"); down wins over up.
+     * 
+     * @return {@code true} for down.
+     */
+    public boolean isFlyingDown()
+    {
+        return flyingDown;
     }
 
     /**
@@ -688,5 +739,9 @@ public final class Hero
         assist.reset();
         display.reset();
         riding = false;
+        flying = false;
+        flyingUp = false;
+        flyingDown = false;
+        flightJump = false;
     }
 }

@@ -17,11 +17,11 @@
 package com.b3dgs.lionheart.actor.scroller;
 
 import com.b3dgs.lionheart.actor.Actor;
-import com.b3dgs.lionheart.actor.ActorGround;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
+import com.b3dgs.lionheart.actor.shooter.ShotField;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -189,18 +189,7 @@ final class Units
      */
     static double ground(Actors actors, double x, double y, int cells)
     {
-        final ActorGround ground = actors.getGround();
-        final double ride = ScrollerRide.get(actors).getGround();
-        double line = Double.NaN;
-        if (ground.find(x, y, cells))
-        {
-            line = ground.getHeight();
-        }
-        if (!Double.isNaN(ride) && Double.isNaN(line) && Math.floor(y + EPSILON) - cells + 1 <= ride)
-        {
-            line = ride;
-        }
-        return line;
+        return actors.getGround().findLine(x, y, cells);
     }
 
     /**
@@ -261,7 +250,7 @@ final class Units
      */
     static double screen(Actors actors, int speed)
     {
-        return right(speed + ScrollerRide.get(actors).getForceX());
+        return right(speed + ShotField.get(actors).getForceX());
     }
 
     /**
@@ -274,7 +263,7 @@ final class Units
      */
     static boolean isLeftOfScreen(Actors actors, long id, int margin)
     {
-        return x(actors.getTransformable(id).getX()) + margin < x(ScrollerRide.get(actors).getScreenX());
+        return x(actors.getTransformable(id).getX()) + margin < x(actors.getGround().getScreenX());
     }
 
     /**

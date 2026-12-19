@@ -104,7 +104,7 @@ final class HeroBodies implements HeroBody
      * Get the height of the body of a hero.
      * 
      * @param hero The hero.
-     * @return {@link #KNEEL} kneeling, {@link #RIDE} on the mount, else {@link #STAND}.
+     * @return {@link #KNEEL} kneeling, {@link #RIDE} on the mount or the dragon ({@code flying}), else {@link #STAND}.
      */
     private double getHeight(long hero)
     {
@@ -113,7 +113,7 @@ final class HeroBodies implements HeroBody
         {
             height = KNEEL;
         }
-        else if (heroes.has(hero) && heroes.get(hero).isRiding())
+        else if (heroes.has(hero) && (heroes.get(hero).isRiding() || heroes.get(hero).isFlying()))
         {
             height = RIDE;
         }

@@ -21,6 +21,7 @@ import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.shooter.ShotField;
 
 /**
  * Type 70: an explosion that hurts (docs/reference/specs/objects-castle-flight.md, "70 FBExplo"), made by the barrels,
@@ -74,7 +75,7 @@ public final class Blast implements ActorBehaviour
         else
         {
             final int drift = actor.getKind().getInt(DRIFT, DRIFT_DEFAULT) * Units.ONE;
-            actor.setMotion(Units.right(ThrowerRide.get(actors).getForceX() - drift), 0.0);
+            actor.setMotion(Units.right(ShotField.get(actors).getForceX() - drift), 0.0);
         }
     }
 

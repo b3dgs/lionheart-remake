@@ -32,6 +32,7 @@ import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
+import com.b3dgs.lionheart.actor.shooter.ShotField;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
 
@@ -160,7 +161,7 @@ final class ThrowerTest
                                        catapult,
                                        Integer.valueOf(STONE_ENEMY),
                                        stone);
-        ThrowerRide.get(play.getActors()).setGround(2.0);
+        play.getActors().getGround().setRide(2.0);
         final long id = place(play, catapult, 5.0, 8.0, 32, 48);
         final Actor actor = play.getActors().get(id);
         assertEquals(Actor.CHECKING | Actor.HITABLE, actor.getBits(), "contact does not hurt");
@@ -249,7 +250,7 @@ final class ThrowerTest
                                        barrel,
                                        Integer.valueOf(BLAST_ENEMY),
                                        blast(null));
-        ThrowerRide.get(play.getActors()).setGround(2.0);
+        play.getActors().getGround().setRide(2.0);
         final long id = place(play, barrel, 5.0, 4.0);
         final Barrel behaviour = play.behaviour(id, Barrel.class);
         final Transformable place = play.getActors().getTransformable(id);
@@ -297,7 +298,7 @@ final class ThrowerTest
     {
         final ActorKind blast = blast(null);
         final ActorFixture play = play(Integer.valueOf(ThrowerRegistry.BLAST), blast);
-        ThrowerRide.get(play.getActors()).setForceX(3 << 16);
+        ShotField.get(play.getActors()).setForceX(3 << 16);
         final long id = place(play, blast, 5.0, 8.0);
         final Actor actor = play.getActors().get(id);
         final Transformable place = play.getActors().getTransformable(id);
@@ -315,7 +316,7 @@ final class ThrowerTest
 
         final ActorKind deep = blast("{\"drift\": 4}");
         final ActorFixture world6 = play(Integer.valueOf(ThrowerRegistry.BLAST), deep);
-        ThrowerRide.get(world6.getActors()).setForceX(3 << 16);
+        ShotField.get(world6.getActors()).setForceX(3 << 16);
         final long other = place(world6, deep, 5.0, 8.0);
         world6.step(1);
         assertEquals(5.0 - Scale.toMeters(1.0),

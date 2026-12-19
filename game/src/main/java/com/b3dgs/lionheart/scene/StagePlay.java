@@ -29,10 +29,8 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.gunner.GunnerRide;
-import com.b3dgs.lionheart.actor.scroller.ScrollerRide;
-import com.b3dgs.lionheart.actor.shooter.ShotField;
-import com.b3dgs.lionheart.actor.thrower.ThrowerRide;
+import com.b3dgs.lionheart.actor.scroller.Flight;
+import com.b3dgs.lionheart.actor.scroller.Mount;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.core.Slots;
@@ -123,6 +121,8 @@ public final class StagePlay implements AutoCloseable
     private final boolean waits;
     /** {@code true} if the hero rides in the stage (hero.md, "Ride, world 5"). */
     private final boolean ride;
+    /** {@code true} if the hero flies on his dragon in the stage (hero.md, "Flight, world 6"). */
+    private final boolean flight;
     /** The sounds, {@code null} for none. */
     private Sounds sounds;
     /** Steps left without the game. */
@@ -190,9 +190,10 @@ public final class StagePlay implements AutoCloseable
             heroes.setRideGround(Heroes.RIDE_GROUND);
         }
         actors = StageActors.create(resources, simulation, stage);
+        flight = startFlight();
         fights = Fights.load(simulation, resources, heroes, actors);
         fights.setStrength(start.strength());
-        progress = new StageProgress(simulation, heroes, stage.getLevel());
+        progress = new StageProgress(simulation, heroes, stage.getLevel(), start.amulet());
         boss = BossSwitch.create(resources, start, simulation, heroes, actors, cameras, stage);
         progress.setOrder(boss.getStartOrder());
         ids = new long[players.size()];
@@ -207,6 +208,23 @@ public final class StagePlay implements AutoCloseable
             wait = LOAD_WAIT;
             black = BLACK_STEPS;
         }
+    }
+
+    /**
+     * Tell the heroes if the stage is one of the flight: its set has a dragon of the hero (hero.md, "Flight, world 6"),
+     * whose invented ground is {@link Heroes#FLIGHT_GROUND}.
+     * 
+     * @return {@code true} for a stage of the flight.
+     */
+    private boolean startFlight()
+    {
+        final boolean flies = Mount.findKind(actors.getSet()) != null;
+        if (flies)
+        {
+            heroes.setFlight(true, false);
+            heroes.setRideGround(Heroes.FLIGHT_GROUND);
+        }
+        return flies;
     }
 
     /**
@@ -241,8 +259,9 @@ public final class StagePlay implements AutoCloseable
             if (ride)
             {
                 camera.setHeroCenter(StageCamera.RIDE_CENTER);
-                startRide(camera);
             }
+            camera.setFlight(flight);
+            startRide(camera);
             final Panel panel = new Panel(simulation.getStock(player), strings);
             panels.add(panel);
             simulation.getEvents().addListener(panel);
@@ -251,18 +270,39 @@ public final class StagePlay implements AutoCloseable
         for (int player = 0; player < ids.length; player++)
         {
             startCamera(player);
+            createMount(player);
+        }
+    }
+
+    /**
+     * Create the dragon of the hero of a player at each start and restart of a stage of the flight
+     * (objects-castle-flight.md, "82 Flugdrache": 3485-3489).
+     * 
+     * @param player The index of the player.
+     */
+    private void createMount(int player)
+    {
+        if (flight)
+        {
+            Mount.create(actors, ids[player]);
         }
     }
 
     /**
      * Force the scrolling of a camera at the speed of the ride at each start and restart of the ride before its boss
-     * part (game-loop.md, "Start and restart", point 3), else stop it.
+     * part, and always in a stage of the flight (game-loop.md, "Start and restart", points 2 and 3), else stop it; the
+     * speed of the boss part is kept for the hero who sits on the mount again.
      * 
      * @param camera The camera.
      */
     private void startRide(StageCamera camera)
     {
-        camera.setForced(ride && !boss.isSwitched(), StageCamera.RIDE_SPEED);
+        if (flight)
+        {
+            camera.setForced(true, boss.getForce(StageCamera.FLIGHT_SPEED));
+            return;
+        }
+        camera.setForced(ride && !boss.isSwitched(), boss.getForce(StageCamera.RIDE_SPEED));
     }
 
     /**
@@ -280,12 +320,15 @@ public final class StagePlay implements AutoCloseable
      * hero ({@link StageCamera#getClimbOffset(Hero)}) and the vertical window set by the trembling platforms under him
      * ({@link Actors#isWindow(int)}). On the ride the hero on the ground forces the scrolling while he sits on the
      * mount, and keeps it in the air (hero.md, "19. Picture", case 2); the forced scrolling carries him
-     * (camera-display.md, "Camera, horizontal", A.4 and A.5).
+     * (camera-display.md, "Camera, horizontal", A.4 and A.5); the actors read the left of the screen of the first
+     * player ({@link com.b3dgs.lionheart.actor.ActorGround#setScreenX(double)}). In the step of the switch to the map
+     * of a boss part the views jump to their cameras.
      * 
      * @param stepSeconds The duration of the step, seconds.
      */
     private void stepCameras(double stepSeconds)
     {
+        final boolean snap = boss.takeSnap();
         for (int player = 0; player < ids.length; player++)
         {
             final Transformable place = simulation.getTransformables().get(ids[player]);
@@ -294,6 +337,10 @@ public final class StagePlay implements AutoCloseable
             if (ride && !hero.isInAir())
             {
                 camera.setForced(hero.isRiding());
+            }
+            if (flight)
+            {
+                stepFlight(hero, camera);
             }
             final int heroX = getHeroX(place);
             final int carried = camera.step(heroX,
@@ -306,38 +353,43 @@ public final class StagePlay implements AutoCloseable
                 place.setPosition(place.getX() + Scale.toMeters((carried - heroX) / (double) (1 << FRACTION)),
                                   place.getY());
             }
-            camera.place(views.get(player), stage.getMargin());
+            if (snap)
+            {
+                camera.snap(views.get(player), stage.getMargin());
+            }
+            else
+            {
+                camera.place(views.get(player), stage.getMargin());
+            }
         }
-        if (ride)
+        if (ride || flight)
         {
-            stepRide();
+            actors.getGround().setScreenX(Scale.toMeters(cameras.get(0).getScreenX()));
         }
     }
 
     /**
-     * Give the actors the facts of the ride after the cameras moved (objects-castle-flight.md, "State"): the forced
-     * scrolling their speeds are relative to and the shots of type 19 follow (10503-10505), the left of the screen
-     * of the first player, and {@code realFakeGround}.
+     * Give the flight its facts after the actors moved (hero.md, "Flight, world 6", "8. Flight", "19. Picture", case
+     * 1): the orders of the joystick of the hero, which the dragon obeys at its next step; in a boss part the saddle
+     * tells if he flies; the {@code dracheOffset} of a flying hero drops the camera; on the dragon the scrolling is
+     * forced while its speed is not 0 ({@code dir_flag} = {@code currForceX} not 0), not forced off it.
+     * 
+     * @param hero The hero.
+     * @param camera His camera.
      */
-    private void stepRide()
+    private void stepFlight(Hero hero, StageCamera camera)
     {
-        final StageCamera camera = cameras.get(0);
-        final int force = camera.getForce();
-        final double screen = Scale.toMeters(camera.getScreenX());
-        final double ground = ScrollerRide.GROUND;
-        final ScrollerRide scroller = ScrollerRide.get(actors);
-        scroller.setForceX(force);
-        scroller.setScreenX(screen);
-        scroller.setGround(ground);
-        final ThrowerRide thrower = ThrowerRide.get(actors);
-        thrower.setForceX(force);
-        thrower.setScreenX(screen);
-        thrower.setGround(ground);
-        final GunnerRide gunner = GunnerRide.get(actors);
-        gunner.setForceX(force);
-        gunner.setScreenX(screen);
-        gunner.setGround(ground);
-        ShotField.get(actors).setForceX(force);
+        final Flight facts = Flight.get(actors);
+        facts.setOrders(hero.isFlyingUp(), hero.isFlyingDown());
+        if (boss.isSwitched())
+        {
+            hero.setFlying(facts.isCarried());
+        }
+        camera.setDrop(hero.isFlying() ? facts.getDrop() : 0);
+        if (!hero.isInAir())
+        {
+            camera.setForced(hero.isFlying() && camera.getForce() != 0);
+        }
     }
 
     /**
@@ -546,7 +598,8 @@ public final class StagePlay implements AutoCloseable
     /**
      * Restart a player at the farthest checkpoint, after his death: the stage is not loaded again, the actors alive are
      * created again, the killed ones stay dead, but on the ride before its boss part all come back (game-loop.md,
-     * "Start and restart", point 8), and the scrolling is forced again. The music goes on.
+     * "Start and restart", point 8), and the scrolling is forced again. The music goes on. In the map of a boss part
+     * the restart is at the start of its level (requirement B3: the original goes on to the far end of the airship).
      * 
      * @param player The index of the player.
      */
@@ -554,8 +607,9 @@ public final class StagePlay implements AutoCloseable
     {
         final long id = ids[player];
         final Transformable place = simulation.getTransformables().get(id);
-        final double x = getRestartX();
-        final double y = progress.getRestartY() + place.getHeight() / 2.0;
+        final double x = boss.hasOwnMap() ? stage.getStartX() : getRestartX();
+        final double feet = boss.hasOwnMap() ? boss.getRestartFeet() : progress.getRestartY();
+        final double y = feet + place.getHeight() / 2.0;
         place.setPosition(x, y);
         place.setPreviousPosition(x, y);
         simulation.getMovables().get(id).setVelocity(0.0, 0.0);
@@ -566,6 +620,7 @@ public final class StagePlay implements AutoCloseable
         boss.restart();
         startRide(cameras.get(player));
         startCamera(player);
+        createMount(player);
         panels.get(player).refresh();
         restarts[player]++;
         if (waits)

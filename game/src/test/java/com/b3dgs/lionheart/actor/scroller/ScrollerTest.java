@@ -32,6 +32,7 @@ import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
+import com.b3dgs.lionheart.actor.shooter.ShotField;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
 
@@ -66,7 +67,7 @@ final class ScrollerTest
             enemies.put((Integer) kinds[i], (ActorKind) kinds[i + 1]);
         }
         final ActorFixture play = new ActorFixture(1, new ActorSet(enemies, Map.of()));
-        ScrollerRide.get(play.getActors()).setForceX(FORCE);
+        ShotField.get(play.getActors()).setForceX(FORCE);
         return play;
     }
 
@@ -194,7 +195,7 @@ final class ScrollerTest
             1.0, 2.0
         }, move(play, place), EPSILON, "2 to the left, 2 up");
 
-        ScrollerRide.get(play.getActors()).setScreenX(place.getX() + Scale.toMeters(51.0));
+        play.getActors().getGround().setScreenX(place.getX() + Scale.toMeters(51.0));
         play.step(1);
         assertEquals(0, play.count(ScrollerRegistry.AIMING_FLYER), "x + 50 left of the screen: removed");
     }
@@ -297,7 +298,7 @@ final class ScrollerTest
                                        ball,
                                        Integer.valueOf(BLAST_ENEMY),
                                        blast());
-        ScrollerRide.get(play.getActors()).setGround(2.0);
+        play.getActors().getGround().setRide(2.0);
         final long id = place(play, ball, 5.0, 8.0);
         assertEquals(Actor.CHECKING | Actor.HITABLE, play.getActors().get(id).getBits(), "contact does not hurt");
         final DroppedBall behaviour = play.behaviour(id, DroppedBall.class);

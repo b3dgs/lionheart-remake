@@ -187,7 +187,7 @@ final class GunnerTest
                                        flash,
                                        Integer.valueOf(BEAM_ENEMY),
                                        beam);
-        GunnerRide.get(play.getActors()).setGround(1.0);
+        play.getActors().getGround().setRide(1.0);
         final long id = place(play, laser, Scale.toMeters(85.0), 8.0, 0, 20, 40);
         final Laser behaviour = play.behaviour(id, Laser.class);
         final Actor actor = play.getActors().get(id);

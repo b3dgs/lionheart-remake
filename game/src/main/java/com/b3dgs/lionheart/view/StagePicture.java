@@ -1101,6 +1101,17 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
+     * Set the first line of the hero in the picture of the original, from the next frame: the line of a boss part once
+     * switched ({@link Copper#setHeroStart(int)}).
+     * 
+     * @param line The line, {@value Copper#HERO_LINE} by default.
+     */
+    public void setHeroLine(int line)
+    {
+        copper.setHeroStart(line);
+    }
+
+    /**
      * Get the lines of the picture.
      * 
      * @return The lines, as computed by the last frame.

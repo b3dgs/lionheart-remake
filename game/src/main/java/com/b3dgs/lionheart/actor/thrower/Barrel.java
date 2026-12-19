@@ -118,7 +118,7 @@ public final class Barrel implements ActorBehaviour
      */
     private void move(Actors actors, long id, Actor actor)
     {
-        final double ground = ThrowerRide.get(actors).getGround();
+        final double ground = actors.getGround().getRide();
         final Transformable transformable = actors.getTransformable(id);
         if (!Double.isNaN(ground))
         {

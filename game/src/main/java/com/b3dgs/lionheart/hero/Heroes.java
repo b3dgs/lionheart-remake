@@ -51,6 +51,11 @@ public final class Heroes
      * map height x 16 - 80).
      */
     public static final double RIDE_GROUND = Scale.toMeters(80.0);
+    /**
+     * Height of the invented ground of the flight over the bottom of the map, m (game-loop.md, "Start and restart",
+     * point 2: world 6, {@code fakeGround} = map height x 16 - 128).
+     */
+    public static final double FLIGHT_GROUND = Scale.toMeters(128.0);
     /** Pixels added to the counter of the ride by step (copper.md, "Parallax of the ride": +3 per frame). */
     public static final int RIDE_COUNTER = 3;
 
@@ -185,6 +190,27 @@ public final class Heroes
     public void setRideGround(double line)
     {
         control.setRideGround(line);
+    }
+
+    /**
+     * Set the flight of the stage (hero.md, "Flight, world 6"): none, the flight of a stage where the hero on the
+     * ground flies, or the flight of a boss part where the saddle of the dragon decides it ({@link Hero#setFlying}).
+     * 
+     * @param flight {@code true} for a stage of the flight.
+     * @param part {@code true} in its boss part.
+     */
+    public void setFlight(boolean flight, boolean part)
+    {
+        final int mode;
+        if (!flight)
+        {
+            mode = HeroFlight.NONE;
+        }
+        else
+        {
+            mode = part ? HeroFlight.PART : HeroFlight.STAGE;
+        }
+        control.setFlight(mode);
     }
 
     /**

@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.view;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -230,5 +231,50 @@ final class StageCameraTest
                     StageCamera.getClimbOffset(false, false, true, 0),
                     false);
         assertEquals(300, camera.getScreenY(), "the view does not move");
+    }
+
+    /**
+     * Test the camera of the flight without forced scrolling (camera-display.md, "Camera, horizontal", B): it moves 1
+     * pixel a step towards the place {@code old x 100 / 250 + 40} of the hero, out of a dead zone of 2 pixels.
+     */
+    @Test
+    void testFlightFree()
+    {
+        final StageCamera camera = new StageCamera(WIDTH, HEIGHT);
+        camera.setFlight(true);
+        assertTrue(camera.isFlight());
+        camera.start(500, 0);
+        final int place = 500 + 500 * 100 / 250 + 40;
+        step(camera, place + 2, 400);
+        assertEquals(500, camera.getScreenX(), "in the dead zone");
+        step(camera, place + 3, 400);
+        assertEquals(501, camera.getScreenX(), "1 pixel right");
+        step(camera, 501 + 501 * 100 / 250 + 40 - 3, 400);
+        assertEquals(500, camera.getScreenX(), "1 pixel left");
+        for (int i = 0; i < 10; i++)
+        {
+            step(camera, 0, 400);
+        }
+        assertEquals(490, camera.getScreenX(), "never more than 1 pixel a step");
+    }
+
+    /**
+     * Test the vertical camera of the flight (camera-display.md, "Camera, vertical", world 6):
+     * {@code (heroY - heroCenter + drop) x 85 / 100}, never above the map.
+     */
+    @Test
+    void testFlightVertical()
+    {
+        final StageCamera camera = new StageCamera(WIDTH, HEIGHT);
+        camera.setFlight(true);
+        camera.start(0, 0);
+        step(camera, 150, 400);
+        assertEquals((400 - StageCamera.HERO_CENTER) * 85 / 100, camera.getScreenY());
+        camera.setDrop(20);
+        step(camera, 150, 400);
+        assertEquals((400 - StageCamera.HERO_CENTER + 20) * 85 / 100, camera.getScreenY());
+        camera.setDrop(0);
+        step(camera, 150, 100);
+        assertEquals(0, camera.getScreenY(), "unsigned: never above the map");
     }
 }

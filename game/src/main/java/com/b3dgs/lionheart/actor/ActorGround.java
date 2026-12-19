@@ -39,6 +39,13 @@ import com.b3dgs.lionheart.core.Scale;
  * The value: the low byte is the slope code of the original (collisions.md, "Height of the ground"): 0 flat, 2 and 3
  * for 30 degrees, 4 and 5 for 45 degrees, 6 and 7 for 60 degrees, even when it goes down to the right; plus
  * {@link #WALL_RIGHT}, {@link #WALL_LEFT} and {@link #HURTS}. Units: meters, y upwards.
+ *
+ * <p>
+ * On the ride (5_1, 5_e) the objects also find {@code realFakeGround} where the map has no ground
+ * (objects-castle-flight.md, "State"): {@link #setRide(double)} at each load, read by {@link #findLine(double, double,
+ * int)}; the scene gives the left of the screen of the first player they compare to at each step
+ * ({@link #setScreenX(double)}).
+ * </p>
  */
 public final class ActorGround
 {
@@ -68,6 +75,13 @@ public final class ActorGround
     private static final int RESULTS = 8;
     /** Distance under a rope where the search goes on: a rope is no ground for the objects (objects.md, 2). */
     private static final double ROPE_SKIP = 1.0E-6;
+    /** Margin of the line of a search against the line of the ride. */
+    private static final double EPSILON = 1.0E-6;
+    /**
+     * Height of {@code realFakeGround} over the bottom of the map on the ride, m: {@code fakeGround} + 16, 64 pixels
+     * (objects-castle-flight.md, "State").
+     */
+    public static final double RIDE = Scale.toMeters(64.0);
 
     /** The collision of the world. */
     private final CollisionSystem collision;
@@ -89,6 +103,10 @@ public final class ActorGround
     private int value;
     /** {@code true} if a ground was found. */
     private boolean found;
+    /** The line of {@code realFakeGround}, m, y upwards, {@link Double#NaN} for none. */
+    private double ride = Double.NaN;
+    /** The left of the screen of the first player, m. */
+    private double screenX;
 
     /**
      * Create the search.
@@ -135,6 +153,69 @@ public final class ActorGround
         final double bottom = found ? height : limit;
         value |= getWalls(x, top, bottom);
         return found;
+    }
+
+    /**
+     * Search the line of the ground on a column as {@link #find(double, double, int)}; on the ride, when nothing is
+     * found and the search reached {@code realFakeGround}, its line (objects-castle-flight.md, "State", point 4).
+     *
+     * @param x The column, m.
+     * @param y The line where the search starts, m, y upwards.
+     * @param cells The cells searched.
+     * @return The line of the ground, m, y upwards, {@link Double#NaN} for none.
+     */
+    public double findLine(double x, double y, int cells)
+    {
+        double line = Double.NaN;
+        if (find(x, y, cells))
+        {
+            line = height;
+        }
+        if (!Double.isNaN(ride) && Double.isNaN(line) && Math.floor(y + EPSILON) - cells + 1 <= ride)
+        {
+            line = ride;
+        }
+        return line;
+    }
+
+    /**
+     * Set the line of {@code realFakeGround}: the ground of the objects where the map has none on the ride.
+     *
+     * @param ride The line, m, y upwards ({@link #RIDE} over the bottom of the map), {@link Double#NaN} for none.
+     */
+    public void setRide(double ride)
+    {
+        this.ride = ride;
+    }
+
+    /**
+     * Get the line of {@code realFakeGround}.
+     *
+     * @return The line, m, y upwards, {@link Double#NaN} for none.
+     */
+    public double getRide()
+    {
+        return ride;
+    }
+
+    /**
+     * Set the left of the screen of the first player, after the cameras moved.
+     *
+     * @param screenX The left of the screen of the original, m.
+     */
+    public void setScreenX(double screenX)
+    {
+        this.screenX = screenX;
+    }
+
+    /**
+     * Get the left of the screen of the first player.
+     *
+     * @return The left of the screen of the original, m, 0 until set.
+     */
+    public double getScreenX()
+    {
+        return screenX;
     }
 
     /**

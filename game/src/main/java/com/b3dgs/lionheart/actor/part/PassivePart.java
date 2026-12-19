@@ -46,6 +46,25 @@ public final class PassivePart implements ActorBehaviour
     public static final int HALF_RATE = 1 << 3;
     /** Mark 4: state of the mark 3. */
     public static final int HALF_STATE = 1 << 4;
+    /**
+     * Mark 5: a part of the flying dragon of the hero (objects-swamp-tower.md, "Type 25", "Flying dragon"): its
+     * vertical speed and its x are given by the dragon, its animation advances every third step.
+     */
+    public static final int DRAGON = 1 << 5;
+    /** Mark 6, with {@link #DRAGON}: the saddle, which carries the hero and moves by its own table. */
+    public static final int SADDLE = 1 << 6;
+    /** Steps of a picture of the flying dragon ({@code var14} from 2 down to below 0). */
+    public static final int DRAGON_RATE = 3;
+    /** Moves of the saddle up at each picture, pixels ({@code s}, objects-swamp-tower.md, "Flying dragon", 2). */
+    private static final int[] SADDLE_Y =
+    {
+        -1, 1, 1, 1, 1, 1, 1, 0, -1, -1, -1, -1, -1
+    };
+    /** {@code dracheOffset} of each picture of the saddle ({@code o}, "Flying dragon", 4). */
+    private static final int[] DRACHE_OFFSETS =
+    {
+        -1, 0, 1, 2, 3, 4, 5, 5, 4, 3, 2, 1, 0
+    };
     /** Shift of the wobble at the start ({@code var14} = 2). */
     public static final int WOBBLE_SHIFT = 2;
     /** Advance of the angle of the wobble per step ({@code var15} + 8). */
@@ -75,6 +94,12 @@ public final class PassivePart implements ActorBehaviour
     private double offsetY;
     /** {@code true} once the trunk was hit, until its owner takes it. */
     private boolean trunkHit;
+    /** Steps before the next picture of the flying dragon ({@code var14}). */
+    private int dragonSteps;
+    /** Picture of the saddle ({@code var15}), 0 to 12. */
+    private int saddle;
+    /** The hero stood on the saddle when it last changed its picture. */
+    private boolean carrying;
 
     /**
      * Get an entry of the sine table ({@code sinus}, 33163): 16384 x sin(2 pi i / 512), cut towards 0.
@@ -102,10 +127,32 @@ public final class PassivePart implements ActorBehaviour
         marks = 0;
         wobbleShift = WOBBLE_SHIFT;
         angle = 0;
+        dragonSteps = DRAGON_RATE - 1;
+        saddle = 0;
+        carrying = false;
     }
 
     @Override
     public void step(Actors actors, long id, Actor actor)
+    {
+        if ((marks & DRAGON) != 0)
+        {
+            dragon(actor);
+        }
+        else
+        {
+            part(actors, id, actor);
+        }
+    }
+
+    /**
+     * A step of a part that is not of the flying dragon: its animation, then its marks 0 to 4.
+     * 
+     * @param actors The actors of the play.
+     * @param id The part.
+     * @param actor Its trait.
+     */
+    private void part(Actors actors, long id, Actor actor)
     {
         advance(actor);
         if ((marks & DISAPPEAR) != 0)
@@ -166,6 +213,53 @@ public final class PassivePart implements ActorBehaviour
         final int wobble = (sine(angle & TURN - 1) >> SINE_SHIFT) >> wobbleShift;
         actor.setMotion(speedX, speedY);
         actor.setOffset(offsetX + Scale.toMeters(wobble), offsetY);
+    }
+
+    /**
+     * A step of a part of the flying dragon (objects-swamp-tower.md, "Type 25", "Flying dragon"): the vertical speed
+     * given by the dragon; every third step its picture advances, and the saddle tells whether the hero stands on it,
+     * goes to its next picture of 13 and moves by its table, upwards; the hover ({@code realSchweben}) is not done.
+     * 
+     * @param actor The trait of the part.
+     */
+    private void dragon(Actor actor)
+    {
+        double up = 0.0;
+        dragonSteps--;
+        if (dragonSteps < 0)
+        {
+            dragonSteps = DRAGON_RATE - 1;
+            code = actor.getAnimation().advance();
+            if ((marks & SADDLE) != 0)
+            {
+                carrying = actor.getContacts().isStoodOn();
+                saddle = (saddle + 1) % SADDLE_Y.length;
+                up = Scale.toMeters(SADDLE_Y[saddle]);
+            }
+        }
+        actor.setMotion(0.0, speedY + up);
+        final ActorAnimation animation = actor.getAnimation();
+        actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY());
+    }
+
+    /**
+     * Tell whether the hero stood on the saddle when it last changed its picture: he flies ({@code flying}).
+     * 
+     * @return {@code true} if the saddle carries him.
+     */
+    public boolean isCarrying()
+    {
+        return carrying;
+    }
+
+    /**
+     * Get the {@code dracheOffset} of the saddle: the drop of the vertical camera of the flight.
+     * 
+     * @return The offset of its picture, pixels, -1 to 5.
+     */
+    public int getDracheOffset()
+    {
+        return DRACHE_OFFSETS[saddle];
     }
 
     /**

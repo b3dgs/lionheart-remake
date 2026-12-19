@@ -1,0 +1,454 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.actor.scroller;
+
+import com.b3dgs.lionengine.ecs.World;
+import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorSet;
+import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.boss.BossPart;
+import com.b3dgs.lionheart.actor.flyer.LevelHeight;
+import com.b3dgs.lionheart.actor.part.PassivePart;
+import com.b3dgs.lionheart.actor.shooter.ShotField;
+import com.b3dgs.lionheart.core.Scale;
+
+/**
+ * Type 82, {@code Flugdrache}: the dragon of the hero in world 6 (docs/reference/specs/objects-castle-flight.md, "82
+ * Flugdrache"; objects-swamp-tower.md, "Type 25", "Flying dragon"). Created by the scene at
+ * ({@code heroX}, {@code heroY} - {@value #START_Y}) at each start of a stage of the flight and by the switch to its
+ * boss part. In its first step it creates its parts (the enemies of its value {@value #PARTS}, passive parts of
+ * type 25, the last one the saddle the hero stands on). Each next step:
+ * <ol>
+ * <li>the fire ball tested goes to the next of 0, 1, 2 ({@link Flight#getTested()});</li>
+ * <li>in a boss part, near the metal dragon ({@code x - 400 >= 0}): from the line 170 down it is kept at
+ * {@code min(d + 170, 300)} at most; there is no shot;</li>
+ * <li>outside a boss part its counter of shots, {@value #SHOTS_FIRST} at the start, decreases; below 0 it becomes
+ * {@value #SHOTS_NEXT} and a fire ball starts (its value {@value #FIRE_BALL}), numbered 0, 1, 2 in turn, at a place and
+ * with a vertical speed of the order of the joystick;</li>
+ * <li>from the line {@value #LOWEST} down the order down is cancelled, up to the line {@value #HIGHEST} the order up;
+ * its picture advances every third step; its x is {@code heroX} plus the forced scrolling less {@value #SHIFT_X};</li>
+ * <li>it moves by {@value #SPEED} pixels up or down by the order, down first, and so do its parts.</li>
+ * </ol>
+ * The hero follows the saddle as on any platform: the x of the dragon follows him and does not carry him; its vertical
+ * move does. Lines are pixels from the top of the map. The hover ({@code realSchweben}) and the stop of the hero at the
+ * metal dragon ({@code speedX} = 0 above the line 170) are not done.
+ */
+public final class Mount implements ActorBehaviour
+{
+    /** Name of the value of the type file: the enemies of its parts, the saddle last. */
+    public static final String PARTS = "parts";
+    /** Name of the value of the type file: the enemy of its fire ball. */
+    public static final String FIRE_BALL = "fireBall";
+    /** Lines of its start above {@code heroY} (21345-21348). */
+    static final int START_Y = 72;
+    /** Lines it is put lower when its parts are created: its saddle shows a step later, under the falling hero. */
+    static final int SETTLE_Y = 2;
+    /** Columns between {@code heroX} and its x (21505-21510). */
+    static final int SHIFT_X = 42;
+    /** Steps of the counter of shots at the start (21448-21488). */
+    static final int SHOTS_FIRST = 10;
+    /** Steps of the counter of shots after a shot. */
+    static final int SHOTS_NEXT = 20;
+    /** Vertical move by an order, pixels by step. */
+    static final int SPEED = 2;
+    /** Lowest line before the order down is cancelled. */
+    static final int LOWEST = 324;
+    /** Highest line before the order up is cancelled. */
+    static final int HIGHEST = 83;
+    /** Column of the metal dragon from which its limit holds, boss part (21404-21446). */
+    static final int LIMIT_X = 400;
+    /** Line of the limit near the metal dragon. */
+    static final int LIMIT_Y = 170;
+    /** Lowest line of the limit near the metal dragon. */
+    static final int LIMIT_MAX = 300;
+    /** Steps of a picture. */
+    private static final int RATE = PassivePart.DRAGON_RATE;
+    /** Place and vertical speed of a fire ball by the order: none, up, down (x, y, speed in 16.16 down). */
+    private static final int[][] BALLS =
+    {
+        {
+            80, 47, 0
+        },
+        {
+            75, 42, -Units.ONE * 3 / 2
+        },
+        {
+            75, 52, Units.ONE * 3 / 2
+        }
+    };
+    /** Index of the order up in {@link #BALLS}. */
+    private static final int ORDER_UP = 1;
+    /** Index of the order down in {@link #BALLS}. */
+    private static final int ORDER_DOWN = 2;
+
+    /** Its parts, the saddle last, empty before its first step. */
+    private long[] parts = new long[0];
+    /** Counter of the shots. */
+    private int shots = SHOTS_FIRST;
+    /** Number of the next fire ball. */
+    private int ball;
+    /** Steps before its next picture. */
+    private int picture = RATE - 1;
+    /** {@code true} once its parts are created. */
+    private boolean started;
+
+    /**
+     * Find the kind of the dragon of a set.
+     * 
+     * @param set The set.
+     * @return The kind of type {@value ScrollerRegistry#MOUNT}, {@code null} if the set has none: no flight.
+     */
+    public static ActorKind findKind(ActorSet set)
+    {
+        for (final ActorKind kind : set.getEnemies().values())
+        {
+            if (kind.getType() == ScrollerRegistry.MOUNT && kind.getFactory().isAvailable())
+            {
+                return kind;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Create the dragon of a hero, at ({@code heroX}, {@code heroY} - {@value #START_Y}), {@code heroY} the line of his
+     * feet: from the set of the boss part once started, else from the set of the stage. Its saddle is drawn 73 lines
+     * lower, under his feet.
+     * 
+     * @param actors The actors of the play.
+     * @param hero The hero.
+     * @return The dragon, {@link World#NO_OBJECT} if the set has none.
+     */
+    public static long create(Actors actors, long hero)
+    {
+        final BossPart part = BossPart.get(actors);
+        final ActorKind kind = findKind(part.isStarted() ? part.getSet() : actors.getSet());
+        if (kind == null)
+        {
+            return World.NO_OBJECT;
+        }
+        final Transformable place = actors.getSimulation().getTransformables().get(hero);
+        return Units.launch(actors,
+                            kind,
+                            Units.heroX(actors, hero),
+                            Units.y(place.getY() - place.getHeight() / 2.0) - START_Y,
+                            Placed.LARGE_WINDOW);
+    }
+
+    /**
+     * Create the behaviour.
+     */
+    public Mount()
+    {
+        super();
+    }
+
+    @Override
+    public void init(Actors actors, long id, Actor actor)
+    {
+        actor.setBits(0);
+        actor.getAnimation().start(Chunks.MOVE);
+        parts = new long[0];
+        started = false;
+        shots = SHOTS_FIRST;
+        ball = 0;
+        picture = RATE - 1;
+    }
+
+    @Override
+    public void step(Actors actors, long id, Actor actor)
+    {
+        final Flight flight = Flight.get(actors);
+        if (!started)
+        {
+            started = true;
+            settle(actors, id);
+            createParts(actors, id, actor);
+            move(actors, id, 0);
+            return;
+        }
+        flight.nextTested();
+        final int y = getLine(actors, id);
+        final boolean boss = ShotField.get(actors).isBoss();
+        final int limit = boss ? getLimit(actors, id, y) : -1;
+        if (!boss)
+        {
+            shoot(actors, id, actor, flight.isUp(), flight.isDown());
+        }
+        final boolean up = flight.isUp() && y != limit && y > HIGHEST;
+        final boolean down = flight.isDown() && y < LOWEST;
+        picture--;
+        if (picture < 0)
+        {
+            picture = RATE - 1;
+            actor.getAnimation().advance();
+        }
+        follow(actors, id);
+        move(actors, id, limit > y ? limit - y : getMove(up, down));
+        tell(actors, flight);
+    }
+
+    /**
+     * Get the limit near the metal dragon, in a boss part (21404-21446): from the column {@value #LIMIT_X} and the line
+     * {@value #LIMIT_Y} down, the line {@code min(d + 170, 300)}, where it cannot go up and above which it is put.
+     * 
+     * @param actors The actors of the play.
+     * @param id The dragon.
+     * @param y Its line.
+     * @return The line of the limit, -1 for none.
+     */
+    private static int getLimit(Actors actors, long id, int y)
+    {
+        final int d = Units.x(actors.getTransformable(id).getX()) - LIMIT_X;
+        int limit = -1;
+        if (d >= 0 && y >= LIMIT_Y)
+        {
+            limit = Math.min(d + LIMIT_Y, LIMIT_MAX);
+        }
+        return limit;
+    }
+
+    /**
+     * Create its parts at its place, the saddle last and walkable.
+     * 
+     * @param actors The actors of the play.
+     * @param id The dragon.
+     * @param actor Its trait.
+     */
+    private void createParts(Actors actors, long id, Actor actor)
+    {
+        final int[] enemies = actor.getKind().getInts(PARTS);
+        final ActorSet set = BossPart.get(actors).isStarted() ? BossPart.get(actors).getSet() : actors.getSet();
+        final Transformable place = actors.getTransformable(id);
+        final long[] created = new long[enemies.length];
+        for (int i = 0; i < enemies.length; i++)
+        {
+            final ActorKind kind = set.getEnemy(enemies[i]);
+            created[i] = kind == null ? World.NO_OBJECT : Units.launch(actors,
+                                                                       kind,
+                                                                       Units.x(place.getX()),
+                                                                       Units.y(place.getY()),
+                                                                       Placed.LARGE_WINDOW);
+            if (created[i] != World.NO_OBJECT && actors.get(created[i]).getBehaviour() instanceof final PassivePart p)
+            {
+                final boolean saddle = i == enemies.length - 1;
+                p.setMarks(PassivePart.DRAGON | (saddle ? PassivePart.SADDLE : 0));
+                actors.get(created[i]).getAnimation().start(Chunks.MOVE);
+                if (saddle)
+                {
+                    actors.get(created[i]).set(Actor.WALKABLE);
+                }
+            }
+        }
+        parts = created;
+    }
+
+    /**
+     * Start a fire ball when the counter of shots goes below 0, outside a boss part.
+     * 
+     * @param actors The actors of the play.
+     * @param id The dragon.
+     * @param actor Its trait.
+     * @param up The order up.
+     * @param down The order down.
+     */
+    private void shoot(Actors actors, long id, Actor actor, boolean up, boolean down)
+    {
+        shots--;
+        if (shots < 0)
+        {
+            shots = SHOTS_NEXT;
+            final ActorKind kind = Units.getKind(actors, actor, FIRE_BALL);
+            if (kind != null)
+            {
+                final int[] place = BALLS[getOrder(up, down)];
+                final Transformable transformable = actors.getTransformable(id);
+                Units.launch(actors,
+                             kind,
+                             Units.x(transformable.getX()) + place[0],
+                             Units.y(transformable.getY()) + place[1],
+                             Placed.LARGE_WINDOW,
+                             ball,
+                             place[2],
+                             getOrder(up, down) + 1);
+                ball = (ball + 1) % Flight.FIRE_BALLS;
+            }
+        }
+    }
+
+    /**
+     * Get the order of the joystick as an index of {@link #BALLS}: down wins.
+     * 
+     * @param up The order up.
+     * @param down The order down.
+     * @return 0 for none, {@value #ORDER_UP} up, {@value #ORDER_DOWN} down.
+     */
+    static int getOrder(boolean up, boolean down)
+    {
+        if (down)
+        {
+            return ORDER_DOWN;
+        }
+        return up ? ORDER_UP : 0;
+    }
+
+    /**
+     * Get the vertical move of an order: down first.
+     * 
+     * @param up The order up.
+     * @param down The order down.
+     * @return The move, pixels, down.
+     */
+    static int getMove(boolean up, boolean down)
+    {
+        final int order = getOrder(up, down);
+        int move = 0;
+        if (order == ORDER_DOWN)
+        {
+            move = SPEED;
+        }
+        else if (order == ORDER_UP)
+        {
+            move = -SPEED;
+        }
+        return move;
+    }
+
+    /**
+     * Put the dragon and its parts at {@code heroX} plus the forced scrolling less {@value #SHIFT_X}, without a move
+     * that would carry the hero.
+     * 
+     * @param actors The actors of the play.
+     * @param id The dragon.
+     */
+    private void follow(Actors actors, long id)
+    {
+        final long hero = actors.findHero(id);
+        if (hero == World.NO_OBJECT)
+        {
+            return;
+        }
+        final int column = Units.heroX(actors, hero) + (ShotField.get(actors).getForceX() >> 16) - SHIFT_X;
+        final double x = Scale.toMeters(column);
+        place(actors.getTransformable(id), x);
+        for (final long part : parts)
+        {
+            if (actors.exists(part))
+            {
+                place(actors.getTransformable(part), x);
+            }
+        }
+    }
+
+    /**
+     * Put it {@value #START_Y} lines above the feet of its hero, less {@value #SETTLE_Y}, when its parts are created:
+     * the hero falls since its creation, and its saddle is placed a step later, under his feet.
+     * 
+     * @param actors The actors of the play.
+     * @param id The dragon.
+     */
+    private static void settle(Actors actors, long id)
+    {
+        final long hero = actors.findHero(id);
+        if (hero != World.NO_OBJECT)
+        {
+            final Transformable feet = actors.getTransformable(hero);
+            final Transformable self = actors.getTransformable(id);
+            final double y = feet.getY() - feet.getHeight() / 2.0 + Scale.toMeters(START_Y - SETTLE_Y);
+            self.setPosition(self.getX(), y);
+            self.setPreviousPosition(self.getPreviousX(), y);
+        }
+    }
+
+    /**
+     * Put an object at a column, its previous place moved as much.
+     * 
+     * @param transformable The object.
+     * @param x The column, m.
+     */
+    private static void place(Transformable transformable, double x)
+    {
+        final double shift = x - transformable.getX();
+        transformable.setPosition(x, transformable.getY());
+        transformable.setPreviousPosition(transformable.getPreviousX() + shift, transformable.getPreviousY());
+    }
+
+    /**
+     * Move the dragon and its parts vertically.
+     * 
+     * @param actors The actors of the play.
+     * @param id The dragon.
+     * @param dy The move, pixels, down.
+     */
+    private void move(Actors actors, long id, int dy)
+    {
+        final double speed = -Scale.toMeters(dy);
+        actors.get(id).setMotion(0.0, speed);
+        for (final long part : parts)
+        {
+            if (actors.exists(part) && actors.get(part).getBehaviour() instanceof final PassivePart p)
+            {
+                p.setSpeed(0.0, speed);
+            }
+        }
+    }
+
+    /**
+     * Tell the flight what the saddle tells: whether it carries the hero, and its {@code dracheOffset}.
+     * 
+     * @param actors The actors of the play.
+     * @param flight The facts of the flight.
+     */
+    private void tell(Actors actors, Flight flight)
+    {
+        final long saddle = parts.length == 0 ? World.NO_OBJECT : parts[parts.length - 1];
+        if (saddle != World.NO_OBJECT
+            && actors.exists(saddle)
+            && actors.get(saddle).getBehaviour() instanceof final PassivePart p)
+        {
+            flight.setSaddle(p.isCarrying(), p.getDracheOffset());
+        }
+    }
+
+    /**
+     * Get the line of an object from the top of the map.
+     * 
+     * @param actors The actors of the play.
+     * @param id The object.
+     * @return The line, pixels.
+     */
+    static int getLine(Actors actors, long id)
+    {
+        final double height = LevelHeight.get(actors).getHeight(actors.getSimulation());
+        return Units.y(actors.getTransformable(id).getY() - height);
+    }
+
+    /**
+     * Get its parts.
+     * 
+     * @return The parts, the saddle last; empty before its first step.
+     */
+    public long[] getParts()
+    {
+        return parts.clone();
+    }
+}

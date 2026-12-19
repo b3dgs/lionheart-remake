@@ -159,7 +159,7 @@ final class FightRules implements HeroFight
                 lower(fighter);
             }
         }
-        final boolean keepsMoves = hero.isInAir() || hero.isRiding();
+        final boolean keepsMoves = hero.isInAir() || hero.isRiding() || hero.isFlying();
         return counts && (fighter.flags & Fighter.FLAG_MOVE) == 0 && !keepsMoves;
     }
 
@@ -418,8 +418,8 @@ final class FightRules implements HeroFight
     }
 
     /**
-     * Run the stroke routine of his state ("Which stroke routine runs"): on the mount, not in the air, the stroke 10.
-     * The dragon is not in the moves of the hero yet.
+     * Run the stroke routine of his state ("Which stroke routine runs"): on the dragon, not in the air, the stroke 11;
+     * on the mount, not in the air, the stroke 10.
      * 
      * @param hero The hero.
      * @param transformable His position.
@@ -427,9 +427,13 @@ final class FightRules implements HeroFight
      */
     private void routine(Hero hero, Transformable transformable, Fighter fighter)
     {
-        if (hero.isRiding() && !hero.isInAir())
+        if (hero.isFlying() && !hero.isInAir())
         {
-            mount(hero, transformable, fighter);
+            mount(hero, transformable, fighter, Strokes.DRAGON);
+        }
+        else if (hero.isRiding() && !hero.isInAir())
+        {
+            mount(hero, transformable, fighter, Strokes.MOUNT);
         }
         else
         {
@@ -438,18 +442,19 @@ final class FightRules implements HeroFight
     }
 
     /**
-     * On the mount, not in the air ("Which stroke routine runs"): the stroke 10 while the counter is above 0 and the
-     * fight is not disabled, the bits of the flags cleared.
+     * On the mount or the dragon, not in the air ("Which stroke routine runs"): the stroke 10 or 11 while the counter
+     * is above 0 and the fight is not disabled, the bits of the flags cleared.
      * 
      * @param hero The hero.
      * @param transformable His position.
      * @param fighter His fight.
+     * @param stroke The stroke: {@link Strokes#MOUNT} or {@link Strokes#DRAGON}.
      */
-    private void mount(Hero hero, Transformable transformable, Fighter fighter)
+    private void mount(Hero hero, Transformable transformable, Fighter fighter, int stroke)
     {
         if (fighter.counter > 0 && !fighter.disabled)
         {
-            advance(hero, transformable, fighter, Strokes.MOUNT, fighter.counter);
+            advance(hero, transformable, fighter, stroke, fighter.counter);
             fighter.flags = 0;
         }
     }

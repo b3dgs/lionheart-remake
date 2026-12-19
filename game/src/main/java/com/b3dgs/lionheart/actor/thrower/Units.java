@@ -17,7 +17,6 @@
 package com.b3dgs.lionheart.actor.thrower;
 
 import com.b3dgs.lionheart.actor.Actor;
-import com.b3dgs.lionheart.actor.ActorGround;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
@@ -179,18 +178,7 @@ final class Units
      */
     static double ground(Actors actors, double x, double y, int cells)
     {
-        final ActorGround ground = actors.getGround();
-        final double ride = ThrowerRide.get(actors).getGround();
-        double line = Double.NaN;
-        if (ground.find(x, y, cells))
-        {
-            line = ground.getHeight();
-        }
-        if (!Double.isNaN(ride) && Double.isNaN(line) && Math.floor(y + EPSILON) - cells + 1 <= ride)
-        {
-            line = ride;
-        }
-        return line;
+        return actors.getGround().findLine(x, y, cells);
     }
 
     /**

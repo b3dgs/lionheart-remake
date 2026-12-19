@@ -142,6 +142,8 @@ final class HeroSystem implements GameSystem
     private double rideGround = Double.NaN;
     /** Counter of the ride ({@code fakeX} of the layers), pixels. */
     private int rideCounter;
+    /** The flight of the stage: {@link HeroFlight#NONE}, {@link HeroFlight#STAGE} or {@link HeroFlight#PART}. */
+    private int flight = HeroFlight.NONE;
     /** The fight. */
     private HeroFight fight = NO_FIGHT;
 
@@ -206,6 +208,26 @@ final class HeroSystem implements GameSystem
     void setRideGround(double line)
     {
         rideGround = line;
+    }
+
+    /**
+     * Set the flight of the stage (hero.md, "Flight, world 6").
+     * 
+     * @param flight {@link HeroFlight#NONE}, {@link HeroFlight#STAGE} or {@link HeroFlight#PART}.
+     */
+    void setFlight(int flight)
+    {
+        this.flight = flight;
+    }
+
+    /**
+     * Get the flight of the stage.
+     * 
+     * @return {@link HeroFlight#NONE}, {@link HeroFlight#STAGE} or {@link HeroFlight#PART}.
+     */
+    int getFlight()
+    {
+        return flight;
     }
 
     /**
@@ -408,8 +430,10 @@ final class HeroSystem implements GameSystem
      */
     private void control(Hero hero, Movable movable)
     {
-        readInput(hero, simulation.getInput(hero.player));
+        final InputState input = simulation.getInput(hero.player);
+        readInput(hero, input);
         push(hero);
+        HeroFlight.readOrders(hero, input.isDown(Actions.ATTACK));
         if (fight.count(hero))
         {
             stop(hero);
@@ -879,7 +903,7 @@ final class HeroSystem implements GameSystem
         hero.ledge = false;
         hero.speedY = moves.jump.speed;
         hero.picture = PICTURE_JUMP;
-        hero.jumpPower = moves.jump.boost;
+        hero.jumpPower = hero.flying ? moves.jump.boostFlying : moves.jump.boost;
         hero.assist.coyote = 0;
         hero.assist.buffer = 0;
         if (hero.ground < 0)

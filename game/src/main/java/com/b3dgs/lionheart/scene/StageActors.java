@@ -21,17 +21,20 @@ import java.util.TreeMap;
 
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionheart.actor.ActorGround;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.PlacementFile;
 import com.b3dgs.lionheart.actor.catalog.ActorCatalog;
 import com.b3dgs.lionheart.actor.flyer.LevelHeight;
 import com.b3dgs.lionheart.actor.ground.WaterLine;
+import com.b3dgs.lionheart.actor.scroller.Mount;
 import com.b3dgs.lionheart.actor.shooter.ShotField;
 import com.b3dgs.lionheart.actor.shooter.TimedShooter;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.stage.StageFile;
+import com.b3dgs.lionheart.view.StageCamera;
 
 /**
  * The actors of a stage in a play: the kinds of its stage file (each enemy index and each role) from the catalog, the
@@ -59,7 +62,7 @@ final class StageActors
                                                        existing(resources, file.actors()),
                                                        existing(resources, file.objects()),
                                                        catalog::getFactory),
-                                         stage.getCells());
+                                         stage.getActorCells());
         if (resources.exists(stage.getPlacement()))
         {
             actors.getSpawn().setPlacement(PlacementFile.load(resources, stage.getPlacement()));
@@ -69,21 +72,41 @@ final class StageActors
     }
 
     /**
-     * Give the actors what they read of their stage: no automatic scrolling and no boss set, since no stage file
-     * asks for them yet (docs/game.md, "Open points"), the line of the water ({@code realWaterLine}, none without
-     * water), the height of the level (objects-swamp-tower.md, types 19, 22 and 23).
+     * Give the actors what they read of their stage: no boss set; on the ride the forced scrolling of the ride the
+     * shots follow ({@code forceX}, {@link StageCamera#RIDE_SPEED}) and the ground of the objects where the map has
+     * none ({@code realFakeGround}, {@link ActorGround#RIDE}), else neither (objects-castle-flight.md, "State"); the
+     * line of the water ({@code realWaterLine}, none without water), the height of the level (objects-swamp-tower.md,
+     * types 19, 22 and 23).
      * 
      * @param actors The actors of the stage.
      * @param stage The stage.
      */
     static void setStageValues(Actors actors, StageLevel stage)
     {
+        final boolean ride = stage.getFile().rules().ride();
         final ShotField field = ShotField.get(actors);
-        field.setForceX(0);
+        field.setForceX(getForce(ride, Mount.findKind(actors.getSet()) != null));
         field.setBoss(false);
+        actors.getGround().setRide(ride ? ActorGround.RIDE : Double.NaN);
         WaterLine.get(actors).set(stage.hasWater() ? stage.getWaterLine() : Double.NaN);
         LevelHeight.get(actors).set(Scale.toMeters(stage.getHeightPixels()));
         start(actors);
+    }
+
+    /**
+     * Get the forced scrolling the shots and the objects follow ({@code forceX}).
+     * 
+     * @param ride {@code true} on the ride.
+     * @param flight {@code true} in a stage of the flight.
+     * @return {@link StageCamera#RIDE_SPEED} on the ride, {@link StageCamera#FLIGHT_SPEED} in the flight, else 0.
+     */
+    private static int getForce(boolean ride, boolean flight)
+    {
+        if (ride)
+        {
+            return StageCamera.RIDE_SPEED;
+        }
+        return flight ? StageCamera.FLIGHT_SPEED : 0;
     }
 
     /**

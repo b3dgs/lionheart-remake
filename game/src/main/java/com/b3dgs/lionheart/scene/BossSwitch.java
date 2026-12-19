@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.scene;
 
 import java.util.List;
+import java.util.Objects;
 
 import com.b3dgs.lionengine.composition.LevelProgress;
 import com.b3dgs.lionengine.ecs.World;
@@ -38,6 +39,7 @@ import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.catalog.ActorCatalog;
 import com.b3dgs.lionheart.actor.device.Checkpoint;
 import com.b3dgs.lionheart.actor.pickup.PickupRegistry;
+import com.b3dgs.lionheart.actor.scroller.Mount;
 import com.b3dgs.lionheart.actor.shooter.ShotField;
 import com.b3dgs.lionheart.core.Event;
 import com.b3dgs.lionheart.core.EventKind;
@@ -78,6 +80,17 @@ import com.b3dgs.lionheart.view.StageCamera;
  * of the stage that has one.
  *
  * <p>
+ * A boss part whose set has no kind with {@value #START} has a map of its own, played in place of the map of the stage
+ * in the same play, without a load picture (the airship of 5_e, the metal dragon of 6_e; game-loop.md, "Boss sets";
+ * bosses.md, "Metal dragon and airship"): its level and its placement replace those of the stage
+ * ({@link StageLevel#switchMap(ResourceKey)}), every actor is removed, the screen goes to {@code screenX mod 16} plus
+ * {@value #SCREEN}, the hero is moved by the same columns and keeps his height over the bottom of the map, the forced
+ * scrolling takes the speed {@value #FORCE}. Its values are in the type file of a kind of its set that has
+ * {@value #CAGE}; without one, those of the switch without a load ({@link #OWN_CAGE_RIGHT}, {@link #OWN_FORCE},
+ * {@link #OWN_SCREEN}, {@link #OWN_CENTER}). A restart goes to the start of the level of the boss part, at the height
+ * of the feet of the hero at the switch (requirement B3).
+ *
+ * <p>
  * A secret stage (a link {@link com.b3dgs.lionheart.stage.LinkKind#RETURN}, {@link BossLinks#getReturn}) ends when the
  * amulet is picked up: its jingle, no object hurts any more, and once a hero stands the pose of {@value #AMULET_POSE}
  * steps, then the stage ends as after a boss (objects-common.md, "Type 60: amulet"; game-loop.md, "End of a stage").
@@ -96,6 +109,20 @@ final class BossSwitch
     static final String HERO_CENTER = "heroCenter";
     /** Name of the value of the type file of the boss: the line of the hero in the picture of the boss part. */
     static final String HERO_LINE = "heroLine";
+    /** Name of the value of the type file of a boss part with its own map: the speed of the forced scrolling, 16.16. */
+    static final String FORCE = "force";
+    /** Name of the value of the type file of a boss part with its own map: the columns added to the screen. */
+    static final String SCREEN = "screen";
+    /** Right of the cage of the switch without a load, tiles from the right of the map (game-loop.md, "Boss sets"). */
+    static final int OWN_CAGE_RIGHT = 3;
+    /** Speed of the forced scrolling of the switch without a load, 16.16 pixels by step: 0.5 (game-loop.md). */
+    static final int OWN_FORCE = 0x8000;
+    /** Columns added to {@code screenX mod 16} by the switch without a load (bosses.md, "Metal dragon and airship"). */
+    static final int OWN_SCREEN = 16;
+    /** Final {@code heroY - screenY} of the switch without a load (camera-display.md, "176": 1_e and 5_e). */
+    static final int OWN_CENTER = 176;
+    /** Columns of a tile, for the screen of a switch: {@code screenX mod 16}. */
+    private static final int TILE = 16;
     /** No hero line of the boss part: the one of the stage. */
     static final int NO_LINE = -1;
     /** Pose of the end after the amulet, steps (objects-common.md, "Type 60: amulet", 3). */
@@ -273,10 +300,20 @@ final class BossSwitch
     private final ResourceKey bossPart;
     /** The farthest checkpoint at the start. */
     private final int startOrder;
+    /** The stage played. */
+    private final StageLevel stage;
     /** Width of the map, pixels. */
-    private final int mapWidth;
+    private int mapWidth;
     /** Height of the map, pixels. */
-    private final int mapHeight;
+    private int mapHeight;
+    /** {@code true} once the map of the boss part is played. */
+    private boolean ownMap;
+    /** {@code true} when the views must jump to their cameras in this step, after the switch of the map. */
+    private boolean snap;
+    /** Speed of the forced scrolling of the boss part, 16.16 pixels by step. */
+    private int force;
+    /** Feet of the hero at the switch of the map, m, y upwards. */
+    private double restartFeet;
     /** {@code true} if the stage switches to its boss part in place, at a point {@value Checkpoint#VOLCANO}. */
     private final boolean volcano;
     /** {@code true} for a secret stage, ended by the amulet. */
@@ -362,6 +399,7 @@ final class BossSwitch
         this.heroes = heroes;
         this.actors = actors;
         this.cameras = cameras;
+        this.stage = stage;
         mapWidth = stage.getWidthPixels();
         mapHeight = stage.getHeightPixels();
         final StoryFile story = getStory(resources, start);
@@ -451,6 +489,70 @@ final class BossSwitch
     int getHeroLine(int stageLine)
     {
         return switched && heroLine != NO_LINE ? heroLine : stageLine;
+    }
+
+    /**
+     * Tell if the map of the boss part is played: a restart goes to its start (requirement B3).
+     * 
+     * @return {@code true} after the switch to a boss part with a map of its own.
+     */
+    boolean hasOwnMap()
+    {
+        return ownMap;
+    }
+
+    /**
+     * Get the left of the cage.
+     * 
+     * @return The least {@code heroX}, pixels.
+     */
+    int getCageLeft()
+    {
+        return cageLeft;
+    }
+
+    /**
+     * Get the right of the cage.
+     * 
+     * @return The greatest {@code heroX}, pixels.
+     */
+    int getCageRight()
+    {
+        return cageRight;
+    }
+
+    /**
+     * Get the feet of the hero at a restart in the map of the boss part: his feet at the switch.
+     * 
+     * @return The feet, m, y upwards.
+     */
+    double getRestartFeet()
+    {
+        return restartFeet;
+    }
+
+    /**
+     * Get the speed of the forced scrolling.
+     * 
+     * @param stageForce The speed of the stage, 16.16 pixels by step.
+     * @return The speed of the boss part once its map is played, else the speed of the stage.
+     */
+    int getForce(int stageForce)
+    {
+        return ownMap ? force : stageForce;
+    }
+
+    /**
+     * Tell, once, if the views must jump to their cameras in this step: the step of the switch of the map, which is
+     * not drawn between the two maps (camera-display.md, "Display between steps", 2).
+     * 
+     * @return {@code true} in the step of the switch of the map.
+     */
+    boolean takeSnap()
+    {
+        final boolean taken = snap;
+        snap = false;
+        return taken;
     }
 
     /**
@@ -607,9 +709,8 @@ final class BossSwitch
     }
 
     /**
-     * Switch to the boss part: its actors, its music, the shots of a boss stage, the cage, and its boss.
-     * 
-     * @throws IllegalStateException If the set of the boss part has no boss.
+     * Switch to the boss part: its actors, its music, the shots of a boss stage, the cage, and its boss; or its map
+     * when its set has no boss to create ({@link #startMap(ActorSet)}).
      */
     void startPart()
     {
@@ -622,7 +723,8 @@ final class BossSwitch
         boss = findBoss(set);
         if (boss == null)
         {
-            throw new IllegalStateException("No boss in " + bossPart);
+            startMap(set);
+            return;
         }
         BossPart.get(actors).start(set, mapHeight);
         ShotField.get(actors).setBoss(true);
@@ -638,6 +740,175 @@ final class BossSwitch
         heroLine = boss.getInt(HERO_LINE, NO_LINE);
         switched = true;
         createBoss();
+    }
+
+    /**
+     * Switch to the map of a boss part in place (game-loop.md, "Boss sets"; bosses.md, "Metal dragon and airship"):
+     * its level and its placement, every actor removed, the screen at {@code screenX mod 16} plus its columns, each
+     * hero moved by the same columns at the same height over the bottom of the map, the cage, the forced scrolling and
+     * the centre of the hero of the boss part. The music goes on when it is the one of the stage.
+     * 
+     * @param set The kinds of the boss part.
+     */
+    private void startMap(ActorSet set)
+    {
+        final int oldHeight = mapHeight;
+        stage.switchMap(bossPart);
+        mapWidth = stage.getWidthPixels();
+        mapHeight = stage.getHeightPixels();
+        placePart(set);
+        final ActorKind values = findValues(set);
+        setCage(getInts(values, CAGE));
+        force = values == null ? OWN_FORCE : values.getInt(FORCE, OWN_FORCE);
+        ShotField.get(actors).setForceX(force);
+        ShotField.get(actors).setBoss(true);
+        setCenter(getInts(values, HERO_CENTER));
+        final int screen = values == null ? OWN_SCREEN : values.getInt(SCREEN, OWN_SCREEN);
+        for (int player = 0; player < cameras.size(); player++)
+        {
+            move(player, screen, mapHeight - oldHeight);
+        }
+        startFlight(set);
+        music = PlaySetup.getMusic(file);
+        song = Objects.equals(music, PlaySetup.getMusic(stage.getFile())) ? null : music;
+        world = file.rules().world();
+        heroLine = file.rules().heroLine();
+        ownMap = true;
+        snap = true;
+        switched = true;
+    }
+
+    /**
+     * Set the cage of a boss part with its own map.
+     * 
+     * @param cage The left and the right of the cage, tiles from the left and from the right of the map; else
+     *            {@value Scale#TILE_PIXELS} pixels and {@value #OWN_CAGE_RIGHT} tiles.
+     */
+    private void setCage(int[] cage)
+    {
+        final boolean given = cage.length == PAIR;
+        cageLeft = given ? cage[0] * Scale.TILE_PIXELS : Scale.TILE_PIXELS;
+        cageRight = mapWidth - (given ? cage[1] : OWN_CAGE_RIGHT) * Scale.TILE_PIXELS;
+    }
+
+    /**
+     * Set the centre of the hero of a boss part with its own map.
+     * 
+     * @param center The first and the last {@code heroY - screenY}; else the present one, then {@value #OWN_CENTER}.
+     */
+    private void setCenter(int[] center)
+    {
+        final boolean given = center.length == PAIR;
+        final int present = cameras.isEmpty() ? OWN_CENTER : cameras.get(0).getHeroCenter();
+        heroCenter = given ? center[0] : present;
+        heroCenterEnd = given ? center[1] : OWN_CENTER;
+    }
+
+    /**
+     * Give the actors the boss part: every actor removed, its records when its set is the one of the stage, its set,
+     * the values of its stage.
+     * 
+     * @param set The kinds of the boss part.
+     */
+    private void placePart(ActorSet set)
+    {
+        actors.getSpawn().restart(true);
+        final boolean records = file.actors().equals(stage.getFile().actors())
+                                && resources.exists(stage.getPlacement());
+        actors.getSpawn().setPlacement(records ? PlacementFile.load(resources, stage.getPlacement()) : empty());
+        BossPart.get(actors).start(set, mapHeight);
+        StageActors.setStageValues(actors, stage);
+    }
+
+    /**
+     * Get the values of a name of a kind.
+     * 
+     * @param kind The kind, {@code null} for none.
+     * @param name The name of the values.
+     * @return The values, empty for none.
+     */
+    private static int[] getInts(ActorKind kind, String name)
+    {
+        return kind == null ? new int[0] : kind.getInts(name);
+    }
+
+    /**
+     * Move the camera and the hero of a player to the map of the boss part: the screen at {@code screenX mod 16} plus
+     * its columns, the hero by the same columns, his height over the bottom of the map kept, so that the new tiles
+     * fall on the old ones.
+     * 
+     * @param player The player.
+     * @param screen The columns added to {@code screenX mod 16}.
+     * @param lines The lines added to the map, at its top.
+     */
+    private void move(int player, int screen, int lines)
+    {
+        final StageCamera camera = cameras.get(player);
+        final int oldX = camera.getScreenX();
+        final int newX = Math.floorMod(oldX, TILE) + screen;
+        camera.setMap(mapWidth, mapHeight);
+        camera.setForced(camera.isForced(), force);
+        camera.start(newX, camera.getScreenY() + lines);
+        final long id = simulation.getHero(player);
+        if (id != World.NO_OBJECT && simulation.getWorld().isAlive(id))
+        {
+            final Transformable place = simulation.getTransformables().get(id);
+            final double x = place.getX() - Scale.toMeters(oldX - newX);
+            place.setPosition(x, place.getY());
+            place.setPreviousPosition(x, place.getY());
+            restartFeet = place.getY() - place.getHeight() / 2.0;
+        }
+    }
+
+    /**
+     * Start the flight of a boss part whose set has the dragon of the hero (objects-castle-flight.md, "82 Flugdrache":
+     * created once by the switch to 6_e): the saddle decides if he flies, and each hero gets a new dragon.
+     * 
+     * @param set The kinds of the boss part.
+     */
+    private void startFlight(ActorSet set)
+    {
+        if (Mount.findKind(set) != null)
+        {
+            heroes.setFlight(true, true);
+            for (int player = 0; player < simulation.getPlayerCount(); player++)
+            {
+                final long id = simulation.getHero(player);
+                if (id != World.NO_OBJECT && simulation.getWorld().isAlive(id))
+                {
+                    Mount.create(actors, id);
+                }
+            }
+        }
+    }
+
+    /**
+     * Get a placement without records.
+     * 
+     * @return The placement, over the map played.
+     */
+    private PlacementFile empty()
+    {
+        return new PlacementFile(0.0, 0.0, Scale.toMeters(mapWidth), Scale.toMeters(mapHeight), List.of());
+    }
+
+    /**
+     * Find the kind that holds the values of the switch of a boss part with a map of its own: the first with a
+     * {@value #CAGE}.
+     * 
+     * @param set The kinds of the boss part.
+     * @return The kind, {@code null} for none.
+     */
+    private static ActorKind findValues(ActorSet set)
+    {
+        for (final ActorKind kind : set.getEnemies().values())
+        {
+            if (kind.getInts(CAGE).length == PAIR)
+            {
+                return kind;
+            }
+        }
+        return null;
     }
 
     /**
@@ -699,11 +970,12 @@ final class BossSwitch
     }
 
     /**
-     * Start the boss part again after a death: a new boss, unless it is beaten (bosses.md, "The hero dies").
+     * Start the boss part again after a death: a new boss, unless it is beaten (bosses.md, "The hero dies"); the boss
+     * of a map of its own is one of its records, created again by the spawn.
      */
     void restart()
     {
-        if (file != null && !BossPart.get(actors).isVictory())
+        if (boss != null && !BossPart.get(actors).isVictory())
         {
             createBoss();
         }
