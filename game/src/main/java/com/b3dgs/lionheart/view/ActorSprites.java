@@ -211,7 +211,7 @@ public final class ActorSprites implements AutoCloseable
         {
             if (pixels[i] >>> StagePicture.ALPHA != 0)
             {
-                final int register = StagePicture.lowest(registers, pixels[i] & StagePicture.RGB);
+                final int register = PictureSlots.lowest(registers, pixels[i] & StagePicture.RGB);
                 slots[i] = (byte) Math.clamp(register, 0, Copper.FOREGROUND_COLORS);
             }
         }

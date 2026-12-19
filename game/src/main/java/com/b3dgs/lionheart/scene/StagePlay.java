@@ -30,6 +30,7 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.boss.weakpoint.DragonFight;
+import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.actor.scroller.Flight;
 import com.b3dgs.lionheart.actor.scroller.Mount;
 import com.b3dgs.lionheart.actor.shooter.ShotField;
@@ -58,7 +59,8 @@ import com.b3dgs.lionheart.view.StageCamera;
  * 
  * <p>
  * A step: the prompts read the actions of every player; unless a prompt is shown, the stage waits or has ended, the
- * simulation steps (the stage rules at {@link Slots#STAGE}, the cameras of the views at {@link #CAMERA_SLOT}), the
+ * simulation steps (the water at {@link #WATER_SLOT}, the stage rules at {@link Slots#STAGE}, the cameras of the views
+ * at {@link #CAMERA_SLOT}), the
  * sounds step, then each player whose death is over restarts at the farthest checkpoint, or the game is over when he
  * has no try left ({@link #isGameOver()}, game-loop.md, "Death"). Each player has his own hero, stock, camera and
  * panel: the world and the checkpoints are shared.
@@ -80,6 +82,11 @@ public final class StagePlay implements AutoCloseable
     private final PlayLog log = new PlayLog();
     /** Slot of the cameras of the views, after the stage rules. */
     public static final int CAMERA_SLOT = Slots.STAGE + 500;
+    /**
+     * Slot of the water, before the heroes and the actors: {@code DoWater} runs before {@code DoHero}
+     * (camera-display.md, "Order", 7 and 8).
+     */
+    public static final int WATER_SLOT = Slots.HERO - 100;
     /** Steps without the game after a load: the three waits for a video frame. */
     public static final int LOAD_WAIT = 3;
     /** Steps without the game after a death: the three waits and the fixed wait of 26 video frames. */
@@ -201,6 +208,7 @@ public final class StagePlay implements AutoCloseable
         ids = new long[players.size()];
         restarts = new int[players.size()];
         createPlayers(strings);
+        simulation.getWorld().addSystem(stepSeconds -> stepWater(), WATER_SLOT);
         simulation.getWorld().addSystem(progress, Slots.STAGE);
         simulation.getWorld().addSystem(this::stepCameras, CAMERA_SLOT);
         music = PlaySetup.getMusic(stage.getFile());
@@ -209,6 +217,22 @@ public final class StagePlay implements AutoCloseable
         {
             wait = LOAD_WAIT;
             black = BLACK_STEPS;
+        }
+    }
+
+    /**
+     * Move the water of the stage by one step, before the heroes and the actors, and give its line to the heroes, who
+     * drown under it (copper.md, "Water: 28966-29602"; hero.md, "4. Water and lava": {@code realWaterLine}). A stage
+     * without the water of a theme keeps the line given at the load. Nobody drowns in the lava: it hurts
+     * ({@link WaterLine#isLava()}, the fight).
+     */
+    private void stepWater()
+    {
+        final WaterLine water = WaterLine.get(actors);
+        water.step();
+        if (water.isMoving())
+        {
+            heroes.setWaterLine(water.isLava() ? Double.NEGATIVE_INFINITY : water.getLine());
         }
     }
 
@@ -579,8 +603,10 @@ public final class StagePlay implements AutoCloseable
 
     /**
      * Restart a player at the farthest checkpoint, after his death: the stage is not loaded again, the actors alive are
-     * created again, the killed ones stay dead, but on the ride before its boss part all come back (game-loop.md,
-     * "Start and restart", point 8), and the scrolling is forced again. The music goes on. In the map of a boss part
+     * created again, the killed ones stay dead, but on the ride before its boss part, in a stage whose water rises and
+     * in a stage whose whole fight starts again ({@link BossSwitch#isWholeFight()}) all come back (game-loop.md, "Start
+     * and restart", point 8: world 7; bosses.md, "The hero dies"), the water starts again at its rest line,
+     * and the scrolling is forced again. The music goes on. In the map of a boss part
      * the restart is at the start of its level (requirement B3: the original goes on to the far end of the airship).
      * 
      * @param player The index of the player.
@@ -598,7 +624,8 @@ public final class StagePlay implements AutoCloseable
         fights.restart(player);
         heroes.get(id).setSpeed(0.0, 0.0);
         StageActors.start(actors);
-        actors.getSpawn().restart(ride && !boss.isSwitched());
+        final boolean every = WaterLine.get(actors).isRising() || ride && !boss.isSwitched() || boss.isWholeFight();
+        actors.getSpawn().restart(every);
         boss.restart();
         startRide(cameras.get(player));
         startCamera(player);

@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 37,
+  "sheet": "worlds/world-7/sprites/chain-link-3.json",
+  "box": {
+    "x": 5,
+    "y": 5,
+    "width": 21,
+    "height": 21
+  },
+  "baseLine": 60
+}

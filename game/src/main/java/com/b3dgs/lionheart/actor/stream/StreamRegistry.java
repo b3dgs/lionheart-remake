@@ -29,27 +29,21 @@ import com.b3dgs.lionheart.actor.ActorRegistry;
  */
 public final class StreamRegistry implements ActorRegistry
 {
-    /** Type 62: a marker without picture nor contact that sets the speed of the water (section "62 WaterSpeed"). */
+    /** Type 62: a marker without picture nor contact, changes the water or the scrolling (section "62 WaterSpeed"). */
     public static final int STREAM_MARKER = 62;
     /** Type 63: shoots at a rhythm, can be stood on (section "63 StoneHead"). */
     public static final int SPITTING_HEAD = 63;
-    /** Type 64: leaps towards the hero (section "64 SuperFish"). */
+    /** Type 64: swims up, leaps out of the water and shoots, three times (section "64 SuperFish"). */
     public static final int LEAPER = 64;
-    /** Name of the class of the behaviour StreamMarker. */
-    private static final String STREAM_MARKER_CLASS = "StreamMarker";
-    /** Name of the class of the behaviour SpittingHead. */
-    private static final String SPITTING_HEAD_CLASS = "SpittingHead";
-    /** Name of the class of the behaviour Leaper. */
-    private static final String LEAPER_CLASS = "Leaper";
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(STREAM_MARKER), ActorFactory.planned(STREAM_MARKER_CLASS));
-        factories.put(Integer.valueOf(SPITTING_HEAD), ActorFactory.planned(SPITTING_HEAD_CLASS));
-        factories.put(Integer.valueOf(LEAPER), ActorFactory.planned(LEAPER_CLASS));
+        factories.put(Integer.valueOf(STREAM_MARKER), ActorFactory.of(StreamMarker.class, StreamMarker::new));
+        factories.put(Integer.valueOf(SPITTING_HEAD), ActorFactory.of(SpittingHead.class, SpittingHead::new));
+        factories.put(Integer.valueOf(LEAPER), ActorFactory.of(Leaper.class, Leaper::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

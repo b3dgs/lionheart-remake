@@ -173,14 +173,18 @@ they turn, since they cannot be walked on while turning.
 Runs of G15c (normal, 320 x 240), each following the straight route of the owner recording of its stage, from the start to the
 exit (to the boss point for 1-3), without secret, detour or pickup off the way: goals placed on the route of the recording,
 searched by `RouteSearch` segment by segment, with hand holds where the timing matters. Steps against the recording:
-`stage-1-1.json` 2800 (about 2716, the old run 3921), `stage-1-2.json` 7389 (8005, one hurt), `stage-1-3.json` 11288 (about 12470,
-four hits, to the boss point), `stage-1-e.json` 2277 (the owner's route under the boss, the old 3597), `stage-2-1.json` 1266 (about
+`stage-1-1.json` 2800 (about 2716, the old run 3921), `stage-1-2.json` 7389 (8005, one hurt), `stage-1-3.json` 11459 (about 12470,
+five hits, to the boss point), `stage-1-e.json` 2277 (the owner's route under the boss, the old 3597), `stage-2-1.json` 1266 (about
 2110, the two big spiders killed), `stage-2-2.json` 3160 (5717, the two big spiders killed, three hurts), `stage-3-1.json` 4572 (about 6343, where the owner dies once to the duelist; one hurt),
-`stage-3-2.json` 4418 (6376, one hurt), `stage-3-3.json` 8120 (about 9951, four hurts). `StagePlaytestTest`, `World1PlaytestTest`,
+`stage-3-2.json` 4418 (6376, one hurt), `stage-3-3.json` 8259 (about 9951, four hurts). `StagePlaytestTest`, `World1PlaytestTest`,
 `World2PlaytestTest` and `World3PlaytestTest` replay them.
 
 What the searches of G15c taught:
 
+- The water waves in the logic since G20 (`actor.ground.WaterLine`): a hero 4 meters under the wave drowns. 1-3 crosses its
+  sinking platforms from x 135 again and waits 223 steps on the ground at x 195 for the phase of the waves of its second
+  swamp; 3-3 crosses the pool of x 482 to 540 on the floating rocks (x 494.5, 500.5, 505, 519.5 and 528), as the owner, not
+  by its floor, which the high wave drowns.
 - `RouteSearch` writes the expected x 16 pixels below the x of the last step: the editor reads the probes once the stage ended,
   from the hero of the next stage. A search also ends at the switch to a boss part (1-3), and the hurts of its look ahead count
   against the hurts allowed. The system property `route.options` replaces the keys tried (`R,RJ,L,LJ,-,J,...`, `-` for none).
@@ -223,6 +227,10 @@ kneels, climbs or wobbles at an edge.
 4_1 (batch G18): types 48 (11 fountains), 55 (70 burning stones), 56 (26 fire arcs), 59 (6 floating stones), 58 (the boss, record x 860);
 water (lava) line 46; the boss part starts in place at the first point 5555 (x 866 to 892, bottom 19) or when the boss is created, hero line 17;
 its secret exit (-8888, without the amulet) leads to 8_1. 8_1: at least 7 chargers (61), the amulet at (287, 45), then back to 4_1.
+
+The water of 7_1 rises (batch G20a): from `mapH x 16 - 48` at speed 50 (`waterClimbSpeed x 536 / 65536`, 0.409 pixel per step) at each start and restart, changed by the 36 markers 62 of its map (`actor.stream.StreamMarker`: a new speed, or a jump of the water when the hero passes above). `actor.ground.WaterLine` holds the line of the step for the heroes, the actors and the view. 7_1 also has 7 stone heads (63), 3 leapers (64) and 4 generators.
+
+7_2 (batch G20b) holds actors 0 to 17 of `7_e`, the boss (enemy 0 at 216, 368) and four posts (enemy 12, x 96, 176, 256, 336, y 441). It has no cage; each death restarts the whole fight: statue tiles written again in the map (cells 12 to 15, 17 to 21), lava line back at the bottom of the map, every record back.
 
 ## Left to the other batches
 
