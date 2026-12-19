@@ -122,16 +122,6 @@
       ],
       "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
     },
-    "hole-jumper-override.json": {
-      "author": "Thalion Software GmbH, 1993; Byron 3D Games Studio",
-      "source": "hand-made",
-      "license": "LicenseRef-Thalion-Lionheart",
-      "tools": [
-        "text editor",
-        "Claude Opus 5.5"
-      ],
-      "comment": "Sheet of hole-jumper.json as converted, with the offsets of the chunks JUMP and TURN and of their frames copied from original/animations.tsv (1_x, enemy 8): the converter does not write them yet"
-    },
     "hole-jumper-type.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",

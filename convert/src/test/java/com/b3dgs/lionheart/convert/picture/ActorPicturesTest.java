@@ -208,4 +208,61 @@ final class ActorPicturesTest
             }
         }
     }
+
+    /**
+     * Test the offsets of the chunk and of the frames are those of the table: the chunk JUMP of 1_x enemy 8.
+     * 
+     * @throws IOException If a chunk is not valid.
+     */
+    @Test
+    void testOffsets() throws IOException
+    {
+        final ActorAnimations animations = new ActorAnimations();
+        animations.add("JUMP",
+                       new int[]
+                       {
+                           2, -8
+                       },
+                       "1,0 0,0 1,1 0,0 1,2",
+                       "0,0 0,0 1,-14 0,0 -2,0",
+                       Map.of(ActorAnimations.key(1, 0), 0, ActorAnimations.key(1, 1), 1, ActorAnimations.key(1, 2), 2));
+        final Map<String, ActorAnimations.Animation> all = animations.getAnimations();
+        assertArrayEquals(new int[]
+        {
+            2, -8
+        }, all.get("jump-2").chunk());
+        assertArrayEquals(new int[]
+        {
+            1, -14
+        }, all.get("jump-2").offsets().get(0));
+        assertArrayEquals(new int[]
+        {
+            -2, 0
+        }, all.get("jump-3").offsets().get(0));
+        assertEquals(null, animations("1,0 1,1 0,-3").get("move").chunk(), "no offset, none written");
+    }
+
+    /**
+     * Test each world has sheets written with the offsets of the table.
+     * 
+     * @param folder The output folder.
+     * @throws IOException If a file cannot be read or written.
+     */
+    @Test
+    void testWorldsHaveOffsets(@TempDir Path folder) throws IOException
+    {
+        ActorPictures.convert(ORIGINAL, new Output(folder));
+        for (int world = 1; world <= WORLDS; world++)
+        {
+            boolean found = false;
+            try (Stream<Path> files = Files.list(folder.resolve("worlds").resolve("world-" + world).resolve("sprites")))
+            {
+                for (final Path file : files.filter(f -> f.toString().endsWith("-offsets.json")).toList())
+                {
+                    found |= Files.readString(file).contains("lionheart.offsets");
+                }
+            }
+            assertTrue(found, "offsets in world " + world);
+        }
+    }
 }

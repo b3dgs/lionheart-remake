@@ -1,0 +1,70 @@
+{
+  "format": "lionheart.offsets",
+  "version": 1,
+  "animations": {
+    "jump": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -24
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -1,
+          -25
+        ],
+        [
+          -1,
+          -11
+        ],
+        [
+          0,
+          -27
+        ],
+        [
+          0,
+          -21
+        ]
+      ]
+    },
+    "jump-2": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          0,
+          -24
+        ]
+      ]
+    },
+    "atck": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          -1,
+          -25
+        ]
+      ]
+    },
+    "dead": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          -2,
+          -25
+        ]
+      ]
+    }
+  }
+}

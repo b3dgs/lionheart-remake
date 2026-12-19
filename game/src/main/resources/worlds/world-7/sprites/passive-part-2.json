@@ -40,5 +40,5 @@
       "loop": "once"
     }
   },
-  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 8:0. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 7_e/2 (type 25), 7_e/3 (type 25), 7_e/5 (type 25), 7_e/6 (type 25), 7_e/7 (type 25). Converted from original/objects, never edited"
+  "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 8:0. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 7_e/2 (type 25). Converted from original/objects, never edited"
 }

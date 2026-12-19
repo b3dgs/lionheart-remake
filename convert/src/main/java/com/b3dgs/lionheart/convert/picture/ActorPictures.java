@@ -70,6 +70,12 @@ public final class ActorPictures
     private static final int CHUNK = 2;
     /** Column of the frames in {@code animations.tsv}. */
     private static final int FRAMES = 5;
+    /** Column of the horizontal offset of the chunk in {@code animations.tsv}. */
+    private static final int OFFSET_X = 3;
+    /** Column of the vertical offset of the chunk in {@code animations.tsv}. */
+    private static final int OFFSET_Y = 4;
+    /** Column of the offsets of the entries in {@code animations.tsv}. */
+    private static final int OFFSETS = 6;
     /** Column of the width in {@code objects.tsv}. */
     private static final int OBJECT_WIDTH = 3;
     /** Column of the height in {@code objects.tsv}. */
@@ -101,6 +107,13 @@ public final class ActorPictures
             output.write(sheet.folder() + SLASH + sheet.name() + JSON, sheet.json());
             folders.computeIfAbsent(sheet.folder(), f -> new ArrayList<>()).add(sheet.name() + PNG);
             folders.get(sheet.folder()).add(sheet.name() + JSON);
+            final byte[] offsets = sheet.offsets();
+            if (offsets != null)
+            {
+                final String file = sheet.name() + "-offsets" + JSON;
+                output.write(sheet.folder() + SLASH + file, offsets);
+                folders.get(sheet.folder()).add(file);
+            }
         }
         for (final Map.Entry<String, List<String>> folder : folders.entrySet())
         {
@@ -195,7 +208,10 @@ public final class ActorPictures
         final ActorAnimations animations = new ActorAnimations();
         for (final String[] chunk : chunks)
         {
-            animations.add(chunk[CHUNK], chunk[FRAMES], cells);
+            animations.add(chunk[CHUNK], new int[]
+            {
+                Integer.parseInt(chunk[OFFSET_X]), Integer.parseInt(chunk[OFFSET_Y])
+            }, chunk[FRAMES], chunk.length > OFFSETS ? chunk[OFFSETS] : "", cells);
         }
         final List<String> stages = ActorTables.stagesOf(enemy[0]);
         final int[] palette = tables.palette(stages.get(0));
