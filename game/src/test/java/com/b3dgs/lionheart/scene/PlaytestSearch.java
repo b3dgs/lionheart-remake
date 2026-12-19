@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.TreeMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -432,7 +433,9 @@ public final class PlaytestSearch
         }
         final int reached;
         int steps = step;
-        try (StagePlay play = replay(segs))
+        final Track track = new Track();
+        track.route = new Route();
+        try (StagePlay play = run(segs, false, track))
         {
             reached = (int) Scale.toPixels(play.getPlace(0).getX());
             if (done(play))
@@ -444,7 +447,7 @@ public final class PlaytestSearch
                + "\",\n  \"steps\": " + steps + ",\n  \"input\": [\n" + events + "\n  ],\n  \"expect\": [\n"
                + "    {\n      \"probe\": \"x\",\n      \"atLeast\": " + reached + ",\n      \"by\": " + steps
                + "\n    },\n    {\n      \"probe\": \"restarts\",\n      \"equals\": 0,\n      \"always\": true\n"
-               + "    }\n  ],\n  \"frames\": [\n    0,\n    " + steps + "\n  ]\n}\n";
+               + "    }" + track.route.write(steps) + "\n  ],\n  \"frames\": [\n    0,\n    " + steps + "\n  ]\n}\n";
     }
 
     /**
@@ -495,6 +498,107 @@ public final class PlaytestSearch
     }
 
     /**
+     * The event probes a route meets (docs/levels.md, "What a playtest expects"): the effects asked ({@code sfxN}), the
+     * poses taken ({@code becameX}), carried by an actor ({@code carried}), a pickup taken ({@code pickups}), each by
+     * the first step it is met.
+     */
+    static final class Route
+    {
+        /** The first step of each probe met, by name. */
+        private final Map<String, Integer> seen = new TreeMap<>();
+        /** The pose of the hero at the last step. */
+        private String pose = "";
+
+        /**
+         * Create the route.
+         */
+        Route()
+        {
+            super();
+        }
+
+        /**
+         * Get the name of the event probe of a pose, as the playtest hook of the editor names it.
+         * 
+         * @param pose The pose, as {@code stroke-forward}.
+         * @return The probe, as {@code becameStrokeForward}.
+         */
+        static String poseProbe(String pose)
+        {
+            final StringBuilder name = new StringBuilder("became");
+            for (final String word : pose.split("-"))
+            {
+                if (!word.isEmpty())
+                {
+                    name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+                }
+            }
+            return name.toString();
+        }
+
+        /**
+         * See the probes met in a step.
+         * 
+         * @param play The play, after the step.
+         * @param step The step, from 0.
+         */
+        void observe(StagePlay play, int step)
+        {
+            final String now = play.getHeroes().getPose(play.getHeroes().get(play.getHero(0)));
+            if (!now.equals(pose))
+            {
+                seen.putIfAbsent(poseProbe(now), Integer.valueOf(step));
+                pose = now;
+            }
+            for (int effect = 0; effect < StagePlay.EFFECTS; effect++)
+            {
+                if (play.isHeard(effect))
+                {
+                    seen.putIfAbsent("sfx" + effect, Integer.valueOf(step));
+                }
+            }
+            if (play.isCarried(0))
+            {
+                seen.putIfAbsent("carried", Integer.valueOf(step));
+            }
+            if (play.getPickups() > 0)
+            {
+                seen.putIfAbsent("pickups", Integer.valueOf(step));
+            }
+        }
+
+        /**
+         * Get the probes met.
+         * 
+         * @return The first step of each probe met, by name.
+         */
+        Map<String, Integer> getSeen()
+        {
+            return seen;
+        }
+
+        /**
+         * Write the expectations of the probes met, each by the last step.
+         * 
+         * @param steps The last step.
+         * @return The JSON members of the array, each after a comma.
+         */
+        String write(int steps)
+        {
+            final StringBuilder json = new StringBuilder();
+            for (final String probe : seen.keySet())
+            {
+                json.append(",\n    {\n      \"probe\": \"")
+                    .append(probe)
+                    .append("\",\n      \"equals\": true,\n      \"by\": ")
+                    .append(steps)
+                    .append("\n    }");
+            }
+            return json.toString();
+        }
+    }
+
+    /**
      * Tell if the playtest is done: the stage ended, or the switch to its boss part for a stage that hosts one.
      * 
      * @param play The play.
@@ -526,6 +630,8 @@ public final class PlaytestSearch
         private double bestX;
         /** The segment of the farthest x. */
         private int bestSeg;
+        /** The probes met, {@code null} to skip them. */
+        private Route route;
 
         /**
          * Create the track.
@@ -534,17 +640,6 @@ public final class PlaytestSearch
         {
             super();
         }
-    }
-
-    /**
-     * Replay segments until the end of the stage, a restart or the end of the segments.
-     * 
-     * @param segs The segments.
-     * @return The play, to close.
-     */
-    private StagePlay replay(int[] segs)
-    {
-        return run(segs, false, new Track());
     }
 
     /**
@@ -575,6 +670,10 @@ public final class PlaytestSearch
                 before = down;
                 play.step(inputs);
                 follow(play, track);
+                if (track.route != null)
+                {
+                    track.route.observe(play, s * seg + i);
+                }
                 if (track.failSeg < 0 && failed(play))
                 {
                     track.failSeg = s;

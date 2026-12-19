@@ -97,6 +97,7 @@ final class World2PlaytestTest
                                             PlayTouch.split(SIZE, 1),
                                             Strings.load(RESOURCES, Strings.REFERENCE)))
         {
+            final PlaytestSearch.Route route = new PlaytestSearch.Route();
             final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
             final boolean[] down = new boolean[Actions.LIST.size()];
             int next = 0;
@@ -117,12 +118,14 @@ final class World2PlaytestTest
                     input.setDigital(action, down[i], down[i] && !before[i], !down[i] && before[i]);
                 }
                 play.step(inputs);
+                route.observe(play, step);
             }
             assertTrue(play.isEnded(), () -> "Reached x " + Scale.toPixels(play.getPlace(0).getX()));
             assertFalse(play.isGameOver());
             assertEquals(0, play.getRestarts(0));
             assertEquals(0, play.getProgress().getExitPlayer());
             assertTrue(play.getSimulation().getStepCount() <= steps);
+            World1PlaytestTest.assertExpectations(script, route.getSeen());
         }
     }
 
@@ -133,5 +136,14 @@ final class World2PlaytestTest
     void testStage21()
     {
         run("playtests/stage-2-1.json", "worlds/world-2/levels/2-1/stage.json");
+    }
+
+    /**
+     * Test that the script ends 2_2.
+     */
+    @Test
+    void testStage22()
+    {
+        run("playtests/stage-2-2.json", "worlds/world-2/levels/2-2/stage.json");
     }
 }
