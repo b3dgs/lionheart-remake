@@ -82,6 +82,7 @@ Modes after the story: training first, then speedrun, battle, versus, co-op, and
 | V5 | 6_1 and 6_e drawn at the rate of the screen. Option "original 25 pictures" | R22 |
 | V6 | Hit hero blinks and enemies flash, by steps and not by pictures of the screen | R21 |
 | V7 | Filters of the engine offered, off by default. Accidents of the Amiga display not reproduced. World 2 without gradation | R23 to R25 |
+| V8 | Under water each line of a sprite, the hero included, moves with the wobble of its own group of 8 lines, as the tiles. The original moves the hero as a whole by the group of his feet (camera-display.md "Edge cases") | Owner, 2026-12-19 |
 
 **What 240 lines ask for.** The original only made pictures for 208:
 
