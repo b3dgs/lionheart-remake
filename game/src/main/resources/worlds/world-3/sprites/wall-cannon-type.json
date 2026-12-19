@@ -1,0 +1,18 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 33,
+  "sheet": "worlds/world-3/sprites/wall-cannon.json",
+  "hits": 25,
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 16
+  },
+  "baseLine": 60,
+  "values": {
+    "shotEnemy": 5,
+    "shotSound": 36
+  }
+}
