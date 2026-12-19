@@ -419,6 +419,28 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
+     * Place the hero of a player at a point of the level, standing, his speed and velocity cleared, his camera started
+     * there: the start of a play from the cursor of the editor (engine ADR-0446). The checkpoints are unchanged, so a
+     * death restarts at the farthest checkpoint, or at the start of the stage.
+     * 
+     * @param player The index of the player.
+     * @param x The middle of the hero, meters from the left of the level.
+     * @param feet The feet of the hero, meters from the bottom of the level, y upwards.
+     * @throws IndexOutOfBoundsException If the player is not one of the play.
+     */
+    public void place(int player, double x, double feet)
+    {
+        final long id = ids[player];
+        final Transformable place = simulation.getTransformables().get(id);
+        final double y = feet + place.getHeight() / 2.0;
+        place.setPosition(x, y);
+        place.setPreviousPosition(x, y);
+        simulation.getMovables().get(id).setVelocity(0.0, 0.0);
+        heroes.get(id).setSpeed(0.0, 0.0);
+        startCamera(player);
+    }
+
+    /**
      * Restart a player at the farthest checkpoint, after his death: the stage is not loaded again, the actors alive are
      * created again, the killed ones stay dead (game-loop.md, "Start and restart"). The music goes on.
      * 
