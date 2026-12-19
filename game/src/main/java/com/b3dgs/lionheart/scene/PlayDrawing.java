@@ -70,6 +70,10 @@ final class PlayDrawing implements AutoCloseable
     private final ActorSprites actors;
     /** The panels. */
     private final PanelView panel;
+    /** Whether the hero of each player hangs, at the end of the last step. */
+    private final boolean[] hanging;
+    /** Whether the hero of each player caught or left a rope or a ledge in the last step. */
+    private final boolean[] caught;
 
     /**
      * Create the drawing.
@@ -95,6 +99,12 @@ final class PlayDrawing implements AutoCloseable
         heroes = new HeroSprites(resources, cache, group);
         actors = new ActorSprites(resources, cache, group, play.getActors(), StageFile.ROLES);
         panel = new PanelView(cache, resources);
+        hanging = new boolean[play.getPlayerCount()];
+        caught = new boolean[play.getPlayerCount()];
+        for (int player = 0; player < hanging.length; player++)
+        {
+            hanging[player] = play.getHeroes().get(play.getHero(player)).isHanging();
+        }
         final StageLevel stage = play.getStage();
         final String theme = stage.getFile().theme().path();
         final PictureSetup setup = new PictureSetup(stage.getParts(),
@@ -178,13 +188,49 @@ final class PlayDrawing implements AutoCloseable
         {
             return;
         }
-        final Transformable place = play.getPlace(player);
         final double alpha = frame.getAlpha();
-        final double x = view.getScreenX(place, alpha) + Scale.toPixels(Heroes.PIVOT_X);
-        final double feet = view.getScreenY(place, alpha) + Scale.toPixels(place.getHeight() / 2.0 + hero.getSink());
+        final double x = getHeroX(view, player, alpha) + Scale.toPixels(Heroes.PIVOT_X);
+        final double feet = getHeroFeet(view, player, alpha) + Scale.toPixels(hero.getSink());
         final Fighter fighter = play.getFights().get(player);
         final int trail = fighter.isTrailShown() ? fighter.getTrailPicture() : HeroSprites.NO_TRAIL;
         heroes.render(commands, x, feet, hero.getPicture(), hero.isFacingRight(), fighter.getSword(), trail, layer);
+    }
+
+    /**
+     * Get the horizontal place of the middle of the hero of a player in a view: his whole column at the start and at
+     * the end of the last step, each against the camera of the same step ({@link PlayerView#getColumnX(int, int,
+     * double)}), so the hero the camera follows stays still in the view between two steps; the column of the end of
+     * the step alone in the step where he caught or left a rope or a ledge (hero.md, "Display between steps": the
+     * jump of about 52 pixels of {@code heroY} is not drawn in between).
+     * 
+     * @param view The view.
+     * @param player The player of the hero.
+     * @param alpha The part of a step elapsed since the last step.
+     * @return The place in pixels from the left of the view.
+     */
+    double getHeroX(PlayerView view, int player, double alpha)
+    {
+        final Transformable place = play.getPlace(player);
+        final int column = StagePlay.getHeroColumn(place.getX());
+        final int previous = caught[player] ? column : StagePlay.getHeroColumn(place.getPreviousX());
+        return view.getColumnX(previous, column, alpha);
+    }
+
+    /**
+     * Get the vertical place of the bottom of the box of the hero of a player in a view, as
+     * {@link #getHeroX(PlayerView, int, double)}.
+     * 
+     * @param view The view.
+     * @param player The player of the hero.
+     * @param alpha The part of a step elapsed since the last step.
+     * @return The place in pixels from the top of the view.
+     */
+    double getHeroFeet(PlayerView view, int player, double alpha)
+    {
+        final Transformable place = play.getPlace(player);
+        final int line = StagePlay.getHeroLine(place.getY(), place.getHeight());
+        final int previous = caught[player] ? line : StagePlay.getHeroLine(place.getPreviousY(), place.getHeight());
+        return view.getLineY(previous, line, alpha);
     }
 
     /**
@@ -199,13 +245,20 @@ final class PlayDrawing implements AutoCloseable
     }
 
     /**
-     * Move the effects of the pictures by one step, after a step of the play.
+     * Move the effects of the pictures by one step, after a step of the play, and keep whether each hero caught or left
+     * a rope or a ledge in it.
      */
     void step()
     {
         for (final StagePicture picture : pictures)
         {
             picture.step();
+        }
+        for (int player = 0; player < hanging.length; player++)
+        {
+            final boolean now = play.getHeroes().get(play.getHero(player)).isHanging();
+            caught[player] = now != hanging[player];
+            hanging[player] = now;
         }
     }
 

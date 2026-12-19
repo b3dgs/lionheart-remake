@@ -267,7 +267,42 @@ public final class StagePlay implements AutoCloseable
      */
     private static int getHeroX(Transformable place)
     {
-        return (int) Math.round((Scale.toPixels(place.getX()) - StageLevel.HERO_MIDDLE) * (1 << FRACTION));
+        return getHeroX(place.getX());
+    }
+
+    /**
+     * Get {@code heroX} of the original from the horizontal place of the middle of the hero.
+     * 
+     * @param x The horizontal place of the middle of the hero, m.
+     * @return The x, pixels in 16.16.
+     */
+    private static int getHeroX(double x)
+    {
+        return (int) Math.round((Scale.toPixels(x) - StageLevel.HERO_MIDDLE) * (1 << FRACTION));
+    }
+
+    /**
+     * Get the whole column of the middle of the hero the camera follows: {@code heroX} without its fraction, as the
+     * original draws him (hero.md, "Position": "The fractions are ignored").
+     * 
+     * @param x The horizontal place of the middle of the hero, m.
+     * @return The column, pixels from the left of the level.
+     */
+    static int getHeroColumn(double x)
+    {
+        return (getHeroX(x) >> FRACTION) + StageLevel.HERO_MIDDLE;
+    }
+
+    /**
+     * Get the whole line of the bottom of the box of the hero the camera follows.
+     * 
+     * @param y The vertical place of the middle of the box, m, y upwards.
+     * @param height The height of the box, m.
+     * @return The line, pixels from the bottom of the level, y upwards.
+     */
+    static int getHeroLine(double y, double height)
+    {
+        return (int) Math.round(Scale.toPixels(y - height / 2.0));
     }
 
     /**
@@ -278,7 +313,7 @@ public final class StagePlay implements AutoCloseable
      */
     private int getHeroY(Transformable place)
     {
-        return stage.getHeightPixels() - (int) Math.round(Scale.toPixels(place.getY() - place.getHeight() / 2.0));
+        return stage.getHeightPixels() - getHeroLine(place.getY(), place.getHeight());
     }
 
     /**

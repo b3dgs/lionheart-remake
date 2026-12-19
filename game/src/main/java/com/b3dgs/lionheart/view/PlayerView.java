@@ -116,6 +116,37 @@ public final class PlayerView
     }
 
     /**
+     * Get the horizontal place where a whole column of the level, moved between the last two steps, is drawn in this
+     * view: its distance from the camera at the start of the step and at its end is interpolated, so the column and
+     * the camera are always taken from the same step. An object the camera follows pixel by pixel keeps its place in
+     * the view at every part of a step, as in the original, which draws every object at whole pixels from the camera
+     * of its step (hero.md, "Position" and "Display between steps").
+     *
+     * @param previousColumn The column at the start of the last step, pixels from the left of the level.
+     * @param column The column at the end of the last step, pixels from the left of the level.
+     * @param alpha The part of a step elapsed since the last step, given by the loop.
+     * @return The place in pixels from the left of the view.
+     */
+    public double getColumnX(int previousColumn, int column, double alpha)
+    {
+        return Scale.interpolate(previousColumn + numbers.getOffsetX(0.0), column + numbers.getOffsetX(1.0), alpha);
+    }
+
+    /**
+     * Get the vertical place where a whole line of the level, moved between the last two steps, is drawn in this view,
+     * against the camera of the same step as {@link #getColumnX(int, int, double)}.
+     *
+     * @param previousLine The line at the start of the last step, pixels from the bottom of the level, y upwards.
+     * @param line The line at the end of the last step, pixels from the bottom of the level, y upwards.
+     * @param alpha The part of a step elapsed since the last step, given by the loop.
+     * @return The place in pixels from the top of the view.
+     */
+    public double getLineY(int previousLine, int line, double alpha)
+    {
+        return Scale.interpolate(numbers.getOffsetY(0.0) - previousLine, numbers.getOffsetY(1.0) - line, alpha);
+    }
+
+    /**
      * Get the column of the level at the left of this view, between the last two steps of the camera, rounded as the
      * sprites are ({@link #getScreenX(Transformable, double)} rounded): a sprite at a whole column {@code x} of the
      * level is drawn at {@code x - getPixelLeft(alpha)}, the column of the tiles there, at every part of a step.
