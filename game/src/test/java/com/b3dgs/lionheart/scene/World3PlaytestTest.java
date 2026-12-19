@@ -60,7 +60,7 @@ final class World3PlaytestTest
     @ParameterizedTest
     @ValueSource(strings =
     {
-        "3-1"
+        "3-1", "3-2", "3-3"
     })
     void testScriptEndsTheStage(String stage)
     {

@@ -385,18 +385,19 @@ final class HuntingClimberTest
     }
 
     /**
-     * Test that the body stops the hero while it lives ("Type 28: big spider", State: BLOCKING; collisions.md,
-     * "Contacts with the objects", second pass): a solid box, none once dead.
+     * Test that the body blocks the hero while it lives ("Type 28: big spider", State: BLOCKING; collisions.md,
+     * "Contacts with the objects", second pass): the fight puts him at its sides, its box is a trigger with no top to
+     * stand on; not once dead.
      */
     @Test
-    void testSolid()
+    void testBlocking()
     {
         final ActorFixture play = play(100, 5, 10, 200);
         final long id = spider(play);
         final HuntingClimber spider = play.behaviour(id, HuntingClimber.class);
-        assertTrue(spider.isSolid());
         play.step(2);
-        assertEquals(CollisionRole.SOLID, play.getSimulation().getCollidables().get(id).getRole());
+        assertTrue(play.getActors().get(id).has(Actor.BLOCKING));
+        assertEquals(CollisionRole.NONE, play.getSimulation().getCollidables().get(id).getRole());
         int steps = 0;
         while (spider.getMode() != HuntingClimber.POISON && steps < 100)
         {
@@ -406,7 +407,7 @@ final class HuntingClimberTest
         assertTrue(play.getActors().get(spider.getHeadId()).strike(5, Actor.RIGHT));
         play.step(2);
         assertEquals(HuntingClimber.DYING, spider.getMode());
-        assertNotEquals(CollisionRole.SOLID, play.getSimulation().getCollidables().get(id).getRole());
+        assertFalse(play.getActors().get(id).has(Actor.BLOCKING));
     }
 
     /**

@@ -137,4 +137,13 @@ final class World2PlaytestTest
     {
         run("playtests/stage-2-1.json", "worlds/world-2/levels/2-1/stage.json");
     }
+
+    /**
+     * Test that the script ends 2_2, the owner's straight route that kills the two big spiders (batch G15c).
+     */
+    @Test
+    void testStage22()
+    {
+        run("playtests/stage-2-2.json", "worlds/world-2/levels/2-2/stage.json");
+    }
 }

@@ -31,14 +31,17 @@ import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.level.LevelLayer;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.physics.Box;
-import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.actor.HeroBody;
 import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.Heroes;
 
 /**
  * The rules of a stage in each step, at {@code Slots.STAGE}: the checkpoints and the exits of its level file, met by
- * the box of each hero (docs/reference/specs/game-loop.md, "Start position and checkpoints", "End of a stage").
+ * the body of each hero (docs/reference/specs/game-loop.md, "Start position and checkpoints", "End of a stage").
+ * The body is the one of the contacts with the objects (collisions.md, "Contacts with the objects"): 56 pixels from the
+ * feet standing, 32 kneeling, from 4 pixels left of the middle to 3 right; its sides count, its top and bottom do not
+ * (objects-common.md, "Type 12: revive point").
  * 
  * <ul>
  * <li>The restart is at the farthest checkpoint reached, by its order in the level file, not at the last touched
@@ -55,6 +58,8 @@ public final class StageProgress implements GameSystem
     public static final String START = "start";
     /** Name of the entry where the heroes start with the amulet, in the level that has it (4_1, after 8_1). */
     public static final String AMULET = "amulet";
+    /** Margin of the sides of the body, so that a place touched by a side is met by the strict overlap, m. */
+    private static final double SIDE = 1.0E-9;
 
     /** The play. */
     private final Simulation simulation;
@@ -66,6 +71,8 @@ public final class StageProgress implements GameSystem
     private final List<LevelExit> exits = new ArrayList<>();
     /** The orders of the checkpoints of the level. */
     private final Set<Integer> orders = new HashSet<>();
+    /** The body of the heroes. */
+    private final HeroBody body;
     /** The box of a hero, by its middle. */
     private final Box box = new Box();
     /** {@code true} when the heroes start at the entry {@value #AMULET}: the exits are plain checkpoints. */
@@ -80,12 +87,13 @@ public final class StageProgress implements GameSystem
      * 
      * @param simulation The play.
      * @param heroes The heroes.
+     * @param body The body of the heroes, the one of the contacts.
      * @param level The level played, with its entry {@value #START}.
      * @throws IllegalArgumentException If the level has no entry {@value #START}.
      */
-    public StageProgress(Simulation simulation, Heroes heroes, Level level)
+    public StageProgress(Simulation simulation, Heroes heroes, HeroBody body, Level level)
     {
-        this(simulation, heroes, level, false);
+        this(simulation, heroes, body, level, false);
     }
 
     /**
@@ -95,16 +103,18 @@ public final class StageProgress implements GameSystem
      * 
      * @param simulation The play.
      * @param heroes The heroes.
+     * @param body The body of the heroes, the one of the contacts.
      * @param level The level played, with its entry {@value #START}.
      * @param amulet {@code true} if the heroes own the amulet.
      * @throws IllegalArgumentException If the level has no entry {@value #START}.
      */
-    public StageProgress(Simulation simulation, Heroes heroes, Level level, boolean amulet)
+    public StageProgress(Simulation simulation, Heroes heroes, HeroBody body, Level level, boolean amulet)
     {
         super();
 
         this.simulation = simulation;
         this.heroes = heroes;
+        this.body = body;
         atAmulet = amulet && hasEntry(level, AMULET);
         progress = new LevelProgress(level, atAmulet ? AMULET : START);
         for (final LevelLayer layer : level.layers())
@@ -230,6 +240,23 @@ public final class StageProgress implements GameSystem
     }
 
     /**
+     * Set the box by which a hero meets the checkpoints and the exits: his body, its sides widened so that a place
+     * touched by a side is met by the strict overlap of the engine.
+     * 
+     * @param box The box to set.
+     * @param body The body of the heroes.
+     * @param hero The object of the hero.
+     */
+    public static void setBox(Box box, HeroBody body, long hero)
+    {
+        final double left = body.getLeft(hero) - SIDE;
+        final double right = body.getRight(hero) + SIDE;
+        final double bottom = body.getBottom(hero);
+        final double top = body.getTop(hero);
+        box.set((left + right) / 2.0, (bottom + top) / 2.0, right - left, top - bottom);
+    }
+
+    /**
      * Tell if a hero meets the places of the level: alive, not dying, not eaten or drowning.
      * 
      * @param hero The hero.
@@ -252,8 +279,7 @@ public final class StageProgress implements GameSystem
             final long id = simulation.getHero(player);
             if (id != World.NO_OBJECT && simulation.getWorld().isAlive(id) && isActive(heroes.get(id)))
             {
-                final Transformable place = simulation.getTransformables().get(id);
-                box.set(place.getX(), place.getY(), place.getWidth(), place.getHeight());
+                setBox(box, body, id);
                 progress.update(box);
                 if (progress.getReached() != null)
                 {

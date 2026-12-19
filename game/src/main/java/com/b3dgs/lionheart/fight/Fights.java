@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.ecs.TraitStorage;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.HeroBody;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedBoss;
 import com.b3dgs.lionheart.actor.chain.SwingingPlatform;
 import com.b3dgs.lionheart.actor.duel.Duelist;
@@ -55,6 +56,8 @@ public final class Fights
     private final Fighter[] fighters;
     /** The rules. */
     private final FightRules rules;
+    /** The body of the heroes, the one of the specs. */
+    private final HeroBodies body;
 
     /**
      * Create the fight of a play.
@@ -76,7 +79,7 @@ public final class Fights
         {
             fighters[player] = new Fighter(simulation.getStock(player));
         }
-        final HeroBodies body = new HeroBodies(this.heroes, simulation.getTransformables());
+        body = new HeroBodies(this.heroes, simulation.getTransformables());
         rules = new FightRules(simulation, strokes, fighters, actors, body);
         if (actors != null)
         {
@@ -116,6 +119,17 @@ public final class Fights
     public Fighter get(int player)
     {
         return fighters[player];
+    }
+
+    /**
+     * Get the body of the heroes, the one of the specs (collisions.md, "Contacts with the objects"): standing, kneeling
+     * or hanging.
+     *
+     * @return The body of the heroes.
+     */
+    public HeroBody getHeroBody()
+    {
+        return body;
     }
 
     /**

@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "worlds/world-7/levels/7-1/stage.json",
-  "steps": 3088,
+  "steps": 3089,
   "input": [
     {
       "step": 0,
@@ -1763,8 +1763,8 @@
   "expect": [
     {
       "probe": "x",
-      "atLeast": 428,
-      "by": 3088
+      "atLeast": 414,
+      "by": 3089
     },
     {
       "probe": "restarts",
@@ -1774,116 +1774,116 @@
     {
       "probe": "sfx1",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "sfx3",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "sfx4",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "sfx6",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "sfx7",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "sfx12",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "sfx13",
       "equals": false,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "sfx34",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "sfx61",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "sfx62",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "sfx63",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "becameDie",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "becameJump",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "becameKneel",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "becameReady",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "becameRun",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "becameStand",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "becameStrokeDownward",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "becameStrokeJump",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "becameTotter",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "carried",
       "equals": true,
-      "by": 3088
+      "by": 3089
     },
     {
       "probe": "pickups",
       "atLeast": 1,
-      "by": 3088
+      "by": 3089
     }
   ],
   "frames": [
     0,
-    3088
+    3089
   ]
 }

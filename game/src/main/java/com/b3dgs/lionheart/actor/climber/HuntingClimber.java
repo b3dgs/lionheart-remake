@@ -252,13 +252,6 @@ public final class HuntingClimber implements ActorBehaviour
     }
 
     @Override
-    public boolean isSolid()
-    {
-        // Its body is BLOCKING: it stops the hero at its sides ("Type 28: big spider", State).
-        return true;
-    }
-
-    @Override
     public void step(Actors actors, long id, Actor actor)
     {
         if (!headMade)

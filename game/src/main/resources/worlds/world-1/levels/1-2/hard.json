@@ -339,8 +339,18 @@
     },
     {
       "op": "replace",
+      "path": "/layers/1/checkpoints/0/restart/1",
+      "value": 54.875
+    },
+    {
+      "op": "replace",
       "path": "/layers/1/checkpoints/1/name",
       "value": "checkpoint-127"
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/1/area/0",
+      "value": 59.0
     },
     {
       "op": "replace",
@@ -359,8 +369,23 @@
     },
     {
       "op": "replace",
+      "path": "/layers/1/checkpoints/1/restart/0",
+      "value": 58.625
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/1/restart/1",
+      "value": 25.875
+    },
+    {
+      "op": "replace",
       "path": "/layers/1/checkpoints/2/name",
       "value": "checkpoint-136"
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/2/area/0",
+      "value": 98.0
     },
     {
       "op": "replace",
@@ -379,8 +404,23 @@
     },
     {
       "op": "replace",
+      "path": "/layers/1/checkpoints/2/restart/0",
+      "value": 97.625
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/2/restart/1",
+      "value": 31.875
+    },
+    {
+      "op": "replace",
       "path": "/layers/1/checkpoints/3/name",
       "value": "checkpoint-180"
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/3/area/0",
+      "value": 171.0
     },
     {
       "op": "replace",
@@ -399,8 +439,23 @@
     },
     {
       "op": "replace",
+      "path": "/layers/1/checkpoints/3/restart/0",
+      "value": 170.625
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/3/restart/1",
+      "value": 12.875
+    },
+    {
+      "op": "replace",
       "path": "/layers/1/checkpoints/4/name",
       "value": "checkpoint-152"
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/4/area/0",
+      "value": 199.0
     },
     {
       "op": "replace",
@@ -419,8 +474,18 @@
     },
     {
       "op": "replace",
+      "path": "/layers/1/checkpoints/4/restart/0",
+      "value": 198.625
+    },
+    {
+      "op": "replace",
       "path": "/layers/1/checkpoints/5/name",
       "value": "checkpoint-156"
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/5/area/0",
+      "value": 239.0
     },
     {
       "op": "replace",
@@ -439,8 +504,23 @@
     },
     {
       "op": "replace",
+      "path": "/layers/1/checkpoints/5/restart/0",
+      "value": 238.625
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/5/restart/1",
+      "value": 14.875
+    },
+    {
+      "op": "replace",
       "path": "/layers/1/checkpoints/6/name",
       "value": "checkpoint-161"
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/6/area/0",
+      "value": 258.0
     },
     {
       "op": "replace",
@@ -459,8 +539,23 @@
     },
     {
       "op": "replace",
+      "path": "/layers/1/checkpoints/6/restart/0",
+      "value": 257.625
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/6/restart/1",
+      "value": 26.875
+    },
+    {
+      "op": "replace",
       "path": "/layers/1/checkpoints/7/name",
       "value": "checkpoint-166"
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/7/area/0",
+      "value": 290.0
     },
     {
       "op": "replace",
@@ -479,8 +574,23 @@
     },
     {
       "op": "replace",
+      "path": "/layers/1/checkpoints/7/restart/0",
+      "value": 289.625
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/7/restart/1",
+      "value": 18.875
+    },
+    {
+      "op": "replace",
       "path": "/layers/1/checkpoints/8/name",
       "value": "checkpoint-205"
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/8/area/0",
+      "value": 320.0
     },
     {
       "op": "replace",
@@ -499,8 +609,18 @@
     },
     {
       "op": "replace",
+      "path": "/layers/1/checkpoints/8/restart/0",
+      "value": 319.625
+    },
+    {
+      "op": "replace",
       "path": "/layers/1/checkpoints/9/name",
       "value": "checkpoint-171"
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/9/area/0",
+      "value": 328.0
     },
     {
       "op": "replace",
@@ -519,8 +639,23 @@
     },
     {
       "op": "replace",
+      "path": "/layers/1/checkpoints/9/restart/0",
+      "value": 327.625
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/9/restart/1",
+      "value": 32.875
+    },
+    {
+      "op": "replace",
       "path": "/layers/1/checkpoints/10/name",
       "value": "checkpoint-40"
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/10/area/0",
+      "value": 338.0
     },
     {
       "op": "replace",
@@ -539,8 +674,23 @@
     },
     {
       "op": "replace",
+      "path": "/layers/1/checkpoints/10/restart/0",
+      "value": 337.625
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/10/restart/1",
+      "value": 73.875
+    },
+    {
+      "op": "replace",
       "path": "/layers/1/checkpoints/11/name",
       "value": "checkpoint-44"
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/11/area/0",
+      "value": 364.0
     },
     {
       "op": "replace",
@@ -559,8 +709,13 @@
     },
     {
       "op": "replace",
-      "path": "/layers/1/checkpoints/12/name",
-      "value": "checkpoint-100"
+      "path": "/layers/1/checkpoints/11/restart/0",
+      "value": 363.625
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/11/restart/1",
+      "value": 73.875
     },
     {
       "op": "replace",
@@ -586,11 +741,6 @@
       "op": "replace",
       "path": "/layers/1/checkpoints/12/restart/0",
       "value": 364.625
-    },
-    {
-      "op": "replace",
-      "path": "/layers/1/checkpoints/12/restart/1",
-      "value": 47.875
     },
     {
       "op": "replace",
@@ -704,6 +854,11 @@
     },
     {
       "op": "replace",
+      "path": "/layers/1/checkpoints/16/area/0",
+      "value": 403.0
+    },
+    {
+      "op": "replace",
       "path": "/layers/1/checkpoints/16/area/1",
       "value": 46.0
     },
@@ -716,6 +871,26 @@
       "op": "replace",
       "path": "/layers/1/checkpoints/16/area/3",
       "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/16/restart/0",
+      "value": 402.625
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/16/restart/1",
+      "value": 47.875
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/17/name",
+      "value": "checkpoint-15"
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/17/area/0",
+      "value": 416.0
     },
     {
       "op": "replace",
@@ -734,8 +909,23 @@
     },
     {
       "op": "replace",
+      "path": "/layers/1/checkpoints/17/restart/0",
+      "value": 415.625
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/17/restart/1",
+      "value": 88.875
+    },
+    {
+      "op": "replace",
       "path": "/layers/1/checkpoints/18/name",
       "value": "checkpoint-114"
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/18/area/0",
+      "value": 418.0
     },
     {
       "op": "replace",
@@ -754,8 +944,23 @@
     },
     {
       "op": "replace",
+      "path": "/layers/1/checkpoints/18/restart/0",
+      "value": 417.625
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/18/restart/1",
+      "value": 47.875
+    },
+    {
+      "op": "replace",
       "path": "/layers/1/checkpoints/19/name",
       "value": "checkpoint-241"
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/19/area/0",
+      "value": 424.0
     },
     {
       "op": "replace",
@@ -771,6 +976,16 @@
       "op": "replace",
       "path": "/layers/1/checkpoints/19/area/3",
       "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/19/restart/0",
+      "value": 423.625
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/19/restart/1",
+      "value": 6.875
     },
     {
       "op": "replace",

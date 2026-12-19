@@ -232,7 +232,8 @@ final class HeroLookPlayTest
 
     /**
      * The post behind the duelist stops the hero at its side and does not hurt him ("Type 42: post", BLOCKING;
-     * collisions.md, "Contacts with the objects", second pass): a solid box.
+     * collisions.md, "Contacts with the objects", second pass): his middle 4 pixels left of it, the right of his body
+     * 1 pixel from it ({@code heroX = x1 - 20}). Its box is a trigger, not a solid.
      */
     @Test
     void testPostStopsTheHero()
@@ -244,12 +245,36 @@ final class HeroLookPlayTest
                                                    Scale.toMeters(POST_X),
                                                    Scale.toMeters(FightStage.FLOOR)));
         stage.step(1);
-        assertEquals(CollisionRole.SOLID, stage.simulation().getCollidables().get(post).getRole());
+        assertEquals(CollisionRole.NONE, stage.simulation().getCollidables().get(post).getRole());
         final int hearts = stage.fighter().stock.getHitPoints();
         stage.hold(Actions.RIGHT, true).step(WALK);
-        assertTrue(stage.x() < POST_X, () -> "stopped left of the post: " + stage.x());
-        assertTrue(stage.x() > POST_X - 16.0, () -> "against the post: " + stage.x());
+        final double left = Scale.toPixels(stage.actors().getLeft(post));
+        assertEquals(left - 4.0, stage.x(), 1.0E-6, "stopped left of the post");
         assertEquals(hearts, stage.fighter().stock.getHitPoints(), "it never hurts");
+        stage.close();
+    }
+
+    /**
+     * The post has no top to stand on (collisions.md, "Contacts with the objects", second pass: the top of a blocking
+     * object is not a contact, the hero inside it is put at the side of his middle): dropped on it right of its
+     * center, he ends right of it on the ground.
+     */
+    @Test
+    void testPostHasNoTop()
+    {
+        final FightStage stage = new FightStage(HERO_X, FightStage.FLOOR);
+        stage.step(2);
+        final long post = stage.addActor("worlds/world-3/sprites/barrier-type.json",
+                                         Placed.at(DuelRegistry.BARRIER,
+                                                   Scale.toMeters(POST_X),
+                                                   Scale.toMeters(FightStage.FLOOR)));
+        stage.step(1);
+        final double right = Scale.toPixels(stage.actors().getRight(post));
+        final double center = Scale.toPixels(stage.actors().getCenterX(post));
+        final double top = Scale.toPixels(stage.actors().getTop(post));
+        stage.drop(center + 1.0, top + 2.0).step(WALK);
+        assertEquals(right + 5.0, stage.x(), 1.0E-6, "put right of the post");
+        assertTrue(stage.feet() < top - 1.0, () -> "on the ground beside the post, not on it: " + stage.feet());
         stage.close();
     }
 

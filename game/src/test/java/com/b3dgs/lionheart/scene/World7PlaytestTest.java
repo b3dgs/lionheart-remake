@@ -119,7 +119,8 @@ final class World7PlaytestTest
 
     /**
      * Test that the script of 7_2 beats boss 7: the flyer, the statue and the demon, the lava raised to its top, then
-     * the victory, the pose and the end of the stage, which ends the story.
+     * the victory, the pose and the end of the stage, which ends the story. The steps are played one by one: the fight
+     * of 7_2 is a boss part from its start, where {@link RouteSearch.Run#play(RouteSearch.Hold)} stops.
      */
     @Test
     void testStage72()
@@ -134,11 +135,17 @@ final class World7PlaytestTest
             final PhasedFight fight = PhasedFight.get(play.getActors());
             int lava = 0;
             int state = PhasedBoss.SLEEP;
+            int before = 0;
             for (final RouteSearch.Hold hold : RouteSearch.read(script))
             {
-                run.play(hold);
-                lava = Math.max(lava, fight.getLava());
-                state = Math.max(state, fight.getState());
+                for (int i = 0; i < hold.steps() && !play.isEnded(); i++)
+                {
+                    final int keys = RouteSearch.held(hold, i, before);
+                    run.step(keys);
+                    before = keys;
+                    lava = Math.max(lava, fight.getLava());
+                    state = Math.max(state, fight.getState());
+                }
             }
             assertTrue(play.isEnded(), () -> "state " + fight.getState());
             assertFalse(play.isGameOver());

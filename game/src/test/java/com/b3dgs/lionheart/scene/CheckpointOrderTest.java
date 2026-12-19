@@ -47,8 +47,8 @@ import com.b3dgs.lionengine.physics.Box;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
-import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.stage.StageProgress;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -287,8 +287,7 @@ final class CheckpointOrderTest
                     input.setDigital(action, down[i], down[i] && !before[i], !down[i] && before[i]);
                 }
                 play.step(inputs);
-                final Transformable place = play.getPlace(0);
-                box.set(place.getX(), place.getY(), place.getWidth(), place.getHeight());
+                StageProgress.setBox(box, play.getFights().getHeroBody(), play.getSimulation().getHero(0));
                 for (final LevelCheckpoint checkpoint : all)
                 {
                     if (touches(box, checkpoint.area()))

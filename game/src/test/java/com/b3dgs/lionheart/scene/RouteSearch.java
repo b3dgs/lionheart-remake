@@ -61,13 +61,20 @@ public final class RouteSearch
 {
     /** The keys of the holds, in the order of the ids of {@link Actions#LIST}: left, right, up, down, jump, attack. */
     static final String KEYS = "LRUDJA";
-    /** The keys of the options of the search. */
-    static final String[] OPTIONS =
-    {
-        "R", "RJ", "L", "LJ", "", "J", "U", "D", "A", "RA", "RU", "LU", "LA", "DA"
-    };
+    /**
+     * The keys of the options of the search, the system property {@code route.options} replacing them (keys of
+     * {@link #KEYS} separated by commas, {@code -} for no key).
+     */
+    static final String[] OPTIONS = System.getProperty("route.options", "R,RJ,L,LJ,-,J,U,D,A,RA,RU,LU,LA,DA")
+                                          .replace("-", "")
+                                          .split(",", -1);
     /** Score of each goal reached. */
     private static final double GOAL = 1e5;
+    /**
+     * The pixels the expected x stays below the x of the last step: a runner that reads its probes once the stage ended
+     * sees the next stage, so the expectation is met one tile earlier.
+     */
+    private static final int REACHED_MARGIN = 16;
     /** Score of a loss: a restart, a death or a bite. */
     private static final double LOSS = 1e8;
     /** Score of a run that will lose a life if the keys are released. */
@@ -510,7 +517,7 @@ public final class RouteSearch
         {
             int reached = 0;
             int lost = 0;
-            for (int i = 0; i < holds.size() && !run.isLost() && !run.getPlay().isEnded(); i++)
+            for (int i = 0; i < holds.size() && !run.isLost() && !over(run.getPlay()); i++)
             {
                 run.play(holds.get(i));
                 if (i == from - 1)
@@ -527,7 +534,7 @@ public final class RouteSearch
                 lost = 0;
             }
             lost = run.getHurts() - lost;
-            final boolean ended = run.getPlay().isEnded() && !run.isLost();
+            final boolean ended = over(run.getPlay()) && !run.isLost();
             final boolean all = ended || reached == goals.size() && !run.isLost() && lost <= hurts;
             final String key = reached + ":" + Math.round(run.getX() * HALF) + "," + Math.round(run.getFeet() * HALF)
                                + "," + run.getPose() + "," + run.getHero().isInAir();
@@ -562,7 +569,7 @@ public final class RouteSearch
         {
             score -= LOSS;
         }
-        else if (run.isDoomed(look))
+        else if (doomed(run, lost))
         {
             score -= DOOMED;
         }
@@ -614,7 +621,7 @@ public final class RouteSearch
             }
             seen = run.getSeen();
             steps = run.getStep();
-            reached = (int) Scale.toPixels(run.getX());
+            reached = (int) Scale.toPixels(run.getX()) - REACHED_MARGIN;
         }
         final StringBuilder expect = new StringBuilder();
         expect.append(String.format(Locale.ROOT, "    {%n      \"probe\": \"x\",%n      \"atLeast\": %d,%n", reached))
@@ -740,7 +747,7 @@ public final class RouteSearch
          */
         void play(Hold hold)
         {
-            for (int i = 0; i < hold.steps() && !play.isEnded(); i++)
+            for (int i = 0; i < hold.steps() && !over(play); i++)
             {
                 step(held(hold, i, before));
             }
@@ -810,7 +817,7 @@ public final class RouteSearch
          */
         boolean isDoomed(int steps)
         {
-            for (int i = 0; i < steps && !isLost() && !play.isEnded(); i++)
+            for (int i = 0; i < steps && !isLost() && !over(play); i++)
             {
                 step(0);
             }
@@ -913,5 +920,30 @@ public final class RouteSearch
         {
             play.close();
         }
+    }
+
+    /**
+     * Tell if a play is over: ended, or switched to its boss part.
+     *
+     * @param play The play.
+     * @return {@code true} if over.
+     */
+    static boolean over(StagePlay play)
+    {
+        return play.isEnded() || play.getBossSwitch().isSwitched();
+    }
+
+    /**
+     * Tell if a run is doomed: lost, or hurt beyond the hit points allowed, in the look ahead with the keys released.
+     *
+     * @param run The run.
+     * @param lost The hit points lost so far.
+     * @return {@code true} if doomed.
+     */
+    private boolean doomed(Run run, int lost)
+    {
+        final int before = run.getHurts();
+        final boolean doomed = run.isDoomed(look);
+        return doomed || lost + run.getHurts() - before > hurts;
     }
 }
