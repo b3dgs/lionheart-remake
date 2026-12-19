@@ -120,7 +120,8 @@ public final class PassivePart implements ActorBehaviour
         else if ((marks & DRIVEN) != 0)
         {
             actor.setMotion(speedX, speedY);
-            actor.setOffset(0.0, offsetY);
+            final ActorAnimation animation = actor.getAnimation();
+            actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY() + offsetY);
         }
         if (actor.getFlashSteps() != 0)
         {

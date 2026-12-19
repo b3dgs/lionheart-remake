@@ -70,3 +70,8 @@ G19a and G19b, written here by the lead when they are merged.
 Files you may edit: `game/src/main/resources/playtests/` (new playtests, `provenance.json`), the World playtest tests of worlds 4 to
 6 and 8, `PlaytestSearch`, `RouteSearch` and their tests, the order files of L13, docs/levels.md ("Finding a playtest").
 A game bug found on the way: stop that stage and report it to the lead with the type, the file that owns it and the change wanted.
+
+| Stage | Start and goal | What the run expects (G18 report) |
+|---|---|---|
+| 4_1 | Entry `start` (9.625, 6.875), to the boss part and the boss beaten | Effects 2, 6, 7, 12, 43 (fountain), 39 (fire arc), 40 (burning stone), 46 (boss hit), 22 (boss jump); carried by the burning stones, fountains and floating stones; boss rise of 153 steps; victory pose steps 199 to 400; next 5_1 |
+| 8_1 | (10.625, 49.875), to the amulet at (287.5, 45) | Effects 2, 6, 7, 12, 30 (balls), 28 (launchers), 34 (swings); carried by the swinging platforms; the amulet song, no effect; pose of 350 steps; back to 4_1 |
