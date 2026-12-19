@@ -52,6 +52,12 @@ final class StagePlaytestTest
 {
     /** The playtest of 1_1. */
     static final ResourceKey SCRIPT = new ResourceKey("playtests/stage-1-1.json");
+    /** The playtest of 1_1 that takes the crystals and the potions. */
+    static final ResourceKey PICKUPS = new ResourceKey("playtests/stage-1-1-pickups.json");
+    /** Key of the number of pickups taken at the end, in the map of the probes met. */
+    private static final String TAKEN = "taken";
+    /** Least pickups taken by the second playtest of 1_1. */
+    private static final int PICKUPS_TAKEN = 6;
     /** The resources of the game. */
     private static final Resources RESOURCES = Game.createResources();
     /** Most bytes of a script. */
@@ -78,14 +84,37 @@ final class StagePlaytestTest
     }
 
     /**
-     * Test that the script ends 1_1.
+     * Test that the script ends 1_1 and meets its expectations.
      */
     @Test
     void testScriptEndsTheStage()
     {
         final Map<String, Integer> seen = new HashMap<>();
-        final JsonObject script = play(seen);
+        assertExpectations(play(SCRIPT, seen), seen);
+    }
 
+    /**
+     * Test that the second script of 1_1 takes the crystals and the potions, is heard taking them and ends the stage.
+     */
+    @Test
+    void testPickupsScriptEndsTheStage()
+    {
+        final Map<String, Integer> seen = new HashMap<>();
+        assertExpectations(play(PICKUPS, seen), seen);
+
+        assertTrue(seen.containsKey("sfx0"), "The crystal is heard");
+        assertTrue(seen.containsKey("pickups"));
+        assertTrue(seen.get(TAKEN).intValue() >= PICKUPS_TAKEN, () -> "Taken " + seen.get(TAKEN));
+    }
+
+    /**
+     * Check the boolean expectations of a script against the probes met.
+     * 
+     * @param script The script.
+     * @param seen The first step of each event probe met.
+     */
+    private static void assertExpectations(JsonObject script, Map<String, Integer> seen)
+    {
         final JsonArray expect = script.get("expect").asArray();
         for (int i = 0; i < expect.size(); i++)
         {
@@ -107,7 +136,7 @@ final class StagePlaytestTest
     void testEffectNotMetIsMissing()
     {
         final Map<String, Integer> seen = new HashMap<>();
-        play(seen);
+        play(SCRIPT, seen);
 
         assertTrue(seen.containsKey("sfx6"), "The stroke is met");
         assertFalse(seen.containsKey("sfx0"), "No pickup is taken on the route");
@@ -134,14 +163,16 @@ final class StagePlaytestTest
     }
 
     /**
-     * Play the script of 1_1 to its end, and keep the first step of each effect, pose, contact and pickup met.
+     * Play a script of 1_1 to its end, and keep the first step of each effect, pose, contact and pickup met, and the
+     * number of pickups taken.
      * 
-     * @param seen The first step of each event probe met, filled.
+     * @param key The script.
+     * @param seen The first step of each event probe met, filled, and the pickups taken under {@link #TAKEN}.
      * @return The script.
      */
-    private JsonObject play(Map<String, Integer> seen)
+    private static JsonObject play(ResourceKey key, Map<String, Integer> seen)
     {
-        final JsonObject script = new JsonReader().read(RESOURCES.readBytes(SCRIPT, MAX_SCRIPT), SCRIPT.path())
+        final JsonObject script = new JsonReader().read(RESOURCES.readBytes(key, MAX_SCRIPT), key.path())
                                                   .asObject();
         final ResourceKey stage = new ResourceKey(script.get("level").asString());
         assertEquals(StoryPlayTest.STAGE, stage);
@@ -209,6 +240,7 @@ final class StagePlaytestTest
             assertEquals(0, play.getRestarts(0));
             assertEquals(0, play.getProgress().getExitPlayer());
             assertTrue(play.getSimulation().getStepCount() <= steps);
+            seen.put(TAKEN, Integer.valueOf(play.getPickups()));
         }
         return script;
     }
