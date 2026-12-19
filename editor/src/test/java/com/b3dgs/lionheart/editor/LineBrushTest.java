@@ -26,7 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
-import java.util.Random;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -86,9 +85,9 @@ final class LineBrushTest
      * @param fill The fill.
      * @return The line drawn.
      */
-    private static LineBrush.Drawn draw(Line line, int fill)
+    private static LineDrawn draw(Line line, int fill)
     {
-        return LineBrush.draw(set, fill, LineBrush.Grid.filled(WIDTH, HEIGHT, SKY), line, 0, SEED);
+        return LineBrush.draw(set, fill, LineGrid.filled(WIDTH, HEIGHT, SKY), line, 0, SEED);
     }
 
     /**
@@ -99,7 +98,7 @@ final class LineBrushTest
      * @param ty The row.
      * @return The class.
      */
-    private static int classAt(LineBrush.Drawn drawn, int tx, int ty)
+    private static int classAt(LineDrawn drawn, int tx, int ty)
     {
         return set.getClasses().classOf(drawn.getAfter().get(tx, ty));
     }
@@ -110,7 +109,7 @@ final class LineBrushTest
      * @param line The line.
      * @param drawn The line drawn.
      */
-    private static void assertSurface(Line line, LineBrush.Drawn drawn)
+    private static void assertSurface(Line line, LineDrawn drawn)
     {
         for (final LineSet.Column column : set.columns(line))
         {
@@ -147,7 +146,7 @@ final class LineBrushTest
     void testFlat()
     {
         final Line line = Line.of(1, LOW, 34, LOW);
-        final LineBrush.Drawn drawn = draw(line, SKY);
+        final LineDrawn drawn = draw(line, SKY);
 
         assertSurface(line, drawn);
         assertTrue(drawn.isWritten(0, LOW - 1), "Left end");
@@ -157,11 +156,10 @@ final class LineBrushTest
         assertEquals(0, drawn.getReported());
         final List<LevelEdits.Cell> cells = drawn.cells();
         assertEquals(528, cells.size());
-        assertEquals(drawn, drawn);
-        assertEquals(LineBrush.draw(set, SKY, LineBrush.Grid.filled(WIDTH, HEIGHT, SKY), line, 0, SEED)
-                              .getAfter()
-                              .getValues()[LOW * WIDTH + 2],
-                     drawn.getAfter().getValues()[LOW * WIDTH + 2]);
+        final LineGrid again = LineBrush.draw(set, SKY, LineGrid.filled(WIDTH, HEIGHT, SKY), line, 0, SEED).getAfter();
+        assertEquals(again.values()[LOW * WIDTH + 2], drawn.getAfter().values()[LOW * WIDTH + 2]);
+        assertEquals(again, drawn.getAfter(), "Same seed, same cells");
+        assertEquals(again.hashCode(), drawn.getAfter().hashCode());
     }
 
     /**
@@ -193,7 +191,7 @@ final class LineBrushTest
         final List<Line> lines = List.of(gentleUp, gentleDown, steepUp, steepDown);
         for (int i = 0; i < lines.size(); i++)
         {
-            final LineBrush.Drawn drawn = draw(lines.get(i), SKY);
+            final LineDrawn drawn = draw(lines.get(i), SKY);
             assertSurface(lines.get(i), drawn);
             assertEquals(counts[i][0], drawn.getDrawn(), lines.get(i).toString());
             assertEquals(counts[i][1], drawn.getReported(), lines.get(i).toString());
@@ -212,9 +210,9 @@ final class LineBrushTest
         assertEquals(List.of(Integer.valueOf(SKY), Integer.valueOf(INSIDE)), set.getFills().subList(0, 2));
         final Line line = Line.of(1, LOW, 20, LOW);
         final int bottom = 2;
-        final LineBrush.Drawn drawn = LineBrush.draw(set,
+        final LineDrawn drawn = LineBrush.draw(set,
                                                      INSIDE,
-                                                     LineBrush.Grid.filled(WIDTH, HEIGHT, SKY),
+                                                     LineGrid.filled(WIDTH, HEIGHT, SKY),
                                                      line,
                                                      bottom,
                                                      SEED);
@@ -230,10 +228,10 @@ final class LineBrushTest
             }
         }
         assertSurface(line, drawn);
-        assertThrows(IllegalArgumentException.class,
-                     () -> LineBrush.draw(set, SKY, LineBrush.Grid.filled(WIDTH, HEIGHT, SKY), line, HEIGHT, SEED));
-        assertThrows(IllegalArgumentException.class,
-                     () -> LineBrush.draw(set, SKY, LineBrush.Grid.filled(4, HEIGHT, SKY), line, 0, SEED));
+        final LineGrid wide = LineGrid.filled(WIDTH, HEIGHT, SKY);
+        assertThrows(IllegalArgumentException.class, () -> LineBrush.draw(set, SKY, wide, line, HEIGHT, SEED));
+        final LineGrid narrow = LineGrid.filled(4, HEIGHT, SKY);
+        assertThrows(IllegalArgumentException.class, () -> LineBrush.draw(set, SKY, narrow, line, 0, SEED));
     }
 
     /**
@@ -242,11 +240,11 @@ final class LineBrushTest
     @Test
     void testUnsolved()
     {
-        final LineBrush.Drawn steep = draw(Line.of(1, LOW, 4, LOW, 5, LOW + 1, 8, LOW + 1), SKY);
+        final LineDrawn steep = draw(Line.of(1, LOW, 4, LOW, 5, LOW + 1, 8, LOW + 1), SKY);
         assertTrue(steep.isReported(4, LOW));
         assertFalse(steep.isWritten(4, LOW));
 
-        final LineBrush.Drawn low = draw(Line.of(1, 1, 8, 1), SKY);
+        final LineDrawn low = draw(Line.of(1, 1, 8, 1), SKY);
         assertEquals(7, low.getReported(), "Floors too low for any column");
     }
 
@@ -269,14 +267,14 @@ final class LineBrushTest
         assertEquals(434, set.getStackCount(SKY, LineSet.Part.LINE));
         assertEquals(185, cut.getKept().getStackCount(SKY, LineSet.Part.LINE));
 
-        final Random random = new Random(SEED);
+        final List<Line> lines = LineMeasure.walks(cut.getKept(), SKY, cut, SEED, LINES);
         for (int i = 0; i < LINES; i++)
         {
-            final Line line = LineMeasure.walk(cut.getKept(), SKY, cut, random);
+            final Line line = lines.get(i);
             assertNotNull(line);
-            final LineBrush.Drawn drawn = LineBrush.draw(cut.getKept(),
+            final LineDrawn drawn = LineBrush.draw(cut.getKept(),
                                                          SKY,
-                                                         LineBrush.Grid.filled(WIDTH + LineMeasure.MAX_COLUMNS,
+                                                         LineGrid.filled(WIDTH + LineMeasure.MAX_COLUMNS,
                                                                                HEIGHT + LineMeasure.RISE,
                                                                                SKY),
                                                          line,

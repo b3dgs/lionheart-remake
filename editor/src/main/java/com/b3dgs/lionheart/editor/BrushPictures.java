@@ -50,7 +50,8 @@ final class BrushPictures
     private static final String COLUMNS = "columns";
 
     /**
-     * Write two grids of values side by side, the cells reported framed (batch F6, the line tool).
+     * Write two grids of values side by side, the cells reported framed in the reported colour, the cells joined framed
+     * in the area colour under them (batch F6, the line tool; the cells joined by edges only, batch F9).
      * 
      * @param resources The resources.
      * @param tileset The tileset of the values.
@@ -70,11 +71,10 @@ final class BrushPictures
                           File file)
             throws IOException
     {
-        final JsonObject root = new JsonReader().read(resources.readBytes(tileset, MAX_TILESET), tileset.path())
-                                                .asObject();
-        final int cell = root.get(CELL_WIDTH).asInt();
-        final int columns = root.get(COLUMNS).asInt();
-        final PixelBuffer tiles = decode(resources, root);
+        final Sheet sheet = sheet(resources, tileset);
+        final int cell = sheet.cell();
+        final int columns = sheet.columns();
+        final PixelBuffer tiles = sheet.tiles();
         final int height = halves.get(0).values().length / width;
         final int half = width * cell * zoom;
         final PixelBuffer picture = new PixelBuffer(half * 2 + colors.gapWidth(), height * cell * zoom);
@@ -96,6 +96,13 @@ final class BrushPictures
             }
             for (int index = 0; index < grid.values().length; index++)
             {
+                if (grid.joined()[index])
+                {
+                    frame.box(picture, offset, index % width, index / width, 1, 1, colors.area());
+                }
+            }
+            for (int index = 0; index < grid.values().length; index++)
+            {
                 if (grid.reported()[index])
                 {
                     frame.box(picture, offset, index % width, index / width, 1, 1, colors.reported());
@@ -103,6 +110,21 @@ final class BrushPictures
             }
         }
         encode(picture, file);
+    }
+
+    /**
+     * Read the picture of a tileset and its grid (batch F9, the edges of the tiles).
+     * 
+     * @param resources The resources.
+     * @param tileset The tileset.
+     * @return The picture and its grid.
+     * @throws IOException If the tileset or its picture cannot be read.
+     */
+    static Sheet sheet(Resources resources, ResourceKey tileset) throws IOException
+    {
+        final JsonObject root = new JsonReader().read(resources.readBytes(tileset, MAX_TILESET), tileset.path())
+                                                .asObject();
+        return new Sheet(decode(resources, root), root.get(CELL_WIDTH).asInt(), root.get(COLUMNS).asInt());
     }
 
     /**
@@ -271,31 +293,51 @@ final class BrushPictures
     }
 
     /**
+     * A tileset picture and its grid.
+     * 
+     * @param tiles The picture.
+     * @param cell The size of a cell in pixels.
+     * @param columns The cells in a row of the picture.
+     */
+    record Sheet(PixelBuffer tiles, int cell, int columns)
+    {
+        // Value.
+    }
+
+    /**
      * A grid of values drawn, rows from the bottom.
      * 
      * @param values The values.
      * @param reported The cells framed as reported.
+     * @param joined The cells framed as joined (by edges only, batch F9), under the reported ones.
      */
-    record Half(int[] values, boolean[] reported)
+    record Half(int[] values, boolean[] reported, boolean[] joined)
     {
         @Override
         public boolean equals(Object object)
         {
-            return object instanceof Half(int[] otherValues, boolean[] otherReported)
+            return object instanceof Half(int[] otherValues, boolean[] otherReported, boolean[] otherJoined)
                    && Arrays.equals(values, otherValues)
-                   && Arrays.equals(reported, otherReported);
+                   && Arrays.equals(reported, otherReported)
+                   && Arrays.equals(joined, otherJoined);
         }
 
         @Override
         public int hashCode()
         {
-            return 31 * Arrays.hashCode(values) + Arrays.hashCode(reported);
+            return (31 * Arrays.hashCode(values) + Arrays.hashCode(reported)) * 31 + Arrays.hashCode(joined);
         }
 
         @Override
         public String toString()
         {
-            return "Half[values=" + Arrays.toString(values) + ", reported=" + Arrays.toString(reported) + "]";
+            return "Half[values="
+                   + Arrays.toString(values)
+                   + ", reported="
+                   + Arrays.toString(reported)
+                   + ", joined="
+                   + Arrays.toString(joined)
+                   + "]";
         }
     }
 

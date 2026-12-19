@@ -16,7 +16,9 @@
  */
 package com.b3dgs.lionheart.editor;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -54,8 +56,8 @@ final class LineMeasureTest
         final LineMeasure.Measure swamp = measures.get(0);
         assertEquals(BrushMeasure.SWAMP, swamp.tileset());
         assertEquals(new LineMeasure.Columns(1088, 434, 185, 7, 27, 1), swamp.columns());
-        assertEquals(new LineMeasure.Outcome(100, 17_942, 2_891), swamp.before());
-        assertEquals(new LineMeasure.Outcome(1, 69, 0), swamp.same());
+        assertEquals(new LineMeasure.Outcome(100, 17_942, 2_891, 0), swamp.before());
+        assertEquals(new LineMeasure.Outcome(1, 69, 0, 0), swamp.same());
         assertEquals(0, swamp.after().reported());
         assertEquals(LineMeasure.LINES, swamp.after().lines());
         assertNull(measures.get(1).columns(), "The end of world 1 has no line");
@@ -74,5 +76,49 @@ final class LineMeasureTest
         final String table = LineMeasure.table(measures);
         assertEquals(table, LineMeasure.table(LineMeasure.measure(DATA, null)));
         assertTrue(table.contains("| 1-1 | 12 | 1088 | 434 | 185 | 7 | 1 of 27 | 83.9 % (17942) | 1 of 100 |"), table);
+    }
+
+    /**
+     * The measure judged by the edges (batch F9): the swamp solves more before the cut and keeps its gentle slopes, the
+     * pictures written twice are the same bytes.
+     * 
+     * @param folder The folder of the pictures.
+     * @throws IOException If the data cannot be read.
+     */
+    @Test
+    void testMeasureEdges(@TempDir Path folder) throws IOException
+    {
+        final File first = folder.resolve("first").toFile();
+        final File second = folder.resolve("second").toFile();
+        final List<LineMeasure.Measure> measures = LineMeasure.measure(DATA, first, LineMeasure.Joins.EDGES);
+        assertEquals(SETS, measures.size());
+        final LineMeasure.Measure swamp = measures.get(0);
+        assertEquals(new LineMeasure.Columns(1088, 434, 389, 7, 27, 11), swamp.columns());
+        assertEquals(new LineMeasure.Outcome(100, 18_847, 422, 12_802), swamp.before());
+        assertEquals(24, swamp.same().lines());
+        assertTrue(swamp.after().joined() > 0);
+        for (final LineMeasure.Measure measure : measures)
+        {
+            assertNotNull(measure.edges(), measure.tileset().path());
+            if (measure.same() != null)
+            {
+                assertEquals(0, measure.same().reported(), measure.tileset().path());
+                assertEquals(0, measure.after().reported(), measure.tileset().path());
+            }
+        }
+        assertEquals(LineMeasure.Joins.EDGES, LineMeasure.Joins.DEFAULT);
+        final String table = LineMeasure.tableEdges(measures);
+        assertTrue(table.contains("| 1-1 | 0.313, 0.161 |"), table);
+        assertTrue(LineMeasure.joins(measures).contains("floor > up 1:2 a; "), LineMeasure.joins(measures));
+
+        LineMeasure.measure(DATA, second, LineMeasure.Joins.EDGES);
+        for (int i = 1; i <= LineMeasure.PICTURE_FILLS; i++)
+        {
+            final String name = "swamp-line-edges-" + i + ".png";
+            assertArrayEquals(Files.readAllBytes(first.toPath().resolve(name)),
+                              Files.readAllBytes(second.toPath().resolve(name)),
+                              name);
+        }
+        assertTrue(LineMeasure.sweep(DATA, LineEdges.QUANTILE).startsWith("| 0.96 | 1-1 | 0.313, 0.161 |"));
     }
 }

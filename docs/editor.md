@@ -87,6 +87,7 @@ cell, two surface cells); it has no slope of one row per cell without the rope m
 | `LineBrush` | Draws a line: a left end, a column per column of the line, a right end, then the fill down to the bottom of the area. It chooses exactly (dynamic programming along the chain) the columns with the fewest unseen pairs, the sky of the set taken around the line, a seeded draw among the best weighted by their counts. The cells come out as `LevelEdits.Cell`, as from `LevelBrush.paint` |
 | `LineCut` | The cut, below |
 | `LineMeasure` | The table and pictures below |
+| `LineEdges` | The joins judged by the pixels of the edges (batch F9, next section) |
 
 The cut explores every line at once, by length: the columns that can be at the last place of the lines of the same kinds
 form a set; a line fails when the set of its next kind is empty, or when it could end there (on a whole cell) and no
@@ -145,6 +146,88 @@ of the level tab next to `Brush`. The game would keep the measure.
 TO BE DEFINED: the cut by the last join of the shortest failing line (another order keeps other joins), the limits of a
 column (4 cells above, 12 under), the sky taken around the line by the choice.
 
+## The joins judged by the edges (batch F9)
+
+Idea 7, asked by the owner: a pair of values side by side (or one over the other) fits when it was seen in the maps,
+or when the pixels of its touching edges agree. `LineEdges` reads the tiles from the picture of the tileset the line
+tool already draws (`BrushPictures.sheet`); the distance of a pair is the mean, over the 16 touching pixel pairs (the
+right column of the left tile against the left column of the right one; the top row of the lower tile against the
+bottom row of the upper one), of the RGB distance over its largest value, `0` for two transparent pixels and `1` for a
+transparent one against an opaque one (the sky of the swamp, tile 12, is transparent); the orientation of a value is
+applied. The threshold of each direction is learnt from the pairs seen: the least distance that accepts 96 % of the
+seen joins, each pair counted as many times as the maps hold it (`LineEdges.QUANTILE`).
+
+`LineSet.withEdges(edges)` gives the same columns judged so: the solver chooses the columns with the fewest pairs that
+do not fit, a cell is reported when one of its four pairs does not fit, and the cut removes a join of kinds only when no
+column pair of that join fits by seen or by edges (the proof is unchanged: every line it allows is drawn with every
+pair fitting). `LineDrawn.isJoinedByEdges` tells a drawn cell whose pairs all fit, one of them by its edges only.
+Both judges stay: `LineMeasure.Joins.SEEN` (the set as learnt, batch F6) and `Joins.EDGES`, the default
+(`Joins.DEFAULT`) since it keeps the gentle slopes of the swamp.
+
+The measure, same seeds as F6 (100 random lines per tileset, seed 1993), the most frequent fill, judged by the edges;
+the F6 table above is the same measure judged by the pairs seen only. The command of the F6 measure prints both tables,
+then the joins of kinds kept and the choice of the threshold below, and writes the pictures of both. "Pairs by edges only": the pairs of the values
+seen in the maps that were never seen and that the edges accept (the pairs seen in brackets). "Cells by edges only": the
+drawn cells of the new lines after the cut joined by edges only.
+
+| Tiles | Threshold side, over | Pairs by edges only, side | Pairs by edges only, over | Kept | Joins kept | Solved before | Lines kept | Solved after, same lines | Solved after, new lines | Cells by edges only, new lines |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1-1 | 0.313, 0.161 | 325310 (seen 3121) | 171691 (seen 2638) | 389 | 11 of 27 | 97.8 % (18847) | 24 of 100 | 100.0 % (3155) | 100.0 % (16076) | 65.1 % (10461) |
+| 1-e | 0.000, 0.000 | 3899 (seen 375) | 3742 (seen 382) | - | - | - | - | - | - | - |
+| 2-1 | 0.140, 0.127 | 131855 (seen 1820) | 110345 (seen 1616) | - | - | - | - | - | - | - |
+| 3-1 | 0.153, 0.217 | 261473 (seen 3557) | 521508 (seen 3674) | 400 | 1 of 27 | 85.6 % (12960) | 2 of 100 | 100.0 % (187) | 100.0 % (10157) | 31.5 % (3204) |
+| 4-1 | 0.113, 0.091 | 68847 (seen 1234) | 41827 (seen 1035) | 0 | 0 of 27 | 77.8 % (19845) | 0 of 100 | - | - | - |
+| 5-1 | 0.313, 1.000 | 19344 (seen 437) | 77488 (seen 353) | - | - | - | - | - | - | - |
+| 5-e | 1.000, 0.307 | 169717 (seen 852) | 71210 (seen 966) | 162 | 11 of 11 | 100.0 % (10278) | 100 of 100 | 100.0 % (10278) | 100.0 % (10615) | 92.2 % (9783) |
+| 6-1 | 0.108, 0.096 | 102333 (seen 885) | 85020 (seen 830) | - | - | - | - | - | - | - |
+| 6-e | 0.097, 0.104 | 821 (seen 117) | 814 (seen 117) | - | - | - | - | - | - | - |
+| 7-1 | 0.293, 0.250 | 131952 (seen 615) | 115354 (seen 595) | - | - | - | - | - | - | - |
+| 7-2 | 0.160, 0.140 | 199081 (seen 582) | 167028 (seen 591) | 2 | 1 of 1 | 100.0 % (12730) | 100 of 100 | 100.0 % (12730) | 100.0 % (13100) | 100.0 % (13100) |
+| 8-1 | 0.152, 0.190 | 120366 (seen 943) | 165332 (seen 960) | 82 | 11 of 27 | 99.5 % (7343) | 21 of 100 | 100.0 % (1189) | 100.0 % (7638) | 75.2 % (5747) |
+
+The joins of kinds kept (a gentle slope is two kinds, `a` the half that starts on a whole cell; `1:2` one row per two
+columns, `2:1` two rows per column):
+
+- 1-1, the swamp: floor > floor, floor > up a, up a > up b, up b > up a, up b > floor, up b > down a, floor > down a,
+  down a > down b, down b > down a, down b > floor, down b > up a. Every gentle slope, up and down, after a floor or
+  after each other; 10 of the 11 joins are kept by edges only (the pairs seen keep floor > floor alone). The steep
+  slopes (2:1) are still cut, at any threshold measured: their columns meet the floor with whole cells of ground against
+  the transparent sky.
+- 8-1 keeps its gentle slopes too (11 of 27, its steep 1:1 slopes cut); 5-e keeps all of its 11 joins, its side
+  threshold being 1 (more than 4 % of its seen joins are at the largest distance, so every pair is accepted);
+  3-1 and 7-2 keep floor > floor; 4-1 keeps nothing (no column of its fill beside the sky, as in F6).
+- Solved before the cut: the swamp from 83.9 % to 97.8 % of the drawn cells, 3-1 from 56.1 to 85.6 %, 4-1 from 67.7
+  to 77.8 %, 5-e from 82.5 to 100 %, 7-2 from 0 to 100 %, 8-1 from 70.5 to 99.5 %.
+
+The choice of the threshold, measured on the swamp (`LineMeasure.sweep`, printed by the command above): the share of the
+seen joins accepted, counted as the maps hold them.
+
+| Share | Threshold side, over | Pairs by edges only, side | Joins kept | Solved before | Lines kept | Cells by edges only, new lines |
+|---|---|---|---|---|---|---|
+| 0.90 | 0.130, 0.077 | 130460 | 1 of 27 (floor only) | 92.9 % | 1 of 100 | 19.8 % |
+| 0.95 | 0.261, 0.129 | 285709 | 7 of 27 (the slopes up end after their first column) | 97.2 % | 8 of 100 | 56.2 % |
+| 0.96 | 0.313, 0.161 | 325310 | 11 of 27 (every gentle slope) | 97.8 % | 24 of 100 | 65.1 % |
+| 0.97 | 0.375, 0.188 | 363625 | 11 of 27 | 98.5 % | 24 of 100 | 69.2 % |
+| 0.99 | 0.952, 0.375 | 704601 | 11 of 27 | 99.3 % | 24 of 100 | 88.9 % |
+
+96 % is the least share (by 1 %) that keeps the gentle slopes up and down of the swamp, so the strictest that does. The
+distance is weak: at that threshold it accepts about a third of all the pairs of the values of the swamp (325310 of
+about 666700 side by side), because the transparent sky, the black inside and the dark roots match many tiles. Counted
+once each instead of as the maps hold them, 95 % of the distinct seen pairs gives a side threshold of 0.857 (81 % of
+random pairs accepted); a prediction of the next pixel from the two last ones (gradient) or the share of equal pixels
+did not separate the seen pairs from random ones better (explored, not kept).
+
+The pictures `swamp-line-edges-1.png` (sky fill) and `swamp-line-edges-2.png` (inside fill): on the left the line of
+the F6 pictures (a floor, a gentle slope up, a steep slope up, a gentle slope down, a steep slope down) drawn before the
+cut, judged by the edges; on the right `LineMeasure.PICTURE_EDGES` (the same line with gentle slopes only: a floor, two
+gentle slopes up, two down) drawn with what the cut of the edges keeps (before the cut for the inside fill, which still
+keeps nothing). The cells joined by edges only are framed in yellow, the cells reported in red. Running the measure twice
+writes the same bytes (`LineMeasureTest`).
+
+TO BE DEFINED: the share of the threshold (96 %, the least that keeps the slopes of the swamp; one threshold per
+tileset and direction), a transparent pixel against an opaque one counted as the largest distance, and whether the
+owner finds the seams of the right halves acceptable.
+
 ## The dusk stage
 
 `worlds/custom/levels/dusk/`: 80 x 24 cells, a floor, a slope up, a hole of 3 cells, a slope down, a checkpoint and an exit back to its
@@ -180,6 +263,6 @@ copies of those of 1-1, coloured by the theme.
 4. A larger search: more undo before a cell is reported, or a fill that starts from the most constrained cell.
 5. Blocks first, brush at the joins: the measure shows the brush is good when the cells around are original, and poor in open sky.
 6. The assistant of E2 in the engine window, so that "accept" teaches a pair and the red cells can be fixed by hand.
-7. For the line tool: pairs judged by the pixels of their touching edges as well as seen, so that the slopes of the swamp
-   fit more than their own neighbours; a column split into a band under the line and a body, chained apart; slopes put as
-   blocks cut from the maps; a cut that keeps a join after a least run of floor.
+7. For the line tool: pairs judged by the pixels of their touching edges as well as seen (done, batch F9: the gentle
+   slopes of the swamp fit, not the steep ones); a column split into a band under the line and a body, chained apart;
+   slopes put as blocks cut from the maps; a cut that keeps a join after a least run of floor.
