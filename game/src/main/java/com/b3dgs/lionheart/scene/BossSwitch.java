@@ -87,6 +87,11 @@ import com.b3dgs.lionheart.view.StageCamera;
  * of the level of the boss part, at the height of the feet of the hero at the switch (requirement B3).
  *
  * <p>
+ * A stage whose own set has a boss with {@value #WHOLE_FIGHT} is the fight of that boss (7_2): it switches at its
+ * first step, without a cage nor a music of its own, and the whole fight starts again after each death, every record
+ * back ({@link #isWholeFight()}).
+ *
+ * <p>
  * A secret stage (a link {@link com.b3dgs.lionheart.stage.LinkKind#RETURN}, {@link BossLinks#getReturn}) ends when the
  * amulet is picked up: its jingle, no object hurts any more, and once a hero stands the pose of {@value #AMULET_POSE}
  * steps, then the stage ends as after a boss (objects-common.md, "Type 60: amulet"; game-loop.md, "End of a stage").
@@ -109,6 +114,11 @@ final class BossSwitch
     static final String FORCE = "force";
     /** Name of the value of the type file of a boss part with its own map: the columns added to the screen. */
     static final String SCREEN = "screen";
+    /**
+     * Name of the value of the type file of a boss of the set of a stage whose whole fight starts again at each start
+     * and after each death (bosses.md, "The hero dies": boss 7).
+     */
+    static final String WHOLE_FIGHT = "wholeFight";
     /** Columns of a tile, for the screen of a switch: {@code screenX mod 16}. */
     private static final int TILE = 16;
     /** No hero line of the boss part: the one of the stage. */
@@ -117,8 +127,6 @@ final class BossSwitch
     static final int AMULET_POSE = 350;
     /** The pair of values of a point. */
     private static final int PAIR = 2;
-    /** Start of the name of a checkpoint of a level, before its record. */
-    private static final String CHECKPOINT = "checkpoint-";
 
     /**
      * Get the story of a start, for its boss parts.
@@ -145,92 +153,6 @@ final class BossSwitch
         final StoryFile story = getStory(resources, start);
         final ResourceKey host = story == null ? null : BossLinks.getHost(story, start.stage());
         return host != null ? host : start.stage();
-    }
-
-    /**
-     * Get the order of the checkpoint of the boss point of a stage: the checkpoint of the level named after the record
-     * of parameter {@value Checkpoint#BOSS} ({@code checkpoint-<record>}). A boss part played alone starts there.
-     * 
-     * @param resources The resources of the game.
-     * @param stage The stage.
-     * @return The order, {@link LevelProgress#NO_ORDER} for none.
-     */
-    private static int getBossPointOrder(Resources resources, StageLevel stage)
-    {
-        int order = LevelProgress.NO_ORDER;
-        if (resources.exists(stage.getPlacement()))
-        {
-            for (final Placed placed : PlacementFile.load(resources, stage.getPlacement()).records())
-            {
-                if (isBossPoint(placed))
-                {
-                    order = BossCheckpoints.findOrder(stage, CHECKPOINT + placed.getRecord());
-                }
-            }
-        }
-        return order;
-    }
-
-    /**
-     * Tell if a record is the boss point.
-     * 
-     * @param placed The record.
-     * @return {@code true} for a parameter 1 of {@value Checkpoint#BOSS}.
-     */
-    private static boolean isBossPoint(Placed placed)
-    {
-        return isPoint(placed, Checkpoint.BOSS);
-    }
-
-    /**
-     * Tell if a record is a revive point of a parameter.
-     * 
-     * @param placed The record.
-     * @param value The parameter 1.
-     * @return {@code true} if the record has it.
-     */
-    private static boolean isPoint(Placed placed, int value)
-    {
-        return placed.getParamCount() > 0 && placed.getParam(1) == value;
-    }
-
-    /**
-     * Tell if a stage switches to its boss part in place: its placement has a revive point of parameter
-     * {@value Checkpoint#VOLCANO}.
-     * 
-     * @param resources The resources of the game.
-     * @param stage The stage.
-     * @return {@code true} if it has one.
-     */
-    private static boolean hasVolcanoPoint(Resources resources, StageLevel stage)
-    {
-        if (resources.exists(stage.getPlacement()))
-        {
-            for (final Placed placed : PlacementFile.load(resources, stage.getPlacement()).records())
-            {
-                if (isPoint(placed, Checkpoint.VOLCANO))
-                {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Find the line of the hero of a boss part switched in place: the {@value #HERO_LINE} of a kind of its set.
-     * 
-     * @param set The set of the stage.
-     * @return The line, {@link #NO_LINE} for none.
-     */
-    private static int findHeroLine(ActorSet set)
-    {
-        int line = NO_LINE;
-        for (final ActorKind kind : set.getEnemies().values())
-        {
-            line = Math.max(line, kind.getInt(HERO_LINE, NO_LINE));
-        }
-        return line;
     }
 
     /** The resources of the game. */
@@ -263,6 +185,8 @@ final class BossSwitch
     private final boolean volcano;
     /** {@code true} for a secret stage, ended by the amulet. */
     private final boolean secret;
+    /** {@code true} if the stage is the fight of a boss of its own set, which starts again whole after a death. */
+    private final boolean wholeFight;
     /** The world of the boss part, for the jingle of its defeat. */
     private int world;
     /** {@code true} once the switch is done. */
@@ -335,7 +259,7 @@ final class BossSwitch
         if (story != null && BossLinks.getHost(story, start.stage()) != null)
         {
             bossPart = start.stage();
-            startOrder = getBossPointOrder(resources, stage);
+            startOrder = BossPoints.getBossPointOrder(resources, stage);
         }
         else
         {
@@ -343,9 +267,10 @@ final class BossSwitch
             startOrder = start.checkpoint();
         }
         world = stage.getFile().rules().world();
-        volcano = bossPart == null && hasVolcanoPoint(resources, stage);
+        volcano = bossPart == null && BossPoints.hasVolcanoPoint(resources, stage);
         secret = story != null && BossLinks.getReturn(story, start.stage()) != null;
-        if (bossPart != null || volcano || secret)
+        wholeFight = bossPart == null && !volcano && BossPoints.hasWholeFight(actors.getSet());
+        if (isActive())
         {
             simulation.getWorld().addSystem(stepSeconds -> update(), SLOT);
             simulation.getWorld().addSystem(stepSeconds -> protect(), PROTECTION_SLOT);
@@ -354,6 +279,17 @@ final class BossSwitch
         {
             simulation.getEvents().addListener(this::listen);
         }
+    }
+
+    /**
+     * Tell if the stage has rules of a boss part: a boss part, a switch in place, a secret stage or the whole fight of
+     * a boss.
+     * 
+     * @return {@code true} if its rules run at each step.
+     */
+    private boolean isActive()
+    {
+        return bossPart != null || volcano || secret || wholeFight;
     }
 
     /**
@@ -397,6 +333,17 @@ final class BossSwitch
     boolean isSwitched()
     {
         return switched;
+    }
+
+    /**
+     * Tell if the stage is the fight of a boss of its own set, which starts again whole after a death: every record
+     * comes back at a restart (bosses.md, "The hero dies": boss 7).
+     * 
+     * @return {@code true} for such a stage.
+     */
+    boolean isWholeFight()
+    {
+        return wholeFight;
     }
 
     /**
@@ -569,6 +516,10 @@ final class BossSwitch
         {
             startVolcano();
         }
+        else if (wholeFight)
+        {
+            startWholeFight();
+        }
     }
 
     /**
@@ -611,7 +562,7 @@ final class BossSwitch
     {
         for (final Placed placed : Checkpoint.getReached(actors))
         {
-            if (isPoint(placed, value))
+            if (BossPoints.isPoint(placed, value))
             {
                 return true;
             }
@@ -840,7 +791,23 @@ final class BossSwitch
         zone.heroCenterEnd = StageCamera.HERO_CENTER;
         music = Tracks.boss4();
         victory.song = music;
-        zone.heroLine = findHeroLine(actors.getSet());
+        zone.heroLine = BossPoints.findHeroLine(actors.getSet());
+        switched = true;
+    }
+
+    /**
+     * Start the fight of a stage that is the fight of its boss, at its first step (bosses.md, "Boss 7: before the
+     * demon": a stage of its own, no cage): the music of the stage goes on, the earthquakes, the victory and the pose
+     * of the end are those of a boss part.
+     */
+    void startWholeFight()
+    {
+        BossPart.get(actors).start(actors.getSet(), mapHeight);
+        zone.cageLeft = 0;
+        zone.cageRight = mapWidth;
+        zone.heroCenter = StageCamera.HERO_CENTER;
+        zone.heroCenterEnd = StageCamera.HERO_CENTER;
+        zone.heroLine = BossPoints.findHeroLine(actors.getSet());
         switched = true;
     }
 

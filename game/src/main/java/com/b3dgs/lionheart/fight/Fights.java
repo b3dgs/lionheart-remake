@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.ecs.TraitStorage;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.boss.phased.PhasedBoss;
 import com.b3dgs.lionheart.actor.chain.SwingingPlatform;
 import com.b3dgs.lionheart.actor.duel.Duelist;
 import com.b3dgs.lionheart.actor.walker.Eater;
@@ -34,8 +35,8 @@ import com.b3dgs.lionheart.hero.Heroes;
  * actors and take from them and from the ground, their deaths. Created once per play by the scene, after the heroes
  * and the actors: it gives its rules to the moves of the heroes ({@link Heroes#setFight}) and adds, at
  * {@link Slots#FIGHT}, the end of the drowning and of the eaters. It gives the actors the body of the heroes, their
- * look to the duelists ({@link Duelist#setLook}) and their kneeling to the swings
- * ({@link SwingingPlatform#setKneeling}). The hit points, the lives and the sword are those of
+ * look to the duelists ({@link Duelist#setLook}) and to the last boss ({@link PhasedBoss#setLook}), their kneeling
+ * to the swings ({@link SwingingPlatform#setKneeling}). The hit points, the lives and the sword are those of
  * {@link Simulation#getStock(int)}.
  * 
  * <p>
@@ -80,7 +81,9 @@ public final class Fights
         if (actors != null)
         {
             actors.setHeroBody(body);
-            Duelist.setLook(actors, new HeroLooks(this.heroes, fighters));
+            final HeroLooks looks = new HeroLooks(this.heroes, fighters);
+            Duelist.setLook(actors, looks);
+            PhasedBoss.setLook(actors, looks);
             final TraitStorage<Hero> storage = this.heroes;
             SwingingPlatform.setKneeling(actors, hero -> storage.has(hero) && storage.get(hero).isKneeling());
         }
