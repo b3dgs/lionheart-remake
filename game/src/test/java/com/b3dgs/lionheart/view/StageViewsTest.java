@@ -52,7 +52,8 @@ final class StageViewsTest
     private static final int FRAMES = 50;
 
     /**
-     * Draw a stage in a view of the largest size of its mode.
+     * Draw a stage in a view of the largest size of its mode, without its light: fixed on the screen, it does not
+     * follow the picture of the original in a larger view (copper.md, "Position").
      * 
      * @param stage The stage.
      * @param mode The view.
@@ -61,7 +62,12 @@ final class StageViewsTest
     private static PictureRig rig(String stage, ViewMode mode)
     {
         final ViewSize size = new ViewSize(mode.getMaxWidth(), mode.getHeight());
-        return new PictureRig(stage, size, PictureOptions.DEFAULT, StageScreensTest.heroLine(stage));
+        return new PictureRig(stage,
+                              size,
+                              PictureOptions.DEFAULT,
+                              StageScreensTest.heroLine(stage),
+                              StageScreensTest::withoutLight,
+                              PictureHook.NONE);
     }
 
     /**

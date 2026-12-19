@@ -1,0 +1,37 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 18,
+  "sheet": "worlds/world-5/sprites/timed-shooter.json",
+  "box": {
+    "x": 4,
+    "y": 0,
+    "width": 25,
+    "height": 20
+  },
+  "baseLine": 60,
+  "values": {
+    "shotEnemy": 29,
+    "shotSound": 50,
+    "shotX": [
+      -2,
+      0,
+      3,
+      6,
+      9,
+      12,
+      15,
+      18
+    ],
+    "shotY": [
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17
+    ]
+  }
+}

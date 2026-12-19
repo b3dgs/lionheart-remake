@@ -74,7 +74,9 @@ public final class PanelLayout
     }
 
     /**
-     * Create the layout of a mode, for the width it has on a screen.
+     * Create the layout of a mode, for the width the view has: the right group follows the right border of the view,
+     * up to the largest width of the mode. A view narrower than the mode, such as the original view of 280 pixels
+     * drawn in another mode, keeps the right group inside it.
      * 
      * @param mode The mode.
      * @param width The width of the view, in pixels.
@@ -82,7 +84,8 @@ public final class PanelLayout
      */
     public static PanelLayout of(ViewMode mode, int width)
     {
-        return new PanelLayout(Math.clamp(width, mode.getMinWidth(), Math.max(mode.getMinWidth(), mode.getMaxWidth())));
+        final int widest = Math.max(mode.getMinWidth(), mode.getMaxWidth());
+        return new PanelLayout(Math.min(width, widest));
     }
 
     /**

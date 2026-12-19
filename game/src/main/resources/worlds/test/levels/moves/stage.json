@@ -3,9 +3,17 @@
   "version": 1,
   "theme": "worlds/world-1/theme/1-1.json",
   "level": "worlds/test/levels/moves/level.json",
+  "placement": "worlds/test/levels/moves/dummy-placement.json",
   "difficulties": [
     {
       "levels": "normal"
     }
-  ]
+  ],
+  "actors": {
+    "0": "worlds/test/sprites/dummy-type.json"
+  },
+  "rules": {
+    "music": "1-x",
+    "song": 0
+  }
 }

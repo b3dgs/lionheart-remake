@@ -26,6 +26,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
@@ -365,7 +367,10 @@ final class PictureConverterTest
     }
 
     /**
-     * Test the pictures of the panel: the indexes and the palette of the original.
+     * Test the pictures of the panel: the indexes of the original, the colours of the registers of their sprite and the
+     * index 0 transparent (hud-text.md, "The panel sprites": digits 29 to 31 {@code $000 $888 $ccc}, hearts 17 to 19
+     * {@code $600 $211 $f00}, crystal 21 to 23 {@code $447 $000 $bbb}, face 17 to 31). Index 0 keeps the register below
+     * the first one, never shown.
      * 
      * @param folder The output folder.
      * @throws IOException If a file cannot be read or written.
@@ -375,27 +380,51 @@ final class PictureConverterTest
     {
         new PictureConverter().convert(ORIGINAL, new Output(folder));
 
-        for (final String[] names : new String[][]
+        final Map<String, int[]> palettes = new LinkedHashMap<>();
+        palettes.put("hearts;hearts", new int[]
         {
-            {
-                "hearts", "hearts"
-            },
-            {
-                "digits", "digits"
-            },
-            {
-                "thalion", "crystal-icon"
-            },
-            {
-                "face", "face"
-            },
-        })
+            0x444444, 0x660000, 0x221111, 0xFF0000
+        });
+        palettes.put("digits;digits", new int[]
         {
+            0xAA6600, 0x000000, 0x888888, 0xCCCCCC
+        });
+        palettes.put("thalion;crystal-icon", new int[]
+        {
+            0x666677, 0x444477, 0x000000, 0xBBBBBB
+        });
+        palettes.put("amulet;amulet", palettes.get("thalion;crystal-icon"));
+        palettes.put("face;face", new int[]
+        {
+            0x444444, 0x660000, 0x221111, 0xFF0000, 0x666677, 0x444477, 0x000000, 0xBBBBBB, 0xEECC00, 0x552200, 0x884444,
+            0xCCCCCC, 0xAA6600, 0x000000, 0x888888, 0xCCCCCC
+        });
+        for (final Map.Entry<String, int[]> entry : palettes.entrySet())
+        {
+            final String[] names = entry.getKey().split(";");
             final IndexedPicture source = IndexedPicture.read(ORIGINAL.resolve("sprites/" + names[0] + ".png"));
             final IndexedPicture copy = IndexedPicture.read(folder.resolve("panel/" + names[1] + ".png"));
-            assertArrayEquals(source.getPalette(), copy.getPalette(), names[0]);
-            assertEquals(source.getTransparent(), copy.getTransparent(), names[0]);
-            assertArrayEquals(source.toPng(), copy.toPng(), names[0]);
+            assertArrayEquals(entry.getValue(),
+                              Arrays.copyOf(copy.getPalette(), entry.getValue().length),
+                              names[0]);
+            assertEquals(0, copy.getTransparent(), names[0]);
+            for (int y = 0; y < source.getHeight(); y++)
+            {
+                for (int x = 0; x < source.getWidth(); x++)
+                {
+                    assertEquals(source.get(x, y), copy.get(x, y), names[0]);
+                }
+            }
+        }
+        for (final String names : new String[]
+        {
+            "moon;moon", "waves;waves"
+        })
+        {
+            final String[] name = names.split(";");
+            final IndexedPicture source = IndexedPicture.read(ORIGINAL.resolve("sprites/" + name[0] + ".png"));
+            final IndexedPicture copy = IndexedPicture.read(folder.resolve("panel/" + name[1] + ".png"));
+            assertArrayEquals(source.toPng(), copy.toPng(), name[0]);
         }
         final String digits = Files.readString(folder.resolve("panel/digits.json"), StandardCharsets.UTF_8);
         assertEquals(10, number(digits, "columns"));

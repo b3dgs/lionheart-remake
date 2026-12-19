@@ -4,6 +4,8 @@
   "sky": {
     "lines": 208,
     "extend": "repeat-last",
+    "divisor": 4,
+    "interlace": true,
     "stops": [
       {
         "line": 0,
@@ -973,7 +975,12 @@
           "terms": [],
           "wrap": 0,
           "origin": 23
-        }
+        },
+        "colors": [
+          "516",
+          "526",
+          "315"
+        ]
       },
       {
         "name": "mountains-far",
@@ -995,7 +1002,13 @@
           ],
           "wrap": 256,
           "origin": 8
-        }
+        },
+        "colors": [
+          "987",
+          "756",
+          "326"
+        ],
+        "written": 2
       },
       {
         "name": "mountains-near",
@@ -1017,12 +1030,23 @@
           ],
           "wrap": 256,
           "origin": 8
-        }
+        },
+        "colors": [
+          "987",
+          "756",
+          "326"
+        ]
       }
     ]
   },
   "ground": {
     "image": "4-1-lava.png",
+    "colors": [
+      "924",
+      "814",
+      "714"
+    ],
+    "written": 0,
     "place": {
       "anchor": "horizon",
       "offset": 64,
@@ -1136,6 +1160,41 @@
       533,
       537,
       541
+    ]
+  },
+  "water": {
+    "line": -46,
+    "shift": 5,
+    "climb": 0,
+    "color": "d20",
+    "fade": "3a66",
+    "surface": [
+      "fb0",
+      "f80",
+      "e40"
+    ],
+    "steps": 8,
+    "wobble": false,
+    "cover": true,
+    "margin": 64
+  },
+  "light": {
+    "image": "panel/moon.png",
+    "x": 169,
+    "line": 18,
+    "colors": [
+      {
+        "source": "888",
+        "offset": 39
+      },
+      {
+        "source": "bbb",
+        "offset": 32
+      },
+      {
+        "source": "eee",
+        "offset": 22
+      }
     ]
   }
 }

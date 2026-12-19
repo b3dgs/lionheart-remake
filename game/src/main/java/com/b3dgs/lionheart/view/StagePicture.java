@@ -28,7 +28,6 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.tilemap.TileMap;
-import com.b3dgs.lionheart.theme.SkyColor;
 import com.b3dgs.lionheart.theme.ThemeBand;
 import com.b3dgs.lionheart.theme.ThemeColor;
 import com.b3dgs.lionheart.theme.ThemeGround;
@@ -487,7 +486,9 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
-     * Draw the picture, inside the renderer of the view.
+     * Draw the picture, inside the renderer of the view. Between two steps the tiles, the layers and the water are
+     * placed from the column and the line of the view rounded as the sprites are ({@link PlayerView#getPixelLeft}),
+     * so an object at rest stays on its tiles at every part of a step.
      * 
      * @param commands The buffer of the frame, with the viewport of the view.
      * @param frame The frame of the view.
@@ -497,8 +498,8 @@ public final class StagePicture implements AutoCloseable
     {
         final int width = view.getWidth();
         final int height = view.getHeight();
-        final int left = frame.getPixelX();
-        final int top = mapHeight - frame.getPixelY() - height;
+        final int left = view.getPixelLeft(frame.getAlpha());
+        final int top = mapHeight - view.getPixelTop(frame.getAlpha());
         copper.compute(left,
                        top,
                        camera.getOriginX(view, frame.getAlpha()),
@@ -516,7 +517,7 @@ public final class StagePicture implements AutoCloseable
                 .position(0, 0)
                 .layer(LAYER_SKY)
                 .raster(sky.indexMap(), skyPalette);
-        renderLight(commands, frameLine);
+        renderLight(commands, frameLine, width);
         final boolean waveStep = water != null && (!options.flicker() || water.isWaveStep());
         final int wavesLine = water == null ? height : water.getLine() + WAVE_TOP - top;
         final int backgroundEnd = waveStep && options.flicker() ? Math.clamp(wavesLine, 0, height) : height;
@@ -536,12 +537,16 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
-     * Draw the light: its colours are those of the sky shifted down (copper.md, "Moon").
+     * Draw the light: its colours are those of the sky shifted down, the colour of the sky shown, the mean in the
+     * modern mode (copper.md, "Moon"; camera-display.md, "Modern mode"). It is fixed on the screen: at the same
+     * distance from the middle of the view as in the view of the original (copper.md, "Position": the middle of the
+     * moon 45 pixels right of the middle), whatever the camera and its limits; vertically it follows the sky.
      * 
      * @param commands The buffer.
      * @param frameLine The line of the frame of the first line of the view.
+     * @param width The width of the view.
      */
-    private void renderLight(CommandBuffer commands, int frameLine)
+    private void renderLight(CommandBuffer commands, int frameLine, int width)
     {
         if (light == null)
         {
@@ -560,16 +565,29 @@ public final class StagePicture implements AutoCloseable
                 for (int k = 0; k < colors; k++)
                 {
                     light.table()[row * colors + k] = parts.sky().color(entry + source.offsets()[k] + j,
-                                                                     SkyColor.FIRST);
+                                                                     alternation.getShown(options.flicker()));
                 }
             }
         }
         textures.update(light.palette());
-        final int x = source.x() + copper.getShiftX();
+        final int x = getLightX(source, width);
         commands.add(picture.texture(), 0, 0, picture.width(), picture.height())
                 .position((float) x, (float) line)
                 .layer(LAYER_LIGHT)
                 .raster(picture.indexMap(), light.palette());
+    }
+
+    /**
+     * Get the column of the view of the left side of the light, fixed on the screen: its column in the picture of the
+     * original, moved by half the columns the view adds to the original (copper.md, "Position").
+     * 
+     * @param light The light of the theme.
+     * @param width The width of the view.
+     * @return The column of the view.
+     */
+    public static int getLightX(ThemeLight light, int width)
+    {
+        return light.x() + Math.floorDiv(width - PlayerView.ORIGINAL_WIDTH, 2);
     }
 
     /**

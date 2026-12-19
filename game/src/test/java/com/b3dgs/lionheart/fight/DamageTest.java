@@ -101,6 +101,51 @@ final class DamageTest
     }
 
     /**
+     * An enemy with {@code DAMAGING_ONLY} (a shot) hurts without throwing him back while he has 2 hearts or more: a
+     * heart, 135 steps of invincibility, thrown up at 3 pixels per step, his feet 2 pixels higher, his speed x kept
+     * (hero-fight.md, "Sources of damage", 28318-28331).
+     */
+    @Test
+    void testDamagingOnly()
+    {
+        final FightStage stage = new FightStage(TOUCH, FightStage.FLOOR);
+        final long dummy = hurtingDummy(stage);
+        stage.actors().get(dummy).set(Actor.DAMAGING_ONLY);
+        final Hero hero = stage.hero();
+        final double feet = stage.feet();
+        stage.step(1);
+        assertEquals(Stock.HEARTS_NEW_GAME - 1, stage.simulation().getStock(0).getHitPoints());
+        assertEquals(PUSHED, hero.getPushed());
+        assertTrue(hero.isInAir());
+        assertEquals(0.0, Scale.toPixels(hero.getSpeedX() * Scale.STEP_SECONDS), EXACT, "speed x kept");
+        assertEquals(3.0, Scale.toPixels(hero.getSpeedY() * Scale.STEP_SECONDS), EXACT);
+        assertEquals(2.0, stage.feet() - feet, EXACT, "heroY - 2");
+        stage.close();
+    }
+
+    /**
+     * With his last heart, an enemy with {@code DAMAGING_ONLY} throws him back as any enemy: the flight of the death is
+     * the one of a hit at 6 up and 2 away (18.75 pixels higher, 29.6875 away at the freeze; 28324-28325).
+     */
+    @Test
+    void testDamagingOnlyLastHeart()
+    {
+        final FightStage stage = new FightStage(TOUCH, FightStage.FLOOR);
+        final long dummy = hurtingDummy(stage);
+        stage.actors().get(dummy).set(Actor.DAMAGING_ONLY);
+        stage.simulation().getStock(0).setHitPoints(1);
+        stage.step(1);
+        final Hero hero = stage.hero();
+        assertTrue(hero.isDying());
+        final double x = stage.x();
+        final double feet = stage.feet();
+        stage.step(DEATH - 50);
+        assertEquals(DEATH_RISE, stage.feet() - feet, EXACT);
+        assertEquals(-DEATH_AWAY, stage.x() - x, EXACT);
+        stage.close();
+    }
+
+    /**
      * Being hit on guard strikes back at once (requirement B10, kept): the guard becomes a jump stroke at the counter
      * 7, its first hitting index.
      */

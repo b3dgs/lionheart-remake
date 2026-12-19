@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.view;
 
 import com.b3dgs.lionengine.camera.Camera;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.hero.Hero;
 
 /**
  * The camera of a player, by the rules of the original (docs/reference/specs/camera-display.md,
@@ -30,7 +31,8 @@ import com.b3dgs.lionheart.core.Scale;
  * the view its place, with the earthquake: the earthquake moves the picture, never the logic. The view shows the map
  * from the column {@code screenX + margin} and the line {@code screenY + 16} of the original
  * (docs/reference/formats/copper.md, "Screen"), moved in a larger view so that the hero keeps his proportion of the
- * view (requirement V3), and kept inside the map.
+ * view (requirement V3), and kept inside the map. The {@code climbOffset} of a hero who hangs or climbs is given by
+ * {@link #getClimbOffset(Hero)}; {@code yWindow} by the trembling platforms.
  * </p>
  * 
  * <p>
@@ -66,6 +68,11 @@ public final class StageCamera
     public static final int FORCED_LEFT = 20;
     /** Farthest place of the hero from the left of the camera while the scrolling is forced. */
     public static final int FORCED_RIGHT = 230;
+    /**
+     * Full {@code climbOffset} of a hero who hangs (camera-display.md, "Constants and tables": 52, 44 in world 6, whose
+     * rules are not done here).
+     */
+    public static final int CLIMB_OFFSET = 52;
     /** Change of the forced speed by step, in 1/65536 pixel ({@code $1000}). */
     public static final int FORCE_STEP = 0x1000;
     /** Bits of the fraction of a position of 16.16. */
@@ -140,6 +147,52 @@ public final class StageCamera
     public static int getShiftY(PlayerView view, int heroCenter)
     {
         return (int) Math.floor(view.getAnchorY(heroCenter)) - heroCenter;
+    }
+
+    /**
+     * Get the vertical shift of the camera for a hero who hangs or climbs ({@code climbOffset}, camera-display.md,
+     * "Camera, vertical", 3; hero.md, "Climb"): {@code heroY} is his hands when he hangs, and the shift keeps his feet
+     * where they were, so catching a rope or a ledge does not move the view. Climbing down from a rope (CLIMB and
+     * ONROPE) or up (CLIMB and HANG): {@code F - min(climbCount, F)}; hanging: {@code F}; else 0.
+     * 
+     * <p>
+     * The counter is taken from 0: the original reads it after the first step of the climb up, at 0 (hero.md,
+     * "Climb": the shift is 52 at its start).
+     * </p>
+     * 
+     * @param hero The hero.
+     * @return The shift, in pixels, 0 to {@value #CLIMB_OFFSET}.
+     */
+    public static int getClimbOffset(Hero hero)
+    {
+        return getClimbOffset(hero.isClimbing(), hero.isOnRope(), hero.isHanging(), hero.getClimbCount());
+    }
+
+    /**
+     * Get the vertical shift of the camera for the state of a hero, as {@link #getClimbOffset(Hero)}.
+     * 
+     * @param climbing {@code true} if he climbs up or down (CLIMB).
+     * @param onRope {@code true} if he stands on a rope (ONROPE).
+     * @param hanging {@code true} if he hangs, climbing up included (HANG).
+     * @param climbCount The progress of the climb ({@code climbCount}).
+     * @return The shift, in pixels, 0 to {@value #CLIMB_OFFSET}.
+     */
+    public static int getClimbOffset(boolean climbing, boolean onRope, boolean hanging, int climbCount)
+    {
+        final int offset;
+        if (climbing && (onRope || hanging))
+        {
+            offset = CLIMB_OFFSET - Math.clamp(climbCount, 0, CLIMB_OFFSET);
+        }
+        else if (hanging)
+        {
+            offset = CLIMB_OFFSET;
+        }
+        else
+        {
+            offset = 0;
+        }
+        return offset;
     }
 
     /**

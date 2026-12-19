@@ -42,7 +42,8 @@ import com.b3dgs.lionheart.core.Scale;
 /**
  * Draws the actors of a play in the order of objects.md ("Draw order"), each the cell of its sheet that its animation
  * shows, its top left corner at its place moved by the offset of its frame, as a white silhouette while it flashes
- * (requirement V6). It changes nothing of the play; call {@link #close()} at the end of the scene.
+ * (requirement V6). An actor with a clip line ({@link Actor#getClip()}) shows only the lines of its picture above
+ * it. It changes nothing of the play; call {@link #close()} at the end of the scene.
  */
 public final class ActorSprites implements AutoCloseable
 {
@@ -154,10 +155,78 @@ public final class ActorSprites implements AutoCloseable
                 final Transformable place = actors.getTransformable(id);
                 final double x = view.getScreenX(place, alpha) + Scale.toPixels(actor.getOffsetX());
                 final double y = view.getScreenY(place, alpha) - Scale.toPixels(actor.getOffsetY());
-                shown.setFrame(cell);
-                shown.setLayer(layer);
-                shown.render(commands, (double) Math.round(x), (double) Math.round(y));
+                final long left = Math.round(x);
+                final long top = Math.round(y);
+                final double clip = actor.getClip();
+                if (Double.isInfinite(clip))
+                {
+                    shown.setFrame(cell);
+                    shown.setLayer(layer);
+                    shown.render(commands, (double) left, (double) top);
+                }
+                else
+                {
+                    final long line = Math.round(view.getScreenY(clip, alpha));
+                    final SpriteSheet sheet = group.get(key);
+                    final int rows = getShownRows(top, line, sheet.getCellHeight(cell));
+                    renderClipped(commands, shown, sheet, cell, layer, left, top, rows);
+                }
             }
+        }
+    }
+
+    /**
+     * Get the number of lines of a picture shown above a clip line.
+     * 
+     * @param top The top of the picture, pixels from the top of the view.
+     * @param line The clip line, pixels from the top of the view: the first line not shown.
+     * @param height The height of the picture, pixels.
+     * @return The lines shown from its top, 0 to its height.
+     */
+    static int getShownRows(long top, long line, int height)
+    {
+        return (int) Math.clamp(line - top, 0L, height);
+    }
+
+    /**
+     * Draw the top lines of a cell of a sheet, its top left corner at a place: the sheets of the actors have their
+     * pivot at the top left corner of a cell, the place of the original.
+     * 
+     * @param commands The buffer of the view.
+     * @param shown The sprite of the sheet, its picture or its silhouette.
+     * @param sheet The sheet.
+     * @param cell The cell.
+     * @param layer The layer of the commands.
+     * @param left The left, pixels.
+     * @param top The top, pixels.
+     * @param rows The lines shown from the top of the cell.
+     */
+    private static void renderClipped(CommandBuffer commands,
+                                      Sprite shown,
+                                      SpriteSheet sheet,
+                                      int cell,
+                                      int layer,
+                                      long left,
+                                      long top,
+                                      int rows)
+    {
+        if (rows == sheet.getCellHeight(cell))
+        {
+            shown.setFrame(cell);
+            shown.setLayer(layer);
+            shown.render(commands, (double) left, (double) top);
+        }
+        else if (rows > 0)
+        {
+            final Image image = shown.getImage();
+            commands.add(image.getTexture(),
+                         image.getTextureX() + sheet.getCellX(cell),
+                         image.getTextureY() + sheet.getCellY(cell),
+                         sheet.getCellWidth(cell),
+                         rows)
+                    .pivot(0.0F, 0.0F)
+                    .position((float) left, (float) top)
+                    .layer(layer);
         }
     }
 

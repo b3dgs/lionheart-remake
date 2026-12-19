@@ -10,6 +10,16 @@
         "Claude Opus 5.5"
       ],
       "comment": "Walks the test level of the hero to its end at 50 steps per second, jumping over its steps, holes and deadly ground (batch G11); the jumps were found by a search on the play"
+    },
+    "stage-1-1.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5",
+        "a beam search on the headless play (batch G13)"
+      ],
+      "comment": "Plays the stage 1-1 in its normal levels from its start to its exit at 50 steps per second (batch G13); the inputs were found by a search on the play, held for 12 steps each, with the types of actors written at that time"
     }
   }
 }

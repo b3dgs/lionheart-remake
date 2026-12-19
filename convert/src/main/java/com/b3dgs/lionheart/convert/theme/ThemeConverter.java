@@ -44,7 +44,9 @@ import com.b3dgs.lionheart.convert.level.Stage;
  * <li>{@code gradation}: {@code foreground} and {@code background}, each by colour register the changes {@code [line,
  * colour]} where the colour differs from the previous one (the line of the entry is its index minus 16);</li>
  * <li>{@code tints.palette}: the 32 colours of the palette of the stage;</li>
- * <li>{@code layers} and {@code ground}: the parallax layers, if the stage has some ({@link Layers}).</li>
+ * <li>{@code layers} and {@code ground}: the parallax layers, if the stage has some ({@link Layers});</li>
+ * <li>{@code water}: the water or the lava, if the stage has some ({@link Water});</li>
+ * <li>{@code light}: the moon, if the stage has it ({@link Light}).</li>
  * </ul>
  * 
  * <p>
@@ -192,7 +194,7 @@ public final class ThemeConverter implements Converter
         writer.beginObject();
         writer.name(FORMAT).value("lionheart.theme");
         writer.name(VERSION).value(1);
-        writeSky(writer, stage.file(), sky, palette);
+        writeSky(writer, stage, sky, palette);
         writeGradation(writer, stage.file(), lists);
         writer.name("tints").beginObject();
         writer.name("palette").beginArray();
@@ -206,6 +208,14 @@ public final class ThemeConverter implements Converter
         {
             Layers.write(writer, stage, original);
         }
+        if (Water.has(stage))
+        {
+            Water.write(writer, stage);
+        }
+        if (Light.has(stage))
+        {
+            Light.write(writer);
+        }
         writer.endObject();
         return writer.toBytes();
     }
@@ -214,12 +224,13 @@ public final class ThemeConverter implements Converter
      * Write the sky.
      * 
      * @param writer The writer.
-     * @param file The name of the lists of the stage.
+     * @param stage The stage: its lists, its flag {@code INTERLACE} and its world.
      * @param sky The rows of the skies.
      * @param palette The palette, for a stage without list.
      */
-    private static void writeSky(JsonWriter writer, String file, List<String[]> sky, String[] palette)
+    private static void writeSky(JsonWriter writer, Stage stage, List<String[]> sky, String[] palette)
     {
+        final String file = stage.file();
         final List<String[]> stops = new ArrayList<>();
         for (final String[] row : sky)
         {
@@ -235,6 +246,8 @@ public final class ThemeConverter implements Converter
         writer.name("sky").beginObject();
         writer.name("lines").value(ORIGINAL_LINES);
         writer.name("extend").value("repeat-last");
+        writer.name("divisor").value(Water.skyDivisor(stage));
+        writer.name("interlace").value(Water.interlace(stage));
         writer.name("stops").beginArray();
         for (final String[] row : stops)
         {

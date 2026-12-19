@@ -1,0 +1,10 @@
+{
+  "format": "lionheart.difficulty",
+  "version": 1,
+  "title": "difficulty.4",
+  "hearts": 3,
+  "tries": 3,
+  "continues": 3,
+  "strength": 0.5,
+  "levels": "hard"
+}

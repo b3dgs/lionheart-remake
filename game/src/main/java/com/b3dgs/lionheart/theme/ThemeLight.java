@@ -28,7 +28,7 @@ import com.b3dgs.lionengine.JsonValue;
  * line {@code line + j} is the first colour of the sky entry {@code 160 - bergePos + offset[k] + j}.
  * 
  * <pre>
- * "light": {"image": "panel/moon.png", "x": 200, "line": 18,
+ * "light": {"image": "panel/moon.png", "x": 169, "line": 18,
  *           "colors": [{"source": "888", "offset": 39}, {"source": "bbb", "offset": 32},
  *                      {"source": "eee", "offset": 22}]}
  * </pre>

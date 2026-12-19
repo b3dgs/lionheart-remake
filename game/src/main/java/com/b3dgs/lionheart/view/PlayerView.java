@@ -116,6 +116,44 @@ public final class PlayerView
     }
 
     /**
+     * Get the column of the level at the left of this view, between the last two steps of the camera, rounded as the
+     * sprites are ({@link #getScreenX(Transformable, double)} rounded): a sprite at a whole column {@code x} of the
+     * level is drawn at {@code x - getPixelLeft(alpha)}, the column of the tiles there, at every part of a step.
+     * 
+     * @param alpha The part of a step elapsed since the last step, given by the loop.
+     * @return The column, in pixels of the level from its left.
+     */
+    public int getPixelLeft(double alpha)
+    {
+        return (int) -Math.round(numbers.getOffsetX(alpha));
+    }
+
+    /**
+     * Get the line of the level at the top of this view, y upwards, between the last two steps of the camera, rounded
+     * as the sprites are: a sprite at a whole line {@code y} of the level is drawn at {@code getPixelTop(alpha) - y}.
+     * 
+     * @param alpha The part of a step elapsed since the last step, given by the loop.
+     * @return The line, in pixels of the level from its bottom, y upwards.
+     */
+    public int getPixelTop(double alpha)
+    {
+        return (int) Math.round(numbers.getOffsetY(alpha));
+    }
+
+    /**
+     * Get the vertical place where a fixed line of the level is drawn in this view, between the last two steps of the
+     * camera.
+     * 
+     * @param y The line, meters, y upwards.
+     * @param alpha The part of a step elapsed since the last step, given by the loop.
+     * @return The place in pixels from the top of the view.
+     */
+    public double getScreenY(double y, double alpha)
+    {
+        return numbers.getOffsetY(alpha) - y * numbers.getScale(alpha);
+    }
+
+    /**
      * Get the vertical place where an object is drawn in this view, between its last two steps.
      * 
      * @param transformable The position of the object.

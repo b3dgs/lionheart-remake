@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.gallery;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -252,6 +253,27 @@ final class GalleryContentsTest
         assertEquals("move-2", view.getPlayed(), "The next animation after the time shown");
         assertTrue(view.getFrame() >= 5 && view.getFrame() <= 7, "A cell of the second animation");
         view.close();
+        canvas.close();
+    }
+
+    /**
+     * Test that the sheet of an actor shows the hit box of its type file, a frame of four lines over the sprite, and a
+     * sheet without type file none.
+     */
+    @Test
+    void testSpriteBox()
+    {
+        final Canvas canvas = canvas();
+        final SpriteView spike = new SpriteView(canvas, new ResourceKey("worlds/world-1/sprites/spike.json"));
+        assertNotNull(spike.getBox());
+        assertEquals(16.0, Scale.toPixels(spike.getBox().width()), 1.0E-9);
+        assertEquals(32.0, Scale.toPixels(spike.getBox().height()), 1.0E-9);
+        final int withBox = draw(spike, canvas);
+        spike.close();
+        final SpriteView egg = new SpriteView(canvas, new ResourceKey("worlds/world-1/sprites/egg.json"));
+        assertNull(egg.getBox());
+        assertEquals(draw(egg, canvas) + 4, withBox);
+        egg.close();
         canvas.close();
     }
 

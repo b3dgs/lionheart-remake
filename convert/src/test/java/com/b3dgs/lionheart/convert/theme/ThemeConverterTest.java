@@ -40,6 +40,10 @@ final class ThemeConverterTest
 {
     /** The original material of the repository. */
     private static final Path ORIGINAL = Path.of("..", "original");
+    /** The water of 1_3, kept in 1_e by decision of the owner (docs/game.md, "Display of the boss parts"). */
+    private static final String WATER_1_3 = "\"water\":{\"line\":-48,\"shift\":3,\"climb\":0,\"color\":\"014\","
+                                            + "\"fade\":\"7501\",\"surface\":[\"164\",\"043\",\"021\"],"
+                                            + "\"steps\":4,\"wobble\":true,\"cover\":false,\"margin\":64}";
 
     /**
      * Test the mean of two colours.
@@ -113,6 +117,124 @@ final class ThemeConverterTest
         new ThemeConverter().convert(ORIGINAL, new Output(again));
         assertArrayEquals(Files.readAllBytes(folder.resolve("worlds/world-1/theme/1-1.json")),
                           Files.readAllBytes(again.resolve("worlds/world-1/theme/1-1.json")));
+    }
+
+    /**
+     * Test the text of a colour: three digits for a colour of the Amiga, six otherwise.
+     */
+    @Test
+    void testColor()
+    {
+        assertEquals("fea", Layers.color(0xFFEEAA));
+        assertEquals("000", Layers.color(0x000000));
+        assertEquals("ffeea9", Layers.color(0xFFEEA9));
+    }
+
+    /**
+     * Test the colours of the layers and of the ground, and where they are written (copper.md, "Second playfield:
+     * colours and planes"), the members of the sky (flag {@code INTERLACE}, divisor of world 6) and the water
+     * (copper.md, "Water"), kept in 1_e by decision of the owner (docs/game.md, "Display of the boss parts").
+     * 
+     * @param folder The output folder.
+     * @throws IOException If a file cannot be read or written.
+     */
+    @Test
+    void testColorsSkyAndWater(@TempDir Path folder) throws IOException
+    {
+        new ThemeConverter().convert(ORIGINAL, new Output(folder));
+
+        final String first = compact(folder, "world-1/theme/1-1.json");
+        assertTrue(first.contains("\"colors\":[\"fea\",\"ec7\",\"d97\",\"a76\",\"655\",\"435\",\"325\"],\"written\":0"),
+                   first);
+        assertTrue(first.contains("\"colors\":[\"98c\",\"76d\",\"55d\"],\"written\":0"), first);
+        assertTrue(first.contains("\"colors\":[\"fc8\",\"f96\",\"b65\"],\"bands\""), first);
+        assertTrue(first.contains("\"divisor\":4,\"interlace\":true"), first);
+        assertTrue(first.contains("\"water\":{\"line\":-48,\"shift\":3,\"climb\":0,\"color\":\"014\",\"fade\":\"7501\""),
+                   first);
+        assertTrue(compact(folder, "world-1/theme/1-2.json").contains("\"colors\":[\"def\",\"bde\",\"9cd\"]"));
+        final String volcano = compact(folder, "world-4/theme/4-1.json");
+        assertTrue(volcano.contains("\"colors\":[\"987\",\"756\",\"326\"],\"written\":2"), volcano);
+        assertTrue(volcano.contains("\"colors\":[\"924\",\"814\",\"714\"],\"written\":0"), volcano);
+        assertTrue(volcano.contains("\"color\":\"d20\",\"fade\":\"3a66\",\"surface\":[\"fb0\",\"f80\",\"e40\"],"
+                                    + "\"steps\":8,\"wobble\":false,\"cover\":true,\"margin\":64"),
+                   volcano);
+        final String deep = compact(folder, "world-3/theme/3-2.json");
+        assertTrue(deep.contains("\"interlace\":false"), deep);
+        assertTrue(deep.contains("\"line\":-128,\"shift\":1"), deep);
+        assertTrue(compact(folder, "world-7/theme/7-1.json").contains("\"climb\":50"));
+        assertTrue(compact(folder, "world-7/theme/7-2.json").contains("\"line\":0,\"shift\":5"));
+        assertTrue(compact(folder, "world-7/theme/7-2.json").contains("\"margin\":20"));
+        final String sixth = compact(folder, "world-6/theme/6-1.json");
+        assertTrue(sixth.contains("\"divisor\":2"), sixth);
+        assertFalse(sixth.contains("\"water\""));
+        assertFalse(compact(folder, "world-2/theme/2-1.json").contains("\"water\""));
+        final String swamp = compact(folder, "world-1/theme/1-e.json");
+        assertTrue(swamp.contains("\"interlace\":false"), swamp);
+        assertTrue(swamp.contains(WATER_1_3), swamp);
+        assertTrue(compact(folder, "world-1/theme/1-3.json").contains(WATER_1_3));
+        final String airship = compact(folder, "world-5/theme/5-e.json");
+        assertTrue(airship.contains("\"divisor\":4,\"interlace\":true"), airship);
+        assertFalse(airship.contains("\"water\""));
+        final String dragon = compact(folder, "world-6/theme/6-e.json");
+        assertTrue(dragon.contains("\"divisor\":2,\"interlace\":false"), dragon);
+        assertFalse(dragon.contains("\"water\""));
+    }
+
+    /**
+     * Test the moon of the stages with the flag {@code MOON} and of 1_e, which keeps the one of 1_3 (copper.md, "Moon"
+     * and "Position"; bosses.md, "Switch to a boss stage", step 3): picture, column 169 (a hardware sprite is shown 1
+     * pixel right of its coordinate), line 18, colours 29, 30 and 31 at the sky entries 39, 32 and 22 from
+     * {@code 160 - bergePos}. The other stages have none.
+     * 
+     * @param folder The output folder.
+     * @throws IOException If a file cannot be read or written.
+     */
+    @Test
+    void testLight(@TempDir Path folder) throws IOException
+    {
+        new ThemeConverter().convert(ORIGINAL, new Output(folder));
+
+        final String moon = "\"light\":{\"image\":\"panel/moon.png\",\"x\":169,\"line\":18,\"colors\":["
+                            + "{\"source\":\"888\",\"offset\":39},{\"source\":\"bbb\",\"offset\":32},"
+                            + "{\"source\":\"eee\",\"offset\":22}]}";
+        for (final String stage : new String[]
+        {
+            "world-1/theme/1-1.json",
+            "world-1/theme/1-2.json",
+            "world-1/theme/1-3.json",
+            "world-1/theme/1-e.json",
+            "world-4/theme/4-1.json"
+        })
+        {
+            final String theme = compact(folder, stage);
+            assertTrue(theme.contains(moon), stage + " " + theme);
+        }
+        for (final String stage : new String[]
+        {
+            "world-2/theme/2-1.json",
+            "world-3/theme/3-1.json",
+            "world-5/theme/5-e.json",
+            "world-6/theme/6-e.json",
+            "world-8/theme/8-1.json"
+        })
+        {
+            assertFalse(compact(folder, stage).contains("\"light\""), stage);
+        }
+        assertTrue(Light.has(stage("1_e")));
+        assertFalse(Light.has(stage("3_1")));
+    }
+
+    /**
+     * Read a converted file without its spaces and line breaks.
+     * 
+     * @param folder The output folder.
+     * @param file The file under {@code worlds}.
+     * @return The text.
+     * @throws IOException If the file cannot be read.
+     */
+    private static String compact(Path folder, String file) throws IOException
+    {
+        return Files.readString(folder.resolve("worlds/" + file), StandardCharsets.UTF_8).replaceAll("\\s", "");
     }
 
     /**

@@ -45,6 +45,7 @@ import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.panel.Prompt;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.StageFile;
+import com.b3dgs.lionheart.stage.StageRules;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -316,10 +317,13 @@ final class StagePlayTest
         assertEquals(0, play.getRestarts(1));
         assertFalse(play.getHeroes().get(play.getHero(1)).isDying());
         assertEquals(play.getSimulation().getStock(1).getHearts(), play.getSimulation().getStock(1).getHitPoints());
+        final StageFile file = play.getStage().getFile();
         assertNull(PlaySetup.getMusic(new StageFile(new ResourceKey("theme.json"),
-                                                                              PlaySetup.TEST.stage(),
-                                                                              play.getStage().getFile().difficulties(),
-                                                                              play.getStage().getFile().objects(),
-                                                                              play.getStage().getFile().rules())));
+                                                    PlaySetup.TEST.stage(),
+                                                    null,
+                                                    file.difficulties(),
+                                                    file.actors(),
+                                                    file.objects(),
+                                                    StageRules.DEFAULT)));
     }
 }

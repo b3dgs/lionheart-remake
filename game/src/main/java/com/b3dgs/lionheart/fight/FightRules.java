@@ -69,6 +69,10 @@ final class FightRules implements HeroFight
     static final double THROW_HANGING = Scale.toSpeed(2.5);
     /** Rise of the feet when thrown back, m ({@code heroY} - 1). */
     static final double THROW_LIFT = Scale.toMeters(1.0);
+    /** Rise of a hero hurt by an enemy with {@code DAMAGING_ONLY}, m/s ("Sources of damage": 3). */
+    static final double THROW_UP_ONLY = Scale.toSpeed(3.0);
+    /** Rise of the feet when hurt by an enemy with {@code DAMAGING_ONLY}, m ({@code heroY} - 2). */
+    static final double THROW_LIFT_ONLY = Scale.toMeters(2.0);
     /** Left of the body for the contacts, from his middle, m ({@code heroX} + 12, the middle at + 16). */
     static final double BODY_LEFT = Scale.toMeters(-4.0);
     /** Right of the body, from his middle, m ({@code heroX} + 19). */
@@ -298,7 +302,9 @@ final class FightRules implements HeroFight
             if (world.isAlive(enemy) && isDamaging(actors.get(enemy))
                 && meets(middle + BODY_LEFT, middle + BODY_RIGHT, feet, top, enemy))
             {
-                throwBack(hero, transformable, middle > actors.getCenterX(enemy));
+                final boolean only = actors.get(enemy).has(Actor.DAMAGING_ONLY)
+                                     && (hero.isHanging() || fighter.stock.getHitPoints() > HEARTS_PER_HIT);
+                throwBack(hero, transformable, middle > actors.getCenterX(enemy), only);
                 hurt(hero, transformable, id, enemy);
                 fighter.pending = false;
                 return;
@@ -321,21 +327,29 @@ final class FightRules implements HeroFight
     }
 
     /**
-     * Throw him back from an enemy ("Sources of damage"): up and away, on a rope away only, climbing up not at all.
+     * Throw him back from an enemy ("Sources of damage"): up and away, on a rope away only, climbing up not at all. An
+     * enemy with {@code DAMAGING_ONLY} lifts him less and keeps his speed x, and leaves him on a rope; with his last
+     * heart it throws him back as any enemy (collisions.md, "Throw back").
      * 
      * @param hero The hero.
      * @param transformable His position.
      * @param right {@code true} to the right.
+     * @param only {@code true} for the throw of {@code DAMAGING_ONLY}.
      */
-    private static void throwBack(Hero hero, Transformable transformable, boolean right)
+    private static void throwBack(Hero hero, Transformable transformable, boolean right, boolean only)
     {
         final double way = right ? 1.0 : -1.0;
         if (hero.isHanging())
         {
-            if (!hero.isClimbing())
+            if (!only && !hero.isClimbing())
             {
                 hero.setSpeed(THROW_HANGING * way, hero.getSpeedY());
             }
+        }
+        else if (only)
+        {
+            hero.stopClimb();
+            hero.throwBack(transformable, hero.getSpeedX(), THROW_UP_ONLY, THROW_LIFT_ONLY);
         }
         else
         {

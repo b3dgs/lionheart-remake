@@ -91,7 +91,7 @@ final class StagePictureTest
                                              water.wobble(),
                                              false,
                                              water.margin()),
-                              null);
+                              parts.light());
     }
 
     /**
@@ -181,7 +181,7 @@ final class StagePictureTest
     @Test
     void testLight()
     {
-        final int[] dark = draw(UnaryOperator.identity(), PictureHook.NONE, false);
+        final int[] dark = draw(StageScreensTest::withoutLight, PictureHook.NONE, false);
         final int[] lit = draw(StagePictureTest::light, PictureHook.NONE, false);
         final ThemeLight light = ThemeExample.load().light();
         final int size = 32;

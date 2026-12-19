@@ -192,4 +192,43 @@ final class StageCameraTest
         assertEquals(StageCamera.TOP, camera.getOriginY(view, 1.0));
         assertEquals(shiftX, camera.getOriginX(view, 0.0));
     }
+
+    /**
+     * Test {@code climbOffset} (camera-display.md, "Camera, vertical", 3; hero.md, "Climb"): 52 hanging, so the feet
+     * stay where they were when he catches a rope by the hands; {@code 52 - min(climbCount, 52)} climbing up (52 at
+     * the start, 0 at 52 and after) and down (1 at 51, 52 at 0); 0 standing, on a rope or not.
+     */
+    @Test
+    void testClimbOffset()
+    {
+        assertEquals(0, StageCamera.getClimbOffset(false, false, false, 0), "standing");
+        assertEquals(0, StageCamera.getClimbOffset(false, true, false, 55), "on a rope");
+        assertEquals(52, StageCamera.getClimbOffset(false, false, true, 0), "hanging");
+        assertEquals(52, StageCamera.getClimbOffset(true, false, true, -1), "climbing up, before the first step");
+        assertEquals(52, StageCamera.getClimbOffset(true, false, true, 0), "climbing up, start");
+        assertEquals(27, StageCamera.getClimbOffset(true, false, true, 25));
+        assertEquals(0, StageCamera.getClimbOffset(true, false, true, 55), "climbing up, end");
+        assertEquals(1, StageCamera.getClimbOffset(true, true, false, 51), "climbing down, start");
+        assertEquals(52, StageCamera.getClimbOffset(true, true, false, 0), "climbing down, end");
+    }
+
+    /**
+     * Test the camera when the hero catches a rope while falling: {@code heroY} jumps from his feet to his hands, 52
+     * pixels higher, and {@code climbOffset} keeps the camera where it was.
+     */
+    @Test
+    void testCatchRope()
+    {
+        final StageCamera camera = new StageCamera(WIDTH, HEIGHT);
+        camera.start(0, 300);
+        camera.step(StageCamera.DEAD_LEFT * ONE, 300 + StageCamera.HERO_CENTER, false, 0, false);
+        assertEquals(300, camera.getScreenY());
+        final int hands = 300 + StageCamera.HERO_CENTER - StageCamera.CLIMB_OFFSET;
+        camera.step(StageCamera.DEAD_LEFT * ONE,
+                    hands,
+                    false,
+                    StageCamera.getClimbOffset(false, false, true, 0),
+                    false);
+        assertEquals(300, camera.getScreenY(), "the view does not move");
+    }
 }

@@ -31,12 +31,14 @@ import com.b3dgs.lionengine.graphics.FrameComparison;
 import com.b3dgs.lionengine.graphics.FrameDifference;
 import com.b3dgs.lionengine.graphics.PixelBuffer;
 import com.b3dgs.lionengine.graphics.PngDecoder;
+import com.b3dgs.lionheart.theme.ThemeParts;
+import com.b3dgs.lionheart.theme.ThemeSky;
 
 /**
  * Test the picture of the start of the 12 stages of {@code original/screens} (280 x 208, built by the original line by
- * line, without sprite, object, water or panel) against the picture drawn in the view of the original, with the frame
- * comparison of the engine: a pixel differs when one of its channels differs, and a stage passes below
- * {@value #LIMIT} of different pixels. World 2 is compared on the lines 20 to 191 only: the original leaves the others
+ * line, without sprite, object, water or panel, so drawn without the moon) against the picture drawn in the view of
+ * the original, with the frame comparison of the engine: a pixel differs when one of its channels differs, and a stage
+ * passes below {@value #LIMIT} of different pixels. World 2 is compared on the lines 20 to 191 only: the original leaves the others
  * black behind its panel (docs/reference/formats/copper.md, "Colours").
  * 
  * <p>
@@ -76,6 +78,57 @@ final class StageScreensTest
     }
 
     /**
+     * Show the first colour of each entry of the sky: the screens of {@code original/screens} are built with it, as the
+     * even steps of the original, also in the stages with the flag {@code INTERLACE}.
+     * 
+     * @param parts The theme of the stage.
+     * @return The theme with a sky that does not alternate.
+     */
+    static ThemeParts firstColor(ThemeParts parts)
+    {
+        final ThemeSky sky = parts.sky();
+        return new ThemeParts(new ThemeSky(sky.lines(), sky.first(), sky.second(), sky.mean(), sky.divisor(), false),
+                              parts.foreground(),
+                              parts.background(),
+                              parts.palette(),
+                              parts.layers(),
+                              parts.ground(),
+                              parts.water(),
+                              parts.light());
+    }
+
+    /**
+     * Remove the light of a theme: the moon is two sprites, fixed on the screen, that the screens of the original do
+     * not have and that do not follow the picture of the original in a wider view.
+     * 
+     * @param parts The theme of the stage.
+     * @return The theme without light.
+     */
+    static ThemeParts withoutLight(ThemeParts parts)
+    {
+        return new ThemeParts(parts.sky(),
+                              parts.foreground(),
+                              parts.background(),
+                              parts.palette(),
+                              parts.layers(),
+                              parts.ground(),
+                              parts.water(),
+                              null);
+    }
+
+    /**
+     * Show the theme as the screens of {@code original/screens} are built: the first colour of the sky
+     * ({@link #firstColor(ThemeParts)}) and no sprite, so no moon ({@link #withoutLight(ThemeParts)}).
+     * 
+     * @param parts The theme of the stage.
+     * @return The theme without alternation and without light.
+     */
+    private static ThemeParts screen(ThemeParts parts)
+    {
+        return withoutLight(firstColor(parts));
+    }
+
+    /**
      * Compare the start of a stage with its screen.
      * 
      * @param stage The stage.
@@ -103,7 +156,12 @@ final class StageScreensTest
         }
         final String folder = System.getProperty(PICTURES);
         final ViewSize size = new ViewSize(PlayerView.ORIGINAL_WIDTH, PlayerView.ORIGINAL_HEIGHT);
-        try (PictureRig rig = new PictureRig(stage, size, PictureOptions.ORIGINAL, heroLine(stage)))
+        try (PictureRig rig = new PictureRig(stage,
+                                             size,
+                                             PictureOptions.ORIGINAL,
+                                             heroLine(stage),
+                                             StageScreensTest::screen,
+                                             PictureHook.NONE))
         {
             final int[] pixels = rig.draw();
             final FrameComparison comparison = new FrameComparison(0, 0, 0, 255, LIMIT);

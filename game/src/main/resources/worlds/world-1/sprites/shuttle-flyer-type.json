@@ -1,0 +1,17 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 26,
+  "sheet": "worlds/world-1/sprites/shuttle-flyer.json",
+  "hits": 10,
+  "box": {
+    "x": 7,
+    "y": 4,
+    "width": 18,
+    "height": 8
+  },
+  "baseLine": 60,
+  "values": {
+    "shellEnemy": 34
+  }
+}

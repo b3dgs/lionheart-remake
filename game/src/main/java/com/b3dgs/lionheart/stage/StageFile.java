@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 import com.b3dgs.lionengine.Alternatives;
 import com.b3dgs.lionengine.Configuration;
@@ -31,6 +32,7 @@ import com.b3dgs.lionengine.Schema;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.core.DataFiles;
+import com.b3dgs.lionheart.view.Copper;
 
 /**
  * A stage file, {@code worlds/<world>/levels/<stage>/stage.json}: a stage names its theme, its level, its objects and
@@ -45,21 +47,33 @@ import com.b3dgs.lionheart.core.DataFiles;
  * {"format": "lionheart.stage", "version": 1, "theme": "worlds/swamp/theme/one.json",
  *  "level": "worlds/swamp/levels/one/level.json",
  *  "difficulties": [{"levels": "normal"}, {"levels": "hard", "differences": "worlds/swamp/levels/one/hard.json"}],
- *  "objects": {"explosion-big": "worlds/swamp/sprites/explosion.json"}, "rules": {"ride": false}}
+ *  "actors": {"0": "worlds/swamp/sprites/eater-type.json"},
+ *  "objects": {"explosion-big": "worlds/swamp/sprites/explosion.json"}, "rules": {"ride": false, "water": 48}}
  * </pre>
+ * 
+ * <p>
+ * The objects of a level are in its placement file ({@code lionheart.placement}), {@value #PLACEMENT_FILE} beside the
+ * level file unless the stage names another for its own level; {@code actors} gives the actor type file of each
+ * enemy index of the records (the {@code .NMY} of the world).
  * 
  * @param theme The key of the theme file.
  * @param level The key of the level file, the version of a difficulty that names no other.
+ * @param placement The key of the placement file of {@link #level()}, {@code null} for the one beside it.
  * @param difficulties The difficulties the stage is played in, at least one, each version once.
+ * @param actors The actor type file of each enemy index of the records, by index.
  * @param objects The actor type files of the roles of {@link #ROLES} the stage gives, by role.
  * @param rules The rules of the stage.
  */
 public record StageFile(ResourceKey theme,
                         ResourceKey level,
+                        ResourceKey placement,
                         List<StageDifficulty> difficulties,
+                        Map<Integer, ResourceKey> actors,
                         Map<String, ResourceKey> objects,
                         StageRules rules)
 {
+    /** Name of the placement file beside a level file. */
+    public static final String PLACEMENT_FILE = "placement.json";
     /** Name of the format. */
     public static final String FORMAT = DataFiles.PREFIX + "stage";
     /** Newest version of the format. */
@@ -84,6 +98,8 @@ public record StageFile(ResourceKey theme,
     private static final String MEMBER_LEVEL = "level";
     /** Name of the member of the differences. */
     private static final String MEMBER_DIFFERENCES = "differences";
+    /** Most digits of an enemy index. */
+    private static final int MAX_INDEX_DIGITS = 4;
 
     /** Members of a difficulty. */
     private static final Schema DIFFICULTY = new Schema();
@@ -119,6 +135,31 @@ public record StageFile(ResourceKey theme,
                                                           .description("Picture while it loads (script flag PICTURE).")
                                                           .minLength(1)
                                                           .optional();
+    /** World. */
+    private static final Parameter<Integer> WORLD = RULES_SCHEMA.integer("world")
+                                                         .description("World of the stage, for its loading story.")
+                                                         .min(Integer.valueOf(StageRules.NO_WORLD))
+                                                         .defaultValue(Integer.valueOf(StageRules.NO_WORLD));
+    /** Music. */
+    private static final Parameter<String> MUSIC = RULES_SCHEMA.text("music")
+                                                        .description("Module of the music (music.json).")
+                                                        .minLength(1)
+                                                        .optional();
+    /** Song. */
+    private static final Parameter<Integer> SONG = RULES_SCHEMA.integer("song")
+                                                       .description("Song of the module of the music.")
+                                                       .min(Integer.valueOf(0))
+                                                       .defaultValue(Integer.valueOf(0));
+    /** Hero line. */
+    private static final Parameter<Integer> HERO_LINE = RULES_SCHEMA.integer("heroLine")
+                                                            .description("First line of the hero (copper.md).")
+                                                            .min(Integer.valueOf(0))
+                                                            .defaultValue(Integer.valueOf(Copper.HERO_LINE));
+    /** Water. */
+    private static final Parameter<Integer> WATER = RULES_SCHEMA.integer("water")
+                                                        .description("Line of the water, pixels above the bottom.")
+                                                        .min(Integer.valueOf(0))
+                                                        .optional();
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Theme. */
@@ -132,12 +173,24 @@ public record StageFile(ResourceKey theme,
                                                                     "Level file of the stage (lionengine.level).")
                                                                 .minLength(1)
                                                                 .required();
+    /** Placement. */
+    private static final Parameter<String> PLACEMENT_MEMBER = SCHEMA.resourceKey("placement")
+                                                                    .description("Placement file of the level.")
+                                                                    .minLength(1)
+                                                                    .optional();
     /** Difficulties. */
     private static final Parameter<List<Configuration>> DIFFICULTIES_MEMBER = SCHEMA.object("difficulties", DIFFICULTY)
                                                                                     .description("Its difficulties.")
                                                                                     .list()
                                                                                     .minCount(1)
                                                                                     .required();
+    /** Actors by enemy index. */
+    private static final Parameter<Map<String, String>> ACTORS_MEMBER = SCHEMA.resourceKey("actors")
+                                                                              .description(
+                                                                                  "Type file of each enemy index.")
+                                                                              .minLength(1)
+                                                                              .map(Parameter.Type.TEXT)
+                                                                              .defaultValue(Map.of());
     /** Objects by role. */
     private static final Parameter<Map<String, String>> OBJECTS_MEMBER = SCHEMA.resourceKey("objects")
                                                                                .description(
@@ -161,13 +214,16 @@ public record StageFile(ResourceKey theme,
      * 
      * @param theme The key of the theme file.
      * @param level The key of the level file.
+     * @param placement The key of the placement file of the level, {@code null} for the one beside it.
      * @param difficulties The difficulties the stage is played in.
+     * @param actors The actor type files by enemy index.
      * @param objects The actor type files by role.
      * @param rules The rules of the stage.
      */
     public StageFile
     {
         difficulties = List.copyOf(difficulties);
+        actors = Map.copyOf(actors);
         objects = Map.copyOf(objects);
     }
 
@@ -222,24 +278,66 @@ public record StageFile(ResourceKey theme,
         {
             objects.put(entry.getKey(), new ResourceKey(entry.getValue()));
         }
+        final Map<Integer, ResourceKey> actors = new TreeMap<>();
+        for (final Map.Entry<String, String> entry : ACTORS_MEMBER.read(configuration).entrySet())
+        {
+            actors.put(Integer.valueOf(readIndex(configuration, entry.getKey())), new ResourceKey(entry.getValue()));
+        }
         final StageRules rules;
         if (RULES_MEMBER.isPresent(configuration))
         {
-            final Configuration read = RULES_MEMBER.read(configuration);
-            rules = new StageRules(RIDE.readBoolean(read),
-                                   LOADING.isPresent(read) ? new ResourceKey(LOADING.read(read)) : null);
+            rules = readRules(RULES_MEMBER.read(configuration));
         }
         else
         {
             rules = StageRules.DEFAULT;
         }
+        final ResourceKey placement = PLACEMENT_MEMBER.isPresent(configuration)
+                                      ? new ResourceKey(PLACEMENT_MEMBER.read(configuration))
+                                      : null;
         final StageFile stage = new StageFile(new ResourceKey(THEME_MEMBER.read(configuration)),
                                               new ResourceKey(LEVEL_MEMBER.read(configuration)),
+                                              placement,
                                               difficulties,
+                                              actors,
                                               objects,
                                               rules);
         configuration.checkAllRead();
         return stage;
+    }
+
+    /**
+     * Read an enemy index, a key of {@code actors}.
+     * 
+     * @param configuration The root.
+     * @param key The key.
+     * @return The index, 0 or more.
+     * @throws com.b3dgs.lionengine.DefinitionException If the key is not an index.
+     */
+    private static int readIndex(Configuration configuration, String key)
+    {
+        if (key.isEmpty() || key.length() > MAX_INDEX_DIGITS || !key.chars().allMatch(Character::isDigit))
+        {
+            throw configuration.createError(ACTORS_MEMBER.getName(), "Not an enemy index: " + key);
+        }
+        return Integer.parseInt(key);
+    }
+
+    /**
+     * Read the rules.
+     * 
+     * @param read The object of the rules.
+     * @return The rules.
+     */
+    private static StageRules readRules(Configuration read)
+    {
+        return new StageRules(RIDE.readBoolean(read),
+                              LOADING.isPresent(read) ? new ResourceKey(LOADING.read(read)) : null,
+                              WORLD.readInt(read),
+                              MUSIC.isPresent(read) ? MUSIC.read(read) : null,
+                              SONG.readInt(read),
+                              HERO_LINE.readInt(read),
+                              WATER.isPresent(read) ? WATER.readInt(read) : StageRules.NO_WATER);
     }
 
     /**
@@ -273,5 +371,53 @@ public record StageFile(ResourceKey theme,
             }
         }
         return null;
+    }
+
+    /**
+     * Get the level file a difficulty plays: its own, else the level of the stage. The differences of a difficulty
+     * are not applied yet (docs/game.md, "Open points").
+     * 
+     * @param difficulty The difficulty, {@code null} for the level of the stage.
+     * @return The key of the level file.
+     */
+    public ResourceKey getLevel(StageDifficulty difficulty)
+    {
+        return difficulty == null || difficulty.level() == null ? level : difficulty.level();
+    }
+
+    /**
+     * Get the placement file of the level a difficulty plays: {@link #placement()} for the level of the stage if
+     * named, else {@value #PLACEMENT_FILE} beside the level file.
+     * 
+     * @param difficulty The difficulty, {@code null} for the level of the stage.
+     * @return The key of the placement file, which may not exist.
+     */
+    public ResourceKey getPlacement(StageDifficulty difficulty)
+    {
+        final ResourceKey played = getLevel(difficulty);
+        if (placement != null && played.equals(level))
+        {
+            return placement;
+        }
+        final String path = played.path();
+        return new ResourceKey(path.substring(0, path.lastIndexOf('/') + 1) + PLACEMENT_FILE);
+    }
+
+    /**
+     * Get the difficulty of a version of the levels, else the first one.
+     * 
+     * @param levels The version of the levels, {@link DifficultyFile#levels()}.
+     * @return The difficulty, the first of the stage if it is not played in this version.
+     */
+    public StageDifficulty getDifficultyOrFirst(String levels)
+    {
+        for (final StageDifficulty difficulty : difficulties)
+        {
+            if (difficulty.levels().equals(levels))
+            {
+                return difficulty;
+            }
+        }
+        return difficulties.get(0);
     }
 }

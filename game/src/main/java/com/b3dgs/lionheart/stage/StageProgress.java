@@ -1,0 +1,202 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.stage;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.ecs.GameSystem;
+import com.b3dgs.lionengine.ecs.World;
+import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelCheckpoint;
+import com.b3dgs.lionengine.level.LevelExit;
+import com.b3dgs.lionengine.level.LevelLayer;
+import com.b3dgs.lionengine.level.ObjectLayer;
+import com.b3dgs.lionengine.physics.Box;
+import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.core.Simulation;
+import com.b3dgs.lionheart.hero.Hero;
+import com.b3dgs.lionheart.hero.Heroes;
+
+/**
+ * The rules of a stage in each step, at {@code Slots.STAGE}: the checkpoints and the exits of its level file, met by
+ * the box of each hero (docs/reference/specs/game-loop.md, "Start position and checkpoints", "End of a stage").
+ * 
+ * <ul>
+ * <li>The restart is at the farthest checkpoint reached, by its order in the level file, not at the last touched
+ * (requirement P3): {@link #getRestartX()}, {@link #getRestartY()}. Each new farthest posts
+ * {@code Events.checkpoint}.</li>
+ * <li>An exit ends the stage once: {@code Events.stageEnd} with the index of the exit in the level file, then
+ * {@link #getExit()}. A hero who dies, drowns or is eaten meets neither: he dies and restarts (requirement B1, the
+ * edge case "Dying at the exit" of the original is fixed).</li>
+ * </ul>
+ */
+public final class StageProgress implements GameSystem
+{
+    /** Name of the entry where the heroes start. */
+    public static final String START = "start";
+
+    /** The play. */
+    private final Simulation simulation;
+    /** The heroes. */
+    private final Heroes heroes;
+    /** The progress through the places of the level. */
+    private final LevelProgress progress;
+    /** The exits of the level, in the order of the file. */
+    private final List<LevelExit> exits = new ArrayList<>();
+    /** The orders of the checkpoints of the level. */
+    private final Set<Integer> orders = new HashSet<>();
+    /** The box of a hero, by its middle. */
+    private final Box box = new Box();
+    /** The exit taken, {@code null} until the stage ends. */
+    private LevelExit exit;
+    /** The player who took the exit, -1 for none. */
+    private int exitPlayer = -1;
+
+    /**
+     * Create the rules over a level.
+     * 
+     * @param simulation The play.
+     * @param heroes The heroes.
+     * @param level The level played, with its entry {@value #START}.
+     * @throws IllegalArgumentException If the level has no entry {@value #START}.
+     */
+    public StageProgress(Simulation simulation, Heroes heroes, Level level)
+    {
+        super();
+
+        this.simulation = simulation;
+        this.heroes = heroes;
+        progress = new LevelProgress(level, START);
+        for (final LevelLayer layer : level.layers())
+        {
+            if (layer instanceof final ObjectLayer objects)
+            {
+                exits.addAll(objects.exits());
+                for (final LevelCheckpoint checkpoint : objects.checkpoints())
+                {
+                    orders.add(Integer.valueOf(checkpoint.order()));
+                }
+            }
+        }
+    }
+
+    /**
+     * Set the farthest checkpoint, at the start of a stage from a save or after a continue. An order the level does not
+     * have is the start of the stage (a save of another version of the level).
+     * 
+     * @param order The order of the checkpoint in the level file, {@link LevelProgress#NO_ORDER} for the start.
+     */
+    public void setOrder(int order)
+    {
+        progress.setOrder(orders.contains(Integer.valueOf(order)) ? order : LevelProgress.NO_ORDER);
+    }
+
+    /**
+     * Get the order of the farthest checkpoint reached.
+     * 
+     * @return The order, {@link LevelProgress#NO_ORDER} for none: the start.
+     */
+    public int getOrder()
+    {
+        return progress.getOrder();
+    }
+
+    /**
+     * Get where a hero restarts, his left.
+     * 
+     * @return The x of the farthest checkpoint, else of the start, m.
+     */
+    public double getRestartX()
+    {
+        return progress.getRestartX();
+    }
+
+    /**
+     * Get where a hero restarts, his feet.
+     * 
+     * @return The y of the farthest checkpoint, else of the start, m, y upwards.
+     */
+    public double getRestartY()
+    {
+        return progress.getRestartY();
+    }
+
+    /**
+     * Get the exit taken.
+     * 
+     * @return The exit, {@code null} while the stage goes on.
+     */
+    public LevelExit getExit()
+    {
+        return exit;
+    }
+
+    /**
+     * Get the player who took the exit.
+     * 
+     * @return The index of the player, -1 while the stage goes on.
+     */
+    public int getExitPlayer()
+    {
+        return exitPlayer;
+    }
+
+    /**
+     * Tell if a hero meets the places of the level: alive, not dying, not eaten or drowning.
+     * 
+     * @param hero The hero.
+     * @return {@code true} if he meets them.
+     */
+    private static boolean isActive(Hero hero)
+    {
+        return !hero.isDying() && !hero.isEaten() && !hero.isReallyDead();
+    }
+
+    @Override
+    public void update(double stepSeconds)
+    {
+        if (exit != null)
+        {
+            return;
+        }
+        for (int player = 0; player < simulation.getPlayerCount() && exit == null; player++)
+        {
+            final long id = simulation.getHero(player);
+            if (id != World.NO_OBJECT && simulation.getWorld().isAlive(id) && isActive(heroes.get(id)))
+            {
+                final Transformable place = simulation.getTransformables().get(id);
+                box.set(place.getX(), place.getY(), place.getWidth(), place.getHeight());
+                progress.update(box);
+                if (progress.getReached() != null)
+                {
+                    simulation.getEvents().checkpoint(player, progress.getOrder());
+                }
+                final LevelExit met = progress.getExit();
+                if (met != null)
+                {
+                    exit = met;
+                    exitPlayer = player;
+                    simulation.getEvents().stageEnd(player, exits.indexOf(met));
+                }
+            }
+        }
+    }
+}

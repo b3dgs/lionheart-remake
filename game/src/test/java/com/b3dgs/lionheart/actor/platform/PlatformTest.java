@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
@@ -166,5 +167,84 @@ final class PlatformTest
         play.step(1);
         assertFalse(actor.has(Actor.WALKABLE));
         assertTrue(actor.has(Actor.HITABLE));
+    }
+
+    /**
+     * Test the vertical window of a platform on a path (objects-common.md, "Spring", 2): in each step it warns with the
+     * hero 0 on it, it sets {@code yWindow} for his camera only, read in the next step (the original moves its camera
+     * before its objects, game-loop.md, steps 15 and 18); without a hero on it, never.
+     */
+    @Test
+    void testPathWindow()
+    {
+        final ActorKind kind = ActorFixture.kind(PlatformRegistry.PATH_PLATFORM, null, PATH);
+        final ActorFixture play = new ActorFixture(kind);
+        final long id = create(play, kind, 0, 0, 0, 0, 150);
+        final Actor actor = play.getActors().get(id);
+
+        final List<Integer> warns = new ArrayList<>();
+        final List<Integer> windows = new ArrayList<>();
+        for (int step = 1; step <= 8; step++)
+        {
+            play.hero(0, 5.5, play.getActors().getTop(id));
+            play.step(1);
+            if (actor.getAnimation().is(Chunks.WARN))
+            {
+                warns.add(Integer.valueOf(step));
+            }
+            if (play.getActors().isWindow(0))
+            {
+                windows.add(Integer.valueOf(step));
+            }
+            assertFalse(play.getActors().isWindow(1));
+        }
+        assertEquals(List.of(3, 4, 5).stream().map(Integer::valueOf).toList(), warns);
+        assertEquals(List.of(4, 5, 6).stream().map(Integer::valueOf).toList(), windows);
+
+        final ActorFixture alone = new ActorFixture(kind);
+        create(alone, kind, 0, 0, 0, 0, 150);
+        for (int step = 1; step <= 8; step++)
+        {
+            alone.step(1);
+            assertFalse(alone.getActors().isWindow(0));
+        }
+    }
+
+    /**
+     * Test the vertical window of the freezable platform (objects-common.md, "Type 2", 1): set while it warns at the
+     * end of its freeze with the hero on it, read in the next step; not while it is frozen without warning.
+     */
+    @Test
+    void testFreezableWindow()
+    {
+        final ActorKind kind = ActorFixture.kind(PlatformRegistry.FREEZABLE_PLATFORM,
+                                                 null,
+                                                 "turn 4 1 loop",
+                                                 "star 1 1 loop",
+                                                 "warn 3 1 once");
+        final ActorFixture play = new ActorFixture(kind);
+        final long id = create(play, kind, 0, 10);
+        final Actor actor = play.getActors().get(id);
+        play.step(1);
+        assertTrue(actor.strike(1, Actor.RIGHT));
+
+        final List<Integer> warns = new ArrayList<>();
+        final List<Integer> windows = new ArrayList<>();
+        for (int step = 1; step <= 20; step++)
+        {
+            play.hero(0, 5.5, play.getActors().getTop(id));
+            final boolean warned = actor.getAnimation().is(Chunks.WARN);
+            play.step(1);
+            if (warned)
+            {
+                warns.add(Integer.valueOf(step));
+            }
+            if (play.getActors().isWindow(0))
+            {
+                windows.add(Integer.valueOf(step));
+            }
+        }
+        assertFalse(warns.isEmpty());
+        assertEquals(warns.stream().map(step -> Integer.valueOf(step.intValue() + 1)).toList(), windows);
     }
 }

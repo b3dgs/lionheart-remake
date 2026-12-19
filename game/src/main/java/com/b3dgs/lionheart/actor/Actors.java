@@ -68,6 +68,8 @@ public final class Actors
     private static final double STANDING = Scale.toMeters(0.5);
     /** Actors ready at the start. */
     private static final int CAPACITY = 256;
+    /** Initial number of creations waiting for the flush. */
+    private static final int PENDING = 16;
 
     /** The play. */
     private final Simulation simulation;
@@ -101,6 +103,20 @@ public final class Actors
     private boolean debrisRight;
     /** The states shared by the actors of a package, by their class. */
     private final Map<Class<?>, Object> shared = new HashMap<>();
+    /** The objects created and waiting for the flush, the first {@link #pendingCount}. */
+    private long[] pendingIds = new long[PENDING];
+    /** Their actors. */
+    private Actor[] pendingActors = new Actor[PENDING];
+    /** Their positions. */
+    private Transformable[] pendingPlaces = new Transformable[PENDING];
+    /** Their boxes. */
+    private Collidable[] pendingBoxes = new Collidable[PENDING];
+    /** The number of the creations kept. */
+    private int pendingCount;
+    /** Players of the vertical window ({@code yWindow}) set in the pass running, one bit by player. */
+    private int windowsNext;
+    /** Players of the vertical window set in the last pass, read by the cameras, one bit by player. */
+    private int windows;
 
     /**
      * Create the actors of a play and add their systems to its world.
@@ -201,23 +217,145 @@ public final class Actors
     /**
      * Get the position of an actor.
      * 
-     * @param id The object, alive.
+     * @param id The object, alive or created in this step.
      * @return Its position.
      */
     public Transformable getTransformable(long id)
     {
-        return transformables.get(id);
+        final int index = findPending(id);
+        return index < 0 ? transformables.get(id) : pendingPlaces[index];
     }
 
     /**
-     * Get the actor of an object.
+     * Get the actor of an object. An actor created in this step is seen before the flush, so that its creator gives it
+     * its picture and its bits at once.
      * 
-     * @param id The object, alive.
+     * @param id The object, alive or created in this step.
      * @return Its trait.
      */
     public Actor get(long id)
     {
-        return actorStorage.get(id);
+        final int index = findPending(id);
+        return index < 0 ? actorStorage.get(id) : pendingActors[index];
+    }
+
+    /**
+     * Tell if an object is an actor that lives or waits for the flush of its creation, and is not erased.
+     * 
+     * @param id The object, {@link World#NO_OBJECT} for none.
+     * @return {@code true} if it is there.
+     */
+    public boolean exists(long id)
+    {
+        final boolean alive = world.isAlive(id) && actorStorage.has(id);
+        final boolean there = id != World.NO_OBJECT && (alive || findPending(id) >= 0);
+        return there && !get(id).isErased();
+    }
+
+    /**
+     * Find the hero an actor looks at: the nearest living hero by the sum of the distances on both axes, whatever the
+     * number of players (docs/game.md, "Open points", "Hero of the actors").
+     * 
+     * @param id The actor.
+     * @return The hero, {@link World#NO_OBJECT} for none.
+     */
+    public long findHero(long id)
+    {
+        final Transformable self = getTransformable(id);
+        long found = World.NO_OBJECT;
+        double best = Double.POSITIVE_INFINITY;
+        for (int player = 0; player < simulation.getPlayerCount(); player++)
+        {
+            final long hero = simulation.getHero(player);
+            if (hero != World.NO_OBJECT && world.isAlive(hero))
+            {
+                final Transformable place = transformables.get(hero);
+                final double distance = Math.abs(place.getX() - self.getX()) + Math.abs(place.getY() - self.getY());
+                if (distance < best)
+                {
+                    best = distance;
+                    found = hero;
+                }
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Find a creation of this step.
+     * 
+     * @param id The object.
+     * @return Its index in the creations, -1 if it is not waiting for the flush.
+     */
+    private int findPending(long id)
+    {
+        if (world.isPending(id))
+        {
+            for (int i = 0; i < pendingCount; i++)
+            {
+                if (pendingIds[i] == id)
+                {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Keep a creation until its flush, after forgetting those flushed.
+     * 
+     * @param id The object.
+     * @param actor Its actor.
+     * @param place Its position.
+     * @param box Its box.
+     */
+    private void addPending(long id, Actor actor, Transformable place, Collidable box)
+    {
+        int kept = 0;
+        for (int i = 0; i < pendingCount; i++)
+        {
+            if (world.isPending(pendingIds[i]))
+            {
+                pendingIds[kept] = pendingIds[i];
+                pendingActors[kept] = pendingActors[i];
+                pendingPlaces[kept] = pendingPlaces[i];
+                pendingBoxes[kept] = pendingBoxes[i];
+                kept++;
+            }
+        }
+        for (int i = kept; i < pendingCount; i++)
+        {
+            pendingActors[i] = null;
+            pendingPlaces[i] = null;
+            pendingBoxes[i] = null;
+        }
+        pendingCount = kept;
+        if (pendingCount == pendingIds.length)
+        {
+            final int length = pendingIds.length * 2;
+            pendingIds = Arrays.copyOf(pendingIds, length);
+            pendingActors = Arrays.copyOf(pendingActors, length);
+            pendingPlaces = Arrays.copyOf(pendingPlaces, length);
+            pendingBoxes = Arrays.copyOf(pendingBoxes, length);
+        }
+        pendingIds[pendingCount] = id;
+        pendingActors[pendingCount] = actor;
+        pendingPlaces[pendingCount] = place;
+        pendingBoxes[pendingCount] = box;
+        pendingCount++;
+    }
+
+    /**
+     * Get the box of an actor.
+     * 
+     * @param id The object, alive or created in this step.
+     * @return Its box.
+     */
+    private Collidable getBox(long id)
+    {
+        final int index = findPending(id);
+        return index < 0 ? collidables.get(id) : pendingBoxes[index];
     }
 
     /**
@@ -287,7 +425,7 @@ public final class Actors
 
     /**
      * Create an actor by another object ({@code InitGegner}): placed in this step, it runs in the next one and is
-     * shown from its second step. It is drawn behind.
+     * shown from its second step. It is drawn behind. Its creator reads it at once through {@link #get(long)}.
      * 
      * @param kind The kind.
      * @param placed The record of the object, the one of its creator or one made by the code.
@@ -320,11 +458,13 @@ public final class Actors
         transformable.setPreviousPosition(x, top);
         transformable.setSize(kind.getSheet().cellWidth(), kind.getSheet().cellHeight());
         movables.add(id);
+        final Collidable box = collidables.add(id);
+        addPending(id, actor, transformable, box);
         final ActorBehaviour behaviour = kind.getFactory().create();
         sequence++;
         actor.prepare(kind, behaviour, placed, delay, sequence, front);
         behaviour.init(this, id, actor);
-        updateBox(actor, collidables.add(id));
+        updateBox(actor, box);
         if (count == order.length)
         {
             order = Arrays.copyOf(order, order.length * 2);
@@ -361,7 +501,7 @@ public final class Actors
      */
     public void erase(long id)
     {
-        final Actor actor = actorStorage.get(id);
+        final Actor actor = get(id);
         if (!actor.isErased())
         {
             actor.erase();
@@ -378,7 +518,20 @@ public final class Actors
     public void explode(long id)
     {
         sound(id, SOUND_EXPLOSION);
-        replace(id, ActorSet.EXPLOSION_SMALL);
+        replace(id, ActorSet.EXPLOSION_SMALL, true);
+    }
+
+    /**
+     * Explode an actor that stays ({@code InitExplosion} without {@code EraseGegner}, as the stump of a pod): an
+     * explosion at the middle of its box, small up to 16 pixels wide, big above; the effect of the explosion if it is
+     * visible.
+     * 
+     * @param id The object.
+     */
+    public void burst(long id)
+    {
+        sound(id, SOUND_EXPLOSION);
+        replace(id, ActorSet.EXPLOSION_SMALL, false);
     }
 
     /**
@@ -389,21 +542,25 @@ public final class Actors
      */
     public void stars(long id)
     {
-        replace(id, ActorSet.CRYSTAL_STARS);
+        replace(id, ActorSet.CRYSTAL_STARS, true);
     }
 
     /**
-     * Erase an actor and create another at the middle of its box.
+     * Create an object at the middle of the box of an actor, and erase it.
      * 
      * @param id The object.
-     * @param small The role of the object that replaces a box of 16 pixels or less.
+     * @param small The role of the object created for a box of 16 pixels or less.
+     * @param end {@code true} to erase the actor.
      */
-    private void replace(long id, String small)
+    private void replace(long id, String small, boolean end)
     {
         final double left = getLeft(id);
         final double right = getRight(id);
         final double middle = (getTop(id) + getBottom(id)) / 2.0;
-        erase(id);
+        if (end)
+        {
+            erase(id);
+        }
         final boolean narrow = right - left <= SMALL_WIDTH;
         final ActorKind kind = set.getRole(narrow ? small : ActorSet.EXPLOSION_BIG);
         if (kind != null)
@@ -423,7 +580,7 @@ public final class Actors
      */
     public void sound(long id, int effect)
     {
-        if (actorStorage.get(id).isVisible())
+        if (get(id).isVisible())
         {
             soundAlways(id, effect);
         }
@@ -437,7 +594,7 @@ public final class Actors
      */
     public void soundAlways(long id, int effect)
     {
-        final Transformable transformable = transformables.get(id);
+        final Transformable transformable = getTransformable(id);
         simulation.getEvents().sound(effect, transformable.getX(), transformable.getY());
     }
 
@@ -449,8 +606,8 @@ public final class Actors
      */
     public double getLeft(long id)
     {
-        final Collidable box = collidables.get(id);
-        return transformables.get(id).getX() + box.getOffsetX() - box.getWidth() / 2.0;
+        final Collidable box = getBox(id);
+        return getTransformable(id).getX() + box.getOffsetX() - box.getWidth() / 2.0;
     }
 
     /**
@@ -461,8 +618,8 @@ public final class Actors
      */
     public double getRight(long id)
     {
-        final Collidable box = collidables.get(id);
-        return transformables.get(id).getX() + box.getOffsetX() + box.getWidth() / 2.0;
+        final Collidable box = getBox(id);
+        return getTransformable(id).getX() + box.getOffsetX() + box.getWidth() / 2.0;
     }
 
     /**
@@ -473,8 +630,8 @@ public final class Actors
      */
     public double getTop(long id)
     {
-        final Collidable box = collidables.get(id);
-        return transformables.get(id).getY() + box.getOffsetY() + box.getHeight() / 2.0;
+        final Collidable box = getBox(id);
+        return getTransformable(id).getY() + box.getOffsetY() + box.getHeight() / 2.0;
     }
 
     /**
@@ -485,8 +642,8 @@ public final class Actors
      */
     public double getBottom(long id)
     {
-        final Collidable box = collidables.get(id);
-        return transformables.get(id).getY() + box.getOffsetY() - box.getHeight() / 2.0;
+        final Collidable box = getBox(id);
+        return getTransformable(id).getY() + box.getOffsetY() - box.getHeight() / 2.0;
     }
 
     /**
@@ -557,12 +714,42 @@ public final class Actors
     }
 
     /**
+     * Set the vertical window of the camera of a player ({@code yWindow}, camera-display.md, "Camera, vertical", and
+     * objects-common.md, "Spring", "Type 2"): a trembling platform he stands on keeps his view still while he moves by
+     * at most 4 pixels. Cleared at the start of each pass over the actors; the camera reads the flag of the last pass,
+     * as the original moves its camera before its objects in a frame (game-loop.md, steps 15 and 18).
+     * 
+     * @param player The index of the player, {@link Event#NONE} for none (ignored).
+     */
+    public void setWindow(int player)
+    {
+        if (player >= 0)
+        {
+            windowsNext |= 1 << player;
+        }
+    }
+
+    /**
+     * Tell if the camera of a player has its vertical window on ({@code yWindow}): set by the last pass over the
+     * actors.
+     * 
+     * @param player The index of the player.
+     * @return {@code true} if a trembling platform under him set it.
+     */
+    public boolean isWindow(int player)
+    {
+        return (windows & 1 << player) != 0;
+    }
+
+    /**
      * Run the behaviours of the step.
      * 
      * @param stepSeconds The duration of the step, seconds.
      */
     private void step(double stepSeconds)
     {
+        windows = windowsNext;
+        windowsNext = 0;
         final int created = count;
         for (int i = 0; i < created; i++)
         {
