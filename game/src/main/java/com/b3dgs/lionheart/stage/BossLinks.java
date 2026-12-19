@@ -37,15 +37,29 @@ public final class BossLinks
     {
         for (final StoryStage played : story.stages())
         {
-            if (played.stage().equals(stage))
+            final StoryLink link = played.stage().equals(stage) ? findLink(story, played) : null;
+            if (link != null)
             {
-                for (final StoryLink link : played.links())
-                {
-                    if (isBossLink(story, link))
-                    {
-                        return link;
-                    }
-                }
+                return link;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Find the link of a stage of the story to its boss part.
+     * 
+     * @param story The story.
+     * @param played The stage of the story.
+     * @return The link, {@code null} for none.
+     */
+    private static StoryLink findLink(StoryFile story, StoryStage played)
+    {
+        for (final StoryLink link : played.links())
+        {
+            if (isBossLink(story, link))
+            {
+                return link;
             }
         }
         return null;

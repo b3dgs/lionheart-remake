@@ -88,7 +88,7 @@ public final class BroodColours
      */
     public static int getIndex(int hitPoints)
     {
-        return Math.clamp(BASE - hitPoints / STEP, 0, BASE);
+        return Math.clamp((long) BASE - hitPoints / STEP, 0, BASE);
     }
 
     /**
@@ -99,7 +99,7 @@ public final class BroodColours
      */
     public static int getWrongIndex(int hitPoints)
     {
-        return Math.clamp(BASE - hitPoints / STEP, 0, LAST);
+        return Math.clamp((long) BASE - hitPoints / STEP, 0, LAST);
     }
 
     /** Index of the record of the trunk. */
@@ -141,15 +141,25 @@ public final class BroodColours
     }
 
     /**
-     * Get the colours of the boss.
+     * Get the colours of the boss, the right ones: those of 0 hit points at most.
      * 
      * @param hitPoints The hit points.
-     * @param wrong {@code true} for the colours of the original.
      * @param colours The colours 0 to 7, written as 12-bit words.
      */
-    public void get(int hitPoints, boolean wrong, int[] colours)
+    public void get(int hitPoints, int[] colours)
     {
-        fill(wrong ? getWrongIndex(hitPoints) : getIndex(hitPoints), colours);
+        fill(getIndex(hitPoints), colours);
+    }
+
+    /**
+     * Get the colours of the boss, those of the original: the index follows the hit points.
+     * 
+     * @param hitPoints The hit points.
+     * @param colours The colours 0 to 7, written as 12-bit words.
+     */
+    public void getWrong(int hitPoints, int[] colours)
+    {
+        fill(getWrongIndex(hitPoints), colours);
     }
 
     /**

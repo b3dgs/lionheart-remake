@@ -16,18 +16,13 @@
  */
 package com.b3dgs.lionheart.actor.boss.brood;
 
-import java.util.Arrays;
-
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
-import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
-import com.b3dgs.lionheart.actor.HitCheck;
 import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.actor.boss.BossPart;
-import com.b3dgs.lionheart.actor.boss.BossRandom;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -148,7 +143,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     /** Distance in x that counts as arrived. */
     private static final int NEAR = 10;
     /** Wait before a dive or a fall, steps + 1. */
-    private static final int WAIT_STEPS = 20;
+    static final int WAIT_STEPS = 20;
     /** Speed of the dive at its start, 1/16 pixel per step. */
     private static final int FLIGHT_SPEED = 64;
     /** Loss of speed of the dive, per step. */
@@ -185,74 +180,6 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     private static final int LIFT_SPEED = 3;
     /** Speed up to the trunk. */
     private static final int FAST = 4;
-    /** Hits that close the platform after the lift. */
-    private static final int LIFT_HITS = 2;
-    /** Delay of the death. */
-    private static final int DEATH_DELAY = 20140;
-    /** Delay below which the explosions are rare. */
-    private static final int DEATH_FAST = 20000;
-    /** Period of the first explosions. */
-    private static final int DEATH_FAST_PERIOD = 4;
-    /** Period of the later explosions. */
-    private static final int DEATH_SLOW_PERIOD = 32;
-    /** Explosions left of the boss, pixels. */
-    private static final int EXPLOSION_X = -70;
-    /** Explosions above the boss, pixels. */
-    private static final int EXPLOSION_Y = -20;
-    /** Mask of the horizontal shift of an explosion. */
-    private static final int EXPLOSION_SHIFT_X = 255;
-    /** Limit of the horizontal shift of an explosion. */
-    private static final int EXPLOSION_LIMIT = 200;
-    /** Mask of the horizontal shift of an explosion past its limit. */
-    private static final int EXPLOSION_SHIFT_SMALL = 127;
-    /** Mask of the vertical shift of an explosion. */
-    private static final int EXPLOSION_SHIFT_Y = 63;
-    /** Horizontal sway: -32 to 31. */
-    private static final int SWAY_X = 64;
-    /** Vertical sway: -16 to 15. */
-    private static final int SWAY_Y = 32;
-    /** Shift of the sway into the drawn shift. */
-    private static final int SWAY_SHIFT = 2;
-    /** Steps of a picture of the wings. */
-    private static final int WING_STEPS = 2;
-    /** Segments right of the boss, pixels. */
-    private static final int SEGMENT_X = 47;
-    /** First segment under the boss, pixels. */
-    private static final int SEGMENT_Y = 80;
-    /** Space between two segments, pixels. */
-    private static final int SEGMENT_SPACE = 12;
-    /** Period of the creation and removal of the segments. */
-    private static final int SEGMENT_PERIOD = 4;
-    /** Delay of the trunk once hit, or once 10,000 steps waited. */
-    private static final int TRUNK_LEAVE = -10000;
-    /** Flash of the trunk hit. */
-    private static final int TRUNK_FLASH = 30;
-    /** Swing of each segment: the sine is shifted right by it. */
-    private static final int[] SEGMENT_SHIFTS =
-    {
-        6, 6, 5, 4, 3
-    };
-    /** Angle step of the swing, per step. */
-    private static final int SWING_STEP = 8;
-    /** Start angle of a segment, times its index, subtracted. */
-    private static final int SWING_START = 4;
-    /** Circle of the angle. */
-    private static final int CIRCLE = 512;
-    /** Amplitude of the sine, a signed byte. */
-    private static final int SINE = 127;
-
-    /**
-     * Get the swing of a segment: sine(angle) &gt;&gt; shift, the sine a signed byte on a circle of 512.
-     * 
-     * @param angle The angle.
-     * @param shift The shift of the segment.
-     * @return The swing, pixels to the right.
-     */
-    static int swing(int angle, int shift)
-    {
-        final int sine = (int) (SINE * Math.sin(2.0 * Math.PI * Math.floorMod(angle, CIRCLE) / CIRCLE));
-        return sine >> shift;
-    }
 
     /** Horizontal place, pixels. */
     private int x;
@@ -276,50 +203,12 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     private int flight;
     /** Eggs left in the dive. */
     private int eggsLeft;
-    /** Hits before the platform closes after the lift. */
-    private int hits;
-    /** Flag 0: the hero stood on it during the lift. */
-    private boolean stood;
     /** Flag 1: the earthquake comes from a hit, flash. */
     private boolean flash;
-    /** Flag 2: a trunk segment was hit. */
-    private boolean trunkHit;
-    /** Pose wanted. */
-    private int wantedPose = POSE_TRUNK;
-    /** Pose shown. */
-    private int shown = POSE_TRUNK;
-    /** Steps of the wings. */
-    private int wings;
     /** Earthquake counter. */
     private int quake;
     /** Can be hit. */
     private boolean hittable;
-    /** The hit box hurts. */
-    private boolean hurts;
-    /** The platform can be stood on. */
-    private boolean open;
-    /** Horizontal sway. */
-    private int swayX;
-    /** Vertical sway. */
-    private int swayY;
-    /** Goal of the horizontal sway. */
-    private int swayGoalX;
-    /** Goal of the vertical sway. */
-    private int swayGoalY;
-    /** Segments of the trunk, by index from the top. */
-    private final long[] segmentIds = new long[SEGMENTS];
-    /** Angle of the swing of each segment. */
-    private final int[] angles = new int[SEGMENTS];
-    /** Segments created. */
-    private int created;
-    /** Segments alive, from the top. */
-    private int alive;
-    /** Flash counter of the trunk. */
-    private int trunkFlash;
-    /** The platform. */
-    private long platformId = World.NO_OBJECT;
-    /** The hit box under it. */
-    private long hitBox = World.NO_OBJECT;
     /** Its objects are created. */
     private boolean ready;
     /** The steps spent in the current step of the attack. */
@@ -332,8 +221,16 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     private boolean dieAtEnd;
     /** The colours of the play. */
     private BroodColours colourSet;
-    /** The pictures of the body of each pose, by picture of the wings. */
-    private final int[][] pictures = new int[POSE_LYING + 1][];
+    /** The trunk. */
+    private final BroodTrunk trunk = new BroodTrunk();
+    /** The sway. */
+    private final BroodSway sway = new BroodSway();
+    /** The pose. */
+    private final BroodPose pose = new BroodPose();
+    /** The platform and the hit box. */
+    private final BroodBoxes boxes = new BroodBoxes();
+    /** The death. */
+    private final BroodDeath death = new BroodDeath();
 
     /**
      * Create the behaviour.
@@ -359,51 +256,8 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         actor.setBits(0);
         actor.getAnimation().start(Chunks.MOVE, 1);
         part.setBoss(id);
-        Arrays.fill(segmentIds, World.NO_OBJECT);
         colourSet = BroodColours.get(actors);
-        pictures[POSE_FLYING] = actor.getKind().getInts(PICTURES_FLYING);
-        pictures[POSE_TRUNK] = actor.getKind().getInts(PICTURES_TRUNK);
-        pictures[POSE_LYING] = actor.getKind().getInts(PICTURES_LYING);
-    }
-
-    /**
-     * Create the platform and the hit box at the first step.
-     * 
-     * @param actors The actors of the play.
-     * @param id The boss.
-     * @param actor Its trait.
-     */
-    private void prepare(Actors actors, long id, Actor actor)
-    {
-        final BossPart part = BossPart.get(actors);
-        platformId = createBox(actors, id, part.getKind(actor, PLATFORM));
-        hitBox = createBox(actors, id, part.getKind(actor, HIT_BOX));
-        ready = true;
-    }
-
-    /**
-     * Create a box that follows the boss, at its offset.
-     * 
-     * @param actors The actors of the play.
-     * @param id The boss.
-     * @param kind The kind of the box, its value {@code offset} its place from the boss.
-     * @return The box, {@link World#NO_OBJECT} without kind.
-     */
-    private long createBox(Actors actors, long id, ActorKind kind)
-    {
-        if (kind == null)
-        {
-            return World.NO_OBJECT;
-        }
-        final int[] offset = kind.getInts("offset");
-        final int dx = offset.length == 2 ? offset[0] : 0;
-        final int dy = offset.length == 2 ? offset[1] : 0;
-        final long box = Brood.create(actors, kind, (double) x + dx, (double) y + dy, false);
-        if (box != World.NO_OBJECT && actors.get(box).getBehaviour() instanceof final FollowingBox following)
-        {
-            following.follow(actors, box, id);
-        }
-        return box;
+        pose.load(actor.getKind());
     }
 
     @Override
@@ -411,7 +265,8 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     {
         if (!ready)
         {
-            prepare(actors, id, actor);
+            boxes.create(actors, id, actor, x, y);
+            ready = true;
         }
         if (quake > 0)
         {
@@ -432,10 +287,10 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         }
         if (!lying)
         {
-            sway(actors);
+            sway.step(actors);
         }
         changePose(actors);
-        wings++;
+        pose.advance();
         actor.setBits(hittable ? Actor.CHECKING | Actor.HITABLE : 0);
         actor.setMotion(Scale.toMeters((double) x - startX), -Scale.toMeters((double) y - startY));
         actor.setOffset(Scale.toMeters(getShiftX()), -Scale.toMeters(getShiftY()));
@@ -530,7 +385,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     {
         if (step == ENTER)
         {
-            wantedPose = POSE_TRUNK;
+            pose.want(POSE_TRUNK);
             hittable = false;
             goal(TRUNK_Y, SLOW, TRUNK_DISTANCE);
             step = MOVE;
@@ -539,15 +394,13 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         {
             if (arrived(heroX, false))
             {
-                delay = WAIT_STEPS;
-                created = 0;
-                alive = 0;
+                trunk.start();
                 step = WAIT_STEP;
             }
         }
         else if (step == WAIT_STEP)
         {
-            if (trunk(actors, actor))
+            if (trunk.step(actors, actor, x, y))
             {
                 goal(HIGH_Y, FAST, distance);
                 step = TRUNK_UP;
@@ -556,104 +409,6 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         else if (arrived(heroX, false))
         {
             go(EGGS, ENTER);
-        }
-    }
-
-    /**
-     * The trunk routine (15828-15921): creates a segment every 4 steps, waits 10,000 steps or a hit, then removes one
-     * every 4 steps from the lowest.
-     * 
-     * @param actors The actors of the play.
-     * @param actor The trait of the boss.
-     * @return {@code true} once no segment is left.
-     */
-    private boolean trunk(Actors actors, Actor actor)
-    {
-        takeTrunkHits(actors);
-        if (trunkHit && trunkFlash == 0)
-        {
-            trunkFlash = TRUNK_FLASH;
-            delay = TRUNK_LEAVE;
-        }
-        trunkHit = false;
-        trunkFlash = Math.max(0, trunkFlash - 1);
-        delay--;
-        if (delay >= 0)
-        {
-            if (delay % SEGMENT_PERIOD == 0 && created < SEGMENTS)
-            {
-                createSegment(actors, actor);
-            }
-        }
-        else if (delay <= TRUNK_LEAVE && delay % SEGMENT_PERIOD == 0)
-        {
-            removeSegment(actors);
-        }
-        return created > 0 && alive == 0 && delay < 0;
-    }
-
-    /**
-     * Remove the lowest segment of the trunk.
-     * 
-     * @param actors The actors of the play.
-     */
-    private void removeSegment(Actors actors)
-    {
-        if (alive > 0)
-        {
-            alive--;
-            if (actors.exists(segmentIds[alive]))
-            {
-                actors.erase(segmentIds[alive]);
-            }
-            segmentIds[alive] = World.NO_OBJECT;
-        }
-    }
-
-    /**
-     * Create the next segment of the trunk, with the effect {@value #SOUND_SEGMENT}.
-     * 
-     * @param actors The actors of the play.
-     * @param actor The trait of the boss.
-     */
-    private void createSegment(Actors actors, Actor actor)
-    {
-        final int k = created;
-        final int segmentX = x + SEGMENT_X;
-        final int segmentY = y + SEGMENT_Y + SEGMENT_SPACE * k;
-        final ActorKind kind = BossPart.get(actors).getKind(actor, TRUNK_PART);
-        final long segment = Brood.create(actors, kind, segmentX, segmentY, false);
-        created++;
-        angles[k] = -SWING_START * k;
-        if (segment != World.NO_OBJECT)
-        {
-            final Actor part = actors.get(segment);
-            part.setBits(Actor.CHECKING | Actor.DAMAGING | Actor.HITABLE);
-            part.getAnimation().start(Chunks.STAR);
-            segmentIds[k] = segment;
-            alive = k + 1;
-            actors.sound(segment, SOUND_SEGMENT);
-        }
-        if (created == SEGMENTS)
-        {
-            BroodColours.get(actors).setPlace(BroodColours.TRUNK, segmentX, segmentY);
-        }
-    }
-
-    /**
-     * See the hits of the segments: flag 2, the effect of a hit, no damage to the boss.
-     * 
-     * @param actors The actors of the play.
-     */
-    private void takeTrunkHits(Actors actors)
-    {
-        for (int k = 0; k < alive; k++)
-        {
-            if (actors.exists(segmentIds[k]) && actors.get(segmentIds[k]).getContacts().isGotHit())
-            {
-                actors.sound(segmentIds[k], HitCheck.SOUND_HIT);
-                trunkHit = true;
-            }
         }
     }
 
@@ -669,36 +424,60 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     {
         switch (step)
         {
-            case ENTER ->
-            {
-                wantedPose = POSE_FLYING;
-                hittable = true;
-                goal(EGGS_Y, MEDIUM, EGGS_DISTANCE);
-                step = MOVE;
-            }
+            case ENTER -> enter(EGGS_Y, EGGS_DISTANCE);
             case MOVE -> wait(heroX);
-            case WAIT_STEP ->
-            {
-                delay--;
-                if (delay < 0)
-                {
-                    speed = 0;
-                    flight = FLIGHT_SPEED;
-                    delay = FIRST_EGG;
-                    eggsLeft = EGG_COUNT;
-                    step = DIVE;
-                }
-            }
+            case WAIT_STEP -> startDive();
             case DIVE -> dive(actors, actor, startY);
             default ->
             {
                 final boolean back = x >= heroX;
                 x += BACK_X;
-                if (back)
-                {
-                    go(GROUND, ENTER);
-                }
+                goIf(back, GROUND);
             }
+        }
+    }
+
+    /**
+     * Enter an attack of the flying boss: it can be hit, it moves to its goal.
+     * 
+     * @param goalY The goal in y.
+     * @param goalDistance The distance to the hero in x.
+     */
+    private void enter(int goalY, int goalDistance)
+    {
+        pose.want(POSE_FLYING);
+        hittable = true;
+        goal(goalY, MEDIUM, goalDistance);
+        step = MOVE;
+    }
+
+    /**
+     * Go to the step 0 of an attack if a condition is met.
+     * 
+     * @param condition The condition.
+     * @param nextAttack The attack.
+     */
+    private void goIf(boolean condition, int nextAttack)
+    {
+        if (condition)
+        {
+            go(nextAttack, ENTER);
+        }
+    }
+
+    /**
+     * Wait before the dive, then start it.
+     */
+    private void startDive()
+    {
+        delay--;
+        if (delay < 0)
+        {
+            speed = 0;
+            flight = FLIGHT_SPEED;
+            delay = FIRST_EGG;
+            eggsLeft = EGG_COUNT;
+            step = DIVE;
         }
     }
 
@@ -761,24 +540,26 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         {
             case ENTER ->
             {
-                wantedPose = POSE_FLYING;
-                hittable = true;
-                hurts = true;
-                goal(GROUND_Y, MEDIUM, GROUND_DISTANCE);
-                step = MOVE;
+                enter(GROUND_Y, GROUND_DISTANCE);
+                boxes.setHurts(true);
             }
             case MOVE -> wait(heroX);
-            case WAIT_STEP ->
-            {
-                delay--;
-                if (delay < 0)
-                {
-                    speed = 0;
-                    step = FALL;
-                }
-            }
+            case WAIT_STEP -> waitFall();
             case FALL -> fall(actors, id, startY);
             default -> groundEnd(actors, actor, heroX);
+        }
+    }
+
+    /**
+     * Wait before the fall, then start it.
+     */
+    private void waitFall()
+    {
+        delay--;
+        if (delay < 0)
+        {
+            speed = 0;
+            step = FALL;
         }
     }
 
@@ -795,14 +576,8 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         {
             case LIE -> lie(actors, actor);
             case LIFT -> lift(actors, heroX);
-            case UP ->
-            {
-                if (arrived(heroX, false))
-                {
-                    go(TRUNK, ENTER);
-                }
-            }
-            default -> die(actors, actor);
+            case UP -> goIf(arrived(heroX, false), TRUNK);
+            default -> death.step(actors, actor, x, y);
         }
     }
 
@@ -820,9 +595,9 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         if (startY >= LANDED_Y)
         {
             actors.soundAlways(id, SOUND_LAND);
-            wantedPose = POSE_LYING;
+            pose.want(POSE_LYING);
             hittable = false;
-            open = true;
+            boxes.setOpen(true);
             delay = LYING;
             step = LIE;
         }
@@ -844,12 +619,11 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         delay--;
         if (delay == LYING_END)
         {
-            wantedPose = POSE_FLYING;
+            pose.want(POSE_FLYING);
             hittable = true;
-            hurts = false;
+            boxes.setHurts(false);
             goal(LIFT_Y, LIFT_SPEED, EGGS_DISTANCE);
-            stood = false;
-            hits = LIFT_HITS;
+            boxes.startLift();
             step = LIFT;
         }
     }
@@ -867,13 +641,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
             startDeath(actors);
             return;
         }
-        final boolean standing = platformId != World.NO_OBJECT
-                                 && actors.exists(platformId)
-                                 && actors.get(platformId).getContacts().isStoodOn();
-        if (standing)
-        {
-            stood = true;
-        }
+        final boolean standing = boxes.checkStanding(actors);
         if (arrived(heroX, false))
         {
             speed = 0;
@@ -892,8 +660,8 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      */
     private void leave(Actors actors)
     {
-        open = false;
-        if (stood || actors.getRandom().nextBoolean())
+        boxes.setOpen(false);
+        if (boxes.hasStood() || actors.getRandom().nextBoolean())
         {
             go(EGGS, ENTER);
         }
@@ -911,60 +679,14 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      */
     private void startDeath(Actors actors)
     {
-        open = false;
-        hurts = false;
+        boxes.setOpen(false);
+        boxes.setHurts(false);
         hittable = false;
         goal(DEATH_Y, SLOW, TRUNK_DISTANCE);
-        delay = DEATH_DELAY;
-        for (int k = 0; k < SEGMENTS; k++)
-        {
-            if (segmentIds[k] != World.NO_OBJECT && actors.exists(segmentIds[k]))
-            {
-                actors.erase(segmentIds[k]);
-            }
-            segmentIds[k] = World.NO_OBJECT;
-        }
-        alive = 0;
+        death.start();
+        trunk.clear(actors);
         BossPart.get(actors).win(HAPPY);
         go(GROUND, DEATH);
-    }
-
-    /**
-     * The death: it sinks, an explosion every 4 steps for 139 steps, then every 32 steps.
-     * 
-     * @param actors The actors of the play.
-     * @param actor The trait of the boss.
-     */
-    private void die(Actors actors, Actor actor)
-    {
-        delay--;
-        final boolean fast = delay > DEATH_FAST && delay % DEATH_FAST_PERIOD == 0;
-        final boolean slow = delay <= DEATH_FAST && delay % DEATH_SLOW_PERIOD == 0;
-        if (fast || slow)
-        {
-            final BossRandom random = BossRandom.get(actors);
-            final int first = random.next();
-            final boolean big = (first & 1) != 0;
-            int shiftX = first & EXPLOSION_SHIFT_X;
-            if (shiftX >= EXPLOSION_LIMIT)
-            {
-                shiftX &= EXPLOSION_SHIFT_SMALL;
-            }
-            final int shiftY = random.next() & EXPLOSION_SHIFT_Y;
-            final int explosionX = x + EXPLOSION_X + shiftX;
-            final int explosionY = y + EXPLOSION_Y + shiftY;
-            final long explosion = Brood.create(actors,
-                                                BossPart.get(actors).getKind(actor, EXPLOSION),
-                                                explosionX,
-                                                explosionY,
-                                                true);
-            if (explosion != World.NO_OBJECT)
-            {
-                RisingExplosion.setSize(actors.get(explosion), big);
-                actors.sound(explosion, SOUND_LAND);
-            }
-            BroodColours.get(actors).setPlace(BroodColours.EXPLOSION, explosionX, explosionY);
-        }
     }
 
     /**
@@ -989,35 +711,12 @@ public final class BroodBoss implements ActorBehaviour, BossBody
             flash = true;
             hitPoints -= actor.getContacts().getStrength();
             BossPart.get(actors).keep(hitPoints);
-            hits--;
-            if (hits <= 0)
-            {
-                open = false;
-            }
+            boxes.hit();
             if (hitPoints <= 0 && !dieAtEnd)
             {
                 startDeath(actors);
             }
         }
-    }
-
-    /**
-     * The sway (point 5): each axis 1 unit per step towards a random goal, a new goal once reached.
-     * 
-     * @param actors The actors of the play.
-     */
-    private void sway(Actors actors)
-    {
-        while (swayX == swayGoalX)
-        {
-            swayGoalX = actors.getRandom().nextInt(SWAY_X) - SWAY_X / 2;
-        }
-        while (swayY == swayGoalY)
-        {
-            swayGoalY = actors.getRandom().nextInt(SWAY_Y) - SWAY_Y / 2;
-        }
-        swayX += Integer.signum(swayGoalX - swayX);
-        swayY += Integer.signum(swayGoalY - swayY);
     }
 
     /**
@@ -1027,14 +726,10 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      */
     private void changePose(Actors actors)
     {
-        if (wantedPose != shown)
+        if (pose.change())
         {
-            if (wantedPose == POSE_LYING || shown == POSE_LYING)
-            {
-                quake = EARTHQUAKE;
-                BossPart.get(actors).shake();
-            }
-            shown = wantedPose;
+            quake = EARTHQUAKE;
+            BossPart.get(actors).shake();
         }
     }
 
@@ -1046,27 +741,8 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      */
     private void driveChain(Actors actors)
     {
-        if (platformId != World.NO_OBJECT && actors.exists(platformId))
-        {
-            actors.get(platformId).setBits(open ? Actor.WALKABLE : 0);
-        }
-        if (hitBox != World.NO_OBJECT && actors.exists(hitBox))
-        {
-            actors.get(hitBox).setBits(hurts ? Actor.CHECKING | Actor.DAMAGING : 0);
-        }
-        final BossPart part = BossPart.get(actors);
-        for (int k = 0; k < alive; k++)
-        {
-            final long segment = segmentIds[k];
-            if (segment != World.NO_OBJECT && actors.exists(segment))
-            {
-                angles[k] += SWING_STEP;
-                final int segmentX = x + SEGMENT_X + swing(angles[k], SEGMENT_SHIFTS[k]) + getShiftX();
-                final int segmentY = y + SEGMENT_Y + SEGMENT_SPACE * k + getShiftY();
-                actors.getTransformable(segment).setPosition(Scale.toMeters(segmentX), part.toMetersY(segmentY));
-                actors.get(segment).setFlashSteps(trunkFlash);
-            }
-        }
+        boxes.drive(actors);
+        trunk.place(actors, x, y, getShiftX(), getShiftY());
     }
 
     /**
@@ -1168,7 +844,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      */
     public int getShownPose()
     {
-        return shown;
+        return pose.getShown();
     }
 
     /**
@@ -1188,7 +864,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      */
     public boolean isOpen()
     {
-        return open;
+        return boxes.isOpen();
     }
 
     /**
@@ -1198,7 +874,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      */
     public boolean isHurting()
     {
-        return hurts;
+        return boxes.isHurting();
     }
 
     /**
@@ -1218,7 +894,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      */
     public int getSegments()
     {
-        return alive;
+        return trunk.getAlive();
     }
 
     /**
@@ -1228,18 +904,13 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      */
     public long getPlatform()
     {
-        return platformId;
+        return boxes.getPlatform();
     }
 
     @Override
     public int getPicture()
     {
-        final int[] current = pictures[shown];
-        if (current == null || current.length == 0)
-        {
-            return NO_PICTURE;
-        }
-        return current[getWings() % current.length];
+        return pose.getPicture();
     }
 
     /**
@@ -1249,19 +920,19 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      */
     public int getWings()
     {
-        return shown == POSE_LYING ? 0 : wings / WING_STEPS % WING_STEPS;
+        return pose.getWings();
     }
 
     @Override
     public int getShiftX()
     {
-        return swayX >> SWAY_SHIFT;
+        return sway.getShiftX();
     }
 
     @Override
     public int getShiftY()
     {
-        return swayY >> SWAY_SHIFT;
+        return sway.getShiftY();
     }
 
     /**
@@ -1281,9 +952,13 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         {
             colourSet.getFlash(colours);
         }
+        else if (wrongColours)
+        {
+            colourSet.getWrong(hitPoints, colours);
+        }
         else
         {
-            colourSet.get(hitPoints, wrongColours, colours);
+            colourSet.get(hitPoints, colours);
         }
     }
 }

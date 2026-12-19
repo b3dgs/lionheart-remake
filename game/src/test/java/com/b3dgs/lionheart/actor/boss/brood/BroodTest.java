@@ -417,7 +417,7 @@ final class BroodTest
 
         final BroodColours colours = new BroodColours();
         final int[] read = new int[BossBody.COLOURS];
-        colours.get(59, true, read);
+        colours.getWrong(59, read);
         assertArrayEquals(new int[]
         {
             0x000, 0xDCC, 0xC98, 0x976, 0x756, 0x535, 0x414, 0x000
@@ -427,22 +427,22 @@ final class BroodTest
         {
             0x000, 0xFFF, 0xEFC, 0xCEA, 0xCCA, 0xBBA, 0xAAA, 0x888
         }, read);
-        colours.get(-45, true, read);
+        colours.getWrong(-45, read);
         assertArrayEquals(new int[8], read, "records 0 at the start");
         colours.setPlace(BroodColours.TRUNK, 9323, 1000);
-        colours.get(-45, true, read);
+        colours.getWrong(-45, read);
         assertEquals(9323 & 0xFFF, read[4]);
         assertEquals(1000, read[5]);
         colours.setPlace(BroodColours.EGG, 9400, 900);
-        colours.get(-85, true, read);
+        colours.getWrong(-85, read);
         assertEquals(9400 & 0xFFF, read[1]);
         assertEquals(900, read[2]);
-        colours.get(-170, true, read);
+        colours.getWrong(-170, read);
         assertArrayEquals(new int[]
         {
             0, 0, 0, 0, 0x43C, 0x002, 0xEB9, 0
         }, read);
-        colours.get(-45, false, read);
+        colours.get(-45, read);
         assertEquals(0xFC0, read[1], "the right colours: those of 0 hit points");
     }
 

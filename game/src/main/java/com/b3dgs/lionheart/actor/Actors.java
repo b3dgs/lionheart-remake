@@ -388,30 +388,8 @@ public final class Actors
                 drawn++;
             }
         }
-        sortByDrawOrder(buffer, drawn);
+        DrawOrder.sort(actorStorage, buffer, drawn);
         return drawn;
-    }
-
-    /**
-     * Sort actors by their order of drawing, insertion sort, no allocation.
-     * 
-     * @param buffer The actors.
-     * @param length The number of actors.
-     */
-    private void sortByDrawOrder(long[] buffer, int length)
-    {
-        for (int i = 1; i < length; i++)
-        {
-            final long id = buffer[i];
-            final long key = actorStorage.get(id).getDrawOrder();
-            int j = i - 1;
-            while (j >= 0 && actorStorage.get(buffer[j]).getDrawOrder() > key)
-            {
-                buffer[j + 1] = buffer[j];
-                j--;
-            }
-            buffer[j + 1] = id;
-        }
     }
 
     /**
