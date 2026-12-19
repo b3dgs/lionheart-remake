@@ -17,6 +17,8 @@
 package com.b3dgs.lionheart.editor;
 
 import java.io.File;
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
@@ -24,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 import java.util.stream.Stream;
 
 import com.b3dgs.lionengine.DefinitionException;
@@ -72,9 +75,8 @@ public final class StageChecks
      * Print the unknown pairs of a stage.
      * 
      * @param args The data folder, then the stage file.
-     * @throws IOException If the data folder cannot be listed.
      */
-    public static void main(String[] args) throws IOException // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
+    public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
         if (args.length != 2)
         {
@@ -83,25 +85,46 @@ public final class StageChecks
         final File data = new File(args[0]);
         final Resources resources = new Resources(new FileProvider(data));
         final ResourceKey stage = new ResourceKey(args[1]);
-        @SuppressWarnings("resource")
-        final PrintStream out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
-        for (final ResourceKey level : levels(resources, stage))
+        try (PrintStream out = new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8))
         {
-            if (!resources.exists(level))
+            for (final ResourceKey level : levels(resources, stage))
             {
-                out.println(NO_LEVEL + level.path());
-                continue;
+                print(out, resources, data, level);
             }
-            if (!hasStart(LevelReader.load(resources, level, null, null)))
-            {
-                out.println(NO_START + level.path());
-            }
-            final List<int[]> cells = unknownPairs(resources, data, level);
-            out.println(level.path() + ": " + cells.size() + " cells with a pair of tiles never seen");
-            for (final int[] cell : cells)
-            {
-                out.println("  " + cell[0] + " " + cell[1]);
-            }
+        }
+        catch (final IOException exception)
+        {
+            Logger.getLogger(StageChecks.class.getName())
+                  .log(java.util.logging.Level.SEVERE, "Check failed", exception);
+            Runtime.getRuntime().exit(1);
+        }
+    }
+
+    /**
+     * Print the unknown pairs of a level.
+     * 
+     * @param out The output.
+     * @param resources The resources.
+     * @param data The data folder.
+     * @param level The level file.
+     * @throws IOException If the data folder cannot be listed.
+     */
+    private static void print(PrintStream out, Resources resources, File data, ResourceKey level) throws IOException
+    {
+        if (!resources.exists(level))
+        {
+            out.println(NO_LEVEL + level.path());
+            return;
+        }
+        if (!hasStart(LevelReader.load(resources, level, null, null)))
+        {
+            out.println(NO_START + level.path());
+        }
+        final List<int[]> cells = unknownPairs(resources, data, level);
+        out.println(level.path() + ": " + cells.size() + " cells with a pair of tiles never seen");
+        for (final int[] cell : cells)
+        {
+            out.println("  " + cell[0] + " " + cell[1]);
         }
     }
 
@@ -182,42 +205,85 @@ public final class StageChecks
         final List<int[]> cells = new ArrayList<>();
         try (LevelBrush brush = new LevelBrush(resources))
         {
-            for (final ResourceKey other : originals(data))
+            learnOthers(resources, data, brush, layer, stage);
+            cells.addAll(unknownCells(brush.getAdjacency(layer.tileset()), layer));
+        }
+        return cells;
+    }
+
+    /**
+     * Find the cells of a layer whose pair was never seen.
+     * 
+     * @param adjacency The adjacency learnt.
+     * @param layer The layer.
+     * @return The cells, {@code [column, row from the bottom]}, rows first.
+     */
+    private static List<int[]> unknownCells(TileAdjacency adjacency, TileLayer layer)
+    {
+        final List<int[]> cells = new ArrayList<>();
+        for (int ty = 0; ty < layer.height(); ty++)
+        {
+            for (int tx = 0; tx < layer.width(); tx++)
             {
-                if (!stage.equals(BrushMeasure.stageOf(other)))
+                if (isUnknown(adjacency, layer, tx, ty))
                 {
-                    final Level read = LevelReader.load(resources, other, null, null);
-                    if (BrushMeasure.ground(read).tileset().equals(layer.tileset()))
+                    cells.add(new int[]
                     {
-                        brush.learn(read);
-                    }
-                }
-            }
-            final TileAdjacency adjacency = brush.getAdjacency(layer.tileset());
-            for (int ty = 0; ty < layer.height(); ty++)
-            {
-                for (int tx = 0; tx < layer.width(); tx++)
-                {
-                    final int value = BrushMeasure.valueAt(layer, tx, ty);
-                    final boolean right = tx + 1 < layer.width()
-                                          && adjacency.getCount(TileAdjacency.HORIZONTAL,
-                                                                value,
-                                                                BrushMeasure.valueAt(layer, tx + 1, ty)) == 0;
-                    final boolean up = ty + 1 < layer.height()
-                                       && adjacency.getCount(TileAdjacency.VERTICAL,
-                                                             value,
-                                                             BrushMeasure.valueAt(layer, tx, ty + 1)) == 0;
-                    if (right || up)
-                    {
-                        cells.add(new int[]
-                        {
-                            tx, ty
-                        });
-                    }
+                        tx, ty
+                    });
                 }
             }
         }
         return cells;
+    }
+
+    /**
+     * Learn the original maps of the tileset of a layer, the stage given left out.
+     * 
+     * @param resources The resources.
+     * @param data The data folder.
+     * @param brush The brush.
+     * @param layer The layer.
+     * @param stage The stage to leave out.
+     * @throws IOException If the folder cannot be listed.
+     */
+    private static void learnOthers(Resources resources, File data, LevelBrush brush, TileLayer layer, String stage)
+            throws IOException
+    {
+        for (final ResourceKey other : originals(data))
+        {
+            if (!stage.equals(BrushMeasure.stageOf(other)))
+            {
+                final Level read = LevelReader.load(resources, other, null, null);
+                if (BrushMeasure.ground(read).tileset().equals(layer.tileset()))
+                {
+                    brush.learn(read);
+                }
+            }
+        }
+    }
+
+    /**
+     * Tell if the pair of a cell with the cell on its right or above was never seen.
+     * 
+     * @param adjacency The adjacency learnt.
+     * @param layer The layer.
+     * @param tx The column.
+     * @param ty The row from the bottom.
+     * @return {@code true} if one of the pairs was never seen.
+     */
+    private static boolean isUnknown(TileAdjacency adjacency, TileLayer layer, int tx, int ty)
+    {
+        final int value = BrushMeasure.valueAt(layer, tx, ty);
+        final boolean right = tx + 1 < layer.width()
+                              && adjacency.getCount(TileAdjacency.HORIZONTAL,
+                                                    value,
+                                                    BrushMeasure.valueAt(layer, tx + 1, ty)) == 0;
+        final boolean up = ty + 1 < layer.height()
+                           && adjacency.getCount(TileAdjacency.VERTICAL,
+                                                 value,
+                                                 BrushMeasure.valueAt(layer, tx, ty + 1)) == 0;
+        return right || up;
     }
 
     /**

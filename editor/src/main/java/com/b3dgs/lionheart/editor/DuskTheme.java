@@ -19,7 +19,6 @@ package com.b3dgs.lionheart.editor;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -73,19 +72,19 @@ public final class DuskTheme
     /** Key of the generated palette, a name only: the game reads none. */
     private static final ResourceKey PALETTE = new ResourceKey("dusk-palette.png");
     /** Members whose string is a colour. */
-    private static final Set<String> COLOR = Set.of(DuskTheme.MEMBER_COLOR);
+    static final Set<String> COLOR = Set.of(DuskTheme.MEMBER_COLOR);
     /** Members whose strings are colours. */
-    private static final Set<String> COLORS = Set.of(DuskTheme.MEMBER_COLORS, "palette", "surface");
+    static final Set<String> COLORS = Set.of(DuskTheme.MEMBER_COLORS, "palette", "surface");
     /** Members of a picture of the theme folder. */
-    private static final String IMAGE = "image";
+    static final String IMAGE = "image";
     /** Member of the sky. */
-    private static final String SKY = "sky";
+    static final String SKY = "sky";
     /** Member of the lists of colour changes. */
-    private static final String GRADATION = "gradation";
+    static final String GRADATION = "gradation";
     /** Member of a line. */
-    private static final String LINE = "line";
+    static final String LINE = "line";
     /** Member of the stops. */
-    private static final String STOPS = "stops";
+    static final String STOPS = "stops";
     /** Hexadecimal digits of a colour of the Amiga. */
     private static final int AMIGA_DIGITS = 3;
     /** Bits of a component. */
@@ -103,7 +102,7 @@ public final class DuskTheme
     /** Red shift. */
     private static final int RED = 16;
     /** Middle of a list. */
-    private static final double MIDDLE = 0.5;
+    static final double MIDDLE = 0.5;
 
     /**
      * Generate the theme from its base.
@@ -136,7 +135,7 @@ public final class DuskTheme
                       });
         }
         final JsonArray sky = generated.get(SKY).asObject().get(STOPS).asArray();
-        final Mapping mapping = new Mapping(stops,
+        final DuskMapping mapping = new DuskMapping(stops,
                                             maxLine,
                                             parse(sky.get(0).asObject().get(MEMBER_COLOR).asString()),
                                             parse(sky.get(1).asObject().get(MEMBER_COLOR).asString()),
@@ -181,40 +180,64 @@ public final class DuskTheme
     {
         switch (value.getKind())
         {
-            case OBJECT ->
-            {
-                final JsonObject object = value.asObject();
-                for (int i = 0; i < object.size(); i++)
-                {
-                    final String key = object.getKey(i);
-                    if (!SKY.equals(key))
-                    {
-                        collect(object.getValue(i), COLOR.contains(key) || COLORS.contains(key), sources);
-                    }
-                }
-            }
-            case ARRAY ->
-            {
-                final JsonArray array = value.asArray();
-                for (int i = 0; i < array.size(); i++)
-                {
-                    collect(array.get(i), color, sources);
-                }
-            }
-            case STRING ->
-            {
-                if (color)
-                {
-                    final Integer rgb = Integer.valueOf(parse(value.asString()));
-                    if (!sources.contains(rgb))
-                    {
-                        sources.add(rgb);
-                    }
-                }
-            }
+            case OBJECT -> collectObject(value.asObject(), sources);
+            case ARRAY -> collectArray(value.asArray(), color, sources);
+            case STRING -> collectString(value.asString(), color, sources);
             default ->
             {
                 // No colour.
+            }
+        }
+    }
+
+    /**
+     * Collect the colours of an object, but its sky.
+     * 
+     * @param object The object.
+     * @param sources The colours found, {@code 0xRRGGBB}.
+     */
+    private static void collectObject(JsonObject object, List<Integer> sources)
+    {
+        for (int i = 0; i < object.size(); i++)
+        {
+            final String key = object.getKey(i);
+            if (!SKY.equals(key))
+            {
+                collect(object.getValue(i), COLOR.contains(key) || COLORS.contains(key), sources);
+            }
+        }
+    }
+
+    /**
+     * Collect the colours of an array.
+     * 
+     * @param array The array.
+     * @param color {@code true} if a string of the array is a colour.
+     * @param sources The colours found, {@code 0xRRGGBB}.
+     */
+    private static void collectArray(JsonArray array, boolean color, List<Integer> sources)
+    {
+        for (int i = 0; i < array.size(); i++)
+        {
+            collect(array.get(i), color, sources);
+        }
+    }
+
+    /**
+     * Collect the colour of a string, once.
+     * 
+     * @param text The string.
+     * @param color {@code true} if the string is a colour.
+     * @param sources The colours found, {@code 0xRRGGBB}.
+     */
+    private static void collectString(String text, boolean color, List<Integer> sources)
+    {
+        if (color)
+        {
+            final Integer rgb = Integer.valueOf(parse(text));
+            if (!sources.contains(rgb))
+            {
+                sources.add(rgb);
             }
         }
     }
@@ -299,7 +322,7 @@ public final class DuskTheme
         final StringBuilder text = new StringBuilder();
         for (int shift = RED; shift >= 0; shift -= BYTE)
         {
-            text.append(Character.forDigit(Math.round((rgb >> shift & COMPONENT) / (float) NIBBLE), HEX));
+            text.append(Character.forDigit((int) Math.round((rgb >> shift & COMPONENT) / (double) NIBBLE), HEX));
         }
         return text.toString();
     }
@@ -331,171 +354,5 @@ public final class DuskTheme
     private DuskTheme()
     {
         throw new UnsupportedOperationException();
-    }
-
-    /**
-     * The colours of the generator applied to the base.
-     * 
-     * @param stops The two generated colours of each source, top and bottom.
-     * @param maxLine The last line of the lists.
-     * @param skyTop The top of the sky.
-     * @param skyHorizon The horizon of the sky.
-     * @param skyLines The entries of the sky.
-     * @param basePrefix The prefix of the pictures of the base.
-     * @param prefix The prefix of the pictures of the new theme.
-     */
-    private record Mapping(Map<Integer, int[]> stops,
-                           int maxLine,
-                           int skyTop,
-                           int skyHorizon,
-                           int skyLines,
-                           String basePrefix,
-                           String prefix)
-    {
-        /**
-         * Get the generated colour of a source at a share of the list.
-         * 
-         * @param source The source, {@code 0xRRGGBB}.
-         * @param weight The share, 0 at the top.
-         * @return The colour in three digits.
-         */
-        String color(int source, double weight)
-        {
-            final int[] two = stops.get(Integer.valueOf(source));
-            return amiga(mix(two[0], two[1], weight));
-        }
-
-        /**
-         * Write a value of the base with its colours changed.
-         * 
-         * @param writer The writer.
-         * @param value The value.
-         * @param key The member of the value, {@code null} for an element.
-         * @param color {@code true} if a string of the value is a colour.
-         * @param weight The share of the list of the value, {@link Double#NaN} outside a list.
-         */
-        void write(JsonWriter writer, JsonValue value, String key, boolean color, double weight)
-        {
-            switch (value.getKind())
-            {
-                case OBJECT -> writeObject(writer, value.asObject(), weight);
-                case ARRAY ->
-                {
-                    writer.beginArray();
-                    final JsonArray array = value.asArray();
-                    for (int i = 0; i < array.size(); i++)
-                    {
-                        write(writer, array.get(i), null, color, weight);
-                    }
-                    writer.endArray();
-                }
-                case STRING -> writeString(writer, value.asString(), key, color, weight);
-                case LONG -> writer.value(value.asLong());
-                case DOUBLE -> writer.value(value.asDouble());
-                case BOOLEAN -> writer.value(value.asBoolean());
-                default -> writer.nullValue();
-            }
-        }
-
-        /**
-         * Write an object of the base.
-         * 
-         * @param writer The writer.
-         * @param object The object.
-         * @param weight The share of the list of the object, {@link Double#NaN} outside a list.
-         */
-        private void writeObject(JsonWriter writer, JsonObject object, double weight)
-        {
-            writer.beginObject();
-            final boolean inGradation = !Double.isNaN(weight);
-            for (int i = 0; i < object.size(); i++)
-            {
-                final String key = object.getKey(i);
-                writer.name(key);
-                if (SKY.equals(key))
-                {
-                    writeSky(writer, object.getValue(i).asObject());
-                }
-                else if (GRADATION.equals(key))
-                {
-                    write(writer, object.getValue(i), key, false, MIDDLE);
-                }
-                else
-                {
-                    double share = Double.isNaN(weight) ? MIDDLE : weight;
-                    if (inGradation && object.has(LINE) && maxLine > 0)
-                    {
-                        share = object.get(LINE).asInt() / (double) maxLine;
-                    }
-                    write(writer, object.getValue(i), key, COLOR.contains(key) || COLORS.contains(key), share);
-                }
-            }
-            writer.endObject();
-        }
-
-        /**
-         * Write a string of the base.
-         * 
-         * @param writer The writer.
-         * @param text The string.
-         * @param key The member of the string, {@code null} for an element.
-         * @param color {@code true} if the string is a colour.
-         * @param weight The share of the list.
-         */
-        private void writeString(JsonWriter writer, String text, String key, boolean color, double weight)
-        {
-            if (color)
-            {
-                writer.value(color(parse(text), Double.isNaN(weight) ? MIDDLE : weight));
-            }
-            else if (IMAGE.equals(key) && text.startsWith(basePrefix))
-            {
-                writer.value(prefix + text.substring(basePrefix.length()));
-            }
-            else
-            {
-                writer.value(text);
-            }
-        }
-
-        /**
-         * Write the sky: the members of the base, its stops generated.
-         * 
-         * @param writer The writer.
-         * @param sky The sky of the base.
-         */
-        private void writeSky(JsonWriter writer, JsonObject sky)
-        {
-            writer.beginObject();
-            for (int i = 0; i < sky.size(); i++)
-            {
-                final String key = sky.getKey(i);
-                writer.name(key);
-                if (STOPS.equals(key))
-                {
-                    writer.beginArray();
-                    for (int line = 0; line <= skyLines; line += SKY_STEP)
-                    {
-                        final int rgb = mix(skyTop, skyHorizon, line / (double) skyLines);
-                        writer.beginObject()
-                              .name(LINE)
-                              .value(line)
-                              .name("first")
-                              .value(amiga(rgb))
-                              .name("second")
-                              .value(amiga(rgb))
-                              .name("mean")
-                              .value(String.format(Locale.ROOT, "%06x", Integer.valueOf(rgb)))
-                              .endObject();
-                    }
-                    writer.endArray();
-                }
-                else
-                {
-                    write(writer, sky.getValue(i), key, false, Double.NaN);
-                }
-            }
-            writer.endObject();
-        }
     }
 }

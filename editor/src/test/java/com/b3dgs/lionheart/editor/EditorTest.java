@@ -231,8 +231,8 @@ final class EditorTest
         new Editor().register(registry);
 
         assertEquals(List.of("rope", "climbing", "damaging", "deadly", "destructible"), registry.getMarkNames());
-        assertEquals(1 << registry.getMarkNames().indexOf("damaging"), Marks.DAMAGING);
-        assertEquals(1 << registry.getMarkNames().indexOf("destructible"), Marks.DESTRUCTIBLE);
+        assertEquals(Marks.DAMAGING, 1 << registry.getMarkNames().indexOf("damaging"));
+        assertEquals(Marks.DESTRUCTIBLE, 1 << registry.getMarkNames().indexOf("destructible"));
         assertEquals(List.of(new ResourceKey("worlds/world-1/levels/1-1/level.json"), DuskStage.LEVEL),
                      registry.getStartLevels());
     }

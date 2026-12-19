@@ -17,6 +17,8 @@
 package com.b3dgs.lionheart.editor;
 
 import java.io.File;
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
@@ -28,7 +30,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
+import java.util.logging.Logger;
 import java.util.stream.Stream;
 
 import com.b3dgs.lionengine.edit.live.LevelEdits;
@@ -110,9 +114,8 @@ public final class BrushMeasure
      * Measure the brush on the data folder given, print the table and write the pictures of the swamp.
      * 
      * @param args The data folder of the game, then the folder of the pictures (optional).
-     * @throws IOException If a file cannot be read or a picture written.
      */
-    public static void main(String[] args) throws IOException // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
+    public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
         if (args.length < 1)
         {
@@ -120,10 +123,16 @@ public final class BrushMeasure
         }
         final File data = new File(args[0]);
         final File pictures = args.length > 1 ? new File(args[1]) : null;
-        final List<Measure> measures = measure(data, pictures);
-        @SuppressWarnings("resource")
-        final PrintStream out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
-        out.print(table(measures));
+        try (PrintStream out = new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8))
+        {
+            out.print(table(measure(data, pictures)));
+        }
+        catch (final IOException exception)
+        {
+            Logger.getLogger(BrushMeasure.class.getName())
+                  .log(java.util.logging.Level.SEVERE, "Brush measure failed", exception);
+            Runtime.getRuntime().exit(1);
+        }
     }
 
     /**
@@ -153,7 +162,7 @@ public final class BrushMeasure
      * @param measures The measures.
      * @return The lines of the table, Markdown.
      */
-    public static String table(List<Measure> measures)
+    public static String table(Iterable<Measure> measures)
     {
         final StringBuilder table = new StringBuilder();
         table.append("| Tiles | Maps | Cells | No solution, all maps | Same tile, all maps |")
@@ -299,6 +308,57 @@ public final class BrushMeasure
     }
 
     /**
+     * Fill the areas with the pairs of the other stages only.
+     * 
+     * @param resources The resources.
+     * @param tileset The tileset.
+     * @param levels The levels of the tileset.
+     * @param byKey The levels by key.
+     * @param areas The areas.
+     * @param pictures The folder of the pictures, {@code null} for none.
+     * @param brush The brush.
+     * @param left The tally to fill.
+     * @throws IOException If a picture cannot be written.
+     */
+    private static void measureOthers(Resources resources,
+                                      ResourceKey tileset,
+                                      List<Map.Entry<ResourceKey, Level>> levels,
+                                      Map<ResourceKey, Level> byKey,
+                                      List<Area> areas,
+                                      File pictures,
+                                      LevelBrush brush,
+                                      Tally left)
+            throws IOException
+    {
+        String learnt = null;
+        for (int i = 0; i < areas.size(); i++)
+        {
+            final Area area = areas.get(i);
+            final String stage = stageOf(area.level());
+            if (!stage.equals(learnt))
+            {
+                brush.clear();
+                levels.stream()
+                      .filter(entry -> !stage.equals(stageOf(entry.getKey())))
+                      .forEach(entry -> brush.learn(entry.getValue()));
+                learnt = stage;
+            }
+            final Filled filled = fill(brush, byKey.get(area.level()), area, SEED + i);
+            left.add(filled);
+            if (pictures != null && i < PICTURES)
+            {
+                BrushPictures.write(resources,
+                                    tileset,
+                                    filled,
+                                    MARGIN,
+                                    ZOOM,
+                                    new BrushPictures.Colors(AREA_COLOR, REPORTED_COLOR, GAP_COLOR, GAP),
+                                    new File(pictures, "swamp-area-" + (i + 1) + ".png"));
+            }
+        }
+    }
+
+    /**
      * Measure the brush on one set of tiles.
      * 
      * @param resources The resources.
@@ -329,32 +389,7 @@ public final class BrushMeasure
             }
             if (others)
             {
-                String learnt = null;
-                for (int i = 0; i < areas.size(); i++)
-                {
-                    final Area area = areas.get(i);
-                    final String stage = stageOf(area.level());
-                    if (!stage.equals(learnt))
-                    {
-                        brush.clear();
-                        levels.stream()
-                              .filter(entry -> !stage.equals(stageOf(entry.getKey())))
-                              .forEach(entry -> brush.learn(entry.getValue()));
-                        learnt = stage;
-                    }
-                    final Filled filled = fill(brush, byKey.get(area.level()), area, SEED + i);
-                    left.add(filled);
-                    if (pictures != null && i < PICTURES)
-                    {
-                        BrushPictures.write(resources,
-                                            tileset,
-                                            filled,
-                                            MARGIN,
-                                            ZOOM,
-                                            new BrushPictures.Colors(AREA_COLOR, REPORTED_COLOR, GAP_COLOR, GAP),
-                                            new File(pictures, "swamp-area-" + (i + 1) + ".png"));
-                    }
-                }
+                measureOthers(resources, tileset, levels, byKey, areas, pictures, brush, left);
             }
         }
         return new Measure(tileset,
@@ -589,6 +624,47 @@ public final class BrushMeasure
                          int reportedCount,
                          int unfilled)
     {
+        @Override
+        public boolean equals(Object object)
+        {
+            return object instanceof Filled(Area otherArea,
+                                            int otherWidth,
+                                            int otherHeight,
+                                            int[] otherBefore,
+                                            int[] otherAfter,
+                                            boolean[] otherReported,
+                                            int otherCount,
+                                            int otherUnfilled)
+                   && area.equals(otherArea)
+                   && width == otherWidth
+                   && height == otherHeight
+                   && reportedCount == otherCount
+                   && unfilled == otherUnfilled
+                   && Arrays.equals(before, otherBefore)
+                   && Arrays.equals(after, otherAfter)
+                   && Arrays.equals(reported, otherReported);
+        }
+
+        @Override
+        public int hashCode()
+        {
+            return Objects.hash(area, width, height, reportedCount, unfilled)
+                   + 31 * (Arrays.hashCode(before) + 31 * (Arrays.hashCode(after) + 31 * Arrays.hashCode(reported)));
+        }
+
+        @Override
+        public String toString()
+        {
+            return "Filled[area=" + area
+                   + ", width=" + width
+                   + ", height=" + height
+                   + ", before=" + Arrays.toString(before)
+                   + ", after=" + Arrays.toString(after)
+                   + ", reported=" + Arrays.toString(reported)
+                   + ", reportedCount=" + reportedCount
+                   + ", unfilled=" + unfilled + "]";
+        }
+
         /**
          * Count the cells of the area whose value is the one before.
          * 

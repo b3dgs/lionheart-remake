@@ -24,6 +24,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.logging.Logger;
 
 import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.edit.live.LevelEdits;
@@ -123,9 +125,8 @@ public final class DuskStage
      * Write the level and the theme of the stage into the data folder.
      * 
      * @param args The data folder of the game.
-     * @throws IOException If a file cannot be written.
      */
-    public static void main(String[] args) throws IOException // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
+    public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
         if (args.length != 1)
         {
@@ -135,8 +136,17 @@ public final class DuskStage
         final Resources resources = new Resources(new FileProvider(data));
         final byte[] level = level(resources).bytes();
         final byte[] theme = DuskTheme.generate(resources, BASE_THEME, PICTURES);
-        write(new File(data, LEVEL.path()), level);
-        write(new File(data, THEME.path()), theme);
+        try
+        {
+            write(new File(data, LEVEL.path()), level);
+            write(new File(data, THEME.path()), theme);
+        }
+        catch (final IOException exception)
+        {
+            Logger.getLogger(DuskStage.class.getName())
+                  .log(java.util.logging.Level.SEVERE, "Write failed", exception);
+            Runtime.getRuntime().exit(1);
+        }
     }
 
     /**
@@ -148,7 +158,7 @@ public final class DuskStage
      */
     private static void write(File file, byte[] bytes) throws IOException
     {
-        Files.createDirectories(file.getParentFile().toPath());
+        Files.createDirectories(Objects.requireNonNull(file.getParentFile()).toPath());
         Files.write(file.toPath(), bytes);
     }
 
@@ -168,7 +178,7 @@ public final class DuskStage
         final int sky = mostFrequent(learnt);
         final int[] tiles = new int[WIDTH * HEIGHT];
         Arrays.fill(tiles, TileClasses.tileOf(sky));
-        final Level blank = level(tiles);
+        final Level blank = levelOf(tiles);
         try (LevelBrush brush = new LevelBrush(resources))
         {
             learnt.forEach(brush::learn);
@@ -179,7 +189,7 @@ public final class DuskStage
             {
                 done[cell.ty() * WIDTH + cell.tx()] = cell.tile();
             }
-            return new Made(LevelWriter.write(level(done)), painted.result().getReported());
+            return new Made(LevelWriter.write(levelOf(done)), painted.result().getReported());
         }
     }
 
@@ -227,27 +237,14 @@ public final class DuskStage
             {
                 shape[ty * WIDTH + tx] = empty;
             }
-            final int surface;
-            if (tx == RISE)
+            final int surface = switch (tx)
             {
-                surface = riseLow;
-            }
-            else if (tx == RISE + 1)
-            {
-                surface = riseHigh;
-            }
-            else if (tx == FALL)
-            {
-                surface = fallHigh;
-            }
-            else if (tx == FALL + 1)
-            {
-                surface = fallLow;
-            }
-            else
-            {
-                surface = floor;
-            }
+                case RISE -> riseLow;
+                case RISE + 1 -> riseHigh;
+                case FALL -> fallHigh;
+                case FALL + 1 -> fallLow;
+                default -> floor;
+            };
             shape[top * WIDTH + tx] = surface;
         }
         return shape;
@@ -306,11 +303,11 @@ public final class DuskStage
      * @param tiles The tiles, rows from the bottom.
      * @return The level.
      */
-    private static Level level(int[] tiles)
+    private static Level levelOf(int[] tiles)
     {
         final TileLayer ground = new TileLayer(GROUND, TILESET, WIDTH, HEIGHT, tiles, null);
         final double startY = LOW + 1 + START_ABOVE;
-        final double after = floorRow(CHECKPOINT) + 1;
+        final double after = floorRow(CHECKPOINT) + 1.0;
         final ObjectLayer objects = new ObjectLayer(OBJECTS,
                                                     List.of(),
                                                     List.of(),
@@ -324,7 +321,7 @@ public final class DuskStage
                                                                                 after + START_ABOVE,
                                                                                 0)),
                                                     List.of(new LevelExit("exit",
-                                                                          new LevelArea(EXIT, LOW + 1, 1.0, 1.0),
+                                                                          new LevelArea(EXIT, LOW + 1.0, 1.0, 1.0),
                                                                           LEVEL,
                                                                           START,
                                                                           Transition.FADE)));
@@ -353,6 +350,24 @@ public final class DuskStage
      */
     public record Made(byte[] bytes, int reported)
     {
-        // Value.
+        @Override
+        public boolean equals(Object object)
+        {
+            return object instanceof Made(byte[] otherBytes, int otherReported)
+                   && reported == otherReported
+                   && Arrays.equals(bytes, otherBytes);
+        }
+
+        @Override
+        public int hashCode()
+        {
+            return 31 * Arrays.hashCode(bytes) + reported;
+        }
+
+        @Override
+        public String toString()
+        {
+            return "Made[bytes=" + Arrays.toString(bytes) + ", reported=" + reported + "]";
+        }
     }
 }
