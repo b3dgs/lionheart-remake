@@ -735,8 +735,9 @@ public final class StagePicture implements AutoCloseable
                 final int width = image.width() / layer.frames();
                 final int rows = Math.min(image.height(), lower);
                 final int line = copper.getFirst(i) + copper.getShiftY() - lower;
+                final int left = heroColumn - HERO_MIDDLE + layer.follow();
                 commands.add(image.texture(), Math.floorMod(mount, layer.frames()) * width, 0, width, rows)
-                        .position((float) (heroColumn - HERO_MIDDLE) + layer.follow(), (float) line)
+                        .position((float) left, (float) line)
                         .layer(LAYER_HERO);
             }
         }
