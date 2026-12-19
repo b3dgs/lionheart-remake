@@ -222,7 +222,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     /** The colours of the play. */
     private BroodColours colourSet;
     /** The trunk. */
-    private final BroodTrunk trunk = new BroodTrunk();
+    private final BroodTrunk trunkPart = new BroodTrunk();
     /** The sway. */
     private final BroodSway sway = new BroodSway();
     /** The pose. */
@@ -230,7 +230,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     /** The platform and the hit box. */
     private final BroodBoxes boxes = new BroodBoxes();
     /** The death. */
-    private final BroodDeath death = new BroodDeath();
+    private final BroodDeath deathPart = new BroodDeath();
 
     /**
      * Create the behaviour.
@@ -394,13 +394,13 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         {
             if (arrived(heroX, false))
             {
-                trunk.start();
+                trunkPart.start();
                 step = WAIT_STEP;
             }
         }
         else if (step == WAIT_STEP)
         {
-            if (trunk.step(actors, actor, x, y))
+            if (trunkPart.step(actors, actor, x, y))
             {
                 goal(HIGH_Y, FAST, distance);
                 step = TRUNK_UP;
@@ -577,7 +577,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
             case LIE -> lie(actors, actor);
             case LIFT -> lift(actors, heroX);
             case UP -> goIf(arrived(heroX, false), TRUNK);
-            default -> death.step(actors, actor, x, y);
+            default -> deathPart.step(actors, actor, x, y);
         }
     }
 
@@ -683,8 +683,8 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         boxes.setHurts(false);
         hittable = false;
         goal(DEATH_Y, SLOW, TRUNK_DISTANCE);
-        death.start();
-        trunk.clear(actors);
+        deathPart.start();
+        trunkPart.clear(actors);
         BossPart.get(actors).win(HAPPY);
         go(GROUND, DEATH);
     }
@@ -742,7 +742,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     private void driveChain(Actors actors)
     {
         boxes.drive(actors);
-        trunk.place(actors, x, y, getShiftX(), getShiftY());
+        trunkPart.place(actors, x, y, getShiftX(), getShiftY());
     }
 
     /**
@@ -894,7 +894,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      */
     public int getSegments()
     {
-        return trunk.getAlive();
+        return trunkPart.getAlive();
     }
 
     /**
