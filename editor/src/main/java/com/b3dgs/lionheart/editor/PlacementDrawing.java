@@ -34,13 +34,14 @@ import com.b3dgs.lionheart.core.Scale;
 
 /**
  * The drawing of the placements of a stage over the view of its level in the editor (engine ADR-0445, ADR-0449): for
- * each record of the placement file of the stage beside the level ({@link LevelStage}), the area that decides its
+ * each record of the placement file of the stage beside the level ({@link LevelStage}), the default frame of its actor
+ * type ({@link ActorFrame}, its pivot at the start, engine ADR-0450) under the rest, the area that decides its
  * creation, the point where its object starts (the top left of the area) with the name of its actor type file, a line
  * to its attached record, and the path of a linear platform (type {@value PlatformRegistry#PATH_PLATFORM}: one
  * waypoint per three parameters from the second, offsets in pixels, y downwards). The placement is read again only
  * when the resources change, which the window does when the level changes. A level without a stage beside it, or a
- * stage without a placement file, draws nothing; a stage or a placement file that cannot be read is shown over the
- * view by the window, with its message.
+ * stage without a placement file, draws nothing; a type without type file or sheet draws its data only; a stage or a
+ * placement file that cannot be read is shown over the view by the window, with its message.
  */
 final class PlacementDrawing implements LevelDrawing
 {
@@ -67,6 +68,8 @@ final class PlacementDrawing implements LevelDrawing
     private List<Placed> records = List.of();
     /** The name of each actor type of the stage, by enemy index. */
     private final Map<Integer, String> names = new HashMap<>();
+    /** The default frame of each actor type of the stage that has one, by enemy index. */
+    private final Map<Integer, ActorFrame> frames = new HashMap<>();
 
     /**
      * Create the drawing.
@@ -83,6 +86,7 @@ final class PlacementDrawing implements LevelDrawing
         {
             records = List.of();
             names.clear();
+            frames.clear();
             read = shown.resources();
             readLevel = shown.key();
             load(shown.resources(), shown.key());
@@ -113,9 +117,10 @@ final class PlacementDrawing implements LevelDrawing
      * 
      * @param resources The resources, as edited.
      * @param level The key of the level file.
-     * @throws DefinitionException If the stage file or the placement file is not valid: the window shows the message
-     *             over the view, and the level draws nothing until it changes.
-     * @throws ResourceException If the stage file or the placement file cannot be read.
+     * @throws DefinitionException If the stage file, the placement file, an actor type file or its sheet is not valid:
+     *             the window shows the message over the view, and the level draws nothing until it changes.
+     * @throws ResourceException If the stage file, the placement file, an actor type file or its sheet cannot be
+     *             read.
      */
     private void load(Resources resources, ResourceKey level)
     {
@@ -123,7 +128,15 @@ final class PlacementDrawing implements LevelDrawing
         if (stage != null && resources.exists(stage.placement()))
         {
             records = PlacementFile.load(resources, stage.placement()).records();
-            stage.file().actors().forEach((index, type) -> names.put(index, getName(type)));
+            stage.file().actors().forEach((index, type) ->
+            {
+                names.put(index, getName(type));
+                final ActorFrame frame = ActorFrame.load(resources, type);
+                if (frame != null)
+                {
+                    frames.put(index, frame);
+                }
+            });
         }
     }
 
@@ -141,7 +154,7 @@ final class PlacementDrawing implements LevelDrawing
     }
 
     /**
-     * Draw a record: its area, its start, its name, its link and its path.
+     * Draw a record: the default frame of its type, its area, its start, its name, its link and its path.
      * 
      * @param pen The pen.
      * @param placed The record.
@@ -149,6 +162,12 @@ final class PlacementDrawing implements LevelDrawing
      */
     private void drawRecord(LevelPen pen, Placed placed, Placed attached)
     {
+        final ActorFrame frame = placed.getType() != Placed.NO_TYPE ? frames.get(Integer.valueOf(placed.getEnemy()))
+                                                                    : null;
+        if (frame != null)
+        {
+            pen.sprite(frame.sprite(), frame.frame(), placed.getX(), placed.getTop(), ActorFrame.MIRROR);
+        }
         pen.setColor(AREA);
         pen.rectangle(placed.getX(), placed.getY(), placed.getWidth(), placed.getHeight());
         final double x = placed.getX();
