@@ -99,6 +99,23 @@ Owns across systems: the return from 8_1 to 4_1.
 
 Acceptance: headless tests of the three rules pass; `mvn -B -q verify` of `game` passes.
 
+## G19c: the rest of world 6 (types 89 to 101, the metal dragon)
+Model: Opus. Effort: high (a boss with a neck and weak points, docs/agent-workflow.md "Model routing"). Depends on: G19b, L14.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/Actors.java`, `game/src/main/java/com/b3dgs/lionheart/actor/thrower/**`, `game/src/main/java/com/b3dgs/lionheart/actor/scroller/**`, `game/src/main/java/com/b3dgs/lionheart/actor/boss/weakpoint/**`, `game/src/main/java/com/b3dgs/lionheart/actor/part/**`, `game/src/main/java/com/b3dgs/lionheart/hero/**`, `game/src/main/java/com/b3dgs/lionheart/fight/**`, `game/src/main/java/com/b3dgs/lionheart/view/**`, `game/src/main/java/com/b3dgs/lionheart/save/**`, `game/src/main/java/com/b3dgs/lionheart/scene/StagePlay.java`, `game/src/main/java/com/b3dgs/lionheart/scene/BossSwitch.java`, `game/src/main/java/com/b3dgs/lionheart/scene/BossDrawing.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StageActors.java`, `game/src/main/java/com/b3dgs/lionheart/stage/BossLinks.java`, `game/src/test/java/com/b3dgs/lionheart/actor/ActorsTest.java`, `game/src/test/java/com/b3dgs/lionheart/actor/thrower/**`, `game/src/test/java/com/b3dgs/lionheart/actor/scroller/**`, `game/src/test/java/com/b3dgs/lionheart/actor/boss/weakpoint/**`, `game/src/test/java/com/b3dgs/lionheart/actor/part/**`, `game/src/test/java/com/b3dgs/lionheart/hero/**`, `game/src/test/java/com/b3dgs/lionheart/fight/**`, `game/src/test/java/com/b3dgs/lionheart/view/**`, `game/src/test/java/com/b3dgs/lionheart/save/**`, `game/src/test/java/com/b3dgs/lionheart/scene/BossSwitchTest.java`, `game/src/test/java/com/b3dgs/lionheart/scene/World6*.java`, `game/src/main/resources/worlds/world-5/sprites/area-guard-type.json`, `game/src/main/resources/worlds/world-6/**`, `docs/pictures/5-e/**`, `docs/pictures/6-1/**`, `docs/pictures/6-e/**`
+
+- Left by G19b: `Actors.setSet(ActorSet)`, called by `BossSwitch.placePart`, so the placement of 6_e spawns from the set 6_e; the
+  fields `cage` [1, 3], `force` 32768, `screen` 16, `heroCenter` [144, 176] in `area-guard-type.json`, then the defaults of
+  `BossSwitch` removed.
+- Types 89 to 101 of `objects-castle-flight.md` in 6_1 and 6_e (`actor.scroller` 90 to 97, `actor.boss.weakpoint` 89, 98, 101,
+  `actor.thrower` 99, 100), their type files. The metal dragon 6_e: `bosses.md` "Metal dragon and airship"; dead: 200 steps, then
+  7_1; B17 (the victory starts at the first step where the hero is back on his dragon); roles of 6_e (docs/game.md "Kinds of a stage").
+- V5: 6_1 and 6_e drawn at the rate of the screen; the option "original 25 pictures" in the options file (`save`), its menu left to G21.
+- Pictures of 5_e, 6_1 and 6_e beside the original (`original/screens`, `original/screenshots`).
+
+Owns across systems: the fire balls of the flight on the new types, the victory over the metal dragon.
+
+Acceptance: tests of each type and of the metal dragon (phases, lengths, beaten by scripted hits, B17) pass; `mvn -B -q verify` of `game` and `convert` passes; `convert all --check` shows no difference.
+
 ## Final pass
 
 - [ ] Every batch reported; each gap is routed to a later batch, the playtest notes to G18c.
