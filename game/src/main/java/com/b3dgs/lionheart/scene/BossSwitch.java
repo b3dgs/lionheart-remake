@@ -926,7 +926,8 @@ final class BossSwitch
     /**
      * Count the pose of the end once a hero stands after the victory or the amulet, or rides his dragon (requirement
      * B17: the riding hero never clears {@code landed} in the original), then end the stage (game-loop.md, "End of a
-     * stage").
+     * stage"). The pose takes the steps asked for from the next step on, as the original starts it at the beginning of
+     * the step of the hero that follows his landing (hero.md, "6. Victory").
      */
     private void end()
     {
@@ -942,10 +943,28 @@ final class BossSwitch
                 }
             }
         }
-        if (victory.happy > 0)
+        else if (victory.happy > 0)
         {
             victory.happy--;
             victory.ended = victory.happy == 0;
+        }
+        celebrate();
+    }
+
+    /**
+     * Give the pose of the victory to each hero who can take it while the pose of the end is counted: picture 108, no
+     * control (hero.md, "6. Victory" and "20. End"); it stays until the count is over.
+     */
+    private void celebrate()
+    {
+        for (int player = 0; player < simulation.getPlayerCount(); player++)
+        {
+            final long id = simulation.getHero(player);
+            if (id != World.NO_OBJECT && simulation.getWorld().isAlive(id))
+            {
+                final Hero hero = heroes.get(id);
+                Heroes.setHappy(hero, victory.happy > 0 && (Heroes.isHappy(hero) || isCelebrating(hero)));
+            }
         }
     }
 

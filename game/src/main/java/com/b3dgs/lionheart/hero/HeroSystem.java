@@ -445,7 +445,7 @@ final class HeroSystem implements GameSystem
         final InputState input = simulation.getInput(hero.player);
         readInput(hero, input);
         push(hero);
-        HeroFlight.readOrders(hero, input.isDown(Actions.ATTACK));
+        HeroFlight.readOrders(hero, !hero.counters.happy && input.isDown(Actions.ATTACK));
         if (fight.count(hero))
         {
             stop(hero);
@@ -533,6 +533,7 @@ final class HeroSystem implements GameSystem
 
     /**
      * Read the stick of the step (hero.md, "7. Joystick"): right wins over left, down over up; the jump button is up.
+     * In the pose of the victory the stick and fire are read as released (hero.md, "6. Victory", point 3).
      * 
      * @param hero The hero.
      * @param input The input of his player.
@@ -544,6 +545,11 @@ final class HeroSystem implements GameSystem
         hero.stick.down = input.isDown(Actions.DOWN);
         hero.stick.up = input.isDown(Actions.UP) && !hero.stick.down || input.isDown(Actions.JUMP);
         hero.stick.released = false;
+        if (hero.counters.happy)
+        {
+            hero.stick.reset();
+            hero.stick.released = true;
+        }
     }
 
     /**

@@ -159,6 +159,29 @@ public final class Heroes
     }
 
     /**
+     * Tell whether a hero takes the pose of the victory (hero.md, "6. Victory": {@code happy} not 0).
+     *
+     * @param hero The hero.
+     * @return {@code true} while he takes it.
+     */
+    public static boolean isHappy(Hero hero)
+    {
+        return hero.counters.happy;
+    }
+
+    /**
+     * Start or end the pose of the victory of a hero (hero.md, "6. Victory"): while it lasts the stick and fire are
+     * read as released and he shows the picture 108 to the right (hero.md, "20. End").
+     *
+     * @param hero The hero.
+     * @param happy {@code true} to take the pose, {@code false} to give the control back.
+     */
+    public static void setHappy(Hero hero, boolean happy)
+    {
+        hero.counters.happy = happy;
+    }
+
+    /**
      * Get the storage of the heroes.
      * 
      * @return The storage.

@@ -29,6 +29,8 @@ final class HeroPoses
 {
     /** Picture on his knees. */
     static final int KNEEL = 50;
+    /** Picture of the pose of the victory (hero.md, "20. End"). */
+    static final int HAPPY = 108;
     /** First picture of the run. */
     private static final int RUN_FIRST = 1;
     /** First picture of the wobble. */
@@ -106,7 +108,8 @@ final class HeroPoses
      * Choose the picture of the step (hero.md, "19. Picture"): the first case that applies. On the mount (case 2) he
      * looks right and shows the rider of the picture of the mount; the stroke 10 is chosen by the fight after. On the
      * ground of a stage of the flight (case 1) he flies outside a boss part; flying, he looks right and shows the
-     * pictures 117 to 120; the stroke 11 is chosen by the fight after.
+     * pictures 117 to 120; the stroke 11 is chosen by the fight after. In the pose of the victory he then shows the
+     * picture {@value #HAPPY} to the right (hero.md, "20. End").
      * 
      * @param hero The hero.
      * @param transformable His position.
@@ -139,6 +142,11 @@ final class HeroPoses
         else if (!hero.air)
         {
             ground(hero, transformable);
+        }
+        if (hero.counters.happy)
+        {
+            hero.picture = HAPPY;
+            hero.right = true;
         }
     }
 

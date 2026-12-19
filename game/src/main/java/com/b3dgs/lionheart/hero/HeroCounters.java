@@ -19,7 +19,7 @@ package com.b3dgs.lionheart.hero;
 /**
  * The counters that drive the pictures of a hero (hero.md, "Variables"): the run and the rope, the climb, the swing
  * on a rope or a ledge and the wobble at an edge or on a rope; with them, the ride of world 5 and the flight of world 6
- * (hero.md, "Ride, world 5", "Flight, world 6").
+ * (hero.md, "Ride, world 5", "Flight, world 6"), and the pose of the victory (hero.md, "6. Victory").
  */
 final class HeroCounters
 {
@@ -53,6 +53,8 @@ final class HeroCounters
     boolean flightJump;
     /** Counter of the pictures on the dragon ({@code blowingInTheWind}). */
     int blowing;
+    /** He takes the pose of the victory ({@code happy} not 0, hero.md, "6. Victory"): no control, picture 108. */
+    boolean happy;
 
     /**
      * Create the counters of the start of a life.
@@ -63,7 +65,7 @@ final class HeroCounters
     }
 
     /**
-     * Put the counters of the start of a life: all at 0, the climb to the right, on foot (the
+     * Put the counters of the start of a life: all at 0, the climb to the right, on foot, no pose of the victory (the
      * picture of the mount is kept).
      */
     void reset()
@@ -81,5 +83,6 @@ final class HeroCounters
         flyingUp = false;
         flyingDown = false;
         flightJump = false;
+        happy = false;
     }
 }

@@ -39,6 +39,7 @@ import com.b3dgs.lionengine.level.LevelLayer;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Placed;
@@ -46,6 +47,8 @@ import com.b3dgs.lionheart.actor.PlacementFile;
 import com.b3dgs.lionheart.actor.drifter.DrifterRegistry;
 import com.b3dgs.lionheart.actor.pickup.PickupRegistry;
 import com.b3dgs.lionheart.core.Stock;
+import com.b3dgs.lionheart.hero.Hero;
+import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.LinkKind;
@@ -73,6 +76,12 @@ final class World8StagesTest
     private static final double AMULET_X = 287.5;
     /** The feet on the amulet, meters (864 pixels from the top of a map of 100 rows). */
     private static final double AMULET_FEET = 45.0;
+    /** Picture of the pose of the victory (hero.md, "20. End"). */
+    private static final int HAPPY = 108;
+    /** Steps of the pose at the amulet (objects-common.md, "Type 60: amulet": {@code happyRequest} 350). */
+    private static final int AMULET_POSE = 350;
+    /** Tolerance. */
+    private static final double EXACT = 1e-9;
 
     /**
      * Create the play of 8-1.
@@ -192,5 +201,76 @@ final class World8StagesTest
         run.take(new Stock(4, 4, 2, 1));
         run.followBossVictory();
         assertEquals("4-1", run.getStage().id(), "back to 4-1");
+    }
+
+    /**
+     * Test the pose at the amulet (hero.md, "6. Victory" and "20. End"; objects-common.md, "Type 60: amulet"): once
+     * the hero stands, he shows the picture 108 to the right for 350 steps and does not move with the stick held to the
+     * right, up and fire; then the story loads 4-1 again at its entry {@code amulet}.
+     */
+    @Test
+    void testAmuletPose()
+    {
+        final StoryRun run = run("8-1");
+        try (StagePlay play = play(StageStart.NORMAL))
+        {
+            play.place(0, AMULET_X, AMULET_FEET);
+            final Hero hero = play.getHeroes().get(play.getHero(0));
+            int steps = 0;
+            while (!Heroes.isHappy(hero) && steps < 300)
+            {
+                World4StagesTest.step(play, 1);
+                steps++;
+            }
+            assertTrue(play.getStock(0).hasAmulet(), "the amulet taken");
+            assertTrue(Heroes.isHappy(hero), "the pose once he stands");
+            final Transformable place = play.getPlace(0);
+            final double x = place.getX();
+            final double y = place.getY();
+            final ActionFrame held = new ActionFrame(Actions.LIST);
+            held.setDigital(Actions.RIGHT, true, true, false);
+            held.setDigital(Actions.JUMP, true, true, false);
+            held.setDigital(Actions.ATTACK, true, true, false);
+            final List<ActionFrame> inputs = new ArrayList<>(List.of(held));
+            int pose = 0;
+            while (!play.isEnded() && pose < 2 * AMULET_POSE)
+            {
+                play.step(inputs);
+                held.setDigital(Actions.RIGHT, true, false, false);
+                held.setDigital(Actions.JUMP, true, false, false);
+                held.setDigital(Actions.ATTACK, true, false, false);
+                pose++;
+                final int step = pose;
+                assertEquals(HAPPY, hero.getPicture(), () -> "the picture of the pose at step " + step);
+                assertTrue(hero.isFacingRight(), () -> "to the right at step " + step);
+                assertEquals("happy", play.getHeroes().getPose(hero));
+                assertEquals(x, place.getX(), EXACT, () -> "no move at step " + step);
+                assertEquals(y, place.getY(), EXACT, () -> "no jump at step " + step);
+            }
+            assertTrue(play.isBossVictory(), "ended by the amulet");
+            assertEquals(AMULET_POSE, pose, "the steps of the pose");
+            assertFalse(Heroes.isHappy(hero), "the control given back at the end of the pose");
+            run.take(play.getStock(0));
+        }
+        run.followBossVictory();
+        assertEquals("4-1", run.getStage().id(), "back to 4-1");
+        assertTrue(run.hasAmulet());
+        try (StagePlay back = new StagePlay(RESOURCES,
+                                            new SheetGroup(new ImageCache(RESOURCES, new RecordingBackend())),
+                                            new StageStart(run.getStage().stage(),
+                                                           StageStart.NORMAL,
+                                                           1.0,
+                                                           run.getCheckpoint(),
+                                                           false,
+                                                           null,
+                                                           run.hasAmulet()),
+                                            Actions.createPlayers(1),
+                                            PlayTouch.split(SIZE, 1),
+                                            Strings.load(RESOURCES, Strings.REFERENCE)))
+        {
+            assertTrue(back.getProgress().isAtAmulet(), "4-1 at its entry amulet");
+            assertEquals(578.625, back.getProgress().getRestartX(), EXACT);
+            assertEquals(578.625, back.getPlace(0).getX(), 1.0, "the hero at the entry amulet");
+        }
     }
 }

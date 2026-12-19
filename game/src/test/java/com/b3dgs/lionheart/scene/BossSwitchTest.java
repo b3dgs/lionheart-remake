@@ -41,6 +41,8 @@ import com.b3dgs.lionheart.actor.boss.brood.BroodBoss;
 import com.b3dgs.lionheart.actor.shooter.ShotField;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Stock;
+import com.b3dgs.lionheart.hero.Hero;
+import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.DifficultyFile;
@@ -190,7 +192,8 @@ final class BossSwitchTest
 
     /**
      * Test the victory: with its hit points at 0 it dies at the end of its ground attack (P12), the objects no longer
-     * hurt (P11), the stage ends 200 steps after the hero stands, and the story goes on from 1_3 to 3_1 through 1_e.
+     * hurt (P11), the stage ends 200 steps after the hero stands, the hero in his end pose (picture 108), and the story
+     * goes on from 1_3 to 3_1 through 1_e.
      */
     @Test
     void testVictory()
@@ -223,14 +226,24 @@ final class BossSwitchTest
                     assertFalse(actors.get(id).has(Actor.DAMAGING), "nothing hurts after the victory");
                 }
             }
+            final Hero hero = play.getHeroes().get(play.getHero(0));
             int end = 0;
+            int pose = 0;
             while (!play.isEnded() && end < 400)
             {
                 step(play, 1);
                 end++;
+                if (pose > 0 || hero.getPicture() == 108)
+                {
+                    assertEquals(108, hero.getPicture(), "the hero end pose, picture 108");
+                    pose++;
+                }
             }
             assertTrue(play.isBossVictory());
             assertTrue(end <= 200, () -> "the pose of 200 steps once the hero stands: " + play.isEnded());
+            final int poseSteps = pose;
+            assertTrue(poseSteps > 0 && poseSteps <= 200, () -> "the picture 108 to the end: " + poseSteps);
+            assertFalse(Heroes.isHappy(hero), "the control given back at the end of the pose");
             assertNull(play.getExit());
             assertEquals(0, play.getRestarts(0));
         }
