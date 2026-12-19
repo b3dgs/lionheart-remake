@@ -23,6 +23,7 @@ import android.media.AudioManager;
 import android.os.Bundle;
 
 import com.b3dgs.lionengine.Inbox;
+import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.audio.android.AndroidAudioBackend;
 import com.b3dgs.lionengine.platform.android.AndroidLogSink;
@@ -73,7 +74,8 @@ public final class GameActivity extends Activity
                               ApplicationStorage.forFilesFolder(this),
                               isDevelopment(),
                               TouchLayout.DEFAULT,
-                              System::nanoTime));
+                              System::nanoTime,
+                              LoopDriver.UNCAPPED));
     }
 
     /**
