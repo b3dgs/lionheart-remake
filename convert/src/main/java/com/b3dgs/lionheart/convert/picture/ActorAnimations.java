@@ -247,7 +247,7 @@ final class ActorAnimations
      * @return The runs, a cell, its number of steps and its first entry.
      * @throws IOException If a picture has no cell.
      */
-    private static List<int[]> run(int[][] entries, int from, int to, Map<Integer, Integer> cells) throws IOException
+    private List<int[]> run(int[][] entries, int from, int to, Map<Integer, Integer> cells) throws IOException
     {
         final List<int[]> runs = new ArrayList<>();
         for (int i = from; i < to; i++)
@@ -259,7 +259,8 @@ final class ActorAnimations
                 {
                     throw new IOException("Picture without cell: " + entries[i][0] + COMMA + entries[i][1]);
                 }
-                if (!runs.isEmpty() && runs.get(runs.size() - 1)[0] == cell.intValue())
+                if (!runs.isEmpty() && runs.get(runs.size() - 1)[0] == cell.intValue()
+                    && sameOffset(runs.get(runs.size() - 1)[2], i))
                 {
                     runs.get(runs.size() - 1)[1]++;
                 }
@@ -273,6 +274,20 @@ final class ActorAnimations
             }
         }
         return runs;
+    }
+
+    /**
+     * Check if two entries have the same offset.
+     * 
+     * @param a The first entry.
+     * @param b The second entry.
+     * @return {@code true} if equal.
+     */
+    private boolean sameOffset(int a, int b)
+    {
+        final int[] oa = a < entryOffsets.length ? entryOffsets[a] : new int[2];
+        final int[] ob = b < entryOffsets.length ? entryOffsets[b] : new int[2];
+        return oa[0] == ob[0] && oa[1] == ob[1];
     }
 
     /**

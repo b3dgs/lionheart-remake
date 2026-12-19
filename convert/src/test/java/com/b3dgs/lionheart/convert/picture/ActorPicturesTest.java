@@ -70,6 +70,29 @@ final class ActorPicturesTest
     }
 
     /**
+     * Test a change of offset starts a frame, with the steps kept.
+     * 
+     * @throws IOException If a chunk is not valid.
+     */
+    @Test
+    void testOffsetSplitsFrames() throws IOException
+    {
+        final ActorAnimations animations = new ActorAnimations();
+        animations.add("WARN",
+                       new int[2],
+                       "1,0 1,0 1,0 1,0 1,0 1,0 1,1 1,1 0,0",
+                       "0,-1 0,-1 0,1 0,1 0,-2 0,-2 0,0 0,0 0,0",
+                       Map.of(ActorAnimations.key(1, 0), 0, ActorAnimations.key(1, 1), 1));
+        final ActorAnimations.Animation animation = animations.getAnimations().values().iterator().next();
+        assertEquals(List.of(0, 0, 0, 1), animation.cells());
+        assertEquals(List.of(2, 2, 2, 2), animation.steps());
+        assertEquals(-1, animation.offsets().get(0)[1]);
+        assertEquals(1, animation.offsets().get(1)[1]);
+        assertEquals(-2, animation.offsets().get(2)[1]);
+        assertEquals(0, animation.offsets().get(3)[1]);
+    }
+
+    /**
      * Test the way each marker ends a part.
      * 
      * @throws IOException If a chunk is not valid.
