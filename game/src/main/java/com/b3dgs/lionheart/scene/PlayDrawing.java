@@ -195,10 +195,31 @@ final class PlayDrawing implements AutoCloseable
                 }
                 for (int player = 0; player < play.getPlayerCount(); player++)
                 {
+                    renderMount(commands, frame, view, picture, player);
                     renderHero(commands, frame, view, water, player);
                 }
             }
         };
+    }
+
+    /**
+     * Draw the mount of the ride under the hero of a player, in a stage with a mount (hero.md, "Ride, world 5": the
+     * mount follows him; its picture and offset come from the counter of the ride).
+     * 
+     * @param commands The buffer of the frame.
+     * @param frame The frame of the view.
+     * @param view The view.
+     * @param picture The picture of the stage in the view.
+     * @param player The player.
+     */
+    private void renderMount(CommandBuffer commands, ViewFrame frame, PlayerView view, StagePicture picture, int player)
+    {
+        if (picture.hasMount())
+        {
+            final Hero hero = play.getHeroes().get(play.getHero(player));
+            final int column = (int) Math.round(getHeroX(view, player, frame.getAlpha()));
+            picture.renderMount(commands, column, hero.getMount(), Heroes.getMountOffset(hero.getMount()));
+        }
     }
 
     /**
@@ -224,7 +245,7 @@ final class PlayDrawing implements AutoCloseable
             return;
         }
         final double alpha = frame.getAlpha();
-        final double feet = getHeroFeet(view, player, alpha) + Scale.toPixels(hero.getSink());
+        final double feet = getHeroFeet(view, player, alpha) + Scale.toPixels(hero.getSink()) + hero.getMountOffset();
         final double x = getHeroX(view, player, alpha) + Scale.toPixels(Heroes.PIVOT_X);
         final Fighter fighter = play.getFights().get(player);
         final int trail = fighter.isTrailShown() ? fighter.getTrailPicture() : HeroSprites.NO_TRAIL;

@@ -1,0 +1,203 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.actor.thrower;
+
+import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.ActorGround;
+import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.PlacedArea;
+import com.b3dgs.lionheart.core.Scale;
+
+/**
+ * What the actors of the package share: the whole pixels of the specs (x to the right, y downwards,
+ * docs/reference/specs/objects-castle-flight.md, "Units"), their speeds in 16.16 fixed point, the hero they look at,
+ * the creation of what they launch and the ground of the ride.
+ */
+final class Units
+{
+    /** One pixel in 16.16. */
+    static final int ONE = 0x10000;
+    /** Distance from {@code heroX} to the middle of the hero, pixels. */
+    static final int HERO_MIDDLE = 16;
+    /** Cells of the ground scans of the launched objects ("scan 2 cells"). */
+    static final int SCAN_CELLS = 2;
+    /** Height of the start of a scan over the feet, pixels ({@code y + b - 16}). */
+    static final int SCAN_START = 16;
+    /** Error of the sums of the positions, pixels. */
+    private static final double EPSILON = 1.0E-6;
+
+    /**
+     * Get the whole pixel of a horizontal position.
+     *
+     * @param meters The position, meters.
+     * @return The whole pixel.
+     */
+    static int x(double meters)
+    {
+        return (int) Math.floor(Scale.toPixels(meters) + EPSILON);
+    }
+
+    /**
+     * Get the whole pixel of a vertical position, downwards as in the specs.
+     *
+     * @param meters The position, meters, y upwards.
+     * @return The whole pixel, y downwards.
+     */
+    static int y(double meters)
+    {
+        return (int) Math.floor(-Scale.toPixels(meters) + EPSILON);
+    }
+
+    /**
+     * Get the motion of a step of a speed to the right.
+     *
+     * @param speed The speed, 16.16 pixels per step, positive to the right.
+     * @return The motion, meters, to the right.
+     */
+    static double right(int speed)
+    {
+        return Scale.toMeters(speed / (double) ONE);
+    }
+
+    /**
+     * Get the motion of a step of a speed downwards.
+     *
+     * @param speed The speed, 16.16 pixels per step, positive downwards.
+     * @return The motion, meters, upwards.
+     */
+    static double down(int speed)
+    {
+        return -Scale.toMeters(speed / (double) ONE);
+    }
+
+    /**
+     * Get {@code heroX} of a hero: his middle less 16 pixels.
+     *
+     * @param actors The actors of the play.
+     * @param hero The hero.
+     * @return The whole pixel.
+     */
+    static int heroX(Actors actors, long hero)
+    {
+        return x(actors.getSimulation().getTransformables().get(hero).getX()) - HERO_MIDDLE;
+    }
+
+    /**
+     * Get {@code heroY} of a hero: the line of his feet.
+     *
+     * @param actors The actors of the play.
+     * @param hero The hero.
+     * @return The whole pixel, y downwards.
+     */
+    static int heroY(Actors actors, long hero)
+    {
+        return y(actors.getSimulation().getTransformables().get(hero).getY());
+    }
+
+    /**
+     * Get the kind of an object of the set named by a value of the type file of an actor.
+     *
+     * @param actors The actors of the play.
+     * @param actor The actor.
+     * @param value The name of the value: an enemy index of the set.
+     * @return The kind, {@code null} if the set has none or the value is missing.
+     */
+    static ActorKind getKind(Actors actors, Actor actor, String value)
+    {
+        final int enemy = actor.getKind().getInt(value, -1);
+        return enemy < 0 ? null : actors.getSet().getEnemy(enemy);
+    }
+
+    /**
+     * Create an object launched by another one, seen from its second step ("Creation").
+     *
+     * @param actors The actors of the play.
+     * @param kind The kind of the object.
+     * @param x The left, whole pixels.
+     * @param y The top, whole pixels, y downwards.
+     * @param flags The flags of its record: the window, {@link Placed#FORE_ENEMY}, the low bits of the type.
+     * @param params The parameters of its record.
+     * @return The object.
+     */
+    static long launch(Actors actors, ActorKind kind, int x, int y, int flags, int... params)
+    {
+        final double left = Scale.toMeters(x);
+        final double top = -Scale.toMeters(y);
+        final Placed placed = new Placed(Placed.NO_RECORD,
+                                         Placed.NO_TYPE,
+                                         kind.getType(),
+                                         new PlacedArea(left, top, 0.0, 0.0),
+                                         Placed.NO_RECORD,
+                                         0,
+                                         flags,
+                                         params);
+        return actors.create(kind, placed, left, top, Actors.CREATED_DELAY, (flags & Placed.FORE_ENEMY) != 0);
+    }
+
+    /**
+     * Ask for the effect named by a value of the type file, if the actor is visible.
+     *
+     * @param actors The actors of the play.
+     * @param id The object.
+     * @param actor Its trait.
+     * @param value The name of the value: the number of the effect.
+     */
+    static void sound(Actors actors, long id, Actor actor, String value)
+    {
+        final int sound = actor.getKind().getInt(value, -1);
+        if (sound >= 0)
+        {
+            actors.sound(id, sound);
+        }
+    }
+
+    /**
+     * Search the ground of an object ({@code EnemyGroundCheck}, docs/reference/specs/objects.md): down from a point
+     * over cells; on the ride, when nothing is found and the search reached {@code realFakeGround}, its line (point 4).
+     *
+     * @param actors The actors of the play.
+     * @param x The column, m.
+     * @param y The line where the search starts, m, y upwards.
+     * @param cells The cells searched.
+     * @return The line of the ground, m, y upwards, {@link Double#NaN} for none.
+     */
+    static double ground(Actors actors, double x, double y, int cells)
+    {
+        final ActorGround ground = actors.getGround();
+        final double ride = ThrowerRide.get(actors).getGround();
+        double line = Double.NaN;
+        if (ground.find(x, y, cells))
+        {
+            line = ground.getHeight();
+        }
+        if (!Double.isNaN(ride) && Double.isNaN(line) && Math.floor(y + EPSILON) - cells + 1 <= ride)
+        {
+            line = ride;
+        }
+        return line;
+    }
+
+    /**
+     * Private constructor.
+     */
+    private Units()
+    {
+        throw new UnsupportedOperationException();
+    }
+}

@@ -43,16 +43,6 @@ public final class ThrowerRegistry implements ActorRegistry
     public static final int GRENADE_THROWER = 99;
     /** Type 100: falls faster and faster, explodes on the ground (section "100 Granate"). */
     public static final int GRENADE = 100;
-    /** Name of the class of the behaviour Catapult. */
-    private static final String CATAPULT_CLASS = "Catapult";
-    /** Name of the class of the behaviour CatapultStone. */
-    private static final String CATAPULT_STONE_CLASS = "CatapultStone";
-    /** Name of the class of the behaviour BarrelThrower. */
-    private static final String BARREL_THROWER_CLASS = "BarrelThrower";
-    /** Name of the class of the behaviour Barrel. */
-    private static final String BARREL_CLASS = "Barrel";
-    /** Name of the class of the behaviour Blast. */
-    private static final String BLAST_CLASS = "Blast";
     /** Name of the class of the behaviour GrenadeThrower. */
     private static final String GRENADE_THROWER_CLASS = "GrenadeThrower";
     /** Name of the class of the behaviour Grenade. */
@@ -63,11 +53,11 @@ public final class ThrowerRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(CATAPULT), ActorFactory.planned(CATAPULT_CLASS));
-        factories.put(Integer.valueOf(CATAPULT_STONE), ActorFactory.planned(CATAPULT_STONE_CLASS));
-        factories.put(Integer.valueOf(BARREL_THROWER), ActorFactory.planned(BARREL_THROWER_CLASS));
-        factories.put(Integer.valueOf(BARREL), ActorFactory.planned(BARREL_CLASS));
-        factories.put(Integer.valueOf(BLAST), ActorFactory.planned(BLAST_CLASS));
+        factories.put(Integer.valueOf(CATAPULT), ActorFactory.of(Catapult.class, Catapult::new));
+        factories.put(Integer.valueOf(CATAPULT_STONE), ActorFactory.of(CatapultStone.class, CatapultStone::new));
+        factories.put(Integer.valueOf(BARREL_THROWER), ActorFactory.of(BarrelThrower.class, BarrelThrower::new));
+        factories.put(Integer.valueOf(BARREL), ActorFactory.of(Barrel.class, Barrel::new));
+        factories.put(Integer.valueOf(BLAST), ActorFactory.of(Blast.class, Blast::new));
         factories.put(Integer.valueOf(GRENADE_THROWER), ActorFactory.planned(GRENADE_THROWER_CLASS));
         factories.put(Integer.valueOf(GRENADE), ActorFactory.planned(GRENADE_CLASS));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);

@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 73,
+  "sheet": "worlds/world-5/sprites/laser-flash-2.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 128
+  },
+  "baseLine": 128
+}

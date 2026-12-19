@@ -29,7 +29,8 @@ import com.b3dgs.lionheart.core.Slots;
 /**
  * The heroes of a play: registers the trait {@link Hero} and the systems of the moves in the world of the play, and
  * creates the hero of each player. The tiles and the marks of a stage are given to {@code Simulation.getCollision()}
- * by whoever loads it; the line of its water by {@link #setWaterLine(double)}.
+ * by whoever loads it; the line of its water by {@link #setWaterLine(double)}, the ground of a ride by
+ * {@link #setRideGround(double)}.
  */
 public final class Heroes
 {
@@ -45,6 +46,13 @@ public final class Heroes
                                    | CollisionLayers.PICKUP
                                    | CollisionLayers.SHOT
                                    | CollisionLayers.DEVICE;
+    /**
+     * Height of the ground of the ride over the bottom of the map, m (hero.md, "Ride, world 5": {@code fakeGround} =
+     * map height x 16 - 80).
+     */
+    public static final double RIDE_GROUND = Scale.toMeters(80.0);
+    /** Pixels added to the counter of the ride by step (copper.md, "Parallax of the ride": +3 per frame). */
+    public static final int RIDE_COUNTER = 3;
 
     /** The play. */
     private final Simulation simulation;
@@ -164,6 +172,31 @@ public final class Heroes
     public void setWaterLine(double line)
     {
         control.setWaterLine(line);
+    }
+
+    /**
+     * Set the ride of the stage (hero.md, "Ride, world 5"; collisions.md, "Invented ground"): wherever the map has no
+     * ground above it, the ground is this line, flat; a hero on it sits on the mount. Each step moves the counter of
+     * the ride by {@value #RIDE_COUNTER} pixels, which chooses the picture of the mount.
+     * 
+     * @param line The line, m, y upwards ({@link #RIDE_GROUND} over the bottom of the map), {@link Double#NaN} for no
+     *            ride.
+     */
+    public void setRideGround(double line)
+    {
+        control.setRideGround(line);
+    }
+
+    /**
+     * Get the vertical offset of a picture of the mount of the ride, for its drawing and the one of its rider (hero.md,
+     * "Ride, world 5": 0, -1, -2, -3, -1, 1, 1, 0, -1, -2, -4, -1, 1, 1).
+     * 
+     * @param mount The picture of the mount, 0 to 13.
+     * @return The offset, pixels, y downwards.
+     */
+    public static int getMountOffset(int mount)
+    {
+        return HeroRide.getOffset(mount);
     }
 
     /**

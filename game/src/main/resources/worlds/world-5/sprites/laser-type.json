@@ -1,0 +1,20 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 71,
+  "sheet": "worlds/world-5/sprites/laser.json",
+  "hits": 65,
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 23,
+    "height": 22
+  },
+  "baseLine": 60,
+  "values": {
+    "flashEnemy": 21,
+    "beamEnemy": 22,
+    "dustEnemy": 23,
+    "warnSound": 52
+  }
+}

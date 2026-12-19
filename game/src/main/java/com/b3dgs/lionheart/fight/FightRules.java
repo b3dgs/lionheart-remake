@@ -159,7 +159,8 @@ final class FightRules implements HeroFight
                 lower(fighter);
             }
         }
-        return counts && (fighter.flags & Fighter.FLAG_MOVE) == 0 && !hero.isInAir();
+        final boolean keepsMoves = hero.isInAir() || hero.isRiding();
+        return counts && (fighter.flags & Fighter.FLAG_MOVE) == 0 && !keepsMoves;
     }
 
     /**
@@ -417,14 +418,50 @@ final class FightRules implements HeroFight
     }
 
     /**
-     * Run the stroke routine of his state ("Which stroke routine runs"). The mount and the dragon are not in the moves
-     * of the hero yet.
+     * Run the stroke routine of his state ("Which stroke routine runs"): on the mount, not in the air, the stroke 10.
+     * The dragon is not in the moves of the hero yet.
      * 
      * @param hero The hero.
      * @param transformable His position.
      * @param fighter His fight.
      */
     private void routine(Hero hero, Transformable transformable, Fighter fighter)
+    {
+        if (hero.isRiding() && !hero.isInAir())
+        {
+            mount(hero, transformable, fighter);
+        }
+        else
+        {
+            unmounted(hero, transformable, fighter);
+        }
+    }
+
+    /**
+     * On the mount, not in the air ("Which stroke routine runs"): the stroke 10 while the counter is above 0 and the
+     * fight is not disabled, the bits of the flags cleared.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param fighter His fight.
+     */
+    private void mount(Hero hero, Transformable transformable, Fighter fighter)
+    {
+        if (fighter.counter > 0 && !fighter.disabled)
+        {
+            advance(hero, transformable, fighter, Strokes.MOUNT, fighter.counter);
+            fighter.flags = 0;
+        }
+    }
+
+    /**
+     * Run the stroke routine of his state when he does not sit on the mount.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param fighter His fight.
+     */
+    private void unmounted(Hero hero, Transformable transformable, Fighter fighter)
     {
         final int counter = fighter.counter;
         if (hero.isKneeling())

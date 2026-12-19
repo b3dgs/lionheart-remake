@@ -69,6 +69,10 @@ public final class Hero
     boolean onRope;
     /** Kneels (KNEEL). */
     boolean kneel;
+    /** He sits on the mount of world 5: the line of his ground is the one of the ride ({@code riding}). */
+    boolean riding;
+    /** The picture of the mount of the ride, 0 to 13, from the counter of the play. Kept at a restart. */
+    int mount;
     /** Horizontal speed, m/s, positive to the right. */
     double speedX;
     /** Vertical speed, m/s, positive upwards. */
@@ -238,6 +242,37 @@ public final class Hero
     public boolean isWobbling()
     {
         return wobble;
+    }
+
+    /**
+     * Tell whether he sits on the mount (hero.md, "Ride, world 5": {@code riding}): the line of his ground is the one
+     * of the ride, in the air too while nothing of the map is under him; on a platform he does not.
+     * 
+     * @return {@code true} if riding.
+     */
+    public boolean isRiding()
+    {
+        return riding;
+    }
+
+    /**
+     * Get the picture of the mount of the ride (copper.md, "Parallax of the ride": {@code fakeX / 8} mod 14).
+     * 
+     * @return The picture, 0 to 13, 0 outside a ride.
+     */
+    public int getMount()
+    {
+        return mount;
+    }
+
+    /**
+     * Get the vertical offset of the mount and of its rider (hero.md, "Ride, world 5"): only the drawing changes.
+     * 
+     * @return The offset, pixels, y downwards: 0 when he does not ride.
+     */
+    public int getMountOffset()
+    {
+        return riding ? HeroRide.getOffset(mount) : 0;
     }
 
     /**
@@ -652,5 +687,6 @@ public final class Hero
         hurt.reset();
         assist.reset();
         display.reset();
+        riding = false;
     }
 }

@@ -1,0 +1,14 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 75,
+  "sheet": "worlds/world-5/sprites/diving-flyer.json",
+  "hits": 1,
+  "box": {
+    "x": 0,
+    "y": 11,
+    "width": 16,
+    "height": 17
+  },
+  "baseLine": 60
+}

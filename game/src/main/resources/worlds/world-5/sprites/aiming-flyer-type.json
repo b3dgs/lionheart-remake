@@ -1,0 +1,18 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 83,
+  "sheet": "worlds/world-5/sprites/aiming-flyer.json",
+  "hits": 35,
+  "box": {
+    "x": 3,
+    "y": 3,
+    "width": 27,
+    "height": 47
+  },
+  "baseLine": 60,
+  "values": {
+    "ballEnemy": 33,
+    "ballSound": 49
+  }
+}
