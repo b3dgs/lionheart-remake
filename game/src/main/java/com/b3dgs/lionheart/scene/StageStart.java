@@ -31,12 +31,29 @@ import com.b3dgs.lionengine.resources.ResourceKey;
  *            lost life"), {@code false} to play at once, as the test stages and their playtests do.
  * @param story The key of the story whose links give the boss parts ({@code stage.BossLinks}), {@code null} for the
  *            story of the original ({@link PlaySetup#ORIGINAL_STORY}).
+ * @param amulet {@code true} if the heroes own the amulet: a level with the entry {@code amulet} (4_1) starts there.
  */
 public record StageStart(ResourceKey stage, String levels, double strength, int checkpoint, boolean waits,
-                         ResourceKey story)
+                         ResourceKey story, boolean amulet)
 {
     /** Version of the levels of the normal difficulty. */
     public static final String NORMAL = "normal";
+
+    /**
+     * Start a stage without the amulet.
+     * 
+     * @param stage The key of the stage file.
+     * @param levels The version of the levels of the difficulty ({@code normal}, {@code hard}).
+     * @param strength The factor of the strength of the strokes of the difficulty.
+     * @param checkpoint The order of the farthest checkpoint, {@link LevelProgress#NO_ORDER} for the start.
+     * @param waits {@code true} for the black steps after a load and a death.
+     * @param story The key of the story whose links give the boss parts, {@code null} for the original.
+     */
+    public StageStart(ResourceKey stage, String levels, double strength, int checkpoint, boolean waits,
+                      ResourceKey story)
+    {
+        this(stage, levels, strength, checkpoint, waits, story, false);
+    }
 
     /**
      * Start a stage with the boss parts of the story of the original.
@@ -49,7 +66,7 @@ public record StageStart(ResourceKey stage, String levels, double strength, int 
      */
     public StageStart(ResourceKey stage, String levels, double strength, int checkpoint, boolean waits)
     {
-        this(stage, levels, strength, checkpoint, waits, null);
+        this(stage, levels, strength, checkpoint, waits, null, false);
     }
 
     /**
