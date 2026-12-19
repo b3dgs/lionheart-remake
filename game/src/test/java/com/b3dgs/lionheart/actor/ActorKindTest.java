@@ -63,7 +63,8 @@ final class ActorKindTest
     }
 
     /**
-     * Test every type file: its sheet, its behaviour, one of the first animations of its behaviour.
+     * Test every type file: its sheet, its behaviour, one of the first animations of its behaviour (an attack only for
+     * the kettle, type 31).
      * 
      * @throws IOException If a file cannot be read.
      */
@@ -82,7 +83,8 @@ final class ActorKindTest
             assertTrue(kind.getFactory().isAvailable(), path::toString);
             assertTrue(kind.getSheet().getAnimation(Chunks.STAR) != null
                        || kind.getSheet().getAnimation(Chunks.MOVE) != null
-                       || kind.getSheet().getAnimation(Chunks.TURN) != null,
+                       || kind.getSheet().getAnimation(Chunks.TURN) != null
+                       || kind.getSheet().getAnimation(Chunks.ATCK) != null,
                        path::toString);
         }
     }

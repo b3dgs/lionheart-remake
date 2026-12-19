@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.fight;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -113,6 +114,18 @@ final class FightStage
      */
     FightStage(double... places)
     {
+        this(Map.of(), Map.of(), places);
+    }
+
+    /**
+     * Load the stage with more objects in its set and put a hero of each player on it.
+     * 
+     * @param enemies More objects of the set, by their index, after the dummy (0) and the eater (1).
+     * @param roles The kinds of the roles of the stage.
+     * @param places The middle and the feet of each hero, pixels, y upwards.
+     */
+    FightStage(Map<Integer, ActorKind> enemies, Map<String, ActorKind> roles, double... places)
+    {
         super();
 
         final Resources resources = DataExamples.resources();
@@ -133,7 +146,10 @@ final class FightStage
         final ActorCatalog catalog = new ActorCatalog();
         dummy = ActorKind.load(resources, DUMMY, catalog.getFactory(DUMMY_TYPE));
         eater = ActorKind.load(resources, EATER, catalog.getFactory(EATER_TYPE));
-        actors = new Actors(simulation, new ActorSet(Map.of(0, dummy, 1, eater), Map.of()), null);
+        final Map<Integer, ActorKind> set = new HashMap<>(enemies);
+        set.put(Integer.valueOf(0), dummy);
+        set.put(Integer.valueOf(1), eater);
+        actors = new Actors(simulation, new ActorSet(set, roles), null);
         fights = Fights.load(simulation, resources, heroes, actors);
         ids = new long[players];
         held = new boolean[players][Actions.LIST.size()];
