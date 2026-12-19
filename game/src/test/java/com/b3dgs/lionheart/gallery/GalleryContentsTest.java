@@ -270,7 +270,7 @@ final class GalleryContentsTest
         assertEquals(32.0, Scale.toPixels(spike.getBox().height()), 1.0E-9);
         final int withBox = draw(spike, canvas);
         spike.close();
-        final SpriteView egg = new SpriteView(canvas, new ResourceKey("worlds/world-1/sprites/egg.json"));
+        final SpriteView egg = new SpriteView(canvas, new ResourceKey("gallery/sheet-without-type.json"));
         assertNull(egg.getBox());
         assertEquals(draw(egg, canvas) + 4, withBox);
         egg.close();
