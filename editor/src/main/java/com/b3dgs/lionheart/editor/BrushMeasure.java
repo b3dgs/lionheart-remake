@@ -219,7 +219,7 @@ public final class BrushMeasure
      * @return The levels by tileset, in the order of their keys.
      * @throws IOException If the folder cannot be listed.
      */
-    private static Map<ResourceKey, List<Map.Entry<ResourceKey, Level>>> readGroups(File data, Resources resources)
+    static Map<ResourceKey, List<Map.Entry<ResourceKey, Level>>> readGroups(File data, Resources resources)
             throws IOException
     {
         final Path root = data.toPath();
