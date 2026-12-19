@@ -21,13 +21,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.composition.LevelProgress;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
@@ -80,6 +83,64 @@ final class StagePlaytestTest
     @Test
     void testScriptEndsTheStage()
     {
+        final Map<String, Integer> seen = new HashMap<>();
+        final JsonObject script = play(seen);
+
+        final JsonArray expect = script.get("expect").asArray();
+        for (int i = 0; i < expect.size(); i++)
+        {
+            final JsonObject expectation = expect.get(i).asObject();
+            final String probe = expectation.get("probe").asString();
+            if (expectation.has("equals") && expectation.get("equals").getKind() == JsonValue.Kind.BOOLEAN)
+            {
+                final boolean expected = expectation.get("equals").asBoolean();
+                final Integer step = seen.get(probe);
+                assertEquals(expected, step != null && step <= expectation.get("by").asInt(), probe);
+            }
+        }
+    }
+
+    /**
+     * Test that an effect the route never meets is not seen, so a script expecting it would fail.
+     */
+    @Test
+    void testEffectNotMetIsMissing()
+    {
+        final Map<String, Integer> seen = new HashMap<>();
+        play(seen);
+
+        assertTrue(seen.containsKey("sfx6"), "The stroke is met");
+        assertFalse(seen.containsKey("sfx0"), "No pickup is taken on the route");
+        assertFalse(seen.containsKey("pickups"));
+    }
+
+    /**
+     * Get the name of the event probe of a pose, as the playtest hook of the editor names it.
+     * 
+     * @param pose The pose.
+     * @return The probe.
+     */
+    private static String poseProbe(String pose)
+    {
+        final StringBuilder name = new StringBuilder("became");
+        for (final String word : pose.split("-"))
+        {
+            if (!word.isEmpty())
+            {
+                name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+            }
+        }
+        return name.toString();
+    }
+
+    /**
+     * Play the script of 1_1 to its end, and keep the first step of each effect, pose, contact and pickup met.
+     * 
+     * @param seen The first step of each event probe met, filled.
+     * @return The script.
+     */
+    private JsonObject play(Map<String, Integer> seen)
+    {
         final JsonObject script = new JsonReader().read(RESOURCES.readBytes(SCRIPT, MAX_SCRIPT), SCRIPT.path())
                                                   .asObject();
         final ResourceKey stage = new ResourceKey(script.get("level").asString());
@@ -101,6 +162,7 @@ final class StagePlaytestTest
             final boolean[] down = new boolean[Actions.LIST.size()];
             int next = 0;
             int order = LevelProgress.NO_ORDER;
+            String pose = "";
             for (int step = 0; step < steps && !play.isEnded(); step++)
             {
                 final boolean[] before = down.clone();
@@ -120,6 +182,27 @@ final class StagePlaytestTest
                 play.step(inputs);
                 assertTrue(play.getProgress().getOrder() >= order);
                 order = play.getProgress().getOrder();
+                final String now = play.getHeroes().getPose(play.getHeroes().get(play.getHero(0)));
+                if (!now.equals(pose))
+                {
+                    seen.putIfAbsent(poseProbe(now), step);
+                    pose = now;
+                }
+                for (int effect = 0; effect < StagePlay.EFFECTS; effect++)
+                {
+                    if (play.isHeard(effect))
+                    {
+                        seen.putIfAbsent("sfx" + effect, step);
+                    }
+                }
+                if (play.isCarried(0))
+                {
+                    seen.putIfAbsent("carried", step);
+                }
+                if (play.getPickups() > 0)
+                {
+                    seen.putIfAbsent("pickups", step);
+                }
             }
             assertTrue(play.isEnded(), () -> "Reached x " + Scale.toPixels(play.getPlace(0).getX()));
             assertFalse(play.isGameOver());
@@ -127,5 +210,6 @@ final class StagePlaytestTest
             assertEquals(0, play.getProgress().getExitPlayer());
             assertTrue(play.getSimulation().getStepCount() <= steps);
         }
+        return script;
     }
 }

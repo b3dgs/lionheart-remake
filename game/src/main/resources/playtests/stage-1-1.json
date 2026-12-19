@@ -1990,6 +1990,71 @@
       "probe": "restarts",
       "equals": 0,
       "always": true
+    },
+    {
+      "probe": "sfx2",
+      "equals": true,
+      "by": 3921
+    },
+    {
+      "probe": "sfx6",
+      "equals": true,
+      "by": 3921
+    },
+    {
+      "probe": "sfx7",
+      "equals": true,
+      "by": 3921
+    },
+    {
+      "probe": "sfx12",
+      "equals": true,
+      "by": 3921
+    },
+    {
+      "probe": "sfx1",
+      "equals": true,
+      "by": 3921
+    },
+    {
+      "probe": "sfx15",
+      "equals": true,
+      "by": 3921
+    },
+    {
+      "probe": "becameTotter",
+      "equals": true,
+      "by": 3921
+    },
+    {
+      "probe": "becameStrokeJump",
+      "equals": true,
+      "by": 3921
+    },
+    {
+      "probe": "becameKneel",
+      "equals": true,
+      "by": 3921
+    },
+    {
+      "probe": "becameHang",
+      "equals": true,
+      "by": 3921
+    },
+    {
+      "probe": "becameClimb",
+      "equals": true,
+      "by": 3921
+    },
+    {
+      "probe": "becameSlide",
+      "equals": true,
+      "by": 3921
+    },
+    {
+      "probe": "carried",
+      "equals": true,
+      "by": 3921
     }
   ],
   "frames": [

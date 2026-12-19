@@ -42,6 +42,10 @@ final class PlaySceneRun implements PlaytestRun
     private final ActionFrame[] input = new ActionFrame[1];
     /** The loads of the scene at the start: one more once the stage ends by an exit. */
     private final int loads;
+    /** The pose of the hero in the last step. */
+    private String pose = "";
+    /** {@code true} if the pose changed in the last step. */
+    private boolean poseChanged;
 
     /**
      * Create the run.
@@ -65,12 +69,41 @@ final class PlaySceneRun implements PlaytestRun
     {
         input[0] = frame;
         scene.step(List.of(input));
+        final StagePlay play = scene.getPlay();
+        final String now = play.getHeroes().getPose(play.getHeroes().get(play.getHero(0)));
+        poseChanged = !now.equals(pose);
+        pose = now;
     }
 
     @Override
     public Object getValue(String probe)
     {
         final StagePlay play = scene.getPlay();
+        final Object value;
+        if (probe.startsWith(PlayScenePlaytest.SFX))
+        {
+            value = Boolean.valueOf(play.isHeard(Integer.parseInt(probe.substring(PlayScenePlaytest.SFX.length()))));
+        }
+        else if (probe.startsWith(PlayScenePlaytest.POSE_OF))
+        {
+            value = Boolean.valueOf(poseChanged && probe.equals(PlayScenePlaytest.poseProbe(pose)));
+        }
+        else
+        {
+            value = getHeroValue(play, probe);
+        }
+        return value;
+    }
+
+    /**
+     * Get the value of a probe of the hero or of the play.
+     * 
+     * @param play The play.
+     * @param probe The name of the probe.
+     * @return The value.
+     */
+    private static Object getHeroValue(StagePlay play, String probe)
+    {
         final Transformable place = play.getPlace(0);
         return switch (probe)
         {
@@ -80,6 +113,8 @@ final class PlaySceneRun implements PlaytestRun
             case PlayScenePlaytest.FEET -> Double.valueOf(Scale.toPixels(place.getY() - place.getHeight() / 2.0));
             case PlayScenePlaytest.HIT_POINTS -> Integer.valueOf(play.getSimulation().getStock(0).getHitPoints());
             case PlayScenePlaytest.RESTARTS -> Integer.valueOf(play.getRestarts(0));
+            case PlayScenePlaytest.PICKUPS -> Integer.valueOf(play.getPickups());
+            case PlayScenePlaytest.CARRIED -> Boolean.valueOf(play.isCarried(0));
             default -> play.getHeroes().getPose(play.getHeroes().get(play.getHero(0)));
         };
     }
