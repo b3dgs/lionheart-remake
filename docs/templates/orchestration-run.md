@@ -35,4 +35,6 @@ Acceptance: <result>.
 - [ ] Every batch reported; each gap is routed to a later batch.
 - [ ] The branch is not behind `main`.
 - [ ] `mvn -B verify`, `python3 -I scripts/check-docs.py` and the checks of the changed areas pass.
+- [ ] Each case across systems has one owning block ([batch template](batch.md)), each changed stage its playtest expectations of
+      effects and poses, each display change its screenshots of every scene in every display mode.
 - [ ] One pull request against `main`, with a report per batch; CI green.
