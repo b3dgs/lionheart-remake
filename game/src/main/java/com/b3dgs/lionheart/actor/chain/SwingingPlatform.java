@@ -121,7 +121,7 @@ public final class SwingingPlatform implements ActorBehaviour
      * @param kneels {@code true} if the hero stands on the end piece and kneels.
      * @return The speed.
      */
-    static int accelerate(int speed, int whole, int mode, boolean kneels)
+    public static int accelerate(int speed, int whole, int mode, boolean kneels)
     {
         int next = speed;
         if (mode != CONSTANT)

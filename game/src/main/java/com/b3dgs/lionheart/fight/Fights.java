@@ -20,6 +20,8 @@ import com.b3dgs.lionengine.ecs.TraitStorage;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.chain.SwingingPlatform;
+import com.b3dgs.lionheart.actor.duel.Duelist;
 import com.b3dgs.lionheart.actor.walker.Eater;
 import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.core.Slots;
@@ -31,7 +33,9 @@ import com.b3dgs.lionheart.hero.Heroes;
  * The fight of a play (docs/reference/specs/hero-fight.md): the strokes of the heroes, the hits they give to the
  * actors and take from them and from the ground, their deaths. Created once per play by the scene, after the heroes
  * and the actors: it gives its rules to the moves of the heroes ({@link Heroes#setFight}) and adds, at
- * {@link Slots#FIGHT}, the end of the drowning and of the eaters. The hit points, the lives and the sword are those of
+ * {@link Slots#FIGHT}, the end of the drowning and of the eaters. It gives the actors the body of the heroes, their
+ * look to the duelists ({@link Duelist#setLook}) and their kneeling to the swings
+ * ({@link SwingingPlatform#setKneeling}). The hit points, the lives and the sword are those of
  * {@link Simulation#getStock(int)}.
  * 
  * <p>
@@ -76,6 +80,9 @@ public final class Fights
         if (actors != null)
         {
             actors.setHeroBody(body);
+            Duelist.setLook(actors, new HeroLooks(this.heroes, fighters));
+            final TraitStorage<Hero> storage = this.heroes;
+            SwingingPlatform.setKneeling(actors, hero -> storage.has(hero) && storage.get(hero).isKneeling());
         }
         heroes.setFight(rules);
         simulation.getWorld().addSystem(this::step, Slots.FIGHT);
