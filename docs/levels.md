@@ -28,7 +28,7 @@ Meters from the bottom left of the map, y up, through `core.Scale`. A cell of th
 | Place | Source (`entities.tsv`, type 12, the revive point) | Level file |
 |---|---|---|
 | Start | first parameter 9999. Without one, the screen 0, 0: the hero 144 pixels right, 152 down | entry `start`, at the pixel `x - 6, y + 2` of the record |
-| Checkpoint | first parameter 0 or more, 5555, 7777 | checkpoint `checkpoint-<record>`, the area of the record, `order` by x then y, restart as the start |
+| Checkpoint | first parameter 0 or more, 5555, 7777 | checkpoint `checkpoint-<record>`, the area of the record, `order` of the first touch of the playtest, else by x then y ("Order of the checkpoints"), restart as the start |
 | Exit | first parameter `-n` (stage `n` of the script), `-8888` the secret exit | exit `exit-<record>` to the stage the story gives (`stories/lionheart/story.json`: the `next` link, else the only non-secret link; the `secret` link for `-8888`), entry `start` (`amulet` for a `return` link), fade; no fitting link fails the conversion |
 | Return from the secret stage | the record -8888 of 4_1 | entry `amulet` |
 | Water | -9999, -9998 | none: in the placement file, with the parameters |
@@ -36,6 +36,21 @@ Meters from the bottom left of the map, y up, through `core.Scale`. A cell of th
 The special parameters 5555 and 7777 (start of a boss part) stay in the placement file with the others: a checkpoint of the level file holds only the place.
 The limits of the camera are `camera` of the placement file: area `x, y, width, height`. 1_e starts at 571 (9136 pixels, game-loop.md). The ride (5_1) keeps its 20 rows; the shift to 103 rows is a rule of the stage.
 Border of the level: the first and last column of the original are walls that keep the hero in the map. The converter writes no cell for them; the game puts the walls at the sides of the level.
+
+### Order of the checkpoints
+
+The `order` of the checkpoints of a stage is the order in which its playtest first touches them (docs/game.md, "Order of the
+checkpoints"); the restart is the farthest checkpoint reached by that order. The converter (`convert.level.CheckpointOrder`) reads
+the order file `convert/src/main/resources/com/b3dgs/lionheart/convert/level/checkpoint-order/<stage>.json`
+(`"format": "lionheart.checkpoint-order"`, `"records"`: the record numbers in first-touch order); the checkpoints not listed follow
+by x, then y, then record, and a stage without a file is ordered by x, then y. The list applies to a level only if each listed record
+is a checkpoint of it: a hard level of its own (1_1, 2_1, 2_2, 3_1, 3_2) has other records and stays by x then y. Files: 1-1
+(76, 89, 94, 103, 108, 124; 64 never touched), 2-1 (3, 14, 30), 3-1 (85, 56, 53, 52, 58, 37, 34, 22, 17, 4; 46 never touched).
+`scene.CheckpointOrderTest` replays each playtest `playtests/stage-*.json` listed in `playtests/provenance.json` and checks that the
+checkpoints it touches have increasing orders, before every untouched one; a boss part alone (1-e) starts at the boss point of its
+host, its farthest checkpoint, and only checks that it touches none farther. To add a stage: add its playtest, run
+`scene.CheckpointOrderTest`, write the first touch it reports into a new order file, run
+`java -jar convert/target/lionheart-remake-convert.jar all` after `mvn -q -DskipTests package`, then `--check`.
 
 ## Collision, in the form of the engine
 

@@ -17,7 +17,6 @@
 package com.b3dgs.lionheart.convert.level;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -214,7 +213,7 @@ public final class Levels
             }
         }
         entries.add(0, startEntry(start, heightPixels));
-        checkpoints.addAll(checkpoints(points, heightPixels));
+        checkpoints.addAll(checkpoints(points, CheckpointOrder.load(stage), heightPixels));
     }
     // CHECKSTYLE ON: CyclomaticComplexity
 
@@ -235,24 +234,24 @@ public final class Levels
     }
 
     /**
-     * Make the checkpoints, sorted by position.
+     * Make the checkpoints, in the order of the stage ({@link CheckpointOrder}): the order of the first touch of its
+     * playtest, then by position.
      * 
      * @param points The revive points, sorted in place.
+     * @param order The order of the stage.
      * @param heightPixels The height of the map in pixels.
-     * @return The checkpoints.
+     * @return The checkpoints, their {@code order} from 0.
      */
-    private static List<LevelCheckpoint> checkpoints(List<Placement> points, double heightPixels)
+    static List<LevelCheckpoint> checkpoints(List<Placement> points, CheckpointOrder order, double heightPixels)
     {
-        points.sort(Comparator.comparingInt(Placement::x)
-                              .thenComparingInt(Placement::y)
-                              .thenComparingInt(Placement::number));
+        order.sort(points);
         final List<LevelCheckpoint> checkpoints = new ArrayList<>();
-        int order = 0;
+        int rank = 0;
         for (final Placement point : points)
         {
             checkpoints.add(new LevelCheckpoint("checkpoint-" + point.number(), area(point, heightPixels),
-                                                hero(point.x(), HERO_X), heroY(point.y(), heightPixels), order));
-            order++;
+                                                hero(point.x(), HERO_X), heroY(point.y(), heightPixels), rank));
+            rank++;
         }
         return checkpoints;
     }

@@ -44,6 +44,7 @@ import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelCheckpoint;
 import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
@@ -60,7 +61,8 @@ import com.b3dgs.lionheart.stage.WorldFile;
 
 /**
  * Test {@link LevelConverter}: sizes and counts of {@code stages.tsv} and {@code entities.tsv}, every tile of every
- * cell, the collision of the tiles, the places, the differences of the hard levels, the same bytes at each run.
+ * cell, the collision of the tiles, the places, the order of the checkpoints, the differences of the hard levels, the
+ * same bytes at each run.
  */
 final class LevelConverterTest
 {
@@ -453,6 +455,47 @@ final class LevelConverterTest
         final ObjectLayer cave = (ObjectLayer) read(files.get("worlds/world-4/levels/4-1/level.json")).layers().get(1);
         assertEquals("worlds/world-8/levels/8-1/level.json", cave.exits().get(0).level().path());
         assertEquals(Levels.RETURN, cave.entries().get(1).name());
+    }
+
+    /**
+     * Test that the normal level of a stage with an order file has the listed checkpoints first, in their order, then
+     * the others by x, and that the hard level of its own of 3_1, with other records, stays by x.
+     */
+    @Test
+    void testCheckpointOrder()
+    {
+        int listed = 0;
+        for (final Stage stage : Stage.ALL)
+        {
+            final List<Integer> records = CheckpointOrder.load(stage).getRecords();
+            if (records.isEmpty())
+            {
+                continue;
+            }
+            listed++;
+            final ObjectLayer layer = (ObjectLayer) read(version(stage, false, "level")).layers().get(1);
+            final List<LevelCheckpoint> checkpoints = layer.checkpoints();
+            for (int i = 0; i < checkpoints.size(); i++)
+            {
+                assertEquals(i, checkpoints.get(i).order(), stage.id());
+                if (i < records.size())
+                {
+                    assertEquals("checkpoint-" + records.get(i), checkpoints.get(i).name(), stage.id());
+                }
+                else if (i > records.size())
+                {
+                    assertTrue(checkpoints.get(i - 1).area().x() <= checkpoints.get(i).area().x(), stage.id());
+                }
+            }
+        }
+        assertEquals(3, listed);
+        final ObjectLayer own = (ObjectLayer) read(files.get("worlds/world-3/levels/3-1/hard/level.json")).layers()
+                                                                                                         .get(1);
+        final List<LevelCheckpoint> hard = own.checkpoints();
+        for (int i = 1; i < hard.size(); i++)
+        {
+            assertTrue(hard.get(i - 1).area().x() <= hard.get(i).area().x());
+        }
     }
 
     /**
