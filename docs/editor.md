@@ -14,6 +14,7 @@ from the root (a window with a display, else a command: `validate`, `playtest`, 
 | Checks of a stage | `validate` and the problems panel read each level a stage file plays, with the links of its exits (exit to nowhere). `StageChecks` lists a level without entry (missing start) and the cells whose pair of tiles was never seen in the original maps of its tileset (unknown pair) | `StageChecks` |
 | Play | The playtest hook plays any stage file alone; a script ends when the stage ends by its exit | `PlayScenePlaytest` |
 | Brush measure | The table and pictures below | `BrushMeasure` |
+| Line tool | A line of ground drawn as a polyline, its ends and its fill written with columns learnt from the maps, and the cut of what has no solution (batch F6) | `LineBrush`, `LineCut`, `LineMeasure` |
 | Dusk stage | A short stage drawn with the brush, its theme from the generator | `DuskStage`, `DuskTheme` |
 
 Commands (from the root, after the package):
@@ -69,6 +70,81 @@ right, the area in yellow, the cells without a solution in red) are written by t
 What the pictures show: the floors and slopes come back in their place and the cells next to the kept ones fit well; inside the area
 the `empty` class lets the brush put a ground picture in the air or the sky inside the ground, since both are `empty` for the collision.
 
+## The line tool (batch F6)
+
+How the stages are made, as the converted maps show it: a line of ground is a run of surface cells, floors and slopes
+without marks, the only cells that collide. Under each one the values go down to a fill, a value whose pairs with itself
+were seen both ways (in the swamp the sky under its floating grounds, tile 12, or the black inside of a ground, tile 13);
+above it they go up to the sky (grass, a stem, at most 4 cells). These values form a column, learnt whole; the column
+beside the first and the last of a line, from the sky to the same fill, is its end. The swamp has 7 kinds of columns: the
+floor, the two halves of the gentle slope up and down (a row per two cells), the steep slope up and down (two rows per
+cell, two surface cells); it has no slope of one row per cell without the rope mark.
+
+| Class | What |
+|---|---|
+| `Line` | A polyline of points on the edges of the cells, the heights on half cells: `Line.of(1, 14, 6, 14, 10, 16, 14, 16)` |
+| `LineSet` | The columns learnt from the maps of a tileset, by fill, kind and part (line, left end, right end), their pairs from the `TileAdjacency` of the engine |
+| `LineBrush` | Draws a line: a left end, a column per column of the line, a right end, then the fill down to the bottom of the area. It chooses exactly (dynamic programming along the chain) the columns with the fewest unseen pairs, the sky of the set taken around the line, a seeded draw among the best weighted by their counts. The cells come out as `LevelEdits.Cell`, as from `LevelBrush.paint` |
+| `LineCut` | The cut, below |
+| `LineMeasure` | The table and pictures below |
+
+The cut explores every line at once, by length: the columns that can be at the last place of the lines of the same kinds
+form a set; a line fails when the set of its next kind is empty, or when it could end there (on a whole cell) and no
+column of the set fits a right end with the sky beside it. The shortest line that fails loses its last join of kinds (its
+first kind if it has one column), and the exploration starts again. What is left is proven: every line the cut allows has
+a solution with every pair seen on a blank map of the sky of the set, its lowest point at least 12 rows above the bottom
+of the area, and the tool finds it. The columns kept are those of the sets reached.
+
+`LineMeasure`, seed 1993: for each tileset, the most frequent fill, 100 random lines (8 to 40 columns; segments a floor of
+1 to 6 columns or a slope of the tileset of 1 to 3 steps; within 8 rows of the start), each drawn on a blank map of the
+most frequent value down to its bottom, before the cut; then the same lines when the cut allows them, and 100 new lines
+drawn by the same walk with what the cut allows. The drawn cells are the cells of the columns learnt written (not the fill
+under them) and the surface cells of a column without any column (no class for its slope, too deep for the area);
+"solved", the drawn cells with all four pairs seen.
+
+```
+java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.LineMeasure game/src/main/resources docs/pictures/brush
+```
+
+| Tiles | Fill | Columns seen | Distinct | Kept | Kinds | Joins kept | Solved before | Lines kept | Solved after, same lines | Solved after, new lines |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1-1 | 12 | 1088 | 434 | 185 | 7 | 1 of 27 | 83.9 % (17942) | 1 of 100 | 100.0 % (69) | 100.0 % (15315) |
+| 1-e | - | 0 | - | - | - | - | - | - | - | - |
+| 2-1 | - | 0 | - | - | - | - | - | - | - | - |
+| 3-1 | 0 | 1318 | 522 | 291 | 7 | 1 of 27 | 56.1 % (12096) | 2 of 100 | 100.0 % (112) | 100.0 % (8598) |
+| 4-1 | 15 | 277 | 151 | 0 | 7 | 0 of 27 | 67.7 % (19807) | 0 of 100 | - | - |
+| 5-1 | - | 0 | - | - | - | - | - | - | - | - |
+| 5-e | 0 | 301 | 162 | 59 | 5 | 1 of 11 | 82.5 % (4156) | 1 of 100 | 100.0 % (13) | 100.0 % (5914) |
+| 6-1 | - | 0 | - | - | - | - | - | - | - | - |
+| 6-e | - | 0 | - | - | - | - | - | - | - | - |
+| 7-1 | - | 0 | - | - | - | - | - | - | - | - |
+| 7-2 | 0 | 2 | 2 | 1 | 1 | 0 of 1 | 0.0 % (12730) | 0 of 100 | - | - |
+| 8-1 | 0 | 223 | 86 | 26 | 7 | 1 of 27 | 70.5 % (6104) | 2 of 100 | 100.0 % (61) | 100.0 % (4164) |
+
+- Swamp: before the cut, 83.9 % of the drawn cells have a solution; the seams are at the joins of the slopes. The cut keeps
+  one join, floor after floor: the lines it cut first are floor then steep slope (up and down: no column pair fits), a
+  gentle slope from the start of a line (up and down), then floor, floor and a gentle slope (up and down). After it, the
+  swamp draws flat lines only, of any length, every cell solved (1 of the 100 lines left, and 100 new flat lines). Its
+  slopes fit only where they were painted: in the model, 959 of the 996 pairs of neighbour columns of the maps fit, but a
+  column fits few columns other than its own neighbours.
+- The inside fill of the swamp (13) and the fill of 4-1 (15) keep nothing: no column of them has the sky beside it, so no
+  line can start or end.
+- 3-1, 5-e and 8-1 reduce to one join too. 2-1 and 7-1 have no column that reaches the sky within 4 cells above and a fill
+  within 12 cells under; 7-2 has two columns that do not fit each other.
+
+The pictures `swamp-line-1.png` (sky fill) and `swamp-line-2.png` (inside fill): on the left the same line (a floor, a
+gentle slope up, a steep slope up, a gentle slope down, a steep slope down) drawn before the cut, the cells with an unseen
+pair framed in red; on the right a floor from the same start to the same end, drawn with what the cut keeps (before the
+cut for the inside fill, which keeps nothing: its right end against the sky is red).
+
+What would move to the engine with the brush assistant (b3dgs/lionengine#1387, not used here): the reading of the columns
+along the lines of the maps (it needs only `TileClasses`, `TileAdjacency` and the maps), the cells of a polyline from the
+slopes of the classes, the chain solver and the cut, as a line fill of `tilemap` next to `TileFill`, and the line as a tool
+of the level tab next to `Brush`. The game would keep the measure.
+
+TO BE DEFINED: the cut by the last join of the shortest failing line (another order keeps other joins), the limits of a
+column (4 cells above, 12 under), the sky taken around the line by the choice.
+
 ## The dusk stage
 
 `worlds/custom/levels/dusk/`: 80 x 24 cells, a floor, a slope up, a hole of 3 cells, a slope down, a checkpoint and an exit back to its
@@ -104,3 +180,6 @@ copies of those of 1-1, coloured by the theme.
 4. A larger search: more undo before a cell is reported, or a fill that starts from the most constrained cell.
 5. Blocks first, brush at the joins: the measure shows the brush is good when the cells around are original, and poor in open sky.
 6. The assistant of E2 in the engine window, so that "accept" teaches a pair and the red cells can be fixed by hand.
+7. For the line tool: pairs judged by the pixels of their touching edges as well as seen, so that the slopes of the swamp
+   fit more than their own neighbours; a column split into a band under the line and a body, chained apart; slopes put as
+   blocks cut from the maps; a cut that keeps a join after a least run of floor.
