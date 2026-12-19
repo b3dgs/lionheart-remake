@@ -40,3 +40,28 @@ Files to read: requirements sections 6 and 7; `formats/map.md`, "How regular the
 - A new short stage made with it, with a dusk theme from the generator.
 
 **The owner judges** the brush. If it is not good enough: blocks and assistant stay, and the ideas to go further are written in `docs/editor.md`, not coded.
+
+## G14b: objects drawn with their frame in the editor
+
+Model: Opus. Effort: high (engine pin move and editor drawing). Depends on: E11 merged in `b3dgs/lionengine`.
+
+Files you may edit: `scripts/engine.env`, `pom.xml`, `android/**/build.gradle*` (the engine pin only), `.claude/skills/lionengine/**` (by
+`scripts/engine-pack.py` only), `editor/**`, `docs/editor.md`, the row "Objects drawn in the editor" of `docs/game.md`, and what the engine changes
+between the two pins forces in `game/**` and `desktop/**` (report each).
+
+Files to read: AGENTS.md "Engine contract"; the lionengine skill after the pack is regenerated (`LevelPen`, the task of the level hooks);
+`editor.PlacementDrawing`, `editor.LevelStage`; `actor.ActorSheet`, `actor.ActorTypeFile`; docs/game.md row "Objects drawn in the editor".
+
+- Move the pin to the engine commit that holds E11 (and what is merged before it, such as b3dgs/lionengine#1392 and #1393): `scripts/engine.env`,
+  both build files, `bash scripts/install-engine.sh`, `python3 -I scripts/engine-pack.py`, then fix what the new engine breaks.
+- `PlacementDrawing` draws each record with the default frame of its actor type, at its start point, before its area, name, link and path:
+  the first frame of the animation `idle` if its sheet has one, else of the first of `stand`, `move`, `walk`, `fly` it has, else the first
+  frame of the sheet; mirrored when the record starts facing left. The choice of the animation is a rule of the game with its own test, not
+  a name list hidden in the drawing (one place, `actor` or `editor`). A type without type file or sheet keeps the data only.
+- The objects of 1-1, 3-1 and 1-e shown in the editor in a screenshot, before and after, in the pull request.
+
+Owns across systems: the frame of an actor type shown in the editor (editor and actor sheets).
+
+Acceptance: `mvn -B verify`, `convert all --check`, check-assets and check-docs pass; a test of the chosen animation for a sheet with `idle`,
+one without, one without type file; the headless pen of the engine sees one `sprite` call per record with a sheet; the screenshots.
+
