@@ -11,5 +11,48 @@
       "levels": "hard",
       "differences": "worlds/world-8/levels/8-1/hard.json"
     }
-  ]
+  ],
+  "actors": {
+    "0": "worlds/world-8/sprites/ball-launcher-type.json",
+    "1": "worlds/world-8/sprites/bouncing-ball-type.json",
+    "2": "worlds/world-8/sprites/shuttle-flyer-type.json",
+    "3": "worlds/world-8/sprites/passive-part-type.json",
+    "4": "worlds/world-8/sprites/straight-flyer-type.json",
+    "5": "worlds/world-8/sprites/swinging-platform-type.json",
+    "6": "worlds/world-8/sprites/chain-link-type.json",
+    "7": "worlds/world-8/sprites/chain-link-2-type.json",
+    "8": "worlds/world-8/sprites/chain-link-3-type.json",
+    "9": "worlds/world-8/sprites/chain-link-4-type.json",
+    "10": "worlds/world-8/sprites/pickup-type.json",
+    "11": "worlds/world-8/sprites/pickup-2-type.json",
+    "12": "worlds/world-8/sprites/pickup-3-type.json",
+    "13": "worlds/world-8/sprites/explosion-type.json",
+    "14": "worlds/world-8/sprites/explosion-2-type.json",
+    "15": "worlds/world-8/sprites/explosion-3-type.json",
+    "16": "worlds/world-8/sprites/checkpoint-type.json",
+    "17": "worlds/world-8/sprites/generator-type.json",
+    "18": "worlds/world-8/sprites/pickup-4-type.json",
+    "19": "worlds/world-8/sprites/pickup-5-type.json",
+    "20": "worlds/world-8/sprites/charger-type.json",
+    "21": "worlds/world-8/sprites/spike-type.json",
+    "22": "worlds/world-8/sprites/spike-2-type.json",
+    "23": "worlds/world-8/sprites/pickup-6-type.json",
+    "24": "worlds/world-8/sprites/hole-jumper-type.json"
+  },
+  "objects": {
+    "explosion-big": "worlds/world-8/sprites/explosion-2-type.json",
+    "explosion-small": "worlds/world-8/sprites/explosion-type.json",
+    "invisibility": "worlds/world-8/sprites/passive-part-type.json",
+    "crystal-stars": "worlds/world-8/sprites/explosion-3-type.json",
+    "swing-chain": "worlds/world-8/sprites/chain-link-type.json",
+    "swing-ball": "worlds/world-8/sprites/chain-link-2-type.json",
+    "swing-end": "worlds/world-8/sprites/chain-link-3-type.json",
+    "swing-platform": "worlds/world-8/sprites/chain-link-4-type.json"
+  },
+  "rules": {
+    "world": 8,
+    "music": "8-x",
+    "song": 0,
+    "water": 48
+  }
 }

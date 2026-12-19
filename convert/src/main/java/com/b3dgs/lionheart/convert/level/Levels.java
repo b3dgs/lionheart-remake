@@ -17,7 +17,6 @@
 package com.b3dgs.lionheart.convert.level;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -48,7 +47,8 @@ import com.b3dgs.lionheart.core.Scale;
  * Positions are meters from the bottom left of the map, through {@link Scale}. The hero is put at the pixel
  * {@code x - 6, y + 2} of the record of a revive point (docs/reference/specs/game-loop.md, "Start position and
  * checkpoints"). A stage without a start record starts at the screen {@code 0, 0}, the hero 144 pixels to the right
- * and 152 down. An exit to stage {@code n} of the script leads to the entry {@value #START} of that stage.
+ * and 152 down. An exit leads where the story of the game says ({@link Exits}), not to the stage of the script that
+ * the original names.
  */
 // CHECKSTYLE OFF: ClassDataAbstractionCoupling
 public final class Levels
@@ -76,8 +76,6 @@ public final class Levels
     private static final int SCREEN_Y = 152;
     /** Left limit of the camera of 1_e, pixels. */
     private static final int BOSS_LEFT = 9136;
-    /** Number of the secret stage in the script. */
-    private static final int SECRET_STAGE = 14;
     /** Name of the tile layer. */
     private static final String GROUND = "ground";
     /** Name of the object layer. */
@@ -96,21 +94,23 @@ public final class Levels
      * @param tilesets The usual collision of the tileset of the stage.
      * @param objects The objects, in the order of the records.
      * @param types The types of the objects, {@link Placement#readTypes}.
+     * @param exits Where the exits lead.
+     * @throws IllegalStateException If the story has no link for an exit of the level.
      */
-    public Levels(Stage stage, OriginalMap map, Tilesets tilesets, List<Placement> objects,
-                  Map<String, Integer> types)
+    Levels(Stage stage, OriginalMap map, Tilesets tilesets, List<Placement> objects, Map<String, Integer> types,
+           Exits exits)
     {
         super();
 
         final double heightPixels = (double) map.height() * Scale.TILE_PIXELS;
         final List<LevelEntry> entries = new ArrayList<>();
         final List<LevelCheckpoint> checkpoints = new ArrayList<>();
-        final List<LevelExit> exits = new ArrayList<>();
-        places(stage, heightPixels, objects, types, entries, checkpoints, exits);
+        final List<LevelExit> found = new ArrayList<>();
+        places(stage, heightPixels, objects, types, exits, entries, checkpoints, found);
         final List<LevelLayer> layers = new ArrayList<>();
         layers.add(tiles(stage, map, tilesets));
         layers.add(new ObjectLayer(OBJECTS, List.<LevelObject>of(), List.<LevelShape>of(), entries, checkpoints,
-                                   exits));
+                                   found));
         final JsonObject properties = new JsonReader().read("{}", "properties").asObject();
         level = LevelWriter.write(new Level(map.width(), map.height(), 1.0, layers, properties, LevelReferences.NONE));
         placement = placement(stage, map, objects, types);
@@ -176,12 +176,14 @@ public final class Levels
      * @param heightPixels The height of the map in pixels.
      * @param objects The objects.
      * @param types The types of the objects.
+     * @param story Where the exits lead.
      * @param entries Receives the entries.
      * @param checkpoints Receives the checkpoints.
      * @param exits Receives the exits.
      */
     private static void places(Stage stage, double heightPixels, List<Placement> objects, Map<String, Integer> types,
-                               List<LevelEntry> entries, List<LevelCheckpoint> checkpoints, List<LevelExit> exits)
+                               Exits story, List<LevelEntry> entries, List<LevelCheckpoint> checkpoints,
+                               List<LevelExit> exits)
     {
         Placement start = null;
         final List<Placement> points = new ArrayList<>();
@@ -203,15 +205,15 @@ public final class Levels
             else if (first == Placement.SECRET)
             {
                 entries.add(new LevelEntry(RETURN, hero(object.x(), HERO_X), heroY(object.y(), heightPixels)));
-                exits.add(exit(object, heightPixels, Stage.ofScript(SECRET_STAGE)));
+                exits.add(exit(object, heightPixels, story.of(stage, true)));
             }
             else if (first != WATER_HIGH && first != WATER_LOW && first != -1)
             {
-                exits.add(exit(object, heightPixels, Stage.ofScript(-first)));
+                exits.add(exit(object, heightPixels, story.of(stage, false)));
             }
         }
         entries.add(0, startEntry(start, heightPixels));
-        checkpoints.addAll(checkpoints(points, heightPixels));
+        checkpoints.addAll(checkpoints(points, CheckpointOrder.load(stage), heightPixels));
     }
     // CHECKSTYLE ON: CyclomaticComplexity
 
@@ -232,24 +234,24 @@ public final class Levels
     }
 
     /**
-     * Make the checkpoints, sorted by position.
+     * Make the checkpoints, in the order of the stage ({@link CheckpointOrder}): the order of the first touch of its
+     * playtest, then by position.
      * 
      * @param points The revive points, sorted in place.
+     * @param order The order of the stage.
      * @param heightPixels The height of the map in pixels.
-     * @return The checkpoints.
+     * @return The checkpoints, their {@code order} from 0.
      */
-    private static List<LevelCheckpoint> checkpoints(List<Placement> points, double heightPixels)
+    static List<LevelCheckpoint> checkpoints(List<Placement> points, CheckpointOrder order, double heightPixels)
     {
-        points.sort(Comparator.comparingInt(Placement::x)
-                              .thenComparingInt(Placement::y)
-                              .thenComparingInt(Placement::number));
+        order.sort(points);
         final List<LevelCheckpoint> checkpoints = new ArrayList<>();
-        int order = 0;
+        int rank = 0;
         for (final Placement point : points)
         {
             checkpoints.add(new LevelCheckpoint("checkpoint-" + point.number(), area(point, heightPixels),
-                                                hero(point.x(), HERO_X), heroY(point.y(), heightPixels), order));
-            order++;
+                                                hero(point.x(), HERO_X), heroY(point.y(), heightPixels), rank));
+            rank++;
         }
         return checkpoints;
     }
@@ -259,13 +261,13 @@ public final class Levels
      * 
      * @param object The object.
      * @param heightPixels The height of the map.
-     * @param target The stage it leads to.
+     * @param target Where it leads.
      * @return The exit.
      */
-    private static LevelExit exit(Placement object, double heightPixels, Stage target)
+    private static LevelExit exit(Placement object, double heightPixels, Exits.Target target)
     {
-        return new LevelExit("exit-" + object.number(), area(object, heightPixels),
-                             new ResourceKey(target.getFolder() + "/level.json"), START, Transition.FADE);
+        return new LevelExit("exit-" + object.number(), area(object, heightPixels), target.level(), target.entry(),
+                             Transition.FADE);
     }
 
     /**

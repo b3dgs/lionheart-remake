@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 32,
+  "sheet": "worlds/world-3/sprites/arc-shot.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 8,
+    "height": 8
+  },
+  "baseLine": 6
+}

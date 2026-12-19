@@ -1,0 +1,139 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.actor.boss.brood;
+
+import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.HitCheck;
+import com.b3dgs.lionheart.core.Scale;
+
+/**
+ * Type 47: the hatchling of an egg (docs/reference/specs/bosses.md, "Objects of boss 1", 16081-16126). It hurts, has
+ * the hit points of its type file (10) and is not pushed when hit. It looks at the hero once, when created, and jumps
+ * as the egg; on its ground line ({@code ground}, 1088) it stays there and walks {@value #WALK} pixel per step in its
+ * direction. It is erased out of {@code limits} (x below 9100 or above 9800). Its chunk {@code move}: part 0 to
+ * the left, part 1 to the right.
+ */
+public final class Hatchling implements ActorBehaviour
+{
+    /** Name of the value of the type file: the ground line, pixels from the top of the map. */
+    public static final String GROUND = "ground";
+    /** Name of the value of the type file: the leftmost and rightmost x, pixels. */
+    public static final String LIMITS = "limits";
+    /** Walk per step, pixels. */
+    public static final int WALK = 1;
+
+    /** The reaction to the hits. */
+    private final HitCheck hits = new HitCheck();
+    /** Vertical place, quarters of pixel, downwards. */
+    private int y;
+    /** Vertical speed, quarters of pixel per step, downwards. */
+    private int speed = Egg.START_SPEED;
+    /** On the ground. */
+    private boolean grounded;
+    /** Way of the walk: {@link Actor#RIGHT} or {@link Actor#LEFT}. */
+    private int way = Actor.LEFT;
+
+    /**
+     * Create the behaviour.
+     */
+    public Hatchling()
+    {
+        super();
+    }
+
+    @Override
+    public void init(Actors actors, long id, Actor actor)
+    {
+        actor.setBits(Actor.CHECKING | Actor.DAMAGING | Actor.HITABLE);
+        final int[] place = Brood.place(actors, id);
+        y = place[1] * Egg.QUARTER;
+        way = Brood.heroX(actors, id, place[0]) >= place[0] ? Actor.RIGHT : Actor.LEFT;
+        actor.getAnimation().start(Chunks.MOVE, way == Actor.RIGHT ? 1 : 0);
+    }
+
+    @Override
+    public void step(Actors actors, long id, Actor actor)
+    {
+        if (!hits.check(actors, id, actor, HitCheck.NO_PUSH))
+        {
+            actor.getAnimation().advance();
+            final int[] place = Brood.place(actors, id);
+            final int[] limits = actor.getKind().getInts(LIMITS);
+            if (limits.length == 2 && (place[0] < limits[0] || place[0] > limits[1]))
+            {
+                actors.erase(id);
+            }
+            else
+            {
+                walk(actors, id, actor, place);
+            }
+        }
+    }
+
+    /**
+     * Jump, then walk on the ground line.
+     * 
+     * @param actors The actors of the play.
+     * @param id The object.
+     * @param actor Its trait.
+     * @param place Its place, pixels.
+     */
+    private void walk(Actors actors, long id, Actor actor, int[] place)
+    {
+        final int ground = actor.getKind().getInt(GROUND, 0);
+        double moveX = 0.0;
+        if (grounded)
+        {
+            moveX = Scale.toMeters(WALK) * way;
+        }
+        else
+        {
+            y += speed;
+            speed += Egg.GAIN;
+            if (y >= ground * Egg.QUARTER)
+            {
+                y = ground * Egg.QUARTER;
+                grounded = true;
+            }
+        }
+        final double[] motion = Brood.motion(actors, id, place[0], y / (double) Egg.QUARTER);
+        actor.setMotion(moveX, motion[1]);
+    }
+
+    /**
+     * Get the way of the walk.
+     * 
+     * @return {@link Actor#RIGHT} or {@link Actor#LEFT}.
+     */
+    public int getWay()
+    {
+        return way;
+    }
+
+    /**
+     * Tell if it walks on its ground line.
+     * 
+     * @return {@code true} once landed.
+     */
+    public boolean isGrounded()
+    {
+        return grounded;
+    }
+}

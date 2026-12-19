@@ -28,14 +28,29 @@ Meters from the bottom left of the map, y up, through `core.Scale`. A cell of th
 | Place | Source (`entities.tsv`, type 12, the revive point) | Level file |
 |---|---|---|
 | Start | first parameter 9999. Without one, the screen 0, 0: the hero 144 pixels right, 152 down | entry `start`, at the pixel `x - 6, y + 2` of the record |
-| Checkpoint | first parameter 0 or more, 5555, 7777 | checkpoint `checkpoint-<record>`, the area of the record, `order` by x then y, restart as the start |
-| Exit | first parameter `-n`: stage `n` of the script, `-8888` the secret stage 8_1 | exit `exit-<record>` to the entry `start` of that level, fade |
+| Checkpoint | first parameter 0 or more, 5555, 7777 | checkpoint `checkpoint-<record>`, the area of the record, `order` of the first touch of the playtest, else by x then y ("Order of the checkpoints"), restart as the start |
+| Exit | first parameter `-n` (stage `n` of the script), `-8888` the secret exit | exit `exit-<record>` to the stage the story gives (`stories/lionheart/story.json`: the `next` link, else the only non-secret link; the `secret` link for `-8888`), entry `start` (`amulet` for a `return` link), fade; no fitting link fails the conversion |
 | Return from the secret stage | the record -8888 of 4_1 | entry `amulet` |
 | Water | -9999, -9998 | none: in the placement file, with the parameters |
 
 The special parameters 5555 and 7777 (start of a boss part) stay in the placement file with the others: a checkpoint of the level file holds only the place.
 The limits of the camera are `camera` of the placement file: area `x, y, width, height`. 1_e starts at 571 (9136 pixels, game-loop.md). The ride (5_1) keeps its 20 rows; the shift to 103 rows is a rule of the stage.
 Border of the level: the first and last column of the original are walls that keep the hero in the map. The converter writes no cell for them; the game puts the walls at the sides of the level.
+
+### Order of the checkpoints
+
+The `order` of the checkpoints of a stage is the order in which its playtest first touches them (docs/game.md, "Order of the
+checkpoints"); the restart is the farthest checkpoint reached by that order. The converter (`convert.level.CheckpointOrder`) reads
+the order file `convert/src/main/resources/com/b3dgs/lionheart/convert/level/checkpoint-order/<stage>.json`
+(`"format": "lionheart.checkpoint-order"`, `"records"`: the record numbers in first-touch order); the checkpoints not listed follow
+by x, then y, then record, and a stage without a file is ordered by x, then y. The list applies to a level only if each listed record
+is a checkpoint of it: a hard level of its own (1_1, 2_1, 2_2, 3_1, 3_2) has other records and stays by x then y. Files: 1-1
+(76, 89, 94, 103, 108, 124; 64 never touched), 2-1 (3, 14, 30), 3-1 (85, 56, 53, 52, 58, 37, 34, 22, 17, 4; 46 never touched).
+`scene.CheckpointOrderTest` replays each playtest `playtests/stage-*.json` listed in `playtests/provenance.json` and checks that the
+checkpoints it touches have increasing orders, before every untouched one; a boss part alone (1-e) starts at the boss point of its
+host, its farthest checkpoint, and only checks that it touches none farther. To add a stage: add its playtest, run
+`scene.CheckpointOrderTest`, write the first touch it reports into a new order file, run
+`java -jar convert/target/lionheart-remake-convert.jar all` after `mvn -q -DskipTests package`, then `--check`.
 
 ## Collision, in the form of the engine
 
@@ -75,7 +90,7 @@ Batch G13. The stage file names, besides its theme, level and difficulties:
 |---|---|---|
 | `placement` | the placement file of its level | `placement.json` beside the level file; a level of a difficulty has its own beside it |
 | `actors` | the actor type file of each enemy index of the records (`"15": "worlds/world-1/sprites/checkpoint-type.json"`) | none: no object is created |
-| `objects` | the type file of each role of the stage script | none |
+| `objects` | the type file of each role of the stage script (`convert.level.Roles`) | none |
 | `rules.world`, `rules.loading` | the world of the story text and the picture shown while the stage loads, until the fire button | none |
 | `rules.music`, `rules.song` | the module of `music/` and its song | the stage music of the world of the name of the theme |
 | `rules.heroLine` | the first line of the hero of the copper list | 51 |
@@ -85,9 +100,9 @@ A type file that does not exist yet is left out: its objects are not created. Th
 (`stage.StageProgress`, the engine `LevelProgress`): the restart is at the farthest checkpoint by `order` (P3), an exit ends the stage unless the hero dies
 (B1). The story (`stories/lionheart/story.json`) chooses the next stage: the link whose stage plays the level the exit names, else its `next` link.
 
-| Stage | Override | Difficulties | What it adds |
-|---|---|---|---|
-| 1_1 | `levels/1-1/stage-override.json` | normal `level.json`, hard `hard/level.json`; beginner plays normal | actors 0 to 35 of `1_x`, roles 13, 14, 17, 19, 34, 35, loading picture of world 1, music `1-x` song 0, water 48 |
+The converter writes these members in every `stage.json` (batch L11): the actors of the set of the stage that have a sheet, the roles, and
+`rules` (`world`, `music`, `song`, `heroLine` 17 in worlds 2 and 6, `water` with the WATER flag, `ride`, `loading`). No stage has an override.
+1_1, for example: actors 0 to 35 of `1_x`, roles 13, 14, 17, 19, 34, 35, loading picture of world 1, music `1-x` song 0, water 48.
 
 The 1_1 run of `playtests/stage-1-1.json` (normal, from the start to the exit `exit-129`) is played by `scene.StagePlaytestTest`.
 A second run, `playtests/stage-1-1-pickups.json` (batch H7), takes the pickups: it climbs the ledges of the trunk under the island
@@ -123,6 +138,30 @@ to it apart, then extend it: H7 kept the first 58 segments of `stage-1-1.json` (
 ran a beam over the same 12 options scored by the pickups taken and the distance to waypoints (the top ledge of the trunk,
 then the crystals) until the hero had taken them, then called `PlaytestSearch.search(start, budget, false)` from a class of the
 same package (not committed), which extends the start with the beam, without the repair that would rewrite the detour.
+
+Options of the search (batch P1), as system properties before the class name (`java -Dplaytest.beam=12 ... PlaytestSearch`):
+`playtest.waypoints` (tiles `x,y;x,y`, Y up, passed in order before the exit, instead of the checkpoints, which may lie on
+other branches), `playtest.reach` (`2,4`: the distances from the middle of the hero that pass a waypoint), `playtest.extend`
+(`true`: extend the playtest given as the last argument with the beam, without the repair), `playtest.options` (12, or 18 with
+the strokes left, up, down, jump and jump left or right), `playtest.beam` (6), `playtest.lookahead` (48 steps played after each
+segment, a loss in them counting as a loss) and `playtest.aheadHolds` (`true`: hold the keys of the segment in them),
+`playtest.heart` (cost of a heart lost, 300, a tile costing 10), `playtest.kill` (score of an explosion heard, 0: more makes the
+beam farm a generator), `playtest.seg` (12). A restart costs 1,000,000: a playtest never has one. A stage that hosts a boss part
+(1-3) ends at the switch to it; a boss part (1-e, played from the boss point of its host) is scored by the hits on the boss, its
+phases and the distance to its head in its windows, with a beam of `playtest.bossBeam` (24) in them, until its victory. The
+written playtest expects every event probe its route meets (`scene.PlaytestSearch.Route`, the same probes as below).
+Search from the last good state: cut a playtest at a segment (`steps` a multiple of 12), add held keys by hand where the beam
+will not take a loss it needs (2-2: strike through the two small spiders at x 82), then extend it.
+
+Runs of P1 (normal, 320 x 240): `stage-1-e.json`, seed 1, budget 7000, defaults (3596 steps, six hits, one heart lost).
+`stage-2-1.json`, seed 2, `beam=12 options=18 heart=1000 kill=200`, budget 1920, then extended with `aheadHolds=true lookahead=24
+heart=300 waypoints=85,6` (2294 steps, never hurt).
+
+`RouteSearch` (same package, batch P2) extends a playtest toward hand-placed goals `x,feet,radius,mode` (mode 0 pass, 1 stand,
+2 carried), over holds of N steps, with a beam, a look ahead with the keys released, a number of hurts allowed and an enemy type
+to beat: `... scene.RouteSearch <stage.json> <playtest or -> <out.json> <hold steps> <most holds> <beam> <look> <goals> [hurts]
+[foe-type.json]`. It found `stage-3-1.json` (5221 steps, no restart) segment by segment: ride the moving blocks and jump while
+they turn, since they cannot be walked on while turning. Where the searches of 1-2, 1-3, 2-2, 3-2 and 3-3 stopped: batch G15c.
 
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.

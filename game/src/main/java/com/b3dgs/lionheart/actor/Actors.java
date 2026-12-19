@@ -388,30 +388,8 @@ public final class Actors
                 drawn++;
             }
         }
-        sortByDrawOrder(buffer, drawn);
+        DrawOrder.sort(actorStorage, buffer, drawn);
         return drawn;
-    }
-
-    /**
-     * Sort actors by their order of drawing, insertion sort, no allocation.
-     * 
-     * @param buffer The actors.
-     * @param length The number of actors.
-     */
-    private void sortByDrawOrder(long[] buffer, int length)
-    {
-        for (int i = 1; i < length; i++)
-        {
-            final long id = buffer[i];
-            final long key = actorStorage.get(id).getDrawOrder();
-            int j = i - 1;
-            while (j >= 0 && actorStorage.get(buffer[j]).getDrawOrder() > key)
-            {
-                buffer[j + 1] = buffer[j];
-                j--;
-            }
-            buffer[j + 1] = id;
-        }
     }
 
     /**
@@ -786,7 +764,8 @@ public final class Actors
     }
 
     /**
-     * Place the box of an actor after its step; a walkable one moved by its offset is swept from where it was.
+     * Place the box of an actor after its step; a walkable or blocking one moved by its offset is swept from where it
+     * was.
      * 
      * @param id The actor.
      * @param actor Its trait.
@@ -794,11 +773,11 @@ public final class Actors
     private void placeBox(long id, Actor actor)
     {
         final Collidable box = collidables.get(id);
-        final boolean platform = box.getRole() == CollisionRole.PLATFORM;
+        final CollisionRole role = box.getRole();
         final double oldX = box.getOffsetX();
         final double oldY = box.getOffsetY();
         updateBox(actor, box);
-        if (platform && box.getRole() == CollisionRole.PLATFORM)
+        if (role != CollisionRole.NONE && box.getRole() == role)
         {
             // The box starts the step where it was, so that the hero standing on it is carried with it.
             final double shiftX = box.getOffsetX() - oldX;
@@ -813,7 +792,8 @@ public final class Actors
     }
 
     /**
-     * Place the box of an actor and choose what it meets from its bits.
+     * Place the box of an actor and choose what it meets from its bits: a walkable one carries the hero (a platform), a
+     * blocking one stops him at its sides (solid, collisions.md "Contacts with the objects", second pass).
      * 
      * @param actor The actor.
      * @param box Its box.
@@ -829,12 +809,39 @@ public final class Actors
         box.setSize(width, height);
         box.setOffset(x + width / 2.0 + actor.getOffsetX(), top - height / 2.0 + actor.getOffsetY());
         final boolean shown = actor.isShown();
-        final boolean walkable = shown && actor.has(Actor.WALKABLE);
-        box.setRole(walkable ? CollisionRole.PLATFORM : CollisionRole.NONE);
-        box.setTrigger(!walkable);
-        box.setLayer(walkable ? CollisionLayers.PLATFORM : actor.getBehaviour().getLayer());
+        setRole(actor, box, shown);
         final int touching = Actor.CHECKING | Actor.HITABLE | Actor.DAMAGING | Actor.WALKABLE;
         box.setMask(shown && actor.has(touching) ? CollisionLayers.HERO | CollisionLayers.STROKE : 0);
+    }
+
+    /**
+     * Choose the role of the box of an actor: a walkable one is a platform, a blocking one whose behaviour is solid
+     * stops the hero, the others are triggers on the layer of their behaviour.
+     * 
+     * @param actor The actor.
+     * @param box Its box.
+     * @param shown {@code true} if it is shown.
+     */
+    private static void setRole(Actor actor, Collidable box, boolean shown)
+    {
+        final boolean walkable = shown && actor.has(Actor.WALKABLE);
+        final boolean blocking = shown && !walkable && actor.has(Actor.BLOCKING) && actor.getBehaviour().isSolid();
+        if (walkable)
+        {
+            box.setRole(CollisionRole.PLATFORM);
+            box.setLayer(CollisionLayers.PLATFORM);
+        }
+        else if (blocking)
+        {
+            box.setRole(CollisionRole.SOLID);
+            box.setLayer(CollisionLayers.PLATFORM | actor.getBehaviour().getLayer());
+        }
+        else
+        {
+            box.setRole(CollisionRole.NONE);
+            box.setLayer(actor.getBehaviour().getLayer());
+        }
+        box.setTrigger(!walkable && !blocking);
     }
 
     /**

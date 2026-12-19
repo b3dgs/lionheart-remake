@@ -1,0 +1,175 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.actor.boss.brood;
+
+import com.b3dgs.lionengine.ecs.World;
+import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.HitCheck;
+import com.b3dgs.lionheart.actor.boss.BossPart;
+import com.b3dgs.lionheart.core.Scale;
+
+/**
+ * Type 51: a flutterer sent by the boss lying on the ground (docs/reference/specs/bosses.md, "Objects of boss 1",
+ * 16162-16259). It hurts and can be hit. Its speed is fixed at its creation: {@value #SPEED_X} pixel per step towards
+ * the hero in x, (hero y - {@value #ABOVE} - y) / {@value #DIVISOR} in y. With it an overlay ({@code overlayEnemy}, in
+ * front) at the same place. Hit: the effect {@value HitCheck#SOUND_HIT}, a flash of {@value #FLASH} steps, it can no
+ * longer be hit nor hurt, the hero can stand on it, and it stops for {@value #STOP} steps; then it hurts again, cannot
+ * be stood on nor hit, and leaves upwards at {@value #LEAVE} pixels per step with the same x speed.
+ */
+public final class Flutterer implements ActorBehaviour
+{
+    /** Name of the value of the type file: the enemy of the overlay. */
+    public static final String OVERLAY = "overlayEnemy";
+    /** Horizontal speed, pixels per step. */
+    public static final int SPEED_X = 1;
+    /** Height of the aim above the hero, pixels. */
+    public static final int ABOVE = 50;
+    /** Divisor of the vertical distance into a speed. */
+    public static final int DIVISOR = 100;
+    /** Flash of a hit, steps. */
+    public static final int FLASH = 20;
+    /** Stop after a hit, steps. */
+    public static final int STOP = 200;
+    /** Speed of the leave, pixels per step, upwards. */
+    public static final int LEAVE = 2;
+    /** Overlay animated in a loop: its part of the chunk {@code move}. */
+    private static final int OVERLAY_PART = 2;
+
+    /** Horizontal speed, pixels per step. */
+    private double speedX;
+    /** Vertical speed, pixels per step, downwards. */
+    private double speedY;
+    /** Steps of the stop left after the hit, -1 before it. */
+    private int stopLeft = -1;
+    /** The overlay, {@link World#NO_OBJECT} for none. */
+    private long overlayId = World.NO_OBJECT;
+    /** First step done: the speed is fixed. */
+    private boolean started;
+
+    /**
+     * Create the behaviour.
+     */
+    public Flutterer()
+    {
+        super();
+    }
+
+    @Override
+    public void init(Actors actors, long id, Actor actor)
+    {
+        actor.setBits(Actor.CHECKING | Actor.DAMAGING | Actor.HITABLE);
+        actor.getAnimation().start(Chunks.MOVE);
+    }
+
+    /**
+     * Fix the speed towards the hero and create the overlay.
+     * 
+     * @param actors The actors of the play.
+     * @param id The object.
+     * @param actor Its trait.
+     */
+    private void start(Actors actors, long id, Actor actor)
+    {
+        final int[] place = Brood.place(actors, id);
+        speedX = Brood.heroX(actors, id, place[0]) >= place[0] ? SPEED_X : -SPEED_X;
+        final int heroY = Brood.heroY(actors, id, place[1] + ABOVE);
+        speedY = (heroY - ABOVE - place[1]) / (double) DIVISOR;
+        overlayId = Brood.create(actors, BossPart.get(actors).getKind(actor, OVERLAY), place[0], place[1], true);
+        if (overlayId != World.NO_OBJECT)
+        {
+            actors.get(overlayId).getAnimation().start(Chunks.MOVE, OVERLAY_PART);
+        }
+        started = true;
+    }
+
+    @Override
+    public void step(Actors actors, long id, Actor actor)
+    {
+        if (!started)
+        {
+            start(actors, id, actor);
+        }
+        actor.getAnimation().advance();
+        if (actor.getFlashSteps() > 0)
+        {
+            actor.setFlashSteps(actor.getFlashSteps() - 1);
+        }
+        if (stopLeft < 0 && actor.getContacts().isGotHit())
+        {
+            actors.sound(id, HitCheck.SOUND_HIT);
+            actor.setFlashSteps(FLASH);
+            actor.setBits(Actor.WALKABLE);
+            stopLeft = STOP;
+        }
+        double moveX = Scale.toMeters(speedX);
+        double moveY = -Scale.toMeters(speedY);
+        if (stopLeft > 0)
+        {
+            stopLeft--;
+            moveX = 0.0;
+            moveY = 0.0;
+            if (stopLeft == 0)
+            {
+                actor.setBits(Actor.CHECKING | Actor.DAMAGING);
+                speedY = -LEAVE;
+            }
+        }
+        actor.setMotion(moveX, moveY);
+        moveOverlay(actors, id, actor);
+    }
+
+    /**
+     * Keep the overlay at the place of the flutterer after this step.
+     * 
+     * @param actors The actors of the play.
+     * @param id The object.
+     * @param actor Its trait.
+     */
+    private void moveOverlay(Actors actors, long id, Actor actor)
+    {
+        if (overlayId != World.NO_OBJECT && actors.exists(overlayId))
+        {
+            final Transformable self = actors.getTransformable(id);
+            actors.getTransformable(overlayId)
+                  .setPosition(self.getX() + actor.getMotionX(), self.getY() + actor.getMotionY());
+        }
+    }
+
+    /**
+     * Tell if it was hit.
+     * 
+     * @return {@code true} from its hit on.
+     */
+    public boolean isHit()
+    {
+        return stopLeft >= 0;
+    }
+
+    /**
+     * Get the vertical speed.
+     * 
+     * @return The speed, pixels per step, downwards.
+     */
+    public double getSpeedY()
+    {
+        return speedY;
+    }
+}

@@ -32,6 +32,16 @@
       ],
       "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
     },
+    "brood-boss-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/bosses.md (boss 1)"
+    },
     "checkpoint-type.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",
@@ -61,6 +71,16 @@
         "Claude Code"
       ],
       "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "egg-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/bosses.md (boss 1)"
     },
     "explosion-2-type.json": {
       "author": "Byron 3D Games Studio",
@@ -102,6 +122,36 @@
       ],
       "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
     },
+    "flutterer-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/bosses.md (boss 1)"
+    },
+    "following-box-2-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/bosses.md (boss 1)"
+    },
+    "following-box-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/bosses.md (boss 1)"
+    },
     "freezable-platform-type.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",
@@ -121,6 +171,16 @@
         "Claude Code"
       ],
       "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "hatchling-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/bosses.md (boss 1)"
     },
     "hole-jumper-type.json": {
       "author": "Byron 3D Games Studio",
@@ -281,6 +341,16 @@
         "Claude Code"
       ],
       "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "rising-explosion-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/bosses.md (boss 1)"
     },
     "shot-2-type.json": {
       "author": "Byron 3D Games Studio",

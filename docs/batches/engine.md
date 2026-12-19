@@ -22,6 +22,7 @@ validated by the owner, then code. The engine documents never cite the original 
 | E7 | Editor: blocks, stage map, import | Opus, high | E4, E6 | `editor`, `editor-swing`, `edit-live` |
 | E8b | Editor: themes, palettes | Opus, high | E7, E8a | `editor`, `editor-swing`, `graphics` (generator only) |
 | E10 | Climb down from a line, issue #1382 | Opus, high | E2 | `traits` |
+| E11 | Sprite frame drawn by a level drawing of the editor, issue #1397 | Opus, high | E7 | `editor`, `editor-swing` |
 
 Each declared module is `lionengine-<name>/**`, its package of `lionengine-examples`, its feature page, and the sources of its generated documents.
 
@@ -102,3 +103,33 @@ Then: answer the issue with the pull request, close it at the merge.
 
 After the merge: the lead asks for the pin of `lionheart-remake` to move, in its next batch, with `scripts/engine-pack.py`. After E10, that batch
 also replaces the ropes and ledges of `hero.HeroContacts` by `HangSystem` (open point "Hang of the engine").
+
+## E11: a sprite frame drawn by a level drawing
+
+Issue [#1397](https://github.com/b3dgs/lionengine/issues/1397), written by the game on 2026-12-19: a game draws the records of its own placement file
+over the level view with a `LevelDrawing`, and wants each object shown by one frame of its sheet at its start point, under the lines and texts it
+draws. `LevelPen` draws lines, rectangles, circles and text only; `EditorRegistry.addKindSprite` serves the objects of a level layer, not the
+records of a game file. Flow A, full: a public contract grows, so one ADR.
+
+Files to read: the issue; the feature page of the level hooks (`LevelHooks`, `LevelDrawing`, `LevelPen`, `LevelShown`, ADR-0445, ADR-0449); how
+`editor-swing` draws the kind sprites (`ObjectSprite`) and the level view at its zoom; the `BombEditor` example. Nothing else up front.
+Build tier: standard. Reserved IDs: the next free ADR (check `docs/adr/`); a new `REQ-STD-*` only if the decisions do not fit the requirement of the hooks.
+
+Decisions of the owner, option A recommended. "Accept all A" in the paste line is the validation, written in "Decisions of the owner" of the feature page:
+
+| Decision | A | B |
+|---|---|---|
+| 1. Call | `LevelPen.sprite(ObjectSprite sprite, int frame, double x, double y, boolean mirror)`: the frame-th frame of the animation of the sheet, its pivot at (x, y) in meters, y up, mirrored on x if asked | `LevelPen.cell(ResourceKey sheet, int cell, double x, double y)`: a cell of the sheet, no animation |
+| 2. Sheet | Read with `LevelShown.resources()`, kept by the view while the level is open, read again when the resources change, as the kind sprites | Read at each drawing |
+| 3. Missing | A sheet, an animation or a frame that does not exist draws nothing and is logged once per key; the other drawings go on | An exception shown over the view |
+| 4. Order | Drawn where the call is made among the lines and texts of the drawing (a game draws its frames first, then its data) | Every frame under every line |
+| 5. Headless | The headless pen of the tests counts the calls and their arguments, as for the other calls | Not recorded |
+
+Tests that prove it: a drawing that calls `sprite` draws the pixels of the frame at the place of the zoom, mirrored too; the frame of an animation
+of several frames; a missing sheet, animation or frame draws nothing and logs once; the order with a line drawn after it; the existing tests
+unchanged. `BombEditor` draws one object of its level drawing with its frame.
+
+Then: answer the issue with the pull request, close it at the merge.
+
+After the merge: the game moves its pin and draws its objects with their frames in batch G14b of `game-3-swamp.md`.
+

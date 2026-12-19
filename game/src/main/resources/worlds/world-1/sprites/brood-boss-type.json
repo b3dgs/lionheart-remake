@@ -1,0 +1,68 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 45,
+  "sheet": "worlds/world-1/sprites/brood-boss.json",
+  "hits": 59,
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 10
+  },
+  "baseLine": 60,
+  "values": {
+    "eggEnemy": 0,
+    "hatchlingEnemy": 2,
+    "fluttererEnemy": 4,
+    "overlayEnemy": 5,
+    "platformEnemy": 6,
+    "explosionEnemy": 7,
+    "hitBoxEnemy": 8,
+    "trunkEnemy": 9,
+    "start": [
+      9276,
+      1238
+    ],
+    "cage": [
+      9152,
+      2
+    ],
+    "heroCenter": [
+      152,
+      176
+    ],
+    "bodyBank": [
+      42,
+      18,
+      16,
+      13
+    ],
+    "bodyOffset": [
+      -60,
+      -101
+    ],
+    "bodyColours": [
+      3276,
+      1684,
+      1122,
+      1090,
+      818,
+      546,
+      0
+    ],
+    "poseFlying": [
+      100,
+      400
+    ],
+    "poseTrunk": [
+      200,
+      500
+    ],
+    "poseLying": [
+      300
+    ],
+    "dieAtEndOfAttack": true,
+    "wrongFlashColours": true
+  }
+}

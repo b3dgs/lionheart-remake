@@ -1,0 +1,16 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 34,
+  "sheet": "worlds/world-3/sprites/rotating-chain.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 16
+  },
+  "baseLine": 15,
+  "values": {
+    "ballEnemy": 23
+  }
+}

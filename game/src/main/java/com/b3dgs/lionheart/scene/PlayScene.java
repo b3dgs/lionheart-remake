@@ -265,10 +265,11 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * End the stage by an exit: the stock is kept, the link of the story followed, the progress written, the next
-     * stage loaded. A stage alone starts again.
+     * End the stage by an exit or by the victory over its boss: the stock is kept, the link of the story followed (the
+     * link of the victory of the boss part after a boss), the progress written, the next stage loaded. A stage alone
+     * starts again.
      * 
-     * @param exit The exit taken.
+     * @param exit The exit taken, {@code null} after a boss.
      */
     private void endStage(LevelExit exit)
     {
@@ -277,9 +278,17 @@ public final class PlayScene implements Scene
             load(StageStart.of(setup.stage()), null);
             return;
         }
-        run.take(play.getStock(play.getProgress().getExitPlayer()));
-        final StoryLink link = run.chooseLink(exit.level(), this::getLevelOf);
-        run.follow(link);
+        if (play.isBossVictory())
+        {
+            run.take(play.getStock(0));
+            run.followBossVictory();
+        }
+        else
+        {
+            run.take(play.getStock(play.getProgress().getExitPlayer()));
+            final StoryLink link = run.chooseLink(exit.level(), this::getLevelOf);
+            run.follow(link);
+        }
         if (run.isEnded())
         {
             run.newGame();
@@ -341,7 +350,8 @@ public final class PlayScene implements Scene
                             difficulty.levels(),
                             difficulty.strength(),
                             run.getCheckpoint(),
-                            true),
+                            true,
+                            setup.story()),
              run);
     }
 

@@ -10,5 +10,27 @@
     {
       "levels": "hard"
     }
-  ]
+  ],
+  "actors": {
+    "0": "worlds/world-1/sprites/egg-type.json",
+    "1": "worlds/world-1/sprites/brood-boss-type.json",
+    "2": "worlds/world-1/sprites/hatchling-type.json",
+    "3": "worlds/world-1/sprites/explosion-type.json",
+    "4": "worlds/world-1/sprites/flutterer-type.json",
+    "5": "worlds/world-1/sprites/passive-part-type.json",
+    "6": "worlds/world-1/sprites/following-box-type.json",
+    "7": "worlds/world-1/sprites/rising-explosion-type.json",
+    "8": "worlds/world-1/sprites/following-box-2-type.json",
+    "9": "worlds/world-1/sprites/passive-part-2-type.json"
+  },
+  "objects": {
+    "explosion-big": "worlds/world-1/sprites/explosion-type.json",
+    "explosion-small": "worlds/world-1/sprites/explosion-type.json"
+  },
+  "rules": {
+    "world": 1,
+    "music": "1-e",
+    "song": 0,
+    "water": 48
+  }
 }

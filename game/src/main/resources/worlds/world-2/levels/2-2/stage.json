@@ -11,5 +11,31 @@
       "levels": "hard",
       "level": "worlds/world-2/levels/2-2/hard/level.json"
     }
-  ]
+  ],
+  "actors": {
+    "0": "worlds/world-2/sprites/dropping-climber-type.json",
+    "1": "worlds/world-2/sprites/explosion-type.json",
+    "2": "worlds/world-2/sprites/explosion-2-type.json",
+    "3": "worlds/world-2/sprites/hunting-climber-type.json",
+    "4": "worlds/world-2/sprites/passive-part-type.json",
+    "5": "worlds/world-2/sprites/passive-part-2-type.json",
+    "6": "worlds/world-2/sprites/pickup-type.json",
+    "7": "worlds/world-2/sprites/pickup-2-type.json",
+    "8": "worlds/world-2/sprites/checkpoint-type.json",
+    "9": "worlds/world-2/sprites/generator-type.json",
+    "10": "worlds/world-2/sprites/pickup-3-type.json",
+    "11": "worlds/world-2/sprites/pickup-4-type.json",
+    "12": "worlds/world-2/sprites/explosion-3-type.json"
+  },
+  "objects": {
+    "explosion-big": "worlds/world-2/sprites/explosion-2-type.json",
+    "explosion-small": "worlds/world-2/sprites/explosion-type.json",
+    "crystal-stars": "worlds/world-2/sprites/explosion-3-type.json"
+  },
+  "rules": {
+    "world": 2,
+    "music": "2-x",
+    "song": 0,
+    "heroLine": 17
+  }
 }

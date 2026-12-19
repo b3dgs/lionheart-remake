@@ -1,0 +1,262 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.scene;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.graphics.ImageCache;
+import com.b3dgs.lionengine.graphics.SheetGroup;
+import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.boss.BossPart;
+import com.b3dgs.lionheart.actor.boss.brood.BroodBoss;
+import com.b3dgs.lionheart.actor.shooter.ShotField;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.core.Stock;
+import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.sound.Track;
+import com.b3dgs.lionheart.stage.DifficultyFile;
+import com.b3dgs.lionheart.stage.StoryFile;
+import com.b3dgs.lionheart.stage.StoryRun;
+import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.ViewSize;
+
+/**
+ * Test of the switch of 1_3 to its boss part 1_e in the same play (docs/reference/specs/bosses.md, "Start of the
+ * fight of boss 1", "The hero dies", "Death of boss 1"; docs/game.md, "Display of the boss parts"): the boss part alone
+ * starts at the boss point of 1_3, the switch waits for the hero on the ground, loads the set and the music of 1_e,
+ * creates the boss at 9276, 1238 and keeps the hero in the cage; its victory protects the hero (P11) and ends the stage
+ * after the pose of 200 steps; the story then goes to 3_1.
+ */
+final class BossSwitchTest
+{
+    /** The boss part of world 1. */
+    static final ResourceKey BOSS_PART = new ResourceKey("worlds/world-1/levels/1-e/stage.json");
+    /** The stage of the boss part. */
+    static final ResourceKey HOST = new ResourceKey("worlds/world-1/levels/1-3/stage.json");
+    /** The resources of the game. */
+    private static final Resources RESOURCES = Game.createResources();
+    /** Most steps before the switch. */
+    private static final int SWITCH_STEPS = 200;
+
+    /**
+     * Create the play of a stage alone.
+     * 
+     * @param stage The stage file.
+     * @return The play.
+     */
+    private static StagePlay play(ResourceKey stage)
+    {
+        return new StagePlay(RESOURCES,
+                             new SheetGroup(new ImageCache(RESOURCES, new RecordingBackend())),
+                             StageStart.of(stage),
+                             Actions.createPlayers(1),
+                             PlayTouch.split(new ViewSize(320, 240), 1),
+                             Strings.load(RESOURCES, Strings.REFERENCE));
+    }
+
+    /**
+     * Run steps without input until the switch.
+     * 
+     * @param play The play.
+     * @return The steps run.
+     */
+    private static int untilSwitch(StagePlay play)
+    {
+        final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
+        int steps = 0;
+        while (!play.getBossSwitch().isSwitched() && steps < SWITCH_STEPS)
+        {
+            play.step(inputs);
+            steps++;
+        }
+        return steps;
+    }
+
+    /**
+     * Run steps without input.
+     * 
+     * @param play The play.
+     * @param count The steps.
+     */
+    private static void step(StagePlay play, int count)
+    {
+        final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
+        for (int i = 0; i < count; i++)
+        {
+            play.step(inputs);
+        }
+    }
+
+    /**
+     * Get the boss.
+     * 
+     * @param play The play.
+     * @return Its behaviour.
+     */
+    private static BroodBoss boss(StagePlay play)
+    {
+        final long id = BossPart.get(play.getActors()).getBoss();
+        return (BroodBoss) play.getActors().get(id).getBehaviour();
+    }
+
+    /**
+     * Test that 1_3 names its boss part and plays its display, and that 1_e alone is played in 1_3 from its boss point.
+     */
+    @Test
+    void testBossPartAlone()
+    {
+        try (StagePlay play = play(BOSS_PART))
+        {
+            assertEquals("worlds/world-1/theme/1-3.json", play.getStage().getFile().theme().path(), "the display of 1_3");
+            assertEquals(BOSS_PART, play.getBossSwitch().getBossPart());
+            assertEquals(21, play.getProgress().getOrder(), "the checkpoint of the boss point 7777, record 248");
+            assertTrue(untilSwitch(play) < SWITCH_STEPS);
+
+            final BossPart part = BossPart.get(play.getActors());
+            assertTrue(part.isStarted());
+            assertTrue(ShotField.get(play.getActors()).isBoss());
+            assertEquals(new Track("1-e", 0), play.getBossSwitch().getMusic());
+            step(play, 3);
+            final Transformable place = play.getActors().getTransformable(part.getBoss());
+            assertEquals(9276, Scale.toPixels(place.getX()), 3.0, "created at 9276, 1238, it follows the hero");
+            assertEquals(1248 - 1238, Scale.toPixels(place.getY()), 3.0);
+            assertEquals(BroodBoss.TRUNK, boss(play).getAttack());
+            assertEquals(59, boss(play).getHitPoints());
+        }
+        try (StagePlay play = play(HOST))
+        {
+            assertEquals(BOSS_PART, play.getBossSwitch().getBossPart());
+            assertEquals(-1, play.getProgress().getOrder(), "1_3 from its start");
+            assertFalse(play.getBossSwitch().isSwitched());
+        }
+    }
+
+    /**
+     * Test the cage: a hero out of 9152 to 9728 ({@code heroX}) is put on the limit with no speed.
+     */
+    @Test
+    void testCage()
+    {
+        try (StagePlay play = play(BOSS_PART))
+        {
+            untilSwitch(play);
+            final Transformable place = play.getPlace(0);
+            place.setPosition(Scale.toMeters(9000), place.getY());
+            step(play, 1);
+            assertEquals(9152 + 16, Scale.toPixels(play.getPlace(0).getX()), 1.0);
+            place.setPosition(Scale.toMeters(9900), place.getY());
+            step(play, 1);
+            assertEquals(9728 + 16, Scale.toPixels(play.getPlace(0).getX()), 1.0);
+        }
+    }
+
+    /**
+     * Test the victory: with its hit points at 0 it dies at the end of its ground attack (P12), the objects no longer
+     * hurt (P11), the stage ends 200 steps after the hero stands, and the story goes on from 1_3 to 3_1 through 1_e.
+     */
+    @Test
+    void testVictory()
+    {
+        try (StagePlay play = play(BOSS_PART))
+        {
+            untilSwitch(play);
+            BossPart.get(play.getActors()).keep(0);
+            final long first = BossPart.get(play.getActors()).getBoss();
+            play.getActors().erase(first);
+            play.getBossSwitch().restart();
+            step(play, 2);
+            assertEquals(0, boss(play).getHitPoints(), "the hit points kept, 0 included");
+            int steps = 0;
+            while (!BossPart.get(play.getActors()).isVictory() && steps < 5000)
+            {
+                keepHero(play);
+                strikeTrunk(play);
+                step(play, 1);
+                steps++;
+            }
+            assertTrue(BossPart.get(play.getActors()).isVictory(), "dead at the end of its ground attack");
+            step(play, 2);
+            final Actors actors = play.getActors();
+            for (int i = 0; i < actors.getCount(); i++)
+            {
+                final long id = actors.getOrdered(i);
+                if (actors.exists(id))
+                {
+                    assertFalse(actors.get(id).has(Actor.DAMAGING), "nothing hurts after the victory");
+                }
+            }
+            int end = 0;
+            while (!play.isEnded() && end < 400)
+            {
+                step(play, 1);
+                end++;
+            }
+            assertTrue(play.isBossVictory());
+            assertTrue(end <= 200, () -> "the pose of 200 steps once the hero stands: " + play.isEnded());
+            assertNull(play.getExit());
+            assertEquals(0, play.getRestarts(0));
+        }
+
+        final StoryFile story = StoryFile.load(RESOURCES, PlaySetup.ORIGINAL_STORY.story());
+        final DifficultyFile difficulty = DifficultyFile.load(RESOURCES, PlaySetup.ORIGINAL_STORY.difficulty());
+        final StoryRun at13 = StoryRun.resume(story, difficulty, "1-3", 21, new Stock(4, 4, 2, 1), 3, 3, 0L);
+        at13.followBossVictory();
+        assertEquals("3-1", at13.getStage().id());
+    }
+
+    /**
+     * Strike the segments of the trunk, as the sword of the hero would, so that the trunk leaves.
+     * 
+     * @param play The play.
+     */
+    private static void strikeTrunk(StagePlay play)
+    {
+        final Actors actors = play.getActors();
+        for (int i = 0; i < actors.getCount(); i++)
+        {
+            final long id = actors.getOrdered(i);
+            if (actors.exists(id) && actors.get(id).getType() == 25 && actors.get(id).has(Actor.HITABLE))
+            {
+                actors.get(id).strike(10, Actor.RIGHT);
+            }
+        }
+    }
+
+    /**
+     * Keep the hero of a play alive: his hit points full.
+     * 
+     * @param play The play.
+     */
+    private static void keepHero(StagePlay play)
+    {
+        play.getStock(0).setHitPoints(play.getStock(0).getHearts());
+    }
+}

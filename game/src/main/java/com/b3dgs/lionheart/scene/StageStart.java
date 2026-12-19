@@ -29,11 +29,38 @@ import com.b3dgs.lionengine.resources.ResourceKey;
  * @param checkpoint The order of the farthest checkpoint, {@link LevelProgress#NO_ORDER} for the start of the stage.
  * @param waits {@code true} for the black steps after a load and a death (game-loop.md, "The 43 black frames of a
  *            lost life"), {@code false} to play at once, as the test stages and their playtests do.
+ * @param story The key of the story whose links give the boss parts ({@code stage.BossLinks}), {@code null} for the
+ *            story of the original ({@link PlaySetup#ORIGINAL_STORY}).
  */
-public record StageStart(ResourceKey stage, String levels, double strength, int checkpoint, boolean waits)
+public record StageStart(ResourceKey stage, String levels, double strength, int checkpoint, boolean waits,
+                         ResourceKey story)
 {
     /** Version of the levels of the normal difficulty. */
     public static final String NORMAL = "normal";
+
+    /**
+     * Start a stage with the boss parts of the story of the original.
+     * 
+     * @param stage The key of the stage file.
+     * @param levels The version of the levels of the difficulty ({@code normal}, {@code hard}).
+     * @param strength The factor of the strength of the strokes of the difficulty.
+     * @param checkpoint The order of the farthest checkpoint, {@link LevelProgress#NO_ORDER} for the start.
+     * @param waits {@code true} for the black steps after a load and a death.
+     */
+    public StageStart(ResourceKey stage, String levels, double strength, int checkpoint, boolean waits)
+    {
+        this(stage, levels, strength, checkpoint, waits, null);
+    }
+
+    /**
+     * Get the story whose links give the boss parts.
+     * 
+     * @return The key of the story file.
+     */
+    public ResourceKey resolveStory()
+    {
+        return story != null ? story : PlaySetup.ORIGINAL_STORY.story();
+    }
 
     /**
      * Start a stage at once, in its normal levels, with the strength of the original, from its start.

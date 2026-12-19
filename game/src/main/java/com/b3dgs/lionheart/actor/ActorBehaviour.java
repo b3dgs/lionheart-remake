@@ -58,4 +58,16 @@ public interface ActorBehaviour
     {
         return CollisionLayers.ENEMY;
     }
+
+    /**
+     * Tell whether the object stops the hero at its sides while it has {@link Actor#BLOCKING} (collisions.md, "Contacts
+     * with the objects", second pass): a solid box. None by default: the big spider of world 2 is blocking in the
+     * original but its stage was played without it (docs/game.md, "World 3 actors (G17)").
+     * 
+     * @return {@code true} if it is a solid while blocking.
+     */
+    default boolean isSolid()
+    {
+        return false;
+    }
 }

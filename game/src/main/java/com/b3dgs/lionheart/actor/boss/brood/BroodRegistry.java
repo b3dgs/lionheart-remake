@@ -41,30 +41,18 @@ public final class BroodRegistry implements ActorRegistry
     public static final int FOLLOWING_BOX = 52;
     /** Type 53: an explosion that rises (section "Death of boss 1"). */
     public static final int RISING_EXPLOSION = 53;
-    /** Name of the class of the behaviour BroodBoss. */
-    private static final String BROOD_BOSS_CLASS = "BroodBoss";
-    /** Name of the class of the behaviour Egg. */
-    private static final String EGG_CLASS = "Egg";
-    /** Name of the class of the behaviour Hatchling. */
-    private static final String HATCHLING_CLASS = "Hatchling";
-    /** Name of the class of the behaviour Flutterer. */
-    private static final String FLUTTERER_CLASS = "Flutterer";
-    /** Name of the class of the behaviour FollowingBox. */
-    private static final String FOLLOWING_BOX_CLASS = "FollowingBox";
-    /** Name of the class of the behaviour RisingExplosion. */
-    private static final String RISING_EXPLOSION_CLASS = "RisingExplosion";
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(BROOD_BOSS), ActorFactory.planned(BROOD_BOSS_CLASS));
-        factories.put(Integer.valueOf(EGG), ActorFactory.planned(EGG_CLASS));
-        factories.put(Integer.valueOf(HATCHLING), ActorFactory.planned(HATCHLING_CLASS));
-        factories.put(Integer.valueOf(FLUTTERER), ActorFactory.planned(FLUTTERER_CLASS));
-        factories.put(Integer.valueOf(FOLLOWING_BOX), ActorFactory.planned(FOLLOWING_BOX_CLASS));
-        factories.put(Integer.valueOf(RISING_EXPLOSION), ActorFactory.planned(RISING_EXPLOSION_CLASS));
+        factories.put(Integer.valueOf(BROOD_BOSS), ActorFactory.of(BroodBoss.class, BroodBoss::new));
+        factories.put(Integer.valueOf(EGG), ActorFactory.of(Egg.class, Egg::new));
+        factories.put(Integer.valueOf(HATCHLING), ActorFactory.of(Hatchling.class, Hatchling::new));
+        factories.put(Integer.valueOf(FLUTTERER), ActorFactory.of(Flutterer.class, Flutterer::new));
+        factories.put(Integer.valueOf(FOLLOWING_BOX), ActorFactory.of(FollowingBox.class, FollowingBox::new));
+        factories.put(Integer.valueOf(RISING_EXPLOSION), ActorFactory.of(RisingExplosion.class, RisingExplosion::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

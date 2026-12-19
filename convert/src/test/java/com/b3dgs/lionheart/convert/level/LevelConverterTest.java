@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -43,16 +44,25 @@ import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelCheckpoint;
 import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.stage.LinkKind;
+import com.b3dgs.lionheart.stage.Passage;
 import com.b3dgs.lionheart.stage.StageFile;
+import com.b3dgs.lionheart.stage.StageRules;
+import com.b3dgs.lionheart.stage.StoryFile;
+import com.b3dgs.lionheart.stage.StoryLink;
+import com.b3dgs.lionheart.stage.StoryStage;
 import com.b3dgs.lionheart.stage.WorldFile;
 
 /**
  * Test {@link LevelConverter}: sizes and counts of {@code stages.tsv} and {@code entities.tsv}, every tile of every
- * cell, the collision of the tiles, the places, the differences of the hard levels, the same bytes at each run.
+ * cell, the collision of the tiles, the places, the order of the checkpoints, the differences of the hard levels, the
+ * same bytes at each run.
  */
 final class LevelConverterTest
 {
@@ -445,6 +455,237 @@ final class LevelConverterTest
         final ObjectLayer cave = (ObjectLayer) read(files.get("worlds/world-4/levels/4-1/level.json")).layers().get(1);
         assertEquals("worlds/world-8/levels/8-1/level.json", cave.exits().get(0).level().path());
         assertEquals(Levels.RETURN, cave.entries().get(1).name());
+    }
+
+    /**
+     * Test that the normal level of a stage with an order file has the listed checkpoints first, in their order, then
+     * the others by x, and that the hard level of its own of 3_1, with other records, stays by x.
+     */
+    @Test
+    void testCheckpointOrder()
+    {
+        int listed = 0;
+        for (final Stage stage : Stage.ALL)
+        {
+            final List<Integer> records = CheckpointOrder.load(stage).records();
+            if (records.isEmpty())
+            {
+                continue;
+            }
+            listed++;
+            final ObjectLayer layer = (ObjectLayer) read(version(stage, false, "level")).layers().get(1);
+            final List<LevelCheckpoint> checkpoints = layer.checkpoints();
+            for (int i = 0; i < checkpoints.size(); i++)
+            {
+                assertEquals(i, checkpoints.get(i).order(), stage.id());
+                if (i < records.size())
+                {
+                    assertEquals("checkpoint-" + records.get(i), checkpoints.get(i).name(), stage.id());
+                }
+                else if (i > records.size())
+                {
+                    assertTrue(checkpoints.get(i - 1).area().x() <= checkpoints.get(i).area().x(), stage.id());
+                }
+            }
+        }
+        assertEquals(3, listed);
+        final ObjectLayer own = (ObjectLayer) read(files.get("worlds/world-3/levels/3-1/hard/level.json")).layers()
+                                                                                                         .get(1);
+        final List<LevelCheckpoint> hard = own.checkpoints();
+        for (int i = 1; i < hard.size(); i++)
+        {
+            assertTrue(hard.get(i - 1).area().x() <= hard.get(i).area().x());
+        }
+    }
+
+    /**
+     * Read a converted stage file.
+     * 
+     * @param name The name of the stage, such as {@code 1-1}.
+     * @return The stage file.
+     */
+    private static StageFile stageFile(String name)
+    {
+        for (final Stage stage : Stage.ALL)
+        {
+            if (stage.getName().equals(name))
+            {
+                return StageFile.read(READER.read(files.get(stage.getFolder() + "/stage.json"), name));
+            }
+        }
+        throw new IllegalArgumentException(name);
+    }
+
+    /**
+     * Get the type file of a sheet of the world 1.
+     * 
+     * @param sheet The name of the sheet.
+     * @return The key.
+     */
+    private static ResourceKey world1(String sheet)
+    {
+        return new ResourceKey("worlds/world-1/sprites/" + sheet + "-type.json");
+    }
+
+    /**
+     * Test the actors of the stages: the type file of each enemy index of the set of the stage that has a sheet, in the
+     * sprites of its world, as the comments of the sheets name them.
+     */
+    @Test
+    void testActors()
+    {
+        final StageFile first = stageFile("1-1");
+        assertEquals(36, first.actors().size());
+        assertEquals(world1("eater"), first.actors().get(Integer.valueOf(0)));
+        assertEquals(world1("checkpoint"), first.actors().get(Integer.valueOf(15)));
+        assertEquals(world1("explosion-4"), first.actors().get(Integer.valueOf(35)));
+        final StageFile boss = stageFile("1-e");
+        assertEquals(10, boss.actors().size());
+        assertEquals(world1("egg"), boss.actors().get(Integer.valueOf(0)));
+        assertEquals(stageFile("5-1").actors(), stageFile("5-e").actors());
+        for (final Stage stage : Stage.ALL)
+        {
+            final StageFile file = stageFile(stage.getName());
+            assertFalse(file.actors().isEmpty(), stage.id());
+            for (final ResourceKey type : file.actors().values())
+            {
+                assertTrue(type.path().startsWith(stage.getWorldFolder() + "/sprites/"), type.path());
+                assertTrue(type.path().endsWith("-type.json"), type.path());
+            }
+        }
+    }
+
+    /**
+     * Test the roles of the objects of 1_x (game-loop.md, "Stage script") and of 1_e (both explosions are its enemy 3,
+     * objects-common.md, "Constants and tables").
+     */
+    @Test
+    void testRoles()
+    {
+        final Map<String, ResourceKey> swamp = new LinkedHashMap<>();
+        swamp.put("explosion-big", world1("explosion-2"));
+        swamp.put("explosion-small", world1("explosion-3"));
+        swamp.put("part", world1("breakable-part"));
+        swamp.put("part-destroyed", world1("debris"));
+        swamp.put("invisibility", world1("passive-part-5"));
+        swamp.put("crystal-stars", world1("explosion-4"));
+        assertEquals(swamp, stageFile("1-1").objects());
+        assertEquals(swamp, stageFile("1-3").objects());
+        assertEquals(Map.of("explosion-big", world1("explosion"), "explosion-small", world1("explosion")),
+                     stageFile("1-e").objects());
+        assertEquals(10, stageFile("3-1").objects().size());
+        assertTrue(stageFile("6-e").objects().isEmpty());
+        assertFalse(stageFile("7-2").objects().containsKey("crystal-stars"));
+        assertFalse(stageFile("7-2").objects().containsKey("swing-platform"));
+    }
+
+    /**
+     * Test the rules of the stages: a world 2 (high hero line, no water), a world 3 (deep water), 7_2 (lava at the
+     * bottom, its own song), the boss sets (boss music, water of the stage they come from).
+     */
+    @Test
+    void testRules()
+    {
+        final StageRules trees = stageFile("2-1").rules();
+        assertEquals(2, trees.world());
+        assertEquals("2-x", trees.music());
+        assertEquals(0, trees.song());
+        assertEquals(17, trees.heroLine());
+        assertEquals(StageRules.NO_WATER, trees.water());
+        assertNull(trees.loading());
+        final StageRules tower = stageFile("3-1").rules();
+        assertEquals(3, tower.world());
+        assertEquals("3-x", tower.music());
+        assertEquals(128, tower.water());
+        assertEquals(StageRules.DEFAULT.heroLine(), tower.heroLine());
+        assertEquals(new ResourceKey("worlds/world-3/theme/loading.png"), tower.loading());
+        final StageRules last = stageFile("7-2").rules();
+        assertEquals(7, last.world());
+        assertEquals("7-x", last.music());
+        assertEquals(1, last.song());
+        assertEquals(0, last.water());
+        assertEquals(46, stageFile("4-1").rules().water());
+        assertEquals(48, stageFile("1-1").rules().water());
+        assertEquals("1-e", stageFile("1-e").rules().music());
+        assertEquals(48, stageFile("1-e").rules().water());
+        assertEquals("6-e", stageFile("6-e").rules().music());
+        assertEquals(17, stageFile("6-e").rules().heroLine());
+        assertEquals(StageRules.NO_WATER, stageFile("5-e").rules().water());
+        assertTrue(stageFile("5-1").rules().ride());
+    }
+
+    /**
+     * Test the exits from the story of the game: 1-1 to the link {@code next} (2-1), the secret exit of 4-1 to the
+     * link {@code secret} (8-1), from their start.
+     */
+    @Test
+    void testExits()
+    {
+        for (final String name : new String[]{"1-1", "1-1/hard"})
+        {
+            final Level level = read(files.get("worlds/world-1/levels/" + name + "/level.json"));
+            final ObjectLayer layer = (ObjectLayer) level.layers().get(1);
+            assertFalse(layer.exits().isEmpty(), name);
+            for (final var exit : layer.exits())
+            {
+                assertEquals("worlds/world-2/levels/2-1/level.json", exit.level().path(), name);
+                assertEquals(Levels.START, exit.entry(), name);
+            }
+        }
+        final ObjectLayer cave = (ObjectLayer) read(files.get("worlds/world-4/levels/4-1/level.json")).layers().get(1);
+        assertEquals(1, cave.exits().size());
+        assertEquals("worlds/world-8/levels/8-1/level.json", cave.exits().get(0).level().path());
+        assertEquals(Levels.START, cave.exits().get(0).entry());
+    }
+
+    /**
+     * Test the links of a story an exit takes: the link {@code next}, else the only link that is not secret; the link
+     * {@code secret}; the entry of the way back for a link {@code return}; a stage without a fitting link fails.
+     */
+    @Test
+    void testExitLinks()
+    {
+        final Stage first = Stage.ALL.get(0);
+        final Stage second = Stage.ALL.get(1);
+        final Stage secret = Stage.ALL.get(Stage.ALL.size() - 1);
+        final StoryFile story = new StoryFile("title",
+                                              List.of(),
+                                              "a",
+                                              List.of(storyStage("a",
+                                                                 first,
+                                                                 new StoryLink(LinkKind.SECRET, "c", Passage.FADE,
+                                                                               null),
+                                                                 new StoryLink(LinkKind.BOSS_VICTORY, "b",
+                                                                               Passage.FADE, null)),
+                                                      storyStage("b",
+                                                                 second,
+                                                                 new StoryLink(LinkKind.RETURN, "a", Passage.FADE,
+                                                                               null)),
+                                                      storyStage("c", secret)));
+        final Exits exits = new Exits(story);
+        assertEquals(new Exits.Target(new ResourceKey(second.getFolder() + "/level.json"), Levels.START),
+                     exits.of(first, false));
+        assertEquals(new Exits.Target(new ResourceKey(secret.getFolder() + "/level.json"), Levels.START),
+                     exits.of(first, true));
+        assertEquals(new Exits.Target(new ResourceKey(first.getFolder() + "/level.json"), Levels.RETURN),
+                     exits.of(second, false));
+        assertThrows(IllegalStateException.class, () -> exits.of(second, true));
+        assertThrows(IllegalStateException.class, () -> exits.of(secret, false));
+        final Stage third = Stage.ALL.get(2);
+        assertThrows(IllegalStateException.class, () -> exits.of(third, false));
+    }
+
+    /**
+     * Create a stage of a story.
+     * 
+     * @param id The id.
+     * @param stage The stage it plays.
+     * @param links The links.
+     * @return The stage of the story.
+     */
+    private static StoryStage storyStage(String id, Stage stage, StoryLink... links)
+    {
+        return new StoryStage(id, new ResourceKey(stage.getFolder() + "/stage.json"), List.of(links));
     }
 
     /**

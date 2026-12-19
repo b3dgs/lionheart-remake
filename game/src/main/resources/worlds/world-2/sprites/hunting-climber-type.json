@@ -1,0 +1,18 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 28,
+  "sheet": "worlds/world-2/sprites/hunting-climber.json",
+  "box": {
+    "x": 34,
+    "y": 0,
+    "width": 46,
+    "height": 74
+  },
+  "baseLine": 47,
+  "values": {
+    "headEnemy": 4,
+    "ballEnemy": 5,
+    "spiderEnemy": 0
+  }
+}

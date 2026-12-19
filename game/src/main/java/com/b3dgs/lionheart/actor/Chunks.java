@@ -28,6 +28,8 @@ public final class Chunks
     public static final String MOVE = "move";
     /** Animation 3: jumps or falls. */
     public static final String JUMP = "jump";
+    /** Animation 6: attacks. */
+    public static final String ATCK = "atck";
     /** Animation 9: turns. */
     public static final String TURN = "turn";
     /** Animation 12: warns before a change. */

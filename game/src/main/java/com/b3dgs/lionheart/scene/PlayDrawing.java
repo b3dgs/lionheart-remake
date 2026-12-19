@@ -73,6 +73,8 @@ final class PlayDrawing implements AutoCloseable
     private final HeroSprites heroes;
     /** The actors. */
     private final ActorSprites actors;
+    /** The body of the boss of the boss part. */
+    private final BossDrawing boss;
     /** The panels. */
     private final PanelView panel;
     /** Whether the hero of each player hangs, at the end of the last step. */
@@ -102,6 +104,7 @@ final class PlayDrawing implements AutoCloseable
 
         this.play = play;
         heroes = new HeroSprites(resources, cache, group);
+        boss = new BossDrawing(play, resources, cache, group);
         panel = new PanelView(cache, resources);
         hanging = new boolean[play.getPlayerCount()];
         caught = new boolean[play.getPlayerCount()];
@@ -181,6 +184,7 @@ final class PlayDrawing implements AutoCloseable
         {
             if (layer == StagePicture.LAYER_OBJECTS)
             {
+                boss.render(commands, view, frame.getAlpha());
                 actors.render(commands, frame, view, layer, picture.getForegroundPalette());
             }
             else if (layer == StagePicture.LAYER_HERO)
@@ -348,6 +352,7 @@ final class PlayDrawing implements AutoCloseable
         }
         panel.close();
         actors.close();
+        boss.close();
         heroes.close();
     }
 }
