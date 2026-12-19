@@ -335,17 +335,17 @@ final class ActorAnimations
             {
                 return true;
             }
-            if (!(object instanceof Animation other))
+            if (!(object instanceof Animation(var c, var s, var l, var k, var o)))
             {
                 return false;
             }
-            return cells.equals(other.cells)
-                   && steps.equals(other.steps)
-                   && Objects.equals(loop, other.loop)
-                   && Arrays.equals(chunk, other.chunk)
-                   && offsets.size() == other.offsets.size()
+            return cells.equals(c)
+                   && steps.equals(s)
+                   && Objects.equals(loop, l)
+                   && Arrays.equals(chunk, k)
+                   && offsets.size() == o.size()
                    && IntStream.range(0, offsets.size())
-                                                .allMatch(i -> Arrays.equals(offsets.get(i), other.offsets.get(i)));
+                               .allMatch(i -> Arrays.equals(offsets.get(i), o.get(i)));
         }
 
         /**

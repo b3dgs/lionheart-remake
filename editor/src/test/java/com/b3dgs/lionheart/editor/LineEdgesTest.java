@@ -137,7 +137,8 @@ final class LineEdgesTest
 
         assertTrue(known.accepts(TileAdjacency.HORIZONTAL, first, second));
         assertFalse(known.accepts(TileAdjacency.HORIZONTAL, second, first));
-        assertThrows(IllegalArgumentException.class, () -> new LineEdges(tiles(), 0, 2, 0.5, 0.5));
+        final var sheet = tiles();
+        assertThrows(IllegalArgumentException.class, () -> new LineEdges(sheet, 0, 2, 0.5, 0.5));
     }
 
     /**

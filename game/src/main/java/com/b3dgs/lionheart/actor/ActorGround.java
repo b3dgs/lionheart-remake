@@ -127,38 +127,45 @@ public final class ActorGround
         height = Double.NEGATIVE_INFINITY;
         found = false;
         double from = top;
-        boolean searching = true;
-        for (int i = 0; searching && i <= cells && from >= limit; i++)
+        for (int i = 0; i <= cells && from >= limit; i++)
         {
             probe.probe(x, from, 0.0, 0.0, from - limit, contact);
-            final int foot = contact.isFound(GroundContact.LEFT) ? GroundContact.LEFT : GroundContact.RIGHT;
-            if (contact.isFound(foot))
-            {
-                final int marks = contact.getMarks(foot);
-                if ((marks & (Marks.DAMAGING | Marks.DEADLY)) != 0)
-                {
-                    value |= HURTS;
-                }
-                if ((marks & Marks.ROPE) == 0)
-                {
-                    found = true;
-                    searching = false;
-                    height = contact.getHeight(foot);
-                    value |= contact.getKind(foot) == GroundKind.SLOPE ? getSlope(x, height) : 0;
-                }
-                else
-                {
-                    from = contact.getHeight(foot) - ROPE_SKIP;
-                }
-            }
-            else
-            {
-                searching = false;
-            }
+            from = step(x);
         }
         final double bottom = found ? height : limit;
         value |= getWalls(x, top, bottom);
         return found;
+    }
+
+    /**
+     * Read the last probe: the ground found ends the search, a rope goes on under it.
+     * 
+     * @param x The column, meters.
+     * @return The height of the next probe, {@link Double#NaN} to stop the search.
+     */
+    private double step(double x)
+    {
+        final int foot = contact.isFound(GroundContact.LEFT) ? GroundContact.LEFT : GroundContact.RIGHT;
+        double next = Double.NaN;
+        if (contact.isFound(foot))
+        {
+            final int marks = contact.getMarks(foot);
+            if ((marks & (Marks.DAMAGING | Marks.DEADLY)) != 0)
+            {
+                value |= HURTS;
+            }
+            if ((marks & Marks.ROPE) == 0)
+            {
+                found = true;
+                height = contact.getHeight(foot);
+                value |= contact.getKind(foot) == GroundKind.SLOPE ? getSlope(x, height) : 0;
+            }
+            else
+            {
+                next = contact.getHeight(foot) - ROPE_SKIP;
+            }
+        }
+        return next;
     }
 
     /**

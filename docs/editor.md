@@ -199,7 +199,7 @@ columns, `2:1` two rows per column):
 - Solved before the cut: the swamp from 83.9 % to 97.8 % of the drawn cells, 3-1 from 56.1 to 85.6 %, 4-1 from 67.7
   to 77.8 %, 5-e from 82.5 to 100 %, 7-2 from 0 to 100 %, 8-1 from 70.5 to 99.5 %.
 
-The choice of the threshold, measured on the swamp (`LineMeasure.sweep`, printed by the command above): the share of the
+The choice of the threshold, measured on the swamp (`LineMeasure.sweepTable`, printed by the command above): the share of the
 seen joins accepted, counted as the maps hold them.
 
 | Share | Threshold side, over | Pairs by edges only, side | Joins kept | Solved before | Lines kept | Cells by edges only, new lines |

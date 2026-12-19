@@ -405,11 +405,11 @@ public final class LineSet
      */
     public List<Column> columns(Line line)
     {
-        final int[] edges = line.edges();
+        final int[] heights = line.edges();
         final List<Column> columns = new ArrayList<>();
-        for (int i = 0; i + 1 < edges.length; i++)
+        for (int i = 0; i + 1 < heights.length; i++)
         {
-            columns.add(column(line.first() + i, edges[i], edges[i + 1]));
+            columns.add(column(line.first() + i, heights[i], heights[i + 1]));
         }
         return columns;
     }

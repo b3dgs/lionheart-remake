@@ -319,8 +319,8 @@ public final class LineEdges
     {
         final int tile = TileClasses.tileOf(value);
         final int orientation = TileClasses.orientationOf(value);
-        int sx = (orientation & TileOrientation.FLIP_HORIZONTAL) != 0 ? cell - 1 - x : x;
-        int sy = (orientation & TileOrientation.FLIP_VERTICAL) != 0 ? cell - 1 - y : y;
+        int sx = (orientation & TileOrientation.FLIP_HORIZONTAL) == 0 ? x : cell - 1 - x;
+        int sy = (orientation & TileOrientation.FLIP_VERTICAL) == 0 ? y : cell - 1 - y;
         if ((orientation & TileOrientation.FLIP_DIAGONAL) != 0)
         {
             final int swap = sx;

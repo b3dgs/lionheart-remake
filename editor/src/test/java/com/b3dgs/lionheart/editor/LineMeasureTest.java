@@ -119,6 +119,6 @@ final class LineMeasureTest
                               Files.readAllBytes(second.toPath().resolve(name)),
                               name);
         }
-        assertTrue(LineMeasure.sweep(DATA, LineEdges.QUANTILE).startsWith("| 0.96 | 1-1 | 0.313, 0.161 |"));
+        assertTrue(LineMeasure.sweepTable(DATA, LineEdges.QUANTILE).startsWith("| 0.96 | 1-1 | 0.313, 0.161 |"));
     }
 }

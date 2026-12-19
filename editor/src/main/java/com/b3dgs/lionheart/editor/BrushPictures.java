@@ -94,22 +94,31 @@ final class BrushPictures
             {
                 drawTile(picture, tiles, columns, frame, index % width, index / width, offset, grid.values()[index]);
             }
-            for (int index = 0; index < grid.values().length; index++)
-            {
-                if (grid.joined()[index])
-                {
-                    frame.box(picture, offset, index % width, index / width, 1, 1, colors.area());
-                }
-            }
-            for (int index = 0; index < grid.values().length; index++)
-            {
-                if (grid.reported()[index])
-                {
-                    frame.box(picture, offset, index % width, index / width, 1, 1, colors.reported());
-                }
-            }
+            frameCells(picture, frame, grid.joined(), width, offset, colors.area());
+            frameCells(picture, frame, grid.reported(), width, offset, colors.reported());
         }
         encode(picture, file);
+    }
+
+    /**
+     * Frame the cells flagged of a grid.
+     * 
+     * @param picture The picture drawn.
+     * @param frame The frame of the cells.
+     * @param flags The flag of each cell.
+     * @param width The width of the grid.
+     * @param offset The horizontal offset of the grid, in pixels.
+     * @param color The colour of the frames.
+     */
+    private static void frameCells(PixelBuffer picture, Frame frame, boolean[] flags, int width, int offset, int color)
+    {
+        for (int index = 0; index < flags.length; index++)
+        {
+            if (flags[index])
+            {
+                frame.box(picture, offset, index % width, index / width, 1, 1, color);
+            }
+        }
     }
 
     /**

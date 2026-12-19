@@ -155,7 +155,7 @@ public final class LineMeasure
             out.println();
             out.print(joins(edges));
             out.println();
-            out.print(sweep(data, SWEEP));
+            out.print(sweepTable(data, SWEEP));
         }
         catch (final IOException exception)
         {
@@ -220,7 +220,7 @@ public final class LineMeasure
      * @return The rows of the table of the edges, the share first, then the joins of kinds kept.
      * @throws IOException If a file cannot be read.
      */
-    static String sweep(File data, double... quantiles) throws IOException
+    static String sweepTable(File data, double... quantiles) throws IOException
     {
         final Resources resources = new Resources(new FileProvider(data));
         final Learnt learnt = learn(resources,
