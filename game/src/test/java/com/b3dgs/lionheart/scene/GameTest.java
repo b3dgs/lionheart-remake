@@ -34,6 +34,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.LogLevel;
+import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.resources.memory.MemoryProvider;
@@ -111,12 +112,14 @@ final class GameTest
     @Test
     void testLoop()
     {
-        final LoopConfig config = Game.loop(Scale.RATE);
+        final LoopConfig config = Game.loop(Scale.RATE, LoopDriver.UNCAPPED);
 
         assertEquals(Scale.RATE, config.updateRate());
         assertEquals(Scale.STEP_SECONDS, config.stepSeconds());
         assertEquals(LoopConfig.DEFAULT.lagCapSeconds(), config.lagCapSeconds());
         assertEquals(LoopConfig.DEFAULT.inboxCapacity(), config.inboxCapacity());
+        assertEquals(LoopDriver.UNCAPPED, config.maxFrameRate());
+        assertEquals(Scale.RATE, Game.loop(Scale.RATE, Scale.RATE).maxFrameRate());
     }
 
     /**

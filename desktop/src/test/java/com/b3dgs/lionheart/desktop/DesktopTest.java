@@ -43,6 +43,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.WindowSize;
@@ -214,6 +215,8 @@ final class DesktopTest
         assertEquals(new ViewSize(280, 208), Game.frameOriginal());
         assertEquals(new WindowSize(280 * 3, 208 * 3), Desktop.displayOriginal(1280, 800).windowSize());
         assertEquals(new WindowSize(280, 208), Desktop.displayOriginal(200, 100).windowSize());
-        assertEquals(Scale.RATE, Game.loop(Scale.RATE).updateRate());
+        assertEquals(Scale.RATE, Game.loop(Scale.RATE, LoopDriver.UNCAPPED).updateRate());
+        assertEquals(Scale.RATE, Desktop.getMaxFrameRate(true), "one frame per step on the original display");
+        assertEquals(LoopDriver.UNCAPPED, Desktop.getMaxFrameRate(false));
     }
 }

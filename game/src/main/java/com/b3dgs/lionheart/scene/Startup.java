@@ -28,6 +28,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.GameLoop;
+import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionheart.core.Scale;
@@ -64,7 +65,8 @@ final class Startup
         final CommandBuffer frame = new CommandBuffer(size.width(), size.height(), Game.COMMAND_CAPACITY);
         final SceneManager scenes = new SceneManager();
         final Log log = new Log(platform.getLogSink());
-        final GameLoop loop = new GameLoop(Game.loop(Scale.RATE), launch.clock(), log, scenes, (a, d) ->
+        final LoopConfig config = Game.loop(Scale.RATE, launch.maxFrameRate());
+        final GameLoop loop = new GameLoop(config, launch.clock(), log, scenes, (a, d) ->
         {
             frame.clear();
             scenes.render(a, d);

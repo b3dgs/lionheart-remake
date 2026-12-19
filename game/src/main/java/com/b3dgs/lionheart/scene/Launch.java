@@ -36,13 +36,17 @@ import com.b3dgs.lionheart.input.TouchLayout;
  *            view.
  * @param touch The layout of the touch controls of the first player, {@code null} without a touch screen.
  * @param clock The clock of the loop.
+ * @param maxFrameRate The highest number of frames per second the platform presents, {@code LoopDriver.UNCAPPED} to
+ *            present at the refresh rate of the display with the drawing interpolated between steps, or
+ *            {@link com.b3dgs.lionheart.core.Scale#RATE} for one frame per update step (the original display).
  */
 public record Launch(Function<Inbox, List<InputDevice>> devices,
                      Function<Inbox, AudioBackend> audio,
                      ResourceProvider storage,
                      boolean development,
                      TouchLayout touch,
-                     Clock clock)
+                     Clock clock,
+                     int maxFrameRate)
 {
     // Record
 }
