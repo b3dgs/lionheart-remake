@@ -65,7 +65,8 @@ final class StoryRunTest
     }
 
     /**
-     * Test the difficulties of the story: the three of the original, then the beginner, all data (requirement P1).
+     * Test the difficulties of the story: the three of the original, then the beginner of the owner (normal with one
+     * more heart and one more try, strokes x 2), all data (requirement P1).
      */
     @Test
     void testDifficulties()
@@ -77,11 +78,8 @@ final class StoryRunTest
                      difficulty("hard"));
         assertEquals(new DifficultyFile("difficulty.4", HEARTS_HARD, TRIES, CONTINUES_HARD, 0.5, "hard"),
                      difficulty("lionhard"));
-        final DifficultyFile beginner = difficulty("beginner");
-        assertEquals("normal", beginner.levels());
-        assertTrue(beginner.hearts() > HEARTS_NORMAL);
-        assertTrue(beginner.tries() > TRIES);
-        assertTrue(beginner.continues() > CONTINUES_NORMAL);
+        assertEquals(new DifficultyFile("difficulty.1", HEARTS_NORMAL + 1, TRIES + 1, CONTINUES_NORMAL, 2.0, "normal"),
+                     difficulty("beginner"));
         for (final ResourceKey key : STORY.difficulties())
         {
             assertTrue(RESOURCES.exists(key), key::toString);

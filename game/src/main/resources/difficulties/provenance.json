@@ -9,7 +9,7 @@
       "tools": [
         "Claude Opus 5.5"
       ],
-      "comment": "Beginner difficulty added by requirement P1, values chosen by batch G13 (TO BE DEFINED by the owner in docs/game.md): more hearts, tries and continues, strokes twice as strong, the normal levels"
+      "comment": "Beginner difficulty added by requirement P1, values of the owner (docs/game.md, Flow of a story): normal with one more heart and one more try, strokes twice as strong, the normal levels"
     },
     "normal.json": {
       "author": "Byron 3D Games Studio",
