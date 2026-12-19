@@ -191,27 +191,26 @@ final class PlayDrawing implements AutoCloseable
                 }
                 for (int player = 0; player < play.getPlayerCount(); player++)
                 {
-                    renderHero(commands, frame, view, picture, water, player);
+                    renderHero(commands, frame, view, water, player);
                 }
             }
         };
     }
 
     /**
-     * Draw the hero of a player in a view, shifted as one block by the wobble of the line of his feet
-     * (camera-display.md, "Edge cases": "Under water the hero is shifted to the right as a whole").
+     * Draw the hero of a player in a view. Under the surface each of his lines moves with the wobble of its own line,
+     * as the tiles, by the line scroll of the picture after his layer ({@link StagePicture}); his lines above the
+     * surface do not move (owner play of 1-1, against camera-display.md, "Edge cases": "shifted as a whole").
      * 
      * @param commands The buffer of the view.
      * @param frame The frame of the view.
      * @param view The view.
-     * @param picture The picture of the view.
      * @param water The colours of the heroes in the water of the view, {@code null} without water.
      * @param player The player of the hero.
      */
     private void renderHero(CommandBuffer commands,
                             ViewFrame frame,
                             PlayerView view,
-                            StagePicture picture,
                             SpriteWater water,
                             int player)
     {
@@ -222,8 +221,7 @@ final class PlayDrawing implements AutoCloseable
         }
         final double alpha = frame.getAlpha();
         final double feet = getHeroFeet(view, player, alpha) + Scale.toPixels(hero.getSink());
-        final int wobble = picture.getWobble((int) Math.floor(feet));
-        final double x = getHeroX(view, player, alpha) + Scale.toPixels(Heroes.PIVOT_X) + wobble;
+        final double x = getHeroX(view, player, alpha) + Scale.toPixels(Heroes.PIVOT_X);
         final Fighter fighter = play.getFights().get(player);
         final int trail = fighter.isTrailShown() ? fighter.getTrailPicture() : HeroSprites.NO_TRAIL;
         heroes.render(commands,

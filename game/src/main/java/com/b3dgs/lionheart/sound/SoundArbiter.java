@@ -59,6 +59,16 @@ public final class SoundArbiter
     }
 
     /**
+     * Tell if an effect waits for the step.
+     * 
+     * @return {@code true} if an effect was accepted in this step.
+     */
+    public boolean isWaiting()
+    {
+        return pending != null;
+    }
+
+    /**
      * End the step: take the effect to play, then count one step of the lock.
      * 
      * @return The effect to play, {@code null} if none was accepted.

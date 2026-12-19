@@ -32,6 +32,8 @@ public final class EffectService implements SoundService
     private final SoundArbiter arbiter = new SoundArbiter();
     /** Module of sounds in use, {@code null} for none. */
     private String module;
+    /** Change of the note of the kept effect, in half tones. */
+    private int notes;
     /** Place of the source of the kept effect. */
     private double sourceX;
     /** Place of the source of the kept effect. */
@@ -70,6 +72,7 @@ public final class EffectService implements SoundService
             final SoundEffect row = bank.get(module, effect);
             if (row != null && arbiter.offer(row))
             {
+                notes = 0;
                 sourceX = x;
                 sourceY = y;
             }
@@ -80,12 +83,22 @@ public final class EffectService implements SoundService
      * End the step: play the effect kept, if it has a sample.
      */
     @Override
+    public void shift(int notes)
+    {
+        if (arbiter.isWaiting())
+        {
+            this.notes += notes;
+        }
+    }
+
+    @Override
     public void step()
     {
         final SoundEffect kept = arbiter.step();
         if (kept != null && kept.isAudible())
         {
-            output.play(kept, sourceX, sourceY);
+            output.play(kept, notes, sourceX, sourceY);
         }
+        notes = 0;
     }
 }

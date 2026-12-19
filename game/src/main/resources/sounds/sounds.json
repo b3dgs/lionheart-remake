@@ -13,8 +13,8 @@
           "rate": 24803,
           "lock": 20,
           "priority": 3,
-          "synthetic": true,
-          "length": 0
+          "file": "1-e/synthetic-note-80.wav",
+          "length": 3149
         },
         {
           "effect": 1,
@@ -43,8 +43,8 @@
           "rate": 2072,
           "lock": 20,
           "priority": 2,
-          "synthetic": true,
-          "length": 0
+          "file": "1-e/synthetic-note-37.wav",
+          "length": 3149
         },
         {
           "effect": 4,
@@ -53,8 +53,8 @@
           "rate": 4144,
           "lock": 20,
           "priority": 2,
-          "synthetic": true,
-          "length": 0
+          "file": "1-e/synthetic-note-49.wav",
+          "length": 3149
         },
         {
           "effect": 6,
@@ -113,7 +113,7 @@
           "rate": 1648,
           "lock": 20,
           "priority": 4,
-          "file": "1-e/sample-17.wav",
+          "file": "1-e/sample-17-note-33.wav",
           "length": 250
         },
         {
@@ -188,8 +188,8 @@
           "rate": 24803,
           "lock": 20,
           "priority": 3,
-          "synthetic": true,
-          "length": 0
+          "file": "1-e/synthetic-note-80.wav",
+          "length": 3149
         },
         {
           "effect": 1,
@@ -228,7 +228,7 @@
           "rate": 4144,
           "lock": 20,
           "priority": 2,
-          "file": "1-x/sample-15.wav",
+          "file": "1-x/sample-15-note-49.wav",
           "length": 188
         },
         {
@@ -288,7 +288,7 @@
           "rate": 1648,
           "lock": 20,
           "priority": 4,
-          "file": "1-x/sample-20.wav",
+          "file": "1-x/sample-20-note-33.wav",
           "length": 250
         },
         {
@@ -383,8 +383,8 @@
           "rate": 24803,
           "lock": 20,
           "priority": 3,
-          "synthetic": true,
-          "length": 0
+          "file": "1-e/synthetic-note-80.wav",
+          "length": 3149
         },
         {
           "effect": 1,
@@ -423,7 +423,7 @@
           "rate": 4144,
           "lock": 20,
           "priority": 2,
-          "file": "2-x/sample-12.wav",
+          "file": "2-x/sample-12-note-49.wav",
           "length": 188
         },
         {
@@ -483,7 +483,7 @@
           "rate": 1648,
           "lock": 20,
           "priority": 4,
-          "file": "2-x/sample-16.wav",
+          "file": "2-x/sample-16-note-33.wav",
           "length": 250
         },
         {
@@ -528,8 +528,8 @@
           "rate": 24803,
           "lock": 20,
           "priority": 3,
-          "synthetic": true,
-          "length": 0
+          "file": "1-e/synthetic-note-80.wav",
+          "length": 3149
         },
         {
           "effect": 1,
@@ -568,7 +568,7 @@
           "rate": 4144,
           "lock": 20,
           "priority": 2,
-          "file": "3-x/sample-07.wav",
+          "file": "3-x/sample-07-note-49.wav",
           "length": 188
         },
         {
@@ -628,7 +628,7 @@
           "rate": 1648,
           "lock": 20,
           "priority": 4,
-          "file": "3-x/sample-11.wav",
+          "file": "3-x/sample-11-note-33.wav",
           "length": 250
         },
         {
@@ -728,7 +728,7 @@
           "rate": 7389,
           "lock": 20,
           "priority": 0,
-          "file": "3-x/sample-14.wav",
+          "file": "3-x/sample-14-note-59.wav",
           "length": 75
         },
         {
@@ -738,7 +738,7 @@
           "rate": 2463,
           "lock": 20,
           "priority": 1,
-          "file": "3-x/sample-05.wav",
+          "file": "3-x/sample-05-note-40.wav",
           "length": 306
         },
         {
@@ -748,7 +748,7 @@
           "rate": 4390,
           "lock": 20,
           "priority": 0,
-          "file": "3-x/sample-08.wav",
+          "file": "3-x/sample-08-note-50.wav",
           "length": 160
         }
       ]
@@ -763,8 +763,8 @@
           "rate": 24803,
           "lock": 20,
           "priority": 3,
-          "synthetic": true,
-          "length": 0
+          "file": "1-e/synthetic-note-80.wav",
+          "length": 3149
         },
         {
           "effect": 1,
@@ -803,7 +803,7 @@
           "rate": 4144,
           "lock": 20,
           "priority": 2,
-          "file": "4-x/sample-07.wav",
+          "file": "4-x/sample-07-note-49.wav",
           "length": 188
         },
         {
@@ -863,7 +863,7 @@
           "rate": 1648,
           "lock": 20,
           "priority": 4,
-          "file": "4-x/sample-12.wav",
+          "file": "4-x/sample-12-note-33.wav",
           "length": 250
         },
         {
@@ -923,7 +923,7 @@
           "rate": 3296,
           "lock": 20,
           "priority": 0,
-          "file": "4-x/sample-14.wav",
+          "file": "4-x/sample-14-note-45.wav",
           "length": 276
         },
         {
@@ -968,8 +968,8 @@
           "rate": 24803,
           "lock": 20,
           "priority": 3,
-          "synthetic": true,
-          "length": 0
+          "file": "5-x/synthetic-note-80.wav",
+          "length": 3149
         },
         {
           "effect": 1,
@@ -1008,7 +1008,7 @@
           "rate": 4144,
           "lock": 20,
           "priority": 2,
-          "file": "5-x/sample-07.wav",
+          "file": "5-x/sample-07-note-49.wav",
           "length": 188
         },
         {
@@ -1068,7 +1068,7 @@
           "rate": 1648,
           "lock": 20,
           "priority": 4,
-          "file": "5-x/sample-11.wav",
+          "file": "5-x/sample-11-note-33.wav",
           "length": 250
         },
         {
@@ -1168,7 +1168,7 @@
           "rate": 2463,
           "lock": 40,
           "priority": 1,
-          "file": "5-x/sample-05.wav",
+          "file": "5-x/sample-05-note-40.wav",
           "length": 306
         },
         {
@@ -1178,7 +1178,7 @@
           "rate": 4390,
           "lock": 40,
           "priority": 1,
-          "file": "5-x/sample-08.wav",
+          "file": "5-x/sample-08-note-50.wav",
           "length": 160
         }
       ]
@@ -1193,8 +1193,8 @@
           "rate": 24803,
           "lock": 20,
           "priority": 3,
-          "synthetic": true,
-          "length": 0
+          "file": "1-e/synthetic-note-80.wav",
+          "length": 3149
         },
         {
           "effect": 1,
@@ -1223,8 +1223,8 @@
           "rate": 2072,
           "lock": 20,
           "priority": 2,
-          "synthetic": true,
-          "length": 0
+          "file": "1-e/synthetic-note-37.wav",
+          "length": 3149
         },
         {
           "effect": 4,
@@ -1233,8 +1233,8 @@
           "rate": 4144,
           "lock": 20,
           "priority": 2,
-          "synthetic": true,
-          "length": 0
+          "file": "1-e/synthetic-note-49.wav",
+          "length": 3149
         },
         {
           "effect": 6,
@@ -1293,7 +1293,7 @@
           "rate": 1648,
           "lock": 20,
           "priority": 4,
-          "file": "6-e/sample-17.wav",
+          "file": "6-e/sample-17-note-33.wav",
           "length": 250
         },
         {
@@ -1368,8 +1368,8 @@
           "rate": 24803,
           "lock": 20,
           "priority": 3,
-          "synthetic": true,
-          "length": 0
+          "file": "1-e/synthetic-note-80.wav",
+          "length": 3149
         },
         {
           "effect": 1,
@@ -1408,7 +1408,7 @@
           "rate": 4144,
           "lock": 20,
           "priority": 2,
-          "file": "6-x/sample-08.wav",
+          "file": "6-x/sample-08-note-49.wav",
           "length": 188
         },
         {
@@ -1468,7 +1468,7 @@
           "rate": 1648,
           "lock": 20,
           "priority": 4,
-          "file": "6-x/sample-12.wav",
+          "file": "6-x/sample-12-note-33.wav",
           "length": 250
         },
         {
@@ -1533,8 +1533,8 @@
           "rate": 24803,
           "lock": 20,
           "priority": 3,
-          "synthetic": true,
-          "length": 0
+          "file": "1-e/synthetic-note-80.wav",
+          "length": 3149
         },
         {
           "effect": 1,
@@ -1603,7 +1603,7 @@
           "rate": 1648,
           "lock": 20,
           "priority": 4,
-          "file": "7-x/sample-13.wav",
+          "file": "7-x/sample-13-note-33.wav",
           "length": 250
         },
         {
@@ -1728,8 +1728,8 @@
           "rate": 24803,
           "lock": 20,
           "priority": 3,
-          "synthetic": true,
-          "length": 0
+          "file": "1-e/synthetic-note-80.wav",
+          "length": 3149
         },
         {
           "effect": 1,
@@ -1768,7 +1768,7 @@
           "rate": 4144,
           "lock": 20,
           "priority": 2,
-          "file": "8-x/sample-10.wav",
+          "file": "8-x/sample-10-note-49.wav",
           "length": 188
         },
         {
@@ -1828,7 +1828,7 @@
           "rate": 1648,
           "lock": 20,
           "priority": 4,
-          "file": "8-x/sample-14.wav",
+          "file": "8-x/sample-14-note-33.wav",
           "length": 250
         },
         {

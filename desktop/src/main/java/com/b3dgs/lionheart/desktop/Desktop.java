@@ -49,7 +49,10 @@ public final class Desktop
     /** Argument of a development build. */
     public static final String DEVELOPMENT = "--development";
 
-    /** Argument of the original display: 280 x 208 in a window at a whole scale, 50 steps per second. */
+    /**
+     * Argument of the original display: the frame of 320 x 240 in a window at a whole scale, the play in its picture
+     * of 280 x 208 at the place of the Amiga, 50 steps per second.
+     */
     public static final String ORIGINAL = "--original";
 
     /** Width kept free on the screen around the original window, in pixels. */
@@ -81,7 +84,8 @@ public final class Desktop
                    Desktop::createAudio,
                    FileStorageProvider.forUserData(Saves.GAME_ID),
                    Arrays.asList(args).contains(DEVELOPMENT),
-                   getMaxFrameRate(original));
+                   getMaxFrameRate(original),
+                   original);
     }
 
     /**

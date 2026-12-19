@@ -52,6 +52,10 @@ final class EditorTest
     private static final Path SCRIPT = DATA.resolve(Game.RESOURCES).resolve("playtests").resolve("test-level.json");
     /** The playtest script of the stage 1-1. */
     private static final Path STAGE_1_1 = DATA.resolve(Game.RESOURCES).resolve("playtests").resolve("stage-1-1.json");
+    /** The playtest script of the stage 1-1 that takes the pickups of the island and of the way. */
+    private static final Path STAGE_1_1_PICKUPS = DATA.resolve(Game.RESOURCES)
+                                                      .resolve("playtests")
+                                                      .resolve("stage-1-1-pickups.json");
     /** The playtest script of the stage made with the brush. */
     private static final Path DUSK = DATA.resolve(Game.RESOURCES).resolve("playtests").resolve("stage-dusk.json");
 
@@ -217,6 +221,66 @@ final class EditorTest
 
         assertEquals("0", result[0], result[1]);
         assertTrue(Files.readString(report).contains("\"result\": \"passed\""), Files.readString(report));
+    }
+
+    /**
+     * Test the second playtest script of the stage 1-1 through the hook of the game (batch H7): it climbs to the
+     * island of the crystals, takes them with the potions, hears the effect of a crystal and ends the stage without a
+     * restart.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the report cannot be read.
+     */
+    @Test
+    void testPlaytestStage11Pickups(@TempDir Path folder) throws IOException
+    {
+        final Path report = folder.resolve("report.json");
+
+        final String[] result = launch("playtest",
+                                       STAGE_1_1_PICKUPS.toString(),
+                                       "--report",
+                                       report.toString(),
+                                       DATA.toString());
+
+        assertEquals("0", result[0], result[1]);
+        final String text = Files.readString(report);
+        assertTrue(text.contains("\"stop\": \"ended\""), text);
+        assertTrue(text.contains("\"result\": \"passed\""), text);
+        assertTrue(text.contains("\"probe\": \"sfx0\""), text);
+        assertTrue(text.contains("\"probe\": \"pickups\""), text);
+    }
+
+    /**
+     * Test that an expectation on an effect the route never meets reports failed: the stage 1-1 takes no pickup, so
+     * the script expecting the effect of a pickup and a pickup count fails.
+     * 
+     * @param folder The folder of the report.
+     * @throws IOException If the changed script cannot be written or deleted, or the report read.
+     */
+    @Test
+    void testPlaytestFailsWhenEffectNotPlayed(@TempDir Path folder) throws IOException
+    {
+        final Path script = STAGE_1_1.resolveSibling("test-missing-effect.json");
+        final String text = Files.readString(STAGE_1_1);
+        Files.writeString(script,
+                          text.replace("\"expect\": [",
+                                       "\"expect\": [{\"probe\": \"sfx0\", \"equals\": true, \"by\": 3921},"
+                                                       + "{\"probe\": \"pickups\", \"atLeast\": 1, \"by\": 3921},"));
+        final Path report = folder.resolve("report.json");
+
+        try
+        {
+            final String[] result = launch("playtest", script.toString(), "--report", report.toString(), DATA.toString());
+
+            assertEquals("1", result[0], result[1]);
+            final String content = Files.readString(report);
+            assertTrue(content.contains("\"result\": \"failed\""), content);
+            assertTrue(content.contains("\"probe\": \"sfx0\""), content);
+        }
+        finally
+        {
+            Files.deleteIfExists(script);
+        }
     }
 
     /**

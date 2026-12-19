@@ -90,6 +90,11 @@ A type file that does not exist yet is left out: its objects are not created. Th
 | 1_1 | `levels/1-1/stage-override.json` | normal `level.json`, hard `hard/level.json`; beginner plays normal | actors 0 to 35 of `1_x`, roles 13, 14, 17, 19, 34, 35, loading picture of world 1, music `1-x` song 0, water 48 |
 
 The 1_1 run of `playtests/stage-1-1.json` (normal, from the start to the exit `exit-129`) is played by `scene.StagePlaytestTest`.
+A second run, `playtests/stage-1-1-pickups.json` (batch H7), takes the pickups: it climbs the ledges of the trunk under the island
+(cells 55 to 65, top 23) to the four crystals of the records 70 to 73 and the small potion 74, then takes the big potion 123 on the way
+to the same exit, in 4032 steps. The diagonal rope from 32, 8 to 58, 34 does not lead there: a hero hanging from a rope of 45 degrees
+slides down it whatever the stick (hero.md, the HANG speeds of `ground` 4 and 5). `EditorTest.testPlaytestStage11Pickups` plays it through
+the editor hook.
 
 ## Finding a playtest
 
@@ -113,8 +118,36 @@ reads it back into segments (the keys held at the second step of each segment), 
 farthest x, deleting, inserting or replacing segments, and extends it with the beam once it no longer fails. Run on
 `stage-1-1.json` at 320 x 240, it reproduces a run that ends the stage in 3921 steps (re-recorded by F3 after the platform and pickup fixes).
 
+The search aims at the checkpoints and the exit, never at a pickup off the way. To take one, find the start of the route
+to it apart, then extend it: H7 kept the first 58 segments of `stage-1-1.json` (the hero at the trunk under the island),
+ran a beam over the same 12 options scored by the pickups taken and the distance to waypoints (the top ledge of the trunk,
+then the crystals) until the hero had taken them, then called `PlaytestSearch.search(start, budget, false)` from a class of the
+same package (not committed), which extends the start with the beam, without the repair that would rewrite the detour.
+
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
+
+## What a playtest expects
+
+A playtest checks what happens on the way, not only how far it goes. The editor hook (`PlayScenePlaytest`) and
+`StagePlaytestTest` (which replays the script without the editor) read the same probes:
+
+| Probe | Kind | Meaning |
+|---|---|---|
+| `steps`, `time`, `x`, `feet`, `hitPoints`, `restarts`, `pose` | number or text | where the hero is and how he is |
+| `sfxN` (N = 0 to 72) | event | the effect N of the audio table asked in the step (the events the sound service reads): 0 pickup, 1 hurt, 2 landing, 6 sword stroke, 7 hit, 12 explosion, 13 death or water, 15 platform warning |
+| `becameX` (`becameJump`, `becameStrokeForward`, `becameTotter`...) | event | the hero changes to the pose X of `hero/hero.json` (camel case of its name) in the step |
+| `pickups` | number | crystals and pickups taken since the start |
+| `carried` | bool | the hero stands on a walkable actor |
+
+Rule: each stage's playtest expects the effects, poses and contacts its route meets, as `{"probe": "sfx6", "equals": true,
+"by": <last step>}`, without recording the route again. An expectation of something the route never meets fails the playtest
+(`EditorTest.testPlaytestFailsWhenEffectNotPlayed`). The route of 1_1 meets landing, stroke, hit, explosion, hurt, the warning of a
+platform, a stroke in the air, kneel, hang, climb, slide, the wobble at an edge (`becameTotter`) and carried by a platform; it never
+takes a pickup (`sfx0`, `pickups`) and never drowns (`sfx13`). The route of `stage-1-1-pickups.json` expects 6 pickups or more, the
+effects of a crystal (`sfx0`) and of the potions (`sfx4` small, `sfx3` big), landing, stroke, hit, explosion, the warning of a
+platform, a stroke forward and in the air, hang, swing, slide and carried by a platform; it is never hurt (`sfx1`) and never
+kneels, climbs or wobbles at an edge.
 
 ## Left to the other batches
 

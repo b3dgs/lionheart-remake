@@ -92,6 +92,18 @@ public final class Events
     }
 
     /**
+     * Post a change of the note of the sound effect that waits for the end of the step.
+     * 
+     * @param notes The change, in half tones.
+     * @param x The horizontal place of the object that asks it, in meters.
+     * @param y The vertical place of the object that asks it, in meters, y upwards.
+     */
+    public void soundNote(int notes, double x, double y)
+    {
+        post(EventKind.SOUND_NOTE, Event.NONE, World.NO_OBJECT, World.NO_OBJECT, notes, x, y);
+    }
+
+    /**
      * Post a hit.
      * 
      * @param source The object that strikes.

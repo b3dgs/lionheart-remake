@@ -50,16 +50,35 @@ final class AudioEffectsTest
         final Audio audio = new Audio(backend);
         try (AudioEffects effects = new AudioEffects(audio, Game.createResources()))
         {
-            effects.play(EFFECT, FAR, FAR);
+            effects.play(EFFECT, 0, FAR, FAR);
             assertEquals(1, backend.getPlayingCount());
             final int first = firstPlaying(backend);
             assertEquals(Audio.MAX_GAIN, backend.getGain(first));
             assertEquals(Audio.CENTER_PAN, backend.getPan(first));
 
-            effects.play(EFFECT, -FAR, 0.0);
+            effects.play(EFFECT, 0, -FAR, 0.0);
             assertEquals(1, backend.getPlayingCount(), "one voice for the effects");
+            assertEquals(Audio.NORMAL_PITCH, backend.getPitch(firstPlaying(backend)));
         }
         assertEquals(0, backend.getPlayingCount());
+    }
+
+    /**
+     * Test the change of the note of an effect: 2^(notes / 12), the four notes of the explosion (-2 to 1).
+     */
+    @Test
+    void testPitch()
+    {
+        final FakeAudioBackend backend = new FakeAudioBackend(new NoInbox());
+        try (AudioEffects effects = new AudioEffects(new Audio(backend), Game.createResources()))
+        {
+            effects.play(EFFECT, -2, 0.0, 0.0);
+            assertEquals(Math.pow(2.0, -2.0 / 12.0), backend.getPitch(firstPlaying(backend)), 1.0E-9);
+            effects.play(EFFECT, 1, 0.0, 0.0);
+            assertEquals(Math.pow(2.0, 1.0 / 12.0), backend.getPitch(firstPlaying(backend)), 1.0E-9);
+        }
+        assertEquals(Audio.MAX_PITCH, AudioEffects.pitch(24));
+        assertEquals(Audio.MIN_PITCH, AudioEffects.pitch(-24));
     }
 
     /**

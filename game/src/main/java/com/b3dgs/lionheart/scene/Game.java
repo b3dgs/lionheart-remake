@@ -41,6 +41,7 @@ import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.Filters;
+import com.b3dgs.lionheart.view.OriginalScreen;
 import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -83,13 +84,15 @@ public final class Game
     }
 
     /**
-     * Get the logical frame of the original display, whatever the screen.
+     * Get the logical frame of the original display, whatever the screen: the base view of 320 x 240, the screen of
+     * the loading pictures, in which the play draws its picture of 280 x 208 ({@link OriginalScreen}); start the game
+     * with a {@link Launch} whose {@link Launch#original()} is {@code true}.
      * 
-     * @return The size of the frame of {@link ViewMode#ORIGINAL}.
+     * @return The size of {@link OriginalScreen#FRAME}.
      */
     public static ViewSize frameOriginal()
     {
-        return ViewMode.ORIGINAL.size(ViewMode.ORIGINAL.getMaxWidth(), 1);
+        return OriginalScreen.FRAME;
     }
 
     /**
@@ -245,7 +248,8 @@ public final class Game
     }
 
     /**
-     * Start the game on the clock of the system, its frames capped (engine ADR-0448).
+     * Start the game on the clock of the system, its frames capped (engine ADR-0448), in the original display or in
+     * the view of the frame.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
@@ -255,6 +259,9 @@ public final class Game
      * @param development {@code true} for a development build: the game starts on the gallery.
      * @param maxFrameRate The highest frames per second the platform presents, {@link LoopDriver#UNCAPPED} for the
      *            refresh rate of the display, {@link Scale#RATE} for one frame per update step (the original display).
+     * @param original {@code true} for the original display: the play draws its picture of 280 x 208 at the place of
+     *            the Amiga in the frame ({@link OriginalScreen}), the platform window of the size of
+     *            {@link #frameOriginal()}.
      */
     public static void start(Platform platform,
                              RenderBackend renderer,
@@ -262,9 +269,17 @@ public final class Game
                              Function<Inbox, AudioBackend> audio,
                              ResourceProvider storage,
                              boolean development,
-                             int maxFrameRate)
+                             int maxFrameRate,
+                             boolean original)
     {
-        final Launch launch = new Launch(devices, audio, storage, development, null, System::nanoTime, maxFrameRate);
+        final Launch launch = new Launch(devices,
+                                         audio,
+                                         storage,
+                                         development,
+                                         null,
+                                         System::nanoTime,
+                                         maxFrameRate,
+                                         original);
         start(platform, renderer, launch);
     }
 

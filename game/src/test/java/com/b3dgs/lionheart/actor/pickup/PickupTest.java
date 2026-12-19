@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -31,6 +32,9 @@ import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Stock;
+import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.sound.EffectService;
+import com.b3dgs.lionheart.sound.SoundBank;
 
 /**
  * Test of the pickups (objects-common.md, "Pickups"; requirements B6 and B7): taken by the hero who touches them,
@@ -63,6 +67,65 @@ final class PickupTest
         assertEquals(1, play.count(11), "the stars of a crystal");
         assertEquals(1, play.getSimulation().getStock(1).getCrystals(), "the stock of the second player");
         assertEquals(0, play.getSimulation().getStock(0).getCrystals(), "the stock of the first player");
+    }
+
+    /**
+     * Test the sound heard when a crystal is taken in 1-1: the effect 0 of 1_x, the instrument {@code fx7} rendered
+     * (objects-common.md "Type 5: crystal"; audio.md "Which instrument").
+     */
+    @Test
+    void testTakenHeard()
+    {
+        final ActorKind crystal = ActorFixture.kind(PickupRegistry.CRYSTAL, null, "star 4 2 loop");
+        final ActorKind stars = ActorFixture.kind(11, null, "star 4 2 once");
+        final ActorFixture play = new ActorFixture(1,
+                                                   new ActorSet(Map.of(Integer.valueOf(PickupRegistry.CRYSTAL), crystal),
+                                                                Map.of(ActorSet.CRYSTAL_STARS, stars)));
+        final List<String> heard = new ArrayList<>();
+        final EffectService sounds = new EffectService(SoundBank.load(Game.createResources()),
+                                                       (effect, notes, x, y) -> heard.add(effect.file().path()));
+        sounds.setModule("1-x");
+        play.getSimulation().getEvents().addListener(sounds);
+        play.create(crystal, 5.0, 8.0);
+        play.step(2);
+        play.hero(0, 5.5, 7.0);
+        for (int step = 0; step < 2; step++)
+        {
+            play.step(1);
+            sounds.step();
+        }
+
+        assertEquals(List.of("sounds/1-e/synthetic-note-80.wav"), heard);
+    }
+
+    /**
+     * Test that the effect of every pickup but the amulet has a sound in every module of the game. In world 7 the
+     * potions have none: the original gives their effects 3 and 4 no instrument there (audio.md "Which instrument").
+     */
+    @Test
+    void testSoundsInEveryModule()
+    {
+        final SoundBank bank = SoundBank.load(Game.createResources());
+        final int[] types =
+        {
+            PickupRegistry.CRYSTAL,
+            PickupRegistry.SMALL_POTION,
+            PickupRegistry.BIG_POTION,
+            PickupRegistry.EXTRA_LIFE,
+            PickupRegistry.SWORD
+        };
+        for (final String module : List.of("1-x", "2-x", "3-x", "4-x", "5-x", "6-x", "7-x", "8-x", "1-e", "6-e"))
+        {
+            for (final int type : types)
+            {
+                final int sound = Pickup.getSound(type);
+                final boolean potion = sound != Pickup.SOUND_PICKUP;
+                if (!"7-x".equals(module) || !potion)
+                {
+                    assertTrue(bank.get(module, sound).isAudible(), module + " " + type);
+                }
+            }
+        }
     }
 
     /**
