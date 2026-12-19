@@ -21,6 +21,16 @@
       ],
       "comment": "Plays the stage 1-1 in its normal levels from its start to its exit at 50 steps per second (batch G13); the inputs were found by a search on the play, held for 12 steps each, with the types of actors written at that time; repaired by scene.PlaytestSearch (seed 1, 320 x 240) after batch F3 kept the hero on the platforms, took the pickups with the body of the specs and let the Jabberwalky through the lianas"
     },
+    "stage-1-1-pickups.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5",
+        "a beam search on the headless play (batch H7)"
+      ],
+      "comment": "Plays the stage 1-1 in its normal levels from its start to its exit at 50 steps per second (batch H7, 320 x 240): the first 58 segments of stage-1-1.json to the trunk under the island, then a beam search toward the island (the ledges of the trunk, then the crystals at 58 to 60, 24 to 26) that takes the small potion and the four crystals, then scene.PlaytestSearch (seed 1) extended it to the exit, taking the big potion on the way"
+    },
     "stage-dusk.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",
