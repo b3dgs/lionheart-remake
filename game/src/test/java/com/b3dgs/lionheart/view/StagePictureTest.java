@@ -20,7 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 
 import org.junit.jupiter.api.Test;
@@ -42,6 +44,14 @@ final class StagePictureTest
     private static final ViewSize SIZE = new ViewSize(PlayerView.ORIGINAL_WIDTH, PlayerView.ORIGINAL_HEIGHT);
     /** Lines of the surface under the top of the view. */
     private static final int SURFACE = 100;
+    /** Picture of the hero drawn half in the water. */
+    private static final int HERO_PICTURE = 11;
+    /** Place of the pivot of the hero in the view. */
+    private static final double HERO_X = 140.0;
+    /** Line of the feet of the hero in the view: 24 lines under the waves, his head above them. */
+    private static final double HERO_FEET = SURFACE + StagePicture.WAVE_TOP + StagePicture.WAVE_HEIGHT + 24.0;
+    /** Steps of the water before the drawing: the queue of the wobble filled by new values, the parity of one step. */
+    private static final int HERO_STEPS = 41;
 
     /**
      * Draw the stage after one step.
@@ -257,5 +267,112 @@ final class StagePictureTest
                              "Line " + line + ", column " + x);
             }
         }
+    }
+
+    /**
+     * Draw the stage with the water of the example and a hero half under it, after {@value #HERO_STEPS} steps.
+     * 
+     * @param wobble {@code true} if the lines under the surface wobble.
+     * @param hero {@code true} to draw the hero.
+     * @param shifts The shift of each line of the view by the wobble, written, {@code null} for none.
+     * @param surface The line of the surface in the view, written in its first entry, {@code null} for none.
+     * @return The pixels of the frame.
+     */
+    private static int[] drawHero(boolean wobble, boolean hero, int[] shifts, int[] surface)
+    {
+        final HeroSprites[] sprites = new HeroSprites[1];
+        final PictureHook hook = (commands, frame, layer) ->
+        {
+            if (layer == StagePicture.LAYER_HERO && sprites[0] != null)
+            {
+                sprites[0].render(commands,
+                                  HERO_X,
+                                  HERO_FEET,
+                                  HERO_PICTURE,
+                                  true,
+                                  1,
+                                  HeroSprites.NO_TRAIL,
+                                  StagePicture.LAYER_HERO);
+            }
+        };
+        try (PictureRig rig = new PictureRig(STAGE,
+                                             SIZE,
+                                             PictureOptions.DEFAULT,
+                                             Copper.HERO_LINE,
+                                             parts -> water(parts, wobble),
+                                             hook);
+             HeroSprites heroes = new HeroSprites(rig.getResources(), rig.getCache(), rig.getGroup()))
+        {
+            if (hero)
+            {
+                sprites[0] = heroes;
+            }
+            final StagePicture picture = rig.getPicture();
+            picture.getWater().setRestLine(rig.getCamera().getScreenY() + StageCamera.TOP + SURFACE);
+            for (int step = 0; step < HERO_STEPS; step++)
+            {
+                picture.step();
+            }
+            final int[] pixels = rig.draw().clone();
+            for (int line = 0; shifts != null && line < shifts.length; line++)
+            {
+                shifts[line] = picture.getWobble(line);
+            }
+            if (surface != null)
+            {
+                surface[0] = picture.getCopper().getWaterLine() - WaterLevel.DRAWN;
+            }
+            return pixels;
+        }
+    }
+
+    /**
+     * Test the wobble of the water on a hero half under it (copper.md, "Water", "Wobble"; owner play of 1-1): his
+     * lines above the water line do not move, each of his lines under it is shifted to the right by the value of the
+     * group of 8 lines of that line, as the tiles, not by the group of his feet as one block.
+     */
+    @Test
+    void testHeroWobble()
+    {
+        final int[] bare = drawHero(false, false, null, null);
+        final int[] flat = drawHero(false, true, null, null);
+        final int[] shifts = new int[SIZE.height()];
+        final int[] surface = new int[1];
+        final int[] wobbled = drawHero(true, true, shifts, surface);
+        final int width = SIZE.width();
+        int top = -1;
+        int bottom = -1;
+        for (int line = 0; line < SIZE.height(); line++)
+        {
+            if (count(bare, flat, 0, line, width, 1) > 0)
+            {
+                top = top < 0 ? line : top;
+                bottom = line;
+            }
+        }
+        final int waves = surface[0] + StagePicture.WAVE_TOP;
+        final int under = waves + StagePicture.WAVE_HEIGHT;
+        final int first = top;
+        final int last = bottom;
+        assertTrue(first >= 0 && first < waves, () -> "Top " + first);
+        assertTrue(last >= under, () -> "Bottom " + last);
+        for (int line = first; line < waves; line++)
+        {
+            assertEquals(0, shifts[line], "Line " + line);
+            assertEquals(0, count(flat, wobbled, 0, line, width, 1), "Line " + line);
+        }
+        final Set<Integer> values = new HashSet<>();
+        for (int line = under; line <= last; line++)
+        {
+            final int shift = shifts[line];
+            values.add(Integer.valueOf(shift));
+            for (int x = WaterWobble.CENTER * 2; x < width; x++)
+            {
+                assertEquals(flat[line * width + x - shift],
+                             wobbled[line * width + x],
+                             "Line " + line + ", column " + x);
+            }
+        }
+        assertTrue(values.size() > 1, values::toString);
     }
 }

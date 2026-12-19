@@ -28,14 +28,15 @@ java -jar editor/target/lionheart-remake-editor.jar playtest game/src/main/resou
 
 ## The brush, the blocks and the assistant (E2)
 
-The three levels of E2 are tools of the engine window (level tab of a `lionengine.level` file, engine revision 05a11d31):
+The three levels of E2 are tools of the engine window (level tab of a `lionengine.level` file, engine revision 03771d01):
 
 - `Block`: blocks of cells and marks cut from a level, kept in a `lionengine.blocks` file, put with one click.
 - `Brush`: the palette lists the classes of the tileset (`empty`, `empty, sides 100` for a floor, the slopes with their two heights,
   the marks); a drag paints a class, the release fills the painted cells with tiles whose pairs were seen in every level of the project
   with that tileset. The cells where nothing fits are reported in red and listed under the palette.
-- Assistant (tiles offered by their neighbours, best first, red pair, "accept" teaches it): not in the engine window at this revision.
-  The counts it needs are there (`TileAdjacency.getCount`). An engine change request, not written yet.
+- Assistant (tiles offered by their neighbours, best first, red pair, "accept" teaches it): in the engine window since 03771d01
+  (engine #1387, ADR-0447 of the engine): below the brush palette, the tiles seen next to the cell under the pointer, `Put`,
+  `Accept` and the toggle `Unseen pairs`; headless, `LevelBrush.suggest`, `isSeen`, `getUnseen` and `accept`. Nothing to register.
 
 The classes of a tileset are its collisions: in Lionheart only the floors, slopes, ropes and marked cells collide, so one class,
 `empty`, holds the sky, the backdrops, the inside of the ground and every decoration (24,024 of the 24,768 cells of 1-1).
@@ -248,8 +249,8 @@ copies of those of 1-1, coloured by the theme.
 
 | What (E4) | State |
 |---|---|
-| Objects placed from a list with their picture; drawing of what a type does (path, reach, generator) | Not done. The objects of a stage are in its placement file, not in the object layer of its level (docs/game.md, "Objects of a level"), and the window has no drawing hook for a game over the level view: engine change request to write, with the move of the placements |
-| Play from the cursor | Not done. The window has no command that starts the game of a launcher at a point of the level (the playtest hook gets a level and a seed only): engine change request to write |
+| Objects placed from a list with their picture; drawing of what a type does (path, reach, generator) | Drawing partial (`editor.PlacementDrawing`, toggle `Game` of the level tab): for the stage file beside the level shown (or in the folder above, for the level of a difficulty), each record of its placement file is drawn with its creation area (grey), its start, the top left of the area, with the name of its actor type file or its record number (yellow), a line to its attached record (cyan), and the path of a linear platform, type 0 (green). The reach of a shooter and the area of a generator are TO BE DEFINED per type, with their parameters. Placing objects from a list: not done, with the move of the placements into the level |
+| Play from the cursor | Done (`editor.CursorPlay`, `Game > Play from cursor`, F5 in the level tab): the stage beside the level, as edited, alone in a window of the original frame three times, 50 frames per second, the keys of the default options, without sound, the hero of the first player at the cell under the pointer (the middle of its bottom); a death restarts at the farthest checkpoint or the start of the stage. Closing the window goes back to the editor. A level without a stage beside it is refused under the view |
 | Checks: object without ground | TO BE DEFINED with the move of the placements into the level |
 | Stage map | Done by L11: drawn from the exits of the levels, which the converter writes from the story file (L11): the map follows the story (1-1 exits to 2-1, the secret exit of 4-1 to 8-1) |
 | Brush palette | At a window 1280 pixels wide, choosing `Brush` widens the palette over the level view (the view is hidden); seen under xvfb |

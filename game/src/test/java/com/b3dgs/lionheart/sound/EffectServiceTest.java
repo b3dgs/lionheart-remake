@@ -55,8 +55,20 @@ final class EffectServiceTest
     private final List<String> played = new ArrayList<>();
     /** The service. */
     private final EffectService service = new EffectService(new SoundBank(new JsonReader().read(BANK, "test")),
-                                                            (effect, x, y) -> played.add(effect.file().path() + " "
-                                                                                         + x + " " + y));
+                                                            this::keep);
+
+    /**
+     * Keep an effect played: its file, its place, and its change of note when not 0.
+     * 
+     * @param effect The effect.
+     * @param notes The change of its note.
+     * @param x The horizontal place.
+     * @param y The vertical place.
+     */
+    private void keep(SoundEffect effect, int notes, double x, double y)
+    {
+        played.add(effect.file().path() + " " + x + " " + y + (notes == 0 ? "" : " " + notes));
+    }
 
     /**
      * Test that the effect with the highest priority of a step is the only one played, with its place.
@@ -111,6 +123,37 @@ final class EffectServiceTest
     }
 
     /**
+     * Test the change of the note: it falls on the effect that waits, even when the effect just asked was refused, is
+     * lost with no effect waiting, and starts again at 0 with each accepted effect (objects-common.md "Type 10", 2.2).
+     */
+    @Test
+    void testShift()
+    {
+        service.setModule("a");
+        service.shift(1);
+        service.play(1, 0.0, 0.0);
+        service.shift(-2);
+        service.step();
+        assertEquals(List.of("sounds/a/one.wav 0.0 0.0 -2"), played);
+
+        played.clear();
+        service.setModule("a");
+        service.play(1, 0.0, 0.0);
+        service.play(2, 0.0, 0.0);
+        service.shift(1);
+        service.step();
+        assertEquals(List.of("sounds/a/one.wav 0.0 0.0 1"), played, "the refused effect changes the kept one");
+
+        played.clear();
+        service.setModule("a");
+        service.play(2, 0.0, 0.0);
+        service.shift(-1);
+        service.play(2, 0.0, 0.0);
+        service.step();
+        assertEquals(List.of("sounds/a/two.wav 0.0 0.0"), played, "a new effect has its own note");
+    }
+
+    /**
      * Test that the events of a step reach the service as listener, and the effect is played after the dispatch.
      */
     @Test
@@ -133,8 +176,8 @@ final class EffectServiceTest
     }
 
     /**
-     * Test the bank of the game: every module has its effects, a synthetic one has no sample, an unknown one is
-     * {@code null}.
+     * Test the bank of the game: every module has its effects, the synthetic instrument of effect 0 rendered, an
+     * unknown one is {@code null}.
      */
     @Test
     void testBankOfTheGame()
@@ -146,7 +189,8 @@ final class EffectServiceTest
         assertNotNull(bank.get("1-e", 1));
         assertEquals(new ResourceKey("sounds/1-e/sample-10.wav"), bank.get("1-e", 1).file());
         assertEquals(5, bank.get("1-e", 1).priority());
-        assertFalse(bank.get("1-e", 0).isAudible());
+        assertTrue(bank.get("1-e", 0).isAudible());
+        assertEquals(new ResourceKey("sounds/1-e/synthetic-note-80.wav"), bank.get("1-x", 0).file());
         assertNull(bank.get("1-e", 999));
         assertNull(bank.get("9-x", 1));
     }

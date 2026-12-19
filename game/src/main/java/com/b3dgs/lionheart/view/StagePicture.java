@@ -54,9 +54,9 @@ import com.b3dgs.lionheart.theme.ThemeWater;
  * 
  * <p>
  * Under the surface of a water that wobbles ({@link ThemeWater#wobble()}), the lines of the playfields, the objects
- * included, are shifted to the right by groups of {@value WaterWobble#GROUP_LINES} ({@link WaterWobble}): a line scroll
- * after the layer {@link #LAYER_OBJECTS}. The hero, a sprite of the original, is shifted as one block by
- * {@link #getWobble(int)} of the line of his feet; the waves are not shifted.
+ * and the hero included, are shifted to the right by groups of {@value WaterWobble#GROUP_LINES} ({@link WaterWobble}):
+ * a line scroll after the layer {@link #LAYER_HERO}. Each line of a sprite under the surface moves with the wobble of
+ * its own line, as the tiles, and its lines above the surface do not move; the waves are not shifted.
  * </p>
  * 
  * <p>
@@ -538,8 +538,8 @@ public final class StagePicture implements AutoCloseable
         }
         renderTiles(commands, left, top);
         hook.draw(commands, frame, LAYER_OBJECTS);
-        renderWobble(commands, frameLine);
         hook.draw(commands, frame, LAYER_HERO);
+        renderWobble(commands, frameLine);
         if (waveStep)
         {
             renderWaves(commands, left, wavesLine);
@@ -547,7 +547,7 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
-     * Shift the lines under the surface drawn so far, up to the objects, by the wobble of the water.
+     * Shift the lines under the surface drawn so far, up to the hero, by the wobble of the water.
      * 
      * @param commands The buffer.
      * @param frameLine The line of the frame of the first line of the view.
@@ -556,7 +556,7 @@ public final class StagePicture implements AutoCloseable
     {
         if (hasWobble() && water.getWobble().fill(frameLine, copper.getWaterLine(), view.getHeight()))
         {
-            water.getWobble().render(commands, LAYER_OBJECTS);
+            water.getWobble().render(commands, LAYER_HERO);
         }
     }
 

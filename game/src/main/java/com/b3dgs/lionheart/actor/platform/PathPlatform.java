@@ -35,7 +35,7 @@ import com.b3dgs.lionheart.core.Scale;
  * parameters: offset x, offset y from the previous point (pixels, y downwards), pause in steps, negative for no
  * warning. Flags of its record: bit 1, back through the same points; bit 2, springs under the hero. Speeds and
  * progress are counted in 16.16 fixed point, as the original, so that the stops and the steps short of each point are
- * the same.
+ * the same. Its offset is the one of the frame shown plus the one of the spring.
  */
 public final class PathPlatform implements ActorBehaviour
 {
@@ -262,8 +262,11 @@ public final class PathPlatform implements ActorBehaviour
     }
 
     /**
-     * Run the spring (objects-common.md, "Spring"): its offset moves the picture and the box the hero stands on. Not
-     * bumped and warning, it sets the vertical window of the camera of the hero on it (step 2).
+     * Run the spring (objects-common.md, "Spring"): its offset, added to the offset of the frame shown
+     * ({@code GetOffset}, objects.md), moves the picture and the box the hero stands on. The frames of the warning of
+     * the turning platform (object 10 of world 1) have their offsets: it shakes up and down before it turns, and the
+     * hero on it with it (collisions.md, "Carrying"). Not bumped and warning, it sets the vertical window of the
+     * camera of the hero on it (step 2).
      * 
      * @param actors The actors of the play.
      * @param actor The trait.
@@ -286,7 +289,8 @@ public final class PathPlatform implements ActorBehaviour
             bumped = false;
             spring = 0;
         }
-        actor.setOffset(0.0, -Scale.toMeters(offset));
+        final ActorAnimation animation = actor.getAnimation();
+        actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY() - Scale.toMeters(offset));
     }
 
     /**
