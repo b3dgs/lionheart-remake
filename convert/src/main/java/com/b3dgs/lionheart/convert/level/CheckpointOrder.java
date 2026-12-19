@@ -34,8 +34,10 @@ import com.b3dgs.lionengine.JsonReader;
  * listed follow by x, then y, then record; a stage without a file is ordered by x, then y, then record. The list
  * applies to a level of the stage only if each listed record is a revive point of it: the hard level of its own of a
  * stage (1_1, 2_1, 2_2, 3_1, 3_2) has other records, some numbers the same at other places, and stays by x, then y.
+ *
+ * @param records The records listed first, in their order.
  */
-final class CheckpointOrder
+record CheckpointOrder(List<Integer> records)
 {
     /** Name of the format of an order file. */
     static final String FORMAT = "lionheart.checkpoint-order";
@@ -53,24 +55,19 @@ final class CheckpointOrder
                                                                     .thenComparingInt(Placement::y)
                                                                     .thenComparingInt(Placement::number);
 
-    /** The records listed first, in their order. */
-    private final List<Integer> records;
-
     /**
      * Create an order.
      *
      * @param records The records listed first, in their order.
      * @throws IllegalArgumentException If a record is listed twice.
      */
-    CheckpointOrder(List<Integer> records)
+    CheckpointOrder
     {
-        super();
-
         if (records.stream().distinct().count() != records.size())
         {
             throw new IllegalArgumentException("A record listed twice in " + records);
         }
-        this.records = List.copyOf(records);
+        records = List.copyOf(records);
     }
 
     /**
@@ -119,16 +116,6 @@ final class CheckpointOrder
             records.add(Integer.valueOf(array.get(i).asInt()));
         }
         return new CheckpointOrder(records);
-    }
-
-    /**
-     * Get the records listed first.
-     *
-     * @return The records, in their order.
-     */
-    List<Integer> getRecords()
-    {
-        return records;
     }
 
     /**

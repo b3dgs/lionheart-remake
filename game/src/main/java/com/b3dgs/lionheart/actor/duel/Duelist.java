@@ -233,7 +233,7 @@ public final class Duelist implements ActorBehaviour
         }
         final long hero = actors.findHero(id);
         final int x = Units.x(actors.getTransformable(id).getX());
-        final int heroX = hero != World.NO_OBJECT ? Units.heroX(actors, hero) : x;
+        final int heroX = hero == World.NO_OBJECT ? x : Units.heroX(actors, hero);
         if (hit(actors, id, actor, x, heroX))
         {
             return;

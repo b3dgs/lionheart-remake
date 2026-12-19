@@ -134,7 +134,7 @@ final class CheckpointOrderTest
         final byte[] file = "{\"format\": \"lionheart.checkpoint-order\", \"version\": 1, \"records\": [7, 3]}"
                                                                                                              .getBytes(StandardCharsets.UTF_8);
 
-        assertEquals(List.of(Integer.valueOf(7), Integer.valueOf(3)), CheckpointOrder.read(file, "test").getRecords());
+        assertEquals(List.of(Integer.valueOf(7), Integer.valueOf(3)), CheckpointOrder.read(file, "test").records());
 
         final byte[] other = "{\"format\": \"other\", \"records\": []}".getBytes(StandardCharsets.UTF_8);
         assertThrows(IllegalArgumentException.class, () -> CheckpointOrder.read(other, "other"));
@@ -147,6 +147,6 @@ final class CheckpointOrderTest
     void testLoad()
     {
         assertSame(CheckpointOrder.NONE, CheckpointOrder.load(stage("1_2")));
-        assertEquals(6, CheckpointOrder.load(stage("1_1")).getRecords().size());
+        assertEquals(6, CheckpointOrder.load(stage("1_1")).records().size());
     }
 }

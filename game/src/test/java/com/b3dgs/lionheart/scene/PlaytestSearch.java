@@ -915,13 +915,13 @@ public final class PlaytestSearch
                 children.add(f.get());
             }
             children.sort(Comparator.comparingDouble(Node::score).reversed());
-            final int width = children.get(0).wide() ? bossBeam : beam;
+            final int keep = children.get(0).wide() ? bossBeam : beam;
             final Map<Long, Node> unique = new HashMap<>();
             final List<Node> next = new ArrayList<>();
             for (final Node c : children)
             {
                 final long key = (long) c.cx() << 20 | c.cy() & 0xFFFFF;
-                if (next.size() < width && unique.putIfAbsent(key, c) == null)
+                if (next.size() < keep && unique.putIfAbsent(key, c) == null)
                 {
                     next.add(c);
                 }
@@ -964,7 +964,7 @@ public final class PlaytestSearch
             final boolean wide = boss && window(play);
             final double near = boss ? BOSS_NEAR * near(play, place) : 0.0;
             final boolean victory = boss && BossPart.get(play.getActors()).isVictory();
-            final int order = play.getProgress().getOrder();
+            final int reached = play.getProgress().getOrder();
             final double ahead = done(play) ? 0.0 : lookahead(play, segs[segs.length - 1]);
             final double score;
             if (ended)
@@ -984,7 +984,7 @@ public final class PlaytestSearch
             {
                 final int px = Math.max(0, Math.min(width - 1, cx));
                 final int py = Math.max(0, Math.min(height - 1, cy));
-                final int next = waypoints.length > 0 ? track.waypoint : order + 1;
+                final int next = waypoints.length > 0 ? track.waypoint : reached + 1;
                 final int target = Math.min(dists.length - 1, next);
                 final int d = distance(dists[target], px, py) - FAR * target;
                 score = -d - losses - ahead + kill * track.explosions;
@@ -1119,11 +1119,11 @@ public final class PlaytestSearch
         {
             return Math.hypot(body.getX() + HEAD_X - place.getX(), body.getY() - HEAD_Y - place.getY());
         }
-        if (attack == BroodBoss.EGGS && step == BroodBoss.WAIT)
+        if (attack == BroodBoss.EGGS && step == BroodBoss.WAIT_STEP)
         {
             return Math.abs(body.getX() - DIVE_AHEAD - place.getX());
         }
-        if (attack != BroodBoss.TRUNK || step != BroodBoss.WAIT)
+        if (attack != BroodBoss.TRUNK || step != BroodBoss.WAIT_STEP)
         {
             return 0.0;
         }

@@ -329,7 +329,7 @@ final class HuntingClimberTest
             flight++;
             top = Math.max(top, spider.getHeight());
         }
-        assertEquals(69, top >> 4, 1);
+        assertEquals(69.0F, (float) (top >> 4), 1.0F);
         assertTrue(flight >= 83 && flight <= 87, "flight " + flight);
         assertEquals(84.0, Scale.toPixels(x - body.getX()), 3.0);
         assertEquals(43, spider.getTableValue());
@@ -381,7 +381,7 @@ final class HuntingClimberTest
         play.step(300);
         assertEquals(HuntingClimber.DEAD, spider.getMode());
         assertTrue(actor.getAnimation().is("dead"));
-        assertEquals(0, spider.getHeight() >> 4, 1);
+        assertEquals(0.0F, (float) (spider.getHeight() >> 4), 1.0F);
     }
 
     /**

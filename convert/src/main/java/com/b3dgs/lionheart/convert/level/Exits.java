@@ -47,7 +47,7 @@ final class Exits
     private static final String STAGE = "Stage ";
 
     /** The story. */
-    private final StoryFile story;
+    private final StoryFile storyFile;
 
     /**
      * Create the exits of a story.
@@ -58,7 +58,7 @@ final class Exits
     {
         super();
 
-        this.story = story;
+        storyFile = story;
     }
 
     /**
@@ -98,7 +98,7 @@ final class Exits
                                             + " of the story " + STORY + " for its " + (secret ? "secret " : "")
                                             + "exit");
         }
-        final StoryStage to = story.getStage(link.to());
+        final StoryStage to = storyFile.getStage(link.to());
         for (final Stage target : Stage.ALL)
         {
             if (to != null && to.stage().path().equals(target.getFolder() + STAGE_FILE))
@@ -119,7 +119,7 @@ final class Exits
      */
     private StoryStage find(String file)
     {
-        for (final StoryStage stage : story.stages())
+        for (final StoryStage stage : storyFile.stages())
         {
             if (stage.stage().path().equals(file))
             {

@@ -17,6 +17,8 @@
 package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -215,12 +217,12 @@ final class CheckpointOrderTest
         final LevelCheckpoint b = new LevelCheckpoint("b", area, 0.0, 0.0, 1);
         final LevelCheckpoint c = new LevelCheckpoint("c", area, 0.0, 0.0, 2);
 
-        assertTrue(check(List.of(a, b), List.of(a, b, c)) == null);
-        assertTrue(check(List.of(a, c), List.of(a, b, c)) != null, "b untouched before c");
-        assertTrue(check(List.of(b, a), List.of(a, b, c)) != null, "a touched after b");
-        assertTrue(check(List.of(), List.of(a, b, c)) == null);
-        assertTrue(checkBelow(List.of(b, a), 1) == null);
-        assertTrue(checkBelow(List.of(c), 1) != null, "c farther than the start");
+        assertNull(check(List.of(a, b), List.of(a, b, c)));
+        assertNotNull(check(List.of(a, c), List.of(a, b, c)), "b untouched before c");
+        assertNotNull(check(List.of(b, a), List.of(a, b, c)), "a touched after b");
+        assertNull(check(List.of(), List.of(a, b, c)));
+        assertNull(checkBelow(List.of(b, a), 1));
+        assertNotNull(checkBelow(List.of(c), 1), "c farther than the start");
     }
 
     /**
@@ -297,7 +299,7 @@ final class CheckpointOrderTest
             }
             final List<LevelCheckpoint> first = List.copyOf(touched);
             final String problem = start == LevelProgress.NO_ORDER ? check(first, all) : checkBelow(first, start);
-            assertTrue(problem == null,
+            assertNull(problem,
                        () -> file + ": " + problem + ", first touch " + names(first) + ", level " + names(all));
         }
     }

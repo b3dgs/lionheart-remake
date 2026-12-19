@@ -41,7 +41,7 @@ public final class BossLinks
             {
                 for (final StoryLink link : played.links())
                 {
-                    if (link.passage() == Passage.SEAMLESS && !link.isEnd() && story.getStage(link.to()) != null)
+                    if (isBossLink(story, link))
                     {
                         return link;
                     }
@@ -49,6 +49,18 @@ public final class BossLinks
             }
         }
         return null;
+    }
+
+    /**
+     * Tell if a link leads seamlessly to a stage of the story.
+     * 
+     * @param story The story.
+     * @param link The link.
+     * @return {@code true} if it is a link to a boss part.
+     */
+    private static boolean isBossLink(StoryFile story, StoryLink link)
+    {
+        return link.passage() == Passage.SEAMLESS && !link.isEnd() && story.getStage(link.to()) != null;
     }
 
     /**

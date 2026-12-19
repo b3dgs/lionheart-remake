@@ -274,16 +274,9 @@ public final class HuntingClimber implements ActorBehaviour
         switch (mode)
         {
             case WALK -> speedX = walk(actors, id, actor, transformable);
-            case POISON -> speedX = poison(actors, id, actor);
-            case JUMP -> speedX = jump(actors, id, actor);
-            case DYING ->
-            {
-                if (vy < 0)
-                {
-                    actor.getAnimation().start(DEAD_CHUNK);
-                    mode = DEAD;
-                }
-            }
+            case POISON -> poison(actors, id, actor);
+            case JUMP -> speedX = jump(actors, actor);
+            case DYING -> dying(actor);
             default ->
             {
                 // Dead: it falls and waits
@@ -291,6 +284,20 @@ public final class HuntingClimber implements ActorBehaviour
         }
         move(actor, speedX);
         moveHead(actors, actor, transformable);
+    }
+
+    /**
+     * Fall while dying, then lie dead.
+     * 
+     * @param actor Its trait.
+     */
+    private void dying(Actor actor)
+    {
+        if (vy < 0)
+        {
+            actor.getAnimation().start(DEAD_CHUNK);
+            mode = DEAD;
+        }
     }
 
     /**
@@ -377,7 +384,7 @@ public final class HuntingClimber implements ActorBehaviour
             actor.hit(part.getContacts().getStrength());
             if (actor.isDead())
             {
-                die(actors, id, actor);
+                die(actors, actor);
             }
         }
     }
@@ -386,10 +393,9 @@ public final class HuntingClimber implements ActorBehaviour
      * Die: the head explodes, the body falls harmless.
      * 
      * @param actors The actors of the play.
-     * @param id The object.
      * @param actor Its trait.
      */
-    private void die(Actors actors, long id, Actor actor)
+    private void die(Actors actors, Actor actor)
     {
         actors.explode(headId);
         actor.setBits(0);
@@ -484,7 +490,7 @@ public final class HuntingClimber implements ActorBehaviour
     {
         final long hero = actors.findHero(id);
         final int x = Units.x(transformable.getX());
-        final int heroX = hero != World.NO_OBJECT ? Units.heroX(actors, hero) : x;
+        final int heroX = hero == World.NO_OBJECT ? x : Units.heroX(actors, hero);
         if (panic != 0)
         {
             panic--;
@@ -682,14 +688,13 @@ public final class HuntingClimber implements ActorBehaviour
      * @param actors The actors of the play.
      * @param id The object.
      * @param actor Its trait.
-     * @return The horizontal speed.
      */
-    private int poison(Actors actors, long id, Actor actor)
+    private void poison(Actors actors, long id, Actor actor)
     {
         timer--;
         if (timer > 0)
         {
-            return 0;
+            return;
         }
         if (timer == 0)
         {
@@ -700,7 +705,6 @@ public final class HuntingClimber implements ActorBehaviour
         {
             moveBall(actors, id, actor);
         }
-        return 0;
     }
 
     /**
@@ -751,7 +755,7 @@ public final class HuntingClimber implements ActorBehaviour
             }
             if (!burst)
             {
-                flyBall(actors, id, actor, part);
+                flyBall(actors, id, part);
             }
             else if (part.getAnimation().advance() == ActorAnimation.END)
             {
@@ -770,10 +774,9 @@ public final class HuntingClimber implements ActorBehaviour
      * 
      * @param actors The actors of the play.
      * @param id The object.
-     * @param actor The trait of the spider.
      * @param part The trait of the ball.
      */
-    private void flyBall(Actors actors, long id, Actor actor, Actor part)
+    private void flyBall(Actors actors, long id, Actor part)
     {
         part.getAnimation().advance();
         ballX -= ballSpeedX;
@@ -807,8 +810,8 @@ public final class HuntingClimber implements ActorBehaviour
     private static boolean isBallOnGround(Actors actors, int x, int y)
     {
         final ActorGround ground = actors.getGround();
-        final double line = -Scale.toMeters(y + BALL_SCAN_Y);
-        return ground.find(Scale.toMeters(x + BALL_SCAN_X), line + Scale.toMeters(BALL_START), BALL_CELLS)
+        final double line = -Scale.toMeters((double) y + BALL_SCAN_Y);
+        return ground.find(Scale.toMeters((double) x + BALL_SCAN_X), line + Scale.toMeters(BALL_START), BALL_CELLS)
                && ground.getHeight() >= line;
     }
 
@@ -816,11 +819,10 @@ public final class HuntingClimber implements ActorBehaviour
      * The jump (mode 2).
      * 
      * @param actors The actors of the play.
-     * @param id The object.
      * @param actor Its trait.
      * @return The horizontal speed.
      */
-    private int jump(Actors actors, long id, Actor actor)
+    private int jump(Actors actors, Actor actor)
     {
         int speedX = 0;
         if (timer == 0)

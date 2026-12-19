@@ -57,7 +57,7 @@ public record StageStart(ResourceKey stage, String levels, double strength, int 
      * 
      * @return The key of the story file.
      */
-    public ResourceKey getStory()
+    public ResourceKey resolveStory()
     {
         return story != null ? story : PlaySetup.ORIGINAL_STORY.story();
     }

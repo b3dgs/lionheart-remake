@@ -70,14 +70,14 @@ public final class WallCannon implements ActorBehaviour
      * @param dx The distance x, pixels, to the right.
      * @param dy The distance y, pixels, down.
      * @param speed The speed, 16 = 1 pixel per step.
-     * @return The stored speeds x and y (positive to the left and up), {@code null} if the distance is 0.
+     * @return The stored speeds x and y (positive to the left and up), empty if the distance is 0.
      */
     static int[] aim(int dx, int dy, int speed)
     {
         final int n = (int) Math.sqrt((double) dx * dx + (double) dy * dy);
         if (n == 0)
         {
-            return null;
+            return new int[0];
         }
         return new int[]
         {
@@ -155,7 +155,7 @@ public final class WallCannon implements ActorBehaviour
         final int dx = Units.heroX(actors, hero) + Units.HERO_MIDDLE - x;
         final int dy = Units.heroY(actors, hero) - AIM_HEIGHT - y;
         final int[] speeds = aim(dx, dy, speed);
-        if (speeds != null)
+        if (speeds.length > 0)
         {
             Units.launch(actors, kind, x, y, Placed.LARGE_WINDOW, shotParams(speeds[0], speeds[1]));
             Units.sound(actors, id, actor, SHOT_SOUND);

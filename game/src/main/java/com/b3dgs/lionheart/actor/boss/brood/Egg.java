@@ -109,13 +109,13 @@ public final class Egg implements ActorBehaviour
      * @param id The object.
      * @param actor Its trait.
      */
-    private void hatch(Actors actors, long id, Actor actor)
+    private static void hatch(Actors actors, long id, Actor actor)
     {
         final int[] place = Brood.place(actors, id);
         Brood.create(actors,
                      BossPart.get(actors).getKind(actor, HATCHLING),
                      place[0],
-                     place[1] - actor.getKind().getInt(HATCH_RISE, 0),
+                     place[1] - (double) actor.getKind().getInt(HATCH_RISE, 0),
                      false);
         actors.explode(id);
     }

@@ -33,7 +33,7 @@ public final class Barrier implements ActorBehaviour
     static final int OUT = 80;
 
     /** Height out of the ground, pixels. */
-    private int out;
+    private int height;
     /** {@code true} once the duelist is dead. */
     private boolean lowering;
 
@@ -51,9 +51,9 @@ public final class Barrier implements ActorBehaviour
         actor.setBits(Actor.CHECKING | Actor.BLOCKING);
         actor.setHitPoints(Actor.CANNOT_BE_HIT);
         actor.getAnimation().start(Chunks.STAR);
-        out = OUT;
+        height = OUT;
         actor.setClip(actors.getTransformable(id).getY());
-        actor.setOffset(0.0, Scale.toMeters(out));
+        actor.setOffset(0.0, Scale.toMeters(height));
     }
 
     @Override
@@ -68,14 +68,14 @@ public final class Barrier implements ActorBehaviour
     {
         if (lowering)
         {
-            out--;
-            if (out < 0)
+            height--;
+            if (height < 0)
             {
                 actors.erase(id);
                 return;
             }
         }
-        actor.setOffset(0.0, Scale.toMeters(out));
+        actor.setOffset(0.0, Scale.toMeters(height));
     }
 
     /**
@@ -103,6 +103,6 @@ public final class Barrier implements ActorBehaviour
      */
     public int getOut()
     {
-        return out;
+        return height;
     }
 }

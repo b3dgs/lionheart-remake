@@ -49,8 +49,8 @@ public final class BossRandom
         return actors.getShared(BossRandom.class, BossRandom::new);
     }
 
-    /** The seed, 16 bits. */
-    private int seed = SEED;
+    /** The state, 16 bits. */
+    private int state = SEED;
 
     /**
      * Create the generator.
@@ -61,13 +61,13 @@ public final class BossRandom
     }
 
     /**
-     * Set the seed.
+     * Set the state.
      * 
-     * @param seed The seed, 16 bits.
+     * @param state The state, 16 bits.
      */
-    public void reseed(int seed)
+    public void reseed(int state)
     {
-        this.seed = seed & HALF;
+        this.state = state & HALF;
     }
 
     /**
@@ -77,8 +77,8 @@ public final class BossRandom
      */
     public int next()
     {
-        final long product = seed * FACTOR & WORD;
-        seed = (int) (product & HALF);
+        final long product = state * FACTOR & WORD;
+        state = (int) (product & HALF);
         return (int) (product >>> SHIFT) & RESULT;
     }
 }

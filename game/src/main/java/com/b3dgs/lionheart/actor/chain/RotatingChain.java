@@ -99,11 +99,11 @@ public final class RotatingChain implements ActorBehaviour
     private void create(Actors actors, long id, Actor actor, Placed placed)
     {
         final ActorKind kind = Units.getKind(actors, actor, BALL_ENEMY);
-        final int count = Math.max(0, placed.getParam(PARAM_COUNT));
         if (kind == null)
         {
             return;
         }
+        final int count = Math.max(0, placed.getParam(PARAM_COUNT));
         final Transformable transformable = actors.getTransformable(id);
         final int x = Units.x(transformable.getX());
         final int y = Units.y(transformable.getY()) - CENTRE_Y;

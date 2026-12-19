@@ -93,7 +93,7 @@ final class BossSwitch
      */
     private static StoryFile getStory(Resources resources, StageStart start)
     {
-        return resources.exists(start.getStory()) ? StoryFile.load(resources, start.getStory()) : null;
+        return resources.exists(start.resolveStory()) ? StoryFile.load(resources, start.resolveStory()) : null;
     }
 
     /**
@@ -160,16 +160,31 @@ final class BossSwitch
         {
             if (layer instanceof final ObjectLayer objects)
             {
-                for (final LevelCheckpoint checkpoint : objects.checkpoints())
-                {
-                    if (checkpoint.name().equals(name))
-                    {
-                        order = checkpoint.order();
-                    }
-                }
+                order = findOrder(objects, name, order);
             }
         }
         return order;
+    }
+
+    /**
+     * Find the order of a checkpoint of a layer by its name.
+     * 
+     * @param objects The layer of objects.
+     * @param name The name of the checkpoint.
+     * @param order The order found so far.
+     * @return The order of the last checkpoint of the name, else the order found so far.
+     */
+    private static int findOrder(ObjectLayer objects, String name, int order)
+    {
+        int found = order;
+        for (final LevelCheckpoint checkpoint : objects.checkpoints())
+        {
+            if (checkpoint.name().equals(name))
+            {
+                found = checkpoint.order();
+            }
+        }
+        return found;
     }
 
     /** The resources of the game. */
@@ -363,7 +378,7 @@ final class BossSwitch
         {
             if (isBossPointReached() && isHeroOnGround())
             {
-                start();
+                startPart();
             }
             return;
         }
@@ -432,7 +447,7 @@ final class BossSwitch
      * 
      * @throws IllegalStateException If the set of the boss part has no boss.
      */
-    void start()
+    void startPart()
     {
         file = StageFile.load(resources, bossPart);
         final ActorCatalog catalog = new ActorCatalog();
@@ -482,6 +497,10 @@ final class BossSwitch
     private void createBoss()
     {
         final int[] start = boss.getInts(START);
+        if (start.length != PAIR)
+        {
+            return;
+        }
         final double x = Scale.toMeters(start[0]);
         final double top = Scale.toMetersY(start[1], mapHeight);
         final Placed placed = new Placed(Placed.NO_RECORD,
@@ -511,8 +530,8 @@ final class BossSwitch
      */
     private void cage()
     {
-        final double left = Scale.toMeters(cageLeft + StageLevel.HERO_MIDDLE);
-        final double right = Scale.toMeters(cageRight + StageLevel.HERO_MIDDLE);
+        final double left = Scale.toMeters((double) cageLeft + StageLevel.HERO_MIDDLE);
+        final double right = Scale.toMeters((double) cageRight + StageLevel.HERO_MIDDLE);
         for (int player = 0; player < simulation.getPlayerCount(); player++)
         {
             final long id = simulation.getHero(player);

@@ -58,9 +58,9 @@ public final class Flutterer implements ActorBehaviour
     /** Vertical speed, pixels per step, downwards. */
     private double speedY;
     /** Steps of the stop left after the hit, -1 before it. */
-    private int stop = -1;
+    private int stopLeft = -1;
     /** The overlay, {@link World#NO_OBJECT} for none. */
-    private long overlay = World.NO_OBJECT;
+    private long overlayId = World.NO_OBJECT;
     /** First step done: the speed is fixed. */
     private boolean started;
 
@@ -92,10 +92,10 @@ public final class Flutterer implements ActorBehaviour
         speedX = Brood.heroX(actors, id, place[0]) >= place[0] ? SPEED_X : -SPEED_X;
         final int heroY = Brood.heroY(actors, id, place[1] + ABOVE);
         speedY = (heroY - ABOVE - place[1]) / (double) DIVISOR;
-        overlay = Brood.create(actors, BossPart.get(actors).getKind(actor, OVERLAY), place[0], place[1], true);
-        if (overlay != World.NO_OBJECT)
+        overlayId = Brood.create(actors, BossPart.get(actors).getKind(actor, OVERLAY), place[0], place[1], true);
+        if (overlayId != World.NO_OBJECT)
         {
-            actors.get(overlay).getAnimation().start(Chunks.MOVE, OVERLAY_PART);
+            actors.get(overlayId).getAnimation().start(Chunks.MOVE, OVERLAY_PART);
         }
         started = true;
     }
@@ -112,21 +112,21 @@ public final class Flutterer implements ActorBehaviour
         {
             actor.setFlashSteps(actor.getFlashSteps() - 1);
         }
-        if (stop < 0 && actor.getContacts().isGotHit())
+        if (stopLeft < 0 && actor.getContacts().isGotHit())
         {
             actors.sound(id, HitCheck.SOUND_HIT);
             actor.setFlashSteps(FLASH);
             actor.setBits(Actor.WALKABLE);
-            stop = STOP;
+            stopLeft = STOP;
         }
         double moveX = Scale.toMeters(speedX);
         double moveY = -Scale.toMeters(speedY);
-        if (stop > 0)
+        if (stopLeft > 0)
         {
-            stop--;
+            stopLeft--;
             moveX = 0.0;
             moveY = 0.0;
-            if (stop == 0)
+            if (stopLeft == 0)
             {
                 actor.setBits(Actor.CHECKING | Actor.DAMAGING);
                 speedY = -LEAVE;
@@ -145,10 +145,10 @@ public final class Flutterer implements ActorBehaviour
      */
     private void moveOverlay(Actors actors, long id, Actor actor)
     {
-        if (overlay != World.NO_OBJECT && actors.exists(overlay))
+        if (overlayId != World.NO_OBJECT && actors.exists(overlayId))
         {
             final Transformable self = actors.getTransformable(id);
-            actors.getTransformable(overlay)
+            actors.getTransformable(overlayId)
                   .setPosition(self.getX() + actor.getMotionX(), self.getY() + actor.getMotionY());
         }
     }
@@ -160,7 +160,7 @@ public final class Flutterer implements ActorBehaviour
      */
     public boolean isHit()
     {
-        return stop >= 0;
+        return stopLeft >= 0;
     }
 
     /**

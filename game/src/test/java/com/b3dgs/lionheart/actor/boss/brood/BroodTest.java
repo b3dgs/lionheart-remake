@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.actor.boss.brood;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -185,13 +186,13 @@ final class BroodTest
         play.step(2);
         final BroodBoss boss = play.behaviour(id, BroodBoss.class);
         assertEquals(BroodBoss.MOVE, boss.getStep());
-        assertEquals(BroodBoss.POSE_TRUNK, boss.getPose());
+        assertEquals(BroodBoss.POSE_TRUNK, boss.getShownPose());
         assertFalse(boss.isHittable());
 
         assertEquals(319, untilChange(play, boss, 1000), "1238 to 920 and the arrival");
         assertEquals(920, boss.getY());
         assertEquals(HERO_X - 30, boss.getX());
-        assertEquals(BroodBoss.WAIT, boss.getStep());
+        assertEquals(BroodBoss.WAIT_STEP, boss.getStep());
 
         play.step(4);
         assertEquals(1, boss.getSegments());
@@ -225,7 +226,7 @@ final class BroodTest
         boss.begin(BroodBoss.EGGS, 59);
         play.step(2);
         assertEquals(BroodBoss.MOVE, boss.getStep());
-        assertEquals(BroodBoss.POSE_FLYING, boss.getPose());
+        assertEquals(BroodBoss.POSE_FLYING, boss.getShownPose());
         assertTrue(boss.isHittable());
         assertEquals(1, untilChange(play, boss, 10), "arrived");
         assertEquals(21, untilChange(play, boss, 100), "the wait");
@@ -276,7 +277,7 @@ final class BroodTest
         assertEquals(1037, boss.getY());
         assertEquals(HERO_X + 70 + 38, boss.getX());
         play.step(1);
-        assertEquals(BroodBoss.POSE_LYING, boss.getPose());
+        assertEquals(BroodBoss.POSE_LYING, boss.getShownPose());
         assertTrue(boss.isOpen());
         assertFalse(boss.isHittable());
         assertEquals(BroodBoss.EARTHQUAKE - 1, boss.getEarthquake());
@@ -402,46 +403,46 @@ final class BroodTest
     @Test
     void testColours()
     {
-        assertEquals(0, BroodColours.getIndex(59, true));
-        assertEquals(0, BroodColours.getIndex(40, true));
-        assertEquals(1, BroodColours.getIndex(39, true));
-        assertEquals(1, BroodColours.getIndex(20, true));
-        assertEquals(2, BroodColours.getIndex(19, true));
-        assertEquals(2, BroodColours.getIndex(-19, true));
-        assertEquals(3, BroodColours.getIndex(-20, true));
-        assertEquals(4, BroodColours.getIndex(-40, true));
-        assertEquals(10, BroodColours.getIndex(-179, true));
-        assertEquals(10, BroodColours.getIndex(-500, true));
-        assertEquals(2, BroodColours.getIndex(-40, false));
+        assertEquals(0, BroodColours.getWrongIndex(59));
+        assertEquals(0, BroodColours.getWrongIndex(40));
+        assertEquals(1, BroodColours.getWrongIndex(39));
+        assertEquals(1, BroodColours.getWrongIndex(20));
+        assertEquals(2, BroodColours.getWrongIndex(19));
+        assertEquals(2, BroodColours.getWrongIndex(-19));
+        assertEquals(3, BroodColours.getWrongIndex(-20));
+        assertEquals(4, BroodColours.getWrongIndex(-40));
+        assertEquals(10, BroodColours.getWrongIndex(-179));
+        assertEquals(10, BroodColours.getWrongIndex(-500));
+        assertEquals(2, BroodColours.getIndex(-40));
 
         final BroodColours colours = new BroodColours();
         final int[] read = new int[BossBody.COLOURS];
-        colours.get(59, false, true, read);
+        colours.get(59, true, read);
         assertArrayEquals(new int[]
         {
             0x000, 0xDCC, 0xC98, 0x976, 0x756, 0x535, 0x414, 0x000
         }, read);
-        colours.get(59, true, true, read);
+        colours.getFlash(read);
         assertArrayEquals(new int[]
         {
             0x000, 0xFFF, 0xEFC, 0xCEA, 0xCCA, 0xBBA, 0xAAA, 0x888
         }, read);
-        colours.get(-45, false, true, read);
+        colours.get(-45, true, read);
         assertArrayEquals(new int[8], read, "records 0 at the start");
         colours.setPlace(BroodColours.TRUNK, 9323, 1000);
-        colours.get(-45, false, true, read);
+        colours.get(-45, true, read);
         assertEquals(9323 & 0xFFF, read[4]);
         assertEquals(1000, read[5]);
         colours.setPlace(BroodColours.EGG, 9400, 900);
-        colours.get(-85, false, true, read);
+        colours.get(-85, true, read);
         assertEquals(9400 & 0xFFF, read[1]);
         assertEquals(900, read[2]);
-        colours.get(-170, false, true, read);
+        colours.get(-170, true, read);
         assertArrayEquals(new int[]
         {
             0, 0, 0, 0, 0x43C, 0x002, 0xEB9, 0
         }, read);
-        colours.get(-45, false, false, read);
+        colours.get(-45, false, read);
         assertEquals(0xFC0, read[1], "the right colours: those of 0 hit points");
     }
 
@@ -542,7 +543,7 @@ final class BroodTest
         boss.begin(BroodBoss.EGGS, 59);
         play.step(30);
         final long platform = boss.getPlatform();
-        assertTrue(platform != World.NO_OBJECT);
+        assertNotEquals(World.NO_OBJECT, platform);
         final int[] box = place(play, platform);
         final int[] self = place(play, id);
         assertEquals(10, box[0] - self[0]);

@@ -133,7 +133,7 @@ public final class SwingingPlatform implements ActorBehaviour
             final int g = mode == PUMP && kneels ? pump(next, whole) : G;
             next = fall(next, whole, g);
         }
-        return Math.max(-SPEED_LIMIT, Math.min(SPEED_LIMIT, next));
+        return Math.clamp(next, -SPEED_LIMIT, SPEED_LIMIT);
     }
 
     /**

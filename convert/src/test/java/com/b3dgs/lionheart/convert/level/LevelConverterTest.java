@@ -467,7 +467,7 @@ final class LevelConverterTest
         int listed = 0;
         for (final Stage stage : Stage.ALL)
         {
-            final List<Integer> records = CheckpointOrder.load(stage).getRecords();
+            final List<Integer> records = CheckpointOrder.load(stage).records();
             if (records.isEmpty())
             {
                 continue;
@@ -671,7 +671,8 @@ final class LevelConverterTest
                      exits.of(second, false));
         assertThrows(IllegalStateException.class, () -> exits.of(second, true));
         assertThrows(IllegalStateException.class, () -> exits.of(secret, false));
-        assertThrows(IllegalStateException.class, () -> exits.of(Stage.ALL.get(2), false));
+        final Stage third = Stage.ALL.get(2);
+        assertThrows(IllegalStateException.class, () -> exits.of(third, false));
     }
 
     /**

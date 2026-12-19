@@ -19,7 +19,6 @@ package com.b3dgs.lionheart.actor.launcher;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -326,7 +325,7 @@ final class LauncherTest
         {
             25_088, -60_416
         }, WallCannon.aim(-5, 12, 16), "-1280 / 13 = -98 and 3072 / 13 = 236, cut towards 0");
-        assertNull(WallCannon.aim(0, 0, 16));
+        assertEquals(0, WallCannon.aim(0, 0, 16).length);
         assertArrayEquals(new int[]
         {
             -2, 0xFFFF & -78_592, -2, 0xFFFF & -104_704, 0, 0

@@ -97,7 +97,7 @@ final class BossDrawing implements AutoCloseable
     /** The sheets of the scene. */
     private final SheetGroup group;
     /** The colours of the boss of this frame. */
-    private final int[] colours = new int[BossBody.COLOURS];
+    private final int[] frameColours = new int[BossBody.COLOURS];
     /** The sprite of each set of colours. */
     private final Map<List<Integer>, Sprite> sprites = new HashMap<>();
     /** The images baked. */
@@ -170,7 +170,7 @@ final class BossDrawing implements AutoCloseable
         {
             load(play.getBossSwitch());
         }
-        body.getColours(colours);
+        body.getColours(frameColours);
         final Sprite sprite = getSprite(kind);
         final int picture = body.getPicture();
         final int size = bank.getTileWidth();
@@ -211,16 +211,16 @@ final class BossDrawing implements AutoCloseable
      */
     private Sprite getSprite(ActorKind kind)
     {
-        final List<Integer> key = Arrays.stream(colours).boxed().toList();
+        final List<Integer> key = Arrays.stream(frameColours).boxed().toList();
         Sprite sprite = sprites.get(key);
         if (sprite == null)
         {
             final SpriteSheet sheet = bank.getTileset().getSheet();
             final int[] keys = kind.getInts(COLOURS);
             ColorMapping mapping = ColorMapping.NONE;
-            for (int i = 0; i < keys.length && i + 1 < colours.length; i++)
+            for (int i = 0; i < keys.length && i + 1 < frameColours.length; i++)
             {
-                mapping = mapping.with(toArgb(keys[i]), toArgb(colours[i + 1]));
+                mapping = mapping.with(toArgb(keys[i]), toArgb(frameColours[i + 1]));
             }
             final Image image = cache.bake(sheet.getImage(), ColorTransform.NONE.withMapping(mapping));
             baked.add(image);

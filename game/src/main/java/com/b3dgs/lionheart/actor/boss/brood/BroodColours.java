@@ -81,16 +81,25 @@ public final class BroodColours
     }
 
     /**
-     * Get the index of the colours of hit points.
+     * Get the index of the colours of hit points, the right colours: those of 0 hit points at most.
      * 
      * @param hitPoints The hit points.
-     * @param wrong {@code true} for the colours of the original: the index follows the hit points.
+     * @return The index, 0 to 2.
+     */
+    public static int getIndex(int hitPoints)
+    {
+        return Math.clamp(BASE - hitPoints / STEP, 0, BASE);
+    }
+
+    /**
+     * Get the index of the colours of hit points, the colours of the original: the index follows the hit points.
+     * 
+     * @param hitPoints The hit points.
      * @return The index, 0 to {@link #LAST}.
      */
-    public static int getIndex(int hitPoints, boolean wrong)
+    public static int getWrongIndex(int hitPoints)
     {
-        final int index = BASE - hitPoints / STEP;
-        return Math.clamp(index, 0, wrong ? LAST : BASE);
+        return Math.clamp(BASE - hitPoints / STEP, 0, LAST);
     }
 
     /** Index of the record of the trunk. */
@@ -135,13 +144,32 @@ public final class BroodColours
      * Get the colours of the boss.
      * 
      * @param hitPoints The hit points.
-     * @param flash {@code true} in an odd step of the earthquake of a hit.
      * @param wrong {@code true} for the colours of the original.
      * @param colours The colours 0 to 7, written as 12-bit words.
      */
-    public void get(int hitPoints, boolean flash, boolean wrong, int[] colours)
+    public void get(int hitPoints, boolean wrong, int[] colours)
     {
-        final int index = flash ? FLASH : getIndex(hitPoints, wrong);
+        fill(wrong ? getWrongIndex(hitPoints) : getIndex(hitPoints), colours);
+    }
+
+    /**
+     * Get the colours of the boss in an odd step of the earthquake of a hit.
+     * 
+     * @param colours The colours 0 to 7, written as 12-bit words.
+     */
+    public void getFlash(int[] colours)
+    {
+        fill(FLASH, colours);
+    }
+
+    /**
+     * Write the colours of an index.
+     * 
+     * @param index The index of the colours.
+     * @param colours The colours 0 to 7, written as 12-bit words.
+     */
+    private void fill(int index, int[] colours)
+    {
         System.arraycopy(TABLE[index], 0, colours, 0, BossBody.COLOURS);
         final int slot = SLOTS[index];
         if (slot >= 0)

@@ -140,13 +140,7 @@ public final class HidingThrower implements ActorBehaviour
                 throwStone(actors, id, actor);
                 state = THROWN;
             }
-            case THROWN ->
-            {
-                actor.getAnimation().nextPart();
-                actor.set(Actor.HITABLE);
-                timer = WAIT_THROWN;
-                state = WAITING;
-            }
+            case THROWN -> afterThrow(actor);
             default ->
             {
                 actor.clear(Actor.HITABLE);
@@ -154,6 +148,19 @@ public final class HidingThrower implements ActorBehaviour
                 state = LOWERING;
             }
         }
+    }
+
+    /**
+     * Wait after the throw, hitable again.
+     * 
+     * @param actor Its trait.
+     */
+    private void afterThrow(Actor actor)
+    {
+        actor.getAnimation().nextPart();
+        actor.set(Actor.HITABLE);
+        timer = WAIT_THROWN;
+        state = WAITING;
     }
 
     /**
