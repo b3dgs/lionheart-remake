@@ -245,11 +245,24 @@ is a stop every 8 entries from the top to the horizon colour; the moon of 1-1 is
 copies of those of 1-1, coloured by the theme.
 `playtests/stage-dusk.json` ends it: right held, one jump over the hole, the exit at step 558.
 
+## Objects drawn with their frame
+
+G14b, engine `LevelPen.sprite` (b3dgs/lionengine#1397): the level tab of the editor, toggle `Game` on, seen under xvfb at 1280 x 800,
+the level view only (the file tree and the problems hidden, the panels beside the view pushed aside). Before: the data of the records
+only; after: the default frame of each actor type under its data. The pictures are in
+[pictures/editor-frames](pictures/editor-frames/README.md).
+
+| Stage | Before | After |
+|---|---|---|
+| 1-1 | [before-1-1.png](pictures/editor-frames/before-1-1.png) | [after-1-1.png](pictures/editor-frames/after-1-1.png) |
+| 3-1 | [before-3-1.png](pictures/editor-frames/before-3-1.png) | [after-3-1.png](pictures/editor-frames/after-3-1.png) |
+| 1-e | [before-1-e.png](pictures/editor-frames/before-1-e.png) | [after-1-e.png](pictures/editor-frames/after-1-e.png) |
+
 ## Known missing
 
 | What (E4) | State |
 |---|---|
-| Objects placed from a list with their picture; drawing of what a type does (path, reach, generator) | Drawing partial (`editor.PlacementDrawing`, toggle `Game` of the level tab): for the stage file beside the level shown (or in the folder above, for the level of a difficulty), each record of its placement file is drawn with its creation area (grey), its start, the top left of the area, with the name of its actor type file or its record number (yellow), a line to its attached record (cyan), and the path of a linear platform, type 0 (green). The reach of a shooter and the area of a generator are TO BE DEFINED per type, with their parameters. Placing objects from a list: not done, with the move of the placements into the level |
+| Objects placed from a list with their picture; drawing of what a type does (path, reach, generator) | Drawing partial (`editor.PlacementDrawing`, toggle `Game` of the level tab): for the stage file beside the level shown (or in the folder above, for the level of a difficulty), each record of its placement file is drawn with the default frame of its actor type under its data (`editor.ActorFrame`, G14b: the first frame of `idle`, else of the first of `stand`, `move`, `walk`, `fly` the sheet has, else the cell 0 of the sheet through the first animation that shows it; its pivot at the start; never mirrored, as the game draws no actor mirrored and a record has no facing; a type without type file or sheet keeps the data only; pictures below, "Objects drawn with their frame"), its creation area (grey), its start, the top left of the area, with the name of its actor type file or its record number (yellow), a line to its attached record (cyan), and the path of a linear platform, type 0 (green). The reach of a shooter and the area of a generator are TO BE DEFINED per type, with their parameters. Placing objects from a list: not done, with the move of the placements into the level |
 | Play from the cursor | Done (`editor.CursorPlay`, `Game > Play from cursor`, F5 in the level tab): the stage beside the level, as edited, alone in a window of the original frame three times, 50 frames per second, the keys of the default options, without sound, the hero of the first player at the cell under the pointer (the middle of its bottom); a death restarts at the farthest checkpoint or the start of the stage. Closing the window goes back to the editor. A level without a stage beside it is refused under the view |
 | Checks: object without ground | TO BE DEFINED with the move of the placements into the level |
 | Stage map | Done by L11: drawn from the exits of the levels, which the converter writes from the story file (L11): the map follows the story (1-1 exits to 2-1, the secret exit of 4-1 to 8-1) |
