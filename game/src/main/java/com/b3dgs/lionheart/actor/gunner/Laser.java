@@ -257,7 +257,7 @@ public final class Laser implements ActorBehaviour
                                     Units.x(transformable.getX()) + TILE_LAST & COLUMN,
                                     Units.y(transformable.getY()) + BEAM_Y,
                                     Placed.LARGE_WINDOW);
-                actors.get(beam).setClip(-Scale.toMeters(bottom + CUT));
+                actors.get(beam).setClip(-Scale.toMeters((double) bottom + CUT));
             }
             counter = actor.getRecord().getParam(PARAM_BURN);
             phase = BURN;

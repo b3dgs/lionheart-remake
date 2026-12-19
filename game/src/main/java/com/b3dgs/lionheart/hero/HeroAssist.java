@@ -19,7 +19,7 @@ package com.b3dgs.lionheart.hero;
 /**
  * The assisted jump of a hero (requirement P4): the option of his player and its counters.
  */
-final class HeroAssist
+public final class HeroAssist
 {
     /** Assisted jump (requirement P4). */
     boolean enabled;
@@ -34,6 +34,26 @@ final class HeroAssist
     HeroAssist()
     {
         super();
+    }
+
+    /**
+     * Tell whether the jump is assisted (requirement P4).
+     * 
+     * @return {@code true} if assisted.
+     */
+    public boolean isEnabled()
+    {
+        return enabled;
+    }
+
+    /**
+     * Set the assisted jump (requirement P4, the option {@code assistedJump} of the player).
+     * 
+     * @param assisted {@code true} to assist the jump.
+     */
+    public void setEnabled(boolean assisted)
+    {
+        enabled = assisted;
     }
 
     /**

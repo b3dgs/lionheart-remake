@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -141,7 +142,7 @@ final class World4StagesTest
         final StoryFile story = StoryFile.load(RESOURCES, PlaySetup.ORIGINAL_STORY.story());
         assertEquals("4-1", story.getStage("3-3").links().get(0).to());
         assertEquals(STAGE, story.getStage("4-1").stage());
-        final Map<LinkKind, String> links = new HashMap<>();
+        final Map<LinkKind, String> links = new EnumMap<>(LinkKind.class);
         story.getStage("4-1").links().forEach(link -> links.put(link.kind(), link.to()));
         assertEquals(Map.of(LinkKind.SECRET, "8-1", LinkKind.BOSS_VICTORY, "5-1"), links);
         assertEquals(LinkKind.RETURN, story.getStage("8-1").links().get(0).kind());

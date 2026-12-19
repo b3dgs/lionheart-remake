@@ -51,7 +51,7 @@ public final class DivingFlyer implements ActorBehaviour
     /** {@code true} once the speed reached its target. */
     private boolean reached;
     /** Steps of the descent left. */
-    private int descent;
+    private int descentSteps;
 
     /**
      * Create the behaviour.
@@ -67,7 +67,7 @@ public final class DivingFlyer implements ActorBehaviour
         actor.setBits(Actor.CHECKING | Actor.HITABLE | Actor.DAMAGING);
         final Placed placed = actor.getRecord();
         actor.getAnimation().start(Chunks.MOVE, placed.getParam(PARAM_SPEED) < 0 ? 0 : 1);
-        descent = placed.getParam(PARAM_DESCENT) / 2 + 1;
+        descentSteps = placed.getParam(PARAM_DESCENT) / 2 + 1;
     }
 
     @Override
@@ -83,9 +83,9 @@ public final class DivingFlyer implements ActorBehaviour
                 reached = target < 0 ? speed <= target : speed >= target;
             }
             int down = 0;
-            if (descent > 0)
+            if (descentSteps > 0)
             {
-                descent--;
+                descentSteps--;
                 down = DESCENT;
             }
             actor.setMotion(Units.right(-speed), Units.down(down));

@@ -661,35 +661,48 @@ public final class StagePicture implements AutoCloseable
         for (int i = 0; i < list.size(); i++)
         {
             final ThemeLayer layer = list.get(i);
-            if (layer.playfield() == 0)
+            if (layer.playfield() != 0)
             {
-                continue;
+                renderLayerOf(commands, layer, i, backgroundEnd, shiftY);
             }
-            final int depth = getLayer(layer);
-            final int end = depth == LAYER_BACKGROUND ? backgroundEnd : view.getHeight();
-            final int first = Math.max(0, copper.getFirst(i) + shiftY);
-            final int last = Math.min(end, copper.getEnd(i) + shiftY);
-            if (plainTextures[i] != 0)
+        }
+    }
+
+    /**
+     * Draw one layer of a playfield.
+     * 
+     * @param commands The buffer.
+     * @param layer The layer.
+     * @param i The index of the layer.
+     * @param backgroundEnd The line of the view where the second playfield stops.
+     * @param shiftY The vertical shift of the copper.
+     */
+    private void renderLayerOf(CommandBuffer commands, ThemeLayer layer, int i, int backgroundEnd, int shiftY)
+    {
+        final int depth = getLayer(layer);
+        final int end = depth == LAYER_BACKGROUND ? backgroundEnd : view.getHeight();
+        final int first = Math.max(0, copper.getFirst(i) + shiftY);
+        final int last = Math.min(end, copper.getEnd(i) + shiftY);
+        if (plainTextures[i] != 0)
+        {
+            if (last > first)
             {
-                if (last > first)
-                {
-                    final int lines = last - first;
-                    commands.add(plainTextures[i], 0, 0, 1, 1)
-                            .position(0, (float) first)
-                            .scale((float) view.getWidth(), (float) lines)
-                            .layer(depth);
-                }
+                final int lines = last - first;
+                commands.add(plainTextures[i], 0, 0, 1, 1)
+                        .position(0, (float) first)
+                        .scale((float) view.getWidth(), (float) lines)
+                        .layer(depth);
             }
-            else if (layerPictures[i] != null)
+        }
+        else if (layerPictures[i] != null)
+        {
+            if (layer.bands().isEmpty())
             {
-                if (layer.bands().isEmpty())
-                {
-                    renderLayer(commands, i, first, last, depth);
-                }
-                else
-                {
-                    renderBands(commands, i, end, depth);
-                }
+                renderLayer(commands, i, first, last, depth);
+            }
+            else
+            {
+                renderBands(commands, i, end, depth);
             }
         }
     }
@@ -723,7 +736,7 @@ public final class StagePicture implements AutoCloseable
                 final int rows = Math.min(image.height(), lower);
                 final int line = copper.getFirst(i) + copper.getShiftY() - lower;
                 commands.add(image.texture(), Math.floorMod(mount, layer.frames()) * width, 0, width, rows)
-                        .position((float) (heroColumn - HERO_MIDDLE + layer.follow()), (float) line)
+                        .position((float) (heroColumn - HERO_MIDDLE) + layer.follow(), (float) line)
                         .layer(LAYER_HERO);
             }
         }

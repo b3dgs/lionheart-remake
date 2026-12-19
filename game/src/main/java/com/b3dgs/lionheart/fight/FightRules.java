@@ -140,7 +140,7 @@ final class FightRules implements HeroFight
     public boolean count(Hero hero)
     {
         final Fighter fighter = fighters[hero.getPlayer()];
-        fighter.fire = !hero.isStickReleased() && simulation.getInput(hero.getPlayer()).isDown(Actions.ATTACK);
+        fighter.fire = !hero.getStick().isReleased() && simulation.getInput(hero.getPlayer()).isDown(Actions.ATTACK);
         boolean counts = true;
         if (fighter.fire && !hero.isClimbing())
         {
@@ -527,7 +527,7 @@ final class FightRules implements HeroFight
      */
     private void air(Hero hero, Transformable transformable, Fighter fighter)
     {
-        if (hero.isHoldingDown() && hero.getSpeedY() < 0.0)
+        if (hero.getStick().isDown() && hero.getSpeedY() < 0.0)
         {
             if (fighter.fire && fighter.disabled)
             {
@@ -602,7 +602,7 @@ final class FightRules implements HeroFight
     private static void raise(Hero hero, Fighter fighter)
     {
         hero.setPicture(PICTURE_LOWER);
-        if ((hero.isHoldingLeft() || hero.isHoldingRight()) && fighter.fire)
+        if ((hero.getStick().isLeft() || hero.getStick().isRight()) && fighter.fire)
         {
             fighter.counter = GUARD + 1;
         }
@@ -622,19 +622,19 @@ final class FightRules implements HeroFight
     private void guard(Hero hero, Transformable transformable, Fighter fighter)
     {
         hero.setPicture(PICTURE_GUARD);
-        if (fighter.type == 0 && hero.isHoldingDown())
+        if (fighter.type == 0 && hero.getStick().isDown())
         {
             hero.setKneeling(true);
             hero.setPicture(PICTURE_KNEEL_GUARD);
         }
         else
         {
-            final boolean side = hero.isHoldingLeft() || hero.isHoldingRight();
+            final boolean side = hero.getStick().isLeft() || hero.getStick().isRight();
             if (fighter.type == 0)
             {
                 choose(hero, fighter, side);
             }
-            if (!side && !hero.isHoldingUp() && !hero.isHoldingDown())
+            if (!side && !hero.getStick().isUp() && !hero.getStick().isDown())
             {
                 fighter.flags &= ~Fighter.FLAG_DIRECTION;
             }
@@ -659,13 +659,13 @@ final class FightRules implements HeroFight
         {
             return;
         }
-        if (hero.isHoldingUp())
+        if (hero.getStick().isUp())
         {
             fighter.type = Strokes.UP;
         }
         else if (side)
         {
-            fighter.type = hero.isHoldingRight() == hero.isRight() ? Strokes.FORWARD : Strokes.SPIN;
+            fighter.type = hero.getStick().isRight() == hero.isRight() ? Strokes.FORWARD : Strokes.SPIN;
         }
         if (fighter.type != 0)
         {
@@ -694,7 +694,7 @@ final class FightRules implements HeroFight
             hero.setPicture(PICTURE_KNEEL_LOWER);
             fighter.type = 0;
         }
-        else if (fighter.type == 0 && hero.isHoldingUp())
+        else if (fighter.type == 0 && hero.getStick().isUp())
         {
             hero.setPicture(PICTURE_GUARD);
             hero.setKneeling(false);
@@ -715,10 +715,10 @@ final class FightRules implements HeroFight
      */
     private void sweep(Hero hero, Transformable transformable, Fighter fighter)
     {
-        final boolean side = hero.isHoldingLeft() || hero.isHoldingRight();
+        final boolean side = hero.getStick().isLeft() || hero.getStick().isRight();
         if (fighter.type == 0 && (fighter.flags & Fighter.FLAG_DIRECTION) == 0 && side)
         {
-            hero.setRight(!hero.isHoldingLeft());
+            hero.setRight(!hero.getStick().isLeft());
             fighter.type = Strokes.SWEEP;
             fighter.flags |= Fighter.FLAG_DIRECTION;
         }

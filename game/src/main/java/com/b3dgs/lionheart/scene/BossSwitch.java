@@ -21,9 +21,6 @@ import java.util.Objects;
 
 import com.b3dgs.lionengine.composition.LevelProgress;
 import com.b3dgs.lionengine.ecs.World;
-import com.b3dgs.lionengine.level.LevelCheckpoint;
-import com.b3dgs.lionengine.level.LevelLayer;
-import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Movable;
@@ -167,7 +164,7 @@ final class BossSwitch
             {
                 if (isBossPoint(placed))
                 {
-                    order = findOrder(stage, CHECKPOINT + placed.getRecord());
+                    order = BossCheckpoints.findOrder(stage, CHECKPOINT + placed.getRecord());
                 }
             }
         }
@@ -236,47 +233,6 @@ final class BossSwitch
         return line;
     }
 
-    /**
-     * Find the order of a checkpoint of the level by its name.
-     * 
-     * @param stage The stage.
-     * @param name The name of the checkpoint.
-     * @return The order, {@link LevelProgress#NO_ORDER} for none.
-     */
-    private static int findOrder(StageLevel stage, String name)
-    {
-        int order = LevelProgress.NO_ORDER;
-        for (final LevelLayer layer : stage.getLevel().layers())
-        {
-            if (layer instanceof final ObjectLayer objects)
-            {
-                order = findOrder(objects, name, order);
-            }
-        }
-        return order;
-    }
-
-    /**
-     * Find the order of a checkpoint of a layer by its name.
-     * 
-     * @param objects The layer of objects.
-     * @param name The name of the checkpoint.
-     * @param order The order found so far.
-     * @return The order of the last checkpoint of the name, else the order found so far.
-     */
-    private static int findOrder(ObjectLayer objects, String name, int order)
-    {
-        int found = order;
-        for (final LevelCheckpoint checkpoint : objects.checkpoints())
-        {
-            if (checkpoint.name().equals(name))
-            {
-                found = checkpoint.order();
-            }
-        }
-        return found;
-    }
-
     /** The resources of the game. */
     private final Resources resources;
     /** The play. */
@@ -301,8 +257,6 @@ final class BossSwitch
     private boolean ownMap;
     /** {@code true} when the views must jump to their cameras in this step, after the switch of the map. */
     private boolean snap;
-    /** Speed of the forced scrolling of the boss part, 16.16 pixels by step. */
-    private int force;
     /** Feet of the hero at the switch of the map, m, y upwards. */
     private double restartFeet;
     /** {@code true} if the stage switches to its boss part in place, at a point {@value Checkpoint#VOLCANO}. */
@@ -313,32 +267,16 @@ final class BossSwitch
     private int world;
     /** {@code true} once the switch is done. */
     private boolean switched;
-    /** The line of the hero in the picture of the boss part, {@link #NO_LINE} for the one of the stage. */
-    private int heroLine = NO_LINE;
-    /** {@code true} once the amulet is picked up, until the rules take it. */
-    private boolean amulet;
-    /** Length of the pose of the end asked for ({@code happyRequest}), -1 before. */
-    private int request = -1;
     /** The file of the boss part, read at the switch. */
     private StageFile file;
     /** The kind of the boss. */
     private ActorKind boss;
+    /** The place of the boss part. */
+    private final BossPlace zone = new BossPlace();
+    /** The end of the boss part. */
+    private final BossVictory victory = new BossVictory();
     /** The music of the boss part. */
     private Track music;
-    /** Left of the cage, {@code heroX}, pixels. */
-    private int cageLeft;
-    /** Right of the cage, {@code heroX}, pixels. */
-    private int cageRight;
-    /** Wanted {@code heroY - screenY}. */
-    private int heroCenter;
-    /** Last {@code heroY - screenY}. */
-    private int heroCenterEnd;
-    /** Steps of the pose of the end left, -1 before it starts. */
-    private int happy = -1;
-    /** The stage ended by the victory. */
-    private boolean ended;
-    /** The jingle asked for and not yet played, {@code null} for none. */
-    private Track song;
 
     /**
      * Create the switch of a play, so that the play depends on its contract and not on its construction.
@@ -427,7 +365,7 @@ final class BossSwitch
     {
         if (event.getKind() == EventKind.PICKUP && event.getValue() == PickupRegistry.AMULET)
         {
-            amulet = true;
+            victory.amulet = true;
         }
     }
 
@@ -479,7 +417,7 @@ final class BossSwitch
      */
     int getHeroLine(int stageLine)
     {
-        return switched && heroLine != NO_LINE ? heroLine : stageLine;
+        return switched && zone.heroLine != NO_LINE ? zone.heroLine : stageLine;
     }
 
     /**
@@ -499,7 +437,7 @@ final class BossSwitch
      */
     int getCageLeft()
     {
-        return cageLeft;
+        return zone.cageLeft;
     }
 
     /**
@@ -509,7 +447,7 @@ final class BossSwitch
      */
     int getCageRight()
     {
-        return cageRight;
+        return zone.cageRight;
     }
 
     /**
@@ -530,7 +468,7 @@ final class BossSwitch
      */
     int getForce(int stageForce)
     {
-        return ownMap ? force : stageForce;
+        return ownMap ? zone.force : stageForce;
     }
 
     /**
@@ -563,7 +501,7 @@ final class BossSwitch
      */
     boolean isEnded()
     {
-        return ended;
+        return victory.ended;
     }
 
     /**
@@ -574,8 +512,8 @@ final class BossSwitch
      */
     Track takeSong()
     {
-        final Track taken = song;
-        song = null;
+        final Track taken = victory.song;
+        victory.song = null;
         return taken;
     }
 
@@ -602,13 +540,13 @@ final class BossSwitch
         {
             stepPart();
         }
-        if (amulet && request < 0)
+        if (victory.amulet && victory.request < 0)
         {
-            request = AMULET_POSE;
-            song = Tracks.amulet();
+            victory.request = AMULET_POSE;
+            victory.song = Tracks.amulet();
         }
-        amulet = false;
-        if (request >= 0)
+        victory.amulet = false;
+        if (victory.request >= 0)
         {
             end();
         }
@@ -639,15 +577,15 @@ final class BossSwitch
     private void stepPart()
     {
         cage();
-        if (heroCenter < heroCenterEnd)
+        if (zone.heroCenter < zone.heroCenterEnd)
         {
-            heroCenter++;
+            zone.heroCenter++;
         }
         final BossPart part = BossPart.get(actors);
         final boolean quake = part.takeEarthquake();
         for (final StageCamera camera : cameras)
         {
-            camera.setHeroCenter(heroCenter);
+            camera.setHeroCenter(zone.heroCenter);
             if (quake)
             {
                 camera.startEarthquake();
@@ -655,11 +593,11 @@ final class BossSwitch
         }
         if (part.takeDefeatSong())
         {
-            song = Tracks.bossDefeat(world);
+            victory.song = Tracks.bossDefeat(world);
         }
-        if (part.isVictory() && request < 0)
+        if (part.isVictory() && victory.request < 0)
         {
-            request = part.getHappy();
+            victory.request = part.getHappy();
         }
     }
 
@@ -720,15 +658,15 @@ final class BossSwitch
         BossPart.get(actors).start(set, mapHeight);
         ShotField.get(actors).setBoss(true);
         final int[] cage = boss.getInts(CAGE);
-        cageLeft = cage.length == PAIR ? cage[0] : 0;
-        cageRight = cage.length == PAIR ? mapWidth - cage[1] * Scale.TILE_PIXELS : mapWidth;
+        zone.cageLeft = cage.length == PAIR ? cage[0] : 0;
+        zone.cageRight = cage.length == PAIR ? mapWidth - cage[1] * Scale.TILE_PIXELS : mapWidth;
         final int[] center = boss.getInts(HERO_CENTER);
-        heroCenter = center.length == PAIR ? center[0] : StageCamera.HERO_CENTER;
-        heroCenterEnd = center.length == PAIR ? center[1] : StageCamera.HERO_CENTER;
+        zone.heroCenter = center.length == PAIR ? center[0] : StageCamera.HERO_CENTER;
+        zone.heroCenterEnd = center.length == PAIR ? center[1] : StageCamera.HERO_CENTER;
         music = PlaySetup.getMusic(file);
-        song = music;
+        victory.song = music;
         world = file.rules().world();
-        heroLine = boss.getInt(HERO_LINE, NO_LINE);
+        zone.heroLine = boss.getInt(HERO_LINE, NO_LINE);
         switched = true;
         createBoss();
     }
@@ -750,8 +688,8 @@ final class BossSwitch
         placePart(set);
         final ActorKind values = findValues(set);
         setCage(values.getInts(CAGE));
-        force = values.getInt(FORCE, 0);
-        ShotField.get(actors).setForceX(force);
+        zone.force = values.getInt(FORCE, 0);
+        ShotField.get(actors).setForceX(zone.force);
         ShotField.get(actors).setBoss(true);
         setCenter(values.getInts(HERO_CENTER));
         final int screen = values.getInt(SCREEN, 0);
@@ -761,9 +699,9 @@ final class BossSwitch
         }
         startFlight(set);
         music = PlaySetup.getMusic(file);
-        song = Objects.equals(music, PlaySetup.getMusic(stage.getFile())) ? null : music;
+        victory.song = Objects.equals(music, PlaySetup.getMusic(stage.getFile())) ? null : music;
         world = file.rules().world();
-        heroLine = file.rules().heroLine();
+        zone.heroLine = file.rules().heroLine();
         ownMap = true;
         snap = true;
         switched = true;
@@ -776,8 +714,8 @@ final class BossSwitch
      */
     private void setCage(int[] cage)
     {
-        cageLeft = cage[0] * Scale.TILE_PIXELS;
-        cageRight = mapWidth - cage[1] * Scale.TILE_PIXELS;
+        zone.cageLeft = cage[0] * Scale.TILE_PIXELS;
+        zone.cageRight = mapWidth - cage[1] * Scale.TILE_PIXELS;
     }
 
     /**
@@ -789,8 +727,8 @@ final class BossSwitch
     {
         final boolean given = center.length == PAIR;
         final int present = cameras.isEmpty() ? StageCamera.HERO_CENTER : cameras.get(0).getHeroCenter();
-        heroCenter = given ? center[0] : present;
-        heroCenterEnd = given ? center[1] : present;
+        zone.heroCenter = given ? center[0] : present;
+        zone.heroCenterEnd = given ? center[1] : present;
     }
 
     /**
@@ -824,13 +762,13 @@ final class BossSwitch
         final int oldX = camera.getScreenX();
         final int newX = Math.floorMod(oldX, TILE) + screen;
         camera.setMap(mapWidth, mapHeight);
-        camera.setForced(camera.isForced(), force);
+        camera.setForced(camera.isForced(), zone.force);
         camera.start(newX, camera.getScreenY() + lines);
         final long id = simulation.getHero(player);
         if (id != World.NO_OBJECT && simulation.getWorld().isAlive(id))
         {
             final Transformable place = simulation.getTransformables().get(id);
-            final double x = place.getX() - Scale.toMeters(oldX - newX);
+            final double x = place.getX() - Scale.toMeters((double) oldX - newX);
             place.setPosition(x, place.getY());
             place.setPreviousPosition(x, place.getY());
             restartFeet = place.getY() - place.getHeight() / 2.0;
@@ -896,13 +834,13 @@ final class BossSwitch
     void startVolcano()
     {
         BossPart.get(actors).start(actors.getSet(), mapHeight);
-        cageLeft = 0;
-        cageRight = mapWidth;
-        heroCenter = StageCamera.HERO_CENTER;
-        heroCenterEnd = StageCamera.HERO_CENTER;
+        zone.cageLeft = 0;
+        zone.cageRight = mapWidth;
+        zone.heroCenter = StageCamera.HERO_CENTER;
+        zone.heroCenterEnd = StageCamera.HERO_CENTER;
         music = Tracks.boss4();
-        song = music;
-        heroLine = findHeroLine(actors.getSet());
+        victory.song = music;
+        zone.heroLine = findHeroLine(actors.getSet());
         switched = true;
     }
 
@@ -964,8 +902,8 @@ final class BossSwitch
      */
     private void cage()
     {
-        final double left = Scale.toMeters((double) cageLeft + StageLevel.HERO_MIDDLE);
-        final double right = Scale.toMeters((double) cageRight + StageLevel.HERO_MIDDLE);
+        final double left = Scale.toMeters((double) zone.cageLeft + StageLevel.HERO_MIDDLE);
+        final double right = Scale.toMeters((double) zone.cageRight + StageLevel.HERO_MIDDLE);
         for (int player = 0; player < simulation.getPlayerCount(); player++)
         {
             final long id = simulation.getHero(player);
@@ -992,22 +930,22 @@ final class BossSwitch
      */
     private void end()
     {
-        if (happy < 0)
+        if (victory.happy < 0)
         {
-            for (int player = 0; player < simulation.getPlayerCount() && happy < 0; player++)
+            for (int player = 0; player < simulation.getPlayerCount() && victory.happy < 0; player++)
             {
                 final long id = simulation.getHero(player);
                 final Hero hero = id == World.NO_OBJECT ? null : heroes.get(id);
                 if (hero != null && isCelebrating(hero))
                 {
-                    happy = request;
+                    victory.happy = victory.request;
                 }
             }
         }
-        if (happy > 0)
+        if (victory.happy > 0)
         {
-            happy--;
-            ended = happy == 0;
+            victory.happy--;
+            victory.ended = victory.happy == 0;
         }
     }
 
@@ -1032,7 +970,7 @@ final class BossSwitch
      */
     private void protect()
     {
-        if (request >= 0)
+        if (victory.request >= 0)
         {
             for (int i = 0; i < actors.getCount(); i++)
             {

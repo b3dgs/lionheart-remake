@@ -91,13 +91,13 @@ final class HeroPoses
     {
         if (flight == HeroFlight.STAGE && !hero.air)
         {
-            hero.flying = true;
+            hero.counters.flying = true;
         }
-        final boolean flies = flight != HeroFlight.NONE && hero.flying && !hero.air;
+        final boolean flies = flight != HeroFlight.NONE && hero.counters.flying && !hero.air;
         if (flies)
         {
-            hero.blowing++;
-            hero.picture = HeroFlight.getPicture(hero.blowing);
+            hero.counters.blowing++;
+            hero.picture = HeroFlight.getPicture(hero.counters.blowing);
         }
         return flies;
     }
@@ -119,10 +119,10 @@ final class HeroPoses
         {
             hero.right = true;
         }
-        else if (hero.riding && !hero.air)
+        else if (hero.counters.riding && !hero.air)
         {
             hero.right = true;
-            hero.picture = HeroRide.getRider(hero.mount);
+            hero.picture = HeroRide.getRider(hero.counters.mount);
         }
         else if (hero.kneel)
         {

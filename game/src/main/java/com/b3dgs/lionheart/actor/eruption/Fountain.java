@@ -129,7 +129,7 @@ public final class Fountain implements ActorBehaviour
         if (!started)
         {
             started = true;
-            start(actors, id, actor, transformable);
+            start(actors, actor, transformable);
         }
         actor.getAnimation().advance();
         final Placed placed = actor.getRecord();
@@ -151,11 +151,10 @@ public final class Fountain implements ActorBehaviour
      * The first step: the stone, then the shift to the left.
      *
      * @param actors The actors of the play.
-     * @param id The object.
      * @param actor Its trait.
      * @param transformable Its position.
      */
-    private void start(Actors actors, long id, Actor actor, Transformable transformable)
+    private void start(Actors actors, Actor actor, Transformable transformable)
     {
         final int x = Units.x(transformable.getX());
         final int y = Units.y(transformable.getY());
@@ -215,8 +214,8 @@ public final class Fountain implements ActorBehaviour
      */
     private void rise(Actors actors, long id, Actor actor, Placed placed, Transformable transformable)
     {
-        final int old = high;
-        high += placed.getParam(PARAM_SPEED);
+        final int speed = placed.getParam(PARAM_SPEED);
+        high += speed;
         final int count = high + PIECE_MARGIN >> PIECE_SHIFT;
         if (count == pieces.size())
         {
@@ -234,7 +233,7 @@ public final class Fountain implements ActorBehaviour
         }
         else
         {
-            addPiece(actors, id, actor, transformable, old);
+            addPiece(actors, id, actor, transformable, high - speed);
         }
     }
 
@@ -286,7 +285,7 @@ public final class Fountain implements ActorBehaviour
         {
             return pieces.get(pieces.size() - 1).longValue();
         }
-        return stone != World.NO_OBJECT ? stone : id;
+        return stone == World.NO_OBJECT ? id : stone;
     }
 
     /**

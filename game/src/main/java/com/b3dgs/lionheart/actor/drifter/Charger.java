@@ -38,7 +38,7 @@ import com.b3dgs.lionheart.core.Scale;
 public final class Charger implements ActorBehaviour
 {
     /** Mode wait. */
-    public static final int WAIT = 0;
+    public static final int WAITING = 0;
     /** Mode fly. */
     public static final int FLY = 1;
     /** Mode hurt. */
@@ -80,7 +80,7 @@ public final class Charger implements ActorBehaviour
     /** The counter of the mode. */
     private int counter;
     /** The wobble counter, 0 to 31. */
-    private int wobble;
+    private int wobbleSteps;
     /** Speed x, 1/256 pixel per step, positive to the right. */
     private int speedX;
     /** Speed y, 1/256 pixel per step, positive down. */
@@ -127,9 +127,9 @@ public final class Charger implements ActorBehaviour
         final int hits = actor.getKind().getFile().hits();
         actor.setHitPoints(hits > 0 ? hits : HIT_POINTS);
         actor.getAnimation().start(Chunks.MOVE);
-        mode = WAIT;
+        mode = WAITING;
         counter = actor.getRecord().getParam(PARAM_PAUSE);
-        wobble = 0;
+        wobbleSteps = 0;
     }
 
     @Override
@@ -146,7 +146,7 @@ public final class Charger implements ActorBehaviour
         if (!hit || !hurt(actors, id, actor, x))
         {
             mode(actors, id, actor, transformable, x);
-            actor.setOffset(0.0, -Scale.toMeters(WOBBLE[wobble / WOBBLE_ENTRY]));
+            actor.setOffset(0.0, -Scale.toMeters(WOBBLE[wobbleSteps / WOBBLE_ENTRY]));
         }
     }
 
@@ -188,10 +188,10 @@ public final class Charger implements ActorBehaviour
     private void mode(Actors actors, long id, Actor actor, Transformable transformable, int x)
     {
         final Placed placed = actor.getRecord();
-        if (mode == WAIT)
+        if (mode == WAITING)
         {
             actor.setMotion(0.0, 0.0);
-            wobble = (wobble + 1) % WOBBLE_STEPS;
+            wobbleSteps = (wobbleSteps + 1) % WOBBLE_STEPS;
             counter--;
             if (counter < 0)
             {
@@ -209,7 +209,7 @@ public final class Charger implements ActorBehaviour
             counter--;
             if (counter < 0)
             {
-                mode = WAIT;
+                mode = WAITING;
                 counter = placed.getParam(PARAM_PAUSE);
             }
         }
@@ -245,7 +245,7 @@ public final class Charger implements ActorBehaviour
     /**
      * Get the mode.
      *
-     * @return {@link #WAIT}, {@link #FLY} or {@link #HURT}.
+     * @return {@link #WAITING}, {@link #FLY} or {@link #HURT}.
      */
     public int getMode()
     {

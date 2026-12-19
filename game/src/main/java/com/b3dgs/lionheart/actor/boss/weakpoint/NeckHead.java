@@ -161,13 +161,13 @@ public final class NeckHead implements ActorBehaviour
     /** Heading, 0 to 48. */
     private int heading;
     /** Pause of the attack, steps. */
-    private int pause;
+    private int pauseSteps;
     /** Counter of the beam. */
     private int beamCounter = BEAM_FIRST;
     /** Steps of the beam since its start, -1 for none. */
-    private int beam = -1;
+    private int beamPhase = -1;
     /** {@code true} during an attack. */
-    private boolean attack;
+    private boolean attacking;
     /** The remembered point of the watch, x. */
     private int rememberedX;
     /** The remembered point of the watch, y. */
@@ -214,8 +214,8 @@ public final class NeckHead implements ActorBehaviour
         rememberedX = recordX;
         rememberedY = recordY;
         beamCounter = BEAM_FIRST;
-        beam = -1;
-        attack = false;
+        beamPhase = -1;
+        attacking = false;
         started = false;
         actor.getAnimation().start(Chunks.MOVE);
     }
@@ -345,14 +345,14 @@ public final class NeckHead implements ActorBehaviour
     private int[] decide(Actors actors, long id, Actor actor, int heroX, int heroY)
     {
         final int[] ideal;
-        if (beam >= 0)
+        if (beamPhase >= 0)
         {
             ideal = stepBeam(actors, actor);
         }
         else if (heading == 0 && beamCounter <= 1)
         {
             beamCounter = 0;
-            beam = 0;
+            beamPhase = 0;
             actor.clear(Actor.HITABLE);
             actor.getAnimation().start(Chunks.ATCK, 1);
             ideal = new int[]
@@ -383,21 +383,21 @@ public final class NeckHead implements ActorBehaviour
      */
     private int[] decideState(Actors actors, long id, Actor actor, int heroX, int heroY)
     {
-        if (pause > 0)
+        if (pauseSteps > 0)
         {
-            pause--;
+            pauseSteps--;
         }
-        if (attack)
+        if (attacking)
         {
             leaveAttack(actors, id, actor, heroX);
         }
-        else if (pause == 0 && DragonFight.get(actors).isGrounded())
+        else if (pauseSteps == 0 && DragonFight.get(actors).isGrounded())
         {
-            attack = true;
+            attacking = true;
             actor.set(Actor.HITABLE);
             actor.getAnimation().start(Chunks.ATCK);
         }
-        if (attack)
+        if (attacking)
         {
             return new int[]
             {
@@ -416,8 +416,8 @@ public final class NeckHead implements ActorBehaviour
      */
     private int[] stepBeam(Actors actors, Actor actor)
     {
-        beam++;
-        if (beam == BEAM_OPEN)
+        beamPhase++;
+        if (beamPhase == BEAM_OPEN)
         {
             final int enemy = actor.getKind().getInt(BEAM_ENEMY, -1);
             final ActorKind kind = enemy < 0 ? null : actors.getSet().getEnemy(enemy);
@@ -428,11 +428,11 @@ public final class NeckHead implements ActorBehaviour
                 actors.create(kind, Placed.at(kind.getType(), left, top), left, top);
             }
         }
-        else if (beam >= BEAM_STEPS)
+        else if (beamPhase >= BEAM_STEPS)
         {
-            beam = -1;
+            beamPhase = -1;
             beamCounter = BEAM_NEXT + (BossRandom.get(actors).next() & BEAM_RANGE - 1);
-            if (attack)
+            if (attacking)
             {
                 actor.set(Actor.HITABLE);
             }
@@ -462,8 +462,8 @@ public final class NeckHead implements ActorBehaviour
         }
         if (hit || x > ATTACK_END || Math.abs(heroX - x) <= ATTACK_NEAR)
         {
-            attack = false;
-            pause = PAUSE;
+            attacking = false;
+            pauseSteps = PAUSE;
             actor.clear(Actor.HITABLE);
             showHeading(actor);
         }
@@ -547,7 +547,7 @@ public final class NeckHead implements ActorBehaviour
      */
     private void move(int[] ideal)
     {
-        final int speed = attack && beam < 0 ? SPEED_ATTACK : SPEED_X;
+        final int speed = attacking && beamPhase < 0 ? SPEED_ATTACK : SPEED_X;
         if (x < ideal[0])
         {
             x += speed;
@@ -578,8 +578,8 @@ public final class NeckHead implements ActorBehaviour
     private void place(Actors actors, long id, Actor actor, boolean jump)
     {
         final BossPart part = BossPart.get(actors);
-        final double left = Scale.toMeters(x - HEAD_X);
-        final double top = part.toMetersY((y >> FRACTION) - HEAD_Y);
+        final double left = Scale.toMeters((double) x - HEAD_X);
+        final double top = part.toMetersY((double) (y >> FRACTION) - HEAD_Y);
         final Transformable transformable = actors.getTransformable(id);
         if (jump)
         {
@@ -608,11 +608,11 @@ public final class NeckHead implements ActorBehaviour
      */
     public int getState()
     {
-        if (beam >= 0)
+        if (beamPhase >= 0)
         {
             return BEAM;
         }
-        return attack ? ATTACK : WATCH;
+        return attacking ? ATTACK : WATCH;
     }
 
     /**
@@ -666,7 +666,7 @@ public final class NeckHead implements ActorBehaviour
      */
     public int getPause()
     {
-        return pause;
+        return pauseSteps;
     }
 
     /**

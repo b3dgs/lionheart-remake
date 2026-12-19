@@ -343,7 +343,7 @@ final class HeroStateTest
     {
         final TestStage stage = new TestStage(TestStage.MOVES, FLAT_X, TestStage.FLOOR);
         final TestStage original = new TestStage(TestStage.MOVES, FLAT_X, TestStage.FLOOR);
-        original.hero().setPictureDelay(HeroSystem.ORIGINAL_PICTURE_DELAY);
+        original.hero().getDisplay().setDelay(HeroSystem.ORIGINAL_PICTURE_DELAY);
         stage.step(2).hold(Actions.UP, true);
         original.step(2).hold(Actions.UP, true);
         final List<Integer> wanted = new ArrayList<>();
@@ -384,7 +384,7 @@ final class HeroStateTest
     private static boolean coyote(boolean assisted)
     {
         final TestStage stage = new TestStage(TestStage.MOVES, GAP_EDGE - 2 * 16.0, TestStage.FLOOR, assisted);
-        assertEquals(assisted, stage.hero().isAssistedJump());
+        assertEquals(assisted, stage.hero().getAssist().isEnabled());
         stage.step(1).hold(Actions.RIGHT, true);
         while (!stage.hero().isInAir())
         {
@@ -429,8 +429,8 @@ final class HeroStateTest
     {
         final TestStage stage = new TestStage(TestStage.MOVES, FLAT_X, TestStage.FLOOR);
 
-        assertFalse(stage.hero().isAssistedJump());
-        assertEquals(0, stage.hero().getPictureDelay());
+        assertFalse(stage.hero().getAssist().isEnabled());
+        assertEquals(0, stage.hero().getDisplay().getDelay());
         stage.close();
     }
 }

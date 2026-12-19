@@ -103,7 +103,7 @@ public final class PassivePart implements ActorBehaviour
     /** Steps before the next picture of the flying dragon ({@code var14}). */
     private int dragonSteps;
     /** Picture of the saddle ({@code var15}), 0 to 12. */
-    private int saddle;
+    private int saddleSteps;
     /** The hero stood on the saddle when it last changed its picture. */
     private boolean carrying;
     /** Place given by the owner of a part of the neck, left, meters, {@link Double#NaN} for none. */
@@ -138,7 +138,7 @@ public final class PassivePart implements ActorBehaviour
         wobbleShift = WOBBLE_SHIFT;
         angle = 0;
         dragonSteps = DRAGON_RATE - 1;
-        saddle = 0;
+        saddleSteps = 0;
         carrying = false;
         placeX = Double.NaN;
     }
@@ -276,8 +276,8 @@ public final class PassivePart implements ActorBehaviour
             if ((marks & SADDLE) != 0)
             {
                 carrying = actor.getContacts().isStoodOn();
-                saddle = (saddle + 1) % SADDLE_Y.length;
-                up = Scale.toMeters(SADDLE_Y[saddle]);
+                saddleSteps = (saddleSteps + 1) % SADDLE_Y.length;
+                up = Scale.toMeters(SADDLE_Y[saddleSteps]);
             }
         }
         actor.setMotion(0.0, speedY + up);
@@ -302,7 +302,7 @@ public final class PassivePart implements ActorBehaviour
      */
     public int getDracheOffset()
     {
-        return DRACHE_OFFSETS[saddle];
+        return DRACHE_OFFSETS[saddleSteps];
     }
 
     /**

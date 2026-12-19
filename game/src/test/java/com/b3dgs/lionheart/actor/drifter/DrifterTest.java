@@ -254,7 +254,7 @@ final class DrifterTest
         play.step(5);
         assertEquals(-Scale.toMeters(Charger.WOBBLE[5 / 4]), actor.getOffsetY(), EPSILON, "the wobble");
         play.step(45);
-        assertEquals(Charger.WAIT, charger.getMode());
+        assertEquals(Charger.WAITING, charger.getMode());
         play.step(1);
         assertEquals(Charger.FLY, charger.getMode(), "after parameter 1 + 1 steps");
         final int dx = (64 - 16) - 160;
@@ -266,7 +266,7 @@ final class DrifterTest
         assertEquals(flight, charger.getCounter());
         final Transformable place = play.getActors().getTransformable(id);
         play.step(flight + 1);
-        assertEquals(Charger.WAIT, charger.getMode(), "it flies counter + 1 steps");
+        assertEquals(Charger.WAITING, charger.getMode(), "it flies counter + 1 steps");
         assertEquals(10.0 + Scale.toMeters(aimed[0] * (flight + 1) / 256.0), place.getX(), 1.0E-3);
 
         play.hero(0, 1.0, 6.0);
@@ -277,7 +277,7 @@ final class DrifterTest
         assertEquals(40, actor.getHitPoints());
         assertEquals(x + Scale.toMeters(8.0), place.getX(), EPSILON, "away from the hero");
         play.step(40);
-        assertEquals(Charger.WAIT, charger.getMode(), "after 41 steps");
+        assertEquals(Charger.WAITING, charger.getMode(), "after 41 steps");
         for (int i = 0; i < 4; i++)
         {
             actor.strike(10, Actor.RIGHT);

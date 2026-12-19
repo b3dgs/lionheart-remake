@@ -45,7 +45,7 @@ public final class HeadBeam implements ActorBehaviour
     static final int SCREEN = 16;
 
     /** Steps since its creation. */
-    private int steps;
+    private int stepCount;
 
     /**
      * Get the x of the beam.
@@ -74,26 +74,26 @@ public final class HeadBeam implements ActorBehaviour
     {
         actor.setBits(0);
         actor.getAnimation().start(Chunks.MOVE);
-        steps = 0;
+        stepCount = 0;
     }
 
     @Override
     public void step(Actors actors, long id, Actor actor)
     {
-        steps++;
+        stepCount++;
         actor.getAnimation().advance();
-        if (steps > STEPS)
+        if (stepCount > STEPS)
         {
             actors.erase(id);
             return;
         }
-        actor.setBits(steps >= HURT_FIRST && steps <= HURT_LAST ? Actor.CHECKING | Actor.DAMAGING : 0);
+        actor.setBits(stepCount >= HURT_FIRST && stepCount <= HURT_LAST ? Actor.CHECKING | Actor.DAMAGING : 0);
         final DragonFight fight = DragonFight.get(actors);
         final int screenX = (int) Math.floor(Scale.toPixels(actors.getGround().getScreenX()));
         final double left = Scale.toMeters(getX(fight.getHeadX(), screenX));
         final double top = BossPart.get(actors).toMetersY(fight.getHeadY());
         final Transformable transformable = actors.getTransformable(id);
-        if (steps == 1)
+        if (stepCount == 1)
         {
             transformable.setPosition(left, top);
             transformable.setPreviousPosition(left, top);
@@ -111,6 +111,6 @@ public final class HeadBeam implements ActorBehaviour
      */
     public int getSteps()
     {
-        return steps;
+        return stepCount;
     }
 }

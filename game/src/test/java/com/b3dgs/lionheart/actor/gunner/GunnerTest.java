@@ -173,25 +173,11 @@ final class GunnerTest
     @Test
     void testLaser()
     {
-        final ActorKind laser = ActorFixture.kind(GunnerRegistry.LASER,
-                                                  16,
-                                                  32,
-                                                  0,
-                                                  "{\"flashEnemy\": 21, \"beamEnemy\": 22, \"warnSound\": 52}",
-                                                  "move 1 1 loop");
-        final ActorKind flash = ActorFixture.kind(GunnerRegistry.LASER_FLASH, null, "move 1 1 loop");
-        final ActorKind beam = ActorFixture.kind(GunnerRegistry.LASER_BEAM, 16, 128, 0, null, "move 1 1 loop");
-        final ActorFixture play = play(Integer.valueOf(GunnerRegistry.LASER),
-                                       laser,
-                                       Integer.valueOf(FLASH_ENEMY),
-                                       flash,
-                                       Integer.valueOf(BEAM_ENEMY),
-                                       beam);
-        play.getActors().getGround().setRide(1.0);
-        final long id = place(play, laser, Scale.toMeters(85.0), 8.0, 0, 20, 40);
-        final Laser behaviour = play.behaviour(id, Laser.class);
-        final Actor actor = play.getActors().get(id);
-        actor.setHitPoints(65);
+        final LaserCase laser = createLaser();
+        final ActorFixture play = laser.play();
+        final long id = laser.id();
+        final Laser behaviour = laser.behaviour();
+        final Actor actor = laser.actor();
         assertEquals(Actor.CHECKING | Actor.HITABLE | Actor.DAMAGING, actor.getBits());
         play.step(20);
         assertEquals(Scale.toMeters(77.0), play.getActors().getTransformable(id).getX(), EPSILON, "(x & ~15) - 3");
@@ -225,7 +211,19 @@ final class GunnerTest
         assertEquals(Laser.OFF, behaviour.getPhase(), "p2 + 1 steps");
         assertEquals(0, play.count(GunnerRegistry.LASER_FLASH));
         assertEquals(0, play.count(GunnerRegistry.LASER_BEAM));
+    }
 
+    /**
+     * Test the hits on the laser: the flash of 15 steps without a sound, no hit while it flashes, the explosion with
+     * its parts.
+     */
+    @Test
+    void testLaserHit()
+    {
+        final LaserCase laser = createLaser();
+        final ActorFixture play = laser.play();
+        final Actor actor = laser.actor();
+        play.step(103);
         play.takeEvents();
         actor.strike(10, Actor.RIGHT);
         play.step(1);
@@ -241,6 +239,47 @@ final class GunnerTest
         play.step(1);
         assertEquals(0, play.count(GunnerRegistry.LASER), "0 or less: explodes");
         assertEquals(0, play.count(GunnerRegistry.LASER_FLASH), "with its parts");
+    }
+
+    /**
+     * The laser of the tests of the laser.
+     *
+     * @param play The play of the laser.
+     * @param id The laser.
+     * @param behaviour Its behaviour.
+     * @param actor Its trait.
+     */
+    private record LaserCase(ActorFixture play, long id, Laser behaviour, Actor actor)
+    {
+    }
+
+    /**
+     * Create the laser of the tests: 65 hit points, at x 85, y 8.
+     *
+     * @return The play and the laser.
+     */
+    private LaserCase createLaser()
+    {
+        final ActorKind laser = ActorFixture.kind(GunnerRegistry.LASER,
+                                                  16,
+                                                  32,
+                                                  0,
+                                                  "{\"flashEnemy\": 21, \"beamEnemy\": 22, \"warnSound\": 52}",
+                                                  "move 1 1 loop");
+        final ActorKind flash = ActorFixture.kind(GunnerRegistry.LASER_FLASH, null, "move 1 1 loop");
+        final ActorKind beam = ActorFixture.kind(GunnerRegistry.LASER_BEAM, 16, 128, 0, null, "move 1 1 loop");
+        final ActorFixture play = play(Integer.valueOf(GunnerRegistry.LASER),
+                                       laser,
+                                       Integer.valueOf(FLASH_ENEMY),
+                                       flash,
+                                       Integer.valueOf(BEAM_ENEMY),
+                                       beam);
+        play.getActors().getGround().setRide(1.0);
+        final long id = place(play, laser, Scale.toMeters(85.0), 8.0, 0, 20, 40);
+        final Laser behaviour = play.behaviour(id, Laser.class);
+        final Actor actor = play.getActors().get(id);
+        actor.setHitPoints(65);
+        return new LaserCase(play, id, behaviour, actor);
     }
 
     /**
@@ -428,7 +467,7 @@ final class GunnerTest
             play.step(1);
             assertEquals(210 - 40 * hit, actor.getHitPoints(), "hits ignored while hurt");
             play.step(HURT_AND_SOMERSAULT - 22);
-            assertTrue(helmsman.getMode() == AreaGuard.SOMERSAULT, "hurt then somersault");
+            assertEquals(AreaGuard.SOMERSAULT, helmsman.getMode(), "hurt then somersault");
             play.step(1);
             assertTrue(helmsman.getMode() != AreaGuard.SOMERSAULT && helmsman.getMode() != AreaGuard.HURT,
                        "98 steps after the hit");

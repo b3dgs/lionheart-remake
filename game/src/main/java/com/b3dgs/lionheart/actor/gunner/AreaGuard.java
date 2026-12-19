@@ -130,15 +130,15 @@ public final class AreaGuard implements ActorBehaviour
     /** The height, 8.8, negative upwards. */
     private int height;
     /** The speed of the somersault, 16.16. */
-    private int somersault;
+    private int somersaultSteps;
     /** The x of the hero at the last decision, pixels. */
     private int lastHeroX = Integer.MIN_VALUE;
     /** Steps of the hero standing still. */
-    private int still;
+    private int stillSteps;
     /** {@code true} for the helmsman. */
-    private boolean helmsman;
+    private boolean helmsmanId;
     /** The x of its record, pixels. */
-    private int left;
+    private int leftLimit;
     /** The width of its area, pixels. */
     private int width;
     /** The height drawn at the previous step, pixels. */
@@ -158,12 +158,12 @@ public final class AreaGuard implements ActorBehaviour
     public void init(Actors actors, long id, Actor actor)
     {
         final Placed placed = actor.getRecord();
-        helmsman = (placed.getFlags() & HELMSMAN) != 0;
-        left = Units.x(placed.getX());
+        helmsmanId = (placed.getFlags() & HELMSMAN) != 0;
+        leftLimit = Units.x(placed.getX());
         width = placed.getParam(PARAM_WIDTH);
         actor.setBits(Actor.CHECKING | Actor.HITABLE | Actor.DAMAGING);
         int hits = placed.getParam(PARAM_HITS);
-        if (helmsman)
+        if (helmsmanId)
         {
             final int kept = BossPart.get(actors).getKept();
             if (kept >= 0)
@@ -176,7 +176,7 @@ public final class AreaGuard implements ActorBehaviour
         life = hits;
         actor.setHitPoints(hits);
         final long hero = actors.findHero(id);
-        if (hero != World.NO_OBJECT && Units.heroX(actors, hero) < left)
+        if (hero != World.NO_OBJECT && Units.heroX(actors, hero) < leftLimit)
         {
             dir = -1;
         }
@@ -193,7 +193,7 @@ public final class AreaGuard implements ActorBehaviour
                 actor.getAnimation().advance();
                 act(actors, id, actor);
             }
-            jump(actors, id, actor);
+            jump(actor);
         }
     }
 
@@ -233,11 +233,11 @@ public final class AreaGuard implements ActorBehaviour
         life -= actor.getContacts().getStrength();
         actor.setHitPoints(Math.max(0, life));
         final boolean died = life < 0;
-        if (helmsman)
+        if (helmsmanId)
         {
             BossPart.get(actors).keep(life);
         }
-        if (died && helmsman)
+        if (died && helmsmanId)
         {
             BossPart.get(actors).win(VICTORY_POSE);
         }
@@ -292,7 +292,7 @@ public final class AreaGuard implements ActorBehaviour
             case SOMERSAULT -> somersault(actors, id, actor);
             case HURT -> back(actors, id, actor);
             case ATTACK -> attack(actors, id, actor);
-            default -> turning(actors, id, actor);
+            default -> turning(actor);
         }
     }
 
@@ -349,7 +349,7 @@ public final class AreaGuard implements ActorBehaviour
      */
     private void somersault(Actors actors, long id, Actor actor)
     {
-        move(actors, id, actor, somersault);
+        move(actors, id, actor, somersaultSteps);
         if (jump == 0 && height == 0)
         {
             Units.sound(actors, id, actor, LAND_SOUND);
@@ -400,11 +400,9 @@ public final class AreaGuard implements ActorBehaviour
     /**
      * Turn for 15 steps without moving, then back to the mode before; a stroke starts at once.
      *
-     * @param actors The actors of the play.
-     * @param id The object.
      * @param actor Its trait.
      */
-    private void turning(Actors actors, long id, Actor actor)
+    private void turning(Actor actor)
     {
         counter--;
         if (counter <= 0)
@@ -452,8 +450,8 @@ public final class AreaGuard implements ActorBehaviour
     {
         final int heroX = Units.heroX(actors, hero);
         return Units.heroY(actors, hero) <= Units.y(actors.getTransformable(id).getY()) + LOWER
-               && heroX > left - AREA_LEFT
-               && heroX <= left + width + AREA_RIGHT;
+               && heroX > leftLimit - AREA_LEFT
+               && heroX <= leftLimit + width + AREA_RIGHT;
     }
 
     /**
@@ -474,8 +472,8 @@ public final class AreaGuard implements ActorBehaviour
         }
         else if (heroX == lastHeroX)
         {
-            still++;
-            if (still == STILL)
+            stillSteps++;
+            if (stillSteps == STILL)
             {
                 choose(actors, id, actor, WALK);
             }
@@ -483,7 +481,7 @@ public final class AreaGuard implements ActorBehaviour
         else
         {
             final boolean nearer = lastHeroX == Integer.MIN_VALUE || dist < Math.abs(lastHeroX - x);
-            still = 0;
+            stillSteps = 0;
             lastHeroX = heroX;
             choose(actors, id, actor, getChoice(x, dist, nearer));
         }
@@ -502,7 +500,7 @@ public final class AreaGuard implements ActorBehaviour
         final int choice;
         if (nearer)
         {
-            final int limit = dir > 0 ? left + width - x : x - left;
+            final int limit = dir > 0 ? leftLimit + width - x : x - leftLimit;
             choice = limit < width >> 1 ? STAND : WALK;
         }
         else
@@ -565,7 +563,7 @@ public final class AreaGuard implements ActorBehaviour
     private void startSomersault(Actor actor, int speed)
     {
         mode = SOMERSAULT;
-        somersault = speed;
+        somersaultSteps = speed;
         jump = JUMP_SOMERSAULT;
         show(actor, SALT);
     }
@@ -613,14 +611,14 @@ public final class AreaGuard implements ActorBehaviour
         final double next = transformable.getX() + Units.right(speed * dir);
         boolean stopped = false;
         double target = next;
-        if (Units.x(next) <= left)
+        if (Units.x(next) <= leftLimit)
         {
-            target = Scale.toMeters(left);
+            target = Scale.toMeters(leftLimit);
             stopped = true;
         }
-        else if (Units.x(next) > left + width)
+        else if (Units.x(next) > leftLimit + width)
         {
-            target = Scale.toMeters(left + width);
+            target = Scale.toMeters((double) leftLimit + width);
             stopped = true;
         }
         actor.setMotion(target - transformable.getX(), actor.getMotionY());
@@ -630,11 +628,9 @@ public final class AreaGuard implements ActorBehaviour
     /**
      * Jump at the end of every step (19361-19375): the height grows by the jump, which loses 32, until it lands.
      *
-     * @param actors The actors of the play.
-     * @param id The object.
      * @param actor Its trait.
      */
-    private void jump(Actors actors, long id, Actor actor)
+    private void jump(Actor actor)
     {
         height -= jump;
         if (height < 0)
@@ -647,7 +643,7 @@ public final class AreaGuard implements ActorBehaviour
             jump = 0;
         }
         final int now = height >> HEIGHT_SHIFT;
-        actor.setMotion(actor.getMotionX(), -Scale.toMeters(now - drawn));
+        actor.setMotion(actor.getMotionX(), -Scale.toMeters((double) now - drawn));
         drawn = now;
     }
 
@@ -711,6 +707,6 @@ public final class AreaGuard implements ActorBehaviour
      */
     public boolean isHelmsman()
     {
-        return helmsman;
+        return helmsmanId;
     }
 }

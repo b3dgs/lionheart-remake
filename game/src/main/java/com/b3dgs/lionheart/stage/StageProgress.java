@@ -131,15 +131,28 @@ public final class StageProgress implements GameSystem
     {
         for (final LevelLayer layer : level.layers())
         {
-            if (layer instanceof final ObjectLayer objects)
+            if (layer instanceof final ObjectLayer objects && hasEntry(objects, name))
             {
-                for (final LevelEntry entry : objects.entries())
-                {
-                    if (name.equals(entry.name()))
-                    {
-                        return true;
-                    }
-                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Tell if a layer of objects has an entry.
+     * 
+     * @param objects The layer.
+     * @param name The name of the entry.
+     * @return {@code true} if it has it.
+     */
+    private static boolean hasEntry(ObjectLayer objects, String name)
+    {
+        for (final LevelEntry entry : objects.entries())
+        {
+            if (name.equals(entry.name()))
+            {
+                return true;
             }
         }
         return false;

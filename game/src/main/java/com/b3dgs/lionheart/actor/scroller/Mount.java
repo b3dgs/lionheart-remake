@@ -101,7 +101,7 @@ public final class Mount implements ActorBehaviour
     private static final int ORDER_DOWN = 2;
 
     /** Its parts, the saddle last, empty before its first step. */
-    private long[] parts = new long[0];
+    private long[] partIds = new long[0];
     /** Counter of the shots. */
     private int shots = SHOTS_FIRST;
     /** Number of the next fire ball. */
@@ -167,7 +167,7 @@ public final class Mount implements ActorBehaviour
     {
         actor.setBits(0);
         actor.getAnimation().start(Chunks.MOVE);
-        parts = new long[0];
+        partIds = new long[0];
         started = false;
         shots = SHOTS_FIRST;
         ball = 0;
@@ -177,7 +177,6 @@ public final class Mount implements ActorBehaviour
     @Override
     public void step(Actors actors, long id, Actor actor)
     {
-        final Flight flight = Flight.get(actors);
         if (!started)
         {
             started = true;
@@ -186,6 +185,7 @@ public final class Mount implements ActorBehaviour
             move(actors, id, 0);
             return;
         }
+        final Flight flight = Flight.get(actors);
         flight.nextTested();
         final int y = getLine(actors, id);
         final boolean boss = ShotField.get(actors).isBoss();
@@ -259,7 +259,7 @@ public final class Mount implements ActorBehaviour
                 }
             }
         }
-        parts = created;
+        partIds = created;
     }
 
     /**
@@ -350,7 +350,7 @@ public final class Mount implements ActorBehaviour
         final int column = Units.heroX(actors, hero) + (ShotField.get(actors).getForceX() >> 16) - SHIFT_X;
         final double x = Scale.toMeters(column);
         place(actors.getTransformable(id), x);
-        for (final long part : parts)
+        for (final long part : partIds)
         {
             if (actors.exists(part))
             {
@@ -373,7 +373,7 @@ public final class Mount implements ActorBehaviour
         {
             final Transformable feet = actors.getTransformable(hero);
             final Transformable self = actors.getTransformable(id);
-            final double y = feet.getY() - feet.getHeight() / 2.0 + Scale.toMeters(START_Y - SETTLE_Y);
+            final double y = feet.getY() - feet.getHeight() / 2.0 + Scale.toMeters((double) START_Y - SETTLE_Y);
             self.setPosition(self.getX(), y);
             self.setPreviousPosition(self.getPreviousX(), y);
         }
@@ -403,7 +403,7 @@ public final class Mount implements ActorBehaviour
     {
         final double speed = -Scale.toMeters(dy);
         actors.get(id).setMotion(0.0, speed);
-        for (final long part : parts)
+        for (final long part : partIds)
         {
             if (actors.exists(part) && actors.get(part).getBehaviour() instanceof final PassivePart p)
             {
@@ -420,7 +420,7 @@ public final class Mount implements ActorBehaviour
      */
     private void tell(Actors actors, Flight flight)
     {
-        final long saddle = parts.length == 0 ? World.NO_OBJECT : parts[parts.length - 1];
+        final long saddle = partIds.length == 0 ? World.NO_OBJECT : partIds[partIds.length - 1];
         if (saddle != World.NO_OBJECT
             && actors.exists(saddle)
             && actors.get(saddle).getBehaviour() instanceof final PassivePart p)
@@ -449,6 +449,6 @@ public final class Mount implements ActorBehaviour
      */
     public long[] getParts()
     {
-        return parts.clone();
+        return partIds.clone();
     }
 }

@@ -20,7 +20,7 @@ package com.b3dgs.lionheart.hero;
  * The stick of a hero in this step (hero.md, "7. Joystick"): right wins over left, down over up, the jump button is
  * up. A push without control clears it.
  */
-final class HeroStick
+public final class HeroStick
 {
     /** Left pressed in this step. */
     boolean left;
@@ -39,6 +39,56 @@ final class HeroStick
     HeroStick()
     {
         super();
+    }
+
+    /**
+     * Tell whether the stick and fire are read as released in this step: pushed without control or dying.
+     * 
+     * @return {@code true} if released.
+     */
+    public boolean isReleased()
+    {
+        return released;
+    }
+
+    /**
+     * Tell whether left is held in this step, as the moves of the hero read it.
+     * 
+     * @return {@code true} if held.
+     */
+    public boolean isLeft()
+    {
+        return left;
+    }
+
+    /**
+     * Tell whether right is held in this step, as the moves of the hero read it.
+     * 
+     * @return {@code true} if held.
+     */
+    public boolean isRight()
+    {
+        return right;
+    }
+
+    /**
+     * Tell whether up is held in this step, as the moves of the hero read it: up without down, or jump.
+     * 
+     * @return {@code true} if held.
+     */
+    public boolean isUp()
+    {
+        return up;
+    }
+
+    /**
+     * Tell whether down is held in this step, as the moves of the hero read it.
+     * 
+     * @return {@code true} if held.
+     */
+    public boolean isDown()
+    {
+        return down;
     }
 
     /**

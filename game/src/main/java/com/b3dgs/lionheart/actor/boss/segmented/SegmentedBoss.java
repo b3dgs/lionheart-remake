@@ -138,7 +138,7 @@ public final class SegmentedBoss implements ActorBehaviour
     private static final int HALF = 2;
 
     /** The parts, in the order of their enemy index. */
-    private long[] parts = new long[0];
+    private long[] partIds = new long[0];
     /** The mode. */
     private int mode;
     /** Steps since the mode started. */
@@ -146,7 +146,7 @@ public final class SegmentedBoss implements ActorBehaviour
     /** The delay of the mode. */
     private int delay;
     /** Jumps left. */
-    private int jumps;
+    private int jumpsLeft;
     /** Height, 1/16 pixel, upwards. */
     private int height;
     /** Vertical speed of the jump, 1/16 pixel per step, upwards. */
@@ -160,7 +160,7 @@ public final class SegmentedBoss implements ActorBehaviour
     /** Its hit points. */
     private int hitPoints;
     /** The flash counter. */
-    private int flash;
+    private int flashSteps;
     /** The animation the parts start at the next placing, {@code null} for none. */
     private String animateParts;
 
@@ -179,7 +179,14 @@ public final class SegmentedBoss implements ActorBehaviour
         final BossPart part = BossPart.get(actors);
         final int hits = actor.getKind().getFile().hits();
         final int kept = part.getKept();
-        hitPoints = kept >= 0 ? kept : Math.max(hits, 0) > 0 ? hits : HIT_POINTS;
+        if (kept >= 0)
+        {
+            hitPoints = kept;
+        }
+        else
+        {
+            hitPoints = Math.max(hits, 0) > 0 ? hits : HIT_POINTS;
+        }
         actor.setHitPoints(Math.max(1, hitPoints));
         part.setBoss(id);
         final Transformable transformable = actors.getTransformable(id);
@@ -211,10 +218,10 @@ public final class SegmentedBoss implements ActorBehaviour
                 switch (mode)
                 {
                     case RISE -> rise(actors, id, actor);
-                    case STAND -> stand(actors, id, actor);
+                    case STAND -> stand(actor);
                     case WALK -> walk(actors, id, actor);
                     case JUMP -> jump(actors, id, actor);
-                    default -> hurt(actors, id, actor);
+                    default -> hurt(actor);
                 }
             }
         }
@@ -234,9 +241,9 @@ public final class SegmentedBoss implements ActorBehaviour
      */
     private void hit(Actors actors, long id, Actor actor)
     {
-        if (flash != 0)
+        if (flashSteps != 0)
         {
-            flash--;
+            flashSteps--;
         }
         else if (actor.getContacts().isGotHit())
         {
@@ -258,13 +265,13 @@ public final class SegmentedBoss implements ActorBehaviour
         {
             actors.soundAlways(id, sound);
         }
-        flash = FLASH;
+        flashSteps = FLASH;
         actor.setFlashSteps(FLASH);
-        for (int i = 0; i < parts.length && i < FLASHED_PARTS; i++)
+        for (int i = 0; i < partIds.length && i < FLASHED_PARTS; i++)
         {
-            if (actors.exists(parts[i]))
+            if (actors.exists(partIds[i]))
             {
-                actors.get(parts[i]).setFlashSteps(FLASH);
+                actors.get(partIds[i]).setFlashSteps(FLASH);
             }
         }
         hitPoints -= actor.getContacts().getStrength();
@@ -316,11 +323,9 @@ public final class SegmentedBoss implements ActorBehaviour
     /**
      * Mode stand: the delay goes down; at the end of a loop with no delay left, the walk or the jump.
      *
-     * @param actors The actors of the play.
-     * @param id The object.
      * @param actor Its trait.
      */
-    private void stand(Actors actors, long id, Actor actor)
+    private void stand(Actor actor)
     {
         actor.getAnimation().advance();
         delay--;
@@ -328,7 +333,7 @@ public final class SegmentedBoss implements ActorBehaviour
         {
             if (jumpNext)
             {
-                jumps = jumps == 0 ? JUMPS : jumps;
+                jumpsLeft = jumpsLeft == 0 ? JUMPS : jumpsLeft;
                 setMode(actor, JUMP, CHUNK_JUMP);
             }
             else
@@ -420,10 +425,10 @@ public final class SegmentedBoss implements ActorBehaviour
      */
     private void land(Actors actors, long id, Actor actor)
     {
-        jumps--;
-        if (jumps <= 0)
+        jumpsLeft--;
+        if (jumpsLeft <= 0)
         {
-            jumps = 0;
+            jumpsLeft = 0;
             jumpNext = false;
             x = startX;
             delay = AFTER_JUMP;
@@ -440,11 +445,9 @@ public final class SegmentedBoss implements ActorBehaviour
     /**
      * Mode hurt: 20 steps, then the stand with the rest of its delay.
      *
-     * @param actors The actors of the play.
-     * @param id The object.
      * @param actor Its trait.
      */
-    private void hurt(Actors actors, long id, Actor actor)
+    private void hurt(Actor actor)
     {
         actor.getAnimation().advance();
         if (modeSteps == HURT_LENGTH)
@@ -465,7 +468,7 @@ public final class SegmentedBoss implements ActorBehaviour
         BossPart.get(actors).keep(BossPart.NONE);
         actors.burst(id);
         actor.clear(Actor.DAMAGING | Actor.HITABLE);
-        for (final long part : parts)
+        for (final long part : partIds)
         {
             if (actors.exists(part))
             {
@@ -492,14 +495,14 @@ public final class SegmentedBoss implements ActorBehaviour
         }
         if (modeSteps >= DEATH_LENGTH)
         {
-            for (final long part : parts)
+            for (final long part : partIds)
             {
                 if (actors.exists(part))
                 {
                     actors.explode(part);
                 }
             }
-            parts = new long[0];
+            partIds = new long[0];
             actors.erase(id);
             BossPart.get(actors).win(actor.getKind().getInt(HAPPY, HAPPY_STEPS));
         }
@@ -568,9 +571,9 @@ public final class SegmentedBoss implements ActorBehaviour
                 count++;
             }
         }
-        parts = Arrays.copyOf(created, count);
+        partIds = Arrays.copyOf(created, count);
         long previous = id;
-        for (final long part : parts)
+        for (final long part : partIds)
         {
             actors.get(previous).setChainNext(part);
             previous = part;
@@ -593,7 +596,7 @@ public final class SegmentedBoss implements ActorBehaviour
         actor.setMotion(motionX, 0.0);
         actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY() + lift);
         final boolean half = mode == JUMP || mode == DIE;
-        for (final long part : parts)
+        for (final long part : partIds)
         {
             if (actors.exists(part) && actors.get(part).getBehaviour() instanceof final PassivePart passive)
             {
@@ -664,7 +667,7 @@ public final class SegmentedBoss implements ActorBehaviour
      */
     public int getJumps()
     {
-        return jumps;
+        return jumpsLeft;
     }
 
     /**
@@ -704,6 +707,6 @@ public final class SegmentedBoss implements ActorBehaviour
      */
     public long[] getParts()
     {
-        return parts.clone();
+        return partIds.clone();
     }
 }

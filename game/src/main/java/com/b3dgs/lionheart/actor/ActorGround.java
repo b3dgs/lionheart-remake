@@ -104,7 +104,7 @@ public final class ActorGround
     /** {@code true} if a ground was found. */
     private boolean found;
     /** The line of {@code realFakeGround}, m, y upwards, {@link Double#NaN} for none. */
-    private double ride = Double.NaN;
+    private double rideLine = Double.NaN;
     /** The left of the screen of the first player, m. */
     private double screenX;
 
@@ -171,9 +171,9 @@ public final class ActorGround
         {
             line = height;
         }
-        if (!Double.isNaN(ride) && Double.isNaN(line) && Math.floor(y + EPSILON) - cells + 1 <= ride)
+        if (!Double.isNaN(rideLine) && Double.isNaN(line) && Math.floor(y + EPSILON) - cells + 1 <= rideLine)
         {
-            line = ride;
+            line = rideLine;
         }
         return line;
     }
@@ -181,11 +181,11 @@ public final class ActorGround
     /**
      * Set the line of {@code realFakeGround}: the ground of the objects where the map has none on the ride.
      *
-     * @param ride The line, m, y upwards ({@link #RIDE} over the bottom of the map), {@link Double#NaN} for none.
+     * @param rideLine The line, m, y upwards ({@link #RIDE} over the bottom of the map), {@link Double#NaN} for none.
      */
-    public void setRide(double ride)
+    public void setRide(double rideLine)
     {
-        this.ride = ride;
+        this.rideLine = rideLine;
     }
 
     /**
@@ -195,7 +195,7 @@ public final class ActorGround
      */
     public double getRide()
     {
-        return ride;
+        return rideLine;
     }
 
     /**

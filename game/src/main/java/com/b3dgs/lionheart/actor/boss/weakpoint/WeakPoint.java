@@ -90,9 +90,9 @@ public final class WeakPoint implements ActorBehaviour
     /** Hit points left. */
     private int hitPoints;
     /** Counter of the last explosions. */
-    private int explosions;
+    private int explosionCount;
     /** Counter of the retreat. */
-    private int retreat;
+    private int retreatSteps;
     /** {@code true} while the hero on the rope guards it. */
     private boolean guarded;
 
@@ -121,8 +121,8 @@ public final class WeakPoint implements ActorBehaviour
         }
         part.keep(hitPoints);
         actor.getAnimation().start(Chunks.MOVE);
-        explosions = 0;
-        retreat = 0;
+        explosionCount = 0;
+        retreatSteps = 0;
         guarded = false;
     }
 
@@ -187,13 +187,13 @@ public final class WeakPoint implements ActorBehaviour
      */
     private void explode(Actors actors, long id)
     {
-        if (explosions == 0)
+        if (explosionCount == 0)
         {
             return;
         }
-        explosions--;
-        final int rate = explosions > EXPLOSIONS_FAST ? FAST : SLOW;
-        if (explosions % rate == 0)
+        explosionCount--;
+        final int rate = explosionCount > EXPLOSIONS_FAST ? FAST : SLOW;
+        if (explosionCount % rate == 0)
         {
             final int enemy = actors.get(id).getKind().getInt(EXPLOSION_ENEMY, -1);
             final ActorKind kind = enemy < 0 ? null : actors.getSet().getEnemy(enemy);
@@ -213,16 +213,16 @@ public final class WeakPoint implements ActorBehaviour
      */
     private void retreat(Actors actors)
     {
-        if (retreat == 0)
+        if (retreatSteps == 0)
         {
             return;
         }
         int forceX = RETREAT;
         boolean noGround = true;
-        retreat--;
-        if (retreat <= 0)
+        retreatSteps--;
+        if (retreatSteps <= 0)
         {
-            retreat--;
+            retreatSteps--;
             forceX = 0;
             noGround = false;
         }
@@ -246,12 +246,12 @@ public final class WeakPoint implements ActorBehaviour
         part.keep(hitPoints);
         if (hitPoints != 0)
         {
-            retreat = RETREAT_STEPS;
+            retreatSteps = RETREAT_STEPS;
             DragonFight.get(actors).setRetreat(RETREAT, true);
         }
         else
         {
-            explosions = EXPLOSIONS;
+            explosionCount = EXPLOSIONS;
             part.win(actor.getKind().getInt(HAPPY_VALUE, HAPPY));
         }
     }
@@ -273,7 +273,7 @@ public final class WeakPoint implements ActorBehaviour
      */
     public int getRetreat()
     {
-        return retreat;
+        return retreatSteps;
     }
 
     /**

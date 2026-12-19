@@ -18,7 +18,8 @@ package com.b3dgs.lionheart.hero;
 
 /**
  * The counters that drive the pictures of a hero (hero.md, "Variables"): the run and the rope, the climb, the swing
- * on a rope or a ledge and the wobble at an edge or on a rope.
+ * on a rope or a ledge and the wobble at an edge or on a rope; with them, the ride of world 5 and the flight of world 6
+ * (hero.md, "Ride, world 5", "Flight, world 6").
  */
 final class HeroCounters
 {
@@ -38,6 +39,20 @@ final class HeroCounters
     int wackFrame;
     /** Delay of the wobble. */
     int wackCount;
+    /** He sits on the mount of world 5: the line of his ground is the one of the ride ({@code riding}). */
+    boolean riding;
+    /** The picture of the mount of the ride, 0 to 13, from the counter of the play. Kept at a restart. */
+    int mount;
+    /** He stands on his dragon of world 6, or flew from it ({@code flying}). */
+    boolean flying;
+    /** Order of the dragon: up ({@code flying_up}), for the next step of the dragon. */
+    boolean flyingUp;
+    /** Order of the dragon: down ({@code flying_down}), for the next step of the dragon. */
+    boolean flyingDown;
+    /** Fire was pressed with the stick centred on the dragon: up makes him jump ({@code jumpAllowed}). */
+    boolean flightJump;
+    /** Counter of the pictures on the dragon ({@code blowingInTheWind}). */
+    int blowing;
 
     /**
      * Create the counters of the start of a life.
@@ -48,7 +63,8 @@ final class HeroCounters
     }
 
     /**
-     * Put the counters of the start of a life: all at 0, the climb to the right.
+     * Put the counters of the start of a life: all at 0, the climb to the right, on foot (the
+     * picture of the mount is kept).
      */
     void reset()
     {
@@ -60,5 +76,10 @@ final class HeroCounters
         swingLock = 0;
         wackFrame = 0;
         wackCount = 0;
+        riding = false;
+        flying = false;
+        flyingUp = false;
+        flyingDown = false;
+        flightJump = false;
     }
 }

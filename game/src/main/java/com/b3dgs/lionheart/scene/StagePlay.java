@@ -344,7 +344,7 @@ public final class StagePlay implements AutoCloseable
             {
                 stepFlight(hero, camera);
             }
-            final int heroX = getHeroX(place);
+            final int heroX = HeroPlace.getX(place);
             final int carried = camera.step(heroX,
                                             getHeroY(place),
                                             Math.abs(hero.getSpeedX()) <= 0.0,
@@ -421,52 +421,6 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Get {@code heroX} of the original, the left of the picture of the hero.
-     * 
-     * @param place The position of the hero.
-     * @return The x, pixels in 16.16.
-     */
-    private static int getHeroX(Transformable place)
-    {
-        return getHeroX(place.getX());
-    }
-
-    /**
-     * Get {@code heroX} of the original from the horizontal place of the middle of the hero.
-     * 
-     * @param x The horizontal place of the middle of the hero, m.
-     * @return The x, pixels in 16.16.
-     */
-    private static int getHeroX(double x)
-    {
-        return (int) Math.round((Scale.toPixels(x) - StageLevel.HERO_MIDDLE) * (1 << FRACTION));
-    }
-
-    /**
-     * Get the whole column of the middle of the hero the camera follows: {@code heroX} without its fraction, as the
-     * original draws him (hero.md, "Position": "The fractions are ignored").
-     * 
-     * @param x The horizontal place of the middle of the hero, m.
-     * @return The column, pixels from the left of the level.
-     */
-    static int getHeroColumn(double x)
-    {
-        return (getHeroX(x) >> FRACTION) + StageLevel.HERO_MIDDLE;
-    }
-
-    /**
-     * Get the whole line of the bottom of the box of the hero the camera follows.
-     * 
-     * @param y The vertical place of the middle of the box, m, y upwards.
-     * @param height The height of the box, m.
-     * @return The line, pixels from the bottom of the level, y upwards.
-     */
-    static int getHeroLine(double y, double height)
-    {
-        return (int) Math.round(Scale.toPixels(y - height / 2.0));
-    }
-
-    /**
      * Get {@code heroY} of the original, the middle of the hero, y downwards from the top of the map.
      * 
      * @param place The position of the hero.
@@ -474,7 +428,7 @@ public final class StagePlay implements AutoCloseable
      */
     private int getHeroY(Transformable place)
     {
-        return stage.getHeightPixels() - getHeroLine(place.getY(), place.getHeight());
+        return stage.getHeightPixels() - HeroPlace.getLine(place.getY(), place.getHeight());
     }
 
     /**
@@ -486,7 +440,7 @@ public final class StagePlay implements AutoCloseable
     {
         final Transformable place = simulation.getTransformables().get(ids[player]);
         final StageCamera camera = cameras.get(player);
-        camera.startAtHero(getHeroX(place) >> FRACTION, getHeroY(place));
+        camera.startAtHero(HeroPlace.getX(place) >> FRACTION, getHeroY(place));
         camera.snap(views.get(player), stage.getMargin());
     }
 

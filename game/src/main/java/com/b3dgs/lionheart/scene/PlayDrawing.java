@@ -333,8 +333,8 @@ final class PlayDrawing implements AutoCloseable
     double getHeroX(PlayerView view, int player, double alpha)
     {
         final Transformable place = play.getPlace(player);
-        final int column = StagePlay.getHeroColumn(place.getX());
-        final int previous = caught[player] ? column : StagePlay.getHeroColumn(place.getPreviousX());
+        final int column = HeroPlace.getColumn(place.getX());
+        final int previous = caught[player] ? column : HeroPlace.getColumn(place.getPreviousX());
         return view.getColumnX(previous, column, alpha);
     }
 
@@ -350,8 +350,8 @@ final class PlayDrawing implements AutoCloseable
     double getHeroFeet(PlayerView view, int player, double alpha)
     {
         final Transformable place = play.getPlace(player);
-        final int line = StagePlay.getHeroLine(place.getY(), place.getHeight());
-        final int previous = caught[player] ? line : StagePlay.getHeroLine(place.getPreviousY(), place.getHeight());
+        final int line = HeroPlace.getLine(place.getY(), place.getHeight());
+        final int previous = caught[player] ? line : HeroPlace.getLine(place.getPreviousY(), place.getHeight());
         return view.getLineY(previous, line, alpha);
     }
 

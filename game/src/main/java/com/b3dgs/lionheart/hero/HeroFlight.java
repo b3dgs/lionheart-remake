@@ -57,25 +57,25 @@ final class HeroFlight
      */
     static void readOrders(Hero hero, boolean fire)
     {
-        hero.flyingUp = false;
-        hero.flyingDown = false;
-        if (!hero.flying)
+        hero.counters.flyingUp = false;
+        hero.counters.flyingDown = false;
+        if (!hero.counters.flying)
         {
             return;
         }
         final HeroStick stick = hero.stick;
         if (!fire)
         {
-            hero.flightJump = false;
+            hero.counters.flightJump = false;
         }
         else if (!stick.left && !stick.right && !stick.up && !stick.down)
         {
-            hero.flightJump = true;
+            hero.counters.flightJump = true;
         }
-        if (!hero.flightJump || !stick.up)
+        if (!hero.counters.flightJump || !stick.up)
         {
-            hero.flyingDown = stick.down;
-            hero.flyingUp = stick.up;
+            hero.counters.flyingDown = stick.down;
+            hero.counters.flyingUp = stick.up;
             stick.down = false;
             stick.up = false;
         }

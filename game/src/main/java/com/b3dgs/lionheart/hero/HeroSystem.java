@@ -300,7 +300,7 @@ final class HeroSystem implements GameSystem
             final Hero hero = heroes.get(i);
             if (ride)
             {
-                hero.mount = HeroRide.getMount(rideCounter);
+                hero.counters.mount = HeroRide.getMount(rideCounter);
             }
             final long id = query.getId(i);
             if (collidables.has(id))
@@ -767,7 +767,7 @@ final class HeroSystem implements GameSystem
      */
     private static boolean isDownIgnored(Hero hero)
     {
-        final boolean busy = hero.air || hero.riding;
+        final boolean busy = hero.air || hero.counters.riding;
         return !hero.stick.down || busy || hero.onRope && hero.climb;
     }
 
@@ -915,7 +915,7 @@ final class HeroSystem implements GameSystem
         hero.ledge = false;
         hero.speedY = moves.jump.speed;
         hero.picture = PICTURE_JUMP;
-        hero.jumpPower = hero.flying ? moves.jump.boostFlying : moves.jump.boost;
+        hero.jumpPower = hero.counters.flying ? moves.jump.boostFlying : moves.jump.boost;
         hero.assist.coyote = 0;
         hero.assist.buffer = 0;
         if (hero.ground < 0)

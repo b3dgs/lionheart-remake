@@ -126,13 +126,26 @@ public final class BossLinks
         {
             if (played.stage().equals(stage))
             {
-                for (final StoryLink link : played.links())
-                {
-                    if (link.kind() == LinkKind.RETURN && !link.isEnd() && story.getStage(link.to()) != null)
-                    {
-                        return link;
-                    }
-                }
+                return findReturn(story, played);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Find the link back of a stage of the story.
+     *
+     * @param story The story.
+     * @param played The stage played.
+     * @return The link back, {@code null} if it has none.
+     */
+    private static StoryLink findReturn(StoryFile story, StoryStage played)
+    {
+        for (final StoryLink link : played.links())
+        {
+            if (link.kind() == LinkKind.RETURN && !link.isEnd() && story.getStage(link.to()) != null)
+            {
+                return link;
             }
         }
         return null;

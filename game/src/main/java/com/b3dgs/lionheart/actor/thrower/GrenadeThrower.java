@@ -64,7 +64,7 @@ public final class GrenadeThrower implements ActorBehaviour
     static final int BACK = 304;
 
     /** The counter of the throws. */
-    private int counter = COUNTER;
+    private int counterSteps = COUNTER;
     /** {@code true} while it falls. */
     private boolean falling;
 
@@ -93,7 +93,7 @@ public final class GrenadeThrower implements ActorBehaviour
         actor.setHitPoints(actor.getKind().getFile().hits());
         actor.setFlashSteps(0);
         actor.getAnimation().start(Chunks.MOVE);
-        counter = COUNTER;
+        counterSteps = COUNTER;
         falling = false;
     }
 
@@ -162,11 +162,11 @@ public final class GrenadeThrower implements ActorBehaviour
      */
     private void count(Actors actors, long id, Actor actor)
     {
-        counter--;
+        counterSteps--;
         final long hero = actors.findHero(id);
         final Transformable transformable = actors.getTransformable(id);
         final int y = Units.y(transformable.getY());
-        if (counter == 0)
+        if (counterSteps == 0)
         {
             if (hero != World.NO_OBJECT && Units.heroY(actors, hero) - LOW > y)
             {
@@ -174,10 +174,10 @@ public final class GrenadeThrower implements ActorBehaviour
             }
             else
             {
-                counter = 1;
+                counterSteps = 1;
             }
         }
-        else if (counter == -THROW)
+        else if (counterSteps == -THROW)
         {
             final ActorKind kind = Units.getKind(actors, actor, GRENADE_ENEMY);
             if (kind != null && hero != World.NO_OBJECT)
@@ -189,7 +189,7 @@ public final class GrenadeThrower implements ActorBehaviour
                              Placed.LARGE_WINDOW,
                              Units.heroY(actors, hero) - AIM_HEIGHT);
             }
-            counter = PAUSE;
+            counterSteps = PAUSE;
         }
     }
 
@@ -210,6 +210,6 @@ public final class GrenadeThrower implements ActorBehaviour
      */
     public int getCounter()
     {
-        return counter;
+        return counterSteps;
     }
 }

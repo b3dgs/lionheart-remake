@@ -76,7 +76,7 @@ public final class DriftingMine implements ActorBehaviour
     /** {@code true} once lit. */
     private boolean lit;
     /** The fuse left. */
-    private int fuse;
+    private int fuseSteps;
     /** The angle, entry of the sine. */
     private int angle;
     /** The bob of the step, pixels, downwards. */
@@ -105,9 +105,9 @@ public final class DriftingMine implements ActorBehaviour
         final boolean killed = FlashHits.isKilled(actors, actor, FlashHits.FLASH_LONG);
         if (lit && !killed)
         {
-            fuse--;
+            fuseSteps--;
         }
-        if (killed || lit && fuse < 0)
+        if (killed || lit && fuseSteps < 0)
         {
             blow(actors, id, actor);
         }
@@ -129,7 +129,7 @@ public final class DriftingMine implements ActorBehaviour
         if (!lit && !Units.isFirstStep(actors) && isNear(actors, id))
         {
             lit = true;
-            fuse = FUSE;
+            fuseSteps = FUSE;
             actor.setFlashSteps(FlashHits.FLASH);
             actor.getAnimation().start(Chunks.MOVE, 1);
         }

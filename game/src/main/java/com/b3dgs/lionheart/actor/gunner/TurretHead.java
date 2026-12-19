@@ -66,7 +66,7 @@ public final class TurretHead implements ActorBehaviour
     /** Steps before the next change, below 0 to change. */
     private int counter;
     /** {@code true} while the mouth is open: the next change is the shot. */
-    private boolean open;
+    private boolean opened;
     /** Shots made. */
     private int shots;
 
@@ -92,7 +92,7 @@ public final class TurretHead implements ActorBehaviour
         counter--;
         if (counter < 0)
         {
-            if (open)
+            if (opened)
             {
                 counter = actor.getRecord().getParam(PARAM_PAUSE);
                 actor.getAnimation().start(Chunks.MOVE, CLOSED);
@@ -103,7 +103,7 @@ public final class TurretHead implements ActorBehaviour
                 counter = OPENING;
                 actor.getAnimation().start(Chunks.MOVE, OPEN);
             }
-            open = !open;
+            opened = !opened;
         }
     }
 
@@ -153,6 +153,6 @@ public final class TurretHead implements ActorBehaviour
      */
     public boolean isOpen()
     {
-        return open;
+        return opened;
     }
 }
