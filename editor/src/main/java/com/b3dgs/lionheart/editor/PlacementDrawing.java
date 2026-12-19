@@ -162,8 +162,8 @@ final class PlacementDrawing implements LevelDrawing
      */
     private void drawRecord(LevelPen pen, Placed placed, Placed attached)
     {
-        final ActorFrame frame = placed.getType() != Placed.NO_TYPE ? frames.get(Integer.valueOf(placed.getEnemy()))
-                                                                    : null;
+        final ActorFrame frame = placed.getType() == Placed.NO_TYPE ? null
+                                                                    : frames.get(Integer.valueOf(placed.getEnemy()));
         if (frame != null)
         {
             pen.sprite(frame.sprite(), frame.frame(), placed.getX(), placed.getTop(), ActorFrame.MIRROR);
