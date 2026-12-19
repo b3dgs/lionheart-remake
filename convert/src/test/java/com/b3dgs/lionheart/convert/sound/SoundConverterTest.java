@@ -49,7 +49,7 @@ final class SoundConverterTest
     private static final int SECONDS = 20;
 
     /**
-     * Test the effects of 1_x: priority, rate of the period, length of the sample, and the synthetic effect.
+     * Test the effects of 1_x: priority, rate of the period, length of the sample, and the synthetic effect rendered.
      * 
      * @param folder The output folder.
      * @throws IOException If a file cannot be read or written.
@@ -66,8 +66,12 @@ final class SoundConverterTest
         assertTrue(sounds.contains("\"priority\": 5"));
         assertTrue(sounds.contains("\"length\": 204"));
         assertTrue(sounds.contains("\"file\": \"1-x/sample-11.wav\""));
-        assertTrue(sounds.contains("\"synthetic\": true"));
-        assertEquals(798, Files.size(folder.resolve("sounds/1-x/sample-11.wav")));
+        // Effect 0 of every module: the synthetic instrument fx7, rendered (3.149 s: 13 steps of 12 ticks heard).
+        assertTrue(sounds.contains("\"file\": \"1-e/synthetic-note-80.wav\""));
+        assertTrue(sounds.contains("\"length\": 3149"));
+        assertTrue(!sounds.contains("\"synthetic\": true"), "every effect has a file");
+        // 754 bytes, each held 12 times: 3,695 x 12 = 44,336 Hz.
+        assertEquals(PaulaWave.HEADER + 754 * 12, Files.size(folder.resolve("sounds/1-x/sample-11.wav")));
         assertTrue(Files.isRegularFile(folder.resolve("sounds/options-ping/sample-00.wav")));
     }
 

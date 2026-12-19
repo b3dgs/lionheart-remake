@@ -38,6 +38,15 @@
       ],
       "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
     },
+    "sample-13-note-33.wav": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
     "sample-13.wav": {
       "author": "Thalion Software GmbH, 1993",
       "source": "generated",
