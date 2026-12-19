@@ -49,6 +49,16 @@
         "a beam search on the headless play (batch G16)"
       ],
       "comment": "Plays the stage 2-1 in its normal levels from its start to its exit at 50 steps per second (batch G16); the inputs were found by scene.PlaytestSearch (seed 1, 320 x 240), held for 12 steps each"
+    },
+    "stage-3-1.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5",
+        "a beam search toward goals on the headless play (batch P2, scene.RouteSearch)"
+      ],
+      "comment": "Plays the stage 3-1 in its normal levels from its start to its exit at 50 steps per second (batch P2, 320 x 240), with no restart: rides the moving blocks (jumps while they turn), beats the duelist on the bridge, climbs the blocks to the tree island, the rocks and the tower ledges to the top route; the inputs were found by a beam search over holds of 4 to 6 steps toward hand-placed goals, segment by segment"
     }
   }
 }
