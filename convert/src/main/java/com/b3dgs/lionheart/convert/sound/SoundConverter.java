@@ -36,10 +36,13 @@ import com.b3dgs.lionheart.convert.Output;
  * 
  * <ul>
  * <li>{@code sounds/<module>/sample-<nn>.wav}: the samples played by an effect ({@code original/sounds/<module>/}),
- * copied as they are, 8 bits mono;</li>
+ * 8 bits mono, at the period of the effect, each byte held as the sound chip does ({@link PaulaWave}); a sample played
+ * at a second period has a second file, {@code sample-<nn>-note-<mm>.wav};</li>
+ * <li>{@code sounds/<module>/synthetic-note-<mm>.wav}: the synthetic instrument of an effect rendered at its note,
+ * 16 bits mono ({@link SyntheticEffect}), once for the same sound;</li>
  * <li>{@code sounds/sounds.json} ({@code lionheart.sounds}): by module the effects with their priority, the lock time
- * in rows, the note, the period, the rate to play the file at ({@value #PAULA_CLOCK} / period, Hz), its length in
- * milliseconds and its file. An effect made by synthesis has no file and a length of 0;</li>
+ * in rows, the note, the period, the rate of the chip ({@value #PAULA_CLOCK} / period, Hz), the length of the sound in
+ * milliseconds and its file;</li>
  * <li>{@code music/<module>.sa}: each Sonic Arranger module of {@code original/music}, copied as it is, and
  * {@code music/replay.bin}, the replay program given to {@code SonicArrangerDecoder};</li>
  * <li>{@code music/music.json} ({@code lionheart.music}): the modules, their file and their songs of
@@ -52,8 +55,6 @@ public final class SoundConverter implements Converter
     public static final String CONVERTER_NAME = "sound";
     /** Clock of the sound chip of the original, in Hertz, divided by the period of a note to get a rate. */
     public static final int PAULA_CLOCK = 3_546_895;
-    /** Size of the header of a WAV file written by the original decoder. */
-    private static final int WAV_HEADER = 44;
     /** Name of the tool. */
     private static final String TOOL = "lionheart-remake-convert";
     /** Name of the member of the format. */
@@ -62,6 +63,8 @@ public final class SoundConverter implements Converter
     private static final String VERSION = "version";
     /** Column of the effect. */
     private static final int EFFECT = 1;
+    /** Column of the instrument. */
+    private static final int INSTRUMENT = 2;
     /** Column of the sample. */
     private static final int SAMPLE = 4;
     /** Column of the note. */
@@ -72,8 +75,6 @@ public final class SoundConverter implements Converter
     private static final int LOCK = 7;
     /** Column of the priority. */
     private static final int PRIORITY = 8;
-    /** Number of milliseconds in a second. */
-    private static final long MILLIS = 1000L;
     /** Folder of the sounds. */
     private static final String SOUNDS = "sounds";
     /** Folder of the music. */
@@ -88,8 +89,6 @@ public final class SoundConverter implements Converter
     private static final int OFFSETS = 8;
     /** Size of the bytes between the table and the subsongs of a module of the original. */
     private static final int HEADER_GAP = 8;
-    /** Folder of the samples of 6_e, which has none: its file is the same as 1_e (docs/reference/formats/mus.md). */
-    private static final String SAME_SAMPLES = "1_e";
     /** Name of the member of the modules. */
     private static final String MODULES = "modules";
     /** Name of the member of a module. */
@@ -132,7 +131,10 @@ public final class SoundConverter implements Converter
     public void convert(Path original, Output output) throws IOException
     {
         final Map<String, List<String>> files = new TreeMap<>();
-        convertSounds(original.resolve(SOUNDS), output, files);
+        convertSounds(new EffectFiles(original.resolve(SOUNDS), original.resolve(MUSIC), output, files),
+                      original.resolve(SOUNDS),
+                      output,
+                      files);
         convertMusic(original.resolve(MUSIC), original.resolve("sounds/songs.tsv"), output, files);
         for (final Map.Entry<String, List<String>> folder : files.entrySet())
         {
@@ -143,12 +145,16 @@ public final class SoundConverter implements Converter
     /**
      * Convert the effects.
      * 
+     * @param effects The files of the effects.
      * @param folder The folder {@code original/sounds}.
      * @param output The output.
      * @param files The files written by folder, completed.
      * @throws IOException If a file cannot be read or written.
      */
-    private static void convertSounds(Path folder, Output output, Map<String, List<String>> files) throws IOException
+    private static void convertSounds(EffectFiles effects,
+                                      Path folder,
+                                      Output output,
+                                      Map<String, List<String>> files) throws IOException
     {
         final Map<String, List<String[]>> modules = new TreeMap<>();
         for (final String[] row : rows(folder.resolve("effects.tsv")))
@@ -169,7 +175,7 @@ public final class SoundConverter implements Converter
             writer.name("effects").beginArray();
             for (final String[] row : module.getValue())
             {
-                writeEffect(writer, folder, output, module.getKey(), row, files);
+                writeEffect(writer, effects, module.getKey(), row);
             }
             writer.endArray();
             writer.endObject();
@@ -181,55 +187,38 @@ public final class SoundConverter implements Converter
     }
 
     /**
-     * Write an effect, and copy its sample.
+     * Write an effect, and the file of its sample or of its synthetic instrument.
      * 
      * @param writer The writer.
-     * @param folder The folder {@code original/sounds}.
-     * @param output The output.
+     * @param effects The files of the effects.
      * @param module The module in the original.
      * @param row The row of the effect.
-     * @param files The files written by folder, completed.
      * @throws IOException If a file cannot be read or written.
      */
-    private static void writeEffect(JsonWriter writer,
-                                    Path folder,
-                                    Output output,
-                                    String module,
-                                    String[] row,
-                                    Map<String, List<String>> files) throws IOException
+    private static void writeEffect(JsonWriter writer, EffectFiles effects, String module, String[] row)
+            throws IOException
     {
         final int period = Integer.parseInt(row[PERIOD]);
+        final int note = Integer.parseInt(row[NOTE]);
         final int rate = (int) Math.round((double) PAULA_CLOCK / period);
         writer.beginObject();
         writer.name("effect").value(Integer.parseInt(row[EFFECT]));
-        writer.name("note").value(Integer.parseInt(row[NOTE]));
+        writer.name("note").value(note);
         writer.name("period").value(period);
         writer.name("rate").value(rate);
         writer.name("lock").value(Integer.parseInt(row[LOCK]));
         writer.name("priority").value(Integer.parseInt(row[PRIORITY]));
-        long length = 0;
-        if (!row[SAMPLE].isEmpty())
+        final EffectFiles.Written written;
+        if (row[SAMPLE].isEmpty())
         {
-            final int sample = Integer.parseInt(row[SAMPLE]);
-            final Path source = folder.resolve(Files.isDirectory(folder.resolve(module)) ? module : SAME_SAMPLES);
-            final byte[] wav = Files.readAllBytes(source.resolve(String.format("%02d.wav", sample)));
-            final String sampleName = String.format("sample-%02d.wav", sample);
-            final String file = name(module) + SLASH + sampleName;
-            final List<String> folderFiles = files.computeIfAbsent(SOUNDS + SLASH + name(module),
-                                                                   f -> new ArrayList<>());
-            if (!folderFiles.contains(sampleName))
-            {
-                output.write(SOUNDS + SLASH + file, wav);
-                folderFiles.add(sampleName);
-            }
-            length = (wav.length - WAV_HEADER) * MILLIS / rate;
-            writer.name(FILE).value(file);
+            written = effects.synthetic(module, Integer.parseInt(row[INSTRUMENT]), period, note);
         }
         else
         {
-            writer.name("synthetic").value(true);
+            written = effects.sample(module, Integer.parseInt(row[SAMPLE]), period, note);
         }
-        writer.name("length").value(length);
+        writer.name(FILE).value(written.file());
+        writer.name("length").value(written.length());
         writer.endObject();
     }
 
