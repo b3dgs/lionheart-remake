@@ -55,8 +55,6 @@ public final class LoadingPicture implements AutoCloseable
     public static final int STORY_Y = 190;
     /** Distance between the lines of the story. */
     public static final int STORY_STEP = 12;
-    /** Left of "Push button". */
-    public static final int PUSH_X = 120;
     /** Line of "Push button". */
     public static final int PUSH_Y = 230;
     /** Key of the text of the button. */
@@ -195,7 +193,8 @@ public final class LoadingPicture implements AutoCloseable
         }
         if (fade.isPushVisible())
         {
-            bitmapFont.draw(frame, pushText, (double) left + PUSH_X, (double) top + PUSH_Y, TextAlign.LEFT, 1, WHITE);
+            final double x = (double) left + getPushX();
+            bitmapFont.draw(frame, pushText, x, (double) top + PUSH_Y, TextAlign.LEFT, 1, WHITE);
         }
     }
 
@@ -208,6 +207,27 @@ public final class LoadingPicture implements AutoCloseable
     public static int centred(int textWidth)
     {
         return Math.max(0, (WINDOW_WIDTH - textWidth) / 2);
+    }
+
+    /**
+     * Get the left of "Push button" in the window: centred by its own width in the language of the strings, as the
+     * lines of the story are ({@link #centred(int)}).
+     * 
+     * @return The column of the window.
+     */
+    public int getPushX()
+    {
+        return centred(getPushWidth());
+    }
+
+    /**
+     * Get the width of "Push button" in the language of the strings.
+     * 
+     * @return The width, pixels.
+     */
+    public int getPushWidth()
+    {
+        return bitmapFont.getWidth(pushText, 1);
     }
 
     /**

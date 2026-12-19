@@ -163,13 +163,13 @@ final class StageCameraTest
         final int top = 300 + 3 + StageCamera.TOP;
         assertEquals(left + view.getWidth() / 2.0, Scale.toPixels(view.getCamera().getX()), PRECISION);
         assertEquals(HEIGHT - top - view.getHeight() / 2.0, Scale.toPixels(view.getCamera().getY()), PRECISION);
-        assertEquals(0, camera.getOriginX(view, 1.0));
-        assertEquals(0, camera.getOriginY(view, 1.0));
+        assertEquals(0, StageCamera.getOriginX(view));
+        assertEquals(0, camera.getOriginY(view));
     }
 
     /**
-     * Test where the picture of the original lies in a larger view: the shift of the view, and the move that keeps the
-     * view inside the map.
+     * Test where the picture of the original lies in a larger view: the shift of the view, the same when the view is
+     * kept inside the map, so that the layers stop with the view.
      */
     @Test
     void testOrigin()
@@ -183,14 +183,14 @@ final class StageCameraTest
 
         camera.start(500, 300);
         camera.snap(view, StageCamera.MARGIN_TWO);
-        assertEquals(shiftX, camera.getOriginX(view, 0.0));
-        assertEquals(shiftY, camera.getOriginY(view, 0.0));
+        assertEquals(shiftX, StageCamera.getOriginX(view));
+        assertEquals(shiftY, camera.getOriginY(view));
 
         camera.start(0, 0);
         camera.place(view, StageCamera.MARGIN_ONE);
-        assertEquals(StageCamera.MARGIN_ONE, camera.getOriginX(view, 1.0));
-        assertEquals(StageCamera.TOP, camera.getOriginY(view, 1.0));
-        assertEquals(shiftX, camera.getOriginX(view, 0.0));
+        assertEquals(0, view.getPixelLeft(1.0));
+        assertEquals(shiftX, StageCamera.getOriginX(view));
+        assertEquals(shiftY, camera.getOriginY(view));
     }
 
     /**

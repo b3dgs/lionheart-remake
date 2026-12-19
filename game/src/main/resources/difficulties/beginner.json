@@ -2,9 +2,9 @@
   "format": "lionheart.difficulty",
   "version": 1,
   "title": "difficulty.1",
-  "hearts": 6,
-  "tries": 5,
-  "continues": 9,
+  "hearts": 5,
+  "tries": 4,
+  "continues": 6,
   "strength": 2.0,
   "levels": "normal"
 }

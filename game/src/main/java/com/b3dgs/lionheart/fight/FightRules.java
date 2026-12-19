@@ -73,17 +73,6 @@ final class FightRules implements HeroFight
     static final double THROW_UP_ONLY = Scale.toSpeed(3.0);
     /** Rise of the feet when hurt by an enemy with {@code DAMAGING_ONLY}, m ({@code heroY} - 2). */
     static final double THROW_LIFT_ONLY = Scale.toMeters(2.0);
-    /** Left of the body for the contacts, from his middle, m ({@code heroX} + 12, the middle at + 16). */
-    static final double BODY_LEFT = Scale.toMeters(-4.0);
-    /** Right of the body, from his middle, m ({@code heroX} + 19). */
-    static final double BODY_RIGHT = Scale.toMeters(3.0);
-    /** Height of the body standing, m (56). */
-    static final double BODY_STAND = Scale.toMeters(56.0);
-    /** Height of the body kneeling, m (32). */
-    static final double BODY_KNEEL = Scale.toMeters(32.0);
-    /** Feet under the hands of a hanging hero, m ("Hit zones": 52). */
-    static final double HANG_FEET = Scale.toMeters(52.0);
-
     /** The play. */
     private final Simulation simulation;
     /** The tables of the strokes. */
@@ -92,6 +81,8 @@ final class FightRules implements HeroFight
     private final Fighter[] fighters;
     /** The actors, {@code null} for none. */
     private final Actors actors;
+    /** The body of the heroes for the contacts. */
+    private final HeroBodies body;
     /** Factor of the strength of the difficulty. */
     private double factor = 1.0;
 
@@ -102,8 +93,9 @@ final class FightRules implements HeroFight
      * @param strokes The tables of the strokes.
      * @param fighters The fight of each player.
      * @param actors The actors, {@code null} for none.
+     * @param body The body of the heroes for the contacts.
      */
-    FightRules(Simulation simulation, Strokes strokes, Fighter[] fighters, Actors actors)
+    FightRules(Simulation simulation, Strokes strokes, Fighter[] fighters, Actors actors, HeroBodies body)
     {
         super();
 
@@ -111,6 +103,7 @@ final class FightRules implements HeroFight
         this.strokes = strokes;
         this.fighters = fighters;
         this.actors = actors;
+        this.body = body;
     }
 
     /**
@@ -289,18 +282,14 @@ final class FightRules implements HeroFight
     private void touch(Hero hero, Transformable transformable, Fighter fighter, long id)
     {
         final double middle = transformable.getX();
-        double feet = transformable.getY() - transformable.getHeight() / 2.0;
-        if (hero.isHanging())
-        {
-            feet -= HANG_FEET;
-        }
-        final double top = feet + (hero.isKneeling() ? BODY_KNEEL : BODY_STAND);
+        final double feet = body.getBottom(id);
+        final double top = body.getTop(id);
         final World world = simulation.getWorld();
         for (int i = 0; i < actors.getCount(); i++)
         {
             final long enemy = actors.getOrdered(i);
             if (world.isAlive(enemy) && isDamaging(actors.get(enemy))
-                && meets(middle + BODY_LEFT, middle + BODY_RIGHT, feet, top, enemy))
+                && meets(body.getLeft(id), body.getRight(id), feet, top, enemy))
             {
                 final boolean only = actors.get(enemy).has(Actor.DAMAGING_ONLY)
                                      && (hero.isHanging() || fighter.stock.getHitPoints() > HEARTS_PER_HIT);

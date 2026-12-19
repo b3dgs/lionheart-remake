@@ -346,6 +346,57 @@ public final class ActorAnimation
     }
 
     /**
+     * Get the offsets of the animation played.
+     * 
+     * @return The offsets, {@link ActorOffsets#NONE} for none.
+     */
+    private ActorOffsets getOffsets()
+    {
+        return sheet != null && name != null ? sheet.getOffsets(name) : ActorOffsets.NONE;
+    }
+
+    /**
+     * Get the horizontal offset of the chunk played ({@code geg_chunkOffX}), added to the picture and the box of every
+     * object.
+     * 
+     * @return The offset, meters.
+     */
+    public double getChunkOffsetX()
+    {
+        return Scale.toMeters(getOffsets().getChunkX());
+    }
+
+    /**
+     * Get the vertical offset of the chunk played ({@code geg_chunkOffY}).
+     * 
+     * @return The offset, meters, y upwards.
+     */
+    public double getChunkOffsetY()
+    {
+        return -Scale.toMeters(getOffsets().getChunkY());
+    }
+
+    /**
+     * Get the horizontal offset of the frame shown ({@code GetOffset}), which a behaviour adds by its offset.
+     * 
+     * @return The offset, meters.
+     */
+    public double getFrameOffsetX()
+    {
+        return Scale.toMeters(getOffsets().getFrameX(index));
+    }
+
+    /**
+     * Get the vertical offset of the frame shown ({@code GetOffset}).
+     * 
+     * @return The offset, meters, y upwards.
+     */
+    public double getFrameOffsetY()
+    {
+        return -Scale.toMeters(getOffsets().getFrameY(index));
+    }
+
+    /**
      * Get the cell of the sheet shown, for the drawing.
      * 
      * @return The cell, -1 for none.

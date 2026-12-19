@@ -1,0 +1,106 @@
+{
+  "format": "lionheart.offsets",
+  "version": 1,
+  "animations": {
+    "turn": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          7,
+          1
+        ]
+      ]
+    },
+    "turn-2": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          8,
+          0
+        ]
+      ]
+    },
+    "jump": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          2,
+          -22
+        ]
+      ]
+    },
+    "jump-2": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          3,
+          -18
+        ]
+      ]
+    },
+    "jump-3": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          -3,
+          -32
+        ]
+      ]
+    },
+    "jump-4": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          1,
+          -21
+        ]
+      ]
+    },
+    "jump-5": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          1,
+          -21
+        ]
+      ]
+    },
+    "jump-6": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          0,
+          -17
+        ]
+      ]
+    },
+    "jump-7": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          2,
+          -28
+        ]
+      ]
+    },
+    "jump-8": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          0,
+          -22
+        ]
+      ]
+    }
+  }
+}

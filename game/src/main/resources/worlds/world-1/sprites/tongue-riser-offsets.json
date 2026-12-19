@@ -1,0 +1,60 @@
+{
+  "format": "lionheart.offsets",
+  "version": 1,
+  "animations": {
+    "move-3": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          14,
+          0
+        ],
+        [
+          14,
+          -1
+        ],
+        [
+          14,
+          -1
+        ],
+        [
+          14,
+          -1
+        ]
+      ]
+    },
+    "move-4": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          14,
+          -1
+        ],
+        [
+          14,
+          -1
+        ],
+        [
+          14,
+          -1
+        ],
+        [
+          14,
+          -1
+        ]
+      ]
+    },
+    "star-2": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          14,
+          0
+        ]
+      ]
+    }
+  }
+}

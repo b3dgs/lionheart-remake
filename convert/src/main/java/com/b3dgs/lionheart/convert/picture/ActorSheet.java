@@ -52,6 +52,8 @@ record ActorSheet(String folder,
                   Map<String, Map<Integer, Integer>> templates,
                   List<String> served)
 {
+    /** Member of the animations. */
+    private static final String ANIMATIONS_NODE = "animations";
     /** Duration of a step of the original in seconds is 1 / this. */
     private static final double STEPS = 50.0;
     /** Scale of a hexadecimal digit. */
@@ -117,6 +119,11 @@ record ActorSheet(String folder,
             final MessageDigest digest = MessageDigest.getInstance("SHA-256");
             digest.update(png());
             digest.update(json(false));
+            final byte[] offsets = offsets();
+            if (offsets != null)
+            {
+                digest.update(offsets);
+            }
             return HexFormat.of().formatHex(digest.digest());
         }
         catch (final NoSuchAlgorithmException exception)
@@ -136,6 +143,58 @@ record ActorSheet(String folder,
     }
 
     /**
+     * Start a data file.
+     * 
+     * @param format The format.
+     * @return The writer, in the root object.
+     */
+    private static JsonWriter header(String format)
+    {
+        final JsonWriter writer = new JsonWriter();
+        writer.beginObject();
+        writer.name("format").value(format);
+        writer.name("version").value(1);
+        return writer;
+    }
+
+    /**
+     * Get the offsets file of the sheet: the animations with an offset of the original, which the engine does not
+     * accept in its own sheet and the logic of the actors reads.
+     * 
+     * @return The bytes of the file, or {@code null} if no animation has an offset.
+     */
+    byte[] offsets()
+    {
+        final JsonWriter writer = header("lionheart.offsets");
+        boolean any = false;
+        writer.name(ANIMATIONS_NODE).beginObject();
+        for (final Map.Entry<String, ActorAnimations.Animation> entry : animations.entrySet())
+        {
+            final ActorAnimations.Animation animation = entry.getValue();
+            if (animation.chunk() != null)
+            {
+                any = true;
+                writer.name(entry.getKey()).beginObject();
+                writer.name("offsetX").value(animation.chunk()[0]);
+                writer.name("offsetY").value(animation.chunk()[1]);
+                writer.name("offsets").beginArray();
+                for (final int[] offset : animation.offsets())
+                {
+                    writer.beginArray();
+                    writer.value(offset[0]);
+                    writer.value(offset[1]);
+                    writer.endArray();
+                }
+                writer.endArray();
+                writer.endObject();
+            }
+        }
+        writer.endObject();
+        writer.endObject();
+        return any ? writer.toBytes() : null;
+    }
+
+    /**
      * Write the data file of the sheet.
      * 
      * @param full {@code false} to leave out the name of the image and the comment.
@@ -143,10 +202,7 @@ record ActorSheet(String folder,
      */
     private byte[] json(boolean full)
     {
-        final JsonWriter writer = new JsonWriter();
-        writer.beginObject();
-        writer.name("format").value("lionengine.sheet");
-        writer.name("version").value(1);
+        final JsonWriter writer = header("lionengine.sheet");
         writer.name("image").value(full ? SheetImages.key(folder, name + ".png") : "");
         writer.name("cellWidth").value(cellWidth);
         writer.name("cellHeight").value(cellHeight);
@@ -154,7 +210,7 @@ record ActorSheet(String folder,
         writer.name("rows").value(picture.getHeight() / cellHeight);
         writer.name("pivotX").value(0);
         writer.name("pivotY").value(0);
-        writer.name("animations").beginObject();
+        writer.name(ANIMATIONS_NODE).beginObject();
         for (final Map.Entry<String, ActorAnimations.Animation> animation : animations.entrySet())
         {
             animation(writer, animation.getKey(), animation.getValue());

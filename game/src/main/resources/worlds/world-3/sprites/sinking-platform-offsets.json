@@ -1,0 +1,16 @@
+{
+  "format": "lionheart.offsets",
+  "version": 1,
+  "animations": {
+    "star": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsets": [
+        [
+          0,
+          8
+        ]
+      ]
+    }
+  }
+}

@@ -18,10 +18,13 @@ package com.b3dgs.lionheart.convert.picture;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.IntStream;
 
 /**
  * The animations of an actor, from the frames of a chunk of {@code original/animations.tsv}. A chunk is a list of
@@ -49,6 +52,8 @@ final class ActorAnimations
     static final String LOOP = "loop";
     /** Value of an animation that plays forward and backward. */
     static final String PING_PONG = "ping-pong";
+    /** Separator of the entries. */
+    private static final String SPACE = " ";
     /** Separator of the fields of an entry and of a name. */
     private static final String COMMA = ",";
     /** Separator of a name and the number of a part. */
@@ -60,6 +65,12 @@ final class ActorAnimations
 
     /** The animations, by name. */
     private final Map<String, Animation> animations = new LinkedHashMap<>();
+    /** Horizontal offset of the chunk being added. */
+    private int chunkX;
+    /** Vertical offset of the chunk being added. */
+    private int chunkY;
+    /** Offset of each entry of the chunk being added, as {@code x,y}. */
+    private int[][] entryOffsets = new int[0][];
 
     /**
      * Create the animations of an actor.
@@ -89,7 +100,44 @@ final class ActorAnimations
      */
     void add(String chunk, String frames, Map<Integer, Integer> cells) throws IOException
     {
-        final String[] tokens = frames.trim().split(" ");
+        add(chunk, new int[2], frames, "", cells);
+    }
+
+    /**
+     * Add the animations of a chunk with its offsets.
+     * 
+     * @param chunk The identifier of the chunk, for example {@code MOVE}.
+     * @param chunkOffset The offset of the chunk, {@code x} then {@code y}, pixels, y downwards.
+     * @param frames The column {@code frames}: entries {@code object,frame} separated by a space.
+     * @param offsets The column {@code offsets}: an entry {@code x,y} per entry of the frames, separated by a space,
+     *            may be empty.
+     * @param cells The cell of the sheet of each picture, by {@link #key(int, int)}.
+     * @throws IOException If the chunk is read twice or has a picture without cell.
+     */
+    void add(String chunk, int[] chunkOffset, String frames, String offsets, Map<Integer, Integer> cells)
+            throws IOException
+    {
+        chunkX = chunkOffset[0];
+        chunkY = chunkOffset[1];
+        final String trimmed = offsets.trim();
+        if (trimmed.isEmpty())
+        {
+            entryOffsets = new int[0][];
+        }
+        else
+        {
+            final String[] list = trimmed.split(SPACE);
+            entryOffsets = new int[list.length][];
+            for (int i = 0; i < list.length; i++)
+            {
+                final String[] pair = list[i].split(COMMA);
+                entryOffsets[i] = new int[]
+                {
+                    Integer.parseInt(pair[0]), Integer.parseInt(pair[1])
+                };
+            }
+        }
+        final String[] tokens = frames.trim().split(SPACE);
         final int[][] entries = new int[tokens.length][];
         for (int i = 0; i < tokens.length; i++)
         {
@@ -196,7 +244,7 @@ final class ActorAnimations
      * @param from The first entry.
      * @param to The entry after the last.
      * @param cells The cells of the pictures.
-     * @return The runs, a cell and its number of steps.
+     * @return The runs, a cell, its number of steps and its first entry.
      * @throws IOException If a picture has no cell.
      */
     private static List<int[]> run(int[][] entries, int from, int to, Map<Integer, Integer> cells) throws IOException
@@ -219,7 +267,7 @@ final class ActorAnimations
                 {
                     runs.add(new int[]
                     {
-                        cell.intValue(), 1
+                        cell.intValue(), 1, i
                     });
                 }
             }
@@ -243,12 +291,21 @@ final class ActorAnimations
         }
         final List<Integer> cells = new ArrayList<>();
         final List<Integer> steps = new ArrayList<>();
+        final List<int[]> frameOffsets = new ArrayList<>();
+        boolean any = chunkX != 0 || chunkY != 0;
         for (final int[] r : runs)
         {
             cells.add(Integer.valueOf(r[0]));
             steps.add(Integer.valueOf(r[1]));
+            final int[] offset = r[2] < entryOffsets.length ? entryOffsets[r[2]] : new int[2];
+            frameOffsets.add(offset);
+            any |= offset[0] != 0 || offset[1] != 0;
         }
-        if (animations.put(name, new Animation(cells, steps, loop)) != null)
+        final Animation animation = any ? new Animation(cells, steps, loop, new int[]
+        {
+            chunkX, chunkY
+        }, frameOffsets) : new Animation(cells, steps, loop, null, List.of());
+        if (animations.put(name, animation) != null)
         {
             throw new IOException("Animation twice: " + name);
         }
@@ -260,8 +317,63 @@ final class ActorAnimations
      * @param cells The cell of each frame.
      * @param steps The duration of each frame, in steps of 1/50 second.
      * @param loop {@code once}, {@code loop} or {@code ping-pong}.
+     * @param chunk The offset of the chunk, {@code x} then {@code y}, or {@code null} if the animation has no offset.
+     * @param offsets The offset {@code x,y} of the first entry of each frame, empty if no offset.
      */
-    record Animation(List<Integer> cells, List<Integer> steps, String loop)
+    record Animation(List<Integer> cells, List<Integer> steps, String loop, int[] chunk, List<int[]> offsets)
     {
+        /**
+         * Compare by content, the arrays included.
+         * 
+         * @param object The other object.
+         * @return {@code true} if equal.
+         */
+        @Override
+        public boolean equals(Object object)
+        {
+            if (this == object)
+            {
+                return true;
+            }
+            if (!(object instanceof Animation(var c, var s, var l, var k, var o)))
+            {
+                return false;
+            }
+            return cells.equals(c)
+                   && steps.equals(s)
+                   && Objects.equals(loop, l)
+                   && Arrays.equals(chunk, k)
+                   && offsets.size() == o.size()
+                   && IntStream.range(0, offsets.size())
+                               .allMatch(i -> Arrays.equals(offsets.get(i), o.get(i)));
+        }
+
+        /**
+         * Hash by content, the arrays included.
+         * 
+         * @return The hash.
+         */
+        @Override
+        public int hashCode()
+        {
+            int result = Objects.hash(cells, steps, loop) * 31 + Arrays.hashCode(chunk);
+            for (final int[] offset : offsets)
+            {
+                result = result * 31 + Arrays.hashCode(offset);
+            }
+            return result;
+        }
+
+        /**
+         * Describe the content, the arrays included.
+         * 
+         * @return The description.
+         */
+        @Override
+        public String toString()
+        {
+            return "Animation[cells=" + cells + ", steps=" + steps + ", loop=" + loop + ", chunk="
+                   + Arrays.toString(chunk) + ", offsets=" + offsets.stream().map(Arrays::toString).toList() + "]";
+        }
     }
 }

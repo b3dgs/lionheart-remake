@@ -44,6 +44,8 @@ public enum Kind
     private static final String LEVEL_FILE = "level.json";
     /** Suffix of the type files of the actors, beside their sheets. */
     private static final String TYPE_SUFFIX = "-type.json";
+    /** Suffix of the offsets file of a sprite sheet. */
+    private static final String OFFSETS_SUFFIX = "-offsets.json";
     /** Name of the provenance files. */
     private static final String PROVENANCE = "provenance.json";
     /** The sheets of the hero. */
@@ -103,6 +105,6 @@ public enum Kind
     private static boolean isSheet(String path, String name)
     {
         final boolean folder = path.contains("/sprites/") || path.startsWith("panel/") || HERO.contains(path);
-        return folder && !PROVENANCE.equals(name) && !name.endsWith(TYPE_SUFFIX);
+        return folder && !PROVENANCE.equals(name) && !name.endsWith(TYPE_SUFFIX) && !name.endsWith(OFFSETS_SUFFIX);
     }
 }

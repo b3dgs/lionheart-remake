@@ -33,6 +33,7 @@ bash scripts/install-engine.sh
 mvn clean verify
 java -jar desktop/target/lionheart-remake.jar
 java -jar desktop/target/lionheart-remake.jar --development   # development build, on the gallery
+java -jar desktop/target/lionheart-remake.jar --original      # original display: 280 x 208 in a window at a whole scale (combinable)
 mvn -q -DskipTests package           # builds the editor launcher as well
 java -jar editor/target/lionheart-remake-editor.jar validate game/src/main/resources
 python3 -I scripts/check-assets.py   # checks the game assets

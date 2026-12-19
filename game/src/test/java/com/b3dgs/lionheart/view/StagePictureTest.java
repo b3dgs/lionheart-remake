@@ -74,6 +74,18 @@ final class StagePictureTest
      */
     private static ThemeParts water(ThemeParts parts)
     {
+        return water(parts, ThemeExample.load().water().wobble());
+    }
+
+    /**
+     * Get the theme with the water of the example, with or without wobble.
+     * 
+     * @param parts The theme of the stage.
+     * @param wobble {@code true} if the lines under the surface wobble.
+     * @return The theme with water.
+     */
+    private static ThemeParts water(ThemeParts parts, boolean wobble)
+    {
         final ThemeWater water = ThemeExample.load().water();
         return new ThemeParts(parts.sky(),
                               parts.foreground(),
@@ -88,7 +100,7 @@ final class StagePictureTest
                                              water.fade(),
                                              water.surface(),
                                              water.steps(),
-                                             water.wobble(),
+                                             wobble,
                                              false,
                                              water.margin()),
                               parts.light());
@@ -189,5 +201,61 @@ final class StagePictureTest
         final int inside = count(dark, lit, light.x(), light.line(), size, size);
         assertTrue(inside > 0);
         assertEquals(inside, count(dark, lit, 0, 0, SIZE.width(), SIZE.height()));
+    }
+
+    /**
+     * Test the wobble of the water (copper.md, "Water", "Wobble"): no line moves above the water, each line under it
+     * is shifted to the right by the value of its group of 8 lines, the line scroll of the frame holds the same
+     * offsets, and the picture under the waves is the picture without wobble moved by them.
+     */
+    @Test
+    void testWobble()
+    {
+        final int[] flat = draw(parts -> water(parts, false), PictureHook.NONE, true);
+        final int[] wobbled;
+        final int[] shifts = new int[SIZE.height()];
+        try (PictureRig rig = new PictureRig(STAGE,
+                                             SIZE,
+                                             PictureOptions.DEFAULT,
+                                             Copper.HERO_LINE,
+                                             parts -> water(parts, true),
+                                             PictureHook.NONE))
+        {
+            final StagePicture picture = rig.getPicture();
+            picture.getWater().setRestLine(rig.getCamera().getScreenY() + StageCamera.TOP + SURFACE);
+            picture.step();
+            wobbled = rig.draw().clone();
+            final int frameLine = rig.getView().getView().getViewport().y();
+            for (int line = 0; line < SIZE.height(); line++)
+            {
+                shifts[line] = picture.getWobble(line);
+                assertEquals(shifts[line],
+                             picture.getWater().getWobble().getScroll().getOffset(frameLine + line),
+                             "Line " + line);
+            }
+        }
+        final int under = SURFACE + WaterLevel.DRAWN;
+        for (int line = 0; line < SIZE.height(); line++)
+        {
+            if (line < under)
+            {
+                assertEquals(0, shifts[line], "Line " + line);
+            }
+            else
+            {
+                assertTrue(shifts[line] >= 0 && shifts[line] <= WaterWobble.CENTER * 2, "Line " + line);
+            }
+        }
+        assertTrue(shifts[SIZE.height() - 1] > 0);
+        for (int line = SURFACE + StagePicture.WAVE_TOP + StagePicture.WAVE_HEIGHT; line < SIZE.height(); line++)
+        {
+            final int shift = shifts[line];
+            for (int x = WaterWobble.CENTER * 2; x < SIZE.width(); x++)
+            {
+                assertEquals(flat[line * SIZE.width() + x - shift],
+                             wobbled[line * SIZE.width() + x],
+                             "Line " + line + ", column " + x);
+            }
+        }
     }
 }
