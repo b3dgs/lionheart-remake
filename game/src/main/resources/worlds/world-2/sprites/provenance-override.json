@@ -12,6 +12,16 @@
       ],
       "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
     },
+    "dropping-climber-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-swamp-tower.md"
+    },
     "explosion-2-type.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",
@@ -51,6 +61,16 @@
         "Claude Code"
       ],
       "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-common.md"
+    },
+    "hunting-climber-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-swamp-tower.md"
     },
     "passive-part-2-type.json": {
       "author": "Byron 3D Games Studio",

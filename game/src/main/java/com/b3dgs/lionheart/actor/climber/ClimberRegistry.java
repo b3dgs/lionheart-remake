@@ -38,18 +38,14 @@ public final class ClimberRegistry implements ActorRegistry
      * Type 28: every choice from the place of the hero and its counters, no randomness (section "Type 28: big spider").
      */
     public static final int HUNTING_CLIMBER = 28;
-    /** Name of the class of the behaviour DroppingClimber. */
-    private static final String DROPPING_CLIMBER_CLASS = "DroppingClimber";
-    /** Name of the class of the behaviour HuntingClimber. */
-    private static final String HUNTING_CLIMBER_CLASS = "HuntingClimber";
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type, of the package. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(DROPPING_CLIMBER), ActorFactory.planned(DROPPING_CLIMBER_CLASS));
-        factories.put(Integer.valueOf(HUNTING_CLIMBER), ActorFactory.planned(HUNTING_CLIMBER_CLASS));
+        factories.put(Integer.valueOf(DROPPING_CLIMBER), ActorFactory.of(DroppingClimber.class, DroppingClimber::new));
+        factories.put(Integer.valueOf(HUNTING_CLIMBER), ActorFactory.of(HuntingClimber.class, HuntingClimber::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

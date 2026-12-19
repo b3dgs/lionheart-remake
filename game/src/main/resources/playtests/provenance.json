@@ -29,6 +29,16 @@
         "Claude Opus 5.5"
       ],
       "comment": "Plays the short dusk stage made with the brush (batch G14) from its start to its exit at 50 steps per second: right held, one jump over the hole, found by trying the step of the jump on the headless play"
+    },
+    "stage-2-1.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Sonnet 5.5",
+        "a beam search on the headless play (batch G16)"
+      ],
+      "comment": "Plays the stage 2-1 in its normal levels from its start to its exit at 50 steps per second (batch G16); the inputs were found by scene.PlaytestSearch (seed 1, 320 x 240), held for 12 steps each"
     }
   }
 }
