@@ -43,33 +43,19 @@ public final class LauncherRegistry implements ActorRegistry
     public static final int HIDING_THROWER = 43;
     /** Type 44: a thrown stone (section "Type 44: stone of the window man"). */
     public static final int THROWN_STONE = 44;
-    /** Name of the class of the behaviour BallLauncher. */
-    private static final String BALL_LAUNCHER_CLASS = "BallLauncher";
-    /** Name of the class of the behaviour BouncingBall. */
-    private static final String BOUNCING_BALL_CLASS = "BouncingBall";
-    /** Name of the class of the behaviour LidShooter. */
-    private static final String LID_SHOOTER_CLASS = "LidShooter";
-    /** Name of the class of the behaviour ArcShot. */
-    private static final String ARC_SHOT_CLASS = "ArcShot";
-    /** Name of the class of the behaviour WallCannon. */
-    private static final String WALL_CANNON_CLASS = "WallCannon";
-    /** Name of the class of the behaviour HidingThrower. */
-    private static final String HIDING_THROWER_CLASS = "HidingThrower";
-    /** Name of the class of the behaviour ThrownStone. */
-    private static final String THROWN_STONE_CLASS = "ThrownStone";
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(BALL_LAUNCHER), ActorFactory.planned(BALL_LAUNCHER_CLASS));
-        factories.put(Integer.valueOf(BOUNCING_BALL), ActorFactory.planned(BOUNCING_BALL_CLASS));
-        factories.put(Integer.valueOf(LID_SHOOTER), ActorFactory.planned(LID_SHOOTER_CLASS));
-        factories.put(Integer.valueOf(ARC_SHOT), ActorFactory.planned(ARC_SHOT_CLASS));
-        factories.put(Integer.valueOf(WALL_CANNON), ActorFactory.planned(WALL_CANNON_CLASS));
-        factories.put(Integer.valueOf(HIDING_THROWER), ActorFactory.planned(HIDING_THROWER_CLASS));
-        factories.put(Integer.valueOf(THROWN_STONE), ActorFactory.planned(THROWN_STONE_CLASS));
+        factories.put(Integer.valueOf(BALL_LAUNCHER), ActorFactory.of(BallLauncher.class, BallLauncher::new));
+        factories.put(Integer.valueOf(BOUNCING_BALL), ActorFactory.of(BouncingBall.class, BouncingBall::new));
+        factories.put(Integer.valueOf(LID_SHOOTER), ActorFactory.of(LidShooter.class, LidShooter::new));
+        factories.put(Integer.valueOf(ARC_SHOT), ActorFactory.of(ArcShot.class, ArcShot::new));
+        factories.put(Integer.valueOf(WALL_CANNON), ActorFactory.of(WallCannon.class, WallCannon::new));
+        factories.put(Integer.valueOf(HIDING_THROWER), ActorFactory.of(HidingThrower.class, HidingThrower::new));
+        factories.put(Integer.valueOf(THROWN_STONE), ActorFactory.of(ThrownStone.class, ThrownStone::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

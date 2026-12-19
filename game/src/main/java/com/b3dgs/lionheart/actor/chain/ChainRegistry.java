@@ -37,22 +37,17 @@ public final class ChainRegistry implements ActorRegistry
     public static final int SWINGING_PLATFORM = 36;
     /** Type 37: the end piece of a chain (section "Types 35 and 37: links of a turning chain"). */
     public static final int CHAIN_END = 37;
-    /** Name of the class of the behaviour RotatingChain. */
-    private static final String ROTATING_CHAIN_CLASS = "RotatingChain";
-    /** Name of the class of the behaviour ChainLink. */
-    private static final String CHAIN_LINK_CLASS = "ChainLink";
-    /** Name of the class of the behaviour SwingingPlatform. */
-    private static final String SWINGING_PLATFORM_CLASS = "SwingingPlatform";
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(ROTATING_CHAIN), ActorFactory.planned(ROTATING_CHAIN_CLASS));
-        factories.put(Integer.valueOf(CHAIN_BALL), ActorFactory.planned(CHAIN_LINK_CLASS));
-        factories.put(Integer.valueOf(SWINGING_PLATFORM), ActorFactory.planned(SWINGING_PLATFORM_CLASS));
-        factories.put(Integer.valueOf(CHAIN_END), ActorFactory.planned(CHAIN_LINK_CLASS));
+        factories.put(Integer.valueOf(ROTATING_CHAIN), ActorFactory.of(RotatingChain.class, RotatingChain::new));
+        factories.put(Integer.valueOf(CHAIN_BALL), ActorFactory.of(ChainLink.class, ChainLink::new));
+        factories.put(Integer.valueOf(SWINGING_PLATFORM),
+                      ActorFactory.of(SwingingPlatform.class, SwingingPlatform::new));
+        factories.put(Integer.valueOf(CHAIN_END), ActorFactory.of(ChainLink.class, ChainLink::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
