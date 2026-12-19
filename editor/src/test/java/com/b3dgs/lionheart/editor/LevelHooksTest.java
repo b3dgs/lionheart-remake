@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.editor.EditorRegistry;
 import com.b3dgs.lionengine.editor.LevelPen;
 import com.b3dgs.lionengine.editor.LevelShown;
+import com.b3dgs.lionengine.editor.ObjectSprite;
 import com.b3dgs.lionengine.editor.PlayStart;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.platform.ScreenMode;
@@ -41,11 +42,12 @@ import com.b3dgs.lionengine.resources.file.FileProvider;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.platform.PlatformRegistry;
 import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.stage.StageFile;
 
 /**
  * Test the level hooks of the editor launcher (engine ADR-0445, ADR-0446, ADR-0449) on the data of the game: the stage
- * beside a level found for its own level and for the level of a difficulty; the placements of 1-1 drawn (an area and a
- * start per record, the paths of its linear platforms), read once while the resources are the same; nothing drawn
+ * beside a level found for its own level and for the level of a difficulty; the placements of 1-1 drawn (the default
+ * frame of its type under each record with a sheet, an area and a start per record, the paths of its linear platforms), read once while the resources are the same; nothing drawn
  * for a level without a stage; play from the cursor prepared for a stage, refused without one.
  */
 final class LevelHooksTest
@@ -121,6 +123,40 @@ final class LevelHooksTest
         {
             calls.add("text " + Integer.toHexString(color));
         }
+
+        @Override
+        public void sprite(ObjectSprite sprite, int frame, double x, double y, boolean mirror)
+        {
+            calls.add("sprite " + sprite.sheet().path() + " " + sprite.animation() + " " + frame + " " + mirror);
+        }
+
+        /**
+         * Get the sprite calls.
+         * 
+         * @return The sprite calls, in their order: the sheet, the animation, the frame and the mirror.
+         */
+        List<String> sprites()
+        {
+            return calls.stream().filter(call -> call.startsWith("sprite ")).toList();
+        }
+
+        /**
+         * Check that each sprite is drawn under the data of its record: right before the area of the record.
+         * 
+         * @return {@code true} if each sprite call is followed by the color of the areas and an area.
+         */
+        boolean spritesFirst()
+        {
+            final String area = "rectangle " + Integer.toHexString(PlacementDrawing.AREA);
+            for (int i = 0; i < calls.size(); i++)
+            {
+                if (calls.get(i).startsWith("sprite ") && (i + 1 >= calls.size() || !area.equals(calls.get(i + 1))))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
     }
 
     /**
@@ -158,7 +194,8 @@ final class LevelHooksTest
     }
 
     /**
-     * Test the drawing of the placements of 1-1: an area per record, a start per record with an object, a path for each
+     * Test the drawing of the placements of 1-1: one sprite per record whose type has a sheet, under its data, with the
+     * default frame of the type, never mirrored; an area per record, a start per record with an object, a path for each
      * linear platform; the same records while the resources are the same; nothing for a level without a stage.
      */
     @Test
@@ -179,6 +216,22 @@ final class LevelHooksTest
                                       .count();
         assertTrue(platforms > 0);
         assertTrue(pen.count("line", PlacementDrawing.PATH) >= platforms, "a leg at least per platform");
+
+        final StageFile stage = LevelStage.find(resources, LEVEL_1_1).file();
+        final List<String> expected = new ArrayList<>();
+        for (final Placed placed : records)
+        {
+            final ResourceKey type = stage.actors().get(Integer.valueOf(placed.getEnemy()));
+            if (placed.getType() != Placed.NO_TYPE && type != null && resources.exists(type))
+            {
+                final ActorFrame frame = ActorFrame.load(resources, type);
+                expected.add("sprite " + frame.sprite().sheet().path() + " " + frame.sprite().animation() + " "
+                             + frame.frame() + " false");
+            }
+        }
+        assertTrue(expected.size() > 100, () -> String.valueOf(expected.size()));
+        assertEquals(expected, pen.sprites(), "one sprite per record with a sheet, in the order of the records");
+        assertTrue(pen.spritesFirst(), "each sprite under the area of its record");
 
         drawing.draw(new LevelShown(LEVEL_1_1, resources, LEVEL, null), new CountingPen());
         assertSame(records, drawing.getRecords(), "read once while the resources are the same");

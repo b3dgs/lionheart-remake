@@ -22,7 +22,8 @@ import com.b3dgs.lionengine.resources.ResourceKey;
  * The boss parts of a story: a stage whose link has the passage {@link Passage#SEAMLESS} switches to the stage of that
  * link at its boss point, in the same play (docs/reference/specs/bosses.md, "Start of the fight of boss 1"; the
  * original: the restart point 7777 of 1_3 and the set 1_e). The stage of the boss part keeps the display of the stage
- * it comes from, its host (docs/game.md, "Display of the boss parts").
+ * it comes from, its host (docs/game.md, "Display of the boss parts"). A secret stage goes back by its link
+ * {@link LinkKind#RETURN} ({@link #getReturn(StoryFile, ResourceKey)}).
  */
 public final class BossLinks
 {
@@ -105,6 +106,46 @@ public final class BossLinks
             if (bossPart.equals(part))
             {
                 return host.stage();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Get the way back of a secret stage: its link {@link LinkKind#RETURN}, taken when its prize is picked up, after
+     * the pose of the end (game-loop.md, "Order of the stages": the amulet taken in 8_1, a pose of 350 steps, then 4_1
+     * loaded again).
+     *
+     * @param story The story.
+     * @param stage The stage file played.
+     * @return The link back, {@code null} if the stage is no secret stage of the story.
+     */
+    public static StoryLink getReturn(StoryFile story, ResourceKey stage)
+    {
+        for (final StoryStage played : story.stages())
+        {
+            if (played.stage().equals(stage))
+            {
+                return findReturn(story, played);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Find the link back of a stage of the story.
+     *
+     * @param story The story.
+     * @param played The stage played.
+     * @return The link back, {@code null} if it has none.
+     */
+    private static StoryLink findReturn(StoryFile story, StoryStage played)
+    {
+        for (final StoryLink link : played.links())
+        {
+            if (link.kind() == LinkKind.RETURN && !link.isEnd() && story.getStage(link.to()) != null)
+            {
+                return link;
             }
         }
         return null;

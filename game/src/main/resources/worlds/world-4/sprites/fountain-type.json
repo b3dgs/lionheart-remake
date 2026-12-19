@@ -1,0 +1,19 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 48,
+  "sheet": "worlds/world-4/sprites/fountain.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 48,
+    "height": 32
+  },
+  "baseLine": 32,
+  "values": {
+    "pieceEnemy": 1,
+    "stoneEnemy": 2,
+    "riseSound": 43,
+    "topSound": 45
+  }
+}

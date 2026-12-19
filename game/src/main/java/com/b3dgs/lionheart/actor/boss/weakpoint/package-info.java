@@ -20,6 +20,7 @@
  * 
  * <p>
  * Its types and their classes are in {@link WeakPointRegistry}, the only registry of the package. It calls core,
- * actor, actor.boss and the engine.
+ * actor, actor.boss, actor.part (the neck parts) and the engine. {@link DragonFight} holds what the scene and the
+ * actors of the fight tell each other.
  */
 package com.b3dgs.lionheart.actor.boss.weakpoint;

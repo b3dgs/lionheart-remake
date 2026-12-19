@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 86,
+  "sheet": "worlds/world-6/sprites/mount-fire-ball.json",
+  "box": {
+    "x": 19,
+    "y": 2,
+    "width": 13,
+    "height": 13
+  },
+  "baseLine": 60
+}

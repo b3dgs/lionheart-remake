@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 74,
+  "sheet": "worlds/world-5/sprites/laser-dust.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 16
+  },
+  "baseLine": 60
+}

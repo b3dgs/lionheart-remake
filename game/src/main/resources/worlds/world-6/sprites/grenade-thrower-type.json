@@ -1,0 +1,17 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 99,
+  "sheet": "worlds/world-6/sprites/grenade-thrower.json",
+  "hits": 100,
+  "box": {
+    "x": 6,
+    "y": 4,
+    "width": 14,
+    "height": 32
+  },
+  "baseLine": 36,
+  "values": {
+    "grenadeEnemy": 14
+  }
+}

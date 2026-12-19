@@ -28,7 +28,6 @@ import com.b3dgs.lionengine.traits.Collidable;
 import com.b3dgs.lionengine.traits.CollisionRole;
 import com.b3dgs.lionengine.traits.Movable;
 import com.b3dgs.lionengine.traits.Transformable;
-import com.b3dgs.lionheart.core.CollisionLayers;
 import com.b3dgs.lionheart.core.Event;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
@@ -81,8 +80,8 @@ public final class Actors
     private final TraitStorage<Movable> movables;
     /** The boxes. */
     private final TraitStorage<Collidable> collidables;
-    /** The kinds of the stage. */
-    private final ActorSet set;
+    /** The kinds of the stage, then of its boss part when it has a set of its own. */
+    private ActorSet set;
     /** The cells of the level, {@code null} for none. */
     private final Cells cells;
     /** The search of the ground. */
@@ -117,6 +116,8 @@ public final class Actors
     private int windowsNext;
     /** Players of the vertical window set in the last pass, read by the cameras, one bit by player. */
     private int windows;
+    /** Passes over the actors since the start of the play. */
+    private long steps;
 
     /**
      * Create the actors of a play and add their systems to its world.
@@ -184,6 +185,28 @@ public final class Actors
     public ActorSet getSet()
     {
         return set;
+    }
+
+    /**
+     * Give the kinds of the boss part with a set of its own ({@code monster}, game-loop.md, "Boss sets"): the records
+     * of its placement and the objects created from then on take their kinds from it.
+     * 
+     * @param set The kinds of the boss part.
+     */
+    public void setSet(ActorSet set)
+    {
+        this.set = set;
+    }
+
+    /**
+     * Get the passes over the actors since the start of the play: in world 6, where a frame of the original has two
+     * steps (objects-castle-flight.md, "Units"), an odd count is the first step of a frame.
+     * 
+     * @return The count, 0 before the first pass.
+     */
+    public long getSteps()
+    {
+        return steps;
     }
 
     /**
@@ -454,7 +477,7 @@ public final class Actors
         sequence++;
         actor.prepare(kind, behaviour, placed, delay, sequence, front);
         behaviour.init(this, id, actor);
-        updateBox(actor, box);
+        ActorBoxes.update(actor, box);
         if (count == order.length)
         {
             order = Arrays.copyOf(order, order.length * 2);
@@ -738,6 +761,7 @@ public final class Actors
      */
     private void step(double stepSeconds)
     {
+        steps++;
         windows = windowsNext;
         windowsNext = 0;
         final int created = count;
@@ -776,7 +800,7 @@ public final class Actors
         final CollisionRole role = box.getRole();
         final double oldX = box.getOffsetX();
         final double oldY = box.getOffsetY();
-        updateBox(actor, box);
+        ActorBoxes.update(actor, box);
         if (role != CollisionRole.NONE && box.getRole() == role)
         {
             // The box starts the step where it was, so that the hero standing on it is carried with it.
@@ -789,55 +813,6 @@ public final class Actors
                                                   transformable.getPreviousY() - shiftY);
             }
         }
-    }
-
-    /**
-     * Place the box of an actor and choose what it meets from its bits: a walkable one carries the hero (a platform);
-     * a blocking one is a trigger, the fight puts him beside it (collisions.md "Contacts with the objects", second
-     * pass).
-     * 
-     * @param actor The actor.
-     * @param box Its box.
-     */
-    private static void updateBox(Actor actor, Collidable box)
-    {
-        final ActorKind kind = actor.getKind();
-        final ActorBox read = kind.getFile().box();
-        final double width = read != null ? read.width() : kind.getSheet().cellWidth();
-        final double height = read != null ? read.height() : kind.getSheet().cellHeight();
-        final double x = read != null ? read.x() : 0.0;
-        final double top = read != null ? read.top() : 0.0;
-        box.setSize(width, height);
-        box.setOffset(x + width / 2.0 + actor.getOffsetX(), top - height / 2.0 + actor.getOffsetY());
-        final boolean shown = actor.isShown();
-        setRole(actor, box, shown);
-        final int touching = Actor.CHECKING | Actor.HITABLE | Actor.DAMAGING | Actor.WALKABLE;
-        box.setMask(shown && actor.has(touching) ? CollisionLayers.HERO | CollisionLayers.STROKE : 0);
-    }
-
-    /**
-     * Choose the role of the box of an actor: a walkable one is a platform, the others are triggers on the layer of
-     * their behaviour. A blocking one is not a solid: the original stops the hero at its sides only, never on its top
-     * (collisions.md, "Contacts with the objects", second pass).
-     * 
-     * @param actor The actor.
-     * @param box Its box.
-     * @param shown {@code true} if it is shown.
-     */
-    private static void setRole(Actor actor, Collidable box, boolean shown)
-    {
-        final boolean walkable = shown && actor.has(Actor.WALKABLE);
-        if (walkable)
-        {
-            box.setRole(CollisionRole.PLATFORM);
-            box.setLayer(CollisionLayers.PLATFORM);
-        }
-        else
-        {
-            box.setRole(CollisionRole.NONE);
-            box.setLayer(actor.getBehaviour().getLayer());
-        }
-        box.setTrigger(!walkable);
     }
 
     /**

@@ -27,6 +27,8 @@ final class MovesJump
     final double speed;
     /** Boost at the start of a jump, m/s. */
     final double boost;
+    /** Boost at the start of a jump from the dragon, m/s (hero.md, "Jump": 27648 while {@code flying}). */
+    final double boostFlying;
     /** Boost from a 60 degree slope, m/s. */
     final double boostSteep;
     /** Horizontal speed of a jump from a 60 degree slope, m/s. */
@@ -47,6 +49,7 @@ final class MovesJump
 
         speed = Scale.toSpeed(jump.speed());
         boost = Scale.toSpeed(jump.boost());
+        boostFlying = Scale.toSpeed(jump.boostFlying());
         boostSteep = Scale.toSpeed(jump.boostSteep());
         speedSteep = Scale.toSpeed(jump.speedSteep());
         boostLoss = Scale.toSpeed(jump.boostLoss());

@@ -351,7 +351,8 @@ public final class PlayScene implements Scene
                             difficulty.strength(),
                             run.getCheckpoint(),
                             true,
-                            setup.story()),
+                            setup.story(),
+                            run.hasAmulet()),
              run);
     }
 
@@ -383,7 +384,7 @@ public final class PlayScene implements Scene
             debug = new DebugView(services.resources(), stage.getGroup());
         }
         loads++;
-        if (game != null && play.getStage().getFile().rules().loading() != null)
+        if (game != null && !play.getProgress().isAtAmulet() && play.getStage().getFile().rules().loading() != null)
         {
             loading = new PlayLoading(services, stage, size);
         }

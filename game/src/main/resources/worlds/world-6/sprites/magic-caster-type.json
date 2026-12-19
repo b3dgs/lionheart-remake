@@ -1,0 +1,18 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 91,
+  "sheet": "worlds/world-6/sprites/magic-caster.json",
+  "hits": 150,
+  "box": {
+    "x": 8,
+    "y": 2,
+    "width": 35,
+    "height": 47
+  },
+  "baseLine": 54,
+  "values": {
+    "fireEnemy": 17,
+    "fireSound": 58
+  }
+}

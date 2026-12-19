@@ -138,6 +138,14 @@ final class HeroSystem implements GameSystem
     private final TraitStorage<Collidable> collidables;
     /** Line of the water, m, negative infinity for none. */
     private double water = Double.NEGATIVE_INFINITY;
+    /** Line of the ground of the ride ({@code fakeGround}), m, {@link Double#NaN} for none. */
+    private double rideGround = Double.NaN;
+    /** Counter of the ride ({@code fakeX} of the layers), pixels. */
+    private int rideCounter;
+    /** The heroes have no ground ({@code noGround}): they fall through the map and the solid objects. */
+    private boolean noGround;
+    /** The flight of the stage: {@link HeroFlight#NONE}, {@link HeroFlight#STAGE} or {@link HeroFlight#PART}. */
+    private int flight = HeroFlight.NONE;
     /** The fight. */
     private HeroFight fight = NO_FIGHT;
 
@@ -195,6 +203,56 @@ final class HeroSystem implements GameSystem
     }
 
     /**
+     * Set the ride of the stage (hero.md, "Ride, world 5"): the line of its ground, under which there is nothing.
+     * 
+     * @param line The line, m, y upwards, {@link Double#NaN} for no ride.
+     */
+    void setRideGround(double line)
+    {
+        rideGround = line;
+    }
+
+    /**
+     * Set whether the heroes have no ground ({@code noGround}, collisions.md, "TestBlocks"), as a dead hero.
+     * 
+     * @param noGround {@code true} for no ground.
+     */
+    void setNoGround(boolean noGround)
+    {
+        this.noGround = noGround;
+    }
+
+    /**
+     * Set the flight of the stage (hero.md, "Flight, world 6").
+     * 
+     * @param flight {@link HeroFlight#NONE}, {@link HeroFlight#STAGE} or {@link HeroFlight#PART}.
+     */
+    void setFlight(int flight)
+    {
+        this.flight = flight;
+    }
+
+    /**
+     * Get the flight of the stage.
+     * 
+     * @return {@link HeroFlight#NONE}, {@link HeroFlight#STAGE} or {@link HeroFlight#PART}.
+     */
+    int getFlight()
+    {
+        return flight;
+    }
+
+    /**
+     * Get the line of the ground of the ride.
+     * 
+     * @return The line, m, y upwards, {@link Double#NaN} for no ride.
+     */
+    double getRideGround()
+    {
+        return rideGround;
+    }
+
+    /**
      * Get the query of the heroes.
      * 
      * @return The query.
@@ -232,13 +290,22 @@ final class HeroSystem implements GameSystem
     @Override
     public void update(double stepSeconds)
     {
+        final boolean ride = !Double.isNaN(rideGround);
+        if (ride)
+        {
+            rideCounter += Heroes.RIDE_COUNTER;
+        }
         for (int i = 0; i < query.getCount(); i++)
         {
             final Hero hero = heroes.get(i);
+            if (ride)
+            {
+                hero.counters.mount = HeroRide.getMount(rideCounter);
+            }
             final long id = query.getId(i);
             if (collidables.has(id))
             {
-                collidables.get(id).setTrigger(hero.hurt.dead > 0);
+                collidables.get(id).setTrigger(hero.hurt.dead > 0 || noGround);
             }
             step(hero, transformables.get(i), movables.get(i));
         }
@@ -375,8 +442,10 @@ final class HeroSystem implements GameSystem
      */
     private void control(Hero hero, Movable movable)
     {
-        readInput(hero, simulation.getInput(hero.player));
+        final InputState input = simulation.getInput(hero.player);
+        readInput(hero, input);
         push(hero);
+        HeroFlight.readOrders(hero, !hero.counters.happy && input.isDown(Actions.ATTACK));
         if (fight.count(hero))
         {
             stop(hero);
@@ -464,6 +533,7 @@ final class HeroSystem implements GameSystem
 
     /**
      * Read the stick of the step (hero.md, "7. Joystick"): right wins over left, down over up; the jump button is up.
+     * In the pose of the victory the stick and fire are read as released (hero.md, "6. Victory", point 3).
      * 
      * @param hero The hero.
      * @param input The input of his player.
@@ -475,6 +545,11 @@ final class HeroSystem implements GameSystem
         hero.stick.down = input.isDown(Actions.DOWN);
         hero.stick.up = input.isDown(Actions.UP) && !hero.stick.down || input.isDown(Actions.JUMP);
         hero.stick.released = false;
+        if (hero.counters.happy)
+        {
+            hero.stick.reset();
+            hero.stick.released = true;
+        }
     }
 
     /**
@@ -657,14 +732,14 @@ final class HeroSystem implements GameSystem
     }
 
     /**
-     * Down (hero.md, "Down"): climb down a rope, let go, or kneel.
+     * Down (hero.md, "Down"): climb down a rope, let go, or kneel; nothing on the mount ({@code riding}).
      * 
      * @param hero The hero.
      */
     private void down(Hero hero)
     {
         hero.kneel = false;
-        if (!hero.stick.down || hero.air || hero.onRope && hero.climb)
+        if (isDownIgnored(hero))
         {
             return;
         }
@@ -688,6 +763,18 @@ final class HeroSystem implements GameSystem
             hero.landed = 0;
             hero.speedX = 0.0;
         }
+    }
+
+    /**
+     * Tell whether down does nothing: released, in the air, on the mount, or climbing down a rope already.
+     * 
+     * @param hero The hero.
+     * @return {@code true} if down is ignored.
+     */
+    private static boolean isDownIgnored(Hero hero)
+    {
+        final boolean busy = hero.air || hero.counters.riding;
+        return !hero.stick.down || busy || hero.onRope && hero.climb;
     }
 
     /**
@@ -834,7 +921,7 @@ final class HeroSystem implements GameSystem
         hero.ledge = false;
         hero.speedY = moves.jump.speed;
         hero.picture = PICTURE_JUMP;
-        hero.jumpPower = moves.jump.boost;
+        hero.jumpPower = hero.counters.flying ? moves.jump.boostFlying : moves.jump.boost;
         hero.assist.coyote = 0;
         hero.assist.buffer = 0;
         if (hero.ground < 0)

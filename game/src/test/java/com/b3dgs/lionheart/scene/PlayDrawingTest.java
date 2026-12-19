@@ -145,15 +145,15 @@ final class PlayDrawingTest
             {
                 down[Actions.RIGHT.id()] = step >= LAND;
                 hold(inputs.get(0), down, before);
-                final int column = StagePlay.getHeroColumn(play.getPlace(0).getX());
+                final int column = HeroPlace.getColumn(play.getPlace(0).getX());
                 if (play.step(inputs))
                 {
                     drawing.step();
                 }
                 final int moved = view.getPixelLeft(1.0) - view.getPixelLeft(0.0);
                 final double end = drawing.getHeroX(view, 0, 1.0);
-                assertEquals(StagePlay.getHeroColumn(play.getPlace(0).getX()) - view.getPixelLeft(1.0), end, PRECISION);
-                if (moved != 0 && moved == StagePlay.getHeroColumn(play.getPlace(0).getX()) - column)
+                assertEquals(HeroPlace.getColumn(play.getPlace(0).getX()) - view.getPixelLeft(1.0), end, PRECISION);
+                if (moved != 0 && moved == HeroPlace.getColumn(play.getPlace(0).getX()) - column)
                 {
                     followed++;
                     for (final double alpha : ALPHAS)
@@ -231,8 +231,8 @@ final class PlayDrawingTest
                 caught = play.getHeroes().get(play.getHero(0)).isHanging();
             }
             assertTrue(caught, "No rope caught in the playtest");
-            final int line = StagePlay.getHeroLine(play.getPlace(0).getY(), play.getPlace(0).getHeight());
-            final int jump = line - StagePlay.getHeroLine(play.getPlace(0).getPreviousY(), play.getPlace(0).getHeight());
+            final int line = HeroPlace.getLine(play.getPlace(0).getY(), play.getPlace(0).getHeight());
+            final int jump = line - HeroPlace.getLine(play.getPlace(0).getPreviousY(), play.getPlace(0).getHeight());
             assertTrue(jump >= LEAST_JUMP, () -> "Jump " + jump);
             for (final double alpha : ALPHAS)
             {

@@ -104,7 +104,7 @@ public final class Copper
     /** Height of the view. */
     private final int height;
     /** Line of the hero before the requests near it. */
-    private final int heroStart;
+    private int heroStart;
     /** Columns of the map left of the picture of the original. */
     private final int margin;
     /** Colour of the sky by line of the view, {@code 0xRRGGBB}. */
@@ -560,6 +560,17 @@ public final class Copper
     public int getEnd(int index)
     {
         return end[index];
+    }
+
+    /**
+     * Set the line of the hero before the requests near it: the line of a boss part once switched (17 in the boss
+     * part of 4_1, copper.md), from the next frame.
+     * 
+     * @param line The first line of the hero, {@value #HERO_LINE} by default.
+     */
+    public void setHeroStart(int line)
+    {
+        heroStart = line;
     }
 
     /**

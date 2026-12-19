@@ -20,7 +20,7 @@ package com.b3dgs.lionheart.hero;
  * The picture shown of a hero and its delay (requirement P6, hero.md, "Change of picture"): a picture wanted is shown
  * once it was wanted for the steps of the delay in a row.
  */
-final class HeroDisplay
+public final class HeroDisplay
 {
     /** Steps from the wish of a picture to its display (requirement P6). */
     int delay;
@@ -41,6 +41,33 @@ final class HeroDisplay
     HeroDisplay()
     {
         super();
+    }
+
+    /**
+     * Get the steps from the wish of a picture to its display.
+     * 
+     * @return The steps.
+     */
+    public int getDelay()
+    {
+        return delay;
+    }
+
+    /**
+     * Set the steps from the wish of a picture to its display: {@link HeroSystem#PICTURE_DELAY} in the remake,
+     * {@link HeroSystem#ORIGINAL_PICTURE_DELAY} to compare with the original (requirement P6). A picture must be wanted
+     * that many steps in a row to be shown.
+     * 
+     * @param steps The steps, 0 or more.
+     * @throws IllegalArgumentException If negative.
+     */
+    public void setDelay(int steps)
+    {
+        if (steps < 0)
+        {
+            throw new IllegalArgumentException("Negative delay: " + steps);
+        }
+        delay = steps;
     }
 
     /**

@@ -1,0 +1,19 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 101,
+  "sheet": "worlds/world-6/sprites/weak-point.json",
+  "hits": 4,
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 16
+  },
+  "baseLine": 16,
+  "values": {
+    "explosionEnemy": 17,
+    "hitSound": 25,
+    "happy": 200
+  }
+}

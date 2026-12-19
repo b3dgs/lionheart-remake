@@ -1,0 +1,17 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 56,
+  "sheet": "worlds/world-4/sprites/fire-arc.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 16
+  },
+  "baseLine": 15,
+  "values": {
+    "ballEnemy": 8,
+    "throwSound": 39
+  }
+}

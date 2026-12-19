@@ -1,0 +1,18 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 84,
+  "sheet": "worlds/world-5/sprites/circling-shooter.json",
+  "hits": 10,
+  "box": {
+    "x": 2,
+    "y": 0,
+    "width": 12,
+    "height": 25
+  },
+  "baseLine": 60,
+  "values": {
+    "shotEnemy": 29,
+    "shotSound": 48
+  }
+}

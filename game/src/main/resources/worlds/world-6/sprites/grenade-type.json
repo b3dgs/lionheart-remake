@@ -1,0 +1,16 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 100,
+  "sheet": "worlds/world-6/sprites/grenade.json",
+  "box": {
+    "x": 4,
+    "y": 0,
+    "width": 6,
+    "height": 8
+  },
+  "baseLine": 8,
+  "values": {
+    "blastEnemy": 15
+  }
+}

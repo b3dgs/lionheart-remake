@@ -1,0 +1,17 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 89,
+  "sheet": "worlds/world-6/sprites/neck-head.json",
+  "box": {
+    "x": 10,
+    "y": 7,
+    "width": 38,
+    "height": 29
+  },
+  "baseLine": 37,
+  "values": {
+    "neckEnemy": 7,
+    "beamEnemy": 12
+  }
+}

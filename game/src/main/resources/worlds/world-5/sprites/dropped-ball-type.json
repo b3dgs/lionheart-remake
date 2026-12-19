@@ -1,0 +1,18 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 85,
+  "sheet": "worlds/world-5/sprites/dropped-ball.json",
+  "hits": 1,
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 12,
+    "height": 12
+  },
+  "baseLine": 10,
+  "values": {
+    "blastEnemy": 19,
+    "blastSound": 12
+  }
+}

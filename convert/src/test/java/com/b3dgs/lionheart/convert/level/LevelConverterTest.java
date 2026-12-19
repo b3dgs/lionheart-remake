@@ -574,7 +574,8 @@ final class LevelConverterTest
         assertEquals(Map.of("explosion-big", world1("explosion"), "explosion-small", world1("explosion")),
                      stageFile("1-e").objects());
         assertEquals(10, stageFile("3-1").objects().size());
-        assertTrue(stageFile("6-e").objects().isEmpty());
+        assertEquals(stageFile("6-1").objects().keySet(), stageFile("6-e").objects().keySet());
+        assertTrue(stageFile("6-e").objects().containsKey("explosion-big"));
         assertFalse(stageFile("7-2").objects().containsKey("crystal-stars"));
         assertFalse(stageFile("7-2").objects().containsKey("swing-platform"));
     }
