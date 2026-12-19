@@ -159,7 +159,7 @@ public final class Leaper implements ActorBehaviour
             Units.sound(actors, id, actor, LEAP_SOUND);
             leaps++;
         }
-        speedY = Math.clamp(speedY + fall, UP_LIMIT, DOWN_LIMIT);
+        speedY = Math.clamp((long) speedY + fall, UP_LIMIT, DOWN_LIMIT);
         actor.setMotion(0.0, Units.down(speedY));
     }
 

@@ -584,7 +584,7 @@ public final class PhasedBoss implements ActorBehaviour
             y += SHAPE_Y;
             fullRate = true;
             actor.setBits(Actor.CHECKING | Actor.DAMAGING | Actor.HITABLE);
-            standUp(actors, id, actor);
+            standUp(actors, actor);
         }
     }
 
@@ -683,10 +683,9 @@ public final class PhasedBoss implements ActorBehaviour
      * Stand up: the eight parts created, 48 steps.
      *
      * @param actors The actors of the play.
-     * @param id The object.
      * @param actor Its trait.
      */
-    private void standUp(Actors actors, long id, Actor actor)
+    private void standUp(Actors actors, Actor actor)
     {
         enter(actors, UP);
         actor.getAnimation().start(DIE);
@@ -901,7 +900,7 @@ public final class PhasedBoss implements ActorBehaviour
     {
         if (landed && steps >= GROUND_STEPS)
         {
-            standUp(actors, id, actor);
+            standUp(actors, actor);
         }
     }
 
