@@ -180,3 +180,20 @@ generators waiting for the window of the original (P8, 5-e), the pictures of the
   their default bindings, with a test.
 
 Acceptance: `mvn -B verify` green.
+
+## P10: the engine features of lionengine#1404 in the game
+Model: Opus. Effort: high (music timing, raster drawing of the views). Depends on: P8.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/sound/**`, `game/src/test/java/com/b3dgs/lionheart/sound/**`, `game/src/main/java/com/b3dgs/lionheart/cinematic/**`, `game/src/test/java/com/b3dgs/lionheart/cinematic/**`, `game/src/main/java/com/b3dgs/lionheart/view/**`, `game/src/test/java/com/b3dgs/lionheart/view/**`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayDrawing.java`, `desktop/src/test/java/com/b3dgs/lionheart/desktop/MusicRateTest.java`
+
+The engine a7ae552 (pinned) plays a Sonic Arranger module at a fractional replay rate and draws a guard band for a line scroll.
+
+- Music: the modules of the original open at 709379 / 14321 Hz (`new SonicArrangerDecoder(player, Sc68Decoder.DEFAULT_SAMPLE_RATE,
+  Sc68Decoder.DEFAULT_MAX_FRAMES, rate)` in `sound`); `cinematic.Timeline.MUSIC_RATE` back to `ORIGINAL_RATE`; the intro and the extro
+  on the music points of the original, the drift between points gone (P1 measured the cave door 0.43 s late, the corridor hold 31 of
+  101 frames short): the tests of P1 (`TimelineTest`, `MusicRateTest`) at the new rate.
+- Water: `commands.getGuardBand().setColumns(6)` once; the play layers and the line scroll of `WaterWobble` drawn in a viewport
+  widened by 6 columns each side, the camera 6 columns further left, `resetViewport()` before the panel; in the original view and
+  the split views widen the outer edges only. The frames of `World7FramesTest` (`7-1-risen.png`, lines 128 to 208) show real pixels at
+  x 0 to 3. Screenshots of a stage with water in the three views.
+
+Acceptance: `mvn -B verify` green but for the routes P9 searches.
