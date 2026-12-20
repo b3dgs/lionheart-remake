@@ -79,6 +79,16 @@
         "a beam search on the headless play (batch G18c)"
       ],
       "comment": "Plays the stage 4-1 in its normal levels from its entry start at 50 steps per second (batch G18c, 320 x 240), with no restart and never by the secret exit: through the lava (fire arcs waited out, floating stones pushed into the lava and ridden, burning stones, fountains), over the hill of the secret exit, past the resting balls 80 and 82 with a hit each, to the boss part switched in place at the point 5555 (step 10271), the big potion of the arena, then the fight against boss 4 with the sword of a new game: hits on its head during the rise, the stand and the walk, then up strokes from the ground beside its head through the stand of 350 steps and the stand after its first jump; beaten at step 11517 with two hearts left, the pose of the end from step 11818 to the end of the stage at step 12018. scene.PlaytestSearch, seed 1, with playtest.keep, aheadLands, gravity and jump 7,5 segment by segment up to the switch, the fight by a beam of 24 over 20 holds of 12 steps from the step 10284; the holds of the tight jumps (x 166, 446, 760 to 785), the stone rides (x 412, 441) and the balls found by hand on the headless play"
+    },
+    "stage-8-1.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5",
+        "a beam search on the headless play (batch G18c)"
+      ],
+      "comment": "Plays the secret stage 8-1 in its normal levels from its entry start at 50 steps per second (batch G18c, 320 x 240), with no restart, seeded from the owner's recording of the original: down the slopes to the checkpoint 192, over the swinging platforms 122 and 123 (carried), the bounce on the rising spikes at x 113 up to the ledge, the roofs and their potions, the hang onto the floor at x 192, the climb of the tower ledge by ledge from x 205 (feet 14.5 to 51.5), the flying shells stunned and ridden up to the checkpoints 47 and 52, over the two hole jumpers at x 248, down the small ledges at x 260 to 267 to the checkpoint 92, the amulet taken at step 4454 with three hearts, its pose of 350 steps and the end of the stage at step 4838. scene.PlaytestSearch, seed 1, with playtest.keep, aheadLands and gravity, waypoints for the shells and the ledges, segment by segment; the climbs, the spike bounce and the jumps over the hole jumpers found by a beam over holds of 12 steps toward hand-placed goals on the headless play"
     }
   }
 }

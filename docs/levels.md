@@ -174,6 +174,15 @@ from step 10284 by a beam of 24 over 20 holds of 12 steps (11 held, 1 released),
 - the distance to 1 m right of the head, a state a hero x of 0.25 m apart: the big potion of the arena, hits in the rise,
 the stand and the walk, then up strokes standing 1 m right of the head through the stand of 350 steps and the stand after
 the first jump (12018 steps, boss 4 beaten at step 11517, two hearts left, the pose of the end from 11818 to 12018).
+Run of G18c: `stage-8-1.json`, seed 1, `keep=true aheadLands=true gravity=true`, extended segment by segment from the owner's
+recording: a step left in the fall at step 330 to touch the checkpoint 192 first, the swings 122 and 123 ridden, the bounce on the
+rising spikes at x 113 that lifts the hero to the ledge of row 20 (one heart, as in the original), then the climbs (a hang, keys
+released, then up held or pressed again), the tower from x 205 and the jumps over the two hole jumpers at x 248 found by a beam of
+16 to 24 over holds of 12 steps (11 held, 1 released; options none, the arrows, up with left or right, strike and strike with an
+arrow) toward hand-placed goals `x, feet, radius`, scored by hearts x 100 - the distance to the goal - 3 while not standing, a state
+keyed by x, feet, hearts, pose and picture (the picture keeps the steps of a climb apart); the flying shells and the small ledges
+of x 260 to 267 by `waypoints` with `options=18 beam=12 heart=3000` (4838 steps, the amulet at step 4454 with three hearts, the
+pose from 4488 to 4838). A climb needs a new press of up once the hero hangs: up held from the jump keeps him hanging.
 
 `RouteSearch` (same package, batch P2) extends a playtest toward hand-placed goals `x,feet,radius,mode` (mode 0 pass, 1 stand,
 2 carried), over holds of N steps, with a beam, a look ahead with the keys released, a number of hurts allowed and an enemy type
