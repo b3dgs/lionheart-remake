@@ -47,6 +47,10 @@ public final class Shot
     private int top;
     /** The lines of the screen. */
     private int lines;
+    /** The colours of each line, {@link #lineColors} per line from the top of the screen, {@code null} for none. */
+    private int[] perLine;
+    /** The first colours that {@link #perLine} gives, from 0. */
+    private int lineColors;
 
     /**
      * Create an empty shot.
@@ -67,6 +71,8 @@ public final class Shot
         top = firstLine;
         lines = count;
         split = 0;
+        perLine = null;
+        lineColors = 0;
         items.clear();
     }
 
@@ -78,6 +84,19 @@ public final class Shot
     public void setColors(int[] all)
     {
         System.arraycopy(all, 0, colors, 0, colors.length);
+    }
+
+    /**
+     * Set the first colours of each line, which the program changes at each line (extro 1 and 2, specs/cinematics.md
+     * 9, 10, 14). The table is kept, not copied: it must not change before the drawing.
+     * 
+     * @param table The colours, 12 bits each, {@code count} per line from the top of the screen.
+     * @param count The colours of a line, from 0.
+     */
+    public void setLines(int[] table, int count)
+    {
+        perLine = table;
+        lineColors = count;
     }
 
     /**
@@ -111,11 +130,20 @@ public final class Shot
      */
     public int getColor(int line, int index)
     {
-        if (index >= UPPER && line < split)
+        final int color;
+        if (perLine != null && index < lineColors && line >= 0 && (line + 1) * lineColors <= perLine.length)
         {
-            return upper[index - UPPER];
+            color = perLine[line * lineColors + index];
         }
-        return colors[index];
+        else if (index >= UPPER && line < split)
+        {
+            color = upper[index - UPPER];
+        }
+        else
+        {
+            color = colors[index];
+        }
+        return color;
     }
 
     /**

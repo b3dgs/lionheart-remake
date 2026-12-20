@@ -1,0 +1,276 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "credits.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "dragon.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "explosion.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "eyes.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "flight-0.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "flight-1.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "flight-10.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "flight-11.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "flight-2.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "flight-3.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "flight-4.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "flight-5.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "flight-6.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "flight-7.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "flight-8.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "flight-9.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "fortress.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "glow.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "hall-dark.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "hall.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "hero.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "ilene.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "magic.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "pictures.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "plain.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "reunion.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "sky.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "smoke.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "sparkle.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "story.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the extro. All rights reserved by their holders, published by decision of the repository owner"
+    }
+  }
+}

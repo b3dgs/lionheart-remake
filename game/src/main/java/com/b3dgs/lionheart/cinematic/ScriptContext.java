@@ -28,12 +28,14 @@ import com.b3dgs.lionengine.RandomSource;
  * @param palettes The palettes by name: those of the timeline, then those of the pictures; {@code null} for none.
  * @param colors The colours of the screen.
  * @param random The random numbers of the cinematic.
+ * @param credits The credits of the cinematic, {@link Credits#NONE} for none.
  */
 public record ScriptContext(SceneData scene,
                             PictureTable pictures,
                             Function<String, int[]> palettes,
                             ScreenColors colors,
-                            RandomSource random)
+                            RandomSource random,
+                            Credits credits)
 {
     /**
      * Get a picture of the scene.

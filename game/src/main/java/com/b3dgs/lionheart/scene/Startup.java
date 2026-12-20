@@ -41,10 +41,17 @@ import com.b3dgs.lionheart.view.ViewSize;
  * The wiring of a start: the frame of the logical size, the scenes, the loop at {@link Scale#RATE} that updates them
  * and presents each frame, the players with the bindings of the options and their devices, the saves written when the
  * application goes to the background, the menu ({@link MenuScenes}) that starts the play of the story from its saved
- * progress, or the gallery then the menu in a development build.
+ * progress, or the gallery then the menu in a development build. A development build started with the system
+ * property {@value #EXTRO} ({@code amulet} or {@code plain}) shows that ending of the extro first, to check it
+ * without playing the story.
  */
 final class Startup
 {
+    /** System property of a development build that starts on an ending of the extro. */
+    static final String EXTRO = "lionheart.extro";
+    /** Value of {@link #EXTRO} for the ending with the amulet. */
+    private static final String AMULET = "amulet";
+
     /**
      * Wire the game and start the platform: the players with the bindings of the options, the devices of the launcher
      * to the first player, the audio at every start, then the menu, or the gallery then the menu in a development
@@ -103,7 +110,12 @@ final class Startup
                                             size,
                                             players.get(0).getState(),
                                             scenes::switchTo));
-        if (launch.development())
+        menus.setExtro(CinematicScene.extro(menus, frame, size, players.get(0).getState(), scenes::switchTo));
+        if (launch.development() && System.getProperty(EXTRO) != null)
+        {
+            menus.end(AMULET.equals(System.getProperty(EXTRO)));
+        }
+        else if (launch.development())
         {
             scenes.switchTo(new GalleryScene(frame,
                                              size,

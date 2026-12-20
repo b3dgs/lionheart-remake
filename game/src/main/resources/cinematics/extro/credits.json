@@ -1,0 +1,1194 @@
+{
+  "format": "lionheart.cinematic-credits",
+  "version": 1,
+  "credits": [
+    {
+      "wait": 24,
+      "x": 50,
+      "large": true,
+      "text": "Congratulations for"
+    },
+    {
+      "wait": 100,
+      "x": 10,
+      "large": true,
+      "text": "completing LIONHEART !"
+    },
+    {
+      "wait": 13,
+      "x": 112,
+      "large": true,
+      "text": "The staff:"
+    },
+    {
+      "wait": 60,
+      "x": 113,
+      "large": false,
+      "text": "---------------------------"
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Erwin Kloibhofer"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "general programming, Schnitzel-cooking"
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Michael Bittner"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "additional programming, intro, extro,"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "3D-scroller, ideas, Spaetzle"
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Henk Nieborg"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "graphics, animations, ideas & console"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "inspiration"
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Erik Simon"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "concept, game design, some colors,"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "curried chicken, beating up the staff"
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Matthias Steinwachs"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "composing, music, sound effects,"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "funny letters"
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Matthias Moerstedt"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "soundroutine patching,"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "board supervising (sigh)"
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Jurie Horneman"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "story writing, ideas, chili con carne"
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Dieter Rottermund"
+    },
+    {
+      "wait": 48,
+      "x": 32,
+      "large": false,
+      "text": "cover illustration"
+    },
+    {
+      "wait": 9,
+      "x": 0,
+      "large": true,
+      "text": "Thanks"
+    },
+    {
+      "wait": 15,
+      "x": 91,
+      "large": false,
+      "text": "for testing and help:"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "Manfred Trenz, Karsten Koeper"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "Matthias Rieke, Frans Beumer"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "Marcel Vloetgraven, Wolfgang Breyha"
+    },
+    {
+      "wait": 200,
+      "x": 32,
+      "large": false,
+      "text": "and Reinhardt Franz."
+    },
+    {
+      "wait": 17,
+      "x": 60,
+      "large": true,
+      "text": "Personal messages:"
+    },
+    {
+      "wait": 100,
+      "x": 62,
+      "large": false,
+      "text": "----------------------------------------------------"
+    },
+    {
+      "wait": 15,
+      "x": 0,
+      "large": true,
+      "text": "ERWIN KLOIBHOFER"
+    },
+    {
+      "wait": 8,
+      "x": 0,
+      "large": false,
+      "text": "--------------------------------------------------------------------------------"
+    },
+    {
+      "wait": 30,
+      "x": 232,
+      "large": false,
+      "text": "programmer"
+    },
+    {
+      "wait": 200,
+      "x": 0,
+      "large": true,
+      "text": "Hallo Mutti !"
+    },
+    {
+      "wait": 15,
+      "x": 0,
+      "large": true,
+      "text": "JURIE HORNEMAN"
+    },
+    {
+      "wait": 8,
+      "x": 0,
+      "large": false,
+      "text": "--------------------------------------------------------------------------------"
+    },
+    {
+      "wait": 30,
+      "x": 249,
+      "large": false,
+      "text": "      story"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "I would like to thank my good friends"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "Laurens, Marjolein, Tjeerd, Arnoud, Marijke"
+    },
+    {
+      "wait": 200,
+      "x": 0,
+      "large": false,
+      "text": "and Diana for reasons which they know best."
+    },
+    {
+      "wait": 15,
+      "x": 0,
+      "large": true,
+      "text": "MATTHIAS STEINWACHS"
+    },
+    {
+      "wait": 8,
+      "x": 0,
+      "large": false,
+      "text": "--------------------------------------------------------------------------------"
+    },
+    {
+      "wait": 30,
+      "x": 230,
+      "large": false,
+      "text": "the soundgod"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "An dieser Stelle moechte ich mich mal bei"
+    },
+    {
+      "wait": 30,
+      "x": 0,
+      "large": false,
+      "text": "einigen Leuten bedanken:"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "Bei Erwin, Henk, Jurie und Michael fuer die"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "gute Zusammenarbeit, bei Erik, der die"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "Schwelle meiner Kritikfaehigkeit um einige"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "Meter anhob, bei Willi, ueber dessen Post"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "ich mich am meisten freue, bei Matze, der"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "sich mal wieder als Retter in der Not"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "erwies, bei Anja (sie weiss wofuer) und"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "letztendlich bei C.H., der mir nie ein"
+    },
+    {
+      "wait": 30,
+      "x": 0,
+      "large": false,
+      "text": "Vorbild, aber immer ein Ansporn war."
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "Ein kleiner Wunsch zum Schluss:"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "Moege all denen, die sich dieses Game"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "kopiert haben, der Amiga unter den"
+    },
+    {
+      "wait": 200,
+      "x": 0,
+      "large": false,
+      "text": "Haenden verfaulen."
+    },
+    {
+      "wait": 15,
+      "x": 0,
+      "large": true,
+      "text": "ERIK SIMON"
+    },
+    {
+      "wait": 8,
+      "x": 0,
+      "large": false,
+      "text": "--------------------------------------------------------------------------------"
+    },
+    {
+      "wait": 30,
+      "x": 168,
+      "large": false,
+      "text": "concept & gamedesign"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "That's it. This was LIONHEART. At least if"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "you've found the secret stage. If you didn't:"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "Take a closer look at the volcano level. Find"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "the hidden level and heal Ilene! I hope you"
+    },
+    {
+      "wait": 40,
+      "x": 0,
+      "large": false,
+      "text": "really enjoyed the game."
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "For us, the team, it was over one year of"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "hard work. This period contained a lot of"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "different experiences. LIONHEART brought us"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "fun, triumph and success experiences, but"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "also stress and sometimes frustration. All"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "the time we were aware that doing an"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "action-game on the Amiga probably wouldn't"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "lead to financial success. The whole thing"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "was mainly a work of passion. After all"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "these struggles we're quite proud of our"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "game, of course. But what's YOUR opinion ?"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "Drop us a few lines and tell us what you"
+    },
+    {
+      "wait": 64,
+      "x": 0,
+      "large": false,
+      "text": "thought of LIONHEART."
+    },
+    {
+      "wait": 48,
+      "x": 0,
+      "large": false,
+      "text": "Personal tnx are going to:"
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Henk:"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "For letting me do all these color palettes."
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Erwin:"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "For working all those weekends."
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Matthias:"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "For not being as lazy as certain other"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "sound programmers."
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Wilfried:"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "(What,to WILLI? Yep. Even to Willi)"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "for letting us move the deadline"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "several times."
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Manfred:"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "For some constructive critism and"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "all the good fights. Good luck with"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "TARGA on the SNES!"
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Dieter:"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "For doing a fantastic cover artwork"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "(as usual)."
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "TEX:"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "For getting it all started,"
+    },
+    {
+      "wait": 200,
+      "x": 32,
+      "large": false,
+      "text": "so many years ago."
+    },
+    {
+      "wait": 15,
+      "x": 0,
+      "large": true,
+      "text": "HENK NIEBORG"
+    },
+    {
+      "wait": 8,
+      "x": 0,
+      "large": false,
+      "text": "--------------------------------------------------------------------------------"
+    },
+    {
+      "wait": 30,
+      "x": 223,
+      "large": false,
+      "text": "graphic artist"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "Thank you for playing LIONHEART. I hope"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "you liked my graphics, when you want to"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "say something about it, then please let me"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "know it, reactions are always welcome."
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "By the way, did you find the hidden amulet,"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "when not then please play it again and take"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "a better look at the volcano level. There"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "are more graphics waiting for you to see."
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "I hope to see you again in one of my other"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "projects, which may be LIONHEART II. But"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "that's not only up to me to decide that, it's"
+    },
+    {
+      "wait": 32,
+      "x": 0,
+      "large": false,
+      "text": "also up to you, you, you (echo)"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "I had a great year with LIONHEART and"
+    },
+    {
+      "wait": 16,
+      "x": 0,
+      "large": false,
+      "text": "I would like to thank the following"
+    },
+    {
+      "wait": 40,
+      "x": 0,
+      "large": false,
+      "text": "persons for it."
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Erwin:"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "For his incredible programming"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "achievement, and for making my"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "nose turn blue. (don't ask)"
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Erik:"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "For sharing his knowledge about colors"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "with me, and for the kick in the ass"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "when we (Erwin) needed one."
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Michael:"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "For his great 3D routines and"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "enemy tactics."
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Matthias:"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "for his unique soundtrack."
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Willi:"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "For keeping the dough flow."
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Frans:"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "for bringing me and Erwin together."
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "MP:"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "Eat your heart out !"
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Thanks ..."
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "O, bijna vergeten, ik wil nog even mijn hele"
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "familie bedanken, mijn moeder, 2 zusjes en"
+    },
+    {
+      "wait": 200,
+      "x": 0,
+      "large": false,
+      "text": "m'n broertje."
+    },
+    {
+      "wait": 15,
+      "x": 0,
+      "large": true,
+      "text": "MICHAEL BITTNER"
+    },
+    {
+      "wait": 8,
+      "x": 0,
+      "large": false,
+      "text": "--------------------------------------------------------------------------------"
+    },
+    {
+      "wait": 30,
+      "x": 233,
+      "large": false,
+      "text": "programmer"
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "My thanx are going to Erwin, feeding me"
+    },
+    {
+      "wait": 18,
+      "x": 0,
+      "large": false,
+      "text": "with all those really great Schnitzels..."
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "Did you enjoy the enemys ? Well, most of"
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "them were quite hard work, so please don't"
+    },
+    {
+      "wait": 18,
+      "x": 0,
+      "large": false,
+      "text": "kill them that fast !"
+    },
+    {
+      "wait": 40,
+      "x": 0,
+      "large": false,
+      "text": "Some Special greetings are going to:"
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Jojo:"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "I don't know if you'll ever read this,"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "but thanks for all these useful tips"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "over the last few years."
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Matthias & Matthias:"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "Hey out there in the Berglen !"
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Jo, the Hippel:"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "Huhu !"
+    },
+    {
+      "wait": 24,
+      "x": 0,
+      "large": true,
+      "text": "Manfred:"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "So you played it through ?"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "I can't wait playing your stunning,"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "megagood looking TARGA !"
+    },
+    {
+      "wait": 12,
+      "x": 32,
+      "large": false,
+      "text": "Don't put too much of this turbo-"
+    },
+    {
+      "wait": 24,
+      "x": 32,
+      "large": false,
+      "text": "Acetylperoxid into it ..."
+    },
+    {
+      "wait": 200,
+      "x": 0,
+      "large": false,
+      "text": "See you later ..."
+    },
+    {
+      "wait": 15,
+      "x": 0,
+      "large": true,
+      "text": "ERWIN KLOIBHOFER"
+    },
+    {
+      "wait": 8,
+      "x": 0,
+      "large": false,
+      "text": "--------------------------------------------------------------------------------"
+    },
+    {
+      "wait": 30,
+      "x": 232,
+      "large": false,
+      "text": "programmer"
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "I would like to thank everybody that"
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "was involved in creating LIONHEART,"
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "especially Henk, who gave LIONHEART"
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "this special touch with his fantastic"
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "graphics! Also to Michael, without his"
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "help I would have never made it."
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "And to Matthias & Matthias (Berlin)"
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "who are responsible for that fabulous"
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "sound, and for supporting me with"
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "their long phonecalls."
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "And finally to Erik, who probably"
+    },
+    {
+      "wait": 18,
+      "x": 0,
+      "large": false,
+      "text": "is the father of LIONHEART..."
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "Thank you to Reini, Wolfi, Michael,"
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "Maxl, Hubert & Sabine, Manfred,"
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "Andi & Petra, Ivi & Petra, Christoph,"
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "and last but not least to my brother"
+    },
+    {
+      "wait": 18,
+      "x": 0,
+      "large": false,
+      "text": "for being good friends..."
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "Very special thanks to my parents"
+    },
+    {
+      "wait": 18,
+      "x": 0,
+      "large": false,
+      "text": "that after all made it all possible!"
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "Thank you to Fr. Zoccola for her"
+    },
+    {
+      "wait": 18,
+      "x": 0,
+      "large": false,
+      "text": "support in the beginning years."
+    },
+    {
+      "wait": 12,
+      "x": 0,
+      "large": false,
+      "text": "Always remember: a program worth using"
+    },
+    {
+      "wait": 18,
+      "x": 0,
+      "large": false,
+      "text": "is worth buying!"
+    },
+    {
+      "wait": 200,
+      "x": 0,
+      "large": false,
+      "text": "Don't let the Amiga die..."
+    },
+    {
+      "wait": 220,
+      "x": 16,
+      "large": false,
+      "text": "See you soon in another THALION - game!"
+    },
+    {
+      "wait": 70,
+      "x": 80,
+      "large": true,
+      "text": "T H E   E N D"
+    }
+  ]
+}

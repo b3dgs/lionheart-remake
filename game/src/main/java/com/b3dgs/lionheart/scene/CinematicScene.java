@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -28,6 +29,7 @@ import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.cinematic.CinematicDrawing;
 import com.b3dgs.lionheart.cinematic.CinematicFile;
 import com.b3dgs.lionheart.cinematic.CinematicPlayer;
+import com.b3dgs.lionheart.cinematic.Credits;
 import com.b3dgs.lionheart.cinematic.PictureTable;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.sound.Sounds;
@@ -40,14 +42,27 @@ import com.b3dgs.lionheart.view.ViewSize;
  * end, the scene after it shown when it ends or when a press skips it (requirement S3, specs/cinematics.md 12).
  * 
  * <p>
- * The button of the original is tested as held, as it was: a button held when a scene that tests it starts ends it
- * at once. The jump and the attack are the button; a press of the pause, of the back or of the pointer skips too.
+ * The button of the original is tested as held in the intro, as it was: a button held when a scene that tests it
+ * starts ends it at once. The extro, entered from the play where the button may be held, takes only a new press. The
+ * jump and the attack are the button; a press of the pause, of the back or of the pointer skips too. The scenes start
+ * the other songs of the module of the music ({@link CinematicPlayer#takeSong()}).
  * </p>
  */
 public final class CinematicScene implements Scene
 {
-    /** The folder of the intro. */
-    private static final String INTRO = "cinematics/intro/";
+    /** The intro: started by the menu, its button tested as held (specs/cinematics.md 2.1, 12). */
+    private static final Program INTRO = new Program(CinematicFile.INTRO,
+                                                     "cinematics/intro/",
+                                                     Tracks.introSong(),
+                                                     Set.of(),
+                                                     null,
+                                                     true);
+    /** The folder of the extro. */
+    private static final String EXTRO = "cinematics/extro/";
+    /** The flag of the ending with the amulet. */
+    private static final String AMULET = "amulet";
+    /** The flag of the ending without the amulet. */
+    private static final String NO_AMULET = "no-amulet";
 
     /** The services, those of the menu at the time. */
     private final Supplier<PlayServices> services;
@@ -61,12 +76,8 @@ public final class CinematicScene implements Scene
     private final Consumer<Scene> switcher;
     /** Creates the scene after the cinematic. */
     private final Supplier<Scene> next;
-    /** The timeline. */
-    private final ResourceKey timeline;
-    /** The folder of the pictures. */
-    private final String folder;
-    /** The music. */
-    private final Track track;
+    /** The cinematic played. */
+    private final Program program;
     /** The player, created at the entry. */
     private CinematicPlayer player;
     /** The drawing, created at the entry. */
@@ -93,6 +104,28 @@ public final class CinematicScene implements Scene
                           Consumer<Scene> switcher,
                           Supplier<Scene> next)
     {
+        this(services, frame, size, input, switcher, next, INTRO);
+    }
+
+    /**
+     * Create the scene of a cinematic.
+     * 
+     * @param services The services, those of the menu at the time.
+     * @param frame The frame.
+     * @param size The logical size of the frame.
+     * @param input The input of the first player.
+     * @param switcher Switches to a scene.
+     * @param next Creates the scene after the cinematic.
+     * @param program The cinematic played.
+     */
+    public CinematicScene(Supplier<PlayServices> services,
+                          CommandBuffer frame,
+                          ViewSize size,
+                          InputState input,
+                          Consumer<Scene> switcher,
+                          Supplier<Scene> next,
+                          Program program)
+    {
         super();
 
         this.services = services;
@@ -101,9 +134,7 @@ public final class CinematicScene implements Scene
         this.input = input;
         this.switcher = switcher;
         this.next = next;
-        timeline = CinematicFile.INTRO;
-        folder = INTRO;
-        track = Tracks.introSong();
+        this.program = program;
     }
 
     /**
@@ -126,13 +157,64 @@ public final class CinematicScene implements Scene
     }
 
     /**
+     * Get the extro of an ending (specs/cinematics.md 2.2, 11): the scenes of the ending with the amulet, or of the
+     * ending without it, the credits after both.
+     * 
+     * @param amulet {@code true} when the hero has the amulet at the end of the story.
+     * @return The extro.
+     */
+    public static Program extro(boolean amulet)
+    {
+        return new Program(CinematicFile.EXTRO,
+                           EXTRO,
+                           Tracks.extroSong(),
+                           Set.of(amulet ? AMULET : NO_AMULET),
+                           Credits.EXTRO,
+                           false);
+    }
+
+    /**
+     * Create the factory of the extro for {@link MenuScenes#setExtro(Function)}: the ending is the one of the last
+     * story ended ({@link MenuScenes#hasAmulet()}).
+     * 
+     * @param menus The scenes of the menu.
+     * @param frame The frame.
+     * @param size The logical size of the frame.
+     * @param input The input of the first player.
+     * @param switcher Switches to a scene.
+     * @return The factory, given the scene after the extro.
+     */
+    public static Function<Supplier<Scene>, Scene> extro(MenuScenes menus,
+                                                         CommandBuffer frame,
+                                                         ViewSize size,
+                                                         InputState input,
+                                                         Consumer<Scene> switcher)
+    {
+        return next -> new CinematicScene(menus::getServices,
+                                          frame,
+                                          size,
+                                          input,
+                                          switcher,
+                                          next,
+                                          extro(menus.hasAmulet()));
+    }
+
+    /**
      * Tell if the button of the original or a skip is pressed.
      * 
      * @return {@code true} if pressed.
      */
     private boolean isPressed()
     {
-        final boolean button = input.isDown(Actions.JUMP) || input.isDown(Actions.ATTACK);
+        final boolean button;
+        if (program.held())
+        {
+            button = input.isDown(Actions.JUMP) || input.isDown(Actions.ATTACK);
+        }
+        else
+        {
+            button = input.wasPressed(Actions.JUMP) || input.wasPressed(Actions.ATTACK);
+        }
         final boolean other = input.wasPressed(Actions.PAUSE) || input.wasPressed(Actions.BACK);
         return button || other || input.getPressedCode() == PointerButton.LEFT;
     }
@@ -151,8 +233,13 @@ public final class CinematicScene implements Scene
     public void enter()
     {
         final PlayServices current = services.get();
-        final PictureTable pictures = PictureTable.load(current.resources(), folder);
-        player = new CinematicPlayer(CinematicFile.load(current.resources(), timeline), pictures, System.nanoTime());
+        final PictureTable pictures = PictureTable.load(current.resources(), program.folder());
+        player = new CinematicPlayer(CinematicFile.load(current.resources(), program.timeline()),
+                                     pictures,
+                                     System.nanoTime(),
+                                     program.flags(),
+                                     program.credits() == null ? Credits.NONE
+                                                               : Credits.load(current.resources(), program.credits()));
         drawing = new CinematicDrawing(current.resources(), current.textures(), pictures, size.height());
     }
 
@@ -166,8 +253,13 @@ public final class CinematicScene implements Scene
             sounds = services.get().audio().createSounds();
             if (sounds != null)
             {
-                sounds.play(track);
+                sounds.play(program.track());
             }
+        }
+        final int song = player.takeSong();
+        if (song != CinematicFile.NONE && sounds != null)
+        {
+            sounds.play(new Track(program.track().module(), song));
         }
         if (player.isFinished() && !left)
         {
@@ -199,6 +291,40 @@ public final class CinematicScene implements Scene
         {
             drawing.close();
             drawing = null;
+        }
+    }
+
+    /**
+     * A cinematic and how it is played.
+     * 
+     * @param timeline The timeline.
+     * @param folder The folder of the pictures, ending with a slash.
+     * @param track The music, started on the step of the timeline; the scenes start the other songs of its module.
+     * @param flags The flags of the play, which choose the scenes.
+     * @param credits The credits, {@code null} for none.
+     * @param held {@code true} when the button skips as held, as the original tests it (the intro); {@code false}
+     *            when only a new press skips (the extro, entered from the play with the button maybe held).
+     */
+    public record Program(ResourceKey timeline,
+                          String folder,
+                          Track track,
+                          Set<String> flags,
+                          ResourceKey credits,
+                          boolean held)
+    {
+        /**
+         * Check the cinematic.
+         * 
+         * @param timeline The timeline.
+         * @param folder The folder of the pictures, ending with a slash.
+         * @param track The music, started on the step of the timeline.
+         * @param flags The flags of the play, which choose the scenes.
+         * @param credits The credits, {@code null} for none.
+         * @param held {@code true} when the button skips as held, {@code false} when only a new press skips.
+         */
+        public Program
+        {
+            flags = Set.copyOf(flags);
         }
     }
 }

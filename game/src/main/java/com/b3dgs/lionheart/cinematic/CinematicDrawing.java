@@ -218,14 +218,14 @@ public final class CinematicDrawing implements AutoCloseable
      */
     private void write(CommandBuffer frame, Text text, StringTable strings, int dy)
     {
-        if (text.key().isEmpty() || !strings.has(text.key()))
+        if (text.key().isEmpty() || !text.literal() && !strings.has(text.key()))
         {
             return;
         }
         final BitmapFont font = text.large() ? large : small;
         final int alpha = Math.round(text.alpha() * OPAQUE);
         final int tint = alpha << ALPHA | text.color() & RGB;
-        final String[] rows = strings.get(text.key()).split("\n");
+        final String[] rows = (text.literal() ? text.key() : strings.get(text.key())).split("\n");
         for (int i = 0; i < rows.length; i++)
         {
             font.draw(frame, rows[i], text.x(), (double) text.y() + i * text.line() + dy, TextAlign.LEFT, 1, tint);

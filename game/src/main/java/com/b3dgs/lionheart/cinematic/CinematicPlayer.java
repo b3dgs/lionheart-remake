@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.cinematic;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import com.b3dgs.lionengine.RandomSource;
 
@@ -43,6 +44,10 @@ public final class CinematicPlayer
     private final List<Timeline.Entry> entries;
     /** The colours of the screen. */
     private final ScreenColors colors = new ScreenColors();
+    /** The credits. */
+    private final Credits credits;
+    /** The song started by the last step, {@link CinematicFile#NONE} for none. */
+    private int song = CinematicFile.NONE;
     /** The random numbers. */
     private final RandomSource random;
     /** The shot of the last step. */
@@ -71,11 +76,26 @@ public final class CinematicPlayer
      */
     public CinematicPlayer(CinematicFile file, PictureTable pictures, long seed)
     {
+        this(file, pictures, seed, Set.of(), Credits.NONE);
+    }
+
+    /**
+     * Create a player at the step before the first, with the flags of the play and the credits.
+     * 
+     * @param file The timeline.
+     * @param pictures The pictures of its folder.
+     * @param seed The seed of the random numbers.
+     * @param flags The flags of the play, which choose the scenes ({@link Timeline}).
+     * @param credits The credits, {@link Credits#NONE} for none.
+     */
+    public CinematicPlayer(CinematicFile file, PictureTable pictures, long seed, Set<String> flags, Credits credits)
+    {
         super();
 
         this.file = file;
         this.pictures = pictures;
-        timeline = new Timeline(file);
+        this.credits = credits;
+        timeline = new Timeline(file, flags);
         entries = timeline.getEntries();
         random = new RandomSource(seed);
     }
@@ -141,7 +161,11 @@ public final class CinematicPlayer
             {
                 under.clear();
             }
-            script = Scripts.create(new ScriptContext(scene, pictures, this::getPalette, colors, random));
+            script = Scripts.create(new ScriptContext(scene, pictures, this::getPalette, colors, random, credits));
+            if (scene.song() != CinematicFile.NONE)
+            {
+                song = scene.song();
+            }
         }
         if (index >= 0)
         {
@@ -306,6 +330,18 @@ public final class CinematicPlayer
     public ScreenColors getColors()
     {
         return colors;
+    }
+
+    /**
+     * Take the song of the music that a scene started by the last steps asks for.
+     * 
+     * @return The song, {@link CinematicFile#NONE} for none since the last call.
+     */
+    public int takeSong()
+    {
+        final int taken = song;
+        song = CinematicFile.NONE;
+        return taken;
     }
 
     /**

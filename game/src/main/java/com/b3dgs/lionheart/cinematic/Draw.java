@@ -134,6 +134,17 @@ public record Draw(String picture,
     }
 
     /**
+     * Set the first colour the picture takes: the colours of a second playfield (8) or of a sprite (16).
+     * 
+     * @param first The first colour of the screen.
+     * @return The drawing.
+     */
+    public Draw colors(int first)
+    {
+        return new Draw(picture, frame, sx, sy, sw, sh, x, y, width, height, mirror, first, zero, flat, alpha);
+    }
+
+    /**
      * Set the fifth bit plane: the picture takes the colours 16 to 31.
      * 
      * @return The drawing.

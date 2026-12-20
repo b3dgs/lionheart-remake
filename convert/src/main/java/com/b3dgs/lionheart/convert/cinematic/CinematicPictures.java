@@ -21,6 +21,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.Output;
@@ -88,6 +89,10 @@ public final class CinematicPictures
     private static final String SLASH = "/";
     /** Mark of a series of files numbered from 00, followed by their count. */
     private static final String SERIES = "*";
+    /** Colours of an attached sprite. */
+    private static final int SPRITE_COLORS = 16;
+    /** Start of an option of a picture. */
+    private static final String OPTION = "+";
     /** Mark of a file of frames side by side, followed by their count. */
     private static final String STRIP = SLASH;
     /** Extension of the pictures. */
@@ -152,6 +157,21 @@ public final class CinematicPictures
      */
     public static void convert(Path original, Output output, Folder set) throws IOException
     {
+        convert(original, output, set, Map.of());
+    }
+
+    /**
+     * Convert the pictures of a folder, with other files of the same origin written beside them.
+     * 
+     * @param original The folder of the original material.
+     * @param output The resources written.
+     * @param set The pictures.
+     * @param others The other files of the folder, by name.
+     * @throws IOException If a file cannot be read or written.
+     */
+    public static void convert(Path original, Output output, Folder set, Map<String, byte[]> others)
+                                                                                                    throws IOException
+    {
         final String folder = FOLDER + SLASH + set.folder() + SLASH;
         final JsonWriter table = new JsonWriter();
         table.beginObject();
@@ -167,6 +187,11 @@ public final class CinematicPictures
         table.endObject();
         output.write(folder + TABLE, table.toBytes());
         names.add(TABLE);
+        for (final Map.Entry<String, byte[]> other : others.entrySet())
+        {
+            output.write(folder + other.getKey(), other.getValue());
+            names.add(other.getKey());
+        }
         output.write(folder + "provenance.json", provenance(names, set));
     }
 
@@ -194,13 +219,22 @@ public final class CinematicPictures
             parts.add(IndexedPicture.read(original.resolve(PROGRAMS + source.program() + SLASH + file + PNG)));
         }
         final IndexedPicture first = parts.get(0);
-        final int colors = first.getTransparent() >= 0 ? first.getTransparent() : first.getPalette().length;
+        final int colors = colorsOf(first);
         final int[] palette = new int[colors];
         for (int i = 0; i < colors; i++)
         {
             palette[i] = toOriginal(first.getPalette()[i]);
         }
-        final IndexedPicture picture = join(parts, palette);
+        IndexedPicture picture = join(parts, palette);
+        PictureEffects.apply(original.resolve(PROGRAMS + source.program()), source.options(), picture, palette);
+        int[][] lines = null;
+        int[] colorsOut = palette;
+        if (source.options().contains(PictureEffects.LINES))
+        {
+            lines = PictureEffects.lines(picture, palette);
+            colorsOut = lines[0];
+            picture = renumber(picture, colorsOut);
+        }
         final String file = source.name() + PNG;
         output.write(folder + file, picture.toPng());
         table.beginObject();
@@ -209,7 +243,16 @@ public final class CinematicPictures
         table.name("width").value(picture.getWidth() / source.frames());
         table.name("height").value(picture.getHeight());
         table.name("frames").value(source.frames());
-        table.name("palette").value(palette(palette));
+        table.name("palette").value(palette(colorsOut));
+        if (lines != null)
+        {
+            table.name("lines").beginArray();
+            for (final int[] line : lines)
+            {
+                table.value(palette(line));
+            }
+            table.endArray();
+        }
         table.endObject();
         return file;
     }
@@ -244,6 +287,49 @@ public final class CinematicPictures
             x += part.getWidth();
         }
         return picture;
+    }
+
+    /**
+     * Get the colours of a picture of the original: those before its transparent entry. A sprite, whose entry 0 is
+     * transparent and drawn as such by the game, keeps its 16 colours (extro 2, {@code hero}).
+     * 
+     * @param picture The picture of the original.
+     * @return The colours of its palette.
+     */
+    private static int colorsOf(IndexedPicture picture)
+    {
+        final int transparent = picture.getTransparent();
+        if (transparent == 0)
+        {
+            return SPRITE_COLORS;
+        }
+        return transparent > 0 ? transparent : picture.getPalette().length;
+    }
+
+    /**
+     * Copy a picture whose indexes are those of its lines to a picture of the colours of its first line: the indexes
+     * are kept, the game takes the colours of each line from the table.
+     * 
+     * @param picture The picture, its indexes those of its lines.
+     * @param first The colours of the first line.
+     * @return The picture with the palette of its first line.
+     */
+    private static IndexedPicture renumber(IndexedPicture picture, int[] first)
+    {
+        final int[] colors = new int[first.length + 1];
+        for (int i = 0; i < first.length; i++)
+        {
+            colors[i] = encode(first[i], i);
+        }
+        final IndexedPicture lines = new IndexedPicture(picture.getWidth(), picture.getHeight(), colors, first.length);
+        for (int y = 0; y < picture.getHeight(); y++)
+        {
+            for (int x = 0; x < picture.getWidth(); x++)
+            {
+                lines.set(x, y, Math.min(picture.get(x, y), first.length));
+            }
+        }
+        return lines;
     }
 
     /**
@@ -322,8 +408,9 @@ public final class CinematicPictures
      * @param program The folder of the program in {@code original/programs/}.
      * @param files The files, without extension, put side by side from the left.
      * @param frames The number of frames of the picture, of the same width.
+     * @param options The changes made to the picture ({@link PictureEffects}), without their {@code +}.
      */
-    public record Source(String name, String program, List<String> files, int frames)
+    public record Source(String name, String program, List<String> files, int frames, List<String> options)
     {
         /**
          * Check the source.
@@ -332,10 +419,12 @@ public final class CinematicPictures
          * @param program The folder of the program in {@code original/programs/}.
          * @param files The files, without extension, put side by side from the left.
          * @param frames The number of frames of the picture, of the same width.
+         * @param options The changes made to the picture ({@link PictureEffects}), without their {@code +}.
          */
         public Source
         {
             files = List.copyOf(files);
+            options = List.copyOf(options);
         }
     }
 
@@ -361,7 +450,8 @@ public final class CinematicPictures
         /**
          * Create the pictures of a folder from their lines: the name in the game, the folder of the program, then its
          * files without extension, separated by a space. A file {@code name*n} is the series {@code name00} to
-         * {@code name<n - 1>}, one frame each; a file {@code name/n} holds n frames side by side.
+         * {@code name<n - 1>}, one frame each; a file {@code name/n} holds n frames side by side. A word that starts
+         * with {@code +} is an option of {@link PictureEffects}.
          * 
          * @param folder The folder in {@code cinematics/}.
          * @param lines The pictures, one per line.
@@ -374,12 +464,20 @@ public final class CinematicPictures
             {
                 final String[] words = line.split(" ");
                 final List<String> files = new ArrayList<>();
+                final List<String> options = new ArrayList<>();
                 int frames = 0;
                 for (int i = 2; i < words.length; i++)
                 {
-                    frames += add(words[i], files);
+                    if (words[i].startsWith(OPTION))
+                    {
+                        options.add(words[i].substring(OPTION.length()));
+                    }
+                    else
+                    {
+                        frames += add(words[i], files);
+                    }
                 }
-                sources.add(new Source(words[0], words[1], files, frames));
+                sources.add(new Source(words[0], words[1], files, frames, options));
             }
             return new Folder(folder, sources);
         }

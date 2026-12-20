@@ -89,6 +89,13 @@ public final class PictureTable
                                                             .description("Colours of 12 bits, in hexadecimal.")
                                                             .minLength(1)
                                                             .required();
+    /** Colours of each line. */
+    private static final Parameter<List<String>> LINES = PICTURE.text("lines")
+                                                               .description("Colours of each line, from the top, of a"
+                                                                            + " picture whose colours change at each"
+                                                                            + " line; the same count as the palette.")
+                                                               .list()
+                                                               .optional();
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Pictures. */
@@ -122,9 +129,11 @@ public final class PictureTable
         {
             final String name = NAME.read(picture);
             final int[] palette;
+            final int[] lines;
             try
             {
                 palette = Palettes.parse(PALETTE.read(picture));
+                lines = readLines(LINES.isPresent(picture) ? LINES.read(picture) : List.of(), palette.length);
             }
             catch (final IllegalArgumentException exception)
             {
@@ -136,9 +145,33 @@ public final class PictureTable
                                      WIDTH.readInt(picture),
                                      HEIGHT.readInt(picture),
                                      FRAMES.readInt(picture),
-                                     palette));
+                                     palette,
+                                     lines));
         }
         configuration.checkAllRead();
+    }
+
+    /**
+     * Read the colours of each line.
+     * 
+     * @param lines The colours of each line, in hexadecimal.
+     * @param count The colours of a line.
+     * @return The colours, {@code count} per line, empty for none.
+     * @throws IllegalArgumentException If a line has not {@code count} colours.
+     */
+    private static int[] readLines(List<String> lines, int count)
+    {
+        final int[] colors = new int[lines.size() * count];
+        for (int i = 0; i < lines.size(); i++)
+        {
+            final int[] line = Palettes.parse(lines.get(i));
+            if (line.length != count)
+            {
+                throw new IllegalArgumentException("Line " + i + " has " + line.length + " colours, not " + count);
+            }
+            System.arraycopy(line, 0, colors, i * count, count);
+        }
+        return colors;
     }
 
     /**
@@ -223,8 +256,16 @@ public final class PictureTable
      * @param height The height, pixels.
      * @param frames The number of frames, side by side from the left.
      * @param palette The colours, 12 bits each.
+     * @param lines The colours of each line, as many per line as the palette, empty when the colours are those of the
+     *            screen.
      */
-    public record Picture(String name, ResourceKey file, int width, int height, int frames, int[] palette)
+    public record Picture(String name,
+                          ResourceKey file,
+                          int width,
+                          int height,
+                          int frames,
+                          int[] palette,
+                          int[] lines)
     {
         /**
          * Check the picture.
@@ -235,10 +276,25 @@ public final class PictureTable
          * @param height The height, pixels.
          * @param frames The number of frames, side by side from the left.
          * @param palette The colours, 12 bits each.
+         * @param lines The colours of each line, as many per line as the palette, empty when the colours are those
+         *            of the screen.
          */
         public Picture
         {
             palette = palette.clone();
+            lines = lines.clone();
+        }
+
+        /**
+         * Get the colours of each line.
+         * 
+         * @return The colours, as many per line as the palette, a copy, empty when the colours are those of the
+         *         screen.
+         */
+        @Override
+        public int[] lines()
+        {
+            return lines.clone();
         }
 
         /**

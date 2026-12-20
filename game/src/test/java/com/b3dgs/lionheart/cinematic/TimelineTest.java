@@ -38,6 +38,18 @@ final class TimelineTest
     private static final int MUSIC = 168;
 
     /**
+     * Get the step of a tick of the music from its start, at the tick rate of the original (709,379 / 14,321 Hz,
+     * specs/audio.md "Tick rate").
+     * 
+     * @param tick The tick.
+     * @return The steps of 50 per second.
+     */
+    private static int step(int tick)
+    {
+        return (int) Math.round(tick * 50.0 * 14_321.0 / 709_379.0);
+    }
+
+    /**
      * Get the scenes of the intro by name.
      * 
      * @return The scenes and their steps.
@@ -107,17 +119,18 @@ final class TimelineTest
         for (final int[] point : points)
         {
             final Timeline.Entry entry = list.get(point[0]);
-            final int music = MUSIC + point[1] * 50 / Timeline.MUSIC_RATE + point[2];
+            final int music = MUSIC + step(point[1]) + point[2];
             assertTrue(Math.abs(entry.start() - music) <= MUSIC_TOLERANCE, () -> entry.scene().name());
         }
-        assertEquals(MUSIC + 3325, entries.get("back").start());
+        assertEquals(MUSIC + 3356, entries.get("back").start());
         assertEquals(entries.get("back").start() + 3750 - 3526, entries.get("equipment").start());
         assertEquals(entries.get("equipment").start() + 4227 - 3750, entries.get("roar").start());
-        assertEquals(MUSIC + 4120, entries.get("lightning").start());
-        assertEquals(MUSIC + 4650 + 35, entries.get("castle").start());
+        assertEquals(MUSIC + 4159, entries.get("lightning").start());
+        assertEquals(MUSIC + 4694 + 35, entries.get("castle").start());
         assertEquals(entries.get("castle").start() + 5341 - 4897, entries.get("flight").start());
-        assertEquals(MUSIC + 5650 + 12, entries.get("story").start());
-        assertEquals(MUSIC + 5650 + 12 + 10285 - 5885, timeline.getEnd());
+        assertEquals(MUSIC + 5703 + 12, entries.get("story").start());
+        assertEquals(MUSIC + 5703 + 12 + 10285 - 5885, timeline.getEnd());
+        assertTrue(Math.abs(timeline.getEnd() - 10285) <= MUSIC_TOLERANCE, "End of the intro against the recording");
     }
 
     /**

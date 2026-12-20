@@ -85,6 +85,8 @@ public final class MenuScenes
     private MenuScene title;
     /** The sound test, {@code null} until a tune is chosen. */
     private Sounds tunes;
+    /** {@code true} when the last story ended with the amulet. */
+    private boolean amulet;
 
     /**
      * Create the scenes of the menu.
@@ -204,11 +206,32 @@ public final class MenuScenes
     }
 
     /**
-     * Go to the end of the story.
+     * Go to the end of the story, the ending without the amulet.
      */
     public void end()
     {
+        end(false);
+    }
+
+    /**
+     * Go to the end of the story: the extro chooses its ending by the amulet (specs/cinematics.md 2.2, item 5).
+     * 
+     * @param withAmulet {@code true} when the hero has the amulet at the end of the story.
+     */
+    public void end(boolean withAmulet)
+    {
+        amulet = withAmulet;
         switcher.accept(ending());
+    }
+
+    /**
+     * Tell if the last story ended with the amulet, for the ending of the extro.
+     * 
+     * @return {@code true} with the amulet.
+     */
+    public boolean hasAmulet()
+    {
+        return amulet;
     }
 
     /**

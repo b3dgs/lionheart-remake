@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.cinematic;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import com.b3dgs.lionheart.core.Scale;
 
@@ -25,13 +26,17 @@ import com.b3dgs.lionheart.core.Scale;
  * The step where each scene of a timeline starts (specs/cinematics.md 1, 7). A scene starts on its measured frame
  * shifted as the scene before it; a scene with a point of the music starts when the music of the remake has played
  * that many ticks, then its frames after the tick, and shifts the scenes after it the same way. The music of the
- * remake plays {@value #MUSIC_RATE} ticks per second (the tempo of the songs), the original 49.534 (specs/audio.md,
- * "Timer"): the scenes keep their measured pace and meet the music on its own points (requirement S3).
+ * remake plays its ticks at the rate of the original, {@link #MUSIC_RATE} per second (specs/audio.md, "Tick rate"),
+ * slower than the 50 steps per second: a tick is converted to the nearest step. The scenes keep their measured pace and
+ * meet the music on its own points (requirement S3).
  */
 public final class Timeline
 {
-    /** Ticks of the music of the remake per second. */
-    public static final int MUSIC_RATE = 50;
+    /**
+     * Ticks of the music per second: the CIA timer of the original counts 14,321 clocks of 709,379 Hz, 49.534 ticks
+     * per second (specs/audio.md, "Tick rate"), which the replay of the remake keeps.
+     */
+    public static final double MUSIC_RATE = 709_379.0 / 14_321.0;
 
     /** The scenes, in order, with their part. */
     private final List<Entry> entries = new ArrayList<>();
@@ -41,11 +46,23 @@ public final class Timeline
     private final int end;
 
     /**
-     * Compute the steps of a timeline.
+     * Compute the steps of a timeline, all its scenes played.
      * 
      * @param file The timeline.
      */
     public Timeline(CinematicFile file)
+    {
+        this(file, Set.of());
+    }
+
+    /**
+     * Compute the steps of a timeline: a scene that needs a flag is played only when the flags hold it (the endings of
+     * the extro, with and without the amulet, specs/cinematics.md 2.2, 11).
+     * 
+     * @param file The timeline.
+     * @param flags The flags of the play.
+     */
+    public Timeline(CinematicFile file, Set<String> flags)
     {
         super();
 
@@ -55,14 +72,17 @@ public final class Timeline
         {
             for (final SceneData scene : part.scenes())
             {
-                if (scene.music() != CinematicFile.NONE)
+                if (scene.when().isEmpty() || flags.contains(scene.when()))
                 {
-                    shift = getTickStep(scene.music()) + scene.after() - scene.first();
+                    if (scene.music() != CinematicFile.NONE)
+                    {
+                        shift = getTickStep(scene.music()) + scene.after() - scene.first();
+                    }
+                    entries.add(new Entry(part, scene, scene.first() + shift, shift));
                 }
-                entries.add(new Entry(part, scene, scene.first() + shift, shift));
             }
         }
-        end = file.end() + shift;
+        end = file.end() == CinematicFile.NONE ? Integer.MAX_VALUE : file.end() + shift;
     }
 
     /**
@@ -73,7 +93,7 @@ public final class Timeline
      */
     public int getTickStep(int tick)
     {
-        return music + tick * Scale.RATE / MUSIC_RATE;
+        return music + (int) Math.round(tick * Scale.RATE / MUSIC_RATE);
     }
 
     /**

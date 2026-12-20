@@ -55,7 +55,7 @@ import com.b3dgs.lionheart.core.DataFiles;
  * </p>
  * 
  * @param music The frame where the music starts.
- * @param end The frame where the cinematic ends.
+ * @param end The frame where the cinematic ends, {@link #NONE} when it ends by a press only.
  * @param palettes The palettes, 12 bits per colour, by name.
  * @param parts The parts, in order.
  */
@@ -69,6 +69,8 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
     public static final int VERSION = 1;
     /** File of the intro. */
     public static final ResourceKey INTRO = new ResourceKey("cinematics/intro/intro.json");
+    /** The timeline of the extro. */
+    public static final ResourceKey EXTRO = new ResourceKey("cinematics/extro/extro.json");
     /** Member of the frames between two steps. */
     private static final String EVERY_NAME = "every";
     /** Member of the steps. */
@@ -183,6 +185,17 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
                                                                      .description("Steps of the palette, in order.")
                                                                      .list()
                                                                      .optional();
+    /** Flag of the play. */
+    private static final Parameter<String> WHEN = SCENE.text("when")
+                                                       .description("Flag of the play the scene needs (amulet or"
+                                                                    + " no-amulet for the endings of the extro).")
+                                                       .minLength(1)
+                                                       .optional();
+    /** Song started. */
+    private static final Parameter<Integer> SONG = SCENE.integer("song")
+                                                        .description("Song of the music started with the scene.")
+                                                        .min(Integer.valueOf(0))
+                                                        .optional();
     /** Tables. */
     private static final Parameter<Map<String, List<Integer>>> TABLES = SCENE.integer("tables")
                                                                              .description("Numbers of the kind, by"
@@ -251,9 +264,10 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
                                                           .required();
     /** End. */
     private static final Parameter<Integer> END = SCHEMA.integer("end")
-                                                        .description("Frame where the cinematic ends.")
+                                                        .description("Frame where the cinematic ends; absent, it"
+                                                                     + " ends by a press only.")
                                                         .min(Integer.valueOf(1))
-                                                        .required();
+                                                        .optional();
     /** Palettes. */
     private static final Parameter<List<Configuration>> PALETTES = SCHEMA.object("palettes", PALETTE)
                                                                          .description("Palettes of the scenes.")
@@ -280,7 +294,7 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
      * Check the file.
      * 
      * @param music The frame where the music starts.
-     * @param end The frame where the cinematic ends.
+     * @param end The frame where the cinematic ends, {@link #NONE} when it ends by a press only.
      * @param palettes The palettes, 12 bits per colour, by name.
      * @param parts The parts, in order.
      */
@@ -343,7 +357,8 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
             parts.add(readPart(part));
         }
         final CinematicFile file = new CinematicFile(MUSIC.readInt(configuration),
-                                                     END.readInt(configuration),
+                                                     END.isPresent(configuration) ? END.readInt(configuration)
+                                                                                  : NONE,
                                                      palettes,
                                                      parts);
         configuration.checkAllRead();
@@ -373,12 +388,12 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
     }
 
     /**
-     * Read a scene.
+     * Read the fades of a scene.
      * 
      * @param scene The scene.
-     * @return The scene.
+     * @return The fades, in order.
      */
-    private static SceneData readScene(Configuration scene)
+    private static List<Fade> readFades(Configuration scene)
     {
         final List<Fade> fades = new ArrayList<>();
         for (final Configuration fade : FADES.isPresent(scene) ? FADES.read(scene) : List.<Configuration>of())
@@ -391,6 +406,17 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
                                FIRST_COLOR.readInt(fade),
                                COUNT.isPresent(fade) ? COUNT.readInt(fade) : NONE));
         }
+        return fades;
+    }
+
+    /**
+     * Read the tables of a scene.
+     * 
+     * @param scene The scene.
+     * @return The tables, by name.
+     */
+    private static Map<String, int[]> readTables(Configuration scene)
+    {
         final Map<String, int[]> tables = new HashMap<>();
         if (TABLES.isPresent(scene))
         {
@@ -398,6 +424,19 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
                   .forEach((name, values) -> tables.put(name,
                                                         values.stream().mapToInt(Integer::intValue).toArray()));
         }
+        return tables;
+    }
+
+    /**
+     * Read a scene.
+     * 
+     * @param scene The scene.
+     * @return The scene.
+     */
+    private static SceneData readScene(Configuration scene)
+    {
+        final List<Fade> fades = readFades(scene);
+        final Map<String, int[]> tables = readTables(scene);
         final List<Integer> skip = SKIP_FRAMES.isPresent(scene) ? SKIP_FRAMES.read(scene) : List.of();
         return new SceneData(SCENE_NAME.read(scene),
                              KIND.read(scene),
@@ -411,7 +450,9 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
                              list(TEXTS, scene),
                              list(TARGETS, scene),
                              fades,
-                             tables);
+                             tables,
+                             WHEN.isPresent(scene) ? WHEN.read(scene) : "",
+                             SONG.isPresent(scene) ? SONG.readInt(scene) : NONE);
     }
 
     /**

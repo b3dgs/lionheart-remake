@@ -35,6 +35,8 @@ import java.util.Map;
  * @param targets The palettes the scene fades to itself.
  * @param fades The steps of the palette, in order.
  * @param tables The numbers of the kind, by name.
+ * @param when The flag of the play the scene needs ({@link Timeline}), empty for always.
+ * @param song The song of the music started with the scene, {@link CinematicFile#NONE} for none.
  */
 public record SceneData(String name,
                         String kind,
@@ -48,7 +50,9 @@ public record SceneData(String name,
                         List<String> texts,
                         List<String> targets,
                         List<CinematicFile.Fade> fades,
-                        Map<String, int[]> tables)
+                        Map<String, int[]> tables,
+                        String when,
+                        int song)
 {
     /**
      * Check the scene.
@@ -66,6 +70,8 @@ public record SceneData(String name,
      * @param targets The palettes the scene fades to itself.
      * @param fades The steps of the palette, in order.
      * @param tables The numbers of the kind, by name.
+     * @param when The flag of the play the scene needs ({@link Timeline}), empty for always.
+     * @param song The song of the music started with the scene, {@link CinematicFile#NONE} for none.
      */
     public SceneData
     {

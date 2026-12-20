@@ -307,6 +307,7 @@ public final class PlayScene implements Scene
             run.follow(link);
         }
         final boolean ended = run.isEnded();
+        final boolean amulet = run.hasAmulet();
         if (ended)
         {
             run.newGame();
@@ -314,7 +315,8 @@ public final class PlayScene implements Scene
         StorySaves.keep(services.saves(), setup, run, true);
         if (ended && services.menus() != null)
         {
-            leave(services.menus()::end);
+            final MenuScenes menus = services.menus();
+            leave(() -> menus.end(amulet));
         }
         else
         {

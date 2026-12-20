@@ -47,6 +47,7 @@ public final class Scripts
     {
         final Map<String, Function<ScriptContext, Script>> factories = new HashMap<>(IntroKinds.FACTORIES);
         factories.putAll(PictureKinds.FACTORIES);
+        factories.putAll(ExtroKinds.FACTORIES);
         return Map.copyOf(factories);
     }
 

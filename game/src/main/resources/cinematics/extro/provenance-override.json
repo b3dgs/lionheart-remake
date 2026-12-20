@@ -1,0 +1,15 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "extro.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5"
+      ],
+      "comment": "Timeline of the extro: scenes, fades and tables of docs/reference/specs/cinematics.md 2.2, 7 to 11 and frames of original/timelines/extro.tsv; music points as ticks of song 0 (song 1 starts at tick 5105, its position 73 is 3553 ticks later: 8658); the colours of the sky read from original/frames/extro_00643.png, the palette flash from extro_07797.png (batch G23)"
+    }
+  }
+}

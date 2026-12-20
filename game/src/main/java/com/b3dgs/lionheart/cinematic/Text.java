@@ -26,8 +26,25 @@ package com.b3dgs.lionheart.cinematic;
  * @param line The rows from a line to the next.
  * @param color The colour, 0xRRGGBB.
  * @param alpha The opacity, from 0 to 1.
+ * @param literal {@code true} when the key is the text itself, in the language of the original (the credits of the
+ *            extro).
  */
-public record Text(String key, boolean large, int x, int y, int line, int color, float alpha) implements Item
+public record Text(String key, boolean large, int x, int y, int line, int color, float alpha, boolean literal)
+    implements Item
 {
-    // Values only.
+    /**
+     * Create a text of the strings.
+     * 
+     * @param key The key of the string, its lines separated by a line feed.
+     * @param large {@code true} for the large font, {@code false} for the small one.
+     * @param x The left of the lines.
+     * @param y The top of the first line.
+     * @param line The rows from a line to the next.
+     * @param color The colour, 0xRRGGBB.
+     * @param alpha The opacity, from 0 to 1.
+     */
+    public Text(String key, boolean large, int x, int y, int line, int color, float alpha)
+    {
+        this(key, large, x, y, line, color, alpha, false);
+    }
 }
