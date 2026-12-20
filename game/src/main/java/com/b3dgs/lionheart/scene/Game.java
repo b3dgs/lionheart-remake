@@ -30,7 +30,9 @@ import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.WindowAppearance;
+import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.render.RenderBackend;
+import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionengine.resources.ClassPathProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
@@ -84,6 +86,41 @@ public final class Game
     }
 
     /**
+     * Create the display request of the saved options: the filter and the scaling by whole multiples they choose.
+     * 
+     * @param options The options.
+     * @return The display request, as {@link #display()} with the filter and the scaling policy of the options.
+     */
+    public static DisplayRequest display(Options options)
+    {
+        OutputFilter chosen = Filters.DEFAULT;
+        for (final OutputFilter filter : Filters.offered(any -> true))
+        {
+            if (filter.id().equals(options.filter()))
+            {
+                chosen = filter;
+            }
+        }
+        return new DisplayRequest(ScreenMode.FULL_WINDOW,
+                                  null,
+                                  null,
+                                  options.wholeScaling() ? ScalingPolicy.INTEGER : ViewSize.SCALING,
+                                  Filters.request(chosen));
+    }
+
+    /**
+     * Read the saved options of the player, before the platform exists: the view, the filter and the scaling of the
+     * start are in them.
+     * 
+     * @param storage The writable storage of the launcher.
+     * @return The options, the defaults at a first start.
+     */
+    public static Options readOptions(ResourceProvider storage)
+    {
+        return new Saves(storage, new Log()).loadOptions();
+    }
+
+    /**
      * Get the logical frame of the original display, whatever the screen: the base view of 320 x 240, the screen of
      * the loading pictures, in which the play draws its picture of 280 x 208 ({@link OriginalScreen}); start the game
      * with a {@link Launch} whose {@link Launch#original()} is {@code true}.
@@ -106,6 +143,20 @@ public final class Game
     public static ViewSize frame(int screenWidth, int screenHeight)
     {
         return VIEW.size(screenWidth, screenHeight);
+    }
+
+    /**
+     * Get the logical frame of the view of the saved options, the size to create the platform with.
+     * 
+     * @param screenWidth The width of the screen, in device pixels.
+     * @param screenHeight The height of the screen, in device pixels.
+     * @param options The saved options.
+     * @return The size of the frame of {@link Options#view()}.
+     * @throws IllegalArgumentException If a size is not positive.
+     */
+    public static ViewSize frame(int screenWidth, int screenHeight, Options options)
+    {
+        return options.view().size(screenWidth, screenHeight);
     }
 
     /**

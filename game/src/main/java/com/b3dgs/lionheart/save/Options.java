@@ -43,6 +43,8 @@ import com.b3dgs.lionheart.view.ViewMode;
  * @param wholeScaling {@code true} to scale the frame by whole multiples only (ADR 0003), {@code false} to fit.
  * @param touchLeftHanded {@code true} for the touch controls with the pad at the right.
  * @param touchSize The size of the touch controls, from 0 (small) to {@link #TOUCH_SIZES} - 1 (large).
+ * @param jumpWithUp {@code true} if the stick up jumps (one button, the original default), {@code false}
+ *            if only the jump button does (two buttons, menu.md, "What the values change in the game").
  */
 public record Options(ViewMode view,
                       boolean originalFlicker,
@@ -58,7 +60,8 @@ public record Options(ViewMode view,
                       String difficulty,
                       boolean wholeScaling,
                       boolean touchLeftHanded,
-                      int touchSize)
+                      int touchSize,
+                      boolean jumpWithUp)
 {
     /** The language of the system, the default. */
     public static final String SYSTEM_LANGUAGE = "system";
@@ -87,7 +90,8 @@ public record Options(ViewMode view,
                                                       DEFAULT_DIFFICULTY,
                                                       false,
                                                       false,
-                                                      DEFAULT_TOUCH_SIZE);
+                                                      DEFAULT_TOUCH_SIZE,
+                                                      true);
 
     /**
      * Keep the values.
@@ -107,6 +111,7 @@ public record Options(ViewMode view,
      * @param wholeScaling The scaling by whole multiples.
      * @param touchLeftHanded The touch controls for the left hand.
      * @param touchSize The size of the touch controls.
+     * @param jumpWithUp The stick up jumps.
      * @throws IllegalArgumentException If the size of the touch controls is out of its range.
      */
     public Options
@@ -157,7 +162,8 @@ public record Options(ViewMode view,
              DEFAULT_DIFFICULTY,
              false,
              false,
-             DEFAULT_TOUCH_SIZE);
+             DEFAULT_TOUCH_SIZE,
+             true);
     }
 
     /**
@@ -235,6 +241,8 @@ public record Options(ViewMode view,
         private boolean touchLeftHanded;
         /** The size of the touch controls. */
         private int touchSize;
+        /** The stick up jumps. */
+        private boolean jumpWithUp;
 
         /**
          * Create the builder.
@@ -260,6 +268,7 @@ public record Options(ViewMode view,
             wholeScaling = options.wholeScaling;
             touchLeftHanded = options.touchLeftHanded;
             touchSize = options.touchSize;
+            jumpWithUp = options.jumpWithUp;
         }
 
         /**
@@ -431,6 +440,18 @@ public record Options(ViewMode view,
         }
 
         /**
+         * Set the jump with the stick up.
+         * 
+         * @param jumpWithUp {@code true} if the stick up jumps, {@code false} if only the jump button does.
+         * @return This builder.
+         */
+        public Builder jumpWithUp(boolean jumpWithUp)
+        {
+            this.jumpWithUp = jumpWithUp;
+            return this;
+        }
+
+        /**
          * Build the options.
          * 
          * @return The options.
@@ -452,7 +473,8 @@ public record Options(ViewMode view,
                                difficulty,
                                wholeScaling,
                                touchLeftHanded,
-                               touchSize);
+                               touchSize,
+                               jumpWithUp);
         }
     }
 }

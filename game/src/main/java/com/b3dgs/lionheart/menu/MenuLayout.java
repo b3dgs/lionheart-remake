@@ -56,12 +56,6 @@ public final class MenuLayout
     public static final int LABEL_X = 208;
     /** Horizontal place of the value of a row, bitmap pixels. */
     public static final int VALUE_X = 333;
-    /** The place of the labels of the page of the options, bitmap pixels. */
-    public static final int OPTIONS_LABEL_X = 170;
-    /** Horizontal place of the text of a row of the pages that are not in the original, bitmap pixels. */
-    public static final int WIDE_LABEL_X = 125;
-    /** Horizontal place of the value of a row of the pages that are not in the original, bitmap pixels. */
-    public static final int WIDE_VALUE_X = 330;
     /** Right end of the frame, bitmap pixels: the widest a value goes. */
     public static final int RIGHT = 560;
     /** Vertical place of the heading of a page, bitmap pixels. */
@@ -72,10 +66,6 @@ public final class MenuLayout
     public static final int ROW_MARGIN = 2;
     /** Width of the place where a click chooses a row that has a place of its own, bitmap pixels. */
     public static final int HIT_WIDTH = 160;
-    /** Vertical place of the first row of a page with many rows, bitmap pixels. */
-    public static final int FIRST_ROW_Y = 134;
-    /** Distance of the rows of a page with many rows, bitmap pixels. */
-    public static final int ROW_STEP = 24;
 
     /**
      * Create the helper, never used.

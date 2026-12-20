@@ -82,6 +82,7 @@ final class Startup
         platform.addLifecycleListener(saves);
         final Resources resources = Game.createResources();
         final AudioSetup audio = AudioSetup.create(launch.audio().apply(loop.getInbox()), resources, log);
+        audio.applyVolumes(saves.getOptions().musicVolume(), saves.getOptions().effectsVolume());
         final PlayServices services = PlayServices.of(launch,
                                                        resources,
                                                        renderer.getTextureStore(),

@@ -32,7 +32,6 @@ import com.b3dgs.lionheart.save.Progress;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.StoryFile;
-import com.b3dgs.lionheart.strings.Strings;
 
 /**
  * What the pages of the menu share: the options and the saves they change, the texts, the sound test, and what the
@@ -50,17 +49,6 @@ public final class MenuModel
     private static final String STORY_FOLDER = "stories/";
     /** The file of a story. */
     private static final String STORY_FILE = "/story.json";
-    /** The place of the first row of a page with up to seven rows, bitmap pixels. */
-    private static final int FIRST_ROW = 134;
-    /** The place of the first row of a page with more rows. */
-    private static final int FIRST_ROW_MANY = 130;
-    /** The distance of the rows of a page with up to seven rows. */
-    private static final int STEP = 24;
-    /** The distance of the rows of a page with more rows. */
-    private static final int STEP_MANY = 22;
-    /** The rows of a page that has a normal distance. */
-    private static final int ROWS = 8;
-
     /** The resources of the game. */
     private final Resources resources;
     /** The options and the saves. */
@@ -106,18 +94,6 @@ public final class MenuModel
     }
 
     /**
-     * Get the vertical place of a row of a page.
-     * 
-     * @param index The index of the row.
-     * @param count The number of rows of the page.
-     * @return The place, bitmap pixels.
-     */
-    public static int rowY(int index, int count)
-    {
-        return count > ROWS ? FIRST_ROW_MANY + index * STEP_MANY : FIRST_ROW + index * STEP;
-    }
-
-    /**
      * Get the options.
      * 
      * @return The options now.
@@ -135,20 +111,6 @@ public final class MenuModel
     public void setOptions(Options options)
     {
         saves.setOptions(options);
-    }
-
-    /**
-     * Change the bindings of the players: the options keep them and the players take them.
-     * 
-     * @param bindings The bindings of each player, by index.
-     */
-    public void setBindings(List<Bindings> bindings)
-    {
-        setOptions(getOptions().change().bindings(bindings).build());
-        if (actions.bindings() != null)
-        {
-            actions.bindings().accept(bindings);
-        }
     }
 
     /**
@@ -230,22 +192,6 @@ public final class MenuModel
     public String text(String key, Object value)
     {
         return strings.append(new StringBuilder(), key, String.valueOf(value)).toString();
-    }
-
-    /**
-     * Change the language: the options keep it, the texts are read again.
-     * 
-     * @param language The language, a code of {@link Strings#LANGUAGES} or {@link Options#SYSTEM_LANGUAGE}.
-     * @param system The language of the system.
-     */
-    public void setLanguage(String language, String system)
-    {
-        setOptions(getOptions().change().language(language).build());
-        strings = Strings.load(resources, getOptions().getLanguage(system));
-        if (actions.language() != null)
-        {
-            actions.language().accept(strings);
-        }
     }
 
     /**

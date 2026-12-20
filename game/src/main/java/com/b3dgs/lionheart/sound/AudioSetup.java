@@ -22,6 +22,7 @@ import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.audio.AudioStreamDecoder;
+import com.b3dgs.lionengine.audio.MixerGroup;
 import com.b3dgs.lionengine.audio.codec.sc68.SonicArrangerDecoder;
 import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.Resources;
@@ -39,6 +40,10 @@ public final class AudioSetup
     private final AudioStreamDecoder decoder;
     /** The resources of the game. */
     private final Resources resources;
+    /** The volume of the music applied, {@code NaN} for none yet. */
+    private double musicVolume = Double.NaN;
+    /** The volume of the effects applied, {@code NaN} for none yet. */
+    private double effectsVolume = Double.NaN;
 
     /**
      * Create the setup.
@@ -125,5 +130,24 @@ public final class AudioSetup
     public Sounds createSounds()
     {
         return audio == null ? null : new Sounds(audio, resources, decoder);
+    }
+
+    /**
+     * Apply the volumes of the options to the groups of the audio: music and effects. Nothing happens without audio or
+     * when the volumes are those already applied, so it can be called at each frame.
+     * 
+     * @param music The volume of the music, from 0 to 1.
+     * @param effects The volume of the effects, from 0 to 1.
+     */
+    public void applyVolumes(double music, double effects)
+    {
+        if (audio == null || Double.compare(music, musicVolume) == 0 && Double.compare(effects, effectsVolume) == 0)
+        {
+            return;
+        }
+        musicVolume = music;
+        effectsVolume = effects;
+        audio.getGroup(MixerGroup.MUSIC).setGain(Math.clamp(music, Audio.MIN_GAIN, Audio.MAX_GAIN));
+        audio.getGroup(MixerGroup.EFFECTS).setGain(Math.clamp(effects, Audio.MIN_GAIN, Audio.MAX_GAIN));
     }
 }

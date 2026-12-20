@@ -33,8 +33,6 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
-import com.b3dgs.lionengine.input.Key;
-import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionheart.save.Saves;
@@ -50,7 +48,7 @@ final class MenuStringsTest
     /** The resources. */
     private static final Resources RESOURCES = Game.createResources();
     /** The widest value of a page with the columns of the new pages, pixels of the original bitmap. */
-    private static final int WIDE = MenuLayout.RIGHT - MenuLayout.WIDE_VALUE_X;
+    private static final int WIDE = MenuLayout.RIGHT - MenuLayout.VALUE_X;
     /** The gap between the text of a row and its value, pixels of the original bitmap. */
     private static final int GAP = 8;
     /** The widest centred text, pixels of the original bitmap. */
@@ -129,17 +127,9 @@ final class MenuStringsTest
                 // Nothing to leave.
             }
         };
-        model.setOptions(model.getOptions().change().filter(OutputFilter.BILINEAR.id()).build());
         final List<MenuPage> pages = new ArrayList<>();
         pages.add(MenuPages.title(model, navigator));
         pages.add(MenuPages.options(model, navigator));
-        pages.add(MenuPages.story(model, navigator));
-        pages.add(MenuPages.language(model, navigator));
-        pages.add(SettingsPages.picture(model, navigator));
-        pages.add(SettingsPages.sound(model, navigator));
-        pages.add(SettingsPages.touch(model, navigator));
-        final MenuPage controls = ControlsPage.create(model, navigator);
-        pages.add(controls);
         pages.add(MenuPages.continuePage(model, new Continue(6, () -> { })));
         pages.add(MenuPages.gameOver(model));
         return pages;
@@ -204,33 +194,16 @@ final class MenuStringsTest
         for (final String language : Strings.LANGUAGES)
         {
             final StringTable table = Strings.load(RESOURCES, language);
-            for (final String key : List.of("menu.view-wide",
-                                            "menu.view-base",
-                                            "menu.view-original",
-                                            "menu.on",
-                                            "menu.off",
-                                            "menu.hand-left",
-                                            "menu.hand-right",
-                                            "menu.size-small",
-                                            "menu.size-medium",
-                                            "menu.size-large",
-                                            "menu.save-none",
-                                            "menu.press-key",
-                                            "menu.language-system"))
+            for (final String key : List.of("menu.joystick-1", "menu.joystick-2"))
             {
                 if (width(font, table.get(key)) > WIDE)
                 {
                     problems.add(language + " " + key);
                 }
             }
-            if (width(font, table.get("menu.save-stage").replace("{0}", "7-2")) > WIDE
-                || width(font, table.get("menu.tune").replace("{0}", "8")) > WIDE)
+            if (width(font, table.get("menu.tune").replace("{0}", "8")) > WIDE)
             {
-                problems.add(language + " save or tune");
-            }
-            if (width(font, ControlsPage.name(Key.CONTROL_LEFT).replace('_', '-')) > WIDE)
-            {
-                problems.add("names of the keys");
+                problems.add(language + " tune");
             }
         }
         assertEquals(List.of(), problems);

@@ -132,6 +132,10 @@ public final class OptionsFile
               .min(Integer.valueOf(0))
               .max(Integer.valueOf(Options.TOUCH_SIZES - 1))
               .defaultValue(Integer.valueOf(Options.DEFAULT_TOUCH_SIZE));
+    /** The jump with the stick up. */
+    private static final Parameter<Boolean> JUMP_WITH_UP =
+        SCHEMA.bool("jumpWithUp").description("The stick up jumps, else only the jump button does.")
+              .defaultValue(Boolean.TRUE);
 
     static
     {
@@ -196,6 +200,7 @@ public final class OptionsFile
         final boolean wholeScaling = WHOLE_SCALING.readBoolean(configuration);
         final boolean touchLeft = TOUCH_LEFT.readBoolean(configuration);
         final int touchSize = TOUCH_SIZE.readInt(configuration);
+        final boolean jumpWithUp = JUMP_WITH_UP.readBoolean(configuration);
         configuration.checkAllRead();
         return new Options(view,
                            flicker,
@@ -211,7 +216,8 @@ public final class OptionsFile
                            difficulty,
                            wholeScaling,
                            touchLeft,
-                           touchSize);
+                           touchSize,
+                           jumpWithUp);
     }
 
     /**
@@ -240,6 +246,7 @@ public final class OptionsFile
         writer.name(WHOLE_SCALING.getName()).value(options.wholeScaling());
         writer.name(TOUCH_LEFT.getName()).value(options.touchLeftHanded());
         writer.name(TOUCH_SIZE.getName()).value(options.touchSize());
+        writer.name(JUMP_WITH_UP.getName()).value(options.jumpWithUp());
         writer.name(BINDINGS.getName()).beginArray();
         for (final Bindings bindings : options.bindings())
         {

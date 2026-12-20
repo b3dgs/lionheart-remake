@@ -17,31 +17,28 @@
 package com.b3dgs.lionheart.menu;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
 import java.util.function.Supplier;
 
 import com.b3dgs.lionheart.menu.MenuPage.Look;
-import com.b3dgs.lionheart.save.Options;
-import com.b3dgs.lionheart.save.Progress;
-import com.b3dgs.lionheart.strings.Strings;
 
 /**
- * The pages of the menu: the main menu, the options, the choice of the story and of its save, the language, the
- * continue and the game over (menu.md, "Screens"). The pages of the picture, the sound, the controls and the touch
- * controls are in {@link SettingsPages} and {@link ControlsPage}.
+ * The pages of the menu: the main menu, the options, the continue and the game over, as the original has them
+ * (menu.md, "Screens"). The options the remake adds have no page yet: a new kind of menu is to be defined for them.
  */
 public final class MenuPages
 {
     /** Index of the row of the main menu where the cursor starts: Options (menu.md, "Main menu"). */
     public static final int TITLE_CURSOR = 1;
-    /** The key of the text of the story. */
-    static final String STORY = "menu.story";
-    /** The key of the text of the language. */
-    static final String LANGUAGE = "menu.language";
+    /** The vertical places of the rows of the options, bitmap pixels (menu.md, "Options"). */
+    private static final int[] OPTIONS_Y =
+    {
+        140, 175, 210, 254
+    };
+    /** Index of the row Done in the options. */
+    private static final int DONE = 3;
+    /** The horizontal place of Done in the options, bitmap pixels. */
+    private static final int DONE_X = 292;
     /** The vertical places of the rows of the main menu, bitmap pixels (menu.md, "Text items"). */
     private static final int[] TITLE_Y =
     {
@@ -66,10 +63,6 @@ public final class MenuPages
     private static final int CREDITS_Y = 254;
     /** The vertical place of the text of the game over. */
     private static final int GAME_OVER_Y = 175;
-    /** The rows of the page of the story. */
-    private static final int STORY_ROWS = 4;
-    /** The mark of the language chosen. */
-    private static final String MARK = "<";
 
     /**
      * Create the helper, never used.
@@ -77,50 +70,6 @@ public final class MenuPages
     private MenuPages()
     {
         throw new UnsupportedOperationException();
-    }
-
-    /**
-     * Create a row that leaves the page.
-     * 
-     * @param model The model.
-     * @param navigator The navigator.
-     * @param y The vertical place, bitmap pixels.
-     * @return The row "Done".
-     */
-    static MenuRow done(MenuModel model, MenuNavigator navigator, int y)
-    {
-        return new MenuRow(() -> model.text("menu.done"), y).onActivate(() -> leave(model, navigator));
-    }
-
-    /**
-     * Leave a page of the options: the options are written, the page before comes back.
-     * 
-     * @param model The model.
-     * @param navigator The navigator.
-     */
-    static void leave(MenuModel model, MenuNavigator navigator)
-    {
-        model.write();
-        navigator.back();
-    }
-
-    /**
-     * Create a page of the options.
-     * 
-     * @param model The model.
-     * @param navigator The navigator.
-     * @param heading The key of the text of its heading, drawn in capitals.
-     * @param rows The rows.
-     * @return The page.
-     */
-    static MenuPage settings(MenuModel model, MenuNavigator navigator, String heading, List<MenuRow> rows)
-    {
-        final MenuPage page = new MenuPage(Look.OPTIONS,
-                                           () -> model.text(heading).toUpperCase(Locale.ROOT),
-                                           rows,
-                                           () -> leave(model, navigator));
-        page.setColumns(MenuLayout.WIDE_LABEL_X, MenuLayout.WIDE_VALUE_X);
-        return page;
     }
 
     /**
@@ -152,8 +101,8 @@ public final class MenuPages
     }
 
     /**
-     * Create the options: the difficulty, then a page for the story, the picture, the sound, the controls, the touch
-     * controls (on a device that has them) and the language.
+     * Create the options, as the original has them (menu.md, "Options"): the difficulty, the joystick, the sound test
+     * and Done.
      * 
      * @param model The model.
      * @param navigator The navigator.
@@ -161,79 +110,48 @@ public final class MenuPages
      */
     public static MenuPage options(MenuModel model, MenuNavigator navigator)
     {
-        final boolean touch = model.getFeatures().touch();
-        final Map<String, Supplier<MenuPage>> pages = new LinkedHashMap<>();
-        pages.put(STORY, () -> story(model, navigator));
-        pages.put("menu.picture", () -> picture(model, navigator));
-        pages.put("menu.sound", () -> sound(model, navigator));
-        pages.put("menu.controls", () -> controls(model, navigator));
-        if (touch)
-        {
-            pages.put("menu.touch", () -> touch(model, navigator));
-        }
-        pages.put(LANGUAGE, () -> language(model, navigator));
-        final int count = pages.size() + 2;
         final List<MenuRow> rows = new ArrayList<>();
-        rows.add(difficulty(model, MenuModel.rowY(0, count)));
-        for (final Map.Entry<String, Supplier<MenuPage>> page : pages.entrySet())
-        {
-            rows.add(link(model, navigator, page.getKey(), MenuModel.rowY(rows.size(), count), page.getValue()));
-        }
-        rows.add(done(model, navigator, MenuModel.rowY(count - 1, count)));
+        rows.add(difficulty(model, OPTIONS_Y[0]));
+        final MenuRow joystick = new MenuRow(() -> model.text("menu.joystick"), OPTIONS_Y[1]);
+        joystick.value(() -> model.text(model.getOptions().jumpWithUp() ? "menu.joystick-1" : "menu.joystick-2"));
+        rows.add(joystick.onChange(direction -> toggleJoystick(model)));
+        final MenuRow test = new MenuRow(() -> model.text("menu.soundtest"), OPTIONS_Y[2]);
+        test.value(() -> model.text("menu.tune", Integer.valueOf(model.getTune())));
+        test.onRepeatedChange(direction -> model.setTune(model.getTune() + direction));
+        rows.add(test.onActivate(() -> model.getSound().tune(model.getTune())));
+        rows.add(new MenuRow(() -> model.text("menu.done"), OPTIONS_Y[DONE]).at(DONE_X)
+                                                                         .onActivate(() -> leave(model, navigator)));
         final MenuPage page = new MenuPage(Look.OPTIONS,
                                            () -> model.text("menu.options-title"),
                                            rows,
                                            () -> leave(model, navigator));
-        page.setColumns(MenuLayout.OPTIONS_LABEL_X, MenuLayout.VALUE_X);
+        page.setColumns(MenuLayout.LABEL_X, MenuLayout.VALUE_X);
         return page;
     }
 
     /**
-     * Create the page of the picture, see {@link SettingsPages#picture(MenuModel, MenuNavigator)}.
+     * Leave the options: they are written, the main menu comes back.
      * 
      * @param model The model.
      * @param navigator The navigator.
-     * @return The page.
      */
-    private static MenuPage picture(MenuModel model, MenuNavigator navigator)
+    static void leave(MenuModel model, MenuNavigator navigator)
     {
-        return SettingsPages.picture(model, navigator);
+        model.write();
+        navigator.back();
     }
 
     /**
-     * Create the page of the sound, see {@link SettingsPages#sound(MenuModel, MenuNavigator)}.
+     * Toggle the joystick, one or two buttons (menu.md, "What the values change in the game"): one value,
+     * {@code jumpWithUp}:
+     * the stick up jumps (one button) or only the jump button does (two buttons).
      * 
      * @param model The model.
-     * @param navigator The navigator.
-     * @return The page.
      */
-    private static MenuPage sound(MenuModel model, MenuNavigator navigator)
+    static void toggleJoystick(MenuModel model)
     {
-        return SettingsPages.sound(model, navigator);
-    }
-
-    /**
-     * Create the page of the touch controls, see {@link SettingsPages#touch(MenuModel, MenuNavigator)}.
-     * 
-     * @param model The model.
-     * @param navigator The navigator.
-     * @return The page.
-     */
-    private static MenuPage touch(MenuModel model, MenuNavigator navigator)
-    {
-        return SettingsPages.touch(model, navigator);
-    }
-
-    /**
-     * Create the page of the controls, see {@link ControlsPage#create(MenuModel, MenuNavigator)}.
-     * 
-     * @param model The model.
-     * @param navigator The navigator.
-     * @return The page.
-     */
-    private static MenuPage controls(MenuModel model, MenuNavigator navigator)
-    {
-        return ControlsPage.create(model, navigator);
+        model.setOptions(model.getOptions().change().jumpWithUp(!model.getOptions().jumpWithUp()).build());
+        model.getSound().ping();
     }
 
     /**
@@ -279,101 +197,6 @@ public final class MenuPages
         final String next = difficulties.get(Math.floorMod(current + direction, difficulties.size()));
         model.setOptions(model.getOptions().change().difficulty(next).build());
         model.getSound().ping();
-    }
-
-    /**
-     * Create the page of the story and its save: the story, what the save of the story in the difficulty holds, and
-     * whether the next start forgets it (one save per story and difficulty, requirement P2).
-     * 
-     * @param model The model.
-     * @param navigator The navigator.
-     * @return The page.
-     */
-    public static MenuPage story(MenuModel model, MenuNavigator navigator)
-    {
-        final List<MenuRow> rows = new ArrayList<>();
-        final MenuRow story = new MenuRow(() -> model.text(STORY), MenuModel.rowY(0, STORY_ROWS));
-        story.value(() -> model.text(Strings.TITLE));
-        rows.add(story.onChange(direction -> changeStory(model, direction)));
-        final MenuRow save = new MenuRow(() -> model.text("menu.save"), MenuModel.rowY(1, STORY_ROWS));
-        rows.add(save.value(() -> saveText(model)));
-        final MenuRow over = new MenuRow(() -> model.text("menu.start-over"), MenuModel.rowY(2, STORY_ROWS));
-        over.value(() -> SettingsPages.onOff(model, model.isStartOver()));
-        rows.add(over.onChange(direction -> model.setStartOver(!model.isStartOver())));
-        rows.add(done(model, navigator, MenuModel.rowY(STORY_ROWS - 1, STORY_ROWS)));
-        return settings(model, navigator, STORY, rows);
-    }
-
-    /**
-     * Change the story: the next one or the one before. The difficulty stays if the story has it.
-     * 
-     * @param model The model.
-     * @param direction -1 or +1.
-     */
-    private static void changeStory(MenuModel model, int direction)
-    {
-        final List<String> stories = MenuModel.STORIES;
-        final int current = Math.max(0, stories.indexOf(model.getOptions().story()));
-        final String next = stories.get(Math.floorMod(current + direction, stories.size()));
-        model.setOptions(model.getOptions().change().story(next).build());
-        if (!model.getDifficulties().contains(model.getOptions().difficulty()))
-        {
-            model.setOptions(model.getOptions().change().difficulty(model.getDifficulties().get(0)).build());
-        }
-    }
-
-    /**
-     * Get what the save holds as the player reads it.
-     * 
-     * @param model The model.
-     * @return The stage reached, or that there is no save.
-     */
-    static String saveText(MenuModel model)
-    {
-        final Optional<Progress> progress = model.getProgress();
-        if (progress.isEmpty())
-        {
-            return model.text("menu.save-none");
-        }
-        return model.text("menu.save-stage", progress.get().stage());
-    }
-
-    /**
-     * Create the page of the language: the one of the system, then each language in its own name.
-     * 
-     * @param model The model.
-     * @param navigator The navigator.
-     * @return The page.
-     */
-    public static MenuPage language(MenuModel model, MenuNavigator navigator)
-    {
-        final List<String> languages = new ArrayList<>();
-        languages.add(Options.SYSTEM_LANGUAGE);
-        languages.addAll(Strings.LANGUAGES);
-        final int count = languages.size() + 1;
-        final List<MenuRow> rows = new ArrayList<>();
-        for (int i = 0; i < languages.size(); i++)
-        {
-            rows.add(languageRow(model, languages.get(i), MenuModel.rowY(i, count)));
-        }
-        rows.add(done(model, navigator, MenuModel.rowY(languages.size(), count)));
-        return settings(model, navigator, LANGUAGE, rows);
-    }
-
-    /**
-     * Create the row of a language.
-     * 
-     * @param model The model.
-     * @param language The language: a code, or the one of the system.
-     * @param y The vertical place, bitmap pixels.
-     * @return The row.
-     */
-    private static MenuRow languageRow(MenuModel model, String language, int y)
-    {
-        final boolean system = Options.SYSTEM_LANGUAGE.equals(language);
-        final MenuRow row = new MenuRow(() -> model.text(system ? "menu.language-system" : "language." + language), y);
-        row.value(() -> model.getOptions().language().equals(language) ? MARK : "");
-        return row.onActivate(() -> model.setLanguage(language, Locale.getDefault().getLanguage()));
     }
 
     /**
