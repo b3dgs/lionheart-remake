@@ -41,6 +41,7 @@ import com.b3dgs.lionheart.panel.PanelView;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.view.ActorSprites;
 import com.b3dgs.lionheart.view.HeroSprites;
+import com.b3dgs.lionheart.view.LayerCounters;
 import com.b3dgs.lionheart.view.PictureHook;
 import com.b3dgs.lionheart.view.PictureSetup;
 import com.b3dgs.lionheart.view.PlayerView;
@@ -369,14 +370,24 @@ final class PlayDrawing implements AutoCloseable
 
     /**
      * Move the effects of the pictures by one step, after a step of the play, and keep whether each hero caught or left
-     * a rope or a ledge in it.
+     * a rope or a ledge in it. When the map changes in place (a boss part without load) the pictures are made again
+     * with the counters of their layers kept ({@link LayerCounters#keepFrom(LayerCounters)}).
      */
     void step()
     {
         if (version != play.getStage().getVersion())
         {
+            final List<LayerCounters> counters = new ArrayList<>();
+            for (final StagePicture picture : pictures)
+            {
+                counters.add(picture.getCounters());
+            }
             closePictures();
             createPictures();
+            for (int i = 0; i < counters.size() && i < pictures.size(); i++)
+            {
+                pictures.get(i).getCounters().keepFrom(counters.get(i));
+            }
         }
         final int line = getHeroLine();
         for (final StagePicture picture : pictures)
@@ -407,7 +418,7 @@ final class PlayDrawing implements AutoCloseable
         for (int player = 0; player < pictures.size(); player++)
         {
             final PlayerView view = play.getView(player);
-            final double shown = view.getPictureOptions().getAlpha(play.isFlight(), play.getSteps(), alpha);
+            final double shown = view.getPictureOptions().getAlpha(play.isFlight(), play.getSteps(), getMoving(alpha));
             view.getView().render(frame, shown, renderers.get(player));
         }
         for (int player = 0; player < pictures.size(); player++)
@@ -415,6 +426,18 @@ final class PlayDrawing implements AutoCloseable
             final Viewport viewport = play.getView(player).getView().getViewport();
             panel.render(frame, play.getPanel(player), layouts.get(player), viewport.x(), viewport.y());
         }
+    }
+
+    /**
+     * Get the part of the step drawn: the one of the loop while the play steps, the end of the last step while it is
+     * frozen ({@link StagePlay#isStepped()}: the pause, a prompt, a wait), so nothing moves between two places.
+     * 
+     * @param alpha The part of the step of the loop, in [0, 1].
+     * @return The part of the step to draw, in [0, 1].
+     */
+    double getMoving(double alpha)
+    {
+        return play.isStepped() ? alpha : 1.0;
     }
 
     /**

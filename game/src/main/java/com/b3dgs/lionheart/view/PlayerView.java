@@ -44,6 +44,8 @@ public final class PlayerView
     public static final int HERO_X = 150;
     /** Wanted {@code heroY - screenY} of the original when a stage is loaded (camera-display.md, "State"). */
     public static final int HERO_Y = 152;
+    /** Error of a place converted from meters, pixels: a place a little under a whole pixel is on it. */
+    private static final double EDGE = 1.0E-6;
 
     /** Index of the player of the view. */
     private final int player;
@@ -105,7 +107,11 @@ public final class PlayerView
     }
 
     /**
-     * Get the horizontal place where an object is drawn in this view, between its last two steps.
+     * Get the horizontal place where an object is drawn in this view, between its last two steps. As the original
+     * draws an object at the whole part of its 16.16 position (objects.md, "Object: one slot": {@code geg_x}), the
+     * column of each step is taken without its fraction, then placed against the camera of the same step, as
+     * {@link #getColumnX(int, int, double)} does for the hero: rounded, an object at rest stays on its tiles at every
+     * part of a step while the camera moves, whatever the fraction of its place.
      * 
      * @param transformable The position of the object.
      * @param alpha The part of a step elapsed since the last step, given by the loop.
@@ -113,8 +119,32 @@ public final class PlayerView
      */
     public double getScreenX(Transformable transformable, double alpha)
     {
-        final double x = Scale.interpolate(transformable.getPreviousX(), transformable.getX(), alpha);
-        return x * numbers.getScale(alpha) + numbers.getOffsetX(alpha);
+        final double previous = getColumn(transformable.getPreviousX() * numbers.getScale(0.0));
+        final double current = getColumn(transformable.getX() * numbers.getScale(1.0));
+        return Scale.interpolate(previous + numbers.getOffsetX(0.0), current + numbers.getOffsetX(1.0), alpha);
+    }
+
+    /**
+     * Get the whole column of a place: its pixel without the fraction.
+     * 
+     * @param pixels The place, pixels from the left of the level.
+     * @return The column, pixels from the left of the level.
+     */
+    static double getColumn(double pixels)
+    {
+        return Math.floor(pixels + EDGE);
+    }
+
+    /**
+     * Get the whole line of a place: its line of the original, y downwards, without the fraction, so the next whole
+     * line upwards.
+     * 
+     * @param pixels The place, pixels from the bottom of the level, y upwards.
+     * @return The line, pixels from the bottom of the level, y upwards.
+     */
+    static double getLine(double pixels)
+    {
+        return Math.ceil(pixels - EDGE);
     }
 
     /**
@@ -187,7 +217,9 @@ public final class PlayerView
     }
 
     /**
-     * Get the vertical place where an object is drawn in this view, between its last two steps.
+     * Get the vertical place where an object is drawn in this view, between its last two steps: the whole line of
+     * each step, as the original draws it (the line y downwards without its fraction), against the camera of the
+     * same step, as {@link #getScreenX(Transformable, double)}.
      * 
      * @param transformable The position of the object.
      * @param alpha The part of a step elapsed since the last step, given by the loop.
@@ -195,8 +227,9 @@ public final class PlayerView
      */
     public double getScreenY(Transformable transformable, double alpha)
     {
-        final double y = Scale.interpolate(transformable.getPreviousY(), transformable.getY(), alpha);
-        return numbers.getOffsetY(alpha) - y * numbers.getScale(alpha);
+        final double previous = getLine(transformable.getPreviousY() * numbers.getScale(0.0));
+        final double current = getLine(transformable.getY() * numbers.getScale(1.0));
+        return Scale.interpolate(numbers.getOffsetY(0.0) - previous, numbers.getOffsetY(1.0) - current, alpha);
     }
 
     /**

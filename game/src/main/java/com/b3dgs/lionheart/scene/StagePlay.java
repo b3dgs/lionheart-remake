@@ -120,6 +120,8 @@ public final class StagePlay implements AutoCloseable
     private final List<Panel> panels = new ArrayList<>();
     /** The prompts. */
     private final PlayPrompts prompts = new PlayPrompts();
+    /** {@code true} if the simulation stepped in the last step: the drawing moves between the steps only then. */
+    private boolean stepped;
     /** The switch to the boss part of the stage. */
     private final BossSwitch boss;
     /** The restarts of each player. */
@@ -498,7 +500,7 @@ public final class StagePlay implements AutoCloseable
             throw new IllegalArgumentException("One input per player: " + inputs.size() + FOR + ids.length);
         }
         stepPrompts(inputs);
-        final boolean stepped = prompts.getPrompt() == Prompt.NONE && !gameOver && !isEnded() && wait == 0;
+        stepped = prompts.getPrompt() == Prompt.NONE && !gameOver && !isEnded() && wait == 0;
         if (stepped)
         {
             log.clear();
@@ -930,6 +932,18 @@ public final class StagePlay implements AutoCloseable
     public Prompt getPrompt()
     {
         return prompts.getPrompt();
+    }
+
+    /**
+     * Tell if the simulation stepped in the last step. While it does not (a prompt such as the pause, a wait, the end
+     * of the stage or of the game), nothing moves: the drawing shows the end of the last step at every part of a step,
+     * so a paused object stays still instead of going back and forth between its two places.
+     * 
+     * @return {@code true} if the last call to {@link #step(List)} stepped the simulation.
+     */
+    public boolean isStepped()
+    {
+        return stepped;
     }
 
     /**

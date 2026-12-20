@@ -22,9 +22,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.theme.SkyColor;
 import com.b3dgs.lionheart.theme.ThemeExample;
 import com.b3dgs.lionheart.theme.ThemeLayers;
+import com.b3dgs.lionheart.theme.ThemeParts;
 
 /**
  * Test the alternating effects: {@link SkyAlternation} (docs/reference/specs/camera-display.md, "Alternating effects")
@@ -106,5 +109,35 @@ final class EffectsTest
         next.continueFrom(counters);
         assertEquals(counters.getBand(1, 0), next.getBand(1, 0));
         assertEquals(0, next.getRide());
+    }
+
+    /**
+     * Test the counters kept when the map changes in place (owner's playtest, 2026-12-20, 5_1: "invalid background
+     * offset of the ground when reaching the head of the boat"): the counter of the ride goes on, +3 by step
+     * (copper.md, "Parallax of the ride"), and the clouds too; a theme with another counter starts its own.
+     */
+    @Test
+    void testKeepRide()
+    {
+        final ThemeLayers ride = ThemeParts.load(Game.createResources(),
+                                                 new ResourceKey("worlds/world-5/theme/5-1.json"))
+                                           .layers();
+        final LayerCounters counters = new LayerCounters(ride);
+        assertTrue(counters.isRide());
+        for (int i = 0; i < 14; i++)
+        {
+            counters.step();
+        }
+        assertEquals(42, counters.getRide());
+
+        final LayerCounters next = new LayerCounters(ride);
+        next.keepFrom(counters);
+        assertEquals(42, next.getRide());
+        next.step();
+        assertEquals(45, next.getRide());
+
+        final LayerCounters other = new LayerCounters(ThemeExample.load().layers());
+        other.keepFrom(counters);
+        assertEquals(0, other.getRide());
     }
 }
