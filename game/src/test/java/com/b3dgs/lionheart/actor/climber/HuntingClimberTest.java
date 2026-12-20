@@ -33,6 +33,8 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorOffsets;
+import com.b3dgs.lionheart.actor.ActorSheet;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.part.PartRegistry;
@@ -77,7 +79,21 @@ final class HuntingClimberTest
      */
     private static ActorFixture play(int heroLeft, int hits, int steps, int area)
     {
-        final ActorKind kind = ActorFixture.kind(ClimberRegistry.HUNTING_CLIMBER, 80, 74, 47, VALUES, SPIDER);
+        return play(heroLeft, hits, steps, area, Map.of());
+    }
+
+    private static ActorFixture play(int heroLeft, int hits, int steps, int area, Map<String, ActorOffsets> offsets)
+    {
+        final ActorKind plain = ActorFixture.kind(ClimberRegistry.HUNTING_CLIMBER, 80, 74, 47, VALUES, SPIDER);
+        final ActorSheet sheet = plain.getSheet();
+        final ActorKind kind = new ActorKind(plain.getKey(),
+                                             plain.getFile(),
+                                             new ActorSheet(sheet.key(),
+                                                            sheet.cellWidth(),
+                                                            sheet.cellHeight(),
+                                                            sheet.animations(),
+                                                            offsets),
+                                             plain.getFactory());
         final ActorKind head = ActorFixture.kind(PartRegistry.PASSIVE_PART, 16, 16, 0, null, HEAD);
         final ActorKind ball = ActorFixture.kind(PartRegistry.PASSIVE_PART, 16, 16, 0, null, BALL);
         final ActorKind small = ActorFixture.kind(ClimberRegistry.DROPPING_CLIMBER, 16, 16, 14, null, "move 1 1 loop");
@@ -382,6 +398,45 @@ final class HuntingClimberTest
         assertEquals(HuntingClimber.DEAD, spider.getMode());
         assertTrue(actor.getAnimation().is("dead"));
         assertEquals(0.0F, (float) (spider.getHeight() >> 4), 1.0F);
+    }
+
+    /**
+     * Test the offsets of the frames ({@code GetOffset}, objects.md): the taller pictures of the poison (-1, -25) and of
+     * the death (-2, -25) are drawn 25 pixels higher, the head with the body (owner's playtest of 2026-12-20: too low).
+     */
+    @Test
+    void testFrameOffsets()
+    {
+        final Map<String, ActorOffsets> offsets = Map.of("atck",
+                                                         new ActorOffsets(0, 0, new int[] { -1 }, new int[] { -25 }),
+                                                         "dead",
+                                                         new ActorOffsets(0, 0, new int[] { -2 }, new int[] { -25 }));
+        final ActorFixture play = play(100, 5, 10, 200, offsets);
+        final long id = spider(play);
+        final HuntingClimber spider = play.behaviour(id, HuntingClimber.class);
+        final Actor actor = play.getActors().get(id);
+        assertEquals(0.0, actor.getOffsetY(), EPSILON, "walking: no offset");
+        int steps = 0;
+        while (spider.getMode() != HuntingClimber.POISON && steps < 100)
+        {
+            play.step(1);
+            steps++;
+        }
+        play.step(1);
+        assertEquals(Scale.toMeters(25.0), actor.getOffsetY(), EPSILON, "poison: 25 pixels higher");
+        assertEquals(-Scale.toMeters(1.0), actor.getOffsetX(), EPSILON);
+        final Transformable body = play.getSimulation().getTransformables().get(id);
+        final Transformable head = play.getSimulation().getTransformables().get(spider.getHeadId());
+        assertEquals(Scale.toPixels(body.getY() + actor.getOffsetY()) - spider.getTableValue(),
+                     Scale.toPixels(head.getY()),
+                     1.0,
+                     "the head with the body");
+        final Actor part = play.getActors().get(spider.getHeadId());
+        assertTrue(part.strike(5, Actor.RIGHT));
+        play.step(300);
+        assertEquals(HuntingClimber.DEAD, spider.getMode());
+        assertEquals(Scale.toMeters(25.0), actor.getOffsetY(), EPSILON, "dead: 25 pixels higher");
+        assertEquals(-Scale.toMeters(2.0), actor.getOffsetX(), EPSILON);
     }
 
     /**

@@ -21,19 +21,27 @@
     },
     "move-2": {
       "frames": [
-        2,
         1,
         0,
         1
       ],
-      "frameDuration": 0.02,
+      "frameDuration": 0.14,
       "frameDurations": [
-        0.02,
         0.14,
         0.28,
         0.14
       ],
-      "loop": "loop"
+      "loop": "once"
+    },
+    "move-2-loop": {
+      "frames": [
+        2
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
     }
   },
   "templates": {

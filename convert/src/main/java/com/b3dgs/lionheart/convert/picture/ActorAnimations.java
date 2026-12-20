@@ -35,7 +35,9 @@ import java.util.stream.IntStream;
  * <li>{@code 0,0}: the part plays once;</li>
  * <li>{@code 0,-n}: the part loops back by {@code n} entries (markers count as entries). {@code n} = 1 holds the last
  * picture: once. Back to the start of the part: loop. Back inside the part: the pictures before play once, then the
- * others loop, as {@code -loop}. Back before the part: the loop is from there, the markers left out;</li>
+ * others loop, as {@code -loop}. Back before the part: the pictures from there to the next marker follow, played
+ * once as {@code -loop} when that marker stops ({@code 0,0} or {@code 0,-1}: the closing part of a passive part ends
+ * closed, the turn of a fish ends on its swim picture); else the loop is from there, the markers left out;</li>
  * <li>{@code 0,n}: the part plays forward and backward: ping-pong.</li>
  * </ul>
  * 
@@ -225,7 +227,13 @@ final class ActorAnimations
         else
         {
             final int target = end + value;
-            if (target <= start)
+            final int stop = target >= 0 && target < start ? findStop(entries, target, start) : -1;
+            if (stop >= 0)
+            {
+                put(base, run(entries, start, end, cells), ONCE);
+                put(base + LOOP_SUFFIX, run(entries, target, stop, cells), ONCE);
+            }
+            else if (target <= start)
             {
                 put(base, run(entries, Math.max(0, target), end, cells), LOOP);
             }
@@ -235,6 +243,26 @@ final class ActorAnimations
                 put(base + LOOP_SUFFIX, run(entries, target, end, cells), LOOP);
             }
         }
+    }
+
+    /**
+     * Find the marker that stops a jump back before its part ({@code UpdateFramePointer}, objects.md): from the target
+     * the pictures play forward to the next marker, and a marker {@code 0,0} or {@code 0,-1} keeps the last picture.
+     * 
+     * @param entries The entries of the chunk.
+     * @param target The entry the jump goes back to.
+     * @param start The first entry of the part that jumps.
+     * @return The entry of the marker that stops, -1 if the next marker does not stop.
+     */
+    private static int findStop(int[][] entries, int target, int start)
+    {
+        int marker = target;
+        while (marker < start && entries[marker][0] > 0)
+        {
+            marker++;
+        }
+        final boolean stops = marker < start && (entries[marker][1] == 0 || entries[marker][1] == -1);
+        return stops ? marker : -1;
     }
 
     /**
