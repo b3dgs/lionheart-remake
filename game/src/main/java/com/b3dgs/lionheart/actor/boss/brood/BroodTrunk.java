@@ -161,7 +161,8 @@ final class BroodTrunk
     }
 
     /**
-     * Create the next segment of the trunk, with the effect {@value BroodBoss#SOUND_SEGMENT}.
+     * Create the next segment of the trunk, with the effect {@value BroodBoss#SOUND_SEGMENT}, asked by {@code PLAYFX}
+     * (15889, audio.md effects table): the new segment is not yet visible, and the sound does not wait for it.
      * 
      * @param actors The actors of the play.
      * @param actor The trait of the boss.
@@ -184,7 +185,7 @@ final class BroodTrunk
             part.getAnimation().start(Chunks.STAR);
             segments[k] = segment;
             alive = k + 1;
-            actors.sound(segment, BroodBoss.SOUND_SEGMENT);
+            actors.soundAlways(segment, BroodBoss.SOUND_SEGMENT);
         }
         if (created == BroodBoss.SEGMENTS)
         {

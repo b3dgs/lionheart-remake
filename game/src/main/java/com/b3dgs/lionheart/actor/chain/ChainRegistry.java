@@ -43,10 +43,11 @@ public final class ChainRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(ROTATING_CHAIN), ActorFactory.of(RotatingChain.class, RotatingChain::new));
+        factories.put(Integer.valueOf(ROTATING_CHAIN),
+                      ActorFactory.of(RotatingChain.class, RotatingChain::new, RotatingChain::getReach));
         factories.put(Integer.valueOf(CHAIN_BALL), ActorFactory.of(ChainLink.class, ChainLink::new));
         factories.put(Integer.valueOf(SWINGING_PLATFORM),
-                      ActorFactory.of(SwingingPlatform.class, SwingingPlatform::new));
+                      ActorFactory.of(SwingingPlatform.class, SwingingPlatform::new, SwingingPlatform::getReach));
         factories.put(Integer.valueOf(CHAIN_END), ActorFactory.of(ChainLink.class, ChainLink::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }

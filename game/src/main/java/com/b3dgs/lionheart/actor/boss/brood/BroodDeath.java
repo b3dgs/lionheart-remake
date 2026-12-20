@@ -69,7 +69,9 @@ final class BroodDeath
     }
 
     /**
-     * The death: it sinks, an explosion every 4 steps for 139 steps, then every 32 steps.
+     * The death: it sinks, an explosion every 4 steps for 139 steps, then every 32 steps, each with the effect
+     * {@value BroodBoss#SOUND_LAND} asked by {@code PLAYFX} (16366, audio.md effects table): heard even before the new
+     * explosion is visible.
      * 
      * @param actors The actors of the play.
      * @param actor The trait of the boss.
@@ -102,7 +104,7 @@ final class BroodDeath
             if (explosion != World.NO_OBJECT)
             {
                 RisingExplosion.setSize(actors.get(explosion), big);
-                actors.sound(explosion, BroodBoss.SOUND_LAND);
+                actors.soundAlways(explosion, BroodBoss.SOUND_LAND);
             }
             BroodColours.get(actors).setPlace(BroodColours.EXPLOSION, explosionX, explosionY);
         }

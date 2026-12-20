@@ -31,9 +31,11 @@ import com.b3dgs.lionheart.actor.HitCheck;
  * an explosion, which ends the rise of the lava.
  *
  * <p>
- * Its animations: {@code star} in the back, {@code slid} the slide, {@code jump} the come, its second part the way
- * back, {@code move} standing, {@code warn} the scream, {@code atck} the attack, {@code gehi} the hurt; the first part
- * faces right, the second left (docs/game.md, open point of G20).
+ * Its animations: {@code move} in the back (the little pictures, objects 12 and 13, as the slide), {@code slid} the
+ * slide, {@code jump} the come (it grows), its second part the way back, {@code star} standing in the front (the big
+ * pictures, objects 16 and 17), {@code warn} the scream, {@code atck} the attack, {@code gehi} the hurt; the first part
+ * faces right, the second left (docs/game.md, open point of G20). The owner's playtest of 2026-12-20 saw it big in the
+ * back: the little pictures are those of the back, the big ones those of the front.
  */
 public final class BossFlyer implements ActorBehaviour
 {
@@ -53,6 +55,10 @@ public final class BossFlyer implements ActorBehaviour
     static final int BACK = 6;
     /** Mode 7: hurt. */
     static final int HURT = 7;
+    /** Animation in the back: the little pictures. */
+    static final String BACK_PICTURE = Chunks.MOVE;
+    /** Animation standing in the front: the big pictures. */
+    static final String FRONT_PICTURE = Chunks.STAR;
     /** Line of the back, pixels from the top of the map. */
     static final int BACK_LINE = 278;
     /** Middle of the places of the slides, pixels. */
@@ -151,7 +157,7 @@ public final class BossFlyer implements ActorBehaviour
         steps = 0;
         flashSteps = 0;
         right = false;
-        start(actor, Chunks.STAR);
+        start(actor, BACK_PICTURE);
         Units.moveTo(actors, id, actor, x, y);
     }
 
@@ -265,7 +271,7 @@ public final class BossFlyer implements ActorBehaviour
         if (Math.abs(destination - x) <= SLIDE_SPEED)
         {
             x = destination;
-            enter(actor, WAIT, Chunks.STAR);
+            enter(actor, WAIT, BACK_PICTURE);
         }
         else
         {
@@ -283,7 +289,7 @@ public final class BossFlyer implements ActorBehaviour
         if (steps >= COME_STEPS)
         {
             actor.setBits(Actor.CHECKING | Actor.DAMAGING | Actor.DAMAGING_ONLY | Actor.HITABLE);
-            enter(actor, STAND, Chunks.MOVE);
+            enter(actor, STAND, FRONT_PICTURE);
         }
     }
 
@@ -352,7 +358,7 @@ public final class BossFlyer implements ActorBehaviour
         if (y <= BACK_LINE && actor.getAnimation().isEnded())
         {
             slidesLeft = SLIDES;
-            enter(actor, WAIT, Chunks.STAR);
+            enter(actor, WAIT, BACK_PICTURE);
         }
     }
 

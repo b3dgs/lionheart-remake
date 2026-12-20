@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
@@ -78,6 +79,67 @@ final class ActorSpawnTest
         assertTrue(spawn.isInitialized(2));
         assertEquals(2, play.count(TARGET));
         assertFalse(spawn.isInitialized(4));
+    }
+
+    /**
+     * Test the reach of the parts of an actor: the area of its record widened by its reach plus 16 pixels, for its
+     * creation and for its removal.
+     */
+    @Test
+    void testReach()
+    {
+        final ActorKind plain = target();
+        final ActorFactory base = plain.getFactory();
+        final ActorKind reaching = new ActorKind(plain.getKey(),
+                                                 plain.getFile(),
+                                                 plain.getSheet(),
+                                                 ActorFactory.of(ActorBehaviour.class, base::create, (p, s) -> 2.0));
+        final ActorFixture play = new ActorFixture(1,
+                                                   new ActorSet(Map.of(Integer.valueOf(TARGET),
+                                                                       plain,
+                                                                       Integer.valueOf(TARGET + 1),
+                                                                       reaching),
+                                                                Map.of()));
+        final Placed alone = new Placed(1, TARGET, TARGET, new PlacedArea(23.5, 4.0, 1.0, 1.0), 0, 0, 0, new int[0]);
+        final Placed reached = new Placed(2, TARGET + 1, TARGET, new PlacedArea(23.5, 6.0, 1.0, 1.0), 0, 0, 0, new int[0]);
+        final ActorSpawn spawn = play.getActors().getSpawn();
+        spawn.setPlacement(ActorFixture.placement(alone, reached));
+        play.step(1);
+        assertFalse(spawn.isInitialized(1), "23.5 m: beyond the creation window of 21 m");
+        assertTrue(spawn.isInitialized(2), "widened by 2 + 1 m");
+        assertEquals(3.0, spawn.getWidening(reached), 1.0E-9);
+        assertEquals(0.0, spawn.getWidening(alone), 1.0E-9);
+
+        play.view(0, 23.5 + 1.0 + 4.0 + 2.5, 0.0);
+        play.step(1);
+        assertTrue(spawn.isInitialized(2), "still in its window of removal widened by 3 m");
+        play.view(0, 23.5 + 1.0 + 4.0 + 3.5, 0.0);
+        play.step(1);
+        assertFalse(spawn.isInitialized(2));
+    }
+
+    /**
+     * Test the window of the original of a player: the area of a record against 336 x 224 pixels from its top left
+     * corner plus a margin; without a window, the view.
+     */
+    @Test
+    void testWindow()
+    {
+        final ActorFixture play = new ActorFixture(target());
+        final ActorSpawn spawn = play.getActors().getSpawn();
+        final Placed placed = ActorFixture.placed(1, TARGET, 30.0, 8.0, 0, 0);
+        assertFalse(spawn.touchesWindow(placed, ActorSpawn.CREATION), "the view, 20 m wide");
+        spawn.setWindow(0, 7.5, 14.0);
+        assertFalse(spawn.touchesWindow(placed, ActorSpawn.CREATION));
+        assertTrue(spawn.touchesWindow(placed, 1.0 + 0.5), "28.5 m + 1.5 m reaches 30 m");
+        spawn.setWindow(0, 9.0, 14.0);
+        assertTrue(spawn.touchesWindow(placed, ActorSpawn.CREATION));
+        spawn.setWindow(0, 9.0, 6.0 - 1.0);
+        assertFalse(spawn.touchesWindow(placed, 0.0), "the window above the record: 7 m to 8 m");
+        assertTrue(spawn.touchesWindow(placed, 2.0));
+        assertEquals(ActorSpawn.REMOVAL_SMALL,
+                     ActorSpawn.getRemovalMargin(ActorFixture.placed(2, TARGET, 0.0, 1.0, Placed.SMALL_WINDOW, 0)),
+                     1.0E-9);
     }
 
     /**

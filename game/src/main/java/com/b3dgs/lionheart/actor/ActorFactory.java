@@ -37,7 +37,22 @@ public final class ActorFactory
      */
     public static ActorFactory of(Class<? extends ActorBehaviour> type, Supplier<? extends ActorBehaviour> supplier)
     {
-        return new ActorFactory(type.getName(), supplier);
+        return new ActorFactory(type.getName(), supplier, ActorReach.NONE);
+    }
+
+    /**
+     * Create the factory of a written behaviour whose parts reach beyond the area of its record.
+     * 
+     * @param type The class of the behaviour.
+     * @param supplier Creates a new behaviour, one per object.
+     * @param reach The reach of its parts.
+     * @return The factory.
+     */
+    public static ActorFactory of(Class<? extends ActorBehaviour> type,
+                                  Supplier<? extends ActorBehaviour> supplier,
+                                  ActorReach reach)
+    {
+        return new ActorFactory(type.getName(), supplier, reach);
     }
 
     /**
@@ -48,26 +63,40 @@ public final class ActorFactory
      */
     public static ActorFactory planned(String name)
     {
-        return new ActorFactory(name, null);
+        return new ActorFactory(name, null, ActorReach.NONE);
     }
 
     /** The name of the class: qualified when written, simple when planned. */
     private final String name;
     /** Creates the behaviours, {@code null} when planned. */
     private final Supplier<? extends ActorBehaviour> supplier;
+    /** The reach of the parts. */
+    private final ActorReach reach;
 
     /**
      * Create a factory.
      * 
      * @param name The name of the class.
      * @param supplier Creates the behaviours, {@code null} when planned.
+     * @param reach The reach of the parts.
      */
-    private ActorFactory(String name, Supplier<? extends ActorBehaviour> supplier)
+    private ActorFactory(String name, Supplier<? extends ActorBehaviour> supplier, ActorReach reach)
     {
         super();
 
         this.name = name;
         this.supplier = supplier;
+        this.reach = reach;
+    }
+
+    /**
+     * Get the reach of the parts of the behaviour beyond the area of its record.
+     * 
+     * @return The reach, {@link ActorReach#NONE} for none.
+     */
+    public ActorReach getReach()
+    {
+        return reach;
     }
 
     /**

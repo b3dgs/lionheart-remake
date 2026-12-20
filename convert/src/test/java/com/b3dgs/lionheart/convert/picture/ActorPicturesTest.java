@@ -118,7 +118,20 @@ final class ActorPicturesTest
         final Map<String, ActorAnimations.Animation> parts = animations("1,0 0,0 1,1 1,1 0,-3");
         assertEquals(List.of(0), parts.get("move").cells());
         assertEquals(List.of(1), parts.get("move-2").cells(), "a loop back before the part starts there");
-        assertEquals(List.of(0, 1), animations("1,0 0,0 1,1 0,-3").get("move-2").cells());
+        final Map<String, ActorAnimations.Animation> back = animations("1,0 0,0 1,1 0,-3");
+        assertEquals(List.of(1), back.get("move-2").cells(), "back before the part to a stop: once");
+        assertEquals(ActorAnimations.ONCE, back.get("move-2").loop());
+        assertEquals(List.of(0), back.get("move-2-loop").cells(), "then the pictures up to the stop, kept");
+        assertEquals(ActorAnimations.ONCE, back.get("move-2-loop").loop());
+        // The turn of the fish of 7_x (enemy 10): back 7 entries to its swim picture, which a marker 0,0 keeps
+        final Map<String, ActorAnimations.Animation> turn = animations("1,0 0,0 1,1 1,1 0,0 1,2 1,3 0,-7");
+        assertEquals(List.of(2, 3), turn.get("move-3").cells());
+        assertEquals(ActorAnimations.ONCE, turn.get("move-3").loop());
+        assertEquals(List.of(0), turn.get("move-3-loop").cells());
+        // Back before the part to a run that loops: the loop is from there, the markers left out
+        final ActorAnimations.Animation loops = animations("1,0 1,1 0,-2 1,2 0,-4").get("move-2");
+        assertEquals(List.of(0, 1, 2), loops.cells());
+        assertEquals(ActorAnimations.LOOP, loops.loop());
     }
 
     /**

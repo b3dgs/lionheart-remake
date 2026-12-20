@@ -338,7 +338,8 @@ final class HeroSystem implements GameSystem
     }
 
     /**
-     * Run a step of a hero.
+     * Run a step of a hero; nothing but a still velocity while he flies by the mouse of the cheat mode
+     * ({@link Hero#isCheatFlight()}).
      * 
      * @param hero The hero.
      * @param transformable His position.
@@ -346,6 +347,11 @@ final class HeroSystem implements GameSystem
      */
     private void step(Hero hero, Transformable transformable, Movable movable)
     {
+        if (hero.cheatFlight)
+        {
+            movable.setVelocity(0.0, 0.0);
+            return;
+        }
         begin(hero, transformable);
         if (hero.hurt.eaten == 0 && hero.step.startFeet <= water - DROWN_DEPTH)
         {

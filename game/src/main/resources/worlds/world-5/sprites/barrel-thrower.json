@@ -21,7 +21,6 @@
     },
     "move-2": {
       "frames": [
-        0,
         1,
         2,
         3,
@@ -34,9 +33,8 @@
         10,
         11
       ],
-      "frameDuration": 0.02,
+      "frameDuration": 0.08,
       "frameDurations": [
-        0.02,
         0.08,
         0.08,
         0.08,
@@ -49,7 +47,17 @@
         0.08,
         0.08
       ],
-      "loop": "loop"
+      "loop": "once"
+    },
+    "move-2-loop": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
     }
   },
   "templates": {

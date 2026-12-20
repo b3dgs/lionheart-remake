@@ -120,6 +120,8 @@ public final class StagePlay implements AutoCloseable
     private final List<Panel> panels = new ArrayList<>();
     /** The prompts. */
     private final PlayPrompts prompts = new PlayPrompts();
+    /** The cheat mode, the play's own until the scene gives the one of the game. */
+    private PlayCheats cheats;
     /** {@code true} if the simulation stepped in the last step: the drawing moves between the steps only then. */
     private boolean stepped;
     /** The switch to the boss part of the stage. */
@@ -220,6 +222,7 @@ public final class StagePlay implements AutoCloseable
             wait = LOAD_WAIT;
             black = BLACK_STEPS;
         }
+        setCheats(PlayCheats.create(players.size()));
     }
 
     /**
@@ -370,7 +373,8 @@ public final class StagePlay implements AutoCloseable
      * mount, and keeps it in the air (hero.md, "19. Picture", case 2); the forced scrolling carries him
      * (camera-display.md, "Camera, horizontal", A.4 and A.5); the actors read the left of the screen of the first
      * player ({@link com.b3dgs.lionheart.actor.ActorGround#setScreenX(double)}). In the step of the switch to the map
-     * of a boss part the views jump to their cameras.
+     * of a boss part the views jump to their cameras. The spawn reads the window of the original of each player
+     * ({@link com.b3dgs.lionheart.actor.ActorSpawn#setWindow(int, double, double)}).
      * 
      * @param stepSeconds The duration of the step, seconds.
      */
@@ -409,6 +413,10 @@ public final class StagePlay implements AutoCloseable
             {
                 camera.place(views.get(player), stage.getMargin());
             }
+            actors.getSpawn()
+                  .setWindow(player,
+                             Scale.toMeters(camera.getScreenX()),
+                             Scale.toMetersY(camera.getScreenY(), stage.getHeightPixels()));
         }
         if (ride || flight)
         {
@@ -520,24 +528,134 @@ public final class StagePlay implements AutoCloseable
             throw new IllegalArgumentException("One input per player: " + inputs.size() + FOR + ids.length);
         }
         stepPrompts(inputs);
-        stepped = prompts.getPrompt() == Prompt.NONE && !gameOver && !isEnded() && wait == 0;
-        if (stepped)
+        final boolean free = prompts.getPrompt() == Prompt.NONE && !gameOver && !isEnded() && wait == 0;
+        if (free)
         {
             log.clear();
-            simulation.step(Scale.STEP_SECONDS, inputs);
-            playBossSong();
-            if (sounds != null)
-            {
-                sounds.step();
-            }
-            black = Math.max(0, black - 1);
-            stepRestarts();
+        }
+        stepped = free && !cheats.step(this, inputs);
+        if (stepped)
+        {
+            run(inputs);
         }
         else if (prompts.getPrompt() == Prompt.NONE && wait > 0)
         {
             wait--;
         }
         return stepped;
+    }
+
+    /**
+     * Run the simulation by one step, then the songs, the sounds, the black steps and the restarts.
+     * 
+     * @param inputs The actions of each player in this step.
+     */
+    private void run(List<ActionFrame> inputs)
+    {
+        cheats.stepped();
+        simulation.step(Scale.STEP_SECONDS, inputs);
+        playBossSong();
+        if (sounds != null)
+        {
+            sounds.step();
+        }
+        black = Math.max(0, black - 1);
+        stepRestarts();
+    }
+
+    /**
+     * Give the play the cheat mode of the game, kept from a stage to the next: it starts with this stage.
+     * 
+     * @param cheats The cheat mode.
+     */
+    void setCheats(PlayCheats cheats)
+    {
+        this.cheats = cheats;
+        cheats.start(this);
+    }
+
+    /**
+     * Keep the cheat mode of the play of the stage before, as the original keeps it from a stage to the next.
+     * 
+     * @param previous The play of the stage before.
+     */
+    public void keepCheats(StagePlay previous)
+    {
+        setCheats(previous.cheats);
+    }
+
+    /**
+     * Take the stage a key of the cheat mode asks for, once its key is released.
+     * 
+     * @return The id of the stage in the story, {@code null} for none; given once.
+     */
+    public String takeCheatStage()
+    {
+        final int jump = cheats.takeJump();
+        return jump == PlayCheats.NONE ? null : PlayCheats.STAGES.get(jump);
+    }
+
+    /**
+     * Tell whether the pose of the key 5 of the cheat mode is over: the extro is wanted.
+     * 
+     * @return {@code true} once over.
+     */
+    public boolean isCheatExtro()
+    {
+        return cheats.isExtro();
+    }
+
+    /**
+     * Get the cheat mode.
+     * 
+     * @return The cheat mode.
+     */
+    PlayCheats getCheats()
+    {
+        return cheats;
+    }
+
+    /**
+     * Set the place of the mouse of a player in this step, before {@link #step(List)}: the flight of the cheat mode
+     * moves the hero by its moves.
+     * 
+     * @param player The index of the player.
+     * @param x The horizontal place, pixels of the frame.
+     * @param y The vertical place, pixels of the frame, y down.
+     */
+    public void setPointer(int player, double x, double y)
+    {
+        cheats.setPointer(player, x, y);
+    }
+
+    /**
+     * Stop the music at once: a stage key of the cheat mode, its key M.
+     */
+    void stopMusic()
+    {
+        if (sounds != null)
+        {
+            sounds.stop();
+        }
+    }
+
+    /**
+     * Play the music of the stage from its beginning: the key M of the cheat mode.
+     */
+    void playMusic()
+    {
+        if (sounds != null)
+        {
+            sounds.play(music);
+        }
+    }
+
+    /**
+     * Draw the play black for {@link #BLACK_STEPS} steps: the keys of no stage of the cheat mode.
+     */
+    void blacken()
+    {
+        black = BLACK_STEPS;
     }
 
     /**
@@ -561,13 +679,15 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Update the prompts from the actions of every player, then step the panels.
+     * Update the prompts from the actions of every player, the pause read by the cheat mode, then step the panels.
      * 
      * @param inputs The actions of each player in this step.
      */
     private void stepPrompts(List<ActionFrame> inputs)
     {
-        if (prompts.update(inputs))
+        final Prompt before = prompts.getPrompt();
+        final boolean changed = prompts.update(inputs);
+        if (cheats.pause(this, inputs, before, prompts.getPrompt()) && prompts.resume() || changed)
         {
             for (final Panel panel : panels)
             {
@@ -741,7 +861,7 @@ public final class StagePlay implements AutoCloseable
      */
     public boolean isBlack()
     {
-        return wait > 0 || black > 0;
+        return wait > 0 || black > 0 || cheats.isBlack();
     }
 
     /**

@@ -40,6 +40,7 @@ import com.b3dgs.lionheart.actor.PlacedArea;
 import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.BossRandom;
+import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -195,10 +196,14 @@ final class BroodTest
         assertEquals(HERO_X - 30, boss.getX());
         assertEquals(BroodBoss.WAIT_STEP, boss.getStep());
 
+        play.takeEvents();
         play.step(4);
         assertEquals(1, boss.getSegments());
         play.step(16);
         assertEquals(BroodBoss.SEGMENTS, boss.getSegments());
+        assertEquals(BroodBoss.SEGMENTS,
+                     play.countEvents(EventKind.SOUND, BroodBoss.SOUND_SEGMENT),
+                     "effect 8 by PLAYFX at each new segment, not yet visible (15889)");
         final List<Long> segments = find(play, 25);
         assertEquals(BroodBoss.SEGMENTS, segments.size());
         play.step(100);
@@ -363,12 +368,16 @@ final class BroodTest
 
         final Set<Long> explosions = new HashSet<>();
         final int y = boss.getY();
+        play.takeEvents();
+        int sounds = 0;
         for (int step = 0; step < 139; step++)
         {
             play.step(1);
             explosions.addAll(find(play, BroodRegistry.RISING_EXPLOSION));
+            sounds += play.countEvents(EventKind.SOUND, BroodBoss.SOUND_LAND);
         }
         assertEquals(34, explosions.size(), "34 explosions in 139 steps");
+        assertEquals(34, sounds, "effect 12 by PLAYFX with each explosion of the death (16366)");
         for (int step = 0; step < 32; step++)
         {
             play.step(1);
@@ -475,6 +484,9 @@ final class BroodTest
         final long hatchling = hatchlings.get(0).longValue();
         play.step(1);
         assertEquals(Actor.LEFT, play.behaviour(hatchling, Hatchling.class).getWay(), "the hero is left of it");
+        assertEquals(Hatchling.PART_LEFT,
+                     play.getActors().get(hatchling).getAnimation().getPart(),
+                     "object 5 faces left");
         assertEquals(9400, place(play, hatchling)[0]);
         while (!play.behaviour(hatchling, Hatchling.class).isGrounded())
         {
