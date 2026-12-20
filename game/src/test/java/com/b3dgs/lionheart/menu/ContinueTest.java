@@ -71,7 +71,7 @@ final class ContinueTest
 
     /**
      * Test the counter: 20 at the start, 19 at field 52, 00 from field 1002, the time out at field 1052 with the sound
-     * at each second.
+     * at each second and on the answer.
      */
     @Test
     void testCounter()
@@ -97,7 +97,26 @@ final class ContinueTest
         run(1);
         assertEquals(Boolean.FALSE, logic.getAnswer());
         assertEquals(-1, logic.getCounter());
-        assertEquals(21, ticks);
+        assertEquals(22, ticks);
+    }
+
+    /**
+     * Test the tune effect of a move of the cursor and of the answer (menu.md, "Continue": the cursor moved as in the
+     * menus, then drawn again with the effect on the answer).
+     */
+    @Test
+    void testMoveSound()
+    {
+        final MenuPage page = attach();
+        page.update(new MenuInput().press(false, true, false, false), 0, 0);
+        assertEquals(1, page.getCursor());
+        assertEquals(1, ticks);
+        page.update(new MenuInput().press(false, true, false, false), 0, 0);
+        assertEquals(1, ticks);
+        logic.answer(false);
+        assertEquals(2, ticks);
+        logic.answer(true);
+        assertEquals(2, ticks);
     }
 
     /**

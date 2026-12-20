@@ -32,6 +32,13 @@ public final class Tracks
     public static final String INTRO = "intro";
     /** Module of the extro. */
     public static final String EXTRO = "extro";
+    /**
+     * Module of the sounds of the menu, {@code options_ping}: the current tune of the menu (audio.md, "Which music
+     * plays when"), its effect {@link #MENU_PING} the tune effect of the menu (menu.md, "Input").
+     */
+    public static final String MENU = "options-ping";
+    /** The effect of the menu: effect -1, "Ping of the options menu" (audio.md, effects table, lion.s:1006-1010). */
+    public static final int MENU_PING = -1;
     /** Suffix of the module of the stages of a world. */
     private static final String STAGE_SUFFIX = "-x";
     /** The first world, with its boss music. */
