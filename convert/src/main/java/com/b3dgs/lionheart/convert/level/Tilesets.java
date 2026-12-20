@@ -20,7 +20,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 import com.b3dgs.lionengine.JsonWriter;
 
@@ -32,6 +34,15 @@ import com.b3dgs.lionengine.JsonWriter;
  * <p>
  * The collision of a tile is written in the tileset file in the form of the engine: a slope, or the solid sides. The
  * flags are the marks of the tile, numbered as in {@link #ROPE} to {@link #DESTRUCTIBLE}.
+ * </p>
+ * 
+ * <p>
+ * A cell whose floor the usual collision would make appear, disappear or change its slope (the table of
+ * {@link Replacements}) keeps the collision of the original (owner's playtest of 2026-12-20: the flat ground before
+ * the slide of 1_2, the red pit of 3_3 and the spikes on the slopes of world 1 were crossed): its tile becomes a
+ * variant, a copy of the picture of the tile after the cells of the picture, with the ground byte of the cell as its
+ * collision and the marks of its tile. Only the walls and the ceilings of the other cells are replaced.
+ * </p>
  */
 public final class Tilesets
 {
@@ -49,20 +60,42 @@ public final class Tilesets
     private static final int CELL = 16;
     /** Every flag. */
     private static final int ALL_FLAGS = 0x1F;
+    /** Bits of a ground byte in the key of a variant. */
+    private static final int GROUND_BITS = 8;
+    /** Mask of a ground byte in the key of a variant. */
+    private static final int GROUND_MASK = 0xFF;
 
     /** The ground byte most frequent of each tile. */
     private final Map<Integer, Integer> grounds = new HashMap<>();
     /** The flags every cell of each tile has. */
     private final Map<Integer, Integer> marks = new HashMap<>();
+    /** The tile of each variant, by its key {@code tile << 8 | ground}. */
+    private final Map<Integer, Integer> variants = new TreeMap<>();
+    /** The cells of the picture of the tiles: the first variant. */
+    private final int cells;
 
     /**
-     * Learn the usual collision from the maps of a tileset, each map once.
+     * Learn the usual collision from the maps of a tileset, each map once, without variant.
      * 
      * @param maps The maps that use the tileset.
      */
     public Tilesets(List<OriginalMap> maps)
     {
+        this(maps, 0);
+    }
+
+    /**
+     * Learn the usual collision from the maps of a tileset, each map once, and the variants of the cells whose floor
+     * it would change, numbered from the cells of the picture.
+     * 
+     * @param maps The maps that use the tileset.
+     * @param cells The cells of the picture of the tiles, {@code 0} for no variant.
+     */
+    public Tilesets(List<OriginalMap> maps, int cells)
+    {
         super();
+
+        this.cells = cells;
 
         final Map<Integer, Map<Integer, Integer>> counts = new HashMap<>();
         for (final OriginalMap map : maps)
@@ -88,6 +121,102 @@ public final class Tilesets
             }
             grounds.put(entry.getKey(), Integer.valueOf(best));
         }
+        if (cells > 0)
+        {
+            findVariants(maps);
+        }
+    }
+
+    /**
+     * Find the variants: the tile and ground byte of each cell, but the borders, whose floor the usual collision
+     * changes, numbered in the order of their tile, then their ground byte.
+     * 
+     * @param maps The maps that use the tileset.
+     */
+    private void findVariants(List<OriginalMap> maps)
+    {
+        final Set<Integer> keys = new TreeSet<>();
+        for (final OriginalMap map : maps)
+        {
+            for (int ty = 0; ty < map.height(); ty++)
+            {
+                findVariants(map, ty, keys);
+            }
+        }
+        int next = cells;
+        for (final Integer key : keys)
+        {
+            variants.put(key, Integer.valueOf(next));
+            next++;
+        }
+    }
+
+    /**
+     * Find the variants of a row of a map, but its borders.
+     * 
+     * @param map The map.
+     * @param ty The row from the top.
+     * @param keys Receives the key of each variant, {@code tile << 8 | ground}.
+     */
+    private void findVariants(OriginalMap map, int ty, Set<Integer> keys)
+    {
+        for (int tx = 1; tx < map.width() - 1; tx++)
+        {
+            final int at = map.index(tx, ty);
+            final int tile = map.tiles()[at];
+            final int ground = map.grounds()[at];
+            if (Replacements.changesFloor(ground, getGround(tile)))
+            {
+                keys.add(Integer.valueOf(tile << GROUND_BITS | ground));
+            }
+        }
+    }
+
+    /**
+     * Get the tile of a cell of a map: its variant when the usual collision changes its floor, else the tile (always
+     * the tile on the first and last columns, the borders).
+     * 
+     * @param map The map.
+     * @param tx The column.
+     * @param ty The row from the top.
+     * @return The tile of the level file.
+     */
+    public int getTile(OriginalMap map, int tx, int ty)
+    {
+        final int at = map.index(tx, ty);
+        final int tile = map.tiles()[at];
+        if (tx == 0 || tx == map.width() - 1)
+        {
+            return tile;
+        }
+        final Integer variant = variants.get(Integer.valueOf(tile << GROUND_BITS | map.grounds()[at]));
+        return variant == null ? tile : variant.intValue();
+    }
+
+    /**
+     * Get the cells of the picture of the tiles: the number of the first variant.
+     * 
+     * @return The cells, {@code 0} without variant.
+     */
+    public int getCells()
+    {
+        return cells;
+    }
+
+    /**
+     * Get the variants: the tile of the picture each copies, in the order of their numbers from the cells of the
+     * picture.
+     * 
+     * @return The tiles copied, empty for none.
+     */
+    public List<Integer> getVariantTiles()
+    {
+        final List<Integer> tiles = new ArrayList<>();
+        for (final Integer key : variants.keySet())
+        {
+            tiles.add(Integer.valueOf(key.intValue() >>> GROUND_BITS));
+        }
+        return tiles;
     }
 
     /**
@@ -153,7 +282,12 @@ public final class Tilesets
         writer.name("tiles").beginArray();
         for (final int tile : getTiles())
         {
-            writeTile(writer, tile);
+            writeTile(writer, tile, getGround(tile), getMarks(tile));
+        }
+        for (final Map.Entry<Integer, Integer> variant : variants.entrySet())
+        {
+            final int key = variant.getKey().intValue();
+            writeTile(writer, variant.getValue().intValue(), key & GROUND_MASK, getMarks(key >>> GROUND_BITS));
         }
         writer.endArray();
         writer.endObject();
@@ -166,10 +300,12 @@ public final class Tilesets
      * 
      * @param writer The writer.
      * @param tile The tile.
+     * @param groundByte The ground byte of its collision.
+     * @param flags The flags of its marks.
      */
-    private void writeTile(JsonWriter writer, int tile)
+    private static void writeTile(JsonWriter writer, int tile, int groundByte, int flags)
     {
-        final Ground ground = Ground.decode(getGround(tile));
+        final Ground ground = Ground.decode(groundByte);
         writer.beginObject();
         writer.name("tile").value(tile);
         if (ground.slope())
@@ -187,7 +323,7 @@ public final class Tilesets
             }
             writer.endArray();
         }
-        writeMarks(writer, getMarks(tile));
+        writeMarks(writer, flags);
         writer.endObject();
     }
 

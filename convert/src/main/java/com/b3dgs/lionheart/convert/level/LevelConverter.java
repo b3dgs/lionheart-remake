@@ -170,7 +170,8 @@ public final class LevelConverter implements Converter
     }
 
     /**
-     * Write the tilesets: the picture as it is and its file.
+     * Write the tilesets: the picture as it is, with the copies of the tiles of its variants after its cells
+     * ({@link TilePicture}), and its file.
      * 
      * @param original The folder of the original.
      * @param tilesets The usual collisions, by tileset.
@@ -192,11 +193,11 @@ public final class LevelConverter implements Converter
                 throw new IOException(stage.tileset() + ".png: " + image.getWidth() + "x" + image.getHeight());
             }
             final String png = key.substring(0, key.length() - JSON.length()) + PNG;
-            put(png, picture, THALION, ORIGINAL_LICENSE);
-            put(key,
-                tilesets.get(stage.tileset()).write(png, COLUMNS, image.getHeight() / TILE),
-                THALION,
-                ORIGINAL_LICENSE);
+            final Tilesets tileset = tilesets.get(stage.tileset());
+            final List<Integer> variants = tileset.getVariantTiles();
+            put(png, TilePicture.withVariants(picture, variants, COLUMNS, TILE), THALION, ORIGINAL_LICENSE);
+            final int rows = image.getHeight() / TILE + (variants.size() + COLUMNS - 1) / COLUMNS;
+            put(key, tileset.write(png, COLUMNS, rows), THALION, ORIGINAL_LICENSE);
         }
     }
 

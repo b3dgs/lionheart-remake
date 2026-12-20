@@ -5,7 +5,7 @@
   "cellWidth": 16,
   "cellHeight": 16,
   "columns": 20,
-  "rows": 54,
+  "rows": 55,
   "tiles": [
     {
       "tile": 1,
@@ -668,6 +668,61 @@
       ],
       "marks": [
         4
+      ]
+    },
+    {
+      "tile": 1080
+    },
+    {
+      "tile": 1081
+    },
+    {
+      "tile": 1082
+    },
+    {
+      "tile": 1083
+    },
+    {
+      "tile": 1084
+    },
+    {
+      "tile": 1085
+    },
+    {
+      "tile": 1086,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 1087
+    },
+    {
+      "tile": 1088,
+      "sides": [
+        "top"
+      ]
+    },
+    {
+      "tile": 1089,
+      "collision": "slope",
+      "slopeLeft": 1.0,
+      "slopeRight": 0.5
+    },
+    {
+      "tile": 1090,
+      "collision": "slope",
+      "slopeLeft": 0.5,
+      "slopeRight": 0.0
+    },
+    {
+      "tile": 1091
+    },
+    {
+      "tile": 1092,
+      "sides": [
+        "left",
+        "right"
       ]
     }
   ]

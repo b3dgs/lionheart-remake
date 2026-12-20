@@ -137,7 +137,8 @@ public final class Levels
     }
 
     /**
-     * Make the tile layer, with the marks of the cells that the marks of their tile do not give.
+     * Make the tile layer, with the marks of the cells that the marks of their tile do not give, and the variants of
+     * the cells that keep the floor of the original ({@link Tilesets#getTile(OriginalMap, int, int)}).
      * 
      * @param stage The stage.
      * @param map The map.
@@ -157,7 +158,7 @@ public final class Levels
             {
                 final int from = map.index(tx, height - 1 - ty);
                 final int tile = map.tiles()[from];
-                tiles[ty * width + tx] = tile;
+                tiles[ty * width + tx] = tilesets.getTile(map, tx, height - 1 - ty);
                 final int own = map.flags()[from] & ~tilesets.getMarks(tile);
                 marks[ty * width + tx] = own;
                 any |= own != 0;

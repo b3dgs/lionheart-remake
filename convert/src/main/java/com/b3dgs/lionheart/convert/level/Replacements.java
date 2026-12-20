@@ -212,6 +212,19 @@ public final class Replacements
         return change(Ground.decode(map.grounds()[at]), Ground.decode(usualGround));
     }
 
+    /**
+     * Tell if the usual collision of a tile makes the floor of a cell appear, disappear or change its shape: the cells
+     * of the table, which keep the collision of the original ({@link Tilesets}).
+     * 
+     * @param original The ground byte of the cell.
+     * @param usual The usual ground byte of its tile.
+     * @return {@code true} if the floor changes.
+     */
+    static boolean changesFloor(int original, int usual)
+    {
+        return original != usual && change(Ground.decode(original), Ground.decode(usual)) != null;
+    }
+
     // CHECKSTYLE OFF: CyclomaticComplexity
     /**
      * Get what a collision becomes when replaced.
