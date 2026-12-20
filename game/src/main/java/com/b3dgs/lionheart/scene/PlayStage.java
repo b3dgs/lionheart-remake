@@ -55,7 +55,17 @@ final class PlayStage implements AutoCloseable
         cache = new ImageCache(services.resources(), services.textures());
         group = new SheetGroup(cache);
         play = new StagePlay(services.resources(), group, start, players, views, services.strings());
-        drawing = new PlayDrawing(play, services.resources(), cache, group, services.textures(), size.height());
+        for (int player = 0; player < play.getPlayerCount(); player++)
+        {
+            play.getHeroes().get(play.getHero(player)).getAssist().setEnabled(services.assistedJump());
+        }
+        drawing = new PlayDrawing(play,
+                                  services.resources(),
+                                  cache,
+                                  group,
+                                  services.textures(),
+                                  size.height(),
+                                  services.pictureOptions());
     }
 
     /**

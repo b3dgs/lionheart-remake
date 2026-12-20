@@ -95,6 +95,8 @@ final class PlayDrawing implements AutoCloseable
     private final boolean[] hanging;
     /** Whether the hero of each player caught or left a rope or a ledge in the last step. */
     private final boolean[] caught;
+    /** The options of the pictures that the player chose (requirements V4 and V5). */
+    private final PictureOptions options;
 
     /**
      * Create the drawing.
@@ -114,8 +116,32 @@ final class PlayDrawing implements AutoCloseable
                 TextureStore textures,
                 int frameHeight)
     {
+        this(play, resources, cache, group, textures, frameHeight, PictureOptions.DEFAULT);
+    }
+
+    /**
+     * Create the drawing with the options of the pictures that the player chose.
+     * 
+     * @param play The play.
+     * @param resources The resources of the game.
+     * @param cache The images of the scene.
+     * @param group The sheets of the scene.
+     * @param textures The texture store of the renderer.
+     * @param frameHeight The height of the logical frame.
+     * @param options The options of the pictures (requirements V4 and V5).
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a picture cannot be read.
+     */
+    PlayDrawing(StagePlay play,
+                Resources resources,
+                ImageCache cache,
+                SheetGroup group,
+                TextureStore textures,
+                int frameHeight,
+                PictureOptions options)
+    {
         super();
 
+        this.options = options;
         this.play = play;
         this.resources = resources;
         this.cache = cache;
@@ -164,7 +190,7 @@ final class PlayDrawing implements AutoCloseable
                                                           frameHeight,
                                                           cache,
                                                           textures,
-                                                          PictureOptions.DEFAULT,
+                                                          options,
                                                           WaterLine.get(play.getActors()));
             pictures.add(picture);
             final SpriteWater water = stage.getParts().water() == null
@@ -405,8 +431,7 @@ final class PlayDrawing implements AutoCloseable
         {
             return;
         }
-        // The saved options reach the play with the options menu (G21): the default draws at the rate of the screen
-        final double shown = PictureOptions.DEFAULT.getAlpha(play.isFlight(), play.getSteps(), alpha);
+        final double shown = options.getAlpha(play.isFlight(), play.getSteps(), alpha);
         for (int player = 0; player < pictures.size(); player++)
         {
             play.getView(player).getView().render(frame, shown, renderers.get(player));
