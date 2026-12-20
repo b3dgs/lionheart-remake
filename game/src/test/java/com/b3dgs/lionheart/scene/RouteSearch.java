@@ -186,7 +186,7 @@ public final class RouteSearch
             while (next < events.size() && events.get(next).asObject().get("step").asInt() == step)
             {
                 final JsonObject event = events.get(next).asObject();
-                final int bit = 1 << action(event.get("action").asString()).id();
+                final int bit = bit(action(event.get("action").asString()));
                 if (event.get("down").asBoolean())
                 {
                     now |= bit;
@@ -264,7 +264,7 @@ public final class RouteSearch
                 final int keys = held(hold, i, before);
                 for (final Action action : Actions.LIST)
                 {
-                    final int bit = 1 << action.id();
+                    final int bit = bit(action);
                     if ((keys & bit) != (before & bit))
                     {
                         if (!events.isEmpty())
@@ -284,6 +284,23 @@ public final class RouteSearch
             }
         }
         return events.toString().replace(System.lineSeparator(), "\n");
+    }
+
+    /**
+     * Get the bit of an action in the keys of a hold: the actions of {@link #KEYS} only. The other actions (the cheat
+     * mode, whose ids go beyond the bits of an int) are never held by a playtest.
+     * 
+     * @param action The action.
+     * @return The bit, 0 for an action out of {@link #KEYS}.
+     */
+    static int bit(Action action)
+    {
+        int bit = 0;
+        if (action.id() < KEYS.length())
+        {
+            bit = 1 << action.id();
+        }
+        return bit;
     }
 
     /**
@@ -764,7 +781,7 @@ public final class RouteSearch
             input.clear();
             for (final Action action : Actions.LIST)
             {
-                final int bit = 1 << action.id();
+                final int bit = bit(action);
                 final boolean down = (keys & bit) != 0;
                 final boolean was = (before & bit) != 0;
                 input.setDigital(action, down, down && !was, !down && was);
