@@ -28,8 +28,8 @@ Files you may edit: `game/src/main/java/com/b3dgs/lionheart/menu/**`, `game/src/
   (the rows of `x_x_opt`); requirements S2, S4, P1, P2, V4 to V7 (`docs/requirements.md`, their rows only);
   `docs/decisions/0003-views-and-borders.md`; the lionengine skill, area 110.
 - Title menu, options, continue and game over as the original (pictures, palettes, positions, large font, the values they change).
-  New pages in the same style: picture (V4 to V7: original flicker, original 25 pictures, filters, view mode), sound, controls
-  (bindings of each player), touch, language, choice of the story and of the save (one save per story and difficulty, P2).
+  No new page (owner, 2026-12-20): the original screens only; the options of the remake stay in `options.json` until a new type of
+  menu is defined (not enough space in the original frame).
 - Each page with keyboard, gamepad, mouse and finger (actions of `input`, never raw keys), in the six languages (`StringsTest`: each
   text complete and fits its place) and the three views.
 - Wire the menu in the scenes: start -> menu -> play; game over -> continue page -> play or menu (`PlayScene.gameOver` today goes
