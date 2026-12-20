@@ -244,7 +244,7 @@ final class MenuSceneTest
         title();
         run(MenuFade.STEPS);
 
-        final double y = MenuLayout.getTop(SIZE.height()) + 130 / 2 + 5;
+        final double y = new MenuFrame(SIZE.width(), SIZE.height(), false).getTop() + 130 / 2 + 5;
         state.setPointer(0, SIZE.width() / 2.0, y, true);
         run(1);
         assertEquals(0, scene.getPage().getCursor());

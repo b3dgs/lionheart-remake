@@ -25,17 +25,31 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * What a scene of the menu draws with and reads from.
  * 
- * @param frame The frame to draw in.
- * @param size The logical size of the frame.
+ * @param frame The frame to draw in, the frame of the scenes.
+ * @param size The logical size of the frame of the play, half the frame of the menu in high resolution.
  * @param input The state of the first player, which {@link MenuScene} advances.
  * @param resources The resources of the game.
  * @param textures The texture store of the renderer.
+ * @param resize Switches the logical frame size and the frame with it.
  */
 public record MenuContext(CommandBuffer frame,
                           ViewSize size,
                           InputState input,
                           Resources resources,
-                          TextureStore textures)
+                          TextureStore textures,
+                          FrameResize resize)
 {
-    // Record
+    /**
+     * Create a context whose frame never changes: the menu draws the bitmap at half its size in the frame of the play.
+     * 
+     * @param frame The frame to draw in.
+     * @param size The logical size of the frame.
+     * @param input The state of the first player, which {@link MenuScene} advances.
+     * @param resources The resources of the game.
+     * @param textures The texture store of the renderer.
+     */
+    public MenuContext(CommandBuffer frame, ViewSize size, InputState input, Resources resources, TextureStore textures)
+    {
+        this(frame, size, input, resources, textures, FrameResize.fixed(size));
+    }
 }

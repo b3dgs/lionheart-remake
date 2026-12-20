@@ -267,9 +267,9 @@ public final class MenuPage
      * Run a step: the back action, a click, the directions, the confirmation. At most one of them acts.
      * 
      * @param input What the player did.
-     * @param pointerX The horizontal place of the pointer in bitmap pixels ({@link MenuLayout#toBitmapX(double, int)}),
+     * @param pointerX The horizontal place of the pointer in bitmap pixels ({@link MenuFrame#toBitmapX(double)}),
      *            used by a click.
-     * @param pointerY The vertical place of the pointer in bitmap pixels ({@link MenuLayout#toBitmapY(double, int)}),
+     * @param pointerY The vertical place of the pointer in bitmap pixels ({@link MenuFrame#toBitmapY(double)}),
      *            used by a click.
      */
     public void update(MenuInput input, double pointerX, double pointerY)

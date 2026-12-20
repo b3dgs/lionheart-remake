@@ -52,12 +52,12 @@ final class TouchSizesTest
     @Test
     void testBitmapPlace()
     {
-        assertEquals(0, MenuLayout.getLeft(320));
-        assertEquals(0, MenuLayout.getTop(172));
-        assertEquals(40, MenuLayout.getLeft(400));
-        assertEquals(34, MenuLayout.getTop(240));
-        assertEquals(0.0, MenuLayout.toBitmapX(40.0, 400), 1.0E-9);
-        assertEquals(100.0, MenuLayout.toBitmapY(84.0, 240), 1.0E-9);
+        assertEquals(0, new MenuFrame(320, 172, false).getLeft());
+        assertEquals(0, new MenuFrame(320, 172, false).getTop());
+        assertEquals(40, new MenuFrame(400, 240, false).getLeft());
+        assertEquals(34, new MenuFrame(400, 240, false).getTop());
+        assertEquals(0.0, new MenuFrame(400, 240, false).toBitmapX(40.0), 1.0E-9);
+        assertEquals(100.0, new MenuFrame(400, 240, false).toBitmapY(84.0), 1.0E-9);
         assertTrue(MenuLayout.ROW_HEIGHT > 0);
     }
 }

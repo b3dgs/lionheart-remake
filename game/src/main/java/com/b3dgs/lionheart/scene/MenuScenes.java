@@ -29,6 +29,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.input.TouchLayout;
+import com.b3dgs.lionheart.menu.FrameResize;
 import com.b3dgs.lionheart.menu.MenuContext;
 import com.b3dgs.lionheart.menu.MenuModel;
 import com.b3dgs.lionheart.menu.MenuNavigator;
@@ -53,6 +54,12 @@ import com.b3dgs.lionheart.view.ViewSize;
  * are nor how they end. Without them the game starts on the main menu, which has no row "Introduction", and the end of
  * the story goes to the main menu.
  * </p>
+ * 
+ * <p>
+ * The scenes of the menu ask for a logical frame twice the frame of the play when they start and give it back when
+ * they end ({@link FrameResize}): the play, the loading pictures and the cinematics keep the size they were created
+ * for.
+ * </p>
  */
 public final class MenuScenes
 {
@@ -63,8 +70,10 @@ public final class MenuScenes
     private final Consumer<Scene> switcher;
     /** The frame to draw in. */
     private final CommandBuffer frame;
-    /** The logical size of the frame. */
+    /** The logical size of the frame of the play. */
     private final ViewSize size;
+    /** Switches the logical frame size, for the menu in high resolution. */
+    private final FrameResize resize;
     /** The players. */
     private final List<Player> players;
     /** {@code true} for the original display. */
@@ -110,6 +119,35 @@ public final class MenuScenes
                       Predicate<OutputFilter> supported,
                       int maxFrameRate)
     {
+        this(base,
+             switcher,
+             new MenuScenes.Frame(frame, size, FrameResize.fixed(size)),
+             players,
+             original,
+             supported,
+             maxFrameRate);
+    }
+
+    /**
+     * Create the scenes of the menu, in a frame whose logical size switches for the menu in high resolution.
+     * 
+     * @param base The services of the launcher; they need the saves.
+     * @param switcher Switches to a scene at the next frame.
+     * @param view The frame to draw in, the logical size of the play and the switch of the size.
+     * @param players The players, by index.
+     * @param original {@code true} for the original display.
+     * @param supported Tells if the renderer supports an output filter.
+     * @param maxFrameRate The refresh rate of the display.
+     * @throws IllegalArgumentException If the services have no saves.
+     */
+    public MenuScenes(PlayServices base,
+                      Consumer<Scene> switcher,
+                      Frame view,
+                      List<Player> players,
+                      boolean original,
+                      Predicate<OutputFilter> supported,
+                      int maxFrameRate)
+    {
         super();
 
         if (base.saves() == null)
@@ -117,8 +155,9 @@ public final class MenuScenes
             throw new IllegalArgumentException("The menu needs the saves");
         }
         this.switcher = switcher;
-        this.frame = frame;
-        this.size = size;
+        frame = view.frame();
+        size = view.size();
+        resize = view.resize();
         this.players = List.copyOf(players);
         this.original = original;
         touch = base.touch();
@@ -373,7 +412,12 @@ public final class MenuScenes
      */
     private MenuContext createContext()
     {
-        return new MenuContext(frame, size, players.get(0).getState(), services.resources(), services.textures());
+        return new MenuContext(frame,
+                               size,
+                               players.get(0).getState(),
+                               services.resources(),
+                               services.textures(),
+                               resize);
     }
 
     /**
@@ -418,5 +462,17 @@ public final class MenuScenes
             tunes.close();
             tunes = null;
         }
+    }
+
+    /**
+     * The frame of the scenes and its logical sizes.
+     * 
+     * @param frame The frame to draw in.
+     * @param size The logical size of the frame of the play.
+     * @param resize Switches the logical frame size, for the menu in high resolution.
+     */
+    public record Frame(CommandBuffer frame, ViewSize size, FrameResize resize)
+    {
+        // Record
     }
 }
