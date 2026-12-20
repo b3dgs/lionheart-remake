@@ -200,6 +200,17 @@ the stone of the catapult 53 (struck downward while the ball of the swing 45 is 
 the steps up to the platforms of y 60 and down to the helmsman, beaten from the deck with jump strokes (four hearts kept), then
 the 150 steps of the pose and the end. A jump from a capital needs the jump held over the whole segment; the jump reaches 4.4 m,
 so the mast brackets are scenery, as in the original map.
+Run of G18c: `stage-6-1.json`, the flight from the entry `start` to the switch to the metal dragon at step 22299 (22300 steps),
+no restart, two hearts lost: a beam (Fly in the scratchpad) over holds of 12 steps of the orders (none, up, down, left, right,
+the diagonals, strokes), scored by hearts x 1000, the explosions heard x 5, a look ahead of 48 to 72 steps with the keys released
+(a lit mine blasts within it), 300 per m under the invented ground of world 6 (a hurt hero lands on it and stays there, out of
+the reach of his dragon) and, from x 450, 100 per m beyond 3 m from the left of the screen, where the owner's recording keeps the
+dragon (the crossing flyers rest at the left edge, then charge at their height). Width 4 over 10 options to x 383, then widened
+to 6 to 8 over 12 options from saved prefixes where a heart was lost (the waves of crossing flyers of x 490 to 525). Losses left:
+the blast of a lit mine at x 208 (step 6568) and a wave of crossing flyers with the magic fire at x 682 (step 21762), not avoided
+by a width of 6 from step 21480. Each evaluation replays the whole prefix (no saved state), so a level costs up to 12 s at the end.
+Its checkpoints are reached by the column of the hero (`Checkpoint.VALUE_COLUMN`): `scene.CheckpointOrderTest` counts them
+passed by his x, and the first touch is their order by x (94 to 419), so 6-1 needs no order file.
 
 `RouteSearch` (same package, batch P2) extends a playtest toward hand-placed goals `x,feet,radius,mode` (mode 0 pass, 1 stand,
 2 carried), over holds of N steps, with a beam, a look ahead with the keys released, a number of hurts allowed and an enemy type

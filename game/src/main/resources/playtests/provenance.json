@@ -109,6 +109,16 @@
         "beam and grid searches on the headless play (batch G18c)"
       ],
       "comment": "Plays the airship 5-e alone from its start on the mount at 50 steps per second (batch G18c, 320 x 240), with no restart, along the route of the recording of the owner: the hull ride, the rope bar under the laser 115, the swings 119 and 81 and the stone of the catapult 83 up to the roof, the guard 76, the swings 77 and 71 and the capitals (birds struck), a hurt bounce on the ball of the swing 52 up to the potion of the capital x 73 to 77, the guard 65 on the cabin roof, the stone of the catapult 64, the swing 41 pumped up to the potion of the crow's nest x 95 to 99, the yards past the laser 44, the stone of the catapult 53 over the wall x 132 to 134, the steps up to the platforms of y 60 and the helmsman beaten with 4 hearts, then the 150 steps of the victory pose and the end at step 15289. Air (a goal beam of segments of 12 or 6 steps), Swing (pumping) and grids of holds, written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep"
+    },
+    "stage-6-1.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5",
+        "beam searches on the headless play (batch G18c)"
+      ],
+      "comment": "Flies the stage 6-1 in its normal levels from its start on the dragon to the switch to the metal dragon at the boss point 7777 at 50 steps per second (batch G18c, 320 x 240), with no restart: a beam over holds of 12 steps of the orders (up, down, left, right, their diagonals, strokes), scored by the hearts, a look ahead of 48 to 72 steps with the keys released, the explosions heard, a penalty under the invented ground of world 6 and, from x 450, the distance to the left of the screen as in the recording of the owner; widened over the waves of the crossing flyers of x 490 to 525. Two hearts lost: a lit mine at x 208 and a wave of crossing flyers at x 682; the switch at step 22299. Fly, written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep"
     }
   }
 }
