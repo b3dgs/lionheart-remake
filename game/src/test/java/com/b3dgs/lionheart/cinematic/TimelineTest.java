@@ -1,0 +1,139 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.cinematic;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * Test the steps of the scenes of the intro: on their measured frames, and on the points of the music (requirement
+ * S3, specs/cinematics.md 1, 7).
+ */
+final class TimelineTest
+{
+    /** Most steps between the start of a scene and its point of the music. */
+    private static final int MUSIC_TOLERANCE = 2;
+    /** Frame where the music starts (specs/cinematics.md 2.1, x_1_int 0028E). */
+    private static final int MUSIC = 168;
+
+    /**
+     * Get the scenes of the intro by name.
+     * 
+     * @return The scenes and their steps.
+     */
+    private static Map<String, Timeline.Entry> entries()
+    {
+        final Map<String, Timeline.Entry> entries = new LinkedHashMap<>();
+        for (final Timeline.Entry entry : new Timeline(Intro.FILE).getEntries())
+        {
+            entries.put(entry.scene().name(), entry);
+        }
+        return entries;
+    }
+
+    /**
+     * Test the scenes before the first point of the music: on the measured frames of original/timelines/intro.tsv.
+     */
+    @Test
+    void testMeasuredFrames()
+    {
+        final Map<String, Timeline.Entry> entries = entries();
+        assertEquals(List.of("landscape",
+                             "gate",
+                             "zoom",
+                             "corridor",
+                             "back",
+                             "equipment",
+                             "roar",
+                             "lightning",
+                             "castle",
+                             "flight",
+                             "story"),
+                     new ArrayList<>(entries.keySet()));
+        assertEquals(0, entries.get("landscape").start());
+        assertEquals(2472, entries.get("gate").start());
+        assertEquals(2595, entries.get("zoom").start());
+        assertEquals(2712, entries.get("corridor").start());
+        assertEquals(MUSIC, new Timeline(Intro.FILE).getMusicStep());
+    }
+
+    /**
+     * Test the start of each scene against the music within 2 steps: a scene on a point of the music starts when the
+     * music of the remake reaches it; the scenes after it keep their measured distance to it.
+     */
+    @Test
+    void testMusicPoints()
+    {
+        final Timeline timeline = new Timeline(Intro.FILE);
+        final Map<String, Timeline.Entry> entries = entries();
+        final int[][] points =
+        {
+            // Scene, tick, frames from the tick to the scene (specs/cinematics.md 7, 4.5, 5, 6).
+            {
+                4, 3325, 0
+            },
+            {
+                7, 4120, 0
+            },
+            {
+                8, 4650, 35
+            },
+            {
+                10, 5650, 12
+            }
+        };
+        final List<Timeline.Entry> list = new ArrayList<>(entries.values());
+        for (final int[] point : points)
+        {
+            final Timeline.Entry entry = list.get(point[0]);
+            final int music = MUSIC + point[1] * 50 / Timeline.MUSIC_RATE + point[2];
+            assertTrue(Math.abs(entry.start() - music) <= MUSIC_TOLERANCE, () -> entry.scene().name());
+        }
+        assertEquals(MUSIC + 3325, entries.get("back").start());
+        assertEquals(entries.get("back").start() + 3750 - 3526, entries.get("equipment").start());
+        assertEquals(entries.get("equipment").start() + 4227 - 3750, entries.get("roar").start());
+        assertEquals(MUSIC + 4120, entries.get("lightning").start());
+        assertEquals(MUSIC + 4650 + 35, entries.get("castle").start());
+        assertEquals(entries.get("castle").start() + 5341 - 4897, entries.get("flight").start());
+        assertEquals(MUSIC + 5650 + 12, entries.get("story").start());
+        assertEquals(MUSIC + 5650 + 12 + 10285 - 5885, timeline.getEnd());
+    }
+
+    /**
+     * Test the measured durations of the late scenes (specs/cinematics.md 8.2, 8.3).
+     */
+    @Test
+    void testDurations()
+    {
+        final Map<String, Timeline.Entry> entries = entries();
+        final int[] zoom = Durations.expand(entries.get("zoom").scene().table("durations"));
+        assertEquals(27, zoom.length);
+        assertEquals(104, Durations.sum(zoom));
+        final int[] corridor = Durations.expand(entries.get("corridor").scene().table("durations"));
+        assertEquals(187, corridor.length);
+        assertEquals(714, Durations.sum(corridor));
+        final int[] gate = entries.get("gate").scene().table("durations");
+        assertEquals(123, Durations.sum(gate));
+    }
+}

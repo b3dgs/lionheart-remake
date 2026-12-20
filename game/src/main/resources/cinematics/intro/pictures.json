@@ -1,0 +1,214 @@
+{
+  "format": "lionheart.cinematic-pictures",
+  "version": 1,
+  "pictures": [
+    {
+      "name": "landscape",
+      "file": "landscape.png",
+      "width": 960,
+      "height": 144,
+      "frames": 1,
+      "palette": "000 99a 778 557 335 123 86a 979 eb6 d94 b74 a54 834 624 514 313"
+    },
+    {
+      "name": "foreground-0",
+      "file": "foreground-0.png",
+      "width": 64,
+      "height": 61,
+      "frames": 1,
+      "palette": "000 ccb aa8 886 664 443 221 000 362 140 696 c96 a74 852 531 320"
+    },
+    {
+      "name": "foreground-1",
+      "file": "foreground-1.png",
+      "width": 64,
+      "height": 61,
+      "frames": 1,
+      "palette": "000 ccb aa8 886 664 443 221 000 362 140 696 c96 a74 852 531 320"
+    },
+    {
+      "name": "foreground-2",
+      "file": "foreground-2.png",
+      "width": 112,
+      "height": 33,
+      "frames": 1,
+      "palette": "000 ccb aa8 886 664 443 221 000 362 140 696 c96 a74 852 531 320"
+    },
+    {
+      "name": "foreground-3",
+      "file": "foreground-3.png",
+      "width": 64,
+      "height": 51,
+      "frames": 1,
+      "palette": "000 ccb aa8 886 664 443 221 000 362 140 696 c96 a74 852 531 320"
+    },
+    {
+      "name": "foreground-4",
+      "file": "foreground-4.png",
+      "width": 144,
+      "height": 144,
+      "frames": 1,
+      "palette": "000 ccb aa8 886 664 443 221 000 362 140 696 c96 a74 852 531 320"
+    },
+    {
+      "name": "foreground-5",
+      "file": "foreground-5.png",
+      "width": 224,
+      "height": 144,
+      "frames": 1,
+      "palette": "000 ccb aa8 886 664 443 221 000 362 140 696 c96 a74 852 531 320"
+    },
+    {
+      "name": "gate",
+      "file": "gate.png",
+      "width": 112,
+      "height": 144,
+      "frames": 6,
+      "palette": "000 ccb aa8 886 664 443 221 000 362 140 696 c96 a74 852 531 320"
+    },
+    {
+      "name": "corridor-0",
+      "file": "corridor-0.png",
+      "width": 48,
+      "height": 116,
+      "frames": 1,
+      "palette": "000 bbb 998 776 553 332 220 ffb fea 000 533 fb4 c82 851 530 311"
+    },
+    {
+      "name": "corridor-1",
+      "file": "corridor-1.png",
+      "width": 32,
+      "height": 95,
+      "frames": 1,
+      "palette": "000 bbb 998 776 553 332 220 ffb fea 000 533 fb4 c82 851 530 311"
+    },
+    {
+      "name": "corridor-2",
+      "file": "corridor-2.png",
+      "width": 80,
+      "height": 31,
+      "frames": 1,
+      "palette": "000 bbb 998 776 553 332 220 ffb fea 000 533 fb4 c82 851 530 311"
+    },
+    {
+      "name": "corridor-4",
+      "file": "corridor-4.png",
+      "width": 80,
+      "height": 62,
+      "frames": 1,
+      "palette": "000 bbb 998 776 553 332 220 ffb fea 000 533 fb4 c82 851 530 311"
+    },
+    {
+      "name": "corridor-5",
+      "file": "corridor-5.png",
+      "width": 64,
+      "height": 39,
+      "frames": 1,
+      "palette": "000 bbb 998 776 553 332 220 ffb fea 000 533 fb4 c82 851 530 311"
+    },
+    {
+      "name": "corridor-6",
+      "file": "corridor-6.png",
+      "width": 128,
+      "height": 66,
+      "frames": 1,
+      "palette": "000 bbb 998 776 553 332 220 ffb fea 000 533 fb4 c82 851 530 311"
+    },
+    {
+      "name": "back",
+      "file": "back.png",
+      "width": 112,
+      "height": 129,
+      "frames": 1,
+      "palette": "000 bbb 998 776 553 332 220 ffb fea 000 533 fb4 c82 851 530 311"
+    },
+    {
+      "name": "title",
+      "file": "title.png",
+      "width": 192,
+      "height": 64,
+      "frames": 1,
+      "palette": "222 fff 000 cc6 994 772 441 220 362 140 696 c96 a74 852 531 320"
+    },
+    {
+      "name": "equipment",
+      "file": "equipment.png",
+      "width": 144,
+      "height": 94,
+      "frames": 9,
+      "palette": "000 575 454 343 332 c96 b84 a73 863 752 641 530 320 151 556 542 445 334 223 677 455 344 333 222 141 555 444 131 121 544 433 322"
+    },
+    {
+      "name": "dressing",
+      "file": "dressing.png",
+      "width": 320,
+      "height": 144,
+      "frames": 1,
+      "palette": "000 575 454 343 332 c96 b84 a73 863 752 641 530 320 151 556 542 445 334 223 677 455 344 333 222 141 555 444 131 121 544 433 322"
+    },
+    {
+      "name": "roar",
+      "file": "roar.png",
+      "width": 320,
+      "height": 144,
+      "frames": 1,
+      "palette": "000 888 666 444 222 986 875 764 653 543 432 321 210 00b 006 431 000 000 000 345 234 123 012 001 000 567 000 000 000 000 000 000"
+    },
+    {
+      "name": "castle",
+      "file": "castle.png",
+      "width": 400,
+      "height": 208,
+      "frames": 1,
+      "palette": "000 b85 964 753 543 432 322 787 675 453 342 231 ba9 887 666 445 ccc a60 db0 334 222 b60 930 610 a66 844 520 999 556 225 113 779"
+    },
+    {
+      "name": "castle-hero",
+      "file": "castle-hero.png",
+      "width": 32,
+      "height": 57,
+      "frames": 24,
+      "palette": "000 b85 964 753 543 432 322 787 675 453 342 231 ba9 887 666 445 ccc a60 db0 334 222 b60 930 610 a66 844 520 999 556 225 113 779"
+    },
+    {
+      "name": "doorway",
+      "file": "doorway.png",
+      "width": 48,
+      "height": 62,
+      "frames": 1,
+      "palette": "000 b85 964 753 543 432 322 787 675 453 342 231 ba9 887 666 445 ccc a60 db0 334 222 b60 930 610 a66 844 520 999 556 225 113 779"
+    },
+    {
+      "name": "dragon-wing",
+      "file": "dragon-wing.png",
+      "width": 64,
+      "height": 94,
+      "frames": 8,
+      "palette": "000 b85 964 753 543 432 322 787 675 453 342 231 ba9 887 666 445 ccc a60 db0 334 222 b60 930 610 a66 844 520 999 556 225 113 779"
+    },
+    {
+      "name": "dragon-head",
+      "file": "dragon-head.png",
+      "width": 48,
+      "height": 94,
+      "frames": 18,
+      "palette": "000 b85 964 753 543 432 322 787 675 453 342 231 ba9 887 666 445 ccc a60 db0 334 222 b60 930 610 a66 844 520 999 556 225 113 779"
+    },
+    {
+      "name": "ride",
+      "file": "ride.png",
+      "width": 144,
+      "height": 140,
+      "frames": 19,
+      "palette": "000 b85 964 753 543 432 322 787 675 453 342 231 ba9 887 666 445 ccc a60 db0 334 222 b60 930 610 a66 844 520 999 556 225 113 779"
+    },
+    {
+      "name": "story",
+      "file": "story.png",
+      "width": 128,
+      "height": 96,
+      "frames": 4,
+      "palette": "000 ddd b52 942 577 356 145 977 755 544 433 322 556 445 334 223 7ac 58a 479 357 246 124 8a9 576 254 032 734 b98 965 643 532 321"
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.cinematic;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * Test the scenes of the intro against the numbers of specs/cinematics.md 4 to 6.
+ */
+final class IntroScenesTest
+{
+    /**
+     * Get the script of the scene shown at a frame.
+     * 
+     * @param player The player.
+     * @param frame The frame.
+     * @return The script.
+     */
+    private static Script at(CinematicPlayer player, int frame)
+    {
+        Intro.until(player, frame);
+        return player.getScript();
+    }
+
+    /**
+     * Test the script of the landscape: the texts and the title in their passes, pass t shown at frame 234 + t, the
+     * scroll from pass 438 (specs/cinematics.md 4.1).
+     */
+    @Test
+    void testLandscape()
+    {
+        final CinematicPlayer player = Intro.player(1L);
+        final LandscapeScript landscape = (LandscapeScript) at(player, 284);
+        assertEquals(0, landscape.getWord());
+        Intro.until(player, 285);
+        assertEquals(2, landscape.getWord());
+        final List<Text> texts = player.getShot().getTexts();
+        assertEquals(List.of("intro.thalion", "intro.presents"), texts.stream().map(Text::key).toList());
+        assertEquals(48 + 50, texts.get(0).x());
+        assertEquals(8 + 23, texts.get(0).y());
+        assertEquals(0xFFFFFF, texts.get(0).color());
+        Intro.until(player, 234 + 333);
+        assertEquals(-3, landscape.getWord());
+        Intro.until(player, 234 + 437);
+        assertEquals(0, player.getShot().getDraws().get(0).sx());
+        Intro.until(player, 234 + 440);
+        assertEquals(2, player.getShot().getDraws().get(0).sx());
+        assertEquals("title", player.getShot().getDraws().get(1).picture());
+        final Draw object = player.getShot().getDraws().get(2);
+        assertEquals(20 - 2, object.x());
+        assertEquals(144 - 33, object.y());
+        assertEquals(Draw.PLANE_5, object.plane());
+        Intro.until(player, 234 + 1630);
+        assertEquals(0, landscape.getWord());
+        assertTrue(player.getShot().getTexts().isEmpty());
+        assertEquals(82, player.getShot().getSplit());
+    }
+
+    /**
+     * Test the name of the game design: its last letter chosen by a random number, one chance in four.
+     */
+    @Test
+    void testRandomName()
+    {
+        int other = 0;
+        for (long seed = 0; seed < 400; seed++)
+        {
+            final CinematicPlayer player = Intro.player(seed);
+            player.step(false);
+            if (((LandscapeScript) player.getScript()).isOther())
+            {
+                other++;
+            }
+        }
+        assertTrue(other > 60 && other < 140, String.valueOf(other));
+    }
+
+    /**
+     * Test the gate: closed 61 frames, then pictures 0 to 4 for 6 frames and picture 5, its right half mirrored
+     * (specs/cinematics.md 4.2, 8.1).
+     */
+    @Test
+    void testGate()
+    {
+        final CinematicPlayer player = Intro.player(1L);
+        at(player, 2532);
+        assertEquals("foreground-5", player.getShot().getDraws().get(0).picture());
+        at(player, 2533);
+        assertEquals(0, player.getShot().getDraws().get(0).frame());
+        assertTrue(player.getShot().getDraws().get(1).mirror());
+        assertEquals(160, player.getShot().getDraws().get(1).x());
+        at(player, 2563);
+        assertEquals(5, player.getShot().getDraws().get(0).frame());
+    }
+
+    /**
+     * Test the camera entering the gate: the four pieces at their place and size, 6 lines more per pass, the passes
+     * after 27 black (specs/cinematics.md 4.3, 8.2).
+     */
+    @Test
+    void testZoom()
+    {
+        final CinematicPlayer player = Intro.player(1L);
+        final ZoomScript zoom = (ZoomScript) at(player, 2595);
+        assertEquals(144, zoom.getHeight());
+        final List<Draw> pieces = player.getShot().getDraws();
+        assertEquals(48, pieces.get(0).x());
+        assertEquals(48, pieces.get(0).width());
+        assertEquals(224, pieces.get(1).x());
+        assertTrue(pieces.get(1).mirror());
+        assertEquals(95, pieces.get(2).x());
+        assertEquals(12, pieces.get(2).height());
+        assertEquals(160, pieces.get(3).x());
+        at(player, 2600);
+        assertEquals(150, zoom.getHeight());
+        at(player, 2698);
+        assertEquals(144 + 26 * 6, zoom.getHeight());
+        at(player, 2699);
+        assertTrue(player.getShot().getDraws().isEmpty());
+    }
+
+    /**
+     * Test the corridor: an object at its projected place and size (specs/cinematics.md 4.4).
+     */
+    @Test
+    void testCorridor()
+    {
+        final CinematicPlayer player = Intro.player(1L);
+        final CorridorScript corridor = (CorridorScript) at(player, 2712);
+        assertEquals(640 + 64, corridor.getCamera());
+        final Draw first = player.getShot().getDraws().get(0);
+        final int d = 7500 - 704 + 256;
+        final int height = 248 * 256 / d;
+        assertEquals(height, first.height());
+        assertEquals(72 - 50 * 256 / d - height, first.y());
+        assertEquals(160 + -100 * 256 / d - height * 80 / 62 / 2, first.x());
+        at(player, 2714);
+        assertEquals(4, corridor.getPass());
+    }
+
+    /**
+     * Test the hero seen from the back: 74 passes, at their positions of specs/cinematics.md 4.5.
+     */
+    @Test
+    void testBack()
+    {
+        final CinematicPlayer player = Intro.player(1L);
+        final WalkScript walk = (WalkScript) at(player, 3527);
+        assertEquals(2, walk.getPass());
+        assertEquals(239, walk.getX());
+        assertEquals(143, walk.getY());
+        at(player, 3525 + 59);
+        assertEquals(182, walk.getX());
+        assertEquals(29, walk.getY());
+        at(player, 3525 + 74);
+        assertEquals(173, walk.getX());
+        assertEquals(15, walk.getY());
+        at(player, 3700);
+        assertEquals(74, walk.getPass());
+        assertEquals("corridor-6", player.getShot().getDraws().get(3).picture());
+    }
+
+    /**
+     * Test the close-ups of the equipment, each over those before (specs/cinematics.md 4.6).
+     */
+    @Test
+    void testEquipment()
+    {
+        final CinematicPlayer player = Intro.player(1L);
+        at(player, 3910);
+        assertEquals("dressing", lastPicture(player));
+        at(player, 3911);
+        assertEquals("equipment", lastPicture(player));
+        at(player, 4124);
+        final Draw last = player.getShot().getDraws().get(player.getShot().getDraws().size() - 1);
+        assertEquals(8, last.frame());
+        assertEquals(112, last.x());
+        assertEquals(30, last.y());
+    }
+
+    /**
+     * Get the name of the picture drawn last.
+     * 
+     * @param player The player.
+     * @return The name.
+     */
+    private static String lastPicture(CinematicPlayer player)
+    {
+        final List<Draw> draws = player.getShot().getDraws();
+        return draws.get(draws.size() - 1).picture();
+    }
+
+    /**
+     * Test the walk in the castle: the states and the pictures of the hero, the pairs of the dragon and the view
+     * (specs/cinematics.md 5).
+     */
+    @Test
+    void testCastle()
+    {
+        final CinematicPlayer player = Intro.player(1L);
+        final CastleScript castle = (CastleScript) at(player, 4984 + 1);
+        assertEquals(165, castle.getWalkPasses());
+        assertEquals(1, castle.getPass());
+        assertEquals(26 + 1, castle.getHeroX());
+        assertArrayEquals(new int[2], castle.getDragon());
+        at(player, 4984 + 46);
+        assertArrayEquals(new int[]
+        {
+            1, 1
+        }, castle.getDragon());
+        at(player, 4984 + 166);
+        assertTrue(castle.getPicture() == 10 || castle.getPicture() == 11, () -> String.valueOf(castle.getPicture()));
+        at(player, 4984 + 130);
+        at(player, 4984 + 220);
+        assertArrayEquals(new int[]
+        {
+            7, 15
+        }, castle.getDragon());
+        at(player, 4984 + 221);
+        assertArrayEquals(new int[]
+        {
+            7, 14
+        }, castle.getDragon());
+        assertEquals(80, castle.getView());
+        at(player, 4984 + 247);
+        assertEquals(castle.getHeroX(), (416 + 165 * 20) / 16);
+        at(player, 4984 + 248);
+        assertTrue(castle.getPicture() == 14 || castle.getPicture() == 15, () -> String.valueOf(castle.getPicture()));
+        assertEquals(castle.getHeroX(), (416 + 165 * 20 - 48) / 16);
+        at(player, 4984 + 400);
+        assertEquals(23, castle.getPicture());
+        assertEquals(347, castle.getPass());
+    }
+
+    /**
+     * Test the take-off: the rows read every 5 passes, the speeds of the table of specs/cinematics.md 5, the end mark
+     * at pass 205.
+     */
+    @Test
+    void testFlight()
+    {
+        final CinematicPlayer player = Intro.player(1L);
+        final FlightScript flight = (FlightScript) at(player, 5341);
+        assertEquals(0, flight.getPicture());
+        assertEquals(174, flight.getX());
+        assertEquals(10, flight.getY());
+        at(player, 5350);
+        assertEquals(1, flight.getPicture());
+        at(player, 5344 + 31);
+        assertEquals(6, flight.getPicture());
+        assertEquals(174, flight.getX());
+        at(player, 5344 + 205);
+        assertEquals(16, flight.getPicture());
+        at(player, 5344 + 206);
+        assertEquals(-1, flight.getPicture());
+        assertEquals(1, player.getShot().getDraws().size());
+    }
+
+    /**
+     * Test the pages of the third part: the pictures stay, the text is that of the page, colour 1 (specs/cinematics.md
+     * 6).
+     */
+    @Test
+    void testPages()
+    {
+        final CinematicPlayer player = Intro.player(1L);
+        final PagesScript pages = (PagesScript) at(player, 5885);
+        assertEquals(0, pages.getPage());
+        at(player, 6679);
+        assertEquals(1, pages.getPage());
+        at(player, 9198);
+        assertEquals(3, pages.getPage());
+        final Shot shot = player.getShot();
+        assertEquals(4, shot.getDraws().size());
+        assertEquals("story.intro.4", shot.getTexts().get(0).key());
+        assertEquals(160, shot.getTexts().get(0).y());
+        assertEquals(Palettes.toRgb(Intro.palette("story")[1]), shot.getTexts().get(0).color());
+        assertFalse(player.isFinished());
+    }
+}

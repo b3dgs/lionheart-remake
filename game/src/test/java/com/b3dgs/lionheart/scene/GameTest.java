@@ -43,7 +43,6 @@ import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.core.Scale;
-import com.b3dgs.lionheart.menu.MenuLayout;
 import com.b3dgs.lionheart.menu.MenuScreen;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
@@ -234,8 +233,8 @@ final class GameTest
     }
 
     /**
-     * Test the start in the original display: the platform of 320 x 240, the main menu first (G21), its background
-     * drawn whole from the left of the frame.
+     * Test the start in the original display: the platform of 320 x 240, the intro first (G22), black for its setup
+     * (specs/cinematics.md 4.1): no picture of the main menu.
      */
     @Test
     void testStartOriginal()
@@ -257,12 +256,10 @@ final class GameTest
         }
 
         assertTrue(backend.getFrameCount() > 0);
-        final List<RecordedCommand> pictures = backend.getLastFrame()
-                                                      .stream()
-                                                      .filter(command -> command.getLayer() == MenuScreen.LAYER_BACKGROUND)
-                                                      .toList();
-        assertEquals(1, pictures.size());
-        assertEquals(MenuLayout.getLeft(frame.width()) + MenuLayout.BACKGROUND_X / 2, pictures.get(0).getX());
-        assertEquals(MenuLayout.PANEL_WIDTH - MenuLayout.BACKGROUND_X, pictures.get(0).getSourceWidth());
+        final List<RecordedCommand> menu = backend.getLastFrame()
+                                                  .stream()
+                                                  .filter(command -> command.getLayer() == MenuScreen.LAYER_BACKGROUND)
+                                                  .toList();
+        assertEquals(List.of(), menu);
     }
 }

@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.convert;
 
 import java.util.List;
 
+import com.b3dgs.lionheart.convert.cinematic.CinematicConverter;
 import com.b3dgs.lionheart.convert.level.LevelConverter;
 import com.b3dgs.lionheart.convert.menu.MenuConverter;
 import com.b3dgs.lionheart.convert.picture.PictureConverter;
@@ -44,7 +45,8 @@ public final class Converters
                        new ThemeConverter(),
                        new SoundConverter(),
                        new TextConverter(),
-                       new MenuConverter());
+                       new MenuConverter(),
+                       new CinematicConverter());
     }
 
     /**

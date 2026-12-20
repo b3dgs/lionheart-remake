@@ -1,0 +1,15 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "intro.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5"
+      ],
+      "comment": "Timeline of the intro: scenes, fades and tables of docs/reference/specs/cinematics.md 4 to 8 and frames of original/timelines/intro.tsv; the palettes lightning and lightning-base read from original/frames/intro_04385.png and intro_04418.png (batch G22)"
+    }
+  }
+}

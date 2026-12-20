@@ -98,6 +98,11 @@ final class Startup
                                                 launch.original(),
                                                 renderer::isSupported,
                                                 launch.maxFrameRate());
+        menus.setIntro(CinematicScene.intro(menus::getServices,
+                                            frame,
+                                            size,
+                                            players.get(0).getState(),
+                                            scenes::switchTo));
         if (launch.development())
         {
             scenes.switchTo(new GalleryScene(frame,
