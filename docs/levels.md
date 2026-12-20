@@ -183,6 +183,10 @@ arrow) toward hand-placed goals `x, feet, radius`, scored by hearts x 100 - the 
 keyed by x, feet, hearts, pose and picture (the picture keeps the steps of a climb apart); the flying shells and the small ledges
 of x 260 to 267 by `waypoints` with `options=18 beam=12 heart=3000` (4838 steps, the amulet at step 4454 with three hearts, the
 pose from 4488 to 4838). A climb needs a new press of up once the hero hangs: up held from the jump keeps him hanging.
+Run of G18c: `stage-5-1.json`, seed 1, `options=18 heart=3000 beam=12`, budget 3300: the beam rides to the switch in 2768
+steps, never hurt (the flyers 83 and 84 and their balls jumped over or struck in the air); a stroke on the mount (stroke 10, no
+pose of its own: the pictures 113 to 116) and a last jump added by hand, so that the hero touches the upper checkpoint 23 of the
+boss point first and the switch comes on the landing (2795 steps). The switch waits for the hero on the ground of the ride.
 
 `RouteSearch` (same package, batch P2) extends a playtest toward hand-placed goals `x,feet,radius,mode` (mode 0 pass, 1 stand,
 2 carried), over holds of N steps, with a beam, a look ahead with the keys released, a number of hurts allowed and an enemy type
