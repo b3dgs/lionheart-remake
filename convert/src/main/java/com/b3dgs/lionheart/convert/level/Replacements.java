@@ -26,7 +26,8 @@ import java.util.List;
 
 /**
  * The places where the replacement of a ground by the usual one of its tile (docs/requirements.md, section 7,
- * "Collision from the tile") makes a floor or a slope appear or disappear: the table of {@code docs/levels.md}, for
+ * "Collision from the tile") would make a floor or a slope appear, disappear or change: the cells that keep the floor
+ * of the original as a mark ({@code Marks.FLOOR}, written by {@link Levels}), the table of {@code docs/levels.md}, for
  * the owner to look at when the stage is played.
  * 
  * <p>
@@ -91,8 +92,9 @@ public final class Replacements
                 table.append(map(stage.id() + "h", hard, tileset, counts));
             }
         }
-        return "Cells whose floor or slope appears, disappears or changes: " + counts[0]
-               + ". Cells whose walls or ceiling change, not listed: " + counts[1]
+        return "Cells that keep the floor of the original as a mark, since the usual collision of their tile would make"
+               + " their floor or slope appear, disappear or change (what is written below): " + counts[0]
+               + ". Cells whose walls or ceiling change to those of their tile, not listed: " + counts[1]
                + ".\n\n| Map | x | y | Cells | What |\n|---|---|---|---|---|\n" + table;
     }
 
@@ -210,6 +212,19 @@ public final class Replacements
             return null;
         }
         return change(Ground.decode(map.grounds()[at]), Ground.decode(usualGround));
+    }
+
+    /**
+     * Tell if the usual collision of a tile makes the floor of a cell appear, disappear or change its shape: the cells
+     * of the table, which keep the floor of the original as a mark ({@link Levels}).
+     * 
+     * @param original The ground byte of the cell.
+     * @param usual The usual ground byte of its tile.
+     * @return {@code true} if the floor changes.
+     */
+    static boolean changesFloor(int original, int usual)
+    {
+        return original != usual && change(Ground.decode(original), Ground.decode(usual)) != null;
     }
 
     // CHECKSTYLE OFF: CyclomaticComplexity

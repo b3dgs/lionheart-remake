@@ -57,6 +57,20 @@ final class MarksTest
         assertEquals(Marks.DAMAGING, 1 << 2);
         assertEquals(Marks.DEADLY, 1 << 3);
         assertEquals(Marks.DESTRUCTIBLE, 1 << 4);
-        assertEquals(0x1F, Marks.ALL);
+        assertEquals(0x3FF, Marks.ALL);
+    }
+
+    /**
+     * Test the marks of a kept floor: the bits 0, 1, 3 and 5 of the ground byte of the original, after the flags.
+     */
+    @Test
+    void testFloorMasks()
+    {
+        assertEquals(Marks.FLOOR, 1 << 5);
+        assertEquals(Marks.FLOOR_SLOPE_LOW, 1 << 6);
+        assertEquals(Marks.FLOOR_SLOPE_HIGH, 1 << 7);
+        assertEquals(Marks.FLOOR_TO_LEFT, 1 << 8);
+        assertEquals(Marks.FLOOR_HALF, 1 << 9);
+        assertEquals(0x3E0, Marks.FLOOR_ALL);
     }
 }

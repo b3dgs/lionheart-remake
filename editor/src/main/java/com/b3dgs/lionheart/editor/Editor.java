@@ -67,9 +67,18 @@ public final class Editor implements EditorExtension
     /**
      * The names of the marks of the cells, by bit from the lowest: the bits of {@link Marks}, which the converter
      * writes over the tiles where the original differs from the usual collision (requirements, "Collision from the
-     * tile").
+     * tile"), the kept floor of the original ({@link Marks#FLOOR}) and its shape.
      */
-    static final List<String> MARK_NAMES = List.of("rope", "climbing", "damaging", "deadly", "destructible");
+    static final List<String> MARK_NAMES = List.of("rope",
+                                                   "climbing",
+                                                   "damaging",
+                                                   "deadly",
+                                                   "destructible",
+                                                   "floor",
+                                                   "floor-slope-low",
+                                                   "floor-slope-high",
+                                                   "floor-to-left",
+                                                   "floor-half");
 
     /**
      * Get the level where the story starts: the level of the stage of the start of the story of the game.
