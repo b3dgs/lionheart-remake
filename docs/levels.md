@@ -45,8 +45,11 @@ the order file `convert/src/main/resources/com/b3dgs/lionheart/convert/level/che
 (`"format": "lionheart.checkpoint-order"`, `"records"`: the record numbers in first-touch order); the checkpoints not listed follow
 by x, then y, then record, and a stage without a file is ordered by x, then y. The list applies to a level only if each listed record
 is a checkpoint of it: a hard level of its own (1_1, 2_1, 2_2, 3_1, 3_2) has other records and stays by x then y. Files: 1-1
-(76, 89, 94, 103, 108, 124; 64 never touched), 2-1 (3, 14, 30), 3-1 (85, 56, 53, 52, 58, 37, 34, 22, 17, 4; 46 never touched). 4-1 has none yet: the first touch of its playtest (25, 39, 41,
-47, 50, 51, 71, 84, 90, 100; the other points 5555, 101 to 120, never touched, the switch comes at the first) is its order by x.
+(76, 89, 94, 103, 108, 124; 64 never touched), 2-1 (3, 14, 30), 3-1 (85, 56, 53, 52, 58, 37, 34, 22, 17, 4; 46 never touched). G18c: 4-1 (25, 39, 41,
+47, 50, 51, 71, 84, 90, 100; 5555 and 101 to 120 never touched, the switch comes at the first), 8-1 (192, 133, 165, 177, 47, 52, 92),
+5-1 (23), 6-1 (94, 113, 167, 207, 227, 238, 244, 260, 290, 329, 348, 398, 402, 419; reached by the column of the hero): each is
+its order by x, so the converter writes the same levels. The boss parts played alone (1-e, 5-e, 6-e) have none: their playtests
+start at the boss point of their host.
 `scene.CheckpointOrderTest` replays each playtest `playtests/stage-*.json` listed in `playtests/provenance.json` and checks that the
 checkpoints it touches have increasing orders, before every untouched one; a boss part alone (1-e) starts at the boss point of its
 host, its farthest checkpoint, and only checks that it touches none farther. To add a stage: add its playtest, run
