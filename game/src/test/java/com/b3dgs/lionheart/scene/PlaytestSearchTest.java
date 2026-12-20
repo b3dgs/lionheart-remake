@@ -17,11 +17,14 @@
 package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 
 import org.junit.jupiter.api.Test;
@@ -29,7 +32,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -39,6 +44,72 @@ final class PlaytestSearchTest
 {
     /** The test stage. */
     private static final String STAGE = "worlds/test/levels/moves/stage.json";
+    /** The stage that switches to its boss part in place. */
+    private static final ResourceKey VOLCANO = new ResourceKey("worlds/world-4/levels/4-1/stage.json");
+    /** Size of the view. */
+    private static final ViewSize SIZE = new ViewSize(320, 240);
+    /** Most steps to wait for an event. */
+    private static final int WAIT = 200;
+
+    /**
+     * Step a play with no key until a condition holds or the steps are over.
+     * 
+     * @param play The play.
+     * @param search The search, for the condition.
+     * @param secret {@code true} to wait for the secret exit, {@code false} for the boss fight.
+     */
+    private static void until(StagePlay play, PlaytestSearch search, boolean secret)
+    {
+        final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
+        for (int i = 0; i < WAIT && !(secret ? search.isSecretExit(play) : search.isBossFight(play)); i++)
+        {
+            play.step(inputs);
+        }
+    }
+
+    /**
+     * Test that a stage that switches to its boss part in place (4_1) goes on in boss mode after the switch, and that
+     * its secret exit is a loss, not a target.
+     */
+    @Test
+    void testVolcanoGoesOnAfterSwitch()
+    {
+        final PlaytestSearch search = new PlaytestSearch(VOLCANO, StageStart.NORMAL, SIZE, 1L);
+        search.prepare();
+        assertEquals(23, search.getTargets(), "the checkpoints, not the secret exit");
+        try (StagePlay play = RouteSearch.create(VOLCANO, SIZE))
+        {
+            assertFalse(search.isBossFight(play));
+            play.place(0, 867.0, 19.0);
+            until(play, search, false);
+            assertTrue(search.isBossFight(play), "the boss part, in place");
+            assertFalse(play.isEnded());
+            assertFalse(search.failed(play));
+        }
+        try (StagePlay play = RouteSearch.create(VOLCANO, SIZE))
+        {
+            play.place(0, 580.0, 3.0);
+            until(play, search, true);
+            assertTrue(search.isSecretExit(play));
+            assertTrue(search.failed(play), "the secret exit, a loss");
+        }
+    }
+
+    /**
+     * Test that a stage without a boss part in place never fights a boss, nor takes a secret exit: its exit is a
+     * target.
+     */
+    @Test
+    void testStageWithoutVolcano()
+    {
+        final PlaytestSearch search = new PlaytestSearch(new ResourceKey(STAGE), StageStart.NORMAL, SIZE, 1L);
+        search.prepare();
+        try (StagePlay play = RouteSearch.create(new ResourceKey(STAGE), SIZE))
+        {
+            assertFalse(search.isBossFight(play));
+            assertFalse(search.isSecretExit(play));
+        }
+    }
 
     /**
      * Test that the tool writes a playtest the reader accepts, and that it repairs it back.

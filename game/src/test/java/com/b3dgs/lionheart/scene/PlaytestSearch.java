@@ -55,6 +55,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.brood.BroodBoss;
+import com.b3dgs.lionheart.actor.boss.segmented.SegmentedBoss;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.strings.Strings;
@@ -69,15 +70,21 @@ import com.b3dgs.lionheart.view.ViewSize;
  * System properties: {@code playtest.seg}, the steps of a segment ({@value #SEG} by default);
  * {@code playtest.lookahead}, the steps played with no key after each segment of the beam, a loss in them counting as
  * a loss ({@value #LOOKAHEAD}); {@code playtest.aheadHolds}, {@code true} to hold the keys of the segment in them;
+ * {@code playtest.aheadLands}, {@code true} to hold them only until the hero lands, then none;
+ * {@code playtest.gravity}, {@code true} to close, for the walking distance, the walls, the tiles under the water line and those
+ * neither above a ground nor in the reach of a jump, {@code playtest.jump} tiles aside and up ({@code 4,5});
  * {@code playtest.heart}, the cost of a heart lost (300, a straight tile costing 10);
  * {@code playtest.kill}, the score of an explosion heard, an enemy beaten (0); {@code playtest.beam}, the width of the beam (6 by default), {@code playtest.bossBeam} while the
  * boss can be hit (24); {@code playtest.options}, the options to use (the first 12 of {@link #OPTIONS} by default,
  * all in a boss part); {@code playtest.waypoints}, the tiles
  * to pass in order before the exit, as {@code x,y;x,y} (Y up), instead of the checkpoints; {@code playtest.extend},
- * {@code true} to extend the playtest given with the beam instead of repairing it; {@code playtest.reach}, the
+ * {@code true} to extend the playtest given with the beam instead of repairing it; {@code playtest.keep}, {@code true}
+ * to keep its input as it is, step by step, and extend it with the beam (the budget counts its steps); {@code playtest.reach}, the
  * distances in x and y from the middle of the hero that pass a waypoint ({@code 2,4} tiles). A stage that hosts a boss
  * part ends at the switch to it; a boss part is played from its boss point, scored by the hits on the boss, with the
- * strokes added to the options, until its victory.
+ * strokes added to the options, until its victory. A stage that switches to its boss part in place, in its own map
+ * (4_1, {@link BossSwitch#isVolcano()}), goes on after the switch, scored as a boss part from then on; its exits are
+ * secret (-8888): taking one counts as a loss, never as the end.
  * </p>
  */
 public final class PlaytestSearch
@@ -119,6 +126,10 @@ public final class PlaytestSearch
     private static final double HEAD_X = 2.0;
     /** Place of the hero to hit the head of the brood boss, below its place, m (found on its dives). */
     private static final double HEAD_Y = 4.0;
+    /** Tiles aside and up of a jump for the distance with gravity, by default. */
+    private static final String JUMP = "4,5";
+    /** Distance in x of the hero from the place of the segmented boss to strike its head, m. */
+    private static final double STRIKE_X = 2.5;
     /** Place of the hero while the brood boss waits for its dive, left of it, m: its lowest point is 150 pixels left. */
     private static final double DIVE_AHEAD = 7.0;
     /** Cost of a restart: a playtest has none. */
@@ -164,6 +175,14 @@ public final class PlaytestSearch
     private final int lookahead;
     /** {@code true} to hold the keys of the last segment in the steps played after it, {@code false} for none. */
     private final boolean aheadHolds;
+    /** {@code true} to hold the keys of the last segment in the steps played after it while the hero is in the air. */
+    private final boolean aheadLands;
+    /** {@code true} to close the tiles the hero cannot be in for the walking distance (water, out of reach). */
+    private final boolean gravity;
+    /** Tiles aside of a jump for the distance with gravity. */
+    private final int jumpX;
+    /** Tiles up of a jump for the distance with gravity. */
+    private final int jumpY;
     /** The distance in x to a waypoint that counts as passed, tiles. */
     private final double reachX;
     /** The distance in y to a waypoint that counts as passed, tiles. */
@@ -178,12 +197,16 @@ public final class PlaytestSearch
     private final int bossBeam;
     /** The tiles to pass in order before the exit, empty to follow the checkpoints. */
     private final int[][] waypoints;
+    /** The keys held at each step of the prefix kept as it is, before the segments. */
+    private boolean[][] prefix = new boolean[0][];
     /** The order of the options, shuffled by the seed to break ties. */
     private int[] order;
     /** {@code true} if the stage hosts a boss part: the playtest ends at the switch. */
     private boolean host;
     /** {@code true} if the stage is a boss part: the playtest beats the boss. */
     private boolean boss;
+    /** {@code true} if the stage switches to its boss part in place: the playtest beats the boss after the switch. */
+    private boolean volcano;
     /** The distance maps to each target (the checkpoints, then the exit), empty without an exit. */
     private int[][][] dists = new int[0][][];
     /** Width of the map. */
@@ -210,6 +233,11 @@ public final class PlaytestSearch
         seg = Integer.getInteger("playtest.seg", SEG).intValue();
         lookahead = Integer.getInteger("playtest.lookahead", LOOKAHEAD).intValue();
         aheadHolds = Boolean.getBoolean("playtest.aheadHolds");
+        aheadLands = Boolean.getBoolean("playtest.aheadLands");
+        gravity = Boolean.getBoolean("playtest.gravity");
+        final String[] jump = System.getProperty("playtest.jump", JUMP).split(",");
+        jumpX = Integer.parseInt(jump[0]);
+        jumpY = Integer.parseInt(jump[1]);
         beam = Integer.getInteger("playtest.beam", BEAM).intValue();
         heart = Double.parseDouble(System.getProperty("playtest.heart", String.valueOf(HEART)));
         kill = Double.parseDouble(System.getProperty("playtest.kill", "0"));
@@ -292,12 +320,19 @@ public final class PlaytestSearch
                                                          new ViewSize(Integer.parseInt(wh[0]),
                                                                       Integer.parseInt(wh[1])),
                                                          Long.parseLong(args[3]));
-        final int[] start = args.length > 6 ? search.read(Path.of(args[6])) : new int[0];
-        final boolean repair = args.length > 6 && !Boolean.getBoolean("playtest.extend");
-        final int[] found = search.search(start, Integer.parseInt(args[4]) / search.seg, repair);
+        final boolean keep = args.length > 6 && Boolean.getBoolean("playtest.keep");
+        if (keep)
+        {
+            search.keep(Path.of(args[6]));
+        }
+        final int[] start = args.length > 6 && !keep ? search.read(Path.of(args[6])) : new int[0];
+        final boolean repair = args.length > 6 && !keep && !Boolean.getBoolean("playtest.extend");
+        final int[] found = search.search(start,
+                                          Math.max(0, Integer.parseInt(args[4]) - search.prefix.length) / search.seg,
+                                          repair);
         final String json = search.write(found);
         Files.writeString(Path.of(args[5]), json);
-        System.out.println("Wrote " + args[5] + ": " + found.length * search.seg + " steps");
+        System.out.println("Wrote " + args[5] + ": " + (search.prefix.length + found.length * search.seg) + " steps");
     }
 
     /**
@@ -314,18 +349,7 @@ public final class PlaytestSearch
     {
         final ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, Runtime.getRuntime()
                                                                                        .availableProcessors()));
-        try (StagePlay play = create())
-        {
-            final ResourceKey part = play.getBossSwitch().getBossPart();
-            boss = stage.equals(part);
-            host = part != null && !boss;
-            final int count = Integer.getInteger("playtest.options", boss ? OPTIONS.length : BASE_OPTIONS).intValue();
-            if (count != BASE_OPTIONS)
-            {
-                order = shuffle(seed, Math.min(OPTIONS.length, count));
-            }
-            distances(play);
-        }
+        prepare();
         try
         {
             int[] segs = start;
@@ -343,6 +367,59 @@ public final class PlaytestSearch
         {
             pool.shutdownNow();
         }
+    }
+
+    /**
+     * Read the stage before a search: its boss part, the options and the distance maps to its targets.
+     */
+    void prepare()
+    {
+        try (StagePlay play = create())
+        {
+            final ResourceKey part = play.getBossSwitch().getBossPart();
+            boss = stage.equals(part);
+            host = part != null && !boss;
+            volcano = play.getBossSwitch().isVolcano();
+            final int count = Integer.getInteger("playtest.options", boss ? OPTIONS.length : BASE_OPTIONS).intValue();
+            if (count != BASE_OPTIONS)
+            {
+                order = shuffle(seed, Math.min(OPTIONS.length, count));
+            }
+            distances(play);
+        }
+    }
+
+    /**
+     * Get the number of targets of the search, after {@link #prepare()}: the waypoints or the checkpoints, then the
+     * exit unless it is secret.
+     *
+     * @return The targets.
+     */
+    int getTargets()
+    {
+        return dists.length;
+    }
+
+    /**
+     * Tell if the boss is fought in a step: in a boss part, or after the switch of a stage that switches in place.
+     *
+     * @param play The play.
+     * @return {@code true} while the boss is fought.
+     */
+    boolean isBossFight(StagePlay play)
+    {
+        return boss || volcano && play.getBossSwitch().isSwitched();
+    }
+
+    /**
+     * Tell if the hero took a secret exit of a stage that switches to its boss part in place: a loss, never the end.
+     *
+     * @param play The play.
+     * @return {@code true} if taken.
+     */
+    boolean isSecretExit(StagePlay play)
+    {
+        return volcano && play.getExit() != null;
     }
 
     /**
@@ -430,32 +507,28 @@ public final class PlaytestSearch
     {
         final StringBuilder events = new StringBuilder();
         boolean[] before = new boolean[Actions.LIST.size()];
-        int step = 0;
-        for (int s = 0; s < segs.length; s++)
+        final int total = prefix.length + segs.length * seg;
+        for (int step = 0; step < total; step++)
         {
-            for (int i = 0; i < seg; i++)
+            final boolean[] down = keysAt(segs, step);
+            for (final Action a : Actions.LIST)
             {
-                final boolean[] down = held(segs[s], i, s > 0 ? segs[s - 1] : -1);
-                for (final Action a : Actions.LIST)
+                if (down[a.id()] != before[a.id()])
                 {
-                    if (down[a.id()] != before[a.id()])
-                    {
-                        events.append(events.isEmpty() ? "" : ",\n")
-                              .append("    {\n      \"step\": ")
-                              .append(step)
-                              .append(",\n      \"action\": \"")
-                              .append(a.name())
-                              .append("\",\n      \"down\": ")
-                              .append(down[a.id()])
-                              .append("\n    }");
-                    }
+                    events.append(events.isEmpty() ? "" : ",\n")
+                          .append("    {\n      \"step\": ")
+                          .append(step)
+                          .append(",\n      \"action\": \"")
+                          .append(a.name())
+                          .append("\",\n      \"down\": ")
+                          .append(down[a.id()])
+                          .append("\n    }");
                 }
-                before = down;
-                step++;
             }
+            before = down;
         }
         final int reached;
-        int steps = step;
+        int steps = total;
         final Track track = new Track();
         track.route = new Route();
         try (StagePlay play = run(segs, false, track))
@@ -656,6 +729,8 @@ public final class PlaytestSearch
         private int bestSeg;
         /** The explosions heard (effect {@value #SOUND_EXPLOSION}): the enemies beaten. */
         private int explosions;
+        /** {@code true} once the boss is fought: a boss part, or after the switch in place. */
+        private boolean fight;
         /** The probes met, {@code null} to skip them. */
         private Route route;
 
@@ -665,6 +740,62 @@ public final class PlaytestSearch
         Track()
         {
             super();
+        }
+    }
+
+    /**
+     * Get the keys held at a step: those of the prefix kept as it is, then those of the segments after it.
+     * 
+     * @param segs The segments after the prefix.
+     * @param step The step, from 0.
+     * @return The keys held, by action id.
+     */
+    private boolean[] keysAt(int[] segs, int step)
+    {
+        if (step < prefix.length)
+        {
+            return prefix[step];
+        }
+        final int s = (step - prefix.length) / seg;
+        final int i = (step - prefix.length) % seg;
+        final boolean[] down = held(segs[s], i, s > 0 ? segs[s - 1] : -1);
+        if (s == 0 && i == 0 && prefix.length > 0)
+        {
+            for (final Action a : new Action[]
+            {
+                Actions.JUMP, Actions.ATTACK
+            })
+            {
+                down[a.id()] = down[a.id()] && !prefix[prefix.length - 1][a.id()];
+            }
+        }
+        return down;
+    }
+
+    /**
+     * Keep the input of a playtest as it is, step by step, before the segments of the search ({@code playtest.keep}):
+     * the timings finer than a segment found by hand stay.
+     * 
+     * @param path The playtest file.
+     * @throws IOException If the file cannot be read.
+     */
+    void keep(Path path) throws IOException
+    {
+        final JsonObject script = new JsonReader().read(Files.readAllBytes(path), path.toString()).asObject();
+        final JsonArray events = script.get("input").asArray();
+        final int steps = script.get("steps").asInt();
+        final boolean[] down = new boolean[Actions.LIST.size()];
+        prefix = new boolean[steps][];
+        int next = 0;
+        for (int step = 0; step < steps; step++)
+        {
+            while (next < events.size() && events.get(next).asObject().get("step").asInt() == step)
+            {
+                final JsonObject event = events.get(next).asObject();
+                down[action(event.get("action").asString()).id()] = event.get("down").asBoolean();
+                next++;
+            }
+            prefix[step] = down.clone();
         }
     }
 
@@ -681,11 +812,13 @@ public final class PlaytestSearch
         final StagePlay play = create();
         final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
         boolean[] before = new boolean[Actions.LIST.size()];
-        for (int s = 0; s < segs.length; s++)
+        for (int s = -1; s < segs.length; s++)
         {
-            for (int i = 0; i < seg; i++)
+            final int first = s < 0 ? 0 : prefix.length + s * seg;
+            final int last = s < 0 ? prefix.length : first + seg;
+            for (int step = first; step < last; step++)
             {
-                final boolean[] down = held(segs[s], i, s > 0 ? segs[s - 1] : -1);
+                final boolean[] down = keysAt(segs, step);
                 final ActionFrame in = inputs.get(0);
                 in.clear();
                 for (final Action a : Actions.LIST)
@@ -698,11 +831,11 @@ public final class PlaytestSearch
                 follow(play, track);
                 if (track.route != null)
                 {
-                    track.route.observe(play, s * seg + i);
+                    track.route.observe(play, step);
                 }
                 if (track.failSeg < 0 && failed(play))
                 {
-                    track.failSeg = s;
+                    track.failSeg = Math.max(0, s);
                     if (stopOnFail)
                     {
                         return play;
@@ -714,7 +847,7 @@ public final class PlaytestSearch
                 }
             }
             final double x = play.getPlace(0).getX();
-            if (x > track.bestX + 0.01)
+            if (s >= 0 && x > track.bestX + 0.01)
             {
                 track.bestX = x;
                 track.bestSeg = s;
@@ -746,8 +879,9 @@ public final class PlaytestSearch
                 track.waypoint++;
             }
         }
-        if (boss)
+        if (isBossFight(play))
         {
+            track.fight = true;
             final int kept = BossPart.get(play.getActors()).getKept();
             if (kept != track.kept)
             {
@@ -767,12 +901,12 @@ public final class PlaytestSearch
      * Check if the hero lost a life.
      * 
      * @param play The play.
-     * @return {@code true} if restarted, dying or eaten.
+     * @return {@code true} if restarted, dying, eaten or out by a secret exit of a stage that switches in place.
      */
-    private static boolean failed(StagePlay play)
+    boolean failed(StagePlay play)
     {
         final var hero = play.getHeroes().get(play.getHero(0));
-        return play.getRestarts(0) > 0 || hero.isDying() || hero.isEaten();
+        return play.getRestarts(0) > 0 || hero.isDying() || hero.isEaten() || isSecretExit(play);
     }
 
     /**
@@ -800,7 +934,7 @@ public final class PlaytestSearch
         {
             final boolean ended = done(play) && track.failSeg < 0;
             final int at = track.failSeg >= 0 ? track.failSeg : track.bestSeg;
-            final double value = boss ? track.hits * BOSS_HIT + at : track.bestX * 1000 + at;
+            final double value = track.fight ? BOSS + track.hits * BOSS_HIT + at : track.bestX * 1000 + at;
             return new Result(segs, ended, at, ended ? ENDED - segs.length : value);
         }
     }
@@ -958,12 +1092,15 @@ public final class PlaytestSearch
             final int cy = (int) Math.floor(place.getY() - place.getHeight() / 2.0 + 0.5);
             final var hero = play.getHeroes().get(play.getHero(0));
             final int restarts = play.getRestarts(0);
-            final double losses = RESTART * restarts + (hero.isDying() || hero.isEaten() ? LOSS : 0.0)
+            final boolean secret = isSecretExit(play);
+            final double losses = RESTART * (restarts + (secret ? 1 : 0))
+                                  + (hero.isDying() || hero.isEaten() ? LOSS : 0.0)
                                   + heart * (play.getStock(0).getHearts() - play.getStock(0).getHitPoints());
-            final boolean ended = done(play) && restarts == 0;
-            final boolean wide = boss && window(play);
-            final double near = boss ? BOSS_NEAR * near(play, place) : 0.0;
-            final boolean victory = boss && BossPart.get(play.getActors()).isVictory();
+            final boolean ended = done(play) && restarts == 0 && !secret;
+            final boolean fight = isBossFight(play);
+            final boolean wide = fight && window(play);
+            final double near = fight ? BOSS_NEAR * near(play, place) : 0.0;
+            final boolean victory = fight && BossPart.get(play.getActors()).isVictory();
             final int reached = play.getProgress().getOrder();
             final double ahead = done(play) ? 0.0 : lookahead(play, segs[segs.length - 1]);
             final double score;
@@ -971,7 +1108,7 @@ public final class PlaytestSearch
             {
                 score = ENDED - segs.length;
             }
-            else if (boss)
+            else if (fight)
             {
                 score = BOSS + (victory ? VICTORY : 0.0) + track.hits * BOSS_HIT + track.phases * BOSS_PHASE - near
                         - losses - ahead;
@@ -1042,21 +1179,23 @@ public final class PlaytestSearch
         final int hitPoints = play.getStock(0).getHitPoints();
         final boolean lost = failed(play);
         final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
-        final boolean[] down = held(last, 1, -1);
-        if (!aheadHolds)
-        {
-            Arrays.fill(down, false);
-        }
-        final boolean[] before = held(last, 1, -1);
+        final boolean[] keys = held(last, 1, -1);
+        final boolean[] none = new boolean[keys.length];
+        final var hero = play.getHeroes().get(play.getHero(0));
+        boolean air = aheadLands && hero.isInAir();
+        boolean[] before = keys;
         for (int i = 0; i < lookahead && !done(play); i++)
         {
+            air = air && hero.isInAir();
+            final boolean[] down = aheadHolds || air ? keys : none;
             final ActionFrame in = inputs.get(0);
             in.clear();
             for (final Action a : Actions.LIST)
             {
                 final int id = a.id();
-                in.setDigital(a, down[id], false, i == 0 && before[id] && !down[id]);
+                in.setDigital(a, down[id], false, before[id] && !down[id]);
             }
+            before = down;
             play.step(inputs);
             if (!lost && failed(play))
             {
@@ -1064,6 +1203,26 @@ public final class PlaytestSearch
             }
         }
         return heart * Math.max(0, hitPoints - play.getStock(0).getHitPoints());
+    }
+
+    /**
+     * Get the distance to the place to strike the head of the segmented boss (boss 4) from: beside it, on the side of
+     * the hero, at the distance of a stroke.
+     * 
+     * @param play The play.
+     * @param place The hero.
+     * @return The distance, m, 0 for another boss or none.
+     */
+    private static double nearHead(StagePlay play, Transformable place)
+    {
+        final long id = BossPart.get(play.getActors()).getBoss();
+        if (!play.getActors().exists(id) || !(play.getActors().get(id).getBehaviour() instanceof SegmentedBoss))
+        {
+            return 0.0;
+        }
+        final var head = play.getSimulation().getTransformables().get(id);
+        final double side = place.getX() < head.getX() ? -STRIKE_X : STRIKE_X;
+        return Math.abs(head.getX() + side - place.getX());
     }
 
     /**
@@ -1110,7 +1269,7 @@ public final class PlaytestSearch
         final BroodBoss brood = getBrood(play);
         if (brood == null)
         {
-            return 0.0;
+            return nearHead(play, place);
         }
         final var body = play.getSimulation().getTransformables().get(BossPart.get(play.getActors()).getBoss());
         final int attack = brood.getAttack();
@@ -1178,14 +1337,19 @@ public final class PlaytestSearch
         {
             return;
         }
-        if (exit != null)
+        if (exit != null && !volcano)
         {
             targets.add(new int[]
             {
                 (int) exit.area().x(), (int) exit.area().y()
             });
         }
-        final boolean[][] solid = solids(map);
+        boolean[][] solid = solids(map);
+        if (gravity)
+        {
+            solid = reachable(solid, play.getStage().getWaterLine());
+            System.out.println("gravity, water line " + play.getStage().getWaterLine());
+        }
         dists = new int[targets.size()][][];
         for (int t = 0; t < targets.size(); t++)
         {
@@ -1219,12 +1383,81 @@ public final class PlaytestSearch
                 {
                     new Slope()
                 };
+                final int sides = gravity ? TileSides.TOP | TileSides.LEFT | TileSides.RIGHT : TileSides.TOP;
                 solid[x][y] = map.query(cell, boxes) > 0 || map.queryPlatforms(cell, boxes) > 0
                               || map.querySlopes(cell, sl) > 0
-                              || map.querySides(cell, sb) > 0 && sb[0].has(TileSides.TOP);
+                              || map.querySides(cell, sb) > 0 && (sb[0].getSides() & sides) != 0;
             }
         }
         return solid;
+    }
+
+    /**
+     * Close the tiles the hero cannot be in: those under the water line, and those neither above a ground in their
+     * column nor in the reach of a jump from a tile he stands on ({@code playtest.jump}: tiles aside and up),
+     * so the walking distance does not cross a sea of lava under the slopes.
+     * 
+     * @param solid The solid tiles.
+     * @param line The line of the water, m, y upwards.
+     * @return The closed tiles.
+     */
+    private boolean[][] reachable(boolean[][] solid, double line)
+    {
+        final int bottom = (int) Math.floor(line);
+        final boolean[][] stand = new boolean[width][height];
+        final boolean[][] closed = new boolean[width][height];
+        for (int x = 0; x < width; x++)
+        {
+            boolean ground = false;
+            for (int y = 0; y < height; y++)
+            {
+                if (y < bottom)
+                {
+                    ground = false;
+                    closed[x][y] = true;
+                    continue;
+                }
+                stand[x][y] = !solid[x][y] && y > 0 && solid[x][y - 1] && y - 1 >= bottom;
+                ground = solid[x][y] || ground;
+                closed[x][y] = solid[x][y] || !ground;
+            }
+        }
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = bottom; y < height; y++)
+            {
+                if (closed[x][y] && !solid[x][y] && nearStand(stand, x, y))
+                {
+                    closed[x][y] = false;
+                }
+            }
+        }
+        return closed;
+    }
+
+    /**
+     * Tell if a tile is in the reach of a jump from a tile the hero stands on.
+     * 
+     * @param stand The tiles the hero stands on.
+     * @param x The tile x.
+     * @param y The tile y.
+     * @return {@code true} if in reach.
+     */
+    private boolean nearStand(boolean[][] stand, int x, int y)
+    {
+        for (int dx = -jumpX; dx <= jumpX; dx++)
+        {
+            for (int dy = 0; dy <= jumpY; dy++)
+            {
+                final int sx = x + dx;
+                final int sy = y - dy;
+                if (sx >= 0 && sx < width && sy >= 0 && stand[sx][sy])
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
