@@ -316,10 +316,12 @@ alone (`ActorSpawn.generate`). The cheat actions `step-mode` and `step` (ids 32 
 a route (`RouteSearch.bit`). Not found by P9: 3-2, the swings are created earlier since the reach of P8 (steps 504 and 639
 instead of 568 and 668), the route is found again to 241.2, 33 at step 2158 and the follow of the old route stalls there at 2
 hit points; 7-1, the route is found again to the swing at 23.5, 45 (step 863) and to 11.4, 60 at step 1271 with 4 hit points
-and both potions, but the hero never boards the turning platform of x 31.75 (waits of 0 to 600 steps tried); 7-2, a phased
-beam kills the flyer, the statue and the demon (12389 steps, 3 hurts) but hits the flyer before the step 30 of its stand
-each time, so its scream (`sfx64`) is never heard, and the beams that hear it first lose the hero at the flyer's straight
-attacks; 1-3, 3-3, 4-1 (falls into the lava at step 93) and 5-e were not searched again.
+and both potions, but the hero never boards the turning platform of x 31.75 (waits of 0 to 600 steps tried); 1-3, 3-3, 4-1
+(falls into the lava at step 93) and 5-e were not searched again. 7-2 (11040 steps, ends at 11030, 1 hurt): a phased beam
+over holds of 12 steps scored by the hit points of the flyer, the statue and the demon, then of the hero, kept from the step
+700 where the flyer screams (`sfx64`), and from the step 6592 refuses to strike the demon before its first homing shot
+(`sfx70`): a beam free to strike hits the flyer before the step 30 of its stand and the demon before the step 34 of its
+platforms, so neither sound is heard.
 
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
