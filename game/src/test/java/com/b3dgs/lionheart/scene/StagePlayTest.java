@@ -39,6 +39,7 @@ import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.input.Actions;
@@ -51,7 +52,7 @@ import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * Test {@link StagePlay} on the test level: the start, the walk of the playtest script to the end of the level, the
- * death and the restart, the prompts, two heroes without a common state.
+ * death and the restart, the prompts, two heroes without a common state; an exit met by the head of the hero.
  */
 final class StagePlayTest
 {
@@ -63,6 +64,10 @@ final class StagePlayTest
     private static final int MAX_SCRIPT = 1 << 20;
     /** Most steps of a death. */
     private static final int DEATH = 1000;
+    /** The middle of the exit of 1-2, m. */
+    private static final double EXIT_X = 434.5;
+    /** The floor under the exit of 1-2, m. */
+    private static final double FLOOR = 81.0;
     /** The resources. */
     private static final Resources RESOURCES = Game.createResources();
 
@@ -81,9 +86,21 @@ final class StagePlayTest
      */
     private StagePlay create(int players)
     {
+        return create(players, StageStart.of(PlaySetup.TEST.stage()));
+    }
+
+    /**
+     * Create a play of a stage.
+     * 
+     * @param players The number of players.
+     * @param start The stage played.
+     * @return The play.
+     */
+    private StagePlay create(int players, StageStart start)
+    {
         play = new StagePlay(RESOURCES,
                              new SheetGroup(new ImageCache(RESOURCES, new RecordingBackend())),
-                             PlaySetup.TEST,
+                             start,
                              Actions.createPlayers(players),
                              PlayTouch.split(SIZE, players),
                              Strings.load(RESOURCES, Strings.REFERENCE));
@@ -325,5 +342,24 @@ final class StagePlayTest
                                                     file.actors(),
                                                     file.objects(),
                                                     StageRules.DEFAULT)));
+    }
+
+    /**
+     * Test that a hero meets an exit by the top of his body: the exit of 1-2, from 3 to 4 meters over the floor,
+     * ends the stage of a hero standing under it (objects-common.md, "Type 12: revive point"), which his box of
+     * collision, 3 meters high, would not touch.
+     */
+    @Test
+    void testExitMetByTheHead()
+    {
+        create(1, StageStart.of(new ResourceKey("worlds/world-1/levels/1-2/stage.json")));
+        final Transformable place = play.getPlace(0);
+        place.setPosition(EXIT_X, FLOOR + place.getHeight() / 2.0);
+        place.setPreviousPosition(place.getX(), place.getY());
+        step(2, 0);
+
+        assertTrue(play.isEnded());
+        assertEquals(0, play.getProgress().getExitPlayer());
+        assertEquals(FLOOR, place.getY() - place.getHeight() / 2.0, 1.0E-9);
     }
 }

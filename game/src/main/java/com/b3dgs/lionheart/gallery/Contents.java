@@ -53,7 +53,13 @@ public record Contents(String converter, List<ResourceKey> files)
      * Names of the converters, in the order of the gallery: levels (G02), pictures, themes and sounds (G03), texts
      * (G04). The command line of {@code convert} registers one converter of each name.
      */
-    public static final List<String> CONVERTERS = List.of("level", "picture", "theme", "sound", "text");
+    public static final List<String> CONVERTERS = List.of("level",
+                                                            "picture",
+                                                            "theme",
+                                                            "sound",
+                                                            "text",
+                                                            "menu",
+                                                            "cinematic");
 
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();

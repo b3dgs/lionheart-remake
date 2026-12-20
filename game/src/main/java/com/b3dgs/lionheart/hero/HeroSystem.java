@@ -533,17 +533,21 @@ final class HeroSystem implements GameSystem
 
     /**
      * Read the stick of the step (hero.md, "7. Joystick"): right wins over left, down over up; the jump button is up.
-     * In the pose of the victory the stick and fire are read as released (hero.md, "6. Victory", point 3).
+     * With 2 buttons ({@link HeroStick#isJumpWithUp()} off, menu.md "What the values change in the game", {@code sega})
+     * the stick up alone no longer jumps, but hanging on a rope or a ledge both climb; in a flight the stick up stays
+     * the move up. In the pose of the victory the stick and fire are read as released (hero.md, "6. Victory", point 3).
      * 
      * @param hero The hero.
      * @param input The input of his player.
      */
-    private static void readInput(Hero hero, InputState input)
+    private void readInput(Hero hero, InputState input)
     {
         hero.stick.right = input.isDown(Actions.RIGHT);
         hero.stick.left = input.isDown(Actions.LEFT) && !hero.stick.right;
         hero.stick.down = input.isDown(Actions.DOWN);
-        hero.stick.up = input.isDown(Actions.UP) && !hero.stick.down || input.isDown(Actions.JUMP);
+        final boolean stickUp = input.isDown(Actions.UP) && !hero.stick.down;
+        final boolean upJumps = hero.stick.isJumpWithUp() || hero.hang || flight != HeroFlight.NONE;
+        hero.stick.up = stickUp && upJumps || input.isDown(Actions.JUMP);
         hero.stick.released = false;
         if (hero.counters.happy)
         {

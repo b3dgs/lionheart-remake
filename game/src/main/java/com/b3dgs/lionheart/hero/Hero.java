@@ -333,7 +333,7 @@ public final class Hero
     }
 
     /**
-     * Set both speeds, for a throw back of the fight.
+     * Set both speeds, for a throw back or a blocking object of the fight.
      * 
      * @param x The horizontal speed, m/s.
      * @param y The vertical speed, m/s, positive upwards.
@@ -527,6 +527,21 @@ public final class Hero
         kneel = false;
         landed = 0;
         HeroSystem.place(transformable, transformable.getX(), HeroSystem.feet(transformable) + lift);
+    }
+
+    /**
+     * Stop his head under a blocking object (collisions.md, "Contacts with the objects", second pass): his feet moved
+     * under it, falling, without jump power.
+     *
+     * @param transformable His position.
+     * @param feet His feet, m.
+     * @param y The vertical speed, m/s, positive upwards.
+     */
+    public void blockHead(Transformable transformable, double feet, double y)
+    {
+        speedY = y;
+        jumpPower = 0.0;
+        HeroSystem.place(transformable, transformable.getX(), feet);
     }
 
     /**

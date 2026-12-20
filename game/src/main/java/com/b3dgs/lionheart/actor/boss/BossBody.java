@@ -29,6 +29,11 @@ public interface BossBody
     String BANK = "bodyBank";
     /** Name of the value of the type file: the top left corner of the body from the position, pixels, y down. */
     String OFFSET = "bodyOffset";
+    /**
+     * Name of the value of the type file: the colours 1 to 7 of the bank and of the sheets of the boss part, 12-bit
+     * words, drawn in the colours of the boss.
+     */
+    String PALETTE = "bodyColours";
     /** A body not drawn. */
     int NO_PICTURE = -1;
     /** Number of colours of the body: the registers 0 to 7. */

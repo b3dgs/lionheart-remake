@@ -64,6 +64,8 @@ final class DesktopTest
     private static final int BITS = 8;
     /** Number of color channels. */
     private static final int CHANNELS = 3;
+    /** Seconds the first scene check waits for the landscape of the intro, as {@code scripts/check-android.py}. */
+    private static final int CHECK_SECONDS = 30;
 
     /**
      * Test the constructor.
@@ -111,7 +113,7 @@ final class DesktopTest
 
             assertTrue(game.isAlive());
             assertEquals(screen, frame.getBounds());
-            assertFirstScene(robot.createScreenCapture(screen));
+            assertFirstScene(robot, screen);
         }
         finally
         {
@@ -150,12 +152,14 @@ final class DesktopTest
     }
 
     /**
-     * Assert that an image passes the first scene check: enough pixels of its color.
+     * Assert that the screen passes the first scene check within {@link #CHECK_SECONDS}: enough pixels of its color.
+     * The first scene is the intro, black while the original unpacks, then its landscape fades in.
      * 
-     * @param image The image to check.
+     * @param robot The robot capturing the screen.
+     * @param screen The bounds of the screen.
      * @throws IOException If the check cannot be read.
      */
-    private static void assertFirstScene(BufferedImage image) throws IOException
+    private static void assertFirstScene(Robot robot, Rectangle screen) throws IOException
     {
         final Configuration check;
         try (InputStream input = DesktopTest.class.getResourceAsStream(FIRST_SCENE_CHECK))
@@ -165,6 +169,39 @@ final class DesktopTest
         }
         final int color = Integer.parseInt(check.getString("color").substring(1), 16);
         final int tolerance = check.getInt("tolerance");
+        double coverage = coverage(robot.createScreenCapture(screen), color, tolerance);
+        for (int second = 0; second < CHECK_SECONDS && !isPassed(check, coverage); second++)
+        {
+            robot.delay(1000);
+            coverage = coverage(robot.createScreenCapture(screen), color, tolerance);
+        }
+        final double shown = coverage;
+        assertTrue(isPassed(check, shown),
+                   () -> check.getString("name") + ": " + check.getString("description") + " Coverage " + shown);
+    }
+
+    /**
+     * Tell whether a coverage passes the first scene check.
+     * 
+     * @param check The check.
+     * @param coverage The share of the pixels of its color.
+     * @return <code>true</code> if passed.
+     */
+    private static boolean isPassed(Configuration check, double coverage)
+    {
+        return coverage >= check.getDouble("coverage") && coverage <= check.getDouble("most");
+    }
+
+    /**
+     * Get the share of the pixels of an image close to a color.
+     * 
+     * @param image The image.
+     * @param color The color, alpha ignored.
+     * @param tolerance The largest difference of a channel.
+     * @return The share, from 0 to 1.
+     */
+    private static double coverage(BufferedImage image, int color, int tolerance)
+    {
         long matching = 0L;
         for (int y = 0; y < image.getHeight(); y++)
         {
@@ -176,9 +213,7 @@ final class DesktopTest
                 }
             }
         }
-        final double coverage = matching / (double) (image.getWidth() * image.getHeight());
-        assertTrue(coverage >= check.getDouble("coverage") && coverage <= check.getDouble("most"),
-                   () -> check.getString("name") + ": " + check.getString("description") + " Coverage " + coverage);
+        return matching / (double) (image.getWidth() * image.getHeight());
     }
 
     /**

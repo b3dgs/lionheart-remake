@@ -107,6 +107,36 @@ public final class OptionsFile
                                                                      .list()
                                                                      .optional();
 
+    /** The story played. */
+    private static final Parameter<String> STORY = SCHEMA.text("story")
+                                                         .description("Name of the story played (P2).")
+                                                         .minLength(1)
+                                                         .defaultValue(Options.DEFAULT_STORY);
+    /** The difficulty played. */
+    private static final Parameter<String> DIFFICULTY = SCHEMA.text("difficulty")
+                                                              .description("Name of the difficulty played (P2).")
+                                                              .minLength(1)
+                                                              .defaultValue(Options.DEFAULT_DIFFICULTY);
+    /** The scaling by whole multiples. */
+    private static final Parameter<Boolean> WHOLE_SCALING = SCHEMA.bool("wholeScaling")
+                                                                  .description("Scale by whole multiples only.")
+                                                                  .defaultValue(Boolean.FALSE);
+    /** The hand of the touch controls. */
+    private static final Parameter<Boolean> TOUCH_LEFT = SCHEMA.bool("touchLeftHanded")
+                                                               .description("Touch controls for the left hand.")
+                                                               .defaultValue(Boolean.FALSE);
+    /** The size of the touch controls. */
+    private static final Parameter<Integer> TOUCH_SIZE =
+        SCHEMA.integer("touchSize")
+              .description("Touch controls size, 0 to 2.")
+              .min(Integer.valueOf(0))
+              .max(Integer.valueOf(Options.TOUCH_SIZES - 1))
+              .defaultValue(Integer.valueOf(Options.DEFAULT_TOUCH_SIZE));
+    /** The jump with the stick up. */
+    private static final Parameter<Boolean> JUMP_WITH_UP =
+        SCHEMA.bool("jumpWithUp").description("The stick up jumps, else only the jump button does.")
+              .defaultValue(Boolean.TRUE);
+
     static
     {
         SCHEMA.close();
@@ -165,6 +195,12 @@ public final class OptionsFile
                 bindings.add(Bindings.read(player, Actions.LIST));
             }
         }
+        final String story = STORY.read(configuration);
+        final String difficulty = DIFFICULTY.read(configuration);
+        final boolean wholeScaling = WHOLE_SCALING.readBoolean(configuration);
+        final boolean touchLeft = TOUCH_LEFT.readBoolean(configuration);
+        final int touchSize = TOUCH_SIZE.readInt(configuration);
+        final boolean jumpWithUp = JUMP_WITH_UP.readBoolean(configuration);
         configuration.checkAllRead();
         return new Options(view,
                            flicker,
@@ -175,7 +211,13 @@ public final class OptionsFile
                            language,
                            music,
                            effects,
-                           bindings.isEmpty() ? Options.DEFAULT.bindings() : bindings);
+                           bindings.isEmpty() ? Options.DEFAULT.bindings() : bindings,
+                           story,
+                           difficulty,
+                           wholeScaling,
+                           touchLeft,
+                           touchSize,
+                           jumpWithUp);
     }
 
     /**
@@ -199,6 +241,12 @@ public final class OptionsFile
         writer.name(LANGUAGE.getName()).value(options.language());
         writer.name(MUSIC.getName()).value(options.musicVolume());
         writer.name(EFFECTS.getName()).value(options.effectsVolume());
+        writer.name(STORY.getName()).value(options.story());
+        writer.name(DIFFICULTY.getName()).value(options.difficulty());
+        writer.name(WHOLE_SCALING.getName()).value(options.wholeScaling());
+        writer.name(TOUCH_LEFT.getName()).value(options.touchLeftHanded());
+        writer.name(TOUCH_SIZE.getName()).value(options.touchSize());
+        writer.name(JUMP_WITH_UP.getName()).value(options.jumpWithUp());
         writer.name(BINDINGS.getName()).beginArray();
         for (final Bindings bindings : options.bindings())
         {

@@ -53,6 +53,7 @@ import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.device.Checkpoint;
 import com.b3dgs.lionheart.actor.device.DeviceRegistry;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.stage.StageProgress;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -342,7 +343,7 @@ final class CheckpointOrderTest
                 }
                 play.step(inputs);
                 final Transformable place = play.getPlace(0);
-                box.set(place.getX(), place.getY(), place.getWidth(), place.getHeight());
+                StageProgress.setBox(box, play.getFights().getHeroBody(), play.getSimulation().getHero(0));
                 for (final LevelCheckpoint checkpoint : all)
                 {
                     if (touches(box, checkpoint.area()) || column && passes(place.getX(), checkpoint.area()))

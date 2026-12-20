@@ -27,6 +27,9 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.actor.ActorTypeFile;
 import com.b3dgs.lionheart.actor.PlacementFile;
+import com.b3dgs.lionheart.cinematic.CinematicFile;
+import com.b3dgs.lionheart.cinematic.Credits;
+import com.b3dgs.lionheart.cinematic.PictureTable;
 import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.fight.StrokesFile;
@@ -130,5 +133,8 @@ public final class Editor implements EditorExtension
         registry.addFormat(MusicTable.FORMAT, MusicTable.getSchema(), file -> MusicTable.read(file.root()));
         registry.addFormat(HeroFrames.FORMAT, HeroFrames.getSchema(), file -> HeroFrames.read(file.root()));
         registry.addFormat(Contents.FORMAT, Contents.getSchema(), file -> Contents.read(file.root()));
+        registry.addFormat(CinematicFile.FORMAT, CinematicFile.getSchema(), file -> CinematicFile.read(file.root()));
+        registry.addFormat(PictureTable.FORMAT, PictureTable.getSchema(), file -> PictureTable.read(file.root()));
+        registry.addFormat(Credits.FORMAT, Credits.getSchema(), file -> Credits.read(file.root()));
     }
 }

@@ -42,7 +42,6 @@ import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.view.ActorSprites;
 import com.b3dgs.lionheart.view.HeroSprites;
 import com.b3dgs.lionheart.view.PictureHook;
-import com.b3dgs.lionheart.view.PictureOptions;
 import com.b3dgs.lionheart.view.PictureSetup;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.SpriteWater;
@@ -164,7 +163,7 @@ final class PlayDrawing implements AutoCloseable
                                                           frameHeight,
                                                           cache,
                                                           textures,
-                                                          PictureOptions.DEFAULT,
+                                                          view.getPictureOptions(),
                                                           WaterLine.get(play.getActors()));
             pictures.add(picture);
             final SpriteWater water = stage.getParts().water() == null
@@ -405,11 +404,11 @@ final class PlayDrawing implements AutoCloseable
         {
             return;
         }
-        // The saved options reach the play with the options menu (G21): the default draws at the rate of the screen
-        final double shown = PictureOptions.DEFAULT.getAlpha(play.isFlight(), play.getSteps(), alpha);
         for (int player = 0; player < pictures.size(); player++)
         {
-            play.getView(player).getView().render(frame, shown, renderers.get(player));
+            final PlayerView view = play.getView(player);
+            final double shown = view.getPictureOptions().getAlpha(play.isFlight(), play.getSteps(), alpha);
+            view.getView().render(frame, shown, renderers.get(player));
         }
         for (int player = 0; player < pictures.size(); player++)
         {

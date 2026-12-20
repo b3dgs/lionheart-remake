@@ -17,11 +17,16 @@
 package com.b3dgs.lionheart.view;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.b3dgs.lionengine.composition.ViewFrame;
+import com.b3dgs.lionengine.graphics.ColorMapping;
 import com.b3dgs.lionengine.graphics.ColorTransform;
 import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
@@ -38,6 +43,8 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.boss.BossBody;
+import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -52,6 +59,12 @@ import com.b3dgs.lionheart.core.Scale;
  * takes the colour of that register on its line of the screen, from the line palette of the tiles
  * ({@link StagePicture#getForegroundPalette()}): the gradation of the sky by bands, and under the surface the colours
  * of the water. A colour of no register is drawn as it is, so is the white silhouette of a flash.
+ * </p>
+ * 
+ * <p>
+ * After the switch to a boss part, the objects of its set are drawn in the colours of its boss instead, as the body
+ * ({@link BossColours}): the boss writes the registers 0 to 7 every frame, and the objects of the set of the boss use
+ * these registers (docs/reference/specs/bosses.md, "Hardware").
  * </p>
  */
 public final class ActorSprites implements AutoCloseable
@@ -81,6 +94,16 @@ public final class ActorSprites implements AutoCloseable
     private final int[] registers;
     /** The index map of the registers of each sheet, created at its first drawing. */
     private final Map<ResourceKey, Integer> indexMaps = new HashMap<>();
+    /** The colours of the boss of this frame. */
+    private final int[] bossColours = new int[BossBody.COLOURS];
+    /** The sprite of each sheet in each set of colours of the boss. */
+    private final Map<ResourceKey, Map<List<Integer>, Sprite>> bossSprites = new HashMap<>();
+    /** The kinds of the set of the boss part, empty until the switch. */
+    private final Set<ActorKind> bossKinds = Collections.newSetFromMap(new IdentityHashMap<>());
+    /** The set of the boss part read into {@link #bossKinds}, {@code null} for none. */
+    private ActorSet bossSet;
+    /** The colours 1 to 7 of the sheets of the boss part, {@code null} when its boss is not drawn. */
+    private int[] bossKeys;
 
     /**
      * Load the sheets of the kinds of the stage.
@@ -213,6 +236,7 @@ public final class ActorSprites implements AutoCloseable
         }
         final int count = actors.copyDrawn(drawn);
         final double alpha = frame.getAlpha();
+        updateBoss();
         for (int i = 0; i < count; i++)
         {
             final long id = drawn[i];
@@ -247,7 +271,16 @@ public final class ActorSprites implements AutoCloseable
     {
         final Actor actor = actors.get(id);
         final ResourceKey key = actor.getKind().getSheet().key();
-        final Sprite sprite = actor.isFlashShown() ? flashes.get(key) : getSprite(key);
+        final boolean boss = isBossColoured(actor.getKind());
+        final Sprite sprite;
+        if (actor.isFlashShown())
+        {
+            sprite = flashes.get(key);
+        }
+        else
+        {
+            sprite = boss ? getBossSprite(key) : getSprite(key);
+        }
         final Sprite shown = sprite == null ? getSprite(key) : sprite;
         if (cell >= shown.getFrameCount())
         {
@@ -273,10 +306,71 @@ public final class ActorSprites implements AutoCloseable
             final int rows = getShownRows(top, line, sheet.getCellHeight(cell));
             renderClipped(commands, shown, sheet, cell, layer, left, top, rows);
         }
-        if (palette != CommandBuffer.NO_RASTER && !actor.isFlashShown() && commands.size() == before + 1)
+        if (palette != CommandBuffer.NO_RASTER && !actor.isFlashShown() && !boss && commands.size() == before + 1)
         {
             commands.raster(getIndexMap(key, shown.getImage()), palette);
         }
+    }
+
+    /**
+     * Read the colours of the boss of this frame, if the switch to the boss part is done and its boss has a body.
+     */
+    private void updateBoss()
+    {
+        final BossPart part = BossPart.get(actors);
+        final ActorSet set = part.getSet();
+        if (set != bossSet)
+        {
+            bossSet = set;
+            bossKinds.clear();
+            if (set != null)
+            {
+                bossKinds.addAll(set.getEnemies().values());
+            }
+        }
+        bossKeys = null;
+        final long id = part.getBoss();
+        if (set != null && actors.exists(id) && actors.get(id).getBehaviour() instanceof final BossBody body)
+        {
+            final int[] keys = actors.get(id).getKind().getInts(BossBody.PALETTE);
+            if (keys.length > 0)
+            {
+                body.getColours(bossColours);
+                bossKeys = keys;
+            }
+        }
+    }
+
+    /**
+     * Tell if an actor of a kind is drawn in the colours of the boss of this frame.
+     * 
+     * @param kind The kind of the actor.
+     * @return {@code true} for a kind of the set of the boss part while its boss is drawn.
+     */
+    private boolean isBossColoured(ActorKind kind)
+    {
+        return bossKeys != null && bossKinds.contains(kind);
+    }
+
+    /**
+     * Get the sprite of a sheet in the colours of the boss of this frame, baked the first time.
+     * 
+     * @param key The key of the sheet.
+     * @return The sprite.
+     */
+    private Sprite getBossSprite(ResourceKey key)
+    {
+        final Sprite plain = getSprite(key);
+        final Map<List<Integer>, Sprite> coloured = bossSprites.computeIfAbsent(key, k -> new HashMap<>());
+        final List<Integer> colours = Arrays.stream(bossColours).boxed().toList();
+        return coloured.computeIfAbsent(colours, c ->
+        {
+            final SpriteSheet sheet = group.get(key);
+            final ColorMapping mapping = BossColours.getMapping(bossKeys, bossColours);
+            final Image image = cache.bake(plain.getImage(), ColorTransform.NONE.withMapping(mapping));
+            baked.add(image);
+            return new Sprite(sheet, image);
+        });
     }
 
     /**
@@ -342,6 +436,7 @@ public final class ActorSprites implements AutoCloseable
             textures.release(handle.intValue());
         }
         indexMaps.clear();
+        bossSprites.clear();
         for (final Image image : baked)
         {
             if (!image.isReleased())

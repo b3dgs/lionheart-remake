@@ -17,6 +17,8 @@
 package com.b3dgs.lionheart.scene;
 
 import java.util.BitSet;
+import java.util.function.IntFunction;
+import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.physics.Box;
 import com.b3dgs.lionengine.physics.SidedBox;
@@ -39,6 +41,12 @@ final class StageCells implements Cells
     private final TileMarks marks;
     /** The cells without ground, by index. */
     private final BitSet cleared;
+    /** The solid or platform cells found before the cells without ground are taken out. */
+    private Box[] boxes = new Box[0];
+    /** The slopes found before the cells without ground are taken out. */
+    private Slope[] slopes = new Slope[0];
+    /** The sided cells found before the cells without ground are taken out. */
+    private SidedBox[] sides = new SidedBox[0];
 
     /**
      * Create the cells of a map.
@@ -74,21 +82,25 @@ final class StageCells implements Cells
      * 
      * @param area The area.
      * @param results The boxes found.
-     * @return The count.
+     * @return The count, beyond the buffer when more are found.
      */
     int query(Box area, Box[] results)
     {
-        final int count = map.query(area, results);
         if (cleared.isEmpty())
         {
-            return count;
+            return map.query(area, results);
         }
+        boxes = ensure(boxes, map.query(area, boxes), Box::new, Box[]::new);
+        final int count = map.query(area, boxes);
         int kept = 0;
-        for (int i = 0; i < Math.min(count, results.length); i++)
+        for (int i = 0; i < count; i++)
         {
-            if (!isCleared(results[i].getX(), results[i].getY()))
+            if (!isCleared(boxes[i].getX(), boxes[i].getY()))
             {
-                results[kept].set(results[i]);
+                if (kept < results.length)
+                {
+                    results[kept].set(boxes[i]);
+                }
                 kept++;
             }
         }
@@ -100,21 +112,25 @@ final class StageCells implements Cells
      * 
      * @param area The area.
      * @param results The boxes found.
-     * @return The count.
+     * @return The count, beyond the buffer when more are found.
      */
     int queryPlatforms(Box area, Box[] results)
     {
-        final int count = map.queryPlatforms(area, results);
         if (cleared.isEmpty())
         {
-            return count;
+            return map.queryPlatforms(area, results);
         }
+        boxes = ensure(boxes, map.queryPlatforms(area, boxes), Box::new, Box[]::new);
+        final int count = map.queryPlatforms(area, boxes);
         int kept = 0;
-        for (int i = 0; i < Math.min(count, results.length); i++)
+        for (int i = 0; i < count; i++)
         {
-            if (!isCleared(results[i].getX(), results[i].getY()))
+            if (!isCleared(boxes[i].getX(), boxes[i].getY()))
             {
-                results[kept].set(results[i]);
+                if (kept < results.length)
+                {
+                    results[kept].set(boxes[i]);
+                }
                 kept++;
             }
         }
@@ -126,21 +142,25 @@ final class StageCells implements Cells
      * 
      * @param area The area.
      * @param results The slopes found.
-     * @return The count.
+     * @return The count, beyond the buffer when more are found.
      */
     int querySlopes(Box area, Slope[] results)
     {
-        final int count = map.querySlopes(area, results);
         if (cleared.isEmpty())
         {
-            return count;
+            return map.querySlopes(area, results);
         }
+        slopes = ensure(slopes, map.querySlopes(area, slopes), Slope::new, Slope[]::new);
+        final int count = map.querySlopes(area, slopes);
         int kept = 0;
-        for (int i = 0; i < Math.min(count, results.length); i++)
+        for (int i = 0; i < count; i++)
         {
-            if (!isCleared(results[i].getX(), results[i].getY()))
+            if (!isCleared(slopes[i].getX(), slopes[i].getY()))
             {
-                results[kept].set(results[i]);
+                if (kept < results.length)
+                {
+                    results[kept].set(slopes[i]);
+                }
                 kept++;
             }
         }
@@ -152,25 +172,54 @@ final class StageCells implements Cells
      * 
      * @param area The area.
      * @param results The sided boxes found.
-     * @return The count.
+     * @return The count, beyond the buffer when more are found.
      */
     int querySides(Box area, SidedBox[] results)
     {
-        final int count = map.querySides(area, results);
         if (cleared.isEmpty())
         {
-            return count;
+            return map.querySides(area, results);
         }
+        sides = ensure(sides, map.querySides(area, sides), SidedBox::new, SidedBox[]::new);
+        final int count = map.querySides(area, sides);
         int kept = 0;
-        for (int i = 0; i < Math.min(count, results.length); i++)
+        for (int i = 0; i < count; i++)
         {
-            if (!isCleared(results[i].getX(), results[i].getY()))
+            if (!isCleared(sides[i].getX(), sides[i].getY()))
             {
-                results[kept].set(results[i]);
+                if (kept < results.length)
+                {
+                    results[kept].set(sides[i]);
+                }
                 kept++;
             }
         }
         return kept;
+    }
+
+    /**
+     * Get a buffer that holds every result of a query: the same one when it is large enough, else a larger one, made
+     * once for the largest area met.
+     * 
+     * @param <T> The type of the results.
+     * @param buffer The buffer.
+     * @param count The count found by the query.
+     * @param element The maker of a result.
+     * @param array The maker of a buffer.
+     * @return The buffer.
+     */
+    private static <T> T[] ensure(T[] buffer, int count, Supplier<T> element, IntFunction<T[]> array)
+    {
+        if (count <= buffer.length)
+        {
+            return buffer;
+        }
+        final T[] larger = array.apply(Math.max(count, buffer.length * 2));
+        for (int i = 0; i < larger.length; i++)
+        {
+            larger[i] = element.get();
+        }
+        return larger;
     }
 
     /**

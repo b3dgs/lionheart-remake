@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "worlds/world-1/levels/1-1/stage.json",
-  "steps": 4032,
+  "steps": 4034,
   "input": [
     {
       "step": 0,

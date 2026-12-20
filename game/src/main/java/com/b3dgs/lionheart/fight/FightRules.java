@@ -74,6 +74,14 @@ final class FightRules implements HeroFight
     static final double THROW_UP_ONLY = Scale.toSpeed(3.0);
     /** Rise of the feet when hurt by an enemy with {@code DAMAGING_ONLY}, m ({@code heroY} - 2). */
     static final double THROW_LIFT_ONLY = Scale.toMeters(2.0);
+    /** Middle of the hero left of a blocking object, from its left, m ({@code heroX = x1 - 20}, the middle at + 16). */
+    static final double BLOCK_LEFT = Scale.toMeters(4.0);
+    /** Middle of the hero right of a blocking object, from its right, m ({@code heroX = x2 - 11}). */
+    static final double BLOCK_RIGHT = Scale.toMeters(5.0);
+    /** Feet of the hero under a blocking object hit by his head, from its bottom, m ({@code heroY = y2 + 57}). */
+    static final double BLOCK_HEAD = Scale.toMeters(57.0);
+    /** Fall of the hero under a blocking object hit by his head, m/s ({@code speedY = -$10000}). */
+    static final double BLOCK_FALL = Scale.toSpeed(1.0);
     /** Depth of the feet under the line of the lava from which it hurts, pixels (hero.md, "4. Water and lava"). */
     static final int LAVA_DEPTH_PIXELS = 20;
     /** Depth of the feet under the line of the lava from which it hurts, m. */
@@ -289,8 +297,10 @@ final class FightRules implements HeroFight
     }
 
     /**
-     * The contacts with the enemies ("Sources of damage"): the first enemy of the list that hurts and touches his body
-     * throws him back and takes a heart; the zone of his stroke is then deleted.
+     * The contacts with the enemies (collisions.md, "Contacts with the objects", second pass): in the order of the
+     * list, a blocking object puts him beside it or under it; the first enemy that hurts and touches his body, while
+     * he is not invincible, throws him back and takes a heart, and the zone of his stroke is then deleted. Every
+     * contact is tested with his body at the start of the pass.
      * 
      * @param hero The hero.
      * @param transformable His position.
@@ -299,54 +309,89 @@ final class FightRules implements HeroFight
      */
     private void contacts(Hero hero, Transformable transformable, Fighter fighter, long id)
     {
-        if (actors != null && hero.getPushed() == 0)
+        if (actors == null)
         {
-            touch(hero, transformable, fighter, id);
+            return;
         }
-    }
-
-    /**
-     * Find the first enemy that hurts and touches his body.
-     * 
-     * @param hero The hero.
-     * @param transformable His position.
-     * @param fighter His fight.
-     * @param id His object.
-     */
-    private void touch(Hero hero, Transformable transformable, Fighter fighter, long id)
-    {
         final double middle = transformable.getX();
+        final double left = body.getLeft(id);
+        final double right = body.getRight(id);
         final double feet = body.getBottom(id);
         final double top = body.getTop(id);
+        final double head = body.getOldHead(id);
         final World world = simulation.getWorld();
+        boolean hurt = hero.getPushed() != 0;
         for (int i = 0; i < actors.getCount(); i++)
         {
             final long enemy = actors.getOrdered(i);
-            if (world.isAlive(enemy) && isDamaging(actors.get(enemy))
-                && meets(body.getLeft(id), body.getRight(id), feet, top, enemy))
+            if (world.isAlive(enemy) && isTouching(actors.get(enemy)) && meets(left, right, feet, top, enemy))
             {
-                final boolean only = actors.get(enemy).has(Actor.DAMAGING_ONLY)
-                                     && (hero.isHanging() || fighter.stock.getHitPoints() > HEARTS_PER_HIT);
-                throwBack(hero, transformable, middle > actors.getCenterX(enemy), only);
-                hurt(hero, transformable, id, enemy);
-                fighter.pending = false;
-                return;
+                if (actors.get(enemy).has(Actor.BLOCKING))
+                {
+                    final boolean side = middle > actors.getCenterX(enemy);
+                    block(hero, transformable, side, head <= actors.getBottom(enemy), enemy);
+                }
+                else if (!hurt && actors.get(enemy).has(Actor.DAMAGING))
+                {
+                    damage(hero, transformable, fighter, id, enemy);
+                    hurt = true;
+                }
             }
         }
     }
 
     /**
-     * Tell whether the contact of an actor hurts: shown, tested, damaging, not blocking.
+     * Throw him back from an enemy that hurts and take a heart; his stroke of this step is lost.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param fighter His fight.
+     * @param id His object.
+     * @param enemy The enemy.
+     */
+    private void damage(Hero hero, Transformable transformable, Fighter fighter, long id, long enemy)
+    {
+        final boolean only = actors.get(enemy).has(Actor.DAMAGING_ONLY)
+                             && (hero.isHanging() || fighter.stock.getHitPoints() > HEARTS_PER_HIT);
+        throwBack(hero, transformable, transformable.getX() > actors.getCenterX(enemy), only);
+        hurt(hero, transformable, id, enemy);
+        fighter.pending = false;
+    }
+
+    /**
+     * Correct him by a blocking object, which never hurts (collisions.md, "Contacts with the objects", second pass):
+     * his head hit it from below, he is put under it, falling; else he is put at the side of his middle,
+     * {@code heroX = x1 - 20} on the left, {@code heroX = x2 - 11} on the right, his speed x stopped.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param right {@code true} if his middle is right of its center.
+     * @param head {@code true} if his head was not above its bottom at the start of the step.
+     * @param enemy The blocking object.
+     */
+    private void block(Hero hero, Transformable transformable, boolean right, boolean head, long enemy)
+    {
+        if (head)
+        {
+            hero.blockHead(transformable, actors.getBottom(enemy) - BLOCK_HEAD, -BLOCK_FALL);
+        }
+        else
+        {
+            hero.setSpeed(0.0, hero.getSpeedY());
+            final double x = right ? actors.getRight(enemy) + BLOCK_RIGHT : actors.getLeft(enemy) - BLOCK_LEFT;
+            transformable.setPosition(x, transformable.getY());
+        }
+    }
+
+    /**
+     * Tell whether an actor is tested for the contacts: shown, with {@code CHECKING}.
      * 
      * @param actor The actor.
-     * @return {@code true} if it hurts.
+     * @return {@code true} if tested.
      */
-    private static boolean isDamaging(Actor actor)
+    private static boolean isTouching(Actor actor)
     {
-        return actor.isShown()
-               && actor.has(Actor.CHECKING)
-               && actor.has(Actor.DAMAGING)
-               && !actor.has(Actor.BLOCKING);
+        return actor.isShown() && actor.has(Actor.CHECKING);
     }
 
     /**

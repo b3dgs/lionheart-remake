@@ -32,6 +32,11 @@ public final class HeroStick
     boolean up;
     /** The stick and fire are read as released in this step: pushed without control or dying. */
     boolean released;
+    /**
+     * The stick pushed up jumps, as the original with one button ({@code sega} = 0, menu.md "What the values change in
+     * the game"); else only the jump button jumps. An option of the player, kept by a reset.
+     */
+    private boolean jumpWithUp = true;
 
     /**
      * Create a stick at rest.
@@ -39,6 +44,27 @@ public final class HeroStick
     HeroStick()
     {
         super();
+    }
+
+    /**
+     * Set how the hero jumps, the option "Joystick" of the player (menu.md, "What the values change in the game").
+     * 
+     * @param withUp {@code true} for the stick pushed up or the jump button (1 button), {@code false} for the jump
+     *            button only (2 buttons: {@code sega} != 0), the stick up still climbing a rope.
+     */
+    public void setJumpWithUp(boolean withUp)
+    {
+        jumpWithUp = withUp;
+    }
+
+    /**
+     * Tell whether the stick pushed up jumps (the option "Joystick" of the player).
+     * 
+     * @return {@code true} for 1 button, {@code false} for 2 buttons.
+     */
+    public boolean isJumpWithUp()
+    {
+        return jumpWithUp;
     }
 
     /**

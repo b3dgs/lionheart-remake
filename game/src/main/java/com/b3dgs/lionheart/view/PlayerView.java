@@ -53,6 +53,8 @@ public final class PlayerView
     private final View view;
     /** The numbers of the camera read at each frame. */
     private final CameraView numbers;
+    /** The options of the pictures of the view (requirements V4 and V5), the default until set. */
+    private PictureOptions pictureOptions = PictureOptions.DEFAULT;
 
     /**
      * Create the view of a player covering the whole frame.
@@ -195,6 +197,26 @@ public final class PlayerView
     {
         final double y = Scale.interpolate(transformable.getPreviousY(), transformable.getY(), alpha);
         return numbers.getOffsetY(alpha) - y * numbers.getScale(alpha);
+    }
+
+    /**
+     * Set the options of the pictures of the view, those that the player chose (requirements V4 and V5).
+     * 
+     * @param options The options.
+     */
+    public void setPictureOptions(PictureOptions options)
+    {
+        pictureOptions = options;
+    }
+
+    /**
+     * Get the options of the pictures of the view (requirements V4 and V5).
+     * 
+     * @return The options, {@link PictureOptions#DEFAULT} until set.
+     */
+    public PictureOptions getPictureOptions()
+    {
+        return pictureOptions;
     }
 
     /**

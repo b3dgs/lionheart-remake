@@ -76,6 +76,7 @@ final class AmuletReturnTest
         {
             final StageProgress start = new StageProgress(play.getSimulation(),
                                                            play.getHeroes(),
+                                                           play.getFights().getHeroBody(),
                                                            play.getStage().getLevel());
             assertFalse(start.isAtAmulet());
             assertEquals(9.625, start.getRestartX(), EXACT);
@@ -83,6 +84,7 @@ final class AmuletReturnTest
 
             final StageProgress amulet = new StageProgress(play.getSimulation(),
                                                            play.getHeroes(),
+                                                           play.getFights().getHeroBody(),
                                                            play.getStage().getLevel(),
                                                            true);
             assertTrue(amulet.isAtAmulet());
@@ -106,6 +108,7 @@ final class AmuletReturnTest
             {
                 final StageProgress progress = new StageProgress(play.getSimulation(),
                                                                  play.getHeroes(),
+                                                                 play.getFights().getHeroBody(),
                                                                  play.getStage().getLevel(),
                                                                  amulet);
                 play.getSimulation().getWorld().addSystem(progress, Slots.STAGE);

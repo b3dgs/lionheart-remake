@@ -1,8 +1,8 @@
 {
   "format": "game.first-scene-check",
   "version": 1,
-  "name": "play-scene",
-  "description": "The first frame shows the play scene of stage 1-1 of the story (its loading picture first), not a black screen: at most 90 % of the display is black (the bars of an other shape of screen included).",
+  "name": "intro-scene",
+  "description": "The first scene, the intro, shows its landscape after its black start (at most 30 s), not a black screen: at most 90 % of the display is black (the bars of an other shape of screen included).",
   "color": "#000000",
   "tolerance": 8,
   "coverage": 0.0,

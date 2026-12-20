@@ -29,9 +29,11 @@ import com.b3dgs.lionengine.audio.android.AndroidAudioBackend;
 import com.b3dgs.lionengine.platform.android.AndroidLogSink;
 import com.b3dgs.lionengine.platform.android.AndroidPlatform;
 import com.b3dgs.lionengine.render.opengl.GlRenderBackend;
+import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.resources.android.ApplicationStorage;
 import com.b3dgs.lionheart.input.TouchLayout;
+import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.scene.Launch;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -61,17 +63,19 @@ public final class GameActivity extends Activity
         super.onCreate(state);
 
         final Rect bounds = Devices.getWindowBounds(this);
-        final ViewSize frame = Game.frame(bounds.width(), bounds.height());
+        final ResourceProvider storage = ApplicationStorage.forFilesFolder(this);
+        final Options options = Game.readOptions(storage);
+        final ViewSize frame = Game.frame(bounds.width(), bounds.height(), options);
         final AndroidPlatform platform = new AndroidPlatform(this,
                                                              frame.width(),
                                                              frame.height(),
-                                                             Game.display(),
+                                                             Game.display(options),
                                                              new AndroidLogSink());
         Game.start(platform,
                    new GlRenderBackend(platform, new Resources()),
                    new Launch(inbox -> Devices.create(platform, inbox),
                               this::createAudio,
-                              ApplicationStorage.forFilesFolder(this),
+                              storage,
                               isDevelopment(),
                               TouchLayout.DEFAULT,
                               System::nanoTime,

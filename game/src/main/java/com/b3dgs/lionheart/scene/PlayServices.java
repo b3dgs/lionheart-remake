@@ -27,6 +27,7 @@ import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.input.TouchLayout;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
+import com.b3dgs.lionheart.view.PictureOptions;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -41,6 +42,8 @@ import com.b3dgs.lionheart.view.ViewSize;
  * @param development {@code true} for a development build: the debug view is drawn, the test level is played.
  * @param saves The saves of the user, the progress of a story written at each stage (requirement P2); {@code null}
  *            for none.
+ * @param menus The scenes of the menu, where a game over, the end of the story and a quit go; {@code null} for none:
+ *            the game over then continues at once and the quit calls {@code quit}.
  */
 public record PlayServices(Resources resources,
                            TextureStore textures,
@@ -49,8 +52,33 @@ public record PlayServices(Resources resources,
                            Runnable quit,
                            TouchLayout touch,
                            boolean development,
-                           Saves saves)
+                           Saves saves,
+                           MenuScenes menus)
 {
+    /**
+     * Create the services without menus.
+     * 
+     * @param resources The resources of the game.
+     * @param textures The texture store of the renderer.
+     * @param strings The texts of the player.
+     * @param audio The audio of the launcher, {@code null} for none.
+     * @param quit Called when the player confirms to quit.
+     * @param touch The layout of the touch controls of the first player, {@code null} for none.
+     * @param development {@code true} for a development build: the debug view is drawn, the test level is played.
+     * @param saves The saves of the user, {@code null} for none.
+     */
+    public PlayServices(Resources resources,
+                        TextureStore textures,
+                        StringTable strings,
+                        AudioSetup audio,
+                        Runnable quit,
+                        TouchLayout touch,
+                        boolean development,
+                        Saves saves)
+    {
+        this(resources, textures, strings, audio, quit, touch, development, saves, null);
+    }
+
     /**
      * Create the services without saves.
      * 
@@ -71,6 +99,105 @@ public record PlayServices(Resources resources,
                         boolean development)
     {
         this(resources, textures, strings, audio, quit, touch, development, null);
+    }
+
+    /**
+     * Create the services of a start: what the launcher gives and what the game created for it.
+     * 
+     * @param launch What the launcher gives: its touch layout and the build.
+     * @param resources The resources of the game.
+     * @param textures The texture store of the renderer.
+     * @param strings The texts of the player.
+     * @param audio The audio of the launcher, {@code null} for none.
+     * @param quit Called when the player confirms to quit.
+     * @param saves The options and the saves of the user.
+     * @return The services, without menus.
+     */
+    static PlayServices of(Launch launch,
+                           Resources resources,
+                           TextureStore textures,
+                           StringTable strings,
+                           AudioSetup audio,
+                           Runnable quit,
+                           Saves saves)
+    {
+        return new PlayServices(resources,
+                                textures,
+                                strings,
+                                audio,
+                                quit,
+                                launch.touch(),
+                                launch.development(),
+                                saves);
+    }
+
+    /**
+     * Get the services with other texts, after a change of the language.
+     * 
+     * @param other The texts.
+     * @return The services.
+     */
+    public PlayServices withStrings(StringTable other)
+    {
+        return new PlayServices(resources, textures, other, audio, quit, touch, development, saves, menus);
+    }
+
+    /**
+     * Get the services with other touch controls, after a change of their size or side.
+     * 
+     * @param other The layout, {@code null} for none.
+     * @return The services.
+     */
+    public PlayServices withTouch(TouchLayout other)
+    {
+        return new PlayServices(resources, textures, strings, audio, quit, other, development, saves, menus);
+    }
+
+    /**
+     * Get the services with the scenes of the menu.
+     * 
+     * @param other The scenes, {@code null} for none.
+     * @return The services.
+     */
+    public PlayServices withMenus(MenuScenes other)
+    {
+        return new PlayServices(resources, textures, strings, audio, quit, touch, development, saves, other);
+    }
+
+    /**
+     * Get the options of the pictures that the player chose (requirements V4 and V5): the flicker of the original and
+     * the 25 pictures per second. The default ones without saves.
+     * 
+     * @return The options of the pictures.
+     */
+    public PictureOptions pictureOptions()
+    {
+        if (saves == null)
+        {
+            return PictureOptions.DEFAULT;
+        }
+        return PictureOptions.of(saves.getOptions().originalFlicker(), saves.getOptions().originalHalfRate());
+    }
+
+    /**
+     * Tell if the assisted jump is on (requirement P4).
+     * 
+     * @return {@code true} if the player chose it, {@code false} without saves.
+     */
+    public boolean assistedJump()
+    {
+        return saves != null && saves.getOptions().assistedJump();
+    }
+
+    /**
+     * Tell if the stick pushed up jumps, the option "Joystick" of the original menu (menu.md, "What the values change
+     * in the game": 1 button; with 2 buttons only the jump button jumps).
+     * 
+     * @return {@code true} if the stick up jumps, {@code true} without saves (the original default).
+     */
+    public boolean jumpWithUp()
+    {
+        return saves == null || saves.getOptions().jumpWithUp();
     }
 
     /**
@@ -99,11 +226,25 @@ public record PlayServices(Resources resources,
      */
     public Scene createPlay(CommandBuffer frame, ViewSize size, List<Player> players, boolean original)
     {
-        return new PlayScene(frame,
-                             size,
-                             players,
-                             this,
-                             development ? PlaySetup.TEST : PlaySetup.ORIGINAL_STORY,
-                             original);
+        return createPlay(frame, size, players, original, development ? PlaySetup.TEST : PlaySetup.ORIGINAL_STORY);
+    }
+
+    /**
+     * Create the play scene of a setup: the story and the difficulty the player chose in the menu, or a stage alone.
+     * 
+     * @param frame The frame to draw in.
+     * @param size The logical size of the frame.
+     * @param players The players, by index.
+     * @param original {@code true} for the original display.
+     * @param setup What is played.
+     * @return The scene.
+     */
+    public Scene createPlay(CommandBuffer frame,
+                            ViewSize size,
+                            List<Player> players,
+                            boolean original,
+                            PlaySetup setup)
+    {
+        return new PlayScene(frame, size, players, this, setup, original);
     }
 }
