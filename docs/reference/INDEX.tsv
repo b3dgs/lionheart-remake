@@ -242,13 +242,14 @@ reference/specs/game-loop.md	### Death	401	29	356
 reference/specs/game-loop.md	### The 43 black frames of a lost life	430	22	278
 reference/specs/game-loop.md	### End of a stage	452	16	239
 reference/specs/game-loop.md	### Game over and continue	468	15	231
-reference/specs/game-loop.md	### Pause	483	11	135
+reference/specs/game-loop.md	### Pause	483	11	139
 reference/specs/game-loop.md	### Quit	494	5	60
-reference/specs/game-loop.md	### Keys	499	38	534
-reference/specs/game-loop.md	## Edge cases	537	28	681
-reference/specs/game-loop.md	## Hardware	565	12	321
-reference/specs/game-loop.md	## Display between steps	577	10	130
-reference/specs/game-loop.md	## Not established	587	7	160
+reference/specs/game-loop.md	### Keys	499	23	281
+reference/specs/game-loop.md	### Cheat mode	522	19	273
+reference/specs/game-loop.md	## Edge cases	541	28	681
+reference/specs/game-loop.md	## Hardware	569	12	321
+reference/specs/game-loop.md	## Display between steps	581	10	130
+reference/specs/game-loop.md	## Not established	591	7	160
 reference/specs/hero-fight.md	# Hero: attacks, damage, death	1	5	42
 reference/specs/hero-fight.md	## Scope	6	13	210
 reference/specs/hero-fight.md	## State	19	23	494
