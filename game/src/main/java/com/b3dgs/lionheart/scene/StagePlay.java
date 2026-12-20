@@ -353,7 +353,8 @@ public final class StagePlay implements AutoCloseable
      * mount, and keeps it in the air (hero.md, "19. Picture", case 2); the forced scrolling carries him
      * (camera-display.md, "Camera, horizontal", A.4 and A.5); the actors read the left of the screen of the first
      * player ({@link com.b3dgs.lionheart.actor.ActorGround#setScreenX(double)}). In the step of the switch to the map
-     * of a boss part the views jump to their cameras.
+     * of a boss part the views jump to their cameras. The spawn reads the window of the original of each player
+     * ({@link com.b3dgs.lionheart.actor.ActorSpawn#setWindow(int, double, double)}).
      * 
      * @param stepSeconds The duration of the step, seconds.
      */
@@ -392,6 +393,10 @@ public final class StagePlay implements AutoCloseable
             {
                 camera.place(views.get(player), stage.getMargin());
             }
+            actors.getSpawn()
+                  .setWindow(player,
+                             Scale.toMeters(camera.getScreenX()),
+                             Scale.toMetersY(camera.getScreenY(), stage.getHeightPixels()));
         }
         if (ride || flight)
         {

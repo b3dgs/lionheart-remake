@@ -29,6 +29,7 @@ import com.b3dgs.lionengine.physics.Box;
 import com.b3dgs.lionengine.physics.MarkQuery;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorFixture;
+import com.b3dgs.lionheart.actor.ActorSpawn;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
@@ -161,6 +162,47 @@ final class DeviceTest
         assertEquals(0, play.behaviour(generator, Generator.class).getRemaining());
         play.step(40);
         assertEquals(3, play.count(DeviceRegistry.TARGET), "none in the view, none after the last");
+    }
+
+    /**
+     * Test the generator that creates even in view: it waits until its area touches the window of the original of a
+     * player plus 16 pixels for its first attempt, plus its margin of removal after, whatever the width of the view.
+     */
+    @Test
+    void testGeneratorWindow()
+    {
+        final ActorFixture play = new ActorFixture(ActorFixture.kind(DeviceRegistry.GENERATOR, null, STILL),
+                                                   ActorFixture.kind(DeviceRegistry.TARGET, null, STILL));
+        final ActorSpawn spawn = play.getActors().getSpawn();
+        spawn.setPlacement(ActorFixture.placement(ActorFixture.placed(1,
+                                                                      DeviceRegistry.GENERATOR,
+                                                                      5.0,
+                                                                      8.0,
+                                                                      Generator.FLAG_IN_VIEW,
+                                                                      2,
+                                                                      3,
+                                                                      1),
+                                                  ActorFixture.placed(2,
+                                                                      DeviceRegistry.TARGET,
+                                                                      10.0,
+                                                                      8.0,
+                                                                      Placed.GENERATED_ONLY,
+                                                                      0)));
+        spawn.setWindow(0, 7.5, 14.0);
+        play.step(3);
+        assertEquals(0, play.count(DeviceRegistry.TARGET), "6 m < 7.5 m - 1 m");
+        spawn.setWindow(0, 7.0, 14.0);
+        play.step(1);
+        assertEquals(1, play.count(DeviceRegistry.TARGET));
+        spawn.setWindow(0, 6.0 + 4.0, 14.0);
+        play.step(1);
+        assertEquals(2, play.count(DeviceRegistry.TARGET), "in the window of removal of 64 pixels");
+        spawn.setWindow(0, 6.0 + 4.5, 14.0);
+        play.step(3);
+        assertEquals(2, play.count(DeviceRegistry.TARGET));
+        spawn.setWindow(0, 6.0, 14.0);
+        play.step(1);
+        assertEquals(3, play.count(DeviceRegistry.TARGET));
     }
 
     /**
