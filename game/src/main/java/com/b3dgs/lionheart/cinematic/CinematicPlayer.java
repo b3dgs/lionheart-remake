@@ -108,12 +108,12 @@ public final class CinematicPlayer
      */
     private int[] getPalette(String name)
     {
-        final int[] colors = file.getPalette(name);
-        if (colors == null && pictures.has(name))
+        final int[] found = file.getPalette(name);
+        if (found == null && pictures.has(name))
         {
             return pictures.get(name).palette();
         }
-        return colors;
+        return found;
     }
 
     /**
@@ -205,12 +205,12 @@ public final class CinematicPlayer
                                                             : fade.count();
         if (fade.from() != null)
         {
-            final int[] colors = getPalette(fade.from());
+            final int[] start = getPalette(fade.from());
             for (int i = 0; i < fade.steps() - 1 - time / fade.every(); i++)
             {
-                Palettes.step(colors, target, 0, count);
+                Palettes.step(start, target, 0, count);
             }
-            this.colors.set(colors, fade.first(), count);
+            colors.set(start, fade.first(), count);
         }
         else if (fade.steps() == 1)
         {

@@ -63,7 +63,7 @@ final class GateScript implements Script
         }
         else
         {
-            final PictureTable.Picture half = context.picture(1);
+            final Picture half = context.picture(1);
             final int frame = Math.min(shown - 1, half.frames() - 1);
             shot.add(Draw.of(half, frame, left, 0));
             shot.add(Draw.of(half, frame, context.scene().value(PLACES, 1), 0).mirrored());

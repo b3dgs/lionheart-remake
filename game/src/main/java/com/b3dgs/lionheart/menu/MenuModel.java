@@ -60,7 +60,7 @@ public final class MenuModel
     /** The sounds. */
     private final MenuSound sound;
     /** The texts. */
-    private StringTable strings;
+    private final StringTable strings;
     /** The tune of the sound test chosen, from 0 to {@link #TUNES}. */
     private int tune;
     /** {@code true} to start the story again from the first stage, forgetting the save. */

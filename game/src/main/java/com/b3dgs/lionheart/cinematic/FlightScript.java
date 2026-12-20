@@ -142,7 +142,7 @@ final class FlightScript implements Script
     public void draw(Shot shot)
     {
         final int view = context.scene().value(FLIGHT, VIEW);
-        final PictureTable.Picture castle = context.picture(0);
+        final Picture castle = context.picture(0);
         shot.add(Draw.of(castle, 0, 0, 0).source(view, 0, castle.width() - view, castle.height()));
         if (!ended)
         {

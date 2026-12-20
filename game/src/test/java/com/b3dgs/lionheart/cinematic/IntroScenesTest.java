@@ -66,7 +66,7 @@ final class IntroScenesTest
         assertEquals(0, player.getShot().getDraws().get(0).sx());
         Intro.until(player, 234 + 440);
         assertEquals(2, player.getShot().getDraws().get(0).sx());
-        assertEquals("title", player.getShot().getDraws().get(1).picture());
+        assertEquals("title", player.getShot().getDraws().get(1).name());
         final Draw object = player.getShot().getDraws().get(2);
         assertEquals(20 - 2, object.x());
         assertEquals(144 - 33, object.y());
@@ -105,7 +105,7 @@ final class IntroScenesTest
     {
         final CinematicPlayer player = Intro.player(1L);
         at(player, 2532);
-        assertEquals("foreground-5", player.getShot().getDraws().get(0).picture());
+        assertEquals("foreground-5", player.getShot().getDraws().get(0).name());
         at(player, 2533);
         assertEquals(0, player.getShot().getDraws().get(0).frame());
         assertTrue(player.getShot().getDraws().get(1).mirror());
@@ -178,7 +178,7 @@ final class IntroScenesTest
         assertEquals(15, walk.getY());
         at(player, 3700);
         assertEquals(74, walk.getPass());
-        assertEquals("corridor-6", player.getShot().getDraws().get(3).picture());
+        assertEquals("corridor-6", player.getShot().getDraws().get(3).name());
     }
 
     /**
@@ -208,7 +208,7 @@ final class IntroScenesTest
     private static String lastPicture(CinematicPlayer player)
     {
         final List<Draw> draws = player.getShot().getDraws();
-        return draws.get(draws.size() - 1).picture();
+        return draws.get(draws.size() - 1).name();
     }
 
     /**

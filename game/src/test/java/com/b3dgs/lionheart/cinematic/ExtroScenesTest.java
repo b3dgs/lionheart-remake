@@ -93,10 +93,10 @@ final class ExtroScenesTest
 
         final CinematicPlayer without = Extro.player(false);
         Extro.until(without, 4400);
-        assertTrue(without.getShot().getDraws().stream().noneMatch(draw -> "glow".equals(draw.picture())));
+        assertTrue(without.getShot().getDraws().stream().noneMatch(draw -> "glow".equals(draw.name())));
         final CinematicPlayer with = Extro.player(true);
         Extro.until(with, 4400);
-        assertTrue(with.getShot().getDraws().stream().anyMatch(draw -> "glow".equals(draw.picture())));
+        assertTrue(with.getShot().getDraws().stream().anyMatch(draw -> "glow".equals(draw.name())));
     }
 
     /**
@@ -304,18 +304,18 @@ final class ExtroScenesTest
     {
         final CinematicPlayer player = Extro.player(true);
         Extro.until(player, 5164);
-        assertTrue(player.getShot().getDraws().stream().anyMatch(draw -> "glow".equals(draw.picture()) && draw.frame() == 1));
+        assertTrue(player.getShot().getDraws().stream().anyMatch(draw -> "glow".equals(draw.name()) && draw.frame() == 1));
         Extro.until(player, 5461);
-        assertEquals("hall-dark", player.getShot().getDraws().get(0).picture());
+        assertEquals("hall-dark", player.getShot().getDraws().get(0).name());
         assertTrue(player.getShot().getTexts().isEmpty());
         Extro.until(player, 5470);
         assertEquals("story.ending.6", player.getShot().getTexts().get(0).key());
         Extro.until(player, 7100);
-        assertEquals(List.of("ilene"), player.getShot().getDraws().stream().map(Draw::picture).toList());
+        assertEquals(List.of("ilene"), player.getShot().getDraws().stream().map(Draw::name).toList());
         Extro.until(player, 7900);
-        assertTrue(player.getShot().getDraws().stream().anyMatch(draw -> "eyes".equals(draw.picture())));
+        assertTrue(player.getShot().getDraws().stream().anyMatch(draw -> "eyes".equals(draw.name())));
         Extro.until(player, 8200);
-        assertEquals(List.of("reunion"), player.getShot().getDraws().stream().map(Draw::picture).toList());
+        assertEquals(List.of("reunion"), player.getShot().getDraws().stream().map(Draw::name).toList());
         assertEquals(Extro.PICTURES.get("reunion").palette()[1], player.getColors().get(1));
     }
 }

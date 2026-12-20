@@ -266,7 +266,7 @@ final class CastleScript implements Script
      */
     int getView()
     {
-        return Math.clamp(pass - value(VIEW, 0), 0, value(VIEW, 1));
+        return Math.clamp((long) pass - value(VIEW, 0), 0, value(VIEW, 1));
     }
 
     /**
@@ -303,7 +303,7 @@ final class CastleScript implements Script
     public void draw(Shot shot)
     {
         final int view = getView();
-        final PictureTable.Picture castle = context.picture(0);
+        final Picture castle = context.picture(0);
         shot.add(Draw.of(castle, 0, 0, 0).source(view, 0, castle.width() - value(VIEW, 1), castle.height()));
         final int[] dragon = getDragon();
         shot.add(Draw.of(context.picture(WING), dragon[0], value(PLACES, 0) - view, value(PLACES, 1)));

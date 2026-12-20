@@ -73,7 +73,7 @@ final class ExtroSceneTest
                                   input,
                                   switched::add,
                                   () -> null,
-                                  CinematicScene.extro(amulet));
+                                  amulet ? CinematicScene.extroWithAmulet() : CinematicScene.extroWithoutAmulet());
     }
 
     /**
@@ -82,8 +82,8 @@ final class ExtroSceneTest
     @Test
     void testEndings()
     {
-        assertEquals(Set.of("amulet"), CinematicScene.extro(true).flags());
-        assertEquals(Set.of("no-amulet"), CinematicScene.extro(false).flags());
+        assertEquals(Set.of("amulet"), CinematicScene.extroWithAmulet().flags());
+        assertEquals(Set.of("no-amulet"), CinematicScene.extroWithoutAmulet().flags());
         final InputState input = Actions.createPlayers(1).get(0).getState();
         final CinematicScene extro = create(input, true);
         extro.enter();

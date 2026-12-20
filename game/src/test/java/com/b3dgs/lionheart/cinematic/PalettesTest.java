@@ -77,7 +77,8 @@ final class PalettesTest
             0x000, 0x9AB
         }, Palettes.parse(" 000  9ab "));
         assertThrows(IllegalArgumentException.class, () -> Palettes.parse("0000"));
-        assertThrows(IllegalArgumentException.class, () -> Palettes.parse("000 ".repeat(Palettes.COLORS + 1)));
+        final String tooMany = "000 ".repeat(Palettes.COLORS + 1);
+        assertThrows(IllegalArgumentException.class, () -> Palettes.parse(tooMany));
         assertEquals(0xFFFFFF, Palettes.toRgb(0xFFF));
         assertEquals(0x99AABB, Palettes.toRgb(0x9AB));
     }

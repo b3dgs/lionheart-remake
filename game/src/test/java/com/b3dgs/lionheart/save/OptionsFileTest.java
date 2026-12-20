@@ -133,7 +133,8 @@ final class OptionsFileTest
         assertTrue(read.wholeScaling());
         assertTrue(read.touchLeftHanded());
         assertEquals(2, read.touchSize());
-        assertThrows(IllegalArgumentException.class, () -> Options.DEFAULT.change().touchSize(Options.TOUCH_SIZES).build());
+        final OptionsBuilder tooLarge = Options.DEFAULT.change().touchSize(Options.TOUCH_SIZES);
+        assertThrows(IllegalArgumentException.class, tooLarge::build);
         assertThrows(DefinitionException.class,
                      () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"touchSize\": 7}"));
     }

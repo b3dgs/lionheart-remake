@@ -30,19 +30,14 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
-import com.b3dgs.lionengine.input.Bindings;
-import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.resources.memory.MemoryProvider;
-import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.menu.MenuPage.Look;
 import com.b3dgs.lionheart.save.Options;
-import com.b3dgs.lionheart.save.Progress;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.strings.Strings;
-import com.b3dgs.lionheart.view.ViewMode;
 
 /**
  * Test the pages of the menu with their model over the memory provider of the engine: the navigation by the actions

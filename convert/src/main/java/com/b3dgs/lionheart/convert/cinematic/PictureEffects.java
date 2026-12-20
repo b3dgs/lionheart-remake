@@ -88,16 +88,27 @@ final class PictureEffects
         }
         if (options.contains(DARK))
         {
-            final int[] nearest = darken(palette);
-            for (int y = 0; y < picture.getHeight(); y++)
+            applyDark(picture, palette);
+        }
+    }
+
+    /**
+     * Replace each colour of a picture by the nearest to its half.
+     *
+     * @param picture The picture, its indexes changed.
+     * @param palette The colours, 12 bits each.
+     */
+    private static void applyDark(IndexedPicture picture, int[] palette)
+    {
+        final int[] nearest = darken(palette);
+        for (int y = 0; y < picture.getHeight(); y++)
+        {
+            for (int x = 0; x < picture.getWidth(); x++)
             {
-                for (int x = 0; x < picture.getWidth(); x++)
+                final int index = picture.get(x, y);
+                if (index < palette.length)
                 {
-                    final int index = picture.get(x, y);
-                    if (index < palette.length)
-                    {
-                        picture.set(x, y, nearest[index]);
-                    }
+                    picture.set(x, y, nearest[index]);
                 }
             }
         }
@@ -183,38 +194,52 @@ final class PictureEffects
      * @return The colours of each line, {@value #LINE_COLORS} each, black when unused.
      * @throws IllegalArgumentException If a line has more colours than {@value #LINE_COLORS}.
      */
-    static int[][] lines(IndexedPicture picture, int[] palette)
+    static int[][] numberLines(IndexedPicture picture, int[] palette)
     {
         final int[][] lines = new int[picture.getHeight()][LINE_COLORS];
         for (int y = 0; y < picture.getHeight(); y++)
         {
-            final List<Integer> used = new ArrayList<>();
-            for (int x = 0; x < picture.getWidth(); x++)
-            {
-                final Integer index = Integer.valueOf(picture.get(x, y));
-                if (index.intValue() < palette.length && !used.contains(index))
-                {
-                    used.add(index);
-                }
-            }
-            if (used.size() > LINE_COLORS)
-            {
-                throw new IllegalArgumentException("Line " + y + " has " + used.size() + " colours");
-            }
-            used.sort(null);
-            for (int i = 0; i < used.size(); i++)
-            {
-                lines[y][i] = palette[used.get(i).intValue()];
-            }
-            for (int x = 0; x < picture.getWidth(); x++)
-            {
-                final int index = picture.get(x, y);
-                if (index < palette.length)
-                {
-                    picture.set(x, y, used.indexOf(Integer.valueOf(index)));
-                }
-            }
+            numberLine(picture, palette, y, lines[y]);
         }
         return lines;
+    }
+
+    /**
+     * Number the colours of a line from 0, in the order of the palette.
+     *
+     * @param picture The picture, the indexes of the line changed to those of its line.
+     * @param palette The colours of the original, 12 bits each.
+     * @param y The line.
+     * @param line The colours of the line, {@value #LINE_COLORS}, black when unused.
+     * @throws IllegalArgumentException If the line has more colours than {@value #LINE_COLORS}.
+     */
+    private static void numberLine(IndexedPicture picture, int[] palette, int y, int[] line)
+    {
+        final List<Integer> used = new ArrayList<>();
+        for (int x = 0; x < picture.getWidth(); x++)
+        {
+            final Integer index = Integer.valueOf(picture.get(x, y));
+            if (index.intValue() < palette.length && !used.contains(index))
+            {
+                used.add(index);
+            }
+        }
+        if (used.size() > LINE_COLORS)
+        {
+            throw new IllegalArgumentException("Line " + y + " has " + used.size() + " colours");
+        }
+        used.sort(null);
+        for (int i = 0; i < used.size(); i++)
+        {
+            line[i] = palette[used.get(i).intValue()];
+        }
+        for (int x = 0; x < picture.getWidth(); x++)
+        {
+            final int index = picture.get(x, y);
+            if (index < palette.length)
+            {
+                picture.set(x, y, used.indexOf(Integer.valueOf(index)));
+            }
+        }
     }
 }

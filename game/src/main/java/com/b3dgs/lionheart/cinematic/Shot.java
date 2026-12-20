@@ -38,7 +38,7 @@ public final class Shot
     /** The colours of every line. */
     private final int[] colors = new int[Palettes.COLORS];
     /** The colours 16 to 31 of the lines above the split. */
-    private final int[] upper = new int[UPPER];
+    private final int[] upperColors = new int[UPPER];
     /** The pictures and the texts, in the order drawn. */
     private final List<Item> items = new ArrayList<>();
     /** The first line whose colours 16 to 31 are those of every line, 0 for none above. */
@@ -107,7 +107,7 @@ public final class Shot
      */
     public void setUpper(int[] above, int line)
     {
-        System.arraycopy(above, 0, upper, 0, upper.length);
+        System.arraycopy(above, 0, upperColors, 0, upperColors.length);
         split = line;
     }
 
@@ -137,7 +137,7 @@ public final class Shot
         }
         else if (index >= UPPER && line < split)
         {
-            color = upper[index - UPPER];
+            color = upperColors[index - UPPER];
         }
         else
         {

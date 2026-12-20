@@ -97,19 +97,19 @@ final class LandscapeScript implements Script
     /** The scene. */
     private final ScriptContext context;
     /** The script: pass, draw word, target. */
-    private final int[] script;
+    private final int[] steps;
     /** The colours 16 to 31 above the split. */
     private final int[] upper;
     /** The target of the script colours. */
     private int[] target;
     /** The pass shown, -1 before the first. */
-    private int pass = -1;
+    private int current = -1;
     /** The next command of the script. */
-    private int command;
+    private int cursor;
     /** The draw word in force. */
     private int word;
     /** The steps of the script colours left. */
-    private int fade;
+    private int left;
     /** {@code true} when the random number chose the other text of the name. */
     private final boolean other;
 
@@ -123,7 +123,7 @@ final class LandscapeScript implements Script
         super();
 
         this.context = context;
-        script = context.scene().table(SCRIPT);
+        steps = context.scene().table(SCRIPT);
         upper = context.palette(context.scene().targets().get(1)).clone();
         target = upper.clone();
         other = (context.random().nextInt(Integer.MAX_VALUE) & value(RANDOM, 2)) == 0;
@@ -148,23 +148,23 @@ final class LandscapeScript implements Script
      */
     private void run(int t)
     {
-        while (command < script.length && script[command] == t)
+        while (cursor < steps.length && steps[cursor] == t)
         {
-            if (script[command + 1] != KEEP)
+            if (steps[cursor + 1] != KEEP)
             {
-                word = script[command + 1];
+                word = steps[cursor + 1];
             }
-            if (script[command + 2] >= 0)
+            if (steps[cursor + 2] >= 0)
             {
-                target = context.palette(context.scene().targets().get(script[command + 2]));
-                fade = value(FADE, 1);
+                target = context.palette(context.scene().targets().get(steps[cursor + 2]));
+                left = value(FADE, 1);
             }
-            command += COMMAND;
+            cursor += COMMAND;
         }
-        if (fade > 0 && t % value(FADE, 0) == 0)
+        if (left > 0 && t % value(FADE, 0) == 0)
         {
             Palettes.step(upper, target, 0, Shot.UPPER);
-            fade--;
+            left--;
         }
     }
 
@@ -175,17 +175,17 @@ final class LandscapeScript implements Script
      */
     private int getScroll()
     {
-        return Math.max(0, pass - value(PASS, 1));
+        return Math.max(0, current - value(PASS, 1));
     }
 
     @Override
     public void step(int frame)
     {
         final int t = frame - value(PASS, 0);
-        while (pass < t)
+        while (current < t)
         {
-            pass++;
-            run(pass);
+            current++;
+            run(current);
         }
     }
 
@@ -194,8 +194,8 @@ final class LandscapeScript implements Script
     {
         shot.setUpper(upper, value(SPLIT, 0));
         final int scroll = getScroll();
-        final int landscape = pass >= value(PASS, 1) ? (pass - value(PASS, 1) + LANDSCAPE_PASSES) / 2 : 0;
-        final PictureTable.Picture picture = context.picture(LANDSCAPE);
+        final int landscape = current >= value(PASS, 1) ? (current - value(PASS, 1) + LANDSCAPE_PASSES) / 2 : 0;
+        final Picture picture = context.picture(LANDSCAPE);
         int width = Math.min(WIDTH, picture.width() - landscape);
         final int wall = OBJECTS + value(WALL, 0) - 1;
         final int wallRight = value(PLACES, wall - OBJECTS) - scroll + context.picture(wall).width();
@@ -210,7 +210,7 @@ final class LandscapeScript implements Script
         drawPlane5(shot);
         for (int i = OBJECTS; i <= GATE; i++)
         {
-            final PictureTable.Picture object = context.picture(i);
+            final Picture object = context.picture(i);
             final int x = value(PLACES, i - OBJECTS) - scroll;
             if (x < WIDTH && x + object.width() > 0)
             {
@@ -226,7 +226,7 @@ final class LandscapeScript implements Script
      */
     private void drawPlane5(Shot shot)
     {
-        final PictureTable.Picture title = context.picture(TITLE_PICTURE);
+        final Picture title = context.picture(TITLE_PICTURE);
         final int x = value(TITLE_PLACE, 0);
         final int y = value(TITLE_PLACE, 1);
         if (word >= FIRST_PAGE && word <= LAST_PAGE)
@@ -322,7 +322,7 @@ final class LandscapeScript implements Script
      */
     private static float getOpacity(int color)
     {
-        return (color >>> Integer.SIZE - Byte.SIZE) / (float) Palettes.MAX;
+        return (float) ((color >>> Integer.SIZE - Byte.SIZE) / (double) Palettes.MAX);
     }
 
     /**

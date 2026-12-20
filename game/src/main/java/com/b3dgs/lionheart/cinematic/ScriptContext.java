@@ -43,7 +43,7 @@ public record ScriptContext(SceneData scene,
      * @param index The index in the pictures of the scene.
      * @return The picture.
      */
-    public PictureTable.Picture picture(int index)
+    public Picture picture(int index)
     {
         return pictures.get(scene.pictures().get(index));
     }

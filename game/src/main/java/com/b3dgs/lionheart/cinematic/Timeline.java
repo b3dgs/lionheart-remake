@@ -74,15 +74,30 @@ public final class Timeline
             {
                 if (scene.when().isEmpty() || flags.contains(scene.when()))
                 {
-                    if (scene.music() != CinematicFile.NONE)
-                    {
-                        shift = getTickStep(scene.music()) + scene.after() - scene.first();
-                    }
-                    entries.add(new Entry(part, scene, scene.first() + shift, shift));
+                    shift = add(part, scene, shift);
                 }
             }
         }
         end = file.end() == CinematicFile.NONE ? Integer.MAX_VALUE : file.end() + shift;
+    }
+
+    /**
+     * Add a scene played.
+     * 
+     * @param part The part of the scene.
+     * @param scene The scene.
+     * @param before The shift of the scenes before it.
+     * @return The shift of the scenes after it.
+     */
+    private int add(CinematicFile.Part part, SceneData scene, int before)
+    {
+        int shift = before;
+        if (scene.music() != CinematicFile.NONE)
+        {
+            shift = getTickStep(scene.music()) + scene.after() - scene.first();
+        }
+        entries.add(new Entry(part, scene, scene.first() + shift, shift));
+        return shift;
     }
 
     /**

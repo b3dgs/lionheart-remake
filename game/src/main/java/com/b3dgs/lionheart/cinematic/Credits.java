@@ -66,7 +66,7 @@ public record Credits(List<Credits.Entry> entries)
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Entries. */
-    private static final Parameter<List<Configuration>> CREDITS = SCHEMA.object("credits", ENTRY)
+    private static final Parameter<List<Configuration>> ENTRY_LIST = SCHEMA.object("credits", ENTRY)
                                                                         .description("The entries, in order.")
                                                                         .list()
                                                                         .required();
@@ -121,7 +121,7 @@ public record Credits(List<Credits.Entry> entries)
     {
         final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
         final List<Entry> entries = new ArrayList<>();
-        for (final Configuration entry : CREDITS.read(configuration))
+        for (final Configuration entry : ENTRY_LIST.read(configuration))
         {
             entries.add(new Entry(WAIT.readInt(entry),
                                   X.readInt(entry),

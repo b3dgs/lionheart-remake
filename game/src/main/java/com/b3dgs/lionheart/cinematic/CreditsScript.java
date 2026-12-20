@@ -126,7 +126,7 @@ final class CreditsScript implements Script
             if (row > -rows * 2)
             {
                 final Credits.Entry entry = entries.get(i);
-                shot.add(new Text(entry.text(), entry.large(), entry.x(), row, rows, color, 1.0f, true));
+                shot.add(new Text(entry.text(), entry.large(), entry.x(), row, rows, color, 1.0F, true));
             }
         }
     }

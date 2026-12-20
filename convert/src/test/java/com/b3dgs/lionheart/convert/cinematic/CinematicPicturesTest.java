@@ -27,6 +27,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.convert.picture.IndexedPicture;
 
@@ -93,7 +94,7 @@ final class CinematicPicturesTest
         assertTrue(table.contains("\"palette\":\"000 99a 778 557 335 123 86a 979 eb6 d94 b74 a54 834 624 514 313\"")
                    || table.contains("\"palette\": \"000 99a 778 557 335 123 86a 979 eb6 d94 b74 a54 834 624 514 313\""),
                    table);
-        final List<String> files = output.getFiles().stream().map(key -> key.path()).toList();
+        final List<String> files = output.getFiles().stream().map(ResourceKey::path).toList();
         assertEquals(CinematicPictures.INTRO.sources().size(), files.stream().filter(path -> path.endsWith(".png")).count());
         assertTrue(files.contains("cinematics/intro/provenance.json"));
     }

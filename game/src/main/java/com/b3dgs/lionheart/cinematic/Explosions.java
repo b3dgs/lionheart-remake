@@ -53,7 +53,7 @@ final class Explosions
     private static final int PIXELS = 5;
 
     /** The used slots, in order. */
-    private final List<Slot> slots = new ArrayList<>();
+    private final List<Slot> used = new ArrayList<>();
     /** The random numbers. */
     private final ProgramRandom random;
     /** Explosions added. */
@@ -80,10 +80,10 @@ final class Explosions
     {
         final int first = random.next();
         final int second = random.next();
-        if (slots.size() < SLOTS)
+        if (used.size() < SLOTS)
         {
             final boolean large = (second & LARGE) != 0;
-            slots.add(new Slot(LEFT + second % COLUMNS,
+            used.add(new Slot(LEFT + second % COLUMNS,
                                first % ROWS * ROW + 2 * fortressY,
                                large ? EXPLOSION : SMOKE,
                                large));
@@ -104,12 +104,12 @@ final class Explosions
      */
     void draw(int speed,
               int period,
-              PictureTable.Picture smoke,
-              PictureTable.Picture explosion,
+              Picture smoke,
+              Picture explosion,
               List<Draw> drawn)
     {
         final List<Slot> left = new ArrayList<>();
-        for (final Slot slot : slots)
+        for (final Slot slot : used)
         {
             slot.y += speed;
             if (slot.index < slot.pictures.length)
@@ -124,8 +124,8 @@ final class Explosions
                 left.add(slot);
             }
         }
-        slots.clear();
-        slots.addAll(left);
+        used.clear();
+        used.addAll(left);
     }
 
     /**
@@ -135,7 +135,7 @@ final class Explosions
      */
     int getCount()
     {
-        return slots.size();
+        return used.size();
     }
 
     /**

@@ -39,7 +39,7 @@ public final class CinematicConverter implements Converter
      * picture per size; {@code plain} keeps the colours of each line (section 10); {@code hall-dark} is the hall with
      * the amulet, darkened (11.3).
      */
-    public static final CinematicPictures.Folder EXTRO = CinematicPictures.Folder.of("extro",
+    public static final Folder EXTRO = Folder.of("extro",
                                                                                      "sky x_1_ext background",
                                                                                      "fortress x_1_ext fortress_*2",
                                                                                      "flight-0 x_1_ext flight_00",

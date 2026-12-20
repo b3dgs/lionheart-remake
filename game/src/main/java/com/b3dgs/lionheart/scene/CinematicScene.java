@@ -32,6 +32,7 @@ import com.b3dgs.lionheart.cinematic.CinematicPlayer;
 import com.b3dgs.lionheart.cinematic.Credits;
 import com.b3dgs.lionheart.cinematic.PictureTable;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.sound.Tracks;
@@ -157,18 +158,37 @@ public final class CinematicScene implements Scene
     }
 
     /**
-     * Get the extro of an ending (specs/cinematics.md 2.2, 11): the scenes of the ending with the amulet, or of the
-     * ending without it, the credits after both.
+     * Get the extro of the ending with the amulet (specs/cinematics.md 2.2, 11), the credits after it.
      * 
-     * @param amulet {@code true} when the hero has the amulet at the end of the story.
      * @return The extro.
      */
-    public static Program extro(boolean amulet)
+    public static Program extroWithAmulet()
+    {
+        return extro(AMULET);
+    }
+
+    /**
+     * Get the extro of the ending without the amulet (specs/cinematics.md 2.2, 11), the credits after it.
+     * 
+     * @return The extro.
+     */
+    public static Program extroWithoutAmulet()
+    {
+        return extro(NO_AMULET);
+    }
+
+    /**
+     * Get the extro of an ending.
+     * 
+     * @param flag The flag of the ending.
+     * @return The extro.
+     */
+    private static Program extro(String flag)
     {
         return new Program(CinematicFile.EXTRO,
                            EXTRO,
                            Tracks.extroSong(),
-                           Set.of(amulet ? AMULET : NO_AMULET),
+                           Set.of(flag),
                            Credits.EXTRO,
                            false);
     }
@@ -196,7 +216,7 @@ public final class CinematicScene implements Scene
                                           input,
                                           switcher,
                                           next,
-                                          extro(menus.hasAmulet()));
+                                          menus.hasAmulet() ? extroWithAmulet() : extroWithoutAmulet());
     }
 
     /**
@@ -243,6 +263,17 @@ public final class CinematicScene implements Scene
         drawing = new CinematicDrawing(current.resources(), current.textures(), pictures, size.height());
     }
 
+    /**
+     * Play the music of the program, if the audio has sounds.
+     */
+    private void playMusic()
+    {
+        if (sounds != null)
+        {
+            sounds.play(program.track());
+        }
+    }
+
     @Override
     public void update(double stepSeconds)
     {
@@ -250,11 +281,9 @@ public final class CinematicScene implements Scene
         player.step(isPressed());
         if (player.getStep() == player.getMusicStep() && services.get().audio() != null)
         {
-            sounds = services.get().audio().createSounds();
-            if (sounds != null)
-            {
-                sounds.play(program.track());
-            }
+            final AudioSetup audio = services.get().audio();
+            sounds = audio.createSounds();
+            playMusic();
         }
         final int song = player.takeSong();
         if (song != CinematicFile.NONE && sounds != null)

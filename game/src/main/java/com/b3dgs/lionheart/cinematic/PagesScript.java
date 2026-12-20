@@ -42,7 +42,7 @@ final class PagesScript implements Script
     /** The pages. */
     private final int[] pages;
     /** The page shown, -1 before the first. */
-    private int page = -1;
+    private int shown = -1;
 
     /**
      * Create the script.
@@ -60,9 +60,9 @@ final class PagesScript implements Script
     @Override
     public void step(int frame)
     {
-        while (page + 1 < pages.length / PAGE && frame >= pages[(page + 1) * PAGE + FROM])
+        while (shown + 1 < pages.length / PAGE && frame >= pages[(shown + 1) * PAGE + FROM])
         {
-            page++;
+            shown++;
         }
     }
 
@@ -73,27 +73,27 @@ final class PagesScript implements Script
      */
     int getPage()
     {
-        return page;
+        return shown;
     }
 
     @Override
     public void draw(Shot shot)
     {
-        final PictureTable.Picture picture = context.picture(0);
-        for (int i = 0; i <= page; i++)
+        final Picture picture = context.picture(0);
+        for (int i = 0; i <= shown; i++)
         {
             shot.add(Draw.of(picture, pages[i * PAGE], pages[i * PAGE + 1], pages[i * PAGE + 2]));
         }
-        if (page >= 0)
+        if (shown >= 0)
         {
             final int color = context.colors().get(context.scene().value(TEXT, 2));
-            shot.add(new Text(context.scene().texts().get(page),
+            shot.add(new Text(context.scene().texts().get(shown),
                               false,
                               context.scene().value(TEXT, 0),
-                              pages[page * PAGE + TEXT_Y],
+                              pages[shown * PAGE + TEXT_Y],
                               context.scene().value(TEXT, 1),
                               Palettes.toRgb(color),
-                              1.0f));
+                              1.0F));
         }
     }
 }

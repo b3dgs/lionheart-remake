@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.cinematic;
 
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /**
  * The colours of the programs: 4 bits per component, red highest (specs/cinematics.md 1.1).
@@ -39,6 +40,8 @@ public final class Palettes
     private static final int DIGITS = 3;
     /** Base of the hexadecimal. */
     private static final int HEX = 16;
+    /** Separator of the colours of a palette. */
+    private static final Pattern SPACES = Pattern.compile(" +");
 
     /**
      * No instance.
@@ -57,7 +60,7 @@ public final class Palettes
      */
     public static int[] parse(String text)
     {
-        final String[] words = text.trim().split(" +");
+        final String[] words = SPACES.split(text.trim());
         if (words.length > COLORS)
         {
             throw new IllegalArgumentException(words.length + " colours, more than " + COLORS);

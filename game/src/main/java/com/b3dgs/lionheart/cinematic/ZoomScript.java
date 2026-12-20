@@ -85,7 +85,7 @@ final class ZoomScript implements Script
         {
             return;
         }
-        final PictureTable.Picture gate = context.picture(0);
+        final Picture gate = context.picture(0);
         final int frame = gate.frames() - 1;
         final int base = gate.height();
         final int h = getHeight();

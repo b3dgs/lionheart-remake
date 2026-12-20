@@ -52,7 +52,7 @@ final class TempleScript implements Script
     /** The layers. */
     private final int[] layers;
     /** The texts. */
-    private final int[] texts;
+    private final int[] textTable;
     /** The frame shown. */
     private int shown;
 
@@ -67,7 +67,7 @@ final class TempleScript implements Script
 
         this.context = context;
         layers = context.scene().table("layers");
-        texts = context.scene().tables().containsKey(TEXTS) ? context.scene().table(TEXTS) : new int[0];
+        textTable = context.scene().tables().containsKey(TEXTS) ? context.scene().table(TEXTS) : new int[0];
     }
 
     /**
@@ -100,17 +100,17 @@ final class TempleScript implements Script
             }
         }
         final int color = Palettes.toRgb(context.colors().get(context.scene().value(TEXT_TABLE, 1)));
-        for (int i = 0; i < texts.length; i += TEXT)
+        for (int i = 0; i < textTable.length; i += TEXT)
         {
-            if (isShown(shown, texts[i + TEXT_FROM], texts[i + TEXT_FROM + 1]))
+            if (isShown(shown, textTable[i + TEXT_FROM], textTable[i + TEXT_FROM + 1]))
             {
-                shot.add(new Text(context.scene().texts().get(texts[i]),
+                shot.add(new Text(context.scene().texts().get(textTable[i]),
                                   false,
-                                  texts[i + 1],
-                                  texts[i + 2],
+                                  textTable[i + 1],
+                                  textTable[i + 2],
                                   context.scene().value(TEXT_TABLE, 0),
                                   color,
-                                  1.0f));
+                                  1.0F));
             }
         }
     }

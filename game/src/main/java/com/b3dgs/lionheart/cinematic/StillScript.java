@@ -39,7 +39,7 @@ final class StillScript implements Script
     /** The scene. */
     private final ScriptContext context;
     /** The layers. */
-    private final int[] layers;
+    private final int[] layerTable;
     /** The frame shown. */
     private int shown;
 
@@ -53,7 +53,7 @@ final class StillScript implements Script
         super();
 
         this.context = context;
-        layers = context.scene().tables().containsKey(LAYERS) ? context.scene().table(LAYERS) : new int[0];
+        layerTable = context.scene().tables().containsKey(LAYERS) ? context.scene().table(LAYERS) : new int[0];
     }
 
     @Override
@@ -65,11 +65,14 @@ final class StillScript implements Script
     @Override
     public void draw(Shot shot)
     {
-        for (int i = 0; i < layers.length; i += LAYER)
+        for (int i = 0; i < layerTable.length; i += LAYER)
         {
-            if (shown >= layers[i + FROM])
+            if (shown >= layerTable[i + FROM])
             {
-                shot.add(Draw.of(context.picture(layers[i]), layers[i + 1], layers[i + 2], layers[i + Y]));
+                shot.add(Draw.of(context.picture(layerTable[i]),
+                                 layerTable[i + 1],
+                                 layerTable[i + 2],
+                                 layerTable[i + Y]));
             }
         }
     }

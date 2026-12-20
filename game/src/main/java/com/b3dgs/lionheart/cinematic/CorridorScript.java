@@ -131,7 +131,7 @@ final class CorridorScript implements Script
             if (z - camera >= 0)
             {
                 final int number = objects[i];
-                final PictureTable.Picture picture = context.picture(number);
+                final Picture picture = context.picture(number);
                 final int d = z - camera + SCREEN;
                 final int center = CENTER_X + objects[i + 1] * SCREEN / d;
                 final int height = context.scene().value("heights", number) * SCREEN / d;

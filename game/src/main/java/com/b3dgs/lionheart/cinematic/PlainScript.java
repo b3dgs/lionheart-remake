@@ -80,7 +80,7 @@ final class PlainScript implements Script
     {
         colors.step(frame);
         final int last = context.scene().value(PASSES, 1);
-        pass = Math.max(0, Math.min(frame - context.scene().value(PASSES, 0) + 1, last));
+        pass = Math.clamp((long) frame - context.scene().value(PASSES, 0) + 1, 0, Math.max(0, last));
     }
 
     /**
@@ -114,7 +114,7 @@ final class PlainScript implements Script
             return;
         }
         shot.setLines(colors.get(), context.picture(0).palette().length);
-        final PictureTable.Picture plain = context.picture(0);
+        final Picture plain = context.picture(0);
         int line = 0;
         for (int zone = 0; zone < zones.length / ZONE; zone++)
         {

@@ -91,7 +91,7 @@ final class FortressScript implements Script
     /** First frame of each shown pass, the approach then the fall. */
     private final int[] starts;
     /** Passes of the approach shown. */
-    private final int approach;
+    private final int approachPasses;
     /** Offsets of the dragon. */
     private final int[] offsets;
     /** The colours of the lines. */
@@ -105,13 +105,13 @@ final class FortressScript implements Script
     /** The next pass, in {@link #starts}. */
     private int next;
     /** Distance of the dragon. */
-    private int distance = DISTANCE;
+    private int gap = DISTANCE;
     /** Speed of the dragon. */
-    private int speed = SPEED;
+    private int pace = SPEED;
     /** Picture of the dragon. */
     private int dragon;
     /** Explosion counter of the approach. */
-    private int counter;
+    private int booms;
     /** Passes of a picture of an explosion. */
     private int period = 1;
     /** Pass of the fall, from 1. */
@@ -134,11 +134,11 @@ final class FortressScript implements Script
         final SceneData scene = context.scene();
         final int[] late = scene.table("late");
         final int[] falls = Durations.expand(scene.table("fall"));
-        approach = scene.value(APPROACH, 1) + late.length;
-        final int[] durations = new int[approach + falls.length];
+        approachPasses = scene.value(APPROACH, 1) + late.length;
+        final int[] durations = new int[approachPasses + falls.length];
         Arrays.fill(durations, 0, scene.value(APPROACH, 1), scene.value(APPROACH, 2));
         System.arraycopy(late, 0, durations, scene.value(APPROACH, 1), late.length);
-        System.arraycopy(falls, 0, durations, approach, falls.length);
+        System.arraycopy(falls, 0, durations, approachPasses, falls.length);
         starts = new int[durations.length];
         int start = scene.value(APPROACH, 0);
         for (int i = 0; i < durations.length; i++)
@@ -159,13 +159,13 @@ final class FortressScript implements Script
         while (next < starts.length && starts[next] <= frame)
         {
             drawn.clear();
-            if (next < approach)
+            if (next < approachPasses)
             {
                 approach();
             }
             else
             {
-                if (next == approach)
+                if (next == approachPasses)
                 {
                     approach();
                     drawn.clear();
@@ -183,15 +183,15 @@ final class FortressScript implements Script
     private void approach()
     {
         drawn.add(Draw.of(context.picture(1), 0, FORTRESS_X, 0));
-        counter--;
-        if (counter < 0)
+        booms--;
+        if (booms < 0)
         {
-            counter = (random.next() & RANDOM_MASK) + COUNTER;
+            booms = (random.next() & RANDOM_MASK) + COUNTER;
             explosions.add(fortressY);
         }
         explosions.draw(fortressSpeed, period, context.picture(SMOKE), context.picture(EXPLOSION), drawn);
-        final PictureTable.Picture picture = context.picture(FLIGHT + dragon);
-        final int scale = SCALE / (distance + NEAR);
+        final Picture picture = context.picture(FLIGHT + dragon);
+        final int scale = SCALE / (gap + NEAR);
         final int width = (picture.width() * scale >> SCALE_SHIFT) + 1;
         final int height = (picture.height() * scale >> SCALE_SHIFT) + 1;
         drawn.add(Draw.of(picture,
@@ -200,10 +200,10 @@ final class FortressScript implements Script
                           DRAGON_Y + offsets[dragon * 2 + 1] * height / picture.height())
                       .size(width, height)
                       .zeroTransparent());
-        distance -= speed >> SPEED_SHIFT;
-        if (distance >= PASSED)
+        gap -= pace >> SPEED_SHIFT;
+        if (gap >= PASSED)
         {
-            speed -= BRAKE;
+            pace -= BRAKE;
             dragon = (dragon + 1) % DRAGON_FRAMES;
         }
     }
@@ -252,7 +252,7 @@ final class FortressScript implements Script
      */
     int getDistance()
     {
-        return distance;
+        return gap;
     }
 
     @Override

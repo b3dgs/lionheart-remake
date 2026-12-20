@@ -20,7 +20,7 @@ package com.b3dgs.lionheart.cinematic;
  * A picture drawn by a scene: a rectangle of a frame of a picture, placed on the screen of the part, in pixels from
  * its top left, y downwards.
  * 
- * @param picture The name of the picture.
+ * @param name The name of the picture.
  * @param frame The frame of the picture, from 0.
  * @param sx The left of the rectangle in the frame.
  * @param sy The top of the rectangle in the frame.
@@ -36,7 +36,7 @@ package com.b3dgs.lionheart.cinematic;
  * @param flat The plain colour of the shape of the picture, {@link #PICTURE} for its own colours.
  * @param alpha The opacity, from 0 to 1.
  */
-public record Draw(String picture,
+public record Draw(String name,
                    int frame,
                    int sx,
                    int sy,
@@ -66,7 +66,7 @@ public record Draw(String picture,
      * @param y The top on the screen.
      * @return The drawing.
      */
-    public static Draw of(PictureTable.Picture picture, int frame, int x, int y)
+    public static Draw of(Picture picture, int frame, int x, int y)
     {
         return new Draw(picture.name(),
                         frame,
@@ -82,7 +82,7 @@ public record Draw(String picture,
                         0,
                         false,
                         PICTURE,
-                        1.0f);
+                        1.0F);
     }
 
     /**
@@ -96,7 +96,7 @@ public record Draw(String picture,
      */
     public Draw source(int left, int top, int w, int h)
     {
-        return new Draw(picture, frame, left, top, w, h, x, y, w, h, mirror, plane, zero, flat, alpha);
+        return new Draw(name, frame, left, top, w, h, x, y, w, h, mirror, plane, zero, flat, alpha);
     }
 
     /**
@@ -108,7 +108,7 @@ public record Draw(String picture,
      */
     public Draw at(int left, int top)
     {
-        return new Draw(picture, frame, sx, sy, sw, sh, left, top, width, height, mirror, plane, zero, flat, alpha);
+        return new Draw(name, frame, sx, sy, sw, sh, left, top, width, height, mirror, plane, zero, flat, alpha);
     }
 
     /**
@@ -120,7 +120,7 @@ public record Draw(String picture,
      */
     public Draw size(int w, int h)
     {
-        return new Draw(picture, frame, sx, sy, sw, sh, x, y, w, h, mirror, plane, zero, flat, alpha);
+        return new Draw(name, frame, sx, sy, sw, sh, x, y, w, h, mirror, plane, zero, flat, alpha);
     }
 
     /**
@@ -130,7 +130,7 @@ public record Draw(String picture,
      */
     public Draw mirrored()
     {
-        return new Draw(picture, frame, sx, sy, sw, sh, x, y, width, height, true, plane, zero, flat, alpha);
+        return new Draw(name, frame, sx, sy, sw, sh, x, y, width, height, true, plane, zero, flat, alpha);
     }
 
     /**
@@ -141,7 +141,7 @@ public record Draw(String picture,
      */
     public Draw colors(int first)
     {
-        return new Draw(picture, frame, sx, sy, sw, sh, x, y, width, height, mirror, first, zero, flat, alpha);
+        return new Draw(name, frame, sx, sy, sw, sh, x, y, width, height, mirror, first, zero, flat, alpha);
     }
 
     /**
@@ -151,7 +151,7 @@ public record Draw(String picture,
      */
     public Draw plane5()
     {
-        return new Draw(picture, frame, sx, sy, sw, sh, x, y, width, height, mirror, PLANE_5, zero, flat, alpha);
+        return new Draw(name, frame, sx, sy, sw, sh, x, y, width, height, mirror, PLANE_5, zero, flat, alpha);
     }
 
     /**
@@ -161,7 +161,7 @@ public record Draw(String picture,
      */
     public Draw zeroTransparent()
     {
-        return new Draw(picture, frame, sx, sy, sw, sh, x, y, width, height, mirror, plane, true, flat, alpha);
+        return new Draw(name, frame, sx, sy, sw, sh, x, y, width, height, mirror, plane, true, flat, alpha);
     }
 
     /**
@@ -173,6 +173,6 @@ public record Draw(String picture,
      */
     public Draw shape(int color, float opacity)
     {
-        return new Draw(picture, frame, sx, sy, sw, sh, x, y, width, height, mirror, plane, zero, color, opacity);
+        return new Draw(name, frame, sx, sy, sw, sh, x, y, width, height, mirror, plane, zero, color, opacity);
     }
 }

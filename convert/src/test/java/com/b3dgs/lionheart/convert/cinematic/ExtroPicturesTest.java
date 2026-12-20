@@ -75,7 +75,7 @@ final class ExtroPicturesTest
         {
             0, 1, 2, 3, 4, 5, 6, 7, 8, 9
         };
-        final int[][] lines = PictureEffects.lines(picture, palette);
+        final int[][] lines = PictureEffects.numberLines(picture, palette);
         assertArrayEquals(new int[]
         {
             2, 7, 0, 0, 0, 0, 0, 0

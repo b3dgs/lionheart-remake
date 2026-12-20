@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.b3dgs.lionengine.Configuration;
+import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.Parameter;
 import com.b3dgs.lionengine.Schema;
@@ -111,7 +112,7 @@ public final class PictureTable
     }
 
     /** The pictures, by name. */
-    private final Map<String, Picture> pictures = new HashMap<>();
+    private final Map<String, Picture> byName = new HashMap<>();
 
     /**
      * Read a table.
@@ -127,7 +128,6 @@ public final class PictureTable
         final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
         for (final Configuration picture : PICTURES.read(configuration))
         {
-            final String name = NAME.read(picture);
             final int[] palette;
             final int[] lines;
             try
@@ -137,9 +137,12 @@ public final class PictureTable
             }
             catch (final IllegalArgumentException exception)
             {
-                throw picture.createError(PALETTE.getName(), exception.getMessage());
+                final DefinitionException error = picture.createError(PALETTE.getName(), exception.getMessage());
+                error.addSuppressed(exception);
+                throw error;
             }
-            pictures.put(name,
+            final String name = NAME.read(picture);
+            byName.put(name,
                          new Picture(name,
                                      new ResourceKey(folder + PICTURE_FILE.read(picture)),
                                      WIDTH.readInt(picture),
@@ -228,7 +231,7 @@ public final class PictureTable
      */
     public Picture get(String name)
     {
-        final Picture picture = pictures.get(name);
+        final Picture picture = byName.get(name);
         if (picture == null)
         {
             throw new IllegalArgumentException("No picture " + name);
@@ -244,68 +247,6 @@ public final class PictureTable
      */
     public boolean has(String name)
     {
-        return pictures.containsKey(name);
-    }
-
-    /**
-     * A picture of the table.
-     * 
-     * @param name The name.
-     * @param file The file.
-     * @param width The width of a frame, pixels.
-     * @param height The height, pixels.
-     * @param frames The number of frames, side by side from the left.
-     * @param palette The colours, 12 bits each.
-     * @param lines The colours of each line, as many per line as the palette, empty when the colours are those of the
-     *            screen.
-     */
-    public record Picture(String name,
-                          ResourceKey file,
-                          int width,
-                          int height,
-                          int frames,
-                          int[] palette,
-                          int[] lines)
-    {
-        /**
-         * Check the picture.
-         * 
-         * @param name The name.
-         * @param file The file.
-         * @param width The width of a frame, pixels.
-         * @param height The height, pixels.
-         * @param frames The number of frames, side by side from the left.
-         * @param palette The colours, 12 bits each.
-         * @param lines The colours of each line, as many per line as the palette, empty when the colours are those
-         *            of the screen.
-         */
-        public Picture
-        {
-            palette = palette.clone();
-            lines = lines.clone();
-        }
-
-        /**
-         * Get the colours of each line.
-         * 
-         * @return The colours, as many per line as the palette, a copy, empty when the colours are those of the
-         *         screen.
-         */
-        @Override
-        public int[] lines()
-        {
-            return lines.clone();
-        }
-
-        /**
-         * Get the colours.
-         * 
-         * @return The colours, 12 bits each, a copy.
-         */
-        @Override
-        public int[] palette()
-        {
-            return palette.clone();
-        }
+        return byName.containsKey(name);
     }
 }

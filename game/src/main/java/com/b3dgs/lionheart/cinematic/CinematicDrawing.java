@@ -23,7 +23,6 @@ import java.util.Map;
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.graphics.BitmapFont;
 import com.b3dgs.lionengine.graphics.FontLoader;
-import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.TextAlign;
@@ -68,9 +67,9 @@ public final class CinematicDrawing implements AutoCloseable
     /** The group of the fonts. */
     private final SheetGroup group;
     /** The large font. */
-    private final BitmapFont large;
+    private final BitmapFont largeFont;
     /** The small font. */
-    private final BitmapFont small;
+    private final BitmapFont smallFont;
     /** The lines of the frame. */
     private final int lines;
     /** The colours of each line. */
@@ -100,10 +99,10 @@ public final class CinematicDrawing implements AutoCloseable
         cache = new ImageCache(resources, textures);
         group = new SheetGroup(cache);
         final FontLoader fonts = new FontLoader(resources);
-        large = fonts.load(group, LARGE);
-        small = fonts.load(group, SMALL);
-        large.setLayer(LAYER);
-        small.setLayer(LAYER);
+        largeFont = fonts.load(group, LARGE);
+        smallFont = fonts.load(group, SMALL);
+        largeFont.setLayer(LAYER);
+        smallFont.setLayer(LAYER);
         colors = new int[Palettes.COLORS * lines];
         palette = textures.createLinePalette(Palettes.COLORS, lines, colors);
     }
@@ -129,9 +128,9 @@ public final class CinematicDrawing implements AutoCloseable
     {
         return flats.computeIfAbsent(Integer.valueOf(rgb), key ->
         {
-            final int[] table = new int[lines];
-            Arrays.fill(table, key.intValue());
-            return Integer.valueOf(textures.createLinePalette(1, lines, table));
+            final int[] flat = new int[lines];
+            Arrays.fill(flat, key.intValue());
+            return Integer.valueOf(textures.createLinePalette(1, lines, flat));
         }).intValue();
     }
 
@@ -188,14 +187,14 @@ public final class CinematicDrawing implements AutoCloseable
         {
             return;
         }
-        final PictureTextures picture = get(draw.picture());
+        final PictureTextures picture = get(draw.name());
         final int sx = draw.frame() * picture.getWidth() + draw.sx();
-        final float scaleX = draw.width() / (float) draw.sw();
-        final float scaleY = draw.height() / (float) draw.sh();
-        final float x = draw.mirror() ? draw.x() + draw.width() : draw.x();
+        final float scaleX = (float) (draw.width() / (double) draw.sw());
+        final float scaleY = (float) (draw.height() / (double) draw.sh());
+        final float x = draw.mirror() ? (float) (draw.x() + draw.width()) : draw.x();
         frame.add(draw.zero() ? picture.getZeroTexture() : picture.getTexture(), sx, draw.sy(), draw.sw(), draw.sh())
              .pivot(0, 0)
-             .position(x, (float) draw.y() + dy)
+             .position(x, (float) ((double) draw.y() + dy))
              .scale(draw.mirror() ? -scaleX : scaleX, scaleY)
              .layer(LAYER);
         if (draw.flat() == Draw.PICTURE)
@@ -222,8 +221,8 @@ public final class CinematicDrawing implements AutoCloseable
         {
             return;
         }
-        final BitmapFont font = text.large() ? large : small;
-        final int alpha = Math.round(text.alpha() * OPAQUE);
+        final BitmapFont font = text.large() ? largeFont : smallFont;
+        final int alpha = (int) Math.round((double) text.alpha() * OPAQUE);
         final int tint = alpha << ALPHA | text.color() & RGB;
         final String[] rows = (text.literal() ? text.key() : strings.get(text.key())).split("\n");
         for (int i = 0; i < rows.length; i++)
@@ -247,155 +246,5 @@ public final class CinematicDrawing implements AutoCloseable
         flats.clear();
         textures.release(palette);
         group.release();
-    }
-
-    /**
-     * The textures of a picture: its colours, the same without colour 0, and the maps of its indexes.
-     */
-    private static final class PictureTextures implements AutoCloseable
-    {
-        /** The textures. */
-        private final TextureStore textures;
-        /** The width of a frame. */
-        private final int width;
-        /** The width of the image. */
-        private final int imageWidth;
-        /** The height of the image. */
-        private final int height;
-        /** The pixels of the image. */
-        private final int[] pixels;
-        /** The texture. */
-        private final int texture;
-        /** The index maps, by colour added: 0, 16. */
-        private final Map<Integer, Integer> maps = new HashMap<>();
-        /** The texture without colour 0, -1 before it is needed. */
-        private int zeroTexture = -1;
-        /** The index map of the shape, -1 before it is needed. */
-        private int shapeMap = -1;
-
-        /**
-         * Create the textures.
-         * 
-         * @param picture The picture.
-         * @param cache The images.
-         * @param textures The textures.
-         */
-        PictureTextures(PictureTable.Picture picture, ImageCache cache, TextureStore textures)
-        {
-            super();
-
-            this.textures = textures;
-            final Image image = cache.load(picture.file());
-            width = picture.width();
-            imageWidth = image.getWidth();
-            height = image.getHeight();
-            pixels = image.copyToBuffer().copyPixels();
-            texture = textures.create(imageWidth, height, pixels);
-        }
-
-        /**
-         * Get the width of a frame.
-         * 
-         * @return The width.
-         */
-        int getWidth()
-        {
-            return width;
-        }
-
-        /**
-         * Get the texture.
-         * 
-         * @return The texture.
-         */
-        int getTexture()
-        {
-            return texture;
-        }
-
-        /**
-         * Get the texture without the pixels of colour 0.
-         * 
-         * @return The texture.
-         */
-        int getZeroTexture()
-        {
-            if (zeroTexture < 0)
-            {
-                final int[] copy = pixels.clone();
-                for (int i = 0; i < copy.length; i++)
-                {
-                    if (copy[i] >>> ALPHA != 0 && PictureTable.indexOf(copy[i]) == 0)
-                    {
-                        copy[i] = 0;
-                    }
-                }
-                zeroTexture = textures.create(imageWidth, height, copy);
-            }
-            return zeroTexture;
-        }
-
-        /**
-         * Get the map of the indexes.
-         * 
-         * @param plane The colour added to each index.
-         * @return The index map, of {@link Palettes#COLORS} colours.
-         */
-        int getIndexMap(int plane)
-        {
-            return maps.computeIfAbsent(Integer.valueOf(plane), key ->
-            {
-                final byte[] slots = new byte[pixels.length];
-                for (int i = 0; i < pixels.length; i++)
-                {
-                    if (pixels[i] >>> ALPHA != 0)
-                    {
-                        slots[i] = (byte) Math.min(Palettes.COLORS, PictureTable.indexOf(pixels[i]) + key + 1);
-                    }
-                }
-                return Integer.valueOf(textures.createIndexMap(0, 0, imageWidth, height, Palettes.COLORS, slots));
-            }).intValue();
-        }
-
-        /**
-         * Get the map of the shape: every pixel shown takes the single colour.
-         * 
-         * @return The index map, of one colour.
-         */
-        int getShapeMap()
-        {
-            if (shapeMap < 0)
-            {
-                final byte[] slots = new byte[pixels.length];
-                for (int i = 0; i < pixels.length; i++)
-                {
-                    if (pixels[i] >>> ALPHA != 0)
-                    {
-                        slots[i] = 1;
-                    }
-                }
-                shapeMap = textures.createIndexMap(0, 0, imageWidth, height, 1, slots);
-            }
-            return shapeMap;
-        }
-
-        @Override
-        public void close()
-        {
-            for (final Integer map : maps.values())
-            {
-                textures.release(map.intValue());
-            }
-            maps.clear();
-            if (shapeMap >= 0)
-            {
-                textures.release(shapeMap);
-            }
-            if (zeroTexture >= 0)
-            {
-                textures.release(zeroTexture);
-            }
-            textures.release(texture);
-        }
     }
 }

@@ -247,7 +247,8 @@ public final class MenuScene implements Scene, MenuNavigator
         final int height = context.size().height();
         final double x = MenuLayout.toBitmapX(input.getPointerX(), width);
         final double y = MenuLayout.toBitmapY(input.getPointerY(), height);
-        if (input.isPointerInside() && (input.getPointerX() != lastX || input.getPointerY() != lastY))
+        if (input.isPointerInside()
+            && (Double.compare(input.getPointerX(), lastX) != 0 || Double.compare(input.getPointerY(), lastY) != 0))
         {
             page.hover(x, y);
         }

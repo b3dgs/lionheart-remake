@@ -63,7 +63,7 @@ public final class MenuScreen implements AutoCloseable
     /** The alpha of an opaque colour. */
     private static final int OPAQUE = 0xFF000000;
     /** Scale of the logo: its pixels are those of the high resolution. */
-    private static final float HALF_SCALE = 0.5f;
+    private static final float HALF_SCALE = 0.5F;
 
     /** The cache of the images. */
     private final ImageCache cache;
@@ -72,7 +72,7 @@ public final class MenuScreen implements AutoCloseable
     /** The sheets of the font. */
     private final SheetGroup group;
     /** The font. */
-    private final BitmapFont font;
+    private final BitmapFont glyphs;
     /** The height of the frame, pixels. */
     private final int lines;
     /** The pictures loaded, by name. */
@@ -93,8 +93,8 @@ public final class MenuScreen implements AutoCloseable
         this.lines = lines;
         cache = new ImageCache(resources, textures);
         group = new SheetGroup(cache);
-        font = new FontLoader(resources).load(group, FONT);
-        font.setLayer(LAYER_TEXT);
+        glyphs = new FontLoader(resources).load(group, FONT);
+        glyphs.setLayer(LAYER_TEXT);
     }
 
     /**
@@ -105,7 +105,7 @@ public final class MenuScreen implements AutoCloseable
      */
     public int getWidth(String text)
     {
-        return font.getWidth(text, 1);
+        return glyphs.getWidth(text, 1);
     }
 
     /**
@@ -122,6 +122,19 @@ public final class MenuScreen implements AutoCloseable
             case COLOR_BLUE -> BLUE;
             default -> WHITE;
         };
+    }
+
+    /**
+     * Get a position of a picture in the frame.
+     * 
+     * @param origin The left or the top of the screen in the frame, pixels.
+     * @param offset The offset in the bitmap of the high resolution.
+     * @return The position, pixels of the frame.
+     */
+    private static float place(int origin, int offset)
+    {
+        final int position = origin + offset / MenuLayout.HALF;
+        return (float) position;
     }
 
     /**
@@ -158,18 +171,20 @@ public final class MenuScreen implements AutoCloseable
         final int left = MenuLayout.getLeft(width);
         final int top = MenuLayout.getTop(height);
         final boolean title = page.getLook() == Look.TITLE;
+        final float backgroundX = place(left, MenuLayout.BACKGROUND_X);
+        final float backgroundY = place(top, MenuLayout.BACKGROUND_Y);
         image(title ? "background-title" : "background").render(frame,
                                                                 fade,
-                                                                left + MenuLayout.BACKGROUND_X / MenuLayout.HALF,
-                                                                top + MenuLayout.BACKGROUND_Y / MenuLayout.HALF,
-                                                                1.0f,
+                                                                backgroundX,
+                                                                backgroundY,
+                                                                1.0F,
                                                                 LAYER_BACKGROUND);
         if (title)
         {
             image("title").render(frame,
                                   fade,
-                                  left + MenuLayout.TITLE_X / MenuLayout.HALF,
-                                  top + MenuLayout.TITLE_Y / MenuLayout.HALF,
+                                  place(left, MenuLayout.TITLE_X),
+                                  place(top, MenuLayout.TITLE_Y),
                                   HALF_SCALE,
                                   LAYER_PICTURE);
         }
@@ -177,18 +192,18 @@ public final class MenuScreen implements AutoCloseable
         {
             image("emblem").render(frame,
                                    fade,
-                                   left + MenuLayout.EMBLEM_X / MenuLayout.HALF,
-                                   top + MenuLayout.EMBLEM_Y / MenuLayout.HALF,
-                                   1.0f,
+                                   place(left, MenuLayout.EMBLEM_X),
+                                   place(top, MenuLayout.EMBLEM_Y),
+                                   1.0F,
                                    LAYER_PICTURE);
         }
         if (hero >= 0)
         {
             image("hero-" + hero).render(frame,
                                          fade,
-                                         left + MenuLayout.HERO_X / MenuLayout.HALF,
-                                         top + MenuLayout.HERO_Y / MenuLayout.HALF,
-                                         1.0f,
+                                         place(left, MenuLayout.HERO_X),
+                                         place(top, MenuLayout.HERO_Y),
+                                         1.0F,
                                          LAYER_PICTURE + 1);
         }
         renderTexts(frame, left, top, page, fade);
@@ -257,7 +272,7 @@ public final class MenuScreen implements AutoCloseable
                           int color,
                           MenuFade fade)
     {
-        text(frame, left, top, text, MenuLayout.CENTER_X - font.getWidth(text, 1), y, color, fade);
+        text(frame, left, top, text, MenuLayout.CENTER_X - glyphs.getWidth(text, 1), y, color, fade);
     }
 
     /**
@@ -281,7 +296,7 @@ public final class MenuScreen implements AutoCloseable
                       int color,
                       MenuFade fade)
     {
-        font.draw(frame,
+        glyphs.draw(frame,
                   text,
                   left + (double) x / MenuLayout.HALF,
                   top + (double) y / MenuLayout.HALF,

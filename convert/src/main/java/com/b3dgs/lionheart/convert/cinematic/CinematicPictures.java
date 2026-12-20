@@ -87,14 +87,8 @@ public final class CinematicPictures
     private static final String VERSION_MEMBER = "version";
     /** Separator of the folders of a path. */
     private static final String SLASH = "/";
-    /** Mark of a series of files numbered from 00, followed by their count. */
-    private static final String SERIES = "*";
     /** Colours of an attached sprite. */
     private static final int SPRITE_COLORS = 16;
-    /** Start of an option of a picture. */
-    private static final String OPTION = "+";
-    /** Mark of a file of frames side by side, followed by their count. */
-    private static final String STRIP = SLASH;
     /** Extension of the pictures. */
     private static final String PNG = ".png";
     /** Bits of a component of the original. */
@@ -231,7 +225,7 @@ public final class CinematicPictures
         int[] colorsOut = palette;
         if (source.options().contains(PictureEffects.LINES))
         {
-            lines = PictureEffects.lines(picture, palette);
+            lines = PictureEffects.numberLines(picture, palette);
             colorsOut = lines[0];
             picture = renumber(picture, colorsOut);
         }
@@ -425,93 +419,6 @@ public final class CinematicPictures
         {
             files = List.copyOf(files);
             options = List.copyOf(options);
-        }
-    }
-
-    /**
-     * The pictures of a folder.
-     * 
-     * @param folder The folder in {@code cinematics/}.
-     * @param sources The pictures.
-     */
-    public record Folder(String folder, List<Source> sources)
-    {
-        /**
-         * Check the set.
-         * 
-         * @param folder The folder in {@code cinematics/}.
-         * @param sources The pictures.
-         */
-        public Folder
-        {
-            sources = List.copyOf(sources);
-        }
-
-        /**
-         * Create the pictures of a folder from their lines: the name in the game, the folder of the program, then its
-         * files without extension, separated by a space. A file {@code name*n} is the series {@code name00} to
-         * {@code name<n - 1>}, one frame each; a file {@code name/n} holds n frames side by side. A word that starts
-         * with {@code +} is an option of {@link PictureEffects}.
-         * 
-         * @param folder The folder in {@code cinematics/}.
-         * @param lines The pictures, one per line.
-         * @return The pictures of the folder.
-         */
-        public static Folder of(String folder, String... lines)
-        {
-            final List<Source> sources = new ArrayList<>();
-            for (final String line : lines)
-            {
-                final String[] words = line.split(" ");
-                final List<String> files = new ArrayList<>();
-                final List<String> options = new ArrayList<>();
-                int frames = 0;
-                for (int i = 2; i < words.length; i++)
-                {
-                    if (words[i].startsWith(OPTION))
-                    {
-                        options.add(words[i].substring(OPTION.length()));
-                    }
-                    else
-                    {
-                        frames += add(words[i], files);
-                    }
-                }
-                sources.add(new Source(words[0], words[1], files, frames, options));
-            }
-            return new Folder(folder, sources);
-        }
-
-        /**
-         * Add the files of a word of a line.
-         * 
-         * @param word The file, a series or a file of frames.
-         * @param files The files.
-         * @return The number of frames added.
-         */
-        private static int add(String word, List<String> files)
-        {
-            final int count;
-            if (word.contains(SERIES))
-            {
-                final String prefix = word.substring(0, word.indexOf(SERIES));
-                count = Integer.parseInt(word.substring(word.indexOf(SERIES) + 1));
-                for (int i = 0; i < count; i++)
-                {
-                    files.add(prefix + String.format(Locale.ROOT, "%02d", Integer.valueOf(i)));
-                }
-            }
-            else if (word.contains(STRIP))
-            {
-                files.add(word.substring(0, word.indexOf(STRIP)));
-                count = Integer.parseInt(word.substring(word.indexOf(STRIP) + 1));
-            }
-            else
-            {
-                files.add(word);
-                count = 1;
-            }
-            return count;
         }
     }
 }
