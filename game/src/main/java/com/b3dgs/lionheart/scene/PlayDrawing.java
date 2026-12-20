@@ -316,8 +316,22 @@ final class PlayDrawing implements AutoCloseable
                       hero.isFacingRight(),
                       fighter.getSword(),
                       trail,
-                      StagePicture.LAYER_HERO,
+                      getHeroLayer(player),
                       water);
+    }
+
+    /**
+     * Get the layer of the hero of a player: {@link StagePicture#LAYER_HERO}, in front of the tiles and the objects;
+     * swallowed by a plant, the one of the second playfield, drawn after it: behind the tiles and the objects, the
+     * plant included, in front of the second playfield or of the sky (camera-display.md, "Layers, from front to
+     * back": "hero swallowed by the Mampfer").
+     * 
+     * @param player The player.
+     * @return The layer of his commands.
+     */
+    private int getHeroLayer(int player)
+    {
+        return play.getFights().isSwallowed(player) ? StagePicture.LAYER_BACKGROUND : StagePicture.LAYER_HERO;
     }
 
     /**

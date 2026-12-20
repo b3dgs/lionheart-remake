@@ -82,6 +82,8 @@ final class FightRules implements HeroFight
     static final double BLOCK_HEAD = Scale.toMeters(57.0);
     /** Fall of the hero under a blocking object hit by his head, m/s ({@code speedY = -$10000}). */
     static final double BLOCK_FALL = Scale.toSpeed(1.0);
+    /** Error of the sums of the positions, pixels. */
+    private static final double PIXEL_EPSILON = 1.0E-6;
     /** Depth of the feet under the line of the lava from which it hurts, pixels (hero.md, "4. Water and lava"). */
     static final int LAVA_DEPTH_PIXELS = 20;
     /** Depth of the feet under the line of the lava from which it hurts, m. */
@@ -195,6 +197,36 @@ final class FightRules implements HeroFight
     }
 
     @Override
+    public void block(Hero hero, Transformable transformable)
+    {
+        if (actors == null || hero.isDying())
+        {
+            return;
+        }
+        final long id = simulation.getHero(hero.getPlayer());
+        final double middle = transformable.getX();
+        // The whole pixel of the left, as the original compares it: any move to the left from heroX = x2 - 11 touches.
+        final double left = Scale.toMeters(Math.floor(Scale.toPixels(body.getLeft(id)) + PIXEL_EPSILON));
+        final double right = body.getRight(id);
+        final double feet = body.getBottom(id);
+        final double top = body.getTop(id);
+        final double head = body.getOldHead(id);
+        final World world = simulation.getWorld();
+        for (int i = 0; i < actors.getCount(); i++)
+        {
+            final long enemy = actors.getOrdered(i);
+            if (world.isAlive(enemy)
+                && isTouching(actors.get(enemy))
+                && actors.get(enemy).has(Actor.BLOCKING)
+                && meets(left, right, feet, top, enemy))
+            {
+                final boolean side = middle > actors.getCenterX(enemy);
+                blockBy(hero, transformable, side, head <= actors.getBottom(enemy), enemy);
+            }
+        }
+    }
+
+    @Override
     public void strike(Hero hero, Transformable transformable)
     {
         final Fighter fighter = fighters[hero.getPlayer()];
@@ -297,10 +329,11 @@ final class FightRules implements HeroFight
     }
 
     /**
-     * The contacts with the enemies (collisions.md, "Contacts with the objects", second pass): in the order of the
-     * list, a blocking object puts him beside it or under it; the first enemy that hurts and touches his body, while
-     * he is not invincible, throws him back and takes a heart, and the zone of his stroke is then deleted. Every
-     * contact is tested with his body at the start of the pass.
+     * The contacts with the enemies that hurt (collisions.md, "Contacts with the objects", second pass): the first
+     * enemy that hurts and touches his body, in the order of the list, while he is not invincible, throws him back
+     * and takes a heart, and the zone of his stroke is then deleted. Every contact is tested with his body at the
+     * start of the pass. The blocking objects, which never hurt, corrected him before his picture
+     * ({@link #block(Hero, Transformable)}).
      * 
      * @param hero The hero.
      * @param transformable His position.
@@ -309,35 +342,36 @@ final class FightRules implements HeroFight
      */
     private void contacts(Hero hero, Transformable transformable, Fighter fighter, long id)
     {
-        if (actors == null)
+        if (actors == null || hero.getPushed() != 0)
         {
             return;
         }
-        final double middle = transformable.getX();
         final double left = body.getLeft(id);
         final double right = body.getRight(id);
         final double feet = body.getBottom(id);
         final double top = body.getTop(id);
-        final double head = body.getOldHead(id);
         final World world = simulation.getWorld();
-        boolean hurt = hero.getPushed() != 0;
-        for (int i = 0; i < actors.getCount(); i++)
+        boolean hurt = false;
+        for (int i = 0; i < actors.getCount() && !hurt; i++)
         {
             final long enemy = actors.getOrdered(i);
-            if (world.isAlive(enemy) && isTouching(actors.get(enemy)) && meets(left, right, feet, top, enemy))
+            if (world.isAlive(enemy) && isHurting(actors.get(enemy)) && meets(left, right, feet, top, enemy))
             {
-                if (actors.get(enemy).has(Actor.BLOCKING))
-                {
-                    final boolean side = middle > actors.getCenterX(enemy);
-                    block(hero, transformable, side, head <= actors.getBottom(enemy), enemy);
-                }
-                else if (!hurt && actors.get(enemy).has(Actor.DAMAGING))
-                {
-                    damage(hero, transformable, fighter, id, enemy);
-                    hurt = true;
-                }
+                damage(hero, transformable, fighter, id, enemy);
+                hurt = true;
             }
         }
+    }
+
+    /**
+     * Tell whether an actor hurts at a contact: tested, with {@code DAMAGING}, without {@code BLOCKING}.
+     * 
+     * @param actor The actor.
+     * @return {@code true} if it hurts.
+     */
+    private static boolean isHurting(Actor actor)
+    {
+        return isTouching(actor) && actor.has(Actor.DAMAGING) && !actor.has(Actor.BLOCKING);
     }
 
     /**
@@ -361,7 +395,9 @@ final class FightRules implements HeroFight
     /**
      * Correct him by a blocking object, which never hurts (collisions.md, "Contacts with the objects", second pass):
      * his head hit it from below, he is put under it, falling; else he is put at the side of his middle,
-     * {@code heroX = x1 - 20} on the left, {@code heroX = x2 - 11} on the right, his speed x stopped.
+     * {@code heroX = x1 - 20} on the left, {@code heroX = x2 - 11} on the right, his speed x stopped. The fraction
+     * {@code $F000} of the left is not kept: on the left the hero creeps by less than a pixel between two contacts,
+     * on the same column, his picture the one of a hero without speed.
      * 
      * @param hero The hero.
      * @param transformable His position.
@@ -369,7 +405,7 @@ final class FightRules implements HeroFight
      * @param head {@code true} if his head was not above its bottom at the start of the step.
      * @param enemy The blocking object.
      */
-    private void block(Hero hero, Transformable transformable, boolean right, boolean head, long enemy)
+    private void blockBy(Hero hero, Transformable transformable, boolean right, boolean head, long enemy)
     {
         if (head)
         {

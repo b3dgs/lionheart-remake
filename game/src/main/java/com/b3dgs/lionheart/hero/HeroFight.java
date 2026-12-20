@@ -21,7 +21,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 /**
  * The fight of the heroes, called by their moves at the places of docs/reference/specs/hero-fight.md, "Each frame": the
  * package {@code fight} gives it through {@link Heroes#setFight(HeroFight)}, so that the hero knows nothing of the
- * fight but these two calls. Without a fight he never strikes and nothing hurts him.
+ * fight but these calls. Without a fight he never strikes and nothing hurts him.
  */
 public interface HeroFight
 {
@@ -36,9 +36,20 @@ public interface HeroFight
     boolean count(Hero hero);
 
     /**
-     * Run the fight after his moves and his ground, points 7 to 11 of "Each frame": the damage of the ground, the
-     * contacts with the enemies, the test of the stroke of the last step and the advance of the stroke. Not called
-     * while he dies, drowns or is eaten.
+     * Correct him by the objects that block him (collisions.md, "Contacts with the objects", second pass, the objects
+     * with {@code BLOCKING_NMY}), after his ground and before his picture: the speed x that the picture of the step
+     * looks at is 0 after a contact with the side of a blocking object (hero.md, "18. Collisions", 28284-28285), so a
+     * hero who walks into it stands. Not called while he dies, drowns or is eaten.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     */
+    void block(Hero hero, Transformable transformable);
+
+    /**
+     * Run the fight after his moves, his ground and his picture, points 7 to 11 of "Each frame": the damage of the
+     * ground, the contacts with the enemies that hurt, the test of the stroke of the last step and the advance of the
+     * stroke. Not called while he dies, drowns or is eaten.
      * 
      * @param hero The hero.
      * @param transformable His position.

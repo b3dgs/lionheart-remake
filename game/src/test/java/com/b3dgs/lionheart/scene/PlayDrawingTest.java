@@ -31,17 +31,20 @@ import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.actor.boss.BossPart;
+import com.b3dgs.lionheart.actor.walker.WalkerRegistry;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.strings.Strings;
@@ -77,6 +80,10 @@ final class PlayDrawingTest
     private static final double PRECISION = 1.0E-6;
     /** Capacity of the buffer of a frame. */
     private static final int CAPACITY = 8192;
+    /** Middle of the hero near the plants of 1-2 (records 91 to 96, columns 374 to 382), m. */
+    private static final double EATER_X = 376.0;
+    /** Feet of the hero near the plants of 1-2, m. */
+    private static final double EATER_FEET = 30.0;
     /** Most steps of the boss part played without input. */
     private static final int BOSS_STEPS = 2000;
     /** Steps between two drawings of the boss part. */
@@ -242,6 +249,77 @@ final class PlayDrawingTest
                              () -> "Alpha " + alpha);
             }
         }
+    }
+
+    /**
+     * Test the layer of a hero swallowed by a plant of 1-2 (objects-common.md, "Type 8: Mampfer", point 1:
+     * {@code sprPri}; camera-display.md, "Layers, from front to back"): drawn on the layer of the second playfield,
+     * after it, so behind the tiles and the objects, the plant included; never on the layer of the hero (regression
+     * of the owner play of world 1: he was drawn in front of the plant).
+     */
+    @Test
+    void testSwallowedBehind()
+    {
+        final ViewSize size = new ViewSize(320, 240);
+        final RecordingBackend backend = new RecordingBackend();
+        final ImageCache cache = new ImageCache(RESOURCES, backend);
+        try (StagePlay play = new StagePlay(RESOURCES,
+                                            new SheetGroup(cache),
+                                            StageStart.of(new ResourceKey("worlds/world-1/levels/1-2/stage.json")),
+                                            Actions.createPlayers(1),
+                                            PlayTouch.split(size, 1),
+                                            Strings.load(RESOURCES, Strings.REFERENCE));
+             PlayDrawing drawing = new PlayDrawing(play, RESOURCES, cache, new SheetGroup(cache), backend, size.height()))
+        {
+            final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
+            play.place(0, EATER_X, EATER_FEET);
+            long plant = World.NO_OBJECT;
+            for (int step = 0; step < LAND && plant == World.NO_OBJECT; step++)
+            {
+                play.step(inputs);
+                plant = find(play.getActors(), WalkerRegistry.EATER);
+            }
+            assertNotEquals(World.NO_OBJECT, plant, "a plant near the hero");
+            final Actors actors = play.getActors();
+            play.place(0, actors.getCenterX(plant), actors.getTop(plant) + Scale.toMeters(2.0));
+            for (int step = 0; step < LAND && !play.getFights().isSwallowed(0); step++)
+            {
+                play.step(inputs);
+            }
+            assertTrue(play.getFights().isSwallowed(0), "swallowed");
+            drawing.step();
+            final CommandBuffer commands = new CommandBuffer(size.width(), size.height(), CAPACITY);
+            drawing.render(commands, 1.0);
+            backend.present(commands);
+            int behind = 0;
+            for (final RecordedCommand command : backend.getLastFrame())
+            {
+                assertNotEquals(StagePicture.LAYER_HERO, command.getLayer(), "not in front of the plant");
+                behind += command.getLayer() == StagePicture.LAYER_BACKGROUND
+                          && command.getLinePalette() != drawing.getPicture(0).getForegroundPalette() ? 1 : 0;
+            }
+            assertTrue(behind > 0, "drawn on the layer of the second playfield");
+        }
+    }
+
+    /**
+     * Find an actor of a type.
+     * 
+     * @param actors The actors.
+     * @param type The type.
+     * @return The actor, {@link World#NO_OBJECT} for none.
+     */
+    private static long find(Actors actors, int type)
+    {
+        for (int i = 0; i < actors.getCount(); i++)
+        {
+            final long id = actors.getOrdered(i);
+            if (actors.exists(id) && actors.get(id).getType() == type)
+            {
+                return id;
+            }
+        }
+        return World.NO_OBJECT;
     }
 
     /**
