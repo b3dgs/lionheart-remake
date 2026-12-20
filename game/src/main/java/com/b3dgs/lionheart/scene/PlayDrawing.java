@@ -41,6 +41,7 @@ import com.b3dgs.lionheart.panel.PanelView;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.view.ActorSprites;
 import com.b3dgs.lionheart.view.HeroSprites;
+import com.b3dgs.lionheart.view.LayerCounters;
 import com.b3dgs.lionheart.view.PictureHook;
 import com.b3dgs.lionheart.view.PictureSetup;
 import com.b3dgs.lionheart.view.PlayerView;
@@ -369,14 +370,24 @@ final class PlayDrawing implements AutoCloseable
 
     /**
      * Move the effects of the pictures by one step, after a step of the play, and keep whether each hero caught or left
-     * a rope or a ledge in it.
+     * a rope or a ledge in it. When the map changes in place (a boss part without load) the pictures are made again
+     * with the counters of their layers kept ({@link LayerCounters#keepFrom(LayerCounters)}).
      */
     void step()
     {
         if (version != play.getStage().getVersion())
         {
+            final List<LayerCounters> counters = new ArrayList<>();
+            for (final StagePicture picture : pictures)
+            {
+                counters.add(picture.getCounters());
+            }
             closePictures();
             createPictures();
+            for (int i = 0; i < counters.size() && i < pictures.size(); i++)
+            {
+                pictures.get(i).getCounters().keepFrom(counters.get(i));
+            }
         }
         final int line = getHeroLine();
         for (final StagePicture picture : pictures)
