@@ -1,0 +1,180 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.scene;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.runtime.Scene;
+import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.ViewSize;
+
+/**
+ * Test the intro as a scene: it plays to its end, or a press skips it to the scene after it, the main menu
+ * (requirement S3, specs/cinematics.md 12).
+ */
+final class CinematicSceneTest
+{
+    /** The resources. */
+    private static final Resources RESOURCES = Game.createResources();
+    /** The size of the frame. */
+    private static final ViewSize SIZE = new ViewSize(320, 240);
+    /** Most steps of the intro. */
+    private static final int MOST_STEPS = 10_300;
+
+    /** The scenes switched to. */
+    private final List<Scene> switched = new ArrayList<>();
+    /** The scene after the intro. */
+    private final Scene next = new Next();
+
+    /**
+     * Create the intro.
+     * 
+     * @param input The input of the first player.
+     * @return The intro.
+     */
+    private CinematicScene create(InputState input)
+    {
+        final PlayServices services = new PlayServices(RESOURCES,
+                                                       new RecordingBackend(),
+                                                       Strings.load(RESOURCES, Strings.REFERENCE),
+                                                       null,
+                                                       null,
+                                                       null,
+                                                       false,
+                                                       null);
+        final Scene scene = CinematicScene.intro(() -> services,
+                                                 new CommandBuffer(SIZE.width(), SIZE.height(), 4096),
+                                                 SIZE,
+                                                 input,
+                                                 switched::add)
+                                          .apply(() -> next);
+        return (CinematicScene) scene;
+    }
+
+    /**
+     * Test the whole intro: it goes to the next scene once, at its end.
+     */
+    @Test
+    void testWhole()
+    {
+        final InputState input = Actions.createPlayers(1).get(0).getState();
+        final CinematicScene intro = create(input);
+        intro.enter();
+        int steps = 0;
+        while (switched.isEmpty() && steps < MOST_STEPS)
+        {
+            intro.update(1.0 / 50);
+            intro.render(1.0, 1.0 / 50);
+            steps++;
+        }
+        assertEquals(List.of(next), switched);
+        assertEquals(intro.getPlayer().getTimeline().getEnd() + 1, steps);
+        assertFalse(intro.getPlayer().isSkipped());
+        intro.update(1.0 / 50);
+        assertEquals(1, switched.size());
+        intro.exit();
+        intro.dispose();
+    }
+
+    /**
+     * Test one press in the scroll of the landscape: the colours fade to black, then the next scene.
+     */
+    @Test
+    void testSkip()
+    {
+        final InputState input = Actions.createPlayers(1).get(0).getState();
+        final CinematicScene intro = create(input);
+        intro.enter();
+        for (int i = 0; i < 400; i++)
+        {
+            intro.update(1.0 / 50);
+        }
+        input.press(Key.SPACE);
+        intro.update(1.0 / 50);
+        input.release(Key.SPACE);
+        assertTrue(intro.getPlayer().isSkipped());
+        int steps = 0;
+        while (switched.isEmpty() && steps < 100)
+        {
+            intro.update(1.0 / 50);
+            intro.render(1.0, 1.0 / 50);
+            steps++;
+        }
+        assertEquals(1, switched.size());
+        assertSame(next, switched.get(0));
+        intro.exit();
+        intro.dispose();
+    }
+
+    /**
+     * The scene after the intro, which does nothing.
+     */
+    private static final class Next implements Scene
+    {
+        /**
+         * Create the scene.
+         */
+        Next()
+        {
+            super();
+        }
+
+        @Override
+        public void enter()
+        {
+            // Nothing
+        }
+
+        @Override
+        public void update(double stepSeconds)
+        {
+            // Nothing
+        }
+
+        @Override
+        public void render(double alpha, double unscaledDeltaSeconds)
+        {
+            // Nothing
+        }
+
+        @Override
+        public void exit()
+        {
+            // Nothing
+        }
+
+        @Override
+        public void dispose()
+        {
+            // Nothing
+        }
+    }
+}

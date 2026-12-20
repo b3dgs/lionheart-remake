@@ -88,6 +88,8 @@ public final class PlayScene implements Scene
     private final boolean original;
     /** The loads of a stage since the scene was entered. */
     private int loads;
+    /** {@code true} once the scene asked another one of the menu. */
+    private boolean leaving;
 
     /**
      * Create the scene.
@@ -244,9 +246,9 @@ public final class PlayScene implements Scene
         {
             stage.getDrawing().step();
         }
-        if (play.isQuitWanted() && services.quit() != null)
+        if (play.isQuitWanted())
         {
-            services.quit().run();
+            quit();
         }
         else if (play.isEnded())
         {
@@ -261,6 +263,21 @@ public final class PlayScene implements Scene
             run.setCheckpoint(play.getProgress().getOrder());
             run.take(play.getStock(0));
             StorySaves.keep(services.saves(), setup, run, false);
+        }
+    }
+
+    /**
+     * Quit the play: back to the main menu, else the application.
+     */
+    private void quit()
+    {
+        if (services.menus() != null)
+        {
+            leave(services.menus()::toTitle);
+        }
+        else if (services.quit() != null)
+        {
+            services.quit().run();
         }
     }
 
@@ -289,12 +306,40 @@ public final class PlayScene implements Scene
             final StoryLink link = run.chooseLink(exit.level(), this::getLevelOf);
             run.follow(link);
         }
-        if (run.isEnded())
+        final boolean ended = run.isEnded();
+        final boolean amulet = run.hasAmulet();
+        if (ended)
         {
             run.newGame();
         }
         StorySaves.keep(services.saves(), setup, run, true);
-        loadStory();
+        if (ended && services.menus() != null)
+        {
+            final MenuScenes menus = services.menus();
+            leave(() -> menus.end(amulet));
+        }
+        else
+        {
+            loadStory();
+        }
+    }
+
+    /**
+     * Leave the play for a scene of the menu: the progress is written, then the scene is asked, once.
+     * 
+     * @param next Asks the scene of the menu.
+     */
+    private void leave(Runnable next)
+    {
+        if (!leaving)
+        {
+            leaving = true;
+            if (run != null)
+            {
+                StorySaves.keep(services.saves(), setup, run, true);
+            }
+            next.run();
+        }
     }
 
     /**
@@ -322,6 +367,10 @@ public final class PlayScene implements Scene
             }
             play.continueGame();
         }
+        else if (services.menus() != null)
+        {
+            askContinue();
+        }
         else if (run.useContinue())
         {
             for (int player = 0; player < players.size(); player++)
@@ -337,6 +386,57 @@ public final class PlayScene implements Scene
         {
             StorySaves.keep(services.saves(), setup, run, true);
             loadStory();
+        }
+    }
+
+    /**
+     * Go on after a game over in the menu: the question of the continue when credits are left, else the game over.
+     * A continue is spent when the player answers YES, and the story goes on from its saved stage in a new scene; a
+     * NO, a time out and no credit start a new game (TO BE DEFINED, docs/game.md "Flow of a story"), shown by the game
+     * over, then the main menu.
+     */
+    private void askContinue()
+    {
+        if (leaving)
+        {
+            return;
+        }
+        leaving = true;
+        final MenuScenes menus = services.menus();
+        if (run.getContinues() > 0)
+        {
+            menus.askContinue(run.getContinues(), yes -> answerContinue(menus, yes.booleanValue()));
+        }
+        else
+        {
+            answerContinue(menus, false);
+        }
+    }
+
+    /**
+     * Tell what the answer to the continue does to the game and the save.
+     * 
+     * @param menus The scenes of the menu.
+     * @param yes {@code true} to spend a continue and play on, {@code false} to start a new game.
+     */
+    private void answerContinue(MenuScenes menus, boolean yes)
+    {
+        if (yes)
+        {
+            run.useContinue();
+        }
+        else
+        {
+            run.newGame();
+        }
+        StorySaves.keep(services.saves(), setup, run, true);
+        if (yes)
+        {
+            menus.toPlay();
+        }
+        else
+        {
+            menus.gameOver();
         }
     }
 

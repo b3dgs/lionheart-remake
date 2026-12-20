@@ -1,0 +1,249 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "back.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "castle-hero.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "castle.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "corridor-0.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "corridor-1.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "corridor-2.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "corridor-4.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "corridor-5.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "corridor-6.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "doorway.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "dragon-head.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "dragon-wing.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "dressing.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "equipment.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "foreground-0.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "foreground-1.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "foreground-2.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "foreground-3.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "foreground-4.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "foreground-5.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "gate.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "landscape.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "pictures.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "ride.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "roar.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "story.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "title.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/ for the intro. All rights reserved by their holders, published by decision of the repository owner"
+    }
+  }
+}

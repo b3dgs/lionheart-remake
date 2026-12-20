@@ -33,8 +33,10 @@ import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.WindowSize;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
+import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.file.FileStorageProvider;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -71,18 +73,21 @@ public final class Desktop
                                                     .getDefaultScreenDevice()
                                                     .getDisplayMode();
         final boolean original = Arrays.asList(args).contains(ORIGINAL);
-        final ViewSize frame = original ? Game.frameOriginal() : Game.frame(mode.getWidth(), mode.getHeight());
+        final ResourceProvider storage = FileStorageProvider.forUserData(Saves.GAME_ID);
+        final Options options = Game.readOptions(storage);
+        final ViewSize frame = original ? Game.frameOriginal()
+                                        : Game.frame(mode.getWidth(), mode.getHeight(), options);
         final AwtPlatform platform = new AwtPlatform(frame.width(),
                                                      frame.height(),
                                                      original ? displayOriginal(mode.getWidth(),
                                                                                      mode.getHeight())
-                                                              : Game.display(),
+                                                              : Game.display(options),
                                                      new Log().getSink());
         Game.start(platform,
                    new AwtRenderBackend(platform),
                    inbox -> List.of(new AwtInput(platform, inbox)),
                    Desktop::createAudio,
-                   FileStorageProvider.forUserData(Saves.GAME_ID),
+                   storage,
                    Arrays.asList(args).contains(DEVELOPMENT),
                    getMaxFrameRate(original),
                    original);

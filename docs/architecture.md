@@ -85,6 +85,8 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `hero/`, `panel/`, `sounds/`, `music/` | Hero, panel, effects, music | G03 |
 | `stories/<story>/story.json`, `difficulties/<difficulty>.json` | Story and difficulty files (`stage`) | G13 |
 | `playtests/` | Editor playtest scripts | G01, G13 |
+| `menu/` | Pictures of the menu screens, from `original/programs/x_x_opt` | `convert.menu` (G21) |
+| `cinematics/intro/`, `cinematics/extro/` | Timelines of the intro and the extro, their pictures and the credits, from `original/programs/x_*_int`, `x_*_ext` | `convert.cinematic` (G22, G23); `intro.json` and `extro.json` by hand |
 | `gallery/<converter>.json` | List of the files each converter wrote (`gallery.Contents`) | `convert`, each run |
 
 Converted files are written again, never edited ([0008](decisions/0008-converted-files.md)): each converter writes its whole output, the same bytes
@@ -108,6 +110,9 @@ Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `
 | `options.json` (user data) | `lionheart.options` 1 | `save.OptionsFile` | `OptionsFileTest` |
 | `saves/<story>-<difficulty>.json` (user data) | `lionheart.save` 1 | `save.ProgressFile` | `ProgressFileTest` |
 | `gallery/<converter>.json` | `lionheart.gallery` 1 | `gallery.Contents` | `game/src/main/resources/gallery/` |
+| `cinematics/<program>/<program>.json` | `lionheart.cinematic` 1 | `cinematic.CinematicFile` | `cinematics/intro/intro.json` |
+| `cinematics/<program>/pictures.json` | `lionheart.cinematic-pictures` 1 | `cinematic.PictureTable` | `cinematics/intro/pictures.json` |
+| `cinematics/extro/credits.json` | `lionheart.cinematic-credits` 1 | `cinematic.Credits` | `cinematics/extro/credits.json` |
 
 Examples under `game/src/test/resources/`. The editor registers every format, so `validate` checks them.
 
@@ -155,4 +160,4 @@ G08 may change the value of every registry (a class name today) into a factory, 
 | G09, G10, G11 | `theme`, `view`; `sound`, `panel`; `input`, `debug` | none of the converted files |
 | G12, G15 to G20 | Their rows of the actor table | The actor type files of their types |
 | G13 | `stage` (rules), `scene` (play) | `stories/`, `playtests/` |
-| G21, G22, G23 | `menu`, `save`, `strings`; `cinematic` | `strings/` |
+| G21, G22, G23 | `menu`, `save`, `strings`, `convert.menu`; `cinematic`, `convert.cinematic` | `strings/`, `menu/`; `cinematics/` |

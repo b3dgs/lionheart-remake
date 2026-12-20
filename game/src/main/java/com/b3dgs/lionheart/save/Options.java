@@ -38,6 +38,13 @@ import com.b3dgs.lionheart.view.ViewMode;
  * @param musicVolume The volume of the music, from 0 to 1.
  * @param effectsVolume The volume of the effects, from 0 to 1.
  * @param bindings The bindings of the actions of each player, by index (requirement P5).
+ * @param story The name of the story played, the folder of {@code stories/} (requirement P2).
+ * @param difficulty The name of the difficulty played, the file of {@code difficulties/} without extension.
+ * @param wholeScaling {@code true} to scale the frame by whole multiples only (ADR 0003), {@code false} to fit.
+ * @param touchLeftHanded {@code true} for the touch controls with the pad at the right.
+ * @param touchSize The size of the touch controls, from 0 (small) to {@link #TOUCH_SIZES} - 1 (large).
+ * @param jumpWithUp {@code true} if the stick up jumps (one button, the original default), {@code false}
+ *            if only the jump button does (two buttons, menu.md, "What the values change in the game").
  */
 public record Options(ViewMode view,
                       boolean originalFlicker,
@@ -48,10 +55,24 @@ public record Options(ViewMode view,
                       String language,
                       double musicVolume,
                       double effectsVolume,
-                      List<Bindings> bindings)
+                      List<Bindings> bindings,
+                      String story,
+                      String difficulty,
+                      boolean wholeScaling,
+                      boolean touchLeftHanded,
+                      int touchSize,
+                      boolean jumpWithUp)
 {
     /** The language of the system, the default. */
     public static final String SYSTEM_LANGUAGE = "system";
+    /** The story of a first start. */
+    public static final String DEFAULT_STORY = "lionheart";
+    /** The difficulty of a first start. */
+    public static final String DEFAULT_DIFFICULTY = "normal";
+    /** The number of sizes of the touch controls. */
+    public static final int TOUCH_SIZES = 3;
+    /** The size of the touch controls of a first start, the medium one. */
+    public static final int DEFAULT_TOUCH_SIZE = 1;
     /** The view until the player chooses one: TO BE DEFINED by the owner (docs/game.md, "Open points"). */
     public static final ViewMode DEFAULT_VIEW = ViewMode.WIDE;
     /** The options of a first start: every option of the original off, full volumes, the default bindings. */
@@ -64,7 +85,13 @@ public record Options(ViewMode view,
                                                       SYSTEM_LANGUAGE,
                                                       1.0,
                                                       1.0,
-                                                      List.of(Actions.createDefaultBindings()));
+                                                      List.of(Actions.createDefaultBindings()),
+                                                      DEFAULT_STORY,
+                                                      DEFAULT_DIFFICULTY,
+                                                      false,
+                                                      false,
+                                                      DEFAULT_TOUCH_SIZE,
+                                                      true);
 
     /**
      * Keep the values.
@@ -79,10 +106,74 @@ public record Options(ViewMode view,
      * @param musicVolume The volume of the music.
      * @param effectsVolume The volume of the effects.
      * @param bindings The bindings of each player.
+     * @param story The name of the story played.
+     * @param difficulty The name of the difficulty played.
+     * @param wholeScaling The scaling by whole multiples.
+     * @param touchLeftHanded The touch controls for the left hand.
+     * @param touchSize The size of the touch controls.
+     * @param jumpWithUp The stick up jumps.
+     * @throws IllegalArgumentException If the size of the touch controls is out of its range.
      */
     public Options
     {
+        if (touchSize < 0 || touchSize >= TOUCH_SIZES)
+        {
+            throw new IllegalArgumentException("Touch size " + touchSize);
+        }
         bindings = List.copyOf(bindings);
+    }
+
+    /**
+     * Keep the values, the story, the scaling and the touch controls of a first start.
+     * 
+     * @param view The view.
+     * @param originalFlicker The flicker of the original.
+     * @param originalHalfRate The 25 pictures per second of 6_1 and 6_e.
+     * @param filter The id of the output filter.
+     * @param swordLevel The sword level shown.
+     * @param assistedJump The assisted jump.
+     * @param language The language of the texts.
+     * @param musicVolume The volume of the music.
+     * @param effectsVolume The volume of the effects.
+     * @param bindings The bindings of each player.
+     */
+    public Options(ViewMode view,
+                   boolean originalFlicker,
+                   boolean originalHalfRate,
+                   String filter,
+                   boolean swordLevel,
+                   boolean assistedJump,
+                   String language,
+                   double musicVolume,
+                   double effectsVolume,
+                   List<Bindings> bindings)
+    {
+        this(view,
+             originalFlicker,
+             originalHalfRate,
+             filter,
+             swordLevel,
+             assistedJump,
+             language,
+             musicVolume,
+             effectsVolume,
+             bindings,
+             DEFAULT_STORY,
+             DEFAULT_DIFFICULTY,
+             false,
+             false,
+             DEFAULT_TOUCH_SIZE,
+             true);
+    }
+
+    /**
+     * Start a change of the options.
+     * 
+     * @return A builder holding these options.
+     */
+    public OptionsBuilder change()
+    {
+        return new OptionsBuilder(this);
     }
 
     /**

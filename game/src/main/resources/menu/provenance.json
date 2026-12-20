@@ -1,0 +1,105 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "background-title.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/x_x_opt. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "background.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/x_x_opt. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "emblem.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/x_x_opt. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "hero-0.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/x_x_opt. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "hero-1.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/x_x_opt. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "hero-2.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/x_x_opt. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "hero-3.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/x_x_opt. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "hero-4.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/x_x_opt. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "hero-5.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/x_x_opt. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "hero-6.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/x_x_opt. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "title.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/programs/x_x_opt. All rights reserved by their holders, published by decision of the repository owner"
+    }
+  }
+}

@@ -21,6 +21,7 @@ import java.util.List;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.Player;
+import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -55,6 +56,13 @@ final class PlayStage implements AutoCloseable
         cache = new ImageCache(services.resources(), services.textures());
         group = new SheetGroup(cache);
         play = new StagePlay(services.resources(), group, start, players, views, services.strings());
+        for (int player = 0; player < play.getPlayerCount(); player++)
+        {
+            final Hero hero = play.getHeroes().get(play.getHero(player));
+            hero.getAssist().setEnabled(services.assistedJump());
+            hero.getStick().setJumpWithUp(services.jumpWithUp());
+            views.get(player).setPictureOptions(services.pictureOptions());
+        }
         drawing = new PlayDrawing(play, services.resources(), cache, group, services.textures(), size.height());
     }
 

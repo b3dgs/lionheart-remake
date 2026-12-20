@@ -20,6 +20,7 @@ import java.util.Optional;
 
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.Stock;
+import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Progress;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.stage.DifficultyFile;
@@ -124,6 +125,32 @@ final class StorySaves
                             run.getSword(),
                             run.getPoints(),
                             run.hasAmulet());
+    }
+
+    /**
+     * Get what the player chose to play: the story in the difficulty of the options.
+     * 
+     * @param options The options.
+     * @return The setup.
+     */
+    static PlaySetup setupOf(Options options)
+    {
+        return new PlaySetup(null,
+                             new ResourceKey("stories/" + options.story() + "/story.json"),
+                             new ResourceKey("difficulties/" + options.difficulty() + ".json"));
+    }
+
+    /**
+     * Forget the saved progress of a story in a difficulty: a new game is saved in its place.
+     * 
+     * @param services The services of the launcher.
+     * @param setup The story and the difficulty.
+     */
+    static void reset(PlayServices services, PlaySetup setup)
+    {
+        final StoryFile story = StoryFile.load(services.resources(), setup.story());
+        final DifficultyFile difficulty = DifficultyFile.load(services.resources(), setup.difficulty());
+        keep(services.saves(), setup, new StoryRun(story, difficulty), true);
     }
 
     /**
