@@ -105,6 +105,7 @@ Modes after the story: training first, then speedrun, battle, versus, co-op, and
 | S4 | English, French, German, Spanish, Portuguese, Italian. A language is one file. A test checks that each text is complete and **fits its place** | R30 |
 | S5 | Original Sonic Arranger modules, played by `lionengine-audio-codec-sc68` with the replay program, which is in the public repository. Fallback: SC68 files | R31, owner, 2026-12-17 |
 | S6 | Music never cut, effects overlap with the original priorities, softer stereo, the three unused effects played | R32 to R34 |
+| S7 | A continue restarts the stage at once, without loading picture and without load: the stage keeps its state (killed enemies, pickups, used checkpoints, water line, hit points of the boss), crystals 0, lives 2, the music from its start (game-loop.md "Game over and continue"). Partial (G24a): no picture, but the stage is loaded again | Owner, 2026-12-20 |
 
 ## 6 Themes
 
