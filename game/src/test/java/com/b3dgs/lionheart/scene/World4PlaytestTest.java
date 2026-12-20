@@ -38,7 +38,6 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.actor.boss.BossPart;
-import com.b3dgs.lionheart.actor.boss.segmented.SegmentedBoss;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.strings.Strings;
@@ -47,9 +46,8 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * Play the playtest of world 4 in its normal levels at 50 steps per second, with no restart, and check the
  * expectations of its route: 4_1 from its start through the lava to its boss part, switched in place, without the
- * secret exit, and the fight against boss 4 until it keeps {@value #BOSS_LEFT} hit points (bosses.md, "Boss 4"). The
- * victory is not reached yet: with the sword of a new game, 10 hit points a stroke, the search lost every heart before
- * the 40 strokes it takes (batch G18c, docs/game.md, "Open points").
+ * secret exit, and the fight against boss 4 with the sword of a new game up to its death, the pose of the end and the
+ * end of the stage (bosses.md, "Boss 4"; batch G18c).
  */
 final class World4PlaytestTest
 {
@@ -59,10 +57,10 @@ final class World4PlaytestTest
     private static final int MAX_SCRIPT = 1 << 20;
     /** Size of the view. */
     private static final ViewSize SIZE = new ViewSize(320, 240);
-    /** Hit points of boss 4 at the start of the fight. */
-    private static final int BOSS_HITS = 400;
-    /** Hit points of boss 4 left at the end of the script. */
-    private static final int BOSS_LEFT = 80;
+    /** Fewest steps from the victory over the boss to the end of the stage: the pose of the end. */
+    private static final int POSE_MIN = 199;
+    /** Most steps from the victory over the boss to the end of the stage. */
+    private static final int POSE_MAX = 400;
 
     /**
      * Find an action by its name.
@@ -83,8 +81,8 @@ final class World4PlaytestTest
     }
 
     /**
-     * Test that the script of 4_1 crosses the lava, never by the secret exit, switches to the boss part in place and
-     * hits boss 4 down to {@value #BOSS_LEFT} hit points, the hero alive.
+     * Test that the script of 4_1 crosses the lava, never by the secret exit, switches to the boss part in place, beats
+     * boss 4 and ends the stage after the pose of the end, from {@value #POSE_MIN} to {@value #POSE_MAX} steps.
      */
     @Test
     void testStage41()
@@ -110,6 +108,8 @@ final class World4PlaytestTest
             final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
             final boolean[] down = new boolean[Actions.LIST.size()];
             int next = 0;
+            int victory = -1;
+            int end = -1;
             for (int step = 0; step < steps && !play.isEnded(); step++)
             {
                 final boolean[] before = down.clone();
@@ -128,17 +128,25 @@ final class World4PlaytestTest
                 }
                 play.step(inputs);
                 route.observe(play, step);
+                if (victory < 0 && BossPart.get(play.getActors()).isVictory())
+                {
+                    victory = step;
+                }
+                if (play.isEnded())
+                {
+                    end = step;
+                }
             }
             assertTrue(play.getBossSwitch().isSwitched(), "Reached x " + Scale.toPixels(play.getPlace(0).getX()));
-            assertFalse(play.isEnded());
+            assertTrue(play.isEnded());
+            assertTrue(play.isBossVictory());
+            assertTrue(BossPart.get(play.getActors()).isVictory());
             assertNull(play.getExit(), "not the secret exit");
             assertFalse(play.isGameOver());
             assertEquals(0, play.getRestarts(0));
-            assertFalse(play.getHeroes().get(play.getHero(0)).isDying());
-            final BossPart part = BossPart.get(play.getActors());
-            assertTrue(play.getActors().exists(part.getBoss()));
-            final int left = ((SegmentedBoss) play.getActors().get(part.getBoss()).getBehaviour()).getHitPoints();
-            assertTrue(left < BOSS_HITS && left <= BOSS_LEFT, () -> "boss 4 keeps " + left);
+            assertTrue(victory >= 0);
+            final int pose = end - victory;
+            assertTrue(pose >= POSE_MIN && pose <= POSE_MAX, () -> "pose of " + pose + " steps");
             World1PlaytestTest.assertExpectations(script, route.getSeen());
         }
     }

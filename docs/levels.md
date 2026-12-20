@@ -170,8 +170,10 @@ heart=300 waypoints=85,6` (2294 steps, never hurt).
 Run of G18c: `stage-4-1.json`, seed 1, `keep=true aheadLands=true gravity=true jump=7,5`, extended segment by segment, the
 holds found by hand appended between (the jump of x 166 to 171, the stones pushed at x 412 and 441 and ridden, the balls 80 and
 82 jumped with a hit each, the hops of x 759 to 785 behind the balls of the generator 89), the switch at step 10271; the fight
-with `options=18`, then `heart=30000 beam=12 lookahead=24` near its end (14676 steps, boss 4 at 80 of 400 hit points, the hero
-alive with one heart; not the victory: batch G18c report).
+from step 10284 by a beam of 24 over 20 holds of 12 steps (11 held, 1 released), scored by hearts x 1000 - boss hit points x 10
+- the distance to 1 m right of the head, a state a hero x of 0.25 m apart: the big potion of the arena, hits in the rise,
+the stand and the walk, then up strokes standing 1 m right of the head through the stand of 350 steps and the stand after
+the first jump (12018 steps, boss 4 beaten at step 11517, two hearts left, the pose of the end from 11818 to 12018).
 
 `RouteSearch` (same package, batch P2) extends a playtest toward hand-placed goals `x,feet,radius,mode` (mode 0 pass, 1 stand,
 2 carried), over holds of N steps, with a beam, a look ahead with the keys released, a number of hurts allowed and an enemy type
