@@ -5,7 +5,7 @@
   "steps": 7389,
   "input": [
     {
-      "step": 0,
+      "step": 4,
       "action": "right",
       "down": true
     },

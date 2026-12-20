@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.scene;
 
 import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.actor.ActorGround;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -26,6 +27,15 @@ final class HeroPlace
 {
     /** Bits of the fraction of a position of the original. */
     private static final int FRACTION = 16;
+    /**
+     * Column where the ground of a start is searched, right of {@code heroX}, pixels (game-loop.md, "Start and
+     * restart", point 10: {@code heroX + 8}).
+     */
+    static final int START_COLUMN = 8;
+    /** Rows searched down for the ground of a start (game-loop.md, "Start and restart", point 10: 21 rows). */
+    static final int START_ROWS = 21;
+    /** Half a pixel, m: the feet of a start in the row of their pixel line, not in the row over it. */
+    private static final double HALF_PIXEL = Scale.toMeters(0.5);
 
     /**
      * Get {@code heroX} of the original, the left of the picture of the hero.
@@ -71,6 +81,38 @@ final class HeroPlace
     static int getLine(double y, double height)
     {
         return (int) Math.round(Scale.toPixels(y - height / 2.0));
+    }
+
+    /**
+     * Get the feet of a hero at a start or a restart, as the original puts him (game-loop.md, "Start and restart",
+     * point 10; hero.md, "Variables": {@code heroY} is the screen + 152, then the ground found by
+     * {@code EnemyGroundCheck} for the point {@code heroX + 8, heroY}, limited to {@code fakeGround}): the first ground
+     * of the column {@value #START_COLUMN} pixels right of {@code heroX}, from the row of the feet of the entry or the
+     * checkpoint down over {@value #START_ROWS} rows, so the hero stands at once instead of falling; it can also be up
+     * to the top of the row of the feet. The invented ground of the ride or the flight ({@code fakeGround}) is the
+     * lowest place. Without a ground and an invented ground, the feet are kept (the original gives the line 65535: no
+     * stage has a start without a ground under it).
+     * 
+     * @param ground The search of the ground on the tiles of the play.
+     * @param x The horizontal place of the middle of the hero, m.
+     * @param feet The feet of the entry or the checkpoint, m, y upwards ({@code y + 2} of the record).
+     * @param invented The invented ground ({@code fakeGround}), m, y upwards, {@link Double#NaN} for none.
+     * @return The feet where the hero starts, m, y upwards.
+     */
+    static double findFeet(ActorGround ground, double x, double feet, double invented)
+    {
+        final double column = x - Scale.toMeters((double) StageLevel.HERO_MIDDLE - START_COLUMN);
+        final boolean found = ground.find(column, feet - HALF_PIXEL, START_ROWS);
+        double start = feet;
+        if (found)
+        {
+            start = ground.getHeight();
+        }
+        if (!Double.isNaN(invented) && (!found || invented > start))
+        {
+            start = invented;
+        }
+        return start;
     }
 
     /**

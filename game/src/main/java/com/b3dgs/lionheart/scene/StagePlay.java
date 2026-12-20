@@ -278,7 +278,8 @@ public final class StagePlay implements AutoCloseable
     {
         for (int player = 0; player < ids.length; player++)
         {
-            ids[player] = heroes.create(player, getRestartX(), progress.getRestartY(), false);
+            final double x = getRestartX();
+            ids[player] = heroes.create(player, x, getStartFeet(x, progress.getRestartY()), false);
             simulation.addCamera(views.get(player).getCamera());
             final StageCamera camera = new StageCamera(stage.getWidthPixels(), stage.getHeightPixels());
             cameras.add(camera);
@@ -339,6 +340,25 @@ public final class StagePlay implements AutoCloseable
     private double getRestartX()
     {
         return progress.getRestartX() + Scale.toMeters(StageLevel.HERO_MIDDLE);
+    }
+
+    /**
+     * Get the feet of a hero at a start or a restart: on the ground under the entry or the checkpoint
+     * ({@link HeroPlace#findFeet(com.b3dgs.lionheart.actor.ActorGround, double, double, double)}), but in a stage of
+     * the flight, where the dragon is created over the feet of the entry (docs/game.md, "Open points": the start of the
+     * flight).
+     * 
+     * @param x The x of the middle of the hero, m.
+     * @param feet The feet of the entry or the checkpoint, m, y upwards.
+     * @return The feet where he starts, m, y upwards.
+     */
+    private double getStartFeet(double x, double feet)
+    {
+        if (flight)
+        {
+            return feet;
+        }
+        return HeroPlace.findFeet(actors.getGround(), x, feet, heroes.getRideGround());
     }
 
     /**
@@ -616,7 +636,7 @@ public final class StagePlay implements AutoCloseable
         final long id = ids[player];
         final Transformable place = simulation.getTransformables().get(id);
         final double x = boss.hasOwnMap() ? stage.getStartX() : getRestartX();
-        final double feet = boss.hasOwnMap() ? boss.getRestartFeet() : progress.getRestartY();
+        final double feet = getStartFeet(x, boss.hasOwnMap() ? boss.getRestartFeet() : progress.getRestartY());
         final double y = feet + place.getHeight() / 2.0;
         place.setPosition(x, y);
         place.setPreviousPosition(x, y);

@@ -216,6 +216,17 @@ public final class Heroes
     }
 
     /**
+     * Get the invented ground of the ride or the flight ({@code fakeGround}), the lowest place of a start
+     * (game-loop.md, "Start and restart", point 10).
+     *
+     * @return The line, m, y upwards, {@link Double#NaN} for none.
+     */
+    public double getRideGround()
+    {
+        return control.getRideGround();
+    }
+
+    /**
      * Set whether the heroes have no ground ({@code noGround}): during the retreat of the metal dragon they fall
      * through its deck (objects-castle-flight.md, "101 Laterne", 6; collisions.md, "TestBlocks": no ground and no solid
      * object, as a dead hero).
