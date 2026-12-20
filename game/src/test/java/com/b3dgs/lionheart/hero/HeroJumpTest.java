@@ -277,4 +277,29 @@ final class HeroJumpTest
         stage.close();
         again.close();
     }
+
+    /**
+     * The option "Joystick" (menu.md, "What the values change in the game"): with 1 button the stick up and the jump
+     * button jump; with 2 buttons ({@code sega}) only the jump button jumps.
+     */
+    @Test
+    void testJumpWithUp()
+    {
+        final TestStage one = new TestStage(TestStage.MOVES, STAND_X, TestStage.FLOOR);
+        one.step(2);
+        assertTrue(one.hero().getStick().isJumpWithUp());
+        assertTrue(follow(one, 1, Actions.UP)[0] > PIXEL);
+
+        final TestStage up = new TestStage(TestStage.MOVES, STAND_X, TestStage.FLOOR);
+        up.hero().getStick().setJumpWithUp(false);
+        up.step(2);
+        final double[] stickUp = follow(up, 1, Actions.UP);
+        assertEquals(0.0, stickUp[0], EXACT);
+        assertFalse(up.hero().isInAir());
+
+        final TestStage button = new TestStage(TestStage.MOVES, STAND_X, TestStage.FLOOR);
+        button.hero().getStick().setJumpWithUp(false);
+        button.step(2);
+        assertEquals(HEIGHTS[0][1], follow(button, 1, Actions.JUMP)[0], PIXEL);
+    }
 }

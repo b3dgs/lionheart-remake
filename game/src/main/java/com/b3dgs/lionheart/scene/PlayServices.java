@@ -190,6 +190,17 @@ public record PlayServices(Resources resources,
     }
 
     /**
+     * Tell if the stick pushed up jumps, the option "Joystick" of the original menu (menu.md, "What the values change
+     * in the game": 1 button; with 2 buttons only the jump button jumps).
+     * 
+     * @return {@code true} if the stick up jumps, {@code true} without saves (the original default).
+     */
+    public boolean jumpWithUp()
+    {
+        return saves == null || saves.getOptions().jumpWithUp();
+    }
+
+    /**
      * Create the play scene of the launchers: the test level in a development build, else the story from its saved
      * progress ({@link PlaySetup#ORIGINAL_STORY}).
      * 
