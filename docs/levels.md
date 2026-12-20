@@ -309,6 +309,17 @@ Not found by P3b (their old playtests fail): 1-3, 7-1 and 4-1 start 4 to 9 m und
 3-3 falls through the floor of 547, 9 that the original does not have (step 6854) and its search stalls in the shaft of x 553 to
 560 (step 7266); 5-e switches to the airship at step 2 instead of 14; 7-2 creates its boss and its posts at step 0 instead of 25 and
 34, so the posts that carry the hero are 9 steps apart from the old fight.
+Runs of P9 (after P5 to P8): 2-1 (1365 steps) kills the big spider by a beam scored by its hit points, then searches the exit;
+8-1 (4907 steps) hears the bounce as sound 72. A generator refused to create its object while the reach of the object's
+parts touched the view (P8), so the swing of 7-1 at 23, 44 was never created: a generator now tests the area of the object
+alone (`ActorSpawn.generate`). The cheat actions `step-mode` and `step` (ids 32 and 33) wrapped to the left and right keys of
+a route (`RouteSearch.bit`). Not found by P9: 3-2, the swings are created earlier since the reach of P8 (steps 504 and 639
+instead of 568 and 668), the route is found again to 241.2, 33 at step 2158 and the follow of the old route stalls there at 2
+hit points; 7-1, the route is found again to the swing at 23.5, 45 (step 863) and to 11.4, 60 at step 1271 with 4 hit points
+and both potions, but the hero never boards the turning platform of x 31.75 (waits of 0 to 600 steps tried); 7-2, a phased
+beam kills the flyer, the statue and the demon (12389 steps, 3 hurts) but hits the flyer before the step 30 of its stand
+each time, so its scream (`sfx64`) is never heard, and the beams that hear it first lose the hero at the flyer's straight
+attacks; 1-3, 3-3, 4-1 (falls into the lava at step 93) and 5-e were not searched again.
 
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
