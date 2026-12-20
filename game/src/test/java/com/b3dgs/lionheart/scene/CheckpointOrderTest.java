@@ -47,6 +47,11 @@ import com.b3dgs.lionengine.physics.Box;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorSet;
+import com.b3dgs.lionheart.actor.device.Checkpoint;
+import com.b3dgs.lionheart.actor.device.DeviceRegistry;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.stage.StageProgress;
 import com.b3dgs.lionheart.strings.Strings;
@@ -58,7 +63,9 @@ import com.b3dgs.lionheart.view.ViewSize;
  * the touched ones in the order of their first touch, all before the untouched ones. The order is written by the
  * converter from its order files; a stage of a new playtest without an order file fails here when its order by x then
  * y is not the order of the route. A boss part played alone starts at the boss point of its host, its farthest
- * checkpoint: it only checks that no checkpoint it touches is farther.
+ * checkpoint: it only checks that no checkpoint it touches is farther. The checkpoints of a kind reached by the column
+ * of the hero (world 6, {@link Checkpoint#VALUE_COLUMN}) count as touched once his x passes the middle of their area, at
+ * any height, as the play reaches them.
  */
 final class CheckpointOrderTest
 {
@@ -68,6 +75,8 @@ final class CheckpointOrderTest
     private static final ResourceKey PLAYTESTS = new ResourceKey("playtests/provenance.json");
     /** Folder of the playtests. */
     private static final String FOLDER = "playtests/";
+    /** Most enemy index of a set. */
+    private static final int ENEMIES = 256;
     /** Prefix of the playtest of a stage. */
     private static final String STAGE = "stage-";
     /** Most bytes of a script. */
@@ -145,6 +154,38 @@ final class CheckpointOrderTest
     {
         return Box.overlaps(box.getMinX(), box.getMaxX(), area.x(), area.x() + area.width())
                && Box.overlaps(box.getMinY(), box.getMaxY(), area.y(), area.y() + area.height());
+    }
+
+    /**
+     * Tell if the hero passes a checkpoint reached by his column: his x at the middle of its area or beyond.
+     *
+     * @param x The x of the hero, m.
+     * @param area The area of the checkpoint, its bottom left corner and its size.
+     * @return {@code true} if passed.
+     */
+    static boolean passes(double x, LevelArea area)
+    {
+        return x >= area.x() + area.width() / 2.0;
+    }
+
+    /**
+     * Tell if the checkpoints of a set are reached by the column of the hero.
+     *
+     * @param set The kinds of the stage.
+     * @return {@code true} if its checkpoint kind has the value {@link Checkpoint#VALUE_COLUMN}.
+     */
+    private static boolean isColumn(ActorSet set)
+    {
+        for (int enemy = 0; enemy < ENEMIES; enemy++)
+        {
+            final ActorKind kind = set.getEnemy(enemy);
+            if (kind != null && kind.getType() == DeviceRegistry.CHECKPOINT
+                && kind.getBoolean(Checkpoint.VALUE_COLUMN, false))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -239,6 +280,19 @@ final class CheckpointOrderTest
     }
 
     /**
+     * Test the column of the hero passing a checkpoint of world 6: from the middle of its area, at any height.
+     */
+    @Test
+    void testPasses()
+    {
+        final LevelArea area = new LevelArea(2.0, 3.0, 1.0, 1.0);
+
+        assertFalse(passes(2.4, area));
+        assertTrue(passes(2.5, area));
+        assertTrue(passes(9.0, area));
+    }
+
+    /**
      * Test that the checkpoints of the level of a playtest are in the order of their first touch.
      *
      * @param file The playtest.
@@ -265,6 +319,7 @@ final class CheckpointOrderTest
         {
             final List<LevelCheckpoint> all = checkpoints(play.getStage().getLevel().layers());
             final int start = play.getProgress().getOrder();
+            final boolean column = isColumn(play.getActors().getSet());
             final Set<LevelCheckpoint> touched = new LinkedHashSet<>();
             final Box box = new Box();
             final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
@@ -287,10 +342,11 @@ final class CheckpointOrderTest
                     input.setDigital(action, down[i], down[i] && !before[i], !down[i] && before[i]);
                 }
                 play.step(inputs);
+                final Transformable place = play.getPlace(0);
                 StageProgress.setBox(box, play.getFights().getHeroBody(), play.getSimulation().getHero(0));
                 for (final LevelCheckpoint checkpoint : all)
                 {
-                    if (touches(box, checkpoint.area()))
+                    if (touches(box, checkpoint.area()) || column && passes(place.getX(), checkpoint.area()))
                     {
                         touched.add(checkpoint);
                     }

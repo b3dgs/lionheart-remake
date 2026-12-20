@@ -49,7 +49,11 @@ is a checkpoint of it: a hard level of its own (1_1, 2_1, 2_2, 3_1, 3_2) has oth
 41, 47, 15; 66 never touched), 1-3 (102, 99, 178, 189, 197, 49, 141, 143, 229, 146, 234, 237, 161, 165, 247, then the boss point 248;
 26, 29, 47, 211, 213 and 226 never touched), 2-1 (3, 14, 30), 2-2 (3, 34, 39, 45, 10, 66; 33 never touched), 3-1 (85, 56, 53, 52, 58, 37, 34, 22, 17, 4; 46 never touched), 3-2 (25, 32, 54, 127,
 76, 92, 94, 98, 103, 107, 33, 45, 51, 115, 116), 3-3 (18, 25, 31, 36, 99, 104, 108, 110, 109, 46, 54, 120, 127, 139, 135, 61; 19,
-98 and 114 never touched). The first touch is by the body of the contacts (see "A stage in play").
+98 and 114 never touched). The first touch is by the body of the contacts (see "A stage in play"). G18c: 4-1 (25, 39, 41,
+47, 50, 51, 71, 84, 90, 100; 5555 and 101 to 120 never touched, the switch comes at the first), 8-1 (192, 133, 165, 177, 47, 52, 92),
+5-1 (23), 6-1 (94, 113, 167, 207, 227, 238, 244, 260, 290, 329, 348, 398, 402, 419; reached by the column of the hero): each is
+its order by x, so the converter writes the same levels. The boss parts played alone (1-e, 5-e, 6-e) have none: their playtests
+start at the boss point of their host.
 `scene.CheckpointOrderTest` replays each playtest `playtests/stage-*.json` listed in `playtests/provenance.json` and checks that the
 checkpoints it touches have increasing orders, before every untouched one; a boss part alone (1-e) starts at the boss point of its
 host (order 15 of 1-3, the untouched checkpoints after it), and only checks that it touches none farther. To add a stage: add its playtest, run
@@ -155,14 +159,80 @@ segment, a loss in them counting as a loss) and `playtest.aheadHolds` (`true`: h
 `playtest.heart` (cost of a heart lost, 300, a tile costing 10), `playtest.kill` (score of an explosion heard, 0: more makes the
 beam farm a generator), `playtest.seg` (12). A restart costs 1,000,000: a playtest never has one. A stage that hosts a boss part
 (1-3) ends at the switch to it; a boss part (1-e, played from the boss point of its host) is scored by the hits on the boss, its
-phases and the distance to its head in its windows, with a beam of `playtest.bossBeam` (24) in them, until its victory. The
-written playtest expects every event probe its route meets (`scene.PlaytestSearch.Route`, the same probes as below).
+phases and the distance to its head in its windows, with a beam of `playtest.bossBeam` (24) in them, until its victory. A
+stage that switches to its boss part in place (4-1, `BossSwitch.isVolcano`) goes on after the switch, scored as a boss part
+from then on (for boss 4, the distance to a place 2.5 m beside its place); its exit is secret (-8888): taking it counts as a
+loss, and it is not a target. The written playtest expects every event probe its route meets (`scene.PlaytestSearch.Route`,
+the same probes as below).
 Search from the last good state: cut a playtest at a segment (`steps` a multiple of 12), add held keys by hand where the beam
 will not take a loss it needs (2-2: strike through the two small spiders at x 82), then extend it.
+
+Options of batch G18c: `playtest.keep` (`true`: keep the input of the playtest given as the last argument step by step, its
+timings finer than a segment, and extend it with the beam; the budget counts its steps), `playtest.aheadLands` (`true`: in
+the look ahead, hold the keys of the segment while the hero is in the air, then none, so a jump over the lava is not lost by
+releasing it), `playtest.gravity` (`true`: the walking distance does not cross the walls, the tiles under the water line, nor
+the tiles that are neither above a ground nor in the reach of a jump from a tile the hero stands on, `playtest.jump`, `4,5`
+tiles aside and up). Cut with any step then, and append the holds found by hand on the headless play.
 
 Runs of P1 (normal, 320 x 240), replaced by G15c: `stage-1-e.json`, seed 1, budget 7000, defaults (3596 steps, six hits, one
 heart lost). `stage-2-1.json`, seed 2, `beam=12 options=18 heart=1000 kill=200`, budget 1920, then extended with
 `aheadHolds=true lookahead=24 heart=300 waypoints=85,6` (2294 steps, never hurt).
+Run of G18c: `stage-4-1.json`, seed 1, `keep=true aheadLands=true gravity=true jump=7,5`, extended segment by segment, the
+holds found by hand appended between (the jump of x 166 to 171, the stones pushed at x 412 and 441 and ridden, the balls 80 and
+82 jumped with a hit each, the hops of x 759 to 785 behind the balls of the generator 89), the switch at step 10271; the fight
+from step 10284 by a beam of 24 over 20 holds of 12 steps (11 held, 1 released), scored by hearts x 1000 - boss hit points x 10
+- the distance to 1 m right of the head, a state a hero x of 0.25 m apart: the big potion of the arena, hits in the rise,
+the stand and the walk, then up strokes standing 1 m right of the head through the stand of 350 steps and the stand after
+the first jump (12018 steps, boss 4 beaten at step 11517, two hearts left, the pose of the end from 11818 to 12018).
+Run of G18c: `stage-8-1.json`, seed 1, `keep=true aheadLands=true gravity=true`, extended segment by segment from the owner's
+recording: a step left in the fall at step 330 to touch the checkpoint 192 first, the swings 122 and 123 ridden, the bounce on the
+rising spikes at x 113 that lifts the hero to the ledge of row 20 (one heart, as in the original), then the climbs (a hang, keys
+released, then up held or pressed again), the tower from x 205 and the jumps over the two hole jumpers at x 248 found by a beam of
+16 to 24 over holds of 12 steps (11 held, 1 released; options none, the arrows, up with left or right, strike and strike with an
+arrow) toward hand-placed goals `x, feet, radius`, scored by hearts x 100 - the distance to the goal - 3 while not standing, a state
+keyed by x, feet, hearts, pose and picture (the picture keeps the steps of a climb apart); the flying shells and the small ledges
+of x 260 to 267 by `waypoints` with `options=18 beam=12 heart=3000` (4838 steps, the amulet at step 4454 with three hearts, the
+pose from 4488 to 4838). A climb needs a new press of up once the hero hangs: up held from the jump keeps him hanging.
+Run of G18c: `stage-5-1.json`, seed 1, `options=18 heart=3000 beam=12`, budget 3300: the beam rides to the switch in 2768
+steps, never hurt (the flyers 83 and 84 and their balls jumped over or struck in the air); a stroke on the mount (stroke 10, no
+pose of its own: the pictures 113 to 116) and a last jump added by hand, so that the hero touches the upper checkpoint 23 of the
+boss point first and the switch comes on the landing (2795 steps). The switch waits for the hero on the ground of the ride.
+Run of G18c: `stage-5-e.json`, the airship alone from its start on the mount, 15290 steps, no restart: segment by segment
+with goal beams over holds of 12 or 6 steps (hearts minus the distance to the goal, a look ahead), grids of holds and a pump of
+the swings, along the owner's recording; the expectations written with `playtest.keep`. The hull to the stern, the rope bar under
+the permanent laser 115, the swings 119 and 81 and the stone of the catapult 83 up to the roof of x 164 to 179, the guard 76, the
+swings 77 and 71 to the capitals, birds struck on the capital of x 73 to 77 at 25 m (a held left stroke, a stroke in the jump), the
+cabin roof of x 41 to 60 and its guard 65 (a beam that fails on a throw of the stone of the catapult 64 by a stroke of the
+fight), the stone of the catapult 64 (a down stroke in the jump onto it), the capital of x 73 to 77 at 66 m reached by the hurt bounce of
+a jump struck by the ball of the swing 52 at its apex (its potion gives the heart back), the yard of x 81 to 86, the swing 41
+pumped to the yard of x 90 to 106 and the potion of the crow's nest of x 95 to 99 (four hearts), the yards past the laser 44,
+the stone of the catapult 53 (struck downward while the ball of the swing 45 is up) over the wall of x 132 to 134 to the deck,
+the steps up to the platforms of y 60 and down to the helmsman, beaten from the deck with jump strokes (four hearts kept), then
+the 150 steps of the pose and the end. A jump from a capital needs the jump held over the whole segment; the jump reaches 4.4 m,
+so the mast brackets are scenery, as in the original map.
+Run of G18c: `stage-6-1.json`, the flight from the entry `start` to the switch to the metal dragon at step 22299 (22300 steps),
+no restart, two hearts lost: a beam (Fly in the scratchpad) over holds of 12 steps of the orders (none, up, down, left, right,
+the diagonals, strokes), scored by hearts x 1000, the explosions heard x 5, a look ahead of 48 to 72 steps with the keys released
+(a lit mine blasts within it), 300 per m under the invented ground of world 6 (a hurt hero lands on it and stays there, out of
+the reach of his dragon) and, from x 450, 100 per m beyond 3 m from the left of the screen, where the owner's recording keeps the
+dragon (the crossing flyers rest at the left edge, then charge at their height). Width 4 over 10 options to x 383, then widened
+to 6 to 8 over 12 options from saved prefixes where a heart was lost (the waves of crossing flyers of x 490 to 525). Losses left:
+the blast of a lit mine at x 208 (step 6568) and a wave of crossing flyers with the magic fire at x 682 (step 21762), not avoided
+by a width of 6 from step 21480. Each evaluation replays the whole prefix (no saved state), so a level costs up to 12 s at the end.
+Its checkpoints are reached by the column of the hero (`Checkpoint.VALUE_COLUMN`): `scene.CheckpointOrderTest` counts them
+passed by his x, and the first touch is their order by x (94 to 419), so 6-1 needs no order file.
+Run of G18c: `stage-6-e.json`, the metal dragon alone from the boss point of 6-1, 2666 steps, no restart, three hearts left,
+along the owner's videos `stage11_boss.avi` and `stage11_boss_destroyed.avi`: a goal beam (Deck6 in the scratchpad: hearts, the
+hit points of the lantern and of the thrower, the pause of the head after a hit on it, the distance to a goal; a hit that does not
+come from the deck, a stuck hero or a stand on the invented ground counted as losses until the first hit) dodges the beams to
+x 39.7 under the deck, then the jump from the saddle (attack, then up with attack) lands on the deck at x 39.7, step 1047; the
+head struck in its attack, the thrower beaten, the lantern hit with the leg sweep from the left end of the deck (step 1783); the
+retreat carries the hero off the deck and he falls through his saddle (`noGround` is his trigger, docs/game.md) onto the invented
+ground of world 6 (`Heroes.FLIGHT_GROUND`, 8 m, the line of the claw); the three other hits by jump strokes from it, the last at
+step 2349; then a walk to x 38.4 and a jump caught on the edge of the deck, where the victory pose of 200 steps runs and ends the
+stage. Found by hand: the jump is attack, then up with it held; a saddle carried down through the deck leaves the hero stuck in the
+pose `climb`; a hero on the invented ground rides (pose `ride`) and the victory waits for him to stand on the map or ride his
+dragon.
 
 `RouteSearch` (same package, batch P2) extends a playtest toward hand-placed goals `x,feet,radius,mode` (mode 0 pass, 1 stand,
 2 carried), over holds of N steps, with a beam, a look ahead with the keys released, a number of hurts allowed and an enemy type

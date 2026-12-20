@@ -139,6 +139,66 @@
         "a beam search on the headless play scored by the phases of boss 7 (batch G20c)"
       ],
       "comment": "Plays the stage 7-2 in its normal levels from its start to boss 7 beaten and the end of the story at 50 steps per second (batch G20c, 320 x 240), with no restart: on the posts above the lava the flyer struck to death, the shots of the statue struck back at it, the demon struck by downward strokes, then the pose of the victory; the inputs were found by a beam search over holds of 12 steps scored by the phase of the fight, the hit points of its foe and of the hero"
+    },
+    "stage-4-1.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "a beam search on the headless play (batch G18c)"
+      ],
+      "comment": "Plays the stage 4-1 in its normal levels from its entry start at 50 steps per second (batch G18c, 320 x 240), with no restart and never by the secret exit: through the lava (fire arcs waited out, floating stones pushed into the lava and ridden, burning stones, fountains), over the hill of the secret exit, past the resting balls 80 and 82 with a hit each, to the boss part switched in place at the point 5555 (step 10271), the big potion of the arena, then the fight against boss 4 with the sword of a new game: hits on its head during the rise, the stand and the walk, then up strokes from the ground beside its head through the stand of 350 steps and the stand after its first jump; beaten at step 11517 with two hearts left, the pose of the end from step 11818 to the end of the stage at step 12018. scene.PlaytestSearch, seed 1, with playtest.keep, aheadLands, gravity and jump 7,5 segment by segment up to the switch, the fight by a beam of 24 over 20 holds of 12 steps from the step 10284; the holds of the tight jumps (x 166, 446, 760 to 785), the stone rides (x 412, 441) and the balls found by hand on the headless play"
+    },
+    "stage-8-1.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "a beam search on the headless play (batch G18c)"
+      ],
+      "comment": "Plays the secret stage 8-1 in its normal levels from its entry start at 50 steps per second (batch G18c, 320 x 240), with no restart, seeded from the owner's recording of the original: down the slopes to the checkpoint 192, over the swinging platforms 122 and 123 (carried), the bounce on the rising spikes at x 113 up to the ledge, the roofs and their potions, the hang onto the floor at x 192, the climb of the tower ledge by ledge from x 205 (feet 14.5 to 51.5), the flying shells stunned and ridden up to the checkpoints 47 and 52, over the two hole jumpers at x 248, down the small ledges at x 260 to 267 to the checkpoint 92, the amulet taken at step 4454 with three hearts, its pose of 350 steps and the end of the stage at step 4838. scene.PlaytestSearch, seed 1, with playtest.keep, aheadLands and gravity, waypoints for the shells and the ledges, segment by segment; the climbs, the spike bounce and the jumps over the hole jumpers found by a beam over holds of 12 steps toward hand-placed goals on the headless play"
+    },
+    "stage-5-1.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "a beam search on the headless play (batch G18c)"
+      ],
+      "comment": "Plays the ride of the stage 5-1 in its normal levels from its entry start at 50 steps per second (batch G18c, 320 x 240), with no restart and never hurt: on the mount carried by the forced scrolling of 3 pixels per step, the flyers of the types 83 and 84 and their balls jumped over or struck in the air, a stroke 10 on the mount from step 2700, a jump at the boss point 7777 at x 536 m that touches its upper checkpoint 23 first, and the switch in place to the airship on the landing at step 2794. scene.PlaytestSearch, seed 1, with playtest.options 18, heart 3000 and beam 12 (2768 steps to the switch), then the stroke on the mount and the last jump added by hand and the expectations written again with playtest.keep"
+    },
+    "stage-5-e.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "beam and grid searches on the headless play (batch G18c)"
+      ],
+      "comment": "Plays the airship 5-e alone from its start on the mount at 50 steps per second (batch G18c, 320 x 240), with no restart, along the route of the recording of the owner: the hull ride, the rope bar under the laser 115, the swings 119 and 81 and the stone of the catapult 83 up to the roof, the guard 76, the swings 77 and 71 and the capitals (birds struck), a hurt bounce on the ball of the swing 52 up to the potion of the capital x 73 to 77, the guard 65 on the cabin roof, the stone of the catapult 64, the swing 41 pumped up to the potion of the crow's nest x 95 to 99, the yards past the laser 44, the stone of the catapult 53 over the wall x 132 to 134, the steps up to the platforms of y 60 and the helmsman beaten with 4 hearts, then the 150 steps of the victory pose and the end at step 15289. Air (a goal beam of segments of 12 or 6 steps), Swing (pumping) and grids of holds, written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep"
+    },
+    "stage-6-1.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "beam searches on the headless play (batch G18c)"
+      ],
+      "comment": "Flies the stage 6-1 in its normal levels from its start on the dragon to the switch to the metal dragon at the boss point 7777 at 50 steps per second (batch G18c, 320 x 240), with no restart: a beam over holds of 12 steps of the orders (up, down, left, right, their diagonals, strokes), scored by the hearts, a look ahead of 48 to 72 steps with the keys released, the explosions heard, a penalty under the invented ground of world 6 and, from x 450, the distance to the left of the screen as in the recording of the owner; widened over the waves of the crossing flyers of x 490 to 525. Two hearts lost: a lit mine at x 208 and a wave of crossing flyers at x 682; the switch at step 22299. Fly, written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep"
+    },
+    "stage-6-e.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "goal beams on the headless play (batch G18c)"
+      ],
+      "comment": "Plays the metal dragon 6-e alone from the boss point of 6-1 at 50 steps per second (batch G18c, 320 x 240), with no restart, along the videos of the original stage11_boss.avi and stage11_boss_destroyed.avi: the beams dodged on the dragon, the jump from the saddle onto the deck, the head struck in its attack and the thrower beaten, the first hit on the lantern by the leg sweep from the deck, the fall through the saddle onto the invented ground of world 6 during the retreat, the three other hits by jump strokes from it, then the climb onto the deck where the victory pose of 200 steps ends the stage at step 2666 with three hearts. Fly and Deck6 (goal beams of segments of 12 steps), written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep"
     }
   }
 }
