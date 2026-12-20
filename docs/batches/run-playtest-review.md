@@ -2,7 +2,7 @@
 
 Mode: P1, P2 and P3 in parallel, then sequential (owner, 2026-12-20): P4, then P3b in its own task and, at the same time, P5, P6,
 P7 and P8 one after the other in a single task (owner, 2026-12-20: P3b is long), the routes left to P3b. Then P9 on the branch
-with all of them merged.
+with all of them merged, P10 beside it, then P11a and P11b in parallel for the routes left.
 Branch: `claude/nifty-hypatia-zkulru`. Source: the owner's notes after playing the latest build, 2026-12-20 (G24, "The owner plays
 the whole game"). Each item below quotes one note. P7 adds the cheat mode of the original (owner, 2026-12-20, requirement P13).
 
@@ -197,3 +197,21 @@ The engine a7ae552 (pinned) plays a Sonic Arranger module at a fractional replay
   x 0 to 3. Screenshots of a stage with water in the three views.
 
 Acceptance: `mvn -B verify` green but for the routes P9 searches.
+
+## P11a: routes left, worlds 1 and 3
+Model: Opus. Effort: high (playtest search). Depends on: P9, P10.
+Files you may edit: `game/src/main/resources/playtests/stage-1-3.json`, `game/src/main/resources/playtests/stage-3-2.json`, `game/src/main/resources/playtests/stage-3-3.json`, `game/src/test/java/com/b3dgs/lionheart/scene/World1PlaytestTest.java`, `game/src/test/java/com/b3dgs/lionheart/scene/World3PlaytestTest.java`
+
+- Search again 1-3, 3-2 and 3-3 on the run branch (docs/levels.md "Finding a playtest", "Runs of P3b", "Runs of P9"), every
+  expectation kept. The old routes fail at steps 657 (1-3) and 697 (3-3); 3-2 reaches (241.2, 33) at step 2158 and stalls at 2 hit
+  points around step 3545 (P9). A behaviour that blocks a route and differs from the spec: report it, do not change it.
+
+## P11b: routes left, worlds 4, 5 and 7
+Model: Opus. Effort: high (playtest search). Depends on: P9, P10.
+Files you may edit: `game/src/main/resources/playtests/stage-4-1.json`, `game/src/main/resources/playtests/stage-5-e.json`, `game/src/main/resources/playtests/stage-7-1.json`, `game/src/test/java/com/b3dgs/lionheart/scene/World4PlaytestTest.java`, `game/src/test/java/com/b3dgs/lionheart/scene/World5PlaytestTest.java`, `game/src/test/java/com/b3dgs/lionheart/scene/World7PlaytestTest.java`
+
+- Search again 4-1, 5-e and 7-1 on the run branch, every expectation kept. The old 4-1 falls into the lava at step 93, 5-e fails at
+  step 1696; 7-1 reaches the swing at (23.5, 45) at step 863 and (11.4, 60) at step 1271 with 4 hit points and both potions, then
+  never gets onto the turning platform at x 31.75 (P9). A behaviour that blocks a route and differs from the spec: report it.
+
+Acceptance of P11a and P11b together: `mvn -B verify` green.
