@@ -50,7 +50,7 @@ is a checkpoint of it: a hard level of its own (1_1, 2_1, 2_2, 3_1, 3_2) has oth
 26, 29, 47, 211, 213 and 226 never touched), 2-1 (3, 14, 30), 2-2 (3, 34, 39, 45, 10, 66; 33 never touched), 3-1 (85, 56, 53, 52, 58, 37, 34, 22, 17, 4; 46 never touched), 3-2 (25, 32, 54, 127,
 76, 92, 94, 98, 103, 107, 33, 45, 51, 115, 116), 3-3 (18, 25, 31, 36, 99, 104, 108, 110, 109, 46, 54, 120, 127, 139, 135, 61; 19,
 98 and 114 never touched). The first touch is by the body of the contacts (see "A stage in play"). G18c: 4-1 (25, 39, 41,
-47, 50, 51, 71, 84, 90, 100; 5555 and 101 to 120 never touched, the switch comes at the first), 8-1 (192, 133, 165, 177, 47, 52, 92),
+47, 50, 51, 71, 84, 90, 104, from P11b: the floor of the original closes the hole to 100; 5555, 100 to 103 and 105 to 120 never touched, the switch comes at the first), 8-1 (192, 133, 165, 177, 47, 52, 92),
 5-1 (23), 6-1 (94, 113, 167, 207, 227, 238, 244, 260, 290, 329, 348, 398, 402, 419; reached by the column of the hero): each is
 its order by x, so the converter writes the same levels. The boss parts played alone (1-e, 5-e, 6-e) have none: their playtests
 start at the boss point of their host.
@@ -322,6 +322,12 @@ over holds of 12 steps scored by the hit points of the flyer, the statue and the
 700 where the flyer screams (`sfx64`), and from the step 6592 refuses to strike the demon before its first homing shot
 (`sfx70`): a beam free to strike hits the flyer before the step 30 of its stand and the demon before the step 34 of its
 platforms, so neither sound is heard.
+
+Runs of P11b: 7-1 (3204 steps) boards the platform of 21, 69 at step 1620. 4-1 (12700 steps) enters by the burning-stone
+shaft at step 875, since the cell 865, 30 keeps its floor; the switch comes at 10301 and the boss is beaten at 12002; its
+checkpoint order becomes 25, 39, 41, 47, 50, 51, 71, 84, 90, 104. 5-e is not found again: the old keys match up to step
+3070 (shifted by 4); the swings created by their reach move out of phase after that, and the search stalls at about 4734
+of 15290.
 
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
