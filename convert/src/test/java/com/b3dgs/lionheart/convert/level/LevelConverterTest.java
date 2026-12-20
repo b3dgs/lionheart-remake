@@ -24,10 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.awt.image.BufferedImage;
-import java.awt.image.IndexColorModel;
-import java.awt.image.Raster;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,8 +33,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-
-import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -56,6 +50,7 @@ import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.stage.LinkKind;
 import com.b3dgs.lionheart.stage.Passage;
 import com.b3dgs.lionheart.stage.StageFile;
@@ -347,16 +342,15 @@ final class LevelConverterTest
     }
 
     /**
-     * Test the sizes of {@code stages.tsv}, every tile of every cell (or the variant that copies it), and the marks of
-     * every cell, in both versions.
+     * Test the sizes of {@code stages.tsv}, every tile of every cell, and the marks of every cell, in both versions.
      * 
      * @throws IOException If a file cannot be read.
      */
     @Test
     void testTiles() throws IOException
     {
-        final Material material = Material.read(ORIGINAL);
         int cells = 0;
+        int floors = 0;
         for (final Stage stage : Stage.ALL)
         {
             for (final boolean hard : new boolean[]{false, true})
@@ -373,180 +367,70 @@ final class LevelConverterTest
                 assertEquals(map.width(), level.width(), stage.id());
                 assertEquals(map.height(), level.height(), stage.id());
                 final Tileset tileset = new Tileset(files.get(stage.getTilesetKey()));
-                final Tilesets usual = material.tilesets().get(stage.tileset());
                 for (int ty = 0; ty < map.height(); ty++)
                 {
                     for (int tx = 0; tx < map.width(); tx++)
                     {
                         final int from = map.index(tx, map.height() - 1 - ty);
-                        assertEquals(map.tiles()[from],
-                                     base(usual, layer.getTile(tx, ty)),
-                                     stage.id() + " " + tx + "," + ty);
+                        assertEquals(map.tiles()[from], layer.getTile(tx, ty), stage.id() + " " + tx + "," + ty);
                         final int marks = layer.hasMarks() ? layer.getMarks(tx, ty) : 0;
-                        assertEquals(map.flags()[from], marks | tileset.marks(map.tiles()[from]), stage.id());
+                        assertEquals(map.flags()[from],
+                                     marks & ~Marks.FLOOR_ALL | tileset.marks(map.tiles()[from]),
+                                     stage.id());
+                        if ((marks & Marks.FLOOR) != 0)
+                        {
+                            assertEquals(Levels.floorMarks(map.grounds()[from]), marks & Marks.FLOOR_ALL, stage.id());
+                            floors++;
+                        }
+                        else
+                        {
+                            assertEquals(0, marks & Marks.FLOOR_ALL, stage.id() + " " + tx + "," + ty);
+                        }
                         cells++;
                     }
                 }
             }
         }
         assertTrue(cells > 500_000);
+        assertTrue(floors >= 607, "The cells of the table of docs/levels.md keep their floor: " + floors);
     }
 
     /**
-     * Get the tile of the picture of a tile of a level: the tile copied by a variant.
-     * 
-     * @param tilesets The tileset and its variants.
-     * @param tile The tile of the level.
-     * @return The tile of the picture.
-     */
-    private static int base(Tilesets tilesets, int tile)
-    {
-        final int variant = tile - tilesets.getCells();
-        return tilesets.getCells() > 0 && variant >= 0 ? tilesets.getVariantTiles().get(variant).intValue() : tile;
-    }
-
-    /**
-     * Test the collision of every cell of every map, normal and hard: the usual collision of its tile, or the collision
-     * of the original when the usual one makes its floor appear, disappear or change ({@link Replacements}), through a
-     * variant of the tile with the marks of the tile; the variants come after the cells of the picture.
-     * 
-     * @throws IOException If a file cannot be read.
+     * Test the floors of the original kept as marks where the usual collision of the tile would change them, at the
+     * places of the owner's playtest of 2026-12-20 (requirements section 7, "Collision from the tile"), in cells
+     * from the bottom left (27, 50 and 18, 45 of 1_2, 19, 41 of 3_3 from the top in collision-exceptions.tsv): the flat ground {@code 0x20} of 1_2 before the slide on the tile 11 (usually the slope
+     * {@code 0x25}), the floor {@code 0x2C} of the spikes on the slopes of world 1 (tile 877, usually the walls
+     * {@code 0x0C}), the floor {@code 0x20} that hurts in the red pit of 3_3 (tile 131, usually nothing).
      */
     @Test
-    void testVariants() throws IOException
+    void testKeptFloors()
     {
-        final Material material = Material.read(ORIGINAL);
-        int kept = 0;
-        for (final Stage stage : Stage.ALL)
-        {
-            for (final boolean hard : new boolean[]{false, true})
-            {
-                if (hard && stage.hard() == Stage.Hard.NONE)
-                {
-                    continue;
-                }
-                final OriginalMap map = material.maps().get(stage.id() + "/" + (hard ? 1 : 0));
-                final TileLayer layer = (TileLayer) read(version(stage, hard, "level")).layers().get(0);
-                final Tileset tileset = new Tileset(files.get(stage.getTilesetKey()));
-                final Tilesets usual = material.tilesets().get(stage.tileset());
-                for (int ty = 0; ty < map.height(); ty++)
-                {
-                    for (int tx = 1; tx < map.width() - 1; tx++)
-                    {
-                        final int from = map.index(tx, map.height() - 1 - ty);
-                        final int original = map.grounds()[from];
-                        final int tile = layer.getTile(tx, ty);
-                        final int usualGround = usual.getGround(map.tiles()[from]);
-                        final boolean variant = Replacements.changesFloor(original, usualGround);
-                        final String place = stage.id() + " " + tx + "," + ty;
-                        assertEquals(variant, tile >= usual.getCells(), place);
-                        assertEquals(Ground.decode(variant ? original : usualGround),
-                                     tileset.ground(tile),
-                                     place);
-                        assertEquals(tileset.marks(map.tiles()[from]), tileset.marks(tile), place);
-                        kept += variant ? 1 : 0;
-                    }
-                }
-            }
-        }
-        assertTrue(kept > 600, "cells that keep the floor of the original: " + kept);
+        final TileLayer first = (TileLayer) read(files.get("worlds/world-1/levels/1-2/level.json")).layers().get(0);
+        assertEquals(11, first.getTile(27, 51));
+        assertEquals(Marks.FLOOR | Marks.FLOOR_HALF, first.getMarks(27, 51));
+        assertEquals(877, first.getTile(18, 56));
+        assertEquals(Marks.FLOOR | Marks.FLOOR_HALF, first.getMarks(18, 56) & Marks.FLOOR_ALL);
+
+        final TileLayer pit = (TileLayer) read(files.get("worlds/world-3/levels/3-3/level.json")).layers().get(0);
+        assertEquals(131, pit.getTile(19, 38));
+        assertEquals(Marks.FLOOR | Marks.FLOOR_HALF | Marks.DAMAGING, pit.getMarks(19, 38));
     }
 
     /**
-     * Test the cells of the owner's playtest of 2026-12-20 that keep the collision of the original (map.md, "Ground:
-     * one byte per cell"): the flat ground {@code 0x20} of 1_2 at 27, 50 before the slide (the usual slope {@code 0x25}
-     * of tile 11 made a step of 8 pixels), the spike on the slope of 1_2 at 18, 45, a floor with walls {@code 0x2C} that
-     * hurts (the usual {@code 0x0C} of tile 877 has no floor, crossed by a jump over it), and the floor {@code 0x20} that
-     * hurts in the red pit of 3_3 at 19, 41 (tile 131 has no floor). Rows from the top, as the original.
+     * Test the marks of a kept floor from the ground byte of the original: the slope (bits 0 and 1), its side (bit 3,
+     * for a slope only) and the half or top (bit 5), never the walls nor the ceiling.
      */
     @Test
-    void testOwnerCells()
+    void testFloorMarks()
     {
-        assertCell(stage("1_2"), 27, 50, new Ground(false, 0.0, 0.0, Ground.TOP), 0);
-        assertCell(stage("1_2"),
-                   18,
-                   45,
-                   new Ground(false, 0.0, 0.0, Ground.SIDE_LEFT | Ground.SIDE_RIGHT | Ground.TOP),
-                   1 << Tilesets.DAMAGING);
-        assertCell(stage("3_3"), 19, 41, new Ground(false, 0.0, 0.0, Ground.TOP), 1 << Tilesets.DAMAGING);
-    }
-
-    /**
-     * Find a stage of the original.
-     * 
-     * @param id The name of the stage.
-     * @return The stage.
-     */
-    private static Stage stage(String id)
-    {
-        return Stage.ALL.stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow();
-    }
-
-    /**
-     * Check the collision and the marks of a cell of the normal level of a stage.
-     * 
-     * @param stage The stage.
-     * @param tx The column.
-     * @param fromTop The row from the top.
-     * @param ground The collision expected.
-     * @param marks The marks expected, of the tile and of the cell.
-     */
-    private static void assertCell(Stage stage, int tx, int fromTop, Ground ground, int marks)
-    {
-        final Level level = read(version(stage, false, "level"));
-        final TileLayer layer = (TileLayer) level.layers().get(0);
-        final int ty = level.height() - 1 - fromTop;
-        final Tileset tileset = new Tileset(files.get(stage.getTilesetKey()));
-        final int tile = layer.getTile(tx, ty);
-        assertEquals(ground, tileset.ground(tile), stage.id());
-        assertEquals(marks, tileset.marks(tile) | (layer.hasMarks() ? layer.getMarks(tx, ty) : 0), stage.id());
-    }
-
-    /**
-     * Test the picture of a tileset with its variants: the cells of the original kept, then a copy of the tile of each
-     * variant, the indexes of the palette (the colour registers of the copper effects) and the palette kept.
-     * 
-     * @throws IOException If a picture cannot be read.
-     */
-    @Test
-    void testVariantPicture() throws IOException
-    {
-        final Tilesets tilesets = Material.read(ORIGINAL).tilesets().get("1_1");
-        final BufferedImage original = ImageIO.read(ORIGINAL.resolve("tiles").resolve("1_1.png").toFile());
-        final byte[] bytes = files.get("worlds/world-1/tilesets/1-1.png");
-        final BufferedImage picture = ImageIO.read(new ByteArrayInputStream(bytes));
-        final List<Integer> variants = tilesets.getVariantTiles();
-        assertFalse(variants.isEmpty());
-        assertEquals(original.getWidth() / 16 * (original.getHeight() / 16), tilesets.getCells());
-        assertEquals(original.getHeight() + (variants.size() + 19) / 20 * 16, picture.getHeight());
-        final Raster from = original.getRaster();
-        final Raster to = picture.getRaster();
-        for (int i = 0; i < variants.size(); i++)
-        {
-            final int tile = variants.get(i).intValue();
-            final int cell = tilesets.getCells() + i;
-            for (int y = 0; y < 16; y++)
-            {
-                for (int x = 0; x < 16; x++)
-                {
-                    assertEquals(from.getSample(tile % 20 * 16 + x, tile / 20 * 16 + y, 0),
-                                 to.getSample(cell % 20 * 16 + x, cell / 20 * 16 + y, 0),
-                                 "variant " + i);
-                }
-            }
-        }
-        for (int y = 0; y < original.getHeight(); y++)
-        {
-            for (int x = 0; x < original.getWidth(); x++)
-            {
-                assertEquals(from.getSample(x, y, 0), to.getSample(x, y, 0));
-            }
-        }
-        final IndexColorModel colors = (IndexColorModel) original.getColorModel();
-        for (int i = 0; i < colors.getMapSize(); i++)
-        {
-            assertEquals(colors.getRGB(i), picture.getColorModel().getRGB(i), "register " + i);
-        }
+        assertEquals(Marks.FLOOR, Levels.floorMarks(0x00));
+        assertEquals(Marks.FLOOR, Levels.floorMarks(0x1C));
+        assertEquals(Marks.FLOOR | Marks.FLOOR_HALF, Levels.floorMarks(0x2C));
+        assertEquals(Marks.FLOOR | Marks.FLOOR_SLOPE_LOW | Marks.FLOOR_HALF, Levels.floorMarks(0x25));
+        assertEquals(Marks.FLOOR | Marks.FLOOR_SLOPE_HIGH | Marks.FLOOR_TO_LEFT, Levels.floorMarks(0x0A));
+        assertEquals(Marks.FLOOR | Marks.FLOOR_SLOPE_LOW | Marks.FLOOR_SLOPE_HIGH | Marks.FLOOR_TO_LEFT
+                     | Marks.FLOOR_HALF,
+                     Levels.floorMarks(0x2B));
     }
 
     /**

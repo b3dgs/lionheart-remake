@@ -37,6 +37,7 @@ import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.level.Transition;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -78,6 +79,12 @@ public final class Levels
     private static final int BOSS_LEFT = 9136;
     /** Name of the tile layer. */
     private static final String GROUND = "ground";
+    /** The slope of a ground byte, bits 0 and 1 (docs/reference/formats/map.md, "Height of the ground"). */
+    private static final int GROUND_SLOPE = 3;
+    /** The bit 3 of a ground byte: a slope down to the left, or a wall on the left of a flat cell. */
+    private static final int GROUND_LEFT = 8;
+    /** The bit 5 of a ground byte: a floor on the top of the cell, or the half of a slope. */
+    private static final int GROUND_HALF = 32;
     /** Name of the object layer. */
     private static final String OBJECTS = "objects";
 
@@ -137,8 +144,8 @@ public final class Levels
     }
 
     /**
-     * Make the tile layer, with the marks of the cells that the marks of their tile do not give, and the variants of
-     * the cells that keep the floor of the original ({@link Tilesets#getTile(OriginalMap, int, int)}).
+     * Make the tile layer, with the marks of the cells that the marks of their tile do not give, and the floor of the
+     * original that a cell keeps where the usual collision of its tile would change it ({@link #floorMarks(int)}).
      * 
      * @param stage The stage.
      * @param map The map.
@@ -158,8 +165,13 @@ public final class Levels
             {
                 final int from = map.index(tx, height - 1 - ty);
                 final int tile = map.tiles()[from];
-                tiles[ty * width + tx] = tilesets.getTile(map, tx, height - 1 - ty);
-                final int own = map.flags()[from] & ~tilesets.getMarks(tile);
+                tiles[ty * width + tx] = tile;
+                int own = map.flags()[from] & ~tilesets.getMarks(tile);
+                final int ground = map.grounds()[from];
+                if (tx > 0 && tx < width - 1 && Replacements.changesFloor(ground, tilesets.getGround(tile)))
+                {
+                    own |= floorMarks(ground);
+                }
                 marks[ty * width + tx] = own;
                 any |= own != 0;
             }
@@ -167,6 +179,37 @@ public final class Levels
         final ResourceKey tileset = new ResourceKey(stage.getTilesetKey());
         return any ? new TileLayer(GROUND, tileset, width, height, tiles, null, marks)
                    : new TileLayer(GROUND, tileset, width, height, tiles, null);
+    }
+
+    /**
+     * Get the marks of the floor of the original that a cell keeps (requirements section 7, "Collision from the tile"):
+     * {@link Marks#FLOOR} with the bits of its ground byte that make its floor, the slope (bits 0 and 1), its side
+     * (bit 3, for a slope only: the bit 3 of a flat cell is a wall) and the half or top (bit 5).
+     * 
+     * @param ground The ground byte of the original.
+     * @return The marks.
+     */
+    static int floorMarks(int ground)
+    {
+        int marks = Marks.FLOOR;
+        final int slope = ground & GROUND_SLOPE;
+        if ((slope & 1) != 0)
+        {
+            marks |= Marks.FLOOR_SLOPE_LOW;
+        }
+        if ((slope & 2) != 0)
+        {
+            marks |= Marks.FLOOR_SLOPE_HIGH;
+        }
+        if (slope != 0 && (ground & GROUND_LEFT) != 0)
+        {
+            marks |= Marks.FLOOR_TO_LEFT;
+        }
+        if ((ground & GROUND_HALF) != 0)
+        {
+            marks |= Marks.FLOOR_HALF;
+        }
+        return marks;
     }
 
     // CHECKSTYLE OFF: CyclomaticComplexity

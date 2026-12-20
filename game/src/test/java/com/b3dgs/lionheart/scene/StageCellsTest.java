@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,7 @@ import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.physics.Box;
 import com.b3dgs.lionengine.physics.SidedBox;
 import com.b3dgs.lionengine.physics.Slope;
+import com.b3dgs.lionengine.physics.TileSides;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
@@ -37,6 +39,7 @@ import com.b3dgs.lionengine.tilemap.TileMarks;
 import com.b3dgs.lionengine.traits.GroundContact;
 import com.b3dgs.lionengine.traits.GroundProbe;
 import com.b3dgs.lionheart.core.DataExamples;
+import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.stage.StageFile;
@@ -156,5 +159,98 @@ final class StageCellsTest
         final GroundContact after = new GroundContact();
         new GroundProbe(simulation.getCollision()).probe(BRIDGE_X, BRIDGE_FEET, FEET, STEP_UP, DROP, after);
         assertEquals(before.toString(), after.toString());
+    }
+    /**
+     * Get the area of the queries inside a cell.
+     * 
+     * @param column The column.
+     * @param row The row, from the bottom.
+     * @return The area, half a cell around the middle of the cell (the middle of a box is its x and y).
+     */
+    private static Box inside(int column, int row)
+    {
+        return new Box(column + 0.5, row + 0.5, 0.5, 0.5);
+    }
+
+    /**
+     * Test the heights of a kept slope with the numbers of the conversion of the ground bytes (docs/levels.md,
+     * "Collision, in the form of the engine"): 0x25 from 1 to 0.5, 0x0A from 0 to 1, 0x22 from 0.5 to -0.5, 0x2B from
+     * -1 to 1, 0x03 from 2 to 0, and the sides: the top of a flat floor, the walls and the ceiling of the tile, only
+     * its ceiling under a slope.
+     */
+    @Test
+    void testKeptFloorShapes()
+    {
+        final int slope30 = Marks.FLOOR | Marks.FLOOR_SLOPE_LOW | Marks.FLOOR_HALF;
+        assertEquals(1.0, StageCells.getSlopeLeft(slope30));
+        assertEquals(0.5, StageCells.getSlopeRight(slope30));
+        final int slope45 = Marks.FLOOR | Marks.FLOOR_SLOPE_HIGH | Marks.FLOOR_TO_LEFT;
+        assertEquals(0.0, StageCells.getSlopeLeft(slope45));
+        assertEquals(1.0, StageCells.getSlopeRight(slope45));
+        final int below = Marks.FLOOR | Marks.FLOOR_SLOPE_HIGH | Marks.FLOOR_HALF;
+        assertEquals(0.5, StageCells.getSlopeLeft(below));
+        assertEquals(-0.5, StageCells.getSlopeRight(below));
+        final int steep = Marks.FLOOR | Marks.FLOOR_SLOPE_LOW | Marks.FLOOR_SLOPE_HIGH;
+        assertEquals(2.0, StageCells.getSlopeLeft(steep));
+        assertEquals(0.0, StageCells.getSlopeRight(steep));
+        final int top = steep | Marks.FLOOR_HALF | Marks.FLOOR_TO_LEFT;
+        assertEquals(-1.0, StageCells.getSlopeLeft(top));
+        assertEquals(1.0, StageCells.getSlopeRight(top));
+
+        final int walls = TileSides.LEFT | TileSides.RIGHT | TileSides.BOTTOM;
+        assertFalse(StageCells.isSlope(Marks.FLOOR | Marks.FLOOR_HALF));
+        assertEquals(walls | TileSides.TOP, StageCells.getSides(Marks.FLOOR | Marks.FLOOR_HALF, walls));
+        assertEquals(walls, StageCells.getSides(Marks.FLOOR, walls | TileSides.TOP));
+        assertEquals(TileSides.BOTTOM, StageCells.getSides(slope30, walls));
+    }
+
+    /**
+     * Test the floors of the original kept by the cells of the owner's playtest of 2026-12-20, cells from the bottom
+     * left: the flat ground of 1-2 at 27, 51 before the slide, where the tile 11 is usually a slope of 30 degrees,
+     * and the top of the spikes on the slope at 18, 56 (tile 877, usually walls without floor).
+     */
+    @Test
+    void testKeptFloors()
+    {
+        final StageCells cells = loadStage("worlds/world-1/levels/1-2/stage.json");
+        final SidedBox[] sided = {new SidedBox(), new SidedBox()};
+
+        assertEquals(0, cells.querySlopes(inside(27, 51), new Slope[1]));
+        assertEquals(1, cells.querySides(inside(27, 51), sided));
+        assertEquals(TileSides.TOP, sided[0].getSides());
+
+        assertEquals(1, cells.querySides(inside(18, 56), sided));
+        assertEquals(TileSides.LEFT | TileSides.RIGHT | TileSides.TOP, sided[0].getSides());
+        assertEquals(new Box(18.5, 56.5, 1.0, 1.0).toString(), toBox(sided[0]).toString());
+
+        cells.clearGround(18, 56);
+        assertEquals(0, cells.querySides(inside(18, 56), sided));
+    }
+
+    /**
+     * Test the floor that hurts in the red pit of 3-3 at 19, 38 (tile 131, usually without floor): kept, so the hero
+     * stands on it and is hurt.
+     */
+    @Test
+    void testKeptFloorThatHurts()
+    {
+        final StageCells cells = loadStage("worlds/world-3/levels/3-3/stage.json");
+        final SidedBox[] sided = {new SidedBox()};
+
+        assertEquals(1, cells.querySides(inside(19, 38), sided));
+        assertTrue(sided[0].has(TileSides.TOP), sided[0].toString());
+    }
+
+    /**
+     * Get the box of a sided cell.
+     * 
+     * @param sided The sided cell.
+     * @return Its box.
+     */
+    private static Box toBox(SidedBox sided)
+    {
+        final Box box = new Box();
+        sided.toBox(box);
+        return box;
     }
 }

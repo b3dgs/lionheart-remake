@@ -27,8 +27,8 @@ Meters from the bottom left of the map, y up, through `core.Scale`. A cell of th
 
 | Place | Source (`entities.tsv`, type 12, the revive point) | Level file |
 |---|---|---|
-| Start | first parameter 9999. Without one, the screen 0, 0: the hero 144 pixels right, 152 down | entry `start`, at the pixel `x - 6, y + 2` of the record |
-| Checkpoint | first parameter 0 or more, 5555, 7777 | checkpoint `checkpoint-<record>`, the area of the record, `order` of the first touch of the playtest, else by x then y ("Order of the checkpoints"), restart as the start |
+| Start | first parameter 9999. Without one, the screen 0, 0: the hero 144 pixels right, 152 down | entry `start`, at the pixel `x - 6, y + 2` of the record; the hero stands on the ground found at heroX + 8 from y + 2 down 21 rows, fakeGround the lowest (game-loop.md, "Start and restart", 10; `scene.HeroPlace.findFeet`), so he never starts by a fall; the flight (world 6) keeps the height of its entry |
+| Checkpoint | first parameter 0 or more, 5555, 7777 | checkpoint `checkpoint-<record>`, the area of the record, `order` of the first touch of the playtest, else by x then y ("Order of the checkpoints"), restart as the start: on the ground found the same way |
 | Exit | first parameter `-n` (stage `n` of the script), `-8888` the secret exit | exit `exit-<record>` to the stage the story gives (`stories/lionheart/story.json`: the `next` link, else the only non-secret link; the `secret` link for `-8888`), entry `start` (`amulet` for a `return` link), fade; no fitting link fails the conversion |
 | Return from the secret stage | the record -8888 of 4_1 | entry `amulet` |
 | Water | -9999, -9998 | none: in the placement file, with the parameters |
@@ -76,6 +76,14 @@ have both another ground and other marks).
 The flags of the tiles (bits 11 to 15) are marks, numbered from the bit: 0 rope, 1 climbing edge, 2 damaging, 3 deadly, 4 destructible. The marks of a tile
 are the flags that all its cells have; the marks of a cell of the level file (`marks` of the layer `ground`) are the flags it has more, so a cell has exactly the
 flags of the original: the 615 cells that hurt and the 253 cells that cannot be climbed, which the tile usually allows, are kept.
+
+A cell where the usual collision of its tile would make a floor or a slope appear, disappear or change (the table "Floors and slopes
+kept as marks" below, batch P3b) keeps the floor of the original as marks of the cell, the tiles and the tilesets unchanged: 5 floor,
+then the bits of its ground byte that make the floor, 6 the slope bit 0, 7 the slope bit 1, 8 down to the left (bit 3, for a slope
+only), 9 the top or the half of a slope (bit 5) (`core.Marks.FLOOR` to `FLOOR_HALF`, written by `convert.level.Levels`, read by
+`scene.StageCells`). Such a cell gives the collision the slope or the top of its marks, decoded as in the table above, instead of
+the floor of its tile, and keeps the walls and the ceiling of its tile, without walls under a slope; a floor mark alone is a cell
+without floor. The editor names them `floor`, `floor-slope-low`, `floor-slope-high`, `floor-to-left`, `floor-half`.
 
 Simplifications, to look at when the first stage is played:
 
@@ -323,14 +331,15 @@ The water of 7_1 rises (batch G20a): from `mapH x 16 - 48` at speed 50 (`waterCl
   registered by the actor batches (G08 and after). They will then move into the layer `objects`.
 - The editor reads the keys of the files from `registry.addRoot("resources")`, to add to `Editor.register`, with the names of the marks.
 
-## Floors and slopes that the replacement moves
+## Floors and slopes kept as marks
 
-For the owner. Position `x`, `y` in cells from the bottom left of the level file; one row of the table is a run of cells of one row.
+For the owner: each cell of the table keeps the floor of the original as marks of the cell ("Collision, in the form of the engine"),
+so "appears" and "disappears" tell what the usual collision of its tile would have done there. Position `x`, `y` in cells from the bottom left of the level file; one row of the table is a run of cells of one row.
 Maps `1_1h` and so on are the hard maps that differ from the normal one.
 
 <!-- table written by convert.level.Replacements: do not edit below -->
 
-Cells whose floor or slope appears, disappears or changes: 607. Cells whose walls or ceiling change, not listed: 1855.
+Cells that keep the floor of the original as a mark, since the usual collision of their tile would make their floor or slope appear, disappear or change (what is written below): 607. Cells whose walls or ceiling change to those of their tile, not listed: 1855.
 
 | Map | x | y | Cells | What |
 |---|---|---|---|---|

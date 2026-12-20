@@ -294,7 +294,19 @@ final class EditorTest
         new EngineExtension().register(registry);
         new Editor().register(registry);
 
-        assertEquals(List.of("rope", "climbing", "damaging", "deadly", "destructible"), registry.getMarkNames());
+        assertEquals(List.of("rope",
+                             "climbing",
+                             "damaging",
+                             "deadly",
+                             "destructible",
+                             "floor",
+                             "floor-slope-low",
+                             "floor-slope-high",
+                             "floor-to-left",
+                             "floor-half"),
+                     registry.getMarkNames());
+        assertEquals(Marks.FLOOR, 1 << registry.getMarkNames().indexOf("floor"));
+        assertEquals(Marks.FLOOR_HALF, 1 << registry.getMarkNames().indexOf("floor-half"));
         assertEquals(Marks.DAMAGING, 1 << registry.getMarkNames().indexOf("damaging"));
         assertEquals(Marks.DESTRUCTIBLE, 1 << registry.getMarkNames().indexOf("destructible"));
         assertEquals(List.of(new ResourceKey("worlds/world-1/levels/1-1/level.json"), DuskStage.LEVEL),

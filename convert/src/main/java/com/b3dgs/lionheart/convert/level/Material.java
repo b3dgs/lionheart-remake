@@ -21,14 +21,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-
-import javax.imageio.ImageIO;
-import javax.imageio.ImageReader;
-import javax.imageio.stream.ImageInputStream;
 
 /**
  * The maps of the original read, and the usual collision of each tileset learnt from them.
@@ -45,8 +40,6 @@ public record Material(Map<String, OriginalMap> maps, Map<String, Tilesets> tile
     private static final int COLUMN_WIDTH = 5;
     /** Column of the height of the map in {@code stages.tsv}. */
     private static final int COLUMN_HEIGHT = 6;
-    /** Size of a tile, in pixels. */
-    private static final int TILE = 16;
 
     /**
      * Read the maps of every stage and learn the tilesets. A hard map the same as the normal one counts once.
@@ -79,40 +72,9 @@ public record Material(Map<String, OriginalMap> maps, Map<String, Tilesets> tile
         final Map<String, Tilesets> tilesets = new HashMap<>();
         for (final Map.Entry<String, List<OriginalMap>> set : sets.entrySet())
         {
-            tilesets.put(set.getKey(), new Tilesets(set.getValue(), readCells(original, set.getKey())));
+            tilesets.put(set.getKey(), new Tilesets(set.getValue()));
         }
         return new Material(maps, tilesets);
-    }
-
-    /**
-     * Read the cells of the picture of a tileset, from the size in its header.
-     * 
-     * @param original The folder of the original.
-     * @param tileset The name of the tileset.
-     * @return The cells of the picture, {@value #TILE} pixels square.
-     * @throws IOException If the picture cannot be read.
-     */
-    private static int readCells(Path original, String tileset) throws IOException
-    {
-        final Path file = original.resolve("tiles").resolve(tileset + ".png");
-        try (ImageInputStream input = ImageIO.createImageInputStream(file.toFile()))
-        {
-            final Iterator<ImageReader> readers = input == null ? null : ImageIO.getImageReaders(input);
-            if (readers == null || !readers.hasNext())
-            {
-                throw new IOException("Not a picture: " + file);
-            }
-            final ImageReader reader = readers.next();
-            try
-            {
-                reader.setInput(input);
-                return reader.getWidth(0) / TILE * (reader.getHeight(0) / TILE);
-            }
-            finally
-            {
-                reader.dispose();
-            }
-        }
     }
 
     /**

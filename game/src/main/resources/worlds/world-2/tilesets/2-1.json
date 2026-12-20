@@ -5,7 +5,7 @@
   "cellWidth": 16,
   "cellHeight": 16,
   "columns": 20,
-  "rows": 27,
+  "rows": 26,
   "tiles": [
     {
       "tile": 28,
@@ -199,127 +199,6 @@
       "sides": [
         "top"
       ]
-    },
-    {
-      "tile": 520,
-      "sides": [
-        "right"
-      ]
-    },
-    {
-      "tile": 521
-    },
-    {
-      "tile": 522,
-      "sides": [
-        "left"
-      ]
-    },
-    {
-      "tile": 523,
-      "sides": [
-        "left",
-        "bottom"
-      ]
-    },
-    {
-      "tile": 524
-    },
-    {
-      "tile": 525
-    },
-    {
-      "tile": 526
-    },
-    {
-      "tile": 527,
-      "sides": [
-        "top",
-        "bottom"
-      ]
-    },
-    {
-      "tile": 528,
-      "sides": [
-        "top",
-        "bottom"
-      ]
-    },
-    {
-      "tile": 529,
-      "sides": [
-        "top",
-        "bottom"
-      ]
-    },
-    {
-      "tile": 530,
-      "sides": [
-        "right",
-        "top",
-        "bottom"
-      ]
-    },
-    {
-      "tile": 531,
-      "sides": [
-        "right",
-        "top",
-        "bottom"
-      ]
-    },
-    {
-      "tile": 532,
-      "sides": [
-        "left",
-        "top",
-        "bottom"
-      ]
-    },
-    {
-      "tile": 533,
-      "sides": [
-        "top",
-        "bottom"
-      ]
-    },
-    {
-      "tile": 534,
-      "sides": [
-        "top",
-        "bottom"
-      ]
-    },
-    {
-      "tile": 535,
-      "sides": [
-        "top",
-        "bottom"
-      ]
-    },
-    {
-      "tile": 536,
-      "sides": [
-        "top",
-        "bottom"
-      ]
-    },
-    {
-      "tile": 537,
-      "sides": [
-        "top",
-        "bottom"
-      ]
-    },
-    {
-      "tile": 538,
-      "sides": [
-        "top",
-        "bottom"
-      ]
-    },
-    {
-      "tile": 539
     }
   ]
 }

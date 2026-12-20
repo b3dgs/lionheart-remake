@@ -5,7 +5,7 @@
   "cellWidth": 16,
   "cellHeight": 16,
   "columns": 20,
-  "rows": 30,
+  "rows": 29,
   "tiles": [
     {
       "tile": 119,
@@ -385,33 +385,6 @@
       "tile": 568,
       "sides": [
         "right"
-      ]
-    },
-    {
-      "tile": 580,
-      "collision": "slope",
-      "slopeLeft": 1.0,
-      "slopeRight": 0.5
-    },
-    {
-      "tile": 581,
-      "sides": [
-        "top"
-      ]
-    },
-    {
-      "tile": 582
-    },
-    {
-      "tile": 583,
-      "sides": [
-        "top"
-      ]
-    },
-    {
-      "tile": 584,
-      "sides": [
-        "top"
       ]
     }
   ]
