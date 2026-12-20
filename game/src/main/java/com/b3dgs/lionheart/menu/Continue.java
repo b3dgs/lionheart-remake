@@ -50,7 +50,7 @@ public final class Continue
 
     /** The credits on entry, shown by the screen. */
     private final int credits;
-    /** What is told at each second, the sound of the tune effect. */
+    /** The sound of the tune effect: at each second, after a move of the cursor and on the answer (menu.md). */
     private final Runnable tick;
     /** The page of the question. */
     private MenuPage page;
@@ -71,7 +71,7 @@ public final class Continue
      * Create the screen logic.
      * 
      * @param credits The credits left on entry, from 1.
-     * @param tick What to do at each second, may be a sound.
+     * @param tick What to do at each second, after a move of the cursor and on the answer: the tune effect.
      */
     public Continue(int credits, Runnable tick)
     {
@@ -82,14 +82,24 @@ public final class Continue
     }
 
     /**
-     * Attach the page of the question: its rows are YES and NO, in this order.
+     * Attach the page of the question: its rows are YES and NO, in this order. A move of the cursor plays the tune
+     * effect, then the counter waits for the release of the direction (menu.md, "Input", "Continue").
      * 
      * @param page The page.
      */
     public void attach(MenuPage page)
     {
         this.page = page;
-        page.setMoved(() -> waiting = true);
+        page.setMoved(this::moved);
+    }
+
+    /**
+     * Tell that the cursor moved: the tune effect, then the wait for the release.
+     */
+    private void moved()
+    {
+        waiting = true;
+        tick.run();
     }
 
     /**
@@ -103,7 +113,8 @@ public final class Continue
     }
 
     /**
-     * Answer: the counter is erased, the cursor goes to the answer, the hero starts his pictures.
+     * Answer: the counter is erased, the cursor goes to the answer and is drawn again with the tune effect, the hero
+     * starts his pictures (menu.md, "Continue", x_x_opt:00538-005CC).
      * 
      * @param yes {@code true} for YES, {@code false} for NO or a time out.
      */
@@ -113,6 +124,7 @@ public final class Continue
         {
             answer = Boolean.valueOf(yes);
             animation = 0;
+            tick.run();
             if (page != null)
             {
                 page.setCursor(yes ? YES : NO);

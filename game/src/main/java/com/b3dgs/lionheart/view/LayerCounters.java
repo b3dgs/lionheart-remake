@@ -83,6 +83,22 @@ public final class LayerCounters
     }
 
     /**
+     * Keep the counters of the same theme when the picture of a play is made again for a new map in place (the
+     * airship of 5_1, bosses.md, "Metal dragon and airship": nothing is loaded): the clouds and the counter of the
+     * ride go on, so the layers of the ride do not jump back to their first place.
+     * 
+     * @param previous The counters of the picture of the previous map.
+     */
+    public void keepFrom(LayerCounters previous)
+    {
+        continueFrom(previous);
+        if (rideSpeed == previous.rideSpeed)
+        {
+            ride = previous.ride;
+        }
+    }
+
+    /**
      * Move the counters by one step.
      */
     public void step()

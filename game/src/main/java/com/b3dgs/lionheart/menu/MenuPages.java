@@ -74,7 +74,8 @@ public final class MenuPages
 
     /**
      * Create the main menu: Start game, Options, Introduction (when the game has one), Quit (when the platform can).
-     * The cursor starts on Options, as in the original.
+     * The cursor starts on Options, as in the original; a move of the cursor, by a key or the pointer, plays the tune
+     * effect (menu.md, "Input").
      * 
      * @param model The model.
      * @param navigator The navigator.
@@ -97,6 +98,7 @@ public final class MenuPages
         }
         final MenuPage page = new MenuPage(Look.TITLE, null, rows, null);
         page.setCursor(TITLE_CURSOR);
+        page.setMoved(model.getSound()::ping);
         return page;
     }
 
@@ -126,6 +128,7 @@ public final class MenuPages
                                            rows,
                                            () -> leave(model, navigator));
         page.setColumns(MenuLayout.LABEL_X, MenuLayout.VALUE_X);
+        page.setMoved(model.getSound()::ping);
         return page;
     }
 

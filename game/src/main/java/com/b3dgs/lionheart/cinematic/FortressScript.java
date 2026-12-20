@@ -150,6 +150,9 @@ final class FortressScript implements Script
         sky = new LineColors(scene.table("sky"), scene.table("fade"));
         random = new ProgramRandom(scene.value("random", 0));
         explosions = new Explosions(random);
+        // The setup draws the fortress before the fade in: the sky and the fortress fade in together, frames 10 to 57
+        // (original/timelines/extro.tsv, x_1_ext 00130-00184), the first pass draws it again at frame 58.
+        drawn.add(Draw.of(context.picture(1), 0, FORTRESS_X, 0));
     }
 
     @Override

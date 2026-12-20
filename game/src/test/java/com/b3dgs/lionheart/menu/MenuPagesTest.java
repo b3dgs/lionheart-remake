@@ -182,6 +182,36 @@ final class MenuPagesTest
     }
 
     /**
+     * Test the tune effect of the main menu and of the options: once per move of the cursor, by a key or as the
+     * pointer passes over another row, never when it stays on its row or hits the end of the list (menu.md, "Input",
+     * x_x_opt:00722-00772).
+     */
+    @Test
+    void testMovePing()
+    {
+        final MenuPage page = MenuPages.title(model, navigator);
+
+        press(page, 'u');
+        assertEquals(List.of("ping"), pings);
+        press(page, 'u');
+        assertEquals(1, pings.size());
+        page.hover(320.0, page.getRows().get(0).getY() + 1.0);
+        assertEquals(1, pings.size());
+        page.hover(320.0, page.getRows().get(2).getY() + 1.0);
+        assertEquals(2, page.getCursor());
+        assertEquals(2, pings.size());
+        page.hover(320.0, page.getRows().get(2).getY() + 2.0);
+        assertEquals(2, pings.size());
+
+        final MenuPage options = MenuPages.options(model, navigator);
+        press(options, 'd');
+        assertEquals(3, pings.size());
+        options.hover(options.getRows().get(3).getX() + 1.0, options.getRows().get(3).getY() + 1.0);
+        assertEquals(3, options.getCursor());
+        assertEquals(4, pings.size());
+    }
+
+    /**
      * Test the main menu without introduction and without quit.
      */
     @Test
@@ -267,12 +297,12 @@ final class MenuPagesTest
         press(page, 'l');
         assertEquals("1 Button", page.getRows().get(1).getValue());
         assertTrue(reload().jumpWithUp());
-        assertEquals(2, pings.size());
+        assertEquals(3, pings.size());
     }
 
     /**
-     * Test the sound test: the number stays between 0 and 8, no effect on a change of the number, the tune starts
-     * with the confirmation, a held direction repeats.
+     * Test the sound test: the number stays between 0 and 8, no effect on a change of the number (only the two moves
+     * of the cursor to its row), the tune starts with the confirmation, a held direction repeats.
      */
     @Test
     void testSoundTest()
@@ -293,7 +323,7 @@ final class MenuPagesTest
         assertEquals("Music 08", page.getRows().get(2).getValue());
         confirm(page);
         assertEquals(List.of(8), tunes);
-        assertEquals(List.of(), pings);
+        assertEquals(List.of("ping", "ping"), pings);
     }
 
     /**

@@ -1,8 +1,9 @@
 # Run: G24a, fixes of the owner's playtest of the whole game
 
-Mode: parallel (max 3), in two waves. Wave 1: P1, P2, P3. Wave 2, from the branch with wave 1 merged: P4, P5, P6.
+Mode: P1, P2 and P3 in parallel, then sequential (owner, 2026-12-20): P4, P3b, P5, P6, P7, P8, each from the branch with the batches before
+it merged.
 Branch: `claude/nifty-hypatia-zkulru`. Source: the owner's notes after playing the latest build, 2026-12-20 (G24, "The owner plays
-the whole game"). Each item below quotes one note.
+the whole game"). Each item below quotes one note. P7 adds the cheat mode of the original (owner, 2026-12-20, requirement P13).
 
 Orchestrator: when every batch passes its checks, merge their commits on the branch, apply the changes they ask of the lead (common
 packages, `docs/game.md`, `docs/requirements.md`, `docs/architecture.md`), run `mvn -B verify`, `python3 -I scripts/check-sonar.py`
@@ -64,6 +65,30 @@ Files you may edit: `game/src/main/java/com/b3dgs/lionheart/hero/**`, `game/src/
   simply an offset." Stage 7_2: "Start checkpoint too high." Find the convention of the original for a start and a checkpoint
   (the feet, the cell, the base line) and apply it to all of them.
 
+## P3b: floors kept as marks, playtests searched again
+Model: Opus. Effort: high (marks of the cells, converter, playtest search). Depends on: P4.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/core/Marks.java`, `game/src/main/java/com/b3dgs/lionheart/core/CollisionLayers.java`, `game/src/test/java/com/b3dgs/lionheart/core/**`, `game/src/main/java/com/b3dgs/lionheart/scene/StageCells.java`, `game/src/main/java/com/b3dgs/lionheart/scene/HeroPlace.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StagePlay.java`, `game/src/test/java/com/b3dgs/lionheart/scene/**`, `game/src/main/java/com/b3dgs/lionheart/hero/**`, `game/src/test/java/com/b3dgs/lionheart/hero/**`, `game/src/main/resources/worlds/*/levels/**`, `game/src/main/resources/worlds/*/tilesets/**`, `game/src/main/resources/playtests/**`, `convert/src/main/java/com/b3dgs/lionheart/convert/level/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/level/**`, `editor/src/test/java/**`, `docs/levels.md`
+
+P3 (branch `claude/nifty-hypatia-zkulru-p3`, commits 203eb9ed and 8686c771) found the causes and left the build red: 14 playtests
+and 10 editor tests fail. Its report, written here by the lead:
+
+- 1_2 (27,50), 3_3 (19,41) and the spikes on the slopes of world 1 (tile 877: 1_1 x9, 1_2 (18,45), 1_3 x4): the usual collision of
+  the tile replaced a floor, a slope or a hurting floor of the original. P3 kept the original bytes through 94 variant tiles; the
+  owner chose marks instead (2026-12-20, requirements section 7, row 2,060): a cell where the usual collision would make a floor or
+  a slope appear, disappear or change keeps the original floor as a mark painted over the tile, as the hurt and climb marks. The
+  tilesets go back to their tiles, the editor tests to their figures (the dusk stage 59 cells without a solution).
+- Starts and checkpoints (commit 8686c771, kept): the original puts the hero at x - 6, y + 2 of the record, then searches the ground
+  at heroX + 8 down 21 rows, fakeGround the lowest (game-loop.md "Start and restart" 10); `HeroPlace.findFeet` does it at each start
+  and restart. The flight stages (world 6) keep the height of their entry (owner, 2026-12-20).
+- Work on the branch of P3 in `/home/user/wt-p3`: merge the run branch into it first, replace the variant tiles of 203eb9ed by the
+  marks, keep 8686c771, then search again each playtest that no longer reaches its end (starts: 1-1-pickups, 1-3, 1-e, 3-1, 3-2,
+  3-3, 4-1, 5-e, 7-1, 7-2, 8-1; collision: 1-1, 2-1, 2-2), from the docs/levels.md "Finding a playtest" method, segment by segment
+  from a saved prefix. A route that cannot be found: report the stage, the place where the search stalls and why.
+- docs/levels.md: "Units and places", a start or a checkpoint is on the ground found at heroX + 8 from y + 2 down 21 rows,
+  fakeGround the lowest, not in the flight; the table of the replacements says which cells keep their floor as a mark.
+
+Acceptance: `mvn -B verify` green, `java -jar convert/target/lionheart-remake-convert.jar all --check` without difference.
+
 ## P4: hero against objects
 Model: Opus. Effort: high (contacts of the hero, ride and flight). Depends on: P1, P2, P3.
 Files you may edit: `game/src/main/java/com/b3dgs/lionheart/hero/**`, `game/src/test/java/com/b3dgs/lionheart/hero/**`, `game/src/main/java/com/b3dgs/lionheart/fight/**`, `game/src/test/java/com/b3dgs/lionheart/fight/**`, `game/src/main/java/com/b3dgs/lionheart/actor/walker/**`, `game/src/test/java/com/b3dgs/lionheart/actor/walker/**`, `game/src/main/java/com/b3dgs/lionheart/actor/duel/**`, `game/src/test/java/com/b3dgs/lionheart/actor/duel/**`, `game/src/main/java/com/b3dgs/lionheart/actor/drifter/**`, `game/src/test/java/com/b3dgs/lionheart/actor/drifter/**`, `game/src/main/java/com/b3dgs/lionheart/scene/BossSwitch.java`, `game/src/main/java/com/b3dgs/lionheart/scene/BossPlace.java`, `game/src/main/java/com/b3dgs/lionheart/view/HeroSprites.java`, `game/src/main/java/com/b3dgs/lionheart/view/ActorSprites.java`
@@ -76,7 +101,7 @@ Files you may edit: `game/src/main/java/com/b3dgs/lionheart/hero/**`, `game/src/
 - Stage 6_e: "Invalid height offset of the hero from the dragon when trying to reach the platform of the metal dragon."
 
 ## P5: bosses and their sounds
-Model: Opus. Effort: high (boss machines, effects and their priorities). Depends on: P1, P2, P3.
+Model: Opus. Effort: high (boss machines, effects and their priorities). Depends on: P3b.
 Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/boss/**`, `game/src/test/java/com/b3dgs/lionheart/actor/boss/**`, `game/src/main/java/com/b3dgs/lionheart/actor/launcher/**`, `game/src/test/java/com/b3dgs/lionheart/actor/launcher/**`, `game/src/main/java/com/b3dgs/lionheart/actor/effect/**`, `game/src/test/java/com/b3dgs/lionheart/actor/effect/**`, `game/src/main/java/com/b3dgs/lionheart/actor/ground/Spike.java`, `game/src/test/java/com/b3dgs/lionheart/actor/ground/Spike*.java`, `game/src/main/java/com/b3dgs/lionheart/sound/**`, `game/src/test/java/com/b3dgs/lionheart/sound/**`, `game/src/main/resources/worlds/*/sprites/brood-boss-type.json`, `game/src/main/resources/worlds/*/sprites/hatchling-type.json`, `game/src/main/resources/worlds/*/sprites/boss-flyer-type.json`, `game/src/main/resources/worlds/*/sprites/bouncing-ball*-type.json`
 
 - Stage 1_e: "No sound on the spawn of the boss `passive-part-2`." "`hatchling` must be mirrored." "`hatchling` explodes without the
@@ -88,7 +113,7 @@ Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/boss/**`, `gam
 - Stage 7_2: "`boss-flyer` invalid: drawn big instead of little when idle, correct when moving."
 
 ## P6: behaviours of enemies and objects
-Model: Opus. Effort: high (behaviours against the specs). Depends on: P1, P2, P3.
+Model: Opus. Effort: high (behaviours against the specs). Depends on: P5.
 Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/climber/**`, `game/src/test/java/com/b3dgs/lionheart/actor/climber/**`, `game/src/main/java/com/b3dgs/lionheart/actor/stream/**`, `game/src/test/java/com/b3dgs/lionheart/actor/stream/**`, `game/src/main/java/com/b3dgs/lionheart/actor/part/**`, `game/src/test/java/com/b3dgs/lionheart/actor/part/**`, `game/src/main/java/com/b3dgs/lionheart/actor/flyer/**`, `game/src/test/java/com/b3dgs/lionheart/actor/flyer/**`, `game/src/main/java/com/b3dgs/lionheart/actor/ground/SinkingPlatform.java`, `game/src/test/java/com/b3dgs/lionheart/actor/ground/SinkingPlatform*.java`, `game/src/main/resources/worlds/*/sprites/dropping-climber-type.json`, `game/src/main/resources/worlds/*/sprites/hunting-climber-type.json`, `game/src/main/resources/worlds/*/sprites/leaper-type.json`, `game/src/main/resources/worlds/*/sprites/sinking-platform-type.json`, `game/src/main/resources/worlds/*/sprites/passive-part*-type.json`
 
 - "`dropping-climber` (world 2) spawned on the ceiling must not fall alone, only when the hero is under it."
@@ -97,3 +122,39 @@ Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/climber/**`, `
 - "`passive-part` and `passive-part5` still visible on the hit of `flutterer` and `shuttle-flyer` when idle (world 1; world 3 is
   correct)."
 - "`sinking-platform` (world 3) is above the water (wrong offset, I guess)."
+
+## P7: cheat mode
+Model: Opus. Effort: high (new actions across input, play, hero and stage). Depends on: P6.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/input/**`, `game/src/test/java/com/b3dgs/lionheart/input/**`, `game/src/main/java/com/b3dgs/lionheart/scene/**`, `game/src/test/java/com/b3dgs/lionheart/scene/**`, `game/src/main/java/com/b3dgs/lionheart/hero/**`, `game/src/test/java/com/b3dgs/lionheart/hero/**`, `game/src/main/java/com/b3dgs/lionheart/stage/**`, `game/src/test/java/com/b3dgs/lionheart/stage/**`, `game/src/main/java/com/b3dgs/lionheart/panel/**`, `game/src/test/java/com/b3dgs/lionheart/panel/**`, `game/src/main/java/com/b3dgs/lionheart/sound/**`, `game/src/test/java/com/b3dgs/lionheart/sound/**`, `game/src/main/java/com/b3dgs/lionheart/save/**`, `game/src/test/java/com/b3dgs/lionheart/save/**`, `desktop/src/main/java/**`
+
+- Read `specs/game-loop.md` "Pause", "Keys" and "Cheat mode" (grep `docs/reference/INDEX.tsv`), requirement P13.
+- Switch on and off as the original: kneeling when the pause starts, CTRL held, HELP pressed; the screen shakes for 16 steps.
+  Releasing CTRL first ends the pause.
+- Once on: no life lost (damage the same); stage jumps F1 to F10 and 1 to 4 (black screen, sound stopped, load on release; sword,
+  amulet, crystals and lives kept; 6 to 9 as the "Edge cases"); pose of 100 steps then the extro (5); test sound up, down and S;
+  flying by the mouse with CTRL, CTRL again ends it; second jump button switch (HELP); earthquake of 16 steps (Return); death
+  without losing a life (D); music off and on from its beginning (M); single step (right button on and off, left click per step,
+  ESC runs and opens the quit question). The switches without effect in the shipped game (Space flashes, keypad Enter, Del, X)
+  are left out and listed in the report.
+- Through actions of `input` and their default bindings, never raw keys in the logic (docs/game.md "Rules of the code"). HELP of the
+  Amiga is Page Down on the PC (owner, 2026-12-20). The cheat state belongs to the play
+  of one player, never a static field.
+- Headless tests for each effect, with the numbers of the spec.
+
+## P8: creation of the objects by the reach of the original
+Model: Opus. Effort: high (common spawn of the actors, playtests). Depends on: P7.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/*.java`, `game/src/test/java/com/b3dgs/lionheart/actor/*.java`, `game/src/main/java/com/b3dgs/lionheart/actor/platform/**`, `game/src/test/java/com/b3dgs/lionheart/actor/platform/**`, `game/src/main/java/com/b3dgs/lionheart/actor/chain/**`, `game/src/test/java/com/b3dgs/lionheart/actor/chain/**`, `game/src/main/java/com/b3dgs/lionheart/actor/device/**`, `game/src/test/java/com/b3dgs/lionheart/actor/device/**`, `game/src/main/java/com/b3dgs/lionheart/scene/StagePlay.java`, `game/src/main/java/com/b3dgs/lionheart/view/StageCamera.java`, `game/src/main/resources/playtests/**`, `game/src/test/java/com/b3dgs/lionheart/scene/World*PlaytestTest.java`
+
+Found by P2 (its report, written here by the lead):
+
+- "`path-platform` from hidden to visible is seen from too far on the wide screen (1_3)." Cause: records 171 and 172 are created only
+  by the generators 169 and 170, whose flag "create even in view" makes them act as soon as the creation window of the wide view
+  reaches them. Wanted: each player's window of the original (280 x 208, `StageCamera` screenX and screenY) published to the actors
+  at each step from `StagePlay.stepCameras` (a setter on `ActorSpawn`, or the like); a generator with that flag waits (delay 1) until
+  its area touches that window plus `CREATION` for its first try, and plus its removal margin after. Making them wait for a window
+  around the hero broke `World1PlaytestTest.testStage13`: a route that needs it searched again is part of the batch.
+- "Composed objects on long items (rotating ones) invisible when close to the border of the camera: their total width with a short
+  margin." Cause: creation and removal test only the 1 x 1 area of the pivot (3_3: the swinging platform reaches about 104 px plus
+  its platform). Wanted: a reach per behaviour from its record (for example `ActorFactory.of(type, supplier, reach)`):
+  `RotatingChain` 12 + (n - 1) x distance + ball size, `SwingingPlatform` 8 + links x distance + end piece; `ActorSpawn.isCreated`
+  and `isFar` widen the area of the record by the reach plus 16 px.

@@ -489,7 +489,7 @@ Key P in step 19, code 25 (5886-5895, 5806-5863).
   goes on.
 - The pause ends with any key or the fire button of port 2. The hearts are drawn again and the key is forgotten. The same frame
   then finishes.
-- A hero who was kneeling when the pause began can press CTRL without ending it: see "Cheats".
+- A hero who was kneeling when the pause began can press CTRL without ending it: see [Cheat mode](#cheat-mode).
 
 ### Quit
 
@@ -518,6 +518,10 @@ game lost. Any other key or the fire button: the game goes on. The music goes on
 | D | 34 | | Kills the hero, without losing a life |
 | M | 55 | | Music off, on from its beginning |
 | Right mouse button | | | Single step on, off |
+
+### Cheat mode
+
+The keys of the column "Cheat mode" above only work once it is on.
 
 **To switch the cheat mode on**: kneel, press P, hold CTRL, press HELP (5819-5843). Conditions: the hero is in the kneeling
 state when the pause starts, and CTRL is still held. Releasing CTRL first ends the pause. The screen shakes for 16 frames. The

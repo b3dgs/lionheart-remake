@@ -99,6 +99,12 @@ final class HeroSystem implements GameSystem
         }
 
         @Override
+        public void block(Hero hero, Transformable transformable)
+        {
+            // Nothing blocks without a fight.
+        }
+
+        @Override
         public void strike(Hero hero, Transformable transformable)
         {
             // Nothing without a fight.

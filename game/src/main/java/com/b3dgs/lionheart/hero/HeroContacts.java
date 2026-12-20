@@ -248,6 +248,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
                 stand(hero, transformable);
             }
             hero.counters.riding = invented && hero.step.platform == World.NO_OBJECT;
+            hero.counters.mounted = hero.counters.riding && control.getFlight() == HeroFlight.NONE;
+            control.getFight().block(hero, transformable);
             poses.update(hero, transformable, control.getFlight());
         }
         control.getFight().strike(hero, transformable);

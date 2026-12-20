@@ -136,6 +136,33 @@ final class FlightFlyersTest
     }
 
     /**
+     * Test the picture of a fire ball of the dragon ("86 FireBall": animation part 1, 2 or 3 for straight, up, down,
+     * 22425-22431), regression of the owner play of 6-1: the parts of the specs count from 1, those of the animation
+     * from 0, so the straight fire ball showed the picture going up, the one going up the picture going down and the
+     * one going down none.
+     */
+    @Test
+    void testFireBallPicture()
+    {
+        final ActorKind kind = ActorFixture.kind(ScrollerRegistry.MOUNT_FIRE_BALL,
+                                                 null,
+                                                 "move 1 1 loop",
+                                                 "move-2 2 2 loop",
+                                                 "move-3 3 3 loop");
+        final ActorFixture play = play(Integer.valueOf(ScrollerRegistry.MOUNT_FIRE_BALL), kind);
+        final String[] names =
+        {
+            "move", "move-2", "move-3"
+        };
+        for (int part = 1; part <= names.length; part++)
+        {
+            final long id = place(play, kind, 0, 5.0, 10.0, 0, 0, part);
+            assertEquals(part - 1, play.getActors().get(id).getAnimation().getPart());
+            assertEquals(names[part - 1], play.getActors().get(id).getAnimation().getName(), "part " + part);
+        }
+    }
+
+    /**
      * Test the wave flyer ("90 FlyShadow"): 2 pixels to the left of the screen, drawn 0 to 128 pixels under its record,
      * a wave of 128 steps from the angle 128; 10 hit points, one fire ball kills it.
      */

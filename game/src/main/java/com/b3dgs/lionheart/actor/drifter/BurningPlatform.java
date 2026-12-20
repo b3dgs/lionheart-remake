@@ -49,6 +49,8 @@ public final class BurningPlatform implements ActorBehaviour
     private boolean touched;
     /** {@code true} once burnt out. */
     private boolean burnt;
+    /** Depth sunk since the start of the burn, 16.16 pixels downwards. */
+    private int sunk;
 
     /**
      * Create the behaviour.
@@ -67,6 +69,7 @@ public final class BurningPlatform implements ActorBehaviour
         timer = actor.getRecord().getParam(PARAM_DELAY);
         touched = false;
         burnt = false;
+        sunk = 0;
     }
 
     @Override
@@ -109,13 +112,19 @@ public final class BurningPlatform implements ActorBehaviour
 
     /**
      * Burn: the animation, the sink, the fall of the hero through it at -20, burnt out at the end of the animation.
+     * The speed of the sink is a quarter of a pixel, but the box and the picture of the original are at the whole
+     * pixel of the position ({@code geg_y1}, objects.md, "Objects on the ground"): the stone goes down by one whole
+     * pixel every 4 steps, so the hero who runs over it steps onto the next stone at the same line
+     * (collisions.md, "Objects": {@code oldHeroY <= geg_oldY}).
      *
      * @param actor Its trait.
      */
     private void burn(Actor actor)
     {
         final int code = actor.getAnimation().advance();
-        actor.setMotion(0.0, Units.down(SINK));
+        final int before = sunk >> Units.SHIFT;
+        sunk += SINK;
+        actor.setMotion(0.0, Units.down(((sunk >> Units.SHIFT) - before) * Units.ONE));
         if (timer == FALL_THROUGH)
         {
             actor.clear(Actor.CHECKING | Actor.WALKABLE);

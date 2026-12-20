@@ -70,6 +70,8 @@ final class HeroLookPlayTest
     private static final int WALK = 150;
     /** Steps of the sword raised before the guard. */
     private static final int RAISE = 6;
+    /** Picture of a hero who stands (hero.md, "19. Picture", case 8: 11). */
+    private static final int STAND = 11;
 
     /**
      * Load the kind of a type file of world 3.
@@ -252,6 +254,46 @@ final class HeroLookPlayTest
         assertEquals(left - 4.0, stage.x(), 1.0E-6, "stopped left of the post");
         assertEquals(hearts, stage.fighter().stock.getHitPoints(), "it never hurts");
         stage.close();
+    }
+
+    /**
+     * The hero who walks into the post stands (regression of the owner play of world 3: he went on walking slowly):
+     * the side of a blocking object puts his speed x at 0 before the picture of the step (hero.md, "18. Collisions",
+     * 28284-28285), so the picture is the one of a hero without speed, 11 (hero.md, "19. Picture", case 8), at each
+     * step the stick is held against it.
+     */
+    @Test
+    void testPostStopsTheWalk()
+    {
+        final FightStage stage = new FightStage(HERO_X, FightStage.FLOOR);
+        stage.step(2);
+        stage.addActor("worlds/world-3/sprites/barrier-type.json",
+                       Placed.at(DuelRegistry.BARRIER, Scale.toMeters(POST_X), Scale.toMeters(FightStage.FLOOR)));
+        stage.step(1);
+        stage.hold(Actions.RIGHT, true).step(WALK);
+        assertStands(stage);
+        stage.release().drop(POST_X + 40.0, FightStage.FLOOR).step(2);
+        stage.hold(Actions.LEFT, true).step(WALK);
+        assertStands(stage);
+        stage.close();
+    }
+
+    /**
+     * Check that the hero stands still against a blocking object, the stick held toward it, for a walk: his picture is
+     * the one of a hero without speed, his column does not change (he creeps by less than a pixel between two
+     * contacts).
+     * 
+     * @param stage The stage.
+     */
+    private static void assertStands(FightStage stage)
+    {
+        final double x = Math.floor(stage.x());
+        for (int i = 0; i < WALK; i++)
+        {
+            stage.step(1);
+            assertEquals(STAND, stage.hero().getPicture(), "he stands against the post");
+            assertEquals(x, Math.floor(stage.x()), "he stays on the same column");
+        }
     }
 
     /**

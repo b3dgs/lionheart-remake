@@ -165,6 +165,19 @@ public final class Fights
     }
 
     /**
+     * Tell whether the hero of a player is swallowed by a plant (objects-common.md, "Type 8: Mampfer", point 1:
+     * {@code sprPri}): he is then drawn behind the tiles and the objects, the plant included, in front of the second
+     * playfield (camera-display.md, "Layers, from front to back"). A hero who drowns is not.
+     * 
+     * @param player The index of the player.
+     * @return {@code true} from the step the plant eats him to the restart.
+     */
+    public boolean isSwallowed(int player)
+    {
+        return actors != null && Eater.getEaten(actors, player) != 0L;
+    }
+
+    /**
      * Restart a player (hero-fight.md, "State"): the hit points at the hearts, the hero alive, not pushed, not eaten,
      * released by the plant that ate him. The stroke counter and the stroke are kept, as in the original; the place of
      * the hero is the stage's.

@@ -94,6 +94,8 @@ public final class MenuScenes
     private MenuScene title;
     /** The sound test, {@code null} until a tune is chosen. */
     private Sounds tunes;
+    /** The sounds of the ping of the menu, {@code null} until the first ping. */
+    private Sounds pings;
     /** {@code true} when the last story ended with the amulet. */
     private boolean amulet;
 
@@ -304,11 +306,17 @@ public final class MenuScenes
     }
 
     /**
-     * Go to the play of the story and the difficulty of the options, after a continue.
+     * Go to the play of the story and the difficulty of the options, after a continue: on its stage at once, without
+     * the loading picture (game-loop.md, "Game over and continue").
      */
     public void toPlay()
     {
-        switcher.accept(play());
+        final Scene next = play();
+        if (next instanceof final PlayScene scene)
+        {
+            scene.continued();
+        }
+        switcher.accept(next);
     }
 
     /**
@@ -319,7 +327,7 @@ public final class MenuScenes
     public Scene play()
     {
         ensureModel();
-        stopTunes();
+        stopSounds();
         final Options options = model.getOptions();
         services = services.withTouch(TouchSizes.layout(options, touch));
         if (services.development())
@@ -421,7 +429,7 @@ public final class MenuScenes
     }
 
     /**
-     * Create the sounds of the menu: the tunes of the sound test.
+     * Create the sounds of the menu: the tune effect and the tunes of the sound test.
      * 
      * @return The sounds, silent when the launcher has no audio.
      */
@@ -436,7 +444,7 @@ public final class MenuScenes
             @Override
             public void ping()
             {
-                // The effect of the menu is not played: the module of its sound is not in the music table.
+                playPing();
             }
 
             @Override
@@ -450,6 +458,40 @@ public final class MenuScenes
                 }
             }
         };
+    }
+
+    /**
+     * Play the tune effect of the menu: effect -1 of the module {@code options_ping}, silent while a tune of the sound
+     * test is loaded (menu.md, "Input").
+     */
+    private void playPing()
+    {
+        if (tunes == null && pings == null)
+        {
+            pings = services.audio().createSounds();
+            if (pings != null)
+            {
+                pings.setEffects(Tracks.MENU);
+            }
+        }
+        if (tunes == null && pings != null)
+        {
+            pings.getEffects().play(Tracks.MENU_PING, 0.0, 0.0);
+            pings.step();
+        }
+    }
+
+    /**
+     * Stop the sounds of the menu before the play: the ping and the tune of the sound test.
+     */
+    private void stopSounds()
+    {
+        stopTunes();
+        if (pings != null)
+        {
+            pings.close();
+            pings = null;
+        }
     }
 
     /**
