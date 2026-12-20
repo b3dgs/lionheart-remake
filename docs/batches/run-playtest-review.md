@@ -1,6 +1,6 @@
 # Run: G24a, fixes of the owner's playtest of the whole game
 
-Mode: P1, P2 and P3 in parallel, then sequential (owner, 2026-12-20): P4, P5, P6, P7, each from the branch with the batches before
+Mode: P1, P2 and P3 in parallel, then sequential (owner, 2026-12-20): P4, P5, P6, P7, P8, each from the branch with the batches before
 it merged.
 Branch: `claude/nifty-hypatia-zkulru`. Source: the owner's notes after playing the latest build, 2026-12-20 (G24, "The owner plays
 the whole game"). Each item below quotes one note. P7 adds the cheat mode of the original (owner, 2026-12-20, requirement P13).
@@ -116,3 +116,21 @@ Files you may edit: `game/src/main/java/com/b3dgs/lionheart/input/**`, `game/src
   PC lacks (HELP) gets the simplest default binding: report it as an open point TO BE DEFINED. The cheat state belongs to the play
   of one player, never a static field.
 - Headless tests for each effect, with the numbers of the spec.
+
+## P8: creation of the objects by the reach of the original
+Model: Opus. Effort: high (common spawn of the actors, playtests). Depends on: P7.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/*.java`, `game/src/test/java/com/b3dgs/lionheart/actor/*.java`, `game/src/main/java/com/b3dgs/lionheart/actor/platform/**`, `game/src/test/java/com/b3dgs/lionheart/actor/platform/**`, `game/src/main/java/com/b3dgs/lionheart/actor/chain/**`, `game/src/test/java/com/b3dgs/lionheart/actor/chain/**`, `game/src/main/java/com/b3dgs/lionheart/actor/device/**`, `game/src/test/java/com/b3dgs/lionheart/actor/device/**`, `game/src/main/java/com/b3dgs/lionheart/scene/StagePlay.java`, `game/src/main/java/com/b3dgs/lionheart/view/StageCamera.java`, `game/src/main/resources/playtests/**`, `game/src/test/java/com/b3dgs/lionheart/scene/World*PlaytestTest.java`
+
+Found by P2 (its report, written here by the lead):
+
+- "`path-platform` from hidden to visible is seen from too far on the wide screen (1_3)." Cause: records 171 and 172 are created only
+  by the generators 169 and 170, whose flag "create even in view" makes them act as soon as the creation window of the wide view
+  reaches them. Wanted: each player's window of the original (280 x 208, `StageCamera` screenX and screenY) published to the actors
+  at each step from `StagePlay.stepCameras` (a setter on `ActorSpawn`, or the like); a generator with that flag waits (delay 1) until
+  its area touches that window plus `CREATION` for its first try, and plus its removal margin after. Making them wait for a window
+  around the hero broke `World1PlaytestTest.testStage13`: a route that needs it searched again is part of the batch.
+- "Composed objects on long items (rotating ones) invisible when close to the border of the camera: their total width with a short
+  margin." Cause: creation and removal test only the 1 x 1 area of the pivot (3_3: the swinging platform reaches about 104 px plus
+  its platform). Wanted: a reach per behaviour from its record (for example `ActorFactory.of(type, supplier, reach)`):
+  `RotatingChain` 12 + (n - 1) x distance + ball size, `SwingingPlatform` 8 + links x distance + end piece; `ActorSpawn.isCreated`
+  and `isFar` widen the area of the record by the reach plus 16 px.
