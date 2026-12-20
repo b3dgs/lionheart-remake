@@ -1,7 +1,8 @@
 # Run: G24a, fixes of the owner's playtest of the whole game
 
 Mode: P1, P2 and P3 in parallel, then sequential (owner, 2026-12-20): P4, then P3b in its own task and, at the same time, P5, P6,
-P7 and P8 one after the other in a single task (owner, 2026-12-20: P3b is long), the routes left to P3b.
+P7 and P8 one after the other in a single task (owner, 2026-12-20: P3b is long), the routes left to P3b. Then P9 on the branch
+with all of them merged.
 Branch: `claude/nifty-hypatia-zkulru`. Source: the owner's notes after playing the latest build, 2026-12-20 (G24, "The owner plays
 the whole game"). Each item below quotes one note. P7 adds the cheat mode of the original (owner, 2026-12-20, requirement P13).
 
@@ -158,3 +159,24 @@ Found by P2 (its report, written here by the lead):
   its platform). Wanted: a reach per behaviour from its record (for example `ActorFactory.of(type, supplier, reach)`):
   `RotatingChain` 12 + (n - 1) x distance + ball size, `SwingingPlatform` 8 + links x distance + end piece; `ActorSpawn.isCreated`
   and `isFar` widen the area of the record by the reach plus 16 px.
+
+## P9: routes searched again, last fixes before the pull request
+Model: Opus. Effort: high (playtest search on the merged behaviours). Depends on: P8.
+Files you may edit: `game/src/main/resources/playtests/**`, `game/src/test/java/com/b3dgs/lionheart/scene/**`, `game/src/main/java/com/b3dgs/lionheart/save/**`, `game/src/test/java/com/b3dgs/lionheart/save/**`, `game/src/main/java/com/b3dgs/lionheart/input/**`, `game/src/test/java/com/b3dgs/lionheart/input/**`, `game/src/main/java/com/b3dgs/lionheart/actor/**`, `game/src/test/java/com/b3dgs/lionheart/actor/**`, `docs/levels.md`
+
+On the run branch with P1 to P8 merged, `mvn -B verify` fails on 9 recorded routes (reached x in px): 1-3 (1541), 2-1 (1471),
+3-2 (1836), 3-3 (503), 4-1 (306), 5-e (the stage does not end), 7-1 (467), 7-2 ("state 0": the boss flyer is never killed),
+8-1 (868). Causes reported by the batches: starts on the ground (P3b), the engine carry of 1a940e9 (4-1, 3-2), the box of the big
+spider (P6, 2-1), the leaper staying in the water (P6, 7-1), the swings created earlier by their reach (P8, 3-3, 3-2, 8-1), the
+generators waiting for the window of the original (P8, 5-e), the pictures of the boss flyer swapped (P5, 7-2).
+
+- Before searching a route, check that the behaviour that changed it is the one of the original (the spec of the object): in 7-2,
+  a boss flyer that can no longer be killed is a bug of P5 to fix, not a route to change; in 7-1, the leaper after a hit as the spec
+  says. Then search each route again (docs/levels.md "Finding a playtest"), keeping its expectations; the probes of 4-1 and 8-1 now
+  hear the bounces as sound 41 and 72 (P5).
+- `dropping-climber` (2_1) "must not fall alone, only when the hero is under it": check it now that the floors of the original are
+  marks (P3b), fix it if not.
+- An options file written before P7 has no binding for the actions of the cheat mode and fails to read: the missing actions take
+  their default bindings, with a test.
+
+Acceptance: `mvn -B verify` green.
