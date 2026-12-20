@@ -99,6 +99,16 @@
         "a beam search on the headless play (batch G18c)"
       ],
       "comment": "Plays the ride of the stage 5-1 in its normal levels from its entry start at 50 steps per second (batch G18c, 320 x 240), with no restart and never hurt: on the mount carried by the forced scrolling of 3 pixels per step, the flyers of the types 83 and 84 and their balls jumped over or struck in the air, a stroke 10 on the mount from step 2700, a jump at the boss point 7777 at x 536 m that touches its upper checkpoint 23 first, and the switch in place to the airship on the landing at step 2794. scene.PlaytestSearch, seed 1, with playtest.options 18, heart 3000 and beam 12 (2768 steps to the switch), then the stroke on the mount and the last jump added by hand and the expectations written again with playtest.keep"
+    },
+    "stage-5-e.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5",
+        "beam and grid searches on the headless play (batch G18c)"
+      ],
+      "comment": "Plays the airship 5-e alone from its start on the mount at 50 steps per second (batch G18c, 320 x 240), with no restart, along the route of the recording of the owner: the hull ride, the rope bar under the laser 115, the swings 119 and 81 and the stone of the catapult 83 up to the roof, the guard 76, the swings 77 and 71 and the capitals (birds struck), a hurt bounce on the ball of the swing 52 up to the potion of the capital x 73 to 77, the guard 65 on the cabin roof, the stone of the catapult 64, the swing 41 pumped up to the potion of the crow's nest x 95 to 99, the yards past the laser 44, the stone of the catapult 53 over the wall x 132 to 134, the steps up to the platforms of y 60 and the helmsman beaten with 4 hearts, then the 150 steps of the victory pose and the end at step 15289. Air (a goal beam of segments of 12 or 6 steps), Swing (pumping) and grids of holds, written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep"
     }
   }
 }

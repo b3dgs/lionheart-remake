@@ -38,6 +38,7 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.hero.Hero;
+import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.StageCamera;
@@ -68,6 +69,8 @@ final class World5PlaytestTest
     private static final int MOUNT_PICTURES = 14;
     /** Forced scrolling of the ride, pixels per step. */
     private static final int RIDE_SCROLL = 3;
+    /** Steps of the pose of the victory over the helmsman, before the end of the stage. */
+    private static final int VICTORY_POSE = 150;
 
     /**
      * Find an action by its name.
@@ -221,6 +224,35 @@ final class World5PlaytestTest
             assertTrue(seen[0] > 0, "the stroke 10 on the mount");
             assertEquals(0, seen[1], "never kneels");
             assertTrue(seen[2] > 0, "the forced scrolling");
+            World1PlaytestTest.assertExpectations(script, route.getSeen());
+        }
+    }
+
+    /**
+     * Test that the script of the airship 5_e, played alone from its start on the mount, beats the helmsman with no
+     * restart: the victory pose lasts 150 steps and ends the stage.
+     */
+    @Test
+    void testStage5e()
+    {
+        final JsonObject script = read("playtests/stage-5-e.json", "worlds/world-5/levels/5-e/stage.json");
+        try (StagePlay play = create(script))
+        {
+            final PlaytestSearch.Route route = new PlaytestSearch.Route();
+            final Hero hero = play.getHeroes().get(play.getHero(0));
+            final int[] pose = new int[1];
+            play(script, play, route, step ->
+            {
+                if (Heroes.isHappy(hero))
+                {
+                    pose[0]++;
+                }
+            });
+            assertTrue(play.isEnded(), "the stage ends");
+            assertTrue(play.isBossVictory(), "the helmsman beaten");
+            assertFalse(play.isGameOver());
+            assertEquals(0, play.getRestarts(0));
+            assertEquals(VICTORY_POSE, pose[0], "the steps of the victory pose");
             World1PlaytestTest.assertExpectations(script, route.getSeen());
         }
     }
