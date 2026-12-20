@@ -252,9 +252,9 @@ final class FrameSwitchTest
         start(1280, 960);
         final FrameSwitch resize = new FrameSwitch(platform, frame);
         assertEquals(PLAY, resize.getSize());
-        assertEquals(MENU, resize.resize(MENU));
-        assertEquals(MENU, resize.resize(MENU));
-        assertEquals(PLAY, resize.resize(PLAY));
+        assertEquals(MENU, resize.apply(MENU));
+        assertEquals(MENU, resize.apply(MENU));
+        assertEquals(PLAY, resize.apply(PLAY));
         assertEquals(PLAY, logical());
     }
 }

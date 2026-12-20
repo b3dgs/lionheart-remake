@@ -74,7 +74,7 @@ final class FrameSwitch implements FrameResize
     }
 
     @Override
-    public ViewSize resize(ViewSize wanted)
+    public ViewSize apply(ViewSize wanted)
     {
         if (wanted.equals(getSize()))
         {

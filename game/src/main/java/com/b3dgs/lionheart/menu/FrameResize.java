@@ -16,16 +16,19 @@
  */
 package com.b3dgs.lionheart.menu;
 
+import java.util.function.UnaryOperator;
+
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * Switches the logical frame of the game between two scenes, the frame of the scenes with it: the menu asks for a
  * frame twice the one of the play when it starts and the size of the play when it ends (engine area 160, "Switch the
  * logical frame size between two scenes"). The platform may refuse a size larger than the screen: the size applied is
- * returned, and the scene draws for it.
+ * returned, and the scene draws for it. {@link #apply(Object)} takes the size asked for, between two frames, and
+ * returns the size applied: the size asked for, or the current one when the platform refuses it.
  */
 @FunctionalInterface
-public interface FrameResize
+public interface FrameResize extends UnaryOperator<ViewSize>
 {
     /**
      * Get a switch that never changes the frame: every request gets the same size, as a platform that refuses them.
@@ -37,13 +40,4 @@ public interface FrameResize
     {
         return wanted -> size;
     }
-
-    /**
-     * Ask for a logical frame size, between two frames.
-     * 
-     * @param wanted The size asked for.
-     * @return The size applied, the one to draw for: the size asked for, or the current one when the platform refuses
-     *         it.
-     */
-    ViewSize resize(ViewSize wanted);
 }

@@ -204,13 +204,10 @@ final class MenuHighResolutionTest
         for (int i = 0; i < frame.size(); i++)
         {
             final int entry = frame.getEntry(i);
-            if (frame.getLayer(entry) == MenuScreen.LAYER_TEXT)
+            if (frame.getLayer(entry) == MenuScreen.LAYER_TEXT && frame.getSourceHeight(entry) == GLYPH_LINES)
             {
-                if (frame.getSourceHeight(entry) == GLYPH_LINES)
-                {
-                    assertEquals(1.0, frame.getScaleX(entry), EPSILON);
-                    tops.add(Integer.valueOf(Math.round(frame.getY(entry))));
-                }
+                assertEquals(1.0, frame.getScaleX(entry), EPSILON);
+                tops.add(Integer.valueOf(Math.round(frame.getY(entry))));
             }
         }
         return tops;

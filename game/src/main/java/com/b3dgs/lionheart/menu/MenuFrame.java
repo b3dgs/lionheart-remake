@@ -85,7 +85,7 @@ public record MenuFrame(int width, int height, boolean full)
      */
     public float getPictureX(int x)
     {
-        return (float) (getLeft() + toFrame(x));
+        return (float) getLeft() + toFrame(x);
     }
 
     /**
@@ -96,7 +96,7 @@ public record MenuFrame(int width, int height, boolean full)
      */
     public float getPictureY(int y)
     {
-        return (float) (getTop() + toFrame(y));
+        return (float) getTop() + toFrame(y);
     }
 
     /**
@@ -139,7 +139,7 @@ public record MenuFrame(int width, int height, boolean full)
      */
     public float getHighScale()
     {
-        return full ? 1.0F : 1.0F / FACTOR;
+        return full ? 1.0F : (float) (1.0 / FACTOR);
     }
 
     /**
