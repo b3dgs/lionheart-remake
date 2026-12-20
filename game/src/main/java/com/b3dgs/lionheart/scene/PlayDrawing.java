@@ -407,7 +407,7 @@ final class PlayDrawing implements AutoCloseable
         for (int player = 0; player < pictures.size(); player++)
         {
             final PlayerView view = play.getView(player);
-            final double shown = view.getPictureOptions().getAlpha(play.isFlight(), play.getSteps(), alpha);
+            final double shown = view.getPictureOptions().getAlpha(play.isFlight(), play.getSteps(), getMoving(alpha));
             view.getView().render(frame, shown, renderers.get(player));
         }
         for (int player = 0; player < pictures.size(); player++)
@@ -415,6 +415,18 @@ final class PlayDrawing implements AutoCloseable
             final Viewport viewport = play.getView(player).getView().getViewport();
             panel.render(frame, play.getPanel(player), layouts.get(player), viewport.x(), viewport.y());
         }
+    }
+
+    /**
+     * Get the part of the step drawn: the one of the loop while the play steps, the end of the last step while it is
+     * frozen ({@link StagePlay#isStepped()}: the pause, a prompt, a wait), so nothing moves between two places.
+     * 
+     * @param alpha The part of the step of the loop, in [0, 1].
+     * @return The part of the step to draw, in [0, 1].
+     */
+    double getMoving(double alpha)
+    {
+        return play.isStepped() ? alpha : 1.0;
     }
 
     /**
