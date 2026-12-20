@@ -69,6 +69,16 @@
         "a beam search toward goals on the headless play (batch P2, scene.RouteSearch)"
       ],
       "comment": "Plays the stage 3-1 in its normal levels from its start to its exit at 50 steps per second (batch P2, 320 x 240), with no restart: rides the moving blocks (jumps while they turn), beats the duelist on the bridge, climbs the blocks to the tree island, the rocks and the tower ledges to the top route; the inputs were found by a beam search over holds of 4 to 6 steps toward hand-placed goals, segment by segment"
+    },
+    "stage-4-1.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5",
+        "a beam search on the headless play (batch G18c)"
+      ],
+      "comment": "Plays the stage 4-1 in its normal levels from its entry start at 50 steps per second (batch G18c, 320 x 240), with no restart and never by the secret exit: through the lava (fire arcs waited out, floating stones pushed into the lava and ridden, burning stones, fountains), over the hill of the secret exit, past the resting balls 80 and 82 with a hit each, to the boss part switched in place at the point 5555 (step 10271), then the fight against boss 4 down to 80 of its 400 hit points, the hero alive with one heart (step 14676); not to the victory yet. scene.PlaytestSearch, seed 1, with playtest.keep, aheadLands, gravity and jump 7,5 segment by segment, the boss with 18 options; the holds of the tight jumps (x 166, 446, 760 to 785), the stone rides (x 412, 441) and the balls found by hand on the headless play"
     }
   }
 }

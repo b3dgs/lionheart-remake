@@ -45,7 +45,8 @@ the order file `convert/src/main/resources/com/b3dgs/lionheart/convert/level/che
 (`"format": "lionheart.checkpoint-order"`, `"records"`: the record numbers in first-touch order); the checkpoints not listed follow
 by x, then y, then record, and a stage without a file is ordered by x, then y. The list applies to a level only if each listed record
 is a checkpoint of it: a hard level of its own (1_1, 2_1, 2_2, 3_1, 3_2) has other records and stays by x then y. Files: 1-1
-(76, 89, 94, 103, 108, 124; 64 never touched), 2-1 (3, 14, 30), 3-1 (85, 56, 53, 52, 58, 37, 34, 22, 17, 4; 46 never touched).
+(76, 89, 94, 103, 108, 124; 64 never touched), 2-1 (3, 14, 30), 3-1 (85, 56, 53, 52, 58, 37, 34, 22, 17, 4; 46 never touched). 4-1 has none yet: the first touch of its playtest (25, 39, 41,
+47, 50, 51, 71, 84, 90, 100; the other points 5555, 101 to 120, never touched, the switch comes at the first) is its order by x.
 `scene.CheckpointOrderTest` replays each playtest `playtests/stage-*.json` listed in `playtests/provenance.json` and checks that the
 checkpoints it touches have increasing orders, before every untouched one; a boss part alone (1-e) starts at the boss point of its
 host, its farthest checkpoint, and only checks that it touches none farther. To add a stage: add its playtest, run
@@ -148,14 +149,29 @@ segment, a loss in them counting as a loss) and `playtest.aheadHolds` (`true`: h
 `playtest.heart` (cost of a heart lost, 300, a tile costing 10), `playtest.kill` (score of an explosion heard, 0: more makes the
 beam farm a generator), `playtest.seg` (12). A restart costs 1,000,000: a playtest never has one. A stage that hosts a boss part
 (1-3) ends at the switch to it; a boss part (1-e, played from the boss point of its host) is scored by the hits on the boss, its
-phases and the distance to its head in its windows, with a beam of `playtest.bossBeam` (24) in them, until its victory. The
-written playtest expects every event probe its route meets (`scene.PlaytestSearch.Route`, the same probes as below).
+phases and the distance to its head in its windows, with a beam of `playtest.bossBeam` (24) in them, until its victory. A
+stage that switches to its boss part in place (4-1, `BossSwitch.isVolcano`) goes on after the switch, scored as a boss part
+from then on (for boss 4, the distance to a place 2.5 m beside its place); its exit is secret (-8888): taking it counts as a
+loss, and it is not a target. The written playtest expects every event probe its route meets (`scene.PlaytestSearch.Route`,
+the same probes as below).
 Search from the last good state: cut a playtest at a segment (`steps` a multiple of 12), add held keys by hand where the beam
 will not take a loss it needs (2-2: strike through the two small spiders at x 82), then extend it.
+
+Options of batch G18c: `playtest.keep` (`true`: keep the input of the playtest given as the last argument step by step, its
+timings finer than a segment, and extend it with the beam; the budget counts its steps), `playtest.aheadLands` (`true`: in
+the look ahead, hold the keys of the segment while the hero is in the air, then none, so a jump over the lava is not lost by
+releasing it), `playtest.gravity` (`true`: the walking distance does not cross the walls, the tiles under the water line, nor
+the tiles that are neither above a ground nor in the reach of a jump from a tile the hero stands on, `playtest.jump`, `4,5`
+tiles aside and up). Cut with any step then, and append the holds found by hand on the headless play.
 
 Runs of P1 (normal, 320 x 240): `stage-1-e.json`, seed 1, budget 7000, defaults (3596 steps, six hits, one heart lost; 3597 once the pose of the end lasts its 200 steps, G18).
 `stage-2-1.json`, seed 2, `beam=12 options=18 heart=1000 kill=200`, budget 1920, then extended with `aheadHolds=true lookahead=24
 heart=300 waypoints=85,6` (2294 steps, never hurt).
+Run of G18c: `stage-4-1.json`, seed 1, `keep=true aheadLands=true gravity=true jump=7,5`, extended segment by segment, the
+holds found by hand appended between (the jump of x 166 to 171, the stones pushed at x 412 and 441 and ridden, the balls 80 and
+82 jumped with a hit each, the hops of x 759 to 785 behind the balls of the generator 89), the switch at step 10271; the fight
+with `options=18`, then `heart=30000 beam=12 lookahead=24` near its end (14676 steps, boss 4 at 80 of 400 hit points, the hero
+alive with one heart; not the victory: batch G18c report).
 
 `RouteSearch` (same package, batch P2) extends a playtest toward hand-placed goals `x,feet,radius,mode` (mode 0 pass, 1 stand,
 2 carried), over holds of N steps, with a beam, a look ahead with the keys released, a number of hurts allowed and an enemy type
