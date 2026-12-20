@@ -187,15 +187,18 @@ Run of G18c: `stage-5-1.json`, seed 1, `options=18 heart=3000 beam=12`, budget 3
 steps, never hurt (the flyers 83 and 84 and their balls jumped over or struck in the air); a stroke on the mount (stroke 10, no
 pose of its own: the pictures 113 to 116) and a last jump added by hand, so that the hero touches the upper checkpoint 23 of the
 boss point first and the switch comes on the landing (2795 steps). The switch waits for the hero on the ground of the ride.
-Search of G18c for `stage-5-e.json` (not written): beams over holds of 12 steps toward hand-placed goals, scored by hearts x 1000
-minus the distance to the goal, with a look ahead of 36 steps, reach the stern in 5600 steps without a hurt (on the mount under the
-hull; the permanent laser 115 at x 192 passed by climbing onto the rope bar of x 187 to 190 and jumping over its gun), then the
-swing 119 pumped (kneel on the way down) to the stern deck, the stone of the catapult 83 (struck downward from above) to the
-roof at x 179 to 193, the swing 81 to the roof of x 164 to 179 (feet 35.5, step 6551, four hearts). There the search stops: the
-platform above (x 164 to 176, top 44 m) is 7 m higher, a jump reaches 4.4 m and the map of 5_e has no climbing cell (27 rope
-cells at y 9 only, as the original map). The owner's recording shows the same jumps failing there, then the hero going left;
-the checkpoints not touched (74, 67, 38, 46, 48, 49) suggest the way: left along the hull deck past the guard 76 at x 138, up
-the masts and the yards, then down to the deck of the helmsman (y 51).
+Search of G18c for `stage-5-e.json` (not written yet): beams over holds of 12 steps toward goals taken from the owner's
+recording (hearts x 1000 minus the distance to the goal, look ahead of 24 to 36 steps), segment by segment. Reached: the hull
+ridden to the stern unhurt (the permanent laser 115 at x 192 passed from the rope bar of x 187 to 190), the swing 119 pumped
+(kneel on the way down) to the stern deck, the stone of the catapult 83 (struck downward) and the swing 81 up to the roof of
+x 164 to 179 (checkpoint 60), as in the recording; the platform above it (top 44 m) is out of reach there, in the original too.
+Then down to the hull deck, the guard 76 beaten with jump strokes (four hearts kept), the swing 77 pumped to the platform of x
+123 to 147, the swing 71 to the roof of x 92 to 106 (one heart lost to the spiked ball 72 or a shot), the capital of x 82 to
+86 (9141 steps, three hearts). Left to do, from the recording (seconds 318 to 400): the capitals of x 73 to 77 and 66 to 67
+up to the cabin roof of x 41 to 60, the guard 65 on it, the stone of the catapult 64 up to the yards of x 20 to 60, the yards
+and swings to the right and down to the deck of the helmsman near x 118, the stone of the catapult 53 up to the capitals and
+the cabin roof of x 160 to 178, then down to the helmsman (x 181 to 195), beaten with six hits. A beam needs holds of the jump
+kept over its segments (options held 12 steps) to land on a capital 4 m higher.
 
 `RouteSearch` (same package, batch P2) extends a playtest toward hand-placed goals `x,feet,radius,mode` (mode 0 pass, 1 stand,
 2 carried), over holds of N steps, with a beam, a look ahead with the keys released, a number of hurts allowed and an enemy type
