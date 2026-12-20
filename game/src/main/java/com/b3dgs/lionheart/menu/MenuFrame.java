@@ -85,7 +85,8 @@ public record MenuFrame(int width, int height, boolean full)
      */
     public float getPictureX(int x)
     {
-        return (float) getLeft() + toFrame(x);
+        final double place = (double) getLeft() + toFrame(x);
+        return (float) place;
     }
 
     /**
@@ -96,7 +97,8 @@ public record MenuFrame(int width, int height, boolean full)
      */
     public float getPictureY(int y)
     {
-        return (float) getTop() + toFrame(y);
+        final double place = (double) getTop() + toFrame(y);
+        return (float) place;
     }
 
     /**
