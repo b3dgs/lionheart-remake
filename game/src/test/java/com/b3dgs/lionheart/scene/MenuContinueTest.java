@@ -200,7 +200,9 @@ final class MenuContinueTest
     }
 
     /**
-     * Test that the game over asks the continue with the credits left, and a YES spends one and plays on.
+     * Test that the game over asks the continue with the credits left, and a YES spends one and plays on, on the stage
+     * at once without its loading picture (game-loop.md, "Game over and continue": a restart without load; owner
+     * 2026-12-20).
      */
     @Test
     void testYes()
@@ -215,7 +217,12 @@ final class MenuContinueTest
         assertEquals(1, run.getContinues());
         assertInstanceOf(PlayScene.class, switched.get(1));
         assertEquals(1, saves().loadProgress("lionheart", "normal").orElseThrow().continues());
-        switched.get(1).dispose();
+        final PlayScene next = (PlayScene) switched.get(1);
+        next.enter();
+        assertEquals(1, next.getLoads());
+        assertFalse(next.isLoading(), "No loading picture after a continue");
+        assertEquals("1-1", next.getRun().getStage().id());
+        next.dispose();
     }
 
     /**

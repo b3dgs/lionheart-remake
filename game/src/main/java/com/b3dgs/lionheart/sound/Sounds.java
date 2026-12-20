@@ -85,6 +85,16 @@ public final class Sounds implements AutoCloseable
     }
 
     /**
+     * Follow the effects of a module without playing its music, as the menu does with the module of its ping.
+     * 
+     * @param module The module such as {@link Tracks#MENU}, {@code null} for none.
+     */
+    public void setEffects(String module)
+    {
+        effects.setModule(module);
+    }
+
+    /**
      * Stop the music.
      */
     public void stop()

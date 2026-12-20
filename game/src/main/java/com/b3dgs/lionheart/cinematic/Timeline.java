@@ -25,18 +25,26 @@ import com.b3dgs.lionheart.core.Scale;
 /**
  * The step where each scene of a timeline starts (specs/cinematics.md 1, 7). A scene starts on its measured frame
  * shifted as the scene before it; a scene with a point of the music starts when the music of the remake has played
- * that many ticks, then its frames after the tick, and shifts the scenes after it the same way. The music of the
- * remake plays its ticks at the rate of the original, {@link #MUSIC_RATE} per second (specs/audio.md, "Tick rate"),
- * slower than the 50 steps per second: a tick is converted to the nearest step. The scenes keep their measured pace and
- * meet the music on its own points (requirement S3).
+ * that many ticks, then its frames after the tick, and shifts the scenes after it the same way. The ticks are those
+ * of the music of the remake, {@link #MUSIC_RATE} per second, not those of the original, {@link #ORIGINAL_RATE} per
+ * second: a tick is converted to the nearest step. The scenes keep their measured pace and meet the music of the remake
+ * on its own points (requirement S3, specs/cinematics.md 1, "Rule of pace" 3).
  */
 public final class Timeline
 {
     /**
-     * Ticks of the music per second: the CIA timer of the original counts 14,321 clocks of 709,379 Hz, 49.534 ticks
-     * per second (specs/audio.md, "Tick rate"), which the replay of the remake keeps.
+     * Ticks of the music of the original per second: the CIA timer counts 14,321 clocks of 709,379 Hz, 49.534 ticks per
+     * second (specs/audio.md, "Tick rate"). The measured frames of the recording meet the music at this rate (about
+     * 1.01 frame per tick, specs/cinematics.md 2.1).
      */
-    public static final double MUSIC_RATE = 709_379.0 / 14_321.0;
+    public static final double ORIGINAL_RATE = 709_379.0 / 14_321.0;
+    /**
+     * Ticks of the music of the remake per second: the decoder of the engine calls the player at the tempo of the
+     * song, 50 in every module of the game (specs/audio.md, "Timer": the original ignores this field and plays at
+     * {@link #ORIGINAL_RATE}). Measured on the decoded intro: a pattern of 96 ticks lasts 1.920 seconds, not 1.938.
+     * The music of the remake is thus 0.94 % faster than the original, and the scenes start on its own ticks.
+     */
+    public static final double MUSIC_RATE = 50.0;
 
     /** The scenes, in order, with their part. */
     private final List<Entry> entries = new ArrayList<>();

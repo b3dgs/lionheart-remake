@@ -43,7 +43,8 @@ import com.b3dgs.lionheart.view.ViewSize;
  * of the options and their devices, the saves written when the application goes to the background, the menu
  * ({@link MenuScenes}) that starts the play of the story from its saved progress, or the gallery then the menu in a
  * development build. A development build started with the system property {@value #EXTRO} ({@code amulet} or
- * {@code plain}) shows that ending of the extro first, to check it without playing the story.
+ * {@code plain}) shows that ending of the extro first, to check it without playing the story. The time a load of a
+ * stage takes is not caught up ({@link LoadSteps}).
  */
 final class Startup
 {
@@ -71,7 +72,7 @@ final class Startup
         final SceneManager scenes = new SceneManager();
         final Log log = new Log(platform.getLogSink());
         final LoopConfig config = Game.loop(Scale.RATE, launch.maxFrameRate());
-        final GameLoop loop = new GameLoop(config, launch.clock(), log, scenes, (a, d) ->
+        final GameLoop loop = LoadSteps.createLoop(platform, config, launch.clock(), log, scenes, (a, d) ->
         {
             frame.clear();
             scenes.render(a, d);

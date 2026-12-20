@@ -51,7 +51,8 @@ import com.b3dgs.lionheart.view.ViewSize;
  * rules name one, then plays; an exit ends it, the progress is saved (requirement P2) and the stage of the link of the
  * story loads; a death restarts at the farthest checkpoint; with no try left a continue is spent, the stage going on
  * from its start, or without one the game starts again from the first stage. A stage alone gives its tries back at a
- * game over.
+ * game over. The play of a continue answered in the menu ({@link #continued()}) starts on its stage without the loading
+ * picture (game-loop.md, "Game over and continue": a restart without load).
  * </p>
  */
 public final class PlayScene implements Scene
@@ -90,6 +91,10 @@ public final class PlayScene implements Scene
     private int loads;
     /** {@code true} once the scene asked another one of the menu. */
     private boolean leaving;
+    /** {@code true} until the first load of a play that goes on after a continue: no loading picture. */
+    private boolean continued;
+    /** {@code true} after a load of a stage, until {@link #takeLoaded()}. */
+    private boolean loaded;
 
     /**
      * Create the scene.
@@ -193,6 +198,32 @@ public final class PlayScene implements Scene
     public StoryRun getRun()
     {
         return run;
+    }
+
+    /**
+     * Make the play go on after a continue answered in the menu: its first stage shows no loading picture, the
+     * original restarts the stage without a load (game-loop.md, "Game over and continue", owner 2026-12-20). Call it
+     * before {@link #enter()}.
+     * 
+     * @return This scene.
+     */
+    public PlayScene continued()
+    {
+        continued = true;
+        return this;
+    }
+
+    /**
+     * Tell once that a stage was loaded since the last call: the time the load took is not caught up by the loop
+     * ({@link Startup}), so the fades of the loading picture are seen from their first step.
+     * 
+     * @return {@code true} if a stage was loaded since the last call.
+     */
+    boolean takeLoaded()
+    {
+        final boolean taken = loaded;
+        loaded = false;
+        return taken;
     }
 
     /**
@@ -484,7 +515,13 @@ public final class PlayScene implements Scene
             debug = new DebugView(services.resources(), stage.getGroup());
         }
         loads++;
-        if (game != null && !play.getProgress().isAtAmulet() && play.getStage().getFile().rules().loading() != null)
+        loaded = true;
+        final boolean picture = !continued;
+        continued = false;
+        if (picture
+            && game != null
+            && !play.getProgress().isAtAmulet()
+            && play.getStage().getFile().rules().loading() != null)
         {
             loading = new PlayLoading(services, stage, size);
         }
