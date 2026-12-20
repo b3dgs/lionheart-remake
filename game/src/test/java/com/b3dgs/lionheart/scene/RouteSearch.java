@@ -17,20 +17,39 @@
 package com.b3dgs.lionheart.scene;
 
 import java.io.IOException;
+import java.lang.reflect.Array;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.RecordComponent;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
@@ -161,9 +180,21 @@ public final class RouteSearch
      * @param score The score, higher is better.
      * @param key The key of the place of the hero, one node by key.
      * @param done {@code true} if every goal is reached or the stage ended.
+     * @param reached The goals reached.
+     * @param run The run after the holds, before any look ahead, {@code null} until the node is kept.
      */
-    private record Node(List<Hold> holds, double score, String key, boolean done)
+    private record Node(List<Hold> holds, double score, String key, boolean done, int reached, Run run)
     {
+        /**
+         * Get the node with its run.
+         * 
+         * @param kept The run after the holds.
+         * @return The node.
+         */
+        Node with(Run kept)
+        {
+            return new Node(holds, score, key, done, reached, kept);
+        }
     }
 
     /**
@@ -452,7 +483,8 @@ public final class RouteSearch
     /**
      * Extend holds with a beam search until the hero reaches the goals in their order, the stage ends or the most
      * holds are added. A node that loses a life, or more hit points than allowed, scores less than any other;
-     * the nodes keep one by place, pose and goals reached.
+     * the nodes keep one by place, pose and goals reached. The start is replayed once; each node keeps its run, and
+     * each try plays its hold on a copy of the run of its node ({@link Run#fork()}), never from step 0 again.
      * 
      * @param start The holds to start from.
      * @param goals The goals.
@@ -466,9 +498,23 @@ public final class RouteSearch
                                                                             ExecutionException
     {
         final ExecutorService pool = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
+        final Run first = new Run(create(stage, size));
+        for (int i = 0; i < start.size() && !first.isLost() && !over(first.getPlay()); i++)
+        {
+            first.play(start.get(i));
+        }
+        final int base;
+        if (start.isEmpty())
+        {
+            base = 0;
+        }
+        else
+        {
+            base = first.getHurts();
+        }
+        List<Node> nodes = List.of(evaluate(first, start, 0, goals, base, true).with(first));
         try
         {
-            List<Node> nodes = List.of(evaluate(start, start.size(), goals));
             for (int d = 0; d < depth && !nodes.get(0).done(); d++)
             {
                 final List<Future<Node>> futures = new ArrayList<>();
@@ -476,20 +522,69 @@ public final class RouteSearch
                 {
                     for (final String option : OPTIONS)
                     {
-                        final List<Hold> holds = new ArrayList<>(node.holds());
-                        holds.add(new Hold(keys(option), seg, true));
-                        futures.add(pool.submit(() -> evaluate(holds, start.size(), goals)));
+                        final Hold hold = new Hold(keys(option), seg, true);
+                        futures.add(pool.submit(() -> child(node, hold, goals, base)));
                     }
                 }
-                nodes = select(futures);
+                final List<Node> kept = keep(pool, nodes, select(futures));
+                nodes.forEach(node -> node.run().close());
+                nodes = kept;
             }
             done = nodes.get(0).done();
             return nodes.get(0).holds();
         }
         finally
         {
+            nodes.forEach(node -> node.run().close());
             pool.shutdownNow();
         }
+    }
+
+    /**
+     * Give the nodes kept their run: the hold of each played again on a copy of the run of its parent.
+     * 
+     * @param pool The threads.
+     * @param parents The nodes of the depth before.
+     * @param kept The nodes kept.
+     * @return The nodes with their run, the best first.
+     * @throws InterruptedException If interrupted.
+     * @throws ExecutionException If a copy failed.
+     */
+    private static List<Node> keep(ExecutorService pool, List<Node> parents, List<Node> kept)
+                                                                                                throws InterruptedException,
+                                                                                                ExecutionException
+    {
+        final List<Future<Node>> futures = new ArrayList<>();
+        for (final Node node : kept)
+        {
+            final List<Hold> holds = node.holds();
+            final List<Hold> before = holds.subList(0, holds.size() - 1);
+            Node parent = parents.get(0);
+            for (final Node candidate : parents)
+            {
+                if (candidate.holds().equals(before))
+                {
+                    parent = candidate;
+                    break;
+                }
+            }
+            final Run from = parent.run();
+            futures.add(pool.submit(() ->
+            {
+                final Run run = from.fork();
+                if (!run.isLost() && !over(run.getPlay()))
+                {
+                    run.play(holds.get(holds.size() - 1));
+                }
+                return node.with(run);
+            }));
+        }
+        final List<Node> nodes = new ArrayList<>();
+        for (final Future<Node> future : futures)
+        {
+            nodes.add(future.get());
+        }
+        return nodes;
     }
 
     /**
@@ -521,42 +616,64 @@ public final class RouteSearch
     }
 
     /**
-     * Evaluate holds by a replay: the goals reached, then the distance to the next one.
+     * Try a hold after a node, on a copy of its run.
      * 
-     * @param holds The holds.
-     * @param from The first hold searched, the ones before are the start.
+     * @param node The node.
+     * @param hold The hold.
      * @param goals The goals.
-     * @return The node.
+     * @param base The hit points lost by the start.
+     * @return The child, without its run.
      */
-    private Node evaluate(List<Hold> holds, int from, List<Goal> goals)
+    private Node child(Node node, Hold hold, List<Goal> goals, int base)
     {
-        try (Run run = new Run(create(stage, size)))
+        final List<Hold> holds = new ArrayList<>(node.holds());
+        holds.add(hold);
+        try (Run run = node.run().fork())
         {
-            int reached = 0;
-            int lost = 0;
-            for (int i = 0; i < holds.size() && !run.isLost() && !over(run.getPlay()); i++)
+            int reached = node.reached();
+            if (!run.isLost() && !over(run.getPlay()))
             {
-                run.play(holds.get(i));
-                if (i == from - 1)
-                {
-                    lost = run.getHurts();
-                }
-                if (i >= from && reached < goals.size() && goals.get(reached).isReached(run))
+                run.play(hold);
+                if (reached < goals.size() && goals.get(reached).isReached(run))
                 {
                     reached++;
                 }
             }
-            if (from == 0)
-            {
-                lost = 0;
-            }
-            lost = run.getHurts() - lost;
-            final boolean ended = over(run.getPlay()) && !run.isLost();
-            final boolean all = ended || reached == goals.size() && !run.isLost() && lost <= hurts;
-            final String key = reached + ":" + Math.round(run.getX() * HALF) + "," + Math.round(run.getFeet() * HALF)
-                               + "," + run.getPose() + "," + run.getHero().isInAir();
-            return new Node(holds, score(run, goals, reached, lost, ended), key, all);
+            return evaluate(run, holds, reached, goals, base, false);
         }
+    }
+
+    /**
+     * Evaluate a run: the goals reached, then the distance to the next one.
+     * 
+     * @param run The run after the holds.
+     * @param holds The holds.
+     * @param reached The goals reached.
+     * @param goals The goals.
+     * @param base The hit points lost by the start.
+     * @param kept {@code true} to keep the run as it is: the look ahead plays on a copy, else on the run.
+     * @return The node, without its run.
+     */
+    private Node evaluate(Run run, List<Hold> holds, int reached, List<Goal> goals, int base, boolean kept)
+    {
+        final int lost = run.getHurts() - base;
+        final boolean ended = over(run.getPlay()) && !run.isLost();
+        final boolean all = ended || reached == goals.size() && !run.isLost() && lost <= hurts;
+        final String key = reached + ":" + Math.round(run.getX() * HALF) + "," + Math.round(run.getFeet() * HALF) + ","
+                           + run.getPose() + "," + run.getHero().isInAir();
+        final double score;
+        if (kept && look > 0 && !ended && !run.isLost() && lost <= hurts)
+        {
+            try (Run ahead = run.fork())
+            {
+                score = score(ahead, goals, reached, lost, ended);
+            }
+        }
+        else
+        {
+            score = score(run, goals, reached, lost, ended);
+        }
+        return new Node(holds, score, key, all, reached, null);
     }
 
     /**
@@ -932,10 +1049,728 @@ public final class RouteSearch
             return seen;
         }
 
+        /**
+         * Copy the run as it is: its play, its input, its probes and counters, so that a search tries holds from a
+         * kept state without a replay from step 0 ({@link Copy}). The copy draws to a picture cache of the calling
+         * thread; it plays the same steps as the run would, given the same keys.
+         * 
+         * @return The copy, to close apart.
+         */
+        Run fork()
+        {
+            final RecordingBackend backend = new RecordingBackend();
+            final ImageCache cache = new ImageCache(RESOURCES, backend);
+            return Copy.of(this, Map.of(backend.getClass(), backend, cache.getClass(), cache));
+        }
+
         @Override
         public void close()
         {
             play.close();
+        }
+    }
+
+    /**
+     * Deep copy of the objects a run reaches. Shared and never copied: the values of the static fields of the classes
+     * met, strings, boxes, enums, classes, class loaders, the records whose components are of these kinds only, and
+     * the lambdas that capture nothing. Replaced by the objects given for their class: the picture cache and its
+     * backend, confined to the thread that made them. A collection of the JDK is copied through its API, its order
+     * kept (one that cannot be changed becomes an unmodifiable view); a record or a lambda is made again by its
+     * constructor; an object of the game or of the engine is allocated without a constructor and its fields copied.
+     * Any other object of the JDK fails the copy: a copy is complete or refused.
+     */
+    static final class Copy
+    {
+        /** Marks a record or a lambda being made, met again through a cycle. */
+        private static final Object BUSY = new Object();
+        /** Size of the stack of the thread that copies, bytes: the copy recurses along the references. */
+        private static final long STACK = 1L << 26;
+        /** The instance fields of each class, accessible. */
+        private static final Map<Class<?>, Field[]> FIELDS = new ConcurrentHashMap<>();
+        /** Tells for each record class if its components are of shared kinds only. */
+        private static final Map<Class<?>, Boolean> IMMUTABLE = new ConcurrentHashMap<>();
+        /** The classes whose static fields were read. */
+        private static final Set<Class<?>> SCANNED = ConcurrentHashMap.newKeySet();
+        /** The values of static fields, shared by every copy, replaced as a whole when a class adds some. */
+        private static volatile Map<Object, Object> statics = new IdentityHashMap<>();
+        /** The allocation of {@code sun.misc.Unsafe}, an instance without a constructor. */
+        private static final Method ALLOCATE;
+        /** The instance of {@code sun.misc.Unsafe}. */
+        private static final Object UNSAFE;
+
+        static
+        {
+            try
+            {
+                final Class<?> unsafe = Class.forName("sun.misc.Unsafe");
+                final Field instance = unsafe.getDeclaredField("theUnsafe");
+                instance.setAccessible(true);
+                UNSAFE = instance.get(null);
+                ALLOCATE = unsafe.getMethod("allocateInstance", Class.class);
+            }
+            catch (final ReflectiveOperationException exception)
+            {
+                throw new ExceptionInInitializerError(exception);
+            }
+        }
+
+        /**
+         * Copy an object and every object it reaches.
+         * 
+         * @param <T> The type of the object.
+         * @param root The object.
+         * @param swaps The objects that replace those of their class.
+         * @return The copy.
+         * @throws IllegalStateException If an object cannot be copied.
+         */
+        static <T> T of(T root, Map<Class<?>, Object> swaps)
+        {
+            final Object[] result = new Object[1];
+            final RuntimeException[] error = new RuntimeException[1];
+            final Thread thread = new Thread(null, () ->
+            {
+                try
+                {
+                    final Copy copy = new Copy(swaps);
+                    result[0] = copy.copy(root);
+                    copy.fixes.forEach(Runnable::run);
+                    copy.later.forEach(Runnable::run);
+                }
+                catch (final RuntimeException exception)
+                {
+                    error[0] = exception;
+                }
+            }, "copy", STACK);
+            thread.start();
+            try
+            {
+                thread.join();
+            }
+            catch (final InterruptedException exception)
+            {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException(exception);
+            }
+            if (error[0] != null)
+            {
+                throw error[0];
+            }
+            @SuppressWarnings("unchecked")
+            final T copied = (T) result[0];
+            return copied;
+        }
+
+        /**
+         * Tell whether an object is shared by every copy, by its kind.
+         * 
+         * @param object The object, not {@code null}.
+         * @return {@code true} if shared.
+         */
+        private static boolean isShared(Object object)
+        {
+            final Class<?> type = object.getClass();
+            return object instanceof String || object instanceof Number && type.getName().startsWith("java.lang.")
+                   || object instanceof Boolean || object instanceof Character || object instanceof Class<?>
+                   || object instanceof Enum<?> || object instanceof ClassLoader
+                   || type.isRecord() && isImmutable(type)
+                   || type.isHidden() && fields(type).length == 0;
+        }
+
+        /**
+         * Tell whether a type holds shared values only: a primitive, a string, a box, an enum, or a record of them.
+         * 
+         * @param type The type.
+         * @return {@code true} if immutable.
+         */
+        private static boolean isImmutable(Class<?> type)
+        {
+            final Boolean known = IMMUTABLE.get(type);
+            if (known != null)
+            {
+                return known.booleanValue();
+            }
+            boolean immutable = type.isPrimitive() || type == String.class || type.isEnum() || type == Boolean.class
+                                || type == Character.class
+                                || Number.class.isAssignableFrom(type) && type.getName().startsWith("java.lang.");
+            if (type.isRecord())
+            {
+                IMMUTABLE.put(type, Boolean.FALSE);
+                immutable = true;
+                for (final RecordComponent component : type.getRecordComponents())
+                {
+                    immutable &= isImmutable(component.getType());
+                }
+            }
+            IMMUTABLE.put(type, Boolean.valueOf(immutable));
+            return immutable;
+        }
+
+        /**
+         * Get the instance fields of a class and of its parents, accessible.
+         * 
+         * @param type The class.
+         * @return The fields.
+         * @throws IllegalStateException If the class extends a class of the JDK other than {@link Object} or
+         *             {@link Record}.
+         */
+        private static Field[] fields(Class<?> type)
+        {
+            return FIELDS.computeIfAbsent(type, t ->
+            {
+                final List<Field> fields = new ArrayList<>();
+                for (Class<?> k = t; k != Object.class && k != Record.class; k = k.getSuperclass())
+                {
+                    if (k.getName().startsWith("java.") && !t.isHidden())
+                    {
+                        throw new IllegalStateException("No copy of " + t.getName() + ", it extends " + k.getName());
+                    }
+                    for (final Field field : k.getDeclaredFields())
+                    {
+                        if (!Modifier.isStatic(field.getModifiers()))
+                        {
+                            field.setAccessible(true);
+                            fields.add(field);
+                        }
+                    }
+                }
+                return fields.toArray(new Field[0]);
+            });
+        }
+
+        /**
+         * Keep the values of the static fields of a class, of its parents and of its inner classes as shared, once.
+         * 
+         * @param type The class.
+         */
+        private static void statics(Class<?> type)
+        {
+            if (!SCANNED.contains(type))
+            {
+                synchronized (SCANNED)
+                {
+                    final Set<Class<?>> met = new HashSet<>();
+                    final Map<Object, Object> values = new IdentityHashMap<>(statics);
+                    scan(type, met, values);
+                    statics = values;
+                    SCANNED.addAll(met);
+                }
+            }
+        }
+
+        /**
+         * Read the values of the static fields of a class, of its parents and of its inner classes.
+         * 
+         * @param type The class.
+         * @param met The classes read in this scan.
+         * @param values The values read.
+         */
+        private static void scan(Class<?> type, Set<Class<?>> met, Map<Object, Object> values)
+        {
+            for (Class<?> k = type; k != null && !SCANNED.contains(k) && met.add(k); k = k.getSuperclass())
+            {
+                if (k.isArray() || k.isHidden() || k.getName().startsWith("java."))
+                {
+                    continue;
+                }
+                for (final Field field : k.getDeclaredFields())
+                {
+                    if (Modifier.isStatic(field.getModifiers()) && !field.getType().isPrimitive())
+                    {
+                        final Object value = read(field);
+                        if (value != null)
+                        {
+                            values.put(value, value);
+                            scan(value.getClass(), met, values);
+                        }
+                    }
+                }
+                for (final Class<?> inner : k.getDeclaredClasses())
+                {
+                    scan(inner, met, values);
+                }
+            }
+        }
+
+        /**
+         * Read a static field, {@code null} if it cannot be read.
+         * 
+         * @param field The field.
+         * @return The value.
+         */
+        private static Object read(Field field)
+        {
+            try
+            {
+                field.setAccessible(true);
+                return field.get(null);
+            }
+            catch (final ReflectiveOperationException | RuntimeException exception)
+            {
+                return null;
+            }
+        }
+
+        /**
+         * Set a field.
+         * 
+         * @param field The field.
+         * @param target The object.
+         * @param value The value.
+         */
+        private static void set(Field field, Object target, Object value)
+        {
+            try
+            {
+                field.set(target, value);
+            }
+            catch (final IllegalAccessException exception)
+            {
+                throw new IllegalStateException(field.toString(), exception);
+            }
+        }
+
+        /**
+         * Get a field.
+         * 
+         * @param field The field.
+         * @param target The object.
+         * @return The value.
+         */
+        private static Object get(Field field, Object target)
+        {
+            try
+            {
+                return field.get(target);
+            }
+            catch (final IllegalAccessException exception)
+            {
+                throw new IllegalStateException(field.toString(), exception);
+            }
+        }
+
+        /**
+         * Allocate an object without its constructor.
+         * 
+         * @param type The class.
+         * @return The object, its fields at their default values.
+         */
+        private static Object allocate(Class<?> type)
+        {
+            try
+            {
+                return ALLOCATE.invoke(UNSAFE, type);
+            }
+            catch (final IllegalAccessException | InvocationTargetException exception)
+            {
+                throw new IllegalStateException(type.getName(), exception);
+            }
+        }
+
+        /** The objects that replace those of their class. */
+        private final Map<Class<?>, Object> swaps;
+        /** The copy of each object met. */
+        private final Map<Object, Object> done = new IdentityHashMap<>();
+        /** The objects whose fields are being copied. */
+        private final Map<Object, Object> filling = new IdentityHashMap<>();
+        /** The references to records or lambdas met through a cycle, set once they are made. */
+        private final List<Runnable> fixes = new ArrayList<>();
+        /** The maps and sets whose keys were being copied, filled at the end. */
+        private final List<Runnable> later = new ArrayList<>();
+
+        /**
+         * Create a copy.
+         * 
+         * @param swaps The objects that replace those of their class.
+         */
+        private Copy(Map<Class<?>, Object> swaps)
+        {
+            super();
+
+            this.swaps = swaps;
+        }
+
+        /**
+         * Copy an object.
+         * 
+         * @param object The object.
+         * @return The copy, {@link #BUSY} for a record or a lambda being made.
+         */
+        private Object copy(Object object)
+        {
+            if (object == null || isShared(object))
+            {
+                return object;
+            }
+            final Object known = done.get(object);
+            if (known != null)
+            {
+                return known;
+            }
+            final Class<?> type = object.getClass();
+            statics(type);
+            if (statics.containsKey(object))
+            {
+                return object;
+            }
+            final Object swap = swaps.get(type);
+            if (swap != null)
+            {
+                done.put(object, swap);
+                return swap;
+            }
+            final Object copy;
+            if (type.isArray())
+            {
+                copy = array(object, type);
+            }
+            else if (type.isRecord() || type.isHidden())
+            {
+                copy = make(object, type);
+            }
+            else if (type.getName().startsWith("java."))
+            {
+                copy = jdk(object, type);
+            }
+            else
+            {
+                copy = fill(object, type);
+            }
+            return copy;
+        }
+
+        /**
+         * Copy an object of the game or of the engine, field by field.
+         * 
+         * @param object The object.
+         * @param type Its class.
+         * @return The copy.
+         */
+        private Object fill(Object object, Class<?> type)
+        {
+            final Object copy = allocate(type);
+            done.put(object, copy);
+            filling.put(object, object);
+            for (final Field field : fields(type))
+            {
+                final Object value = get(field, object);
+                if (field.getType().isPrimitive())
+                {
+                    set(field, copy, value);
+                    continue;
+                }
+                statics(field.getType());
+                final Object copied;
+                try
+                {
+                    copied = copy(value);
+                }
+                catch (final IllegalStateException exception)
+                {
+                    throw new IllegalStateException(type.getSimpleName() + "." + field.getName() + " > "
+                                                    + exception.getMessage(), exception);
+                }
+                if (copied == BUSY)
+                {
+                    fixes.add(() -> set(field, copy, done.get(value)));
+                }
+                else
+                {
+                    set(field, copy, copied);
+                }
+            }
+            filling.remove(object);
+            return copy;
+        }
+
+        /**
+         * Copy an array.
+         * 
+         * @param object The array.
+         * @param type Its class.
+         * @return The copy.
+         */
+        private Object array(Object object, Class<?> type)
+        {
+            final int length = Array.getLength(object);
+            final Object copy = Array.newInstance(type.getComponentType(), length);
+            done.put(object, copy);
+            if (type.getComponentType().isPrimitive())
+            {
+                System.arraycopy(object, 0, copy, 0, length);
+                return copy;
+            }
+            final Object[] source = (Object[]) object;
+            final Object[] target = (Object[]) copy;
+            for (int i = 0; i < length; i++)
+            {
+                final Object copied = copy(source[i]);
+                if (copied == BUSY)
+                {
+                    final int index = i;
+                    fixes.add(() -> target[index] = done.get(source[index]));
+                }
+                else
+                {
+                    target[i] = copied;
+                }
+            }
+            return copy;
+        }
+
+        /**
+         * Make a record or a lambda again by its constructor, from the copies of its components.
+         * 
+         * @param object The record or the lambda.
+         * @param type Its class.
+         * @return The copy.
+         */
+        private Object make(Object object, Class<?> type)
+        {
+            done.put(object, BUSY);
+            final Field[] fields;
+            final Class<?>[] params;
+            if (type.isRecord())
+            {
+                final RecordComponent[] components = type.getRecordComponents();
+                fields = new Field[components.length];
+                params = new Class<?>[components.length];
+                for (int i = 0; i < components.length; i++)
+                {
+                    params[i] = components[i].getType();
+                    fields[i] = field(type, components[i].getName());
+                }
+            }
+            else
+            {
+                fields = fields(type);
+                params = null;
+            }
+            final Object[] args = new Object[fields.length];
+            for (int i = 0; i < fields.length; i++)
+            {
+                args[i] = element(get(fields[i], object));
+            }
+            try
+            {
+                final Constructor<?> constructor;
+                if (params == null)
+                {
+                    constructor = type.getDeclaredConstructors()[0];
+                }
+                else
+                {
+                    constructor = type.getDeclaredConstructor(params);
+                }
+                constructor.setAccessible(true);
+                final Object copy = constructor.newInstance(args);
+                done.put(object, copy);
+                return copy;
+            }
+            catch (final ReflectiveOperationException exception)
+            {
+                throw new IllegalStateException(type.getName(), exception);
+            }
+        }
+
+        /**
+         * Get the field of a record component, accessible.
+         * 
+         * @param type The record class.
+         * @param name The component.
+         * @return The field.
+         */
+        private static Field field(Class<?> type, String name)
+        {
+            for (final Field field : fields(type))
+            {
+                if (field.getName().equals(name))
+                {
+                    return field;
+                }
+            }
+            throw new IllegalStateException(type.getName() + "." + name);
+        }
+
+        /**
+         * Copy an element of a collection or a component, refused through a cycle.
+         * 
+         * @param element The element.
+         * @return The copy.
+         * @throws IllegalStateException If the element is a record or a lambda being made.
+         */
+        private Object element(Object element)
+        {
+            final Object copied = copy(element);
+            if (copied == BUSY)
+            {
+                throw new IllegalStateException("No copy of a cycle through " + element.getClass().getName());
+            }
+            return copied;
+        }
+
+        /**
+         * Copy an object of the JDK: a collection, a bit set or an atomic reference.
+         * 
+         * @param object The object.
+         * @param type Its class.
+         * @return The copy.
+         * @throws IllegalStateException If the class has no copy.
+         */
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        private Object jdk(Object object, Class<?> type)
+        {
+            final String name = type.getName();
+            final boolean fixed = name.startsWith("java.util.ImmutableCollections$")
+                                  || name.startsWith("java.util.Collections$Unmodifiable")
+                                  || name.startsWith("java.util.Collections$Empty")
+                                  || name.startsWith("java.util.Collections$Singleton")
+                                  || name.startsWith("java.util.Arrays$ArrayList");
+            if (object instanceof ArrayList || object instanceof LinkedList || object instanceof ArrayDeque
+                || fixed && object instanceof List)
+            {
+                final Collection target = fixed ? new ArrayList<>() : (Collection) create(type);
+                final Object copy = fixed ? Collections.unmodifiableList((List) target) : target;
+                done.put(object, copy);
+                for (final Object element : (Collection<?>) object)
+                {
+                    target.add(element(element));
+                }
+                return copy;
+            }
+            if (object instanceof HashMap || object instanceof TreeMap || object instanceof IdentityHashMap
+                || fixed && object instanceof Map)
+            {
+                final Map target;
+                if (fixed)
+                {
+                    target = new LinkedHashMap<>();
+                }
+                else if (object instanceof final TreeMap<?, ?> tree)
+                {
+                    target = new TreeMap<>((Comparator) element(tree.comparator()));
+                }
+                else
+                {
+                    target = (Map) create(type);
+                }
+                final Object copy = fixed ? Collections.unmodifiableMap(target) : target;
+                done.put(object, copy);
+                put(target, (Map<?, ?>) object);
+                return copy;
+            }
+            if (object instanceof HashSet || object instanceof TreeSet || fixed && object instanceof Set)
+            {
+                final Set target;
+                if (fixed)
+                {
+                    target = new LinkedHashSet<>();
+                }
+                else if (object instanceof final TreeSet<?> tree)
+                {
+                    target = new TreeSet<>((Comparator) element(tree.comparator()));
+                }
+                else
+                {
+                    target = (Set) create(type);
+                }
+                final Object copy = fixed ? Collections.unmodifiableSet(target) : target;
+                done.put(object, copy);
+                add(target, (Set<?>) object);
+                return copy;
+            }
+            if (object instanceof final BitSet bits)
+            {
+                final Object copy = bits.clone();
+                done.put(object, copy);
+                return copy;
+            }
+            if (object instanceof final AtomicReference<?> reference)
+            {
+                final AtomicReference copy = new AtomicReference<>();
+                done.put(object, copy);
+                copy.set(element(reference.get()));
+                return copy;
+            }
+            throw new IllegalStateException("No copy of " + name);
+        }
+
+        /**
+         * Create a collection of the JDK by its public constructor without argument.
+         * 
+         * @param type The class.
+         * @return The collection.
+         */
+        private static Object create(Class<?> type)
+        {
+            try
+            {
+                return type.getConstructor().newInstance();
+            }
+            catch (final ReflectiveOperationException exception)
+            {
+                throw new IllegalStateException(type.getName(), exception);
+            }
+        }
+
+        /**
+         * Put the copies of the entries of a map in their order, at the end of the copy if a key is being copied.
+         * 
+         * @param target The copy of the map.
+         * @param source The map.
+         */
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        private void put(Map target, Map<?, ?> source)
+        {
+            final List<Object> keys = new ArrayList<>(source.size());
+            final List<Object> values = new ArrayList<>(source.size());
+            boolean busy = false;
+            for (final Map.Entry<?, ?> entry : source.entrySet())
+            {
+                keys.add(element(entry.getKey()));
+                values.add(element(entry.getValue()));
+                busy |= filling.containsKey(entry.getKey());
+            }
+            final Runnable put = () ->
+            {
+                for (int i = 0; i < keys.size(); i++)
+                {
+                    target.put(keys.get(i), values.get(i));
+                }
+            };
+            if (busy)
+            {
+                later.add(put);
+            }
+            else
+            {
+                put.run();
+            }
+        }
+
+        /**
+         * Add the copies of the elements of a set in their order, at the end of the copy if one is being copied.
+         * 
+         * @param target The copy of the set.
+         * @param source The set.
+         */
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        private void add(Set target, Set<?> source)
+        {
+            final List<Object> elements = new ArrayList<>(source.size());
+            boolean busy = false;
+            for (final Object element : source)
+            {
+                elements.add(element(element));
+                busy |= filling.containsKey(element);
+            }
+            if (busy)
+            {
+                later.add(() -> target.addAll(elements));
+            }
+            else
+            {
+                target.addAll(elements);
+            }
         }
     }
 

@@ -17,11 +17,14 @@
 package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import org.junit.jupiter.api.Test;
 
@@ -32,7 +35,7 @@ import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * Test the route tool of the playtests: its holds read back from the events it writes, the second press of a jump,
- * the goals, and a short search that reaches its goal.
+ * the goals, the copy of a run that a search goes on from, and a short search that reaches its goal.
  */
 final class RouteSearchTest
 {
@@ -44,6 +47,14 @@ final class RouteSearchTest
     private static final double WALK = 3.0;
     /** Most holds of the short search. */
     private static final int DEPTH = 6;
+    /** The playtest whose keys the copy plays. */
+    private static final ResourceKey PLAYTEST = new ResourceKey("playtests/stage-1-1.json");
+    /** Most bytes of a playtest. */
+    private static final int MAX_SCRIPT = 1 << 20;
+    /** Step of the copy. */
+    private static final int FORK = 300;
+    /** Steps played after the copy. */
+    private static final int AFTER = 400;
 
     /**
      * Get the keys held at each step of holds.
@@ -64,6 +75,20 @@ final class RouteSearchTest
             }
         }
         return keys;
+    }
+
+    /**
+     * Get the state of a run: the place, the pose and the hit points of the hero, the objects, the steps and the hit
+     * points lost.
+     * 
+     * @param run The run.
+     * @return The state.
+     */
+    private static String state(RouteSearch.Run run)
+    {
+        final StagePlay play = run.getPlay();
+        return run.getStep() + " " + run.getX() + " " + run.getFeet() + " " + run.getPose() + " "
+               + play.getStock(0).getHitPoints() + " " + play.getActors().getCount() + " " + run.getHurts();
     }
 
     /**
@@ -123,6 +148,64 @@ final class RouteSearchTest
         assertEquals(RouteSearch.Goal.CARRIED, goals.get(2).mode());
         assertEquals(new RouteSearch.Goal(10.5, 12.0, 1.0, RouteSearch.Goal.STAND), goals.get(0));
         assertEquals(RouteSearch.Goal.PASS, goals.get(1).mode());
+    }
+
+    /**
+     * Test that a copy of a run, made in another thread, plays on as the run and as a replay from step 0: the keys of
+     * the playtest of 1_1 played to step 300, then 400 steps on the copy, then on the run, then the replay.
+     * 
+     * @throws Exception If the copy failed.
+     */
+    @Test
+    void testForkPlaysAsReplay() throws Exception
+    {
+        final JsonObject script = new JsonReader().read(Game.createResources().readBytes(PLAYTEST, MAX_SCRIPT),
+                                                        PLAYTEST.path())
+                                                  .asObject();
+        final List<Integer> keys = steps(RouteSearch.read(script));
+        final ResourceKey stage = new ResourceKey(script.get("level").asString());
+        final List<String> forked = new ArrayList<>();
+        final List<String> kept = new ArrayList<>();
+        final List<String> replayed = new ArrayList<>();
+        final ExecutorService pool = Executors.newSingleThreadExecutor();
+        try (RouteSearch.Run run = new RouteSearch.Run(RouteSearch.create(stage, new ViewSize(320, 240)));
+             RouteSearch.Run replay = new RouteSearch.Run(RouteSearch.create(stage, new ViewSize(320, 240))))
+        {
+            for (int step = 0; step < FORK; step++)
+            {
+                run.step(keys.get(step).intValue());
+                replay.step(keys.get(step).intValue());
+            }
+            pool.submit(() ->
+            {
+                try (RouteSearch.Run fork = run.fork())
+                {
+                    for (int step = FORK; step < FORK + AFTER; step++)
+                    {
+                        fork.step(keys.get(step).intValue());
+                        forked.add(state(fork));
+                    }
+                    forked.add(fork.getSeen().toString());
+                }
+            }).get();
+            for (int step = FORK; step < FORK + AFTER; step++)
+            {
+                run.step(keys.get(step).intValue());
+                kept.add(state(run));
+                replay.step(keys.get(step).intValue());
+                replayed.add(state(replay));
+            }
+            kept.add(run.getSeen().toString());
+            replayed.add(replay.getSeen().toString());
+        }
+        finally
+        {
+            pool.shutdownNow();
+        }
+
+        assertEquals(replayed, kept);
+        assertEquals(replayed, forked);
+        assertNotEquals(forked.get(0), forked.get(AFTER - 1), "The hero moves after the copy");
     }
 
     /**
