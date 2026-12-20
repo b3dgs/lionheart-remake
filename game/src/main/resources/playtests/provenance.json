@@ -119,6 +119,16 @@
         "beam searches on the headless play (batch G18c)"
       ],
       "comment": "Flies the stage 6-1 in its normal levels from its start on the dragon to the switch to the metal dragon at the boss point 7777 at 50 steps per second (batch G18c, 320 x 240), with no restart: a beam over holds of 12 steps of the orders (up, down, left, right, their diagonals, strokes), scored by the hearts, a look ahead of 48 to 72 steps with the keys released, the explosions heard, a penalty under the invented ground of world 6 and, from x 450, the distance to the left of the screen as in the recording of the owner; widened over the waves of the crossing flyers of x 490 to 525. Two hearts lost: a lit mine at x 208 and a wave of crossing flyers at x 682; the switch at step 22299. Fly, written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep"
+    },
+    "stage-6-e.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.5",
+        "goal beams on the headless play (batch G18c)"
+      ],
+      "comment": "Plays the metal dragon 6-e alone from the boss point of 6-1 at 50 steps per second (batch G18c, 320 x 240), with no restart, along the videos of the original stage11_boss.avi and stage11_boss_destroyed.avi: the beams dodged on the dragon, the jump from the saddle onto the deck, the head struck in its attack and the thrower beaten, the first hit on the lantern by the leg sweep from the deck, the fall through the saddle onto the invented ground of world 6 during the retreat, the three other hits by jump strokes from it, then the climb onto the deck where the victory pose of 200 steps ends the stage at step 2666 with three hearts. Fly and Deck6 (goal beams of segments of 12 steps), written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep"
     }
   }
 }

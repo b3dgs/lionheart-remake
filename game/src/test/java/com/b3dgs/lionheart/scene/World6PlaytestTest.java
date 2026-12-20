@@ -41,10 +41,14 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.boss.BossPart;
+import com.b3dgs.lionheart.actor.boss.weakpoint.WeakPointRegistry;
 import com.b3dgs.lionheart.actor.scroller.Mount;
 import com.b3dgs.lionheart.actor.scroller.MountFireBall;
+import com.b3dgs.lionheart.actor.thrower.ThrowerRegistry;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
+import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.StageCamera;
@@ -53,7 +57,8 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * Play the playtests of world 6 in their normal levels at 50 steps per second, with no restart, and check the
  * expectations of their routes: the flight of 6_1 from its start to the switch to the metal dragon at the boss point
- * 7777 (hero.md, "8. Flight"; objects-castle-flight.md, "82 Flugdrache"; batch G18c).
+ * 7777, and the metal dragon 6_e played alone to its victory (hero.md, "8. Flight"; objects-castle-flight.md, "82
+ * Flugdrache", "89 DracheHead", "101 Laterne"; batch G18c).
  */
 final class World6PlaytestTest
 {
@@ -73,6 +78,12 @@ final class World6PlaytestTest
     private static final int SHOT_STEPS = 21;
     /** Most move of the dragon in a step, pixels: the orders up and down. */
     private static final double ORDER_MOVE = 2.0;
+    /** Hits of the lantern. */
+    private static final int LANTERN_HITS = 4;
+    /** Steps of the pose of the victory over the metal dragon, before the end of the stage. */
+    private static final int VICTORY_POSE = 200;
+    /** Fewest steps from the switch to the records of the metal dragon (about 200). */
+    private static final int RECORDS_LATER = 150;
 
     /**
      * Find an action by its name.
@@ -183,6 +194,26 @@ final class World6PlaytestTest
             }
         }
         return found;
+    }
+
+    /**
+     * Find an actor of a type.
+     *
+     * @param actors The actors.
+     * @param type The type.
+     * @return The actor, {@link World#NO_OBJECT} for none.
+     */
+    private static long findType(Actors actors, int type)
+    {
+        for (int i = 0; i < actors.getCount(); i++)
+        {
+            final long id = actors.getOrdered(i);
+            if (actors.exists(id) && actors.get(id).getType() == type)
+            {
+                return id;
+            }
+        }
+        return World.NO_OBJECT;
     }
 
     /**
@@ -305,6 +336,74 @@ final class World6PlaytestTest
             {
                 assertEquals(SHOT_STEPS, interval.intValue(), "steps between two fire balls");
             }
+            World1PlaytestTest.assertExpectations(script, route.getSeen());
+        }
+    }
+
+    /**
+     * Test that the script of the metal dragon 6_e, played alone from the boss point of 6_1, beats it with no restart:
+     * the new dragon never shoots, the head, the lantern and the thrower come after the switch, the lantern takes four
+     * hits, the head explodes, and the victory pose lasts 200 steps and ends the stage.
+     */
+    @Test
+    void testStage6e()
+    {
+        final JsonObject script = read("playtests/stage-6-e.json", "worlds/world-6/levels/6-e/stage.json");
+        try (StagePlay play = create(script))
+        {
+            final PlaytestSearch.Route route = new PlaytestSearch.Route();
+            final Actors actors = play.getActors();
+            final int[] seen = {-1, -1, -1, -1, 0, 0};
+            final int[] kept = {-1};
+            final int[] hits = {0};
+            play(script, play, route, step ->
+            {
+                if (seen[0] < 0 && play.getBossSwitch().isSwitched())
+                {
+                    seen[0] = step;
+                }
+                if (seen[1] < 0 && findType(actors, WeakPointRegistry.WEAK_POINT) != World.NO_OBJECT)
+                {
+                    seen[1] = step;
+                }
+                if (seen[2] < 0 && findType(actors, WeakPointRegistry.NECK_HEAD) != World.NO_OBJECT)
+                {
+                    seen[2] = step;
+                }
+                if (seen[3] < 0 && findType(actors, ThrowerRegistry.GRENADE_THROWER) != World.NO_OBJECT)
+                {
+                    seen[3] = step;
+                }
+                if (!findFireBalls(actors).isEmpty())
+                {
+                    seen[4]++;
+                }
+                if (Heroes.isHappy(play.getHeroes().get(play.getHero(0))))
+                {
+                    seen[5]++;
+                }
+                final int now = BossPart.get(actors).getKept();
+                if (kept[0] >= 0 && now >= 0 && now < kept[0])
+                {
+                    hits[0] += kept[0] - now;
+                }
+                if (now >= 0)
+                {
+                    kept[0] = now;
+                }
+            });
+            assertTrue(play.isEnded(), "the stage ends");
+            assertTrue(play.isBossVictory(), "the metal dragon beaten");
+            assertFalse(play.isGameOver());
+            assertEquals(0, play.getRestarts(0));
+            assertTrue(seen[0] >= 0, "switched to the map of the metal dragon");
+            assertTrue(seen[1] - seen[0] >= RECORDS_LATER, "the lantern comes later: " + seen[1]);
+            assertTrue(seen[2] - seen[0] >= RECORDS_LATER, "the head comes later: " + seen[2]);
+            assertTrue(seen[3] - seen[0] >= RECORDS_LATER, "the thrower comes later: " + seen[3]);
+            assertEquals(0, seen[4], "the new dragon does not shoot");
+            assertEquals(LANTERN_HITS, hits[0], "the hits on the lantern");
+            assertEquals(World.NO_OBJECT, findType(actors, WeakPointRegistry.NECK_HEAD), "the head exploded");
+            assertEquals(VICTORY_POSE, seen[5], "the steps of the victory pose");
             World1PlaytestTest.assertExpectations(script, route.getSeen());
         }
     }

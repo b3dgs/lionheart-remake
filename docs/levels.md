@@ -211,6 +211,18 @@ the blast of a lit mine at x 208 (step 6568) and a wave of crossing flyers with 
 by a width of 6 from step 21480. Each evaluation replays the whole prefix (no saved state), so a level costs up to 12 s at the end.
 Its checkpoints are reached by the column of the hero (`Checkpoint.VALUE_COLUMN`): `scene.CheckpointOrderTest` counts them
 passed by his x, and the first touch is their order by x (94 to 419), so 6-1 needs no order file.
+Run of G18c: `stage-6-e.json`, the metal dragon alone from the boss point of 6-1, 2666 steps, no restart, three hearts left,
+along the owner's videos `stage11_boss.avi` and `stage11_boss_destroyed.avi`: a goal beam (Deck6 in the scratchpad: hearts, the
+hit points of the lantern and of the thrower, the pause of the head after a hit on it, the distance to a goal; a hit that does not
+come from the deck, a stuck hero or a stand on the invented ground counted as losses until the first hit) dodges the beams to
+x 39.7 under the deck, then the jump from the saddle (attack, then up with attack) lands on the deck at x 39.7, step 1047; the
+head struck in its attack, the thrower beaten, the lantern hit with the leg sweep from the left end of the deck (step 1783); the
+retreat carries the hero off the deck and he falls through his saddle (`noGround` is his trigger, docs/game.md) onto the invented
+ground of world 6 (`Heroes.FLIGHT_GROUND`, 8 m, the line of the claw); the three other hits by jump strokes from it, the last at
+step 2349; then a walk to x 38.4 and a jump caught on the edge of the deck, where the victory pose of 200 steps runs and ends the
+stage. Found by hand: the jump is attack, then up with it held; a saddle carried down through the deck leaves the hero stuck in the
+pose `climb`; a hero on the invented ground rides (pose `ride`) and the victory waits for him to stand on the map or ride his
+dragon.
 
 `RouteSearch` (same package, batch P2) extends a playtest toward hand-placed goals `x,feet,radius,mode` (mode 0 pass, 1 stand,
 2 carried), over holds of N steps, with a beam, a look ahead with the keys released, a number of hurts allowed and an enemy type
