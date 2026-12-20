@@ -268,7 +268,8 @@ public final class ActorSpawn implements GameSystem
 
     /**
      * Create the object of a record by another object, a generator ({@code InitGegner} with -1): at the place of the
-     * record, refused if the area touches the view of a camera unless allowed. The record is not marked as used.
+     * record, refused if its own area, not widened by the reach of its parts, touches the view of a camera unless
+     * allowed. The record is not marked as used.
      * 
      * @param placed The record.
      * @param inView {@code true} to create it even if its area is in a view.
@@ -277,7 +278,7 @@ public final class ActorSpawn implements GameSystem
     public long generate(Placed placed, boolean inView)
     {
         final ActorKind kind = actors.getSet().getEnemy(placed.getEnemy());
-        if (kind == null || !kind.getFactory().isAvailable() || !inView && touchesView(placed, 0.0))
+        if (kind == null || !kind.getFactory().isAvailable() || !inView && touchesView(placed, 0.0, 0.0))
         {
             return World.NO_OBJECT;
         }
@@ -417,7 +418,22 @@ public final class ActorSpawn implements GameSystem
      */
     private boolean touchesView(Placed placed, double around)
     {
-        final double margin = around + getWidening(placed);
+        return touchesView(placed, around, getWidening(placed));
+    }
+
+    /**
+     * Tell if the area of a record, widened by a reach, touches a window around the view of a camera, the limits
+     * included. The refusal of a generator (objects-common.md, "Type 13: generator", point 5) tests the area of the
+     * attached record alone, not widened by the reach of its parts.
+     * 
+     * @param placed The record.
+     * @param around The margin around the view, meters; 0 for the inner window, the view.
+     * @param widening The widening of the area of the record, meters, 0 for its area alone.
+     * @return {@code true} if it touches the window of one camera.
+     */
+    private boolean touchesView(Placed placed, double around, double widening)
+    {
+        final double margin = around + widening;
         boolean touches = false;
         for (int i = 0; i < simulation.getCameraCount(); i++)
         {

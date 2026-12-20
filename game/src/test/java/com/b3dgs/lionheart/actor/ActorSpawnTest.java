@@ -119,6 +119,51 @@ final class ActorSpawnTest
     }
 
     /**
+     * Test that a generator is refused by the area of its attached record alone (objects-common.md, "Type 13:
+     * generator", point 5), not by its area widened by the reach of its parts: the swing at 23, 44 of 7_1, whose chain
+     * hangs below its record, is created by its generator while its record is out of the view (G24a P9).
+     */
+    @Test
+    void testGenerateIgnoresReach()
+    {
+        final ActorKind plain = target();
+        final ActorFactory base = plain.getFactory();
+        final ActorKind reaching = new ActorKind(plain.getKey(),
+                                                 plain.getFile(),
+                                                 plain.getSheet(),
+                                                 ActorFactory.of(ActorBehaviour.class, base::create, (p, s) -> 2.0));
+        final ActorFixture play = new ActorFixture(1,
+                                                   new ActorSet(Map.of(Integer.valueOf(TARGET),
+                                                                       plain,
+                                                                       Integer.valueOf(TARGET + 1),
+                                                                       reaching),
+                                                                Map.of()));
+        final ActorSpawn spawn = play.getActors().getSpawn();
+        spawn.setPlacement(ActorFixture.placement());
+        play.step(1);
+        final Placed outside = new Placed(2,
+                                          TARGET + 1,
+                                          TARGET,
+                                          new PlacedArea(21.5, 6.0, 1.0, 1.0),
+                                          0,
+                                          0,
+                                          Placed.GENERATED_ONLY,
+                                          new int[0]);
+        assertEquals(3.0, spawn.getWidening(outside), 1.0E-9, "widened into the view of 20 m");
+        assertNotEquals(World.NO_OBJECT, spawn.generate(outside, false), "its own area is out of the view");
+        final Placed inside = new Placed(3,
+                                         TARGET + 1,
+                                         TARGET,
+                                         new PlacedArea(18.5, 6.0, 1.0, 1.0),
+                                         0,
+                                         0,
+                                         Placed.GENERATED_ONLY,
+                                         new int[0]);
+        assertEquals(World.NO_OBJECT, spawn.generate(inside, false), "its own area is in the view");
+        assertNotEquals(World.NO_OBJECT, spawn.generate(inside, true), "created even in view");
+    }
+
+    /**
      * Test the window of the original of a player: the area of a record against 336 x 224 pixels from its top left
      * corner plus a margin; without a window, the view.
      */
