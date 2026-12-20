@@ -29,6 +29,8 @@ final class Units
 {
     /** One pixel in 16.16. */
     static final int ONE = 0x10000;
+    /** Shift from 16.16 to the whole pixels. */
+    static final int SHIFT = 16;
     /** Distance from {@code heroX} to the middle of the hero, pixels. */
     static final int HERO_MIDDLE = 16;
     /** No hero. */

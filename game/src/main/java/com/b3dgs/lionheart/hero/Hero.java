@@ -303,13 +303,15 @@ public final class Hero
     }
 
     /**
-     * Get the vertical offset of the mount and of its rider (hero.md, "Ride, world 5"): only the drawing changes.
+     * Get the vertical offset of the mount and of its rider (hero.md, "Ride, world 5"): only the drawing changes. None
+     * in a stage of the flight (hero.md, "Position": world 5 only), where the deck of the metal dragon is its invented
+     * ground.
      * 
      * @return The offset, pixels, y downwards: 0 when he does not ride.
      */
     public int getMountOffset()
     {
-        return counters.riding ? HeroRide.getOffset(counters.mount) : 0;
+        return counters.mounted ? HeroRide.getOffset(counters.mount) : 0;
     }
 
     /**

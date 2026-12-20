@@ -298,6 +298,7 @@ final class DamageTest
 
     /**
      * Eaten: the plant bites the hero standing on it, he sinks for 49 steps and dies, a life; the restart releases him.
+     * While he is swallowed he is drawn behind the plant (regression of the owner play of world 1).
      */
     @Test
     void testEaten()
@@ -305,6 +306,7 @@ final class DamageTest
         final FightStage stage = new FightStage(316.0, FightStage.FLOOR + 40.0);
         final long plant = stage.addEater(300.0, FightStage.FLOOR + 32.0);
         final Stock stock = stage.simulation().getStock(0);
+        assertFalse(stage.fights().isSwallowed(0));
         int steps = 0;
         while (!stage.hero().isEaten() && steps < 100)
         {
@@ -313,12 +315,14 @@ final class DamageTest
         }
         assertTrue(stage.hero().isEaten());
         assertEquals(plant, Eater.getEaten(stage.actors(), 0));
+        assertTrue(stage.fights().isSwallowed(0), "drawn behind the plant (camera-display.md, sprPri)");
         stage.step(DROWN + 1);
         assertTrue(stage.fights().isRestartWanted(0));
         assertEquals(Stock.LIVES_NEW_GAME - 1, stock.getLives());
         stage.fights().restart(0);
         assertEquals(0L, Eater.getEaten(stage.actors(), 0));
         assertFalse(stage.hero().isEaten());
+        assertFalse(stage.fights().isSwallowed(0));
         stage.close();
     }
 

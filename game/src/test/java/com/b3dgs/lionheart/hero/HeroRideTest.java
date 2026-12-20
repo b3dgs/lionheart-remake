@@ -151,6 +151,34 @@ final class HeroRideTest
     }
 
     /**
+     * On the invented ground of the flight the hero is drawn without the offset of the mount (regression of the owner
+     * play of 6-e, the deck of the metal dragon: his height bobbed by -4 to 1 pixels). The original gives the offset
+     * in world 5 only (hero.md, "Position"); the pictures of the rider stay (hero.md, "19. Picture": case 1, not
+     * flying, goes to case 2).
+     */
+    @Test
+    void testFlightGroundHasNoOffset()
+    {
+        final TestStage stage = ride(RIDE + 40.0);
+        stage.heroes().setFlight(true, true);
+        stage.step(41);
+        assertFalse(stage.hero().isInAir());
+        assertEquals(RIDE, stage.feet(), PIXEL, "he stands on the invented ground");
+        final List<Integer> mounts = new ArrayList<>();
+        for (int i = 0; i < 20; i++)
+        {
+            stage.step(1);
+            final Hero hero = stage.hero();
+            assertTrue(hero.isRiding());
+            assertEquals(HeroRide.getRider(hero.getMount()), hero.getPicture());
+            assertEquals(0, hero.getMountOffset(), "no offset of the mount");
+            mounts.add(Integer.valueOf(hero.getMount()));
+        }
+        assertTrue(mounts.stream().anyMatch(mount -> Heroes.getMountOffset(mount.intValue()) != 0), "offsets skipped");
+        stage.close();
+    }
+
+    /**
      * A ground of the map above the ride wins: a platform over its line carries a hero who does not ride (hero.md,
      * "Ride, world 5": on a platform {@code riding} is false).
      */

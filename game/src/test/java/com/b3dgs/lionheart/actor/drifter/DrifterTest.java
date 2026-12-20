@@ -150,6 +150,37 @@ final class DrifterTest
     }
 
     /**
+     * Test the sink of the burning stone by whole pixels ("Type 55": a quarter of a pixel each step; its box and its
+     * picture are at the whole pixel of its position, objects.md, "Objects on the ground"): after {@code n} steps of
+     * the burn it is {@code n / 4} whole pixels lower, so the next stone of a row stays at the line of the hero who
+     * runs from a stone that burns (regression of the owner play of 4-1: he fell through the next stone).
+     */
+    @Test
+    void testBurningPlatformSinksByWholePixels()
+    {
+        final ActorKind kind = burning();
+        final ActorFixture play = play(kind);
+        final long id = place(play, kind, 5.0, 8.0, 5);
+        final BurningPlatform platform = play.behaviour(id, BurningPlatform.class);
+        while (!platform.isTouched())
+        {
+            play.hero(0, 5.5, play.getActors().getTop(id));
+            play.step(1);
+        }
+        play.hero(0, 30.0, 2.0);
+        while (platform.getTimer() >= 0)
+        {
+            play.step(1);
+        }
+        while (!platform.isBurnt())
+        {
+            final int steps = -platform.getTimer();
+            assertEquals(8.0 - Scale.toMeters(steps / 4), play.getActors().getTransformable(id).getY(), EPSILON);
+            play.step(1);
+        }
+    }
+
+    /**
      * Test the burning stone in the boss part: silent ({@code moon} cleared).
      */
     @Test

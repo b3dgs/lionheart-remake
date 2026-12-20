@@ -41,6 +41,13 @@ final class HeroCounters
     int wackCount;
     /** He sits on the mount of world 5: the line of his ground is the one of the ride ({@code riding}). */
     boolean riding;
+    /**
+     * He is drawn on the mount, with its offset: {@link #riding} outside a stage of the flight (hero.md, "Position":
+     * "World 5, {@code riding}: + offset of the mount"). On the invented ground of the flight, the deck of the metal
+     * dragon, {@code riding} gives the pictures of the rider (hero.md, "19. Picture", case 1 goes to case 2) but no
+     * offset.
+     */
+    boolean mounted;
     /** The picture of the mount of the ride, 0 to 13, from the counter of the play. Kept at a restart. */
     int mount;
     /** He stands on his dragon of world 6, or flew from it ({@code flying}). */
@@ -79,6 +86,7 @@ final class HeroCounters
         wackFrame = 0;
         wackCount = 0;
         riding = false;
+        mounted = false;
         flying = false;
         flyingUp = false;
         flyingDown = false;
