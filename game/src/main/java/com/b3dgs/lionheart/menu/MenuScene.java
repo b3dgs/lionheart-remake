@@ -23,6 +23,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.runtime.Scene;
+import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * A scene of the menu: a page, then the pages it opens, each shown by a fade down, a change in the dark and a fade up
@@ -30,6 +31,12 @@ import com.b3dgs.lionengine.runtime.Scene;
  * ({@link MenuInput}) once per step, at {@link com.b3dgs.lionheart.core.Scale#RATE} steps per second, the 50 fields
  * of the original, and ignores them during a fade. It ends by a choice that fades the screen down, then runs what the
  * choice asked: the scene starts nothing itself, a {@link Runnable} of the game does ({@link #leave(Runnable)}).
+ * 
+ * <p>
+ * The scene asks for a logical frame twice the frame of the play when it starts ({@link MenuFrame#doubled}) and draws
+ * for the size applied, the bitmap at its own pixels or at half its size; it gives the frame of the play back when it
+ * ends, before the first frame of the scene that follows.
+ * </p>
  * 
  * <p>
  * Two screens are special: the continue ({@link #withContinue(Continue, Consumer)}), where the counter and the hero
@@ -213,7 +220,8 @@ public final class MenuScene implements Scene, MenuNavigator
     @Override
     public void enter()
     {
-        screen = new MenuScreen(context.resources(), context.textures(), context.size().height());
+        final ViewSize applied = context.resize().apply(MenuFrame.doubled(context.size()));
+        screen = new MenuScreen(context.resources(), context.textures(), MenuFrame.of(applied, context.size()));
         show(() -> first.apply(this));
     }
 
@@ -243,10 +251,9 @@ public final class MenuScene implements Scene, MenuNavigator
      */
     private void act()
     {
-        final int width = context.size().width();
-        final int height = context.size().height();
-        final double x = MenuLayout.toBitmapX(input.getPointerX(), width);
-        final double y = MenuLayout.toBitmapY(input.getPointerY(), height);
+        final MenuFrame place = screen.getFrame();
+        final double x = place.toBitmapX(input.getPointerX());
+        final double y = place.toBitmapY(input.getPointerY());
         if (input.isPointerInside()
             && (Double.compare(input.getPointerX(), lastX) != 0 || Double.compare(input.getPointerY(), lastY) != 0))
         {
@@ -279,19 +286,14 @@ public final class MenuScene implements Scene, MenuNavigator
     {
         if (page != null)
         {
-            screen.render(context.frame(),
-                          context.size().width(),
-                          context.size().height(),
-                          page,
-                          fade,
-                          continueLogic == null ? -1 : continueLogic.getHero());
+            screen.render(context.frame(), page, fade, continueLogic == null ? -1 : continueLogic.getHero());
         }
     }
 
     @Override
     public void exit()
     {
-        // Nothing to stop: the sounds belong to the game.
+        context.resize().apply(context.size());
     }
 
     @Override

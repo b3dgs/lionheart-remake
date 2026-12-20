@@ -38,12 +38,12 @@ import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * The wiring of a start: the frame of the logical size, the scenes, the loop at {@link Scale#RATE} that updates them
- * and presents each frame, the players with the bindings of the options and their devices, the saves written when the
- * application goes to the background, the menu ({@link MenuScenes}) that starts the play of the story from its saved
- * progress, or the gallery then the menu in a development build. A development build started with the system
- * property {@value #EXTRO} ({@code amulet} or {@code plain}) shows that ending of the extro first, to check it
- * without playing the story.
+ * The wiring of a start: the frame of the logical size, switched for the menu in high resolution ({@link FrameSwitch}),
+ * the scenes, the loop at {@link Scale#RATE} that updates them and presents each frame, the players with the bindings
+ * of the options and their devices, the saves written when the application goes to the background, the menu
+ * ({@link MenuScenes}) that starts the play of the story from its saved progress, or the gallery then the menu in a
+ * development build. A development build started with the system property {@value #EXTRO} ({@code amulet} or
+ * {@code plain}) shows that ending of the extro first, to check it without playing the story.
  */
 final class Startup
 {
@@ -97,10 +97,10 @@ final class Startup
                                                        audio,
                                                        loop::stop,
                                                        saves);
+        final MenuScenes.Frame view = FrameSwitch.frame(platform, frame, size);
         final MenuScenes menus = new MenuScenes(services,
                                                 scenes::switchTo,
-                                                frame,
-                                                size,
+                                                view,
                                                 players,
                                                 launch.original(),
                                                 renderer::isSupported,

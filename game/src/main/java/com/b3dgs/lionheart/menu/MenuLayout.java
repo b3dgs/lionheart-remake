@@ -18,9 +18,9 @@ package com.b3dgs.lionheart.menu;
 
 /**
  * The places of the menu screens. The original draws a bitmap of 640 x 344 pixels, half of them high resolution
- * (menu.md, "Hardware, and the portable equivalent"); the game draws it at half its size, centred in the frame, so
- * that the pictures of 240 x 141 (the frame), 96 x 50 (the crown) and 64 x 63 (the hero) keep their own pixels. The
- * positions of the specification are in bitmap pixels, written here as they are, and halved to the frame.
+ * (menu.md, "Hardware, and the portable equivalent"); the game draws it centred in the frame ({@link MenuFrame}), at
+ * its own pixels in the frame of the menu in high resolution, at half its size in the fallback. The positions of the
+ * specification are in bitmap pixels, written here as they are.
  */
 public final class MenuLayout
 {
@@ -28,12 +28,6 @@ public final class MenuLayout
     public static final int BITMAP_WIDTH = 640;
     /** Height of the bitmap of the original, pixels. */
     public static final int BITMAP_HEIGHT = 344;
-    /** Factor from the bitmap to the frame. */
-    public static final int HALF = 2;
-    /** Width of the bitmap in the frame, pixels. */
-    public static final int PANEL_WIDTH = BITMAP_WIDTH / HALF;
-    /** Height of the bitmap in the frame, pixels. */
-    public static final int PANEL_HEIGHT = BITMAP_HEIGHT / HALF;
     /** Horizontal place of the frame picture, bitmap pixels. */
     public static final int BACKGROUND_X = 80;
     /** Vertical place of the frame picture, bitmap pixels. */
@@ -51,7 +45,7 @@ public final class MenuLayout
     /** Vertical place of the hero, bitmap pixels. */
     public static final int HERO_Y = 124;
     /** Horizontal centre of the texts, bitmap pixels. */
-    public static final int CENTER_X = BITMAP_WIDTH / HALF;
+    public static final int CENTER_X = BITMAP_WIDTH / 2;
     /** Horizontal place of the text of a row that has a value, bitmap pixels. */
     public static final int LABEL_X = 208;
     /** Horizontal place of the value of a row, bitmap pixels. */
@@ -73,51 +67,5 @@ public final class MenuLayout
     private MenuLayout()
     {
         throw new UnsupportedOperationException();
-    }
-
-    /**
-     * Get the left of the bitmap in the frame.
-     * 
-     * @param frameWidth The width of the frame, pixels.
-     * @return The place, pixels of the frame.
-     */
-    public static int getLeft(int frameWidth)
-    {
-        return (frameWidth - PANEL_WIDTH) / HALF;
-    }
-
-    /**
-     * Get the top of the bitmap in the frame.
-     * 
-     * @param frameHeight The height of the frame, pixels.
-     * @return The place, pixels of the frame.
-     */
-    public static int getTop(int frameHeight)
-    {
-        return (frameHeight - PANEL_HEIGHT) / HALF;
-    }
-
-    /**
-     * Convert a horizontal place of the frame to the bitmap.
-     * 
-     * @param x The place, pixels of the frame.
-     * @param frameWidth The width of the frame, pixels.
-     * @return The place, bitmap pixels.
-     */
-    public static double toBitmapX(double x, int frameWidth)
-    {
-        return (x - getLeft(frameWidth)) * HALF;
-    }
-
-    /**
-     * Convert a vertical place of the frame to the bitmap.
-     * 
-     * @param y The place, pixels of the frame.
-     * @param frameHeight The height of the frame, pixels.
-     * @return The place, bitmap pixels.
-     */
-    public static double toBitmapY(double y, int frameHeight)
-    {
-        return (y - getTop(frameHeight)) * HALF;
     }
 }
