@@ -37,16 +37,19 @@ final class TimelineTest
     /** Frame where the music starts (specs/cinematics.md 2.1, x_1_int 0028E). */
     private static final int MUSIC = 168;
 
+    /** Ticks of the song of the intro before it starts again (the decoded intro lasts 10,086 ticks). */
+    private static final int SONG_TICKS = 10_086;
+
     /**
-     * Get the step of a tick of the music of the remake from its start: its decoder plays 50 ticks per second, one per
-     * step (specs/audio.md "Timer", the tempo of the song).
+     * Get the step of a tick of the music of the remake from its start: its decoder plays the ticks at the rate of the
+     * original, 709,379 / 14,321 Hz (specs/audio.md "Timer").
      * 
      * @param tick The tick.
      * @return The steps of 50 per second.
      */
     private static int step(int tick)
     {
-        return tick;
+        return (int) Math.round(tick * 50.0 * 14_321.0 / 709_379.0);
     }
 
     /**
@@ -134,14 +137,32 @@ final class TimelineTest
             final int music = MUSIC + step(point[1]) + point[2];
             assertTrue(Math.abs(entry.start() - music) <= MUSIC_TOLERANCE, () -> entry.scene().name());
         }
-        assertEquals(MUSIC + 3325, entries.get("back").start());
+        assertEquals(MUSIC + 3356, entries.get("back").start());
         assertEquals(entries.get("back").start() + 3750 - 3526, entries.get("equipment").start());
         assertEquals(entries.get("equipment").start() + 4227 - 3750, entries.get("roar").start());
-        assertEquals(MUSIC + 4120, entries.get("lightning").start());
-        assertEquals(MUSIC + 4650 + 35, entries.get("castle").start());
+        assertEquals(MUSIC + 4159, entries.get("lightning").start());
+        assertEquals(MUSIC + 4694 + 35, entries.get("castle").start());
         assertEquals(entries.get("castle").start() + 5341 - 4897, entries.get("flight").start());
-        assertEquals(MUSIC + 5650 + 12, entries.get("story").start());
-        assertEquals(MUSIC + 5650 + 12 + 10285 - 5885, timeline.getEnd());
+        assertEquals(MUSIC + 5703 + 12, entries.get("story").start());
+        assertEquals(MUSIC + 5703 + 12 + 10285 - 5885, timeline.getEnd());
+    }
+
+    /**
+     * Test the scenes of the intro against the recording: the music of the remake at the tick rate of the original,
+     * each scene starts on its measured frame of original/timelines/intro.tsv within 2 steps, so the holds between the
+     * points keep their measured length (the end of the corridor at frame 3526, the light of the roar at 4326, part 2
+     * at 4897, part 3 at 5885, the end at 10285).
+     */
+    @Test
+    void testScenesOnRecording()
+    {
+        final Map<String, Timeline.Entry> entries = entries();
+        final Timeline timeline = new Timeline(Intro.FILE);
+        assertTrue(Math.abs(entries.get("back").start() - 3526) <= MUSIC_TOLERANCE, "End of the corridor");
+        assertTrue(Math.abs(entries.get("lightning").start() - 4326) <= MUSIC_TOLERANCE, "Light of the roar");
+        assertTrue(Math.abs(entries.get("castle").start() - 4897) <= MUSIC_TOLERANCE, "Part 2");
+        assertTrue(Math.abs(entries.get("story").start() - 5885) <= MUSIC_TOLERANCE, "Part 3");
+        assertTrue(Math.abs(timeline.getEnd() - 10285) <= MUSIC_TOLERANCE, "End of the intro");
     }
 
     /**
@@ -160,8 +181,7 @@ final class TimelineTest
 
     /**
      * Test the whole intro played step by step: each scene on a point of the music starts on the step where the music
-     * of the remake plays its tick, and the intro ends before the song of 10,086 ticks starts again (the decoded intro
-     * lasts 201.72 seconds).
+     * of the remake plays its tick, and the intro ends before the song of {@link #SONG_TICKS} ticks starts again.
      */
     @Test
     void testPlayedOnMusic()
@@ -185,7 +205,8 @@ final class TimelineTest
             }
         }
         assertEquals(List.of("back", "lightning", "castle", "story"), met);
-        assertTrue(timeline.getEnd() - timeline.getMusicStep() < 10_086, "Intro longer than its song");
+        final double ticks = (timeline.getEnd() - timeline.getMusicStep()) * Timeline.MUSIC_RATE / 50.0;
+        assertTrue(ticks < SONG_TICKS, () -> "Intro longer than its song: " + ticks);
     }
 
     /**

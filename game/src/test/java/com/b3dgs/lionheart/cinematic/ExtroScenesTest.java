@@ -38,15 +38,15 @@ final class ExtroScenesTest
     private static final int RECORDING_TOLERANCE = 5;
 
     /**
-     * Get the step of a tick of the music of the remake: its decoder plays 50 ticks per second, one per step
-     * (specs/audio.md "Timer", the tempo of the song); the music of the extro starts at step 0.
+     * Get the step of a tick of the music of the remake: its decoder plays the ticks at the rate of the original,
+     * 709,379 / 14,321 Hz (specs/audio.md "Timer"); the music of the extro starts at step 0.
      * 
      * @param tick The tick.
      * @return The step.
      */
     private static int step(int tick)
     {
-        return tick;
+        return (int) Math.round(tick * 50.0 * 14_321.0 / 709_379.0);
     }
 
     /**
@@ -169,6 +169,8 @@ final class ExtroScenesTest
         assertEquals(0, entry(Extro.AMULET, "fortress").start());
         assertTrue(Math.abs(recording(8658) - 8743) <= RECORDING_TOLERANCE);
         assertTrue(Math.abs(recording(5105) - 5150) <= RECORDING_TOLERANCE);
+        assertTrue(Math.abs(entry(Extro.AMULET, "credits-amulet").start() - 8743) <= RECORDING_TOLERANCE);
+        assertTrue(Math.abs(entry(Extro.AMULET, "amulet").start() - 5150) <= RECORDING_TOLERANCE);
     }
 
     /**

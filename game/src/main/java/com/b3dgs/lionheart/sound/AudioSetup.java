@@ -23,6 +23,7 @@ import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.audio.AudioStreamDecoder;
 import com.b3dgs.lionengine.audio.MixerGroup;
+import com.b3dgs.lionengine.audio.codec.sc68.Sc68Decoder;
 import com.b3dgs.lionengine.audio.codec.sc68.SonicArrangerDecoder;
 import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.Resources;
@@ -34,6 +35,13 @@ import com.b3dgs.lionengine.resources.Resources;
  */
 public final class AudioSetup
 {
+    /**
+     * Ticks of the music per second, the rate the decoder calls the player at: the CIA timer A of the original counts
+     * 14,321 clocks of 709,379 Hz, 49.534 ticks per second for the whole game; the tempo field of a song (always 50)
+     * programs a timer whose interrupt is never installed (specs/audio.md, "Timer").
+     */
+    public static final double REPLAY_RATE = 709_379.0 / 14_321.0;
+
     /** The audio, {@code null} for none. */
     private final Audio audio;
     /** The decoder of the modules, {@code null} for none. */
@@ -63,19 +71,23 @@ public final class AudioSetup
     }
 
     /**
-     * Create the decoder of the modules of music, from the player of the game data.
+     * Create the decoder of the modules of music, from the player of the game data, replaying every song at
+     * {@link #REPLAY_RATE}.
      * 
      * @param resources The resources of the game.
      * @param log The log.
      * @return The decoder, {@code null} if the natives of sc68 or the player are not available.
      */
-    private static AudioStreamDecoder createDecoder(Resources resources, Log log)
+    public static AudioStreamDecoder createDecoder(Resources resources, Log log)
     {
         try
         {
             final byte[] player = resources.readBytes(MusicTable.load(resources).getPlayer(),
                                                       SonicArrangerDecoder.MAX_PLAYER_BYTES);
-            return new SonicArrangerDecoder(player);
+            return new SonicArrangerDecoder(player,
+                                            Sc68Decoder.DEFAULT_SAMPLE_RATE,
+                                            Sc68Decoder.DEFAULT_MAX_FRAMES,
+                                            REPLAY_RATE);
         }
         catch (final UnsatisfiedLinkError | ResourceException | DefinitionException
                | IllegalArgumentException exception)
