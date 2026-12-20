@@ -1,8 +1,9 @@
 # Run: G24a, fixes of the owner's playtest of the whole game
 
-Mode: parallel (max 3), in two waves. Wave 1: P1, P2, P3. Wave 2, from the branch with wave 1 merged: P4, P5, P6.
+Mode: P1, P2 and P3 in parallel, then sequential (owner, 2026-12-20): P4, P5, P6, P7, each from the branch with the batches before
+it merged.
 Branch: `claude/nifty-hypatia-zkulru`. Source: the owner's notes after playing the latest build, 2026-12-20 (G24, "The owner plays
-the whole game"). Each item below quotes one note.
+the whole game"). Each item below quotes one note. P7 adds the cheat mode of the original (owner, 2026-12-20, requirement P13).
 
 Orchestrator: when every batch passes its checks, merge their commits on the branch, apply the changes they ask of the lead (common
 packages, `docs/game.md`, `docs/requirements.md`, `docs/architecture.md`), run `mvn -B verify`, `python3 -I scripts/check-sonar.py`
@@ -76,7 +77,7 @@ Files you may edit: `game/src/main/java/com/b3dgs/lionheart/hero/**`, `game/src/
 - Stage 6_e: "Invalid height offset of the hero from the dragon when trying to reach the platform of the metal dragon."
 
 ## P5: bosses and their sounds
-Model: Opus. Effort: high (boss machines, effects and their priorities). Depends on: P1, P2, P3.
+Model: Opus. Effort: high (boss machines, effects and their priorities). Depends on: P4.
 Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/boss/**`, `game/src/test/java/com/b3dgs/lionheart/actor/boss/**`, `game/src/main/java/com/b3dgs/lionheart/actor/launcher/**`, `game/src/test/java/com/b3dgs/lionheart/actor/launcher/**`, `game/src/main/java/com/b3dgs/lionheart/actor/effect/**`, `game/src/test/java/com/b3dgs/lionheart/actor/effect/**`, `game/src/main/java/com/b3dgs/lionheart/actor/ground/Spike.java`, `game/src/test/java/com/b3dgs/lionheart/actor/ground/Spike*.java`, `game/src/main/java/com/b3dgs/lionheart/sound/**`, `game/src/test/java/com/b3dgs/lionheart/sound/**`, `game/src/main/resources/worlds/*/sprites/brood-boss-type.json`, `game/src/main/resources/worlds/*/sprites/hatchling-type.json`, `game/src/main/resources/worlds/*/sprites/boss-flyer-type.json`, `game/src/main/resources/worlds/*/sprites/bouncing-ball*-type.json`
 
 - Stage 1_e: "No sound on the spawn of the boss `passive-part-2`." "`hatchling` must be mirrored." "`hatchling` explodes without the
@@ -88,7 +89,7 @@ Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/boss/**`, `gam
 - Stage 7_2: "`boss-flyer` invalid: drawn big instead of little when idle, correct when moving."
 
 ## P6: behaviours of enemies and objects
-Model: Opus. Effort: high (behaviours against the specs). Depends on: P1, P2, P3.
+Model: Opus. Effort: high (behaviours against the specs). Depends on: P5.
 Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/climber/**`, `game/src/test/java/com/b3dgs/lionheart/actor/climber/**`, `game/src/main/java/com/b3dgs/lionheart/actor/stream/**`, `game/src/test/java/com/b3dgs/lionheart/actor/stream/**`, `game/src/main/java/com/b3dgs/lionheart/actor/part/**`, `game/src/test/java/com/b3dgs/lionheart/actor/part/**`, `game/src/main/java/com/b3dgs/lionheart/actor/flyer/**`, `game/src/test/java/com/b3dgs/lionheart/actor/flyer/**`, `game/src/main/java/com/b3dgs/lionheart/actor/ground/SinkingPlatform.java`, `game/src/test/java/com/b3dgs/lionheart/actor/ground/SinkingPlatform*.java`, `game/src/main/resources/worlds/*/sprites/dropping-climber-type.json`, `game/src/main/resources/worlds/*/sprites/hunting-climber-type.json`, `game/src/main/resources/worlds/*/sprites/leaper-type.json`, `game/src/main/resources/worlds/*/sprites/sinking-platform-type.json`, `game/src/main/resources/worlds/*/sprites/passive-part*-type.json`
 
 - "`dropping-climber` (world 2) spawned on the ceiling must not fall alone, only when the hero is under it."
@@ -97,3 +98,21 @@ Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/climber/**`, `
 - "`passive-part` and `passive-part5` still visible on the hit of `flutterer` and `shuttle-flyer` when idle (world 1; world 3 is
   correct)."
 - "`sinking-platform` (world 3) is above the water (wrong offset, I guess)."
+
+## P7: cheat mode
+Model: Opus. Effort: high (new actions across input, play, hero and stage). Depends on: P6.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/input/**`, `game/src/test/java/com/b3dgs/lionheart/input/**`, `game/src/main/java/com/b3dgs/lionheart/scene/**`, `game/src/test/java/com/b3dgs/lionheart/scene/**`, `game/src/main/java/com/b3dgs/lionheart/hero/**`, `game/src/test/java/com/b3dgs/lionheart/hero/**`, `game/src/main/java/com/b3dgs/lionheart/stage/**`, `game/src/test/java/com/b3dgs/lionheart/stage/**`, `game/src/main/java/com/b3dgs/lionheart/panel/**`, `game/src/test/java/com/b3dgs/lionheart/panel/**`, `game/src/main/java/com/b3dgs/lionheart/sound/**`, `game/src/test/java/com/b3dgs/lionheart/sound/**`, `game/src/main/java/com/b3dgs/lionheart/save/**`, `game/src/test/java/com/b3dgs/lionheart/save/**`, `desktop/src/main/java/**`
+
+- Read `specs/game-loop.md` "Pause", "Keys" and "Cheat mode" (grep `docs/reference/INDEX.tsv`), requirement P13.
+- Switch on and off as the original: kneeling when the pause starts, CTRL held, HELP pressed; the screen shakes for 16 steps.
+  Releasing CTRL first ends the pause.
+- Once on: no life lost (damage the same); stage jumps F1 to F10 and 1 to 4 (black screen, sound stopped, load on release; sword,
+  amulet, crystals and lives kept; 6 to 9 as the "Edge cases"); pose of 100 steps then the extro (5); test sound up, down and S;
+  flying by the mouse with CTRL, CTRL again ends it; second jump button switch (HELP); earthquake of 16 steps (Return); death
+  without losing a life (D); music off and on from its beginning (M); single step (right button on and off, left click per step,
+  ESC runs and opens the quit question). The switches without effect in the shipped game (Space flashes, keypad Enter, Del, X)
+  are left out and listed in the report.
+- Through actions of `input` and their default bindings, never raw keys in the logic (docs/game.md "Rules of the code"). A key the
+  PC lacks (HELP) gets the simplest default binding: report it as an open point TO BE DEFINED. The cheat state belongs to the play
+  of one player, never a static field.
+- Headless tests for each effect, with the numbers of the spec.
