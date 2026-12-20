@@ -35,6 +35,18 @@ public record PictureOptions(boolean flicker, boolean groundContinued, boolean h
     public static final PictureOptions ORIGINAL = new PictureOptions(true, false, true);
 
     /**
+     * Get the options of the player: the flicker and the half rate he chose, the ground continued as by default.
+     * 
+     * @param flicker {@code true} for the flicker of the original (requirement V4).
+     * @param halfRate {@code true} for 25 pictures per second in the flight (requirement V5).
+     * @return The options.
+     */
+    public static PictureOptions of(boolean flicker, boolean halfRate)
+    {
+        return new PictureOptions(flicker, DEFAULT.groundContinued(), halfRate);
+    }
+
+    /**
      * Get the part of a step drawn (requirement V5). In a stage of the flight, where a picture of the original has two
      * steps, the option "original 25 pictures" shows the state after the second step of each picture, without
      * drawing in between: after the first step (an odd count) the state before it, after the second the state after

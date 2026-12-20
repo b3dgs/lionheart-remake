@@ -2,5 +2,18 @@
   "format": "lionheart.gallery",
   "version": 1,
   "converter": "text",
-  "files": []
+  "files": [
+    "menu/background-title.png",
+    "menu/background.png",
+    "menu/emblem.png",
+    "menu/hero-0.png",
+    "menu/hero-1.png",
+    "menu/hero-2.png",
+    "menu/hero-3.png",
+    "menu/hero-4.png",
+    "menu/hero-5.png",
+    "menu/hero-6.png",
+    "menu/provenance.json",
+    "menu/title.png"
+  ]
 }

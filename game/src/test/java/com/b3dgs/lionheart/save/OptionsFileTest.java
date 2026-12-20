@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.save;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -106,6 +107,35 @@ final class OptionsFileTest
                                                                                       .getCodes(Actions.LEFT));
         assertEquals("lionheart.options",
                      new JsonReader().read(bytes, KEY.path()).asObject().get("format").asString());
+    }
+
+    /**
+     * Test that the story, the difficulty, the whole scaling and the touch controls are written and read again, and
+     * that a touch size out of range is refused.
+     */
+    @Test
+    void testStoryAndTouch()
+    {
+        assertEquals("lionheart", Options.DEFAULT.story());
+        assertEquals("normal", Options.DEFAULT.difficulty());
+        final Options options = Options.DEFAULT.change()
+                                                .story("other")
+                                                .difficulty("hard")
+                                                .wholeScaling(true)
+                                                .touchLeftHanded(true)
+                                                .touchSize(2)
+                                                .build();
+        final Options read = OptionsFile.decode(KEY, OptionsFile.write(options));
+
+        assertArrayEquals(OptionsFile.write(options), OptionsFile.write(read));
+        assertEquals("other", read.story());
+        assertEquals("hard", read.difficulty());
+        assertTrue(read.wholeScaling());
+        assertTrue(read.touchLeftHanded());
+        assertEquals(2, read.touchSize());
+        assertThrows(IllegalArgumentException.class, () -> Options.DEFAULT.change().touchSize(Options.TOUCH_SIZES).build());
+        assertThrows(DefinitionException.class,
+                     () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"touchSize\": 7}"));
     }
 
     /**

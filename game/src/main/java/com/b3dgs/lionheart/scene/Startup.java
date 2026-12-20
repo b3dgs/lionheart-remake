@@ -17,7 +17,6 @@
 package com.b3dgs.lionheart.scene;
 
 import java.util.List;
-import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
@@ -29,7 +28,6 @@ import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.LoopConfig;
-import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.gallery.AudioJukebox;
@@ -42,15 +40,15 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * The wiring of a start: the frame of the logical size, the scenes, the loop at {@link Scale#RATE} that updates them
  * and presents each frame, the players with the bindings of the options and their devices, the saves written when the
- * application goes to the background, the play of the story from its saved progress (its first stage for a new
- * game), or the gallery then the test level in a development build.
+ * application goes to the background, the menu ({@link MenuScenes}) that starts the play of the story from its saved
+ * progress, or the gallery then the menu in a development build.
  */
 final class Startup
 {
     /**
      * Wire the game and start the platform: the players with the bindings of the options, the devices of the launcher
-     * to the first player, the audio at every start, then the play of the story, or the gallery then the test level
-     * in a development build.
+     * to the first player, the audio at every start, then the menu, or the gallery then the menu in a development
+     * build. The introduction and the extro are given to the {@link MenuScenes} here, before the first scene.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
@@ -84,15 +82,21 @@ final class Startup
         platform.addLifecycleListener(saves);
         final Resources resources = Game.createResources();
         final AudioSetup audio = AudioSetup.create(launch.audio().apply(loop.getInbox()), resources, log);
-        final PlayServices services = new PlayServices(resources,
+        final PlayServices services = PlayServices.of(launch,
+                                                       resources,
                                                        renderer.getTextureStore(),
                                                        strings,
                                                        audio,
                                                        loop::stop,
-                                                       launch.touch(),
-                                                       launch.development(),
                                                        saves);
-        final Supplier<Scene> play = () -> services.createPlay(frame, size, players, launch.original());
+        final MenuScenes menus = new MenuScenes(services,
+                                                scenes::switchTo,
+                                                frame,
+                                                size,
+                                                players,
+                                                launch.original(),
+                                                renderer::isSupported,
+                                                launch.maxFrameRate());
         if (launch.development())
         {
             scenes.switchTo(new GalleryScene(frame,
@@ -101,12 +105,12 @@ final class Startup
                                              resources,
                                              renderer.getTextureStore(),
                                              log,
-                                             () -> scenes.switchTo(play.get()),
+                                             () -> scenes.switchTo(menus.start()),
                                              AudioJukebox.create(audio, resources)));
         }
         else
         {
-            scenes.switchTo(play.get());
+            scenes.switchTo(menus.start());
         }
         platform.start(loop, loop.getInbox());
     }

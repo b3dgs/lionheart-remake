@@ -1,0 +1,224 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.scene;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.resources.memory.MemoryProvider;
+import com.b3dgs.lionengine.runtime.Scene;
+import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.menu.MenuScene;
+import com.b3dgs.lionheart.save.Options;
+import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.ViewSize;
+
+/**
+ * Test {@link MenuScenes}: the wiring of the menu in the scenes.
+ */
+final class MenuScenesTest
+{
+    /** Resources. */
+    private static final Resources RESOURCES = Game.createResources();
+    /** Frame size. */
+    private static final ViewSize SIZE = new ViewSize(320, 240);
+
+    /** Scenes switched to. */
+    private final List<Scene> switched = new ArrayList<>();
+
+    /**
+     * Create the services.
+     * 
+     * @param saves The saves.
+     * @return The services.
+     */
+    private static PlayServices services(Saves saves)
+    {
+        return new PlayServices(RESOURCES,
+                                new RecordingBackend(),
+                                Strings.load(RESOURCES, Strings.REFERENCE),
+                                null,
+                                null,
+                                null,
+                                false,
+                                saves);
+    }
+
+    /**
+     * Create the saves.
+     * 
+     * @return The saves.
+     */
+    private static Saves saves()
+    {
+        return new Saves(new MemoryProvider(), new Log((level, message, error) ->
+        {
+            // Silent
+        }));
+    }
+
+    /**
+     * Create the menu scenes.
+     * 
+     * @param saves The saves.
+     * @return The menu scenes.
+     */
+    private MenuScenes create(Saves saves)
+    {
+        return new MenuScenes(services(saves),
+                              switched::add,
+                              new CommandBuffer(SIZE.width(), SIZE.height(), 1024),
+                              SIZE,
+                              Actions.createPlayers(1),
+                              false,
+                              filter -> true,
+                              60);
+    }
+
+    /**
+     * Test that the menu needs the saves.
+     */
+    @Test
+    void testNoSaves()
+    {
+        assertThrows(IllegalArgumentException.class, () -> create(null));
+    }
+
+    /**
+     * Test the first scene and the seams of the introduction and the extro.
+     */
+    @Test
+    void testSeams()
+    {
+        final MenuScenes menus = create(saves());
+        assertInstanceOf(MenuScene.class, menus.start());
+        assertInstanceOf(MenuScene.class, menus.ending());
+
+        final List<Scene> following = new ArrayList<>();
+        final Scene intro = new MenuScenesTest.Blank();
+        final Scene extro = new MenuScenesTest.Blank();
+        menus.setIntro(next ->
+        {
+            following.add(next.get());
+            return intro;
+        });
+        menus.setExtro(next ->
+        {
+            following.add(next.get());
+            return extro;
+        });
+        assertSame(intro, menus.start());
+        assertSame(extro, menus.ending());
+        assertEquals(2, following.size());
+        assertInstanceOf(MenuScene.class, following.get(0));
+        assertSame(menus.getServices().menus(), menus);
+    }
+
+    /**
+     * Test the switches to the main menu, the game over and the continue.
+     */
+    @Test
+    void testSwitches()
+    {
+        final MenuScenes menus = create(saves());
+        menus.toTitle();
+        menus.end();
+        menus.gameOver();
+        final List<Boolean> answers = new ArrayList<>();
+        menus.askContinue(2, answers::add);
+
+        assertEquals(4, switched.size());
+        switched.forEach(scene -> assertInstanceOf(MenuScene.class, scene));
+        assertTrue(answers.isEmpty());
+        assertNotNull(menus.getModel());
+    }
+
+    /**
+     * Test that the play uses the story and the difficulty of the options.
+     */
+    @Test
+    void testPlay()
+    {
+        final Saves saves = saves();
+        saves.setOptions(saves.getOptions().change().difficulty("hard").build());
+        final MenuScenes menus = create(saves);
+        menus.title();
+        final Scene play = menus.play();
+        assertInstanceOf(PlayScene.class, play);
+        assertEquals("hard", menus.getModel().getOptions().difficulty());
+        assertEquals(Options.DEFAULT_STORY, menus.getModel().getOptions().story());
+        play.dispose();
+    }
+
+    /**
+     * A scene that does nothing.
+     */
+    private static final class Blank implements Scene
+    {
+        /**
+         * Create the scene.
+         */
+        Blank()
+        {
+            super();
+        }
+
+        @Override
+        public void enter()
+        {
+            // Nothing
+        }
+
+        @Override
+        public void update(double stepSeconds)
+        {
+            // Nothing
+        }
+
+        @Override
+        public void render(double alpha, double unscaledDeltaSeconds)
+        {
+            // Nothing
+        }
+
+        @Override
+        public void exit()
+        {
+            // Nothing
+        }
+
+        @Override
+        public void dispose()
+        {
+            // Nothing
+        }
+    }
+}

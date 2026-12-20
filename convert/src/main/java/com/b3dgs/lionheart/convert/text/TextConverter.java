@@ -16,15 +16,20 @@
  */
 package com.b3dgs.lionheart.convert.text;
 
+import java.io.IOException;
 import java.nio.file.Path;
 
 import com.b3dgs.lionheart.convert.Converter;
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.convert.menu.MenuPictures;
 
 /**
- * The converter {@value #NAME}: it writes nothing. The strings files of the game (six languages) are made by hand,
+ * The converter {@value #NAME}: it writes no text. The strings files of the game (six languages) are made by hand,
  * with the wording of the texts of the original for English, the translations of the old remake and the owner's list
- * of translations to review; {@code TextConverterTest} checks the English strings against {@code texts.tsv}.
+ * of translations to review; {@code TextConverterTest} checks the English strings against {@code texts.tsv}. It
+ * writes the pictures of the menu screens ({@link MenuPictures}, folder {@code menu/}), whose texts it carries: the
+ * names of the converters are those of the gallery ({@code Contents.CONVERTERS}), which has no name of its own for
+ * them yet.
  */
 public final class TextConverter implements Converter
 {
@@ -46,8 +51,8 @@ public final class TextConverter implements Converter
     }
 
     @Override
-    public void convert(Path original, Output output)
+    public void convert(Path original, Output output) throws IOException
     {
-        // Nothing converted: the strings files are made by hand.
+        MenuPictures.convert(original, output);
     }
 }
