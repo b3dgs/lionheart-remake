@@ -1,7 +1,7 @@
 # Run: G24a, fixes of the owner's playtest of the whole game
 
-Mode: P1, P2 and P3 in parallel, then sequential (owner, 2026-12-20): P4, P3b, P5, P6, P7, P8, each from the branch with the batches before
-it merged.
+Mode: P1, P2 and P3 in parallel, then sequential (owner, 2026-12-20): P4, then P3b in its own task and, at the same time, P5, P6,
+P7 and P8 one after the other in a single task (owner, 2026-12-20: P3b is long), the routes left to P3b.
 Branch: `claude/nifty-hypatia-zkulru`. Source: the owner's notes after playing the latest build, 2026-12-20 (G24, "The owner plays
 the whole game"). Each item below quotes one note. P7 adds the cheat mode of the original (owner, 2026-12-20, requirement P13).
 
