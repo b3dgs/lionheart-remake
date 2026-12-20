@@ -2,7 +2,7 @@
 
 Mode: P1, P2 and P3 in parallel, then sequential (owner, 2026-12-20): P4, then P3b in its own task and, at the same time, P5, P6,
 P7 and P8 one after the other in a single task (owner, 2026-12-20: P3b is long), the routes left to P3b. Then P9 on the branch
-with all of them merged, P10 beside it, then P11a and P11b in parallel for the routes left.
+with all of them merged, P10 beside it, then P11a and P11b in parallel for the routes left, then P11c for 5-e beside P11a.
 Branch: `claude/nifty-hypatia-zkulru`. Source: the owner's notes after playing the latest build, 2026-12-20 (G24, "The owner plays
 the whole game"). Each item below quotes one note. P7 adds the cheat mode of the original (owner, 2026-12-20, requirement P13).
 
@@ -215,3 +215,15 @@ Files you may edit: `game/src/main/resources/playtests/stage-4-1.json`, `game/sr
   never gets onto the turning platform at x 31.75 (P9). A behaviour that blocks a route and differs from the spec: report it.
 
 Acceptance of P11a and P11b together: `mvn -B verify` green.
+
+## P11c: route of 5-e
+Model: Opus. Effort: high (playtest search, a tool of the search). Depends on: P11b.
+Files you may edit: `game/src/main/resources/playtests/stage-5-e.json`, `game/src/test/java/com/b3dgs/lionheart/scene/World5PlaytestTest.java`, `game/src/test/java/com/b3dgs/lionheart/scene/RouteSearch.java`, `game/src/test/java/com/b3dgs/lionheart/scene/RouteSearchTest.java`, `game/src/test/java/com/b3dgs/lionheart/scene/PlaytestSearch.java`, `game/src/test/java/com/b3dgs/lionheart/scene/PlaytestSearchTest.java`
+
+- Search again 5-e on the run branch, every expectation kept (docs/levels.md "Runs of P11b"): the old keys match up to step 3070
+  (shifted by 4), the swings created by their reach move out of phase after that, and the search stalls at about 4734 of 15290.
+  A search that restarts from step 0 for each try is too slow there: give the search a way to go on from a kept state (replay of
+  the kept prefix once, then tries from a copy, or a checkpoint of the prefix), with a headless test. A behaviour that blocks the
+  route and differs from the spec: report it, do not change it.
+
+Acceptance: `World5PlaytestTest` green, `mvn -B verify` green but for the routes of P11a.
