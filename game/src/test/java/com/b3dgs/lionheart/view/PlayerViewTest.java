@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.view;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
@@ -208,5 +209,33 @@ final class PlayerViewTest
         assertEquals(240, view.getHeight());
         assertEquals(right, view.getView().getViewport());
         assertEquals(Scale.PIXELS_PER_METER, view.getCamera().getPixelsPerMeter(), PRECISION);
+    }
+
+    /**
+     * Test the guard columns of a view: the picture is drawn in the viewport widened by them, the camera and the width
+     * of the view unchanged (lionengine ADR-0452).
+     */
+    @Test
+    void testGuard()
+    {
+        final Viewport right = new Viewport(213, 0, 213, 240);
+        final PlayerView view = new PlayerView(1, right);
+        assertSame(right, view.getDrawnViewport());
+        assertEquals(213, view.getDrawnWidth());
+
+        view.setGuard(0, 6);
+        assertEquals(0, view.getGuardLeft());
+        assertEquals(6, view.getGuardRight());
+        assertEquals(new Viewport(213, 0, 219, 240), view.getDrawnViewport());
+        assertSame(view.getDrawnViewport(), view.getDrawnViewport());
+        assertEquals(219, view.getDrawnWidth());
+        assertEquals(213, view.getWidth());
+        assertEquals(213, view.getCamera().getFrameWidth());
+
+        view.setGuard(6, 6);
+        assertEquals(new Viewport(207, 0, 225, 240), view.getDrawnViewport());
+        view.getView().setViewport(new Viewport(19, 0, 213, 240));
+        assertEquals(new Viewport(13, 0, 225, 240), view.getDrawnViewport());
+        assertThrows(IllegalArgumentException.class, () -> view.setGuard(-1, 0));
     }
 }

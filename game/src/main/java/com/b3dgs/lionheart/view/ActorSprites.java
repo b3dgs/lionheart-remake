@@ -288,7 +288,7 @@ public final class ActorSprites implements AutoCloseable
         }
         final int before = commands.size();
         final Transformable place = actors.getTransformable(id);
-        final double x = view.getScreenX(place, alpha) + Scale.toPixels(actor.getOffsetX());
+        final double x = view.getScreenX(place, alpha) + view.getGuardLeft() + Scale.toPixels(actor.getOffsetX());
         final double y = view.getScreenY(place, alpha) - Scale.toPixels(actor.getOffsetY());
         final long left = Math.round(x);
         final long top = Math.round(y);

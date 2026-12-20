@@ -49,6 +49,11 @@ public final class WaterWobble
     public static final int QUEUE = 24;
     /** Value at the middle of the wave: the shift at rest. */
     public static final int CENTER = 3;
+    /**
+     * Largest shift of a line: {@value #CENTER} plus the sine of the largest amplitude divided by the lowest strength,
+     * {@value #STRENGTH_MIN}, rounded towards 0 (copper.md, "Wobble": 0 to 6 pixels).
+     */
+    public static final int MAX_SHIFT = 6;
     /** Lowest speed of the place in the sine table. */
     public static final int SPEED_MIN = 7;
     /** Number of speeds drawn from {@value #SPEED_MIN}. */

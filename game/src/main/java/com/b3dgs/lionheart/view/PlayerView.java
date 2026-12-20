@@ -57,6 +57,14 @@ public final class PlayerView
     private final CameraView numbers;
     /** The options of the pictures of the view (requirements V4 and V5), the default until set. */
     private PictureOptions pictureOptions = PictureOptions.DEFAULT;
+    /** Columns of the picture drawn left of the view, in the guard band: 0 for none. */
+    private int guardLeft;
+    /** Columns of the picture drawn right of the view, in the guard band: 0 for none. */
+    private int guardRight;
+    /** The viewport of the view the drawn viewport was computed from, {@code null} for none yet. */
+    private Viewport drawnFrom;
+    /** The viewport of the drawing: the one of the view widened by the guard columns. */
+    private Viewport drawn;
 
     /**
      * Create the view of a player covering the whole frame.
@@ -230,6 +238,84 @@ public final class PlayerView
         final double previous = getLine(transformable.getPreviousY() * numbers.getScale(0.0));
         final double current = getLine(transformable.getY() * numbers.getScale(1.0));
         return Scale.interpolate(numbers.getOffsetY(0.0) - previous, numbers.getOffsetY(1.0) - current, alpha);
+    }
+
+    /**
+     * Set the columns of the picture drawn beyond the edges of the view (lionengine ADR-0452): the line scroll of the
+     * water then shifts real pixels of the picture in at these edges, as the Amiga fetched its playfields beyond the
+     * visible window (copper.md, "Water", "Wobble"). The picture is drawn in {@link #getDrawnViewport()}, every column
+     * of the view moved right by {@link #getGuardLeft()}; the camera and the places of the view do not change. Set it
+     * before the picture of the view is created.
+     * 
+     * @param left The columns drawn left of the view, 0 for none.
+     * @param right The columns drawn right of the view, 0 for none.
+     * @throws IllegalArgumentException If a value is negative.
+     */
+    public void setGuard(int left, int right)
+    {
+        if (left < 0 || right < 0)
+        {
+            throw new IllegalArgumentException("Guard " + left + " " + right);
+        }
+        guardLeft = left;
+        guardRight = right;
+        drawnFrom = null;
+    }
+
+    /**
+     * Get the columns of the picture drawn left of the view: a column {@code x} of the view is drawn at
+     * {@code x + getGuardLeft()} in {@link #getDrawnViewport()}.
+     * 
+     * @return The columns, 0 for none.
+     */
+    public int getGuardLeft()
+    {
+        return guardLeft;
+    }
+
+    /**
+     * Get the columns of the picture drawn right of the view.
+     * 
+     * @return The columns, 0 for none.
+     */
+    public int getGuardRight()
+    {
+        return guardRight;
+    }
+
+    /**
+     * Get the width of the picture drawn: the view and its guard columns.
+     * 
+     * @return The width in pixels.
+     */
+    public int getDrawnWidth()
+    {
+        return getWidth() + guardLeft + guardRight;
+    }
+
+    /**
+     * Get the viewport the picture is drawn in: the one of the view widened by its guard columns. It is computed again
+     * only when the viewport of the view changes.
+     * 
+     * @return The viewport, in pixels of the frame.
+     */
+    public Viewport getDrawnViewport()
+    {
+        final Viewport viewport = view.getViewport();
+        if (viewport != drawnFrom)
+        {
+            drawnFrom = viewport;
+            if (guardLeft == 0 && guardRight == 0)
+            {
+                drawn = viewport;
+            }
+            else
+            {
+                final int width = viewport.width() + guardLeft + guardRight;
+                drawn = new Viewport(viewport.x() - guardLeft, viewport.y(), width, viewport.height(), viewport.zoom());
+            }
+        }
+        return drawn;
     }
 
     /**

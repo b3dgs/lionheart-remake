@@ -123,7 +123,10 @@ final class BossDrawing implements AutoCloseable
             {
                 final Transformable place = actors.getTransformable(id);
                 final Actor actor = actors.get(id);
-                final double left = view.getScreenX(place, alpha) + Scale.toPixels(actor.getOffsetX()) + offset[0];
+                final double left = view.getScreenX(place, alpha)
+                                     + view.getGuardLeft()
+                                     + Scale.toPixels(actor.getOffsetX())
+                                     + offset[0];
                 final double top = view.getScreenY(place, alpha) - Scale.toPixels(actor.getOffsetY()) + offset[1];
                 renderBody(commands, body, kind, area, Math.round(left), Math.round(top));
             }
