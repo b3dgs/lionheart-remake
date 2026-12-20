@@ -28,6 +28,8 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.input.BindingsBuilder;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.resources.ResourceKey;
@@ -137,6 +139,41 @@ final class OptionsFileTest
         assertThrows(IllegalArgumentException.class, tooLarge::build);
         assertThrows(DefinitionException.class,
                      () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"touchSize\": 7}"));
+    }
+
+    /**
+     * Test that a file written before the cheat mode (G24a P7), whose bindings hold only the actions of the play, is
+     * read: its own bindings are kept, the actions it does not hold take their default bindings.
+     */
+    @Test
+    void testBindingsBeforeCheatMode()
+    {
+        final Options options = read("{\"format\": \"lionheart.options\", \"version\": 1, \"bindings\": [{"
+                                     + "\"format\": \"lionengine.bindings\", \"version\": 1, \"actions\": {"
+                                     + "\"left\": [\"KEY_A\"], \"right\": [\"KEY_D\"], \"up\": [\"KEY_W\"], "
+                                     + "\"down\": [\"KEY_S\"], \"jump\": [\"KEY_SPACE\"], \"attack\": [], "
+                                     + "\"pause\": [\"KEY_P\"], \"back\": [\"KEY_ESCAPE\"]}}]}");
+
+        final Bindings bindings = options.getBindings(0);
+        final Bindings defaults = Actions.createDefaultBindings();
+        assertArrayEquals(new int[]
+        {
+            Key.A
+        }, bindings.getCodes(Actions.LEFT), "kept from the file");
+        assertEquals(0, bindings.getCodes(Actions.ATTACK).length, "unbound in the file, kept unbound");
+        assertArrayEquals(defaults.getCodes(Actions.HELP), bindings.getCodes(Actions.HELP), "HELP: Page Down");
+        assertArrayEquals(new int[]
+        {
+            Key.PAGE_DOWN
+        }, bindings.getCodes(Actions.HELP));
+        assertArrayEquals(defaults.getCodes(Actions.CONTROL), bindings.getCodes(Actions.CONTROL));
+        assertArrayEquals(defaults.getCodes(Actions.STEP), bindings.getCodes(Actions.STEP));
+        for (final Action action : Actions.LIST)
+        {
+            assertTrue(bindings.contains(action) || !defaults.contains(action), action.name());
+        }
+        final Options again = OptionsFile.decode(KEY, OptionsFile.write(options));
+        assertArrayEquals(OptionsFile.write(options), OptionsFile.write(again), "written with every action");
     }
 
     /**
