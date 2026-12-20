@@ -73,6 +73,25 @@ final class WaterWobbleTest
     }
 
     /**
+     * Test the largest shift, the guard columns of the views: no place of the sine table and no strength shifts a
+     * line by more than {@value WaterWobble#MAX_SHIFT} pixels, and the strongest reaches it.
+     */
+    @Test
+    void testMaxShift()
+    {
+        int most = 0;
+        for (int count = 0; count < WaterLevel.SINE_ENTRIES; count++)
+        {
+            for (int strength = WaterWobble.STRENGTH_MIN; strength <= WaterWobble.STRENGTH_START; strength++)
+            {
+                most = Math.max(most, WaterWobble.getValue(count, strength));
+            }
+        }
+        assertEquals(WaterWobble.MAX_SHIFT, most);
+        assertEquals(HIGHEST, WaterWobble.MAX_SHIFT);
+    }
+
+    /**
      * Test the groups: 24 as the original, more for a taller view.
      */
     @Test

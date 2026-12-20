@@ -168,13 +168,19 @@ final class OriginalDisplayTest
     }
 
     /**
-     * Check that nothing is drawn outside of the picture of the play, and count the commands of the layers.
+     * Check that nothing is drawn outside of the picture of the play and its guard columns, that the guard columns are
+     * masked in black after the picture (lionengine ADR-0452), and count the commands of the layers.
      * 
      * @param frame The frame.
-     * @param picture The picture of the play.
+     * @param window The picture of the play.
      */
-    private static void assertInside(CommandBuffer frame, Viewport picture)
+    private static void assertInside(CommandBuffer frame, Viewport window)
     {
+        final Viewport picture = new Viewport(window.x() - PlayDrawing.GUARD,
+                                              window.y(),
+                                              window.width() + 2 * PlayDrawing.GUARD,
+                                              window.height());
+        final List<Viewport> masks = new ArrayList<>();
         int tiles = 0;
         int hero = 0;
         int panel = 0;
@@ -189,22 +195,34 @@ final class OriginalDisplayTest
                            () -> "Command " + rank + " of the layer " + frame.getLayer(entry) + " outside");
             }
             final int layer = frame.getLayer(entry);
+            if (layer == PlayDrawing.LAYER_MASK)
+            {
+                final int x = (int) seen[0];
+                final int y = (int) seen[1];
+                masks.add(new Viewport(x, y, (int) seen[2] - x, (int) seen[3] - y));
+            }
             tiles += layer == StagePicture.LAYER_TILES ? 1 : 0;
             hero += layer == StagePicture.LAYER_HERO ? 1 : 0;
             panel += layer == PanelView.LAYER ? 1 : 0;
         }
+        final int guard = PlayDrawing.GUARD;
+        assertEquals(List.of(new Viewport(window.x() - guard, window.y(), guard, window.height()),
+                             new Viewport(window.x() + window.width(), window.y(), guard, window.height())),
+                     masks);
         assertTrue(tiles > 0);
         assertEquals(1, hero);
         assertTrue(panel > 0);
         final RenderStage stage = new RenderStage();
+        // The stages give their viewport in columns of the target, the guard band of the frame on its left.
+        final int band = frame.getGuardBand().getColumns();
         for (int i = 0; i < frame.getStageCount(); i++)
         {
             frame.readStage(i, stage);
             final double[] clip =
             {
-                stage.getViewportX(),
+                stage.getViewportX() - (double) band,
                 stage.getViewportY(),
-                stage.getViewportX() + (double) stage.getViewportWidth(),
+                stage.getViewportX() - (double) band + stage.getViewportWidth(),
                 stage.getViewportY() + (double) stage.getViewportHeight()
             };
             assertTrue(inside(clip, picture), () -> "Stage outside");
@@ -213,7 +231,7 @@ final class OriginalDisplayTest
 
     /**
      * Test the play of a stage with two playfields (1_1): its view of 280 x 208 at the left 23 = 152 - 129 and the top
-     * 0 = 48 - 48 of the frame of 320 x 240, the camera on 280 x 208 pixels, nothing drawn outside it.
+     * 0 = 48 - 48 of the frame of 320 x 240, the camera on 280 x 208 pixels, nothing drawn outside it and its guard.
      */
     @Test
     void testPlayTwoPlayfields()
@@ -234,7 +252,7 @@ final class OriginalDisplayTest
 
     /**
      * Test the play of a stage with one playfield (2_1): its view of 280 x 208 at the left 19 = 148 - 129, nothing
-     * drawn outside it.
+     * drawn outside it and its guard.
      */
     @Test
     void testPlayOnePlayfield()

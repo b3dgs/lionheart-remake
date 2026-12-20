@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.desktop;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -24,25 +25,28 @@ import java.io.InputStream;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.audio.PcmSource;
 import com.b3dgs.lionengine.audio.codec.sc68.Sc68Decoder;
 import com.b3dgs.lionengine.audio.codec.sc68.SonicArrangerDecoder;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.cinematic.Timeline;
 import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.sound.MusicTable;
 import com.b3dgs.lionheart.sound.Tracks;
 
 /**
- * Test the rate of the music of the remake against the timeline of the cinematics: the intro decoded by the engine,
- * with the natives of sc68 of this launcher, repeats its patterns of 96 ticks (speed 6, 16 rows) every 96 /
- * {@link Timeline#MUSIC_RATE} seconds, so the scenes on the points of the music start when the remake plays them
- * (specs/cinematics.md 7, specs/audio.md "Tick rate").
+ * Test the rate of the music of the remake against the timeline of the cinematics: the intro decoded by the decoder of
+ * the game, with the natives of sc68 of this launcher, repeats its patterns of 96 ticks (speed 6, 16 rows) every 96 /
+ * {@link Timeline#MUSIC_RATE} seconds, the rate of the CIA timer of the original, so the scenes on the points of the
+ * music start when the remake plays them, on the frames of the original (specs/cinematics.md 7, specs/audio.md
+ * "Timer").
  */
 final class MusicRateTest
 {
     /** Frames per second of the decoded music. */
-    private static final int RATE = 44_100;
+    private static final int RATE = Sc68Decoder.DEFAULT_SAMPLE_RATE;
     /** Ticks of a pattern of the intro: speed 6, 16 rows. */
     private static final int PATTERN_TICKS = 96;
     /** First second analysed, in the middle of the intro. */
@@ -53,6 +57,8 @@ final class MusicRateTest
     private static final int HOP = 21;
     /** Values of the moving average removed from the envelope. */
     private static final int AVERAGE = 400;
+    /** Ticks per second of the tempo field of the songs, which the original ignores. */
+    private static final double TEMPO = 50.0;
     /** Most seconds between the measured period and the expected one. */
     private static final double TOLERANCE = 0.002;
 
@@ -67,8 +73,9 @@ final class MusicRateTest
         final Resources resources = Game.createResources();
         final MusicTable table = MusicTable.load(resources);
         final MusicTable.Entry intro = table.get(Tracks.introSong());
-        final byte[] player = resources.readBytes(table.getPlayer(), SonicArrangerDecoder.MAX_PLAYER_BYTES);
-        final SonicArrangerDecoder decoder = new SonicArrangerDecoder(player, RATE, Sc68Decoder.DEFAULT_MAX_FRAMES);
+        final SonicArrangerDecoder decoder = assertInstanceOf(SonicArrangerDecoder.class,
+                                                             AudioSetup.createDecoder(resources, new Log()));
+        assertEquals(AudioSetup.REPLAY_RATE, decoder.getReplayRate());
         try (InputStream input = resources.open(intro.file()); PcmSource source = decoder.open(input, intro.track()))
         {
             final int rate = source.getFormat().sampleRate();
@@ -146,8 +153,8 @@ final class MusicRateTest
     }
 
     /**
-     * Test the period of the patterns of the intro: 96 ticks at {@link Timeline#MUSIC_RATE}, 1.920 seconds, not at the
-     * rate of the original (1.938 seconds).
+     * Test the period of the patterns of the intro: 96 ticks at {@link Timeline#MUSIC_RATE}, 1.938 seconds, not at the
+     * tempo of the song, 50 ticks per second (1.920 seconds).
      * 
      * @throws IOException If the music cannot be read.
      */
@@ -157,9 +164,9 @@ final class MusicRateTest
         final double[] values = envelope();
         final double perSecond = (double) RATE / HOP;
         final double expected = PATTERN_TICKS / Timeline.MUSIC_RATE;
-        final double original = PATTERN_TICKS / Timeline.ORIGINAL_RATE;
-        final int first = (int) ((expected - 0.05) * perSecond);
-        final int last = (int) ((original + 0.05) * perSecond);
+        final double tempo = PATTERN_TICKS / TEMPO;
+        final int first = (int) ((tempo - 0.05) * perSecond);
+        final int last = (int) ((expected + 0.05) * perSecond);
         int best = first;
         double max = Double.NEGATIVE_INFINITY;
         final double[] products = new double[last + 2];
@@ -180,6 +187,6 @@ final class MusicRateTest
         final double shift = 0.5 * (before - after) / (before - 2.0 * max + after);
         final double period = (best + shift) / perSecond;
         assertEquals(expected, period, TOLERANCE);
-        assertTrue(Math.abs(period - original) > Math.abs(period - expected), () -> "Period " + period);
+        assertTrue(Math.abs(period - tempo) > Math.abs(period - expected), () -> "Period " + period);
     }
 }

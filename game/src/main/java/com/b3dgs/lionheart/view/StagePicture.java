@@ -238,7 +238,7 @@ public final class StagePicture implements AutoCloseable
         skyTable = new int[frameHeight];
         foregroundTable = new int[frameHeight * Copper.FOREGROUND_COLORS];
         backgroundTable = new int[frameHeight * Copper.BACKGROUND_COLORS];
-        sky = createSky(view.getWidth(), view.getHeight());
+        sky = createSky(view.getDrawnWidth(), view.getHeight());
         skyPalette = keep(textures.createLinePalette(1, frameHeight, skyTable));
         foregroundPalette = keep(textures.createLinePalette(Copper.FOREGROUND_COLORS, frameHeight, foregroundTable));
         backgroundPalette = keep(textures.createLinePalette(Copper.BACKGROUND_COLORS, frameHeight, backgroundTable));
@@ -464,7 +464,9 @@ public final class StagePicture implements AutoCloseable
     /**
      * Draw the picture, inside the renderer of the view. Between two steps the tiles, the layers and the water are
      * placed from the column and the line of the view rounded as the sprites are ({@link PlayerView#getPixelLeft}),
-     * so an object at rest stays on its tiles at every part of a step.
+     * so an object at rest stays on its tiles at every part of a step. The picture is drawn in the viewport of the
+     * view widened by its guard columns ({@link PlayerView#getDrawnViewport()}), each column of the view moved right
+     * by {@link PlayerView#getGuardLeft()}: the line scroll of the water shifts real pixels in at the edges.
      * 
      * @param commands The buffer of the frame, with the viewport of the view.
      * @param frame The frame of the view.
@@ -472,7 +474,8 @@ public final class StagePicture implements AutoCloseable
      */
     public void render(CommandBuffer commands, ViewFrame frame, PictureHook hook)
     {
-        final int width = view.getWidth();
+        commands.setViewport(view.getDrawnViewport());
+        final int width = view.getDrawnWidth();
         final int height = view.getHeight();
         final int left = view.getPixelLeft(frame.getAlpha());
         final int top = mapHeight - view.getPixelTop(frame.getAlpha());
@@ -493,7 +496,7 @@ public final class StagePicture implements AutoCloseable
                 .position(0, 0)
                 .layer(LAYER_SKY)
                 .raster(sky.indexMap(), skyPalette);
-        renderLight(commands, frameLine, width);
+        renderLight(commands, frameLine);
         final boolean waveStep = water != null && (!options.flicker() || water.isWaveStep());
         final int wavesLine = water == null ? height : water.getLine() + WAVE_TOP - top;
         final int backgroundEnd = waveStep && options.flicker() ? Math.clamp(wavesLine, 0, height) : height;
@@ -503,14 +506,25 @@ public final class StagePicture implements AutoCloseable
         {
             renderHalfBackground(commands, Math.clamp(wavesLine, 0, height));
         }
-        renderTiles(commands, left, top);
+        renderTiles(commands, left - view.getGuardLeft(), top);
         hook.draw(commands, frame, LAYER_OBJECTS);
         hook.draw(commands, frame, LAYER_HERO);
         renderWobble(commands, frameLine);
         if (waveStep)
         {
-            renderWaves(commands, left, wavesLine);
+            renderWaves(commands, left - view.getGuardLeft(), wavesLine);
         }
+    }
+
+    /**
+     * Get the columns of the drawing left of the picture of the original: those of the view
+     * ({@link Copper#getShiftX()}) and its guard columns.
+     * 
+     * @return The columns.
+     */
+    private int getDrawnShiftX()
+    {
+        return copper.getShiftX() + view.getGuardLeft();
     }
 
     /**
@@ -557,9 +571,8 @@ public final class StagePicture implements AutoCloseable
      * 
      * @param commands The buffer.
      * @param frameLine The line of the frame of the first line of the view.
-     * @param width The width of the view.
      */
-    private void renderLight(CommandBuffer commands, int frameLine, int width)
+    private void renderLight(CommandBuffer commands, int frameLine)
     {
         if (light == null)
         {
@@ -583,7 +596,7 @@ public final class StagePicture implements AutoCloseable
             }
         }
         textures.update(light.palette());
-        final int x = getLightX(source, width);
+        final int x = getLightX(source, view.getWidth()) + view.getGuardLeft();
         commands.add(picture.texture(), 0, 0, picture.width(), picture.height())
                 .position((float) x, (float) line)
                 .layer(LAYER_LIGHT)
@@ -649,7 +662,7 @@ public final class StagePicture implements AutoCloseable
                 final int lines = last - first;
                 commands.add(plainTextures[i], 0, 0, 1, 1)
                         .position(0, (float) first)
-                        .scale((float) view.getWidth(), (float) lines)
+                        .scale((float) view.getDrawnWidth(), (float) lines)
                         .layer(depth);
             }
         }
@@ -694,7 +707,7 @@ public final class StagePicture implements AutoCloseable
                 final int width = image.width() / layer.frames();
                 final int rows = Math.min(image.height(), lower);
                 final int line = copper.getFirst(i) + copper.getShiftY() - lower;
-                final int left = heroColumn - HERO_MIDDLE + layer.follow();
+                final int left = heroColumn + view.getGuardLeft() - HERO_MIDDLE + layer.follow();
                 commands.add(image.texture(), Math.floorMod(mount, layer.frames()) * width, 0, width, rows)
                         .position((float) left, (float) line)
                         .layer(LAYER_HERO);
@@ -791,7 +804,7 @@ public final class StagePicture implements AutoCloseable
                 final int x = counters.getBand(index, j) + band.origin();
                 renderWrapped(commands,
                               image,
-                              Math.floorMod(x - copper.getShiftX(), band.wrap()),
+                              Math.floorMod(x - getDrawnShiftX(), band.wrap()),
                               band.wrap(),
                               band.row() + start - bandTop,
                               start,
@@ -881,7 +894,7 @@ public final class StagePicture implements AutoCloseable
         final int width = image.width();
         renderWrapped(commands,
                       image,
-                      Math.floorMod(x - copper.getShiftX(), width),
+                      Math.floorMod(x - getDrawnShiftX(), width),
                       width,
                       row,
                       line,
@@ -894,7 +907,7 @@ public final class StagePicture implements AutoCloseable
      * 
      * @param commands The buffer.
      * @param image The picture.
-     * @param start The column of the picture at the column 0 of the view, from 0 to the wrap excluded.
+     * @param start The column of the picture at the column 0 of the drawing, from 0 to the wrap excluded.
      * @param wrap The columns repeated.
      * @param row The first row of the picture.
      * @param line The first line of the view.
@@ -910,7 +923,7 @@ public final class StagePicture implements AutoCloseable
                                int rows,
                                int depth)
     {
-        final int width = view.getWidth();
+        final int width = view.getDrawnWidth();
         int column = 0;
         int source = start;
         while (column < width)
@@ -942,15 +955,16 @@ public final class StagePicture implements AutoCloseable
      */
     private void renderGroundLine(CommandBuffer commands, int x, int repeat, int row, int line)
     {
-        final int width = view.getWidth();
+        final int width = view.getDrawnWidth();
         final int pictureWidth = ground.width();
-        final int start = x - copper.getShiftX();
+        final int shiftX = getDrawnShiftX();
+        final int start = x - shiftX;
         int column = 0;
         int source = start;
         if (start < 0)
         {
             column = Math.min(-start, width);
-            renderGroundSpan(commands, getGroundStart(x, copper.getShiftX(), repeat), row, 0, line, column);
+            renderGroundSpan(commands, getGroundStart(x, shiftX, repeat), row, 0, line, column);
             source = 0;
         }
         while (column < width)
@@ -990,7 +1004,7 @@ public final class StagePicture implements AutoCloseable
      * Draw the tiles in view, with the colours of their line.
      * 
      * @param commands The buffer.
-     * @param left The left of the view, in pixels of the map.
+     * @param left The left of the drawing, the view and its guard columns, in pixels of the map.
      * @param top The top of the view, in pixels of the map.
      */
     private void renderTiles(CommandBuffer commands, int left, int top)
@@ -1001,7 +1015,7 @@ public final class StagePicture implements AutoCloseable
         final int columns = map.getWidth();
         final int rows = map.getHeight();
         final int firstColumn = Math.max(0, Math.floorDiv(left, size));
-        final int lastColumn = Math.min(columns - 1, Math.floorDiv(left + view.getWidth() - 1, size));
+        final int lastColumn = Math.min(columns - 1, Math.floorDiv(left + view.getDrawnWidth() - 1, size));
         final int firstRow = Math.max(0, Math.floorDiv(top, size));
         final int lastRow = Math.min(rows - 1, Math.floorDiv(top + view.getHeight() - 1, size));
         for (int row = firstRow; row <= lastRow; row++)
@@ -1040,7 +1054,7 @@ public final class StagePicture implements AutoCloseable
         final int lines = view.getHeight() - line;
         if (lines > 0)
         {
-            commands.add(sky.texture(), 0, line, view.getWidth(), lines)
+            commands.add(sky.texture(), 0, line, view.getDrawnWidth(), lines)
                     .position(0, (float) line)
                     .alpha(MEAN)
                     .layer(LAYER_BACKGROUND)
@@ -1052,7 +1066,7 @@ public final class StagePicture implements AutoCloseable
      * Draw the waves: pictures fixed to the map, from {@code surface - 8} (copper.md, "Water").
      * 
      * @param commands The buffer.
-     * @param left The left of the view, in pixels of the map.
+     * @param left The left of the drawing, the view and its guard columns, in pixels of the map.
      * @param line The line of the view of the top of the waves.
      */
     private void renderWaves(CommandBuffer commands, int left, int line)
@@ -1063,7 +1077,7 @@ public final class StagePicture implements AutoCloseable
         }
         final int picture = water.getCounter() / WaterLevel.WAVE_SPEED / parts.water().steps() % WAVE_PICTURES;
         final float alpha = options.flicker() ? 1.0F : MEAN;
-        for (int x = -Math.floorMod(left, WAVE_WIDTH); x < view.getWidth(); x += WAVE_WIDTH)
+        for (int x = -Math.floorMod(left, WAVE_WIDTH); x < view.getDrawnWidth(); x += WAVE_WIDTH)
         {
             commands.add(waves.picture().texture(), 0, picture * WAVE_HEIGHT, WAVE_WIDTH, WAVE_HEIGHT)
                     .position((float) x, (float) line)
