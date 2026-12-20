@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.scene;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.brood.BroodBoss;
@@ -162,6 +164,12 @@ final class BossSwitchTest
             assertEquals(1248 - 1238, Scale.toPixels(place.getY()), 3.0);
             assertEquals(BroodBoss.TRUNK, boss(play).getAttack());
             assertEquals(59, boss(play).getHitPoints());
+            final ActorSet set = part.getSet();
+            assertSame(set.getRole(ActorSet.EXPLOSION_SMALL),
+                       play.getActors().getSet().getRole(ActorSet.EXPLOSION_SMALL),
+                       "both explosions become enemy 3 of the set of the boss (3857-3858): drawn in its colours");
+            assertSame(set.getRole(ActorSet.EXPLOSION_BIG), play.getActors().getSet().getRole(ActorSet.EXPLOSION_BIG));
+            assertTrue(set.getEnemies().containsValue(play.getActors().getSet().getRole(ActorSet.EXPLOSION_SMALL)));
         }
         try (StagePlay play = play(HOST))
         {

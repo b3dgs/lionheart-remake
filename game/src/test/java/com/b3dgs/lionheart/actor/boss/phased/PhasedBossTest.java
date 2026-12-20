@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.BossRandom;
 import com.b3dgs.lionheart.actor.ground.WaterLine;
@@ -176,15 +177,18 @@ final class PhasedBossTest
         final BossFlyer flyer = play.getFixture().behaviour(id, BossFlyer.class);
         final Actor actor = play.getActors().get(id);
         assertEquals(120, flyer.getHitPoints());
+        assertEquals(Chunks.MOVE, actor.getAnimation().getChunk(), "little in the back");
         play.step(62);
         assertEquals(BossFlyer.ARRIVE, flyer.getMode());
         play.step(1);
         assertEquals(BossFlyer.WAIT, flyer.getMode());
+        assertEquals(Chunks.MOVE, actor.getAnimation().getChunk(), "little while it waits in the back");
         assertEquals(278.0, flyer.getY(), 1.0E-9);
         play.step(76);
         assertEquals(BossFlyer.SLIDE, flyer.getMode(), "the first place of the list read is 0: 208");
         play.step(1);
         assertEquals(BossFlyer.WAIT, flyer.getMode());
+        assertEquals(Chunks.MOVE, actor.getAnimation().getChunk(), "little again after the slide");
         play.step(76);
         assertEquals(BossFlyer.SLIDE, flyer.getMode());
         play.step(15);
@@ -199,6 +203,7 @@ final class PhasedBossTest
         }
         play.step(20);
         assertEquals(BossFlyer.STAND, flyer.getMode());
+        assertEquals(Chunks.STAR, actor.getAnimation().getChunk(), "big in the front");
         assertTrue(actor.has(Actor.HITABLE));
         assertTrue(actor.has(Actor.DAMAGING_ONLY), "throws upwards only");
         play.getFixture().takeEvents();
