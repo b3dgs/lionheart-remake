@@ -112,8 +112,8 @@ Files you may edit: `game/src/main/java/com/b3dgs/lionheart/input/**`, `game/src
   without losing a life (D); music off and on from its beginning (M); single step (right button on and off, left click per step,
   ESC runs and opens the quit question). The switches without effect in the shipped game (Space flashes, keypad Enter, Del, X)
   are left out and listed in the report.
-- Through actions of `input` and their default bindings, never raw keys in the logic (docs/game.md "Rules of the code"). A key the
-  PC lacks (HELP) gets the simplest default binding: report it as an open point TO BE DEFINED. The cheat state belongs to the play
+- Through actions of `input` and their default bindings, never raw keys in the logic (docs/game.md "Rules of the code"). HELP of the
+  Amiga is Page Down on the PC (owner, 2026-12-20). The cheat state belongs to the play
   of one player, never a static field.
 - Headless tests for each effect, with the numbers of the spec.
 
