@@ -308,6 +308,24 @@ public final class StoryRun
     }
 
     /**
+     * Jump to a stage from its start: the stage keys of the cheat mode (game-loop.md, "Cheat mode", "Jump to a
+     * stage"). The stock is kept: take it before.
+     * 
+     * @param id The id of the stage in the story.
+     * @throws IllegalArgumentException If the story has no such stage.
+     */
+    public void jump(String id)
+    {
+        if (story.getStage(id) == null)
+        {
+            throw new IllegalArgumentException("No stage " + id);
+        }
+        checkpoint = LevelProgress.NO_ORDER;
+        stage = id;
+        ended = false;
+    }
+
+    /**
      * Go on after the victory over a boss: from a stage, through its link to its boss part
      * ({@link Passage#SEAMLESS}), then the link {@link LinkKind#BOSS_VICTORY} of the boss part, else the link chosen
      * as by an exit; the end of the story when there is none.

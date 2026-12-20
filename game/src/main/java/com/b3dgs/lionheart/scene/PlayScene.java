@@ -277,6 +277,17 @@ public final class PlayScene implements Scene
         {
             stage.getDrawing().step();
         }
+        if (!stepCheats())
+        {
+            stepFlow();
+        }
+    }
+
+    /**
+     * Follow the flow of the story after a step: the quit, the end of the stage, the game over, a checkpoint saved.
+     */
+    private void stepFlow()
+    {
         if (play.isQuitWanted())
         {
             quit();
@@ -294,6 +305,64 @@ public final class PlayScene implements Scene
             run.setCheckpoint(play.getProgress().getOrder());
             run.take(play.getStock(0));
             StorySaves.keep(services.saves(), setup, run, false);
+        }
+    }
+
+    /**
+     * Follow the cheat mode: the stage of a stage key, the extro after the pose.
+     * 
+     * @return {@code true} if it loads a stage or leaves the play.
+     */
+    private boolean stepCheats()
+    {
+        final String id = play.takeCheatStage();
+        if (id != null)
+        {
+            jump(id);
+        }
+        else if (play.isCheatExtro())
+        {
+            extro();
+        }
+        return id != null || play.isCheatExtro();
+    }
+
+    /**
+     * Jump to a stage by a key of the cheat mode (game-loop.md, "Cheat mode", "Jump to a stage"): the sword, the
+     * amulet, the crystals and the lives are kept; a stage alone becomes the stage of the original story.
+     * 
+     * @param id The id of the stage in the story.
+     */
+    private void jump(String id)
+    {
+        if (run == null)
+        {
+            load(StageStart.ofStory(services.resources(), id), null);
+        }
+        else
+        {
+            run.take(play.getStock(0));
+            run.jump(id);
+            StorySaves.keep(services.saves(), setup, run, false);
+            loadStory();
+        }
+    }
+
+    /**
+     * Play the extro after the pose of the key 5 of the cheat mode, with the ending of the amulet held: the menu
+     * shows it, else the play is quit.
+     */
+    private void extro()
+    {
+        final boolean amulet = play.getStock(0).hasAmulet();
+        if (services.menus() != null)
+        {
+            final MenuScenes menus = services.menus();
+            leave(() -> menus.end(amulet));
+        }
+        else
+        {
+            leave(this::quit);
         }
     }
 
@@ -495,9 +564,11 @@ public final class PlayScene implements Scene
      */
     private void load(StageStart start, StoryRun game)
     {
+        final StagePlay previous = play;
         closePlay();
         stage = new PlayStage(services, start, players, views, size);
         play = stage.getPlay();
+        keepCheats(previous);
         if (original)
         {
             placeOriginal();
@@ -528,6 +599,19 @@ public final class PlayScene implements Scene
         else
         {
             play.setSounds(sounds);
+        }
+    }
+
+    /**
+     * Keep the cheat mode of the play before in the play loaded.
+     * 
+     * @param previous The play before, {@code null} for none.
+     */
+    private void keepCheats(StagePlay previous)
+    {
+        if (previous != null)
+        {
+            play.keepCheats(previous);
         }
     }
 
@@ -582,6 +666,10 @@ public final class PlayScene implements Scene
             if (player == 0 && touch != null)
             {
                 touch.apply(state, input);
+            }
+            if (play != null && loading == null)
+            {
+                play.setPointer(player, state.getPointerX(0), state.getPointerY(0));
             }
         }
         step(inputs);

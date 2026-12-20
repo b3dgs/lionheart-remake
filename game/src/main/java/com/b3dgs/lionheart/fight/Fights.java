@@ -153,6 +153,31 @@ public final class Fights
     }
 
     /**
+     * Keep the lives at a death, or lose one again (game-loop.md, "Cheat mode": no life is lost).
+     * 
+     * @param kept {@code true} while the cheat mode is on.
+     */
+    public void setLivesKept(boolean kept)
+    {
+        rules.setLivesKept(kept);
+    }
+
+    /**
+     * Kill the hero of a player at once, as a hit that takes his last hit point: the key D of the cheat mode
+     * (game-loop.md, "Keys"). Nothing if he has no hero or dies already.
+     * 
+     * @param player The index of the player.
+     */
+    public void kill(int player)
+    {
+        final Hero hero = getHero(player);
+        if (hero != null)
+        {
+            rules.kill(hero, simulation.getTransformables().get(simulation.getHero(player)));
+        }
+    }
+
+    /**
      * Tell whether the stage must restart for a player: his death or drowning is over ({@code really_dead}).
      * 
      * @param player The index of the player.

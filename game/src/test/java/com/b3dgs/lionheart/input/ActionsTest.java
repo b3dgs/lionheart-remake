@@ -76,7 +76,8 @@ final class ActionsTest
     }
 
     /**
-     * Test that the default bindings give each action a key and a button.
+     * Test that the default bindings give each action of the play a key and a button, each key of the cheat mode its
+     * key of the original, four keys for the keys of no stage.
      */
     @Test
     void testDefaultBindings()
@@ -86,7 +87,16 @@ final class ActionsTest
         assertEquals(Actions.LIST, bindings.getActions());
         for (final Action action : Actions.LIST)
         {
-            assertEquals(2, bindings.getCodes(action).length, action.name());
+            final int codes;
+            if (action.id() <= Actions.BACK.id())
+            {
+                codes = 2;
+            }
+            else
+            {
+                codes = action == Actions.NO_STAGE ? 4 : 1;
+            }
+            assertEquals(codes, bindings.getCodes(action).length, action.name());
         }
         assertEquals(Key.SPACE, bindings.getCodes(Actions.JUMP)[0]);
         assertEquals(GamepadButton.X, bindings.getCodes(Actions.ATTACK)[1]);

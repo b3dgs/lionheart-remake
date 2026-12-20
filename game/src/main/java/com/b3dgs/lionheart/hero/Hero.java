@@ -69,6 +69,8 @@ public final class Hero
     boolean onRope;
     /** Kneels (KNEEL). */
     boolean kneel;
+    /** Moved by the mouse of the cheat mode, his own rules not run (game-loop.md, "Cheat mode", flying). */
+    boolean cheatFlight;
     /** Horizontal speed, m/s, positive to the right. */
     double speedX;
     /** Vertical speed, m/s, positive upwards. */
@@ -228,6 +230,29 @@ public final class Hero
     public boolean isKneeling()
     {
         return kneel;
+    }
+
+    /**
+     * Give the hero to the flight of the cheat mode, or give him his rules back (game-loop.md, "Cheat mode",
+     * flying: {@code DoHero} only moves the objects then). The play moves him by the mouse.
+     * 
+     * @param flight {@code true} to fly by the mouse.
+     */
+    public void setCheatFlight(boolean flight)
+    {
+        cheatFlight = flight;
+        speedX = 0.0;
+        speedY = 0.0;
+    }
+
+    /**
+     * Tell whether he flies by the mouse of the cheat mode.
+     * 
+     * @return {@code true} while his rules do not run.
+     */
+    public boolean isCheatFlight()
+    {
+        return cheatFlight;
     }
 
     /**

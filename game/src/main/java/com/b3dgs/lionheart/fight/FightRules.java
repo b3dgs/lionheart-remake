@@ -100,6 +100,8 @@ final class FightRules implements HeroFight
     private final HeroBodies body;
     /** Factor of the strength of the difficulty. */
     private double factor = 1.0;
+    /** No life is lost at a death: the cheat mode (game-loop.md, "Cheat mode"). */
+    private boolean livesKept;
 
     /**
      * Create the rules.
@@ -132,8 +134,18 @@ final class FightRules implements HeroFight
     }
 
     /**
-     * Start the death of a hero (hero-fight.md, "Death", {@code HeroDead}): a life lost, the sound 13 unless he is
-     * eaten or drowns. Nothing if he dies already.
+     * Keep the lives at a death, or lose one again.
+     * 
+     * @param kept {@code true} in the cheat mode: no life is lost (game-loop.md, "Cheat mode").
+     */
+    void setLivesKept(boolean kept)
+    {
+        livesKept = kept;
+    }
+
+    /**
+     * Start the death of a hero (hero-fight.md, "Death", {@code HeroDead}): a life lost, unless the cheat mode keeps
+     * them, the sound 13 unless he is eaten or drowns. Nothing if he dies already.
      * 
      * @param hero The hero.
      * @param transformable His position.
@@ -143,7 +155,10 @@ final class FightRules implements HeroFight
         if (hero.die(transformable))
         {
             final Stock stock = fighters[hero.getPlayer()].stock;
-            stock.setLives(stock.getLives() - 1);
+            if (!livesKept)
+            {
+                stock.setLives(stock.getLives() - 1);
+            }
             if (!hero.isEaten())
             {
                 simulation.getEvents().sound(SOUND_DEATH, transformable.getX(), transformable.getY());
