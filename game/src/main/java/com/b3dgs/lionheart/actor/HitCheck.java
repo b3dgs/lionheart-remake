@@ -22,7 +22,9 @@ import com.b3dgs.lionheart.core.Scale;
 /**
  * The common reaction of an actor to the strokes ({@code GegnerHitCheck}, docs/reference/specs/objects.md), one per
  * object, holding its push: the sound, the hit points, the flash, the push back and the death by explosion. During the
- * reaction the routine of the object stops and its animation does not advance.
+ * reaction the routine of the object stops and its animation does not advance. An object that dies by falling
+ * explodes once its middle is under the water line ({@code realWaterLine}, {@link ActorGround#getWater()}) or its box
+ * reaches the ground.
  */
 public final class HitCheck
 {
@@ -48,8 +50,10 @@ public final class HitCheck
     private static final double GROUND_START = Scale.toMeters(16.0);
     /** Cells of the search of the ground. */
     private static final int GROUND_CELLS = 3;
-    /** Half a pixel: a start of the search in the row of its pixel line, not in the row over it. */
-    private static final double HALF_PIXEL = Scale.toMeters(0.5);
+    /** Pixels the middle of a falling object goes under the water line before it explodes (C, {@code m > line}). */
+    private static final double UNDER_WATER = 1.0;
+    /** Error of the sums of the positions, pixels. */
+    private static final double EPSILON = 1.0E-6;
 
     /** Horizontal push, meters per step, to the right. */
     private double pushX;
@@ -209,9 +213,7 @@ public final class HitCheck
             actor.setFlashSteps(Math.max(2, flash));
             pushY -= PUSH_CHANGE;
             final double middle = (actors.getTop(id) + actors.getBottom(id)) / 2.0;
-            final double start = middle + GROUND_START - HALF_PIXEL;
-            final double line = actors.getGround().findLine(actors.getCenterX(id), start, GROUND_CELLS);
-            if (!Double.isNaN(line) && line >= actors.getBottom(id))
+            if (isUnderWater(actors.getGround().getWater(), middle) || isOnGround(actors, id, middle))
             {
                 actors.explode(id);
             }
@@ -228,6 +230,34 @@ public final class HitCheck
                 actors.explode(id);
             }
         }
+    }
+
+    /**
+     * Tell if a falling object reached the ground: the search from 16 pixels over its middle finds a line at its bottom
+     * or over it ({@code ground <= geg_y2}).
+     * 
+     * @param actors The actors of the play.
+     * @param id The object.
+     * @param middle The middle of its hit box, m, y upwards.
+     * @return {@code true} on the ground.
+     */
+    private static boolean isOnGround(Actors actors, long id, double middle)
+    {
+        final double line = actors.getGround().findLine(actors.getCenterX(id), middle + GROUND_START, GROUND_CELLS);
+        return !Double.isNaN(line) && line >= actors.getBottom(id);
+    }
+
+    /**
+     * Tell if the middle of a falling object is under the water line ({@code m > realWaterLine}, unsigned, in whole
+     * pixels downwards: one pixel under it at least).
+     * 
+     * @param water The water line, m, y upwards, {@link Double#NaN} for none.
+     * @param middle The middle of the hit box, m, y upwards.
+     * @return {@code true} if it is under the water.
+     */
+    private static boolean isUnderWater(double water, double middle)
+    {
+        return Scale.toPixels(water - middle) >= UNDER_WATER - EPSILON;
     }
 
     /**

@@ -77,8 +77,6 @@ public final class Shot implements ActorBehaviour
     private static final int PARAM_STRENGTH = 5;
     /** Parameter of the highest speed. */
     private static final int PARAM_LIMIT = 6;
-    /** Small height inside a cell, meters. */
-    private static final double INSIDE = 1.0E-6;
 
     /** Stored speed x, 16.16, positive to the left. */
     private int speedX;
@@ -191,7 +189,7 @@ public final class Shot implements ActorBehaviour
         final Transformable transformable = actors.getTransformable(id);
         final double y = transformable.getY() - Scale.toMeters(WALL_LINE);
         final ActorGround ground = actors.getGround();
-        return wallDelay < 0 && ground.find(transformable.getX(), y, 1) && ground.getHeight() > Math.floor(y) + INSIDE;
+        return wallDelay < 0 && ground.find(transformable.getX(), y, 1);
     }
 
     /**
