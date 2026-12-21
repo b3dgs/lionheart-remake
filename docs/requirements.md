@@ -168,7 +168,7 @@ Measured on all the maps: [collision-exceptions.tsv](reference/formats/collision
 |---|---|---|
 | 2,008 | First and last column: walls that keep the hero in the map | Border of the level, automatic |
 | 868 | Same picture as harmless ground elsewhere, but it hurts (615), or an edge that can be climbed (253) | **Kept**, as a mark painted over the tile |
-| 2,060 | Wall, floor or ceiling slightly different | **Replaced by the usual collision of the tile**, as you proposed, for walls and ceilings. A cell where the usual collision would make a floor or a slope appear, disappear or change (about 650) keeps the floor of the original, as a mark painted over the tile, like the line above: the tiles and the brush do not change (owner's playtest, 2026-12-20: 1_2, 3_3, spikes on the slopes of world 1) |
+| 2,060 | Wall, floor or ceiling slightly different | **Replaced by the usual collision of the tile**, as you proposed, for walls and ceilings. A cell where the usual collision would make a floor or a slope appear, disappear or change (about 650) keeps the floor of the original, as a mark painted over the tile, like the line above: the tiles and the brush do not change (owner's playtest, 2026-12-20: 1_2, 3_3, spikes on the slopes of world 1). The walls of the original are kept as marks in 3_3 (owner's playtest, 2026-12-21) |
 
 The second line cannot be replaced: harmless ground would appear where the original hurts, and some edges could no longer be climbed.
 For the third one, the converter lists the places where a floor or a slope appears or disappears. They are looked at once when the stage is played.
