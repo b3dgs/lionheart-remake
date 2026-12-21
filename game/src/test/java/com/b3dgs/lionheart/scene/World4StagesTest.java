@@ -177,7 +177,8 @@ final class World4StagesTest
             }
             assertEquals(Integer.valueOf(11), counts.get(Integer.valueOf(EruptionRegistry.FOUNTAIN)));
             assertEquals(Integer.valueOf(70), counts.get(Integer.valueOf(DrifterRegistry.BURNING_PLATFORM)));
-            assertEquals(Integer.valueOf(26), counts.get(Integer.valueOf(EruptionRegistry.FIRE_ARC)));
+            // 26 in the original, less the fire arc of the storage records (convert.level.StorageRecords)
+            assertEquals(Integer.valueOf(25), counts.get(Integer.valueOf(EruptionRegistry.FIRE_ARC)));
             assertEquals(Integer.valueOf(6), counts.get(Integer.valueOf(DrifterRegistry.FLOATING_STONE)));
             assertEquals(Integer.valueOf(1), counts.get(Integer.valueOf(SegmentedRegistry.SEGMENTED_BOSS)));
             assertTrue(play.getBossSwitch().isVolcano());
