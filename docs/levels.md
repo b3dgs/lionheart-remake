@@ -249,6 +249,9 @@ step 2349; then a walk to x 38.4 and a jump caught on the edge of the deck, wher
 stage. Found by hand: the jump is attack, then up with it held; a saddle carried down through the deck leaves the hero stuck in the
 pose `climb`; a hero on the invented ground rides (pose `ride`) and the victory waits for him to stand on the map or ride his
 dragon.
+G24d F6: repaired by a local search from the first heart lost (step 4699), 44 local repairs (1 to 8 segments of 12 steps
+replaced by one of 13 flight holds pushing the next loss 150 steps further, the old keys kept after); no heart lost, switch at
+step 22270; 6-1 has no invented ground any more.
 
 `RouteSearch` (same package, batch P2) extends a playtest toward hand-placed goals `x,feet,radius,mode` (mode 0 pass, 1 stand,
 2 carried), over holds of N steps, with a beam, a look ahead with the keys released, a number of hurts allowed and an enemy type
