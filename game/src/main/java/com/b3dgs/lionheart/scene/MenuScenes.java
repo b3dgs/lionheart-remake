@@ -431,11 +431,11 @@ public final class MenuScenes
     /**
      * Create the sounds of the menu: the tune effect and the tunes of the sound test.
      * 
-     * @return The sounds, silent when the launcher has no audio.
+     * @return The sounds, silent when the launcher has no audio (then the sounds cannot be created).
      */
     private MenuSound sound()
     {
-        if (services.audio() == null)
+        if (services.audio() == null || services.audio().getAudio() == null)
         {
             return MenuSound.SILENT;
         }
@@ -470,29 +470,12 @@ public final class MenuScenes
         {
             if (pings == null)
             {
-                pings = createPings();
+                pings = services.audio().createSounds();
+                pings.setEffects(Tracks.MENU);
             }
-            if (pings != null)
-            {
-                pings.getEffects().play(Tracks.MENU_PING, 0.0, 0.0);
-                pings.step();
-            }
+            pings.getEffects().play(Tracks.MENU_PING, 0.0, 0.0);
+            pings.step();
         }
-    }
-
-    /**
-     * Create the sounds of the tune effect of the menu.
-     * 
-     * @return The sounds, {@code null} without audio.
-     */
-    private Sounds createPings()
-    {
-        final Sounds created = services.audio().createSounds();
-        if (created != null)
-        {
-            created.setEffects(Tracks.MENU);
-        }
-        return created;
     }
 
     /**

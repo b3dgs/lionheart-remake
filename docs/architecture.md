@@ -57,6 +57,12 @@ A development build ([0009](decisions/0009-development-build.md)): desktop `--de
 The drawing runs at the screen rate with the alpha of the loop and changes nothing: each position is drawn between its value at the start
 and at the end of the last step (`Scale.interpolate`, the engine camera and transform capture).
 
+In `scene`, `StagePlay` runs the play of a stage. `PlayCameras` (a system at `StagePlay.CAMERA_SLOT`, after the stage rules) moves
+the camera of each player, places its view and gives the ride and the flight their forced scrolling. `PlayMusic` holds the sounds
+and the music of the stage, steps them after the simulation and plays the songs of the boss part. `PlayCheats` holds the cheat
+mode, which the play scene reads through `StagePlay.getCheats()`. In `hero`, `HeroSteed` (`Hero.getSteed()`) holds the mount of
+the ride, the orders to the dragon and the cheat flight.
+
 ## Who owns what
 
 | What | Owner | Rule |
