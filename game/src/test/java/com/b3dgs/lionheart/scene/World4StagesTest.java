@@ -255,4 +255,87 @@ final class World4StagesTest
         run.followBossVictory();
         assertEquals("5-1", run.getStage().id());
     }
+
+    /**
+     * Test the look of the death of boss 4 with the data of the game (bosses.md, "Death of boss 4", owner's export of
+     * 2026-12-21): the head and the 12 parts take their animation {@code ATCK} of 150 pictures, one picture each 2
+     * steps; the head is drawn 129 pixels lower by the offset of this animation, under its clip line, so it is not seen
+     * any more; each part follows the path of its own animation, away from its place, touches nothing and cannot be
+     * hit.
+     */
+    @Test
+    void testBossDeathLook()
+    {
+        try (StagePlay play = play(StageStart.NORMAL))
+        {
+            BossPart.get(play.getActors()).keep(10);
+            play.place(0, BOSS_X, BOSS_FEET);
+            assertTrue(untilSwitch(play) < WAIT, "the boss created");
+            final Actors actors = play.getActors();
+            final long id = BossPart.get(actors).getBoss();
+            final SegmentedBoss boss = (SegmentedBoss) actors.get(id).getBehaviour();
+            int steps = 0;
+            while (boss.getMode() != SegmentedBoss.STAND && steps < WAIT)
+            {
+                play.place(0, BOSS_X, BOSS_FEET);
+                step(play, 1);
+                steps++;
+            }
+            assertEquals(SegmentedBoss.STAND, boss.getMode(), "risen");
+            final Actor head = actors.get(id);
+            final long[] parts = boss.getParts();
+            assertEquals(12, parts.length);
+            final double[] startX = new double[parts.length];
+            final double[] startY = new double[parts.length];
+            for (int i = 0; i < parts.length; i++)
+            {
+                startX[i] = actors.get(parts[i]).getOffsetX();
+                startY[i] = actors.get(parts[i]).getOffsetY();
+            }
+            head.strike(20, Actor.RIGHT);
+            play.place(0, BOSS_X, BOSS_FEET);
+            step(play, 1);
+            assertEquals(SegmentedBoss.DIE, boss.getMode());
+            play.place(0, BOSS_X, BOSS_FEET);
+            step(play, 2);
+            assertEquals("atck", head.getAnimation().getChunk());
+            assertEquals(150, head.getAnimation().getFrameCount());
+            assertEquals(-129.0,
+                         Scale.toPixels(head.getOffsetY()) - boss.getHeight() / 16.0,
+                         1.0,
+                         "the head 129 pixels lower");
+            final double top = actors.getTransformable(id).getY() + head.getOffsetY();
+            assertTrue(top <= head.getClip(), "the head under its clip line: not seen");
+            final double[] far = new double[parts.length];
+            final int[] index = new int[parts.length];
+            for (int step = 0; step < 290; step++)
+            {
+                for (int i = 0; i < parts.length; i++)
+                {
+                    index[i] = actors.get(parts[i]).getAnimation().getIndex();
+                }
+                play.place(0, BOSS_X, BOSS_FEET);
+                step(play, 1);
+                assertEquals(0, play.getRestarts(0));
+                for (int i = 0; i < parts.length; i++)
+                {
+                    final Actor part = actors.get(parts[i]);
+                    assertEquals("atck", part.getAnimation().getChunk());
+                    assertFalse(part.has(Actor.HITABLE), "cannot be hit");
+                    assertFalse(part.has(Actor.DAMAGING), "hurts nothing");
+                    assertFalse(part.has(Actor.CHECKING), "touches nothing");
+                    assertTrue(part.getAnimation().getIndex() - index[i] <= 1, "one picture each 2 steps");
+                    far[i] = Math.max(far[i],
+                                      Math.hypot(Scale.toPixels(part.getOffsetX() - startX[i]),
+                                                 Scale.toPixels(part.getOffsetY() - startY[i])));
+                }
+                assertTrue(actors.get(id).getAnimation().getIndex() <= (step + 4) / 2, "one picture each 2 steps");
+                assertTrue(actors.getTransformable(id).getY() + head.getOffsetY() <= head.getClip(), "not seen");
+            }
+            for (int i = 0; i < parts.length; i++)
+            {
+                assertTrue(far[i] > 30.0, "part " + i + " flies its own path: " + far[i]);
+            }
+        }
+    }
 }
