@@ -26,8 +26,8 @@ import com.b3dgs.lionheart.actor.Chunks;
  * "Post"): its height h starts at 5 pixels, its top is the line of its record less h, it is not drawn under the line of
  * its record + 1. It waits 20 steps, rises 0.5 pixel per step to 95, waits 20 steps, goes down to 5: a cycle of 400
  * steps. The hero can stand on it; it never hurts. The four records start 0, 67, 133 and 200 steps apart by their
- * delay. While the lava goes down ({@link PhasedBoss#SINK}), it goes down 2 pixels per step and is erased once under
- * its line. Its parameters are not read.
+ * delay. Once the flyer is dead ({@link PhasedBoss#SINK} and after), it goes down 2 pixels per step and is erased once
+ * under its line: the lava goes down in 29 steps, a post at its top needs 48. Its parameters are not read.
  */
 public final class Post implements ActorBehaviour
 {
@@ -86,7 +86,7 @@ public final class Post implements ActorBehaviour
     @Override
     public void step(Actors actors, long id, Actor actor)
     {
-        if (PhasedFight.get(actors).getState() == PhasedBoss.SINK)
+        if (isSinking(PhasedFight.get(actors).getState()))
         {
             height -= SINK_SPEED;
             if (height < 0)
@@ -100,6 +100,19 @@ public final class Post implements ActorBehaviour
             cycle();
         }
         Units.moveTo(actors, id, actor, x, getTop());
+    }
+
+    /**
+     * Tell if the posts go down in a state of the fight: from the death of the flyer on, the lava going down
+     * ({@link PhasedBoss#SINK}) and every state after it, as the lava goes down faster than a post at its top. A post
+     * never rises again once the flyer is dead.
+     *
+     * @param state The state of the fight.
+     * @return {@code true} if it goes down.
+     */
+    static boolean isSinking(int state)
+    {
+        return state >= PhasedBoss.SINK;
     }
 
     /**

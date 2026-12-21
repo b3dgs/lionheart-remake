@@ -247,6 +247,16 @@ public final class PlayScene implements Scene
     }
 
     /**
+     * Get the sounds of the play.
+     * 
+     * @return The sounds, {@code null} without audio.
+     */
+    Sounds getSounds()
+    {
+        return sounds;
+    }
+
+    /**
      * Get the touch controls.
      * 
      * @return The controls, {@code null} if the launcher has no touch.
@@ -557,7 +567,7 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Load a stage: its play and drawing, the stock of the game, its loading picture.
+     * Load a stage: the music stopped, its play and drawing, the stock of the game, its loading picture.
      * 
      * @param start How the stage starts.
      * @param game The game of the story, {@code null} for a stage alone.
@@ -616,10 +626,16 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Close the play of the stage and its drawing.
+     * Close the play of the stage and its drawing, its music stopped: the music and the sounds are off before a load
+     * (game-loop.md, "Load of a stage", point 1), so neither the jingle of a victory nor the song of the stage left is
+     * heard over the loading picture of the next one.
      */
     private void closePlay()
     {
+        if (sounds != null)
+        {
+            sounds.stop();
+        }
         if (loading != null)
         {
             loading.close();

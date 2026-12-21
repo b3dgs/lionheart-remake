@@ -66,4 +66,15 @@ public interface HeroBody
      * @return The old head, m, y upwards.
      */
     double getOldHead(long hero);
+
+    /**
+     * Tell whether the body finds its contacts with the objects in this step. Not while he flies by the mouse of the
+     * cheat mode: the flight ends the step of the hero before his contacts (docs/reference/specs/game-loop.md, "Inside
+     * {@code DoHero}", point 3, before collisions.md, "Each frame", point 7), so he takes no pickup and stands on
+     * nothing.
+     * 
+     * @param hero The object of the hero.
+     * @return {@code true} if the objects can meet him.
+     */
+    boolean isTouching(long hero);
 }

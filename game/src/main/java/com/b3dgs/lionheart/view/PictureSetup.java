@@ -74,6 +74,33 @@ public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] t
         return ThemeParts.palette(ThemeFile.load(resources, theme).tints());
     }
 
+    /**
+     * Get a theme with the colour registers of another theme: the sky, the lists, the layers, the ground, the water and
+     * the light kept. After the switch to the map of a boss part, its tiles and its objects take the colours of the
+     * boss part (the airship of 5-e after the ride of 5-1).
+     * 
+     * @param resources The resources of the game.
+     * @param parts The theme.
+     * @param colours The theme file of the colour registers, {@code null} for those of {@code parts}.
+     * @return The theme.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If the theme of the colours cannot be read.
+     */
+    public static ThemeParts withColours(Resources resources, ThemeParts parts, ResourceKey colours)
+    {
+        if (colours == null)
+        {
+            return parts;
+        }
+        return new ThemeParts(parts.sky(),
+                              parts.foreground(),
+                              parts.background(),
+                              ThemeParts.load(resources, colours).palette(),
+                              parts.layers(),
+                              parts.ground(),
+                              parts.water(),
+                              parts.light());
+    }
+
     @Override
     public boolean equals(Object object)
     {

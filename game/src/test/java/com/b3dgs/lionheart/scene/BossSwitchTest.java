@@ -79,6 +79,10 @@ final class BossSwitchTest
     private static final int CAPACITY = 8192;
     /** Most steps before the switch. */
     private static final int SWITCH_STEPS = 200;
+    /** Left limit of the camera in the arena of 1_e, pixels. */
+    private static final int ARENA_LEFT = 9136;
+    /** Steps of the walk to the left of the arena. */
+    private static final int WALK_LEFT = 300;
 
     /**
      * Create the play of a stage alone.
@@ -289,6 +293,32 @@ final class BossSwitchTest
     private static void keepHero(StagePlay play)
     {
         play.getStock(0).setHitPoints(play.getStock(0).getHearts());
+    }
+
+    /**
+     * Test the left limit of the cameras in the arena of 1_e (camera-display.md, "Limits of the camera": 9136, the
+     * left of the camera of the placement of 1-e; bosses.md, "Start of the fight of boss 1", 3): none before the
+     * switch, then the hero who walks to the left of the cage no longer brings the camera left of it.
+     */
+    @Test
+    void testLeftLimit()
+    {
+        try (StagePlay play = play(BOSS_PART))
+        {
+            assertEquals(0, play.getCamera(0).getLeftLimit());
+            untilSwitch(play);
+            step(play, 1);
+            assertEquals(ARENA_LEFT, play.getCamera(0).getLeftLimit());
+            final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
+            for (int i = 0; i < WALK_LEFT; i++)
+            {
+                keepHero(play);
+                inputs.get(0).clear();
+                inputs.get(0).setDigital(Actions.LEFT, true, i == 0, false);
+                play.step(inputs);
+            }
+            assertEquals(ARENA_LEFT, play.getCamera(0).getScreenX());
+        }
     }
 
     /**

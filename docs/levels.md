@@ -21,6 +21,14 @@ The boss sets and the airship (`1_e`, `5_e`, `6_e`) are stages of their own, aft
 Tilesets: `1-1` (stages 1_1, 1_2, 1_3), `1-e`, `2-1` (2_1, 2_2), `3-1` (3_1 to 3_3), `4-1`, `5-1`, `5-e`, `6-1`, `6-e`, `7-1`, `7-2`, `8-1`.
 The theme, the sprites and the pictures of a world go in the same `worlds/world-<n>/` (G03).
 
+Colours of the objects of a set shared by two stages (`2_x`, `5_x`; reference/formats/obj.md, "Colours of the pictures"): the sheets
+have the colours of the first stage (2_1, 5_1) and a template for the other (`2-2`, `5-e`). A map draws its objects through the
+registers of its tileset, so a sheet takes the template named after the tileset of the map: 2-2 draws the tiles of 2-1 and keeps the
+sheets as they are, its palette gives them the colours of 2_2; the airship (tileset 5-e) takes the template `5-e`. The airship is
+played on the stage file of 5-1 (its boss part): after the switch its tiles and objects take the colour registers of the theme 5-e,
+the sky, the lists and the layers of the ride stay (`view.PictureSetup.withColours`). `view.ActorColoursTest` checks every object
+of both sets in both stages against `original/objects/<set>/` and `<set>-as-<stage>/`.
+
 ## Units and places
 
 Meters from the bottom left of the map, y up, through `core.Scale`. A cell of the level is one meter; `ground` rows are from the bottom.
@@ -355,6 +363,18 @@ step 330 (`sfx14`). From step 3255 it plays the keys of the switch route of P11a
 route again by splices of its keys while the hero stays within 0.5 m and 0.75 m of its trace, with a wait of 5 steps at step
 9056, a hold right of 8 steps at step 9832 and a hold right of 135 steps at step 11384 (then the old keys from step 10981), each
 tried on a copy of the kept run (`RouteSearch.Run.fork`).
+
+Runs of D1: 1-3 (11995 steps, the switch at step 11994, five hurts at steps 974, 4519, 10210, 11144 and 11417, no restart). The
+alien with a tongue looking left takes the offset of its frame (14 pixels right) since D1, and the old jump of step 9469 over the
+alien of x 376 landed in its box; following the old trace stalls there. From step 9440 a beam over holds of 6 steps (width 48,
+scored by x without a hurt) crosses it from the tongue (step 9530, x 381.2), then the old keys follow again by splices while the
+hero stays on their trace (`RouteSearch.Run.fork`), with a hold right of 186 steps at step 10256, a skip of 2 steps at step 10912
+and a hold right of 105 steps at step 11392 (then the old keys from step 11521).
+
+Runs of D2: 7-2 (8904 steps, the end at step 8903, three hurts, no restart). The first 2004 steps are kept; from there a beam over
+holds of 12 steps on copies of the run (`RouteSearch.Run.fork`), width 10, look 24, the 18 options of G20c, scored by the phase of
+the fight, the hit points of the foe and of the hero, a loss refused (also a hit on the flyer before `sfx64`, on the demon before
+`sfx70`).
 
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.

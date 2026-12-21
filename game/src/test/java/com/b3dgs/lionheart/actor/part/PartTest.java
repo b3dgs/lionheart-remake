@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Map;
+
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.traits.Transformable;
@@ -28,6 +30,8 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorOffsets;
+import com.b3dgs.lionheart.actor.ActorSheet;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
@@ -95,6 +99,39 @@ final class PartTest
         assertEquals(5.0, transformable.getX(), EPSILON);
         assertEquals(6.0, transformable.getY(), EPSILON);
         assertEquals(6, actor.getFlashSteps());
+    }
+
+    /**
+     * Test a part without mark at the offset of its frame (point 7; objects.md, "GetOffset"): a piece of the tongue of
+     * type 24 (1_x 32, {@code STAR} offset 0, 2) is drawn and touched 2 pixels under its place, on the line of the bar
+     * of the tip, its place unchanged.
+     */
+    @Test
+    void testStillFrameOffset()
+    {
+        final ActorKind plain = ActorFixture.kind(PartRegistry.PASSIVE_PART, 16, 3, 0, null, "star 1 1 once");
+        final ActorSheet sheet = plain.getSheet();
+        final ActorKind kind = new ActorKind(plain.getKey(),
+                                             plain.getFile(),
+                                             new ActorSheet(sheet.key(),
+                                                            sheet.cellWidth(),
+                                                            sheet.cellHeight(),
+                                                            sheet.animations(),
+                                                            Map.of("star",
+                                                                   new ActorOffsets(0,
+                                                                                    0,
+                                                                                    new int[] { 0 },
+                                                                                    new int[] { 2 }))),
+                                             plain.getFactory());
+        final ActorFixture play = new ActorFixture(kind);
+        final long id = flush(play, play.create(kind, 5.0, 6.0));
+        final Actor actor = play.getActors().get(id);
+        actor.getAnimation().start(Chunks.STAR);
+        play.step(1);
+        assertEquals(0.0, actor.getOffsetX(), EPSILON);
+        assertEquals(-Scale.toMeters(2.0), actor.getOffsetY(), EPSILON, "2 pixels down");
+        final Transformable transformable = play.getSimulation().getTransformables().get(id);
+        assertEquals(6.0, transformable.getY(), EPSILON, "its place unchanged");
     }
 
     /**

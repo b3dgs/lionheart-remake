@@ -240,7 +240,7 @@
         "text editor",
         "Claude Code"
       ],
-      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/bosses.md, \"Boss 7\", \"Boss 7: before the demon\", \"Boss 7: the demon\", \"The statue in colours 3, 4, 5\""
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/bosses.md, \"Boss 7\", \"Boss 7: before the demon\", \"Boss 7: the demon\", \"The statue in colours 3, 4, 5\"; bodyColours: the colours 1 to 15 of the palette of 7_2 in original/stages.tsv, the colours of its sheets"
     },
     "pickup-2-type.json": {
       "author": "Byron 3D Games Studio",

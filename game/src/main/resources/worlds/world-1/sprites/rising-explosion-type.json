@@ -9,5 +9,8 @@
     "width": 32,
     "height": 32
   },
-  "baseLine": 60
+  "baseLine": 60,
+  "values": {
+    "behindTiles": true
+  }
 }

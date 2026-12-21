@@ -35,7 +35,10 @@ import com.b3dgs.lionheart.core.Scale;
  * Type 58: the boss of a head and twelve parts that take its moves (docs/reference/specs/bosses.md, "Boss 4", "Death
  * of boss 4", "The hero dies"). It rises from under the ground, stands, walks, jumps six times, and is hurt only on its
  * head; the hands and feet hurt the hero, the other parts only show. Its hit points are kept from one try to the next
- * ({@link BossPart#keep(int)}); its death ends the stage after the pose of the end ({@link BossPart#win(int)}).
+ * ({@link BossPart#keep(int)}); its death ends the stage after the pose of the end ({@link BossPart#win(int)}). It is
+ * cut at its ground line, the line of its feet, the base line of its type file under its place (124 pixels, as deep
+ * as its rise): the head shows as it comes out of the ground, from its first steps, and the parts at step 124 find it
+ * at its place. Its flash is drawn for the steps it lasts.
  *
  * <p>
  * Each part is an object of the set ({@value #PARTS}: the first and the last enemy index), a passive part of type 25
@@ -192,7 +195,7 @@ public final class SegmentedBoss implements ActorBehaviour
         final Transformable transformable = actors.getTransformable(id);
         x = (int) Math.round(Scale.toPixels(transformable.getX()));
         startX = x;
-        actor.setClip(transformable.getY() - actor.getKind().getSheet().cellHeight());
+        actor.setClip(transformable.getY() - actor.getKind().getFile().baseLine());
         actor.getAnimation().start(CHUNK_RISE);
         mode = RISE;
         modeSteps = 0;
@@ -244,6 +247,7 @@ public final class SegmentedBoss implements ActorBehaviour
         if (flashSteps != 0)
         {
             flashSteps--;
+            actor.setFlashSteps(flashSteps);
         }
         else if (actor.getContacts().isGotHit())
         {

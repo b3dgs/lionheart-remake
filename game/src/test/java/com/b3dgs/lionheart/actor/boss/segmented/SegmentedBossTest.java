@@ -145,7 +145,10 @@ final class SegmentedBossTest
         assertEquals(SegmentedBoss.RISE, boss.getMode());
         assertEquals(400, boss.getHitPoints());
         assertEquals(id, BossPart.get(play.getActors()).getBoss());
-        assertEquals(TOP - 4.0, play.getActors().get(id).getClip(), EPSILON, "cut at the ground line");
+        assertEquals(TOP - 124.0 / 16.0,
+                     play.getActors().get(id).getClip(),
+                     EPSILON,
+                     "cut at the ground line, its base line of 124 pixels under its place: as deep as its rise");
         play.step(123);
         assertEquals(0, boss.getParts().length);
         assertEquals(-SegmentedBoss.SIXTEENTH, boss.getHeight());
@@ -228,8 +231,11 @@ final class SegmentedBossTest
         assertEquals(21 - 1, play.getActors().get(boss.getParts()[3]).getFlashSteps(), "21, less its own step");
         assertEquals(0, play.getActors().get(boss.getParts()[4]).getFlashSteps());
         assertEquals(1, play.countEvents(EventKind.SOUND, 46));
+        assertEquals(21, actor.getFlashSteps(), "the flash of the head");
         play.step(19);
         assertEquals(SegmentedBoss.STAND, boss.getMode(), "20 steps of hurt");
+        play.step(2);
+        assertEquals(0, actor.getFlashSteps(), "the flash of the head ends after 21 steps: it is not drawn white");
         int hits = 0;
         int points = boss.getHitPoints();
         for (int i = 0; i < 220; i++)

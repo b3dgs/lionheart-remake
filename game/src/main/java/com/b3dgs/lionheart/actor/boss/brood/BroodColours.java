@@ -16,8 +16,9 @@
  */
 package com.b3dgs.lionheart.actor.boss.brood;
 
+import java.util.Arrays;
+
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.boss.BossBody;
 
 /**
  * The colours 0 to 7 of the boss, from its hit points (docs/reference/specs/bosses.md, "Colours of boss 1"): the index
@@ -37,6 +38,8 @@ public final class BroodColours
     public static final int FLASH = 3;
     /** Last index read: below it, the code of the original ("Not established"). */
     public static final int LAST = 10;
+    /** The registers it writes: 0 to 7. */
+    private static final int REGISTERS = 8;
     /** Hit points of one index. */
     private static final int STEP = 20;
     /** Index of 0 hit points. */
@@ -58,12 +61,12 @@ public final class BroodColours
         {
             0x000, 0xFFF, 0xEFC, 0xCEA, 0xCCA, 0xBBA, 0xAAA, 0x888
         },
-        new int[BossBody.COLOURS],
-        new int[BossBody.COLOURS],
-        new int[BossBody.COLOURS],
-        new int[BossBody.COLOURS],
-        new int[BossBody.COLOURS],
-        new int[BossBody.COLOURS],
+        new int[REGISTERS],
+        new int[REGISTERS],
+        new int[REGISTERS],
+        new int[REGISTERS],
+        new int[REGISTERS],
+        new int[REGISTERS],
         {
             0, 0, 0, 0, 0x43C, 0x002, 0xEB9, 0
         }
@@ -144,7 +147,7 @@ public final class BroodColours
      * Get the colours of the boss, the right ones: those of 0 hit points at most.
      * 
      * @param hitPoints The hit points.
-     * @param colours The colours 0 to 7, written as 12-bit words.
+     * @param colours The colours 0 to 15, written as 12-bit words: 0 to 7, the rest 0.
      */
     public void get(int hitPoints, int[] colours)
     {
@@ -155,7 +158,7 @@ public final class BroodColours
      * Get the colours of the boss, those of the original: the index follows the hit points.
      * 
      * @param hitPoints The hit points.
-     * @param colours The colours 0 to 7, written as 12-bit words.
+     * @param colours The colours 0 to 15, written as 12-bit words: 0 to 7, the rest 0.
      */
     public void getWrong(int hitPoints, int[] colours)
     {
@@ -165,7 +168,7 @@ public final class BroodColours
     /**
      * Get the colours of the boss in an odd step of the earthquake of a hit.
      * 
-     * @param colours The colours 0 to 7, written as 12-bit words.
+     * @param colours The colours 0 to 15, written as 12-bit words: 0 to 7, the rest 0.
      */
     public void getFlash(int[] colours)
     {
@@ -176,11 +179,12 @@ public final class BroodColours
      * Write the colours of an index.
      * 
      * @param index The index of the colours.
-     * @param colours The colours 0 to 7, written as 12-bit words.
+     * @param colours The colours 0 to 15, written as 12-bit words: 0 to 7, the rest 0.
      */
     private void fill(int index, int[] colours)
     {
-        System.arraycopy(TABLE[index], 0, colours, 0, BossBody.COLOURS);
+        System.arraycopy(TABLE[index], 0, colours, 0, REGISTERS);
+        Arrays.fill(colours, REGISTERS, colours.length, 0);
         final int slot = SLOTS[index];
         if (slot >= 0)
         {

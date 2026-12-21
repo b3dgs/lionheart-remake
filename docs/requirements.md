@@ -33,7 +33,7 @@ The specs give the numbers. Nothing has to be bit-perfect.
 | Id | Requirement | From |
 |---|---|---|
 | P1 | Rules of the original for the story: hearts, tries, continues. Beginner added. A difficulty is data: hearts, continues, strength, levels | R11, R12 |
-| P2 | Progress saved at each stage | R12 |
+| P2 | Progress saved at each stage; Start game of the main menu starts a new game, the save is used by a continue only (owner, 2026-12-21) | R12 |
 | P3 | The restart is at the farthest checkpoint, not at the last touched | R13 |
 | P4 | Option "assisted jump", off by default | R14 |
 | P5 | Jump with up or with a button, freely assigned | R15 |

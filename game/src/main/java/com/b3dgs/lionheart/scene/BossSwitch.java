@@ -61,6 +61,7 @@ import com.b3dgs.lionheart.view.StageCamera;
  * stop following the scrolling, and its boss is created. The display of the stage stays whole. From then on:
  * <ul>
  * <li>the heroes are kept in the cage, put on its limit with no speed when out of it;</li>
+ * <li>the cameras keep the left limit of the camera of the placement of the boss part (9136 in 1_e);</li>
  * <li>the wanted {@code heroY - screenY} of the cameras goes from 152 to 176, 1 pixel per step;</li>
  * <li>the earthquakes the boss asks for shake the cameras;</li>
  * <li>a restart after a death creates a new boss at its start, unless it is beaten;</li>
@@ -195,6 +196,8 @@ final class BossSwitch
     private boolean switched;
     /** The file of the boss part, read at the switch. */
     private StageFile file;
+    /** Left limit of the cameras in the boss part, pixels: the left of the camera of its placement. */
+    private int leftLimit;
     /** The kind of the boss. */
     private ActorKind boss;
     /** The place of the boss part. */
@@ -538,6 +541,7 @@ final class BossSwitch
         final boolean quake = part.takeEarthquake();
         for (final StageCamera camera : cameras)
         {
+            camera.setLeftLimit(leftLimit);
             camera.setHeroCenter(zone.heroCenter);
             if (quake)
             {
@@ -614,6 +618,7 @@ final class BossSwitch
         final int[] cage = boss.getInts(CAGE);
         zone.cageLeft = cage.length == PAIR ? cage[0] : 0;
         zone.cageRight = cage.length == PAIR ? mapWidth - cage[1] * Scale.TILE_PIXELS : mapWidth;
+        leftLimit = readLeftLimit();
         final int[] center = boss.getInts(HERO_CENTER);
         zone.heroCenter = center.length == PAIR ? center[0] : StageCamera.HERO_CENTER;
         zone.heroCenterEnd = center.length == PAIR ? center[1] : StageCamera.HERO_CENTER;
@@ -623,6 +628,23 @@ final class BossSwitch
         zone.heroLine = boss.getInt(HERO_LINE, NO_LINE);
         switched = true;
         createBoss();
+    }
+
+    /**
+     * Read the left limit of the cameras in the boss part: the left of the camera of its placement, written by the
+     * converter (camera-display.md, "Limits of the camera": 9136 in 1_e, bosses.md, "Start of the fight of boss 1",
+     * 3), 0 without a placement.
+     * 
+     * @return The limit, pixels from the left of the map.
+     */
+    private int readLeftLimit()
+    {
+        final ResourceKey placement = file.getPlacement(file.getDifficultyOrFirst(stage.getDifficulty().levels()));
+        if (!resources.exists(placement))
+        {
+            return 0;
+        }
+        return (int) Math.round(Scale.toPixels(PlacementFile.load(resources, placement).cameraX()));
     }
 
     /**
@@ -671,8 +693,10 @@ final class BossSwitch
         ShotField.get(actors).setBoss(true);
         setCenter(values.getInts(HERO_CENTER));
         final int screen = values.getInt(SCREEN, 0);
+        leftLimit = readLeftLimit();
         for (int player = 0; player < cameras.size(); player++)
         {
+            cameras.get(player).setLeftLimit(leftLimit);
             move(player, screen, mapHeight - oldHeight);
         }
         startFlight(set);

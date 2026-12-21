@@ -33,7 +33,9 @@ import com.b3dgs.lionheart.core.Scale;
  * Marks: {@link #DISAPPEAR} disappears in the next step; {@link #TRUNK} the trunk of a boss, wobbling, telling its
  * owner when it is hit; {@link #DRIVEN} moves by the speed its owner gives; {@link #HALF_RATE} advances its animation
  * every second step; {@link #DRAGON} and {@link #SADDLE} the flying dragon of the hero; {@link #NECK} a part of the
- * neck of the metal dragon, moved to the place its owner gives. Without a mark it stays where its owner puts it.
+ * neck of the metal dragon, moved to the place its owner gives. Without a mark it stays where its owner puts it, its
+ * picture and its box at the offset of the frame shown ({@code GetOffset}, objects.md): a piece of the tongue of type
+ * 24 is drawn 2 pixels under its place, on the line of the bar of the tip.
  */
 public final class PassivePart implements ActorBehaviour
 {
@@ -161,7 +163,8 @@ public final class PassivePart implements ActorBehaviour
     }
 
     /**
-     * A step of a part that is not of the flying dragon: its animation, then its marks 0 to 4.
+     * A step of a part that is not of the flying dragon: its animation, then its marks 0 to 4, else the offset of its
+     * frame (point 7).
      * 
      * @param actors The actors of the play.
      * @param id The part.
@@ -184,6 +187,11 @@ public final class PassivePart implements ActorBehaviour
             actor.setMotion(speedX, speedY);
             final ActorAnimation animation = actor.getAnimation();
             actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY() + offsetY);
+        }
+        else
+        {
+            final ActorAnimation animation = actor.getAnimation();
+            actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY());
         }
         if (actor.getFlashSteps() != 0)
         {

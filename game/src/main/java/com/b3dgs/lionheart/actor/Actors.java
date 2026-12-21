@@ -61,8 +61,6 @@ public final class Actors
     private static final double SMALL_HALF = Scale.toMeters(8.0);
     /** Half of a big explosion, 16 pixels. */
     private static final double BIG_HALF = Scale.toMeters(16.0);
-    /** Distance under which a hero stands on an actor, half a pixel. */
-    private static final double STANDING = Scale.toMeters(0.5);
     /** Actors ready at the start. */
     private static final int CAPACITY = 256;
     /** Initial number of creations waiting for the flush. */
@@ -88,8 +86,8 @@ public final class Actors
     private final ActorGround ground;
     /** The creation and removal near the views. */
     private final ActorSpawn spawn;
-    /** The body of the heroes for the contacts. */
-    private HeroBody body;
+    /** The contacts of the heroes with the actors. */
+    private final ActorTouches touches;
     /** The actors in the order of creation, the first {@link #count}. */
     private long[] order = new long[CAPACITY];
     /** Number of actors in the order. */
@@ -140,9 +138,9 @@ public final class Actors
         collidables = simulation.getCollidables();
         ground = new ActorGround(simulation.getCollision());
         spawn = new ActorSpawn(this);
-        body = new BoxBody(transformables, collidables);
+        touches = new ActorTouches(this, simulation, new BoxBody(transformables, collidables));
         world.addSystem(this::step, Slots.ACTORS);
-        world.addSystem(this::contacts, Slots.PICKUPS);
+        world.addSystem(stepSeconds -> touches.find(), Slots.PICKUPS);
         world.addSystem(spawn, Slots.SPAWN);
     }
 
@@ -154,7 +152,7 @@ public final class Actors
      */
     public void setHeroBody(HeroBody body)
     {
-        this.body = body;
+        touches.setBody(body);
     }
 
     /**
@@ -813,105 +811,6 @@ public final class Actors
                                                   transformable.getPreviousY() - shiftY);
             }
         }
-    }
-
-    /**
-     * Find the contacts of the heroes with the actors in this step, seen in the next step.
-     * 
-     * @param stepSeconds The duration of the step, seconds.
-     */
-    private void contacts(double stepSeconds)
-    {
-        for (int i = 0; i < count; i++)
-        {
-            final long id = order[i];
-            if (world.isAlive(id))
-            {
-                final Actor actor = actorStorage.get(id);
-                if (actor.isShown() && actor.has(Actor.CHECKING))
-                {
-                    touch(id, actor);
-                }
-                final boolean walkable = actor.isShown() && actor.has(Actor.WALKABLE);
-                actor.getContacts().setStanding(walkable ? findStanding(id) : Event.NONE);
-            }
-        }
-    }
-
-    /**
-     * Record the contact of the first hero whose body meets the box of an actor (collisions.md, "Contacts with the
-     * objects", first pass): the sides count, the top and the bottom do not. His head hit it from below if his head at
-     * the start of the step was not above its bottom.
-     * 
-     * @param id The actor.
-     * @param actor Its trait.
-     */
-    private void touch(long id, Actor actor)
-    {
-        final double left = getLeft(id);
-        final double right = getRight(id);
-        final double top = getTop(id);
-        final double bottom = getBottom(id);
-        for (int player = 0; player < simulation.getPlayerCount(); player++)
-        {
-            final long hero = simulation.getHero(player);
-            if (hero != World.NO_OBJECT
-                && world.isAlive(hero)
-                && collidables.has(hero)
-                && meets(hero, left, right, bottom, top))
-            {
-                actor.getContacts().touch(player, body.getOldHead(hero) <= bottom);
-            }
-        }
-    }
-
-    /**
-     * Tell whether the body of a hero meets a box: the sides count, the top and the bottom do not.
-     * 
-     * @param hero The hero.
-     * @param left The left of the box, m.
-     * @param right The right of the box, m.
-     * @param bottom The bottom of the box, m.
-     * @param top The top of the box, m.
-     * @return {@code true} if they meet.
-     */
-    private boolean meets(long hero, double left, double right, double bottom, double top)
-    {
-        final boolean x = body.getRight(hero) >= left && body.getLeft(hero) <= right;
-        return x && body.getBottom(hero) < top && body.getTop(hero) > bottom;
-    }
-
-    /**
-     * Find the hero standing on an actor: the bottom of his box on the top of its box, now or at the start of the step
-     * (it may have sunk or moved under him), the two boxes side by side.
-     * 
-     * @param id The actor.
-     * @return The player, {@link Event#NONE} for none.
-     */
-    private int findStanding(long id)
-    {
-        final double top = getTop(id);
-        final double before = actorStorage.get(id).getContacts().getStandTop();
-        final double left = getLeft(id);
-        final double right = getRight(id);
-        int found = Event.NONE;
-        for (int player = simulation.getPlayerCount() - 1; player >= 0; player--)
-        {
-            final long hero = simulation.getHero(player);
-            if (hero != World.NO_OBJECT && world.isAlive(hero) && collidables.has(hero))
-            {
-                final Collidable box = collidables.get(hero);
-                final double x = transformables.get(hero).getX() + box.getOffsetX();
-                final double bottom = transformables.get(hero).getY() + box.getOffsetY() - box.getHeight() / 2.0;
-                final double half = box.getWidth() / 2.0;
-                final double distance = Math.min(Math.abs(bottom - top), Math.abs(bottom - before));
-                if (distance <= STANDING && x + half > left && x - half < right)
-                {
-                    found = player;
-                }
-            }
-        }
-        return found;
     }
 
     /**

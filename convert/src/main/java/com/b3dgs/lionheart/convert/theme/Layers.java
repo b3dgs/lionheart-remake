@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import com.b3dgs.lionengine.JsonWriter;
@@ -33,7 +34,12 @@ import com.b3dgs.lionheart.convert.picture.IndexedPicture;
  * the ride"), written as the members {@code layers} and {@code ground} of its theme, and the pictures they draw,
  * copied
  * from {@code original/backgrounds} into the theme folder of the world ({@code 1_1-clouds.png} becomes
- * {@code 1-1-clouds.png}). A stage without a layer has neither member. Lines are lines of the view of the original,
+ * {@code 1-1-clouds.png}), with their keys ({@link LayerKeys}).
+ * The treetops and the wood of the ride are read from their pictures of indexes, the files
+ * named {@code -raw} ({@code 5_1-wood-raw.png} becomes {@code 5-1-wood.png}): the files without it have the colours of
+ * each line, as on the screen ({@code docs/reference/formats/plf.md}, "Colours of the pictures of the ride"), and the
+ * game gives these colours from the list. A stage without a layer has neither member.
+ * Lines are lines of the view of the original,
  * 0 to 207 from the top of the screen; pictures are drawn from the pixel {@code origin} of their scroll.
  * 
  * <p>
@@ -180,9 +186,14 @@ final class Layers
     private static final int GROUND_LINES = 96;
     /** Extension of the pictures. */
     private static final String PNG = ".png";
+    /** Suffix of the pictures of indexes of the ride in the original, before the extension. */
+    private static final String RAW = "-raw";
     /** Folder of the pictures of the layers in the original. */
     private static final String BACKGROUNDS = "backgrounds/";
-    /** Lines before their first line where the mountains of world 1, the marsh and the lava write their colours. */
+    /**
+     * Lines before their first line where the mountains of world 1, the marsh, the lava and the wood of the ride write
+     * their colours.
+     */
     private static final int WRITTEN_AT_TOP = 0;
     /** Lines before their first line where the far mountains of world 4 write their colours (interrupt of h - 2). */
     private static final int WRITTEN_FAR = 2;
@@ -249,9 +260,9 @@ final class Layers
         {
             for (final int[] treetops : TREETOPS)
             {
-                sources.add(id + "-treetops" + treetops[0] + PNG);
+                sources.add(id + "-treetops" + treetops[0] + RAW + PNG);
             }
-            sources.add(id + "-wood" + PNG);
+            sources.add(id + "-wood" + RAW + PNG);
             sources.add(id + "-mount_upper" + PNG);
             sources.add(id + "-mount_lower" + PNG);
             sources.add(id + "-fakeground" + PNG);
@@ -265,11 +276,11 @@ final class Layers
      * Get the name of a picture in the resources.
      * 
      * @param source The name of the original file.
-     * @return The name in the theme folder: lowercase, hyphenated.
+     * @return The name in the theme folder: lowercase, hyphenated, without the suffix {@code -raw}.
      */
     static String name(String source)
     {
-        return source.replace('_', '-');
+        return source.replace(RAW + PNG, PNG).replace('_', '-');
     }
 
     /**
@@ -409,7 +420,7 @@ final class Layers
         order++;
         place(writer, RIDE_U, 64, 0);
         scroll(writer, 256, 0, 1, 2);
-        colors(writer, pictures.read("wood"), PLANES_FRONT, WRITTEN_NONE);
+        colors(writer, pictures.read("wood" + RAW), PLANES_FRONT, WRITTEN_AT_TOP);
         writer.endObject();
         mount(writer, "mount-upper", prefix, order, MOUNT_UPPER_OFFSET, MOUNT_UPPER_FOLLOW);
         order++;
@@ -455,7 +466,7 @@ final class Layers
             order++;
             place(writer, RIDE_U, -up, treetops[1]);
             scroll(writer, 64, 0, treetops[2], 100);
-            colors(writer, pictures.read("treetops" + treetops[0]), 2, WRITTEN_NONE);
+            colors(writer, pictures.read("treetops" + treetops[0] + RAW), 2, WRITTEN_NONE);
             writer.endObject();
             up -= treetops[1];
         }
@@ -536,7 +547,8 @@ final class Layers
      * Write the colours of a picture of the second playfield: the colours of its indexes 1 and up, which are also the
      * values of the registers 9 and up (copper.md, "Second playfield: colours and planes"), and the lines before its
      * first line where the layer writes them in the registers, if it does: else the list of the background gives
-     * them.
+     * them. When two indexes that the pixels use share a colour, {@code keys} gives the colours of the indexes 1 and up
+     * in the picture of the theme ({@link LayerKeys}), by which the game finds the index of a pixel.
      * 
      * @param writer The writer, in the object of the layer.
      * @param picture The picture.
@@ -557,6 +569,16 @@ final class Layers
             writer.value(color(palette[i]));
         }
         writer.endArray();
+        final int[] keys = LayerKeys.of(picture);
+        if (!Arrays.equals(keys, 1, count + 1, palette, 1, count + 1))
+        {
+            writer.name("keys").beginArray();
+            for (int i = 1; i <= count; i++)
+            {
+                writer.value(color(keys[i]));
+            }
+            writer.endArray();
+        }
         if (written != WRITTEN_NONE)
         {
             writer.name("written").value(written);
