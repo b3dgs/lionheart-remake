@@ -69,6 +69,8 @@ public final class ActorAnimation
     private int way = 1;
     /** {@code true} once the part ended. */
     private boolean ended;
+    /** {@code true} when the part is played from its last frame to its first one. */
+    private boolean backward;
 
     /**
      * Create an animation without a sheet.
@@ -118,6 +120,7 @@ public final class ActorAnimation
         steps = 0;
         way = 1;
         ended = false;
+        backward = false;
     }
 
     /**
@@ -152,6 +155,35 @@ public final class ActorAnimation
         this.part = part;
         play(started, found);
         return true;
+    }
+
+    /**
+     * Start part 0 of a chunk played backwards, from its last frame to its first one, then again from its last frame
+     * if it loops, else it ends on its first frame: the walk of boss 7 to the left (docs/reference/specs/bosses.md,
+     * "Boss 7: the demon"). Nothing changes if the sheet has no such animation.
+     * 
+     * @param chunk The name of the chunk, lower case.
+     * @return {@code true} if it exists.
+     */
+    public boolean startBackward(String chunk)
+    {
+        final boolean found = start(chunk, 0);
+        if (found)
+        {
+            backward = true;
+            index = animation.getFrameCount() - 1;
+        }
+        return found;
+    }
+
+    /**
+     * Tell if the part is played backwards ({@link #startBackward(String)}).
+     * 
+     * @return {@code true} if it is.
+     */
+    public boolean isBackward()
+    {
+        return backward;
     }
 
     /**
@@ -193,7 +225,11 @@ public final class ActorAnimation
         steps = 0;
         final AnimationLoop loop = animation.getLoop();
         final int code;
-        if (loop == AnimationLoop.PING_PONG)
+        if (backward)
+        {
+            code = advanceBackward(loop);
+        }
+        else if (loop == AnimationLoop.PING_PONG)
         {
             code = advancePingPong();
         }
@@ -227,6 +263,35 @@ public final class ActorAnimation
         else if (next != null)
         {
             play(name + LOOP, next);
+            code = LOOPED;
+        }
+        else
+        {
+            ended = true;
+            steps = getSteps(index) - 1;
+            code = END;
+        }
+        return code;
+    }
+
+    /**
+     * Advance an animation played backwards: to the previous frame, from the first one to the last one if it loops,
+     * else it ends.
+     * 
+     * @param loop The loop of the animation.
+     * @return The code.
+     */
+    private int advanceBackward(AnimationLoop loop)
+    {
+        final int code;
+        if (index > 0)
+        {
+            index--;
+            code = RUNNING;
+        }
+        else if (loop == AnimationLoop.LOOP || loop == AnimationLoop.PING_PONG)
+        {
+            index = animation.getFrameCount() - 1;
             code = LOOPED;
         }
         else
@@ -281,6 +346,7 @@ public final class ActorAnimation
         steps = 0;
         way = 1;
         ended = false;
+        backward = false;
     }
 
     /**

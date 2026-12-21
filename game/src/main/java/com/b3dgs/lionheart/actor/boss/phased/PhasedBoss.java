@@ -674,12 +674,23 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
             walks++;
             walkedRight = (walks & 2) == 0;
             enter(actors, WALK);
-            startAll(actors, actor, Chunks.MOVE);
+            if (walkedRight)
+            {
+                startAll(actors, actor, Chunks.MOVE);
+            }
+            else
+            {
+                startAllBackward(actors, actor, Chunks.MOVE);
+            }
         }
     }
 
     /**
-     * State 11: 96 steps of one pixel, right when the bit 1 of the walk counter is 0, else left; then the jump.
+     * State 11: 96 steps of one pixel, right when the bit 1 of the walk counter is 0, else left; then the jump. The
+     * walk to the left plays {@code move} backwards on the demon and its parts, so its feet stay on the ground as in
+     * the walk to the right: the owner's recording of 7_2 ({@code c66a43fa-7_2.mp4}) shows a foot of the walk to the
+     * left rise in 8 frames and come down in 17 (video frames 5162 to 5186), where a foot of the walk to the right
+     * rises in 16 and comes down in 8 (4565 to 4589), the frames of {@code move} in the other order.
      *
      * @param actors The actors of the play.
      * @param actor Its trait.
@@ -950,6 +961,25 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
             if (actors.exists(part))
             {
                 actors.get(part).getAnimation().start(chunk);
+            }
+        }
+    }
+
+    /**
+     * Start a chunk played backwards on the demon and its parts ({@link ActorAnimation#startBackward(String)}).
+     *
+     * @param actors The actors of the play.
+     * @param actor Its trait.
+     * @param chunk The chunk.
+     */
+    private void startAllBackward(Actors actors, Actor actor, String chunk)
+    {
+        actor.getAnimation().startBackward(chunk);
+        for (final long part : partIds)
+        {
+            if (actors.exists(part))
+            {
+                actors.get(part).getAnimation().startBackward(chunk);
             }
         }
     }
