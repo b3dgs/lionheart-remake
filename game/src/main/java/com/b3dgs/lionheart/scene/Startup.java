@@ -100,7 +100,8 @@ final class Startup
                                                        strings,
                                                        audio,
                                                        loop::stop,
-                                                       saves);
+                                                       saves)
+                                                   .withPointer(PlayPointer.of(platform));
         final MenuScenes.Frame view = FrameSwitch.frame(platform, frame, size);
         final MenuScenes menus = new MenuScenes(services,
                                                 scenes::switchTo,

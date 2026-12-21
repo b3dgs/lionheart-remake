@@ -443,6 +443,25 @@ final class LevelConverterTest
     }
 
     /**
+     * Test the walls of the first and the last columns of every stage, kept from the original where the usual
+     * collision of the tile lacks them (requirements section 7, "Collision from the tile": walls that keep the hero in
+     * the map; owner's playtest of 2026-12-21: the left border of 2_1 and 2_2 was crossed): the column 0 of 2_1, rows
+     * 10 to 15 from the top ({@code 0x04} on the empty tile 12), the hero stopped walking left from the start.
+     */
+    @Test
+    void testBorderWalls()
+    {
+        final TileLayer cave = (TileLayer) read(files.get("worlds/world-2/levels/2-1/level.json")).layers().get(0);
+        for (int row = 10; row <= 15; row++)
+        {
+            assertEquals(Marks.WALL_RIGHT, cave.getMarks(0, 29 - row) & Marks.WALLS, "row " + row);
+        }
+        assertEquals(0, cave.getMarks(0, 29 - 16) & Marks.WALLS);
+        final TileLayer second = (TileLayer) read(files.get("worlds/world-2/levels/2-2/level.json")).layers().get(0);
+        assertEquals(Marks.WALL_RIGHT, second.getMarks(0, 83 - 11) & Marks.WALLS);
+    }
+
+    /**
      * Test the marks of a kept floor from the ground byte of the original: the slope (bits 0 and 1), its side (bit 3,
      * for a slope only) and the half or top (bit 5), never the walls nor the ceiling.
      */

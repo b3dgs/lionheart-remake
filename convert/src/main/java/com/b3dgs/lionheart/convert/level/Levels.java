@@ -178,9 +178,9 @@ public final class Levels
                 tiles[ty * width + tx] = tile;
                 int own = map.flags()[from] & ~tilesets.getMarks(tile);
                 final int ground = map.grounds()[from];
+                final int usual = tilesets.getGround(tile);
                 if (tx > 0 && tx < width - 1)
                 {
-                    final int usual = tilesets.getGround(tile);
                     if (Replacements.changesFloor(ground, usual))
                     {
                         own |= floorMarks(ground);
@@ -189,6 +189,10 @@ public final class Levels
                     {
                         own |= wallMarks(ground, usual);
                     }
+                }
+                else
+                {
+                    own |= wallMarks(ground, usual);
                 }
                 marks[ty * width + tx] = own;
                 any |= own != 0;

@@ -81,7 +81,7 @@ public final class Pickup implements ActorBehaviour
     public void step(Actors actors, long id, Actor actor)
     {
         actor.getAnimation().advance();
-        if (actor.getContacts().isTouched() && !actors.getSimulation().isCheating())
+        if (actor.getContacts().isTouched())
         {
             final int player = actor.getContacts().getContact();
             final Placed placed = actor.getRecord();

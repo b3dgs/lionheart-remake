@@ -44,6 +44,8 @@ import com.b3dgs.lionheart.view.ViewSize;
  *            for none.
  * @param menus The scenes of the menu, where a game over, the end of the story and a quit go; {@code null} for none:
  *            the game over then continues at once and the quit calls {@code quit}.
+ * @param pointer The mouse held in the window while the hero flies by the mouse in the cheat mode, {@code null} where
+ *            there is no mouse to hold.
  */
 public record PlayServices(Resources resources,
                            TextureStore textures,
@@ -53,8 +55,35 @@ public record PlayServices(Resources resources,
                            TouchLayout touch,
                            boolean development,
                            Saves saves,
-                           MenuScenes menus)
+                           MenuScenes menus,
+                           PlayPointer pointer)
 {
+    /**
+     * Create the services without a mouse to hold.
+     * 
+     * @param resources The resources of the game.
+     * @param textures The texture store of the renderer.
+     * @param strings The texts of the player.
+     * @param audio The audio of the launcher, {@code null} for none.
+     * @param quit Called when the player confirms to quit.
+     * @param touch The layout of the touch controls of the first player, {@code null} for none.
+     * @param development {@code true} for a development build: the debug view is drawn, the test level is played.
+     * @param saves The saves of the user, {@code null} for none.
+     * @param menus The scenes of the menu, {@code null} for none.
+     */
+    public PlayServices(Resources resources,
+                        TextureStore textures,
+                        StringTable strings,
+                        AudioSetup audio,
+                        Runnable quit,
+                        TouchLayout touch,
+                        boolean development,
+                        Saves saves,
+                        MenuScenes menus)
+    {
+        this(resources, textures, strings, audio, quit, touch, development, saves, menus, null);
+    }
+
     /**
      * Create the services without menus.
      * 
@@ -139,7 +168,7 @@ public record PlayServices(Resources resources,
      */
     public PlayServices withStrings(StringTable other)
     {
-        return new PlayServices(resources, textures, other, audio, quit, touch, development, saves, menus);
+        return new PlayServices(resources, textures, other, audio, quit, touch, development, saves, menus, pointer);
     }
 
     /**
@@ -150,7 +179,7 @@ public record PlayServices(Resources resources,
      */
     public PlayServices withTouch(TouchLayout other)
     {
-        return new PlayServices(resources, textures, strings, audio, quit, other, development, saves, menus);
+        return new PlayServices(resources, textures, strings, audio, quit, other, development, saves, menus, pointer);
     }
 
     /**
@@ -161,7 +190,18 @@ public record PlayServices(Resources resources,
      */
     public PlayServices withMenus(MenuScenes other)
     {
-        return new PlayServices(resources, textures, strings, audio, quit, touch, development, saves, other);
+        return new PlayServices(resources, textures, strings, audio, quit, touch, development, saves, other, pointer);
+    }
+
+    /**
+     * Get the services with the mouse held while the hero flies in the cheat mode.
+     * 
+     * @param other The mouse held, {@code null} for none.
+     * @return The services.
+     */
+    public PlayServices withPointer(PlayPointer other)
+    {
+        return new PlayServices(resources, textures, strings, audio, quit, touch, development, saves, menus, other);
     }
 
     /**

@@ -82,6 +82,31 @@ final class ActorSpawnTest
     }
 
     /**
+     * Test a view that jumps 5 m (80 pixels, more than the 16 pixels of the creation window) in one step, as the flight
+     * of the cheat mode does: it still creates the record it reaches in sight, out of the creation window of the step
+     * before (owner, 2026-12-21: no object left out by a fast flight; objects.md, "Creation and drawing: DoGegner");
+     * the creation window of the view of this step still limits it.
+     */
+    @Test
+    void testFastView()
+    {
+        final ActorFixture play = new ActorFixture(target());
+        play.getActors()
+            .getSpawn()
+            .setPlacement(ActorFixture.placement(ActorFixture.placed(1, TARGET, 24.0, 5.0, 0, 0),
+                                                 ActorFixture.placed(2, TARGET, 27.0, 5.0, 0, 0)));
+        play.step(1);
+        final ActorSpawn spawn = play.getActors().getSpawn();
+        assertFalse(spawn.isInitialized(1), "24 m: beyond the creation window of 21 m");
+
+        play.view(0, 5.0, 0.0);
+        play.step(1);
+        assertTrue(spawn.isInitialized(1), "24 m: out of the view of the step before, in the view of this step");
+        assertFalse(spawn.isInitialized(2), "27 m: beyond the creation window of 26 m");
+        assertEquals(1, play.count(TARGET));
+    }
+
+    /**
      * Test the reach of the parts of an actor: the area of its record widened by its reach plus 16 pixels, for its
      * creation and for its removal.
      */
@@ -207,7 +232,7 @@ final class ActorSpawnTest
 
     /**
      * Test the removal windows: 64 pixels, 176 with the small window flag, 640 with the large one; a removed record is
-     * created again when it comes back to the edge of the view, never in its middle.
+     * created again when it comes back to the edge of the view.
      */
     @Test
     void testRemovalWindows()
@@ -240,12 +265,9 @@ final class ActorSpawnTest
         assertFalse(spawn.isInitialized(3));
         assertEquals(0, play.count(TARGET));
 
-        play.view(0, 0.0, 0.0);
-        play.step(1);
-        assertFalse(spawn.isInitialized(1), "never created in the middle of the view");
         play.view(0, 19.0 - 20.0 - 0.5, 0.0);
         play.step(1);
-        assertTrue(spawn.isInitialized(1));
+        assertTrue(spawn.isInitialized(1), "at the edge of the view");
         assertEquals(3, play.count(TARGET));
     }
 

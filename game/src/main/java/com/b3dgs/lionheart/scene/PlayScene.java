@@ -742,7 +742,11 @@ public final class PlayScene implements Scene
             }
             if (play != null && loading == null)
             {
-                play.getCheats().setPointer(player, state.getPointerX(0), state.getPointerY(0));
+                play.getCheats().readPointer(play, player, state, services.pointer());
+            }
+            else if (services.pointer() != null)
+            {
+                services.pointer().hold(false);
             }
         }
         step(inputs);
@@ -770,6 +774,10 @@ public final class PlayScene implements Scene
     @Override
     public void exit()
     {
+        if (services.pointer() != null)
+        {
+            services.pointer().hold(false);
+        }
         if (sounds != null)
         {
             sounds.stop();

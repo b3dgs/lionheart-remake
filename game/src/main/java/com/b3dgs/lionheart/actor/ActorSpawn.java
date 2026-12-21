@@ -33,8 +33,12 @@ import com.b3dgs.lionheart.core.Simulation;
  * <p>
  * The inner window is the view of a camera. A record is created when its area touches the creation window of a camera
  * (the view and 16 pixels around) and the inner window of none, so nothing appears in sight of a player; there is no
- * limit of objects (requirement P8). An actor is removed when it is out of the window of removal of every camera (64
- * pixels around the view, 176 with {@link Placed#SMALL_WINDOW}, 640 with {@link Placed#LARGE_WINDOW}); its record may
+ * limit of objects (requirement P8). A record in sight is still created when it was out of the creation window of the
+ * step before: a view that jumps more than 16 pixels in a step (the flight of the cheat mode, owner 2026-12-21)
+ * creates what it reaches, as the original does with the inner window of the step before (objects.md, "Creation and
+ * drawing: DoGegner"). An actor is removed when it is out of the
+ * window of removal of every camera (64 pixels around the view, 176 with {@link Placed#SMALL_WINDOW}, 640 with
+ * {@link Placed#LARGE_WINDOW}); its record may
  * then be created again, unless {@link Placed#INIT_ONLY_ONCE}. The area of a record whose parts reach beyond it
  * ({@link ActorFactory#getReach()}) is widened by its reach plus {@link #CREATION} for both tests. An actor ended by
  * its own routine keeps its record used: a pickup taken or an enemy killed does not come back. The parts of a chain
@@ -77,6 +81,16 @@ public final class ActorSpawn implements GameSystem
     private double[] windowLeft = new double[0];
     /** Top of the inner window of the original of each player, meters, y upwards. */
     private double[] windowTop = new double[0];
+    /** Left of the view of each camera in the last step, meters. */
+    private double[] innerLeft = new double[0];
+    /** Bottom of the view of each camera in the last step, meters. */
+    private double[] innerBottom = new double[0];
+    /** Right of the view of each camera in the last step, meters. */
+    private double[] innerRight = new double[0];
+    /** Top of the view of each camera in the last step, meters. */
+    private double[] innerTop = new double[0];
+    /** Number of views kept from the last step, 0 for none: the views of this step are taken. */
+    private int innerCount;
 
     /**
      * Create the spawn of the actors.
@@ -296,6 +310,56 @@ public final class ActorSpawn implements GameSystem
             create();
             inside = false;
         }
+        keepViews();
+    }
+
+    /**
+     * Keep the view of each camera of this step, for the creation of the next step.
+     */
+    private void keepViews()
+    {
+        final int count = simulation.getCameraCount();
+        if (innerLeft.length < count)
+        {
+            innerLeft = new double[count];
+            innerBottom = new double[count];
+            innerRight = new double[count];
+            innerTop = new double[count];
+        }
+        for (int i = 0; i < count; i++)
+        {
+            final CameraView view = simulation.getCamera(i).getView();
+            innerLeft[i] = view.getLeft(CURRENT);
+            innerBottom[i] = view.getBottom(CURRENT);
+            innerRight[i] = view.getLeft(CURRENT) + view.getWidth(CURRENT);
+            innerTop[i] = view.getBottom(CURRENT) + view.getHeight(CURRENT);
+        }
+        innerCount = count;
+    }
+
+    /**
+     * Tell if the area of a record, widened by its reach, touches the creation window of a camera in the last step,
+     * the limits included; {@code true} when no view is kept or a camera was added.
+     * 
+     * @param placed The record.
+     * @return {@code true} if it touches the creation window of one camera of the last step.
+     */
+    private boolean touchedBefore(Placed placed)
+    {
+        if (innerCount != simulation.getCameraCount())
+        {
+            return true;
+        }
+        final double margin = getWidening(placed) + CREATION;
+        boolean touches = false;
+        for (int i = 0; i < innerCount; i++)
+        {
+            touches |= placed.getX() <= innerRight[i] + margin
+                       && placed.getX() + placed.getWidth() >= innerLeft[i] - margin
+                       && placed.getY() <= innerTop[i] + margin
+                       && placed.getTop() >= innerBottom[i] - margin;
+        }
+        return touches;
     }
 
     /**
@@ -332,7 +396,8 @@ public final class ActorSpawn implements GameSystem
     }
 
     /**
-     * Tell if a record is created from the level in this step: near a view, in none unless at the start.
+     * Tell if a record is created from the level in this step: near a view, in none unless at the start or out of the
+     * creation windows of the step before.
      * 
      * @param placed The record.
      * @return {@code true} if it is created.
@@ -340,7 +405,7 @@ public final class ActorSpawn implements GameSystem
     private boolean isCreated(Placed placed)
     {
         final boolean near = !placed.hasFlag(Placed.GENERATED_ONLY) && touchesView(placed, CREATION);
-        return near && (inside || !touchesView(placed, 0.0));
+        return near && (inside || !touchesView(placed, 0.0) || !touchedBefore(placed));
     }
 
     /**
