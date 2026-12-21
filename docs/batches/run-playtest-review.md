@@ -2,7 +2,7 @@
 
 Mode: P1, P2 and P3 in parallel, then sequential (owner, 2026-12-20): P4, then P3b in its own task and, at the same time, P5, P6,
 P7 and P8 one after the other in a single task (owner, 2026-12-20: P3b is long), the routes left to P3b. Then P9 on the branch
-with all of them merged, P10 beside it, then P11a and P11b in parallel for the routes left, then P11c for 5-e beside P11a, then P11d for 1-3.
+with all of them merged, P10 beside it, then P11a and P11b in parallel for the routes left, then P11c for 5-e beside P11a, then P11d for 1-3, then P12 for the size of two classes that Sonar reports.
 Branch: `claude/nifty-hypatia-zkulru`. Source: the owner's notes after playing the latest build, 2026-12-20 (G24, "The owner plays
 the whole game"). Each item below quotes one note. P7 adds the cheat mode of the original (owner, 2026-12-20, requirement P13).
 
@@ -239,3 +239,14 @@ Files you may edit: `game/src/main/resources/playtests/stage-1-3.json`, `game/sr
   it, do not change it.
 
 Acceptance: `mvn -B verify` green.
+
+## P12: size of `StagePlay` and `Hero`
+Model: Opus. Effort: high (cross-package refactor). Depends on: P11d.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/scene/**`, `game/src/main/java/com/b3dgs/lionheart/hero/**`, `game/src/test/java/com/b3dgs/lionheart/scene/**`, `game/src/test/java/com/b3dgs/lionheart/hero/**`, `game/src/test/java/com/b3dgs/lionheart/fight/**`, `editor/src/main/java/**`, `android/src/**`, `desktop/src/main/java/**`
+
+- Sonar (`java:S1448`, at most 50 methods) reports `StagePlay` with 61 methods and `Hero` with 52, since the cheat mode (P7) and
+  the starts on the ground (P3b). Move a responsibility out of each into its own class of the same package (for `StagePlay` the
+  cheat mode, the music and the pointer; for `Hero` the cheat flight), keep the behaviour and every test, and keep the step order
+  of docs/architecture.md. No play change: every playtest stays green.
+
+Acceptance: `mvn -B verify` green, `python3 -I scripts/check-sonar.py` reports neither class.
