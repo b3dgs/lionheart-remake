@@ -35,8 +35,8 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * Play the playtests of the stages of world 3 in their normal levels (3-1 so far; 3-2 and 3-3 have none yet), from their start to their exit: each stage ends
- * within the steps of its script, at 50 steps per second, with no restart, and the route meets the effects, poses,
+ * Play the playtests of the stages of world 3 in their normal levels (3-1, 3-2 and 3-3), from their start to their
+ * exit: each stage ends within the steps of its script, at 50 steps per second, with no restart, and the route meets the effects, poses,
  * rides and pickups its script expects (docs/levels.md, "What a playtest expects").
  */
 final class World3PlaytestTest
