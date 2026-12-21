@@ -44,6 +44,7 @@ The specs give the numbers. Nothing has to be bit-perfect.
 | P10 | Bosses: phases, pauses, attacks and colours of the specs | Section 3 |
 | P11 | From the victory over a boss the hero cannot be hurt or die | B2 |
 | P12 | First boss: two flags in its data, "dies at the end of its attack" and "wrong flash colours", both on. Off, it dies at once and has the right colours | B16 |
+| P13 | Cheat mode of the original: switched on and off by the same keys, the same effects and keys once on (game-loop.md "Cheat mode", "Keys") | Owner, 2026-12-20 |
 
 ### Bugs of the original
 
@@ -104,6 +105,7 @@ Modes after the story: training first, then speedrun, battle, versus, co-op, and
 | S4 | English, French, German, Spanish, Portuguese, Italian. A language is one file. A test checks that each text is complete and **fits its place** | R30 |
 | S5 | Original Sonic Arranger modules, played by `lionengine-audio-codec-sc68` with the replay program, which is in the public repository. Fallback: SC68 files | R31, owner, 2026-12-17 |
 | S6 | Music never cut, effects overlap with the original priorities, softer stereo, the three unused effects played | R32 to R34 |
+| S7 | A continue restarts the stage at once, without loading picture and without load: the stage keeps its state (killed enemies, pickups, used checkpoints, water line, hit points of the boss), crystals 0, lives 2, the music from its start (game-loop.md "Game over and continue"). Partial (G24a): no picture, but the stage is loaded again | Owner, 2026-12-20 |
 
 ## 6 Themes
 
@@ -166,7 +168,7 @@ Measured on all the maps: [collision-exceptions.tsv](reference/formats/collision
 |---|---|---|
 | 2,008 | First and last column: walls that keep the hero in the map | Border of the level, automatic |
 | 868 | Same picture as harmless ground elsewhere, but it hurts (615), or an edge that can be climbed (253) | **Kept**, as a mark painted over the tile |
-| 2,060 | Wall, floor or ceiling slightly different | **Replaced by the usual collision of the tile**, as you proposed |
+| 2,060 | Wall, floor or ceiling slightly different | **Replaced by the usual collision of the tile**, as you proposed, for walls and ceilings. A cell where the usual collision would make a floor or a slope appear, disappear or change (about 650) keeps the floor of the original, as a mark painted over the tile, like the line above: the tiles and the brush do not change (owner's playtest, 2026-12-20: 1_2, 3_3, spikes on the slopes of world 1) |
 
 The second line cannot be replaced: harmless ground would appear where the original hurts, and some edges could no longer be climbed.
 For the third one, the converter lists the places where a floor or a slope appears or disappears. They are looked at once when the stage is played.

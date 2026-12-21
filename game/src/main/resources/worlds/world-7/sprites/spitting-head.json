@@ -21,7 +21,6 @@
     },
     "move-2": {
       "frames": [
-        5,
         4,
         3,
         2,
@@ -32,9 +31,8 @@
         3,
         4
       ],
-      "frameDuration": 0.02,
+      "frameDuration": 0.08,
       "frameDurations": [
-        0.02,
         0.08,
         0.08,
         0.08,
@@ -45,7 +43,17 @@
         0.08,
         0.08
       ],
-      "loop": "loop"
+      "loop": "once"
+    },
+    "move-2-loop": {
+      "frames": [
+        5
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
     },
     "move-3": {
       "frames": [
@@ -59,7 +67,6 @@
     },
     "move-4": {
       "frames": [
-        11,
         10,
         9,
         8,
@@ -70,9 +77,8 @@
         9,
         10
       ],
-      "frameDuration": 0.02,
+      "frameDuration": 0.08,
       "frameDurations": [
-        0.02,
         0.08,
         0.08,
         0.08,
@@ -83,7 +89,17 @@
         0.08,
         0.08
       ],
-      "loop": "loop"
+      "loop": "once"
+    },
+    "move-4-loop": {
+      "frames": [
+        11
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
     }
   },
   "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 3:0-5 4:0-5. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 7_x/8 (type 63). Converted from original/objects, never edited"

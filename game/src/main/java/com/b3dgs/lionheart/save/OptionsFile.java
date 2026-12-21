@@ -30,6 +30,7 @@ import com.b3dgs.lionengine.Parameter;
 import com.b3dgs.lionengine.Schema;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.Bindings;
+import com.b3dgs.lionengine.input.BindingsBuilder;
 import com.b3dgs.lionengine.input.InputCodes;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.DataFiles;
@@ -192,7 +193,7 @@ public final class OptionsFile
         {
             for (final JsonValue player : BINDINGS.read(configuration))
             {
-                bindings.add(Bindings.read(player, Actions.LIST));
+                bindings.add(readBindings(player));
             }
         }
         final String story = STORY.read(configuration);
@@ -255,6 +256,63 @@ public final class OptionsFile
         writer.endArray();
         writer.endObject();
         return writer.toBytes();
+    }
+
+    /**
+     * Read the bindings of a player. An action the document does not hold, as the actions of the cheat mode in a file
+     * written before them, takes its default bindings ({@link Actions#createDefaultBindings()}).
+     * 
+     * @param player The bindings document of the player.
+     * @return The bindings of every action.
+     * @throws com.b3dgs.lionengine.DefinitionException If the document is invalid.
+     */
+    static Bindings readBindings(JsonValue player)
+    {
+        final List<Action> present = getPresent(player);
+        if (present.isEmpty() || present.size() == Actions.LIST.size())
+        {
+            return Bindings.read(player, Actions.LIST);
+        }
+        final Bindings read = Bindings.read(player, present);
+        final Bindings defaults = Actions.createDefaultBindings();
+        final BindingsBuilder builder = new BindingsBuilder();
+        for (final Action action : Actions.LIST)
+        {
+            final Bindings source = present.contains(action) ? read : defaults;
+            builder.declare(action);
+            if (source.contains(action))
+            {
+                for (final int code : source.getCodes(action))
+                {
+                    builder.bind(action, code);
+                }
+            }
+        }
+        return builder.build();
+    }
+
+    /**
+     * Get the actions a bindings document holds.
+     * 
+     * @param player The bindings document of the player.
+     * @return The actions of {@link Actions#LIST} it names, none if it has no object of actions.
+     */
+    private static List<Action> getPresent(JsonValue player)
+    {
+        final List<Action> present = new ArrayList<>(Actions.LIST.size());
+        if (player.getKind() == JsonValue.Kind.OBJECT && player.asObject().has(Bindings.ACTIONS)
+            && player.asObject().get(Bindings.ACTIONS).getKind() == JsonValue.Kind.OBJECT)
+        {
+            final JsonObject actions = player.asObject().get(Bindings.ACTIONS).asObject();
+            for (final Action action : Actions.LIST)
+            {
+                if (actions.has(action.name()))
+                {
+                    present.add(action);
+                }
+            }
+        }
+        return present;
     }
 
     /**

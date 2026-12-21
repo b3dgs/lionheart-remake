@@ -168,6 +168,55 @@ final class ChainTest
     }
 
     /**
+     * Test the reach of the chains beyond their record: the rotating chain 12 + (n - 1) x distance + the size of a
+     * ball, the swinging platform 8 + links x distance + the size of its end piece; the factories of the registry give
+     * them to the spawn.
+     */
+    @Test
+    void testReach()
+    {
+        final ActorKind chain = ActorFixture.kind(ChainRegistry.ROTATING_CHAIN,
+                                                  16,
+                                                  16,
+                                                  15,
+                                                  "{\"ballEnemy\": 23}",
+                                                  "star 1 1 once");
+        final ActorKind ball = ActorFixture.kind(ChainRegistry.CHAIN_BALL, 16, 16, 0, null, "move 3 5 loop");
+        final ActorSet chains = new ActorSet(Map.of(Integer.valueOf(22), chain, Integer.valueOf(BALL_ENEMY), ball),
+                                             Map.of());
+        final PlacedArea area = new PlacedArea(10.0, 7.0, 1.0, 1.0);
+        assertEquals(Scale.toMeters(12 + 14 + 16),
+                     RotatingChain.getReach(new Placed(1, 22, 34, area, 0, 0, 0, new int[] { 128, 14, 2 }), chains),
+                     EPSILON);
+        assertEquals(0.0, RotatingChain.getReach(new Placed(1, 22, 34, area, 0, 0, 0, new int[] { 128, 14, 0 }), chains), EPSILON);
+
+        final ActorSet swings = swingPlay(swing()).getActors().getSet();
+        assertEquals(Scale.toMeters(8 + 5 * 10 + 32),
+                     SwingingPlatform.getReach(new Placed(1, 24, 36, area, 0, 0, 0, new int[] { 0, 0, 16, 10, 0, 5 }), swings),
+                     EPSILON);
+        assertEquals(Scale.toMeters(8 + 3 * 12 + 32),
+                     SwingingPlatform.getReach(new Placed(1,
+                                                          24,
+                                                          36,
+                                                          area,
+                                                          0,
+                                                          0,
+                                                          SwingingPlatform.BALL,
+                                                          new int[] { 0, 0, 16, 12, 0, 3 }),
+                                               swings),
+                     EPSILON);
+
+        final ChainRegistry registry = new ChainRegistry();
+        final Placed swingRecord = new Placed(1, 24, 36, area, 0, 0, 0, new int[] { 0, 0, 16, 10, 2, 5 });
+        assertEquals(SwingingPlatform.getReach(swingRecord, swings),
+                     registry.getFactories()
+                             .get(Integer.valueOf(ChainRegistry.SWINGING_PLATFORM))
+                             .getReach()
+                             .applyAsDouble(swingRecord, swings),
+                     EPSILON);
+    }
+
+    /**
      * Test the rotating fire chain ("Type 34"): in its first step it creates parameter 3 fire balls at the centre (x, y
      * - 4), radius 12 + i x parameter 2, a chain never removed for its distance; the angle moves by parameter 1 x 16
      * per step, 4 bits of fraction, masked with 8191; the balls go to their targets in their own step and hurt.

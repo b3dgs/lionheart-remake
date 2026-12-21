@@ -110,18 +110,18 @@ java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.Li
 
 | Tiles | Fill | Columns seen | Distinct | Kept | Kinds | Joins kept | Solved before | Lines kept | Solved after, same lines | Solved after, new lines |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1-1 | 12 | 1088 | 434 | 185 | 7 | 1 of 27 | 83.9 % (17942) | 1 of 100 | 100.0 % (69) | 100.0 % (15315) |
+| 1-1 | 12 | 1081 | 430 | 185 | 7 | 1 of 27 | 83.9 % (17898) | 1 of 100 | 100.0 % (68) | 100.0 % (15261) |
 | 1-e | - | 0 | - | - | - | - | - | - | - | - |
 | 2-1 | - | 0 | - | - | - | - | - | - | - | - |
-| 3-1 | 0 | 1318 | 522 | 291 | 7 | 1 of 27 | 56.1 % (12096) | 2 of 100 | 100.0 % (112) | 100.0 % (8598) |
-| 4-1 | 15 | 277 | 151 | 0 | 7 | 0 of 27 | 67.7 % (19807) | 0 of 100 | - | - |
+| 3-1 | 0 | 1316 | 521 | 290 | 7 | 1 of 27 | 56.3 % (12149) | 2 of 100 | 100.0 % (107) | 100.0 % (8958) |
+| 4-1 | 15 | 273 | 150 | 0 | 7 | 0 of 27 | 66.4 % (19972) | 0 of 100 | - | - |
 | 5-1 | - | 0 | - | - | - | - | - | - | - | - |
-| 5-e | 0 | 301 | 162 | 59 | 5 | 1 of 11 | 82.5 % (4156) | 1 of 100 | 100.0 % (13) | 100.0 % (5914) |
+| 5-e | 0 | 292 | 161 | 59 | 5 | 1 of 11 | 82.4 % (4769) | 1 of 100 | 100.0 % (11) | 100.0 % (5888) |
 | 6-1 | - | 0 | - | - | - | - | - | - | - | - |
 | 6-e | - | 0 | - | - | - | - | - | - | - | - |
 | 7-1 | - | 0 | - | - | - | - | - | - | - | - |
 | 7-2 | 0 | 2 | 2 | 1 | 1 | 0 of 1 | 0.0 % (12730) | 0 of 100 | - | - |
-| 8-1 | 0 | 223 | 86 | 26 | 7 | 1 of 27 | 70.5 % (6104) | 2 of 100 | 100.0 % (61) | 100.0 % (4164) |
+| 8-1 | 0 | 211 | 86 | 26 | 7 | 1 of 27 | 70.3 % (6087) | 2 of 100 | 100.0 % (49) | 100.0 % (4020) |
 
 - Swamp: before the cut, 83.9 % of the drawn cells have a solution; the seams are at the joins of the slopes. The cut keeps
   one join, floor after floor: the lines it cut first are floor then steep slope (up and down: no column pair fits), a
@@ -173,18 +173,18 @@ drawn cells of the new lines after the cut joined by edges only.
 
 | Tiles | Threshold side, over | Pairs by edges only, side | Pairs by edges only, over | Kept | Joins kept | Solved before | Lines kept | Solved after, same lines | Solved after, new lines | Cells by edges only, new lines |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1-1 | 0.313, 0.161 | 325310 (seen 3121) | 171691 (seen 2638) | 389 | 11 of 27 | 97.8 % (18847) | 24 of 100 | 100.0 % (3155) | 100.0 % (16076) | 65.1 % (10461) |
+| 1-1 | 0.313, 0.161 | 325310 (seen 3121) | 171691 (seen 2638) | 385 | 11 of 27 | 97.8 % (18836) | 24 of 100 | 100.0 % (3153) | 100.0 % (16018) | 65.0 % (10404) |
 | 1-e | 0.000, 0.000 | 3899 (seen 375) | 3742 (seen 382) | - | - | - | - | - | - | - |
 | 2-1 | 0.140, 0.127 | 131855 (seen 1820) | 110345 (seen 1616) | - | - | - | - | - | - | - |
-| 3-1 | 0.153, 0.217 | 261473 (seen 3557) | 521508 (seen 3674) | 400 | 1 of 27 | 85.6 % (12960) | 2 of 100 | 100.0 % (187) | 100.0 % (10157) | 31.5 % (3204) |
-| 4-1 | 0.113, 0.091 | 68847 (seen 1234) | 41827 (seen 1035) | 0 | 0 of 27 | 77.8 % (19845) | 0 of 100 | - | - | - |
+| 3-1 | 0.153, 0.217 | 261473 (seen 3557) | 521508 (seen 3674) | 399 | 1 of 27 | 85.6 % (12985) | 2 of 100 | 100.0 % (121) | 100.0 % (10131) | 30.7 % (3111) |
+| 4-1 | 0.113, 0.091 | 68847 (seen 1234) | 41827 (seen 1035) | 0 | 0 of 27 | 78.3 % (19842) | 0 of 100 | - | - | - |
 | 5-1 | 0.313, 1.000 | 19344 (seen 437) | 77488 (seen 353) | - | - | - | - | - | - | - |
-| 5-e | 1.000, 0.307 | 169717 (seen 852) | 71210 (seen 966) | 162 | 11 of 11 | 100.0 % (10278) | 100 of 100 | 100.0 % (10278) | 100.0 % (10615) | 92.2 % (9783) |
+| 5-e | 1.000, 0.307 | 169717 (seen 852) | 71210 (seen 966) | 161 | 11 of 11 | 100.0 % (10495) | 100 of 100 | 100.0 % (10495) | 100.0 % (10947) | 92.4 % (10110) |
 | 6-1 | 0.108, 0.096 | 102333 (seen 885) | 85020 (seen 830) | - | - | - | - | - | - | - |
 | 6-e | 0.097, 0.104 | 821 (seen 117) | 814 (seen 117) | - | - | - | - | - | - | - |
 | 7-1 | 0.293, 0.250 | 131952 (seen 615) | 115354 (seen 595) | - | - | - | - | - | - | - |
 | 7-2 | 0.160, 0.140 | 199081 (seen 582) | 167028 (seen 591) | 2 | 1 of 1 | 100.0 % (12730) | 100 of 100 | 100.0 % (12730) | 100.0 % (13100) | 100.0 % (13100) |
-| 8-1 | 0.152, 0.190 | 120366 (seen 943) | 165332 (seen 960) | 82 | 11 of 27 | 99.5 % (7343) | 21 of 100 | 100.0 % (1189) | 100.0 % (7638) | 75.2 % (5747) |
+| 8-1 | 0.152, 0.190 | 120366 (seen 943) | 165332 (seen 960) | 82 | 11 of 27 | 99.5 % (7316) | 21 of 100 | 100.0 % (1212) | 100.0 % (7556) | 75.2 % (5681) |
 
 The joins of kinds kept (a gentle slope is two kinds, `a` the half that starts on a whole cell; `1:2` one row per two
 columns, `2:1` two rows per column):
@@ -197,19 +197,19 @@ columns, `2:1` two rows per column):
 - 8-1 keeps its gentle slopes too (11 of 27, its steep 1:1 slopes cut); 5-e keeps all of its 11 joins, its side
   threshold being 1 (more than 4 % of its seen joins are at the largest distance, so every pair is accepted);
   3-1 and 7-2 keep floor > floor; 4-1 keeps nothing (no column of its fill beside the sky, as in F6).
-- Solved before the cut: the swamp from 83.9 % to 97.8 % of the drawn cells, 3-1 from 56.1 to 85.6 %, 4-1 from 67.7
-  to 77.8 %, 5-e from 82.5 to 100 %, 7-2 from 0 to 100 %, 8-1 from 70.5 to 99.5 %.
+- Solved before the cut: the swamp from 83.9 % to 97.8 % of the drawn cells, 3-1 from 56.3 to 85.6 %, 4-1 from 66.4
+  to 78.3 %, 5-e from 82.4 to 100 %, 7-2 from 0 to 100 %, 8-1 from 70.3 to 99.5 %.
 
 The choice of the threshold, measured on the swamp (`LineMeasure.sweepTable`, printed by the command above): the share of the
 seen joins accepted, counted as the maps hold them.
 
 | Share | Threshold side, over | Pairs by edges only, side | Joins kept | Solved before | Lines kept | Cells by edges only, new lines |
 |---|---|---|---|---|---|---|
-| 0.90 | 0.130, 0.077 | 130460 | 1 of 27 (floor only) | 92.9 % | 1 of 100 | 19.8 % |
-| 0.95 | 0.261, 0.129 | 285709 | 7 of 27 (the slopes up end after their first column) | 97.2 % | 8 of 100 | 56.2 % |
-| 0.96 | 0.313, 0.161 | 325310 | 11 of 27 (every gentle slope) | 97.8 % | 24 of 100 | 65.1 % |
-| 0.97 | 0.375, 0.188 | 363625 | 11 of 27 | 98.5 % | 24 of 100 | 69.2 % |
-| 0.99 | 0.952, 0.375 | 704601 | 11 of 27 | 99.3 % | 24 of 100 | 88.9 % |
+| 0.90 | 1-1 | 0.130, 0.077 | 130460 (seen 3121) | 36529 (seen 2638) | 241 | 1 of 27 | 92.9 % (18569) | 1 of 100 | 100.0 % (69) | 100.0 % (15092) | 21.5 % (3247) |
+| 0.95 | 1-1 | 0.261, 0.129 | 285709 (seen 3121) | 117705 (seen 2638) | 350 | 7 of 27 | 97.2 % (18886) | 8 of 100 | 100.0 % (826) | 100.0 % (15178) | 56.8 % (8619) |
+| 0.96 | 1-1 | 0.313, 0.161 | 325310 (seen 3121) | 171691 (seen 2638) | 385 | 11 of 27 | 97.8 % (18836) | 24 of 100 | 100.0 % (3153) | 100.0 % (16018) | 65.0 % (10404) |
+| 0.97 | 1-1 | 0.375, 0.188 | 363625 (seen 3121) | 215733 (seen 2638) | 387 | 11 of 27 | 98.5 % (18722) | 24 of 100 | 100.0 % (3180) | 100.0 % (15988) | 68.2 % (10906) |
+| 0.99 | 1-1 | 0.952, 0.375 | 704601 (seen 3121) | 393875 (seen 2638) | 401 | 11 of 27 | 99.3 % (18774) | 24 of 100 | 100.0 % (3076) | 100.0 % (15873) | 88.0 % (13968) |
 
 96 % is the least share (by 1 %) that keeps the gentle slopes up and down of the swamp, so the strictest that does. The
 distance is weak: at that threshold it accepts about a third of all the pairs of the values of the swamp (325310 of

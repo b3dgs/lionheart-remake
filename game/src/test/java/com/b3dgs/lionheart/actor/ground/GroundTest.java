@@ -29,7 +29,9 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorOffsets;
 import com.b3dgs.lionheart.actor.ActorSet;
+import com.b3dgs.lionheart.actor.ActorSheet;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
 import com.b3dgs.lionheart.actor.part.PartRegistry;
@@ -178,6 +180,41 @@ final class GroundTest
         assertEquals(sink - 2, platform.getSink());
         play.step(500);
         assertEquals(0, platform.getSink());
+    }
+
+    /**
+     * Test the floating platform of world 3 ("Type 22: floating platform"): its picture is 8 pixels lower than its
+     * place ({@code GetOffset}), its box too, the sinking added below it.
+     */
+    @Test
+    void testSinkingPlatformPictureOffset()
+    {
+        final ActorKind plain = ActorFixture.kind(GroundRegistry.SINKING_PLATFORM, 32, 16, 1, null, "star 1 1 once");
+        final ActorSheet sheet = plain.getSheet();
+        final ActorKind kind = new ActorKind(plain.getKey(),
+                                             plain.getFile(),
+                                             new ActorSheet(sheet.key(),
+                                                            sheet.cellWidth(),
+                                                            sheet.cellHeight(),
+                                                            sheet.animations(),
+                                                            Map.of("star",
+                                                                   new ActorOffsets(0,
+                                                                                    0,
+                                                                                    new int[] { 0 },
+                                                                                    new int[] { 8 }))),
+                                             plain.getFactory());
+        final ActorFixture play = new ActorFixture(kind);
+        WaterLine.get(play.getActors()).set(2.0);
+        final long id = flush(play, play.create(kind, 5.0, 6.0));
+        play.step(1);
+        final Actor actor = play.getActors().get(id);
+        assertEquals(-Scale.toMeters(8.0), actor.getOffsetY(), EPSILON);
+
+        play.hero(0, 6.0, play.getActors().getTop(id));
+        play.step(3);
+        final int sink = play.behaviour(id, SinkingPlatform.class).getSink();
+        assertTrue(sink > 0);
+        assertEquals(-Scale.toMeters(8.0 + (sink >> 1)), actor.getOffsetY(), EPSILON);
     }
 
     /**

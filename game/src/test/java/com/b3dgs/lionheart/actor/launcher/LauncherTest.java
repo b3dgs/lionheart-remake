@@ -28,11 +28,15 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.Configuration;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
+import com.b3dgs.lionheart.actor.ActorTypeFile;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
@@ -40,6 +44,8 @@ import com.b3dgs.lionheart.actor.shooter.Shot;
 import com.b3dgs.lionheart.actor.shooter.ShooterRegistry;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.sound.SoundBank;
 
 /**
  * Test of the launchers and what they launch (docs/reference/specs/objects-swamp-tower.md, "Type 29: ball launcher" to
@@ -447,5 +453,30 @@ final class LauncherTest
             assertTrue(thrown.getSpeedY() <= 262_144);
         }
         assertEquals(0, find(play, LauncherRegistry.THROWN_STONE).size(), "it explodes on the ground");
+    }
+
+    /**
+     * Test the effect of a bounce of the ball of each world (objects-swamp-tower.md, "Type 30: ball", point 4): 30 in
+     * world 3, 41 in world 4, 72 in world 8, each in the sounds of its world.
+     */
+    @Test
+    void testBounceSoundOfEachWorld()
+    {
+        final Resources resources = Game.createResources();
+        final SoundBank bank = SoundBank.load(resources);
+        final Map<String, Integer> sounds = Map.of("world-3/sprites/bouncing-ball", Integer.valueOf(30),
+                                                   "world-4/sprites/bouncing-ball", Integer.valueOf(41),
+                                                   "world-4/sprites/bouncing-ball-2", Integer.valueOf(41),
+                                                   "world-4/sprites/bouncing-ball-3", Integer.valueOf(41),
+                                                   "world-8/sprites/bouncing-ball", Integer.valueOf(72));
+        for (final Map.Entry<String, Integer> entry : sounds.entrySet())
+        {
+            final ActorTypeFile file = ActorTypeFile.load(resources,
+                                                          new ResourceKey("worlds/" + entry.getKey() + "-type.json"));
+            final int sound = new Configuration(file.values().asObject()).getInt(BouncingBall.BOUNCE_SOUND);
+            assertEquals(entry.getValue().intValue(), sound, entry.getKey());
+            final String module = entry.getKey().substring("world-".length(), "world-".length() + 1) + "-x";
+            assertTrue(bank.get(module, sound).isAudible(), () -> entry.getKey() + " heard in " + module);
+        }
     }
 }

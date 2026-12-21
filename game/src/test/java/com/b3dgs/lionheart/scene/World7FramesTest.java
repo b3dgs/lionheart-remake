@@ -39,6 +39,7 @@ import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.platform.awt.AwtSurface;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.FrameSource;
+import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
@@ -46,6 +47,8 @@ import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.OriginalScreen;
+import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 import com.b3dgs.lionheart.view.WaterLevel;
@@ -74,6 +77,10 @@ final class World7FramesTest
     private static final int ORIGINAL_HEIGHT = 208;
     /** Capacity of the buffer of the frame. */
     private static final int CAPACITY = 8192;
+    /** First line of the frame of the risen water checked at the left border, under the surface. */
+    private static final int BORDER_FIRST = 128;
+    /** Line of the frame after the last one checked at the left border. */
+    private static final int BORDER_END = 208;
 
     /**
      * Share of the black pixels of a frame.
@@ -145,14 +152,28 @@ final class World7FramesTest
     private static int[] draw(int steps)
     {
         final ViewSize size = ViewMode.ORIGINAL.size(ORIGINAL_WIDTH, ORIGINAL_HEIGHT);
+        return draw(steps, size, PlayTouch.split(size, 1), new int[ORIGINAL_HEIGHT]);
+    }
+
+    /**
+     * Play 7-1, draw its frame and check that the water drawn is the line of the play.
+     *
+     * @param steps The steps played.
+     * @param size The size of the frame.
+     * @param views The view of the player.
+     * @param shifts The shift of each line of the view by the wobble of the water, filled.
+     * @return The pixels of the frame, ARGB, and the rest line of the play last.
+     */
+    private static int[] draw(int steps, ViewSize size, List<PlayerView> views, int[] shifts)
+    {
         final AwtRenderBackend backend = backend(size);
         final ImageCache cache = new ImageCache(RESOURCES, backend.getTextureStore());
         final SheetGroup group = new SheetGroup(cache);
         try (StagePlay play = new StagePlay(RESOURCES,
                                             group,
                                             new StageStart(STAGE, StageStart.NORMAL, 1.0, LevelProgress.NO_ORDER, false),
-                                            Actions.createPlayers(1),
-                                            PlayTouch.split(size, 1),
+                                            Actions.createPlayers(views.size()),
+                                            views,
                                             Strings.load(RESOURCES, Strings.REFERENCE));
              PlayDrawing drawing = new PlayDrawing(play,
                                                    RESOURCES,
@@ -161,7 +182,11 @@ final class World7FramesTest
                                                    backend.getTextureStore(),
                                                    size.height()))
         {
-            final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
+            final List<ActionFrame> inputs = new ArrayList<>();
+            for (int player = 0; player < views.size(); player++)
+            {
+                inputs.add(new ActionFrame(Actions.LIST));
+            }
             for (int i = 0; i < steps; i++)
             {
                 if (play.step(inputs))
@@ -175,6 +200,10 @@ final class World7FramesTest
             assertEquals(line.getCounter(), water.getCounter());
             final CommandBuffer commands = new CommandBuffer(size.width(), size.height(), CAPACITY);
             drawing.render(commands, 1.0);
+            for (int y = 0; y < shifts.length; y++)
+            {
+                shifts[y] = drawing.getPicture(0).getWobble(y);
+            }
             backend.present(commands);
             final int[] pixels = new int[size.width() * size.height() + 1];
             backend.capture(FrameSource.LOGICAL, pixels);
@@ -218,5 +247,108 @@ final class World7FramesTest
         final int risenRest = risen[risen.length - 1];
         assertEquals(2560 - 48 - 21, startRest, "50 steps of 0.409 pixel");
         assertEquals(2560 - 48 - 93, risenRest, "the marker of record 76 (y 2465) slows it to 28 x 536 / 65536 pixel");
+    }
+
+    /**
+     * Test the left border of the risen water: the lines shifted to the right by the wobble show the columns of the
+     * picture left of the view, drawn in the guard band of the frame (lionengine ADR-0452), not the first column of the
+     * view repeated, as the Amiga fetched its playfields beyond the window (copper.md, "Water", "Wobble").
+     */
+    @Test
+    void testWaterBorder()
+    {
+        final ViewSize size = ViewMode.ORIGINAL.size(ORIGINAL_WIDTH, ORIGINAL_HEIGHT);
+        final int[] shifts = new int[ORIGINAL_HEIGHT];
+        final int[] pixels = pixels(draw(RISEN_STEPS, size, PlayTouch.split(size, 1), shifts));
+        assertRealBorder(pixels, size.width(), 0, 0, shifts);
+    }
+
+    /**
+     * Test the borders of the risen water in the original display: the lines of the window shifted by the wobble show
+     * the columns of the picture left of the window, and the columns drawn beyond the window are masked, black as the
+     * screen of the Amiga outside its window (OriginalScreen, copper.md, "Screen").
+     *
+     * @throws IOException If a frame cannot be written.
+     */
+    @Test
+    void testOriginalBorder() throws IOException
+    {
+        final ViewSize size = OriginalScreen.FRAME;
+        final Viewport viewport = OriginalScreen.getViewport(OriginalScreen.getLeftOne(), 0, 1);
+        final int[] shifts = new int[ORIGINAL_HEIGHT];
+        final int[] pixels = pixels(draw(RISEN_STEPS, size, List.of(new PlayerView(0, viewport)), shifts));
+        write(pixels, size, "7-1-original.png");
+        assertRealBorder(pixels, size.width(), viewport.x(), viewport.y(), shifts);
+        for (int line = viewport.y(); line < viewport.y() + viewport.height(); line++)
+        {
+            for (int x = 0; x < viewport.x(); x++)
+            {
+                assertEquals(0, pixels[line * size.width() + x] & 0xFFFFFF, "left of the window at " + x);
+            }
+            for (int x = viewport.x() + viewport.width(); x < size.width(); x++)
+            {
+                assertEquals(0, pixels[line * size.width() + x] & 0xFFFFFF, "right of the window at " + x);
+            }
+        }
+    }
+
+    /**
+     * Test the borders of the risen water in two views side by side: the outer edge of the first view shows the
+     * columns of the picture left of it; the edge between the views keeps its edge pixel, drawn by each view alone.
+     *
+     * @throws IOException If a frame cannot be written.
+     */
+    @Test
+    void testSplitBorder() throws IOException
+    {
+        final ViewSize size = ViewMode.ORIGINAL.size(ORIGINAL_WIDTH, ORIGINAL_HEIGHT);
+        final List<PlayerView> views = PlayTouch.split(size, 2);
+        final int[] shifts = new int[ORIGINAL_HEIGHT];
+        final int[] pixels = pixels(draw(RISEN_STEPS, size, views, shifts));
+        write(pixels, size, "7-1-split.png");
+        assertEquals(PlayDrawing.GUARD, views.get(0).getGuardLeft());
+        assertEquals(0, views.get(0).getGuardRight());
+        assertEquals(0, views.get(1).getGuardLeft());
+        assertEquals(PlayDrawing.GUARD, views.get(1).getGuardRight());
+        assertRealBorder(pixels, size.width(), 0, 0, shifts);
+    }
+
+    /**
+     * Check the left border of a view under the risen water: most lines shifted to the right show other pixels than
+     * the first column of the view repeated.
+     *
+     * @param pixels The pixels of the frame.
+     * @param width The width of the frame.
+     * @param left The left of the view in the frame.
+     * @param top The top of the view in the frame.
+     * @param shifts The shift of each line of the view.
+     */
+    private static void assertRealBorder(int[] pixels, int width, int left, int top, int[] shifts)
+    {
+        int shifted = 0;
+        int real = 0;
+        for (int line = BORDER_FIRST; line < BORDER_END; line++)
+        {
+            final int shift = shifts[line];
+            if (shift > 0)
+            {
+                shifted++;
+                final int start = (top + line) * width + left;
+                final int edge = pixels[start + shift];
+                boolean repeated = true;
+                for (int x = 0; x < shift; x++)
+                {
+                    repeated &= pixels[start + x] == edge;
+                }
+                if (!repeated)
+                {
+                    real++;
+                }
+            }
+        }
+        final int lines = shifted;
+        final int shown = real;
+        assertTrue(lines > (BORDER_END - BORDER_FIRST) / 2, () -> "Lines shifted " + lines);
+        assertTrue(shown > lines / 2, () -> "Lines with real pixels " + shown + " of " + lines);
     }
 }

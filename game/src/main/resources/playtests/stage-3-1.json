@@ -10,6 +10,16 @@
       "down": true
     },
     {
+      "step": 0,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1,
+      "action": "jump",
+      "down": false
+    },
+    {
       "step": 140,
       "action": "right",
       "down": false

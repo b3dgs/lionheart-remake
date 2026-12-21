@@ -51,7 +51,8 @@ import com.b3dgs.lionheart.view.ViewSize;
  * rules name one, then plays; an exit ends it, the progress is saved (requirement P2) and the stage of the link of the
  * story loads; a death restarts at the farthest checkpoint; with no try left a continue is spent, the stage going on
  * from its start, or without one the game starts again from the first stage. A stage alone gives its tries back at a
- * game over.
+ * game over. The play of a continue answered in the menu ({@link #continued()}) starts on its stage without the loading
+ * picture (game-loop.md, "Game over and continue": a restart without load).
  * </p>
  */
 public final class PlayScene implements Scene
@@ -90,6 +91,10 @@ public final class PlayScene implements Scene
     private int loads;
     /** {@code true} once the scene asked another one of the menu. */
     private boolean leaving;
+    /** {@code true} until the first load of a play that goes on after a continue: no loading picture. */
+    private boolean continued;
+    /** {@code true} after a load of a stage, until {@link #takeLoaded()}. */
+    private boolean loaded;
 
     /**
      * Create the scene.
@@ -196,6 +201,32 @@ public final class PlayScene implements Scene
     }
 
     /**
+     * Make the play go on after a continue answered in the menu: its first stage shows no loading picture, the
+     * original restarts the stage without a load (game-loop.md, "Game over and continue", owner 2026-12-20). Call it
+     * before {@link #enter()}.
+     * 
+     * @return This scene.
+     */
+    public PlayScene continued()
+    {
+        continued = true;
+        return this;
+    }
+
+    /**
+     * Tell once that a stage was loaded since the last call: the time the load took is not caught up by the loop
+     * ({@link Startup}), so the fades of the loading picture are seen from their first step.
+     * 
+     * @return {@code true} if a stage was loaded since the last call.
+     */
+    boolean takeLoaded()
+    {
+        final boolean taken = loaded;
+        loaded = false;
+        return taken;
+    }
+
+    /**
      * Tell if the loading picture is shown.
      * 
      * @return {@code true} while it shows.
@@ -238,7 +269,7 @@ public final class PlayScene implements Scene
             {
                 loading.close();
                 loading = null;
-                play.setSounds(sounds);
+                play.getMusic().setSounds(sounds);
             }
             return;
         }
@@ -246,6 +277,17 @@ public final class PlayScene implements Scene
         {
             stage.getDrawing().step();
         }
+        if (!stepCheats())
+        {
+            stepFlow();
+        }
+    }
+
+    /**
+     * Follow the flow of the story after a step: the quit, the end of the stage, the game over, a checkpoint saved.
+     */
+    private void stepFlow()
+    {
         if (play.isQuitWanted())
         {
             quit();
@@ -263,6 +305,64 @@ public final class PlayScene implements Scene
             run.setCheckpoint(play.getProgress().getOrder());
             run.take(play.getStock(0));
             StorySaves.keep(services.saves(), setup, run, false);
+        }
+    }
+
+    /**
+     * Follow the cheat mode: the stage of a stage key, the extro after the pose.
+     * 
+     * @return {@code true} if it loads a stage or leaves the play.
+     */
+    private boolean stepCheats()
+    {
+        final String id = play.getCheats().takeStage();
+        if (id != null)
+        {
+            jump(id);
+        }
+        else if (play.getCheats().isExtro())
+        {
+            extro();
+        }
+        return id != null || play.getCheats().isExtro();
+    }
+
+    /**
+     * Jump to a stage by a key of the cheat mode (game-loop.md, "Cheat mode", "Jump to a stage"): the sword, the
+     * amulet, the crystals and the lives are kept; a stage alone becomes the stage of the original story.
+     * 
+     * @param id The id of the stage in the story.
+     */
+    private void jump(String id)
+    {
+        if (run == null)
+        {
+            load(StageStart.ofStory(services.resources(), id), null);
+        }
+        else
+        {
+            run.take(play.getStock(0));
+            run.jump(id);
+            StorySaves.keep(services.saves(), setup, run, false);
+            loadStory();
+        }
+    }
+
+    /**
+     * Play the extro after the pose of the key 5 of the cheat mode, with the ending of the amulet held: the menu
+     * shows it, else the play is quit.
+     */
+    private void extro()
+    {
+        final boolean amulet = play.getStock(0).hasAmulet();
+        if (services.menus() != null)
+        {
+            final MenuScenes menus = services.menus();
+            leave(() -> menus.end(amulet));
+        }
+        else
+        {
+            leave(this::quit);
         }
     }
 
@@ -464,9 +564,11 @@ public final class PlayScene implements Scene
      */
     private void load(StageStart start, StoryRun game)
     {
+        final StagePlay previous = play;
         closePlay();
         stage = new PlayStage(services, start, players, views, size);
         play = stage.getPlay();
+        keepCheats(previous);
         if (original)
         {
             placeOriginal();
@@ -484,13 +586,32 @@ public final class PlayScene implements Scene
             debug = new DebugView(services.resources(), stage.getGroup());
         }
         loads++;
-        if (game != null && !play.getProgress().isAtAmulet() && play.getStage().getFile().rules().loading() != null)
+        loaded = true;
+        final boolean picture = !continued;
+        continued = false;
+        if (picture
+            && game != null
+            && !play.getProgress().isAtAmulet()
+            && play.getStage().getFile().rules().loading() != null)
         {
             loading = new PlayLoading(services, stage, size);
         }
         else
         {
-            play.setSounds(sounds);
+            play.getMusic().setSounds(sounds);
+        }
+    }
+
+    /**
+     * Keep the cheat mode of the play before in the play loaded.
+     * 
+     * @param previous The play before, {@code null} for none.
+     */
+    private void keepCheats(StagePlay previous)
+    {
+        if (previous != null)
+        {
+            play.setCheats(previous.getCheats());
         }
     }
 
@@ -545,6 +666,10 @@ public final class PlayScene implements Scene
             if (player == 0 && touch != null)
             {
                 touch.apply(state, input);
+            }
+            if (play != null && loading == null)
+            {
+                play.getCheats().setPointer(player, state.getPointerX(0), state.getPointerY(0));
             }
         }
         step(inputs);

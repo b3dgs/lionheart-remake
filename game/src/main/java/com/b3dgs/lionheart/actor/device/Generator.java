@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.actor.device;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorSpawn;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -32,7 +33,8 @@ import com.b3dgs.lionheart.core.CollisionLayers;
  * Parameter 1: the number to create; parameter 2: the steps between two attempts, 0 for one attempt only. Flags of its
  * record: bit 0, removed once all are created; bit 1, creates even if the place is in a view. The first attempt is in
  * its first step; a refused attempt does not count. A generator removed for its distance starts again with its full
- * number when it comes back.
+ * number when it comes back. One that creates even in view waits for the window of the original of a player
+ * ({@link ActorSpawn#touchesWindow(Placed, double)}), not for the view, which may be wider.
  */
 public final class Generator implements ActorBehaviour
 {
@@ -47,6 +49,8 @@ public final class Generator implements ActorBehaviour
     private int remaining;
     /** Steps before the next attempt. */
     private int delay;
+    /** {@code true} once an attempt was made. */
+    private boolean tried;
 
     /**
      * Create the behaviour.
@@ -62,17 +66,51 @@ public final class Generator implements ActorBehaviour
         actor.getAnimation().start(Chunks.STAR);
         remaining = actor.getRecord().getParam(1);
         delay = 1;
+        tried = false;
     }
 
     @Override
     public void step(Actors actors, long id, Actor actor)
     {
         delay--;
-        if (delay != 0)
+        if (delay == 0)
         {
-            return;
+            if (isWaiting(actors, actor.getRecord()))
+            {
+                delay = 1;
+            }
+            else
+            {
+                tried = true;
+                attempt(actors, id, actor.getRecord());
+            }
         }
-        final Placed placed = actor.getRecord();
+    }
+
+    /**
+     * Tell if a generator that creates even in view waits for the window of the original: its area must touch the
+     * inner window of a player plus {@link ActorSpawn#CREATION} for its first attempt, plus its margin of removal
+     * after, as the original creates and keeps it only there whatever the width of the view.
+     * 
+     * @param actors The actors of the play.
+     * @param placed The record of the generator.
+     * @return {@code true} if it waits one more step.
+     */
+    private boolean isWaiting(Actors actors, Placed placed)
+    {
+        final double margin = tried ? ActorSpawn.getRemovalMargin(placed) : ActorSpawn.CREATION;
+        return placed.hasFlag(FLAG_IN_VIEW) && !actors.getSpawn().touchesWindow(placed, margin);
+    }
+
+    /**
+     * Make an attempt: the next one planned, then the object created if any is left.
+     * 
+     * @param actors The actors of the play.
+     * @param id The generator.
+     * @param placed The record of the generator.
+     */
+    private void attempt(Actors actors, long id, Placed placed)
+    {
         final int period = placed.getParam(2);
         delay = period == 0 ? NEVER : period;
         final Placed attached = actors.getSpawn().find(placed.getAttached());

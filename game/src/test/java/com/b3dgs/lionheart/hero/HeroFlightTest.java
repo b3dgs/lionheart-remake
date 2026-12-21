@@ -36,7 +36,7 @@ final class HeroFlightTest
     private static Hero flying()
     {
         final Hero hero = new Hero();
-        hero.setFlying(true);
+        hero.getSteed().setFlying(true);
         return hero;
     }
 
@@ -49,14 +49,14 @@ final class HeroFlightTest
         final Hero hero = flying();
         hero.stick.up = true;
         HeroFlight.readOrders(hero, false);
-        assertTrue(hero.isFlyingUp());
-        assertFalse(hero.isFlyingDown());
+        assertTrue(hero.getSteed().isFlyingUp());
+        assertFalse(hero.getSteed().isFlyingDown());
         assertFalse(hero.stick.up, "taken from the stick");
 
         hero.stick.down = true;
         HeroFlight.readOrders(hero, false);
-        assertTrue(hero.isFlyingDown());
-        assertFalse(hero.isFlyingUp());
+        assertTrue(hero.getSteed().isFlyingDown());
+        assertFalse(hero.getSteed().isFlyingUp());
         assertFalse(hero.stick.down);
     }
 
@@ -70,10 +70,10 @@ final class HeroFlightTest
         HeroFlight.readOrders(hero, true);
         hero.stick.up = true;
         HeroFlight.readOrders(hero, true);
-        assertFalse(hero.isFlyingUp());
+        assertFalse(hero.getSteed().isFlyingUp());
         assertTrue(hero.stick.up, "kept for the jump");
         HeroFlight.readOrders(hero, false);
-        assertTrue(hero.isFlyingUp());
+        assertTrue(hero.getSteed().isFlyingUp());
     }
 
     /**
@@ -85,7 +85,7 @@ final class HeroFlightTest
         final Hero hero = new Hero();
         hero.stick.up = true;
         HeroFlight.readOrders(hero, false);
-        assertFalse(hero.isFlyingUp());
+        assertFalse(hero.getSteed().isFlyingUp());
         assertTrue(hero.stick.up);
     }
 

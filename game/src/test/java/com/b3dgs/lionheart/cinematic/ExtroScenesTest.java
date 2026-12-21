@@ -34,17 +34,29 @@ final class ExtroScenesTest
 {
     /** Most steps between the start of a scene and its point of the music. */
     private static final int MUSIC_TOLERANCE = 2;
-    /** Most steps between the start of a scene on a point of the music and its frame in the recording. */
+    /** Most frames between a point of the music at the tick rate of the original and its frame in the recording. */
     private static final int RECORDING_TOLERANCE = 5;
 
     /**
-     * Get the step of a tick of the music, at the tick rate of the original (709,379 / 14,321 Hz, specs/audio.md "Tick
-     * rate"); the music of the extro starts at step 0.
+     * Get the step of a tick of the music of the remake: its decoder plays the ticks at the rate of the original,
+     * 709,379 / 14,321 Hz (specs/audio.md "Timer"); the music of the extro starts at step 0.
      * 
      * @param tick The tick.
      * @return The step.
      */
     private static int step(int tick)
+    {
+        return (int) Math.round(tick * 50.0 * 14_321.0 / 709_379.0);
+    }
+
+    /**
+     * Get the frame of the recording of a tick of the music, at the tick rate of the original (709,379 / 14,321 Hz,
+     * specs/audio.md "Tick rate").
+     * 
+     * @param tick The tick.
+     * @return The frame.
+     */
+    private static int recording(int tick)
     {
         return (int) Math.round(tick * 50.0 * 14_321.0 / 709_379.0);
     }
@@ -155,6 +167,8 @@ final class ExtroScenesTest
             assertTrue(Math.abs(start - music) <= MUSIC_TOLERANCE, scene[1] + " " + start + " " + music);
         }
         assertEquals(0, entry(Extro.AMULET, "fortress").start());
+        assertTrue(Math.abs(recording(8658) - 8743) <= RECORDING_TOLERANCE);
+        assertTrue(Math.abs(recording(5105) - 5150) <= RECORDING_TOLERANCE);
         assertTrue(Math.abs(entry(Extro.AMULET, "credits-amulet").start() - 8743) <= RECORDING_TOLERANCE);
         assertTrue(Math.abs(entry(Extro.AMULET, "amulet").start() - 5150) <= RECORDING_TOLERANCE);
     }
@@ -182,6 +196,22 @@ final class ExtroScenesTest
         }
         assertEquals(23 + 66, fortress.getExplosions().getAdded());
         assertEquals(30, most);
+    }
+
+    /**
+     * Test the fade in: the fortress is drawn over the sky from the first frame of the fade in, before the first pass
+     * of the approach (original/timelines/extro.tsv, "Sky and fortress fade in", frames 10 to 57).
+     */
+    @Test
+    void testFortressFadeIn()
+    {
+        final CinematicPlayer player = Extro.player(false);
+        Extro.until(player, 10);
+        assertEquals(List.of("sky", "fortress"), player.getShot().getDraws().stream().map(Draw::name).toList());
+        Extro.until(player, 57);
+        assertEquals(List.of("sky", "fortress"), player.getShot().getDraws().stream().map(Draw::name).toList());
+        Extro.until(player, 58);
+        assertTrue(player.getShot().getDraws().stream().anyMatch(draw -> draw.name().startsWith("flight-")));
     }
 
     /**

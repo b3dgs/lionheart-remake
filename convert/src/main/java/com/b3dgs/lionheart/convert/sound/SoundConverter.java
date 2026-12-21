@@ -75,6 +75,24 @@ public final class SoundConverter implements Converter
     private static final int LOCK = 7;
     /** Column of the priority. */
     private static final int PRIORITY = 8;
+    /** Column of the effects: the name of the instrument. */
+    private static final int NAME = 3;
+    /** Column of the effects: the bytes of the sample. */
+    private static final int BYTES = 9;
+    /** Column of the instruments: the name. */
+    private static final int INSTRUMENT_NAME = 2;
+    /** Column of the instruments: the type, {@value #SAMPLED} for a sample. */
+    private static final int INSTRUMENT_TYPE = 3;
+    /** Column of the instruments: the sample. */
+    private static final int INSTRUMENT_SAMPLE = 4;
+    /** Type of an instrument that plays a sample. */
+    private static final String SAMPLED = "0";
+    /** Module of the boss music of the worlds 1 and 4 (audio.md, "Which music plays when"). */
+    static final String BOSS_MODULE = "1_e";
+    /** Module of the world whose boss plays the music of {@value #BOSS_MODULE}: world 4. */
+    static final String BOSS_WORLD_MODULE = "4_x";
+    /** First effect of a world (14 to 72): the effects 0 to 13 are common (audio.md, "Which instrument"). */
+    static final int FIRST_WORLD_EFFECT = 14;
     /** Folder of the sounds. */
     private static final String SOUNDS = "sounds";
     /** Folder of the music. */
@@ -161,6 +179,7 @@ public final class SoundConverter implements Converter
         {
             modules.computeIfAbsent(row[0], m -> new ArrayList<>()).add(row);
         }
+        addBossEffects(modules, rows(folder.resolve("instruments.tsv")));
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
         writer.name(FORMAT).value("lionheart.sounds");
@@ -184,6 +203,67 @@ public final class SoundConverter implements Converter
         writer.endObject();
         output.write("sounds/sounds.json", writer.toBytes());
         files.computeIfAbsent(SOUNDS, f -> new ArrayList<>()).add("sounds.json");
+    }
+
+    /**
+     * Add to the module of the boss the effects of the world whose boss plays its music (audio.md, "Which instrument"):
+     * after the switch to the boss music in 4_1 the module is {@value #BOSS_MODULE}, so any effect of world 4 that is
+     * still asked plays the instrument of that number of {@value #BOSS_MODULE}, at its note. Effect 46 (boss 4 is hit)
+     * is meant for it: instrument 20 of {@value #BOSS_MODULE}, the sound of effect 21, at note 45. Only the effects
+     * of the world ({@value #FIRST_WORLD_EFFECT} and above) that the module lacks, whose instrument it has.
+     * 
+     * @param modules The rows of the effects by module, completed and kept in the order of the effects.
+     * @param instruments The rows of the instruments of every module.
+     */
+    static void addBossEffects(Map<String, List<String[]>> modules, List<String[]> instruments)
+    {
+        final List<String[]> boss = modules.get(BOSS_MODULE);
+        final List<String[]> world = modules.get(BOSS_WORLD_MODULE);
+        if (boss == null || world == null)
+        {
+            return;
+        }
+        final Map<Integer, String[]> own = new TreeMap<>();
+        for (final String[] row : instruments)
+        {
+            if (BOSS_MODULE.equals(row[0]))
+            {
+                own.put(Integer.valueOf(row[1]), row);
+            }
+        }
+        final Map<Integer, String[]> effects = new TreeMap<>();
+        for (final String[] row : boss)
+        {
+            effects.put(Integer.valueOf(row[EFFECT]), row);
+        }
+        for (final String[] row : world)
+        {
+            final Integer effect = Integer.valueOf(row[EFFECT]);
+            final String[] instrument = own.get(Integer.valueOf(row[INSTRUMENT]));
+            if (effect.intValue() >= FIRST_WORLD_EFFECT && !effects.containsKey(effect) && instrument != null)
+            {
+                effects.put(effect, toBoss(row, instrument));
+            }
+        }
+        boss.clear();
+        boss.addAll(effects.values());
+    }
+
+    /**
+     * Get the row of an effect of the world played by the instrument of the same number of the module of the boss.
+     * 
+     * @param row The row of the effect in the module of the world.
+     * @param instrument The row of the instrument in the module of the boss.
+     * @return The row of the effect in the module of the boss.
+     */
+    private static String[] toBoss(String[] row, String[] instrument)
+    {
+        final String[] added = row.clone();
+        added[0] = BOSS_MODULE;
+        added[NAME] = instrument[INSTRUMENT_NAME];
+        added[SAMPLE] = SAMPLED.equals(instrument[INSTRUMENT_TYPE]) ? instrument[INSTRUMENT_SAMPLE] : "";
+        added[BYTES] = "";
+        return added;
     }
 
     /**

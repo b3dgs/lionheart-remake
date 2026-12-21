@@ -27,8 +27,9 @@ import com.b3dgs.lionheart.core.Scale;
  * Type 47: the hatchling of an egg (docs/reference/specs/bosses.md, "Objects of boss 1", 16081-16126). It hurts, has
  * the hit points of its type file (10) and is not pushed when hit. It looks at the hero once, when created, and jumps
  * as the egg; on its ground line ({@code ground}, 1088) it stays there and walks {@value #WALK} pixel per step in its
- * direction. It is erased out of {@code limits} (x below 9100 or above 9800). Its chunk {@code move}: part 0 to
- * the left, part 1 to the right.
+ * direction. It is erased out of {@code limits} (x below 9100 or above 9800). Its chunk {@code move}: part 0 (object 6)
+ * to the right, part 1 (object 5, the mirror of object 6) to the left; the owner's playtest of 2026-12-20 saw the other
+ * order walk backwards.
  */
 public final class Hatchling implements ActorBehaviour
 {
@@ -38,6 +39,10 @@ public final class Hatchling implements ActorBehaviour
     public static final String LIMITS = "limits";
     /** Walk per step, pixels. */
     public static final int WALK = 1;
+    /** Part of the chunk {@code move} facing right: object 6. */
+    static final int PART_RIGHT = 0;
+    /** Part of the chunk {@code move} facing left: object 5. */
+    static final int PART_LEFT = 1;
 
     /** The reaction to the hits. */
     private final HitCheck hits = new HitCheck();
@@ -65,7 +70,7 @@ public final class Hatchling implements ActorBehaviour
         final int[] place = Brood.place(actors, id);
         y = place[1] * Egg.QUARTER;
         way = Brood.heroX(actors, id, place[0]) >= place[0] ? Actor.RIGHT : Actor.LEFT;
-        actor.getAnimation().start(Chunks.MOVE, way == Actor.RIGHT ? 1 : 0);
+        actor.getAnimation().start(Chunks.MOVE, way == Actor.RIGHT ? PART_RIGHT : PART_LEFT);
     }
 
     @Override

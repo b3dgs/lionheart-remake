@@ -214,14 +214,26 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     }
 
     /**
-     * Run the step of a hero after the collision.
+     * Tell whether no ground holds a hero: eaten, dying, or flying by the mouse of the cheat mode.
+     * 
+     * @param hero The hero.
+     * @return {@code true} if no ground holds him.
+     */
+    private static boolean isLoose(Hero hero)
+    {
+        return hero.hurt.eaten > 0 || hero.hurt.dead > 0 || hero.cheatFlight;
+    }
+
+    /**
+     * Run the step of a hero after the collision; as for a dying hero, no ground holds him while he flies by the
+     * mouse of the cheat mode.
      * 
      * @param hero The hero.
      * @param transformable His position.
      */
     private void step(Hero hero, Transformable transformable)
     {
-        if (hero.hurt.eaten > 0 || hero.hurt.dead > 0)
+        if (isLoose(hero))
         {
             keepOverRide(transformable);
             HeroPoses.show(hero);
@@ -248,6 +260,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
                 stand(hero, transformable);
             }
             hero.counters.riding = invented && hero.step.platform == World.NO_OBJECT;
+            hero.counters.mounted = hero.counters.riding && control.getFlight() == HeroFlight.NONE;
+            control.getFight().block(hero, transformable);
             poses.update(hero, transformable, control.getFlight());
         }
         control.getFight().strike(hero, transformable);

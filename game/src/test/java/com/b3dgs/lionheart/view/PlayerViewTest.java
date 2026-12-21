@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.view;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
@@ -151,6 +152,51 @@ final class PlayerViewTest
     }
 
     /**
+     * Test an object at rest with a fraction while the camera moves (owner's playtest, 2026-12-20: "pixel shift when
+     * drawing the world objects while the hero moves"): it is drawn at the whole part of its place, as the original
+     * does with {@code geg_x} (objects.md, "Object: one slot"), on the same tiles at every part of the step.
+     */
+    @Test
+    void testFractionAtRest()
+    {
+        final PlayerView view = new PlayerView(0, new ViewSize(426, 240));
+        final World world = new World();
+        final TraitStorage<Transformable> transformables = world.register(Transformable.TYPE);
+        final long id = world.create();
+        final Transformable object = transformables.add(id);
+        final double x = Scale.toMeters(1000.5);
+        final double y = Scale.toMeters(300.25);
+        object.setPosition(x, y);
+        object.setPreviousPosition(x, y);
+        world.flush();
+        view.getCamera().setPosition(Scale.toMeters(990.0), Scale.toMeters(310.0));
+        view.getCamera().capture();
+        view.getCamera().setPosition(Scale.toMeters(993.0), Scale.toMeters(305.0));
+        for (int i = 0; i <= 20; i++)
+        {
+            final double alpha = i / 20.0;
+            assertEquals(1000L - view.getPixelLeft(alpha), Math.round(view.getScreenX(object, alpha)), "alpha " + alpha);
+            assertEquals(view.getPixelTop(alpha) - 301L, Math.round(view.getScreenY(object, alpha)), "alpha " + alpha);
+        }
+    }
+
+    /**
+     * Test the whole column and line of a place: without the fraction, y downwards as the original, and a place a
+     * little under a whole pixel after its conversion from meters is on it.
+     */
+    @Test
+    void testWhole()
+    {
+        assertEquals(12.0, PlayerView.getColumn(12.75), PRECISION);
+        assertEquals(12.0, PlayerView.getColumn(12.0), PRECISION);
+        assertEquals(13.0, PlayerView.getColumn(12.999_999_9), PRECISION);
+        assertEquals(-13.0, PlayerView.getColumn(-12.5), PRECISION);
+        assertEquals(13.0, PlayerView.getLine(12.25), PRECISION, "the line y downwards rounded down is above");
+        assertEquals(12.0, PlayerView.getLine(12.0), PRECISION);
+        assertEquals(12.0, PlayerView.getLine(12.000_000_1), PRECISION);
+    }
+
+    /**
      * Test a view on a part of the frame: the right half of a split screen.
      */
     @Test
@@ -163,5 +209,33 @@ final class PlayerViewTest
         assertEquals(240, view.getHeight());
         assertEquals(right, view.getView().getViewport());
         assertEquals(Scale.PIXELS_PER_METER, view.getCamera().getPixelsPerMeter(), PRECISION);
+    }
+
+    /**
+     * Test the guard columns of a view: the picture is drawn in the viewport widened by them, the camera and the width
+     * of the view unchanged (lionengine ADR-0452).
+     */
+    @Test
+    void testGuard()
+    {
+        final Viewport right = new Viewport(213, 0, 213, 240);
+        final PlayerView view = new PlayerView(1, right);
+        assertSame(right, view.getDrawnViewport());
+        assertEquals(213, view.getDrawnWidth());
+
+        view.setGuard(0, 6);
+        assertEquals(0, view.getGuardLeft());
+        assertEquals(6, view.getGuardRight());
+        assertEquals(new Viewport(213, 0, 219, 240), view.getDrawnViewport());
+        assertSame(view.getDrawnViewport(), view.getDrawnViewport());
+        assertEquals(219, view.getDrawnWidth());
+        assertEquals(213, view.getWidth());
+        assertEquals(213, view.getCamera().getFrameWidth());
+
+        view.setGuard(6, 6);
+        assertEquals(new Viewport(207, 0, 225, 240), view.getDrawnViewport());
+        view.getView().setViewport(new Viewport(19, 0, 213, 240));
+        assertEquals(new Viewport(13, 0, 225, 240), view.getDrawnViewport());
+        assertThrows(IllegalArgumentException.class, () -> view.setGuard(-1, 0));
     }
 }

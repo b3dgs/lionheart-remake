@@ -103,6 +103,22 @@ public final class PlayPrompts
     }
 
     /**
+     * End the pause: the cheat mode switched, or {@link com.b3dgs.lionheart.input.Actions#CONTROL} released in a pause
+     * that started while a hero kneeled (game-loop.md, "Pause").
+     * 
+     * @return {@code true} if the pause was shown.
+     */
+    public boolean resume()
+    {
+        final boolean paused = prompt == Prompt.PAUSE;
+        if (paused)
+        {
+            prompt = Prompt.NONE;
+        }
+        return paused;
+    }
+
+    /**
      * Get the prompt shown.
      * 
      * @return The prompt.

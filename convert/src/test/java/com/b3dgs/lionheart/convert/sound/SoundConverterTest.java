@@ -76,6 +76,33 @@ final class SoundConverterTest
     }
 
     /**
+     * Test the effects of world 4 in the module of the boss music (audio.md, "Which instrument"): effect 46 of 4_x
+     * (boss 4 is hit) plays instrument 20 of 1_e, the sample 15 of effect 21, at note 45 (period 1076), lock 50.
+     * 
+     * @param folder The output folder.
+     * @throws IOException If a file cannot be read or written.
+     */
+    @Test
+    void testBossEffects(@TempDir Path folder) throws IOException
+    {
+        new SoundConverter().convert(ORIGINAL, new Output(folder));
+
+        final String sounds = Files.readString(folder.resolve("sounds/sounds.json"), StandardCharsets.UTF_8);
+        final int boss = sounds.indexOf("\"module\": \"1-e\"");
+        final int next = sounds.indexOf("\"module\"", boss + 1);
+        final String module = sounds.substring(boss, next);
+        final int effect = module.indexOf("\"effect\": 46");
+        assertTrue(effect > 0, "effect 46 in 1-e");
+        final String row = module.substring(effect, module.indexOf('}', effect));
+        assertTrue(row.contains("\"note\": 45"), row);
+        assertTrue(row.contains("\"period\": 1076"), row);
+        assertTrue(row.contains("\"lock\": 50"), row);
+        assertTrue(row.contains("\"file\": \"1-e/sample-15-note-45.wav\""), row);
+        assertTrue(module.indexOf("\"effect\": 13") < module.indexOf("\"effect\": 21"), "in the order of the effects");
+        assertTrue(module.indexOf("\"effect\": 25") < effect);
+    }
+
+    /**
      * Test the same bytes for two runs.
      * 
      * @param first The first folder.

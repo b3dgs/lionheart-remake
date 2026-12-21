@@ -53,6 +53,11 @@ public final class MountFireBall implements ActorBehaviour
     private static final int PARAM_SPEED = 2;
     /** Parameter of its animation part. */
     private static final int PARAM_PART = 3;
+    /**
+     * Animation part of the straight fire ball, as the specs count them (22425-22431: 1 straight, 2 up, 3 down); the
+     * parts of {@link com.b3dgs.lionheart.actor.ActorAnimation} count from 0.
+     */
+    private static final int PART_STRAIGHT = 1;
 
     /** Its number, 0 to 2. */
     private int number;
@@ -76,8 +81,8 @@ public final class MountFireBall implements ActorBehaviour
         final Placed placed = actor.getRecord();
         number = placed.getParamCount() >= PARAM_NUMBER ? placed.getParam(PARAM_NUMBER) : 0;
         speedY = placed.getParamCount() >= PARAM_SPEED ? placed.getParam(PARAM_SPEED) : 0;
-        final int part = placed.getParamCount() >= PARAM_PART ? placed.getParam(PARAM_PART) : 1;
-        actor.getAnimation().start(Chunks.MOVE, part);
+        final int part = placed.getParamCount() >= PARAM_PART ? placed.getParam(PARAM_PART) : PART_STRAIGHT;
+        actor.getAnimation().start(Chunks.MOVE, part - PART_STRAIGHT);
         touched = false;
     }
 

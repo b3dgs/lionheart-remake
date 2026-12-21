@@ -41,11 +41,13 @@ import com.b3dgs.lionheart.panel.PanelView;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.view.ActorSprites;
 import com.b3dgs.lionheart.view.HeroSprites;
+import com.b3dgs.lionheart.view.LayerCounters;
 import com.b3dgs.lionheart.view.PictureHook;
 import com.b3dgs.lionheart.view.PictureSetup;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.SpriteWater;
 import com.b3dgs.lionheart.view.StagePicture;
+import com.b3dgs.lionheart.view.WaterWobble;
 
 /**
  * The drawing of a {@link StagePlay}: the picture of the stage in the view of each player (G09), the actors and the
@@ -59,6 +61,16 @@ final class PlayDrawing implements AutoCloseable
 {
     /** Steps of the blinking of a pushed hero: hidden when his steps of invulnerability are a multiple of it. */
     static final int BLINK = 4;
+    /**
+     * Columns of the guard band of the frame and of the picture drawn beyond the outer edges of the views: the largest
+     * shift of the wobble of the water ({@link WaterWobble#MAX_SHIFT}), so the shifted lines bring in real pixels of
+     * the picture at the borders, as the Amiga fetched its playfields beyond the window (lionengine ADR-0452).
+     */
+    static final int GUARD = WaterWobble.MAX_SHIFT;
+    /** Layer of the masks of the guard columns inside the frame: after the line scroll and the foreground. */
+    static final int LAYER_MASK = StagePicture.LAYER_FOREGROUND + 1;
+    /** Colour of the masks: black, the colour outside the window of the play. */
+    private static final int MASK_COLOR = 0xFF00_0000;
 
     /** The play. */
     private final StagePlay play;
@@ -94,6 +106,8 @@ final class PlayDrawing implements AutoCloseable
     private final boolean[] hanging;
     /** Whether the hero of each player caught or left a rope or a ledge in the last step. */
     private final boolean[] caught;
+    /** The texture of one black pixel of the masks. */
+    private final int mask;
 
     /**
      * Create the drawing.
@@ -129,8 +143,26 @@ final class PlayDrawing implements AutoCloseable
         for (int player = 0; player < hanging.length; player++)
         {
             hanging[player] = play.getHeroes().get(play.getHero(player)).isHanging();
+            setGuard(play.getView(player), player, hanging.length);
         }
+        mask = textures.create(1, 1, new int[]
+        {
+            MASK_COLOR
+        });
         createPictures();
+    }
+
+    /**
+     * Set the guard columns of a view: {@link #GUARD} at its outer edges, those at the left and the right of the views
+     * side by side, none at an edge between two views, which keeps its edge pixel (lionengine ADR-0452).
+     * 
+     * @param view The view.
+     * @param player The player of the view.
+     * @param players The number of players.
+     */
+    static void setGuard(PlayerView view, int player, int players)
+    {
+        view.setGuard(player == 0 ? GUARD : 0, player == players - 1 ? GUARD : 0);
     }
 
     /**
@@ -275,9 +307,9 @@ final class PlayDrawing implements AutoCloseable
     {
         if (picture.hasMount())
         {
-            final Hero hero = play.getHeroes().get(play.getHero(player));
+            final int mount = play.getHeroes().get(play.getHero(player)).getSteed().getMount();
             final int column = (int) Math.round(getHeroX(view, player, frame.getAlpha()));
-            picture.renderMount(commands, column, hero.getMount(), Heroes.getMountOffset(hero.getMount()));
+            picture.renderMount(commands, column, mount, Heroes.getMountOffset(mount));
         }
     }
 
@@ -304,8 +336,10 @@ final class PlayDrawing implements AutoCloseable
             return;
         }
         final double alpha = frame.getAlpha();
-        final double feet = getHeroFeet(view, player, alpha) + Scale.toPixels(hero.getSink()) + hero.getMountOffset();
-        final double x = getHeroX(view, player, alpha) + Scale.toPixels(Heroes.PIVOT_X);
+        final double feet = getHeroFeet(view, player, alpha)
+                            + Scale.toPixels(hero.getSink())
+                            + hero.getSteed().getMountOffset();
+        final double x = getHeroX(view, player, alpha) + view.getGuardLeft() + Scale.toPixels(Heroes.PIVOT_X);
         final Fighter fighter = play.getFights().get(player);
         final int trail = fighter.isTrailShown() ? fighter.getTrailPicture() : HeroSprites.NO_TRAIL;
         heroes.render(commands,
@@ -315,8 +349,22 @@ final class PlayDrawing implements AutoCloseable
                       hero.isFacingRight(),
                       fighter.getSword(),
                       trail,
-                      StagePicture.LAYER_HERO,
+                      getHeroLayer(player),
                       water);
+    }
+
+    /**
+     * Get the layer of the hero of a player: {@link StagePicture#LAYER_HERO}, in front of the tiles and the objects;
+     * swallowed by a plant, the one of the second playfield, drawn after it: behind the tiles and the objects, the
+     * plant included, in front of the second playfield or of the sky (camera-display.md, "Layers, from front to
+     * back": "hero swallowed by the Mampfer").
+     * 
+     * @param player The player.
+     * @return The layer of his commands.
+     */
+    private int getHeroLayer(int player)
+    {
+        return play.getFights().isSwallowed(player) ? StagePicture.LAYER_BACKGROUND : StagePicture.LAYER_HERO;
     }
 
     /**
@@ -369,14 +417,24 @@ final class PlayDrawing implements AutoCloseable
 
     /**
      * Move the effects of the pictures by one step, after a step of the play, and keep whether each hero caught or left
-     * a rope or a ledge in it.
+     * a rope or a ledge in it. When the map changes in place (a boss part without load) the pictures are made again
+     * with the counters of their layers kept ({@link LayerCounters#keepFrom(LayerCounters)}).
      */
     void step()
     {
         if (version != play.getStage().getVersion())
         {
+            final List<LayerCounters> counters = new ArrayList<>();
+            for (final StagePicture picture : pictures)
+            {
+                counters.add(picture.getCounters());
+            }
             closePictures();
             createPictures();
+            for (int i = 0; i < counters.size() && i < pictures.size(); i++)
+            {
+                pictures.get(i).getCounters().keepFrom(counters.get(i));
+            }
         }
         final int line = getHeroLine();
         for (final StagePicture picture : pictures)
@@ -393,7 +451,9 @@ final class PlayDrawing implements AutoCloseable
     }
 
     /**
-     * Draw the views and the panels; nothing while the play is black ({@link StagePlay#isBlack()}).
+     * Draw the views and the panels; nothing while the play is black ({@link StagePlay#isBlack()}). The frame keeps a
+     * guard band of {@link #GUARD} columns at each side, where the views at the edges of the frame draw their guard
+     * columns; the guard columns of a view inside the frame (the original display) are masked in black.
      * 
      * @param frame The frame.
      * @param alpha The part of a step elapsed since the last step.
@@ -404,17 +464,71 @@ final class PlayDrawing implements AutoCloseable
         {
             return;
         }
+        frame.getGuardBand().setColumns(GUARD);
         for (int player = 0; player < pictures.size(); player++)
         {
             final PlayerView view = play.getView(player);
-            final double shown = view.getPictureOptions().getAlpha(play.isFlight(), play.getSteps(), alpha);
+            final double shown = view.getPictureOptions().getAlpha(play.isFlight(), play.getSteps(), getMoving(alpha));
             view.getView().render(frame, shown, renderers.get(player));
+        }
+        for (int player = 0; player < pictures.size(); player++)
+        {
+            renderMasks(frame, play.getView(player));
         }
         for (int player = 0; player < pictures.size(); player++)
         {
             final Viewport viewport = play.getView(player).getView().getViewport();
             panel.render(frame, play.getPanel(player), layouts.get(player), viewport.x(), viewport.y());
         }
+    }
+
+    /**
+     * Mask the guard columns of a view in black, in the viewport of the whole frame: the part inside the frame is the
+     * black around the window of the play of the original display; the part in the guard band is cut.
+     * 
+     * @param frame The frame, with the viewport of the whole frame.
+     * @param view The view.
+     */
+    private void renderMasks(CommandBuffer frame, PlayerView view)
+    {
+        final Viewport viewport = view.getView().getViewport();
+        if (view.getGuardLeft() > 0)
+        {
+            renderMask(frame, viewport.x() - view.getGuardLeft(), viewport.y(), view.getGuardLeft(), viewport.height());
+        }
+        if (view.getGuardRight() > 0)
+        {
+            renderMask(frame, viewport.x() + viewport.width(), viewport.y(), view.getGuardRight(), viewport.height());
+        }
+    }
+
+    /**
+     * Draw a black rectangle on the frame.
+     * 
+     * @param frame The frame.
+     * @param x The left, pixels of the frame.
+     * @param y The top, pixels of the frame.
+     * @param width The width.
+     * @param height The height.
+     */
+    private void renderMask(CommandBuffer frame, int x, int y, int width, int height)
+    {
+        frame.add(mask, 0, 0, 1, 1)
+             .position((float) x, (float) y)
+             .scale((float) width, (float) height)
+             .layer(LAYER_MASK);
+    }
+
+    /**
+     * Get the part of the step drawn: the one of the loop while the play steps, the end of the last step while it is
+     * frozen ({@link StagePlay#isStepped()}: the pause, a prompt, a wait), so nothing moves between two places.
+     * 
+     * @param alpha The part of the step of the loop, in [0, 1].
+     * @return The part of the step to draw, in [0, 1].
+     */
+    double getMoving(double alpha)
+    {
+        return play.isStepped() ? alpha : 1.0;
     }
 
     /**
@@ -432,6 +546,7 @@ final class PlayDrawing implements AutoCloseable
     public void close()
     {
         closePictures();
+        textures.release(mask);
         panel.close();
         boss.close();
         heroes.close();

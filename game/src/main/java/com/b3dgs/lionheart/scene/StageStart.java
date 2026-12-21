@@ -18,6 +18,8 @@ package com.b3dgs.lionheart.scene;
 
 import com.b3dgs.lionengine.composition.LevelProgress;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionheart.stage.StoryFile;
 
 /**
  * How a stage starts in a play: the stage, the version of its levels and the strength of the strokes of the
@@ -88,5 +90,40 @@ public record StageStart(ResourceKey stage, String levels, double strength, int 
     public static StageStart of(ResourceKey stage)
     {
         return new StageStart(stage, NORMAL, 1.0, LevelProgress.NO_ORDER, false);
+    }
+
+    /**
+     * Start the stage of a setup at once, as {@link #of(ResourceKey)}: a stage played alone.
+     * 
+     * @param setup The setup.
+     * @return The start.
+     * @throws IllegalArgumentException If the setup is a story.
+     */
+    static StageStart ofSetup(PlaySetup setup)
+    {
+        if (setup.isStory())
+        {
+            throw new IllegalArgumentException("A stage alone: " + setup);
+        }
+        return of(setup.stage());
+    }
+
+    /**
+     * Start a stage of the original story at once, as {@link #of(ResourceKey)}: a stage key of the cheat mode in a
+     * stage alone.
+     * 
+     * @param resources The resources.
+     * @param id The id of the stage in the original story.
+     * @return The start.
+     * @throws IllegalArgumentException If the story has no such stage.
+     */
+    public static StageStart ofStory(Resources resources, String id)
+    {
+        final StoryFile story = StoryFile.load(resources, PlaySetup.ORIGINAL_STORY.story());
+        if (story.getStage(id) == null)
+        {
+            throw new IllegalArgumentException("No stage " + id);
+        }
+        return of(story.getStage(id).stage());
     }
 }

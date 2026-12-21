@@ -50,6 +50,7 @@ import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.stage.LinkKind;
 import com.b3dgs.lionheart.stage.Passage;
 import com.b3dgs.lionheart.stage.StageFile;
@@ -349,6 +350,7 @@ final class LevelConverterTest
     void testTiles() throws IOException
     {
         int cells = 0;
+        int floors = 0;
         for (final Stage stage : Stage.ALL)
         {
             for (final boolean hard : new boolean[]{false, true})
@@ -372,13 +374,63 @@ final class LevelConverterTest
                         final int from = map.index(tx, map.height() - 1 - ty);
                         assertEquals(map.tiles()[from], layer.getTile(tx, ty), stage.id() + " " + tx + "," + ty);
                         final int marks = layer.hasMarks() ? layer.getMarks(tx, ty) : 0;
-                        assertEquals(map.flags()[from], marks | tileset.marks(map.tiles()[from]), stage.id());
+                        assertEquals(map.flags()[from],
+                                     marks & ~Marks.FLOOR_ALL | tileset.marks(map.tiles()[from]),
+                                     stage.id());
+                        if ((marks & Marks.FLOOR) != 0)
+                        {
+                            assertEquals(Levels.floorMarks(map.grounds()[from]), marks & Marks.FLOOR_ALL, stage.id());
+                            floors++;
+                        }
+                        else
+                        {
+                            assertEquals(0, marks & Marks.FLOOR_ALL, stage.id() + " " + tx + "," + ty);
+                        }
                         cells++;
                     }
                 }
             }
         }
         assertTrue(cells > 500_000);
+        assertTrue(floors >= 607, "The cells of the table of docs/levels.md keep their floor: " + floors);
+    }
+
+    /**
+     * Test the floors of the original kept as marks where the usual collision of the tile would change them, at the
+     * places of the owner's playtest of 2026-12-20 (requirements section 7, "Collision from the tile"), in cells
+     * from the bottom left (27, 50 and 18, 45 of 1_2, 19, 41 of 3_3 from the top in collision-exceptions.tsv): the flat ground {@code 0x20} of 1_2 before the slide on the tile 11 (usually the slope
+     * {@code 0x25}), the floor {@code 0x2C} of the spikes on the slopes of world 1 (tile 877, usually the walls
+     * {@code 0x0C}), the floor {@code 0x20} that hurts in the red pit of 3_3 (tile 131, usually nothing).
+     */
+    @Test
+    void testKeptFloors()
+    {
+        final TileLayer first = (TileLayer) read(files.get("worlds/world-1/levels/1-2/level.json")).layers().get(0);
+        assertEquals(11, first.getTile(27, 51));
+        assertEquals(Marks.FLOOR | Marks.FLOOR_HALF, first.getMarks(27, 51));
+        assertEquals(877, first.getTile(18, 56));
+        assertEquals(Marks.FLOOR | Marks.FLOOR_HALF, first.getMarks(18, 56) & Marks.FLOOR_ALL);
+
+        final TileLayer pit = (TileLayer) read(files.get("worlds/world-3/levels/3-3/level.json")).layers().get(0);
+        assertEquals(131, pit.getTile(19, 38));
+        assertEquals(Marks.FLOOR | Marks.FLOOR_HALF | Marks.DAMAGING, pit.getMarks(19, 38));
+    }
+
+    /**
+     * Test the marks of a kept floor from the ground byte of the original: the slope (bits 0 and 1), its side (bit 3,
+     * for a slope only) and the half or top (bit 5), never the walls nor the ceiling.
+     */
+    @Test
+    void testFloorMarks()
+    {
+        assertEquals(Marks.FLOOR, Levels.floorMarks(0x00));
+        assertEquals(Marks.FLOOR, Levels.floorMarks(0x1C));
+        assertEquals(Marks.FLOOR | Marks.FLOOR_HALF, Levels.floorMarks(0x2C));
+        assertEquals(Marks.FLOOR | Marks.FLOOR_SLOPE_LOW | Marks.FLOOR_HALF, Levels.floorMarks(0x25));
+        assertEquals(Marks.FLOOR | Marks.FLOOR_SLOPE_HIGH | Marks.FLOOR_TO_LEFT, Levels.floorMarks(0x0A));
+        assertEquals(Marks.FLOOR | Marks.FLOOR_SLOPE_LOW | Marks.FLOOR_SLOPE_HIGH | Marks.FLOOR_TO_LEFT
+                     | Marks.FLOOR_HALF,
+                     Levels.floorMarks(0x2B));
     }
 
     /**

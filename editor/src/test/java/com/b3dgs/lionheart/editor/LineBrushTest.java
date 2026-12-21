@@ -152,10 +152,10 @@ final class LineBrushTest
         assertTrue(drawn.isWritten(0, LOW - 1), "Left end");
         assertTrue(drawn.isWritten(34, LOW - 1), "Right end");
         assertFalse(drawn.isWritten(35, LOW - 1));
-        assertEquals(185, drawn.getDrawn());
+        assertEquals(204, drawn.getDrawn());
         assertEquals(0, drawn.getReported());
         final List<LevelEdits.Cell> cells = drawn.cells();
-        assertEquals(528, cells.size());
+        assertEquals(538, cells.size());
         final LineGrid again = LineBrush.draw(set, SKY, LineGrid.filled(WIDTH, HEIGHT, SKY), line, 0, SEED).getAfter();
         assertEquals(again.values()[LOW * WIDTH + 2], drawn.getAfter().values()[LOW * WIDTH + 2]);
         assertEquals(again, drawn.getAfter(), "Same seed, same cells");
@@ -264,7 +264,7 @@ final class LineBrushTest
         assertTrue(cut.allows(set.columns(Line.of(1, LOW, 34, LOW))));
         assertFalse(cut.allows(set.columns(LineMeasure.PICTURE)));
         assertFalse(cut.allows(set.columns(Line.of(1, LOW, 2, LOW + 1))));
-        assertEquals(434, set.getStackCount(SKY, LineSet.Part.LINE));
+        assertEquals(430, set.getStackCount(SKY, LineSet.Part.LINE));
         assertEquals(185, cut.getKept().getStackCount(SKY, LineSet.Part.LINE));
 
         final List<Line> lines = LineMeasure.walks(cut.getKept(), SKY, cut, SEED, LINES);

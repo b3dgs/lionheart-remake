@@ -96,9 +96,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Code",
-        "a beam search toward goals on the headless play (batch G15c, scene.RouteSearch)"
+        "a beam search toward goals on the headless play (batch G15c, scene.RouteSearch)",
+        "the route of batch P11a followed from copies of the kept run (batch P11d)"
       ],
-      "comment": "Plays the stage 1-3 in its normal levels from its start to its boss point at 50 steps per second (batch G15c, 320 x 240), where the play switches to the boss part 1-e, the straight route of the owner recording with no secret: the tunnel and the vines cut, the path platforms, the vine block, the crawlers and the sinking platforms, the tongue aliens, the trunk (lifted by the knockback of a shell, then off a stunned shell, over a gap of 7 tiles between its ledges; world 1 has no climbing element) and the last crawler, a wait for the phase of the waves before the second swamp; hand holds and scene.RouteSearch segment by segment; 11459 steps (the recording about 12470), five hits and pickups on the way, no restart"
+      "comment": "Plays the stage 1-3 in its normal levels from its start to its boss point at 50 steps per second (batch G15c, 320 x 240), where the play switches to the boss part 1-e, the straight route of the owner recording with no secret: the tunnel and the vines cut, the path platforms, the vine block, the crawlers and the sinking platforms, the tongue aliens, the trunk (lifted by the knockback of a shell, then off a stunned shell, over a gap of 7 tiles between its ledges; world 1 has no climbing element) and the last crawler, a wait for the phase of the waves before the second swamp; hand holds and scene.RouteSearch segment by segment; 11459 steps (the recording about 12470), five hits and pickups on the way, no restart. Batch P11d: a kneel on the platform of x 64 at step 304 makes a jumping shooter jump in view (step 330), the keys of the route of batch P11a to the boss switch follow 504 steps later from step 3255, and from step 8900 they are followed again by splices while the hero stays on their trace, with a wait and holds right tried on copies of the kept run at each divergence; 12019 steps, the switch at step 12018, five hurts (steps 974, 4519, 10206, 11136 and 11409), no restart"
     },
     "stage-3-3.json": {
       "author": "Byron 3D Games Studio",
@@ -176,9 +177,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Code",
-        "beam and grid searches on the headless play (batch G18c)"
+        "beam and grid searches on the headless play (batch G18c)",
+        "the old route followed from copies of the kept run, the fight by scene.RouteSearch (batch P11c)"
       ],
-      "comment": "Plays the airship 5-e alone from its start on the mount at 50 steps per second (batch G18c, 320 x 240), with no restart, along the route of the recording of the owner: the hull ride, the rope bar under the laser 115, the swings 119 and 81 and the stone of the catapult 83 up to the roof, the guard 76, the swings 77 and 71 and the capitals (birds struck), a hurt bounce on the ball of the swing 52 up to the potion of the capital x 73 to 77, the guard 65 on the cabin roof, the stone of the catapult 64, the swing 41 pumped up to the potion of the crow's nest x 95 to 99, the yards past the laser 44, the stone of the catapult 53 over the wall x 132 to 134, the steps up to the platforms of y 60 and the helmsman beaten with 4 hearts, then the 150 steps of the victory pose and the end at step 15289. Air (a goal beam of segments of 12 or 6 steps), Swing (pumping) and grids of holds, written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep"
+      "comment": "Plays the airship 5-e alone from its start on the mount at 50 steps per second (batch G18c, 320 x 240), with no restart, along the route of the recording of the owner: the hull ride, the rope bar under the laser 115, the swings 119 and 81 and the stone of the catapult 83 up to the roof, the guard 76, the swings 77 and 71 and the capitals (birds struck), a hurt bounce on the ball of the swing 52 up to the potion of the capital x 73 to 77, the guard 65 on the cabin roof, the stone of the catapult 64, the swing 41 pumped up to the potion of the crow's nest x 95 to 99, the yards past the laser 44, the stone of the catapult 53 over the wall x 132 to 134, the steps up to the platforms of y 60 and the helmsman beaten with 4 hearts, then the 150 steps of the victory pose and the end at step 15289. Batch P11c: the same route with the swings created by their reach, followed again from step 5100 by splices of the old keys, waits and skips tried on copies of the kept run, then the fight searched again from step 14080 (21 hits, the helmsman beaten at step 15903, the end at step 16055). Air (a goal beam of segments of 12 or 6 steps), Swing (pumping) and grids of holds, written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep"
     },
     "stage-6-1.json": {
       "author": "Byron 3D Games Studio",

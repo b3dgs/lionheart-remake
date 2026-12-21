@@ -24,9 +24,11 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.core.Scale;
 
 /**
  * Type 36: a platform or a ball at the end of a chain that turns or swings (docs/reference/specs/
@@ -206,6 +208,31 @@ public final class SwingingPlatform implements ActorBehaviour
     public static void setKneeling(Actors actors, LongPredicate kneeling)
     {
         actors.getShared(Kneeling.class, Kneeling::new).test = kneeling;
+    }
+
+    /**
+     * Get the reach of the links and the end piece around the position: 8 + links x distance + the size of the end
+     * piece.
+     * 
+     * @param placed The record.
+     * @param set The kinds of the stage.
+     * @return The reach, meters.
+     */
+    public static double getReach(Placed placed, ActorSet set)
+    {
+        final int count = Math.max(0, placed.getParam(PARAM_COUNT));
+        final String role;
+        if ((placed.getFlags() & BALL) != 0)
+        {
+            role = ROLE_BALL;
+        }
+        else
+        {
+            role = placed.getParam(PARAM_MODE) == PUMP ? ROLE_PLATFORM : ROLE_END;
+        }
+        final ActorKind end = set.getRole(role);
+        final double size = end == null ? 0.0 : end.getSheet().cellWidth();
+        return Scale.toMeters(FIRST_RADIUS + (double) count * Math.abs(placed.getParam(PARAM_DISTANCE))) + size;
     }
 
     /**

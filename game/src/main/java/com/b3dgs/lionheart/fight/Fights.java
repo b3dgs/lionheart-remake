@@ -153,6 +153,31 @@ public final class Fights
     }
 
     /**
+     * Keep the lives at a death, or lose one again (game-loop.md, "Cheat mode": no life is lost).
+     * 
+     * @param kept {@code true} while the cheat mode is on.
+     */
+    public void setLivesKept(boolean kept)
+    {
+        rules.setLivesKept(kept);
+    }
+
+    /**
+     * Kill the hero of a player at once, as a hit that takes his last hit point: the key D of the cheat mode
+     * (game-loop.md, "Keys"). Nothing if he has no hero or dies already.
+     * 
+     * @param player The index of the player.
+     */
+    public void kill(int player)
+    {
+        final Hero hero = getHero(player);
+        if (hero != null)
+        {
+            rules.kill(hero, simulation.getTransformables().get(simulation.getHero(player)));
+        }
+    }
+
+    /**
      * Tell whether the stage must restart for a player: his death or drowning is over ({@code really_dead}).
      * 
      * @param player The index of the player.
@@ -162,6 +187,19 @@ public final class Fights
     {
         final Hero hero = getHero(player);
         return hero != null && hero.isReallyDead();
+    }
+
+    /**
+     * Tell whether the hero of a player is swallowed by a plant (objects-common.md, "Type 8: Mampfer", point 1:
+     * {@code sprPri}): he is then drawn behind the tiles and the objects, the plant included, in front of the second
+     * playfield (camera-display.md, "Layers, from front to back"). A hero who drowns is not.
+     * 
+     * @param player The index of the player.
+     * @return {@code true} from the step the plant eats him to the restart.
+     */
+    public boolean isSwallowed(int player)
+    {
+        return actors != null && Eater.getEaten(actors, player) != 0L;
     }
 
     /**

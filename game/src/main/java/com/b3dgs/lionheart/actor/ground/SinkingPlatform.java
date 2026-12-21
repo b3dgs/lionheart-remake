@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor.ground;
 
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
@@ -29,8 +30,9 @@ import com.b3dgs.lionheart.core.Scale;
  * limit (requirement B14, kept), and comes back 1 pixel per step without him.
  * 
  * <p>
- * It sits on the line of the water ({@link WaterLine}), its top at the line plus its base line. Parameters are not
- * used.
+ * It sits on the line of the water ({@link WaterLine}), its top at the line plus its base line, then lowered by
+ * the offset of its picture ({@code GetOffset}: 8 pixels in world 3, none in world 1) and by the sinking. Parameters
+ * are not used.
  */
 public final class SinkingPlatform implements ActorBehaviour
 {
@@ -74,7 +76,8 @@ public final class SinkingPlatform implements ActorBehaviour
             final int target = Units.y(line + actor.getKind().getFile().baseLine());
             actor.setMotion(0.0, -Scale.toMeters(target - (double) Units.y(transformable.getY())));
         }
-        actor.setOffset(0.0, -Scale.toMeters(sunk >> 1));
+        final ActorAnimation animation = actor.getAnimation();
+        actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY() - Scale.toMeters(sunk >> 1));
     }
 
     /**

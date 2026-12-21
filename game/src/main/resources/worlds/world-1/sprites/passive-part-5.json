@@ -39,11 +39,6 @@
     },
     "move-3": {
       "frames": [
-        0,
-        1,
-        2,
-        3,
-        4,
         3,
         2,
         1,
@@ -51,17 +46,22 @@
       ],
       "frameDuration": 0.06,
       "frameDurations": [
-        0.16,
-        0.14,
-        0.14,
-        0.14,
-        0.06,
         0.14,
         0.14,
         0.14,
         0.06
       ],
-      "loop": "loop"
+      "loop": "once"
+    },
+    "move-3-loop": {
+      "frames": [
+        0
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.02
+      ],
+      "loop": "once"
     },
     "star": {
       "frames": [

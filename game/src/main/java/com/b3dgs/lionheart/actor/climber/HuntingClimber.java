@@ -414,7 +414,9 @@ public final class HuntingClimber implements ActorBehaviour
     }
 
     /**
-     * The vertical move of the jump, in all modes (step 3).
+     * The vertical move of the jump, in all modes (step 3): offset y = the offset of the frame shown
+     * ({@code GetOffset}, objects.md: the taller pictures of the jump, the poison and the death, object 2, are 24 to
+     * 25 pixels higher) - (h &gt;&gt; 4).
      * 
      * @param actor Its trait.
      * @param speedX The horizontal speed, 16.16 pixels, to the right.
@@ -433,7 +435,9 @@ public final class HuntingClimber implements ActorBehaviour
             vy = -v >> 1;
         }
         actor.setMotion(Units.meters(speedX), 0.0);
-        actor.setOffset(0.0, Scale.toMeters(height >> HEIGHT_SHIFT));
+        final ActorAnimation animation = actor.getAnimation();
+        actor.setOffset(animation.getFrameOffsetX(),
+                        animation.getFrameOffsetY() + Scale.toMeters(height >> HEIGHT_SHIFT));
     }
 
     /**

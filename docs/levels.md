@@ -27,8 +27,8 @@ Meters from the bottom left of the map, y up, through `core.Scale`. A cell of th
 
 | Place | Source (`entities.tsv`, type 12, the revive point) | Level file |
 |---|---|---|
-| Start | first parameter 9999. Without one, the screen 0, 0: the hero 144 pixels right, 152 down | entry `start`, at the pixel `x - 6, y + 2` of the record |
-| Checkpoint | first parameter 0 or more, 5555, 7777 | checkpoint `checkpoint-<record>`, the area of the record, `order` of the first touch of the playtest, else by x then y ("Order of the checkpoints"), restart as the start |
+| Start | first parameter 9999. Without one, the screen 0, 0: the hero 144 pixels right, 152 down | entry `start`, at the pixel `x - 6, y + 2` of the record; the hero stands on the ground found at heroX + 8 from y + 2 down 21 rows, fakeGround the lowest (game-loop.md, "Start and restart", 10; `scene.HeroPlace.findFeet`), so he never starts by a fall; the flight (world 6) keeps the height of its entry |
+| Checkpoint | first parameter 0 or more, 5555, 7777 | checkpoint `checkpoint-<record>`, the area of the record, `order` of the first touch of the playtest, else by x then y ("Order of the checkpoints"), restart as the start: on the ground found the same way |
 | Exit | first parameter `-n` (stage `n` of the script), `-8888` the secret exit | exit `exit-<record>` to the stage the story gives (`stories/lionheart/story.json`: the `next` link, else the only non-secret link; the `secret` link for `-8888`), entry `start` (`amulet` for a `return` link), fade; no fitting link fails the conversion |
 | Return from the secret stage | the record -8888 of 4_1 | entry `amulet` |
 | Water | -9999, -9998 | none: in the placement file, with the parameters |
@@ -50,7 +50,7 @@ is a checkpoint of it: a hard level of its own (1_1, 2_1, 2_2, 3_1, 3_2) has oth
 26, 29, 47, 211, 213 and 226 never touched), 2-1 (3, 14, 30), 2-2 (3, 34, 39, 45, 10, 66; 33 never touched), 3-1 (85, 56, 53, 52, 58, 37, 34, 22, 17, 4; 46 never touched), 3-2 (25, 32, 54, 127,
 76, 92, 94, 98, 103, 107, 33, 45, 51, 115, 116), 3-3 (18, 25, 31, 36, 99, 104, 108, 110, 109, 46, 54, 120, 127, 139, 135, 61; 19,
 98 and 114 never touched). The first touch is by the body of the contacts (see "A stage in play"). G18c: 4-1 (25, 39, 41,
-47, 50, 51, 71, 84, 90, 100; 5555 and 101 to 120 never touched, the switch comes at the first), 8-1 (192, 133, 165, 177, 47, 52, 92),
+47, 50, 51, 71, 84, 90, 104, from P11b: the floor of the original closes the hole to 100; 5555, 100 to 103 and 105 to 120 never touched, the switch comes at the first), 8-1 (192, 133, 165, 177, 47, 52, 92),
 5-1 (23), 6-1 (94, 113, 167, 207, 227, 238, 244, 260, 290, 329, 348, 398, 402, 419; reached by the column of the hero): each is
 its order by x, so the converter writes the same levels. The boss parts played alone (1-e, 5-e, 6-e) have none: their playtests
 start at the boss point of their host.
@@ -76,6 +76,14 @@ have both another ground and other marks).
 The flags of the tiles (bits 11 to 15) are marks, numbered from the bit: 0 rope, 1 climbing edge, 2 damaging, 3 deadly, 4 destructible. The marks of a tile
 are the flags that all its cells have; the marks of a cell of the level file (`marks` of the layer `ground`) are the flags it has more, so a cell has exactly the
 flags of the original: the 615 cells that hurt and the 253 cells that cannot be climbed, which the tile usually allows, are kept.
+
+A cell where the usual collision of its tile would make a floor or a slope appear, disappear or change (the table "Floors and slopes
+kept as marks" below, batch P3b) keeps the floor of the original as marks of the cell, the tiles and the tilesets unchanged: 5 floor,
+then the bits of its ground byte that make the floor, 6 the slope bit 0, 7 the slope bit 1, 8 down to the left (bit 3, for a slope
+only), 9 the top or the half of a slope (bit 5) (`core.Marks.FLOOR` to `FLOOR_HALF`, written by `convert.level.Levels`, read by
+`scene.StageCells`). Such a cell gives the collision the slope or the top of its marks, decoded as in the table above, instead of
+the floor of its tile, and keeps the walls and the ceiling of its tile, without walls under a slope; a floor mark alone is a cell
+without floor. The editor names them `floor`, `floor-slope-low`, `floor-slope-high`, `floor-to-left`, `floor-half`.
 
 Simplifications, to look at when the first stage is played:
 
@@ -284,6 +292,70 @@ statue falls to the shots struck back, the demon to 23 strokes (docs/game.md, "P
 (`BossSwitch.isSwitched`), where `RouteSearch` and `RouteSearch.Run.play` stop since G15c: `World7PlaytestTest` plays it step by
 step. The exit of 7-1 is met by the body of the hero since G15c: the run ends one step later than it was found, at 3089.
 
+Runs of P3b (the start on the ground under the place, the floors kept as marks): the old route is kept where it still holds.
+A start is first matched to the old run by a beam over the keys of its first steps, scored by the distance to the old trace once
+both heroes stand (1-1: jump at step 0 and at step 20; 3-1, 8-1, 2-1, 2-2: a few steps changed), so the rest of the old keys plays
+the same to the place where the new collision or the new start changes the play. The boss part 1-e starts when the hero stands
+on the ground in the boss point: the hero kneels as the old one fell and stands at step 16, so the fight starts at step 17 as before.
+From a failure, a beam over holds of 8 steps scored by the progress along the old trace (its positions, its hit points) is
+followed by a splice of the old keys at the best matching old step, again and again (a tool of the scratchpad, not committed).
+2-1: the dropping climbers of x 73 to 80 stay on the floor of the original over the hero, so he walks under them; the big
+spider is created 13 steps later, so the hero waits 13 steps more at x 108.55 (1278 steps). 2-2: the climber of x 42 stays on
+its floor and the route is searched again from step 516 (4336 steps, the original about 5717). 1-1 (2815 steps) and 1-1-pickups
+(4135 steps): the slope of 210, 7 and the rope slope of 192, 14 are the ones of the original, searched again from steps 1700 and
+2330. 3-2: since LionEngine 1a940e9 the carried hero misses the floor of x 414; searched again from step 3936: the duelist of x 424
+beaten, its barrier lowered, then the exit (4577 steps).
+Not found by P3b (their old playtests fail): 1-3, 7-1 and 4-1 start 4 to 9 m under the ledges the old route jumped to from the air;
+3-3 falls through the floor of 547, 9 that the original does not have (step 6854) and its search stalls in the shaft of x 553 to
+560 (step 7266); 5-e switches to the airship at step 2 instead of 14; 7-2 creates its boss and its posts at step 0 instead of 25 and
+34, so the posts that carry the hero are 9 steps apart from the old fight.
+Runs of P9 (after P5 to P8): 2-1 (1365 steps) kills the big spider by a beam scored by its hit points, then searches the exit;
+8-1 (4907 steps) hears the bounce as sound 72. A generator refused to create its object while the reach of the object's
+parts touched the view (P8), so the swing of 7-1 at 23, 44 was never created: a generator now tests the area of the object
+alone (`ActorSpawn.generate`). The cheat actions `step-mode` and `step` (ids 32 and 33) wrapped to the left and right keys of
+a route (`RouteSearch.bit`). Not found by P9: 3-2, the swings are created earlier since the reach of P8 (steps 504 and 639
+instead of 568 and 668), the route is found again to 241.2, 33 at step 2158 and the follow of the old route stalls there at 2
+hit points; 7-1, the route is found again to the swing at 23.5, 45 (step 863) and to 11.4, 60 at step 1271 with 4 hit points
+and both potions, but the hero never boards the turning platform of x 31.75 (waits of 0 to 600 steps tried); 1-3, 3-3, 4-1
+(falls into the lava at step 93) and 5-e were not searched again. 7-2 (11040 steps, ends at 11030, 1 hurt): a phased beam
+over holds of 12 steps scored by the hit points of the flyer, the statue and the demon, then of the hero, kept from the step
+700 where the flyer screams (`sfx64`), and from the step 6592 refuses to strike the demon before its first homing shot
+(`sfx70`): a beam free to strike hits the flyer before the step 30 of its stand and the demon before the step 34 of its
+platforms, so neither sound is heard.
+
+Runs of P11a: 3-2 (4684 steps, three hurts) waits on the floor of x 241 for the swinging platform of x 237.5, which since P8 is
+created apart from the rotating chain at the same pivot, rides it to the floor of 43, beats the duelist of x 267 by a beam, then
+follows the old route with waits spliced in. 3-3 (9116 steps) starts with the jump of P3b onto the carried block; waits are
+spliced into the old route at the swings, by beams: the pillars of x 269 to 292 (holds of 12 steps: a hold of 4 cuts the jump
+short), the descent through the breakable floors of x 367, the carried blocks of x 381 to 416 and the last duelist, struck with
+one heart left; the shaft of x 553 to 560 is the old keys after a 20-step walk right and a wait for the ball launcher of x 553
+(one heart lost). Not found by P11a: 1-3; a route from the start on the ground reaches the boss switch at step 11481 but no
+jumping shooter jumps in view (sfx14, heard at step 209 by the old route); a kneel on the platform of x 64 at step 304 makes one
+jump (step 330), and every route kept from there loses one heart more and dies near x 354 to 390.
+
+Runs of P11b: 7-1 (3204 steps) boards the platform of 21, 69 at step 1620. 4-1 (12700 steps) enters by the burning-stone
+shaft at step 875, since the cell 865, 30 keeps its floor; the switch comes at 10301 and the boss is beaten at 12002; its
+checkpoint order becomes 25, 39, 41, 47, 50, 51, 71, 84, 90, 104. 5-e is not found again: the old keys match up to step
+3070 (shifted by 4); the swings created by their reach move out of phase after that, and the search stalls at about 4734
+of 15290.
+
+Runs of P11c: 5-e (16055 steps, no restart, hurt at steps 8693 and 11476 as the old route) keeps the keys of P11b to step 5100,
+then follows the old route: the old keys spliced while the hero stays within 0.5 m and 0.75 m of the old trace, and at each
+divergence waits, skips and a beam of holds matched again to the old trace by place and motion, each tried on a copy of the kept
+run; the swings of x 210 to 217 are boarded and left at their own phase. The fight is searched again from step 14080 by
+`RouteSearch` scored by the hit points of the helmsman (holds of 12 steps, beam 10, look ahead 24, no hit point lost): 21 hits of
+sword 1 at the end of each 98 steps without hits, the helmsman beaten at step 15903, the end at step 16055. Since P11c,
+`RouteSearch` replays its start once and tries each hold on a copy of the run of its node (`RouteSearch.Run.fork`, a deep copy of
+the objects of the play, about 20 ms; `RouteSearchTest.testForkPlaysAsReplay`); a switch in the first 30 steps (5-e at step 2)
+no longer ends its runs.
+
+Runs of P11d: 1-3 (12019 steps, the switch at step 12018, five hurts at steps 974, 4519, 10206, 11136 and 11409, no restart)
+keeps the partial route of P11a with the kneel on the platform of x 64 at step 304, which makes a jumping shooter jump in view at
+step 330 (`sfx14`). From step 3255 it plays the keys of the switch route of P11a 504 steps later. From step 8900 it follows that
+route again by splices of its keys while the hero stays within 0.5 m and 0.75 m of its trace, with a wait of 5 steps at step
+9056, a hold right of 8 steps at step 9832 and a hold right of 135 steps at step 11384 (then the old keys from step 10981), each
+tried on a copy of the kept run (`RouteSearch.Run.fork`).
+
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
 
@@ -306,8 +378,8 @@ Rule: each stage's playtest expects the effects, poses and contacts its route me
 platform, a stroke in the air, downward and on the rope, the swing and the catch of the rope (`becameHang`), slide and carried by a
 platform; it is never hurt, never takes a pickup (`sfx0`, `pickups`) and never drowns (`sfx13`). The route of `stage-1-1-pickups.json` expects 6 pickups or more, the
 effects of a crystal (`sfx0`) and of the potions (`sfx4` small, `sfx3` big), landing, stroke, hit, explosion, the warning of a
-platform, a stroke forward and in the air, hang, swing, slide and carried by a platform; it is never hurt (`sfx1`) and never
-kneels, climbs or wobbles at an edge.
+platform, a stroke forward and in the air, hang, swing, slide and carried by a platform; it is never hurt (`sfx1`). Since P3b
+its route climbs a ledge and wobbles at an edge once (no expectation forbids them).
 
 4_1 (batch G18): types 48 (11 fountains), 55 (70 burning stones), 56 (26 fire arcs), 59 (6 floating stones), 58 (the boss, record x 860);
 water (lava) line 46; the boss part starts in place at the first point 5555 (x 866 to 892, bottom 19) or when the boss is created, hero line 17;
@@ -323,14 +395,15 @@ The water of 7_1 rises (batch G20a): from `mapH x 16 - 48` at speed 50 (`waterCl
   registered by the actor batches (G08 and after). They will then move into the layer `objects`.
 - The editor reads the keys of the files from `registry.addRoot("resources")`, to add to `Editor.register`, with the names of the marks.
 
-## Floors and slopes that the replacement moves
+## Floors and slopes kept as marks
 
-For the owner. Position `x`, `y` in cells from the bottom left of the level file; one row of the table is a run of cells of one row.
+For the owner: each cell of the table keeps the floor of the original as marks of the cell ("Collision, in the form of the engine"),
+so "appears" and "disappears" tell what the usual collision of its tile would have done there. Position `x`, `y` in cells from the bottom left of the level file; one row of the table is a run of cells of one row.
 Maps `1_1h` and so on are the hard maps that differ from the normal one.
 
 <!-- table written by convert.level.Replacements: do not edit below -->
 
-Cells whose floor or slope appears, disappears or changes: 607. Cells whose walls or ceiling change, not listed: 1855.
+Cells that keep the floor of the original as a mark, since the usual collision of their tile would make their floor or slope appear, disappear or change (what is written below): 607. Cells whose walls or ceiling change to those of their tile, not listed: 1855.
 
 | Map | x | y | Cells | What |
 |---|---|---|---|---|

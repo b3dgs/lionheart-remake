@@ -33,6 +33,7 @@ import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.HitCheck;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
 import com.b3dgs.lionheart.actor.ground.WaterLine;
@@ -427,5 +428,36 @@ final class StreamTest
         final long id = place(play, fish, 5.0, 3.0, 8);
         assertFalse(play.behaviour(id, Leaper.class).isRight());
         assertEquals(3, play.getActors().get(id).getAnimation().getPart());
+    }
+
+    /**
+     * Test the leaper hit while it swims up (objects.md, "GegnerHitCheck", A.3 and B.1: motion 0): it stands still for
+     * the 10 steps of its flash, then swims on from the speed it had (owner's playtest of 2026-12-20: it went on up).
+     */
+    @Test
+    void testLeaperStillWhenHit()
+    {
+        final ActorKind fish = fish();
+        final ActorFixture play = play(Integer.valueOf(10), fish);
+        WaterLine.get(play.getActors()).set(6.0);
+        play.hero(0, 12.0, 2.0);
+        play.getSimulation().getWorld().flush();
+        final long id = place(play, fish, 5.0, 3.0, 8);
+        final Leaper behaviour = play.behaviour(id, Leaper.class);
+        final Actor actor = play.getActors().get(id);
+        final Transformable place = play.getActors().getTransformable(id);
+        play.step(10);
+        final int speed = behaviour.getSpeedY();
+        assertTrue(speed < 0, "it swims up");
+        assertTrue(actor.strike(1, Actor.RIGHT));
+        play.step(1);
+        assertEquals(HitCheck.FLASH_HIT, actor.getFlashSteps());
+        final double y = place.getY();
+        play.step(HitCheck.FLASH_HIT);
+        assertEquals(y, place.getY(), EPSILON, "still while it flashes");
+        assertEquals(0, actor.getFlashSteps());
+        assertEquals(speed, behaviour.getSpeedY(), "its routine stopped");
+        play.step(1);
+        assertTrue(place.getY() > y, "then up again");
     }
 }

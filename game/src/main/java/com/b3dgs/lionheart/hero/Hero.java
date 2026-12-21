@@ -69,6 +69,8 @@ public final class Hero
     boolean onRope;
     /** Kneels (KNEEL). */
     boolean kneel;
+    /** Moved by the mouse of the cheat mode, his own rules not run (game-loop.md, "Cheat mode", flying). */
+    boolean cheatFlight;
     /** Horizontal speed, m/s, positive to the right. */
     double speedX;
     /** Vertical speed, m/s, positive upwards. */
@@ -97,6 +99,8 @@ public final class Hero
     final HeroAssist assist = new HeroAssist();
     /** The picture shown and its delay. */
     final HeroDisplay display = new HeroDisplay();
+    /** The steed and the flights. */
+    private final HeroSteed steed = HeroSteed.create(this);
 
     /**
      * Create a hero in the state of the start of a life.
@@ -259,57 +263,6 @@ public final class Hero
     public boolean isFlying()
     {
         return counters.flying;
-    }
-
-    /**
-     * Set whether he flies: the saddle of the dragon decides it in a boss part (hero.md, "Flight, world 6": "In the
-     * boss part, {@code flying} is decided by the dragon when it changes its picture").
-     * 
-     * @param flying {@code true} if the saddle carries him.
-     */
-    public void setFlying(boolean flying)
-    {
-        counters.flying = flying;
-    }
-
-    /**
-     * Tell whether he orders his dragon up ({@code flying_up}, hero.md, "8. Flight").
-     * 
-     * @return {@code true} for up.
-     */
-    public boolean isFlyingUp()
-    {
-        return counters.flyingUp;
-    }
-
-    /**
-     * Tell whether he orders his dragon down ({@code flying_down}, hero.md, "8. Flight"); down wins over up.
-     * 
-     * @return {@code true} for down.
-     */
-    public boolean isFlyingDown()
-    {
-        return counters.flyingDown;
-    }
-
-    /**
-     * Get the picture of the mount of the ride (copper.md, "Parallax of the ride": {@code fakeX / 8} mod 14).
-     * 
-     * @return The picture, 0 to 13, 0 outside a ride.
-     */
-    public int getMount()
-    {
-        return counters.mount;
-    }
-
-    /**
-     * Get the vertical offset of the mount and of its rider (hero.md, "Ride, world 5"): only the drawing changes.
-     * 
-     * @return The offset, pixels, y downwards: 0 when he does not ride.
-     */
-    public int getMountOffset()
-    {
-        return counters.riding ? HeroRide.getOffset(counters.mount) : 0;
     }
 
     /**
@@ -643,6 +596,16 @@ public final class Hero
     public HeroDisplay getDisplay()
     {
         return display;
+    }
+
+    /**
+     * Get the steed and the flights: the mount of the ride, the orders to the dragon and the flight of the cheat mode.
+     * 
+     * @return The steed.
+     */
+    public HeroSteed getSteed()
+    {
+        return steed;
     }
 
     /**

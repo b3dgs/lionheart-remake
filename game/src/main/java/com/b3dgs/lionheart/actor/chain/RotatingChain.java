@@ -20,9 +20,11 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.core.Scale;
 
 /**
  * Type 34: a chain of fire balls turning around its centre (docs/reference/specs/objects-swamp-tower.md, "Type 34:
@@ -57,6 +59,27 @@ public final class RotatingChain implements ActorBehaviour
     private int angle;
     /** {@code true} once the balls are created. */
     private boolean created;
+
+    /**
+     * Get the reach of the balls around the position: the radius of the last ball plus its size, 12 + (n - 1) x
+     * distance + size.
+     * 
+     * @param placed The record.
+     * @param set The kinds of the stage.
+     * @return The reach, meters, 0 without ball.
+     */
+    public static double getReach(Placed placed, ActorSet set)
+    {
+        final int count = placed.getParam(PARAM_COUNT);
+        final ActorKind kind = set.getEnemy(placed.getEnemy());
+        final ActorKind ball = kind == null ? null : set.getEnemy(kind.getInt(BALL_ENEMY, -1));
+        if (count <= 0 || ball == null)
+        {
+            return 0.0;
+        }
+        final int radius = FIRST_RADIUS + (count - 1) * Math.abs(placed.getParam(PARAM_DISTANCE));
+        return Scale.toMeters(radius) + ball.getSheet().cellWidth();
+    }
 
     /**
      * Create the behaviour.

@@ -101,13 +101,13 @@ final class HeroRideTest
         {
             stage.step(1);
             final Hero hero = stage.hero();
-            assertEquals(HeroRide.getRider(hero.getMount()), hero.getPicture());
-            assertEquals(Heroes.getMountOffset(hero.getMount()), hero.getMountOffset());
-            mounts.add(Integer.valueOf(hero.getMount()));
+            assertEquals(HeroRide.getRider(hero.getSteed().getMount()), hero.getPicture());
+            assertEquals(Heroes.getMountOffset(hero.getSteed().getMount()), hero.getSteed().getMountOffset());
+            mounts.add(Integer.valueOf(hero.getSteed().getMount()));
             assertEquals(RIDE, stage.feet(), PIXEL);
         }
         final int steps = 41 + 20;
-        assertEquals(HeroRide.getMount(steps * Heroes.RIDE_COUNTER), stage.hero().getMount());
+        assertEquals(HeroRide.getMount(steps * Heroes.RIDE_COUNTER), stage.hero().getSteed().getMount());
         assertTrue(mounts.stream().distinct().count() > 1, "the mount moves");
         stage.close();
     }
@@ -146,7 +146,35 @@ final class HeroRideTest
         stage.step(60);
         assertFalse(stage.hero().isRiding());
         assertEquals(TestStage.FLOOR, stage.feet(), PIXEL);
-        assertEquals(0, stage.hero().getMountOffset());
+        assertEquals(0, stage.hero().getSteed().getMountOffset());
+        stage.close();
+    }
+
+    /**
+     * On the invented ground of the flight the hero is drawn without the offset of the mount (regression of the owner
+     * play of 6-e, the deck of the metal dragon: his height bobbed by -4 to 1 pixels). The original gives the offset
+     * in world 5 only (hero.md, "Position"); the pictures of the rider stay (hero.md, "19. Picture": case 1, not
+     * flying, goes to case 2).
+     */
+    @Test
+    void testFlightGroundHasNoOffset()
+    {
+        final TestStage stage = ride(RIDE + 40.0);
+        stage.heroes().setFlight(true, true);
+        stage.step(41);
+        assertFalse(stage.hero().isInAir());
+        assertEquals(RIDE, stage.feet(), PIXEL, "he stands on the invented ground");
+        final List<Integer> mounts = new ArrayList<>();
+        for (int i = 0; i < 20; i++)
+        {
+            stage.step(1);
+            final Hero hero = stage.hero();
+            assertTrue(hero.isRiding());
+            assertEquals(HeroRide.getRider(hero.getSteed().getMount()), hero.getPicture());
+            assertEquals(0, hero.getSteed().getMountOffset(), "no offset of the mount");
+            mounts.add(Integer.valueOf(hero.getSteed().getMount()));
+        }
+        assertTrue(mounts.stream().anyMatch(mount -> Heroes.getMountOffset(mount.intValue()) != 0), "offsets skipped");
         stage.close();
     }
 

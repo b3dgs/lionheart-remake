@@ -175,6 +175,86 @@
           "priority": 0,
           "file": "1-e/sample-12.wav",
           "length": 253
+        },
+        {
+          "effect": 39,
+          "note": 35,
+          "period": 1920,
+          "rate": 1847,
+          "lock": 70,
+          "priority": 0,
+          "file": "1-e/sample-14-note-35.wav",
+          "length": 397
+        },
+        {
+          "effect": 40,
+          "note": 40,
+          "period": 1440,
+          "rate": 2463,
+          "lock": 20,
+          "priority": 0,
+          "file": "1-e/sample-20.wav",
+          "length": 404
+        },
+        {
+          "effect": 41,
+          "note": 40,
+          "period": 1440,
+          "rate": 2463,
+          "lock": 20,
+          "priority": 0,
+          "file": "1-e/sample-19.wav",
+          "length": 314
+        },
+        {
+          "effect": 42,
+          "note": 40,
+          "period": 1440,
+          "rate": 2463,
+          "lock": 20,
+          "priority": 0,
+          "file": "1-e/sample-16-note-40.wav",
+          "length": 597
+        },
+        {
+          "effect": 43,
+          "note": 45,
+          "period": 1076,
+          "rate": 3296,
+          "lock": 20,
+          "priority": 0,
+          "file": "1-e/sample-14-note-45.wav",
+          "length": 222
+        },
+        {
+          "effect": 44,
+          "note": 40,
+          "period": 1440,
+          "rate": 2463,
+          "lock": 20,
+          "priority": 0,
+          "file": "1-e/sample-17-note-40.wav",
+          "length": 167
+        },
+        {
+          "effect": 45,
+          "note": 40,
+          "period": 1440,
+          "rate": 2463,
+          "lock": 20,
+          "priority": 0,
+          "file": "1-e/sample-18-note-40.wav",
+          "length": 812
+        },
+        {
+          "effect": 46,
+          "note": 45,
+          "period": 1076,
+          "rate": 3296,
+          "lock": 50,
+          "priority": 0,
+          "file": "1-e/sample-15-note-45.wav",
+          "length": 1176
         }
       ]
     },

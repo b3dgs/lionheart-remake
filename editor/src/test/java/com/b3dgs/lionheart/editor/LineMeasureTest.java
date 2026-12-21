@@ -55,9 +55,9 @@ final class LineMeasureTest
         assertEquals(SETS, measures.size());
         final LineMeasure.Measure swamp = measures.get(0);
         assertEquals(BrushMeasure.SWAMP, swamp.tileset());
-        assertEquals(new LineMeasure.Columns(1088, 434, 185, 7, 27, 1), swamp.columns());
-        assertEquals(new LineMeasure.Outcome(100, 17_942, 2_891, 0), swamp.before());
-        assertEquals(new LineMeasure.Outcome(1, 69, 0, 0), swamp.same());
+        assertEquals(new LineMeasure.Columns(1081, 430, 185, 7, 27, 1), swamp.columns());
+        assertEquals(new LineMeasure.Outcome(100, 17_898, 2_890, 0), swamp.before());
+        assertEquals(new LineMeasure.Outcome(1, 68, 0, 0), swamp.same());
         assertEquals(0, swamp.after().reported());
         assertEquals(LineMeasure.LINES, swamp.after().lines());
         assertNull(measures.get(1).columns(), "The end of world 1 has no line");
@@ -75,7 +75,7 @@ final class LineMeasureTest
         }
         final String table = LineMeasure.table(measures);
         assertEquals(table, LineMeasure.table(LineMeasure.measure(DATA, null)));
-        assertTrue(table.contains("| 1-1 | 12 | 1088 | 434 | 185 | 7 | 1 of 27 | 83.9 % (17942) | 1 of 100 |"), table);
+        assertTrue(table.contains("| 1-1 | 12 | 1081 | 430 | 185 | 7 | 1 of 27 | 83.9 % (17898) | 1 of 100 |"), table);
     }
 
     /**
@@ -93,8 +93,8 @@ final class LineMeasureTest
         final List<LineMeasure.Measure> measures = LineMeasure.measure(DATA, first, LineMeasure.Joins.EDGES);
         assertEquals(SETS, measures.size());
         final LineMeasure.Measure swamp = measures.get(0);
-        assertEquals(new LineMeasure.Columns(1088, 434, 389, 7, 27, 11), swamp.columns());
-        assertEquals(new LineMeasure.Outcome(100, 18_847, 422, 12_802), swamp.before());
+        assertEquals(new LineMeasure.Columns(1081, 430, 385, 7, 27, 11), swamp.columns());
+        assertEquals(new LineMeasure.Outcome(100, 18_836, 422, 12_641), swamp.before());
         assertEquals(24, swamp.same().lines());
         assertTrue(swamp.after().joined() > 0);
         for (final LineMeasure.Measure measure : measures)

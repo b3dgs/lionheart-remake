@@ -16,7 +16,9 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import com.b3dgs.lionengine.composition.LevelProgress;
@@ -607,6 +609,7 @@ final class BossSwitch
             return;
         }
         BossPart.get(actors).start(set, mapHeight);
+        actors.setSet(withExplosions(actors.getSet(), set));
         ShotField.get(actors).setBoss(true);
         final int[] cage = boss.getInts(CAGE);
         zone.cageLeft = cage.length == PAIR ? cage[0] : 0;
@@ -620,6 +623,30 @@ final class BossSwitch
         zone.heroLine = boss.getInt(HERO_LINE, NO_LINE);
         switched = true;
         createBoss();
+    }
+
+    /**
+     * Get the kinds of the stage with the explosions of the boss part: at the switch, both explosions become those of
+     * the set of the boss (bosses.md, "Start of the fight of boss 1", 3857-3858), so an object of the stage that
+     * explodes is drawn in the colours of the boss as the objects of its set. The other kinds stay those of the stage.
+     * 
+     * @param stage The kinds of the stage.
+     * @param part The kinds of the boss part.
+     * @return The kinds of the stage, the explosions of the boss part when it gives them.
+     */
+    static ActorSet withExplosions(ActorSet stage, ActorSet part)
+    {
+        final Map<String, ActorKind> roles = new HashMap<>();
+        for (final String role : StageFile.ROLES)
+        {
+            final boolean explosion = ActorSet.EXPLOSION_BIG.equals(role) || ActorSet.EXPLOSION_SMALL.equals(role);
+            final ActorKind kind = explosion && part.getRole(role) != null ? part.getRole(role) : stage.getRole(role);
+            if (kind != null)
+            {
+                roles.put(role, kind);
+            }
+        }
+        return new ActorSet(stage.getEnemies(), roles);
     }
 
     /**

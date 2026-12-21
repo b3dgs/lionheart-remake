@@ -21,22 +21,24 @@ import java.util.List;
 import java.util.Set;
 
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.sound.AudioSetup;
 
 /**
  * The step where each scene of a timeline starts (specs/cinematics.md 1, 7). A scene starts on its measured frame
  * shifted as the scene before it; a scene with a point of the music starts when the music of the remake has played
  * that many ticks, then its frames after the tick, and shifts the scenes after it the same way. The music of the
- * remake plays its ticks at the rate of the original, {@link #MUSIC_RATE} per second (specs/audio.md, "Tick rate"),
- * slower than the 50 steps per second: a tick is converted to the nearest step. The scenes keep their measured pace and
- * meet the music on its own points (requirement S3).
+ * remake plays its ticks at the rate of the original, {@link #MUSIC_RATE} per second, slower than the 50 steps per
+ * second: a tick is converted to the nearest step. The scenes keep their measured pace and meet the music on the points
+ * of the original (requirement S3, specs/cinematics.md 1, "Rule of pace" 3).
  */
 public final class Timeline
 {
     /**
-     * Ticks of the music per second: the CIA timer of the original counts 14,321 clocks of 709,379 Hz, 49.534 ticks
-     * per second (specs/audio.md, "Tick rate"), which the replay of the remake keeps.
+     * Ticks of the music per second: the decoder replays the modules at the CIA timer of the original, 709,379 / 14,321
+     * = 49.534 ticks per second (specs/audio.md, "Timer"; {@link AudioSetup#REPLAY_RATE}). The measured frames of the
+     * recording meet the music at this rate (about 1.01 frame per tick, specs/cinematics.md 2.1).
      */
-    public static final double MUSIC_RATE = 709_379.0 / 14_321.0;
+    public static final double MUSIC_RATE = AudioSetup.REPLAY_RATE;
 
     /** The scenes, in order, with their part. */
     private final List<Entry> entries = new ArrayList<>();

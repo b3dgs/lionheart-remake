@@ -172,7 +172,7 @@ final class World1PlaytestTest
 
     /**
      * Test that the script of 1_3 reaches its boss point, where the play switches to the boss part 1_e, the owner's
-     * straight route (batch G15c).
+     * straight route (batch G15c), searched again by batch P11d with a jumping shooter that jumps in view.
      */
     @Test
     void testStage13()

@@ -35,8 +35,10 @@ import com.b3dgs.lionheart.core.Simulation;
  * (the view and 16 pixels around) and the inner window of none, so nothing appears in sight of a player; there is no
  * limit of objects (requirement P8). An actor is removed when it is out of the window of removal of every camera (64
  * pixels around the view, 176 with {@link Placed#SMALL_WINDOW}, 640 with {@link Placed#LARGE_WINDOW}); its record may
- * then be created again, unless {@link Placed#INIT_ONLY_ONCE}. An actor ended by its own routine keeps its record used:
- * a pickup taken or an enemy killed does not come back. The parts of a chain are never removed for their distance.
+ * then be created again, unless {@link Placed#INIT_ONLY_ONCE}. The area of a record whose parts reach beyond it
+ * ({@link ActorFactory#getReach()}) is widened by its reach plus {@link #CREATION} for both tests. An actor ended by
+ * its own routine keeps its record used: a pickup taken or an enemy killed does not come back. The parts of a chain
+ * are never removed for their distance.
  */
 public final class ActorSpawn implements GameSystem
 {
@@ -48,6 +50,10 @@ public final class ActorSpawn implements GameSystem
     public static final double REMOVAL_SMALL = Scale.toMeters(176.0);
     /** Margin of the large window of removal around the view, 640 pixels. */
     public static final double REMOVAL_LARGE = Scale.toMeters(640.0);
+    /** Width of the inner window of the original from {@code screenX}, 336 pixels (objects.md, "Windows"). */
+    public static final double WINDOW_WIDTH = Scale.toMeters(336.0);
+    /** Height of the inner window of the original from {@code screenY}, 224 pixels (objects.md, "Windows"). */
+    public static final double WINDOW_HEIGHT = Scale.toMeters(224.0);
     /** Value of the interpolation: the cameras at the end of the last step. */
     private static final double CURRENT = 1.0;
 
@@ -67,6 +73,10 @@ public final class ActorSpawn implements GameSystem
     private boolean[] initialized = new boolean[0];
     /** {@code true} when the records may be created inside the views: at the start and at a restart. */
     private boolean inside = true;
+    /** Left of the inner window of the original of each player, meters. */
+    private double[] windowLeft = new double[0];
+    /** Top of the inner window of the original of each player, meters, y upwards. */
+    private double[] windowTop = new double[0];
 
     /**
      * Create the spawn of the actors.
@@ -106,6 +116,89 @@ public final class ActorSpawn implements GameSystem
         Arrays.fill(objects, World.NO_OBJECT);
         initialized = new boolean[size];
         inside = true;
+    }
+
+    /**
+     * Set the inner window of the original of a player in this step (objects.md, "Windows": {@code screenX},
+     * {@code screenY}, 336 x 224 pixels), whatever the size of his view: the generators that create even in view
+     * wait for it.
+     * 
+     * @param player The index of the player.
+     * @param left The left of the window, meters.
+     * @param top The top of the window, meters, y upwards.
+     */
+    public void setWindow(int player, double left, double top)
+    {
+        if (player >= windowLeft.length)
+        {
+            windowLeft = Arrays.copyOf(windowLeft, player + 1);
+            windowTop = Arrays.copyOf(windowTop, player + 1);
+        }
+        windowLeft[player] = left;
+        windowTop[player] = top;
+    }
+
+    /**
+     * Tell if the area of a record touches the inner window of the original of a player plus a margin, the limits
+     * included; without a window set, the view of a camera plus the margin.
+     * 
+     * @param placed The record.
+     * @param margin The margin around the window, meters.
+     * @return {@code true} if it touches the window of one player.
+     */
+    public boolean touchesWindow(Placed placed, double margin)
+    {
+        if (windowLeft.length == 0)
+        {
+            return touchesView(placed, margin);
+        }
+        boolean touches = false;
+        for (int i = 0; i < windowLeft.length; i++)
+        {
+            touches |= placed.getX() <= windowLeft[i] + WINDOW_WIDTH + margin
+                       && placed.getX() + placed.getWidth() >= windowLeft[i] - margin
+                       && placed.getY() <= windowTop[i] + margin
+                       && placed.getTop() >= windowTop[i] - WINDOW_HEIGHT - margin;
+        }
+        return touches;
+    }
+
+    /**
+     * Get the margin of the window of removal of a record.
+     * 
+     * @param placed The record.
+     * @return {@link #REMOVAL_SMALL} with {@link Placed#SMALL_WINDOW}, {@link #REMOVAL_LARGE} with
+     *         {@link Placed#LARGE_WINDOW}, else {@link #REMOVAL}.
+     */
+    public static double getRemovalMargin(Placed placed)
+    {
+        final double margin;
+        if (placed.hasFlag(Placed.SMALL_WINDOW))
+        {
+            margin = REMOVAL_SMALL;
+        }
+        else if (placed.hasFlag(Placed.LARGE_WINDOW))
+        {
+            margin = REMOVAL_LARGE;
+        }
+        else
+        {
+            margin = REMOVAL;
+        }
+        return margin;
+    }
+
+    /**
+     * Get the widening of the area of a record by the reach of its parts.
+     * 
+     * @param placed The record.
+     * @return The reach plus {@link #CREATION}, meters, 0 without reach.
+     */
+    double getWidening(Placed placed)
+    {
+        final ActorKind kind = placed.hasObject() ? actors.getSet().getEnemy(placed.getEnemy()) : null;
+        final double reach = kind == null ? 0.0 : kind.getFactory().getReach().applyAsDouble(placed, actors.getSet());
+        return reach > 0.0 ? reach + CREATION : 0.0;
     }
 
     /**
@@ -175,7 +268,8 @@ public final class ActorSpawn implements GameSystem
 
     /**
      * Create the object of a record by another object, a generator ({@code InitGegner} with -1): at the place of the
-     * record, refused if the area touches the view of a camera unless allowed. The record is not marked as used.
+     * record, refused if its own area, not widened by the reach of its parts, touches the view of a camera unless
+     * allowed. The record is not marked as used.
      * 
      * @param placed The record.
      * @param inView {@code true} to create it even if its area is in a view.
@@ -184,7 +278,7 @@ public final class ActorSpawn implements GameSystem
     public long generate(Placed placed, boolean inView)
     {
         final ActorKind kind = actors.getSet().getEnemy(placed.getEnemy());
-        if (kind == null || !kind.getFactory().isAvailable() || !inView && touchesView(placed, 0.0))
+        if (kind == null || !kind.getFactory().isAvailable() || !inView && touchesView(placed, 0.0, 0.0))
         {
             return World.NO_OBJECT;
         }
@@ -315,14 +409,31 @@ public final class ActorSpawn implements GameSystem
     }
 
     /**
-     * Tell if the area of a record touches a window around the view of a camera, the limits included.
+     * Tell if the area of a record, widened by its reach, touches a window around the view of a camera, the limits
+     * included.
      * 
      * @param placed The record.
-     * @param margin The margin around the view, meters; 0 for the inner window, the view.
+     * @param around The margin around the view, meters; 0 for the inner window, the view.
      * @return {@code true} if it touches the window of one camera.
      */
-    private boolean touchesView(Placed placed, double margin)
+    private boolean touchesView(Placed placed, double around)
     {
+        return touchesView(placed, around, getWidening(placed));
+    }
+
+    /**
+     * Tell if the area of a record, widened by a reach, touches a window around the view of a camera, the limits
+     * included. The refusal of a generator (objects-common.md, "Type 13: generator", point 5) tests the area of the
+     * attached record alone, not widened by the reach of its parts.
+     * 
+     * @param placed The record.
+     * @param around The margin around the view, meters; 0 for the inner window, the view.
+     * @param widening The widening of the area of the record, meters, 0 for its area alone.
+     * @return {@code true} if it touches the window of one camera.
+     */
+    private boolean touchesView(Placed placed, double around, double widening)
+    {
+        final double margin = around + widening;
         boolean touches = false;
         for (int i = 0; i < simulation.getCameraCount(); i++)
         {
@@ -408,7 +519,7 @@ public final class ActorSpawn implements GameSystem
     }
 
     /**
-     * Tell if an actor is out of the window of removal of every camera.
+     * Tell if an actor, widened by the reach of its parts, is out of the window of removal of every camera.
      * 
      * @param id The object.
      * @param actor Its trait.
@@ -417,19 +528,7 @@ public final class ActorSpawn implements GameSystem
     private boolean isFar(long id, Actor actor)
     {
         final Placed placed = actor.getRecord();
-        final double margin;
-        if (placed.hasFlag(Placed.SMALL_WINDOW))
-        {
-            margin = REMOVAL_SMALL;
-        }
-        else if (placed.hasFlag(Placed.LARGE_WINDOW))
-        {
-            margin = REMOVAL_LARGE;
-        }
-        else
-        {
-            margin = REMOVAL;
-        }
+        final double margin = getRemovalMargin(placed) + getWidening(placed);
         final Transformable transformable = actors.getTransformable(id);
         boolean far = true;
         for (int i = 0; i < simulation.getCameraCount(); i++)
