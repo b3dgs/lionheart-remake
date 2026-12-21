@@ -19,7 +19,6 @@ package com.b3dgs.lionheart.desktop;
 import java.awt.DisplayMode;
 import java.awt.GraphicsEnvironment;
 import java.util.Arrays;
-import java.util.List;
 
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
@@ -27,7 +26,6 @@ import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.audio.javasound.JavaSoundBackend;
-import com.b3dgs.lionengine.input.awt.AwtInput;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.WindowSize;
@@ -43,8 +41,8 @@ import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * Borderless desktop launcher. Close with the system window shortcut. The options and the saves go to the per-user
- * data folder of the game; the argument {@value #DEVELOPMENT} starts a development build, on the gallery
- * (docs/decisions/0009-development-build.md).
+ * data folder of the game, the screenshots of F12 to the pictures folder of the user ({@link DesktopLaunch}); the
+ * argument {@value #DEVELOPMENT} starts a development build, on the gallery (docs/decisions/0009-development-build.md).
  */
 public final class Desktop
 {
@@ -85,12 +83,7 @@ public final class Desktop
                                                      new Log().getSink());
         Game.start(platform,
                    new AwtRenderBackend(platform),
-                   inbox -> List.of(new AwtInput(platform, inbox)),
-                   Desktop::createAudio,
-                   storage,
-                   Arrays.asList(args).contains(DEVELOPMENT),
-                   getMaxFrameRate(original),
-                   original);
+                   DesktopLaunch.create(platform, storage, Arrays.asList(args).contains(DEVELOPMENT), original));
     }
 
     /**

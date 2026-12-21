@@ -82,6 +82,14 @@ public final class MusicTable
                                                                          .description("Ticks per second.")
                                                                          .min(Integer.valueOf(1))
                                                                          .required());
+    /** Index in {@link #ORIGINAL} of the speed, ticks per row. */
+    private static final int SPEED = 0;
+    /** Index in {@link #ORIGINAL} of the rows of a pattern. */
+    private static final int ROWS = 1;
+    /** Index in {@link #ORIGINAL} of the first position. */
+    private static final int FIRST = 2;
+    /** Index in {@link #ORIGINAL} of the last position. */
+    private static final int LAST = 3;
     /** Track of the decoder. */
     private static final Parameter<Integer> TRACK = SONG.integer("track")
                                                         .description("Track of the decoder, from 1.")
@@ -126,6 +134,8 @@ public final class MusicTable
 
     /** The song of the engine of a song, by module and song. */
     private final Map<Track, Entry> entries = new HashMap<>();
+    /** The ticks of one play of a song, by module and song. */
+    private final Map<Track, Integer> ticks = new HashMap<>();
     /** The file of the modules that list no song, such as the intro: they play their songs by number. */
     private final Map<String, ResourceKey> plain = new HashMap<>();
     /** Key of the player. */
@@ -161,7 +171,7 @@ public final class MusicTable
     }
 
     /**
-     * Read a song: the members of the original are checked and not kept.
+     * Read a song: the members of the original are checked, only the length of a play is kept.
      * 
      * @param name The name of the module.
      * @param file The file of the module.
@@ -170,11 +180,14 @@ public final class MusicTable
      */
     private void readSong(String name, ResourceKey file, Configuration song)
     {
-        for (final Parameter<Integer> original : ORIGINAL)
+        final int[] values = new int[ORIGINAL.size()];
+        for (int i = 0; i < values.length; i++)
         {
-            original.readInt(song);
+            values[i] = ORIGINAL.get(i).readInt(song);
         }
         final Track track = new Track(name, NUMBER.readInt(song));
+        ticks.put(track,
+                  Integer.valueOf((values[LAST] - values[FIRST] + 1) * values[ROWS] * values[SPEED]));
         if (entries.put(track, new Entry(file, TRACK.readInt(song))) != null)
         {
             throw song.createError(NUMBER.getName(), "Song named twice: " + track);
@@ -231,6 +244,20 @@ public final class MusicTable
             return new Entry(plain.get(track.module()), track.song() + 1);
         }
         return entry;
+    }
+
+    /**
+     * Get the length of one play of a song, from its first position to its last, before it loops: the positions times
+     * the rows of a pattern times the ticks of a row (specs/audio.md, "Songs of each module"; a speed set by an effect
+     * of the score is not counted).
+     * 
+     * @param track The song.
+     * @return The ticks of the player, 0 for a song the file does not list.
+     */
+    public int getTicks(Track track)
+    {
+        final Integer count = ticks.get(track);
+        return count == null ? 0 : count.intValue();
     }
 
     /**

@@ -146,4 +146,22 @@ final class TracksTest
         service.play(new Track("9-x", 0));
         assertNull(service.getPlaying());
     }
+
+    /**
+     * Test the length of one play of the jingles, awaited by the end of a boss stage (owner, 2026-12-21): positions x 16
+     * rows x speed ticks at 49.534 ticks per second (specs/audio.md, "Songs of each module", "Timer"); the poses of 200
+     * and 400 steps are shorter.
+     */
+    @Test
+    void testJingleLengths()
+    {
+        final MusicTable table = MusicTable.load(Game.createResources());
+        assertEquals(3 * 16 * 6, table.getTicks(Tracks.bossDefeat(1)));
+        assertEquals(5 * 16 * 6, table.getTicks(Tracks.bossDefeat(7)));
+        assertEquals(3 * 16 * 6, table.getTicks(Tracks.amulet()));
+        assertEquals(0, table.getTicks(new Track("none", 0)));
+        assertEquals(3 * 16 * 6 / AudioSetup.REPLAY_RATE, service.getSeconds(Tracks.bossDefeat(6)), 1E-9);
+        assertEquals(5.81, service.getSeconds(Tracks.bossDefeat(4)), 0.01);
+        assertEquals(9.69, service.getSeconds(Tracks.bossDefeat(7)), 0.01);
+    }
 }

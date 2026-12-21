@@ -248,7 +248,7 @@ final class ExtroScenesTest
     }
 
     /**
-     * Test the credits: 1 line per 2 steps, the names of the original authors at their lines, the scroll stopped at the
+     * Test the credits: 1 line per 4 steps, the slow scroll of the A500 (8.7, owner 2026-12-21), the names of the original authors at their lines, the scroll stopped at the
      * end of the list, the extro ended by a press only (11.4, requirement S3).
      */
     @Test
@@ -272,15 +272,19 @@ final class ExtroScenesTest
         for (int i = 0; i < lines.length; i++)
         {
             final int entry = index(names[i]);
-            Extro.until(player, 5151 + 2 * (lines[i] + 1));
+            Extro.until(player, 5151 + 4 * (lines[i] + 1));
             assertEquals(lines[i] + 2, credits.getPass(), names[i]);
             assertEquals(256, credits.getRow(entry), names[i]);
-            player.step(false);
-            player.step(false);
+            for (int step = 0; step < 4; step++)
+            {
+                player.step(false);
+            }
             assertEquals(255, credits.getRow(entry), names[i]);
         }
         assertEquals(5598, credits.getEnd());
-        Extro.until(player, 5151 + 2 * 5597 + 1000);
+        Extro.until(player, 5151 + 4 * 5597 - 1);
+        assertEquals(5597, credits.getPass());
+        Extro.until(player, 5151 + 4 * 5597 + 1000);
         assertEquals(5598, credits.getPass());
         assertFalse(player.isFinished());
         player.step(true);

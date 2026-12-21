@@ -133,6 +133,36 @@ final class CinematicPlayerTest
     }
 
     /**
+     * Test a press while a text of the scroll is shown (owner, 2026-12-21): the copper list fades with the screen, so the
+     * text and the sky go to black with the rest (specs/cinematics.md 4.8, 48 colours with the copper list).
+     */
+    @Test
+    void testSkipFadesTexts()
+    {
+        final CinematicPlayer player = Intro.player(1L);
+        Intro.until(player, 300);
+        final Text shown = player.getShot().getTexts().get(0);
+        assertTrue(shown.alpha() > 0.0F);
+        player.step(true);
+        assertTrue(player.isSkipped());
+        float last = shown.alpha();
+        for (int i = 0; i < 15 * 2; i++)
+        {
+            player.step(false);
+            final Shot shot = player.getShot();
+            final float alpha = shot.getTexts().isEmpty() ? 0.0F : shot.getTexts().get(0).alpha();
+            assertTrue(alpha <= last, () -> String.valueOf(alpha));
+            last = alpha;
+        }
+        final Shot shot = player.getShot();
+        assertTrue(shot.getTexts().isEmpty());
+        for (int index = Shot.UPPER; index < Shot.UPPER * 2; index++)
+        {
+            assertEquals(0, shot.getColor(0, index));
+        }
+    }
+
+    /**
      * Test a press in the walk of the second part and in a page of the third: 13 steps of 3 frames to black.
      */
     @Test

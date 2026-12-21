@@ -113,6 +113,17 @@ public final class Sounds implements AutoCloseable
     }
 
     /**
+     * Get the length of one play of a song, before it loops.
+     * 
+     * @param track The song.
+     * @return The seconds, 0 for a song the table of the music does not list.
+     */
+    public double getSeconds(Track track)
+    {
+        return music.getSeconds(track);
+    }
+
+    /**
      * End a step: play the effect kept.
      */
     public void step()

@@ -137,7 +137,7 @@
           "song": 2,
           "skip": [5150, 99999],
           "pictures": ["hall"],
-          "tables": {"credits": [5151, 2, 256, 12, 1]}
+          "tables": {"credits": [5151, 4, 256, 12, 1]}
         },
         {
           "name": "amulet",
@@ -220,7 +220,7 @@
           "when": "amulet",
           "skip": [8743, 99999],
           "pictures": ["reunion"],
-          "tables": {"credits": [8743, 2, 256, 12, 1]}
+          "tables": {"credits": [8743, 4, 256, 12, 1]}
         }
       ]
     }
