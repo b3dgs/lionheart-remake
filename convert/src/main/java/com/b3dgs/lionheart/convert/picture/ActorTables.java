@@ -66,6 +66,8 @@ final class ActorTables
     private final Map<String, String[]> objects = new HashMap<>();
     /** The rows of {@code stages.tsv} of the version of the original, by stage. */
     private final Map<String, String[]> stages = new HashMap<>();
+    /** The stage whose colours the picture of an object has ({@code object-colors.tsv}), by set and number. */
+    private final Map<String, String> colours = new HashMap<>();
     /** The pictures read, by set and number. */
     private final Map<String, IndexedPicture> pictures = new HashMap<>();
 
@@ -89,6 +91,10 @@ final class ActorTables
         for (final String[] row : rows(original.resolve("stages.tsv")))
         {
             stages.putIfAbsent(row[0], row);
+        }
+        for (final String[] row : rows(original.resolve("object-colors.tsv")))
+        {
+            colours.put(row[0] + SLASH + row[1], row[2]);
         }
     }
 
@@ -149,6 +155,21 @@ final class ActorTables
             throw new IOException("Unknown object: " + set + SPACE + object);
         }
         return row;
+    }
+
+    /**
+     * Get the stage whose colours the picture of an object has in {@code original/objects} ({@code object-colors.tsv},
+     * docs/reference/formats/obj.md): the stage where it is seen, 5_e for the enemies of the airship.
+     * 
+     * @param set The set.
+     * @param object The number of the object, from 1.
+     * @return The identifier of the stage, the first stage of the set when the table does not name it.
+     * @throws IOException If the set is unknown.
+     */
+    String coloursOf(String set, int object) throws IOException
+    {
+        final String stage = colours.get(set + SLASH + object);
+        return stage != null ? stage : stagesOf(set).get(0);
     }
 
     /**

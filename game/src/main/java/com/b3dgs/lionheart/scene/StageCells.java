@@ -41,6 +41,11 @@ import com.b3dgs.lionheart.core.Marks;
  * the original (docs/levels.md, "Collision, in the form of the engine"), its walls and its ceiling those of its tile,
  * without walls under a slope. A cell placed turned keeps the floor of its marks as it is.
  * </p>
+ * 
+ * <p>
+ * A cell marked {@link Marks#WALL_LEFT} or {@link Marks#WALL_RIGHT} keeps that wall of the original that its tile
+ * lacks, added to the sides of its tile or of its kept floor (3_3, the walls of the red pit of the start).
+ * </p>
  */
 final class StageCells implements Cells
 {
@@ -69,6 +74,10 @@ final class StageCells implements Cells
     private Box[] floorCells = new Box[0];
     /** {@code true} if a cell of the map keeps the floor of the original ({@link Marks#FLOOR}). */
     private final boolean floors;
+    /** {@code true} if a cell of the map keeps a wall of the original ({@link Marks#WALLS}). */
+    private final boolean walls;
+    /** The cells that keep a wall of the original, found in an area. */
+    private Box[] wallCells = new Box[0];
 
     /**
      * Create the cells of a map.
@@ -83,23 +92,25 @@ final class StageCells implements Cells
         this.map = map;
         this.marks = marks;
         cleared = new BitSet(map.getWidth() * map.getHeight());
-        floors = hasFloors(map, marks);
+        floors = hasMarks(map, marks, Marks.FLOOR);
+        walls = hasMarks(map, marks, Marks.WALLS);
     }
 
     /**
-     * Tell if a cell of a map keeps the floor of the original.
+     * Tell if a cell of a map has one of some own marks.
      * 
      * @param map The ground map.
      * @param marks The marks of its cells.
-     * @return {@code true} if one has the mark {@link Marks#FLOOR}.
+     * @param mask The marks looked for.
+     * @return {@code true} if one has one of them.
      */
-    private static boolean hasFloors(TileMap map, TileMarks marks)
+    private static boolean hasMarks(TileMap map, TileMarks marks, int mask)
     {
         for (int ty = 0; ty < map.getHeight(); ty++)
         {
             for (int tx = 0; tx < map.getWidth(); tx++)
             {
-                if ((marks.getOwn(tx, ty) & Marks.FLOOR) != 0)
+                if ((marks.getOwn(tx, ty) & mask) != 0)
                 {
                     return true;
                 }
@@ -258,7 +269,7 @@ final class StageCells implements Cells
      */
     int querySides(Box area, SidedBox[] results)
     {
-        if (cleared.isEmpty() && !floors)
+        if (cleared.isEmpty() && !floors && !walls)
         {
             return map.querySides(area, results);
         }
@@ -267,7 +278,7 @@ final class StageCells implements Cells
         int kept = 0;
         for (int i = 0; i < count; i++)
         {
-            if (!isReplaced(sides[i].getX(), sides[i].getY()))
+            if (!isReplaced(sides[i].getX(), sides[i].getY()) && !isWalled(sides[i].getX(), sides[i].getY()))
             {
                 if (kept < results.length)
                 {
@@ -280,7 +291,76 @@ final class StageCells implements Cells
         {
             kept = addFloorSides(area, results, kept);
         }
+        if (walls)
+        {
+            kept = addWallSides(area, results, kept);
+        }
         return kept;
+    }
+
+    /**
+     * Add the sides of the cells of an area that keep a wall of the original and no floor of the original: the sides
+     * of their tile and their kept walls.
+     * 
+     * @param area The area.
+     * @param results The sided boxes found.
+     * @param kept The count found before.
+     * @return The count, beyond the buffer when more are found.
+     */
+    private int addWallSides(Box area, SidedBox[] results, int kept)
+    {
+        int count = kept;
+        wallCells = ensure(wallCells, marks.query(area, Marks.WALLS, wallCells), Box::new, Box[]::new);
+        final int found = marks.query(area, Marks.WALLS, wallCells);
+        for (int i = 0; i < found; i++)
+        {
+            final Box cell = wallCells[i];
+            if (isCleared(cell.getX(), cell.getY())
+                || floors && (marks.getMarks(cell.getX(), cell.getY()) & Marks.FLOOR) != 0)
+            {
+                continue;
+            }
+            final int sided = getTileSides(cell) | getWalls(marks.getMarks(cell.getX(), cell.getY()));
+            if (count < results.length)
+            {
+                results[count].set(cell.getX(), cell.getY(), cell.getWidth(), cell.getHeight(), sided);
+            }
+            count++;
+        }
+        return count;
+    }
+
+    /**
+     * Get the sides of the walls of the original that a cell keeps.
+     * 
+     * @param marks The marks of the cell.
+     * @return The sides {@link TileSides#LEFT} and {@link TileSides#RIGHT} of its marks {@link Marks#WALLS}.
+     */
+    static int getWalls(int marks)
+    {
+        int sided = TileSides.NONE;
+        if ((marks & Marks.WALL_LEFT) != 0)
+        {
+            sided |= TileSides.LEFT;
+        }
+        if ((marks & Marks.WALL_RIGHT) != 0)
+        {
+            sided |= TileSides.RIGHT;
+        }
+        return sided;
+    }
+
+    /**
+     * Tell if the cell of the middle of a box of the collision keeps a wall of the original: its sides are given by
+     * {@link #addFloorSides(Box, SidedBox[], int)} or {@link #addWallSides(Box, SidedBox[], int)}.
+     * 
+     * @param x The middle of the box, m.
+     * @param y The middle of the box, m.
+     * @return {@code true} if it keeps a wall.
+     */
+    private boolean isWalled(double x, double y)
+    {
+        return walls && (marks.getMarks(x, y) & Marks.WALLS) != 0;
     }
 
     /**
@@ -304,7 +384,8 @@ final class StageCells implements Cells
             {
                 continue;
             }
-            final int sided = getSides(floor, getTileSides(cell));
+            final int sided = getSides(floor, getTileSides(cell))
+                              | (isSlope(floor) ? TileSides.NONE : getWalls(marks.getMarks(cell.getX(), cell.getY())));
             if (sided != TileSides.NONE)
             {
                 if (count < results.length)

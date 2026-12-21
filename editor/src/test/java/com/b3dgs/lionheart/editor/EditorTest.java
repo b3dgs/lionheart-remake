@@ -303,10 +303,13 @@ final class EditorTest
                              "floor-slope-low",
                              "floor-slope-high",
                              "floor-to-left",
-                             "floor-half"),
+                             "floor-half",
+                             "wall-left",
+                             "wall-right"),
                      registry.getMarkNames());
         assertEquals(Marks.FLOOR, 1 << registry.getMarkNames().indexOf("floor"));
         assertEquals(Marks.FLOOR_HALF, 1 << registry.getMarkNames().indexOf("floor-half"));
+        assertEquals(Marks.WALL_RIGHT, 1 << registry.getMarkNames().indexOf("wall-right"));
         assertEquals(Marks.DAMAGING, 1 << registry.getMarkNames().indexOf("damaging"));
         assertEquals(Marks.DESTRUCTIBLE, 1 << registry.getMarkNames().indexOf("destructible"));
         assertEquals(List.of(new ResourceKey("worlds/world-1/levels/1-1/level.json"), DuskStage.LEVEL),

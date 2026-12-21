@@ -193,13 +193,13 @@
     }
   },
   "templates": {
-    "5-e": {
-      "#222200": "#221111",
-      "#337744": "#445544",
-      "#554444": "#443311",
-      "#887777": "#998877",
-      "#CCAA88": "#886633",
-      "#EEEEFF": "#BBBBBB"
+    "5-1": {
+      "#221111": "#222200",
+      "#443311": "#554444",
+      "#445544": "#337744",
+      "#886633": "#CCAA88",
+      "#998877": "#887777",
+      "#BBBBBB": "#EEEEFF"
     }
   },
   "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 15:0 16:0 17:0 18:0 19:0-6 27:0 28:0-1 29:0 30:0-1 35:0-3 36:0-3 37:0 48:0. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 5_x/25 (type 76). Converted from original/objects, never edited"

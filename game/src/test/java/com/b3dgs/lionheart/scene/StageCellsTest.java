@@ -242,6 +242,34 @@ final class StageCellsTest
     }
 
     /**
+     * Test the walls of the red pit of 3-3 kept from the original (ground bytes {@code 0x24} and {@code 0x04} at the
+     * column 15, {@code 0x28} and {@code 0x08} at the column 22, rows 41 and 40 from the bottom; their tiles 18, 47, 1
+     * and 41 usually have none): the right of the column 15 and the left of the column 22 block the hero, so he can no
+     * longer walk out of the pit through the ground (owner's playtest of 2026-12-21), and the floor of the column 15
+     * stays the top of its tile.
+     */
+    @Test
+    void testKeptWallsOfThePit()
+    {
+        final StageCells cells = loadStage("worlds/world-3/levels/3-3/stage.json");
+        final SidedBox[] sided = {new SidedBox(), new SidedBox()};
+
+        assertEquals(1, cells.querySides(inside(15, 41), sided));
+        assertEquals(TileSides.TOP | TileSides.RIGHT, sided[0].getSides());
+        assertEquals(1, cells.querySides(inside(15, 40), sided));
+        assertEquals(TileSides.RIGHT, sided[0].getSides());
+        assertEquals(1, cells.querySides(inside(22, 41), sided));
+        assertEquals(TileSides.TOP | TileSides.LEFT, sided[0].getSides());
+        assertEquals(1, cells.querySides(inside(22, 40), sided));
+        assertEquals(TileSides.LEFT, sided[0].getSides());
+        assertEquals(TileSides.LEFT | TileSides.RIGHT, StageCells.getWalls(Marks.WALLS));
+        assertEquals(TileSides.NONE, StageCells.getWalls(Marks.FLOOR | Marks.DAMAGING));
+
+        cells.clearGround(15, 40);
+        assertEquals(0, cells.querySides(inside(15, 40), sided));
+    }
+
+    /**
      * Get the box of a sided cell.
      * 
      * @param sided The sided cell.

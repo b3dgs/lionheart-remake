@@ -16,12 +16,16 @@
  */
 package com.b3dgs.lionheart.view;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionheart.theme.ThemeFile;
+import com.b3dgs.lionheart.theme.ThemeLayer;
+import com.b3dgs.lionheart.theme.ThemeLayers;
 import com.b3dgs.lionheart.theme.ThemeParts;
 
 /**
@@ -77,7 +81,10 @@ public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] t
     /**
      * Get a theme with the colour registers of another theme: the sky, the lists, the layers, the ground, the water and
      * the light kept. After the switch to the map of a boss part, its tiles and its objects take the colours of the
-     * boss part (the airship of 5-e after the ride of 5-1).
+     * boss part (the airship of 5-e after the ride of 5-1), and the layers of the boss part that the theme lacks are
+     * added ({@link #withLayers(ThemeLayers, ThemeLayers)}): the strip of 5_e, the road of the ride drawn above the
+     * ground once the map of the airship, which has no road, replaces the one of 5_1 (copper.md, "Parallax of the
+     * ride": "Strip above the ground, 5_e only").
      * 
      * @param resources The resources of the game.
      * @param parts The theme.
@@ -91,14 +98,52 @@ public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] t
         {
             return parts;
         }
+        final ThemeParts part = ThemeParts.load(resources, colours);
         return new ThemeParts(parts.sky(),
                               parts.foreground(),
                               parts.background(),
-                              ThemeParts.load(resources, colours).palette(),
-                              parts.layers(),
+                              part.palette(),
+                              withLayers(parts.layers(), part.layers()),
                               parts.ground(),
                               parts.water(),
                               parts.light());
+    }
+
+    /**
+     * Get the layers of a stage with the layers of its boss part that it lacks, by name: each one before the first
+     * layer of the stage on the same playfield, so that it is drawn behind it (the strip of 5_e before the ground of
+     * the ride, both on the playfield of the tiles), else after the last one.
+     * 
+     * @param layers The layers of the stage, {@code null} for none.
+     * @param added The layers of the boss part, {@code null} for none.
+     * @return The layers, {@code layers} itself when nothing is added.
+     */
+    static ThemeLayers withLayers(ThemeLayers layers, ThemeLayers added)
+    {
+        if (layers == null || added == null)
+        {
+            return layers;
+        }
+        final List<ThemeLayer> list = new ArrayList<>(layers.list());
+        for (final ThemeLayer layer : added.list())
+        {
+            if (list.stream().noneMatch(kept -> kept.name().equals(layer.name())))
+            {
+                int at = list.size();
+                for (int i = list.size() - 1; i >= 0; i--)
+                {
+                    if (list.get(i).playfield() == layer.playfield())
+                    {
+                        at = i;
+                    }
+                }
+                list.add(at, layer);
+            }
+        }
+        return list.size() == layers.list().size() ? layers
+                                                   : new ThemeLayers(layers.horizon(),
+                                                                     layers.counter(),
+                                                                     List.copyOf(list));
     }
 
     @Override

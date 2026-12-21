@@ -35,9 +35,9 @@
     }
   },
   "templates": {
-    "2-2": {
-      "#443322": "#333322",
-      "#775544": "#555544"
+    "2-1": {
+      "#333322": "#443322",
+      "#555544": "#775544"
     }
   },
   "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 22:0-7. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 2_x/12 (type 11). Converted from original/objects, never edited"
