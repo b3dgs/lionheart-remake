@@ -349,6 +349,13 @@ sword 1 at the end of each 98 steps without hits, the helmsman beaten at step 15
 the objects of the play, about 20 ms; `RouteSearchTest.testForkPlaysAsReplay`); a switch in the first 30 steps (5-e at step 2)
 no longer ends its runs.
 
+Runs of P11d: 1-3 (12019 steps, the switch at step 12018, five hurts at steps 974, 4519, 10206, 11136 and 11409, no restart)
+keeps the partial route of P11a with the kneel on the platform of x 64 at step 304, which makes a jumping shooter jump in view at
+step 330 (`sfx14`). From step 3255 it plays the keys of the switch route of P11a 504 steps later. From step 8900 it follows that
+route again by splices of its keys while the hero stays within 0.5 m and 0.75 m of its trace, with a wait of 5 steps at step
+9056, a hold right of 8 steps at step 9832 and a hold right of 135 steps at step 11384 (then the old keys from step 10981), each
+tried on a copy of the kept run (`RouteSearch.Run.fork`).
+
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
 
