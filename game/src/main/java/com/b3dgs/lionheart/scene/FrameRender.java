@@ -59,6 +59,8 @@ final class FrameRender implements RenderCallback
     private final SystemCursor cursor;
     /** The input of the first player. */
     private final InputState input;
+    /** {@code true} when the key was pressed in a step since the last frame drawn. */
+    private boolean tapped;
 
     /**
      * Create the drawing.
@@ -158,10 +160,21 @@ final class FrameRender implements RenderCallback
         return label;
     }
 
+    /**
+     * Keep the press of the key seen by the step just run, called after each update step: the edge of a step is seen by
+     * that step only, so a tap shorter than a frame, or a frame of several steps, would be missed at the render.
+     */
+    void step()
+    {
+        tapped |= input.wasPressed(Actions.SCREENSHOT);
+    }
+
     @Override
     public void render(double alpha, double unscaledDeltaSeconds)
     {
-        screenshots.follow(input.isDown(Actions.SCREENSHOT), () -> describe(scenes.getActive()));
+        final boolean pressed = tapped || input.isDown(Actions.SCREENSHOT);
+        tapped = false;
+        screenshots.follow(pressed, () -> describe(scenes.getActive()));
         frame.clear();
         scenes.render(alpha, unscaledDeltaSeconds);
         renderer.present(frame);

@@ -37,7 +37,9 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.graphics.PngDecoder;
 import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.SystemCursor;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.FrameSource;
@@ -45,6 +47,7 @@ import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.resources.memory.MemoryProvider;
+import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.debug.Screenshots;
 import com.b3dgs.lionheart.input.Actions;
@@ -268,5 +271,59 @@ final class ScreenshotsTest
         FrameRender.showCursor(cursor, menu);
         assertTrue(visible[0]);
         FrameRender.showCursor(null, null);
+    }
+
+    /**
+     * Test a tap of F12 shorter than a frame: pressed and released inside one step, or inside the first of two steps
+     * run between two renders, it still asks for one screenshot, and a held key asks for one only.
+     */
+    @Test
+    void testTap()
+    {
+        final MemoryProvider folder = new MemoryProvider();
+        final List<FrameSource> sources = new ArrayList<>();
+        final RenderBackend renderer = renderer(0xFF102030, sources);
+        final Platform platform = (Platform) Proxy.newProxyInstance(ScreenshotsTest.class.getClassLoader(),
+                                                                    new Class<?>[]
+                                                                    {
+                                                                        Platform.class
+                                                                    },
+                                                                    (proxy, method, args) ->
+                                                                    {
+                                                                        final Class<?> type = method.getReturnType();
+                                                                        return type == int.class ? Integer.valueOf(32)
+                                                                                                 : null;
+                                                                    });
+        final InputState input = Actions.createPlayers(1).get(0).getState();
+        final FrameRender render = FrameRender.create(platform,
+                                                      renderer,
+                                                      folder,
+                                                      new CommandBuffer(32, 24, 16),
+                                                      new SceneManager(),
+                                                      LOG,
+                                                      input);
+        input.advance();
+        input.press(Key.F12);
+        input.release(Key.F12);
+        input.advance();
+        render.step();
+        assertFalse(input.isDown(Actions.SCREENSHOT), "the tap is over before the render");
+        render.render(0.0, 0.0);
+        assertEquals(1, sources.size(), "a tap inside one step");
+        input.advance();
+        render.step();
+        render.render(0.0, 0.0);
+        assertEquals(1, sources.size(), "no shot without a press");
+
+        input.advance();
+        input.press(Key.F12);
+        input.advance();
+        render.step();
+        input.release(Key.F12);
+        input.advance();
+        render.step();
+        render.render(0.0, 0.0);
+        render.render(0.0, 0.0);
+        assertEquals(2, sources.size(), "a tap over two steps of a frame");
     }
 }

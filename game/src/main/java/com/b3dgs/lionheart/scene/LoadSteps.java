@@ -41,6 +41,8 @@ final class LoadSteps implements UpdateCallback, RenderCallback, LifecycleListen
     private final SceneManager scenes;
     /** The rendering of the scenes. */
     private final RenderCallback render;
+    /** Called after each step of the scenes. */
+    private final Runnable stepped;
     /** The loop, {@code null} until set. */
     private GameLoop loop;
     /** {@code true} while the platform is in the foreground. */
@@ -54,10 +56,26 @@ final class LoadSteps implements UpdateCallback, RenderCallback, LifecycleListen
      */
     LoadSteps(SceneManager scenes, RenderCallback render)
     {
+        this(scenes, render, () ->
+        {
+            // Nothing to follow
+        });
+    }
+
+    /**
+     * Create the update and the rendering.
+     * 
+     * @param scenes The scenes.
+     * @param render The rendering of the scenes and the frame.
+     * @param stepped Called after each step of the scenes, once their input is advanced.
+     */
+    LoadSteps(SceneManager scenes, RenderCallback render, Runnable stepped)
+    {
         super();
 
         this.scenes = scenes;
         this.render = render;
+        this.stepped = stepped;
     }
 
     /**
@@ -69,6 +87,7 @@ final class LoadSteps implements UpdateCallback, RenderCallback, LifecycleListen
      * @param log The log.
      * @param scenes The scenes.
      * @param render The rendering of the scenes and the frame.
+     * @param stepped Called after each step of the scenes.
      * @return The loop.
      */
     static GameLoop createLoop(Platform platform,
@@ -76,9 +95,10 @@ final class LoadSteps implements UpdateCallback, RenderCallback, LifecycleListen
                                Clock clock,
                                Log log,
                                SceneManager scenes,
-                               RenderCallback render)
+                               RenderCallback render,
+                               Runnable stepped)
     {
-        final LoadSteps steps = new LoadSteps(scenes, render);
+        final LoadSteps steps = new LoadSteps(scenes, render, stepped);
         final GameLoop loop = new GameLoop(config, clock, log, steps, steps);
         steps.setLoop(loop);
         platform.addLifecycleListener(steps);
@@ -111,6 +131,7 @@ final class LoadSteps implements UpdateCallback, RenderCallback, LifecycleListen
     public void update(double stepSeconds)
     {
         scenes.update(stepSeconds);
+        stepped.run();
         dropLoad();
     }
 
