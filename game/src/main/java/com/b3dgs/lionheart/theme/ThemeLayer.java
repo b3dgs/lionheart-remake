@@ -166,7 +166,8 @@ public record ThemeLayer(String name,
      * 
      * @return The colours of the indexes 1 and up in the picture file, {@code null} if the layer has no colours.
      */
-    public int[] getKeys()
+    @Override
+    public int[] keys()
     {
         return keys == null ? colors : keys;
     }

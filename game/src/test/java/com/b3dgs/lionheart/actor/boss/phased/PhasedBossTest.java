@@ -429,7 +429,7 @@ final class PhasedBossTest
         final List<Integer> speeds = new ArrayList<>();
         for (int i = 0; i < PhasedBoss.BALL_COUNT; i++)
         {
-            speeds.add(Integer.valueOf(PhasedBoss.getBallSpeed(random.next())));
+            speeds.add(Integer.valueOf(PhasedBalls.getSpeed(random.next())));
         }
         assertEquals(List.of(-145, 398, 524, 179, -579, 309, 0, 263, -259, -522, 0, -434, 345, -525, -340, 322, -468),
                      speeds);
@@ -573,28 +573,28 @@ final class PhasedBossTest
     void testColours()
     {
         final int[] colours = new int[BossBody.COLOURS];
-        PhasedBoss.getColours(-1, colours);
+        PhasedColours.get(-1, colours);
         assertArrayEquals(new int[]
         {
             0x000, 0xDDC, 0x8A9, 0x665, 0x543, 0x433, 0x222, 0x967, 0x745, 0x534, 0x323, 0x300, 0x572, 0x252, 0xA53, 0x000
         }, colours, "the stage");
-        PhasedBoss.getColours(0, colours);
+        PhasedColours.get(0, colours);
         assertEquals(0x669, colours[7], "the blue statue");
         assertEquals(0x447, colours[8]);
         assertEquals(0x335, colours[9]);
         assertEquals(0xE42, colours[10]);
-        PhasedBoss.getColours(1, colours);
+        PhasedColours.get(1, colours);
         assertArrayEquals(new int[]
         {
             0x880, 0x861, 0x640, 0x420, 0x300, 0x572, 0x252, 0x821, 0x000
         }, Arrays.copyOfRange(colours, 7, 16), "the demon at the front");
-        PhasedBoss.getColours(5, colours);
+        PhasedColours.get(5, colours);
         assertArrayEquals(new int[]
         {
             0xF80, 0xF30, 0xC00, 0x900, 0x400, 0x572, 0x252, 0x811, 0x000
         }, Arrays.copyOfRange(colours, 7, 16), "5 to 57 points");
         final int[] last = new int[BossBody.COLOURS];
-        PhasedBoss.getColours(6, last);
+        PhasedColours.get(6, last);
         assertArrayEquals(colours, last, "1 to 4 points");
         assertEquals(0x222, last[6]);
     }

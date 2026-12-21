@@ -24,7 +24,6 @@ import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.Cells;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.boss.BossBody;
@@ -233,14 +232,6 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     static final int BALL_X = 22;
     /** Place of a ball from y, pixels. */
     static final int BALL_Y = -8;
-    /** Rule of a ball speed: one draw out of 16 gives 0. */
-    private static final int BALL_STILL = 16;
-    /** Rule of a ball speed: the range. */
-    private static final int BALL_RANGE = 1025;
-    /** Rule of a ball speed: the middle. */
-    private static final int BALL_MIDDLE = 512;
-    /** Rule of a ball speed: the least. */
-    private static final int BALL_LEAST = 96;
     /** Rate of the animation before the demon. */
     private static final int QUARTER = 4;
     /** Last part of the waking played in the sleep. */
@@ -251,53 +242,6 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     static final String DIE = "die";
     /** Chunk of the change of shape. */
     static final String GELO = "gelo";
-    /** Colours 0 to 6, always the same (19569-19581). */
-    private static final int[] FIXED_COLOURS =
-    {
-        0x000, 0xDDC, 0x8A9, 0x665, 0x543, 0x433, 0x222
-    };
-    /**
-     * Colours 7 to 15 of the stage, before the first palette: those of the palette of 7_2
-     * ({@code original/stages.tsv}), the colours the sheets of its set are converted with.
-     */
-    private static final int[] STAGE_COLOURS =
-    {
-        0x967, 0x745, 0x534, 0x323, 0x300, 0x572, 0x252, 0xA53, 0x000
-    };
-    /** Colours 7 to 15 of each palette ("Colours of boss 7"). */
-    private static final int[][] PALETTES =
-    {
-        {
-            0x669, 0x447, 0x335, 0xE42, 0x300, 0x572, 0x252, 0x821, 0x000
-        },
-        {
-            0x880, 0x861, 0x640, 0x420, 0x300, 0x572, 0x252, 0x821, 0x000
-        },
-        {
-            0x980, 0xA60, 0x840, 0x520, 0x400, 0x572, 0x252, 0x811, 0x000
-        },
-        {
-            0xB80, 0xB50, 0x940, 0x720, 0x400, 0x572, 0x252, 0x811, 0x000
-        },
-        {
-            0xC80, 0xC40, 0xA30, 0x810, 0x400, 0x572, 0x252, 0x811, 0x000
-        },
-        {
-            0xF80, 0xF30, 0xC00, 0x900, 0x400, 0x572, 0x252, 0x811, 0x000
-        }
-    };
-    /** Index of the column. */
-    private static final int COLUMN = 0;
-    /** Index of the row. */
-    private static final int ROW = 1;
-    /** Index of the columns. */
-    private static final int COLUMNS = 2;
-    /** Index of the rows. */
-    private static final int ROWS = 3;
-    /** Index of the first tile. */
-    private static final int FIRST = 4;
-    /** Values of the statue. */
-    private static final int STATUE_VALUES = 5;
 
     /**
      * Set up the last fight at each start of the stage and after each death (3426-3448): the fight starts again, the
@@ -313,7 +257,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
             {
                 PhasedFight.get(actors).reset();
                 WaterLine.get(actors).setLava(true);
-                writeStatue(actors, kind.getInts(STATUE), new int[0], true);
+                PhasedStatue.write(actors, kind.getInts(STATUE), new int[0], true);
                 return;
             }
         }
@@ -330,46 +274,12 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
         PhasedFight.get(actors).setLook(look);
     }
 
-    /**
-     * Write the statue or its empty place in the map (20290-20349).
-     *
-     * @param actors The actors of the play.
-     * @param statue The value {@value #STATUE}.
-     * @param empty The value {@value #EMPTY}: its first tile and the tiles of a row of the tileset.
-     * @param shown {@code true} for the statue, {@code false} for the empty place.
-     */
-    private static void writeStatue(Actors actors, int[] statue, int[] empty, boolean shown)
-    {
-        if (statue.length != STATUE_VALUES || !shown && empty.length != 2)
-        {
-            return;
-        }
-        final Cells cells = actors.getCells();
-        final int mapRows = (int) Math.round(Units.mapHeight(actors) / Scale.TILE_PIXELS);
-        for (int row = 0; row < statue[ROWS]; row++)
-        {
-            for (int column = 0; column < statue[COLUMNS]; column++)
-            {
-                final int tile;
-                if (shown)
-                {
-                    tile = statue[FIRST] + row * statue[COLUMNS] + column;
-                }
-                else
-                {
-                    tile = empty[0] + row * empty[1] + column;
-                }
-                cells.setTile(statue[COLUMN] + column, mapRows - 1 - (statue[ROW] + row), tile, false);
-            }
-        }
-    }
-
     /** The left, pixels. */
     private double x;
     /** The top, pixels from the top of the map. */
     private double y;
     /** The vertical offset, 1/64 pixel, negative upwards. */
-    private int offset;
+    private int heightOffset;
     /** The vertical speed of the offset, 1/64 pixel per step, upwards. */
     private int speed;
     /** {@code true} while the gravity acts (flag 2). */
@@ -385,7 +295,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     /** Flash counter. */
     private int flashSteps;
     /** Palette of the colours 7 to 15, -1 for the colours of the stage. */
-    private int palette;
+    private int paletteIndex;
     /** Walk counter. */
     private int walks;
     /** {@code true} when the last walk went right. */
@@ -423,8 +333,8 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
         y = Units.y(actors, id);
         hitPoints = actor.getKind().getFile().hits() > 0 ? actor.getKind().getFile().hits() : HIT_POINTS;
         actor.setHitPoints(hitPoints);
-        palette = -1;
-        offset = 0;
+        paletteIndex = -1;
+        heightOffset = 0;
         speed = 0;
         falling = false;
         fullRate = false;
@@ -566,7 +476,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
         final PhasedFight fight = PhasedFight.get(actors);
         if (steps % RISE_RATE == 0 && fight.getLava() < LAVA_TOP)
         {
-            setLava(actors, fight.getLava() + 1);
+            PhasedStatue.setLava(actors, fight.getLava() + 1);
         }
         if (!actors.exists(fight.getFlyer()))
         {
@@ -583,17 +493,17 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     private void sink(Actors actors, Actor actor)
     {
         final int lava = PhasedFight.get(actors).getLava() - SINK_SPEED;
-        setLava(actors, Math.max(0, lava));
+        PhasedStatue.setLava(actors, Math.max(0, lava));
         if (lava < 0)
         {
-            writeStatue(actors, actor.getKind().getInts(STATUE), actor.getKind().getInts(EMPTY), false);
+            PhasedStatue.write(actors, actor.getKind().getInts(STATUE), actor.getKind().getInts(EMPTY), false);
             final int[] place = actor.getKind().getInts(STATUE_PLACE);
             final ActorKind kind = Units.getKind(actors, actor, STATUE_ENEMY);
             if (kind != null && place.length == 2)
             {
                 Units.launch(actors, kind, place[0], place[1], Placed.LARGE_WINDOW);
             }
-            palette = 0;
+            paletteIndex = 0;
             enter(actors, WAITING);
         }
     }
@@ -632,7 +542,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
             y += FRONT_SPEED;
             if (steps >= FRONT_STEPS)
             {
-                palette = 1;
+                paletteIndex = 1;
                 actor.getAnimation().start(GELO);
                 enter(actors, SHAPE);
             }
@@ -677,7 +587,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
             actor.clear(Actor.DAMAGING | Actor.HITABLE);
             hitPoints -= actor.getContacts().getStrength();
             actor.setHitPoints(Math.max(1, hitPoints));
-            palette = (HIT_POINTS - hitPoints) / PALETTE_POINTS + 1;
+            paletteIndex = (HIT_POINTS - hitPoints) / PALETTE_POINTS + 1;
             dead = hitPoints <= 0;
             if (dead)
             {
@@ -801,7 +711,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
         else if (steps == LEAP_UPPER)
         {
             erase(actors, false);
-            offset += UPPER_SHIFT;
+            heightOffset += UPPER_SHIFT;
             actor.getAnimation().start(Chunks.STAR);
         }
         else if (steps == LEAP_TOP)
@@ -904,7 +814,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
         if ((steps - 1) % BALL_RATE == 0 && (steps - 1) / BALL_RATE < BALL_COUNT)
         {
             final ActorKind kind = Units.getKind(actors, actor, BALL_ENEMY);
-            final int speedX = getBallSpeed(BossRandom.get(actors).next());
+            final int speedX = PhasedBalls.getSpeed(BossRandom.get(actors).next());
             if (kind != null)
             {
                 Units.launch(actors, kind, x + BALL_X, y + BALL_Y, Placed.LARGE_WINDOW, speedX);
@@ -915,23 +825,6 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
         {
             startFall(actors);
         }
-    }
-
-    /**
-     * Get the speed x of a ball from a draw (21256-21273): 0 for a draw multiple of 16, else {@code r mod 1025 - 512}
-     * taken 96 further from 0; the ball goes left for a positive value.
-     *
-     * @param draw The draw of the generator.
-     * @return The speed, 1/256 pixel per step, right positive.
-     */
-    static int getBallSpeed(int draw)
-    {
-        if (draw % BALL_STILL == 0)
-        {
-            return 0;
-        }
-        final int value = draw % BALL_RANGE - BALL_MIDDLE;
-        return value >= 0 ? -(value + BALL_LEAST) : -(value - BALL_LEAST);
     }
 
     /**
@@ -971,11 +864,11 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     {
         if (falling)
         {
-            offset -= speed;
+            heightOffset -= speed;
             speed -= GRAVITY;
-            if (offset >= 0)
+            if (heightOffset >= 0)
             {
-                offset = 0;
+                heightOffset = 0;
                 speed = 0;
                 falling = false;
                 return true;
@@ -995,7 +888,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     private void place(Actors actors, long id, Actor actor, double moveX)
     {
         Units.moveTo(actors, id, actor, x, y);
-        final double lift = Scale.toMeters(-offset / OFFSET_UNIT) - Scale.toMeters(getSway());
+        final double lift = Scale.toMeters(-heightOffset / OFFSET_UNIT) - Scale.toMeters(getSway());
         final ActorAnimation animation = actor.getAnimation();
         actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY() + lift);
         for (final long part : partIds)
@@ -1087,19 +980,6 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     }
 
     /**
-     * Set the lava counter and the rest line of the lava: the bottom of the map less the counter.
-     *
-     * @param actors The actors of the play.
-     * @param lava The counter.
-     */
-    private static void setLava(Actors actors, int lava)
-    {
-        PhasedFight.get(actors).setLava(lava);
-        final WaterLine line = WaterLine.get(actors);
-        line.setRest((int) Math.round(Units.mapHeight(actors)) - lava);
-    }
-
-    /**
      * Enter a state.
      *
      * @param actors The actors of the play.
@@ -1119,20 +999,6 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     public int getHitPoints()
     {
         return hitPoints;
-    }
-
-    /**
-     * Get the colours 0 to 15 of a palette ("Colours of boss 7"): 0 to 6 always the same, 7 to 15 those of the stage
-     * for -1, else of the palette, the palette 5 for the 1 to 4 last points (palette 6).
-     *
-     * @param palette The palette, -1 to 6.
-     * @param colours The colours 0 to 15, written as 12-bit words {@code 0xRGB}, {@link BossBody#COLOURS} long.
-     */
-    static void getColours(int palette, int[] colours)
-    {
-        System.arraycopy(FIXED_COLOURS, 0, colours, 0, FIXED_COLOURS.length);
-        final int[] high = palette < 0 ? STAGE_COLOURS : PALETTES[Math.min(palette, PALETTES.length - 1)];
-        System.arraycopy(high, 0, colours, FIXED_COLOURS.length, high.length);
     }
 
     @Override
@@ -1156,13 +1022,13 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     @Override
     public boolean hasColours()
     {
-        return palette >= 0;
+        return paletteIndex >= 0;
     }
 
     @Override
     public void getColours(int[] colours)
     {
-        getColours(palette, colours);
+        PhasedColours.get(paletteIndex, colours);
     }
 
     /**
@@ -1182,7 +1048,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      */
     public int getPalette()
     {
-        return palette;
+        return paletteIndex;
     }
 
     /**
@@ -1212,7 +1078,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      */
     public double getOffset()
     {
-        return offset / OFFSET_UNIT;
+        return heightOffset / OFFSET_UNIT;
     }
 
     /**

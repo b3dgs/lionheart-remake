@@ -362,7 +362,7 @@ public final class StagePicture implements AutoCloseable
             }
             else
             {
-                final int[] colors = layer.playfield() == ThemeLayer.BACKGROUND ? layer.getKeys() : null;
+                final int[] colors = layer.playfield() == ThemeLayer.BACKGROUND ? layer.keys() : null;
                 layerPictures[i] = load(cache, setup.folder() + layer.image(), colors);
             }
         }

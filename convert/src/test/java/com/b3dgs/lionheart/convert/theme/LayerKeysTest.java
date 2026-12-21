@@ -94,6 +94,7 @@ final class LayerKeysTest
 
         final Path treetops = Path.of("..", "original", "backgrounds", "5_1-treetops1-raw.png");
         assertArrayEquals(Files.readAllBytes(treetops), LayerKeys.read(treetops));
-        assertThrows(IOException.class, () -> LayerKeys.replacePalette(picture.toPng(), new int[2]));
+        final byte[] png = picture.toPng();
+        assertThrows(IOException.class, () -> LayerKeys.replacePalette(png, new int[2]));
     }
 }

@@ -127,7 +127,7 @@ final class RideLayersTest
             {
                 final PixelBuffer theme = read(THEME.resolve(layer.image()));
                 final int[] pixels = theme.copyPixels();
-                final byte[] slots = PictureSlots.slotsOfColors(pixels.clone(), layer.getKeys());
+                final byte[] slots = PictureSlots.slotsOfColors(pixels.clone(), layer.keys());
                 for (int p = 0; p < pixels.length; p++)
                 {
                     assertTrue(pixels[p] >>> StagePicture.ALPHA == 0 || slots[p] > 0, layer.name() + " pixel " + p);
