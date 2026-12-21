@@ -82,6 +82,103 @@ final class ActorSpawnTest
     }
 
     /**
+     * Test a view that jumps 5 m (80 pixels, more than the 16 pixels of the creation window) in one step, as the flight
+     * of the cheat mode does: it still creates the record it reaches in sight, out of the creation window of the step
+     * before (owner, 2026-12-21: no object left out by a fast flight; objects.md, "Creation and drawing: DoGegner");
+     * the creation window of the view of this step still limits it.
+     */
+    @Test
+    void testFastView()
+    {
+        final ActorFixture play = new ActorFixture(target());
+        play.getActors()
+            .getSpawn()
+            .setPlacement(ActorFixture.placement(ActorFixture.placed(1, TARGET, 24.0, 5.0, 0, 0),
+                                                 ActorFixture.placed(2, TARGET, 27.0, 5.0, 0, 0)));
+        play.step(1);
+        final ActorSpawn spawn = play.getActors().getSpawn();
+        assertFalse(spawn.isInitialized(1), "24 m: beyond the creation window of 21 m");
+
+        play.view(0, 5.0, 0.0);
+        play.step(1);
+        assertTrue(spawn.isInitialized(1), "24 m: out of the view of the step before, in the view of this step");
+        assertFalse(spawn.isInitialized(2), "27 m: beyond the creation window of 26 m");
+        assertEquals(1, play.count(TARGET));
+    }
+
+    /**
+     * Test the windows of world 6 (objects.md, "Windows": 13083-13087, 24583-24591): the view walking right by 1 m a
+     * step, the records at 12 m are created at the step where they enter the creation window, off the view on its
+     * right, at any height; walking back left, a record on the left is never created, the inner window starting at x
+     * 0. Without the flight the records above and under the view are not created, and the one on the left is.
+     */
+    @Test
+    void testFlightWindows()
+    {
+        assertEquals(List.of(Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, Boolean.FALSE), walk(true));
+        assertEquals(List.of(Boolean.FALSE, Boolean.TRUE, Boolean.FALSE, Boolean.TRUE), walk(false));
+    }
+
+    /**
+     * Walk a view right from x -30 m to 0 by 1 m a step, then left to -45 m, over records at 12 m above, at the
+     * height of, and under the view, and one at -40 m.
+     * 
+     * @param flight {@code true} for the windows of world 6.
+     * @return For each record, whether it was created.
+     */
+    private static List<Boolean> walk(boolean flight)
+    {
+        final ActorFixture play = new ActorFixture(target());
+        final ActorSpawn spawn = play.getActors().getSpawn();
+        spawn.setFlight(flight);
+        spawn.setPlacement(ActorFixture.placement(ActorFixture.placed(1, TARGET, 12.0, 30.0, 0, 0),
+                                                  ActorFixture.placed(2, TARGET, 12.0, 5.0, 0, 0),
+                                                  ActorFixture.placed(3, TARGET, 12.0, -20.0, 0, 0),
+                                                  ActorFixture.placed(4, TARGET, -40.0, 5.0, 0, 0)));
+        final boolean[] created = new boolean[4];
+        for (int left = -30; left <= 0; left++)
+        {
+            stepView(play, left, created, flight);
+        }
+        for (int left = -1; left >= -45; left--)
+        {
+            stepView(play, left, created, flight);
+        }
+        final List<Boolean> result = new ArrayList<>();
+        for (final boolean done : created)
+        {
+            result.add(Boolean.valueOf(done));
+        }
+        return result;
+    }
+
+    /**
+     * Place the view and run a step, noting the records created; in the flight the records at 12 m are created at the
+     * left -9 m, their x 1 m right of the view.
+     * 
+     * @param play The play.
+     * @param left The left of the view, meters.
+     * @param created The records created, completed.
+     * @param flight {@code true} for the windows of world 6.
+     */
+    private static void stepView(ActorFixture play, int left, boolean[] created, boolean flight)
+    {
+        play.view(0, left, 0.0);
+        play.step(1);
+        for (int i = 0; i < created.length; i++)
+        {
+            if (!created[i] && play.getActors().getSpawn().isInitialized(i + 1))
+            {
+                created[i] = true;
+                if (flight && i < 3)
+                {
+                    assertEquals(-9, left, "the record " + (i + 1) + " created off the view, on its right");
+                }
+            }
+        }
+    }
+
+    /**
      * Test the reach of the parts of an actor: the area of its record widened by its reach plus 16 pixels, for its
      * creation and for its removal.
      */
@@ -207,7 +304,7 @@ final class ActorSpawnTest
 
     /**
      * Test the removal windows: 64 pixels, 176 with the small window flag, 640 with the large one; a removed record is
-     * created again when it comes back to the edge of the view, never in its middle.
+     * created again when it comes back to the edge of the view.
      */
     @Test
     void testRemovalWindows()
@@ -240,12 +337,9 @@ final class ActorSpawnTest
         assertFalse(spawn.isInitialized(3));
         assertEquals(0, play.count(TARGET));
 
-        play.view(0, 0.0, 0.0);
-        play.step(1);
-        assertFalse(spawn.isInitialized(1), "never created in the middle of the view");
         play.view(0, 19.0 - 20.0 - 0.5, 0.0);
         play.step(1);
-        assertTrue(spawn.isInitialized(1));
+        assertTrue(spawn.isInitialized(1), "at the edge of the view");
         assertEquals(3, play.count(TARGET));
     }
 

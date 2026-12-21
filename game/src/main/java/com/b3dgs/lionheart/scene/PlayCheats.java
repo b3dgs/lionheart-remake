@@ -22,6 +22,7 @@ import java.util.List;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
@@ -80,6 +81,10 @@ final class PlayCheats
     private final double[] pointerX;
     /** Last place of the mouse, by player, pixels, y down, {@link Double#NaN} for none. */
     private final double[] pointerY;
+    /** Part of a pixel of the motions of the mouse held not moved yet, by player, pixels. */
+    private final double[] restX;
+    /** Part of a pixel of the motions of the mouse held not moved yet, by player, pixels, y down. */
+    private final double[] restY;
     /** Move of the mouse in the last step, by player, pixels. */
     private final int[] moveX;
     /** Move of the mouse in the last step, by player, pixels, y down. */
@@ -88,6 +93,8 @@ final class PlayCheats
     private boolean on;
     /** The pause shown started while a hero kneeled. */
     private boolean kneeling;
+    /** The mode was switched in this step: its keys are not read before the next step. */
+    private boolean switched;
     /** The number of the test sound. */
     private int sound;
     /** The single step is on. */
@@ -117,6 +124,8 @@ final class PlayCheats
         flying = new boolean[players];
         pointerX = new double[players];
         pointerY = new double[players];
+        restX = new double[players];
+        restY = new double[players];
         moveX = new int[players];
         moveY = new int[players];
         Arrays.fill(pointerX, Double.NaN);
@@ -150,8 +159,8 @@ final class PlayCheats
         extro = false;
         kneeling = false;
         musicOff = false;
+        switched = false;
         play.getFights().setLivesKept(on);
-        play.getSimulation().setCheating(on);
     }
 
     /**
@@ -182,6 +191,7 @@ final class PlayCheats
                 if (!end && input.isDown(Actions.CONTROL) && input.wasPressed(Actions.HELP))
                 {
                     toggle(play);
+                    switched = true;
                     end = true;
                 }
                 else if (input.wasReleased(Actions.CONTROL))
@@ -221,7 +231,6 @@ final class PlayCheats
         on = !on;
         quake(play);
         play.getFights().setLivesKept(on);
-        play.getSimulation().setCheating(on);
         if (!on)
         {
             for (int player = 0; player < flying.length; player++)
@@ -233,7 +242,8 @@ final class PlayCheats
     }
 
     /**
-     * Read the keys of the mode in a step without prompt.
+     * Read the keys of the mode in a step without prompt; not in the step whose pause switched it: its HELP is the key
+     * of the switch, not the one of the second button (owner, 2026-12-21: the switch disabled the jump by up).
      *
      * @param play The play.
      * @param inputs The actions of each player in this step.
@@ -242,7 +252,7 @@ final class PlayCheats
     boolean step(StagePlay play, List<ActionFrame> inputs)
     {
         final boolean wait;
-        if (!on)
+        if (!on || switched)
         {
             wait = false;
         }
@@ -258,6 +268,7 @@ final class PlayCheats
         {
             wait = readInputs(play, inputs);
         }
+        switched = false;
         return wait;
     }
 
@@ -555,6 +566,8 @@ final class PlayCheats
      */
     void setPointer(int player, double x, double y)
     {
+        restX[player] = 0.0;
+        restY[player] = 0.0;
         if (!Double.isNaN(pointerX[player]))
         {
             moveX[player] = clamp(Math.round(x - pointerX[player]));
@@ -562,6 +575,27 @@ final class PlayCheats
         }
         pointerX[player] = x;
         pointerY[player] = y;
+    }
+
+    /**
+     * Set the motion of the mouse held in the window of a player in this step ({@link PlayPointer}): it moves a flying
+     * hero by whole pixels, signed bytes, the parts of a pixel kept for the next step. The place of the mouse is
+     * forgotten: the next {@link #setPointer(int, double, double)} moves nothing.
+     *
+     * @param player The index of the player.
+     * @param x The horizontal motion, pixels of the frame.
+     * @param y The vertical motion, pixels of the frame, y down.
+     */
+    void setMotion(int player, double x, double y)
+    {
+        final long whole = Math.round(restX[player] + x);
+        final long wholeY = Math.round(restY[player] + y);
+        restX[player] += x - whole;
+        restY[player] += y - wholeY;
+        moveX[player] = clamp(whole);
+        moveY[player] = clamp(wholeY);
+        pointerX[player] = Double.NaN;
+        pointerY[player] = Double.NaN;
     }
 
     /**
@@ -613,6 +647,33 @@ final class PlayCheats
     boolean isMusicOff()
     {
         return musicOff;
+    }
+
+    /**
+     * Read the mouse of a player: on a desktop the mouse of the first player is held in the window while his hero
+     * flies by it and no prompt is shown ({@link PlayPointer}; the pause and the quit dialogue free it), and its
+     * motion moves the hero; else its place.
+     *
+     * @param play The play.
+     * @param player The index of the player.
+     * @param state The input of the player, advanced.
+     * @param pointer The mouse held of the desktop, {@code null} for none.
+     */
+    void readPointer(StagePlay play, int player, InputState state, PlayPointer pointer)
+    {
+        final boolean holder = player == 0 && pointer != null;
+        if (holder)
+        {
+            pointer.hold(flying[0] && play.getPrompt() == Prompt.NONE);
+        }
+        if (holder && pointer.isHeld())
+        {
+            setMotion(player, pointer.takeX(), pointer.takeY());
+        }
+        else
+        {
+            setPointer(player, state.getPointerX(0), state.getPointerY(0));
+        }
     }
 
     /**

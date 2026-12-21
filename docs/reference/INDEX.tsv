@@ -115,22 +115,22 @@ reference/specs/bosses.md	## Each frame	159	9	122
 reference/specs/bosses.md	### Start of the fight of boss 1	168	24	514
 reference/specs/bosses.md	### Body of boss 1	192	10	132
 reference/specs/bosses.md	### Boss 1	202	62	1038
-reference/specs/bosses.md	### Objects of boss 1	264	15	388
-reference/specs/bosses.md	### Boss 4	279	41	806
-reference/specs/bosses.md	### Boss 7: before the demon	320	60	1130
-reference/specs/bosses.md	### Boss 7: the demon	380	37	765
-reference/specs/bosses.md	### Metal dragon and airship	417	14	200
-reference/specs/bosses.md	## Events	431	2	2
-reference/specs/bosses.md	### Death of boss 1	433	14	253
-reference/specs/bosses.md	### Death of boss 4	447	6	90
-reference/specs/bosses.md	### Death of boss 7	453	5	53
-reference/specs/bosses.md	### The hero dies	458	11	170
-reference/specs/bosses.md	## Edge cases	469	17	341
-reference/specs/bosses.md	### The statue in colours 3, 4, 5	486	11	252
-reference/specs/bosses.md	## Hardware	497	9	137
-reference/specs/bosses.md	## Display between steps	506	13	194
-reference/specs/bosses.md	## Not established	519	8	137
-reference/specs/bosses.md	## Checked on the recording of boss 7	527	13	202
+reference/specs/bosses.md	### Objects of boss 1	264	19	591
+reference/specs/bosses.md	### Boss 4	283	41	806
+reference/specs/bosses.md	### Boss 7: before the demon	324	65	1276
+reference/specs/bosses.md	### Boss 7: the demon	389	40	838
+reference/specs/bosses.md	### Metal dragon and airship	429	14	200
+reference/specs/bosses.md	## Events	443	2	2
+reference/specs/bosses.md	### Death of boss 1	445	14	253
+reference/specs/bosses.md	### Death of boss 4	459	6	90
+reference/specs/bosses.md	### Death of boss 7	465	5	53
+reference/specs/bosses.md	### The hero dies	470	11	170
+reference/specs/bosses.md	## Edge cases	481	17	341
+reference/specs/bosses.md	### The statue in colours 3, 4, 5	498	11	252
+reference/specs/bosses.md	## Hardware	509	9	137
+reference/specs/bosses.md	## Display between steps	518	13	194
+reference/specs/bosses.md	## Not established	531	8	137
+reference/specs/bosses.md	## Checked on the recording of boss 7	539	13	202
 reference/specs/camera-display.md	# Camera and display	1	5	39
 reference/specs/camera-display.md	## Scope	6	12	191
 reference/specs/camera-display.md	## State	18	32	597
@@ -284,7 +284,7 @@ reference/specs/hero-fight.md	### Death	479	63	828
 reference/specs/hero-fight.md	## Edge cases	542	35	856
 reference/specs/hero-fight.md	## Hardware	577	15	288
 reference/specs/hero-fight.md	## Display between steps	592	12	149
-reference/specs/hero-fight.md	## Not established	604	6	146
+reference/specs/hero-fight.md	## Not established	604	6	291
 reference/specs/hero.md	# Hero: states, joystick, moves	1	2	8
 reference/specs/hero.md	## Scope	3	17	262
 reference/specs/hero.md	## State	20	2	2
@@ -550,42 +550,42 @@ reference/specs/objects.md	## Constants and tables	116	2	6
 reference/specs/objects.md	### Slots	118	10	91
 reference/specs/objects.md	### Windows	128	18	253
 reference/specs/objects.md	### Object numbers of each stage	146	18	145
-reference/specs/objects.md	### Colour of the hit flash	164	11	101
-reference/specs/objects.md	## Level start: sectors	175	12	155
-reference/specs/objects.md	## Each frame	187	13	158
-reference/specs/objects.md	### The step: `MoveGegner` (13068-13237)	200	19	317
-reference/specs/objects.md	### One object in the step	219	30	413
-reference/specs/objects.md	### Creation and drawing: `DoGegner`	249	32	505
-reference/specs/objects.md	### Delays from the creation	281	9	107
-reference/specs/objects.md	### From a stroke to the reaction	290	10	118
-reference/specs/objects.md	## Attached records	300	16	271
-reference/specs/objects.md	## Animation	316	14	175
-reference/specs/objects.md	## Hit points and hits	330	10	150
-reference/specs/objects.md	## Sprite chains	340	11	178
-reference/specs/objects.md	## Objects on the ground	351	13	157
-reference/specs/objects.md	## Window of visibility	364	21	261
-reference/specs/objects.md	## Draw order	385	11	180
-reference/specs/objects.md	## Shared helpers	396	4	22
-reference/specs/objects.md	### FindChunk	400	8	106
-reference/specs/objects.md	### NextPhase	408	5	63
-reference/specs/objects.md	### GetOffset	413	5	51
-reference/specs/objects.md	### GetOnset	418	6	69
-reference/specs/objects.md	### UpdateFramePointer	424	20	241
-reference/specs/objects.md	### InitGegner	444	22	257
-reference/specs/objects.md	### EraseGegner	466	5	64
-reference/specs/objects.md	### DeleteGegner	471	5	42
-reference/specs/objects.md	### DelSpriteChain	476	5	47
-reference/specs/objects.md	### GegnerHitCheck	481	39	614
-reference/specs/objects.md	### InitExplosion and InitStars	520	17	229
-reference/specs/objects.md	### DeadManagement	537	14	194
-reference/specs/objects.md	### EnemyGroundCheck	551	19	356
-reference/specs/objects.md	### SquareRoot	570	10	50
-reference/specs/objects.md	### Random	580	4	31
-reference/specs/objects.md	### Sound of an object	584	5	65
-reference/specs/objects.md	## Edge cases	589	20	441
-reference/specs/objects.md	## Hardware	609	10	139
-reference/specs/objects.md	## Display between steps	619	8	130
-reference/specs/objects.md	## Not established	627	7	131
+reference/specs/objects.md	### Colour of the hit flash	164	16	209
+reference/specs/objects.md	## Level start: sectors	180	12	155
+reference/specs/objects.md	## Each frame	192	13	158
+reference/specs/objects.md	### The step: `MoveGegner` (13068-13237)	205	19	317
+reference/specs/objects.md	### One object in the step	224	30	413
+reference/specs/objects.md	### Creation and drawing: `DoGegner`	254	32	505
+reference/specs/objects.md	### Delays from the creation	286	9	107
+reference/specs/objects.md	### From a stroke to the reaction	295	10	118
+reference/specs/objects.md	## Attached records	305	16	271
+reference/specs/objects.md	## Animation	321	14	175
+reference/specs/objects.md	## Hit points and hits	335	10	150
+reference/specs/objects.md	## Sprite chains	345	11	178
+reference/specs/objects.md	## Objects on the ground	356	13	157
+reference/specs/objects.md	## Window of visibility	369	21	261
+reference/specs/objects.md	## Draw order	390	11	180
+reference/specs/objects.md	## Shared helpers	401	4	22
+reference/specs/objects.md	### FindChunk	405	8	106
+reference/specs/objects.md	### NextPhase	413	5	63
+reference/specs/objects.md	### GetOffset	418	5	51
+reference/specs/objects.md	### GetOnset	423	6	69
+reference/specs/objects.md	### UpdateFramePointer	429	20	241
+reference/specs/objects.md	### InitGegner	449	22	257
+reference/specs/objects.md	### EraseGegner	471	5	64
+reference/specs/objects.md	### DeleteGegner	476	5	42
+reference/specs/objects.md	### DelSpriteChain	481	5	47
+reference/specs/objects.md	### GegnerHitCheck	486	39	614
+reference/specs/objects.md	### InitExplosion and InitStars	525	17	229
+reference/specs/objects.md	### DeadManagement	542	14	194
+reference/specs/objects.md	### EnemyGroundCheck	556	19	356
+reference/specs/objects.md	### SquareRoot	575	10	50
+reference/specs/objects.md	### Random	585	4	31
+reference/specs/objects.md	### Sound of an object	589	5	65
+reference/specs/objects.md	## Edge cases	594	20	441
+reference/specs/objects.md	## Hardware	614	10	139
+reference/specs/objects.md	## Display between steps	624	8	130
+reference/specs/objects.md	## Not established	632	7	131
 requirements.md	# Requirements of the remake	1	7	81
 requirements.md	## 1 Rules for everything	8	13	346
 requirements.md	## 2 Accepted when	21	10	125

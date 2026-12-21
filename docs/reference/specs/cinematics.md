@@ -27,8 +27,8 @@ was late in six scenes (A19 in OPEN_QUESTIONS.md).
 | Programmed | What the program waits for. Exact when the work fits in the frames |
 | Measured | Frames counted on the owner's A500, `original/timelines/` |
 
-**Rule of pace (O9, owner)**: the remake follows the measured pace in every scene, in both display modes. The credits are the
-only exception (D2 in DEVIATIONS.md): they follow the programmed pace. Applying the rule:
+**Rule of pace (O9, owner)**: the remake follows the measured pace in every scene, in both display modes, the credits included
+(owner, 2026-12-21, G24d: 4 frames per line; D2 is lifted). Applying the rule:
 
 1. A scene without a table in section 8 is played with the measured frames given in its own section.
 2. For a scene with a table in section 8, the logic advances one pass at a time and the picture of the pass stays for the frames
@@ -551,7 +551,7 @@ Pictures 0-38: 5 frames each; picture 39: 4. Sum 199, 7227-7425. Programmed 4 ea
 
 ### 8.7 Credits
 
-Measured 4 frames per line; the remake uses 2 (D2, 11.4).
+Measured 4 frames per line; the remake uses 4 since G24d (owner, 2026-12-21; 11.4).
 
 ## 9. Extro part 1 (x_1_ext): the fortress falls
 
@@ -674,7 +674,7 @@ With the amulet, each time the hall is put back, a picture of `glow` (picture 0 
 
 Song 2 starts; the hall is put back without its text and shown; the credits scroll over it; fade to black (`001FC-0022C`). `media/videos/credits_no_amulet.avi` agrees, video frames from 0: text 4 from 141 to 837,
 697 frames; hall without text from 838, with no amulet on it; the credits then move by 1 line every 4 frames, as in the other
-ending (D2 in DEVIATIONS.md). The video stops in the credits.
+ending (the remake does the same since G24d). The video stops in the credits.
 
 ### 11.3 Ending with the amulet (`trueEnding 00230`)
 
@@ -732,7 +732,8 @@ A text plane of 278 lines of 40 bytes is cleared, then each pass:
 At the end of the list the scroll stops and the program waits for the fire button (`009E2-009EA`); then the screen fades to
 black and the extro ends. A button already held at that moment ends it at once; earlier presses do nothing.
 
-The list (`credits 03CB2`) has **198 entries and 5597 lines**: **11,194 frames** (3 min 44 s) at the pace of the remake (D2).
+The list (`credits 03CB2`) has **198 entries and 5597 lines**: **11,194 frames** (3 min 44 s) at the programmed pace, **22,388 frames** at the measured pace of 4 frames per line
+that the remake follows since G24d (owner, 2026-12-21).
 `texts.tsv` gives x, font and wait (column y, with "+") of each entry. Checkpoints, as the line at which an entry is printed:
 
 | Line | Entry | Line | Entry |

@@ -1,0 +1,173 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.scene;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Locale;
+
+import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.platform.Platform;
+import com.b3dgs.lionengine.platform.SystemCursor;
+import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.RenderBackend;
+import com.b3dgs.lionengine.resources.ResourceProvider;
+import com.b3dgs.lionengine.runtime.RenderCallback;
+import com.b3dgs.lionengine.runtime.Scene;
+import com.b3dgs.lionengine.runtime.SceneManager;
+import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.debug.Screenshots;
+import com.b3dgs.lionheart.gallery.GalleryScene;
+import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.menu.MenuScene;
+
+/**
+ * The drawing of a frame of the window: the scene drawn in the cleared frame and presented, then the screenshot asked
+ * by the key F12 of the first player ({@link Screenshots}, owner 2026-12-21) and the system cursor shown over the
+ * menus, which take the clicks of the mouse, and the gallery, hidden over the play, the cinematics and the loading
+ * pictures (owner, 2026-12-21).
+ */
+final class FrameRender implements RenderCallback
+{
+    /** The platform, with the logical size of the frame. */
+    private final Platform platform;
+    /** The frame. */
+    private final CommandBuffer frame;
+    /** The scenes. */
+    private final SceneManager scenes;
+    /** The renderer. */
+    private final RenderBackend renderer;
+    /** The screenshots. */
+    private final Screenshots screenshots;
+    /** The cursor of the platform, {@code null} where the system draws none. */
+    private final SystemCursor cursor;
+    /** The input of the first player. */
+    private final InputState input;
+
+    /**
+     * Create the drawing.
+     * 
+     * @param platform The platform, with the logical size of the frame.
+     * @param frame The frame.
+     * @param scenes The scenes.
+     * @param renderer The renderer.
+     * @param screenshots The screenshots.
+     * @param input The input of the first player, advanced by the scenes.
+     */
+    FrameRender(Platform platform,
+                CommandBuffer frame,
+                SceneManager scenes,
+                RenderBackend renderer,
+                Screenshots screenshots,
+                InputState input)
+    {
+        super();
+
+        this.platform = platform;
+        cursor = platform.getCapability(SystemCursor.class);
+        this.frame = frame;
+        this.scenes = scenes;
+        this.renderer = renderer;
+        this.screenshots = screenshots;
+        this.input = input;
+    }
+
+    /**
+     * Create the drawing of the frames of a platform.
+     * 
+     * @param platform The platform, with its logical size and its cursor.
+     * @param renderer The renderer.
+     * @param folder The writable folder of the screenshots, {@code null} for none.
+     * @param frame The frame, of the logical size.
+     * @param scenes The scenes.
+     * @param log The log.
+     * @param input The input of the first player, advanced by the scenes.
+     * @return The drawing.
+     */
+    static FrameRender create(Platform platform,
+                              RenderBackend renderer,
+                              ResourceProvider folder,
+                              CommandBuffer frame,
+                              SceneManager scenes,
+                              Log log,
+                              InputState input)
+    {
+        return new FrameRender(platform, frame, scenes, renderer, new Screenshots(renderer, folder, log), input);
+    }
+
+    /**
+     * Show the system cursor over the menus and the gallery, hide it elsewhere; asked only on a change.
+     * 
+     * @param cursor The cursor of the platform, {@code null} where the system draws none.
+     * @param scene The scene shown, {@code null} for none.
+     */
+    static void showCursor(SystemCursor cursor, Scene scene)
+    {
+        final boolean visible = scene instanceof MenuScene || scene instanceof GalleryScene;
+        if (cursor != null && cursor.isVisible() != visible)
+        {
+            cursor.setVisible(visible);
+        }
+    }
+
+    /**
+     * Describe what a scene shows, for the name of a screenshot: the stage and the place of the first hero in its map,
+     * in pixels from its top left (his middle, his feet), else the kind of scene.
+     * 
+     * @param scene The scene shown, {@code null} for none.
+     * @return The label, letters, digits, hyphens and underscores.
+     */
+    static String describe(Scene scene)
+    {
+        final String label;
+        if (scene instanceof final PlayScene play && play.getPlay() != null && !play.isLoading())
+        {
+            final StagePlay stage = play.getPlay();
+            final Transformable place = stage.getPlace(0);
+            final String level = stage.getStage().getFile().level().path();
+            final int folder = level.lastIndexOf('/');
+            label = Screenshots.label(level.substring(level.lastIndexOf('/', folder - 1) + 1, folder),
+                                      Scale.toPixels(place.getX()),
+                                      Scale.toPixelsY(place.getY() - place.getHeight() / 2.0,
+                                                      stage.getStage().getHeightPixels()));
+        }
+        else if (scene == null)
+        {
+            label = "none";
+        }
+        else
+        {
+            label = scene.getClass().getSimpleName().replace("Scene", "").toLowerCase(Locale.ROOT);
+        }
+        return label;
+    }
+
+    @Override
+    public void render(double alpha, double unscaledDeltaSeconds)
+    {
+        screenshots.follow(input.isDown(Actions.SCREENSHOT), () -> describe(scenes.getActive()));
+        frame.clear();
+        scenes.render(alpha, unscaledDeltaSeconds);
+        renderer.present(frame);
+        screenshots.take(LocalDateTime.now(ZoneId.systemDefault()),
+                         platform.getLogicalWidth(),
+                         platform.getLogicalHeight());
+        showCursor(cursor, scenes.getActive());
+    }
+}

@@ -206,7 +206,7 @@ final class PhasedBossTest
     }
 
     /**
-     * Test the flyer: down 4 pixels per step to 278, 76 steps in the back, the slides to 208 then 118, the come of 20
+     * Test the flyer: down 4 pixels per step to 278, 76 steps in the back, the slides to 118 then 208, the come of 20
      * steps, the stand of 71 steps with the scream (effect 64) at the step 30, the attack, the way back; it hurts and
      * can be hit only in the front, its damage throws upwards only; a hit of 20: effect 7, flash 9, the hurt of 50
      * steps; 120 points.
@@ -227,14 +227,15 @@ final class PhasedBossTest
         assertEquals(Chunks.MOVE, actor.getAnimation().getChunk(), "little while it waits in the back");
         assertEquals(278.0, flyer.getY(), 1.0E-9);
         play.step(76);
-        assertEquals(BossFlyer.SLIDE, flyer.getMode(), "the first place of the list read is 0: 208");
-        play.step(1);
+        assertEquals(BossFlyer.SLIDE, flyer.getMode(), "the first place of the list read is -1: 118");
+        play.step(15);
+        assertEquals(118.0, flyer.getX(), 1.0E-9, "208 - 90 at 6 pixels per step");
         assertEquals(BossFlyer.WAIT, flyer.getMode());
         assertEquals(Chunks.MOVE, actor.getAnimation().getChunk(), "little again after the slide");
         play.step(76);
-        assertEquals(BossFlyer.SLIDE, flyer.getMode());
+        assertEquals(BossFlyer.SLIDE, flyer.getMode(), "the second place is 0: 208");
         play.step(15);
-        assertEquals(118.0, flyer.getX(), 1.0E-9, "208 - 90 at 6 pixels per step");
+        assertEquals(208.0, flyer.getX(), 1.0E-9);
         assertFalse(actor.has(Actor.HITABLE));
         play.until(PhasedFight.NONE, 1);
         int steps = 0;
@@ -261,6 +262,33 @@ final class PhasedBossTest
         assertFalse(actor.has(Actor.DAMAGING));
         play.step(50);
         assertEquals(BossFlyer.BACK, flyer.getMode());
+    }
+
+    /**
+     * Test the order of the places of the flyer, read in a circle from the first entry of -1, 0, -1, 0, 1, 0, 1, -1, 1
+     * as in the owner's recording of 7_2: 118 and 208 after the arrival, then 118, 208, 298 and 208, 298, 118 after
+     * the ways back, never a slide to the place where it already is at the start.
+     */
+    @Test
+    void testFlyerPlaces()
+    {
+        final PhasedPlay play = new PhasedPlay();
+        play.hero(208, 447);
+        final long id = play.place(PhasedPlay.FLYER, 208, 28);
+        final BossFlyer flyer = play.getFixture().behaviour(id, BossFlyer.class);
+        final List<Integer> places = new ArrayList<>();
+        int before = flyer.getMode();
+        for (int step = 0; step < 3000 && places.size() < 8; step++)
+        {
+            play.step(1);
+            final int mode = flyer.getMode();
+            if (before == BossFlyer.SLIDE && mode == BossFlyer.WAIT)
+            {
+                places.add(Integer.valueOf((int) flyer.getX()));
+            }
+            before = mode;
+        }
+        assertEquals(List.of(118, 208, 118, 208, 298, 208, 298, 118), places);
     }
 
     /**
@@ -351,11 +379,14 @@ final class PhasedBossTest
         play.hero(300, 447);
         final long id = play.place(PhasedPlay.STATUE, 200, 287);
         final WallLander statue = play.getFixture().behaviour(id, WallLander.class);
+        final Actor actor = play.getActors().get(id);
         play.step(38 + 40 + 16);
         assertEquals(WallLander.SHOOT, statue.getMode(), "in range: a shot first");
         play.hero(140, 447);
         play.step(WallLander.SHOOT_STEPS);
         assertEquals(WallLander.JUMP, statue.getMode(), "then a jump");
+        assertEquals(Chunks.STAR, actor.getAnimation().getChunk(), "the side picture, no turn from the front");
+        assertEquals(0, actor.getAnimation().getPart(), "facing right, the way of the jump");
         int steps = 0;
         while (statue.getMode() == WallLander.JUMP && steps < 200)
         {
@@ -527,7 +558,8 @@ final class PhasedBossTest
     }
 
     /**
-     * Test the attacks of the demon once up: walk, jump, platforms and homing shots, fall, walk back, balls.
+     * Test the attacks of the demon once up: walk, jump, platforms and homing shots, fall, walk back, balls; the walk to
+     * the left plays its animation backwards, as the owner's recording of 7_2 shows.
      */
     @Test
     void testBeatenAttacks()
@@ -537,6 +569,8 @@ final class PhasedBossTest
         final PhasedBoss boss = play.getFixture().behaviour(id, PhasedBoss.class);
         standUp(play);
         assertEquals(48, play.until(PhasedBoss.WALK, 100));
+        assertEquals(Chunks.MOVE, play.getActors().get(id).getAnimation().getChunk());
+        assertFalse(play.getActors().get(id).getAnimation().isBackward(), "the walk to the right plays move forwards");
         assertEquals(96, play.until(PhasedBoss.LEAP, 200));
         assertEquals(293.0, boss.getX(), 1.0E-9);
         assertEquals(54, play.until(PhasedBoss.PLATFORMS, 100));
@@ -558,6 +592,9 @@ final class PhasedBossTest
         assertEquals(42 - 1, fall, "42 steps with the step of the end of the attack");
         assertTrue(play.takeEarthquake());
         assertEquals(71, play.until(PhasedBoss.UP, 100));
+        play.until(PhasedBoss.WALK, 100);
+        assertEquals(Chunks.MOVE, play.getActors().get(id).getAnimation().getChunk());
+        assertTrue(play.getActors().get(id).getAnimation().isBackward(), "the walk to the left plays move backwards");
         play.until(PhasedBoss.LEAP, 200);
         assertEquals(197.0, boss.getX(), 1.0E-9, "then to the left");
         assertEquals(248, play.until(PhasedBoss.FALL, 400) - 54);

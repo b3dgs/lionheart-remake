@@ -66,6 +66,18 @@ public final class MusicService
     }
 
     /**
+     * Get the length of one play of a song, before it loops, at the rate of the player
+     * ({@link AudioSetup#REPLAY_RATE}).
+     * 
+     * @param track The song.
+     * @return The seconds, 0 for a song the table does not list.
+     */
+    public double getSeconds(Track track)
+    {
+        return table.getTicks(track) / AudioSetup.REPLAY_RATE;
+    }
+
+    /**
      * Stop the music (quit of a stage, game over, end of the intro, the extro, the options).
      */
     public void stop()

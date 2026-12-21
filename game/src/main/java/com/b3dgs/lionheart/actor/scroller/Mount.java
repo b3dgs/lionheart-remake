@@ -425,7 +425,7 @@ public final class Mount implements ActorBehaviour
             && actors.exists(saddle)
             && actors.get(saddle).getBehaviour() instanceof final PassivePart p)
         {
-            flight.setSaddle(p.isCarrying(), p.getDracheOffset());
+            flight.setSaddle(saddle, p.isCarrying(), p.getDracheOffset());
         }
     }
 

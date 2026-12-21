@@ -242,12 +242,49 @@ public final class Copper
                 end[i] = bottom;
             }
         }
+        endAtNext();
         final ThemeGround ground = parts.ground();
         if (ground != null)
         {
             final int index = layers.size();
             first[index] = anchor(ground.place().anchor()) + ground.place().offset();
             end[index] = first[index] + ground.place().lines();
+        }
+    }
+
+    /**
+     * End each layer that goes down to the bottom where the next layer of its playfield starts below its first line
+     * (copper.md, "Parallax of the ride": "Each layer of a playfield ends where the next one of the same playfield
+     * starts"): the wood of the ride stops at the foreground, which writes its own colours there.
+     */
+    private void endAtNext()
+    {
+        final int bottom = height - shiftY;
+        for (int i = 0; i < layers.size(); i++)
+        {
+            final ThemeLayer layer = layers.get(i);
+            if (end[i] == bottom && layer.playfield() != 0 && layer.bands().isEmpty())
+            {
+                endAtNext(i, layer.playfield());
+            }
+        }
+    }
+
+    /**
+     * End a layer where the next layer of its playfield starts below its first line.
+     * 
+     * @param i The index of the layer.
+     * @param playfield The playfield of the layer.
+     */
+    private void endAtNext(int i, int playfield)
+    {
+        for (int j = i + 1; j < layers.size(); j++)
+        {
+            if (layers.get(j).playfield() == playfield && first[j] > first[i])
+            {
+                end[i] = Math.min(end[i], first[j]);
+                break;
+            }
         }
     }
 

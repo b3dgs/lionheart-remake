@@ -234,7 +234,7 @@
     },
     {
       "name": "x-5-int",
-      "top": 40,
+      "top": 48,
       "lines": 256,
       "skip": {"every": 3, "steps": 13},
       "scenes": [

@@ -34,8 +34,9 @@ import com.b3dgs.lionheart.core.Scale;
  * owner when it is hit; {@link #DRIVEN} moves by the speed its owner gives; {@link #HALF_RATE} advances its animation
  * every second step; {@link #DRAGON} and {@link #SADDLE} the flying dragon of the hero; {@link #NECK} a part of the
  * neck of the metal dragon, moved to the place its owner gives. Without a mark it stays where its owner puts it, its
- * picture and its box at the offset of the frame shown ({@code GetOffset}, objects.md): a piece of the tongue of type
- * 24 is drawn 2 pixels under its place, on the line of the bar of the tip.
+ * picture and its box at the offset of the frame shown ({@code GetOffset}, objects.md) plus the offset its owner gives
+ * ({@link #setPartOffset(double, double)}, none by default): a piece of the tongue of type 24 is drawn 2 pixels under
+ * its place, on the line of the bar of the tip; the head of the big spider takes the offset of the body.
  */
 public final class PassivePart implements ActorBehaviour
 {
@@ -191,7 +192,7 @@ public final class PassivePart implements ActorBehaviour
         else
         {
             final ActorAnimation animation = actor.getAnimation();
-            actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY());
+            actor.setOffset(animation.getFrameOffsetX() + offsetX, animation.getFrameOffsetY() + offsetY);
         }
         if (actor.getFlashSteps() != 0)
         {
@@ -346,7 +347,8 @@ public final class PassivePart implements ActorBehaviour
     }
 
     /**
-     * Set the offset given by the owner, for the marks 1 and 2 (the mark 2 reads only its vertical part).
+     * Set the offset given by the owner, for the marks 1 and 2 (the mark 2 reads only its vertical part) and without a
+     * mark.
      * 
      * @param offsetX The offset, meters, to the right.
      * @param offsetY The offset, meters, upwards.

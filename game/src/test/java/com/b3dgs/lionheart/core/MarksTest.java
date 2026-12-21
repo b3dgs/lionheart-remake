@@ -57,7 +57,19 @@ final class MarksTest
         assertEquals(Marks.DAMAGING, 1 << 2);
         assertEquals(Marks.DEADLY, 1 << 3);
         assertEquals(Marks.DESTRUCTIBLE, 1 << 4);
-        assertEquals(0x3FF, Marks.ALL);
+        assertEquals(0xFFF, Marks.ALL);
+    }
+
+    /**
+     * Test the marks of a kept wall: after those of a kept floor, the left then the right.
+     */
+    @Test
+    void testWallMasks()
+    {
+        assertEquals(Marks.WALL_LEFT, 1 << 10);
+        assertEquals(Marks.WALL_RIGHT, 1 << 11);
+        assertEquals(Marks.WALLS, Marks.WALL_LEFT | Marks.WALL_RIGHT);
+        assertEquals(0, Marks.WALLS & Marks.FLOOR_ALL);
     }
 
     /**

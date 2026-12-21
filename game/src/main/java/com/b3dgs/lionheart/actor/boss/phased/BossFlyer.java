@@ -66,7 +66,11 @@ public final class BossFlyer implements ActorBehaviour
     static final int MIDDLE = 208;
     /** Distance between two places of the slides, pixels. */
     static final int PLACE = 90;
-    /** Places of the slides, read in a circle from the second (20744-20761). */
+    /**
+     * Places of the slides, read in a circle from the first (20744-20761): the owner's recording of 7_2 slides it to
+     * -1 then 0 after the arrival (video frames about 458 and 556), then -1, 0, 1 (about 860, 952, 1040) and 0, 1,
+     * -1 (about 1310, 1390, 1515).
+     */
     private static final int[] PLACES =
     {
         -1, 0, -1, 0, 1, 0, 1, -1, 1
@@ -155,7 +159,7 @@ public final class BossFlyer implements ActorBehaviour
         y = Units.y(actors, id);
         hitPoints = Math.max(1, actor.getKind().getFile().hits());
         actor.setHitPoints(hitPoints);
-        placeIndex = 1;
+        placeIndex = 0;
         mode = ARRIVE;
         steps = 0;
         flashSteps = 0;

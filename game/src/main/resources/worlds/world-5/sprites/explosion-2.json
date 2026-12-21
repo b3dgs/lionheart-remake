@@ -43,12 +43,12 @@
     }
   },
   "templates": {
-    "5-e": {
-      "#222200": "#221111",
-      "#554444": "#443311",
-      "#887777": "#998877",
-      "#CCAA88": "#886633",
-      "#EEEEFF": "#BBBBBB"
+    "5-1": {
+      "#221111": "#222200",
+      "#443311": "#554444",
+      "#886633": "#CCAA88",
+      "#998877": "#887777",
+      "#BBBBBB": "#EEEEFF"
     }
   },
   "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 6:0-11. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 5_x/3 (type 10). Converted from original/objects, never edited"

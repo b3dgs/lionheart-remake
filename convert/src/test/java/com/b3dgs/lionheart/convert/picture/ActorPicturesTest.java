@@ -136,7 +136,8 @@ final class ActorPicturesTest
 
     /**
      * Test every sprite of an actor drawn again from its sheet: the pixels and the transparent ones of each cell are
-     * those of the picture of the original, the colours are those of the stage, with at least a sheet in each world.
+     * those of the picture of the original, the colours are those of the stage whose colours the original picture has
+     * ({@code object-colors.tsv}), with at least a sheet in each world.
      * 
      * @param folder The output folder.
      * @throws IOException If a file cannot be read or written.
@@ -155,7 +156,8 @@ final class ActorPicturesTest
             final IndexedPicture picture = IndexedPicture.read(folder.resolve(sheet.folder())
                                                                      .resolve(sheet.name() + ".png"));
             final String set = sheet.served().get(0).substring(0, 3);
-            final int[] palette = tables.palette(ActorTables.stagesOf(set).get(0));
+            final int first = ActorAnimations.object(sheet.cells().get(0).intValue());
+            final int[] palette = tables.palette(tables.coloursOf(set, first));
             assertArrayEquals(palette, Arrays.copyOf(picture.getPalette(), palette.length), sheet.name());
             assertEquals(palette.length - 1, picture.getTransparent());
             for (int cell = 0; cell < sheet.cells().size(); cell++)

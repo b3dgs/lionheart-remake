@@ -41,6 +41,8 @@ import com.b3dgs.lionheart.core.Scale;
  */
 final class ThrowerTest
 {
+    /** Hit points of a barrel thrower (objects-castle-flight.md, "68 FasslSepp"). */
+    private static final int HIT_POINTS = 30;
     /** Tolerance of the positions. */
     private static final double EPSILON = 1.0E-6;
     /** Enemy index of the stones. */
@@ -235,6 +237,49 @@ final class ThrowerTest
         assertEquals(1, behaviour.getBarrels());
         play.step(1);
         assertEquals(2, behaviour.getBarrels());
+    }
+
+    /**
+     * Test the death of the barrel thrower (hit rule A, objects-castle-flight.md, and "GegnerHitCheck" C with -2,
+     * objects.md): killed in a window of the airship, with no ground of the map under it, it falls and explodes on
+     * {@code realFakeGround}, the ground of the objects on the ride (the search of the enemies, 24259-24263), as it
+     * did not before (owner's playtest of 2026-12-21: it fell for ever).
+     */
+    @Test
+    void testBarrelThrowerFallsAndExplodes()
+    {
+        final ActorKind thrower = ActorFixture.kind(ThrowerRegistry.BARREL_THROWER,
+                                                    32,
+                                                    48,
+                                                    0,
+                                                    "{\"barrelEnemy\": 18}",
+                                                    "move 1 1 loop",
+                                                    "move-2 44 1 once");
+        final ActorFixture play = play(Integer.valueOf(ThrowerRegistry.BARREL_THROWER),
+                                       thrower,
+                                       Integer.valueOf(BARREL_ENEMY),
+                                       barrel());
+        play.getActors().getGround().setRide(2.0);
+        final long id = place(play, thrower, 5.0, 12.0, 1000);
+        final Actor actor = play.getActors().get(id);
+        actor.setHitPoints(HIT_POINTS);
+        assertTrue(actor.strike(HIT_POINTS, Actor.RIGHT));
+        play.step(1);
+        assertTrue(actor.isDead());
+        final Transformable place = play.getActors().getTransformable(id);
+        final double top = place.getY();
+        play.step(20);
+        assertTrue(place.getY() < top, "it falls");
+        int steps = 0;
+        double bottom = place.getY() - Scale.toMeters(48.0);
+        while (play.count(ThrowerRegistry.BARREL_THROWER) > 0 && steps < 1000)
+        {
+            bottom = place.getY() - Scale.toMeters(48.0);
+            play.step(1);
+            steps++;
+        }
+        assertEquals(0, play.count(ThrowerRegistry.BARREL_THROWER), "explodes");
+        assertEquals(2.0, bottom, Scale.toMeters(4.0), "on the ground of the ride, not under it");
     }
 
     /**

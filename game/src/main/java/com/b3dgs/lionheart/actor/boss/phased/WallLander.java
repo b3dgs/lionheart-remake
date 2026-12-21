@@ -38,9 +38,11 @@ import com.b3dgs.lionheart.core.Scale;
  * <p>
  * Value of the type file: {@value #SHOT_ENEMY}, the enemy of the set of its shot. Its animations: {@code star} and
  * {@code warn} facing right in their first parts, left in the next ones ({@code star-2}, {@code warn-3}); {@code turn}
- * to the left, its second part to the right; {@code slid} a jump to the right, its second part to the left; {@code
- * move} the front picture of the wake and the fall, the picture of the statue of the map (bosses.md, "The statue in
- * colours 3, 4, 5"); the first turn starts from the front (docs/game.md, open point of G20).
+ * to the left, its second part to the right; {@code move} the front picture of the wake and the fall, the picture of
+ * the statue of the map (bosses.md, "The statue in colours 3, 4, 5"); the first turn starts from the front (docs/
+ * game.md, open point of G20), the pictures of {@code slid}. A jump shows the side picture of its way ({@code star},
+ * {@code star-2}) from its start to its landing, without a turn: the owner's recording of 7_2 shows the left picture
+ * from the end of the first turn (video frame 1774) through the jump (1778 to 1830).
  */
 public final class WallLander implements ActorBehaviour
 {
@@ -367,7 +369,7 @@ public final class WallLander implements ActorBehaviour
             speedY = -JUMP_SPEED;
             mode = JUMP;
             jumps++;
-            actor.getAnimation().start(Chunks.SLID, right ? 0 : 1);
+            actor.getAnimation().start(Chunks.STAR, right ? 0 : 1);
         }
         else
         {

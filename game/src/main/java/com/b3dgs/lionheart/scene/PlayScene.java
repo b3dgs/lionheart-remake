@@ -95,6 +95,12 @@ public final class PlayScene implements Scene
     private boolean continued;
     /** {@code true} after a load of a stage, until {@link #takeLoaded()}. */
     private boolean loaded;
+    /** The start of the stage loaded once its picture is shown, {@code null} for none. */
+    private StageStart pending;
+    /** The game of the story of the stage {@link #pending}, {@code null} for a stage alone. */
+    private StoryRun pendingGame;
+    /** The play closed by a load, its cheat mode kept in the next one, {@code null} for none. */
+    private StagePlay previous;
 
     /**
      * Create the scene.
@@ -183,7 +189,7 @@ public final class PlayScene implements Scene
     /**
      * Get the play of the stage.
      * 
-     * @return The play, {@code null} before {@link #enter()}.
+     * @return The play, {@code null} before {@link #enter()} and while a loading picture fades in before the load.
      */
     public StagePlay getPlay()
     {
@@ -267,7 +273,8 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Run a step with the actions of each player: the loading picture, else the play and the flow of the story.
+     * Run a step with the actions of each player: the loading picture, else the play and the flow of the story; a stage
+     * ended by a victory awaits the first end of its jingle, the play stopped.
      * 
      * @param actions The actions of each player.
      */
@@ -275,21 +282,43 @@ public final class PlayScene implements Scene
     {
         if (loading != null)
         {
-            if (loading.step(actions.get(0)))
+            stepLoading(actions.get(0));
+        }
+        else if (play.isEnded() && play.getMusic().isJinglePlaying())
+        {
+            play.getMusic().awaitJingle();
+        }
+        else
+        {
+            if (play.step(actions))
             {
-                loading.close();
-                loading = null;
-                play.getMusic().setSounds(sounds);
+                stage.getDrawing().step();
             }
-            return;
+            if (!stepCheats())
+            {
+                stepFlow();
+            }
         }
-        if (play.step(actions))
+    }
+
+    /**
+     * Run a step of the loading picture: the stage loaded once the picture is shown, the music of the stage started
+     * once the picture is gone.
+     * 
+     * @param input The actions of the first player.
+     */
+    private void stepLoading(ActionFrame input)
+    {
+        final boolean done = loading.step(input);
+        if (pending != null && loading.isLoadTime())
         {
-            stage.getDrawing().step();
+            loadPending();
         }
-        if (!stepCheats())
+        if (done)
         {
-            stepFlow();
+            loading.close();
+            loading = null;
+            play.getMusic().setSounds(sounds);
         }
     }
 
@@ -567,18 +596,59 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Load a stage: the music stopped, its play and drawing, the stock of the game, its loading picture.
+     * Load a stage: the music stopped, its loading picture, its play and drawing, the stock of the game. A stage with a
+     * loading picture is loaded once the picture and its text have faded in, before the button is awaited
+     * (game-loop.md, "Load of a stage", step 3.2, owner 2026-12-21): {@link #loadPending()}.
      * 
      * @param start How the stage starts.
      * @param game The game of the story, {@code null} for a stage alone.
      */
     private void load(StageStart start, StoryRun game)
     {
-        final StagePlay previous = play;
+        if (play != null)
+        {
+            previous = play;
+        }
         closePlay();
+        loads++;
+        loaded = true;
+        final boolean picture = !continued;
+        continued = false;
+        loading = picture && game != null ? PlayLoading.create(services, start, size) : null;
+        if (loading != null)
+        {
+            pending = start;
+            pendingGame = game;
+        }
+        else
+        {
+            loadStage(start, game);
+            play.getMusic().setSounds(sounds);
+        }
+    }
+
+    /**
+     * Load the stage awaited by the loading picture, once the picture is shown.
+     */
+    private void loadPending()
+    {
+        final StageStart start = pending;
+        pending = null;
+        loadStage(start, pendingGame);
+        pendingGame = null;
+    }
+
+    /**
+     * Load the files of a stage: its play and drawing, the stock of the game, the cheat mode of the play before.
+     * 
+     * @param start How the stage starts.
+     * @param game The game of the story, {@code null} for a stage alone.
+     */
+    private void loadStage(StageStart start, StoryRun game)
+    {
         stage = new PlayStage(services, start, players, views, size);
         play = stage.getPlay();
-        keepCheats(previous);
+        keepCheats();
         if (original)
         {
             placeOriginal();
@@ -595,33 +665,18 @@ public final class PlayScene implements Scene
         {
             debug = new DebugView(services.resources(), stage.getGroup());
         }
-        loads++;
         loaded = true;
-        final boolean picture = !continued;
-        continued = false;
-        if (picture
-            && game != null
-            && !play.getProgress().isAtAmulet()
-            && play.getStage().getFile().rules().loading() != null)
-        {
-            loading = new PlayLoading(services, stage, size);
-        }
-        else
-        {
-            play.getMusic().setSounds(sounds);
-        }
     }
 
     /**
      * Keep the cheat mode of the play before in the play loaded.
-     * 
-     * @param previous The play before, {@code null} for none.
      */
-    private void keepCheats(StagePlay previous)
+    private void keepCheats()
     {
         if (previous != null)
         {
             play.setCheats(previous.getCheats());
+            previous = null;
         }
     }
 
@@ -641,6 +696,8 @@ public final class PlayScene implements Scene
             loading.close();
             loading = null;
         }
+        pending = null;
+        pendingGame = null;
         if (stage != null)
         {
             stage.close();
@@ -685,7 +742,11 @@ public final class PlayScene implements Scene
             }
             if (play != null && loading == null)
             {
-                play.getCheats().setPointer(player, state.getPointerX(0), state.getPointerY(0));
+                play.getCheats().readPointer(play, player, state, services.pointer());
+            }
+            else if (services.pointer() != null)
+            {
+                services.pointer().hold(false);
             }
         }
         step(inputs);
@@ -713,6 +774,10 @@ public final class PlayScene implements Scene
     @Override
     public void exit()
     {
+        if (services.pointer() != null)
+        {
+            services.pointer().hold(false);
+        }
         if (sounds != null)
         {
             sounds.stop();

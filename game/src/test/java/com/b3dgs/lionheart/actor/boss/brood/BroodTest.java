@@ -30,11 +30,14 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.ecs.World;
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorTypeFile;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
@@ -43,6 +46,8 @@ import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.BossRandom;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.view.ActorSprites;
 
 /**
  * Test of the boss of the swamp and its brood (docs/reference/specs/bosses.md, "Boss 1", "Objects of boss 1", "Death
@@ -175,6 +180,43 @@ final class BroodTest
             }
         }
         return found;
+    }
+
+    /**
+     * Test the picture of the object of the boss: object 3 of the set, empty, in the trunk pose, so the hole between
+     * the left arms stays open; object 2, the piece of the body under the horn, in every other pose, the death
+     * included, drawn with the body behind the tiles (owner's recording of 1_e: hole open at frames 180 and 210, piece
+     * at frames 616, 1424, 1480 and 2470).
+     */
+    @Test
+    void testBodyPiece()
+    {
+        final ActorFixture play = play(BOSS_VALUES);
+        final long id = boss(play, 9276, 1238);
+        final Actor actor = play.getActors().get(id);
+        final BroodBoss boss = play.behaviour(id, BroodBoss.class);
+        final Set<Integer> attacks = new HashSet<>();
+        final Set<Integer> parts = new HashSet<>();
+        for (int step = 0; step < 3000; step++)
+        {
+            play.step(1);
+            final int expected = boss.getShownPose() == BroodBoss.POSE_TRUNK ? BroodBoss.NO_PIECE
+                                                                                : BroodBoss.BODY_PIECE;
+            assertEquals(expected, actor.getAnimation().getPart(), "step " + step);
+            parts.add(Integer.valueOf(expected));
+            attacks.add(Integer.valueOf(boss.getAttack()));
+            if (boss.getSegments() == BroodBoss.SEGMENTS)
+            {
+                final List<Long> segments = find(play, 25);
+                play.getActors().get(segments.get(segments.size() - 1).longValue()).strike(10, Actor.RIGHT);
+            }
+        }
+        assertEquals(3, attacks.size(), "every attack");
+        assertEquals(2, parts.size(), "both parts");
+        final ActorTypeFile file = ActorTypeFile.load(Game.createResources(),
+                                                      new ResourceKey("worlds/world-1/sprites/brood-boss-type.json"));
+        assertTrue(new Configuration(file.values().asObject()).getBoolean(ActorSprites.BEHIND_TILES),
+                   "behind the tiles with the body");
     }
 
     /**
@@ -501,8 +543,9 @@ final class BroodTest
     }
 
     /**
-     * Test the flutterer: 1 pixel per step towards the hero, its overlay with it; hit, it stops 200 steps and can be
-     * stood on, then leaves upwards at 2 pixels per step and hurts again.
+     * Test the flutterer: 1 pixel per step to the left, its overlay with it; hit, it stops 200 steps and can be stood
+     * on, then leaves upwards at 2 pixels per step and hurts again; its overlay flashes with it (recording of 1_e: hit
+     * at frame 997, stood on 1036-1084, leaves at 1197).
      */
     @Test
     void testFlutterer()
@@ -520,6 +563,11 @@ final class BroodTest
         play.step(2);
         final Flutterer flutterer = play.behaviour(id, Flutterer.class);
         assertTrue(flutterer.isHit());
+        final Actor overlay = play.getActors().get(flutterer.getOverlay());
+        assertTrue(actor.getFlashSteps() > 0);
+        assertEquals(actor.getFlashSteps() - 1,
+                     overlay.getFlashSteps(),
+                     "the overlay gets the flash and lowers it in its own step, as the shell of type 26");
         assertTrue(actor.has(Actor.WALKABLE));
         assertFalse(actor.has(Actor.DAMAGING));
         final int[] stopped = place(play, id);
@@ -531,6 +579,43 @@ final class BroodTest
         final int y = place(play, id)[1];
         play.step(5);
         assertEquals(y - 10, place(play, id)[1], "leaves at 2 pixels per step");
+    }
+
+    /**
+     * Test the side of the flutterer: it flies to the left even with the hero on its right (recording of 1_e, frames
+     * 1120-1190 and 2288-2352: the hero stands on the right of the boss and the flutterers leave by the left).
+     */
+    @Test
+    void testFluttererFliesLeftWithTheHeroOnItsRight()
+    {
+        final ActorFixture play = play(BOSS_VALUES);
+        final ActorKind kind = play.getActors().getSet().getEnemy(BroodRegistry.FLUTTERER);
+        final long id = Brood.create(play.getActors(), kind, HERO_X - 100, 1000, false);
+        play.step(2);
+        final int x = place(play, id)[0];
+        play.step(10);
+        assertEquals(x - 10, place(play, id)[0], "1 pixel per step to the left");
+    }
+
+    /**
+     * Test the tuft of the overlay: standing from the creation (frame 962), shrinking away from the hit (997-1017),
+     * growing back at the leave (1197-1205) of the recording of 1_e.
+     */
+    @Test
+    void testFluttererOverlayTuft()
+    {
+        final ActorFixture play = play(BOSS_VALUES);
+        final ActorKind kind = play.getActors().getSet().getEnemy(BroodRegistry.FLUTTERER);
+        final long id = Brood.create(play.getActors(), kind, 9400, 1000, false);
+        play.step(2);
+        final Flutterer flutterer = play.behaviour(id, Flutterer.class);
+        final Actor overlay = play.getActors().get(flutterer.getOverlay());
+        assertEquals(0, overlay.getAnimation().getPart(), "standing tuft");
+        play.getActors().get(id).strike(10, Actor.LEFT);
+        play.step(2);
+        assertEquals(Flutterer.OVERLAY_HIT, overlay.getAnimation().getPart(), "the tuft shrinks away");
+        play.step(Flutterer.STOP);
+        assertEquals(Flutterer.OVERLAY_LEAVE, overlay.getAnimation().getPart(), "the tuft grows back");
     }
 
     /**

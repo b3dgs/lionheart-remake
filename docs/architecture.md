@@ -37,7 +37,7 @@ Besides the engine. A package calls only those of its row; nothing calls `scene`
 | `menu` | Menus and options screens | core, input, strings, sound, save, view | G21 |
 | `cinematic` | Intro, endings, between worlds | core, input, strings, sound, view | G22, G23 |
 | `scene` | `Game`, `Startup`, the scenes; builds a play: world, systems, views, listeners | all | G01, G13, G21 |
-| `debug`, `gallery` | Debug view (G11); gallery of the converted material (G01b, G05). Development builds only | all, read only | as named |
+| `debug`, `gallery` | Debug view (G11), plus the F12 screenshots in every build (G24d); gallery of the converted material (G01b, G05). Development builds only, but the screenshots | all, read only | as named |
 
 `convert` has `convert` (command line, G01b), `convert.level` (G02), `convert.picture`, `convert.theme`, `convert.sound` (G03), `convert.text` (G04). It may call `game`.
 A development build ([0009](decisions/0009-development-build.md)): desktop `--development`, Android a debuggable APK with the extra `development`; it starts on the gallery.

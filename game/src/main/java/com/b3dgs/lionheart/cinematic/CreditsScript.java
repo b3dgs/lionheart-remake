@@ -20,7 +20,8 @@ import java.util.List;
 
 /**
  * The credits of the extro ({@code scrollCredits 00850}, specs/cinematics.md 11.4) over a still picture. A pass is one
- * line and {@code pace} frames, 2 in the remake (requirement S3, D2 in DEVIATIONS.md): the text plane moves up by one
+ * line and {@code pace} frames, 4 as measured on the A500 (specs/cinematics.md 8.7, owner 2026-12-21: the slow
+ * scroll, in place of the 2 programmed frames of D2 in DEVIATIONS.md): the text plane moves up by one
  * line; a line counter, 1 at the start, reaches 0 when the next entries are printed at the line under the screen, the
  * counter then set to the wait of the last one. The end of the list stops the scroll, the program then waits for a
  * press.

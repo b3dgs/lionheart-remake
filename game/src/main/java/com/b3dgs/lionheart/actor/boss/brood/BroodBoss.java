@@ -28,7 +28,11 @@ import com.b3dgs.lionheart.core.Scale;
 /**
  * Type 45: the boss of the swamp, a flying creature that lays eggs (docs/reference/specs/bosses.md, "Boss 1", "Body of
  * boss 1", "Objects of boss 1", "Death of boss 1"). Its body is a picture of tiles ({@link BossBody}); the object
- * carries the hit box of 16 x 10 at its place. It runs three attacks in a loop, each a list of steps:
+ * carries the hit box of 16 x 10 at its place and shows the first part of its animation, the picture of object 2 of
+ * the set, a piece of the body that fills the gap under the horn of the flying pose; in the trunk pose it shows the
+ * second part, object 3, an empty picture, so the hole between the left arms stays open (owner's recording of 1_e:
+ * open in the front pose, frames 180 and 210; the piece under the horn in flight and in the death, frames 616, 1424,
+ * 1480, 2470). It runs three attacks in a loop, each a list of steps:
  * <ol>
  * <li>{@link #TRUNK}: it rises to y 920, puts out a trunk of five segments that hurt, then flies up to 760;</li>
  * <li>{@link #EGGS}: right of the hero at y 940, it dives to the left in 90 steps laying four eggs, then comes back to
@@ -83,6 +87,13 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     public static final int POSE_TRUNK = 1;
     /** Pose lying. */
     public static final int POSE_LYING = 2;
+    /**
+     * Part of the animation shown by the object: the picture of object 2 of the set, a piece of the body (the part 1,
+     * object 3, has no piece, objects.tsv).
+     */
+    public static final int BODY_PIECE = 0;
+    /** Part of the animation shown by the object in the trunk pose: the picture of object 3 of the set, empty. */
+    public static final int NO_PIECE = 1;
     /** Earthquake of a hit or of a change from or to lying, steps. */
     public static final int EARTHQUAKE = 16;
     /** Effect of a hit. */
@@ -254,10 +265,10 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         dieAtEnd = actor.getKind().getBoolean(DIE_AT_END, true);
         wrongColours = actor.getKind().getBoolean(WRONG_COLOURS, true);
         actor.setBits(0);
-        actor.getAnimation().start(Chunks.MOVE, 1);
         part.setBoss(id);
         colourSet = BroodColours.get(actors);
         pose.load(actor.getKind());
+        showPiece(actor);
     }
 
     @Override
@@ -289,7 +300,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         {
             sway.step(actors);
         }
-        changePose(actors);
+        changePose(actors, actor);
         pose.advance();
         actor.setBits(hittable ? Actor.CHECKING | Actor.HITABLE : 0);
         actor.setMotion(Scale.toMeters((double) x - startX), -Scale.toMeters((double) y - startY));
@@ -723,14 +734,30 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      * Show the pose wanted: an earthquake when lying comes or goes.
      * 
      * @param actors The actors of the play.
+     * @param actor The actor of the boss.
      */
-    private void changePose(Actors actors)
+    private void changePose(Actors actors, Actor actor)
     {
+        final int before = pose.getShown();
         if (pose.change())
         {
             quake = EARTHQUAKE;
             BossPart.get(actors).shake();
         }
+        if (pose.getShown() != before)
+        {
+            showPiece(actor);
+        }
+    }
+
+    /**
+     * Show the part of the animation of the pose shown: no piece in the trunk pose, the piece of the body otherwise.
+     * 
+     * @param actor The actor of the boss.
+     */
+    private void showPiece(Actor actor)
+    {
+        actor.getAnimation().start(Chunks.MOVE, pose.getShown() == POSE_TRUNK ? NO_PIECE : BODY_PIECE);
     }
 
     /**

@@ -50,16 +50,25 @@ import com.b3dgs.lionheart.core.Scale;
 
 /**
  * Draws the actors of a play in the order of objects.md ("Draw order"), each the cell of its sheet that its animation
- * shows, its top left corner at its place moved by the offset of its frame, as a white silhouette while it flashes
- * (requirement V6). An actor with a clip line ({@link Actor#getClip()}) shows only the lines of its picture above
- * it. It changes nothing of the play; call {@link #close()} at the end of the scene.
+ * shows, its top left corner at its place moved by the offset of its frame, as a silhouette of one colour while it
+ * flashes (requirement V6): the colour register of its world ({@link #getFlashRegister(ResourceKey)}). An actor with
+ * a clip line ({@link Actor#getClip()}) shows only the lines of its picture above it. It changes nothing of the play;
+ * call {@link #close()} at the end of the scene.
  * 
  * <p>
  * The objects are part of the playfield of the tiles in the original (camera-display.md, "Layers, from front to
  * back"): each pixel of a sheet is drawn with the register of its colour in the palette the tiles were drawn with, and
  * takes the colour of that register on its line of the screen, from the line palette of the tiles
  * ({@link StagePicture#getForegroundPalette()}): the gradation of the sky by bands, and under the surface the colours
- * of the water. A colour of no register is drawn as it is, so is the white silhouette of a flash.
+ * of the water. A colour of no register is drawn as it is.
+ * </p>
+ * 
+ * <p>
+ * The silhouette of a flash takes the colour register of its world as the original sets it (objects.md, "Colour of
+ * the hit flash"), with the colour of that register where the object is drawn: on its line of the line palette of the
+ * tiles, else in the registers of the tiles, and for an object of the set of a boss part in the colours its boss
+ * writes. The owner's recordings show it: pale pink EB9 in 1_e (colour 1 written by boss 1, video frames 997 to 1016),
+ * pale grey-green 8B8 in 2_1 (colour 17, frames 1136 to 1142), grey-green 8A9 in 7_2 (colour 2, frames 5103 to 5127).
  * </p>
  * 
  * <p>
@@ -81,8 +90,28 @@ import com.b3dgs.lionheart.core.Scale;
  */
 public final class ActorSprites implements AutoCloseable
 {
-    /** Colour of the silhouette of a flash. */
-    public static final int FLASH = 0xFFFFFF;
+    /** Colour register of the flash in the worlds of 3 planes (1, 4, 5) and of an unknown world. */
+    static final int FLASH_THREE_PLANES = 1;
+    /** Colour register of the flash in the worlds of 4 planes (3, 6, 7, 8). */
+    static final int FLASH_FOUR_PLANES = 2;
+    /** Colour register of the flash in the world of 6 planes (2). */
+    static final int FLASH_SIX_PLANES = 17;
+    /** Folder of a world in the key of a tileset. */
+    private static final String WORLD = "worlds/world-";
+    /** Colour register of the flash by world, from world 1 (objects.md, "Colour of the hit flash"). */
+    private static final int[] FLASH_REGISTERS =
+    {
+        FLASH_THREE_PLANES,
+        FLASH_SIX_PLANES,
+        FLASH_FOUR_PLANES,
+        FLASH_THREE_PLANES,
+        FLASH_THREE_PLANES,
+        FLASH_FOUR_PLANES,
+        FLASH_FOUR_PLANES,
+        FLASH_FOUR_PLANES
+    };
+    /** Mask of the colour of a pixel. */
+    private static final int RGB = 0xFFFFFF;
     /**
      * Name of the value of the type file of an actor drawn behind the tiles, on the layer of the body of the boss
      * ({@link StagePicture#LAYER_BACKGROUND}), {@code false} by default: the explosions of the death of boss 1 sink
@@ -100,8 +129,12 @@ public final class ActorSprites implements AutoCloseable
     private final SheetLoader loader;
     /** The sprite of each sheet. */
     private final Map<ResourceKey, Sprite> sprites = new HashMap<>();
-    /** The silhouette of each sheet. */
-    private final Map<ResourceKey, Sprite> flashes = new HashMap<>();
+    /** The silhouette of each sheet in each colour, {@code 0xRRGGBB}. */
+    private final Map<ResourceKey, Map<Integer, Sprite>> flashes = new HashMap<>();
+    /** The index map of the silhouette of each sheet, every pixel of the register of the flash. */
+    private final Map<ResourceKey, Integer> flashMaps = new HashMap<>();
+    /** The colour register of the flash of the world. */
+    private final int flashRegister;
     /** The images baked, released at the end. */
     private final List<Image> baked = new ArrayList<>();
     /** The actors to draw, grown when needed. */
@@ -153,6 +186,7 @@ public final class ActorSprites implements AutoCloseable
 
         this.actors = actors;
         stageColours = getColours(tileset);
+        flashRegister = getFlashRegister(tileset);
         this.textures = textures;
         this.registers = registers.clone();
         this.cache = cache;
@@ -186,6 +220,73 @@ public final class ActorSprites implements AutoCloseable
         final String name = path.substring(path.lastIndexOf('/') + 1);
         final int dot = name.lastIndexOf('.');
         return dot < 0 ? name : name.substring(0, dot);
+    }
+
+    /**
+     * Get the colour register of the hit flash of the world of a tileset (objects.md, "Colour of the hit flash"): 1 in
+     * the worlds of 3 planes (1, 4, 5), 2 in those of 4 planes (3, 6, 7, 8), 17 in world 2 (6 planes); 1 for a tileset
+     * out of the worlds of the original.
+     * 
+     * @param tileset The tileset, {@code worlds/world-7/tilesets/7-2.json} for example.
+     * @return The colour register, 0 to {@value com.b3dgs.lionheart.theme.ThemeColor#REGISTER_COUNT} - 1.
+     */
+    public static int getFlashRegister(ResourceKey tileset)
+    {
+        final String path = tileset.path();
+        final int start = path.indexOf(WORLD);
+        final int from = start + WORLD.length();
+        int world = 0;
+        if (start >= 0 && from < path.length() && Character.isDigit(path.charAt(from)))
+        {
+            world = Character.digit(path.charAt(from), Character.MAX_RADIX);
+        }
+        final boolean single = from + 1 >= path.length() || !Character.isDigit(path.charAt(from + 1));
+        if (world >= 1 && world <= FLASH_REGISTERS.length && single)
+        {
+            return FLASH_REGISTERS[world - 1];
+        }
+        return FLASH_THREE_PLANES;
+    }
+
+    /**
+     * Get the colour of the silhouette of a flash: the colour register of the flash in the colours the boss writes for
+     * an object of its set, else in the registers of the tiles.
+     * 
+     * @param register The colour register of the flash.
+     * @param registers The registers of the tiles, {@code 0xRRGGBB}.
+     * @param bossColours The colours of the boss of this step, 12-bit words, {@code null} when the object does not
+     *            take them.
+     * @return The colour, {@code 0xRRGGBB}.
+     */
+    public static int getFlashColour(int register, int[] registers, int[] bossColours)
+    {
+        if (bossColours != null && register < bossColours.length)
+        {
+            return BossColours.toArgb(bossColours[register]) & RGB;
+        }
+        return register < registers.length ? registers[register] & RGB : RGB;
+    }
+
+    /**
+     * Get the slots of the silhouette of a flash: the register of the flash for each pixel that is not transparent, so
+     * it takes the colour of that register on its line ({@link #getSlots(int[], int[])}).
+     * 
+     * @param pixels The pixels, ARGB.
+     * @param register The colour register of the flash.
+     * @return The slots, by row.
+     */
+    public static byte[] getFlashSlots(int[] pixels, int register)
+    {
+        final byte[] slots = new byte[pixels.length];
+        final byte slot = (byte) Math.clamp(register, 0, Copper.FOREGROUND_COLORS);
+        for (int i = 0; i < pixels.length; i++)
+        {
+            if (pixels[i] >>> StagePicture.ALPHA != 0)
+            {
+                slots[i] = slot;
+            }
+        }
+        return slots;
     }
 
     /**
@@ -252,12 +353,55 @@ public final class ActorSprites implements AutoCloseable
                 baked.add(image);
                 sprite = new Sprite(sheet, image);
             }
-            final Image flash = cache.bake(sheet.getImage(), ColorTransform.NONE.withMask(FLASH, 1.0));
-            baked.add(flash);
             sprites.put(key, sprite);
-            flashes.put(key, new Sprite(sheet, flash));
         }
         return sprite;
+    }
+
+    /**
+     * Get the silhouette of a sheet in a colour, baked the first time.
+     * 
+     * @param key The key of the sheet.
+     * @param colour The colour, {@code 0xRRGGBB}.
+     * @return The sprite.
+     */
+    private Sprite getFlash(ResourceKey key, int colour)
+    {
+        getSprite(key);
+        final Map<Integer, Sprite> coloured = flashes.computeIfAbsent(key, k -> new HashMap<>());
+        return coloured.computeIfAbsent(Integer.valueOf(colour), c ->
+        {
+            final SpriteSheet sheet = group.get(key);
+            final Image flash = cache.bake(sheet.getImage(), ColorTransform.NONE.withMask(colour, 1.0));
+            baked.add(flash);
+            return new Sprite(sheet, flash);
+        });
+    }
+
+    /**
+     * Get the index map of the silhouette of a sheet, created the first time: each pixel of the register of the flash.
+     * A silhouette drawn with the line palette is never of a boss part, so a sheet has one silhouette here.
+     * 
+     * @param key The key of the sheet.
+     * @param image The picture of the silhouette.
+     * @return The handle of the index map, {@value Copper#FOREGROUND_COLORS} colours.
+     */
+    private int getFlashMap(ResourceKey key, Image image)
+    {
+        final Integer known = flashMaps.get(key);
+        if (known != null)
+        {
+            return known.intValue();
+        }
+        final int[] pixels = image.copyToBuffer().copyPixels();
+        final int handle = textures.createIndexMap(image.getTextureX(),
+                                                   image.getTextureY(),
+                                                   image.getWidth(),
+                                                   image.getHeight(),
+                                                   Copper.FOREGROUND_COLORS,
+                                                   getFlashSlots(pixels, flashRegister));
+        flashMaps.put(key, Integer.valueOf(handle));
+        return handle;
     }
 
     /**
@@ -362,16 +506,16 @@ public final class ActorSprites implements AutoCloseable
         final Actor actor = actors.get(id);
         final ResourceKey key = actor.getKind().getSheet().key();
         final boolean boss = isBossColoured(actor.getKind());
-        final Sprite sprite;
-        if (actor.isFlashShown())
+        final boolean flash = actor.isFlashShown();
+        final Sprite shown;
+        if (flash)
         {
-            sprite = flashes.get(key);
+            shown = getFlash(key, getFlashColour(flashRegister, registers, boss ? bossColours : null));
         }
         else
         {
-            sprite = boss ? getBossSprite(key) : getSprite(key);
+            shown = boss ? getBossSprite(key) : getSprite(key);
         }
-        final Sprite shown = sprite == null ? getSprite(key) : sprite;
         if (cell >= shown.getFrameCount())
         {
             return;
@@ -397,9 +541,10 @@ public final class ActorSprites implements AutoCloseable
             final int rows = getShownRows(top, line, sheet.getCellHeight(cell));
             renderClipped(commands, shown, sheet, cell, shownLayer, left, top, rows);
         }
-        if (palette != CommandBuffer.NO_RASTER && !actor.isFlashShown() && !boss && commands.size() == before + 1)
+        if (palette != CommandBuffer.NO_RASTER && !boss && commands.size() == before + 1)
         {
-            commands.raster(getIndexMap(key, shown.getImage()), palette);
+            final int map = flash ? getFlashMap(key, shown.getImage()) : getIndexMap(key, shown.getImage());
+            commands.raster(map, palette);
         }
     }
 
@@ -543,6 +688,12 @@ public final class ActorSprites implements AutoCloseable
             textures.release(handle.intValue());
         }
         indexMaps.clear();
+        for (final Integer handle : flashMaps.values())
+        {
+            textures.release(handle.intValue());
+        }
+        flashMaps.clear();
+        flashes.clear();
         bossSprites.clear();
         for (final Image image : baked)
         {

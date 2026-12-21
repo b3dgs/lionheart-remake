@@ -72,6 +72,39 @@ final class ActorAnimationTest
     }
 
     /**
+     * Test a part played backwards (the walk of boss 7 to the left): from its last frame to its first one, each frame
+     * lasting its steps, then from its last frame again with 1 if it loops; -1 on its first frame if it is played once;
+     * a start forwards plays it forwards again.
+     */
+    @Test
+    void testBackward()
+    {
+        final ActorAnimation animation = of("move 3 2 loop", "star 2 1 once");
+        assertTrue(animation.startBackward("move"));
+        assertTrue(animation.isBackward());
+        assertEquals(2, animation.getFrame());
+        assertEquals(ActorAnimation.RUNNING, animation.advance());
+        assertEquals(2, animation.getFrame());
+        assertEquals(ActorAnimation.RUNNING, animation.advance());
+        assertEquals(1, animation.getFrame());
+        animation.advance();
+        assertEquals(ActorAnimation.RUNNING, animation.advance());
+        assertEquals(0, animation.getFrame());
+        animation.advance();
+        assertEquals(ActorAnimation.LOOPED, animation.advance());
+        assertEquals(2, animation.getFrame(), "from its last frame again");
+        assertTrue(animation.startBackward("star"));
+        assertEquals(ActorAnimation.RUNNING, animation.advance());
+        assertEquals(0, animation.getFrame());
+        assertEquals(ActorAnimation.END, animation.advance());
+        assertEquals(0, animation.getFrame(), "ended on its first frame");
+        assertTrue(animation.start("move"));
+        assertFalse(animation.isBackward());
+        assertEquals(0, animation.getFrame());
+        assertFalse(animation.startBackward("none"));
+    }
+
+    /**
      * Test a loop: 1 when it starts again, and the switch to the part {@code -loop} at the end of a part played once.
      */
     @Test

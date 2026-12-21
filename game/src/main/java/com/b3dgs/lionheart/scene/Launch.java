@@ -42,6 +42,8 @@ import com.b3dgs.lionheart.input.TouchLayout;
  * @param original {@code true} for the original display (requirement V1): the frame is the base view of
  *            {@link com.b3dgs.lionheart.view.OriginalScreen#FRAME}, the play draws its picture of 280 x 208 at the
  *            place of the Amiga, the rest black.
+ * @param screenshots The writable folder of the screenshots of the key F12 ({@code debug.Screenshots}), {@code null}
+ *            for none.
  */
 public record Launch(Function<Inbox, List<InputDevice>> devices,
                      Function<Inbox, AudioBackend> audio,
@@ -50,8 +52,33 @@ public record Launch(Function<Inbox, List<InputDevice>> devices,
                      TouchLayout touch,
                      Clock clock,
                      int maxFrameRate,
-                     boolean original)
+                     boolean original,
+                     ResourceProvider screenshots)
 {
+    /**
+     * Create the start of a launcher without a folder of screenshots.
+     * 
+     * @param devices Creates the input devices of the launcher over the inbox of the loop.
+     * @param audio Creates the audio backend of the launcher over the inbox of the loop, {@code null} result for none.
+     * @param storage The writable storage of the options and the saves of the player.
+     * @param development {@code true} for a development build.
+     * @param touch The layout of the touch controls of the first player, {@code null} without a touch screen.
+     * @param clock The clock of the loop.
+     * @param maxFrameRate The highest number of frames per second the platform presents.
+     * @param original {@code true} for the original display (requirement V1).
+     */
+    public Launch(Function<Inbox, List<InputDevice>> devices,
+                  Function<Inbox, AudioBackend> audio,
+                  ResourceProvider storage,
+                  boolean development,
+                  TouchLayout touch,
+                  Clock clock,
+                  int maxFrameRate,
+                  boolean original)
+    {
+        this(devices, audio, storage, development, touch, clock, maxFrameRate, original, null);
+    }
+
     /**
      * Create the start of a launcher in the view of its frame, not the original display.
      * 
@@ -72,6 +99,6 @@ public record Launch(Function<Inbox, List<InputDevice>> devices,
                   Clock clock,
                   int maxFrameRate)
     {
-        this(devices, audio, storage, development, touch, clock, maxFrameRate, false);
+        this(devices, audio, storage, development, touch, clock, maxFrameRate, false, null);
     }
 }

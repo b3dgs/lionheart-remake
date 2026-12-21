@@ -191,8 +191,9 @@ final class Layers
     /** Folder of the pictures of the layers in the original. */
     private static final String BACKGROUNDS = "backgrounds/";
     /**
-     * Lines before their first line where the mountains of world 1, the marsh, the lava and the wood of the ride write
-     * their colours.
+     * Lines before their first line where the mountains of world 1, the marsh, the lava, the wood and the foreground of
+     * the ride write their colours (the foreground: its colours of 32361 at its first line, copper.md, "Parallax of the
+     * ride", so that it shows the colours of its picture, owner 2026-12-21; no entry of {@code .BCK} falls below it).
      */
     private static final int WRITTEN_AT_TOP = 0;
     /** Lines before their first line where the far mountains of world 4 write their colours (interrupt of h - 2). */
@@ -436,7 +437,7 @@ final class Layers
         writer.name(ORDER).value(order).name(PLAYFIELD).value(2).name(PLANES).value(PLANES_FRONT);
         place(writer, "ride-foreground", 0, 0);
         scroll(writer, 256, 0, 1, 1, 1, RIDE_FOREGROUND_DENOMINATOR);
-        colors(writer, pictures.read(NAME_FOREGROUND), PLANES_FRONT, WRITTEN_NONE);
+        colors(writer, pictures.read(NAME_FOREGROUND), PLANES_FRONT, WRITTEN_AT_TOP);
         writer.endObject();
         writer.endArray().endObject();
     }
