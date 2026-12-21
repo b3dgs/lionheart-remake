@@ -499,7 +499,7 @@ public final class RouteSearch
     {
         final ExecutorService pool = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
         final Run first = new Run(create(stage, size));
-        for (int i = 0; i < start.size() && !first.isLost() && !over(first.getPlay()); i++)
+        for (int i = 0; i < start.size() && !first.isLost() && !first.isOver(); i++)
         {
             first.play(start.get(i));
         }
@@ -572,7 +572,7 @@ public final class RouteSearch
             futures.add(pool.submit(() ->
             {
                 final Run run = from.fork();
-                if (!run.isLost() && !over(run.getPlay()))
+                if (!run.isLost() && !run.isOver())
                 {
                     run.play(holds.get(holds.size() - 1));
                 }
@@ -631,7 +631,7 @@ public final class RouteSearch
         try (Run run = node.run().fork())
         {
             int reached = node.reached();
-            if (!run.isLost() && !over(run.getPlay()))
+            if (!run.isLost() && !run.isOver())
             {
                 run.play(hold);
                 if (reached < goals.size() && goals.get(reached).isReached(run))
@@ -657,7 +657,7 @@ public final class RouteSearch
     private Node evaluate(Run run, List<Hold> holds, int reached, List<Goal> goals, int base, boolean kept)
     {
         final int lost = run.getHurts() - base;
-        final boolean ended = over(run.getPlay()) && !run.isLost();
+        final boolean ended = run.isOver() && !run.isLost();
         final boolean all = ended || reached == goals.size() && !run.isLost() && lost <= hurts;
         final String key = reached + ":" + Math.round(run.getX() * HALF) + "," + Math.round(run.getFeet() * HALF) + ","
                            + run.getPose() + "," + run.getHero().isInAir();
@@ -827,6 +827,8 @@ public final class RouteSearch
         static final String SFX = "sfx";
         /** Prefix of the probes of the poses. */
         private static final String BECAME = "became";
+        /** Most steps of the switch of a boss part played alone. */
+        private static final int ALONE = 30;
 
         /**
          * Get the probe of a pose, as the playtest hook of the editor names it.
@@ -859,6 +861,8 @@ public final class RouteSearch
         private int step;
         /** The hit points lost. */
         private int hurts;
+        /** The step of the switch to the boss part, -1 before. */
+        private int switched = -1;
         /** The pose of the step before. */
         private String pose = "";
 
@@ -881,7 +885,7 @@ public final class RouteSearch
          */
         void play(Hold hold)
         {
-            for (int i = 0; i < hold.steps() && !over(play); i++)
+            for (int i = 0; i < hold.steps() && !isOver(); i++)
             {
                 step(held(hold, i, before));
             }
@@ -909,6 +913,10 @@ public final class RouteSearch
             if (play.getStock(0).getHitPoints() < hitPoints)
             {
                 hurts++;
+            }
+            if (switched < 0 && play.getBossSwitch().isSwitched())
+            {
+                switched = step;
             }
             probe();
             step++;
@@ -951,11 +959,22 @@ public final class RouteSearch
          */
         boolean isDoomed(int steps)
         {
-            for (int i = 0; i < steps && !isLost() && !over(play); i++)
+            for (int i = 0; i < steps && !isLost() && !isOver(); i++)
             {
                 step(0);
             }
             return isLost();
+        }
+
+        /**
+         * Tell if the run is over: the stage ended, or switched to its boss part. A switch in the first
+         * {@link #ALONE} steps is that of a boss part played alone (5-e switches to the airship at step 2): it goes on.
+         * 
+         * @return {@code true} if over.
+         */
+        boolean isOver()
+        {
+            return play.isEnded() || switched > ALONE;
         }
 
         /**
@@ -1772,17 +1791,6 @@ public final class RouteSearch
                 target.addAll(elements);
             }
         }
-    }
-
-    /**
-     * Tell if a play is over: ended, or switched to its boss part.
-     *
-     * @param play The play.
-     * @return {@code true} if over.
-     */
-    static boolean over(StagePlay play)
-    {
-        return play.isEnded() || play.getBossSwitch().isSwitched();
     }
 
     /**
