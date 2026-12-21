@@ -212,7 +212,7 @@ final class ChainTest
                      registry.getFactories()
                              .get(Integer.valueOf(ChainRegistry.SWINGING_PLATFORM))
                              .getReach()
-                             .getReach(swingRecord, swings),
+                             .applyAsDouble(swingRecord, swings),
                      EPSILON);
     }
 

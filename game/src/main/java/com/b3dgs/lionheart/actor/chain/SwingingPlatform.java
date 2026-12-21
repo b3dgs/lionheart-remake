@@ -232,7 +232,7 @@ public final class SwingingPlatform implements ActorBehaviour
         }
         final ActorKind end = set.getRole(role);
         final double size = end == null ? 0.0 : end.getSheet().cellWidth();
-        return Scale.toMeters(FIRST_RADIUS + count * Math.abs(placed.getParam(PARAM_DISTANCE))) + size;
+        return Scale.toMeters(FIRST_RADIUS + (double) count * Math.abs(placed.getParam(PARAM_DISTANCE))) + size;
     }
 
     /**

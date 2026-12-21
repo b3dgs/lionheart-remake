@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.actor;
 
 import java.util.function.Supplier;
+import java.util.function.ToDoubleBiFunction;
 
 /**
  * The factory of the behaviour of a type of actor, the value of a registry ({@link ActorRegistry}): it creates one
@@ -27,6 +28,8 @@ public final class ActorFactory
 {
     /** Separator of a qualified class name. */
     private static final char DOT = '.';
+    /** No reach: the area of the record alone. */
+    private static final ToDoubleBiFunction<Placed, ActorSet> NO_REACH = (placed, set) -> 0.0;
 
     /**
      * Create the factory of a written behaviour.
@@ -37,7 +40,7 @@ public final class ActorFactory
      */
     public static ActorFactory of(Class<? extends ActorBehaviour> type, Supplier<? extends ActorBehaviour> supplier)
     {
-        return new ActorFactory(type.getName(), supplier, ActorReach.NONE);
+        return new ActorFactory(type.getName(), supplier, NO_REACH);
     }
 
     /**
@@ -45,12 +48,13 @@ public final class ActorFactory
      * 
      * @param type The class of the behaviour.
      * @param supplier Creates a new behaviour, one per object.
-     * @param reach The reach of its parts.
+     * @param reach The reach of its parts: from the record and the kinds of the stage (for the sizes of the parts), the
+     *            reach around the area of the record, meters, 0 for none.
      * @return The factory.
      */
     public static ActorFactory of(Class<? extends ActorBehaviour> type,
                                   Supplier<? extends ActorBehaviour> supplier,
-                                  ActorReach reach)
+                                  ToDoubleBiFunction<Placed, ActorSet> reach)
     {
         return new ActorFactory(type.getName(), supplier, reach);
     }
@@ -63,7 +67,7 @@ public final class ActorFactory
      */
     public static ActorFactory planned(String name)
     {
-        return new ActorFactory(name, null, ActorReach.NONE);
+        return new ActorFactory(name, null, NO_REACH);
     }
 
     /** The name of the class: qualified when written, simple when planned. */
@@ -71,7 +75,7 @@ public final class ActorFactory
     /** Creates the behaviours, {@code null} when planned. */
     private final Supplier<? extends ActorBehaviour> supplier;
     /** The reach of the parts. */
-    private final ActorReach reach;
+    private final ToDoubleBiFunction<Placed, ActorSet> reach;
 
     /**
      * Create a factory.
@@ -80,7 +84,9 @@ public final class ActorFactory
      * @param supplier Creates the behaviours, {@code null} when planned.
      * @param reach The reach of the parts.
      */
-    private ActorFactory(String name, Supplier<? extends ActorBehaviour> supplier, ActorReach reach)
+    private ActorFactory(String name,
+                         Supplier<? extends ActorBehaviour> supplier,
+                         ToDoubleBiFunction<Placed, ActorSet> reach)
     {
         super();
 
@@ -90,11 +96,14 @@ public final class ActorFactory
     }
 
     /**
-     * Get the reach of the parts of the behaviour beyond the area of its record.
+     * Get the reach of the parts of the behaviour beyond the area of its record: the parts it places around itself, as
+     * the balls of a rotating chain or the links and the end piece of a swinging platform. The spawn widens the area of
+     * the record by it plus {@link ActorSpawn#CREATION}, to create and remove the actor as a whole, not by its pivot
+     * alone.
      * 
-     * @return The reach, {@link ActorReach#NONE} for none.
+     * @return The reach from the record and the kinds of the stage, meters, 0 for none.
      */
-    public ActorReach getReach()
+    public ToDoubleBiFunction<Placed, ActorSet> getReach()
     {
         return reach;
     }

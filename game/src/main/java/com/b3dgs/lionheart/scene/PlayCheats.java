@@ -570,7 +570,7 @@ final class PlayCheats
      */
     private static int clamp(long move)
     {
-        return (int) Math.max(POINTER_MIN, Math.min(POINTER_MAX, move));
+        return (int) Math.clamp(move, POINTER_MIN, POINTER_MAX);
     }
 
     /**

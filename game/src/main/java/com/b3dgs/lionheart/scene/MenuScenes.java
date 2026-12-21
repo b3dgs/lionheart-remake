@@ -466,19 +466,33 @@ public final class MenuScenes
      */
     private void playPing()
     {
-        if (tunes == null && pings == null)
+        if (tunes == null)
         {
-            pings = services.audio().createSounds();
+            if (pings == null)
+            {
+                pings = createPings();
+            }
             if (pings != null)
             {
-                pings.setEffects(Tracks.MENU);
+                pings.getEffects().play(Tracks.MENU_PING, 0.0, 0.0);
+                pings.step();
             }
         }
-        if (tunes == null && pings != null)
+    }
+
+    /**
+     * Create the sounds of the tune effect of the menu.
+     * 
+     * @return The sounds, {@code null} without audio.
+     */
+    private Sounds createPings()
+    {
+        final Sounds created = services.audio().createSounds();
+        if (created != null)
         {
-            pings.getEffects().play(Tracks.MENU_PING, 0.0, 0.0);
-            pings.step();
+            created.setEffects(Tracks.MENU);
         }
+        return created;
     }
 
     /**

@@ -72,7 +72,7 @@ public final class Actions
     /** Id of the action of the first stage. */
     private static final int FIRST_STAGE = 11;
     /** Cheat: jump to a stage of the script, by index from 0 (keys F1 to F10, 1 to 4). */
-    public static final List<Action> STAGES = createStages();
+    public static final List<Action> STAGES = List.copyOf(createStages());
     /** Cheat: the keys of no stage, they only turn the screen and the sound off (keys 6 to 9). */
     public static final Action NO_STAGE = new Action(FIRST_STAGE + STAGE_COUNT, "no-stage", ActionKind.DIGITAL);
     /** Cheat: the number of the test sound minus 1 (cursor up). */
@@ -92,7 +92,7 @@ public final class Actions
     /** Cheat: a click runs one step in the single step (left mouse button). */
     public static final Action STEP = new Action(STEP_MODE.id() + 1, "step", ActionKind.DIGITAL);
     /** Every action, by id. */
-    public static final List<Action> LIST = createList();
+    public static final List<Action> LIST = List.copyOf(createList());
     /** The keys of the stages of the cheat mode: F1 to F10, then 1 to 4. */
     private static final int[] STAGE_KEYS =
     {
@@ -159,7 +159,7 @@ public final class Actions
         {
             stages.add(new Action(FIRST_STAGE + i, "stage-" + (i + 1), ActionKind.DIGITAL));
         }
-        return List.copyOf(stages);
+        return stages;
     }
 
     /**
@@ -175,7 +175,7 @@ public final class Actions
         list.add(POSE);
         list.addAll(STAGES);
         list.addAll(List.of(NO_STAGE, SOUND_PREVIOUS, SOUND_NEXT, SOUND_TEST, QUAKE, DIE, MUSIC, STEP_MODE, STEP));
-        return List.copyOf(list);
+        return list;
     }
 
     /**

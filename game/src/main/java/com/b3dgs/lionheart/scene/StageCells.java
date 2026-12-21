@@ -402,7 +402,7 @@ final class StageCells implements Cells
      */
     static double getSlopeLeft(int floor)
     {
-        return (floor & Marks.FLOOR_TO_LEFT) != 0 ? getLast(floor) : getFirst(floor);
+        return (floor & Marks.FLOOR_TO_LEFT) == 0 ? getFirst(floor) : getLast(floor);
     }
 
     /**
@@ -413,7 +413,7 @@ final class StageCells implements Cells
      */
     static double getSlopeRight(int floor)
     {
-        return (floor & Marks.FLOOR_TO_LEFT) != 0 ? getFirst(floor) : getLast(floor);
+        return (floor & Marks.FLOOR_TO_LEFT) == 0 ? getLast(floor) : getFirst(floor);
     }
 
     /**

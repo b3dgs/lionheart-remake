@@ -197,7 +197,7 @@ public final class ActorSpawn implements GameSystem
     double getWidening(Placed placed)
     {
         final ActorKind kind = placed.hasObject() ? actors.getSet().getEnemy(placed.getEnemy()) : null;
-        final double reach = kind == null ? 0.0 : kind.getFactory().getReach().getReach(placed, actors.getSet());
+        final double reach = kind == null ? 0.0 : kind.getFactory().getReach().applyAsDouble(placed, actors.getSet());
         return reach > 0.0 ? reach + CREATION : 0.0;
     }
 
