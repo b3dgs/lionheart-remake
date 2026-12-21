@@ -1,6 +1,6 @@
 # Run: G24d, third round of the owner's playtest
 
-Mode: sequential (owner, 2026-12-21): F1, F3, F4, F2, F5, then F6, each in its own worktree started from the run branch with
+Mode: sequential (owner, 2026-12-21): F1, F3, F4, F3b, F2, F5, then F6, each in its own worktree started from the run branch with
 the batch before it merged.
 Branch: `claude/intelligent-noether-zxvjhp`. Source: the owner's notes of 2026-12-21 after playing the build of #408, with two
 screenshots (`picture1.png`: 3_3, the hero stands inside the red ground; `picture2.png`: 5_1 on the ride, the road is missing at
@@ -26,7 +26,7 @@ Files you may edit: `game/src/main/java/com/b3dgs/lionheart/cinematic/**`, `game
   of the song, maybe in the same file)." Find the loop points in the module of the extro (`specs/audio.md`, `specs/cinematics.md`).
 
 ## F2: cheat mode, spawns and borders of the stages
-Model: Opus. Effort: high (input, spawn of the objects, camera limits). Depends on: F1, F3, F4.
+Model: Opus. Effort: high (input, spawn of the objects, camera limits). Depends on: F1, F3, F4, F3b.
 Files you may edit: `game/src/main/java/com/b3dgs/lionheart/scene/PlayCheats.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StagePlay.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayScene.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayCameras.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StageActors.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StageStart.java`, `game/src/test/java/com/b3dgs/lionheart/scene/**`, `game/src/main/java/com/b3dgs/lionheart/hero/**`, `game/src/test/java/com/b3dgs/lionheart/hero/**`, `game/src/main/java/com/b3dgs/lionheart/actor/*.java`, `game/src/main/java/com/b3dgs/lionheart/actor/pickup/**`, `game/src/test/java/com/b3dgs/lionheart/actor/*.java`, `game/src/test/java/com/b3dgs/lionheart/actor/pickup/**`, `game/src/main/java/com/b3dgs/lionheart/input/**`, `game/src/test/java/com/b3dgs/lionheart/input/**`, `game/src/main/java/com/b3dgs/lionheart/view/StageCamera.java`, `game/src/main/java/com/b3dgs/lionheart/stage/**`, `game/src/test/java/com/b3dgs/lionheart/stage/**`, `game/src/main/resources/worlds/world-2/levels/**`, `desktop/src/**`, `convert/src/main/java/com/b3dgs/lionheart/convert/level/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/level/**`
 
 - "Lock the mouse on the hero fly cheat."
@@ -57,6 +57,15 @@ A playtest route or a converted placement that a fix needs to change is reported
 - "World 1: merge shuttle-flyer and flutterer into a single one, as they seem to have the same behaviour." Check the spec first;
   merge only what is the same, keep the placements and the playtests working, report any difference found.
 
+## F3b: dropping climber of world 2
+Model: Opus. Effort: high (behaviour against the recording). Depends on: F3, F4.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/climber/**`, `game/src/test/java/com/b3dgs/lionheart/actor/climber/**`, `game/src/main/resources/worlds/world-2/sprites/**`
+
+Source: the owner's recording of 2_1 in the original (`d1f6736f-2_1.mp4`, 320 x 240, 50 fps, 42 s, in the uploads of the session).
+
+- "Check also dropping-climber: the ones moving on the ceiling are not destroyed (followed by an explosion) on hit, but fall on
+  the ground and then explode (between 20 s and 26 s of the recording)."
+
 ## F4: ground and colours of worlds 3 and 5
 Model: Opus. Effort: high (collision of the tiles, copper, converters). Depends on: nothing.
 Files you may edit: `game/src/main/java/com/b3dgs/lionheart/core/CollisionLayers.java`, `game/src/main/java/com/b3dgs/lionheart/core/Marks.java`, `game/src/test/java/com/b3dgs/lionheart/core/**`, `game/src/main/java/com/b3dgs/lionheart/scene/StageCells.java`, `game/src/main/java/com/b3dgs/lionheart/view/**`, `game/src/test/java/com/b3dgs/lionheart/view/**`, `game/src/main/java/com/b3dgs/lionheart/theme/**`, `game/src/test/java/com/b3dgs/lionheart/theme/**`, `game/src/main/java/com/b3dgs/lionheart/actor/thrower/**`, `game/src/test/java/com/b3dgs/lionheart/actor/thrower/**`, `game/src/main/resources/worlds/world-3/**`, `game/src/main/resources/worlds/world-5/**`, `game/src/main/resources/playtests/**`, `convert/src/main/java/com/b3dgs/lionheart/convert/level/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/level/**`, `convert/src/main/java/com/b3dgs/lionheart/convert/theme/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/theme/**`, `convert/src/main/java/com/b3dgs/lionheart/convert/picture/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/picture/**`
@@ -73,7 +82,7 @@ Files you may edit: `game/src/main/java/com/b3dgs/lionheart/core/CollisionLayers
   converted ones.
 
 ## F5: world 7
-Model: Opus. Effort: high (boss and enemy scripts against the spec). Depends on: F1, F3, F4.
+Model: Opus. Effort: high (boss and enemy scripts against the spec). Depends on: F1, F3, F4, F3b.
 Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/**` except the files of the root package `actor`, `game/src/test/java/com/b3dgs/lionheart/actor/**` except its root package, `game/src/main/resources/worlds/world-7/**`, `game/src/main/resources/playtests/**`, `game/src/main/java/com/b3dgs/lionheart/scene/BossDrawing.java`, `game/src/main/java/com/b3dgs/lionheart/scene/BossSwitch.java`
 
 - "Stage 7_2: boss-flyer still attacks the places in the wrong order (not like the original, as if it skips some places)."
