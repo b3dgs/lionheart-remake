@@ -8,6 +8,10 @@ the bottom). Each item quotes one note.
 
 Orchestrator and subagent header: those of [run-playtest-review.md](run-playtest-review.md).
 
+Recordings of the original (owner, 2026-12-21): the specs were written from these videos, so a recording of the owner is the
+main reference. Where a spec disagrees with it, follow the recording and fix the spec (`docs/reference/specs/`), with the frame
+numbers as evidence.
+
 ## F1: screens, window and music of the flow
 Model: Opus. Effort: high (scenes, timing, desktop launcher). Depends on: nothing.
 Files you may edit: `game/src/main/java/com/b3dgs/lionheart/cinematic/**`, `game/src/test/java/com/b3dgs/lionheart/cinematic/**`, `game/src/main/resources/cinematics/**`, `game/src/main/java/com/b3dgs/lionheart/menu/**`, `game/src/test/java/com/b3dgs/lionheart/menu/**`, `game/src/main/java/com/b3dgs/lionheart/sound/**`, `game/src/test/java/com/b3dgs/lionheart/sound/**`, `game/src/main/java/com/b3dgs/lionheart/panel/**`, `game/src/test/java/com/b3dgs/lionheart/panel/**`, `game/src/main/java/com/b3dgs/lionheart/debug/**`, `game/src/main/java/com/b3dgs/lionheart/scene/CinematicScene.java`, `game/src/main/java/com/b3dgs/lionheart/scene/MenuScenes.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayLoading.java`, `game/src/main/java/com/b3dgs/lionheart/scene/LoadSteps.java`, `game/src/main/java/com/b3dgs/lionheart/scene/BossVictory.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayMusic.java`, `game/src/main/java/com/b3dgs/lionheart/scene/Startup.java`, `game/src/main/java/com/b3dgs/lionheart/scene/Game.java`, `game/src/test/java/com/b3dgs/lionheart/scene/**`, `game/src/main/resources/strings/**`, `desktop/src/**`, `convert/src/main/java/com/b3dgs/lionheart/convert/cinematic/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/cinematic/**`, `convert/src/main/java/com/b3dgs/lionheart/convert/sound/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/sound/**`, `game/src/main/resources/music/**`
