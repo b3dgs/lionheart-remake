@@ -28,7 +28,9 @@ import com.b3dgs.lionheart.core.Scale;
 /**
  * Type 45: the boss of the swamp, a flying creature that lays eggs (docs/reference/specs/bosses.md, "Boss 1", "Body of
  * boss 1", "Objects of boss 1", "Death of boss 1"). Its body is a picture of tiles ({@link BossBody}); the object
- * carries the hit box of 16 x 10 at its place. It runs three attacks in a loop, each a list of steps:
+ * carries the hit box of 16 x 10 at its place and shows the first part of its animation, the picture of object 2 of
+ * the set, a piece of the body that fills its hole between the tiles (owner's playtest of 2026-12-21: the second
+ * part, object 3, has no piece and left the hole). It runs three attacks in a loop, each a list of steps:
  * <ol>
  * <li>{@link #TRUNK}: it rises to y 920, puts out a trunk of five segments that hurt, then flies up to 760;</li>
  * <li>{@link #EGGS}: right of the hero at y 940, it dives to the left in 90 steps laying four eggs, then comes back to
@@ -83,6 +85,11 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     public static final int POSE_TRUNK = 1;
     /** Pose lying. */
     public static final int POSE_LYING = 2;
+    /**
+     * Part of the animation shown by the object: the picture of object 2 of the set, a piece of the body (the part 1,
+     * object 3, has no piece, objects.tsv).
+     */
+    public static final int BODY_PIECE = 0;
     /** Earthquake of a hit or of a change from or to lying, steps. */
     public static final int EARTHQUAKE = 16;
     /** Effect of a hit. */
@@ -254,7 +261,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         dieAtEnd = actor.getKind().getBoolean(DIE_AT_END, true);
         wrongColours = actor.getKind().getBoolean(WRONG_COLOURS, true);
         actor.setBits(0);
-        actor.getAnimation().start(Chunks.MOVE, 1);
+        actor.getAnimation().start(Chunks.MOVE, BODY_PIECE);
         part.setBoss(id);
         colourSet = BroodColours.get(actors);
         pose.load(actor.getKind());

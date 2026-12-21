@@ -30,11 +30,14 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.ecs.World;
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorTypeFile;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
@@ -43,6 +46,8 @@ import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.BossRandom;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.view.ActorSprites;
 
 /**
  * Test of the boss of the swamp and its brood (docs/reference/specs/bosses.md, "Boss 1", "Objects of boss 1", "Death
@@ -175,6 +180,37 @@ final class BroodTest
             }
         }
         return found;
+    }
+
+    /**
+     * Test the picture of the object of the boss: the first part of its animation, object 2 of the set, a piece of the
+     * body drawn with it behind the tiles, in every attack (owner's playtest of 2026-12-21: the second part, object 3,
+     * has no piece and left a hole in the body).
+     */
+    @Test
+    void testBodyPiece()
+    {
+        final ActorFixture play = play(BOSS_VALUES);
+        final long id = boss(play, 9276, 1238);
+        final Actor actor = play.getActors().get(id);
+        final BroodBoss boss = play.behaviour(id, BroodBoss.class);
+        final Set<Integer> attacks = new HashSet<>();
+        for (int step = 0; step < 3000; step++)
+        {
+            play.step(1);
+            assertEquals(BroodBoss.BODY_PIECE, actor.getAnimation().getPart(), "step " + step);
+            attacks.add(Integer.valueOf(boss.getAttack()));
+            if (boss.getSegments() == BroodBoss.SEGMENTS)
+            {
+                final List<Long> segments = find(play, 25);
+                play.getActors().get(segments.get(segments.size() - 1).longValue()).strike(10, Actor.RIGHT);
+            }
+        }
+        assertEquals(3, attacks.size(), "every attack");
+        final ActorTypeFile file = ActorTypeFile.load(Game.createResources(),
+                                                      new ResourceKey("worlds/world-1/sprites/brood-boss-type.json"));
+        assertTrue(new Configuration(file.values().asObject()).getBoolean(ActorSprites.BEHIND_TILES),
+                   "behind the tiles with the body");
     }
 
     /**
@@ -502,7 +538,7 @@ final class BroodTest
 
     /**
      * Test the flutterer: 1 pixel per step towards the hero, its overlay with it; hit, it stops 200 steps and can be
-     * stood on, then leaves upwards at 2 pixels per step and hurts again.
+     * stood on, then leaves upwards at 2 pixels per step and hurts again; its overlay flashes with it.
      */
     @Test
     void testFlutterer()
@@ -520,6 +556,11 @@ final class BroodTest
         play.step(2);
         final Flutterer flutterer = play.behaviour(id, Flutterer.class);
         assertTrue(flutterer.isHit());
+        final Actor overlay = play.getActors().get(flutterer.getOverlay());
+        assertTrue(actor.getFlashSteps() > 0);
+        assertEquals(actor.getFlashSteps() - 1,
+                     overlay.getFlashSteps(),
+                     "the overlay gets the flash and lowers it in its own step, as the shell of type 26");
         assertTrue(actor.has(Actor.WALKABLE));
         assertFalse(actor.has(Actor.DAMAGING));
         final int[] stopped = place(play, id);

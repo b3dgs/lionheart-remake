@@ -62,6 +62,7 @@
     "poseLying": [
       300
     ],
+    "behindTiles": true,
     "dieAtEndOfAttack": true,
     "wrongFlashColours": true
   }

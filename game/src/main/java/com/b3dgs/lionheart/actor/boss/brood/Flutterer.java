@@ -30,9 +30,10 @@ import com.b3dgs.lionheart.core.Scale;
  * Type 51: a flutterer sent by the boss lying on the ground (docs/reference/specs/bosses.md, "Objects of boss 1",
  * 16162-16259). It hurts and can be hit. Its speed is fixed at its creation: {@value #SPEED_X} pixel per step towards
  * the hero in x, (hero y - {@value #ABOVE} - y) / {@value #DIVISOR} in y. With it an overlay ({@code overlayEnemy}, in
- * front) at the same place. Hit: the effect {@value HitCheck#SOUND_HIT}, a flash of {@value #FLASH} steps, it can no
- * longer be hit nor hurt, the hero can stand on it, and it stops for {@value #STOP} steps; then it hurts again, cannot
- * be stood on nor hit, and leaves upwards at {@value #LEAVE} pixels per step with the same x speed.
+ * front) at the same place, with its flash. Hit: the effect {@value HitCheck#SOUND_HIT}, a flash of {@value #FLASH}
+ * steps, it can no longer be hit nor hurt, the hero can stand on it, and it stops for {@value #STOP} steps; then it
+ * hurts again, cannot be stood on nor hit, and leaves upwards at {@value #LEAVE} pixels per step with the same x
+ * speed.
  */
 public final class Flutterer implements ActorBehaviour
 {
@@ -137,7 +138,10 @@ public final class Flutterer implements ActorBehaviour
     }
 
     /**
-     * Keep the overlay at the place of the flutterer after this step.
+     * Keep the overlay at the place of the flutterer after this step, with its flash: the overlay gets the same flash
+     * and lowers it in its own step, as the shell of the flying shell does (objects-swamp-tower.md, "Type 26: flying
+     * shell", 6; bosses.md says nothing of the flash of the overlay), so it is not drawn whole over the silhouette of
+     * the flutterer (owner's playtest of 2026-12-21).
      * 
      * @param actors The actors of the play.
      * @param id The object.
@@ -150,7 +154,18 @@ public final class Flutterer implements ActorBehaviour
             final Transformable self = actors.getTransformable(id);
             actors.getTransformable(overlayId)
                   .setPosition(self.getX() + actor.getMotionX(), self.getY() + actor.getMotionY());
+            actors.get(overlayId).setFlashSteps(actor.getFlashSteps());
         }
+    }
+
+    /**
+     * Get the overlay.
+     * 
+     * @return The overlay, {@link World#NO_OBJECT} before the first step or for none.
+     */
+    public long getOverlay()
+    {
+        return overlayId;
     }
 
     /**

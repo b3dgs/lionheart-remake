@@ -26,6 +26,7 @@ import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.part.PassivePart;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -441,7 +442,11 @@ public final class HuntingClimber implements ActorBehaviour
     }
 
     /**
-     * Put the head at the new place of the body, under the next value of its table (step 4).
+     * Put the head at the new place of the body, under the next value of its table (step 4): x = the whole pixel of
+     * the new x of the body + its offset x - 20, y = the new y + its offset y + the value of the table. The head takes
+     * the whole place of the body and, as its offset, the offset of the body and the value of the table: the drawing,
+     * which goes from the place of the last step to the new one between two steps but shows an offset at once, then
+     * moves the head with the body (owner's playtest of 2026-12-21: the head was late by one step in a jump).
      * 
      * @param actors The actors of the play.
      * @param actor Its trait.
@@ -455,7 +460,18 @@ public final class HuntingClimber implements ActorBehaviour
             final double bodyTop = transformable.getY() + actor.getMotionY() + actor.getOffsetY();
             final int x = Units.x(bodyX) - HEAD_X;
             final int down = Units.y(bodyTop) + table[tableIndex];
-            actors.getTransformable(headId).setPosition(Scale.toMeters(x), -Scale.toMeters(down));
+            final int shiftX = (int) Math.round(Scale.toPixels(actor.getOffsetX()));
+            final int shiftUp = (int) Math.round(Scale.toPixels(actor.getOffsetY())) - table[tableIndex];
+            final Transformable place = actors.getTransformable(headId);
+            place.setPosition(Scale.toMeters(x - (double) shiftX), -Scale.toMeters(down + (double) shiftUp));
+            final Actor part = actors.get(headId);
+            if (part.getBehaviour() instanceof final PassivePart passive)
+            {
+                passive.setPartOffset(Scale.toMeters(shiftX), Scale.toMeters(shiftUp));
+            }
+            final ActorAnimation animation = part.getAnimation();
+            part.setOffset(animation.getFrameOffsetX() + Scale.toMeters(shiftX),
+                           animation.getFrameOffsetY() + Scale.toMeters(shiftUp));
             if (tableIndex + 1 < table.length)
             {
                 tableIndex++;

@@ -63,6 +63,11 @@ final class HuntingClimberTest
     };
     /** Tolerance of the positions. */
     private static final double EPSILON = 1.0E-6;
+    /** Values of the tables of the head, pixels under the top of the body ("Type 28: big spider", Each step, 4). */
+    private static final List<Integer> TABLE_VALUES = List.of(Integer.valueOf(12),
+                                                              Integer.valueOf(22),
+                                                              Integer.valueOf(43),
+                                                              Integer.valueOf(17));
     /** Values of the type file. */
     private static final String VALUES = "{\"headEnemy\": 4, \"ballEnemy\": 5, \"spiderEnemy\": 0}";
     /** Top of the ground, meters. */
@@ -183,8 +188,8 @@ final class HuntingClimberTest
         assertFalse(head.strike(1, Actor.RIGHT));
         final Transformable body = play.getSimulation().getTransformables().get(id);
         final Transformable place = play.getSimulation().getTransformables().get(spider.getHeadId());
-        assertEquals(body.getX() - Scale.toMeters(20.0), place.getX(), EPSILON);
-        assertEquals(body.getY() - Scale.toMeters(12.0), place.getY(), EPSILON);
+        assertEquals(body.getX() - Scale.toMeters(20.0), place.getX() + head.getOffsetX(), EPSILON);
+        assertEquals(body.getY() - Scale.toMeters(12.0), place.getY() + head.getOffsetY(), EPSILON);
     }
 
     /**
@@ -362,6 +367,62 @@ final class HuntingClimberTest
     }
 
     /**
+     * Test that the head follows the body in the same step ("Type 28: big spider", Each step, 4: x = the whole pixel of
+     * the new x + offset x - 20, y = new y + offset y + the value of the table), its place moving only with the whole
+     * place of the body and the rest in its offset, so the drawing between two steps keeps it on the body in the walk
+     * and in the jump (owner's playtest of 2026-12-21: the head was late by one step).
+     */
+    @Test
+    void testHeadWithBody()
+    {
+        final Map<String, ActorOffsets> offsets = Map.of("atck",
+                                                         new ActorOffsets(0, 0, new int[] { -1 }, new int[] { -25 }));
+        final boolean[] jumpedShifted = new boolean[2];
+        followHead(play(60, 30, 10, 200, offsets), jumpedShifted);
+        followHead(play(100, 30, 10, 200, offsets), jumpedShifted);
+        assertTrue(jumpedShifted[0], "the jump is tested");
+        assertTrue(jumpedShifted[1], "an offset x is tested");
+    }
+
+    /**
+     * Check the head against the body in each of 300 steps.
+     * 
+     * @param play The play.
+     * @param jumpedShifted Set: [0] if the body jumped, [1] if it had an offset x.
+     */
+    private static void followHead(ActorFixture play, boolean[] jumpedShifted)
+    {
+        final long id = spider(play);
+        final HuntingClimber spider = play.behaviour(id, HuntingClimber.class);
+        final Actor actor = play.getActors().get(id);
+        final Transformable body = play.getSimulation().getTransformables().get(id);
+        for (int step = 0; step < 300; step++)
+        {
+            play.step(1);
+            final Transformable head = play.getSimulation().getTransformables().get(spider.getHeadId());
+            final Actor part = play.getActors().get(spider.getHeadId());
+            assertEquals(Math.floor(Scale.toPixels(body.getX() + actor.getOffsetX()) + EPSILON) - 20.0,
+                         Scale.toPixels(head.getX() + part.getOffsetX()),
+                         EPSILON,
+                         "x of the head at " + step);
+            final double below = Scale.toPixels(body.getY() + actor.getOffsetY() - head.getY() - part.getOffsetY());
+            assertTrue(TABLE_VALUES.contains(Integer.valueOf((int) Math.round(below))), "y of the head at " + step);
+            assertEquals(Math.round(below), below, EPSILON, "whole pixels at " + step);
+            assertEquals(Math.floor(Scale.toPixels(body.getX()) + EPSILON)
+                         - Math.floor(Scale.toPixels(body.getPreviousX()) + EPSILON),
+                         Scale.toPixels(head.getX() - head.getPreviousX()),
+                         EPSILON,
+                         "the place of the head moves with the place of the body at " + step);
+            assertEquals(Scale.toPixels(body.getY() - body.getPreviousY()),
+                         Scale.toPixels(head.getY() - head.getPreviousY()),
+                         EPSILON,
+                         "no vertical move of the place of the head at " + step);
+            jumpedShifted[0] |= spider.getHeight() > 0;
+            jumpedShifted[1] |= actor.getOffsetX() != 0.0;
+        }
+    }
+
+    /**
      * Test the hit: only the open head can be hit, the points go by the strength, it flashes 15 steps and ignores
      * the strokes meanwhile; at 0 the head explodes and the body, harmless, falls dead.
      */
@@ -427,11 +488,11 @@ final class HuntingClimberTest
         assertEquals(-Scale.toMeters(1.0), actor.getOffsetX(), EPSILON);
         final Transformable body = play.getSimulation().getTransformables().get(id);
         final Transformable head = play.getSimulation().getTransformables().get(spider.getHeadId());
+        final Actor part = play.getActors().get(spider.getHeadId());
         assertEquals(Scale.toPixels(body.getY() + actor.getOffsetY()) - spider.getTableValue(),
-                     Scale.toPixels(head.getY()),
+                     Scale.toPixels(head.getY() + part.getOffsetY()),
                      1.0,
                      "the head with the body");
-        final Actor part = play.getActors().get(spider.getHeadId());
         assertTrue(part.strike(5, Actor.RIGHT));
         play.step(300);
         assertEquals(HuntingClimber.DEAD, spider.getMode());
