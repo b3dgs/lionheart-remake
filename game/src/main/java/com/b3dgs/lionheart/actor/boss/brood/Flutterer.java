@@ -28,12 +28,14 @@ import com.b3dgs.lionheart.core.Scale;
 
 /**
  * Type 51: a flutterer sent by the boss lying on the ground (docs/reference/specs/bosses.md, "Objects of boss 1",
- * 16162-16259). It hurts and can be hit. Its speed is fixed at its creation: {@value #SPEED_X} pixel per step towards
- * the hero in x, (hero y - {@value #ABOVE} - y) / {@value #DIVISOR} in y. With it an overlay ({@code overlayEnemy}, in
- * front) at the same place, with its flash. Hit: the effect {@value HitCheck#SOUND_HIT}, a flash of {@value #FLASH}
- * steps, it can no longer be hit nor hurt, the hero can stand on it, and it stops for {@value #STOP} steps; then it
- * hurts again, cannot be stood on nor hit, and leaves upwards at {@value #LEAVE} pixels per step with the same x
- * speed.
+ * 16162-16259). It hurts and can be hit. Its speed is fixed at its creation: {@value #SPEED_X} pixel per step to the
+ * left whatever the side of the hero (the owner's recording of 1_e: left with the hero on its left, frames 962-996, and
+ * on its right, frames 1120-1190 and 2288-2352), (hero y - {@value #ABOVE} - y) / {@value #DIVISOR} in y. With it an
+ * overlay ({@code overlayEnemy}, in front) at the same place, with its flash: its tuft stands still from the creation
+ * (frame 962), shrinks away from the hit (997-1017) and grows back at the leave (1197-1205). Hit: the effect
+ * {@value HitCheck#SOUND_HIT}, a flash of {@value #FLASH} steps, it can no longer be hit nor hurt, the hero can
+ * stand on it (1036-1084), and it stops for {@value #STOP} steps (997-1196); then it hurts again, cannot be stood on
+ * nor hit, and leaves upwards at {@value #LEAVE} pixels per step with the same x speed (1197-1244).
  */
 public final class Flutterer implements ActorBehaviour
 {
@@ -51,8 +53,10 @@ public final class Flutterer implements ActorBehaviour
     public static final int STOP = 200;
     /** Speed of the leave, pixels per step, upwards. */
     public static final int LEAVE = 2;
-    /** Overlay animated in a loop: its part of the chunk {@code move}. */
-    private static final int OVERLAY_PART = 2;
+    /** Part of the chunk {@code move} of the overlay from the hit: the tuft shrinks away. */
+    public static final int OVERLAY_HIT = 1;
+    /** Part of the chunk {@code move} of the overlay from the leave: the tuft grows back. */
+    public static final int OVERLAY_LEAVE = 2;
 
     /** Horizontal speed, pixels per step. */
     private double speedX;
@@ -81,7 +85,7 @@ public final class Flutterer implements ActorBehaviour
     }
 
     /**
-     * Fix the speed towards the hero and create the overlay.
+     * Fix the speed, to the left and towards the height of the hero, and create the overlay with its tuft standing.
      * 
      * @param actors The actors of the play.
      * @param id The object.
@@ -90,13 +94,13 @@ public final class Flutterer implements ActorBehaviour
     private void start(Actors actors, long id, Actor actor)
     {
         final int[] place = Brood.place(actors, id);
-        speedX = Brood.heroX(actors, id, place[0]) >= place[0] ? SPEED_X : -SPEED_X;
+        speedX = -SPEED_X;
         final int heroY = Brood.heroY(actors, id, place[1] + ABOVE);
         speedY = (heroY - ABOVE - place[1]) / (double) DIVISOR;
         overlayId = Brood.create(actors, BossPart.get(actors).getKind(actor, OVERLAY), place[0], place[1], true);
         if (overlayId != World.NO_OBJECT)
         {
-            actors.get(overlayId).getAnimation().start(Chunks.MOVE, OVERLAY_PART);
+            actors.get(overlayId).getAnimation().start(Chunks.MOVE);
         }
         started = true;
     }
@@ -119,6 +123,7 @@ public final class Flutterer implements ActorBehaviour
             actor.setFlashSteps(FLASH);
             actor.setBits(Actor.WALKABLE);
             stopLeft = STOP;
+            startOverlay(actors, OVERLAY_HIT);
         }
         double moveX = Scale.toMeters(speedX);
         double moveY = -Scale.toMeters(speedY);
@@ -131,10 +136,25 @@ public final class Flutterer implements ActorBehaviour
             {
                 actor.setBits(Actor.CHECKING | Actor.DAMAGING);
                 speedY = -LEAVE;
+                startOverlay(actors, OVERLAY_LEAVE);
             }
         }
         actor.setMotion(moveX, moveY);
         moveOverlay(actors, id, actor);
+    }
+
+    /**
+     * Start a part of the chunk {@code move} of the overlay.
+     * 
+     * @param actors The actors of the play.
+     * @param part The part.
+     */
+    private void startOverlay(Actors actors, int part)
+    {
+        if (overlayId != World.NO_OBJECT && actors.exists(overlayId))
+        {
+            actors.get(overlayId).getAnimation().start(Chunks.MOVE, part);
+        }
     }
 
     /**

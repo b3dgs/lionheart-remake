@@ -269,12 +269,16 @@ sine(angle) >> s. The angle starts at -4k and grows by 8 per frame on a circle o
 | Hit box, enemy 8 | Invisible, 160 x 40, at boss x - 20, y + 9. Hurts the hero only from step 0 to step 4 of attack 2 |
 | Egg, enemy 0 | Hurts, cannot be hit. Starts upwards at 1.75 pixels per frame, then gains 0.25 downwards each frame. At y >= 1104: effect 2 once, y = 1104, second animation. 52 frames later it explodes and creates a chick at its x, y - 19 (15997-16037) |
 | Chick, enemy 2 | Hurts, 10 hit points, no push when hit ([objects.md](objects.md)). Looks at the hero once, when created. Same jump as the egg; at y >= 1088 it stays at 1088 and walks 1 pixel per frame in its direction. Erased when x < 9100 or x > 9800 (16081-16126) |
-| Flutterer, enemy 4 | Hurts, can be hit. Speed fixed at creation: 1 pixel per frame towards the hero in x, (hero y - 50 - y) / 100 in y. With it an overlay, enemy 5, in front of the hero at the same place (16162-16196) |
+| Flutterer, enemy 4 | Hurts, can be hit. Speed fixed at creation: 1 pixel per frame to the left in x whatever the side of the hero, (hero y - 50 - y) / 100 in y (16162-16196; the owner's recording of 1_e, which comes first: left with the hero on its left, frames 962-996, and with the hero on its right, 1120-1190 and 2288-2352; the decoding "towards the hero" was wrong). With it an overlay, enemy 5, in front of the hero at the same place: its tuft stands still (picture 0) from the creation (frame 962) |
 | Explosion, enemy 7 | 34 of them close together, see "Death of boss 1". Rises 1 pixel per frame, erased at the end of its 52 pictures (16373-16386) |
 
 A flutterer that is hit (16210-16259): effect 7, flash 20, it can no longer be hit nor hurt, the hero can stand on it, and it
 stops for 200 frames. Then it hurts again, cannot be stood on, can never be hit again, and leaves upwards at 2 pixels per frame
-with the same x speed.
+with the same x speed. The recording of 1_e shows it: hit at frame 997; the flutterer and its overlay flash in turn, one frame
+each, the flutterer on 997, 999 ... 1015, the overlay on 998 ... 1016 (20 frames); the tuft of the overlay shrinks away (move
+part 1, pictures 0 to 4, the last one empty, 997-1017); stopped from 997 to 1196, the hero stands on it 1036-1084; it leaves
+at 1197, about 1 pixel per frame left and 2 up, out by the top at 1244, and its tuft grows back (move part 2, pictures 3, 2, 1,
+1197-1205). A second hit is not shown.
 
 ### Boss 4
 

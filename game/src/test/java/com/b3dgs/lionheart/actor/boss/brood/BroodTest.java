@@ -543,8 +543,9 @@ final class BroodTest
     }
 
     /**
-     * Test the flutterer: 1 pixel per step towards the hero, its overlay with it; hit, it stops 200 steps and can be
-     * stood on, then leaves upwards at 2 pixels per step and hurts again; its overlay flashes with it.
+     * Test the flutterer: 1 pixel per step to the left, its overlay with it; hit, it stops 200 steps and can be stood
+     * on, then leaves upwards at 2 pixels per step and hurts again; its overlay flashes with it (recording of 1_e: hit
+     * at frame 997, stood on 1036-1084, leaves at 1197).
      */
     @Test
     void testFlutterer()
@@ -578,6 +579,43 @@ final class BroodTest
         final int y = place(play, id)[1];
         play.step(5);
         assertEquals(y - 10, place(play, id)[1], "leaves at 2 pixels per step");
+    }
+
+    /**
+     * Test the side of the flutterer: it flies to the left even with the hero on its right (recording of 1_e, frames
+     * 1120-1190 and 2288-2352: the hero stands on the right of the boss and the flutterers leave by the left).
+     */
+    @Test
+    void testFluttererFliesLeftWithTheHeroOnItsRight()
+    {
+        final ActorFixture play = play(BOSS_VALUES);
+        final ActorKind kind = play.getActors().getSet().getEnemy(BroodRegistry.FLUTTERER);
+        final long id = Brood.create(play.getActors(), kind, HERO_X - 100, 1000, false);
+        play.step(2);
+        final int x = place(play, id)[0];
+        play.step(10);
+        assertEquals(x - 10, place(play, id)[0], "1 pixel per step to the left");
+    }
+
+    /**
+     * Test the tuft of the overlay: standing from the creation (frame 962), shrinking away from the hit (997-1017),
+     * growing back at the leave (1197-1205) of the recording of 1_e.
+     */
+    @Test
+    void testFluttererOverlayTuft()
+    {
+        final ActorFixture play = play(BOSS_VALUES);
+        final ActorKind kind = play.getActors().getSet().getEnemy(BroodRegistry.FLUTTERER);
+        final long id = Brood.create(play.getActors(), kind, 9400, 1000, false);
+        play.step(2);
+        final Flutterer flutterer = play.behaviour(id, Flutterer.class);
+        final Actor overlay = play.getActors().get(flutterer.getOverlay());
+        assertEquals(0, overlay.getAnimation().getPart(), "standing tuft");
+        play.getActors().get(id).strike(10, Actor.LEFT);
+        play.step(2);
+        assertEquals(Flutterer.OVERLAY_HIT, overlay.getAnimation().getPart(), "the tuft shrinks away");
+        play.step(Flutterer.STOP);
+        assertEquals(Flutterer.OVERLAY_LEAVE, overlay.getAnimation().getPart(), "the tuft grows back");
     }
 
     /**
