@@ -364,6 +364,13 @@ route again by splices of its keys while the hero stays within 0.5 m and 0.75 m 
 9056, a hold right of 8 steps at step 9832 and a hold right of 135 steps at step 11384 (then the old keys from step 10981), each
 tried on a copy of the kept run (`RouteSearch.Run.fork`).
 
+Runs of D1: 1-3 (11995 steps, the switch at step 11994, five hurts at steps 974, 4519, 10210, 11144 and 11417, no restart). The
+alien with a tongue looking left takes the offset of its frame (14 pixels right) since D1, and the old jump of step 9469 over the
+alien of x 376 landed in its box; following the old trace stalls there. From step 9440 a beam over holds of 6 steps (width 48,
+scored by x without a hurt) crosses it from the tongue (step 9530, x 381.2), then the old keys follow again by splices while the
+hero stays on their trace (`RouteSearch.Run.fork`), with a hold right of 186 steps at step 10256, a skip of 2 steps at step 10912
+and a hold right of 105 steps at step 11392 (then the old keys from step 11521).
+
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
 
