@@ -376,6 +376,9 @@ holds of 12 steps on copies of the run (`RouteSearch.Run.fork`), width 10, look 
 the fight, the hit points of the foe and of the hero, a loss refused (also a hit on the flyer before `sfx64`, on the demon before
 `sfx70`).
 
+Run of F5 (G24d): 7-2, 18089 steps, the first 432 kept, beam 24, look 24, the 18 options; boss 7 beaten at step 17673, three
+hurts, no restart (the flyer reads its places from the first entry, so the run of D2 no longer held).
+
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
 
