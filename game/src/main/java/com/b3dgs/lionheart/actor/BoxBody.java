@@ -79,4 +79,10 @@ final class BoxBody implements HeroBody
         final Collidable box = collidables.get(hero);
         return transformables.get(hero).getPreviousY() + box.getOffsetY() + box.getHeight() / 2.0;
     }
+
+    @Override
+    public boolean isTouching(long hero)
+    {
+        return true;
+    }
 }

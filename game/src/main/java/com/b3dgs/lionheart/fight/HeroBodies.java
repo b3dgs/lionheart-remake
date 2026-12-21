@@ -126,4 +126,10 @@ final class HeroBodies implements HeroBody
         final Transformable transformable = transformables.get(hero);
         return transformable.getPreviousY() - transformable.getHeight() / 2.0 + OLD_HEAD;
     }
+
+    @Override
+    public boolean isTouching(long hero)
+    {
+        return !heroes.has(hero) || !heroes.get(hero).getSteed().isCheatFlight();
+    }
 }

@@ -29,6 +29,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.composition.LevelProgress;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.resources.memory.MemoryProvider;
@@ -37,6 +38,7 @@ import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.menu.MenuScene;
 import com.b3dgs.lionheart.save.Options;
+import com.b3dgs.lionheart.save.Progress;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -176,6 +178,34 @@ final class MenuScenesTest
         assertEquals("hard", menus.getModel().getOptions().difficulty());
         assertEquals(Options.DEFAULT_STORY, menus.getModel().getOptions().story());
         play.dispose();
+    }
+
+    /**
+     * Test that Start game starts a new game, as the original that has no save (menu.md, "Main menu"): the first stage
+     * from its start with its loading picture, the save forgotten; only a continue goes on from the save.
+     */
+    @Test
+    void testStartGameForgetsSave()
+    {
+        final Saves saves = saves();
+        saves.setProgress("lionheart", "normal", new Progress("3-2", 1, 4, 4, 2, 3, 7, 2, 0L, false));
+        saves.write();
+        final MenuScenes menus = create(saves);
+        menus.title();
+        final PlayScene start = (PlayScene) menus.startGame();
+        start.enter();
+        assertEquals("1-1", start.getRun().getStage().id());
+        assertEquals(LevelProgress.NO_ORDER, start.getRun().getCheckpoint());
+        assertTrue(start.isLoading(), "the picture of the first stage");
+        assertEquals("1-1", saves.loadProgress("lionheart", "normal").orElseThrow().stage());
+        start.dispose();
+
+        saves.setProgress("lionheart", "normal", new Progress("3-2", 1, 4, 4, 2, 3, 7, 2, 0L, false));
+        saves.write();
+        final PlayScene resumed = (PlayScene) menus.play();
+        resumed.enter();
+        assertEquals("3-2", resumed.getRun().getStage().id());
+        resumed.dispose();
     }
 
     /**

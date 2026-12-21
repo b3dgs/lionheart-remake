@@ -320,6 +320,20 @@ public final class MenuScenes
     }
 
     /**
+     * Start a new game of the story and the difficulty of the options: Start game of the main menu, as in the original,
+     * which has no save (menu.md, "Main menu"): the saved progress is forgotten, the game starts on the first stage
+     * with its loading picture. Only a continue goes on from the save ({@link #toPlay()}).
+     * 
+     * @return The play scene.
+     */
+    public Scene startGame()
+    {
+        ensureModel();
+        model.setStartOver(true);
+        return play();
+    }
+
+    /**
      * Play the story and the difficulty of the options of the player, or the test level in a development build.
      * 
      * @return The play scene.
@@ -363,7 +377,8 @@ public final class MenuScenes
     {
         final Runnable introduction = intro == null ? null : this::replayIntro;
         final Runnable quit = services.quit() == null ? null : () -> title.leave(services.quit());
-        final MenuModel.Actions actions = new MenuModel.Actions(() -> title.leave(() -> switcher.accept(play())),
+        final Runnable start = () -> title.leave(() -> switcher.accept(startGame()));
+        final MenuModel.Actions actions = new MenuModel.Actions(start,
                                                                 introduction,
                                                                 quit,
                                                                 this::setStrings,

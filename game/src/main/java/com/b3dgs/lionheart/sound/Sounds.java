@@ -103,6 +103,16 @@ public final class Sounds implements AutoCloseable
     }
 
     /**
+     * Get the song played.
+     * 
+     * @return The song, {@code null} when the music is stopped.
+     */
+    public Track getPlaying()
+    {
+        return music.getPlaying();
+    }
+
+    /**
      * End a step: play the effect kept.
      */
     public void step()

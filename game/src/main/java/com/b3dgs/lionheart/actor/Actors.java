@@ -841,7 +841,8 @@ public final class Actors
     /**
      * Record the contact of the first hero whose body meets the box of an actor (collisions.md, "Contacts with the
      * objects", first pass): the sides count, the top and the bottom do not. His head hit it from below if his head at
-     * the start of the step was not above its bottom.
+     * the start of the step was not above its bottom. A hero who finds no contact ({@link HeroBody#isTouching(long)})
+     * touches nothing.
      * 
      * @param id The actor.
      * @param actor Its trait.
@@ -855,14 +856,23 @@ public final class Actors
         for (int player = 0; player < simulation.getPlayerCount(); player++)
         {
             final long hero = simulation.getHero(player);
-            if (hero != World.NO_OBJECT
-                && world.isAlive(hero)
-                && collidables.has(hero)
-                && meets(hero, left, right, bottom, top))
+            if (isTouching(hero) && meets(hero, left, right, bottom, top))
             {
                 actor.getContacts().touch(player, body.getOldHead(hero) <= bottom);
             }
         }
+    }
+
+    /**
+     * Tell whether a hero finds his contacts with the actors in this step: alive, with a box, and not flying by the
+     * cheat mode ({@link HeroBody#isTouching(long)}).
+     * 
+     * @param hero The hero, {@link World#NO_OBJECT} for none.
+     * @return {@code true} if the actors can meet him.
+     */
+    private boolean isTouching(long hero)
+    {
+        return hero != World.NO_OBJECT && world.isAlive(hero) && collidables.has(hero) && body.isTouching(hero);
     }
 
     /**
@@ -898,7 +908,7 @@ public final class Actors
         for (int player = simulation.getPlayerCount() - 1; player >= 0; player--)
         {
             final long hero = simulation.getHero(player);
-            if (hero != World.NO_OBJECT && world.isAlive(hero) && collidables.has(hero))
+            if (isTouching(hero))
             {
                 final Collidable box = collidables.get(hero);
                 final double x = transformables.get(hero).getX() + box.getOffsetX();

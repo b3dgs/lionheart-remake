@@ -29,6 +29,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.Action;
@@ -41,6 +42,8 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.pickup.PickupRegistry;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.hero.Hero;
@@ -71,6 +74,16 @@ final class PlayCheatsTest
     private static final int KNEEL = 10;
     /** Steps of a death and its restart. */
     private static final int RESTART = 200;
+    /** Left of the first crystals of 1-1, m (records 9 to 13 of its placement, x 80 to 83). */
+    private static final double CRYSTAL_X = 80.0;
+    /** Width of the first crystals of 1-1, m. */
+    private static final double CRYSTALS_WIDTH = 3.0;
+    /** Feet of the flying hero through the first crystals of 1-1, m (their areas from y 57 to 60). */
+    private static final double CRYSTAL_Y = 57.5;
+    /** Start of the flight to the crystals, left of them, m: out of the view, they are created as he comes. */
+    private static final double APPROACH = 24.0;
+    /** Move of the flight in a step, m. */
+    private static final double FLIGHT_STEP = 0.25;
     /** Precision of a place, meters. */
     private static final double PRECISION = 1.0E-9;
 
@@ -399,6 +412,48 @@ final class PlayCheatsTest
         tap(Actions.CONTROL);
         assertFalse(play.getCheats().isFlying(0));
         assertFalse(getHero().getSteed().isCheatFlight());
+    }
+
+    /**
+     * Test that a hero flying by the mouse takes no pickup: the flight ends the step of the hero before his contacts
+     * (game-loop.md, "Inside DoHero", point 3; collisions.md, "Each frame", point 7). He flies through the first
+     * crystals of 1-1, created as he comes; once the flight ended on one of them he takes it.
+     */
+    @Test
+    void testFlightTakesNoPickup()
+    {
+        create();
+        switchCheats();
+        tap(Actions.CONTROL);
+        assertTrue(play.getCheats().isFlying(0));
+        final Transformable place = play.getPlace(0);
+        final int crystals = play.getStock(0).getCrystals();
+        for (double x = CRYSTAL_X - APPROACH; x < CRYSTAL_X + CRYSTALS_WIDTH; x += FLIGHT_STEP)
+        {
+            place.setPosition(x, CRYSTAL_Y);
+            place.setPreviousPosition(x, CRYSTAL_Y);
+            step();
+        }
+        assertEquals(crystals, play.getStock(0).getCrystals(), "no pickup in the flight");
+        final Actors actors = play.getActors();
+        long crystal = World.NO_OBJECT;
+        for (int i = 0; i < actors.getCount() && crystal == World.NO_OBJECT; i++)
+        {
+            final long id = actors.getOrdered(i);
+            if (play.getSimulation().getWorld().isAlive(id) && actors.get(id).getType() == PickupRegistry.CRYSTAL)
+            {
+                crystal = id;
+            }
+        }
+        assertNotEquals(World.NO_OBJECT, crystal, "the crystals flown through are still there");
+
+        final double x = actors.getCenterX(crystal);
+        final double y = actors.getBottom(crystal) - Scale.toMeters(8.0);
+        place.setPosition(x, y);
+        place.setPreviousPosition(x, y);
+        tap(Actions.CONTROL);
+        assertFalse(play.getCheats().isFlying(0));
+        assertTrue(play.getStock(0).getCrystals() > crystals, "the pickup once the flight ended");
     }
 
     /**
