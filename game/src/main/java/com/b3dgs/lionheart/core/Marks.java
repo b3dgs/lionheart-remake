@@ -57,8 +57,18 @@ public final class Marks
     public static final int FLOOR_HALF = 1 << 9;
     /** Every mark of a kept floor. */
     public static final int FLOOR_ALL = FLOOR | FLOOR_SLOPE_LOW | FLOOR_SLOPE_HIGH | FLOOR_TO_LEFT | FLOOR_HALF;
+    /**
+     * A cell that keeps the wall on its left of the original (bit 3 of the ground byte of a cell without slope) that
+     * the usual collision of its tile lacks: without it, the hero walks into the ground there (3_3, the walls of the
+     * red pit of the start, owner's playtest of 2026-12-21).
+     */
+    public static final int WALL_LEFT = 1 << 10;
+    /** A cell that keeps the wall on its right of the original (bit 2) that the usual collision of its tile lacks. */
+    public static final int WALL_RIGHT = 1 << 11;
+    /** Every mark of a kept wall. */
+    public static final int WALLS = WALL_LEFT | WALL_RIGHT;
     /** Every mark of the game. */
-    public static final int ALL = ROPE | CLIMBING | DAMAGING | DEADLY | DESTRUCTIBLE | FLOOR_ALL;
+    public static final int ALL = ROPE | CLIMBING | DAMAGING | DEADLY | DESTRUCTIBLE | FLOOR_ALL | WALLS;
 
     /**
      * Private constructor.

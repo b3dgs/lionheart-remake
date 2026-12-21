@@ -27,6 +27,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.effect.EffectRegistry;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
 
@@ -262,5 +263,63 @@ final class DroppingClimberTest
         assertTrue(play.getActors().get(id).strike(1, Actor.RIGHT));
         play.step(2);
         assertEquals(1, play.countEvents(EventKind.SOUND, 7));
+    }
+
+    /**
+     * Test that a spider killed on the ceiling is not erased at once but falls dead, with a gravity of 0.125 pixel per
+     * step ({@code pushY -= $2000}, objects.md, "GegnerHitCheck", C), and explodes once its bottom reaches the ground:
+     * the search of the ground starts in the row under the ceiling, not in the ceiling (recording of 2_1, frames 1136
+     * to 1172).
+     */
+    @Test
+    void testCeilingHitFallsThenExplodes()
+    {
+        final ActorKind kind = kind();
+        final ActorKind small = ActorFixture.kind(EffectRegistry.SMALL_EXPLOSION, null, "star 6 1 once");
+        final ActorFixture play = new ActorFixture(kind, small);
+        play.solid(0.0, -50.0, 40.0, 50.0);
+        play.solid(0.0, 8.0, 40.0, 1.0);
+        play.hero(0, 30.0, 0.0);
+        final long id = create(play, kind, 10.0, 8.5, 1, 16, 0, 20, 1);
+        final Actor actor = play.getActors().get(id);
+        play.step(1);
+        final Transformable transformable = play.getSimulation().getTransformables().get(id);
+        final double top = 9.0 - Scale.toMeters(24.0);
+        assertEquals(top, transformable.getY(), EPSILON);
+        assertTrue(actor.strike(1, Actor.RIGHT));
+        play.step(1);
+        assertTrue(actor.isDead());
+        assertEquals(top, transformable.getY(), EPSILON);
+        play.step(20);
+        assertTrue(play.getActors().exists(id));
+        assertEquals(top - Scale.toMeters(0.125 * 20 * 21 / 2.0), transformable.getY(), EPSILON);
+        assertEquals(0, play.count(EffectRegistry.SMALL_EXPLOSION));
+        play.step(21);
+        assertTrue(play.getActors().exists(id));
+        assertTrue(transformable.getY() - Scale.toMeters(16.0) <= 0.0);
+        play.step(1);
+        assertFalse(play.getActors().exists(id));
+        assertEquals(1, play.count(EffectRegistry.SMALL_EXPLOSION));
+    }
+
+    /**
+     * Test that a spider killed on the ground explodes in the next step (recording of 2_1, frames 902 to 904).
+     */
+    @Test
+    void testGroundHitExplodes()
+    {
+        final ActorKind kind = kind();
+        final ActorKind small = ActorFixture.kind(EffectRegistry.SMALL_EXPLOSION, null, "star 6 1 once");
+        final ActorFixture play = new ActorFixture(kind, small);
+        play.solid(0.0, -5.0, 40.0, 7.0);
+        play.hero(0, 30.0, 2.0);
+        final long id = create(play, kind, 10.0, 2.0 + BASE, 0, 16, 0, 8, 1);
+        play.step(1);
+        assertTrue(play.getActors().get(id).strike(1, Actor.RIGHT));
+        play.step(1);
+        assertTrue(play.getActors().exists(id));
+        play.step(1);
+        assertFalse(play.getActors().exists(id));
+        assertEquals(1, play.count(EffectRegistry.SMALL_EXPLOSION));
     }
 }

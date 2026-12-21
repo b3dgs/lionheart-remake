@@ -35,16 +35,16 @@
     }
   },
   "templates": {
-    "2-2": {
-      "#226655": "#226622",
-      "#332222": "#222222",
-      "#339988": "#339933",
-      "#443322": "#333322",
-      "#664400": "#774400",
-      "#66CCDD": "#66EE66",
-      "#775544": "#555544",
-      "#997733": "#996633",
-      "#BB9977": "#999977"
+    "2-1": {
+      "#222222": "#332222",
+      "#226622": "#226655",
+      "#333322": "#443322",
+      "#339933": "#339988",
+      "#555544": "#775544",
+      "#66EE66": "#66CCDD",
+      "#774400": "#664400",
+      "#996633": "#997733",
+      "#999977": "#BB9977"
     }
   },
   "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 21:0-7. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 2_x/6 (type 38). Converted from original/objects, never edited"

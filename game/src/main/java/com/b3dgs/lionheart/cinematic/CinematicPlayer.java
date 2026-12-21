@@ -236,6 +236,11 @@ public final class CinematicPlayer
         else if (time % part.skipEvery() == 0)
         {
             colors.step(black, 0, black.length);
+            for (final Script before : under)
+            {
+                before.fadeOut();
+            }
+            script.fadeOut();
         }
     }
 

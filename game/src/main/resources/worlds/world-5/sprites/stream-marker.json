@@ -31,8 +31,8 @@
     }
   },
   "templates": {
-    "5-e": {
-      "#EEEEFF": "#BBBBBB"
+    "5-1": {
+      "#BBBBBB": "#EEEEFF"
     }
   },
   "comment": "Cells: the pictures of the original objects as object:frames, in cell order: 26:0 46:0. Pivot: top left corner of the cell, as the picture is placed in the original. Actors: 5_x/30 (type 62). Converted from original/objects, never edited"

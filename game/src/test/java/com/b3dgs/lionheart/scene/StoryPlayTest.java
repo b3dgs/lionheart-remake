@@ -62,6 +62,7 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.panel.LoadingFade;
 import com.b3dgs.lionheart.save.Progress;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.Track;
@@ -562,6 +563,32 @@ final class StoryPlayTest
     }
 
     /**
+     * Test the order of the loading picture (game-loop.md, "Load of a stage", step 3.2, owner 2026-12-21): the picture
+     * and its text fade in, 30 steps each, before the stage is loaded; the stage is loaded at the first step of the wait
+     * for the button, so "Push button" shows only once the stage is there.
+     */
+    @Test
+    void testStoryLoadsAfterPicture()
+    {
+        createScene(saves(new MemoryProvider()));
+        play = null;
+        assertTrue(scene.isLoading());
+        for (int i = 0; i < LoadingFade.FADE_STEPS * 2 - 1; i++)
+        {
+            input(Actions.ATTACK);
+            scene.step(inputs);
+            assertNull(scene.getPlay(), () -> String.valueOf(scene.getLoads()));
+        }
+        input();
+        scene.step(inputs);
+        assertNotNull(scene.getPlay());
+        assertTrue(scene.isLoading());
+        assertEquals(1, scene.getLoads());
+        passLoading();
+        assertEquals(4, scene.getPlay().getStock(0).getHearts());
+    }
+
+    /**
      * Test the end of the stage in the story: the link to 2_1 followed, the progress written (requirement P2) with the
      * stock kept, 2_1 loaded.
      */
@@ -604,6 +631,8 @@ final class StoryPlayTest
         saves.setProgress("lionheart", "normal", new Progress("1-1", 2, 4, 5, 2, 4, 7, 2, 0L, false));
         saves.write();
         createScene(saves(storage));
+        assertNull(scene.getPlay(), "the stage is loaded once its picture is shown");
+        passLoading();
         assertEquals(2, scene.getPlay().getProgress().getOrder());
         assertEquals(5, scene.getPlay().getStock(0).getHearts());
         assertEquals(1, scene.getPlay().getStock(0).getLives());
@@ -675,6 +704,10 @@ final class StoryPlayTest
             input();
             scene.step(inputs);
             steps++;
+        }
+        if (scene.isLoading())
+        {
+            passLoading();
         }
         assertFalse(scene.getPlay().isGameOver());
         assertNull(scene.getTouch());

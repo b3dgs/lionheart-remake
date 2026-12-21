@@ -48,6 +48,8 @@ public final class HitCheck
     private static final double GROUND_START = Scale.toMeters(16.0);
     /** Cells of the search of the ground. */
     private static final int GROUND_CELLS = 3;
+    /** Half a pixel: a start of the search in the row of its pixel line, not in the row over it. */
+    private static final double HALF_PIXEL = Scale.toMeters(0.5);
 
     /** Horizontal push, meters per step, to the right. */
     private double pushX;
@@ -206,10 +208,10 @@ public final class HitCheck
             final int flash = actor.getFlashSteps() - 1;
             actor.setFlashSteps(Math.max(2, flash));
             pushY -= PUSH_CHANGE;
-            final ActorGround ground = actors.getGround();
             final double middle = (actors.getTop(id) + actors.getBottom(id)) / 2.0;
-            if (ground.find(actors.getCenterX(id), middle + GROUND_START, GROUND_CELLS)
-                && ground.getHeight() >= actors.getBottom(id))
+            final double start = middle + GROUND_START - HALF_PIXEL;
+            final double line = actors.getGround().findLine(actors.getCenterX(id), start, GROUND_CELLS);
+            if (!Double.isNaN(line) && line >= actors.getBottom(id))
             {
                 actors.explode(id);
             }

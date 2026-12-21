@@ -172,6 +172,11 @@ one (25638-25654): the result is the colour number below. Formats and palettes: 
 | 4 | Worlds 3, 6, 7, 8 | 2 |
 | 6 | World 2 | 17 |
 
+The silhouette takes the colour of that register where it is drawn: the gradation of its line, or the colour a boss writes there.
+The owner's recordings: pale pink EB9 in 1_e (colour 1 written by boss 1 between 20 and 39 hit points, video frames 997 to 1016 of
+`1aaa4955-1_e.mp4`), pale grey-green 8B8 in 2_1 (frames 1136 to 1142 of `d1f6736f-2_1.mp4`), grey-green 8A9 in 7_2 (the demon,
+frames 5103 to 5127 of `c66a43fa-7_2.mp4`).
+
 ## Level start: sectors
 
 The file is sorted by rows of 352 pixels of `y`, then by `x`. A row ends with a record without type whose `x` is 63488

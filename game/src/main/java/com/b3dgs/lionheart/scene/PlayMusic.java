@@ -17,13 +17,16 @@
 package com.b3dgs.lionheart.scene;
 
 import com.b3dgs.lionheart.core.Events;
+import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.StageFile;
 
 /**
  * The sounds of the play of a stage and its music: the music of the stage from the start, the one of its boss part
- * from the switch, kept for the continues, the jingle of the victory, and the key M of the cheat mode.
+ * from the switch, kept for the continues, the jingle of the victory, and the key M of the cheat mode. The steps of
+ * one play of the jingle are counted, so the end of the stage awaits it (owner, 2026-12-21: the load of the next
+ * stage cut its last seconds).
  */
 final class PlayMusic
 {
@@ -33,6 +36,8 @@ final class PlayMusic
     private Track music;
     /** The sounds, {@code null} for none. */
     private Sounds sounds;
+    /** The steps of the jingle left to its first end, 0 for none. */
+    private int jingle;
 
     /**
      * Create the music of a play, silent until {@link #setSounds(Sounds)}.
@@ -83,17 +88,58 @@ final class PlayMusic
      */
     void step(BossSwitch boss)
     {
-        final Track song = boss.takeSong();
+        step(boss.takeSong(), boss.getMusic());
+    }
+
+    /**
+     * Play a song asked for, then step the sounds: the music of the boss part, kept for the continues, or a jingle,
+     * counted until its first end.
+     * 
+     * @param song The song asked for in this step, {@code null} for none.
+     * @param part The music of the boss part, {@code null} before the switch.
+     */
+    void step(Track song, Track part)
+    {
         if (song != null)
         {
-            if (song.equals(boss.getMusic()))
+            if (song.equals(part))
             {
                 music = song;
             }
             if (sounds != null)
             {
                 sounds.play(song);
+                jingle = song.equals(part) ? 0 : (int) Math.ceil(sounds.getSeconds(song) * Scale.RATE);
             }
+        }
+        else if (jingle > 0)
+        {
+            jingle--;
+        }
+        if (sounds != null)
+        {
+            sounds.step();
+        }
+    }
+
+    /**
+     * Tell if the jingle of a victory has not played to its end once.
+     * 
+     * @return {@code true} while it plays its first time.
+     */
+    boolean isJinglePlaying()
+    {
+        return jingle > 0;
+    }
+
+    /**
+     * Run a step of the jingle while the stage, ended, awaits its end: the play is not stepped.
+     */
+    void awaitJingle()
+    {
+        if (jingle > 0)
+        {
+            jingle--;
         }
         if (sounds != null)
         {
@@ -106,6 +152,7 @@ final class PlayMusic
      */
     void play()
     {
+        jingle = 0;
         if (sounds != null)
         {
             sounds.play(music);
@@ -117,6 +164,7 @@ final class PlayMusic
      */
     void stop()
     {
+        jingle = 0;
         if (sounds != null)
         {
             sounds.stop();

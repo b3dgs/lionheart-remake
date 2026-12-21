@@ -16,7 +16,9 @@
  */
 package com.b3dgs.lionheart.actor.scroller;
 
+import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.part.PassivePart;
 
 /**
  * The facts of the flight of world 6 shared by the dragon of the hero, its parts and its fire balls
@@ -24,6 +26,12 @@ import com.b3dgs.lionheart.actor.Actors;
  * ({@code flying_up}, {@code flying_down}) the scene gives after each step, so the dragon obeys them one step later;
  * the fire ball tested in this step ({@code whatFireball}); whether the saddle carries the hero and its
  * {@code dracheOffset}, which the scene gives to the hero and to the camera. One per play.
+ * 
+ * <p>
+ * The dragon steps before its parts, so what it tells of its saddle is the one of the step before; the scene reads the
+ * {@code dracheOffset} of the saddle again after the actors moved ({@link #readSaddle(Actors)}): in the original the
+ * saddle sets it in {@code MoveGegner}, before the hero and the camera of the same step (camera-display.md, "Order"),
+ * so the vertical camera of a hero carried by the bobbing saddle does not move.
  */
 public final class Flight
 {
@@ -40,6 +48,8 @@ public final class Flight
     private boolean carried;
     /** The {@code dracheOffset} of the saddle, pixels. */
     private int drop;
+    /** The saddle, {@link World#NO_OBJECT} for none. */
+    private long saddle = World.NO_OBJECT;
     /** Top of the screen of the first player ({@code screenY}), m, y upwards. */
     private double screenTop;
 
@@ -115,13 +125,31 @@ public final class Flight
     /**
      * Set what the saddle tells.
      * 
+     * @param saddle The saddle.
      * @param carried {@code true} if the hero stood on it at its last picture.
      * @param drop Its {@code dracheOffset}, pixels.
      */
-    void setSaddle(boolean carried, int drop)
+    void setSaddle(long saddle, boolean carried, int drop)
     {
+        this.saddle = saddle;
         this.carried = carried;
         this.drop = drop;
+    }
+
+    /**
+     * Read the {@code dracheOffset} of the saddle after the actors moved in this step, kept as it is without a saddle.
+     * Whether it carries the hero stays the one the dragon told, one step later.
+     * 
+     * @param actors The actors of the play.
+     */
+    public void readSaddle(Actors actors)
+    {
+        if (saddle != World.NO_OBJECT
+            && actors.exists(saddle)
+            && actors.get(saddle).getBehaviour() instanceof final PassivePart part)
+        {
+            drop = part.getDracheOffset();
+        }
     }
 
     /**

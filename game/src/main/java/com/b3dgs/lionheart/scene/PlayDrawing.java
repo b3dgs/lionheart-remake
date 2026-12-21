@@ -424,14 +424,18 @@ final class PlayDrawing implements AutoCloseable
     }
 
     /**
-     * Tell whether a pushed hero is hidden in this step (requirement V6: he blinks by steps).
-     * 
+     * Tell whether a pushed hero is hidden in this step (requirement V6: he blinks by steps). On his dragon he does not
+     * blink, from the hit to the end of his invulnerability, jump included: in world 6 the original runs two steps of
+     * the hero per picture, so {@code pushed} falls by 2 between two pictures and the multiples of 4 may never be shown
+     * (hero-fight.md, "Not established"); the recording of 6_1 of the owner shows two hits without a blink (frames 4778
+     * to 4840 and 8868 to 8994).
+     *
      * @param hero The hero.
      * @return {@code true} if hidden.
      */
     static boolean isHidden(Hero hero)
     {
-        return hero.getPushed() != 0 && hero.getPushed() % BLINK == 0;
+        return !hero.isFlying() && hero.getPushed() != 0 && hero.getPushed() % BLINK == 0;
     }
 
     /**

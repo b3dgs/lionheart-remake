@@ -31,15 +31,21 @@ import java.awt.Rectangle;
 import java.awt.Robot;
 import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.io.TempDir;
 
 import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonReader;
@@ -255,5 +261,29 @@ final class DesktopTest
         assertEquals(Scale.RATE, Game.loop(Scale.RATE, LoopDriver.UNCAPPED).updateRate());
         assertEquals(Scale.RATE, Desktop.getMaxFrameRate(true), "one frame per step on the original display");
         assertEquals(LoopDriver.UNCAPPED, Desktop.getMaxFrameRate(false));
+    }
+
+    /**
+     * Test the folder of the screenshots of F12: the XDG pictures folder of the environment, else of the user folders
+     * file, else the folder Pictures of the home folder, with the folder of the game in it.
+     * 
+     * @param home A home folder.
+     * @throws IOException If the user folders file cannot be written.
+     */
+    @Test
+    void testScreenshots(@TempDir Path home) throws IOException
+    {
+        final String root = home.toString();
+        assertEquals(new File(new File("/pictures"), DesktopLaunch.SCREENSHOTS),
+                     DesktopLaunch.getScreenshots(Map.of(DesktopLaunch.XDG_PICTURES, "/pictures"), root));
+        assertEquals(new File(new File(root, DesktopLaunch.PICTURES), DesktopLaunch.SCREENSHOTS),
+                     DesktopLaunch.getScreenshots(Map.of(), root));
+        final Path config = Files.createDirectories(home.resolve(".config"));
+        Files.writeString(config.resolve(DesktopLaunch.USER_DIRS),
+                          "# comment\nXDG_DESKTOP_DIR=\"$HOME/Desktop\"\nXDG_PICTURES_DIR=\"$HOME/Images\"\n",
+                          StandardCharsets.UTF_8);
+        assertEquals(new File(new File(root, "Images"), DesktopLaunch.SCREENSHOTS), DesktopLaunch.getScreenshots(Map.of(), root));
+        assertEquals(new File(new File(root, DesktopLaunch.PICTURES), DesktopLaunch.SCREENSHOTS),
+                     DesktopLaunch.getScreenshots(Map.of(DesktopLaunch.XDG_CONFIG, home.resolve("none").toString()), root));
     }
 }

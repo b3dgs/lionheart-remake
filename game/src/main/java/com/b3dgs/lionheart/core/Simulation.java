@@ -92,8 +92,6 @@ public final class Simulation
     private final Events events = new Events();
     /** Number of steps run. */
     private long steps;
-    /** {@code true} while the cheat mode is on: the pickups are not taken. */
-    private boolean cheating;
 
     /**
      * Create the world of a play.
@@ -369,26 +367,6 @@ public final class Simulation
     public InputState getInput(int index)
     {
         return players.get(index).getState();
-    }
-
-    /**
-     * Set the cheat mode of the play: while it is on, the heroes take no pickup (owner, 2026-12-21).
-     * 
-     * @param on {@code true} while the cheat mode is on.
-     */
-    public void setCheating(boolean on)
-    {
-        cheating = on;
-    }
-
-    /**
-     * Tell whether the cheat mode of the play is on.
-     * 
-     * @return {@code true} while it is on: the heroes take no pickup.
-     */
-    public boolean isCheating()
-    {
-        return cheating;
     }
 
     /**

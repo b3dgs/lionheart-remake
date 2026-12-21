@@ -78,7 +78,9 @@ public final class Editor implements EditorExtension
                                                    "floor-slope-low",
                                                    "floor-slope-high",
                                                    "floor-to-left",
-                                                   "floor-half");
+                                                   "floor-half",
+                                                   "wall-left",
+                                                   "wall-right");
 
     /**
      * Get the level where the story starts: the level of the stage of the start of the story of the game.

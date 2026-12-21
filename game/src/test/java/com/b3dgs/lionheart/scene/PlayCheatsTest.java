@@ -409,18 +409,30 @@ final class PlayCheatsTest
         step();
         assertEquals(x + Scale.toMeters(10.0 + PlayCheats.POINTER_MAX), place.getX(), PRECISION, "still mouse");
 
+        final double held = place.getX();
+        play.getCheats().setMotion(0, 0.4, 0.0);
+        step();
+        assertEquals(held, place.getX(), PRECISION, "the mouse held: less than half a pixel kept");
+        play.getCheats().setMotion(0, 0.4, -3.0);
+        step();
+        assertEquals(held + Scale.toMeters(1.0), place.getX(), PRECISION, "the parts of a pixel added");
+        play.getCheats().setPointer(0, 0.0, 0.0);
+        step();
+        assertEquals(held + Scale.toMeters(1.0), place.getX(), PRECISION, "the mouse released: no jump");
+
         tap(Actions.CONTROL);
         assertFalse(play.getCheats().isFlying(0));
         assertFalse(getHero().getSteed().isCheatFlight());
     }
 
     /**
-     * Test that a hero takes no pickup in the cheat mode (owner, 2026-12-21): flying by the mouse, the flight ends the
-     * step of the hero before his contacts (game-loop.md, "Inside DoHero", point 3; collisions.md, "Each frame", point
-     * 7), and once the flight ended on a crystal of 1-1 he still does not take it; once the mode is off he takes it.
+     * Test that a hero takes no pickup while flying by the mouse (owner, 2026-12-21): the flight ends the step of the
+     * hero before his contacts (game-loop.md, "Inside DoHero", point 3; collisions.md, "Each frame", point 7); once the
+     * flight ended on a crystal of 1-1 he takes it, the mode still on (owner, 2026-12-21: pickup off only while
+     * flying).
      */
     @Test
-    void testCheatModeTakesNoPickup()
+    void testFlightTakesNoPickup()
     {
         create();
         switchCheats();
@@ -453,16 +465,31 @@ final class PlayCheatsTest
         place.setPreviousPosition(x, y);
         tap(Actions.CONTROL);
         assertFalse(play.getCheats().isFlying(0));
-        assertEquals(crystals, play.getStock(0).getCrystals(), "no pickup in the cheat mode without the flight");
-        assertTrue(play.getSimulation().getWorld().isAlive(crystal), "the crystal touched is still there");
+        assertTrue(play.getCheats().isOn());
+        assertTrue(play.getStock(0).getCrystals() > crystals, "the pickup in the cheat mode without the flight");
+    }
 
-        play.getCheats().toggle(play);
+    /**
+     * Test that the HELP of the switch is not also the HELP of the second button (owner, 2026-12-21: the switch
+     * sometimes disabled the jump by up): the stick up still jumps after the mode is switched on, then off and on
+     * again.
+     */
+    @Test
+    void testSwitchKeepsJumpWithUp()
+    {
+        create();
+        final boolean withUp = getHero().getStick().isJumpWithUp();
+        switchCheats();
+        assertTrue(play.getCheats().isOn());
+        assertEquals(withUp, getHero().getStick().isJumpWithUp(), "on");
+        switchCheats();
         assertFalse(play.getCheats().isOn());
-        place.setPosition(x, y);
-        place.setPreviousPosition(x, y);
-        step();
-        step();
-        assertTrue(play.getStock(0).getCrystals() > crystals, "the pickup once the mode is off");
+        assertEquals(withUp, getHero().getStick().isJumpWithUp(), "off");
+        switchCheats();
+        assertTrue(play.getCheats().isOn());
+        assertEquals(withUp, getHero().getStick().isJumpWithUp(), "on again");
+        tap(Actions.HELP);
+        assertNotEquals(withUp, getHero().getStick().isJumpWithUp(), "HELP once on still switches the second button");
     }
 
     /**

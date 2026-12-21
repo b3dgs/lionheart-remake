@@ -375,7 +375,7 @@ final class LevelConverterTest
                         assertEquals(map.tiles()[from], layer.getTile(tx, ty), stage.id() + " " + tx + "," + ty);
                         final int marks = layer.hasMarks() ? layer.getMarks(tx, ty) : 0;
                         assertEquals(map.flags()[from],
-                                     marks & ~Marks.FLOOR_ALL | tileset.marks(map.tiles()[from]),
+                                     marks & ~(Marks.FLOOR_ALL | Marks.WALLS) | tileset.marks(map.tiles()[from]),
                                      stage.id());
                         if ((marks & Marks.FLOOR) != 0)
                         {
@@ -417,6 +417,51 @@ final class LevelConverterTest
     }
 
     /**
+     * Test the walls of the original kept in 3_3 where the usual collision of the tile lacks them (owner's playtest of
+     * 2026-12-21): the red pit of the start, cells from the bottom left, and none in the other stages (1_1 at 254, 11,
+     * {@code 0x0C}, keeps the walls of its tile, requirements section 7).
+     */
+    @Test
+    void testKeptWalls()
+    {
+        final TileLayer pit = (TileLayer) read(files.get("worlds/world-3/levels/3-3/level.json")).layers().get(0);
+        assertEquals(Marks.WALL_RIGHT, pit.getMarks(15, 41) & Marks.WALLS);
+        assertEquals(Marks.WALL_RIGHT, pit.getMarks(15, 40) & Marks.WALLS);
+        assertEquals(Marks.WALL_LEFT, pit.getMarks(22, 41) & Marks.WALLS);
+        assertEquals(Marks.WALL_LEFT, pit.getMarks(22, 40) & Marks.WALLS);
+        assertEquals(0, pit.getMarks(19, 38) & Marks.WALLS);
+
+        final TileLayer first = (TileLayer) read(files.get("worlds/world-1/levels/1-1/level.json")).layers().get(0);
+        assertEquals(0, first.getMarks(254, 11) & Marks.WALLS);
+
+        assertEquals(Marks.WALL_RIGHT, Levels.wallMarks(0x24, 0x20));
+        assertEquals(Marks.WALLS, Levels.wallMarks(0x0C, 0x00));
+        assertEquals(Marks.WALL_LEFT, Levels.wallMarks(0x0C, 0x04));
+        assertEquals(Marks.WALLS, Levels.wallMarks(0x0C, 0x09), "the walls of a usual slope do not count");
+        assertEquals(0, Levels.wallMarks(0x0C, 0x0C));
+        assertEquals(0, Levels.wallMarks(0x0D, 0x00), "a slope of the original has no wall");
+    }
+
+    /**
+     * Test the walls of the first and the last columns of every stage, kept from the original where the usual
+     * collision of the tile lacks them (requirements section 7, "Collision from the tile": walls that keep the hero in
+     * the map; owner's playtest of 2026-12-21: the left border of 2_1 and 2_2 was crossed): the column 0 of 2_1, rows
+     * 10 to 15 from the top ({@code 0x04} on the empty tile 12), the hero stopped walking left from the start.
+     */
+    @Test
+    void testBorderWalls()
+    {
+        final TileLayer cave = (TileLayer) read(files.get("worlds/world-2/levels/2-1/level.json")).layers().get(0);
+        for (int row = 10; row <= 15; row++)
+        {
+            assertEquals(Marks.WALL_RIGHT, cave.getMarks(0, 29 - row) & Marks.WALLS, "row " + row);
+        }
+        assertEquals(0, cave.getMarks(0, 29 - 16) & Marks.WALLS);
+        final TileLayer second = (TileLayer) read(files.get("worlds/world-2/levels/2-2/level.json")).layers().get(0);
+        assertEquals(Marks.WALL_RIGHT, second.getMarks(0, 83 - 11) & Marks.WALLS);
+    }
+
+    /**
      * Test the marks of a kept floor from the ground byte of the original: the slope (bits 0 and 1), its side (bit 3,
      * for a slope only) and the half or top (bit 5), never the walls nor the ceiling.
      */
@@ -454,7 +499,7 @@ final class LevelConverterTest
     }
 
     /**
-     * Test the objects: one for each record of {@code entities.tsv}, in each version.
+     * Test the objects: one for each record of {@code entities.tsv} but the storage records, in each version.
      * 
      * @throws IOException If a file cannot be read.
      */
@@ -471,10 +516,13 @@ final class LevelConverterTest
         {
             for (final boolean hard : new boolean[]{false, true})
             {
-                final String key = stage.id() + "/" + (hard && counts.containsKey(stage.id() + "/1") ? 1 : 0);
+                final int version = hard && counts.containsKey(stage.id() + "/1") ? 1 : 0;
+                final String key = stage.id() + "/" + version;
                 final JsonObject placement = READER.read(version(stage, hard, "placement"), "placement").asObject();
                 final JsonArray objects = placement.get("objects").asArray();
-                assertEquals(counts.get(key).intValue(), objects.size(), key);
+                assertEquals(counts.get(key).intValue() - StorageRecords.removed(stage.id(), version).size(),
+                             objects.size(),
+                             key);
                 total += objects.size();
             }
         }

@@ -779,7 +779,9 @@ final class BossSwitch
 
     /**
      * Start the flight of a boss part whose set has the dragon of the hero (objects-castle-flight.md, "82 Flugdrache":
-     * created once by the switch to 6_e): the saddle decides if he flies, and each hero gets a new dragon.
+     * created once by the switch to 6_e): the saddle decides if he flies, and each hero gets a new dragon. The heroes
+     * get the invented ground of the boss part, {@link Heroes#FLIGHT_GROUND}, under the deck of the metal dragon (the
+     * flight before the switch has none, {@link StagePlay}).
      * 
      * @param set The kinds of the boss part.
      */
@@ -788,6 +790,7 @@ final class BossSwitch
         if (Mount.findKind(set) != null)
         {
             heroes.setFlight(true, true);
+            heroes.setRideGround(Heroes.FLIGHT_GROUND);
             for (int player = 0; player < simulation.getPlayerCount(); player++)
             {
                 final long id = simulation.getHero(player);

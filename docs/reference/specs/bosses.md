@@ -275,12 +275,16 @@ sine(angle) >> s. The angle starts at -4k and grows by 8 per frame on a circle o
 | Hit box, enemy 8 | Invisible, 160 x 40, at boss x - 20, y + 9. Hurts the hero only from step 0 to step 4 of attack 2 |
 | Egg, enemy 0 | Hurts, cannot be hit. Starts upwards at 1.75 pixels per frame, then gains 0.25 downwards each frame. At y >= 1104: effect 2 once, y = 1104, second animation. 52 frames later it explodes and creates a chick at its x, y - 19 (15997-16037) |
 | Chick, enemy 2 | Hurts, 10 hit points, no push when hit ([objects.md](objects.md)). Looks at the hero once, when created. Same jump as the egg; at y >= 1088 it stays at 1088 and walks 1 pixel per frame in its direction. Erased when x < 9100 or x > 9800 (16081-16126) |
-| Flutterer, enemy 4 | Hurts, can be hit. Speed fixed at creation: 1 pixel per frame towards the hero in x, (hero y - 50 - y) / 100 in y. With it an overlay, enemy 5, in front of the hero at the same place (16162-16196) |
+| Flutterer, enemy 4 | Hurts, can be hit. Speed fixed at creation: 1 pixel per frame to the left in x whatever the side of the hero, (hero y - 50 - y) / 100 in y (16162-16196; the owner's recording of 1_e, which comes first: left with the hero on its left, frames 962-996, and with the hero on its right, 1120-1190 and 2288-2352). By the code the side is chosen once, at creation: left if hero x is below the x of creation, which is boss x - 30, right if not (16162-16167). Why the recording never shows the right is not established: see "Not established". With it an overlay, enemy 5, in front of the hero at the same place: its tuft stands still (picture 0) from the creation (frame 962) |
 | Explosion, enemy 7 | 34 of them close together, see "Death of boss 1". Rises 1 pixel per frame, erased at the end of its 52 pictures (16373-16386) |
 
 A flutterer that is hit (16210-16259): effect 7, flash 20, it can no longer be hit nor hurt, the hero can stand on it, and it
 stops for 200 frames. Then it hurts again, cannot be stood on, can never be hit again, and leaves upwards at 2 pixels per frame
-with the same x speed.
+with the same x speed. The recording of 1_e shows it: hit at frame 997; the flutterer and its overlay flash in turn, one frame
+each, the flutterer on 997, 999 ... 1015, the overlay on 998 ... 1016 (20 frames); the tuft of the overlay shrinks away (move
+part 1, pictures 0 to 4, the last one empty, 997-1017); stopped from 997 to 1196, the hero stands on it 1036-1084; it leaves
+at 1197, about 1 pixel per frame left and 2 up, out by the top at 1244, and its tuft grows back (move part 2, pictures 3, 2, 1,
+1197-1205). A second hit is not shown.
 
 ### Boss 4
 
@@ -360,7 +364,8 @@ Flyer, enemy 9, 120 hit points, created at 208, 28 (20243-20258):
 | 7 hurt | Down 0.5 pixel per frame for 50 frames, cannot hurt or be hit | 6, without the wait |
 
 Dest x = 208 + 90 x p. The values of p, in the order they are used, then again from the first: -1, 0, -1, 0, 1, 0, 1, -1, 1. So
-its first slide goes to the left and the second one back to the middle, as in `media/videos/play/7_2.mp4`, frames 435 to 540.
+its first slide goes to the left and the second one back to the middle, as in `media/videos/play/7_2.mp4`, frames 435 to 540,
+which then shows -1, 0, 1 (about 860, 952, 1040) and 0, 1, -1 (about 1310, 1390, 1515).
 (20744-20761: the list of the file begins with the last of these values, and the index moves before the read.) A hit: effect 7, hit points - strength; more than 0: flash 9 and mode 7 (20502-20522). It is
 drawn with the sway table. Its damage throws the hero upwards only, without a push aside, except when he has one hit point left
 (28318-28331).
@@ -374,6 +379,10 @@ Statue, enemy 10, 7 hit points. The sword does nothing to it: only its own shots
 | 1 turn | 16 frames the first time, 28 later | Attack choice |
 | 2 jump | Speed 4 pixels per frame up, gravity 1/8, 1 pixel per frame in x: 64 pixels, 66 high. On landing earthquake 16 and effect 65, then it waits 21 frames | The hero is on the other side: 1. Else attack choice |
 | 3 shoot | 35 frames, a shot with effect 67, 10 frames, then 30 | Attack choice |
+
+Pictures (object 26): `SLID` holds the pictures of the first turn, front (3) to a side in 16 frames; `TURN` the later turns; a
+jump shows the picture of its side, 6 or 0, from its start to its landing, with no turn: the recording of 7_2 shows the front from
+the landing (video frame about 1752) to 1764, then 2, 1 and the left picture 0 from 1774, kept through the jump (1778 to 1830).
 
 Attack choice (20987-21013): d = |statue x + 8 - hero x|. If d > 128 or d < 50: jump, and the next choice in range will be a shot.
 Else a jump and a shot in turn. The side is chosen with hero x against statue x + 16; it is not looked at again after a shot.
@@ -406,6 +415,9 @@ In Lionhard the strength is halved, rounded down: 39, 18, 13 or 9 hits.
 Gravity (20031-20041): offset - speed, then speed - 8, in 1/64 pixel. An offset of 0 or more is the ground: offset 0, speed 0.
 
 The walk goes right, left, left, right, right, left, left and so on. From x 197 the demon stops at 293, 197, 101, 197 and again.
+A walk to the left plays the animation backwards, so the feet stay on the ground: in the owner's recording of 7_2, a foot of the
+walk to the right rises in 16 frames and comes down in 8 (video frames 4565 to 4589), a foot of the walk to the left rises in 8 and
+comes down in 17 (5162 to 5186).
 The first attack is the platforms, the second the balls, then in turn.
 
 Platforms (19909-19978). On frames 1, 12 and 23 a platform leaves the demon with effect 69, from demon x + 20, y 309. Goals from
@@ -540,6 +552,7 @@ See DEVIATIONS.md.
 | The pointer words P0, P4, P7, P9 that the owner's machine gives | The colours 2 and 3 of the boss between -40 and -59 in `media/videos/stage5_boss.avi`, or a memory dump of an emulator with the same setup |
 | How low the hit points of boss 1 go in practice. The code gives no lower limit; below -179 the colours are code words | A play test that hits as often as possible |
 | What the game does when boss 4 dies during its rise | A trace with `enemyHitPoints` set to a small value |
+| Side of the flutterers of boss 1. The code sends one to the right when hero x is not below boss x - 30 at its creation (16162-16167, and a speed is subtracted from x: 13174). In `media/videos/play/1_e.mp4` the flutterers created at about 1122 and 2288 go left while the hero is seen on their right. The remake goes left always, as recorded | A trace of hero x and of the x of the boss when a flutterer is created |
 
 ## Checked on the recording of boss 7
 
