@@ -183,9 +183,10 @@ final class BroodTest
     }
 
     /**
-     * Test the picture of the object of the boss: the first part of its animation, object 2 of the set, a piece of the
-     * body drawn with it behind the tiles, in every attack (owner's playtest of 2026-12-21: the second part, object 3,
-     * has no piece and left a hole in the body).
+     * Test the picture of the object of the boss: object 3 of the set, empty, in the trunk pose, so the hole between
+     * the left arms stays open; object 2, the piece of the body under the horn, in every other pose, the death
+     * included, drawn with the body behind the tiles (owner's recording of 1_e: hole open at frames 180 and 210, piece
+     * at frames 616, 1424, 1480 and 2470).
      */
     @Test
     void testBodyPiece()
@@ -195,10 +196,14 @@ final class BroodTest
         final Actor actor = play.getActors().get(id);
         final BroodBoss boss = play.behaviour(id, BroodBoss.class);
         final Set<Integer> attacks = new HashSet<>();
+        final Set<Integer> parts = new HashSet<>();
         for (int step = 0; step < 3000; step++)
         {
             play.step(1);
-            assertEquals(BroodBoss.BODY_PIECE, actor.getAnimation().getPart(), "step " + step);
+            final int expected = boss.getShownPose() == BroodBoss.POSE_TRUNK ? BroodBoss.NO_PIECE
+                                                                                : BroodBoss.BODY_PIECE;
+            assertEquals(expected, actor.getAnimation().getPart(), "step " + step);
+            parts.add(Integer.valueOf(expected));
             attacks.add(Integer.valueOf(boss.getAttack()));
             if (boss.getSegments() == BroodBoss.SEGMENTS)
             {
@@ -207,6 +212,7 @@ final class BroodTest
             }
         }
         assertEquals(3, attacks.size(), "every attack");
+        assertEquals(2, parts.size(), "both parts");
         final ActorTypeFile file = ActorTypeFile.load(Game.createResources(),
                                                       new ResourceKey("worlds/world-1/sprites/brood-boss-type.json"));
         assertTrue(new Configuration(file.values().asObject()).getBoolean(ActorSprites.BEHIND_TILES),
