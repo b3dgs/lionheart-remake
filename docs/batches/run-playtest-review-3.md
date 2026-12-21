@@ -95,6 +95,8 @@ the three items; frame numbers as evidence.
 - "Stage 7_2: boss-flyer still attacks the places in the wrong order (not like the original, as if it skips some places)."
 - "Stage 7_2: wall-lander still plays a wrong rotation animation before jumping."
 - "Stage 7_2: the walking animation of phased-boss seems reversed, or at least wrong for its movement."
+- Stage 1_e (owner, 2026-12-21): "the flutterer's hit flash must be pale pink", as in the recording of 1_e (frames 997 to 1016),
+  not white; `actor/boss/brood/Flutterer.java` and its overlay.
 
 ## F6: stage 6
 Model: Opus. Effort: high (spawn, ride, camera). Depends on: F2, F5.
