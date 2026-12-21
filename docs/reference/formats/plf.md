@@ -45,3 +45,15 @@ The sprites are stored as in [hero.md](hero.md). First lines of the pictures of 
 ## `6_x.PLF`
 
 Hero on the dragon: 4 pictures of 688 bytes, then 4 of 992 with the sword (2558-2580). Format of [hero.md](hero.md).
+
+## Colours of the pictures of the ride
+
+`backgrounds/5_1-treetops1.png` to `5` and `5_1-wood.png` are shown as on the screen: each line has the colours that `5_1.BCK`
+gives it. These layers do not move against the list: the entry of the line `L` is `160 - bergePos + 32 + L`, the treetops end at
+the line `bergePos + 64` and the wood starts at `bergePos + 128` ([copper.md](copper.md)). So the treetops take the entries 164 to
+255, and the line `r` of the wood the entry `320 + r`. The same pictures with one set of colours for all lines are in the files
+named `-raw`: there the wood has the colours of the program (32230), where the colours 11 and 13 are both `233`.
+
+Compared with `forest.png` of the old remake, which has the last 5 lines of the wood cut: 237 pixels of 28,082 differ.
+
+The pictures of the other worlds have the colours of one line only: the game applies the list.

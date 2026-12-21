@@ -21,6 +21,18 @@ with its frames side by side. The file is a sequence of objects, numbered from 1
 
 The box offsets are added to the position when drawing (13216-13217).
 
+### Colours of the pictures
+
+A file can serve stages that do not have the same colours: `5_x.OBJ` is used by 5_1, the ride, and by 5_e, the airship, and
+`2_x.OBJ` by 2_1 and 2_2 ([stages.tsv](../../../original/stages.tsv)). Colour 0 is not counted, it is transparent.
+
+- `objects/<set>/NN.png` has the colours of the stage whose colours 1 to 15 are those written in the object, else of the first
+  stage. For `5_x` that gives the airship for 45 objects and the ride for 5 (2, 3, 39, 40, 41).
+- `objects/<set>-as-<stage>/NN.png` is the same object with the colours of the other stage, for the objects that both show.
+- [object-colors.tsv](../../../original/object-colors.tsv) says which stage was taken for each object.
+
+Until 2026-12-20 every picture of `5_x` had the colours of the ride and the airship enemies were wrong.
+
 ## Frame: list of pieces
 
 A frame only stores the rectangles that are not empty.

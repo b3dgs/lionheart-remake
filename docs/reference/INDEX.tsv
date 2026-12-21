@@ -38,8 +38,9 @@ reference/formats/nmy.md	# `.NMY`: enemies and their animations	1	45	517
 reference/formats/nmy.md	## Versions	46	3	23
 reference/formats/obj.md	# `.OBJ`: graphics of enemies and objects	1	6	87
 reference/formats/obj.md	## Object: 240 bytes, then its frames	7	17	167
-reference/formats/obj.md	## Frame: list of pieces	24	17	145
-reference/formats/obj.md	## Versions	41	7	95
+reference/formats/obj.md	### Colours of the pictures	24	12	206
+reference/formats/obj.md	## Frame: list of pieces	36	17	145
+reference/formats/obj.md	## Versions	53	7	95
 reference/formats/pictures.md	# Pictures, fonts, panel and small graphics	1	5	56
 reference/formats/pictures.md	## `.PIC`: world picture	6	8	110
 reference/formats/pictures.md	## Fonts	14	11	136
@@ -48,7 +49,8 @@ reference/formats/plf.md	# `.PLF`: background layers	1	8	95
 reference/formats/plf.md	## `1_x.PLF`	9	10	81
 reference/formats/plf.md	## `4_x.PLF`	19	9	57
 reference/formats/plf.md	## `5_x.PLF`	28	17	203
-reference/formats/plf.md	## `6_x.PLF`	45	3	32
+reference/formats/plf.md	## `6_x.PLF`	45	4	33
+reference/formats/plf.md	## Colours of the pictures of the ride	49	11	221
 reference/formats/stage.md	# Stages: script, `.MAC`, loading	1	5	49
 reference/formats/stage.md	## Script of the stages	6	24	258
 reference/formats/stage.md	## `.MAC`	30	45	467

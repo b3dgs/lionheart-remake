@@ -6,7 +6,7 @@ Decoded from the Amiga game. Never edited: the converters read it, the game neve
 |---|---|
 | `levels/` | Tiles and ground of each stage, `.HMA` for the hard version. 1_1 is the version of 1993, before a later test changed it. `7_e` is the map of 7_2 |
 | `stages.tsv`, `entities.tsv`, `enemies.tsv`, `objects.tsv`, `animations.tsv` | Stages, placed objects, types of each world, pictures and animations |
-| `tiles/`, `objects/`, `hero/`, `sprites/`, `pictures/` | Pictures |
+| `tiles/`, `objects/`, `hero/`, `sprites/`, `pictures/` | Pictures. `objects/5_x` has the colours of the airship, `objects/5_x-as-5_1` those of the ride, same for `2_x`: `object-colors.tsv` and `docs/reference/formats/obj.md` |
 | `backgrounds/`, `colors/`, `tables/` | Parallax layers, colour lists line by line, tables of the 2.5D ground |
 | `screens/` | First screen of 12 stages, built line by line from all this. Good to check a theme |
 | `programs/` | Pictures and texts of the intro, the extro and the menu |
