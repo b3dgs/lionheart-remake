@@ -371,6 +371,11 @@ scored by x without a hurt) crosses it from the tongue (step 9530, x 381.2), the
 hero stays on their trace (`RouteSearch.Run.fork`), with a hold right of 186 steps at step 10256, a skip of 2 steps at step 10912
 and a hold right of 105 steps at step 11392 (then the old keys from step 11521).
 
+Runs of D2: 7-2 (8904 steps, the end at step 8903, three hurts, no restart). The first 2004 steps are kept; from there a beam over
+holds of 12 steps on copies of the run (`RouteSearch.Run.fork`), width 10, look 24, the 18 options of G20c, scored by the phase of
+the fight, the hit points of the foe and of the hero, a loss refused (also a hit on the flyer before `sfx64`, on the demon before
+`sfx70`).
+
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
 
