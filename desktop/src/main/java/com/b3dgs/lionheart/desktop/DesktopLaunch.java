@@ -109,15 +109,7 @@ final class DesktopLaunch
         {
             try
             {
-                for (final String line : Files.readAllLines(dirs, StandardCharsets.UTF_8))
-                {
-                    final String trimmed = line.trim();
-                    if (pictures != null || !trimmed.startsWith(XDG_PICTURES + "="))
-                    {
-                        continue;
-                    }
-                    pictures = trimmed.substring(XDG_PICTURES.length() + 1).replace("\"", "").replace("$HOME", home);
-                }
+                pictures = findPictures(Files.readAllLines(dirs, StandardCharsets.UTF_8), home);
             }
             catch (final IOException exception)
             {
@@ -125,6 +117,26 @@ final class DesktopLaunch
             }
         }
         return pictures;
+    }
+
+    /**
+     * Find the pictures folder in the lines of a file of XDG user folders.
+     * 
+     * @param lines The lines of {@code user-dirs.dirs}.
+     * @param home The home folder of the user, for {@code $HOME}.
+     * @return The folder of the first line {@code XDG_PICTURES_DIR=}, {@code null} if there is none.
+     */
+    private static String findPictures(List<String> lines, String home)
+    {
+        for (final String line : lines)
+        {
+            final String trimmed = line.trim();
+            if (trimmed.startsWith(XDG_PICTURES + "="))
+            {
+                return trimmed.substring(XDG_PICTURES.length() + 1).replace("\"", "").replace("$HOME", home);
+            }
+        }
+        return null;
     }
 
     /**
