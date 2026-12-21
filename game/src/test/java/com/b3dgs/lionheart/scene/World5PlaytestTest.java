@@ -230,7 +230,9 @@ final class World5PlaytestTest
 
     /**
      * Test that the script of the airship 5_e, played alone from its start on the mount, beats the helmsman with no
-     * restart: the victory pose lasts 150 steps and ends the stage.
+     * restart: the victory pose lasts 150 steps and ends the stage. The forced scrolling ({@code forceX} 0.5) acts only
+     * while the hero sits on his mount: on the deck nothing scrolls by itself and the screen follows the hero
+     * (objects-castle-flight.md, {@code forceX}: {@code dir_flag}, 27047-27063; camera-display.md, world 5).
      */
     @Test
     void testStage5e()
@@ -240,14 +242,30 @@ final class World5PlaytestTest
         {
             final PlaytestSearch.Route route = new PlaytestSearch.Route();
             final Hero hero = play.getHeroes().get(play.getHero(0));
-            final int[] pose = new int[1];
+            final StageCamera camera = play.getCamera(0);
+            final int[] pose = new int[3];
             play(script, play, route, step ->
             {
                 if (Heroes.isHappy(hero))
                 {
                     pose[0]++;
                 }
+                if (play.getBossSwitch().isSwitched() && !hero.isInAir())
+                {
+                    if (hero.isRiding())
+                    {
+                        assertTrue(camera.isForced(), "forced on the mount at " + step);
+                        pose[1]++;
+                    }
+                    else
+                    {
+                        assertFalse(camera.isForced(), "nothing scrolls by itself on the deck at " + step);
+                        pose[2]++;
+                    }
+                }
             });
+            assertTrue(pose[1] > 0, "on the mount");
+            assertTrue(pose[2] > 0, "on the deck");
             assertTrue(play.isEnded(), "the stage ends");
             assertTrue(play.isBossVictory(), "the helmsman beaten");
             assertFalse(play.isGameOver());

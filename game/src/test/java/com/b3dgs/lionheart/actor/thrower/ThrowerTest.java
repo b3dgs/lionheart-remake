@@ -243,7 +243,9 @@ final class ThrowerTest
      * Test the death of the barrel thrower (hit rule A, objects-castle-flight.md, and "GegnerHitCheck" C with -2,
      * objects.md): killed in a window of the airship, with no ground of the map under it, it falls and explodes on
      * {@code realFakeGround}, the ground of the objects on the ride (the search of the enemies, 24259-24263), as it
-     * did not before (owner's playtest of 2026-12-21: it fell for ever).
+     * did not before (owner's playtest of 2026-12-21: it fell for ever). The search of 3 cells from 16 pixels over its
+     * middle finds it once the bottom of its last cell is under the line ("EnemyGroundCheck", point 4): its bottom,
+     * 24 pixels under its middle, is then 8 pixels under the line at least.
      */
     @Test
     void testBarrelThrowerFallsAndExplodes()
@@ -279,7 +281,8 @@ final class ThrowerTest
             steps++;
         }
         assertEquals(0, play.count(ThrowerRegistry.BARREL_THROWER), "explodes");
-        assertEquals(2.0, bottom, Scale.toMeters(4.0), "on the ground of the ride, not under it");
+        assertTrue(bottom <= 2.0 - Scale.toMeters(8.0) + EPSILON, "the search passed the ground of the ride");
+        assertTrue(bottom > 2.0 - Scale.toMeters(16.0), "explodes in the step it does, not later");
     }
 
     /**

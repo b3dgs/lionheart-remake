@@ -39,6 +39,7 @@ import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.panel.PanelLayout;
 import com.b3dgs.lionheart.panel.PanelView;
 import com.b3dgs.lionheart.stage.StageFile;
+import com.b3dgs.lionheart.stage.StageRules;
 import com.b3dgs.lionheart.view.ActorSprites;
 import com.b3dgs.lionheart.view.HeroSprites;
 import com.b3dgs.lionheart.view.LayerCounters;
@@ -61,6 +62,8 @@ final class PlayDrawing implements AutoCloseable
 {
     /** Steps of the blinking of a pushed hero: hidden when his steps of invulnerability are a multiple of it. */
     static final int BLINK = 4;
+    /** The world where a pushed hero never blinks (requirement V6). */
+    static final int NO_BLINK_WORLD = 6;
     /**
      * Columns of the guard band of the frame and of the picture drawn beyond the outer edges of the views: the largest
      * shift of the wobble of the water ({@link WaterWobble#MAX_SHIFT}), so the shifted lines bring in real pixels of
@@ -350,7 +353,7 @@ final class PlayDrawing implements AutoCloseable
                             int player)
     {
         final Hero hero = play.getHeroes().get(play.getHero(player));
-        if (isHidden(hero))
+        if (isHidden(hero, play.getStage().getFile().rules().world()))
         {
             return;
         }
@@ -424,18 +427,19 @@ final class PlayDrawing implements AutoCloseable
     }
 
     /**
-     * Tell whether a pushed hero is hidden in this step (requirement V6: he blinks by steps). On his dragon he does not
-     * blink, from the hit to the end of his invulnerability, jump included: in world 6 the original runs two steps of
-     * the hero per picture, so {@code pushed} falls by 2 between two pictures and the multiples of 4 may never be shown
-     * (hero-fight.md, "Not established"); the recording of 6_1 of the owner shows two hits without a blink (frames 4778
-     * to 4840 and 8868 to 8994).
+     * Tell whether a pushed hero is hidden in this step (requirement V6: he blinks by steps). In world 6 (6_1 and 6_e)
+     * he never blinks, on his dragon or on the deck of the airship, and stays invincible for the same steps: the
+     * original runs two steps of the hero per picture there, so {@code pushed} falls by 2 between two pictures and the
+     * multiples of 4 may never be shown (hero-fight.md, "Not established"); the recording of 6_1 of the owner shows its
+     * hits without a blink (frames 4778 to 4840 and 8868 to 8994; requirement V6, owner, 2026-12-21).
      *
      * @param hero The hero.
+     * @param world The world of the stage, from 1 ({@link StageRules#NO_WORLD} if none).
      * @return {@code true} if hidden.
      */
-    static boolean isHidden(Hero hero)
+    static boolean isHidden(Hero hero, int world)
     {
-        return !hero.isFlying() && hero.getPushed() != 0 && hero.getPushed() % BLINK == 0;
+        return world != NO_BLINK_WORLD && hero.getPushed() != 0 && hero.getPushed() % BLINK == 0;
     }
 
     /**

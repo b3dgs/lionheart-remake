@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.actor;
 
+import java.util.function.DoubleSupplier;
+
 import com.b3dgs.lionengine.physics.Box;
 import com.b3dgs.lionengine.physics.ShapeQuery;
 import com.b3dgs.lionengine.physics.SideQuery;
@@ -41,10 +43,17 @@ import com.b3dgs.lionheart.core.Scale;
  * {@link #WALL_RIGHT}, {@link #WALL_LEFT} and {@link #HURTS}. Units: meters, y upwards.
  *
  * <p>
+ * The cells: the first one searched is the row {@code y >> 4} of the original, y downwards, the row of the pixel line
+ * of the start, so a start on a cell boundary searches the cell under it ({@link #getTop(double)}). A ground at the
+ * bottom of the last cell is the top of the next one: not found, as the heights in a cell of the original are 0 to 15
+ * pixels under its top.
+ * </p>
+ *
+ * <p>
  * On the ride (5_1, 5_e) the objects also find {@code realFakeGround} where the map has no ground
  * (objects-castle-flight.md, "State"): {@link #setRide(double)} at each load, read by {@link #findLine(double, double,
  * int)}; the scene gives the left of the screen of the first player they compare to at each step
- * ({@link #setScreenX(double)}).
+ * ({@link #setScreenX(double)}). The scene also gives the line of the water ({@link #setWater(DoubleSupplier)}).
  * </p>
  */
 public final class ActorGround
@@ -75,7 +84,7 @@ public final class ActorGround
     private static final int RESULTS = 8;
     /** Distance under a rope where the search goes on: a rope is no ground for the objects (objects.md, 2). */
     private static final double ROPE_SKIP = 1.0E-6;
-    /** Margin of the line of a search against the line of the ride. */
+    /** Error of the sums of the positions, m: a start that far over a cell boundary is on it. */
     private static final double EPSILON = 1.0E-6;
     /**
      * Height of {@code realFakeGround} over the bottom of the map on the ride, m: {@code fakeGround} + 16, 64 pixels
@@ -107,6 +116,8 @@ public final class ActorGround
     private double rideLine = Double.NaN;
     /** The left of the screen of the first player, m. */
     private double screenX;
+    /** The line of the water with its wave ({@code realWaterLine}), m, y upwards, {@link Double#NaN} for none. */
+    private DoubleSupplier water = () -> Double.NaN;
 
     /**
      * Create the search.
@@ -133,13 +144,14 @@ public final class ActorGround
      * still tells it.
      * 
      * @param x The column, meters.
-     * @param y The height where the search starts, meters, y upwards: its cell is the first searched.
+     * @param y The height where the search starts, meters, y upwards: its cell ({@link #getTop(double)}) is the first
+     *            searched.
      * @param cells The number of cells searched.
      * @return {@code true} if a ground was found.
      */
     public boolean find(double x, double y, int cells)
     {
-        final double top = Math.floor(y) + Scale.TILE_METERS;
+        final double top = getTop(y);
         final double limit = top - cells * Scale.TILE_METERS;
         value = 0;
         height = Double.NEGATIVE_INFINITY;
@@ -148,7 +160,7 @@ public final class ActorGround
         for (int i = 0; i <= cells && from >= limit; i++)
         {
             probe.probe(x, from, 0.0, 0.0, from - limit, contact);
-            from = step(x);
+            from = step(x, limit);
         }
         final double bottom = found ? height : limit;
         value |= getWalls(x, top, bottom);
@@ -157,7 +169,8 @@ public final class ActorGround
 
     /**
      * Search the line of the ground on a column as {@link #find(double, double, int)}; on the ride, when nothing is
-     * found and the search reached {@code realFakeGround}, its line (objects-castle-flight.md, "State", point 4).
+     * found and the line reached, the bottom of the last cell searched, is under {@code realFakeGround}, its line
+     * (objects-castle-flight.md, "State"; objects.md, "EnemyGroundCheck", point 4).
      *
      * @param x The column, m.
      * @param y The line where the search starts, m, y upwards.
@@ -171,11 +184,23 @@ public final class ActorGround
         {
             line = height;
         }
-        if (!Double.isNaN(rideLine) && Double.isNaN(line) && Math.floor(y + EPSILON) - cells + 1 <= rideLine)
+        if (!Double.isNaN(rideLine) && Double.isNaN(line) && getTop(y) - cells * Scale.TILE_METERS < rideLine)
         {
             line = rideLine;
         }
         return line;
+    }
+
+    /**
+     * Get the top of the first cell of a search: the cell of the original row {@code y >> 4}, y downwards, so the cell
+     * under a line on a cell boundary (objects.md, "EnemyGroundCheck", point 1).
+     *
+     * @param y The line where the search starts, m, y upwards.
+     * @return The top of its cell, m, y upwards.
+     */
+    public static double getTop(double y)
+    {
+        return Math.ceil(y - EPSILON);
     }
 
     /**
@@ -199,6 +224,27 @@ public final class ActorGround
     }
 
     /**
+     * Set the line of the water the objects read ({@code realWaterLine}, camera-display.md, "Water"): a falling object
+     * explodes under it (objects.md, "GegnerHitCheck", C).
+     *
+     * @param water The line of the step, m, y upwards, {@link Double#NaN} for none.
+     */
+    public void setWater(DoubleSupplier water)
+    {
+        this.water = water;
+    }
+
+    /**
+     * Get the line of the water of the step.
+     *
+     * @return The line, m, y upwards, {@link Double#NaN} for none.
+     */
+    public double getWater()
+    {
+        return water.getAsDouble();
+    }
+
+    /**
      * Set the left of the screen of the first player, after the cameras moved.
      *
      * @param screenX The left of the screen of the original, m.
@@ -219,16 +265,18 @@ public final class ActorGround
     }
 
     /**
-     * Read the last probe: the ground found ends the search, a rope goes on under it.
+     * Read the last probe: the ground found ends the search, a rope goes on under it; a ground at the bottom of the
+     * last cell is the top of the next one, out of the search.
      * 
      * @param x The column, meters.
+     * @param limit The bottom of the last cell searched, meters.
      * @return The height of the next probe, {@link Double#NaN} to stop the search.
      */
-    private double step(double x)
+    private double step(double x, double limit)
     {
         final int foot = contact.isFound(GroundContact.LEFT) ? GroundContact.LEFT : GroundContact.RIGHT;
         double next = Double.NaN;
-        if (contact.isFound(foot))
+        if (contact.isFound(foot) && contact.getHeight(foot) > limit + EPSILON)
         {
             final int marks = contact.getMarks(foot);
             if ((marks & (Marks.DAMAGING | Marks.DEADLY)) != 0)

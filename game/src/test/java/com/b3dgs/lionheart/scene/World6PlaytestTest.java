@@ -42,6 +42,7 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.boss.BossPart;
+import com.b3dgs.lionheart.actor.boss.weakpoint.DragonFight;
 import com.b3dgs.lionheart.actor.boss.weakpoint.WeakPointRegistry;
 import com.b3dgs.lionheart.actor.scroller.Mount;
 import com.b3dgs.lionheart.actor.scroller.MountFireBall;
@@ -84,6 +85,12 @@ final class World6PlaytestTest
     private static final int VICTORY_POSE = 200;
     /** Fewest steps from the switch to the records of the metal dragon (about 200). */
     private static final int RECORDS_LATER = 150;
+    /**
+     * Most steps from a hit on the lantern to the hero on his dragon: without ground he falls through the deck, 16
+     * pixels over the saddle (objects-castle-flight.md, "101 Laterne": he lands on his dragon about 74 steps after the
+     * second hit of {@code stage11_boss.avi}, while {@code noGround} lasts 106).
+     */
+    private static final int FALL_TO_DRAGON = 30;
 
     /**
      * Find an action by its name.
@@ -343,7 +350,8 @@ final class World6PlaytestTest
     /**
      * Test that the script of the metal dragon 6_e, played alone from the boss point of 6_1, beats it with no restart:
      * the new dragon never shoots, the head, the lantern and the thrower come after the switch, the lantern takes four
-     * hits, the head explodes, and the victory pose lasts 200 steps and ends the stage.
+     * hits, after the first one the hero without ground falls through the deck onto his dragon (no invented ground in
+     * 6_e), the head explodes, and the victory pose lasts 200 steps and ends the stage.
      */
     @Test
     void testStage6e()
@@ -356,6 +364,7 @@ final class World6PlaytestTest
             final int[] seen = {-1, -1, -1, -1, 0, 0};
             final int[] kept = {-1};
             final int[] hits = {0};
+            final int[] fall = {-1, -1};
             play(script, play, route, step ->
             {
                 if (seen[0] < 0 && play.getBossSwitch().isSwitched())
@@ -391,6 +400,17 @@ final class World6PlaytestTest
                 {
                     kept[0] = now;
                 }
+                if (hits[0] > 0 && fall[0] < 0)
+                {
+                    fall[0] = step;
+                }
+                if (fall[1] < 0
+                    && hits[0] > 0
+                    && DragonFight.get(actors).isNoGround()
+                    && play.getHeroes().get(play.getHero(0)).isFlying())
+                {
+                    fall[1] = step;
+                }
             });
             assertTrue(play.isEnded(), "the stage ends");
             assertTrue(play.isBossVictory(), "the metal dragon beaten");
@@ -402,6 +422,8 @@ final class World6PlaytestTest
             assertTrue(seen[3] - seen[0] >= RECORDS_LATER, "the thrower comes later: " + seen[3]);
             assertEquals(0, seen[4], "the new dragon does not shoot");
             assertEquals(LANTERN_HITS, hits[0], "the hits on the lantern");
+            assertTrue(fall[1] >= 0 && fall[1] - fall[0] <= FALL_TO_DRAGON,
+                       "through the deck onto his dragon without ground: " + fall[0] + " to " + fall[1]);
             assertEquals(World.NO_OBJECT, findType(actors, WeakPointRegistry.NECK_HEAD), "the head exploded");
             assertEquals(VICTORY_POSE, seen[5], "the steps of the victory pose");
             World1PlaytestTest.assertExpectations(script, route.getSeen());

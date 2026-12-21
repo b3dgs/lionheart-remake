@@ -36,12 +36,12 @@ import com.b3dgs.lionheart.panel.Prompt;
  *
  * <p>
  * It is switched on and off in a pause that started while a hero kneeled: {@link Actions#CONTROL} held, then
- * {@link Actions#HELP}; the pause ends, and the screen shakes 16 steps. Releasing {@link Actions#CONTROL} first ends
- * the pause. Once on, no life is lost and its keys work: the stages (the screen black and the music stopped while the
- * key is held, the stage loaded at its release by the scene, the stock kept), the keys of no stage (the screen black
- * for 10 steps, the music off until the next load), the pose of 100 steps then the extro, the test sound, the flight
- * by the mouse, the jump on a second button, the earthquake, the death without a life lost, the music off and on from
- * its beginning, and the single step.
+ * {@link Actions#HELP}; the pause ends, and the screen shakes 16 steps, the picture moving in the first 11 (checked on
+ * the recording {@code cheats.mp4}). Releasing {@link Actions#CONTROL} first ends the pause. Once on, no life is lost
+ * and its keys work: the stages (the screen black and the music stopped while the key is held, the stage loaded at its
+ * release by the scene, the stock kept), the keys of no stage (the screen black for 10 steps, the music off until the
+ * next load), the pose of 100 steps then the extro, the test sound, the flight by the mouse, the jump on a second
+ * button, the earthquake, the death without a life lost, the music off and on from its beginning, and the single step.
  *
  * <p>
  * Left out, as they do nothing in the shipped game or show nothing of the play: the white flashes of Space, the value

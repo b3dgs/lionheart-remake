@@ -538,10 +538,13 @@ public final class StageCamera
     }
 
     /**
-     * Give the camera of a view its place for this step: the camera of the logic moved by the earthquake, shifted for
-     * the size of the view, kept inside the map. With a left limit ({@link #setLeftLimit(int)}, a boss part) the view
-     * starts at the earliest where the picture of the original starts at that limit: a wider view never shows what
-     * the original hides left of the arena. Call it between the capture of the camera and its update.
+     * Give the camera of a view its place for this step: the camera of the logic shifted for the size of the view,
+     * kept inside the map, then moved by the earthquake and kept inside the map again, as the original adds the
+     * offsets of the earthquake to a camera already at its limits (camera-display.md, "Camera, horizontal" and "Camera,
+     * vertical", 2): a taller view stopped at the bottom of the map still shakes upwards (the switch of the cheat mode
+     * of {@code cheats.mp4}, game-loop.md, "Cheat mode"). With a left limit ({@link #setLeftLimit(int)}, a boss part)
+     * the view starts at the earliest where the picture of the original starts at that limit: a wider view never shows
+     * what the original hides left of the arena. Call it between the capture of the camera and its update.
      * 
      * @param view The view of the player.
      * @param margin The columns of the map left of the picture of the original: {@value #MARGIN_TWO} with two
@@ -551,11 +554,13 @@ public final class StageCamera
     {
         final int width = view.getWidth();
         final int height = view.getHeight();
-        final int wantedLeft = screenX + earthquake.getOffsetX() + margin - getShiftX(view);
-        final int wantedTop = screenY + earthquake.getOffsetY() + TOP - getShiftY(view, heroCenter);
         final int low = leftLimit > 0 ? leftLimit + margin : 0;
-        final int left = Math.clamp(wantedLeft, low, Math.max(low, mapWidth - width));
-        final int top = Math.clamp(wantedTop, 0, Math.max(0, mapHeight - height));
+        final int right = Math.max(low, mapWidth - width);
+        final int bottom = Math.max(0, mapHeight - height);
+        final int stillLeft = Math.clamp((long) screenX + margin - getShiftX(view), low, right);
+        final int stillTop = Math.clamp((long) screenY + TOP - getShiftY(view, heroCenter), 0, bottom);
+        final int left = Math.clamp((long) stillLeft + earthquake.getOffsetX(), low, right);
+        final int top = Math.clamp((long) stillTop + earthquake.getOffsetY(), 0, bottom);
         final Camera camera = view.getCamera();
         camera.setPosition(Scale.toMeters(left + width / 2.0), Scale.toMeters(mapHeight - top - height / 2.0));
     }
