@@ -166,7 +166,7 @@ Measured on all the maps: [collision-exceptions.tsv](reference/formats/collision
 
 | Cells | What | Rule |
 |---|---|---|
-| 2,008 | First and last column: walls that keep the hero in the map | Border of the level, automatic |
+| 2,008 | First and last column: walls that keep the hero in the map | Border of the level: the walls of the original kept as marks where the tile lacks them (converter `Levels`, owner's playtest 2026-12-21) |
 | 868 | Same picture as harmless ground elsewhere, but it hurts (615), or an edge that can be climbed (253) | **Kept**, as a mark painted over the tile |
 | 2,060 | Wall, floor or ceiling slightly different | **Replaced by the usual collision of the tile**, as you proposed, for walls and ceilings. A cell where the usual collision would make a floor or a slope appear, disappear or change (about 650) keeps the floor of the original, as a mark painted over the tile, like the line above: the tiles and the brush do not change (owner's playtest, 2026-12-20: 1_2, 3_3, spikes on the slopes of world 1). The walls of the original are kept as marks in 3_3 (owner's playtest, 2026-12-21) |
 
