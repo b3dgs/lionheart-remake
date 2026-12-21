@@ -107,6 +107,78 @@ final class ActorSpawnTest
     }
 
     /**
+     * Test the windows of world 6 (objects.md, "Windows": 13083-13087, 24583-24591): the view walking right by 1 m a
+     * step, the records at 12 m are created at the step where they enter the creation window, off the view on its
+     * right, at any height; walking back left, a record on the left is never created, the inner window starting at x
+     * 0. Without the flight the records above and under the view are not created, and the one on the left is.
+     */
+    @Test
+    void testFlightWindows()
+    {
+        assertEquals(List.of(Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, Boolean.FALSE), walk(true));
+        assertEquals(List.of(Boolean.FALSE, Boolean.TRUE, Boolean.FALSE, Boolean.TRUE), walk(false));
+    }
+
+    /**
+     * Walk a view right from x -30 m to 0 by 1 m a step, then left to -45 m, over records at 12 m above, at the
+     * height of, and under the view, and one at -40 m.
+     * 
+     * @param flight {@code true} for the windows of world 6.
+     * @return For each record, whether it was created.
+     */
+    private static List<Boolean> walk(boolean flight)
+    {
+        final ActorFixture play = new ActorFixture(target());
+        final ActorSpawn spawn = play.getActors().getSpawn();
+        spawn.setFlight(flight);
+        spawn.setPlacement(ActorFixture.placement(ActorFixture.placed(1, TARGET, 12.0, 30.0, 0, 0),
+                                                  ActorFixture.placed(2, TARGET, 12.0, 5.0, 0, 0),
+                                                  ActorFixture.placed(3, TARGET, 12.0, -20.0, 0, 0),
+                                                  ActorFixture.placed(4, TARGET, -40.0, 5.0, 0, 0)));
+        final boolean[] created = new boolean[4];
+        for (int left = -30; left <= 0; left++)
+        {
+            stepView(play, left, created, flight);
+        }
+        for (int left = -1; left >= -45; left--)
+        {
+            stepView(play, left, created, flight);
+        }
+        final List<Boolean> result = new ArrayList<>();
+        for (final boolean done : created)
+        {
+            result.add(Boolean.valueOf(done));
+        }
+        return result;
+    }
+
+    /**
+     * Place the view and run a step, noting the records created; in the flight the records at 12 m are created at the
+     * left -9 m, their x 1 m right of the view.
+     * 
+     * @param play The play.
+     * @param left The left of the view, meters.
+     * @param created The records created, completed.
+     * @param flight {@code true} for the windows of world 6.
+     */
+    private static void stepView(ActorFixture play, int left, boolean[] created, boolean flight)
+    {
+        play.view(0, left, 0.0);
+        play.step(1);
+        for (int i = 0; i < created.length; i++)
+        {
+            if (!created[i] && play.getActors().getSpawn().isInitialized(i + 1))
+            {
+                created[i] = true;
+                if (flight && i < 3)
+                {
+                    assertEquals(-9, left, "the record " + (i + 1) + " created off the view, on its right");
+                }
+            }
+        }
+    }
+
+    /**
      * Test the reach of the parts of an actor: the area of its record widened by its reach plus 16 pixels, for its
      * creation and for its removal.
      */

@@ -68,6 +68,24 @@ final class World6FlightTest
     private static final int FLYING_PICTURES = 4;
     /** Steps between two fire balls: the counter 20 down to -1. */
     private static final int SHOT_STEPS = 21;
+    /** Steps of a cycle of the saddle: 13 pictures of 3 steps. */
+    private static final int SADDLE_CYCLE = 39;
+    /** Heights of the hero bobbed by the saddle without input: -1 to 5 pixels. */
+    private static final int SADDLE_HEIGHTS = 7;
+    /** Most difference of the height of the hero over his dragon between two steps, pixels: the saddle bobs by 6. */
+    private static final double SADDLE_SLACK = 6.0;
+    /** Steps holding down to bring the dragon under the line 128 over the bottom of the map. */
+    private static final int LOW_STEPS = 150;
+    /** The line 128 pixels over the bottom of the map: {@code fakeGround} at the start of the flight. */
+    private static final double FLIGHT_LINE = 128.0;
+    /** Vertical speed of a hit, pixels by step. */
+    private static final double HIT_UP = 6.0;
+    /** Horizontal speed of a hit, pixels by step. */
+    private static final double HIT_ASIDE = 2.0;
+    /** Invincibility of a hit, steps. */
+    private static final int HIT_PUSHED = 135;
+    /** Most steps from the hit to the landing. */
+    private static final int HIT_STEPS = 100;
     /** Width of the map of the metal dragon, pixels. */
     private static final int DRAGON_WIDTH = 800;
 
@@ -272,6 +290,70 @@ final class World6FlightTest
             assertEquals(50, play.getCamera(0).getScreenX() - screen, 1, "half a pixel a step");
             assertEquals(50.0, Scale.toPixels(play.getPlace(0).getX() - x), 1.0, "the hero with the screen");
             assertFlying(play);
+        }
+    }
+
+    /**
+     * Test the vertical camera of the flight without input: {@code (heroY - heroCenter + dracheOffset) x 85 / 100}
+     * (camera-display.md, "Camera, vertical") does not move while the saddle bobs the hero by -1 to 5 pixels, because
+     * its {@code dracheOffset} is the one of the same step (objects-castle-flight.md, "82 Flugdrache", parts: every
+     * step, {@code dracheOffset} = {@code offsets[k]}); one step late it shook the screen by a pixel (owner,
+     * 2026-12-21).
+     */
+    @Test
+    void testCameraStill()
+    {
+        try (StagePlay play = create(FLIGHT))
+        {
+            step(play, LAND, null);
+            final int screenY = play.getCamera(0).getScreenY();
+            final Set<Double> feet = new HashSet<>();
+            for (int i = 0; i < SADDLE_CYCLE * 4; i++)
+            {
+                step(play, 1, null);
+                assertFlying(play);
+                assertEquals(screenY, play.getCamera(0).getScreenY(), "the camera at " + i);
+                feet.add(Double.valueOf(Scale.toPixels(play.getPlace(0).getY())));
+            }
+            assertEquals(SADDLE_HEIGHTS, feet.size(), "the saddle bobs the hero by -1 to 5 pixels");
+        }
+    }
+
+    /**
+     * Test a hit on the dragon low in the map, under the line 128 pixels over the bottom of the map: thrown up by 6
+     * pixels a step and 2 aside (hero-fight.md, "Sources of damage"), the hero falls back on his saddle, which the
+     * dragon keeps under him. The flight has no invented ground ({@code fakeGround} = 16384 from the first step of the
+     * dragon, objects-castle-flight.md, "82 Flugdrache"): he used to land on the line 128 and stay above his dragon
+     * (owner, 2026-12-21).
+     */
+    @Test
+    void testHitLow()
+    {
+        try (StagePlay play = create(FLIGHT))
+        {
+            step(play, LAND, null);
+            step(play, LOW_STEPS, Actions.DOWN);
+            step(play, 1, null);
+            assertFlying(play);
+            final double onSaddle = Scale.toPixels(play.getPlace(0).getY()) - getMountY(play);
+            assertTrue(Scale.toPixels(play.getPlace(0).getY()) < FLIGHT_LINE, "the hero under the line 128");
+
+            final Hero hero = play.getHeroes().get(play.getHero(0));
+            hero.throwBack(play.getPlace(0), -Scale.toSpeed(HIT_ASIDE), Scale.toSpeed(HIT_UP), Scale.toMeters(1.0));
+            hero.setPushed(HIT_PUSHED);
+            int steps = 0;
+            do
+            {
+                step(play, 1, null);
+                steps++;
+            }
+            while (play.getHeroes().get(play.getHero(0)).isInAir() && steps < HIT_STEPS);
+            assertTrue(steps < HIT_STEPS, "landed after the hit");
+            assertFlying(play);
+            assertEquals(onSaddle,
+                         Scale.toPixels(play.getPlace(0).getY()) - getMountY(play),
+                         SADDLE_SLACK,
+                         "back on his saddle");
         }
     }
 

@@ -242,18 +242,21 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Tell the heroes if the stage is one of the flight: its set has a dragon of the hero (hero.md, "Flight, world 6"),
-     * whose invented ground is {@link Heroes#FLIGHT_GROUND}.
+     * Tell the heroes if the stage is one of the flight: its set has a dragon of the hero (hero.md, "Flight, world 6").
+     * The flight has no invented ground: the first step of the dragon clears {@code fakeGround}
+     * (objects-castle-flight.md, "82 Flugdrache"), so a hero thrown up by a hit falls back on his saddle wherever it
+     * is; only the boss part keeps {@link Heroes#FLIGHT_GROUND} (BossSwitch). The actors are created with the windows
+     * of world 6 ({@link com.b3dgs.lionheart.actor.ActorSpawn#setFlight(boolean)}).
      * 
      * @return {@code true} for a stage of the flight.
      */
     private boolean startFlight()
     {
         final boolean flies = Mount.findKind(actors.getSet()) != null;
+        actors.getSpawn().setFlight(flies);
         if (flies)
         {
             heroes.setFlight(true, false);
-            heroes.setRideGround(Heroes.FLIGHT_GROUND);
         }
         return flies;
     }

@@ -43,6 +43,12 @@ import com.b3dgs.lionheart.core.Simulation;
  * ({@link ActorFactory#getReach()}) is widened by its reach plus {@link #CREATION} for both tests. An actor ended by
  * its own routine keeps its record used: a pickup taken or an enemy killed does not come back. The parts of a chain
  * are never removed for their distance.
+ * 
+ * <p>
+ * In world 6 ({@link #setFlight(boolean)}) the creation from the level has no vertical limit and the inner window
+ * starts at x 0 (objects.md, "Windows": 13083-13087, 24583-24591): a record is created when it touches the creation
+ * window at any height and its left side is beyond the right side of the view of the step before, so the enemies of
+ * the flight come in from the right, off screen, whatever the height of the hero; none comes from the left.
  */
 public final class ActorSpawn implements GameSystem
 {
@@ -77,6 +83,8 @@ public final class ActorSpawn implements GameSystem
     private boolean[] initialized = new boolean[0];
     /** {@code true} when the records may be created inside the views: at the start and at a restart. */
     private boolean inside = true;
+    /** {@code true} for the windows of the creation of world 6. */
+    private boolean flight;
     /** Left of the inner window of the original of each player, meters. */
     private double[] windowLeft = new double[0];
     /** Top of the inner window of the original of each player, meters, y upwards. */
@@ -130,6 +138,17 @@ public final class ActorSpawn implements GameSystem
         Arrays.fill(objects, World.NO_OBJECT);
         initialized = new boolean[size];
         inside = true;
+    }
+
+    /**
+     * Use the windows of the creation of world 6, or not (objects.md, "Windows"): no vertical limit for the creation
+     * from the level, and an inner window from x 0.
+     * 
+     * @param flight {@code true} in a stage of the flight.
+     */
+    public void setFlight(boolean flight)
+    {
+        this.flight = flight;
     }
 
     /**
@@ -292,7 +311,7 @@ public final class ActorSpawn implements GameSystem
     public long generate(Placed placed, boolean inView)
     {
         final ActorKind kind = actors.getSet().getEnemy(placed.getEnemy());
-        if (kind == null || !kind.getFactory().isAvailable() || !inView && touchesView(placed, 0.0, 0.0))
+        if (kind == null || !kind.getFactory().isAvailable() || !inView && touchesView(placed, 0.0, 0.0, false))
         {
             return World.NO_OBJECT;
         }
@@ -339,7 +358,8 @@ public final class ActorSpawn implements GameSystem
 
     /**
      * Tell if the area of a record, widened by its reach, touches the creation window of a camera in the last step,
-     * the limits included; {@code true} when no view is kept or a camera was added.
+     * the limits included; {@code true} when no view is kept or a camera was added. In world 6 the window is the inner
+     * window of the last step, from x 0 and without vertical limit (objects.md, "Creation and drawing: DoGegner").
      * 
      * @param placed The record.
      * @return {@code true} if it touches the creation window of one camera of the last step.
@@ -350,16 +370,44 @@ public final class ActorSpawn implements GameSystem
         {
             return true;
         }
-        final double margin = getWidening(placed) + CREATION;
+        final double widening = getWidening(placed);
+        final double margin = flight ? widening : widening + CREATION;
         boolean touches = false;
         for (int i = 0; i < innerCount; i++)
         {
-            touches |= placed.getX() <= innerRight[i] + margin
-                       && placed.getX() + placed.getWidth() >= innerLeft[i] - margin
-                       && placed.getY() <= innerTop[i] + margin
-                       && placed.getTop() >= innerBottom[i] - margin;
+            touches |= touchesSides(placed, innerLeft[i], innerRight[i], margin, flight)
+                       && (flight || touchesHeight(placed, innerBottom[i], innerTop[i], margin));
         }
         return touches;
+    }
+
+    /**
+     * Tell if the area of a record touches the sides of a window, the limits included.
+     * 
+     * @param placed The record.
+     * @param left The left of the view, meters.
+     * @param right The right of the view, meters.
+     * @param margin The margin around the view, meters.
+     * @param fromZero {@code true} for a window that starts at x 0, the inner window of world 6.
+     * @return {@code true} if it is between the sides.
+     */
+    private static boolean touchesSides(Placed placed, double left, double right, double margin, boolean fromZero)
+    {
+        return placed.getX() <= right + margin && (fromZero || placed.getX() + placed.getWidth() >= left - margin);
+    }
+
+    /**
+     * Tell if the area of a record touches the height of a window, the limits included.
+     * 
+     * @param placed The record.
+     * @param bottom The bottom of the view, meters.
+     * @param top The top of the view, meters.
+     * @param margin The margin around the view, meters.
+     * @return {@code true} if it is between the bottom and the top.
+     */
+    private static boolean touchesHeight(Placed placed, double bottom, double top, double margin)
+    {
+        return placed.getY() <= top + margin && placed.getTop() >= bottom - margin;
     }
 
     /**
@@ -397,15 +445,28 @@ public final class ActorSpawn implements GameSystem
 
     /**
      * Tell if a record is created from the level in this step: near a view, in none unless at the start or out of the
-     * creation windows of the step before.
+     * creation windows of the step before; in world 6 near a view at any height and out of the inner window of the step
+     * before, from x 0.
      * 
      * @param placed The record.
      * @return {@code true} if it is created.
      */
     private boolean isCreated(Placed placed)
     {
-        final boolean near = !placed.hasFlag(Placed.GENERATED_ONLY) && touchesView(placed, CREATION);
-        return near && (inside || !touchesView(placed, 0.0) || !touchedBefore(placed));
+        final boolean created;
+        if (placed.hasFlag(Placed.GENERATED_ONLY))
+        {
+            created = false;
+        }
+        else if (flight)
+        {
+            created = touchesView(placed, CREATION, getWidening(placed), true) && (inside || !touchedBefore(placed));
+        }
+        else
+        {
+            created = touchesView(placed, CREATION) && (inside || !touchesView(placed, 0.0) || !touchedBefore(placed));
+        }
+        return created;
     }
 
     /**
@@ -483,7 +544,7 @@ public final class ActorSpawn implements GameSystem
      */
     private boolean touchesView(Placed placed, double around)
     {
-        return touchesView(placed, around, getWidening(placed));
+        return touchesView(placed, around, getWidening(placed), false);
     }
 
     /**
@@ -494,23 +555,22 @@ public final class ActorSpawn implements GameSystem
      * @param placed The record.
      * @param around The margin around the view, meters; 0 for the inner window, the view.
      * @param widening The widening of the area of the record, meters, 0 for its area alone.
+     * @param level {@code true} for the creation from the level, without vertical limit in world 6.
      * @return {@code true} if it touches the window of one camera.
      */
-    private boolean touchesView(Placed placed, double around, double widening)
+    private boolean touchesView(Placed placed, double around, double widening, boolean level)
     {
         final double margin = around + widening;
         boolean touches = false;
         for (int i = 0; i < simulation.getCameraCount(); i++)
         {
             final CameraView view = simulation.getCamera(i).getView();
-            final double left = view.getLeft(CURRENT) - margin;
-            final double bottom = view.getBottom(CURRENT) - margin;
-            final double right = view.getLeft(CURRENT) + view.getWidth(CURRENT) + margin;
-            final double top = view.getBottom(CURRENT) + view.getHeight(CURRENT) + margin;
-            touches |= placed.getX() <= right
-                       && placed.getX() + placed.getWidth() >= left
-                       && placed.getY() <= top
-                       && placed.getTop() >= bottom;
+            final double left = view.getLeft(CURRENT);
+            final double bottom = view.getBottom(CURRENT);
+            final double right = left + view.getWidth(CURRENT);
+            final double top = bottom + view.getHeight(CURRENT);
+            touches |= touchesSides(placed, left, right, margin, false)
+                       && (flight && level || touchesHeight(placed, bottom, top, margin));
         }
         return touches;
     }

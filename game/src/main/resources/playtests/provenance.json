@@ -189,9 +189,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Code",
-        "beam searches on the headless play (batch G18c)"
+        "beam searches on the headless play (batch G18c)",
+        "repair of the losses on the headless play (batch G24d F6)"
       ],
-      "comment": "Flies the stage 6-1 in its normal levels from its start on the dragon to the switch to the metal dragon at the boss point 7777 at 50 steps per second (batch G18c, 320 x 240), with no restart: a beam over holds of 12 steps of the orders (up, down, left, right, their diagonals, strokes), scored by the hearts, a look ahead of 48 to 72 steps with the keys released, the explosions heard, a penalty under the invented ground of world 6 and, from x 450, the distance to the left of the screen as in the recording of the owner; widened over the waves of the crossing flyers of x 490 to 525. Two hearts lost: a lit mine at x 208 and a wave of crossing flyers at x 682; the switch at step 22299. Fly, written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep"
+      "comment": "Flies the stage 6-1 in its normal levels from its start on the dragon to the switch to the metal dragon at the boss point 7777 at 50 steps per second (batch G18c, 320 x 240), with no restart: a beam over holds of 12 steps of the orders (up, down, left, right, their diagonals, strokes), scored by the hearts, a look ahead of 48 to 72 steps with the keys released, the explosions heard, a penalty under the invented ground of world 6 and, from x 450, the distance to the left of the screen as in the recording of the owner; widened over the waves of the crossing flyers of x 490 to 525. Two hearts lost: a lit mine at x 208 and a wave of crossing flyers at x 682; the switch at step 22299. Fly, written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep. Batch G24d F6: the enemies of world 6 created at any height off the right of the screen, the hero hurt on his dragon falling back on its saddle; the same keys repaired from the first heart lost (step 4699) by FlyRepair in the scratchpad: 44 times, the 1 to 8 segments of 12 steps before a loss replaced by a hold of none, up, down, left, right, their diagonals or a stroke (alone, left, right, down) that pushes the next loss 150 steps further, the old keys kept after them; no heart lost, the switch at step 22270, the expectations written by a replay with scene.PlaytestSearch.Route"
     },
     "stage-6-e.json": {
       "author": "Byron 3D Games Studio",

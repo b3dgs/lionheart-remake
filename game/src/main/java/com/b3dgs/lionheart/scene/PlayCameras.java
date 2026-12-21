@@ -201,13 +201,14 @@ final class PlayCameras implements GameSystem
 
     /**
      * Give the flight its facts after the actors moved (hero.md, "Flight, world 6", "8. Flight", "19. Picture", case
-     * 1): the orders of the joystick of the hero, which the dragon obeys at its next step; in a boss part the saddle
-     * tells if he flies; the {@code dracheOffset} of a flying hero drops the camera; on the dragon the scrolling is
-     * forced while its speed is not 0 ({@code dir_flag} = {@code currForceX} not 0), off it while {@code forceX} is
-     * below 0, the retreat of the metal dragon (hero.md, "19. Picture", case 1.2). The metal dragon is told whether the
-     * hero stands on the ground of the map and whether he hangs on a rope ({@link DragonFight#setHero(boolean,
-     * boolean)}); once its lantern was hit, it gives the forced scrolling and the ground of the heroes
-     * (objects-castle-flight.md, "101 Laterne", 3 and 6).
+     * 1): the orders of the joystick of the hero, which the dragon obeys at its next step; in a boss part the
+     * saddle tells if he flies; the {@code dracheOffset} of a flying hero, read from the saddle after the actors moved
+     * ({@link Flight#readSaddle(Actors)}), drops the camera of the same step, so a carried hero does not shake it; on
+     * the dragon the scrolling is forced while its speed is not 0 ({@code dir_flag} = {@code currForceX} not 0), off it
+     * while {@code forceX} is below 0, the retreat of the metal dragon (hero.md, "19. Picture", case 1.2). The metal
+     * dragon is told whether the hero stands on the ground of the map and whether he hangs on a rope
+     * ({@link DragonFight#setHero(boolean, boolean)}); once its lantern was hit, it gives the forced scrolling and the
+     * ground of the heroes (objects-castle-flight.md, "101 Laterne", 3 and 6).
      * 
      * @param hero The hero.
      * @param camera His camera.
@@ -218,6 +219,7 @@ final class PlayCameras implements GameSystem
         final Flight facts = Flight.get(actors);
         final HeroSteed steed = hero.getSteed();
         facts.setOrders(steed.isFlyingUp(), steed.isFlyingDown());
+        facts.readSaddle(actors);
         if (play.getBossSwitch().isSwitched())
         {
             steed.setFlying(facts.isCarried());
