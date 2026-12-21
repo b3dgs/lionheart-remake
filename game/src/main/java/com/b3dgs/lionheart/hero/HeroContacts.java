@@ -179,9 +179,10 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         if (heroes.has(object))
         {
             final Hero hero = heroes.get(object);
-            hero.step.ceiling |= side == TileSide.CEILING;
-            hero.step.wall |= side == TileSide.LEFT || side == TileSide.RIGHT;
-            hero.step.floor |= side == TileSide.FLOOR;
+            final boolean map = !control.isNoGround();
+            hero.step.ceiling |= map && side == TileSide.CEILING;
+            hero.step.wall |= map && (side == TileSide.LEFT || side == TileSide.RIGHT);
+            hero.step.floor |= map && side == TileSide.FLOOR;
         }
     }
 
@@ -628,7 +629,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     }
 
     /**
-     * Tell whether the map has a ground at the feet under a foot, as found by the last search.
+     * Tell whether the map has a ground at the feet under a foot, as found by the last search; never without ground.
      * 
      * @param foot The foot.
      * @param bottom The feet, m.
@@ -636,6 +637,10 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
      */
     private boolean isOnMap(int foot, double bottom)
     {
+        if (control.isNoGround())
+        {
+            return false;
+        }
         return contact.isFound(foot)
                && (contact.getMarks(foot) & Marks.ROPE) == 0
                && Math.abs(contact.getHeight(foot) - bottom) <= EPSILON;
@@ -741,7 +746,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     }
 
     /**
-     * Tell whether the ground of a foot counts.
+     * Tell whether the ground of a foot counts: never without ground ({@code noGround}, collisions.md, "Search on one
+     * column" 1).
      * 
      * @param foot The foot.
      * @param noRope {@code true} if a rope is not a ground.
@@ -750,7 +756,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
      */
     private boolean accept(int foot, boolean noRope, boolean ropeOnly)
     {
-        if (!contact.isFound(foot))
+        if (control.isNoGround() || !contact.isFound(foot))
         {
             return false;
         }
