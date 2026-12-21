@@ -50,7 +50,7 @@ final class StorageRecordsTest
      * @param attached The record it is attached to, {@code 0} for none.
      * @return The record.
      */
-    private static Placement record(int number, int attached)
+    private static Placement placement(int number, int attached)
     {
         return new Placement(number, 1, 0, 0, 16, 16, attached, 0, 0, new int[]
         {
@@ -143,16 +143,16 @@ final class StorageRecordsTest
     @Test
     void testRefusals()
     {
-        final List<Placement> attached = List.of(record(1, 9), record(2, 0), record(3, 0), record(4, 0), record(5, 0),
-                                                 record(6, 0), record(7, 0), record(8, 0), record(9, 0));
+        final List<Placement> attached = List.of(placement(1, 9), placement(2, 0), placement(3, 0), placement(4, 0), placement(5, 0),
+                                                 placement(6, 0), placement(7, 0), placement(8, 0), placement(9, 0));
         assertThrows(IllegalStateException.class, () -> StorageRecords.keep("1_1", 0, attached));
-        final List<Placement> linked = List.of(record(1, 0), record(2, 0), record(3, 0), record(4, 0), record(5, 0),
-                                               record(6, 0), record(7, 0), record(8, 0), record(9, 8));
+        final List<Placement> linked = List.of(placement(1, 0), placement(2, 0), placement(3, 0), placement(4, 0), placement(5, 0),
+                                               placement(6, 0), placement(7, 0), placement(8, 0), placement(9, 8));
         assertThrows(IllegalStateException.class, () -> StorageRecords.keep("1_1", 0, linked));
-        final List<Placement> missing = List.of(record(1, 0), record(9, 0));
+        final List<Placement> missing = List.of(placement(1, 0), placement(9, 0));
         assertThrows(IllegalStateException.class, () -> StorageRecords.keep("1_1", 0, missing));
-        final List<Placement> whole = List.of(record(1, 0), record(2, 0), record(3, 0), record(4, 0), record(5, 0),
-                                              record(6, 0), record(7, 0), record(8, 0), record(9, 0));
-        assertEquals(List.of(record(9, 0)), StorageRecords.keep("1_1", 0, whole));
+        final List<Placement> whole = List.of(placement(1, 0), placement(2, 0), placement(3, 0), placement(4, 0), placement(5, 0),
+                                              placement(6, 0), placement(7, 0), placement(8, 0), placement(9, 0));
+        assertEquals(List.of(placement(9, 0)), StorageRecords.keep("1_1", 0, whole));
     }
 }
