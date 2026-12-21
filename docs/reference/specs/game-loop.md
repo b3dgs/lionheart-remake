@@ -392,7 +392,7 @@ When `monster` is set and `monster_init` is not (3493-3512), in step 4 of the fr
 | World | What is loaded | Then |
 |---|---|---|
 | 1 | `1_e` files, header entry 28 | Boss 1 created, [bosses.md](bosses.md) |
-| 5 | Nothing from disk: the map and the objects of the airship are already there, header entry 29 | Cage 16 to (`mapWidth` - 3) x 16, `forceX` = 0.5 |
+| 5 | Nothing from disk: the map and the objects of the airship are already there, header entry 29 | Cage 16 to (`mapWidth` - 3) x 16, `forceX` = 0.5. It only acts while the hero sits on his mount: on the deck the screen follows him ([hero.md](hero.md), world 5) |
 | 6 | `6_e` files, header entry 30 | Start screen x = 0, dragon created, **`DoHero` is called 4 times** (3592-3594), cage 16 to (`mapWidth` - 2) x 16, `forceX` = 1 |
 
 The music stops and starts again when files are loaded. The hero keeps his place on the screen. `monster_init` is then set, and
@@ -445,6 +445,11 @@ start are created in these frames (`initFlag`). The music is not stopped by a re
 
 A port keeps the rule: 29 black video frames without game, then 10 game frames in black. Nothing is needed for the 4 frames of
 drawing.
+
+Checked on `media/videos/play/3_3.mp4`: both deaths give exactly 43 black frames (5452 to 5494 and 9385 to 9427). The very first
+picture after the black is shown about 8 pixels too far to the right for one frame (`3_2.mp4` 5171, `3_3.mp4` 5495 and 9428,
+`5.mp4` 13122), and in the ride one frame inside the black shows the sky colours alone (`5.mp4` 13112). Both are defects of the
+display of the machine, not rules: a port does not reproduce them.
 
 After a load the sequence is the same without the 26 frames. The load itself is a time of the machine, the picture with its fire
 button is a rule.
@@ -526,6 +531,16 @@ The keys of the column "Cheat mode" above only work once it is on.
 **To switch the cheat mode on**: kneel, press P, hold CTRL, press HELP (5819-5843). Conditions: the hero is in the kneeling
 state when the pause starts, and CTRL is still held. Releasing CTRL first ends the pause. The screen shakes for 16 frames. The
 same keys switch it off.
+
+Only the key CTRL counts there, code 99, not the fire button of the joystick (5822-5831), and HELP has code 95 (5834). On a
+modern keyboard HELP is Page Down, which is how WinUAE maps it. The sequence of the owner on the emulator: down, P, then the
+action key held with Page Down. It works because the action key of his keyboard joystick is a Ctrl key. A port needs its own
+keys: Page Down for HELP is the natural choice.
+
+Checked on `media/videos/play/cheats.mp4` (stage 8_1, mode switched on, then off): "PAUSE" in the place of the hearts while the
+hero kneels, then the pause ends and the screen shakes, at frames 76 to 86 and again at 379 to 389. Both times the picture moves
+for 11 frames, vertically by 3, -3, -3, 2, 2, -2, -2, 1, 1, -1, -1 pixels of the camera: the table of the earthquake of
+[camera-display.md](camera-display.md), value by value. Nothing else shows that the mode changed.
 
 **Effects of the cheat mode**: no life is lost (4183), the keys above work, and the mouse button. Damage is the same.
 

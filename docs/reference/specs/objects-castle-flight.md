@@ -68,7 +68,7 @@ The records of 5_1 and 6_1 are the same in both difficulties. 5_e and 6_e exist 
 
 | Variable | Size | Meaning |
 |---|---|---|
-| `forceX` | 16.16 | Forced scrolling asked for, pixels per step: 3 in 5_1 (3363), 1 in 6_1 (3376) and 6_e (3611), 0.5 in 5_e (3700) |
+| `forceX` | 16.16 | Forced scrolling asked for, pixels per step: 3 in 5_1 (3363), 1 in 6_1 (3376) and 6_e (3611), 0.5 in 5_e (3700). In world 5 it acts only while `dir_flag` is set, that is while the hero sits on his mount or jumps from it (27047-27063): on the deck of the airship nothing scrolls by itself. Seen in `media/videos/play/5.mp4`, frames 12125 to 12350 |
 | `dontFlash` | byte | Set during the second step of a frame of world 6 (416-418) |
 | `enemyHitPoints` | signed word | Hit points of the boss of the stage. -1 when a stage is loaded (3349): not set yet |
 | `monster` | byte | Set in the boss sets 5_e and 6_e |

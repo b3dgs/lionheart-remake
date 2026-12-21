@@ -706,6 +706,11 @@ it is an unrelated register value. The body and the head both move by it.
 With `vy` = 96 it rises to 69 pixels in 23 steps, bounces, and `vy` = `h` = 0 is reached after 84 steps: 84 pixels to the left
 without a hit.
 
+Checked on `media/videos/play/2_2.mp4`, frames 5151 to 5240: the top of the spider rises by 69 pixels in 23 steps, by 5.75
+pixels in the first one and a quarter less in each next one, then comes down the same way. In this recording the fight runs at
+one step for 2 video frames, because the machine is late (D1 in DEVIATIONS.md): the jump looks twice
+as slow as the rule, and a port at full speed is right.
+
 At rest, `vy` does not stay at 0: it goes 0, 2, 1, 1... with `h` = 0, which cannot be seen.
 
 ### Death

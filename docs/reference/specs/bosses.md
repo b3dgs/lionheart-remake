@@ -123,6 +123,10 @@ the low 12 bits of a word are a colour.
 - P0, P4, P7, P9 = memory address of the description of enemies 0, 4, 7 and 9 of set 1_e, written at each creation (6731-6736).
 - The values stay from one fight to the next, until the program is loaded again: nothing clears them.
 - Colour 0 is then replaced line by line by the sky list ([camera-display.md](camera-display.md)).
+- These eight colours are not those of the boss alone. Its eggs, chicks, flutterers and explosions are pictures of 3 bitplanes
+  (`original/objects.tsv`, 1_e) drawn in the same colours, so they change with the hit points of the boss, bands of
+  memory words included. Seen in `media/videos/play/1_e.mp4`: a chick is pink like the boss at frame 1000, chicks are blue-green
+  at 1750. The ground picture keeps its own colours during the whole fight (frames 300, 1000).
 
 The bytes were read in the unpacked game (`decoded/game/Game`, table at 0xAF26, records from 0xAF66).
 
@@ -174,7 +178,9 @@ Bosses are objects: their routine runs in the object pass, before the hero moves
    dragon.
 3. Swamp switch (3789-3867), during which the game loads files and does not run:
    - the map cells x 572 to 609, y 70 to 74, are copied to a separate picture of 38 x 5 tiles that hides the ground of the new
-     map;
+     map. This picture is made and shown first (3805, 3824-3827), before the files are read (3836): during the load the screen
+     keeps its last picture, hero included, with the ground picture already on it. Seen in `media/videos/play/1_3.mp4`, frames
+     12425 to 12465. A port without a loading time shows it together with the new stage;
    - `cageLeft` = 9152, `cageRight` = (map width - 2) x 16 = 9728, left scroll limit 9136, ground line 1120, top of the picture
      1103;
    - water effect off (3825), music stopped, the set 1_e and its music are loaded, then the special effects of the bosses;
@@ -353,8 +359,9 @@ Flyer, enemy 9, 120 hit points, created at 208, 28 (20243-20258):
 | 6 go back | Waits 40 frames where it is, and can still be hit. Then it cannot hurt or be hit, and goes to y 278 at 4 pixels per frame | Arrived (from below, also the end of its animation of 20): 3 slides to do: 2 |
 | 7 hurt | Down 0.5 pixel per frame for 50 frames, cannot hurt or be hit | 6, without the wait |
 
-Dest x = 208 + 90 x p, with p from a list read in a circle: -1, 0, -1, 0, 1, 0, 1, -1, 1 (20744-20761; it starts at the second
-entry, the first one is read last). A hit: effect 7, hit points - strength; more than 0: flash 9 and mode 7 (20502-20522). It is
+Dest x = 208 + 90 x p. The values of p, in the order they are used, then again from the first: -1, 0, -1, 0, 1, 0, 1, -1, 1. So
+its first slide goes to the left and the second one back to the middle, as in `media/videos/play/7_2.mp4`, frames 435 to 540.
+(20744-20761: the list of the file begins with the last of these values, and the index moves before the read.) A hit: effect 7, hit points - strength; more than 0: flash 9 and mode 7 (20502-20522). It is
 drawn with the sway table. Its damage throws the hero upwards only, without a push aside, except when he has one hit point left
 (28318-28331).
 
@@ -447,8 +454,18 @@ The stage ends when the hero stands on the ground: `happyRequest` becomes the co
 ### Death of boss 4
 
 `enemyHitPoints` = -1. A big explosion on the head, no part hurts any more, the death animation of 150 pictures at one step for 2
-frames, so about 300 frames, without any move: a boss killed in the air stays there. Then the 12 parts explode, the head is
-erased, song 2, `happyRequest` 200, `loadAfterHappy` 10 (17152-17173, 17401-17423).
+frames, so about 300 frames, without any move of the boss itself: a boss killed in the air stays there. Then the 12 parts explode,
+the head is erased, song 2, `happyRequest` 200, `loadAfterHappy` 10 (17152-17173, 17401-17423).
+
+What it looks like: the head and the 12 parts all take their animation `ATCK`, which is the death animation
+(`original/animations.tsv`, 4_x, enemies 9 to 21, 150 pictures each).
+
+- The head is drawn 129 pixels lower by the offset of this animation, under the ground: it is not seen any more from the big
+  explosion on.
+- Each part follows the path of its own animation: the parts leave their places, fly in loops around the place of the death and
+  cross each other, each with its five pictures in a loop. They touch nothing and cannot be hit.
+- Seen in `media/videos/play/4_1.mp4`: head gone at frame 11811, parts in flight until about 12110, one new picture each 2
+  frames, then the explosions: 300 frames.
 
 ### Death of boss 7
 

@@ -234,7 +234,9 @@ cleared when the new picture appears (31393). Details:
 - A number above 125, or a mirrored picture that does not exist, leaves the old picture (31274, 31307).
 
 The hero blinks while `pushed` is not 0: he is not shown when `pushed mod 4` is 0 (31900-31904), one picture out of four. In world
-6 `pushed` loses 2 per step: he is hidden one picture out of two if it is even, never if it is odd.
+6 `pushed` loses 2 per picture, one in each of the two steps: he is hidden one picture out of two if it is even, never if it is
+odd. In the four hits of `media/videos/play/6_1.mp4` he is never hidden, and the remake never hides him in
+world 6 (owner, 2026-12-21, D6 in DEVIATIONS.md): see "Not established" in [hero-fight.md](hero-fight.md).
 
 ## Water
 
