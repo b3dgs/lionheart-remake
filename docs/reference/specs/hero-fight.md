@@ -448,7 +448,8 @@ as released, and if he is in the air `stage` = 103. Then `pushed` - 1.
 - If he touches the source all the time he loses a heart every 135 steps.
 
 **Blinking**: he is not shown in the frames where `pushed` is not 0 and a multiple of 4 (31900-31904): one frame in four, the
-first one with the value 132.
+first one with the value 132. Not in world 6: the remake never hides him there (owner, 2026-12-21, D6 in DEVIATIONS.md), as in
+the recording. What the code would do there is in "Not established".
 
 **What it interrupts.** The joystick is released for him, so `fightDisabled` is cleared and a stroke that has a type goes on
 counting:
@@ -605,5 +606,5 @@ The hit zones are never interpolated: they use the positions of the steps.
 
 | Point | What would settle it |
 |---|---|
-| Blinking in 6_1. `pushed` falls by 2 per turn there. If only the value at the end of a turn counts, he blinks when the hit came in the first step of a turn and not at all when it came in the second. The interrupt may also read the value between the two steps. The recording of the owner (6_1.mp4, 50 frames per second, one picture per turn of two steps) shows no blink after two hits on the dragon: hearts lost at frame 4774, the hero seen in every picture from 4778 to 4840; hearts lost at 8864, seen in every picture from 8868 to 8994. In both the jump of the hit shows two pictures after the hearts (4778, 8868): picture 103, 34 pixels up from 8868 to the top at 8880, falling from 8882, on the saddle at 8894, about 17 pixels aside with the dragon under him, the camera following him up by 43 pixels | A trace of `pushed` against the pictures in 6_1; a hit in the first step of a turn |
+| Blinking in 6_1. `pushed` falls by 2 per picture there, so it keeps one parity for the whole 2.7 seconds: if it is odd at the end of a picture he never blinks, if it is even he is hidden one picture out of two. A hit by an object or by lava comes before the decrease of its own step (25969, 26034, 26243): odd when it came in the first step of the picture, even in the second. A hit by a damaging tile comes after the decrease (26725): the reverse. **Seen**: the four hits of `media/videos/play/6_1.mp4` (a heart is lost near frames 4772, 8864, 11284 and 22912), all by objects, show the hero in every picture: no blinking at all (seen from 4778 to 4840 and from 8868 to 8994 for the first two). In both the jump of the hit shows two pictures after the hearts (4778, 8868): picture 103, 34 pixels up from 8868 to the top at 8880, falling from 8882, on the saddle at 8894, about 17 pixels aside with the dragon under him, the camera following him up by 43 pixels. Whether an object can hit in the second step there is not established; the interrupt may also read the value between the two steps. Decided by the owner on 2026-12-21: the remake does as the video, no blinking in world 6 (D6 in DEVIATIONS.md) | A trace of `pushed` against the pictures in 6_1 |
 | In which frame exactly the first picture without the hero is seen, since the value is read in the middle of the display, possibly before the step is over | A video of a hit, frame by frame, with the value |

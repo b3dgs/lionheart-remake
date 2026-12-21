@@ -108,29 +108,29 @@ reference/specs/bosses.md	### Boss 1, fields of the object	39	13	153
 reference/specs/bosses.md	### Boss 4	52	12	115
 reference/specs/bosses.md	### Boss 7	64	15	145
 reference/specs/bosses.md	## Constants and tables	79	15	205
-reference/specs/bosses.md	### Colours of boss 1	94	39	624
-reference/specs/bosses.md	### Colours of boss 7	133	16	216
-reference/specs/bosses.md	### Horizontal speeds of the 17 balls of boss 7	149	10	124
-reference/specs/bosses.md	## Each frame	159	9	122
-reference/specs/bosses.md	### Start of the fight of boss 1	168	24	514
-reference/specs/bosses.md	### Body of boss 1	192	10	132
-reference/specs/bosses.md	### Boss 1	202	62	1038
-reference/specs/bosses.md	### Objects of boss 1	264	19	591
-reference/specs/bosses.md	### Boss 4	283	41	806
-reference/specs/bosses.md	### Boss 7: before the demon	324	65	1276
-reference/specs/bosses.md	### Boss 7: the demon	389	40	838
-reference/specs/bosses.md	### Metal dragon and airship	429	14	200
-reference/specs/bosses.md	## Events	443	2	2
-reference/specs/bosses.md	### Death of boss 1	445	14	253
-reference/specs/bosses.md	### Death of boss 4	459	6	90
-reference/specs/bosses.md	### Death of boss 7	465	5	53
-reference/specs/bosses.md	### The hero dies	470	11	170
-reference/specs/bosses.md	## Edge cases	481	17	341
-reference/specs/bosses.md	### The statue in colours 3, 4, 5	498	11	252
-reference/specs/bosses.md	## Hardware	509	9	137
-reference/specs/bosses.md	## Display between steps	518	13	194
-reference/specs/bosses.md	## Not established	531	8	137
-reference/specs/bosses.md	## Checked on the recording of boss 7	539	13	202
+reference/specs/bosses.md	### Colours of boss 1	94	43	741
+reference/specs/bosses.md	### Colours of boss 7	137	16	216
+reference/specs/bosses.md	### Horizontal speeds of the 17 balls of boss 7	153	10	124
+reference/specs/bosses.md	## Each frame	163	9	122
+reference/specs/bosses.md	### Start of the fight of boss 1	172	26	597
+reference/specs/bosses.md	### Body of boss 1	198	10	132
+reference/specs/bosses.md	### Boss 1	208	62	1038
+reference/specs/bosses.md	### Objects of boss 1	270	19	636
+reference/specs/bosses.md	### Boss 4	289	41	806
+reference/specs/bosses.md	### Boss 7: before the demon	330	66	1299
+reference/specs/bosses.md	### Boss 7: the demon	396	40	838
+reference/specs/bosses.md	### Metal dragon and airship	436	14	200
+reference/specs/bosses.md	## Events	450	2	2
+reference/specs/bosses.md	### Death of boss 1	452	14	253
+reference/specs/bosses.md	### Death of boss 4	466	16	272
+reference/specs/bosses.md	### Death of boss 7	482	5	53
+reference/specs/bosses.md	### The hero dies	487	11	170
+reference/specs/bosses.md	## Edge cases	498	17	341
+reference/specs/bosses.md	### The statue in colours 3, 4, 5	515	11	252
+reference/specs/bosses.md	## Hardware	526	9	137
+reference/specs/bosses.md	## Display between steps	535	13	194
+reference/specs/bosses.md	## Not established	548	9	241
+reference/specs/bosses.md	## Checked on the recording of boss 7	557	13	202
 reference/specs/camera-display.md	# Camera and display	1	5	39
 reference/specs/camera-display.md	## Scope	6	12	191
 reference/specs/camera-display.md	## State	18	32	597
@@ -141,25 +141,25 @@ reference/specs/camera-display.md	## Each frame	108	2	3
 reference/specs/camera-display.md	### Order	110	29	432
 reference/specs/camera-display.md	### Camera, horizontal: 30607-30784	139	36	461
 reference/specs/camera-display.md	### Camera, vertical: 30817-30903	175	32	356
-reference/specs/camera-display.md	### What is shown	207	32	459
-reference/specs/camera-display.md	## Water	239	2	2
-reference/specs/camera-display.md	### Level, each step: 28966-29027	241	35	454
-reference/specs/camera-display.md	### What the hero feels: 26014-26047	276	13	205
-reference/specs/camera-display.md	### What is drawn	289	5	67
-reference/specs/camera-display.md	## Alternating effects	294	28	433
-reference/specs/camera-display.md	## Layers, from front to back	322	21	359
-reference/specs/camera-display.md	## Size of the picture	343	25	406
-reference/specs/camera-display.md	## What the display gives to the logic	368	23	421
-reference/specs/camera-display.md	### Checkpoints and the two buffers	391	16	243
-reference/specs/camera-display.md	## Edge cases	407	18	384
-reference/specs/camera-display.md	## Additions to copper.md	425	9	108
-reference/specs/camera-display.md	## Hardware	434	10	162
-reference/specs/camera-display.md	## Display between steps	444	38	765
-reference/specs/camera-display.md	### Effects shown one step out of two, at 60 to 120 pictures per second	482	25	369
-reference/specs/camera-display.md	## Not established	507	10	279
+reference/specs/camera-display.md	### What is shown	207	34	519
+reference/specs/camera-display.md	## Water	241	2	2
+reference/specs/camera-display.md	### Level, each step: 28966-29027	243	35	454
+reference/specs/camera-display.md	### What the hero feels: 26014-26047	278	13	205
+reference/specs/camera-display.md	### What is drawn	291	5	67
+reference/specs/camera-display.md	## Alternating effects	296	28	433
+reference/specs/camera-display.md	## Layers, from front to back	324	21	359
+reference/specs/camera-display.md	## Size of the picture	345	25	406
+reference/specs/camera-display.md	## What the display gives to the logic	370	23	421
+reference/specs/camera-display.md	### Checkpoints and the two buffers	393	16	243
+reference/specs/camera-display.md	## Edge cases	409	18	384
+reference/specs/camera-display.md	## Additions to copper.md	427	9	108
+reference/specs/camera-display.md	## Hardware	436	10	162
+reference/specs/camera-display.md	## Display between steps	446	38	765
+reference/specs/camera-display.md	### Effects shown one step out of two, at 60 to 120 pictures per second	484	25	369
+reference/specs/camera-display.md	## Not established	509	10	279
 reference/specs/cinematics.md	# Cinematics: intro and extro	1	5	48
 reference/specs/cinematics.md	## Scope	6	12	211
-reference/specs/cinematics.md	## 1. Conventions and the rule of pace	18	21	325
+reference/specs/cinematics.md	## 1. Conventions and the rule of pace	18	21	322
 reference/specs/cinematics.md	### 1.1 Fades	39	26	408
 reference/specs/cinematics.md	### 1.2 Random numbers	65	7	120
 reference/specs/cinematics.md	## 2. How the game calls the programs	72	2	9
@@ -185,7 +185,7 @@ reference/specs/cinematics.md	### 8.3 Corridor (4.4)	512	17	153
 reference/specs/cinematics.md	### 8.4 Dragon of the extro (9.1)	529	6	54
 reference/specs/cinematics.md	### 8.5 Fortress explodes and falls (9.2)	535	13	99
 reference/specs/cinematics.md	### 8.6 Magic on Ilene (11.3)	548	4	29
-reference/specs/cinematics.md	### 8.7 Credits	552	4	19
+reference/specs/cinematics.md	### 8.7 Credits	552	4	25
 reference/specs/cinematics.md	## 9. Extro part 1 (x_1_ext): the fortress falls	556	14	187
 reference/specs/cinematics.md	### 9.1 Approach (`approachLoop 001CE`)	570	19	299
 reference/specs/cinematics.md	### 9.2 Fall (`fallStart 0031C`, `fallLoop 00352`)	589	14	230
@@ -193,14 +193,14 @@ reference/specs/cinematics.md	### 9.3 Explosions	603	16	257
 reference/specs/cinematics.md	## 10. Extro part 2 (x_2_ext): flight over the plain (frames 1193-1740)	619	33	545
 reference/specs/cinematics.md	## 11. Extro part 3 (x_3_ext): temple, endings, credits	652	5	65
 reference/specs/cinematics.md	### 11.1 Story and hall	657	16	200
-reference/specs/cinematics.md	### 11.2 Ending without the amulet	673	6	109
+reference/specs/cinematics.md	### 11.2 Ending without the amulet	673	6	113
 reference/specs/cinematics.md	### 11.3 Ending with the amulet (`trueEnding 00230`)	679	41	699
-reference/specs/cinematics.md	### 11.4 Credits (`scrollCredits 00850`)	720	33	442
-reference/specs/cinematics.md	## 12. Skipping	753	12	118
-reference/specs/cinematics.md	## 13. Edge cases	765	10	164
-reference/specs/cinematics.md	## 14. Hardware, and a portable equivalent	775	11	131
-reference/specs/cinematics.md	## 15. Display between steps	786	11	177
-reference/specs/cinematics.md	## Not established	797	11	200
+reference/specs/cinematics.md	### 11.4 Credits (`scrollCredits 00850`)	720	34	469
+reference/specs/cinematics.md	## 12. Skipping	754	12	118
+reference/specs/cinematics.md	## 13. Edge cases	766	10	164
+reference/specs/cinematics.md	## 14. Hardware, and a portable equivalent	776	11	131
+reference/specs/cinematics.md	## 15. Display between steps	787	11	177
+reference/specs/cinematics.md	## Not established	798	11	200
 reference/specs/collisions.md	# Collisions	1	4	25
 reference/specs/collisions.md	## Scope	5	10	171
 reference/specs/collisions.md	## State	15	25	528
@@ -239,19 +239,19 @@ reference/specs/game-loop.md	## Events	274	2	2
 reference/specs/game-loop.md	### Load of a stage	276	33	446
 reference/specs/game-loop.md	### Start and restart	309	46	756
 reference/specs/game-loop.md	### Start position and checkpoints	355	33	517
-reference/specs/game-loop.md	### Boss sets	388	13	198
+reference/specs/game-loop.md	### Boss sets	388	13	227
 reference/specs/game-loop.md	### Death	401	29	356
-reference/specs/game-loop.md	### The 43 black frames of a lost life	430	22	278
-reference/specs/game-loop.md	### End of a stage	452	16	239
-reference/specs/game-loop.md	### Game over and continue	468	15	231
-reference/specs/game-loop.md	### Pause	483	11	139
-reference/specs/game-loop.md	### Quit	494	5	60
-reference/specs/game-loop.md	### Keys	499	23	281
-reference/specs/game-loop.md	### Cheat mode	522	19	273
-reference/specs/game-loop.md	## Edge cases	541	28	681
-reference/specs/game-loop.md	## Hardware	569	12	321
-reference/specs/game-loop.md	## Display between steps	581	10	130
-reference/specs/game-loop.md	## Not established	591	7	160
+reference/specs/game-loop.md	### The 43 black frames of a lost life	430	27	390
+reference/specs/game-loop.md	### End of a stage	457	16	239
+reference/specs/game-loop.md	### Game over and continue	473	15	231
+reference/specs/game-loop.md	### Pause	488	11	139
+reference/specs/game-loop.md	### Quit	499	5	60
+reference/specs/game-loop.md	### Keys	504	23	281
+reference/specs/game-loop.md	### Cheat mode	527	29	498
+reference/specs/game-loop.md	## Edge cases	556	28	681
+reference/specs/game-loop.md	## Hardware	584	12	321
+reference/specs/game-loop.md	## Display between steps	596	10	130
+reference/specs/game-loop.md	## Not established	606	7	160
 reference/specs/hero-fight.md	# Hero: attacks, damage, death	1	5	42
 reference/specs/hero-fight.md	## Scope	6	13	210
 reference/specs/hero-fight.md	## State	19	23	494
@@ -278,13 +278,13 @@ reference/specs/hero-fight.md	### The downward stroke bounces	379	10	172
 reference/specs/hero-fight.md	### The dragon's fireball	389	8	146
 reference/specs/hero-fight.md	### Sources of damage	397	26	573
 reference/specs/hero-fight.md	### What a hit does	423	10	133
-reference/specs/hero-fight.md	### After a hit	433	31	502
-reference/specs/hero-fight.md	### Hearts and potions	464	15	194
-reference/specs/hero-fight.md	### Death	479	63	828
-reference/specs/hero-fight.md	## Edge cases	542	35	856
-reference/specs/hero-fight.md	## Hardware	577	15	288
-reference/specs/hero-fight.md	## Display between steps	592	12	149
-reference/specs/hero-fight.md	## Not established	604	6	291
+reference/specs/hero-fight.md	### After a hit	433	32	543
+reference/specs/hero-fight.md	### Hearts and potions	465	15	194
+reference/specs/hero-fight.md	### Death	480	63	828
+reference/specs/hero-fight.md	## Edge cases	543	35	856
+reference/specs/hero-fight.md	## Hardware	578	15	288
+reference/specs/hero-fight.md	## Display between steps	593	12	149
+reference/specs/hero-fight.md	## Not established	605	6	383
 reference/specs/hero.md	# Hero: states, joystick, moves	1	2	8
 reference/specs/hero.md	## Scope	3	17	262
 reference/specs/hero.md	## State	20	2	2
@@ -389,7 +389,7 @@ reference/specs/menu.md	## Not established	496	6	152
 reference/specs/objects-castle-flight.md	# Objects of the ship, the castle, the ride and the dragon flight	1	5	53
 reference/specs/objects-castle-flight.md	## Scope	6	18	279
 reference/specs/objects-castle-flight.md	## Where each type is used	24	43	608
-reference/specs/objects-castle-flight.md	## State	67	18	327
+reference/specs/objects-castle-flight.md	## State	67	18	385
 reference/specs/objects-castle-flight.md	## Constants and tables	85	2	6
 reference/specs/objects-castle-flight.md	### Units	87	13	205
 reference/specs/objects-castle-flight.md	### Aimed speed	100	11	108
@@ -510,36 +510,36 @@ reference/specs/objects-swamp-tower.md	### Each step	627	18	240
 reference/specs/objects-swamp-tower.md	### Walk	645	17	332
 reference/specs/objects-swamp-tower.md	### Choice of the attack	662	16	177
 reference/specs/objects-swamp-tower.md	### Poison	678	20	326
-reference/specs/objects-swamp-tower.md	### Jump	698	13	171
-reference/specs/objects-swamp-tower.md	### Death	711	5	60
-reference/specs/objects-swamp-tower.md	## Type 29: ball launcher	716	14	149
-reference/specs/objects-swamp-tower.md	## Type 30: ball	730	36	434
-reference/specs/objects-swamp-tower.md	## Type 31: kettle	766	14	151
-reference/specs/objects-swamp-tower.md	## Type 32: kettle shot	780	9	113
-reference/specs/objects-swamp-tower.md	## Type 33: wall cannon	789	10	153
-reference/specs/objects-swamp-tower.md	## Type 34: rotating fire chain	799	18	188
-reference/specs/objects-swamp-tower.md	### Placing a chain	817	15	197
-reference/specs/objects-swamp-tower.md	## Types 35 and 37: links of a turning chain	832	13	145
-reference/specs/objects-swamp-tower.md	## Type 36: swinging platform or ball	845	51	589
-reference/specs/objects-swamp-tower.md	## Type 41: hooded fighter	896	10	78
-reference/specs/objects-swamp-tower.md	### State	906	20	243
-reference/specs/objects-swamp-tower.md	### Each step	926	12	174
-reference/specs/objects-swamp-tower.md	### Walk (0)	938	20	184
-reference/specs/objects-swamp-tower.md	### Defence	958	11	138
-reference/specs/objects-swamp-tower.md	### Other modes	969	20	303
-reference/specs/objects-swamp-tower.md	## Type 42: post	989	8	97
-reference/specs/objects-swamp-tower.md	## Type 43: window man	997	20	249
-reference/specs/objects-swamp-tower.md	## Type 44: stone of the window man	1017	8	88
-reference/specs/objects-swamp-tower.md	## Type 48: fountain	1025	39	476
-reference/specs/objects-swamp-tower.md	## Type 49: piece of a fountain	1064	5	44
-reference/specs/objects-swamp-tower.md	## Type 50: stone on a fountain	1069	16	165
-reference/specs/objects-swamp-tower.md	## Type 55: burning stone	1085	18	220
-reference/specs/objects-swamp-tower.md	## Type 56: fire arc	1103	26	263
-reference/specs/objects-swamp-tower.md	## Type 57: fire ball of the arc	1129	14	157
-reference/specs/objects-swamp-tower.md	## Edge cases	1143	19	344
-reference/specs/objects-swamp-tower.md	## Hardware	1162	8	124
-reference/specs/objects-swamp-tower.md	## Display between steps	1170	15	183
-reference/specs/objects-swamp-tower.md	## Not established	1185	8	204
+reference/specs/objects-swamp-tower.md	### Jump	698	18	273
+reference/specs/objects-swamp-tower.md	### Death	716	5	60
+reference/specs/objects-swamp-tower.md	## Type 29: ball launcher	721	14	149
+reference/specs/objects-swamp-tower.md	## Type 30: ball	735	36	434
+reference/specs/objects-swamp-tower.md	## Type 31: kettle	771	14	151
+reference/specs/objects-swamp-tower.md	## Type 32: kettle shot	785	9	113
+reference/specs/objects-swamp-tower.md	## Type 33: wall cannon	794	10	153
+reference/specs/objects-swamp-tower.md	## Type 34: rotating fire chain	804	18	188
+reference/specs/objects-swamp-tower.md	### Placing a chain	822	15	197
+reference/specs/objects-swamp-tower.md	## Types 35 and 37: links of a turning chain	837	13	145
+reference/specs/objects-swamp-tower.md	## Type 36: swinging platform or ball	850	51	589
+reference/specs/objects-swamp-tower.md	## Type 41: hooded fighter	901	10	78
+reference/specs/objects-swamp-tower.md	### State	911	20	243
+reference/specs/objects-swamp-tower.md	### Each step	931	12	174
+reference/specs/objects-swamp-tower.md	### Walk (0)	943	20	184
+reference/specs/objects-swamp-tower.md	### Defence	963	11	138
+reference/specs/objects-swamp-tower.md	### Other modes	974	20	303
+reference/specs/objects-swamp-tower.md	## Type 42: post	994	8	97
+reference/specs/objects-swamp-tower.md	## Type 43: window man	1002	20	249
+reference/specs/objects-swamp-tower.md	## Type 44: stone of the window man	1022	8	88
+reference/specs/objects-swamp-tower.md	## Type 48: fountain	1030	39	476
+reference/specs/objects-swamp-tower.md	## Type 49: piece of a fountain	1069	5	44
+reference/specs/objects-swamp-tower.md	## Type 50: stone on a fountain	1074	16	165
+reference/specs/objects-swamp-tower.md	## Type 55: burning stone	1090	18	220
+reference/specs/objects-swamp-tower.md	## Type 56: fire arc	1108	26	263
+reference/specs/objects-swamp-tower.md	## Type 57: fire ball of the arc	1134	14	157
+reference/specs/objects-swamp-tower.md	## Edge cases	1148	19	344
+reference/specs/objects-swamp-tower.md	## Hardware	1167	8	124
+reference/specs/objects-swamp-tower.md	## Display between steps	1175	15	183
+reference/specs/objects-swamp-tower.md	## Not established	1190	8	204
 reference/specs/objects.md	# Object engine	1	5	44
 reference/specs/objects.md	## Scope	6	14	242
 reference/specs/objects.md	## State	20	2	2
@@ -589,16 +589,16 @@ reference/specs/objects.md	## Not established	632	7	131
 requirements.md	# Requirements of the remake	1	7	81
 requirements.md	## 1 Rules for everything	8	13	346
 requirements.md	## 2 Accepted when	21	10	125
-requirements.md	## 3 Game	31	17	313
-requirements.md	### Bugs of the original	48	26	476
-requirements.md	## 4 Picture	74	21	363
-requirements.md	## 5 Screens and sound	95	11	211
-requirements.md	## 6 Themes	106	25	395
-requirements.md	## 7 Editor	131	28	519
-requirements.md	### Collision from the tile	159	15	264
-requirements.md	## 8 Worlds	174	9	203
-requirements.md	### Pictures and sounds used	183	5	98
-requirements.md	## 9 Delivery	188	10	147
-requirements.md	## 10 Order of work	198	17	257
-requirements.md	### Engine batches	215	16	241
-requirements.md	## 11 Left open	231	7	70
+requirements.md	## 3 Game	31	18	381
+requirements.md	### Bugs of the original	49	26	476
+requirements.md	## 4 Picture	75	23	510
+requirements.md	## 5 Screens and sound	98	12	316
+requirements.md	## 6 Themes	110	25	395
+requirements.md	## 7 Editor	135	28	519
+requirements.md	### Collision from the tile	163	15	393
+requirements.md	## 8 Worlds	178	9	203
+requirements.md	### Pictures and sounds used	187	5	98
+requirements.md	## 9 Delivery	192	10	147
+requirements.md	## 10 Order of work	202	17	257
+requirements.md	### Engine batches	219	16	241
+requirements.md	## 11 Left open	235	7	70

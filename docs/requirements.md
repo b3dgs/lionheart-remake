@@ -81,7 +81,7 @@ Modes after the story: training first, then speedrun, battle, versus, co-op, and
 | V3 | In the taller views the feet of the hero stay at the same proportion of the height, and 150 of 280 becomes the same proportion of the width **(default)** | R3 |
 | V4 | No flicker by default: mean of the two sky colours and of the two waves. Option "original flicker", only offered at 50 Hz or a multiple of it | R20 |
 | V5 | 6_1 and 6_e drawn at the rate of the screen. Option "original 25 pictures" | R22 |
-| V6 | Hit hero blinks and enemies flash, by steps and not by pictures of the screen | R21 |
+| V6 | Hit hero blinks and enemies flash, by steps and not by pictures of the screen. In world 6 (6_1 and 6_e) the hit hero does not blink at all, as in the recording `play/6_1.mp4`: he is only invincible for the same 135 steps | R21. Owner, 2026-12-21 |
 | V7 | Filters of the engine offered, off by default. Accidents of the Amiga display not reproduced. World 2 without gradation | R23 to R25 |
 | V8 | Under water each line of a sprite, the hero included, moves with the wobble of its own group of 8 lines, as the tiles. The original moves the hero as a whole by the group of his feet (camera-display.md "Edge cases") | Owner, 2026-12-19 |
 | V9 | The original view (`--original`) shows the play in 280 x 208 at its place on a screen of 320 x 240, in a window; the other screens use the whole 320 x 240 | Owner, 2026-12-19 |
@@ -101,7 +101,7 @@ Modes after the story: training first, then speedrun, battle, versus, co-op, and
 |---|---|---|
 | S1 | Original panel at the borders of the view. Option to show the sword level | R26 |
 | S2 | Original look of menu, continue and loading pictures. New pages in the same style | R27, R28 |
-| S3 | Intro and extro on the same music points, skipped with one press. Credits at 1 line per 2 steps | R29 |
+| S3 | Intro and extro on the same music points, skipped with one press. Credits at 1 line per 4 steps, the pace of the A500, the slowest one | R29. Owner, 2026-12-21 |
 | S4 | English, French, German, Spanish, Portuguese, Italian. A language is one file. A test checks that each text is complete and **fits its place** | R30 |
 | S5 | Original Sonic Arranger modules, played by `lionengine-audio-codec-sc68` with the replay program, which is in the public repository. Fallback: SC68 files | R31, owner, 2026-12-17 |
 | S6 | Music never cut, effects overlap with the original priorities, softer stereo, the three unused effects played | R32 to R34 |

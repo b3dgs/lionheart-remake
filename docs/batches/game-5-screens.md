@@ -28,7 +28,7 @@ Model: Opus. Effort: high. Depends on: G22, whose player of scenes it uses.
 
 Files you may edit: package of the cinematics, part of the extro, its data and tests.
 
-Files to read: `specs/cinematics.md`: sections 2.2, 9 to 13; `original/timelines/extro.tsv`. Requirements S3: credits at 1 line per 2 steps. Both endings.
+Files to read: `specs/cinematics.md`: sections 2.2, 9 to 13; `original/timelines/extro.tsv`. Requirements S3: credits at 1 line per 4 steps. Both endings.
 
 ## G24: integrated review
 
