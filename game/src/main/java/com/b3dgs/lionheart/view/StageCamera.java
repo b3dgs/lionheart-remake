@@ -557,10 +557,10 @@ public final class StageCamera
         final int low = leftLimit > 0 ? leftLimit + margin : 0;
         final int right = Math.max(low, mapWidth - width);
         final int bottom = Math.max(0, mapHeight - height);
-        final int stillLeft = Math.clamp(screenX + margin - getShiftX(view), low, right);
-        final int stillTop = Math.clamp(screenY + TOP - getShiftY(view, heroCenter), 0, bottom);
-        final int left = Math.clamp(stillLeft + earthquake.getOffsetX(), low, right);
-        final int top = Math.clamp(stillTop + earthquake.getOffsetY(), 0, bottom);
+        final int stillLeft = Math.clamp((long) screenX + margin - getShiftX(view), low, right);
+        final int stillTop = Math.clamp((long) screenY + TOP - getShiftY(view, heroCenter), 0, bottom);
+        final int left = Math.clamp((long) stillLeft + earthquake.getOffsetX(), low, right);
+        final int top = Math.clamp((long) stillTop + earthquake.getOffsetY(), 0, bottom);
         final Camera camera = view.getCamera();
         camera.setPosition(Scale.toMeters(left + width / 2.0), Scale.toMeters(mapHeight - top - height / 2.0));
     }
