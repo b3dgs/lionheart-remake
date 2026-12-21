@@ -148,7 +148,10 @@ final class HeroSystem implements GameSystem
     private double rideGround = Double.NaN;
     /** Counter of the ride ({@code fakeX} of the layers), pixels. */
     private int rideCounter;
-    /** The heroes have no ground ({@code noGround}): they fall through the map and the solid objects. */
+    /**
+     * The heroes have no ground ({@code noGround}): no ground and no wall of the map, the objects they stand on kept
+     * (collisions.md, "Search on one column" 1 and "Objects").
+     */
     private boolean noGround;
     /** The flight of the stage: {@link HeroFlight#NONE}, {@link HeroFlight#STAGE} or {@link HeroFlight#PART}. */
     private int flight = HeroFlight.NONE;
@@ -219,13 +222,25 @@ final class HeroSystem implements GameSystem
     }
 
     /**
-     * Set whether the heroes have no ground ({@code noGround}, collisions.md, "TestBlocks"), as a dead hero.
+     * Set whether the heroes have no ground ({@code noGround}, collisions.md, "TestBlocks" and "Search on one column"):
+     * the map gives them neither ground nor wall; the objects they stand on, as the saddle of the dragon, still hold
+     * them ({@code ScanEnemies} has no test of it).
      * 
      * @param noGround {@code true} for no ground.
      */
     void setNoGround(boolean noGround)
     {
         this.noGround = noGround;
+    }
+
+    /**
+     * Tell whether the heroes have no ground of the map ({@code noGround}).
+     * 
+     * @return {@code true} for no ground.
+     */
+    boolean isNoGround()
+    {
+        return noGround;
     }
 
     /**
@@ -311,7 +326,7 @@ final class HeroSystem implements GameSystem
             final long id = query.getId(i);
             if (collidables.has(id))
             {
-                collidables.get(id).setTrigger(hero.hurt.dead > 0 || noGround);
+                collidables.get(id).setTrigger(hero.hurt.dead > 0);
             }
             step(hero, transformables.get(i), movables.get(i));
         }

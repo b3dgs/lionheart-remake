@@ -42,6 +42,13 @@ final class ActorSpawnTest
     private static final int DEBRIS = 16;
     /** Type of the eater, drawn at random. */
     private static final int EATER = 8;
+    /** Top of the map of the flight, meters: 25 rows of 16 pixels. */
+    private static final double MAP_TOP = 25.0;
+    /**
+     * Bottom of the view of the removal tests of world 6, meters: its top at 15 m, {@code screenY} 160 pixels, so
+     * {@code camY} 136 and the window of removal 24 pixels (1.5 m) higher than the view.
+     */
+    private static final double FLIGHT_VIEW = 2.0;
 
     /**
      * Make a target kind.
@@ -120,6 +127,47 @@ final class ActorSpawnTest
     }
 
     /**
+     * Test the windows of removal of world 6 (objects.md, "Windows": {@code camY = screenY x 85 / 100}): with
+     * {@code screenY} 160 pixels, {@code camY} is 136, so the window of removal (64 pixels around the window of the
+     * original) is 24 pixels higher than the view: from -0.5 m to 20.5 m instead of -2 m to 19 m. A record 1 m under
+     * the view minus 2 m is removed in the flight only, one at 20.25 m above the view out of the flight only.
+     */
+    @Test
+    void testFlightRemoval()
+    {
+        assertTrue(isRemoved(true, -1.0), "under camY + 288 in world 6");
+        assertFalse(isRemoved(false, -1.0), "over screenY + 288 out of world 6");
+        assertFalse(isRemoved(true, 20.25), "under camY - 64 in world 6");
+        assertTrue(isRemoved(false, 20.25), "over screenY - 64 out of world 6");
+    }
+
+    /**
+     * Create a record in view, then move the view to {@link #FLIGHT_VIEW} with the window of the original on it and
+     * tell if the record was removed.
+     * 
+     * @param flight {@code true} for the windows of world 6.
+     * @param top The top of the record, meters.
+     * @return {@code true} if it was removed.
+     */
+    private static boolean isRemoved(boolean flight, double top)
+    {
+        final ActorFixture play = new ActorFixture(target());
+        final ActorSpawn spawn = play.getActors().getSpawn();
+        spawn.setFlight(flight, MAP_TOP);
+        spawn.setPlacement(ActorFixture.placement(ActorFixture.placed(1, TARGET, 5.0, top, 0, 0)));
+        final double first = top - ActorFixture.VIEW_HEIGHT / 2.0;
+        play.view(0, 0.0, first);
+        spawn.setWindow(0, 0.0, first + ActorFixture.VIEW_HEIGHT);
+        play.step(1);
+        assertTrue(spawn.isInitialized(1), "created in view");
+
+        play.view(0, 0.0, FLIGHT_VIEW);
+        spawn.setWindow(0, 0.0, FLIGHT_VIEW + ActorFixture.VIEW_HEIGHT);
+        play.step(1);
+        return !spawn.isInitialized(1);
+    }
+
+    /**
      * Walk a view right from x -30 m to 0 by 1 m a step, then left to -45 m, over records at 12 m above, at the
      * height of, and under the view, and one at -40 m.
      * 
@@ -130,7 +178,7 @@ final class ActorSpawnTest
     {
         final ActorFixture play = new ActorFixture(target());
         final ActorSpawn spawn = play.getActors().getSpawn();
-        spawn.setFlight(flight);
+        spawn.setFlight(flight, MAP_TOP);
         spawn.setPlacement(ActorFixture.placement(ActorFixture.placed(1, TARGET, 12.0, 30.0, 0, 0),
                                                   ActorFixture.placed(2, TARGET, 12.0, 5.0, 0, 0),
                                                   ActorFixture.placed(3, TARGET, 12.0, -20.0, 0, 0),
