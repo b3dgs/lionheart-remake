@@ -88,7 +88,7 @@
         "Claude Code",
         "a beam search toward goals on the headless play (batch G15c, scene.RouteSearch)"
       ],
-      "comment": "Plays the stage 3-2 in its normal levels from its start to its exit at 50 steps per second (batch G15c, 320 x 240), the straight route of the owner recording: the swinging and rotating planks, the tower climb, the two duelists, the bridge down and the rotating arms; scene.RouteSearch segment by segment, the duelists with the hero kept left of them; 4418 steps (the recording 6376), one hurt, no restart"
+      "comment": "Plays the stage 3-2 in its normal levels from its start to its exit at 50 steps per second (batch G15c, 320 x 240), the straight route of the owner recording: the swinging and rotating planks, the tower climb, the two duelists, the bridge down and the rotating arms; scene.RouteSearch segment by segment, the duelists with the hero kept left of them; 4418 steps (the recording 6376), one hurt, no restart; G24e H1: since the search of the ground of the objects starts in the row y >> 4 of the original, its input kept to step 3936 and extended by scene.PlaytestSearch (playtest.keep, seed 1), 5066 steps"
     },
     "stage-1-3.json": {
       "author": "Byron 3D Games Studio",
