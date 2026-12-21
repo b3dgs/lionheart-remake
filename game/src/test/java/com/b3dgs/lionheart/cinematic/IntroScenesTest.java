@@ -25,6 +25,10 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.StringTable;
+import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.OriginalScreen;
+
 /**
  * Test the scenes of the intro against the numbers of specs/cinematics.md 4 to 6.
  */
@@ -297,5 +301,33 @@ final class IntroScenesTest
         assertEquals(160, shot.getTexts().get(0).y());
         assertEquals(Palettes.toRgb(Intro.palette("story")[1]), shot.getTexts().get(0).color());
         assertFalse(player.isFinished());
+    }
+
+    /**
+     * Test the place of the pages in the frame of 240 lines (owner, 2026-12-21: the top lines of the pictures were
+     * missing): the screen of 256 lines of the original starts on the first line of the frame, so the first picture, at
+     * y 0, is whole, and the last line of each text, 12 rows apart, ends in the frame in every language.
+     */
+    @Test
+    void testPagesInFrame()
+    {
+        final CinematicPlayer player = Intro.player(1L);
+        at(player, 5885);
+        final int origin = player.getShot().getTop() - OriginalScreen.FRAME_TOP;
+        assertEquals(0, origin);
+        final int[] tops =
+        {
+            100, 120, 140, 160
+        };
+        for (final String language : Strings.LANGUAGES)
+        {
+            final StringTable strings = Strings.load(Intro.RESOURCES, language);
+            for (int page = 0; page < tops.length; page++)
+            {
+                final int rows = strings.get("story.intro." + (page + 1)).split("\n").length;
+                final int bottom = origin + tops[page] + rows * 12;
+                assertTrue(bottom <= CinematicDrawing.HEIGHT, () -> language + " " + bottom);
+            }
+        }
     }
 }

@@ -1,0 +1,138 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.desktop;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
+import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LogLevel;
+import com.b3dgs.lionengine.input.awt.AwtInput;
+import com.b3dgs.lionengine.platform.awt.AwtPlatform;
+import com.b3dgs.lionengine.resources.ResourceProvider;
+import com.b3dgs.lionengine.resources.file.FileStorageProvider;
+import com.b3dgs.lionheart.scene.Launch;
+
+/**
+ * What the desktop launcher gives the game: the keyboard and the mouse of the window, the sound line, the storage of
+ * the player, the clock of the system, and the folder of the screenshots of the key F12 in the pictures folder of the
+ * user (owner, 2026-12-21).
+ */
+final class DesktopLaunch
+{
+    /** Folder of the screenshots in the pictures folder of the user. */
+    static final String SCREENSHOTS = "Lionheart Remake";
+    /** Pictures folder in the home folder, without an XDG configuration. */
+    static final String PICTURES = "Pictures";
+    /** Name of the pictures folder in the XDG user folders. */
+    static final String XDG_PICTURES = "XDG_PICTURES_DIR";
+    /** Folder of the XDG configuration. */
+    static final String XDG_CONFIG = "XDG_CONFIG_HOME";
+    /** File of the XDG user folders in the configuration folder. */
+    static final String USER_DIRS = "user-dirs.dirs";
+
+    /**
+     * Create the start of the desktop launcher.
+     * 
+     * @param platform The platform of the window.
+     * @param storage The storage of the options and the saves of the player.
+     * @param development {@code true} for a development build.
+     * @param original {@code true} for the original display.
+     * @return The start.
+     */
+    static Launch create(AwtPlatform platform, ResourceProvider storage, boolean development, boolean original)
+    {
+        return new Launch(inbox -> List.of(new AwtInput(platform, inbox)),
+                          Desktop::createAudio,
+                          storage,
+                          development,
+                          null,
+                          System::nanoTime,
+                          Desktop.getMaxFrameRate(original),
+                          original,
+                          new FileStorageProvider(getScreenshots(System.getenv(), System.getProperty("user.home"))));
+    }
+
+    /**
+     * Get the folder of the screenshots of the key F12: the folder {@value #SCREENSHOTS} in the pictures folder of the
+     * user, {@code XDG_PICTURES_DIR} when set (in the environment, else in {@code user-dirs.dirs} of the XDG
+     * configuration), else {@code Pictures} in the home folder, as on Windows and macOS. The folder is created by the
+     * first screenshot.
+     * 
+     * @param environment The environment variables.
+     * @param home The home folder of the user.
+     * @return The folder.
+     */
+    static File getScreenshots(Map<String, String> environment, String home)
+    {
+        String pictures = environment.get(XDG_PICTURES);
+        if (pictures == null || pictures.isBlank())
+        {
+            final String config = environment.get(XDG_CONFIG);
+            final Path folder = config == null || config.isBlank() ? Path.of(home, ".config") : Path.of(config);
+            pictures = readUserDirs(folder.resolve(USER_DIRS), home);
+        }
+        final File folder = pictures == null || pictures.isBlank() ? new File(home, PICTURES) : new File(pictures);
+        return new File(folder, SCREENSHOTS);
+    }
+
+    /**
+     * Read the pictures folder in a file of XDG user folders: its line {@code XDG_PICTURES_DIR="$HOME/Pictures"}.
+     * 
+     * @param dirs The file, {@code user-dirs.dirs}.
+     * @param home The home folder of the user, for {@code $HOME}.
+     * @return The folder, {@code null} if the file or the line is missing.
+     */
+    static String readUserDirs(Path dirs, String home)
+    {
+        String pictures = null;
+        if (Files.isReadable(dirs))
+        {
+            try
+            {
+                for (final String line : Files.readAllLines(dirs, StandardCharsets.UTF_8))
+                {
+                    final String trimmed = line.trim();
+                    if (pictures == null && trimmed.startsWith(XDG_PICTURES + "="))
+                    {
+                        pictures = trimmed.substring(XDG_PICTURES.length() + 1)
+                                          .replace("\"", "")
+                                          .replace("$HOME", home);
+                    }
+                }
+            }
+            catch (final IOException exception)
+            {
+                new Log().log(LogLevel.INFO, "No user folders: " + exception.getMessage());
+            }
+        }
+        return pictures;
+    }
+
+    /**
+     * Private constructor.
+     */
+    private DesktopLaunch()
+    {
+        throw new UnsupportedOperationException();
+    }
+}

@@ -41,7 +41,8 @@ import com.b3dgs.lionengine.input.PointerButton;
  * The keys of the cheat mode of the original (requirement P13, docs/reference/specs/game-loop.md, "Keys" and "Cheat
  * mode") are actions too, bound by default to the keys of the original: HELP is Page Down on a PC (owner,
  * 2026-12-20), Return the main enter key. Only the play reads them, and only once the cheat mode is on, but
- * {@link #HELP} and {@link #CONTROL} also switch it on and off during a pause.
+ * {@link #HELP} and {@link #CONTROL} also switch it on and off during a pause. {@link #SCREENSHOT} (F12, which the
+ * original does not have) works in every scene.
  */
 public final class Actions
 {
@@ -91,6 +92,11 @@ public final class Actions
     public static final Action STEP_MODE = new Action(MUSIC.id() + 1, "step-mode", ActionKind.DIGITAL);
     /** Cheat: a click runs one step in the single step (left mouse button). */
     public static final Action STEP = new Action(STEP_MODE.id() + 1, "step", ActionKind.DIGITAL);
+    /**
+     * A screenshot of the frame as drawn, before the scaling of the display (F12, free on the Amiga and in the cheat
+     * mode; owner, 2026-12-21). Read by the launch of the frames, never by the rules.
+     */
+    public static final Action SCREENSHOT = new Action(STEP.id() + 1, "screenshot", ActionKind.DIGITAL);
     /** Every action, by id. */
     public static final List<Action> LIST = List.copyOf(createList());
     /** The keys of the stages of the cheat mode: F1 to F10, then 1 to 4. */
@@ -144,6 +150,7 @@ public final class Actions
                            .bind(MUSIC, Key.M)
                            .bind(STEP_MODE, PointerButton.RIGHT)
                            .bind(STEP, PointerButton.LEFT)
+                           .bind(SCREENSHOT, Key.F12)
                            .build();
     }
 
@@ -175,6 +182,7 @@ public final class Actions
         list.add(POSE);
         list.addAll(STAGES);
         list.addAll(List.of(NO_STAGE, SOUND_PREVIOUS, SOUND_NEXT, SOUND_TEST, QUAKE, DIE, MUSIC, STEP_MODE, STEP));
+        list.add(SCREENSHOT);
         return list;
     }
 
