@@ -151,6 +151,7 @@ final class PlayCheats
         kneeling = false;
         musicOff = false;
         play.getFights().setLivesKept(on);
+        play.getSimulation().setCheating(on);
     }
 
     /**
@@ -220,6 +221,7 @@ final class PlayCheats
         on = !on;
         quake(play);
         play.getFights().setLivesKept(on);
+        play.getSimulation().setCheating(on);
         if (!on)
         {
             for (int player = 0; player < flying.length; player++)

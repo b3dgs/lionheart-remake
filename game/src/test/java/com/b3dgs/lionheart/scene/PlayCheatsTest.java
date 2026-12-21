@@ -415,12 +415,12 @@ final class PlayCheatsTest
     }
 
     /**
-     * Test that a hero flying by the mouse takes no pickup: the flight ends the step of the hero before his contacts
-     * (game-loop.md, "Inside DoHero", point 3; collisions.md, "Each frame", point 7). He flies through the first
-     * crystals of 1-1, created as he comes; once the flight ended on one of them he takes it.
+     * Test that a hero takes no pickup in the cheat mode (owner, 2026-12-21): flying by the mouse, the flight ends the
+     * step of the hero before his contacts (game-loop.md, "Inside DoHero", point 3; collisions.md, "Each frame", point
+     * 7), and once the flight ended on a crystal of 1-1 he still does not take it; once the mode is off he takes it.
      */
     @Test
-    void testFlightTakesNoPickup()
+    void testCheatModeTakesNoPickup()
     {
         create();
         switchCheats();
@@ -453,7 +453,16 @@ final class PlayCheatsTest
         place.setPreviousPosition(x, y);
         tap(Actions.CONTROL);
         assertFalse(play.getCheats().isFlying(0));
-        assertTrue(play.getStock(0).getCrystals() > crystals, "the pickup once the flight ended");
+        assertEquals(crystals, play.getStock(0).getCrystals(), "no pickup in the cheat mode without the flight");
+        assertTrue(play.getSimulation().getWorld().isAlive(crystal), "the crystal touched is still there");
+
+        play.getCheats().toggle(play);
+        assertFalse(play.getCheats().isOn());
+        place.setPosition(x, y);
+        place.setPreviousPosition(x, y);
+        step();
+        step();
+        assertTrue(play.getStock(0).getCrystals() > crystals, "the pickup once the mode is off");
     }
 
     /**
