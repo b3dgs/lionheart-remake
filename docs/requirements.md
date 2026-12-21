@@ -101,7 +101,7 @@ Modes after the story: training first, then speedrun, battle, versus, co-op, and
 |---|---|---|
 | S1 | Original panel at the borders of the view. Option to show the sword level | R26 |
 | S2 | Original look of menu, continue and loading pictures. New pages in the same style | R27, R28 |
-| S3 | Intro and extro on the same music points, skipped with one press. Credits at 1 line per 2 steps | R29 |
+| S3 | Intro and extro on the same music points, skipped with one press. Credits at 1 line per 4 steps, the pace of the A500, the slowest one | R29. Owner, 2026-12-21 |
 | S4 | English, French, German, Spanish, Portuguese, Italian. A language is one file. A test checks that each text is complete and **fits its place** | R30 |
 | S5 | Original Sonic Arranger modules, played by `lionengine-audio-codec-sc68` with the replay program, which is in the public repository. Fallback: SC68 files | R31, owner, 2026-12-17 |
 | S6 | Music never cut, effects overlap with the original priorities, softer stereo, the three unused effects played | R32 to R34 |
