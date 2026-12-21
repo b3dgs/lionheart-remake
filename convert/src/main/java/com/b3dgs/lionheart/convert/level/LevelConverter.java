@@ -47,7 +47,8 @@ import com.b3dgs.lionheart.sound.Tracks;
  * <ul>
  * <li>{@code world.json} and the {@code tilesets/<tileset>.json} and {@code .png} of its tile pictures;</li>
  * <li>{@code levels/<stage>/stage.json}, {@code level.json} (engine format: tiles, marks, entries, checkpoints,
- * exits), {@code placement.json} (the objects, the limits of the camera);</li>
+ * exits), {@code placement.json} (the objects but the storage records of {@link StorageRecords}, the limits of the
+ * camera);</li>
  * <li>the stage file whole: its levels, the type file of each enemy index of its set of objects that has a sheet
  * ({@link ActorPictures#typeFiles}), the objects of its roles ({@link Roles}) and its rules: ride, loading picture,
  * world, music and song ({@link Tracks#stage}), first line of the hero and line of the water ({@link Water});</li>
@@ -254,12 +255,17 @@ public final class LevelConverter implements Converter
      * @param stage The stage.
      * @param placements The objects, by stage and hard flag.
      * @param hard {@code 1} for the hard version.
-     * @return The objects, those of the normal version when the stage has no hard objects.
+     * @return The objects, those of the normal version when the stage has no hard objects, without the storage
+     *         records ({@link StorageRecords}).
      */
     private static List<Placement> objects(Stage stage, Map<String, List<Placement>> placements, int hard)
     {
         final List<Placement> found = placements.get(stage.id() + SLASH + hard);
-        return found != null ? found : placements.get(stage.id() + SLASH + 0);
+        if (found != null)
+        {
+            return StorageRecords.keep(stage.id(), hard, found);
+        }
+        return StorageRecords.keep(stage.id(), 0, placements.get(stage.id() + SLASH + 0));
     }
 
     /**

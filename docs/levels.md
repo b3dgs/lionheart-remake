@@ -14,9 +14,35 @@ The boss sets and the airship (`1_e`, `5_e`, `6_e`) are stages of their own, aft
 | `tilesets/<tileset>.json`, `.png` | `lionengine.tileset`: the tile picture (20 columns, tile number = index) and the usual collision of each tile |
 | `levels/<stage>/stage.json` | `lionheart.stage`: theme `worlds/<world>/theme/<stage>.json` (one per stage, written by G03), the level, the difficulties `normal` and `hard` |
 | `levels/<stage>/level.json` | `lionengine.level`: layer `ground` (tiles, marks), layer `objects` (entries, checkpoints, exits) |
-| `levels/<stage>/placement.json` | `lionheart.placement`: the limits of the camera and every object of the record file with its parameters |
+| `levels/<stage>/placement.json` | `lionheart.placement`: the limits of the camera and every object of the record file with its parameters, but the storage records (below) |
 | `levels/<stage>/hard.json` | the differences of the hard level, see below. No file when the hard level is the normal one |
 | `levels/<stage>/hard/level.json`, `placement.json` | the hard level of 1-1, 2-1, 2-2, 3-1, 3-2, whose map has another size (a level of its own) |
+
+Storage records (owner's decision of 2026-12-21, G24d F2): the original keeps one record of each enemy kind of a stage packed in an
+area the hero never reaches, so that the objects it creates at runtime (explosions, parts, invisibility, crystal stars, shots) have
+their pictures loaded. The game takes the kind of a runtime object from the stage file (`objects`, written from `convert.level.Roles`)
+or from a constant of the type file, and a record in view is created when the view moves fast (cheat flight), so these records
+would appear inside the ground: the converter leaves them out (`convert.level.StorageRecords`, a table of the record numbers per
+stage and difficulty). The other records keep their numbers, so attachments, checkpoint orders and boss points still resolve.
+
+| Stage | Normal records left out | Hard records left out |
+|---|---|---|
+| 1-1 | 1 to 8 | 1 to 8 (level of its own) |
+| 1-2 | 52 to 59 | 55 to 62 |
+| 1-3 | 1 to 8 | 1 to 8 |
+| 2-1 | 45 to 49 | 57 to 61 (level of its own) |
+| 2-2 | 96 to 99 | 116 to 120 (level of its own) |
+| 3-1 | 74, 75, 107 to 117 | 105, 106, 139 to 149 (level of its own) |
+| 3-2 | 10 to 15, 17 to 19, 21 to 24 | 11 to 16, 18 to 20, 22 to 25 (level of its own) |
+| 3-3 | 67 to 79 | 76 to 88 |
+| 4-1 | 28 to 31, 34, 35, 125 to 130 | 29 to 32, 36, 37, 128 to 133 |
+| 7-1 | 1 to 9 | 1 to 9 |
+| 8-1 | 1 to 9 | 1 to 9 |
+
+Kept, though packed the same way (doubtful): 1-e record 2, 2-2 normal records 100 to 104, 6-e records 1 to 4, and in 4-1 the
+generator and its ball (normal records 32 and 33). The hard records of a stage without a level of its own are written in
+`hard.json`, which a story does not apply yet. `convert.level.StorageRecordsTest` checks the table on `original/entities.tsv`,
+`scene.StorageRecordsPlayTest` loads every stage in both difficulties.
 
 Tilesets: `1-1` (stages 1_1, 1_2, 1_3), `1-e`, `2-1` (2_1, 2_2), `3-1` (3_1 to 3_3), `4-1`, `5-1`, `5-e`, `6-1`, `6-e`, `7-1`, `7-2`, `8-1`.
 The theme, the sprites and the pictures of a world go in the same `worlds/world-<n>/` (G03).

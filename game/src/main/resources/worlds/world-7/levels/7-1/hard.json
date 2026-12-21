@@ -61,27 +61,27 @@
   "placement": [
     {
       "op": "replace",
-      "path": "/objects/9/area/1",
+      "path": "/objects/0/area/1",
       "value": 138.0
     },
     {
       "op": "replace",
-      "path": "/objects/15/flags",
+      "path": "/objects/6/flags",
       "value": 49152
     },
     {
       "op": "replace",
-      "path": "/objects/56/params/0",
+      "path": "/objects/47/params/0",
       "value": 200
     },
     {
       "op": "replace",
-      "path": "/objects/63/params/0",
+      "path": "/objects/54/params/0",
       "value": 200
     },
     {
       "op": "replace",
-      "path": "/objects/73/params/0",
+      "path": "/objects/64/params/0",
       "value": 100
     }
   ]

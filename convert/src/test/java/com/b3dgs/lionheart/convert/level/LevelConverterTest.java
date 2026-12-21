@@ -499,7 +499,7 @@ final class LevelConverterTest
     }
 
     /**
-     * Test the objects: one for each record of {@code entities.tsv}, in each version.
+     * Test the objects: one for each record of {@code entities.tsv} but the storage records, in each version.
      * 
      * @throws IOException If a file cannot be read.
      */
@@ -516,10 +516,13 @@ final class LevelConverterTest
         {
             for (final boolean hard : new boolean[]{false, true})
             {
-                final String key = stage.id() + "/" + (hard && counts.containsKey(stage.id() + "/1") ? 1 : 0);
+                final int version = hard && counts.containsKey(stage.id() + "/1") ? 1 : 0;
+                final String key = stage.id() + "/" + version;
                 final JsonObject placement = READER.read(version(stage, hard, "placement"), "placement").asObject();
                 final JsonArray objects = placement.get("objects").asArray();
-                assertEquals(counts.get(key).intValue(), objects.size(), key);
+                assertEquals(counts.get(key).intValue() - StorageRecords.removed(stage.id(), version).size(),
+                             objects.size(),
+                             key);
                 total += objects.size();
             }
         }

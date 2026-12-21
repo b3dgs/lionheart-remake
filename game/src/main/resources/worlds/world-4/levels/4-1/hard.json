@@ -356,6 +356,11 @@
     },
     {
       "op": "replace",
+      "path": "/objects/27/record",
+      "value": 28
+    },
+    {
+      "op": "replace",
       "path": "/objects/27/enemy",
       "value": 3
     },
@@ -386,141 +391,203 @@
     },
     {
       "op": "replace",
+      "path": "/objects/27/attached",
+      "value": 0
+    },
+    {
+      "op": "replace",
       "path": "/objects/27/flags",
       "value": 9216
     },
     {
       "op": "replace",
-      "path": "/objects/27/params",
-      "value": [
-        -5,
-        -1
-      ]
+      "path": "/objects/27/params/0",
+      "value": -5
+    },
+    {
+      "op": "replace",
+      "path": "/objects/27/params/1",
+      "value": -1
     },
     {
       "op": "replace",
       "path": "/objects/28/enemy",
-      "value": 1
+      "value": 30
     },
     {
       "op": "replace",
       "path": "/objects/28/type",
-      "value": 49
+      "value": 13
     },
     {
       "op": "replace",
-      "path": "/objects/28/area/0",
-      "value": 102.375
-    },
-    {
-      "op": "replace",
-      "path": "/objects/28/area/1",
-      "value": 5.3125
+      "path": "/objects/28/area/2",
+      "value": 1.0
     },
     {
       "op": "replace",
       "path": "/objects/28/area/3",
-      "value": 2.0
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/28/attached",
+      "value": 34
     },
     {
       "op": "replace",
       "path": "/objects/28/flags",
-      "value": 32768
+      "value": 8192
+    },
+    {
+      "op": "replace",
+      "path": "/objects/28/params/0",
+      "value": 1
+    },
+    {
+      "op": "replace",
+      "path": "/objects/28/params/1",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/29/record",
+      "value": 34
     },
     {
       "op": "replace",
       "path": "/objects/29/enemy",
-      "value": 2
+      "value": 4
     },
     {
       "op": "replace",
       "path": "/objects/29/type",
-      "value": 50
+      "value": 30
     },
     {
       "op": "replace",
       "path": "/objects/29/area/0",
-      "value": 104.8125
+      "value": 107.0
     },
     {
       "op": "replace",
       "path": "/objects/29/area/1",
-      "value": 6.0
+      "value": 22.0
     },
     {
       "op": "replace",
       "path": "/objects/29/area/2",
-      "value": 2.0
+      "value": 3.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/29/area/3",
+      "value": 3.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/29/attached",
+      "value": 0
     },
     {
       "op": "replace",
       "path": "/objects/29/flags",
-      "value": 32768
+      "value": 9216
     },
     {
       "op": "replace",
-      "path": "/objects/29/params",
-      "value": [
-        0
-      ]
+      "path": "/objects/29/params/0",
+      "value": -8
+    },
+    {
+      "op": "replace",
+      "path": "/objects/29/params/1",
+      "value": -1
+    },
+    {
+      "op": "replace",
+      "path": "/objects/30/record",
+      "value": 35
     },
     {
       "op": "replace",
       "path": "/objects/30/enemy",
-      "value": 7
+      "value": 30
     },
     {
       "op": "replace",
       "path": "/objects/30/type",
-      "value": 56
+      "value": 13
     },
     {
       "op": "replace",
       "path": "/objects/30/area/0",
-      "value": 104.875
+      "value": 107.125
     },
     {
       "op": "replace",
       "path": "/objects/30/area/1",
-      "value": 7.5625
+      "value": 21.5625
+    },
+    {
+      "op": "replace",
+      "path": "/objects/30/area/2",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/30/area/3",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/30/attached",
+      "value": 38
     },
     {
       "op": "replace",
       "path": "/objects/30/flags",
-      "value": 32768
+      "value": 8192
     },
     {
       "op": "replace",
-      "path": "/objects/30/params",
-      "value": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ]
+      "path": "/objects/30/params/0",
+      "value": 1
+    },
+    {
+      "op": "replace",
+      "path": "/objects/30/params/1",
+      "value": 0
     },
     {
       "op": "replace",
       "path": "/objects/31/enemy",
-      "value": 8
+      "value": 5
     },
     {
       "op": "replace",
       "path": "/objects/31/type",
-      "value": 57
+      "value": 30
     },
     {
       "op": "replace",
       "path": "/objects/31/area/0",
-      "value": 106.25
+      "value": 112.5
     },
     {
       "op": "replace",
       "path": "/objects/31/area/1",
-      "value": 7.4375
+      "value": 24.25
+    },
+    {
+      "op": "replace",
+      "path": "/objects/31/area/2",
+      "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/31/area/3",
+      "value": 2.0
     },
     {
       "op": "replace",
@@ -530,14 +597,17 @@
     {
       "op": "replace",
       "path": "/objects/31/flags",
-      "value": 32768
+      "value": 9216
     },
     {
       "op": "replace",
-      "path": "/objects/31/params",
-      "value": [
-        0
-      ]
+      "path": "/objects/31/params/0",
+      "value": -8
+    },
+    {
+      "op": "replace",
+      "path": "/objects/31/params/1",
+      "value": -1
     },
     {
       "op": "replace",
@@ -548,6 +618,16 @@
       "op": "replace",
       "path": "/objects/32/type",
       "value": 13
+    },
+    {
+      "op": "replace",
+      "path": "/objects/32/area/0",
+      "value": 117.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/32/area/1",
+      "value": 25.0
     },
     {
       "op": "replace",
@@ -562,27 +642,25 @@
     {
       "op": "replace",
       "path": "/objects/32/attached",
-      "value": 34
+      "value": 40
     },
     {
       "op": "replace",
       "path": "/objects/32/flags",
-      "value": 8192
+      "value": 16385
     },
     {
       "op": "replace",
-      "path": "/objects/32/params/0",
-      "value": 1
-    },
-    {
-      "op": "replace",
-      "path": "/objects/32/params/1",
-      "value": 0
+      "path": "/objects/32/params",
+      "value": [
+        3,
+        75
+      ]
     },
     {
       "op": "replace",
       "path": "/objects/33/enemy",
-      "value": 4
+      "value": 5
     },
     {
       "op": "replace",
@@ -592,22 +670,22 @@
     {
       "op": "replace",
       "path": "/objects/33/area/0",
-      "value": 107.0
+      "value": 131.0
     },
     {
       "op": "replace",
       "path": "/objects/33/area/1",
-      "value": 22.0
+      "value": 25.0
     },
     {
       "op": "replace",
       "path": "/objects/33/area/2",
-      "value": 3.0
+      "value": 2.0
     },
     {
       "op": "replace",
       "path": "/objects/33/area/3",
-      "value": 3.0
+      "value": 2.0
     },
     {
       "op": "replace",
@@ -618,7 +696,7 @@
       "op": "replace",
       "path": "/objects/33/params",
       "value": [
-        -8,
+        -32,
         -1
       ]
     },
@@ -635,12 +713,17 @@
     {
       "op": "replace",
       "path": "/objects/34/area/0",
-      "value": 107.125
+      "value": 140.0
     },
     {
       "op": "replace",
       "path": "/objects/34/area/1",
-      "value": 21.5625
+      "value": 22.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/34/area/2",
+      "value": 1.0
     },
     {
       "op": "replace",
@@ -650,12 +733,12 @@
     {
       "op": "replace",
       "path": "/objects/34/attached",
-      "value": 38
+      "value": 1
     },
     {
       "op": "replace",
       "path": "/objects/34/flags",
-      "value": 8192
+      "value": 16640
     },
     {
       "op": "replace",
@@ -668,22 +751,27 @@
     {
       "op": "replace",
       "path": "/objects/35/enemy",
-      "value": 11
+      "value": 29
     },
     {
       "op": "replace",
       "path": "/objects/35/type",
-      "value": 25
+      "value": 12
     },
     {
       "op": "replace",
       "path": "/objects/35/area/0",
-      "value": 108.1875
+      "value": 183.0
     },
     {
       "op": "replace",
       "path": "/objects/35/area/1",
-      "value": 5.3125
+      "value": 9.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/35/area/2",
+      "value": 2.0
     },
     {
       "op": "replace",
@@ -698,7 +786,7 @@
     {
       "op": "replace",
       "path": "/objects/35/flags",
-      "value": 32768
+      "value": 0
     },
     {
       "op": "replace",
@@ -710,22 +798,22 @@
     {
       "op": "replace",
       "path": "/objects/36/enemy",
-      "value": 10
+      "value": 26
     },
     {
       "op": "replace",
       "path": "/objects/36/type",
-      "value": 25
+      "value": 38
     },
     {
       "op": "replace",
       "path": "/objects/36/area/0",
-      "value": 109.4375
+      "value": 186.0
     },
     {
       "op": "replace",
       "path": "/objects/36/area/1",
-      "value": 5.375
+      "value": 10.3125
     },
     {
       "op": "replace",
@@ -734,35 +822,40 @@
     },
     {
       "op": "replace",
+      "path": "/objects/36/area/3",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
       "path": "/objects/36/flags",
-      "value": 32768
+      "value": 8193
     },
     {
       "op": "replace",
       "path": "/objects/36/params",
       "value": [
-        0
+        2
       ]
     },
     {
       "op": "replace",
       "path": "/objects/37/enemy",
-      "value": 5
+      "value": 29
     },
     {
       "op": "replace",
       "path": "/objects/37/type",
-      "value": 30
+      "value": 12
     },
     {
       "op": "replace",
       "path": "/objects/37/area/0",
-      "value": 112.5
+      "value": 242.0
     },
     {
       "op": "replace",
       "path": "/objects/37/area/1",
-      "value": 24.25
+      "value": 7.0
     },
     {
       "op": "replace",
@@ -773,26 +866,6 @@
       "op": "replace",
       "path": "/objects/37/area/3",
       "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/37/attached",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/37/flags",
-      "value": 9216
-    },
-    {
-      "op": "replace",
-      "path": "/objects/37/params/0",
-      "value": -8
-    },
-    {
-      "op": "replace",
-      "path": "/objects/37/params/1",
-      "value": -1
     },
     {
       "op": "replace",
@@ -807,70 +880,55 @@
     {
       "op": "replace",
       "path": "/objects/38/area/0",
-      "value": 117.0
+      "value": 243.0
     },
     {
       "op": "replace",
       "path": "/objects/38/area/1",
-      "value": 25.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/38/area/2",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/38/area/3",
-      "value": 1.0
+      "value": 7.0
     },
     {
       "op": "replace",
       "path": "/objects/38/attached",
-      "value": 40
+      "value": 46
     },
     {
       "op": "replace",
       "path": "/objects/38/flags",
-      "value": 16385
+      "value": 16384
     },
     {
       "op": "replace",
       "path": "/objects/38/params",
       "value": [
-        3,
-        75
+        9998,
+        150
       ]
     },
     {
       "op": "replace",
       "path": "/objects/39/enemy",
-      "value": 5
-    },
-    {
-      "op": "replace",
-      "path": "/objects/39/type",
-      "value": 30
+      "value": 3
     },
     {
       "op": "replace",
       "path": "/objects/39/area/0",
-      "value": 131.0
+      "value": 278.0
     },
     {
       "op": "replace",
       "path": "/objects/39/area/1",
-      "value": 25.0
+      "value": 6.0
     },
     {
       "op": "replace",
       "path": "/objects/39/area/2",
-      "value": 2.0
+      "value": 4.0
     },
     {
       "op": "replace",
       "path": "/objects/39/area/3",
-      "value": 2.0
+      "value": 4.0
     },
     {
       "op": "replace",
@@ -879,31 +937,28 @@
     },
     {
       "op": "replace",
-      "path": "/objects/39/params",
-      "value": [
-        -32,
-        -1
-      ]
+      "path": "/objects/39/params/0",
+      "value": -48
     },
     {
       "op": "replace",
       "path": "/objects/40/enemy",
-      "value": 30
+      "value": 25
     },
     {
       "op": "replace",
       "path": "/objects/40/type",
-      "value": 13
+      "value": 5
     },
     {
       "op": "replace",
       "path": "/objects/40/area/0",
-      "value": 140.0
+      "value": 293.0
     },
     {
       "op": "replace",
       "path": "/objects/40/area/1",
-      "value": 22.0
+      "value": 12.0
     },
     {
       "op": "replace",
@@ -917,56 +972,28 @@
     },
     {
       "op": "replace",
-      "path": "/objects/40/attached",
-      "value": 1
-    },
-    {
-      "op": "replace",
       "path": "/objects/40/flags",
-      "value": 16640
-    },
-    {
-      "op": "replace",
-      "path": "/objects/40/params",
-      "value": [
-        1,
-        0
-      ]
+      "value": 0
     },
     {
       "op": "replace",
       "path": "/objects/41/enemy",
-      "value": 29
+      "value": 25
     },
     {
       "op": "replace",
       "path": "/objects/41/type",
-      "value": 12
+      "value": 5
     },
     {
       "op": "replace",
       "path": "/objects/41/area/0",
-      "value": 183.0
+      "value": 294.0
     },
     {
       "op": "replace",
       "path": "/objects/41/area/1",
-      "value": 9.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/41/area/2",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/41/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/41/attached",
-      "value": 0
+      "value": 12.0
     },
     {
       "op": "replace",
@@ -975,240 +1002,201 @@
     },
     {
       "op": "replace",
-      "path": "/objects/41/params",
-      "value": [
-        0
-      ]
+      "path": "/objects/41/params/0",
+      "value": 0
     },
     {
       "op": "replace",
       "path": "/objects/42/enemy",
-      "value": 26
+      "value": 5
     },
     {
       "op": "replace",
       "path": "/objects/42/type",
-      "value": 38
+      "value": 30
     },
     {
       "op": "replace",
       "path": "/objects/42/area/0",
-      "value": 186.0
+      "value": 295.0
     },
     {
       "op": "replace",
       "path": "/objects/42/area/1",
-      "value": 10.3125
+      "value": 20.0
     },
     {
       "op": "replace",
       "path": "/objects/42/area/2",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/42/area/3",
-      "value": 1.0
+      "value": 2.0
     },
     {
       "op": "replace",
       "path": "/objects/42/flags",
-      "value": 8193
+      "value": 16384
     },
     {
       "op": "replace",
       "path": "/objects/42/params",
       "value": [
-        2
+        0,
+        -1
       ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/43/enemy",
-      "value": 29
-    },
-    {
-      "op": "replace",
-      "path": "/objects/43/type",
-      "value": 12
     },
     {
       "op": "replace",
       "path": "/objects/43/area/0",
-      "value": 242.0
+      "value": 307.0
     },
     {
       "op": "replace",
       "path": "/objects/43/area/1",
-      "value": 7.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/43/area/2",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/43/area/3",
-      "value": 2.0
+      "value": 5.0
     },
     {
       "op": "replace",
       "path": "/objects/44/enemy",
-      "value": 30
+      "value": 31
     },
     {
       "op": "replace",
       "path": "/objects/44/type",
-      "value": 13
+      "value": 40
     },
     {
       "op": "replace",
       "path": "/objects/44/area/0",
-      "value": 243.0
+      "value": 349.0
     },
     {
       "op": "replace",
       "path": "/objects/44/area/1",
-      "value": 7.0
+      "value": 15.0
     },
     {
       "op": "replace",
-      "path": "/objects/44/attached",
-      "value": 46
+      "path": "/objects/44/area/2",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/44/area/3",
+      "value": 1.0
     },
     {
       "op": "replace",
       "path": "/objects/44/flags",
-      "value": 16384
+      "value": 2048
     },
     {
       "op": "replace",
-      "path": "/objects/44/params",
-      "value": [
-        9998,
-        150
-      ]
+      "path": "/objects/44/params/0",
+      "value": 80
     },
     {
       "op": "replace",
       "path": "/objects/45/enemy",
-      "value": 3
+      "value": 27
+    },
+    {
+      "op": "replace",
+      "path": "/objects/45/type",
+      "value": 39
     },
     {
       "op": "replace",
       "path": "/objects/45/area/0",
-      "value": 278.0
+      "value": 350.0
     },
     {
       "op": "replace",
       "path": "/objects/45/area/1",
-      "value": 6.0
+      "value": 15.0
     },
     {
       "op": "replace",
       "path": "/objects/45/area/2",
-      "value": 4.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/45/area/3",
-      "value": 4.0
+      "value": 1.0
     },
     {
       "op": "replace",
       "path": "/objects/45/flags",
-      "value": 9216
-    },
-    {
-      "op": "replace",
-      "path": "/objects/45/params/0",
-      "value": -48
+      "value": 0
     },
     {
       "op": "replace",
       "path": "/objects/46/enemy",
-      "value": 25
+      "value": 29
     },
     {
       "op": "replace",
       "path": "/objects/46/type",
-      "value": 5
+      "value": 12
     },
     {
       "op": "replace",
       "path": "/objects/46/area/0",
-      "value": 293.0
+      "value": 377.0
     },
     {
       "op": "replace",
       "path": "/objects/46/area/1",
-      "value": 12.0
+      "value": 10.0
     },
     {
       "op": "replace",
       "path": "/objects/46/area/2",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/46/area/3",
-      "value": 1.0
+      "value": 2.0
     },
     {
       "op": "replace",
       "path": "/objects/46/flags",
-      "value": 0
+      "value": 1
     },
     {
       "op": "replace",
       "path": "/objects/47/enemy",
-      "value": 25
+      "value": 29
     },
     {
       "op": "replace",
       "path": "/objects/47/type",
-      "value": 5
+      "value": 12
     },
     {
       "op": "replace",
       "path": "/objects/47/area/0",
-      "value": 294.0
+      "value": 429.0
     },
     {
       "op": "replace",
       "path": "/objects/47/area/1",
-      "value": 12.0
+      "value": 8.0
     },
     {
       "op": "replace",
-      "path": "/objects/47/flags",
-      "value": 0
+      "path": "/objects/47/area/2",
+      "value": 2.0
     },
     {
       "op": "replace",
-      "path": "/objects/47/params/0",
-      "value": 0
+      "path": "/objects/47/area/3",
+      "value": 2.0
     },
     {
       "op": "replace",
       "path": "/objects/48/enemy",
-      "value": 5
+      "value": 24
     },
     {
       "op": "replace",
       "path": "/objects/48/type",
-      "value": 30
+      "value": 59
     },
     {
       "op": "replace",
       "path": "/objects/48/area/0",
-      "value": 295.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/48/area/1",
-      "value": 20.0
+      "value": 441.0
     },
     {
       "op": "replace",
@@ -1217,26 +1205,43 @@
     },
     {
       "op": "replace",
-      "path": "/objects/48/flags",
-      "value": 16384
+      "path": "/objects/48/area/3",
+      "value": 2.0
     },
     {
       "op": "replace",
-      "path": "/objects/48/params",
-      "value": [
-        0,
-        -1
-      ]
+      "path": "/objects/48/params/0",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/49/enemy",
+      "value": 27
+    },
+    {
+      "op": "replace",
+      "path": "/objects/49/type",
+      "value": 39
     },
     {
       "op": "replace",
       "path": "/objects/49/area/0",
-      "value": 307.0
+      "value": 442.0
     },
     {
       "op": "replace",
       "path": "/objects/49/area/1",
-      "value": 5.0
+      "value": 15.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/49/area/2",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/49/flags",
+      "value": 0
     },
     {
       "op": "replace",
@@ -1251,7 +1256,7 @@
     {
       "op": "replace",
       "path": "/objects/50/area/0",
-      "value": 349.0
+      "value": 443.0
     },
     {
       "op": "replace",
@@ -1260,73 +1265,48 @@
     },
     {
       "op": "replace",
-      "path": "/objects/50/area/2",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/50/area/3",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
       "path": "/objects/50/flags",
-      "value": 2048
-    },
-    {
-      "op": "replace",
-      "path": "/objects/50/params/0",
-      "value": 80
-    },
-    {
-      "op": "replace",
-      "path": "/objects/51/enemy",
-      "value": 27
-    },
-    {
-      "op": "replace",
-      "path": "/objects/51/type",
-      "value": 39
-    },
-    {
-      "op": "replace",
-      "path": "/objects/51/area/0",
-      "value": 350.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/51/area/1",
-      "value": 15.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/51/area/2",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/51/flags",
       "value": 0
     },
     {
       "op": "replace",
+      "path": "/objects/50/params/0",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/51/area/0",
+      "value": 479.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/51/area/1",
+      "value": 9.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/51/flags",
+      "value": 16384
+    },
+    {
+      "op": "replace",
       "path": "/objects/52/enemy",
-      "value": 29
+      "value": 24
     },
     {
       "op": "replace",
       "path": "/objects/52/type",
-      "value": 12
+      "value": 59
     },
     {
       "op": "replace",
       "path": "/objects/52/area/0",
-      "value": 377.0
+      "value": 481.0
     },
     {
       "op": "replace",
       "path": "/objects/52/area/1",
-      "value": 10.0
+      "value": 8.0
     },
     {
       "op": "replace",
@@ -1335,313 +1315,372 @@
     },
     {
       "op": "replace",
+      "path": "/objects/52/area/3",
+      "value": 2.0
+    },
+    {
+      "op": "replace",
       "path": "/objects/52/flags",
-      "value": 1
+      "value": 16384
     },
     {
       "op": "replace",
       "path": "/objects/53/enemy",
-      "value": 29
+      "value": 6
     },
     {
       "op": "replace",
       "path": "/objects/53/type",
-      "value": 12
+      "value": 55
     },
     {
       "op": "replace",
       "path": "/objects/53/area/0",
-      "value": 429.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/53/area/1",
-      "value": 8.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/53/area/2",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/53/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/54/enemy",
-      "value": 24
-    },
-    {
-      "op": "replace",
-      "path": "/objects/54/type",
-      "value": 59
-    },
-    {
-      "op": "replace",
-      "path": "/objects/54/area/0",
-      "value": 441.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/54/area/2",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/54/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/54/params/0",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/55/enemy",
-      "value": 27
-    },
-    {
-      "op": "replace",
-      "path": "/objects/55/type",
-      "value": 39
-    },
-    {
-      "op": "replace",
-      "path": "/objects/55/area/0",
-      "value": 442.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/55/area/1",
-      "value": 15.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/55/area/2",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/55/flags",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/56/enemy",
-      "value": 31
-    },
-    {
-      "op": "replace",
-      "path": "/objects/56/type",
-      "value": 40
-    },
-    {
-      "op": "replace",
-      "path": "/objects/56/area/0",
-      "value": 443.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/56/area/1",
-      "value": 15.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/56/flags",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/56/params/0",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/57/area/0",
-      "value": 479.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/57/area/1",
-      "value": 9.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/57/flags",
-      "value": 16384
-    },
-    {
-      "op": "replace",
-      "path": "/objects/58/enemy",
-      "value": 24
-    },
-    {
-      "op": "replace",
-      "path": "/objects/58/type",
-      "value": 59
-    },
-    {
-      "op": "replace",
-      "path": "/objects/58/area/0",
-      "value": 481.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/58/area/1",
-      "value": 8.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/58/area/2",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/58/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/58/flags",
-      "value": 16384
-    },
-    {
-      "op": "replace",
-      "path": "/objects/59/enemy",
-      "value": 6
-    },
-    {
-      "op": "replace",
-      "path": "/objects/59/type",
-      "value": 55
-    },
-    {
-      "op": "replace",
-      "path": "/objects/59/area/0",
       "value": 484.0
     },
     {
       "op": "replace",
-      "path": "/objects/59/area/1",
+      "path": "/objects/53/area/1",
       "value": 13.0
     },
     {
       "op": "replace",
-      "path": "/objects/59/flags",
+      "path": "/objects/53/flags",
       "value": 20480
     },
     {
       "op": "replace",
-      "path": "/objects/59/params/0",
+      "path": "/objects/53/params/0",
       "value": 5
     },
     {
       "op": "replace",
-      "path": "/objects/60/enemy",
+      "path": "/objects/54/enemy",
       "value": 6
     },
     {
       "op": "replace",
-      "path": "/objects/60/type",
+      "path": "/objects/54/type",
       "value": 55
     },
     {
       "op": "replace",
-      "path": "/objects/60/area/0",
+      "path": "/objects/54/area/0",
       "value": 487.0
     },
     {
       "op": "replace",
-      "path": "/objects/60/area/1",
+      "path": "/objects/54/area/1",
       "value": 13.0
     },
     {
       "op": "replace",
-      "path": "/objects/60/flags",
+      "path": "/objects/54/flags",
       "value": 20480
     },
     {
       "op": "replace",
-      "path": "/objects/60/params/0",
+      "path": "/objects/54/params/0",
       "value": 5
     },
     {
       "op": "replace",
-      "path": "/objects/61/area/0",
+      "path": "/objects/55/area/0",
       "value": 495.0
     },
     {
       "op": "replace",
-      "path": "/objects/61/area/1",
+      "path": "/objects/55/area/1",
       "value": 16.0
     },
     {
       "op": "replace",
-      "path": "/objects/62/area/0",
+      "path": "/objects/56/area/0",
       "value": 497.0
     },
     {
       "op": "replace",
-      "path": "/objects/63/area/0",
+      "path": "/objects/57/area/0",
       "value": 499.0
     },
     {
       "op": "replace",
-      "path": "/objects/64/area/0",
+      "path": "/objects/58/area/0",
       "value": 501.0
     },
     {
       "op": "replace",
-      "path": "/objects/65/area/0",
+      "path": "/objects/59/area/0",
       "value": 503.0
     },
     {
       "op": "replace",
-      "path": "/objects/66/area/0",
+      "path": "/objects/60/area/0",
       "value": 505.0
     },
     {
       "op": "replace",
-      "path": "/objects/67/area/0",
+      "path": "/objects/61/area/0",
       "value": 507.0
     },
     {
       "op": "replace",
-      "path": "/objects/68/enemy",
+      "path": "/objects/62/enemy",
       "value": 25
     },
     {
       "op": "replace",
-      "path": "/objects/68/type",
+      "path": "/objects/62/type",
       "value": 5
     },
     {
       "op": "replace",
-      "path": "/objects/68/area/0",
+      "path": "/objects/62/area/0",
       "value": 509.0
     },
     {
       "op": "replace",
-      "path": "/objects/69/enemy",
+      "path": "/objects/63/enemy",
       "value": 25
     },
     {
       "op": "replace",
-      "path": "/objects/69/type",
+      "path": "/objects/63/type",
       "value": 5
     },
     {
       "op": "replace",
-      "path": "/objects/69/area/0",
+      "path": "/objects/63/area/0",
       "value": 511.0
     },
     {
       "op": "replace",
-      "path": "/objects/69/area/1",
+      "path": "/objects/63/area/1",
       "value": 17.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/63/area/3",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/64/enemy",
+      "value": 25
+    },
+    {
+      "op": "replace",
+      "path": "/objects/64/type",
+      "value": 5
+    },
+    {
+      "op": "replace",
+      "path": "/objects/64/area/0",
+      "value": 513.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/64/area/1",
+      "value": 17.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/64/area/2",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/64/area/3",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/64/flags",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/65/enemy",
+      "value": 31
+    },
+    {
+      "op": "replace",
+      "path": "/objects/65/type",
+      "value": 40
+    },
+    {
+      "op": "replace",
+      "path": "/objects/65/area/0",
+      "value": 515.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/65/area/1",
+      "value": 17.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/65/flags",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/65/params",
+      "value": [
+        0
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/objects/66/enemy",
+      "value": 27
+    },
+    {
+      "op": "replace",
+      "path": "/objects/66/type",
+      "value": 39
+    },
+    {
+      "op": "replace",
+      "path": "/objects/66/area/0",
+      "value": 518.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/66/area/1",
+      "value": 14.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/66/area/3",
+      "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/66/flags",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/66/params",
+      "value": [
+        0
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/objects/67/enemy",
+      "value": 29
+    },
+    {
+      "op": "replace",
+      "path": "/objects/67/type",
+      "value": 12
+    },
+    {
+      "op": "replace",
+      "path": "/objects/67/area/0",
+      "value": 544.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/67/area/1",
+      "value": 6.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/67/area/2",
+      "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/67/area/3",
+      "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/67/flags",
+      "value": 8195
+    },
+    {
+      "op": "replace",
+      "path": "/objects/67/params",
+      "value": [
+        0
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/objects/68/enemy",
+      "value": 7
+    },
+    {
+      "op": "replace",
+      "path": "/objects/68/type",
+      "value": 56
+    },
+    {
+      "op": "replace",
+      "path": "/objects/68/area/0",
+      "value": 556.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/68/area/1",
+      "value": 13.25
+    },
+    {
+      "op": "replace",
+      "path": "/objects/68/area/2",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/68/area/3",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/68/flags",
+      "value": 2048
+    },
+    {
+      "op": "replace",
+      "path": "/objects/68/params",
+      "value": [
+        80,
+        0,
+        2,
+        10,
+        0,
+        52,
+        2
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/objects/69/enemy",
+      "value": 7
+    },
+    {
+      "op": "replace",
+      "path": "/objects/69/type",
+      "value": 56
+    },
+    {
+      "op": "replace",
+      "path": "/objects/69/area/0",
+      "value": 560.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/69/area/1",
+      "value": 15.375
+    },
+    {
+      "op": "replace",
+      "path": "/objects/69/area/2",
+      "value": 1.0
     },
     {
       "op": "replace",
@@ -1650,23 +1689,41 @@
     },
     {
       "op": "replace",
+      "path": "/objects/69/flags",
+      "value": 2048
+    },
+    {
+      "op": "replace",
+      "path": "/objects/69/params",
+      "value": [
+        52,
+        0,
+        2,
+        10,
+        0,
+        52,
+        2
+      ]
+    },
+    {
+      "op": "replace",
       "path": "/objects/70/enemy",
-      "value": 25
+      "value": 7
     },
     {
       "op": "replace",
       "path": "/objects/70/type",
-      "value": 5
+      "value": 56
     },
     {
       "op": "replace",
       "path": "/objects/70/area/0",
-      "value": 513.0
+      "value": 564.0
     },
     {
       "op": "replace",
       "path": "/objects/70/area/1",
-      "value": 17.0
+      "value": 17.3125
     },
     {
       "op": "replace",
@@ -1681,59 +1738,80 @@
     {
       "op": "replace",
       "path": "/objects/70/flags",
-      "value": 0
+      "value": 2048
     },
     {
       "op": "replace",
-      "path": "/objects/71/enemy",
-      "value": 31
-    },
-    {
-      "op": "replace",
-      "path": "/objects/71/type",
-      "value": 40
-    },
-    {
-      "op": "replace",
-      "path": "/objects/71/area/0",
-      "value": 515.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/71/area/1",
-      "value": 17.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/71/flags",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/71/params",
+      "path": "/objects/70/params",
       "value": [
-        0
+        52,
+        0,
+        2,
+        10,
+        0,
+        52,
+        2
       ]
     },
     {
       "op": "replace",
+      "path": "/objects/71/enemy",
+      "value": 5
+    },
+    {
+      "op": "replace",
+      "path": "/objects/71/area/0",
+      "value": 576.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/71/area/1",
+      "value": 22.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/71/area/2",
+      "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/71/area/3",
+      "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/71/flags",
+      "value": 8192
+    },
+    {
+      "op": "replace",
+      "path": "/objects/71/params/0",
+      "value": -16
+    },
+    {
+      "op": "replace",
       "path": "/objects/72/enemy",
-      "value": 27
+      "value": 29
     },
     {
       "op": "replace",
       "path": "/objects/72/type",
-      "value": 39
+      "value": 12
     },
     {
       "op": "replace",
       "path": "/objects/72/area/0",
-      "value": 518.0
+      "value": 579.0
     },
     {
       "op": "replace",
       "path": "/objects/72/area/1",
-      "value": 14.0
+      "value": 5.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/72/area/2",
+      "value": 2.0
     },
     {
       "op": "replace",
@@ -1742,283 +1820,234 @@
     },
     {
       "op": "replace",
-      "path": "/objects/72/flags",
-      "value": 0
-    },
-    {
-      "op": "replace",
       "path": "/objects/72/params",
-      "value": [
-        0
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/73/enemy",
-      "value": 29
-    },
-    {
-      "op": "replace",
-      "path": "/objects/73/type",
-      "value": 12
-    },
-    {
-      "op": "replace",
-      "path": "/objects/73/area/0",
-      "value": 544.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/73/area/1",
-      "value": 6.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/73/area/2",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/73/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/73/flags",
-      "value": 8195
-    },
-    {
-      "op": "replace",
-      "path": "/objects/73/params",
-      "value": [
-        0
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/74/enemy",
-      "value": 7
-    },
-    {
-      "op": "replace",
-      "path": "/objects/74/type",
-      "value": 56
-    },
-    {
-      "op": "replace",
-      "path": "/objects/74/area/0",
-      "value": 556.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/74/area/1",
-      "value": 13.25
-    },
-    {
-      "op": "replace",
-      "path": "/objects/74/area/2",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/74/area/3",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/74/flags",
-      "value": 2048
-    },
-    {
-      "op": "replace",
-      "path": "/objects/74/params",
-      "value": [
-        80,
-        0,
-        2,
-        10,
-        0,
-        52,
-        2
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/75/enemy",
-      "value": 7
-    },
-    {
-      "op": "replace",
-      "path": "/objects/75/type",
-      "value": 56
-    },
-    {
-      "op": "replace",
-      "path": "/objects/75/area/0",
-      "value": 560.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/75/area/1",
-      "value": 15.375
-    },
-    {
-      "op": "replace",
-      "path": "/objects/75/area/2",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/75/area/3",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/75/flags",
-      "value": 2048
-    },
-    {
-      "op": "replace",
-      "path": "/objects/75/params",
-      "value": [
-        52,
-        0,
-        2,
-        10,
-        0,
-        52,
-        2
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/76/enemy",
-      "value": 7
-    },
-    {
-      "op": "replace",
-      "path": "/objects/76/type",
-      "value": 56
-    },
-    {
-      "op": "replace",
-      "path": "/objects/76/area/0",
-      "value": 564.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/76/area/1",
-      "value": 17.3125
-    },
-    {
-      "op": "replace",
-      "path": "/objects/76/area/2",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/76/area/3",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/76/flags",
-      "value": 2048
-    },
-    {
-      "op": "replace",
-      "path": "/objects/76/params",
-      "value": [
-        52,
-        0,
-        2,
-        10,
-        0,
-        52,
-        2
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/77/enemy",
-      "value": 5
-    },
-    {
-      "op": "replace",
-      "path": "/objects/77/area/0",
-      "value": 576.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/77/area/1",
-      "value": 22.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/77/area/2",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/77/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/77/flags",
-      "value": 8192
-    },
-    {
-      "op": "replace",
-      "path": "/objects/77/params/0",
-      "value": -16
-    },
-    {
-      "op": "replace",
-      "path": "/objects/78/enemy",
-      "value": 29
-    },
-    {
-      "op": "replace",
-      "path": "/objects/78/type",
-      "value": 12
-    },
-    {
-      "op": "replace",
-      "path": "/objects/78/area/0",
-      "value": 579.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/78/area/1",
-      "value": 5.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/78/area/2",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/78/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/78/params",
       "value": [
         -8888
       ]
     },
     {
       "op": "replace",
-      "path": "/objects/79/enemy",
+      "path": "/objects/73/enemy",
       "value": 4
     },
     {
       "op": "replace",
-      "path": "/objects/79/area/0",
+      "path": "/objects/73/area/0",
       "value": 585.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/73/area/1",
+      "value": 20.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/73/area/2",
+      "value": 3.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/73/area/3",
+      "value": 3.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/74/enemy",
+      "value": 4
+    },
+    {
+      "op": "replace",
+      "path": "/objects/74/type",
+      "value": 30
+    },
+    {
+      "op": "replace",
+      "path": "/objects/74/area/0",
+      "value": 592.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/74/area/1",
+      "value": 18.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/74/area/2",
+      "value": 3.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/74/area/3",
+      "value": 3.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/74/flags",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/74/params",
+      "value": [
+        0,
+        -1
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/objects/75/enemy",
+      "value": 4
+    },
+    {
+      "op": "replace",
+      "path": "/objects/75/area/0",
+      "value": 599.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/75/area/1",
+      "value": 16.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/75/area/2",
+      "value": 3.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/75/area/3",
+      "value": 3.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/76/enemy",
+      "value": 3
+    },
+    {
+      "op": "replace",
+      "path": "/objects/76/type",
+      "value": 30
+    },
+    {
+      "op": "replace",
+      "path": "/objects/76/area/0",
+      "value": 617.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/76/area/1",
+      "value": 4.6875
+    },
+    {
+      "op": "replace",
+      "path": "/objects/76/area/2",
+      "value": 4.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/76/area/3",
+      "value": 4.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/76/flags",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/76/params",
+      "value": [
+        0,
+        -1
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/objects/77/enemy",
+      "value": 6
+    },
+    {
+      "op": "replace",
+      "path": "/objects/77/type",
+      "value": 55
+    },
+    {
+      "op": "replace",
+      "path": "/objects/77/area/0",
+      "value": 647.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/77/area/1",
+      "value": 18.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/77/area/2",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/77/area/3",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/77/flags",
+      "value": 4096
+    },
+    {
+      "op": "replace",
+      "path": "/objects/77/params/0",
+      "value": 5
+    },
+    {
+      "op": "replace",
+      "path": "/objects/78/enemy",
+      "value": 3
+    },
+    {
+      "op": "replace",
+      "path": "/objects/78/type",
+      "value": 30
+    },
+    {
+      "op": "replace",
+      "path": "/objects/78/area/0",
+      "value": 649.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/78/area/1",
+      "value": 15.625
+    },
+    {
+      "op": "replace",
+      "path": "/objects/78/area/2",
+      "value": 4.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/78/area/3",
+      "value": 4.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/78/flags",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/78/params",
+      "value": [
+        0,
+        -1
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/objects/79/area/0",
+      "value": 651.0
     },
     {
       "op": "replace",
@@ -2027,144 +2056,110 @@
     },
     {
       "op": "replace",
-      "path": "/objects/79/area/2",
-      "value": 3.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/79/area/3",
-      "value": 3.0
+      "path": "/objects/79/flags",
+      "value": 4096
     },
     {
       "op": "replace",
       "path": "/objects/80/enemy",
-      "value": 4
+      "value": 29
     },
     {
       "op": "replace",
       "path": "/objects/80/type",
-      "value": 30
+      "value": 12
     },
     {
       "op": "replace",
       "path": "/objects/80/area/0",
-      "value": 592.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/80/area/1",
-      "value": 18.0
+      "value": 672.0
     },
     {
       "op": "replace",
       "path": "/objects/80/area/2",
-      "value": 3.0
+      "value": 2.0
     },
     {
       "op": "replace",
       "path": "/objects/80/area/3",
-      "value": 3.0
+      "value": 2.0
     },
     {
       "op": "replace",
       "path": "/objects/80/flags",
+      "value": 8195
+    },
+    {
+      "op": "replace",
+      "path": "/objects/80/params/0",
       "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/80/params",
-      "value": [
-        0,
-        -1
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/81/enemy",
-      "value": 4
     },
     {
       "op": "replace",
       "path": "/objects/81/area/0",
-      "value": 599.0
+      "value": 678.0
     },
     {
       "op": "replace",
       "path": "/objects/81/area/1",
-      "value": 16.0
+      "value": 20.0
     },
     {
       "op": "replace",
-      "path": "/objects/81/area/2",
-      "value": 3.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/81/area/3",
-      "value": 3.0
+      "path": "/objects/81/params/0",
+      "value": 1
     },
     {
       "op": "replace",
       "path": "/objects/82/enemy",
-      "value": 3
+      "value": 6
     },
     {
       "op": "replace",
       "path": "/objects/82/type",
-      "value": 30
+      "value": 55
     },
     {
       "op": "replace",
       "path": "/objects/82/area/0",
-      "value": 617.0
+      "value": 692.0
     },
     {
       "op": "replace",
-      "path": "/objects/82/area/1",
-      "value": 4.6875
-    },
-    {
-      "op": "replace",
-      "path": "/objects/82/area/2",
-      "value": 4.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/82/area/3",
-      "value": 4.0
+      "path": "/objects/82/attached",
+      "value": 0
     },
     {
       "op": "replace",
       "path": "/objects/82/flags",
-      "value": 0
+      "value": 20480
     },
     {
       "op": "replace",
       "path": "/objects/82/params",
       "value": [
-        0,
-        -1
+        5
       ]
     },
     {
       "op": "replace",
       "path": "/objects/83/enemy",
-      "value": 6
+      "value": 26
     },
     {
       "op": "replace",
       "path": "/objects/83/type",
-      "value": 55
+      "value": 38
     },
     {
       "op": "replace",
       "path": "/objects/83/area/0",
-      "value": 647.0
+      "value": 742.0
     },
     {
       "op": "replace",
       "path": "/objects/83/area/1",
-      "value": 18.0
+      "value": 14.0
     },
     {
       "op": "replace",
@@ -2179,7 +2174,7 @@
     {
       "op": "replace",
       "path": "/objects/83/flags",
-      "value": 4096
+      "value": 8195
     },
     {
       "op": "replace",
@@ -2189,75 +2184,112 @@
     {
       "op": "replace",
       "path": "/objects/84/enemy",
-      "value": 3
-    },
-    {
-      "op": "replace",
-      "path": "/objects/84/type",
       "value": 30
     },
     {
       "op": "replace",
+      "path": "/objects/84/type",
+      "value": 13
+    },
+    {
+      "op": "replace",
       "path": "/objects/84/area/0",
-      "value": 649.0
+      "value": 749.0
     },
     {
       "op": "replace",
       "path": "/objects/84/area/1",
-      "value": 15.625
+      "value": 6.0
     },
     {
       "op": "replace",
       "path": "/objects/84/area/2",
-      "value": 4.0
+      "value": 1.0
     },
     {
       "op": "replace",
       "path": "/objects/84/area/3",
-      "value": 4.0
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/84/attached",
+      "value": 93
     },
     {
       "op": "replace",
       "path": "/objects/84/flags",
-      "value": 0
+      "value": 16384
     },
     {
       "op": "replace",
-      "path": "/objects/84/params",
-      "value": [
-        0,
-        -1
-      ]
+      "path": "/objects/84/params/0",
+      "value": 9990
     },
     {
       "op": "replace",
-      "path": "/objects/85/area/0",
-      "value": 651.0
+      "path": "/objects/84/params/1",
+      "value": 100
     },
     {
       "op": "replace",
-      "path": "/objects/85/area/1",
-      "value": 20.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/85/flags",
-      "value": 4096
-    },
-    {
-      "op": "replace",
-      "path": "/objects/86/enemy",
+      "path": "/objects/85/enemy",
       "value": 29
     },
     {
       "op": "replace",
-      "path": "/objects/86/type",
+      "path": "/objects/85/type",
       "value": 12
     },
     {
       "op": "replace",
+      "path": "/objects/85/area/0",
+      "value": 753.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/85/area/1",
+      "value": 7.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/85/area/2",
+      "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/85/area/3",
+      "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/85/flags",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/85/params/0",
+      "value": 1
+    },
+    {
+      "op": "replace",
+      "path": "/objects/86/enemy",
+      "value": 5
+    },
+    {
+      "op": "replace",
+      "path": "/objects/86/type",
+      "value": 30
+    },
+    {
+      "op": "replace",
       "path": "/objects/86/area/0",
-      "value": 672.0
+      "value": 759.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/86/area/1",
+      "value": 17.0
     },
     {
       "op": "replace",
@@ -2272,228 +2304,11 @@
     {
       "op": "replace",
       "path": "/objects/86/flags",
-      "value": 8195
-    },
-    {
-      "op": "replace",
-      "path": "/objects/86/params/0",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/87/area/0",
-      "value": 678.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/87/area/1",
-      "value": 20.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/87/params/0",
-      "value": 1
-    },
-    {
-      "op": "replace",
-      "path": "/objects/88/enemy",
-      "value": 6
-    },
-    {
-      "op": "replace",
-      "path": "/objects/88/type",
-      "value": 55
-    },
-    {
-      "op": "replace",
-      "path": "/objects/88/area/0",
-      "value": 692.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/88/attached",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/88/flags",
-      "value": 20480
-    },
-    {
-      "op": "replace",
-      "path": "/objects/88/params",
-      "value": [
-        5
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/89/enemy",
-      "value": 26
-    },
-    {
-      "op": "replace",
-      "path": "/objects/89/type",
-      "value": 38
-    },
-    {
-      "op": "replace",
-      "path": "/objects/89/area/0",
-      "value": 742.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/89/area/1",
-      "value": 14.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/89/area/2",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/89/area/3",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/89/flags",
-      "value": 8195
-    },
-    {
-      "op": "replace",
-      "path": "/objects/89/params/0",
-      "value": 5
-    },
-    {
-      "op": "replace",
-      "path": "/objects/90/enemy",
-      "value": 30
-    },
-    {
-      "op": "replace",
-      "path": "/objects/90/type",
-      "value": 13
-    },
-    {
-      "op": "replace",
-      "path": "/objects/90/area/0",
-      "value": 749.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/90/area/1",
-      "value": 6.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/90/area/2",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/90/area/3",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/90/attached",
-      "value": 93
-    },
-    {
-      "op": "replace",
-      "path": "/objects/90/flags",
-      "value": 16384
-    },
-    {
-      "op": "replace",
-      "path": "/objects/90/params/0",
-      "value": 9990
-    },
-    {
-      "op": "replace",
-      "path": "/objects/90/params/1",
-      "value": 100
-    },
-    {
-      "op": "replace",
-      "path": "/objects/91/enemy",
-      "value": 29
-    },
-    {
-      "op": "replace",
-      "path": "/objects/91/type",
-      "value": 12
-    },
-    {
-      "op": "replace",
-      "path": "/objects/91/area/0",
-      "value": 753.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/91/area/1",
-      "value": 7.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/91/area/2",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/91/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/91/flags",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/91/params/0",
-      "value": 1
-    },
-    {
-      "op": "replace",
-      "path": "/objects/92/enemy",
-      "value": 5
-    },
-    {
-      "op": "replace",
-      "path": "/objects/92/type",
-      "value": 30
-    },
-    {
-      "op": "replace",
-      "path": "/objects/92/area/0",
-      "value": 759.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/92/area/1",
-      "value": 17.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/92/area/2",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/92/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/92/flags",
       "value": 9216
     },
     {
       "op": "replace",
-      "path": "/objects/92/params",
+      "path": "/objects/86/params",
       "value": [
         0,
         -1
@@ -2501,68 +2316,203 @@
     },
     {
       "op": "replace",
-      "path": "/objects/93/area/0",
+      "path": "/objects/87/area/0",
       "value": 817.0
     },
     {
       "op": "replace",
-      "path": "/objects/93/area/1",
+      "path": "/objects/87/area/1",
       "value": 15.0
     },
     {
       "op": "replace",
-      "path": "/objects/94/area/0",
+      "path": "/objects/88/area/0",
       "value": 818.0
     },
     {
       "op": "replace",
-      "path": "/objects/94/area/1",
+      "path": "/objects/88/area/1",
       "value": 15.0
     },
     {
       "op": "replace",
-      "path": "/objects/95/area/0",
+      "path": "/objects/89/area/0",
       "value": 822.0
     },
     {
       "op": "replace",
-      "path": "/objects/95/area/1",
+      "path": "/objects/89/area/1",
       "value": 16.0
     },
     {
       "op": "replace",
-      "path": "/objects/96/area/0",
+      "path": "/objects/90/area/0",
       "value": 823.0
     },
     {
       "op": "replace",
-      "path": "/objects/96/area/1",
+      "path": "/objects/90/area/1",
       "value": 16.0
     },
     {
       "op": "replace",
-      "path": "/objects/97/area/0",
+      "path": "/objects/91/area/0",
       "value": 824.0
     },
     {
       "op": "replace",
-      "path": "/objects/97/area/1",
+      "path": "/objects/91/area/1",
       "value": 25.0
     },
     {
       "op": "replace",
-      "path": "/objects/98/enemy",
+      "path": "/objects/92/enemy",
       "value": 6
     },
     {
       "op": "replace",
-      "path": "/objects/98/type",
+      "path": "/objects/92/type",
       "value": 55
     },
     {
       "op": "replace",
-      "path": "/objects/98/area/0",
+      "path": "/objects/92/area/0",
       "value": 825.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/92/area/1",
+      "value": 19.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/92/area/2",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/92/area/3",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/92/flags",
+      "value": 4096
+    },
+    {
+      "op": "replace",
+      "path": "/objects/92/params/0",
+      "value": 5
+    },
+    {
+      "op": "replace",
+      "path": "/objects/93/enemy",
+      "value": 6
+    },
+    {
+      "op": "replace",
+      "path": "/objects/93/type",
+      "value": 55
+    },
+    {
+      "op": "replace",
+      "path": "/objects/93/area/0",
+      "value": 827.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/93/area/1",
+      "value": 22.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/93/area/2",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/93/area/3",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/93/flags",
+      "value": 4096
+    },
+    {
+      "op": "replace",
+      "path": "/objects/93/params/0",
+      "value": 5
+    },
+    {
+      "op": "replace",
+      "path": "/objects/94/enemy",
+      "value": 9
+    },
+    {
+      "op": "replace",
+      "path": "/objects/94/type",
+      "value": 58
+    },
+    {
+      "op": "replace",
+      "path": "/objects/94/area/0",
+      "value": 860.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/94/area/1",
+      "value": 7.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/94/area/2",
+      "value": 3.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/94/area/3",
+      "value": 4.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/94/flags",
+      "value": 8192
+    },
+    {
+      "op": "replace",
+      "path": "/objects/94/params/0",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/95/area/0",
+      "value": 866.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/96/area/0",
+      "value": 868.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/97/area/0",
+      "value": 870.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/98/enemy",
+      "value": 29
+    },
+    {
+      "op": "replace",
+      "path": "/objects/98/type",
+      "value": 12
+    },
+    {
+      "op": "replace",
+      "path": "/objects/98/area/0",
+      "value": 872.0
     },
     {
       "op": "replace",
@@ -2572,437 +2522,432 @@
     {
       "op": "replace",
       "path": "/objects/98/area/2",
-      "value": 1.0
+      "value": 2.0
     },
     {
       "op": "replace",
       "path": "/objects/98/area/3",
-      "value": 1.0
+      "value": 2.0
     },
     {
       "op": "replace",
       "path": "/objects/98/flags",
-      "value": 4096
+      "value": 0
     },
     {
       "op": "replace",
       "path": "/objects/98/params/0",
-      "value": 5
-    },
-    {
-      "op": "replace",
-      "path": "/objects/99/enemy",
-      "value": 6
-    },
-    {
-      "op": "replace",
-      "path": "/objects/99/type",
-      "value": 55
+      "value": 5555
     },
     {
       "op": "replace",
       "path": "/objects/99/area/0",
-      "value": 827.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/99/area/1",
-      "value": 22.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/99/area/2",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/99/area/3",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/99/flags",
-      "value": 4096
-    },
-    {
-      "op": "replace",
-      "path": "/objects/99/params/0",
-      "value": 5
-    },
-    {
-      "op": "replace",
-      "path": "/objects/100/enemy",
-      "value": 9
-    },
-    {
-      "op": "replace",
-      "path": "/objects/100/type",
-      "value": 58
-    },
-    {
-      "op": "replace",
-      "path": "/objects/100/area/0",
-      "value": 860.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/100/area/1",
-      "value": 7.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/100/area/2",
-      "value": 3.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/100/area/3",
-      "value": 4.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/100/flags",
-      "value": 8192
-    },
-    {
-      "op": "replace",
-      "path": "/objects/100/params/0",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/101/area/0",
-      "value": 866.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/102/area/0",
-      "value": 868.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/103/area/0",
-      "value": 870.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/104/enemy",
-      "value": 29
-    },
-    {
-      "op": "replace",
-      "path": "/objects/104/type",
-      "value": 12
-    },
-    {
-      "op": "replace",
-      "path": "/objects/104/area/0",
-      "value": 872.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/104/area/1",
-      "value": 19.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/104/area/2",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/104/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/104/flags",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/104/params/0",
-      "value": 5555
-    },
-    {
-      "op": "replace",
-      "path": "/objects/105/area/0",
       "value": 874.0
     },
     {
       "op": "replace",
-      "path": "/objects/106/enemy",
+      "path": "/objects/100/enemy",
       "value": 6
     },
     {
       "op": "replace",
-      "path": "/objects/106/type",
+      "path": "/objects/100/type",
       "value": 55
     },
     {
       "op": "replace",
-      "path": "/objects/106/area/0",
+      "path": "/objects/100/area/0",
       "value": 875.0
     },
     {
       "op": "replace",
-      "path": "/objects/106/area/1",
+      "path": "/objects/100/area/1",
       "value": 26.0
     },
     {
       "op": "replace",
-      "path": "/objects/106/area/2",
+      "path": "/objects/100/area/2",
       "value": 1.0
     },
     {
       "op": "replace",
-      "path": "/objects/106/area/3",
+      "path": "/objects/100/area/3",
       "value": 1.0
     },
     {
       "op": "replace",
-      "path": "/objects/106/flags",
+      "path": "/objects/100/flags",
       "value": 4096
     },
     {
       "op": "replace",
-      "path": "/objects/106/params/0",
+      "path": "/objects/100/params/0",
       "value": 5
     },
     {
       "op": "replace",
-      "path": "/objects/107/area/0",
+      "path": "/objects/101/area/0",
       "value": 876.0
     },
     {
       "op": "replace",
-      "path": "/objects/108/enemy",
+      "path": "/objects/102/enemy",
       "value": 29
     },
     {
       "op": "replace",
-      "path": "/objects/108/type",
+      "path": "/objects/102/type",
       "value": 12
     },
     {
       "op": "replace",
-      "path": "/objects/108/area/0",
+      "path": "/objects/102/area/0",
       "value": 878.0
     },
     {
       "op": "replace",
-      "path": "/objects/108/area/1",
+      "path": "/objects/102/area/1",
       "value": 19.0
     },
     {
       "op": "replace",
-      "path": "/objects/108/area/2",
+      "path": "/objects/102/area/2",
       "value": 2.0
     },
     {
       "op": "replace",
-      "path": "/objects/108/params/0",
+      "path": "/objects/102/params/0",
       "value": 5555
     },
     {
       "op": "replace",
-      "path": "/objects/109/enemy",
+      "path": "/objects/103/enemy",
       "value": 29
     },
     {
       "op": "replace",
-      "path": "/objects/109/type",
+      "path": "/objects/103/type",
       "value": 12
     },
     {
       "op": "replace",
-      "path": "/objects/109/area/1",
+      "path": "/objects/103/area/1",
       "value": 19.0
     },
     {
       "op": "replace",
-      "path": "/objects/109/area/2",
+      "path": "/objects/103/area/2",
       "value": 2.0
     },
     {
       "op": "replace",
-      "path": "/objects/109/area/3",
+      "path": "/objects/103/area/3",
       "value": 2.0
     },
     {
       "op": "replace",
-      "path": "/objects/109/flags",
+      "path": "/objects/103/flags",
       "value": 0
     },
     {
       "op": "replace",
-      "path": "/objects/109/params/0",
+      "path": "/objects/103/params/0",
       "value": 5555
     },
     {
       "op": "replace",
-      "path": "/objects/110/enemy",
+      "path": "/objects/104/enemy",
       "value": 27
     },
     {
       "op": "replace",
-      "path": "/objects/110/type",
+      "path": "/objects/104/type",
       "value": 39
     },
     {
       "op": "replace",
-      "path": "/objects/110/area/0",
+      "path": "/objects/104/area/0",
       "value": 880.0
     },
     {
       "op": "replace",
-      "path": "/objects/110/area/1",
+      "path": "/objects/104/area/1",
       "value": 24.0
     },
     {
       "op": "replace",
-      "path": "/objects/110/area/2",
+      "path": "/objects/104/area/2",
       "value": 1.0
     },
     {
       "op": "replace",
-      "path": "/objects/110/params/0",
+      "path": "/objects/104/params/0",
       "value": 0
     },
     {
       "op": "replace",
-      "path": "/objects/111/enemy",
+      "path": "/objects/105/enemy",
       "value": 6
     },
     {
       "op": "replace",
-      "path": "/objects/111/type",
+      "path": "/objects/105/type",
       "value": 55
     },
     {
       "op": "replace",
-      "path": "/objects/111/area/0",
+      "path": "/objects/105/area/0",
       "value": 880.0
     },
     {
       "op": "replace",
-      "path": "/objects/111/area/1",
+      "path": "/objects/105/area/1",
       "value": 26.0
     },
     {
       "op": "replace",
-      "path": "/objects/111/area/2",
+      "path": "/objects/105/area/2",
       "value": 1.0
     },
     {
       "op": "replace",
-      "path": "/objects/111/area/3",
+      "path": "/objects/105/area/3",
       "value": 1.0
     },
     {
       "op": "replace",
-      "path": "/objects/111/flags",
+      "path": "/objects/105/flags",
       "value": 4096
     },
     {
       "op": "replace",
-      "path": "/objects/111/params/0",
+      "path": "/objects/105/params/0",
       "value": 5
     },
     {
       "op": "replace",
-      "path": "/objects/112/enemy",
+      "path": "/objects/106/enemy",
       "value": 29
     },
     {
       "op": "replace",
-      "path": "/objects/112/type",
+      "path": "/objects/106/type",
       "value": 12
     },
     {
       "op": "replace",
-      "path": "/objects/112/area/0",
+      "path": "/objects/106/area/0",
       "value": 882.0
     },
     {
       "op": "replace",
-      "path": "/objects/112/area/1",
+      "path": "/objects/106/area/1",
       "value": 19.0
     },
     {
       "op": "replace",
-      "path": "/objects/112/area/2",
+      "path": "/objects/106/area/2",
       "value": 2.0
     },
     {
       "op": "replace",
-      "path": "/objects/112/area/3",
+      "path": "/objects/106/area/3",
       "value": 2.0
     },
     {
       "op": "replace",
-      "path": "/objects/112/params/0",
+      "path": "/objects/106/params/0",
       "value": 5555
     },
     {
       "op": "replace",
-      "path": "/objects/113/enemy",
+      "path": "/objects/107/enemy",
       "value": 29
     },
     {
       "op": "replace",
-      "path": "/objects/113/type",
+      "path": "/objects/107/type",
       "value": 12
     },
     {
       "op": "replace",
-      "path": "/objects/113/area/0",
+      "path": "/objects/107/area/0",
       "value": 884.0
     },
     {
       "op": "replace",
-      "path": "/objects/113/area/1",
+      "path": "/objects/107/area/1",
       "value": 19.0
     },
     {
       "op": "replace",
-      "path": "/objects/113/area/2",
+      "path": "/objects/107/area/2",
       "value": 2.0
     },
     {
       "op": "replace",
-      "path": "/objects/113/area/3",
+      "path": "/objects/107/area/3",
       "value": 2.0
     },
     {
       "op": "replace",
-      "path": "/objects/113/flags",
+      "path": "/objects/107/flags",
       "value": 0
     },
     {
       "op": "replace",
-      "path": "/objects/113/params/0",
+      "path": "/objects/107/params/0",
       "value": 5555
     },
     {
       "op": "replace",
-      "path": "/objects/114/enemy",
+      "path": "/objects/108/enemy",
       "value": 26
     },
     {
       "op": "replace",
-      "path": "/objects/114/type",
+      "path": "/objects/108/type",
       "value": 38
     },
     {
       "op": "replace",
-      "path": "/objects/114/area/0",
+      "path": "/objects/108/area/0",
       "value": 885.0
     },
     {
       "op": "replace",
-      "path": "/objects/114/area/1",
+      "path": "/objects/108/area/1",
       "value": 24.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/108/area/2",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/108/area/3",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/108/params/0",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/109/enemy",
+      "value": 6
+    },
+    {
+      "op": "replace",
+      "path": "/objects/109/type",
+      "value": 55
+    },
+    {
+      "op": "replace",
+      "path": "/objects/109/area/0",
+      "value": 885.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/109/area/1",
+      "value": 26.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/109/area/2",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/109/area/3",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/109/flags",
+      "value": 4096
+    },
+    {
+      "op": "replace",
+      "path": "/objects/109/params/0",
+      "value": 5
+    },
+    {
+      "op": "replace",
+      "path": "/objects/110/enemy",
+      "value": 29
+    },
+    {
+      "op": "replace",
+      "path": "/objects/110/type",
+      "value": 12
+    },
+    {
+      "op": "replace",
+      "path": "/objects/110/area/0",
+      "value": 886.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/110/area/1",
+      "value": 19.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/110/area/2",
+      "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/110/area/3",
+      "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/110/flags",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/110/params/0",
+      "value": 5555
+    },
+    {
+      "op": "replace",
+      "path": "/objects/111/area/0",
+      "value": 888.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/112/area/0",
+      "value": 889.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/113/area/0",
+      "value": 890.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/114/enemy",
+      "value": 6
+    },
+    {
+      "op": "replace",
+      "path": "/objects/114/type",
+      "value": 55
+    },
+    {
+      "op": "replace",
+      "path": "/objects/114/area/0",
+      "value": 890.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/114/area/1",
+      "value": 11.0
     },
     {
       "op": "replace",
@@ -3016,133 +2961,250 @@
     },
     {
       "op": "replace",
-      "path": "/objects/114/params/0",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/115/enemy",
-      "value": 6
-    },
-    {
-      "op": "replace",
-      "path": "/objects/115/type",
-      "value": 55
-    },
-    {
-      "op": "replace",
-      "path": "/objects/115/area/0",
-      "value": 885.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/115/area/1",
-      "value": 26.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/115/area/2",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/115/area/3",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/115/flags",
+      "path": "/objects/114/flags",
       "value": 4096
     },
     {
       "op": "replace",
-      "path": "/objects/115/params/0",
-      "value": 5
+      "path": "/objects/114/params",
+      "value": [
+        5
+      ]
     },
     {
       "op": "replace",
-      "path": "/objects/116/enemy",
+      "path": "/objects/115/enemy",
       "value": 29
     },
     {
       "op": "replace",
-      "path": "/objects/116/type",
+      "path": "/objects/115/type",
       "value": 12
     },
     {
       "op": "replace",
-      "path": "/objects/116/area/0",
-      "value": 886.0
+      "path": "/objects/115/area/0",
+      "value": 892.0
     },
     {
       "op": "replace",
-      "path": "/objects/116/area/1",
+      "path": "/objects/115/area/1",
       "value": 19.0
     },
     {
       "op": "replace",
-      "path": "/objects/116/area/2",
+      "path": "/objects/115/area/2",
       "value": 2.0
     },
     {
       "op": "replace",
-      "path": "/objects/116/area/3",
+      "path": "/objects/115/area/3",
       "value": 2.0
     },
     {
       "op": "replace",
-      "path": "/objects/116/flags",
+      "path": "/objects/115/flags",
       "value": 0
     },
     {
       "op": "replace",
-      "path": "/objects/116/params/0",
-      "value": 5555
+      "path": "/objects/115/params",
+      "value": [
+        5555
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/objects/116/enemy",
+      "value": -1
+    },
+    {
+      "op": "replace",
+      "path": "/objects/116/type",
+      "value": -1
+    },
+    {
+      "op": "replace",
+      "path": "/objects/116/area/0",
+      "value": -128.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/116/area/1",
+      "value": 50.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/116/area/2",
+      "value": 128.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/116/area/3",
+      "value": 0.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/116/params",
+      "value": []
+    },
+    {
+      "op": "replace",
+      "path": "/objects/117/enemy",
+      "value": 5
+    },
+    {
+      "op": "replace",
+      "path": "/objects/117/type",
+      "value": 30
     },
     {
       "op": "replace",
       "path": "/objects/117/area/0",
-      "value": 888.0
+      "value": 12.625
+    },
+    {
+      "op": "replace",
+      "path": "/objects/117/area/1",
+      "value": 2.6875
+    },
+    {
+      "op": "replace",
+      "path": "/objects/117/area/2",
+      "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/117/area/3",
+      "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/117/flags",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/117/params",
+      "value": [
+        0,
+        -1
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/objects/118/record",
+      "value": 125
     },
     {
       "op": "replace",
       "path": "/objects/118/area/0",
-      "value": 889.0
+      "value": 16.0
     },
     {
       "op": "replace",
-      "path": "/objects/119/area/0",
-      "value": 890.0
+      "path": "/objects/118/attached",
+      "value": 0
     },
     {
       "op": "replace",
-      "path": "/objects/120/enemy",
+      "path": "/objects/118/flags",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/118/params/1",
+      "value": 60
+    },
+    {
+      "op": "replace",
+      "path": "/objects/118/params/2",
       "value": 6
     },
     {
       "op": "replace",
-      "path": "/objects/120/type",
-      "value": 55
+      "path": "/objects/118/params/3",
+      "value": 4
+    },
+    {
+      "op": "replace",
+      "path": "/objects/118/params/4",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/118/params/5",
+      "value": 144
+    },
+    {
+      "op": "replace",
+      "path": "/objects/118/params/6",
+      "value": 4
+    },
+    {
+      "op": "replace",
+      "path": "/objects/119/record",
+      "value": 126
+    },
+    {
+      "op": "replace",
+      "path": "/objects/119/area/0",
+      "value": 30.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/119/attached",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/119/flags",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/119/params/1",
+      "value": 40
+    },
+    {
+      "op": "replace",
+      "path": "/objects/119/params/2",
+      "value": 8
+    },
+    {
+      "op": "replace",
+      "path": "/objects/119/params/3",
+      "value": 4
+    },
+    {
+      "op": "replace",
+      "path": "/objects/119/params/4",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/119/params/5",
+      "value": 160
+    },
+    {
+      "op": "replace",
+      "path": "/objects/119/params/6",
+      "value": 4
+    },
+    {
+      "op": "replace",
+      "path": "/objects/120/record",
+      "value": 127
     },
     {
       "op": "replace",
       "path": "/objects/120/area/0",
-      "value": 890.0
+      "value": 52.375
     },
     {
       "op": "replace",
-      "path": "/objects/120/area/1",
-      "value": 11.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/120/area/2",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/120/area/3",
-      "value": 1.0
+      "path": "/objects/120/delay",
+      "value": 0.0
     },
     {
       "op": "replace",
@@ -3151,206 +3213,203 @@
     },
     {
       "op": "replace",
-      "path": "/objects/120/params",
-      "value": [
-        5
-      ]
+      "path": "/objects/120/params/0",
+      "value": 300
     },
     {
       "op": "replace",
-      "path": "/objects/121/enemy",
-      "value": 29
+      "path": "/objects/120/params/2",
+      "value": 6
     },
     {
       "op": "replace",
-      "path": "/objects/121/type",
-      "value": 12
+      "path": "/objects/120/params/4",
+      "value": -28
+    },
+    {
+      "op": "replace",
+      "path": "/objects/120/params/5",
+      "value": 128
+    },
+    {
+      "op": "replace",
+      "path": "/objects/120/params/6",
+      "value": -1
     },
     {
       "op": "replace",
       "path": "/objects/121/area/0",
-      "value": 892.0
+      "value": 192.0
     },
     {
       "op": "replace",
-      "path": "/objects/121/area/1",
-      "value": 19.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/121/area/2",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/121/area/3",
-      "value": 2.0
+      "path": "/objects/121/attached",
+      "value": 135
     },
     {
       "op": "replace",
       "path": "/objects/121/flags",
-      "value": 0
+      "value": 16384
     },
     {
       "op": "replace",
-      "path": "/objects/121/params",
-      "value": [
-        5555
-      ]
+      "path": "/objects/121/params/0",
+      "value": 300
     },
     {
       "op": "replace",
-      "path": "/objects/122/enemy",
-      "value": -1
+      "path": "/objects/121/params/1",
+      "value": 125
     },
     {
       "op": "replace",
-      "path": "/objects/122/type",
-      "value": -1
+      "path": "/objects/121/params/2",
+      "value": 3
+    },
+    {
+      "op": "replace",
+      "path": "/objects/121/params/4",
+      "value": -20
+    },
+    {
+      "op": "replace",
+      "path": "/objects/121/params/5",
+      "value": 152
     },
     {
       "op": "replace",
       "path": "/objects/122/area/0",
-      "value": -128.0
+      "value": 195.0
     },
     {
       "op": "replace",
-      "path": "/objects/122/area/1",
-      "value": 50.0
+      "path": "/objects/122/attached",
+      "value": 134
     },
     {
       "op": "replace",
-      "path": "/objects/122/area/2",
-      "value": 128.0
+      "path": "/objects/122/flags",
+      "value": 16384
     },
     {
       "op": "replace",
-      "path": "/objects/122/area/3",
-      "value": 0.0
+      "path": "/objects/122/params/0",
+      "value": 300
     },
     {
       "op": "replace",
-      "path": "/objects/122/params",
-      "value": []
+      "path": "/objects/122/params/1",
+      "value": 125
     },
     {
       "op": "replace",
-      "path": "/objects/123/enemy",
-      "value": 5
-    },
-    {
-      "op": "replace",
-      "path": "/objects/123/type",
-      "value": 30
+      "path": "/objects/122/params/2",
+      "value": 3
     },
     {
       "op": "replace",
       "path": "/objects/123/area/0",
-      "value": 12.625
+      "value": 207.0
     },
     {
       "op": "replace",
-      "path": "/objects/123/area/1",
-      "value": 2.6875
-    },
-    {
-      "op": "replace",
-      "path": "/objects/123/area/2",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/123/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/123/flags",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/123/params",
-      "value": [
-        0,
-        -1
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/124/enemy",
-      "value": 7
-    },
-    {
-      "op": "replace",
-      "path": "/objects/124/type",
-      "value": 56
+      "path": "/objects/123/delay",
+      "value": 0.02
     },
     {
       "op": "replace",
       "path": "/objects/124/area/0",
-      "value": 16.0
+      "value": 214.0
     },
     {
       "op": "replace",
-      "path": "/objects/124/area/1",
-      "value": 1.0
+      "path": "/objects/124/attached",
+      "value": 0
     },
     {
       "op": "replace",
-      "path": "/objects/124/area/2",
-      "value": 1.0
+      "path": "/objects/124/flags",
+      "value": 0
     },
     {
       "op": "replace",
-      "path": "/objects/124/area/3",
-      "value": 1.0
+      "path": "/objects/124/params/0",
+      "value": 600
     },
     {
       "op": "replace",
-      "path": "/objects/124/params",
-      "value": [
-        300,
-        60,
-        6,
-        4,
-        0,
-        144,
-        4
-      ]
+      "path": "/objects/124/params/1",
+      "value": 75
     },
     {
       "op": "replace",
-      "path": "/objects/125/enemy",
-      "value": 7
+      "path": "/objects/124/params/2",
+      "value": 2
     },
     {
       "op": "replace",
-      "path": "/objects/125/type",
-      "value": 56
+      "path": "/objects/124/params/3",
+      "value": 10
+    },
+    {
+      "op": "replace",
+      "path": "/objects/124/params/4",
+      "value": 28
+    },
+    {
+      "op": "replace",
+      "path": "/objects/124/params/5",
+      "value": 96
     },
     {
       "op": "replace",
       "path": "/objects/125/area/0",
-      "value": 30.0
+      "value": 221.0
     },
     {
       "op": "replace",
-      "path": "/objects/125/area/1",
-      "value": 1.0
+      "path": "/objects/125/attached",
+      "value": 0
     },
     {
       "op": "replace",
-      "path": "/objects/125/params",
-      "value": [
-        300,
-        40,
-        8,
-        4,
-        0,
-        160,
-        4
-      ]
+      "path": "/objects/125/delay",
+      "value": 0.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/125/flags",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/125/params/0",
+      "value": 600
+    },
+    {
+      "op": "replace",
+      "path": "/objects/125/params/1",
+      "value": 75
+    },
+    {
+      "op": "replace",
+      "path": "/objects/125/params/2",
+      "value": 2
+    },
+    {
+      "op": "replace",
+      "path": "/objects/125/params/3",
+      "value": 10
+    },
+    {
+      "op": "replace",
+      "path": "/objects/125/params/4",
+      "value": 28
+    },
+    {
+      "op": "replace",
+      "path": "/objects/125/params/5",
+      "value": 96
     },
     {
       "op": "replace",
@@ -3365,450 +3424,26 @@
     {
       "op": "replace",
       "path": "/objects/126/area/0",
-      "value": 52.375
+      "value": 228.0
     },
     {
       "op": "replace",
-      "path": "/objects/126/area/1",
+      "path": "/objects/126/area/2",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/126/area/3",
       "value": 1.0
     },
     {
       "op": "replace",
       "path": "/objects/126/flags",
-      "value": 4096
+      "value": 0
     },
     {
       "op": "replace",
       "path": "/objects/126/params",
-      "value": [
-        300,
-        75,
-        6,
-        10,
-        -28,
-        128,
-        -1
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/127/enemy",
-      "value": 33
-    },
-    {
-      "op": "replace",
-      "path": "/objects/127/type",
-      "value": 10
-    },
-    {
-      "op": "replace",
-      "path": "/objects/127/area/0",
-      "value": 102.3125
-    },
-    {
-      "op": "replace",
-      "path": "/objects/127/area/1",
-      "value": 2.8125
-    },
-    {
-      "op": "replace",
-      "path": "/objects/127/area/2",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/127/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/127/flags",
-      "value": 32768
-    },
-    {
-      "op": "replace",
-      "path": "/objects/128/enemy",
-      "value": 32
-    },
-    {
-      "op": "replace",
-      "path": "/objects/128/type",
-      "value": 11
-    },
-    {
-      "op": "replace",
-      "path": "/objects/128/area/0",
-      "value": 104.6875
-    },
-    {
-      "op": "replace",
-      "path": "/objects/128/area/1",
-      "value": 2.8125
-    },
-    {
-      "op": "replace",
-      "path": "/objects/128/area/3",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/128/flags",
-      "value": 32768
-    },
-    {
-      "op": "replace",
-      "path": "/objects/129/enemy",
-      "value": 28
-    },
-    {
-      "op": "replace",
-      "path": "/objects/129/type",
-      "value": 11
-    },
-    {
-      "op": "replace",
-      "path": "/objects/129/area/0",
-      "value": 106.0625
-    },
-    {
-      "op": "replace",
-      "path": "/objects/129/area/3",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/129/flags",
-      "value": 32768
-    },
-    {
-      "op": "replace",
-      "path": "/objects/130/enemy",
-      "value": 14
-    },
-    {
-      "op": "replace",
-      "path": "/objects/130/type",
-      "value": 25
-    },
-    {
-      "op": "replace",
-      "path": "/objects/130/area/0",
-      "value": 106.9375
-    },
-    {
-      "op": "replace",
-      "path": "/objects/130/area/1",
-      "value": 4.5
-    },
-    {
-      "op": "replace",
-      "path": "/objects/130/attached",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/130/flags",
-      "value": 32768
-    },
-    {
-      "op": "replace",
-      "path": "/objects/130/params",
-      "value": [
-        0
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/131/enemy",
-      "value": 13
-    },
-    {
-      "op": "replace",
-      "path": "/objects/131/type",
-      "value": 25
-    },
-    {
-      "op": "replace",
-      "path": "/objects/131/area/0",
-      "value": 108.3125
-    },
-    {
-      "op": "replace",
-      "path": "/objects/131/area/1",
-      "value": 3.0625
-    },
-    {
-      "op": "replace",
-      "path": "/objects/131/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/131/attached",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/131/flags",
-      "value": 32768
-    },
-    {
-      "op": "replace",
-      "path": "/objects/131/params",
-      "value": [
-        0
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/132/enemy",
-      "value": 12
-    },
-    {
-      "op": "replace",
-      "path": "/objects/132/type",
-      "value": 25
-    },
-    {
-      "op": "replace",
-      "path": "/objects/132/area/0",
-      "value": 109.5625
-    },
-    {
-      "op": "replace",
-      "path": "/objects/132/area/1",
-      "value": 3.0625
-    },
-    {
-      "op": "replace",
-      "path": "/objects/132/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/132/delay",
-      "value": 0.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/132/flags",
-      "value": 32768
-    },
-    {
-      "op": "replace",
-      "path": "/objects/132/params",
-      "value": [
-        0
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/133/area/0",
-      "value": 192.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/133/attached",
-      "value": 135
-    },
-    {
-      "op": "replace",
-      "path": "/objects/133/flags",
-      "value": 16384
-    },
-    {
-      "op": "replace",
-      "path": "/objects/133/params/0",
-      "value": 300
-    },
-    {
-      "op": "replace",
-      "path": "/objects/133/params/1",
-      "value": 125
-    },
-    {
-      "op": "replace",
-      "path": "/objects/133/params/2",
-      "value": 3
-    },
-    {
-      "op": "replace",
-      "path": "/objects/133/params/4",
-      "value": -20
-    },
-    {
-      "op": "replace",
-      "path": "/objects/133/params/5",
-      "value": 152
-    },
-    {
-      "op": "replace",
-      "path": "/objects/134/area/0",
-      "value": 195.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/134/attached",
-      "value": 134
-    },
-    {
-      "op": "replace",
-      "path": "/objects/134/flags",
-      "value": 16384
-    },
-    {
-      "op": "replace",
-      "path": "/objects/134/params/0",
-      "value": 300
-    },
-    {
-      "op": "replace",
-      "path": "/objects/134/params/1",
-      "value": 125
-    },
-    {
-      "op": "replace",
-      "path": "/objects/134/params/2",
-      "value": 3
-    },
-    {
-      "op": "replace",
-      "path": "/objects/135/area/0",
-      "value": 207.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/135/delay",
-      "value": 0.02
-    },
-    {
-      "op": "replace",
-      "path": "/objects/136/area/0",
-      "value": 214.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/136/attached",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/136/flags",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/136/params/0",
-      "value": 600
-    },
-    {
-      "op": "replace",
-      "path": "/objects/136/params/1",
-      "value": 75
-    },
-    {
-      "op": "replace",
-      "path": "/objects/136/params/2",
-      "value": 2
-    },
-    {
-      "op": "replace",
-      "path": "/objects/136/params/3",
-      "value": 10
-    },
-    {
-      "op": "replace",
-      "path": "/objects/136/params/4",
-      "value": 28
-    },
-    {
-      "op": "replace",
-      "path": "/objects/136/params/5",
-      "value": 96
-    },
-    {
-      "op": "replace",
-      "path": "/objects/137/area/0",
-      "value": 221.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/137/attached",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/137/delay",
-      "value": 0.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/137/flags",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/137/params/0",
-      "value": 600
-    },
-    {
-      "op": "replace",
-      "path": "/objects/137/params/1",
-      "value": 75
-    },
-    {
-      "op": "replace",
-      "path": "/objects/137/params/2",
-      "value": 2
-    },
-    {
-      "op": "replace",
-      "path": "/objects/137/params/3",
-      "value": 10
-    },
-    {
-      "op": "replace",
-      "path": "/objects/137/params/4",
-      "value": 28
-    },
-    {
-      "op": "replace",
-      "path": "/objects/137/params/5",
-      "value": 96
-    },
-    {
-      "op": "replace",
-      "path": "/objects/138/enemy",
-      "value": 7
-    },
-    {
-      "op": "replace",
-      "path": "/objects/138/type",
-      "value": 56
-    },
-    {
-      "op": "replace",
-      "path": "/objects/138/area/0",
-      "value": 228.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/138/area/2",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/138/area/3",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/138/flags",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/138/params",
       "value": [
         600,
         75,
@@ -3821,13 +3456,533 @@
     },
     {
       "op": "replace",
-      "path": "/objects/139/area/0",
+      "path": "/objects/127/area/0",
       "value": 284.0
     },
     {
       "op": "replace",
-      "path": "/objects/139/attached",
+      "path": "/objects/127/attached",
       "value": 141
+    },
+    {
+      "op": "replace",
+      "path": "/objects/127/flags",
+      "value": 16384
+    },
+    {
+      "op": "replace",
+      "path": "/objects/127/params/0",
+      "value": 300
+    },
+    {
+      "op": "replace",
+      "path": "/objects/127/params/1",
+      "value": 150
+    },
+    {
+      "op": "replace",
+      "path": "/objects/127/params/2",
+      "value": 3
+    },
+    {
+      "op": "replace",
+      "path": "/objects/127/params/3",
+      "value": 5
+    },
+    {
+      "op": "replace",
+      "path": "/objects/127/params/4",
+      "value": 22
+    },
+    {
+      "op": "replace",
+      "path": "/objects/127/params/5",
+      "value": 112
+    },
+    {
+      "op": "replace",
+      "path": "/objects/127/params/6",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/128/area/0",
+      "value": 289.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/128/attached",
+      "value": 140
+    },
+    {
+      "op": "replace",
+      "path": "/objects/128/delay",
+      "value": 1.5
+    },
+    {
+      "op": "replace",
+      "path": "/objects/128/flags",
+      "value": 16384
+    },
+    {
+      "op": "replace",
+      "path": "/objects/128/params/0",
+      "value": 300
+    },
+    {
+      "op": "replace",
+      "path": "/objects/128/params/1",
+      "value": 150
+    },
+    {
+      "op": "replace",
+      "path": "/objects/128/params/2",
+      "value": 3
+    },
+    {
+      "op": "replace",
+      "path": "/objects/128/params/3",
+      "value": 5
+    },
+    {
+      "op": "replace",
+      "path": "/objects/128/params/4",
+      "value": -22
+    },
+    {
+      "op": "replace",
+      "path": "/objects/128/params/5",
+      "value": 112
+    },
+    {
+      "op": "replace",
+      "path": "/objects/128/params/6",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/129/area/0",
+      "value": 311.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/129/flags",
+      "value": 2048
+    },
+    {
+      "op": "replace",
+      "path": "/objects/129/params/0",
+      "value": 40
+    },
+    {
+      "op": "replace",
+      "path": "/objects/129/params/1",
+      "value": 100
+    },
+    {
+      "op": "replace",
+      "path": "/objects/129/params/3",
+      "value": 4
+    },
+    {
+      "op": "replace",
+      "path": "/objects/130/enemy",
+      "value": 7
+    },
+    {
+      "op": "replace",
+      "path": "/objects/130/type",
+      "value": 56
+    },
+    {
+      "op": "replace",
+      "path": "/objects/130/area/0",
+      "value": 322.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/130/area/2",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/130/area/3",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/130/attached",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/130/flags",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/130/params",
+      "value": [
+        80,
+        12,
+        2,
+        12,
+        0,
+        90,
+        1
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/objects/131/enemy",
+      "value": 7
+    },
+    {
+      "op": "replace",
+      "path": "/objects/131/type",
+      "value": 56
+    },
+    {
+      "op": "replace",
+      "path": "/objects/131/area/0",
+      "value": 328.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/131/area/2",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/131/area/3",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/131/attached",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/131/delay",
+      "value": 0.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/131/flags",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/131/params",
+      "value": [
+        80,
+        12,
+        2,
+        12,
+        0,
+        90,
+        1
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/objects/132/area/0",
+      "value": 341.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/132/params/0",
+      "value": 500
+    },
+    {
+      "op": "replace",
+      "path": "/objects/132/params/2",
+      "value": 2
+    },
+    {
+      "op": "replace",
+      "path": "/objects/133/enemy",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/133/type",
+      "value": 48
+    },
+    {
+      "op": "replace",
+      "path": "/objects/133/area/0",
+      "value": 360.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/133/area/1",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/133/area/2",
+      "value": 3.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/133/area/3",
+      "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/133/attached",
+      "value": 147
+    },
+    {
+      "op": "replace",
+      "path": "/objects/133/flags",
+      "value": 10241
+    },
+    {
+      "op": "replace",
+      "path": "/objects/133/params",
+      "value": [
+        50,
+        50,
+        1,
+        3
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/objects/134/enemy",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/134/type",
+      "value": 48
+    },
+    {
+      "op": "replace",
+      "path": "/objects/134/area/0",
+      "value": 366.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/134/area/1",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/134/area/2",
+      "value": 3.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/134/area/3",
+      "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/134/attached",
+      "value": 146
+    },
+    {
+      "op": "replace",
+      "path": "/objects/134/delay",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/134/flags",
+      "value": 10241
+    },
+    {
+      "op": "replace",
+      "path": "/objects/134/params",
+      "value": [
+        50,
+        50,
+        1,
+        3
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/objects/135/enemy",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/135/type",
+      "value": 48
+    },
+    {
+      "op": "replace",
+      "path": "/objects/135/area/0",
+      "value": 383.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/135/area/1",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/135/area/2",
+      "value": 3.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/135/flags",
+      "value": 18433
+    },
+    {
+      "op": "replace",
+      "path": "/objects/135/params",
+      "value": [
+        50,
+        50,
+        3,
+        3
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/objects/136/enemy",
+      "value": 25
+    },
+    {
+      "op": "replace",
+      "path": "/objects/136/type",
+      "value": 5
+    },
+    {
+      "op": "replace",
+      "path": "/objects/136/area/0",
+      "value": 386.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/136/area/1",
+      "value": 3.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/136/attached",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/136/flags",
+      "value": 1
+    },
+    {
+      "op": "replace",
+      "path": "/objects/136/params",
+      "value": [
+        0
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/objects/137/enemy",
+      "value": 25
+    },
+    {
+      "op": "replace",
+      "path": "/objects/137/type",
+      "value": 5
+    },
+    {
+      "op": "replace",
+      "path": "/objects/137/area/0",
+      "value": 387.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/137/area/1",
+      "value": 3.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/137/attached",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/137/flags",
+      "value": 1
+    },
+    {
+      "op": "replace",
+      "path": "/objects/137/params",
+      "value": [
+        50
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/objects/138/area/0",
+      "value": 411.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/138/flags",
+      "value": 0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/138/params/0",
+      "value": 80
+    },
+    {
+      "op": "replace",
+      "path": "/objects/138/params/1",
+      "value": 12
+    },
+    {
+      "op": "replace",
+      "path": "/objects/138/params/3",
+      "value": 12
+    },
+    {
+      "op": "replace",
+      "path": "/objects/138/params/5",
+      "value": 90
+    },
+    {
+      "op": "replace",
+      "path": "/objects/138/params/6",
+      "value": 1
+    },
+    {
+      "op": "replace",
+      "path": "/objects/139/enemy",
+      "value": 24
+    },
+    {
+      "op": "replace",
+      "path": "/objects/139/type",
+      "value": 59
+    },
+    {
+      "op": "replace",
+      "path": "/objects/139/area/0",
+      "value": 416.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/139/area/1",
+      "value": 3.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/139/area/2",
+      "value": 2.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/139/area/3",
+      "value": 2.0
     },
     {
       "op": "replace",
@@ -3836,98 +3991,78 @@
     },
     {
       "op": "replace",
-      "path": "/objects/139/params/0",
-      "value": 300
+      "path": "/objects/139/params",
+      "value": [
+        50
+      ]
     },
     {
       "op": "replace",
-      "path": "/objects/139/params/1",
-      "value": 150
+      "path": "/objects/140/enemy",
+      "value": 7
     },
     {
       "op": "replace",
-      "path": "/objects/139/params/2",
-      "value": 3
-    },
-    {
-      "op": "replace",
-      "path": "/objects/139/params/3",
-      "value": 5
-    },
-    {
-      "op": "replace",
-      "path": "/objects/139/params/4",
-      "value": 22
-    },
-    {
-      "op": "replace",
-      "path": "/objects/139/params/5",
-      "value": 112
-    },
-    {
-      "op": "replace",
-      "path": "/objects/139/params/6",
-      "value": 0
+      "path": "/objects/140/type",
+      "value": 56
     },
     {
       "op": "replace",
       "path": "/objects/140/area/0",
-      "value": 289.0
+      "value": 435.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/140/area/1",
+      "value": 1.0
     },
     {
       "op": "replace",
       "path": "/objects/140/attached",
-      "value": 140
-    },
-    {
-      "op": "replace",
-      "path": "/objects/140/delay",
-      "value": 1.5
+      "value": 154
     },
     {
       "op": "replace",
       "path": "/objects/140/flags",
-      "value": 16384
+      "value": 2048
     },
     {
       "op": "replace",
-      "path": "/objects/140/params/0",
-      "value": 300
+      "path": "/objects/140/params",
+      "value": [
+        300,
+        50,
+        3,
+        10,
+        0,
+        96,
+        2
+      ]
     },
     {
       "op": "replace",
-      "path": "/objects/140/params/1",
-      "value": 150
+      "path": "/objects/141/enemy",
+      "value": 7
     },
     {
       "op": "replace",
-      "path": "/objects/140/params/2",
-      "value": 3
-    },
-    {
-      "op": "replace",
-      "path": "/objects/140/params/3",
-      "value": 5
-    },
-    {
-      "op": "replace",
-      "path": "/objects/140/params/4",
-      "value": -22
-    },
-    {
-      "op": "replace",
-      "path": "/objects/140/params/5",
-      "value": 112
-    },
-    {
-      "op": "replace",
-      "path": "/objects/140/params/6",
-      "value": 0
+      "path": "/objects/141/type",
+      "value": 56
     },
     {
       "op": "replace",
       "path": "/objects/141/area/0",
-      "value": 311.0
+      "value": 437.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/141/area/1",
+      "value": 1.0
+    },
+    {
+      "op": "replace",
+      "path": "/objects/141/attached",
+      "value": 153
     },
     {
       "op": "replace",
@@ -3936,18 +4071,16 @@
     },
     {
       "op": "replace",
-      "path": "/objects/141/params/0",
-      "value": 40
-    },
-    {
-      "op": "replace",
-      "path": "/objects/141/params/1",
-      "value": 100
-    },
-    {
-      "op": "replace",
-      "path": "/objects/141/params/3",
-      "value": 4
+      "path": "/objects/141/params",
+      "value": [
+        300,
+        100,
+        3,
+        20,
+        0,
+        128,
+        2
+      ]
     },
     {
       "op": "replace",
@@ -3962,39 +4095,29 @@
     {
       "op": "replace",
       "path": "/objects/142/area/0",
-      "value": 322.0
+      "value": 448.0
     },
     {
       "op": "replace",
-      "path": "/objects/142/area/2",
+      "path": "/objects/142/area/1",
       "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/142/area/3",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/142/attached",
-      "value": 0
     },
     {
       "op": "replace",
       "path": "/objects/142/flags",
-      "value": 0
+      "value": 2048
     },
     {
       "op": "replace",
       "path": "/objects/142/params",
       "value": [
-        80,
-        12,
+        300,
+        50,
         2,
-        12,
+        10,
         0,
-        90,
-        1
+        96,
+        2
       ]
     },
     {
@@ -4010,644 +4133,156 @@
     {
       "op": "replace",
       "path": "/objects/143/area/0",
-      "value": 328.0
+      "value": 452.0
     },
     {
       "op": "replace",
-      "path": "/objects/143/area/2",
+      "path": "/objects/143/area/1",
       "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/143/area/3",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/143/attached",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/143/delay",
-      "value": 0.0
     },
     {
       "op": "replace",
       "path": "/objects/143/flags",
-      "value": 0
+      "value": 2048
     },
     {
       "op": "replace",
       "path": "/objects/143/params",
       "value": [
-        80,
-        12,
+        300,
+        50,
         2,
-        12,
+        10,
         0,
-        90,
-        1
+        96,
+        2
       ]
     },
     {
       "op": "replace",
       "path": "/objects/144/area/0",
-      "value": 341.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/144/params/0",
-      "value": 500
-    },
-    {
-      "op": "replace",
-      "path": "/objects/144/params/2",
-      "value": 2
-    },
-    {
-      "op": "replace",
-      "path": "/objects/145/enemy",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/145/type",
-      "value": 48
-    },
-    {
-      "op": "replace",
-      "path": "/objects/145/area/0",
-      "value": 360.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/145/area/1",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/145/area/2",
-      "value": 3.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/145/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/145/attached",
-      "value": 147
-    },
-    {
-      "op": "replace",
-      "path": "/objects/145/flags",
-      "value": 10241
-    },
-    {
-      "op": "replace",
-      "path": "/objects/145/params",
-      "value": [
-        50,
-        50,
-        1,
-        3
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/146/enemy",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/146/type",
-      "value": 48
-    },
-    {
-      "op": "replace",
-      "path": "/objects/146/area/0",
-      "value": 366.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/146/area/1",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/146/area/2",
-      "value": 3.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/146/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/146/attached",
-      "value": 146
-    },
-    {
-      "op": "replace",
-      "path": "/objects/146/delay",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/146/flags",
-      "value": 10241
-    },
-    {
-      "op": "replace",
-      "path": "/objects/146/params",
-      "value": [
-        50,
-        50,
-        1,
-        3
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/147/enemy",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/147/type",
-      "value": 48
-    },
-    {
-      "op": "replace",
-      "path": "/objects/147/area/0",
-      "value": 383.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/147/area/1",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/147/area/2",
-      "value": 3.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/147/flags",
-      "value": 18433
-    },
-    {
-      "op": "replace",
-      "path": "/objects/147/params",
-      "value": [
-        50,
-        50,
-        3,
-        3
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/148/enemy",
-      "value": 25
-    },
-    {
-      "op": "replace",
-      "path": "/objects/148/type",
-      "value": 5
-    },
-    {
-      "op": "replace",
-      "path": "/objects/148/area/0",
-      "value": 386.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/148/area/1",
-      "value": 3.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/148/attached",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/148/flags",
-      "value": 1
-    },
-    {
-      "op": "replace",
-      "path": "/objects/148/params",
-      "value": [
-        0
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/149/enemy",
-      "value": 25
-    },
-    {
-      "op": "replace",
-      "path": "/objects/149/type",
-      "value": 5
-    },
-    {
-      "op": "replace",
-      "path": "/objects/149/area/0",
-      "value": 387.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/149/area/1",
-      "value": 3.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/149/attached",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/149/flags",
-      "value": 1
-    },
-    {
-      "op": "replace",
-      "path": "/objects/149/params",
-      "value": [
-        50
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/150/area/0",
-      "value": 411.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/150/flags",
-      "value": 0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/150/params/0",
-      "value": 80
-    },
-    {
-      "op": "replace",
-      "path": "/objects/150/params/1",
-      "value": 12
-    },
-    {
-      "op": "replace",
-      "path": "/objects/150/params/3",
-      "value": 12
-    },
-    {
-      "op": "replace",
-      "path": "/objects/150/params/5",
-      "value": 90
-    },
-    {
-      "op": "replace",
-      "path": "/objects/150/params/6",
-      "value": 1
-    },
-    {
-      "op": "replace",
-      "path": "/objects/151/enemy",
-      "value": 24
-    },
-    {
-      "op": "replace",
-      "path": "/objects/151/type",
-      "value": 59
-    },
-    {
-      "op": "replace",
-      "path": "/objects/151/area/0",
-      "value": 416.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/151/area/1",
-      "value": 3.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/151/area/2",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/151/area/3",
-      "value": 2.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/151/flags",
-      "value": 16384
-    },
-    {
-      "op": "replace",
-      "path": "/objects/151/params",
-      "value": [
-        50
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/152/enemy",
-      "value": 7
-    },
-    {
-      "op": "replace",
-      "path": "/objects/152/type",
-      "value": 56
-    },
-    {
-      "op": "replace",
-      "path": "/objects/152/area/0",
-      "value": 435.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/152/area/1",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/152/attached",
-      "value": 154
-    },
-    {
-      "op": "replace",
-      "path": "/objects/152/flags",
-      "value": 2048
-    },
-    {
-      "op": "replace",
-      "path": "/objects/152/params",
-      "value": [
-        300,
-        50,
-        3,
-        10,
-        0,
-        96,
-        2
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/153/enemy",
-      "value": 7
-    },
-    {
-      "op": "replace",
-      "path": "/objects/153/type",
-      "value": 56
-    },
-    {
-      "op": "replace",
-      "path": "/objects/153/area/0",
-      "value": 437.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/153/area/1",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/153/attached",
-      "value": 153
-    },
-    {
-      "op": "replace",
-      "path": "/objects/153/flags",
-      "value": 2048
-    },
-    {
-      "op": "replace",
-      "path": "/objects/153/params",
-      "value": [
-        300,
-        100,
-        3,
-        20,
-        0,
-        128,
-        2
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/154/enemy",
-      "value": 7
-    },
-    {
-      "op": "replace",
-      "path": "/objects/154/type",
-      "value": 56
-    },
-    {
-      "op": "replace",
-      "path": "/objects/154/area/0",
-      "value": 448.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/154/area/1",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/154/flags",
-      "value": 2048
-    },
-    {
-      "op": "replace",
-      "path": "/objects/154/params",
-      "value": [
-        300,
-        50,
-        2,
-        10,
-        0,
-        96,
-        2
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/155/enemy",
-      "value": 7
-    },
-    {
-      "op": "replace",
-      "path": "/objects/155/type",
-      "value": 56
-    },
-    {
-      "op": "replace",
-      "path": "/objects/155/area/0",
-      "value": 452.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/155/area/1",
-      "value": 1.0
-    },
-    {
-      "op": "replace",
-      "path": "/objects/155/flags",
-      "value": 2048
-    },
-    {
-      "op": "replace",
-      "path": "/objects/155/params",
-      "value": [
-        300,
-        50,
-        2,
-        10,
-        0,
-        96,
-        2
-      ]
-    },
-    {
-      "op": "replace",
-      "path": "/objects/156/area/0",
       "value": 461.0
     },
     {
       "op": "replace",
-      "path": "/objects/157/area/0",
+      "path": "/objects/145/area/0",
       "value": 462.0
     },
     {
       "op": "replace",
-      "path": "/objects/158/area/0",
+      "path": "/objects/146/area/0",
       "value": 465.0
     },
     {
       "op": "replace",
-      "path": "/objects/160/area/0",
+      "path": "/objects/148/area/0",
       "value": 469.0
     },
     {
       "op": "replace",
-      "path": "/objects/161/area/0",
+      "path": "/objects/149/area/0",
       "value": 476.0
     },
     {
       "op": "replace",
-      "path": "/objects/162/area/0",
+      "path": "/objects/150/area/0",
       "value": 477.0
     },
     {
       "op": "replace",
-      "path": "/objects/163/area/0",
+      "path": "/objects/151/area/0",
       "value": 480.0
     },
     {
       "op": "replace",
-      "path": "/objects/164/area/0",
+      "path": "/objects/152/area/0",
       "value": 481.0
     },
     {
       "op": "replace",
-      "path": "/objects/165/area/0",
+      "path": "/objects/153/area/0",
       "value": 488.0
     },
     {
       "op": "replace",
-      "path": "/objects/166/area/0",
+      "path": "/objects/154/area/0",
       "value": 506.0
     },
     {
       "op": "replace",
-      "path": "/objects/167/area/0",
+      "path": "/objects/155/area/0",
       "value": 507.0
     },
     {
       "op": "replace",
-      "path": "/objects/168/area/0",
+      "path": "/objects/156/area/0",
       "value": 511.0
     },
     {
       "op": "replace",
-      "path": "/objects/169/enemy",
+      "path": "/objects/157/enemy",
       "value": 6
     },
     {
       "op": "replace",
-      "path": "/objects/169/type",
+      "path": "/objects/157/type",
       "value": 55
     },
     {
       "op": "replace",
-      "path": "/objects/169/area/0",
+      "path": "/objects/157/area/0",
       "value": 512.0
     },
     {
       "op": "replace",
-      "path": "/objects/169/attached",
+      "path": "/objects/157/attached",
       "value": 0
     },
     {
       "op": "replace",
-      "path": "/objects/169/flags",
+      "path": "/objects/157/flags",
       "value": 20480
     },
     {
       "op": "replace",
-      "path": "/objects/169/params",
+      "path": "/objects/157/params",
       "value": [
         5
       ]
     },
     {
       "op": "replace",
-      "path": "/objects/170/enemy",
+      "path": "/objects/158/enemy",
       "value": 7
     },
     {
       "op": "replace",
-      "path": "/objects/170/type",
+      "path": "/objects/158/type",
       "value": 56
     },
     {
       "op": "replace",
-      "path": "/objects/170/area/0",
+      "path": "/objects/158/area/0",
       "value": 536.0
     },
     {
       "op": "replace",
-      "path": "/objects/170/area/1",
+      "path": "/objects/158/area/1",
       "value": 2.0
     },
     {
       "op": "replace",
-      "path": "/objects/170/attached",
+      "path": "/objects/158/attached",
       "value": 176
     },
     {
       "op": "replace",
-      "path": "/objects/170/flags",
+      "path": "/objects/158/flags",
       "value": 2048
     },
     {
       "op": "replace",
-      "path": "/objects/170/params",
+      "path": "/objects/158/params",
       "value": [
         300,
         50,
@@ -4660,94 +4295,94 @@
     },
     {
       "op": "replace",
-      "path": "/objects/171/area/1",
+      "path": "/objects/159/area/1",
       "value": 3.0
     },
     {
       "op": "replace",
-      "path": "/objects/172/area/1",
+      "path": "/objects/160/area/1",
       "value": 5.0
     },
     {
       "op": "replace",
-      "path": "/objects/173/area/1",
+      "path": "/objects/161/area/1",
       "value": 4.0
     },
     {
       "op": "replace",
-      "path": "/objects/174/enemy",
+      "path": "/objects/162/enemy",
       "value": 6
     },
     {
       "op": "replace",
-      "path": "/objects/174/type",
+      "path": "/objects/162/type",
       "value": 55
     },
     {
       "op": "replace",
-      "path": "/objects/174/area/0",
+      "path": "/objects/162/area/0",
       "value": 538.0
     },
     {
       "op": "replace",
-      "path": "/objects/174/attached",
+      "path": "/objects/162/attached",
       "value": 0
     },
     {
       "op": "replace",
-      "path": "/objects/174/flags",
+      "path": "/objects/162/flags",
       "value": 20480
     },
     {
       "op": "replace",
-      "path": "/objects/174/params",
+      "path": "/objects/162/params",
       "value": [
         5
       ]
     },
     {
       "op": "replace",
-      "path": "/objects/175/enemy",
+      "path": "/objects/163/enemy",
       "value": 7
     },
     {
       "op": "replace",
-      "path": "/objects/175/type",
+      "path": "/objects/163/type",
       "value": 56
     },
     {
       "op": "replace",
-      "path": "/objects/175/area/0",
+      "path": "/objects/163/area/0",
       "value": 540.0
     },
     {
       "op": "replace",
-      "path": "/objects/175/area/1",
+      "path": "/objects/163/area/1",
       "value": 2.0
     },
     {
       "op": "replace",
-      "path": "/objects/175/area/2",
+      "path": "/objects/163/area/2",
       "value": 1.0
     },
     {
       "op": "replace",
-      "path": "/objects/175/area/3",
+      "path": "/objects/163/area/3",
       "value": 1.0
     },
     {
       "op": "replace",
-      "path": "/objects/175/attached",
+      "path": "/objects/163/attached",
       "value": 171
     },
     {
       "op": "replace",
-      "path": "/objects/175/flags",
+      "path": "/objects/163/flags",
       "value": 2048
     },
     {
       "op": "replace",
-      "path": "/objects/175/params",
+      "path": "/objects/163/params",
       "value": [
         300,
         50,
@@ -4760,62 +4395,62 @@
     },
     {
       "op": "replace",
-      "path": "/objects/176/area/0",
+      "path": "/objects/164/area/0",
       "value": 545.0
     },
     {
       "op": "replace",
-      "path": "/objects/176/area/1",
+      "path": "/objects/164/area/1",
       "value": 4.0
     },
     {
       "op": "replace",
-      "path": "/objects/176/flags",
+      "path": "/objects/164/flags",
       "value": 16384
     },
     {
       "op": "replace",
-      "path": "/objects/177/enemy",
+      "path": "/objects/165/enemy",
       "value": 24
     },
     {
       "op": "replace",
-      "path": "/objects/177/type",
+      "path": "/objects/165/type",
       "value": 59
     },
     {
       "op": "replace",
-      "path": "/objects/177/area/0",
+      "path": "/objects/165/area/0",
       "value": 595.0
     },
     {
       "op": "replace",
-      "path": "/objects/177/area/1",
+      "path": "/objects/165/area/1",
       "value": 3.0
     },
     {
       "op": "replace",
-      "path": "/objects/177/area/2",
+      "path": "/objects/165/area/2",
       "value": 2.0
     },
     {
       "op": "replace",
-      "path": "/objects/177/area/3",
+      "path": "/objects/165/area/3",
       "value": 2.0
     },
     {
       "op": "replace",
-      "path": "/objects/177/flags",
+      "path": "/objects/165/flags",
       "value": 8192
     },
     {
       "op": "replace",
-      "path": "/objects/177/params/0",
+      "path": "/objects/165/params/0",
       "value": 0
     },
     {
       "op": "replace",
-      "path": "/objects/178/area/0",
+      "path": "/objects/166/area/0",
       "value": 628.0
     }
   ]
