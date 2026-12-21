@@ -329,6 +329,16 @@ checkpoint order becomes 25, 39, 41, 47, 50, 51, 71, 84, 90, 104. 5-e is not fou
 3070 (shifted by 4); the swings created by their reach move out of phase after that, and the search stalls at about 4734
 of 15290.
 
+Runs of P11c: 5-e (16055 steps, no restart, hurt at steps 8693 and 11476 as the old route) keeps the keys of P11b to step 5100,
+then follows the old route: the old keys spliced while the hero stays within 0.5 m and 0.75 m of the old trace, and at each
+divergence waits, skips and a beam of holds matched again to the old trace by place and motion, each tried on a copy of the kept
+run; the swings of x 210 to 217 are boarded and left at their own phase. The fight is searched again from step 14080 by
+`RouteSearch` scored by the hit points of the helmsman (holds of 12 steps, beam 10, look ahead 24, no hit point lost): 21 hits of
+sword 1 at the end of each 98 steps without hits, the helmsman beaten at step 15903, the end at step 16055. Since P11c,
+`RouteSearch` replays its start once and tries each hold on a copy of the run of its node (`RouteSearch.Run.fork`, a deep copy of
+the objects of the play, about 20 ms; `RouteSearchTest.testForkPlaysAsReplay`); a switch in the first 30 steps (5-e at step 2)
+no longer ends its runs.
+
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
 
