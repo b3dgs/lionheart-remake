@@ -41,9 +41,10 @@ import com.b3dgs.lionheart.convert.Output;
  * <li>a cell is a picture of an object, in the order of the object then of the frame; only the pictures that an
  * animation of the actor shows are in. The cell is as large as the largest of them, the picture in its top left
  * corner, as it is in the original, and the pivot is that corner;</li>
- * <li>the pixels keep the indexes of the original. The palette is that of the stage of the set (the original objects
- * have the colours of the stage), and the colours of the other stages that use the same set are templates named after
- * the stage, such as {@code 2-2};</li>
+ * <li>the pixels keep the indexes of the original. The palette is that of the stage whose colours the picture of the
+ * original has ({@code object-colors.tsv}: 5_e for the enemies of the airship, 2_2 for most of the objects of 2_x),
+ * so that the sheet looks as the file of the original, and the colours of the other stages that use the same set are
+ * templates named after the stage, such as {@code 5-1};</li>
  * <li>the animations are those of {@link ActorAnimations}, in the order of the file.</li>
  * </ul>
  * 
@@ -237,21 +238,14 @@ public final class ActorPictures
             }, chunk[FRAMES], chunk.length > OFFSETS ? chunk[OFFSETS] : "", cells);
         }
         final List<String> stages = ActorTables.stagesOf(enemy[0]);
-        final int[] palette = tables.palette(stages.get(0));
+        final String base = tables.coloursOf(enemy[0], ActorAnimations.object(used.iterator().next().intValue()));
+        final int[] palette = tables.palette(base);
         final int columns = columns(cells.size(), width);
         final IndexedPicture picture = compose(tables, enemy[0], cells, new int[]
         {
             width, height, columns
         }, palette);
-        final Map<String, Map<Integer, Integer>> templates = new LinkedHashMap<>();
-        for (final String stage : stages.subList(1, stages.size()))
-        {
-            final Map<Integer, Integer> mapping = template(palette, tables.palette(stage), picture);
-            if (!mapping.isEmpty())
-            {
-                templates.put(stage.replace('_', '-'), mapping);
-            }
-        }
+        final Map<String, Map<Integer, Integer>> templates = templates(tables, stages, base, picture);
         return new ActorSheet("",
                               "",
                               picture,
@@ -262,6 +256,36 @@ public final class ActorPictures
                               animations.getAnimations(),
                               templates,
                               List.of(actor(enemy)));
+    }
+
+    /**
+     * Get the templates of a sheet: the colours of each stage that uses its set, but the stage of its palette.
+     * 
+     * @param tables The tables of the original.
+     * @param stages The stages that use the set.
+     * @param base The stage of the palette of the sheet.
+     * @param picture The sheet.
+     * @return The templates by name of stage, such as {@code 5-1}, without the empty ones.
+     * @throws IOException If a stage is unknown.
+     */
+    private static Map<String, Map<Integer, Integer>> templates(ActorTables tables,
+                                                                List<String> stages,
+                                                                String base,
+                                                                IndexedPicture picture)
+            throws IOException
+    {
+        final Map<String, Map<Integer, Integer>> templates = new LinkedHashMap<>();
+        final int[] palette = tables.palette(base);
+        for (final String stage : stages)
+        {
+            final Map<Integer, Integer> mapping;
+            mapping = stage.equals(base) ? Map.of() : template(palette, tables.palette(stage), picture);
+            if (!mapping.isEmpty())
+            {
+                templates.put(stage.replace('_', '-'), mapping);
+            }
+        }
+        return templates;
     }
 
     /**

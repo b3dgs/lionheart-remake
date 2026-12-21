@@ -49,7 +49,9 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.theme.ThemeLayer;
 import com.b3dgs.lionheart.theme.ThemeParts;
+import com.b3dgs.lionheart.theme.ThemePlace;
 
 /**
  * Test the colours of the objects of a set that two stages share (docs/reference/formats/obj.md, "Colours of the
@@ -60,7 +62,8 @@ import com.b3dgs.lionheart.theme.ThemeParts;
  * both stages. The drawing: the sheet in its template of the tileset of the map of the stage, each pixel the register
  * of its colour among the colours of that tileset ({@link ActorSprites#getSlots(int[], int[])}), the register in the
  * colour of the palette of the theme of the stage (5-e after the switch, {@link PictureSetup#withColours}); the ride
- * and world 2 apply no list to the tiles (copper.md, "Colours").
+ * and world 2 apply no list to the tiles (copper.md, "Colours"). The picture of each sheet file is also the same as
+ * the picture of the original in the colours of the stage it names, as the converter writes it.
  */
 final class ActorColoursTest
 {
@@ -82,6 +85,8 @@ final class ActorColoursTest
     private static final int COLOURS = 2;
     /** Column of the width of a frame in {@code objects.tsv}. */
     private static final int WIDTH = 3;
+    /** Line of the strip of 5_e from {@code h} (copper.md, "Parallax of the ride"). */
+    private static final int STRIP_OFFSET = -80;
     /** Column of the height of a frame in {@code objects.tsv}. */
     private static final int HEIGHT = 4;
     /** Objects of {@code 5_x}, all in a sheet. */
@@ -190,6 +195,8 @@ final class ActorColoursTest
 
         assertEquals(OBJECTS_5X * 2, checked.keySet().stream().filter(k -> k.startsWith("5_x/")).count());
         assertEquals(OBJECTS_2X * 2, checked.keySet().stream().filter(k -> k.startsWith("2_x/")).count());
+        assertEquals(OBJECTS_5X, checked.keySet().stream().filter(k -> k.startsWith("file 5_x/")).count());
+        assertEquals(OBJECTS_2X, checked.keySet().stream().filter(k -> k.startsWith("file 2_x/")).count());
         long pixels = 0L;
         for (final Map.Entry<String, int[]> entry : checked.entrySet())
         {
@@ -197,13 +204,14 @@ final class ActorColoursTest
             assertEquals(0, entry.getValue()[1], entry.getKey() + " differs");
         }
         assertTrue(pixels > PIXELS, String.valueOf(pixels));
-        assertTrue(airship > 0, "the airship draws the templates 5-e");
-        assertEquals(0, world2, "2-2 draws the tiles of 2-1, no template");
+        assertTrue(airship > 0, "the ride draws the templates 5-1, the airship those of 5-e");
+        assertTrue(world2 > 0, "the objects in the colours of 2_2 draw the template 2-1 over the tiles of 2-1");
     }
 
     /**
      * Test the theme drawn after the switch from the ride of 5-1 to the airship of 5-e: the colour registers of 5-e,
-     * the rest of 5-1.
+     * the rest of 5-1, and the strip of 5-e (the road, copper.md "Parallax of the ride": {@code h - 80}, 5_e only) added
+     * just before the ground of the ride, as the map of the airship has no road.
      */
     @Test
     void testAirshipColours()
@@ -213,10 +221,36 @@ final class ActorColoursTest
         final ResourceKey airship = new ResourceKey("worlds/world-5/theme/5-e.json");
         final ThemeParts drawn = PictureSetup.withColours(resources, ride, airship);
         assertArrayEquals(ThemeParts.load(resources, airship).palette(), drawn.palette());
-        assertSame(ride.layers(), drawn.layers());
+        final List<ThemeLayer> layers = drawn.layers().list();
+        assertEquals(ride.layers().list().size() + 1, layers.size());
+        final int strip = indexOf(layers, "strip");
+        assertEquals(indexOf(layers, "ground") - 1, strip, "the strip just before the ground");
+        assertEquals(ThemePlace.RIDE_H, layers.get(strip).place().anchor());
+        assertEquals(STRIP_OFFSET, layers.get(strip).place().offset());
+        assertEquals(ride.layers().list(), layers.stream().filter(layer -> layer != layers.get(strip)).toList());
+        assertSame(ride.layers().horizon(), drawn.layers().horizon());
         assertSame(ride.background(), drawn.background());
         assertSame(ride.sky(), drawn.sky());
         assertSame(ride, PictureSetup.withColours(resources, ride, null));
+    }
+
+    /**
+     * Get the index of a layer by its name.
+     * 
+     * @param layers The layers.
+     * @param name The name.
+     * @return The index, {@code -1} if none.
+     */
+    private static int indexOf(List<ThemeLayer> layers, String name)
+    {
+        for (int i = 0; i < layers.size(); i++)
+        {
+            if (layers.get(i).name().equals(name))
+            {
+                return i;
+            }
+        }
+        return -1;
     }
 
     /**
@@ -253,6 +287,15 @@ final class ActorColoursTest
                 final ResourceKey key = new ResourceKey(folder + file.getFileName());
                 final SpriteSheet sheet = context.loader().load(context.group(), key);
                 final List<int[]> cells = cells(comment.group(1));
+                final PixelBuffer picture = sheet.getImage().copyToBuffer();
+                for (int cell = 0; cell < cells.size(); cell++)
+                {
+                    final String object = set + "/" + cells.get(cell)[0];
+                    compare(context, set, context.colours().get(object), cells.get(cell), picture, new int[]
+                    {
+                        sheet.getCellX(cell), sheet.getCellY(cell)
+                    }, "file ");
+                }
                 for (final String stage : stages)
                 {
                     final Drawing drawing = drawings.get(stage);
@@ -280,7 +323,7 @@ final class ActorColoursTest
                         compare(context, set, stage, cells.get(cell), drawn, new int[]
                         {
                             sheet.getCellX(cell), sheet.getCellY(cell)
-                        });
+                        }, "");
                     }
                 }
             }
@@ -321,9 +364,17 @@ final class ActorColoursTest
      * @param cell The object and the frame.
      * @param drawn The sheet in the colours of the stage.
      * @param at The column and the line of the cell in the sheet.
+     * @param prefix The prefix of the count: {@code file } for the picture of the sheet file itself, in the colours
+     *            of the stage that {@code object-colors.tsv} names (owner, 2026-12-21: the files look as the original).
      * @throws IOException If the picture cannot be read.
      */
-    private static void compare(Context context, String set, String stage, int[] cell, PixelBuffer drawn, int[] at)
+    private static void compare(Context context,
+                                String set,
+                                String stage,
+                                int[] cell,
+                                PixelBuffer drawn,
+                                int[] at,
+                                String prefix)
             throws IOException
     {
         final String object = set + "/" + cell[0];
@@ -335,7 +386,7 @@ final class ActorColoursTest
         final int perRow = original.getWidth() / (size[0] + 1);
         final int left = cell[1] % perRow * (size[0] + 1);
         final int top = cell[1] / perRow * (size[1] + 1);
-        final int[] count = context.checked().computeIfAbsent(object + " " + stage, k -> new int[2]);
+        final int[] count = context.checked().computeIfAbsent(prefix + object + " " + stage, k -> new int[2]);
         for (int y = 0; y < size[1]; y++)
         {
             for (int x = 0; x < size[0]; x++)

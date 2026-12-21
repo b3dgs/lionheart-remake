@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.convert.level;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonReader;
@@ -83,6 +84,15 @@ public final class Levels
     private static final int GROUND_SLOPE = 3;
     /** The bit 3 of a ground byte: a slope down to the left, or a wall on the left of a flat cell. */
     private static final int GROUND_LEFT = 8;
+    /**
+     * The stages whose cells keep the walls of the original that the usual collision of their tile lacks
+     * ({@link #wallMarks(int, int)}): 3_3, where the hero walked out of the red pit of the start through the ground
+     * (owner's playtest of 2026-12-21). Requirements section 7 replaces the walls by those of the tile; the 926 cells
+     * of all the maps that lose a wall are listed for the owner, the playtests of 1-1, 2-2, 3-1 and 3-2 fail with them.
+     */
+    private static final Set<String> KEPT_WALLS = Set.of("3_3");
+    /** The bit 2 of a ground byte: a wall on the right of a flat cell. */
+    private static final int GROUND_RIGHT = 4;
     /** The bit 5 of a ground byte: a floor on the top of the cell, or the half of a slope. */
     private static final int GROUND_HALF = 32;
     /** Name of the object layer. */
@@ -168,9 +178,17 @@ public final class Levels
                 tiles[ty * width + tx] = tile;
                 int own = map.flags()[from] & ~tilesets.getMarks(tile);
                 final int ground = map.grounds()[from];
-                if (tx > 0 && tx < width - 1 && Replacements.changesFloor(ground, tilesets.getGround(tile)))
+                if (tx > 0 && tx < width - 1)
                 {
-                    own |= floorMarks(ground);
+                    final int usual = tilesets.getGround(tile);
+                    if (Replacements.changesFloor(ground, usual))
+                    {
+                        own |= floorMarks(ground);
+                    }
+                    if (KEPT_WALLS.contains(stage.id()))
+                    {
+                        own |= wallMarks(ground, usual);
+                    }
                 }
                 marks[ty * width + tx] = own;
                 any |= own != 0;
@@ -179,6 +197,34 @@ public final class Levels
         final ResourceKey tileset = new ResourceKey(stage.getTilesetKey());
         return any ? new TileLayer(GROUND, tileset, width, height, tiles, null, marks)
                    : new TileLayer(GROUND, tileset, width, height, tiles, null);
+    }
+
+    /**
+     * Get the marks of the walls of the original that a cell keeps: those of a cell without slope that the usual
+     * collision of its tile lacks (bit 2 on the right, bit 3 on the left; the original ignores the walls of a cell with
+     * a slope, so a tile usually with a slope has none). Without them the hero walks into the ground (3_3, the walls of
+     * the red pit of the start, owner's playtest of 2026-12-21).
+     * 
+     * @param ground The ground byte of the original.
+     * @param usual The usual ground byte of the tile.
+     * @return The marks, {@code 0} for none.
+     */
+    static int wallMarks(int ground, int usual)
+    {
+        int marks = 0;
+        if ((ground & GROUND_SLOPE) == 0)
+        {
+            final int kept = (usual & GROUND_SLOPE) == 0 ? usual : 0;
+            if ((ground & GROUND_LEFT) != 0 && (kept & GROUND_LEFT) == 0)
+            {
+                marks |= Marks.WALL_LEFT;
+            }
+            if ((ground & GROUND_RIGHT) != 0 && (kept & GROUND_RIGHT) == 0)
+            {
+                marks |= Marks.WALL_RIGHT;
+            }
+        }
+        return marks;
     }
 
     /**

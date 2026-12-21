@@ -206,10 +206,9 @@ public final class HitCheck
             final int flash = actor.getFlashSteps() - 1;
             actor.setFlashSteps(Math.max(2, flash));
             pushY -= PUSH_CHANGE;
-            final ActorGround ground = actors.getGround();
             final double middle = (actors.getTop(id) + actors.getBottom(id)) / 2.0;
-            if (ground.find(actors.getCenterX(id), middle + GROUND_START, GROUND_CELLS)
-                && ground.getHeight() >= actors.getBottom(id))
+            final double line = actors.getGround().findLine(actors.getCenterX(id), middle + GROUND_START, GROUND_CELLS);
+            if (!Double.isNaN(line) && line >= actors.getBottom(id))
             {
                 actors.explode(id);
             }

@@ -176,6 +176,61 @@ final class RideLayersTest
     }
 
     /**
+     * Test the foreground of the ride for every camera: the wood ends at its first line (copper.md, "Parallax of the
+     * ride": a layer of a playfield ends where the next one starts), and from there every pixel of the picture shows
+     * the colour of {@code original/backgrounds/5_1-foreground.png}, the colours of 32361 written at its first line
+     * (owner, 2026-12-21: the foreground in the colours of the original file).
+     * 
+     * @throws IOException If a picture cannot be read.
+     */
+    @Test
+    void testForeground() throws IOException
+    {
+        final ThemeParts parts = ThemeParts.load(Game.createResources(),
+                                                 new ResourceKey("worlds/world-5/theme/5-1.json"));
+        final List<ThemeLayer> layers = parts.layers().list();
+        final int wood = find(layers, "wood");
+        final int foreground = find(layers, "foreground");
+        final ThemeLayer layer = layers.get(foreground);
+        final PixelBuffer theme = read(THEME.resolve(layer.image()));
+        final byte[] slots = PictureSlots.slotsOfColors(theme.copyPixels(), layer.colors());
+        final PixelBuffer picture = read(ORIGINAL.resolve("5_1-foreground.png"));
+        int compared = 0;
+        for (int h = HIGHEST; h >= LOWEST; h--)
+        {
+            final Copper copper = new Copper(parts, MAP_WIDTH, MAP_HEIGHT, WIDTH, Copper.ORIGINAL_LINES, 0);
+            copper.compute(0,
+                           MAP_HEIGHT - h + StageCamera.TOP,
+                           0,
+                           0,
+                           SkyColor.FIRST,
+                           new LayerCounters(parts.layers()),
+                           null);
+            final int first = copper.getFirst(foreground);
+            if (first > copper.getFirst(wood))
+            {
+                assertEquals(Math.min(first, Copper.ORIGINAL_LINES), copper.getEnd(wood), "wood at h " + h);
+            }
+            for (int line = Math.max(0, first + CYCLE); line < Math.min(Copper.ORIGINAL_LINES, first + theme.getHeight()); line++)
+            {
+                final int row = line - first;
+                for (int x = 0; x < theme.getWidth(); x++)
+                {
+                    final int slot = slots[row * theme.getWidth() + x];
+                    if (slot > 0)
+                    {
+                        compared++;
+                        assertEquals(picture.getPixel(x, row) & StagePicture.RGB,
+                                     copper.getBackground(line, Copper.BACKGROUND_FIRST - 1 + slot),
+                                     "h " + h + " line " + line);
+                    }
+                }
+            }
+        }
+        assertTrue(compared > 0, "pixels compared");
+    }
+
+    /**
      * Compute the registers of the second playfield of each line with every entry of the list applied on its line,
      * and the colours of the layers that write theirs written at their first line, as {@link Copper} starts them.
      * 
