@@ -139,7 +139,7 @@ final class PlaySceneTest
         final Hero hero = scene.getPlay().getHeroes().get(scene.getPlay().getHero(0));
 
         hero.setPushed(PlayDrawing.BLINK * 2);
-        assertTrue(PlayDrawing.isHidden(hero));
+        assertTrue(PlayDrawing.isHidden(hero, 1));
         scene.render(1.0, Scale.STEP_SECONDS);
         assertEquals(0, count(frame, StagePicture.LAYER_HERO));
         assertEquals(0, count(frame, TouchView.LAYER));
@@ -147,9 +147,12 @@ final class PlaySceneTest
         assertNull(scene.getTouch());
 
         hero.setPushed(PlayDrawing.BLINK * 2 + 1);
-        assertFalse(PlayDrawing.isHidden(hero));
+        assertFalse(PlayDrawing.isHidden(hero, 1));
         hero.setPushed(0);
-        assertFalse(PlayDrawing.isHidden(hero));
+        assertFalse(PlayDrawing.isHidden(hero, 1));
+        hero.setPushed(PlayDrawing.BLINK * 2);
+        assertFalse(PlayDrawing.isHidden(hero, PlayDrawing.NO_BLINK_WORLD), "never in world 6, flying or not");
+        hero.setPushed(0);
         scene.dispose();
     }
 

@@ -387,7 +387,7 @@ final class World6FlightTest
      * Test a hit on the dragon against the recording of 6_1 of the owner (2 min 57 s, frames 8864 to 8994, two steps of
      * the hero per picture): a slight jump, thrown up by 6 pixels a step and 2 aside (hero-fight.md, "Sources of
      * damage"), 45 pixels up at the 14th step, the camera following him up, the dragon aligned under him and back on
-     * the saddle; on his dragon he does not blink ({@link PlayDrawing#isHidden(Hero)}).
+     * the saddle; on his dragon he does not blink ({@link PlayDrawing#isHidden(Hero, int)}).
      */
     @Test
     void testHitJump()
@@ -421,7 +421,7 @@ final class World6FlightTest
                     apex = steps;
                 }
                 highest = Math.min(highest, play.getCamera(0).getScreenY());
-                assertFalse(PlayDrawing.isHidden(hero), "no blink on the dragon at " + steps);
+                assertFalse(PlayDrawing.isHidden(hero, PlayDrawing.NO_BLINK_WORLD), "no blink on the dragon at " + steps);
             }
             while (hero.isInAir() && steps < HIT_STEPS);
 
@@ -435,7 +435,7 @@ final class World6FlightTest
             for (int i = steps; i < HIT_PUSHED; i++)
             {
                 step(play, 1, null);
-                assertFalse(PlayDrawing.isHidden(hero), "no blink on the dragon at " + i);
+                assertFalse(PlayDrawing.isHidden(hero, PlayDrawing.NO_BLINK_WORLD), "no blink on the dragon at " + i);
             }
             assertEquals(0, hero.getPushed(), "invincibility over");
         }
