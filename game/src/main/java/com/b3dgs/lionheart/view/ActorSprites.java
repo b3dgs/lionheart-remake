@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -66,6 +67,16 @@ import com.b3dgs.lionheart.core.Scale;
  * ({@link BossColours}): the boss writes the registers 0 to 7 every frame, and the objects of the set of the boss use
  * these registers (docs/reference/specs/bosses.md, "Hardware").
  * </p>
+ * 
+ * <p>
+ * A set of objects can serve two stages of other colours ({@code 5_x}: the ride 5_1 and the airship 5_e; {@code 2_x}:
+ * 2_1 and 2_2, docs/reference/formats/obj.md, "Colours of the pictures"). Its sheets have the colours of the first
+ * stage, and a template named after each other stage ({@code 5-e}). The registers of a pixel are found among the
+ * colours of the tileset of the map drawn, so a sheet that has the template named after that tileset is drawn in the
+ * colours of the template, the boss colours applied after it: the airship (tileset 5-e) takes the template
+ * {@code 5-e}, its registers then the colours of 5_e; 2-2 draws the tiles of 2-1, so its sheets keep the colours of
+ * 2_1 and its registers give them the colours of 2_2.
+ * </p>
  */
 public final class ActorSprites implements AutoCloseable
 {
@@ -104,6 +115,8 @@ public final class ActorSprites implements AutoCloseable
     private ActorSet bossSet;
     /** The colours 1 to 7 of the sheets of the boss part, {@code null} when its boss is not drawn. */
     private int[] bossKeys;
+    /** The name of the template of the colours of the tileset of the map drawn, {@code 5-e} for example. */
+    private final String stageColours;
 
     /**
      * Load the sheets of the kinds of the stage.
@@ -116,6 +129,8 @@ public final class ActorSprites implements AutoCloseable
      * @param textures The texture store of the renderer.
      * @param registers The registers the tiles were drawn with, {@code 0xRRGGBB}
      *            ({@link PictureSetup#tileRegisters()}).
+     * @param tileset The tileset of the map drawn, whose name without extension is the template of the colours of
+     *            {@code registers} ({@link #getColours(ResourceKey)}).
      * @throws com.b3dgs.lionengine.resources.ResourceException If a sheet cannot be read.
      */
     public ActorSprites(Resources resources,
@@ -124,11 +139,13 @@ public final class ActorSprites implements AutoCloseable
                         Actors actors,
                         List<String> roles,
                         TextureStore textures,
-                        int[] registers)
+                        int[] registers,
+                        ResourceKey tileset)
     {
         super();
 
         this.actors = actors;
+        stageColours = getColours(tileset);
         this.textures = textures;
         this.registers = registers.clone();
         this.cache = cache;
@@ -150,7 +167,63 @@ public final class ActorSprites implements AutoCloseable
     }
 
     /**
-     * Get the sprite of a sheet, loaded the first time with its silhouette.
+     * Get the name of the template of the colours of a tileset: the name of its file without folder and extension, the
+     * name of the theme of its palette ({@link PictureSetup#getTileRegisters(Resources, ResourceKey)}).
+     * 
+     * @param tileset The tileset, {@code worlds/world-5/tilesets/5-e.json} for example.
+     * @return The name, {@code 5-e} for example.
+     */
+    public static String getColours(ResourceKey tileset)
+    {
+        final String path = tileset.path();
+        final String name = path.substring(path.lastIndexOf('/') + 1);
+        final int dot = name.lastIndexOf('.');
+        return dot < 0 ? name : name.substring(0, dot);
+    }
+
+    /**
+     * Get the mapping of the colours of a sheet drawn over a tileset: its template of the tileset, none if it has none.
+     * 
+     * @param sheet The sheet.
+     * @param colours The name of the template of the tileset ({@link #getColours(ResourceKey)}).
+     * @return The mapping, {@link ColorMapping#NONE} for the colours of the sheet.
+     */
+    public static ColorMapping getStageMapping(SpriteSheet sheet, String colours)
+    {
+        return sheet.hasTemplate(colours) ? sheet.getTemplate(colours) : ColorMapping.NONE;
+    }
+
+    /**
+     * Get the mapping of a mapping then another: each colour takes the colour the second mapping gives to the colour
+     * the first one gives it.
+     * 
+     * @param first The first mapping.
+     * @param second The second mapping.
+     * @return The mapping, each key once.
+     */
+    public static ColorMapping compose(ColorMapping first, ColorMapping second)
+    {
+        ColorMapping mapping = ColorMapping.NONE;
+        final Set<Integer> keys = new HashSet<>();
+        for (int i = 0; i < first.size(); i++)
+        {
+            final int key = first.getKey(i);
+            mapping = mapping.with(key, second.apply(first.getTarget(i)));
+            keys.add(Integer.valueOf(key));
+        }
+        for (int i = 0; i < second.size(); i++)
+        {
+            final int key = second.getKey(i);
+            if (keys.add(Integer.valueOf(key)))
+            {
+                mapping = mapping.with(key, second.getTarget(i));
+            }
+        }
+        return mapping;
+    }
+
+    /**
+     * Get the sprite of a sheet, loaded the first time in the colours of the tileset, with its silhouette.
      * 
      * @param key The key of the sheet.
      * @return The sprite.
@@ -161,7 +234,17 @@ public final class ActorSprites implements AutoCloseable
         if (sprite == null)
         {
             final SpriteSheet sheet = group.has(key) ? group.get(key) : loader.load(group, key);
-            sprite = new Sprite(sheet);
+            final ColorMapping mapping = getStageMapping(sheet, stageColours);
+            if (mapping.isIdentity())
+            {
+                sprite = new Sprite(sheet);
+            }
+            else
+            {
+                final Image image = cache.bake(sheet.getImage(), ColorTransform.NONE.withMapping(mapping));
+                baked.add(image);
+                sprite = new Sprite(sheet, image);
+            }
             final Image flash = cache.bake(sheet.getImage(), ColorTransform.NONE.withMask(FLASH, 1.0));
             baked.add(flash);
             sprites.put(key, sprite);
@@ -353,21 +436,22 @@ public final class ActorSprites implements AutoCloseable
     }
 
     /**
-     * Get the sprite of a sheet in the colours of the boss of this frame, baked the first time.
+     * Get the sprite of a sheet in the colours of the tileset then of the boss of this frame, baked the first time.
      * 
      * @param key The key of the sheet.
      * @return The sprite.
      */
     private Sprite getBossSprite(ResourceKey key)
     {
-        final Sprite plain = getSprite(key);
+        getSprite(key);
         final Map<List<Integer>, Sprite> coloured = bossSprites.computeIfAbsent(key, k -> new HashMap<>());
         final List<Integer> colours = Arrays.stream(bossColours).boxed().toList();
         return coloured.computeIfAbsent(colours, c ->
         {
             final SpriteSheet sheet = group.get(key);
-            final ColorMapping mapping = BossColours.getMapping(bossKeys, bossColours);
-            final Image image = cache.bake(plain.getImage(), ColorTransform.NONE.withMapping(mapping));
+            final ColorMapping mapping = compose(getStageMapping(sheet, stageColours),
+                                                 BossColours.getMapping(bossKeys, bossColours));
+            final Image image = cache.bake(sheet.getImage(), ColorTransform.NONE.withMapping(mapping));
             baked.add(image);
             return new Sprite(sheet, image);
         });

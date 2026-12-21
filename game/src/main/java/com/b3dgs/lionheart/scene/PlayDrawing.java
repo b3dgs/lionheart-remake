@@ -174,10 +174,13 @@ final class PlayDrawing implements AutoCloseable
         final StageLevel stage = play.getStage();
         version = stage.getVersion();
         final String theme = stage.getFile().theme().path();
-        final PictureSetup setup = new PictureSetup(stage.getParts(),
+        final ResourceKey tileset = getTileset(stage);
+        final PictureSetup setup = new PictureSetup(PictureSetup.withColours(resources,
+                                                                             stage.getParts(),
+                                                                             getPartColours(stage)),
                                                     theme.substring(0, theme.lastIndexOf('/') + 1),
                                                     stage.getMap(),
-                                                    PictureSetup.getTileRegisters(resources, getTileset(stage)),
+                                                    PictureSetup.getTileRegisters(resources, tileset),
                                                     getHeroLine());
         actors = new ActorSprites(resources,
                                   cache,
@@ -185,7 +188,8 @@ final class PlayDrawing implements AutoCloseable
                                   play.getActors(),
                                   StageFile.ROLES,
                                   textures,
-                                  setup.tileRegisters());
+                                  setup.tileRegisters(),
+                                  tileset);
         for (int player = 0; player < play.getPlayerCount(); player++)
         {
             final PlayerView view = play.getView(player);
@@ -239,6 +243,21 @@ final class PlayDrawing implements AutoCloseable
     private int getHeroLine()
     {
         return play.getBossSwitch().getHeroLine(play.getStage().getFile().rules().heroLine());
+    }
+
+    /**
+     * Get the theme of the colours of the map played after the switch to the map of a boss part: the theme of the boss
+     * part (the airship of 5-e after the ride of 5-1: its tiles and its objects in the colours of 5_e,
+     * docs/reference/formats/obj.md, "Colours of the pictures").
+     * 
+     * @param stage The stage.
+     * @return The key of the theme file, {@code null} before the switch or without boss part: the colours of the
+     *         theme of the stage.
+     */
+    private ResourceKey getPartColours(StageLevel stage)
+    {
+        final ResourceKey part = play.getBossSwitch().getBossPart();
+        return stage.getVersion() == 0 || part == null ? null : StageFile.load(resources, part).theme();
     }
 
     /**

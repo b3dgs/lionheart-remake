@@ -17,13 +17,17 @@
 package com.b3dgs.lionheart.view;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.graphics.ColorMapping;
+import com.b3dgs.lionengine.resources.ResourceKey;
 
 /**
  * Test the clip line of the actors drawn by {@link ActorSprites} (docs/reference/specs/objects-swamp-tower.md, "Type
  * 17: spike": drawn only above the line {@code y} of the record; "Type 24: alien with a tongue": not drawn below the
- * bottom of its area).
+ * bottom of its area), the name of the colours of a stage and a template then the colours of a boss.
  */
 final class ActorSpritesTest
 {
@@ -57,5 +61,35 @@ final class ActorSpritesTest
         assertEquals(ALIEN, ActorSprites.getShownRows(bottom - 61L, bottom, ALIEN), "out");
         assertEquals(30, ActorSprites.getShownRows(bottom - 30L, bottom, ALIEN), "half out");
         assertEquals(ALIEN, ActorSprites.getShownRows(bottom - 100L, bottom, ALIEN), "never more than the picture");
+    }
+
+    /**
+     * Test the name of the colours of a stage: the name of its theme file.
+     */
+    @Test
+    void testColours()
+    {
+        assertEquals("5-e", ActorSprites.getColours(new ResourceKey("worlds/world-5/theme/5-e.json")));
+        assertEquals("2-2", ActorSprites.getColours(new ResourceKey("2-2")));
+    }
+
+    /**
+     * Test a template of a stage then the colours of a boss: a colour of the template takes the colour of the boss of
+     * its target, a colour of the boss alone keeps its own.
+     */
+    @Test
+    void testCompose()
+    {
+        final ColorMapping stage = ColorMapping.NONE.with(0xFF11_1111, 0xFF22_2222).with(0xFF33_3333, 0xFF44_4444);
+        final ColorMapping boss = ColorMapping.NONE.with(0xFF22_2222, 0xFF55_5555).with(0xFF11_1111, 0xFF66_6666)
+                                                   .with(0xFF77_7777, 0xFF88_8888);
+        final ColorMapping both = ActorSprites.compose(stage, boss);
+        assertEquals(0xFF55_5555, both.apply(0xFF11_1111));
+        assertEquals(0xFF44_4444, both.apply(0xFF33_3333));
+        assertEquals(0xFF88_8888, both.apply(0xFF77_7777));
+        assertEquals(0xFF55_5555, both.apply(0xFF22_2222));
+        assertEquals(4, both.size());
+        assertTrue(ActorSprites.compose(ColorMapping.NONE, ColorMapping.NONE).isIdentity());
+        assertEquals(boss, ActorSprites.compose(ColorMapping.NONE, boss));
     }
 }

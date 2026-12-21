@@ -53,6 +53,9 @@ import com.b3dgs.lionengine.JsonValue;
  *            not.
  * @param frames The number of pictures side by side in the picture, 0 for none.
  * @param follow The horizontal place of a sprite from the hero, in pixels.
+ * @param keys The colours of the indexes 1 and up in the picture file, {@code 0xRRGGBB}, {@code null} for
+ *            {@code colors}: given when two indexes of {@code colors} share a colour (the wood of the ride), so that
+ *            each pixel finds its index.
  */
 public record ThemeLayer(String name,
                          String image,
@@ -66,10 +69,13 @@ public record ThemeLayer(String name,
                          int[] colors,
                          int written,
                          int frames,
-                         int follow)
+                         int follow,
+                         int[] keys)
 {
     /** Name of the member of the colours. */
     private static final String MEMBER_COLORS = "colors";
+    /** Name of the member of the colours of the indexes in the picture file. */
+    private static final String MEMBER_KEYS = "keys";
 
     /** Playfield of the background. */
     public static final int BACKGROUND = 2;
@@ -125,10 +131,11 @@ public record ThemeLayer(String name,
                               ThemePlace.read(ThemeJson.member(object, "place")),
                               bands,
                               scroll,
-                              object.has(MEMBER_COLORS) ? ThemeJson.colors(object, MEMBER_COLORS) : null,
+                              optionalColors(object, MEMBER_COLORS),
                               ThemeJson.integer(object, "written", -1),
                               ThemeJson.integer(object, "frames", 0),
-                              ThemeJson.integer(object, "follow", 0));
+                              ThemeJson.integer(object, "follow", 0),
+                              optionalColors(object, MEMBER_KEYS));
     }
 
     /**
@@ -139,6 +146,29 @@ public record ThemeLayer(String name,
     public int getColorCount()
     {
         return (1 << planes) - 1;
+    }
+
+    /**
+     * Read colours that a layer may give.
+     * 
+     * @param object The layer.
+     * @param member The member of the colours.
+     * @return The colours, {@code 0xRRGGBB}, {@code null} if not given.
+     * @throws com.b3dgs.lionengine.DefinitionException If a colour is refused.
+     */
+    private static int[] optionalColors(JsonObject object, String member)
+    {
+        return object.has(member) ? ThemeJson.colors(object, member) : null;
+    }
+
+    /**
+     * Get the colours by which a pixel of the picture finds its index: {@code keys}, else {@code colors}.
+     * 
+     * @return The colours of the indexes 1 and up in the picture file, {@code null} if the layer has no colours.
+     */
+    public int[] getKeys()
+    {
+        return keys == null ? colors : keys;
     }
 
     @Override
@@ -159,7 +189,7 @@ public record ThemeLayer(String name,
         return "ThemeLayer[name=" + name + ", image=" + image + ", color=" + color + ", order=" + order
                + ", playfield=" + playfield + ", planes=" + planes + ", place=" + place + ", bands=" + bands
                + ", scroll=" + scroll + ", colors=" + Arrays.toString(colors) + ", written=" + written + ", frames="
-               + frames + ", follow=" + follow + "]";
+               + frames + ", follow=" + follow + ", keys=" + Arrays.toString(keys) + "]";
     }
 
     /**
@@ -183,7 +213,8 @@ public record ThemeLayer(String name,
             colors,
             Integer.valueOf(written),
             Integer.valueOf(frames),
-            Integer.valueOf(follow)
+            Integer.valueOf(follow),
+            keys
         };
     }
 }
