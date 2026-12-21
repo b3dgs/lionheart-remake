@@ -2,7 +2,7 @@
 
 Mode: P1, P2 and P3 in parallel, then sequential (owner, 2026-12-20): P4, then P3b in its own task and, at the same time, P5, P6,
 P7 and P8 one after the other in a single task (owner, 2026-12-20: P3b is long), the routes left to P3b. Then P9 on the branch
-with all of them merged, P10 beside it, then P11a and P11b in parallel for the routes left, then P11c for 5-e beside P11a.
+with all of them merged, P10 beside it, then P11a and P11b in parallel for the routes left, then P11c for 5-e beside P11a, then P11d for 1-3.
 Branch: `claude/nifty-hypatia-zkulru`. Source: the owner's notes after playing the latest build, 2026-12-20 (G24, "The owner plays
 the whole game"). Each item below quotes one note. P7 adds the cheat mode of the original (owner, 2026-12-20, requirement P13).
 
@@ -227,3 +227,15 @@ Files you may edit: `game/src/main/resources/playtests/stage-5-e.json`, `game/sr
   route and differs from the spec: report it, do not change it.
 
 Acceptance: `World5PlaytestTest` green, `mvn -B verify` green but for the routes of P11a.
+
+## P11d: route of 1-3
+Model: Opus. Effort: high (playtest search). Depends on: P11a, P11c.
+Files you may edit: `game/src/main/resources/playtests/stage-1-3.json`, `game/src/test/java/com/b3dgs/lionheart/scene/World1PlaytestTest.java`, `game/src/main/resources/playtests/provenance.json`
+
+- Search again 1-3 on the run branch, every expectation kept (docs/levels.md "Runs of P11a"): the route from the start on the
+  ground reaches the boss switch at step 11481 without a jump of a jumping shooter in view (sfx14); a kneel at step 304 makes one
+  jump at step 330 and the routes kept from there lose one heart more and die near x 354 to 390. Use the copies of a kept run of
+  P11c (`RouteSearch.Run.fork`) to search from a kept state. A behaviour that blocks the route and differs from the spec: report
+  it, do not change it.
+
+Acceptance: `mvn -B verify` green.

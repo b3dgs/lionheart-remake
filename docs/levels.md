@@ -323,6 +323,16 @@ over holds of 12 steps scored by the hit points of the flyer, the statue and the
 (`sfx70`): a beam free to strike hits the flyer before the step 30 of its stand and the demon before the step 34 of its
 platforms, so neither sound is heard.
 
+Runs of P11a: 3-2 (4684 steps, three hurts) waits on the floor of x 241 for the swinging platform of x 237.5, which since P8 is
+created apart from the rotating chain at the same pivot, rides it to the floor of 43, beats the duelist of x 267 by a beam, then
+follows the old route with waits spliced in. 3-3 (9116 steps) starts with the jump of P3b onto the carried block; waits are
+spliced into the old route at the swings, by beams: the pillars of x 269 to 292 (holds of 12 steps: a hold of 4 cuts the jump
+short), the descent through the breakable floors of x 367, the carried blocks of x 381 to 416 and the last duelist, struck with
+one heart left; the shaft of x 553 to 560 is the old keys after a 20-step walk right and a wait for the ball launcher of x 553
+(one heart lost). Not found by P11a: 1-3; a route from the start on the ground reaches the boss switch at step 11481 but no
+jumping shooter jumps in view (sfx14, heard at step 209 by the old route); a kneel on the platform of x 64 at step 304 makes one
+jump (step 330), and every route kept from there loses one heart more and dies near x 354 to 390.
+
 Runs of P11b: 7-1 (3204 steps) boards the platform of 21, 69 at step 1620. 4-1 (12700 steps) enters by the burning-stone
 shaft at step 875, since the cell 865, 30 keeps its floor; the switch comes at 10301 and the boss is beaten at 12002; its
 checkpoint order becomes 25, 39, 41, 47, 50, 51, 71, 84, 90, 104. 5-e is not found again: the old keys match up to step
