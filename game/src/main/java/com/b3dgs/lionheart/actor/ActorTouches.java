@@ -80,10 +80,8 @@ final class ActorTouches
 
     /**
      * Find the contacts of the heroes with the actors in this step, seen in the next step.
-     * 
-     * @param stepSeconds The duration of the step, seconds.
      */
-    void find(double stepSeconds)
+    void find()
     {
         for (int i = 0; i < owner.getCount(); i++)
         {

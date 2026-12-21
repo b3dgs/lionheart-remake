@@ -140,7 +140,7 @@ public final class Actors
         spawn = new ActorSpawn(this);
         touches = new ActorTouches(this, simulation, new BoxBody(transformables, collidables));
         world.addSystem(this::step, Slots.ACTORS);
-        world.addSystem(touches::find, Slots.PICKUPS);
+        world.addSystem(stepSeconds -> touches.find(), Slots.PICKUPS);
         world.addSystem(spawn, Slots.SPAWN);
     }
 
