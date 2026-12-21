@@ -140,7 +140,7 @@
         "Claude Opus 5.5",
         "a beam search on the headless play scored by the phases of boss 7 (batch G20c)"
       ],
-      "comment": "Plays the stage 7-2 in its normal levels from its start to boss 7 beaten and the end of the story at 50 steps per second (batch G20c, 320 x 240), with no restart: on the posts above the lava the flyer struck to death, the shots of the statue struck back at it, the demon struck by downward strokes, then the pose of the victory; the inputs were found by a beam search over holds of 12 steps scored by the phase of the fight, the hit points of its foe and of the hero"
+      "comment": "Plays the stage 7-2 in its normal levels from its start to boss 7 beaten and the end of the story at 50 steps per second (batch G20c, 320 x 240), with no restart: on the posts above the lava the flyer struck to death, the shots of the statue struck back at it, the demon struck by downward strokes, then the pose of the victory; the inputs were found by a beam search over holds of 12 steps scored by the phase of the fight, the hit points of its foe and of the hero; batch G24c D2 kept the first 2004 steps and searched the rest again on copies of the run (RouteSearch.Run.fork, beam 10, look 24, 18 options), after the sway of the flyer and of the demon and the turn and jump of the statue: 8904 steps, the end at step 8903, three hurts"
     },
     "stage-4-1.json": {
       "author": "Byron 3D Games Studio",
