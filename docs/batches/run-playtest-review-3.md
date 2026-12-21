@@ -85,6 +85,9 @@ Files you may edit: `game/src/main/java/com/b3dgs/lionheart/core/CollisionLayers
 Model: Opus. Effort: high (boss and enemy scripts against the spec). Depends on: F1, F3, F4, F3b.
 Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/**` except the files of the root package `actor`, `game/src/test/java/com/b3dgs/lionheart/actor/**` except its root package, `game/src/main/resources/worlds/world-7/**`, `game/src/main/resources/playtests/**`, `game/src/main/java/com/b3dgs/lionheart/scene/BossDrawing.java`, `game/src/main/java/com/b3dgs/lionheart/scene/BossSwitch.java`
 
+Source: the owner's recording of 7_2 in the original (`c66a43fa-7_2.mp4` in the uploads of the session): the reference for
+the three items; frame numbers as evidence.
+
 - "Stage 7_2: boss-flyer still attacks the places in the wrong order (not like the original, as if it skips some places)."
 - "Stage 7_2: wall-lander still plays a wrong rotation animation before jumping."
 - "Stage 7_2: the walking animation of phased-boss seems reversed, or at least wrong for its movement."
