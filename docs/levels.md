@@ -278,6 +278,11 @@ dragon.
 G24d F6: repaired by a local search from the first heart lost (step 4699), 44 local repairs (1 to 8 segments of 12 steps
 replaced by one of 13 flight holds pushing the next loss 150 steps further, the old keys kept after); no heart lost, switch at
 step 22270; 6-1 has no invented ground any more.
+G24e H2: `stage-6-e.json` keeps the G18c input up to the first lantern hit (step 1783). From step 1784 a beam over 22 options
+(the 18 of PlaytestSearch plus left/right+down+attack and left/right+up+attack), segments of 12 steps, a 60-step look-ahead of
+five held policies, 6 nodes per hit count. After each hit the hero falls through the deck onto his dragon, jumps back and
+leg-sweeps the lantern. Four hits, no heart lost, no restart; the victory pose on the dragon ends the stage at step 2368. No
+invented ground, no `ride` or `climb` pose.
 
 `RouteSearch` (same package, batch P2) extends a playtest toward hand-placed goals `x,feet,radius,mode` (mode 0 pass, 1 stand,
 2 carried), over holds of N steps, with a beam, a look ahead with the keys released, a number of hurts allowed and an enemy type
