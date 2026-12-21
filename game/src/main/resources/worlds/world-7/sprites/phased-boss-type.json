@@ -41,6 +41,23 @@
     "ballEnemy": 14,
     "shotEnemy": 15,
     "happy": 400,
-    "wholeFight": true
+    "wholeFight": true,
+    "bodyColours": [
+      3548,
+      2217,
+      1637,
+      1347,
+      1075,
+      546,
+      2407,
+      1861,
+      1332,
+      803,
+      768,
+      1394,
+      594,
+      2643,
+      0
+    ]
   }
 }

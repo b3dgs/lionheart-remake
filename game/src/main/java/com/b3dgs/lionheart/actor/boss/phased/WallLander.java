@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.actor.boss.phased;
 
 import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Actors;
@@ -38,7 +39,8 @@ import com.b3dgs.lionheart.core.Scale;
  * Value of the type file: {@value #SHOT_ENEMY}, the enemy of the set of its shot. Its animations: {@code star} and
  * {@code warn} facing right in their first parts, left in the next ones ({@code star-2}, {@code warn-3}); {@code turn}
  * to the left, its second part to the right; {@code slid} a jump to the right, its second part to the left; {@code
- * move} the fall (docs/game.md, open point of G20).
+ * move} the front picture of the wake and the fall, the picture of the statue of the map (bosses.md, "The statue in
+ * colours 3, 4, 5"); the first turn starts from the front (docs/game.md, open point of G20).
  */
 public final class WallLander implements ActorBehaviour
 {
@@ -159,7 +161,7 @@ public final class WallLander implements ActorBehaviour
         final PhasedFight fight = PhasedFight.get(actors);
         fight.setStatue(id);
         fight.setFloor(ground + Scale.toPixels(actor.getKind().getSheet().cellHeight()));
-        start(actor, Chunks.STAR, 0);
+        actor.getAnimation().start(Chunks.MOVE);
         Units.moveTo(actors, id, actor, x, y);
     }
 
@@ -289,7 +291,8 @@ public final class WallLander implements ActorBehaviour
     }
 
     /**
-     * Turn to the hero.
+     * Turn to the hero: the whole turn of 28 steps from one side to the other, the first time its last 16 steps, from
+     * the front where the fall left it.
      *
      * @param actors The actors of the play.
      * @param id The object.
@@ -300,7 +303,15 @@ public final class WallLander implements ActorBehaviour
         right = isHeroRight(actors, id);
         mode = TURN;
         steps = 0;
-        actor.getAnimation().start(Chunks.TURN, right ? 1 : 0);
+        final ActorAnimation animation = actor.getAnimation();
+        animation.start(Chunks.TURN, right ? 1 : 0);
+        if (first)
+        {
+            for (int i = 0; i < TURN_STEPS - FIRST_TURN; i++)
+            {
+                animation.advance();
+            }
+        }
     }
 
     /**
@@ -322,7 +333,8 @@ public final class WallLander implements ActorBehaviour
     /**
      * Choose the attack (20987-21013): with {@code d = |x + 8 - heroX|} over 128 or under 50, a jump, and the next
      * choice in range is a shot; else a jump and a shot in turn. The side of a jump is the side of the hero against
-     * {@code x + 16}, not looked at again after a shot.
+     * {@code x + 16}, not looked at again after a shot: the jump after a shot goes the way it faces, the way of the
+     * shot, and never straight up.
      *
      * @param actors The actors of the play.
      * @param id The object.
@@ -347,9 +359,9 @@ public final class WallLander implements ActorBehaviour
         {
             if (!shot)
             {
-                sideSign = heroX < x + SIDE ? -1 : 1;
+                right = heroX >= x + SIDE;
             }
-            right = sideSign > 0;
+            sideSign = right ? 1 : -1;
             shot = false;
             landed = false;
             speedY = -JUMP_SPEED;
@@ -524,6 +536,16 @@ public final class WallLander implements ActorBehaviour
     public int getJumps()
     {
         return jumps;
+    }
+
+    /**
+     * Get the left.
+     *
+     * @return The left, pixels.
+     */
+    public double getX()
+    {
+        return x;
     }
 
     /**

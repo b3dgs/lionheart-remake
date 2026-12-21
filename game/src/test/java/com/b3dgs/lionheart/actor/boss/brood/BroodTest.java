@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -431,14 +432,14 @@ final class BroodTest
         assertArrayEquals(new int[]
         {
             0x000, 0xDCC, 0xC98, 0x976, 0x756, 0x535, 0x414, 0x000
-        }, read);
+        }, Arrays.copyOf(read, 8));
         colours.getFlash(read);
         assertArrayEquals(new int[]
         {
             0x000, 0xFFF, 0xEFC, 0xCEA, 0xCCA, 0xBBA, 0xAAA, 0x888
-        }, read);
+        }, Arrays.copyOf(read, 8));
         colours.getWrong(-45, read);
-        assertArrayEquals(new int[8], read, "records 0 at the start");
+        assertArrayEquals(new int[BossBody.COLOURS], read, "records 0 at the start, the registers 8 to 15 never written");
         colours.setPlace(BroodColours.TRUNK, 9323, 1000);
         colours.getWrong(-45, read);
         assertEquals(9323 & 0xFFF, read[4]);
@@ -451,7 +452,7 @@ final class BroodTest
         assertArrayEquals(new int[]
         {
             0, 0, 0, 0, 0x43C, 0x002, 0xEB9, 0
-        }, read);
+        }, Arrays.copyOf(read, 8));
         colours.get(-45, read);
         assertEquals(0xFC0, read[1], "the right colours: those of 0 hit points");
     }

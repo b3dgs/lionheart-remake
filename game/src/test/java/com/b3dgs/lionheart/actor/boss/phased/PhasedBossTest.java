@@ -16,23 +16,29 @@
  */
 package com.b3dgs.lionheart.actor.boss.phased;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.BossRandom;
 import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.core.EventKind;
+import com.b3dgs.lionheart.core.Scale;
 
 /**
  * Test the last boss of 7_2 (docs/reference/specs/bosses.md, "Boss 7", "Boss 7: before the demon", "Boss 7: the demon",
@@ -164,6 +170,42 @@ final class PhasedBossTest
     }
 
     /**
+     * Test a post at its top when the flyer dies: the lava goes down in 29 steps, the post needs 48 at 2 pixels per
+     * step; it goes on down in the states after it and is erased, never rising again (owner's playtest of 2026-12-21:
+     * the posts still moved after the first boss).
+     */
+    @Test
+    void testPostAfterFlyer()
+    {
+        final PhasedPlay play = new PhasedPlay();
+        final long id = play.place(PhasedPlay.POST, 96, 441);
+        final Post post = play.getFixture().behaviour(id, Post.class);
+        play.step(20 + 180);
+        assertEquals(95.0, post.getHeight(), 1.0E-9);
+        play.getFight().setState(PhasedBoss.SINK);
+        play.step(29);
+        assertEquals(95.0 - 2.0 * 29, post.getHeight(), 1.0E-9, "2 pixels per step");
+        play.getFight().setState(PhasedBoss.WAITING);
+        double last = post.getHeight();
+        int steps = 0;
+        while (play.getActors().exists(id) && steps < 100)
+        {
+            play.step(1);
+            if (play.getActors().exists(id))
+            {
+                assertTrue(post.getHeight() < last, "it never rises again");
+                last = post.getHeight();
+            }
+            steps++;
+        }
+        assertFalse(play.getActors().exists(id), "erased under its line after the lava");
+        assertEquals(19, steps, "48 steps in all");
+        assertTrue(Post.isSinking(PhasedBoss.WALK));
+        assertFalse(Post.isSinking(PhasedBoss.RISE));
+        assertFalse(Post.isSinking(PhasedBoss.SLEEP));
+    }
+
+    /**
      * Test the flyer: down 4 pixels per step to 278, 76 steps in the back, the slides to 208 then 118, the come of 20
      * steps, the stand of 71 steps with the scream (effect 64) at the step 30, the attack, the way back; it hurts and
      * can be hit only in the front, its damage throws upwards only; a hit of 20: effect 7, flash 9, the hurt of 50
@@ -222,6 +264,34 @@ final class PhasedBossTest
     }
 
     /**
+     * Test the sway of the flyer: 0, 1, 2, 1, 0, -1, -2, -1 pixels added to its drawn y, one value for 4 steps, 32 steps
+     * in all, in every mode; its picture and its box move with it, its place does not.
+     */
+    @Test
+    void testFlyerSway()
+    {
+        final PhasedPlay play = new PhasedPlay();
+        final long id = play.place(PhasedPlay.FLYER, 208, 28);
+        final BossFlyer flyer = play.getFixture().behaviour(id, BossFlyer.class);
+        final Actor actor = play.getActors().get(id);
+        play.step(63 + 4);
+        assertEquals(BossFlyer.WAIT, flyer.getMode());
+        final int[] table =
+        {
+            0, 1, 2, 1, 0, -1, -2, -1
+        };
+        final int first = 67;
+        for (int step = 0; step < 64; step++)
+        {
+            final int expected = table[(first + step) % 32 / 4];
+            assertEquals(expected, flyer.getSway(), "step " + step);
+            assertEquals(-Scale.toMeters(expected), actor.getOffsetY(), 1.0E-9, "drawn lower by the sway");
+            assertEquals(278.0, flyer.getY(), 1.0E-9, "its place does not move");
+            play.step(1);
+        }
+    }
+
+    /**
      * Test the statue: it wakes 38 steps, falls 96 pixels in 40 steps by the gravity of 1/8, lands with effect 65 and
      * the earthquake (requirement B17), turns 16 steps; each shot sent back takes a point with effect 66 and a flash of
      * 19 steps without hurting; its 7 points taken, it dies.
@@ -237,8 +307,10 @@ final class PhasedBossTest
         assertTrue(actor.has(Actor.DAMAGING), "it hurts from its creation");
         assertFalse(actor.has(Actor.HITABLE), "the sword does nothing to it");
         assertEquals(7, statue.getHitPoints());
+        assertEquals(Chunks.MOVE, actor.getAnimation().getChunk(), "the front picture of the statue of the map");
         play.step(38);
         assertEquals(WallLander.FALL, statue.getMode());
+        assertEquals(Chunks.MOVE, actor.getAnimation().getChunk(), "the front picture in the fall");
         play.takeEarthquake();
         play.getFixture().takeEvents();
         play.step(39);
@@ -248,8 +320,12 @@ final class PhasedBossTest
         assertEquals(383.0, statue.getY(), 1.0E-9);
         assertTrue(play.takeEarthquake(), "B17: an earthquake at the first landing");
         assertEquals(1, play.getFixture().countEvents(EventKind.SOUND, WallLander.SOUND_LANDING));
+        assertEquals(Chunks.TURN, actor.getAnimation().getChunk());
+        assertEquals(1, actor.getAnimation().getPart(), "to the right, the hero is right");
+        assertEquals(3, actor.getAnimation().getIndex(), "the first turn starts from the front picture");
         play.step(15);
         assertEquals(WallLander.TURN, statue.getMode());
+        assertEquals(6, actor.getAnimation().getIndex(), "the side picture: a quarter turn");
         play.step(1);
         assertNotEquals(WallLander.TURN, statue.getMode(), "16 steps the first time");
         play.getFight().hitStatue();
@@ -261,6 +337,32 @@ final class PhasedBossTest
         assertTrue(actor.has(Actor.DAMAGING));
         play.killStatue();
         assertFalse(play.getActors().exists(id));
+    }
+
+    /**
+     * Test the side of a jump after a shot: the hero in range (92 pixels), the first choice is a shot to the right, the
+     * next a jump the way it faces, 64 pixels to the right, even with the hero gone to its left during the shot; never
+     * a jump straight up.
+     */
+    @Test
+    void testJumpAfterShot()
+    {
+        final PhasedPlay play = new PhasedPlay();
+        play.hero(300, 447);
+        final long id = play.place(PhasedPlay.STATUE, 200, 287);
+        final WallLander statue = play.getFixture().behaviour(id, WallLander.class);
+        play.step(38 + 40 + 16);
+        assertEquals(WallLander.SHOOT, statue.getMode(), "in range: a shot first");
+        play.hero(140, 447);
+        play.step(WallLander.SHOOT_STEPS);
+        assertEquals(WallLander.JUMP, statue.getMode(), "then a jump");
+        int steps = 0;
+        while (statue.getMode() == WallLander.JUMP && steps < 200)
+        {
+            play.step(1);
+            steps++;
+        }
+        assertEquals(200.0 + 64.0, statue.getX(), 1.0, "64 pixels the way of the shot");
     }
 
     /**
@@ -404,14 +506,19 @@ final class PhasedBossTest
         final PhasedBoss boss = play.getFixture().behaviour(id, PhasedBoss.class);
         final Actor actor = play.getActors().get(id);
         play.until(PhasedBoss.RISE, 400);
+        assertFalse(boss.hasColours(), "the colours of the stage, the line palette of the lava on the objects");
         play.step(2);
         play.killFlyer(2000);
         play.until(PhasedBoss.WAITING, 100);
+        assertTrue(boss.hasColours(), "the palette 0 from the statue on");
         play.killStatue();
         assertEquals(1, play.until(PhasedBoss.STAND, 10));
+        assertEquals(0, boss.getPalette(), "the blue statue");
         assertEquals(204, play.until(PhasedBoss.FRONT, 300));
+        assertEquals(Chunks.ATCK, actor.getAnimation().getChunk(), "the man walks to the front");
         assertEquals(116, play.until(PhasedBoss.SHAPE, 300));
         assertEquals(1, boss.getPalette());
+        assertEquals("gelo", actor.getAnimation().getChunk());
         assertEquals(276, play.until(PhasedBoss.UP, 400));
         assertEquals(197.0, boss.getX(), 1.0E-9);
         assertEquals(368.0 + 29.0 - 72.0, boss.getY(), 1.0E-9);
@@ -435,6 +542,9 @@ final class PhasedBossTest
         assertEquals(54, play.until(PhasedBoss.PLATFORMS, 100));
         assertEquals(-107.5, boss.getOffset(), 1.0E-9);
         assertEquals(0, boss.getParts(), "erased at the step 48 of the jump");
+        assertEquals(Chunks.STAR,
+                     play.getActors().get(id).getAnimation().getChunk(),
+                     "the upper body of the demon, its head, not the man");
         assertEquals(637, play.until(PhasedBoss.FALL, 700));
         assertEquals(3, boss.getPlatforms());
         assertEquals(3, boss.getShots());
@@ -452,6 +562,68 @@ final class PhasedBossTest
         assertEquals(197.0, boss.getX(), 1.0E-9, "then to the left");
         assertEquals(248, play.until(PhasedBoss.FALL, 400) - 54);
         assertEquals(17, boss.getBalls());
+    }
+
+    /**
+     * Test the colours of boss 7: 0 to 6 always 000 DDC 8A9 665 543 433 222; 7 to 15 those of the stage of 7_2 before
+     * the statue, then the palettes 0 to 5 of "Colours of boss 7"; the palette 6 of the 1 to 4 last points keeps the
+     * palette 5. The type file maps the colours 1 to 15 of the sheets.
+     */
+    @Test
+    void testColours()
+    {
+        final int[] colours = new int[BossBody.COLOURS];
+        PhasedBoss.getColours(-1, colours);
+        assertArrayEquals(new int[]
+        {
+            0x000, 0xDDC, 0x8A9, 0x665, 0x543, 0x433, 0x222, 0x967, 0x745, 0x534, 0x323, 0x300, 0x572, 0x252, 0xA53, 0x000
+        }, colours, "the stage");
+        PhasedBoss.getColours(0, colours);
+        assertEquals(0x669, colours[7], "the blue statue");
+        assertEquals(0x447, colours[8]);
+        assertEquals(0x335, colours[9]);
+        assertEquals(0xE42, colours[10]);
+        PhasedBoss.getColours(1, colours);
+        assertArrayEquals(new int[]
+        {
+            0x880, 0x861, 0x640, 0x420, 0x300, 0x572, 0x252, 0x821, 0x000
+        }, Arrays.copyOfRange(colours, 7, 16), "the demon at the front");
+        PhasedBoss.getColours(5, colours);
+        assertArrayEquals(new int[]
+        {
+            0xF80, 0xF30, 0xC00, 0x900, 0x400, 0x572, 0x252, 0x811, 0x000
+        }, Arrays.copyOfRange(colours, 7, 16), "5 to 57 points");
+        final int[] last = new int[BossBody.COLOURS];
+        PhasedBoss.getColours(6, last);
+        assertArrayEquals(colours, last, "1 to 4 points");
+        assertEquals(0x222, last[6]);
+    }
+
+    /**
+     * Test the sway of the demon: 0 before the demon, then the table of 32 steps, added to the drawn y of the demon.
+     */
+    @Test
+    void testDemonSway()
+    {
+        final PhasedPlay play = new PhasedPlay();
+        final long id = play.place(PhasedPlay.BOSS, BOSS_X, BOSS_Y);
+        final PhasedBoss boss = play.getFixture().behaviour(id, PhasedBoss.class);
+        play.until(PhasedBoss.RISE, 400);
+        assertEquals(0, boss.getSway(), "the figure does not sway");
+        standUp(play);
+        final Set<Integer> sways = new HashSet<>();
+        for (int step = 0; step < 32; step++)
+        {
+            play.step(1);
+            sways.add(Integer.valueOf(boss.getSway()));
+            assertEquals(boss.getSway(), boss.getShiftY());
+        }
+        assertEquals(Set.of(Integer.valueOf(-2),
+                            Integer.valueOf(-1),
+                            Integer.valueOf(0),
+                            Integer.valueOf(1),
+                            Integer.valueOf(2)),
+                     sways);
     }
 
     /**

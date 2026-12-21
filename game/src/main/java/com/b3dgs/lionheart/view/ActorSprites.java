@@ -418,7 +418,8 @@ public final class ActorSprites implements AutoCloseable
     }
 
     /**
-     * Read the colours of the boss of this frame, if the switch to the boss part is done and its boss has a body.
+     * Read the colours of the boss of this frame, if the switch to the boss part is done, its boss has a body and it
+     * writes its colours in this frame ({@link BossBody#hasColours()}).
      */
     private void updateBoss()
     {
@@ -438,7 +439,7 @@ public final class ActorSprites implements AutoCloseable
         if (set != null && actors.exists(id) && actors.get(id).getBehaviour() instanceof final BossBody body)
         {
             final int[] keys = actors.get(id).getKind().getInts(BossBody.PALETTE);
-            if (keys.length > 0)
+            if (keys.length > 0 && body.hasColours())
             {
                 body.getColours(bossColours);
                 bossKeys = keys;

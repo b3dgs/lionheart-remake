@@ -35,7 +35,8 @@ import com.b3dgs.lionheart.actor.HitCheck;
  * slide, {@code jump} the come (it grows), its second part the way back, {@code star} standing in the front (the big
  * pictures, objects 16 and 17), {@code warn} the scream, {@code atck} the attack, {@code gehi} the hurt; the first part
  * faces right, the second left (docs/game.md, open point of G20). The owner's playtest of 2026-12-20 saw it big in the
- * back: the little pictures are those of the back, the big ones those of the front.
+ * back: the little pictures are those of the back, the big ones those of the front. It is drawn with the sway table,
+ * up and down by 2 pixels in 32 steps ({@link #getSway()}), in all its modes (20708).
  */
 public final class BossFlyer implements ActorBehaviour
 {
@@ -135,6 +136,8 @@ public final class BossFlyer implements ActorBehaviour
     private int flashSteps;
     /** {@code true} when it faces right. */
     private boolean right;
+    /** The counter of the sway, 0 to 31. */
+    private int swayCounter;
 
     /**
      * Create the behaviour.
@@ -157,6 +160,7 @@ public final class BossFlyer implements ActorBehaviour
         steps = 0;
         flashSteps = 0;
         right = false;
+        swayCounter = 0;
         start(actor, BACK_PICTURE);
         Units.moveTo(actors, id, actor, x, y);
     }
@@ -186,7 +190,9 @@ public final class BossFlyer implements ActorBehaviour
             case BACK -> back(actor);
             default -> hurt(actor);
         }
+        swayCounter = (swayCounter + 1) % Units.SWAY_STEPS;
         Units.moveTo(actors, id, actor, x, y);
+        Units.shift(actor, getSway());
     }
 
     /**
@@ -457,5 +463,15 @@ public final class BossFlyer implements ActorBehaviour
     public double getY()
     {
         return y;
+    }
+
+    /**
+     * Get the sway of this step, added to the drawn y.
+     *
+     * @return The sway, pixels downwards, -2 to 2.
+     */
+    public int getSway()
+    {
+        return Units.sway(swayCounter);
     }
 }

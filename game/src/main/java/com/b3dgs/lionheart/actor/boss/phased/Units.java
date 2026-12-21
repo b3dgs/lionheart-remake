@@ -46,6 +46,15 @@ final class Units
     private static final int AIM_SHIFT = 8;
     /** No enemy named. */
     private static final int NO_ENEMY = -1;
+    /** The sway table, pixels added to the drawn y, one value for 4 steps (20061, 20708). */
+    private static final int[] SWAY =
+    {
+        0, 1, 2, 1, 0, -1, -2, -1
+    };
+    /** Steps of a value of the sway. */
+    private static final int SWAY_RATE = 4;
+    /** Steps of the sway in all, its counter goes from 0 to this less 1. */
+    static final int SWAY_STEPS = SWAY.length * SWAY_RATE;
 
     /**
      * Get the height of the map.
@@ -167,6 +176,30 @@ final class Units
         {
             dx * speed * SIXTEENTH / distance << AIM_SHIFT, dy * speed * SIXTEENTH / distance << AIM_SHIFT
         };
+    }
+
+    /**
+     * Get the sway of a counter (bosses.md, "Constants and tables"): 0, 1, 2, 1, 0, -1, -2, -1, one value for 4 steps,
+     * 32 steps in all.
+     *
+     * @param counter The counter, steps.
+     * @return The sway, pixels added to the drawn y.
+     */
+    static int sway(int counter)
+    {
+        return SWAY[Math.floorMod(counter, SWAY_STEPS) / SWAY_RATE];
+    }
+
+    /**
+     * Shift the drawing and the box of an object by its sway: the offset of its picture, the sway added to its y.
+     *
+     * @param actor Its trait.
+     * @param sway The sway, pixels downwards.
+     */
+    static void shift(Actor actor, int sway)
+    {
+        final ActorAnimation animation = actor.getAnimation();
+        actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY() - Scale.toMeters(sway));
     }
 
     /**

@@ -27,6 +27,7 @@ import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Cells;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.BossRandom;
 import com.b3dgs.lionheart.actor.duel.HeroLook;
@@ -52,9 +53,18 @@ import com.b3dgs.lionheart.core.Scale;
  * <li>{@value #DEAD}: beaten by the downward stroke of a jump ({@value #DOWNWARD}) only, its 269 points gone, it
  * explodes with its parts, the pose of the end lasts {@value #HAPPY_STEPS} steps, and the story ends.</li>
  * </ul>
- * The animation advances one step each 4 until the demon, then at each step. Before the demon its picture is the one
- * of the stage colours; the palettes of the demon ({@link #getPalette()}) are not drawn (docs/game.md, open point of
- * G20).
+ * The animation advances one step each 4 until the demon, then at each step. The figure stands up from the throne
+ * ({@code warn}, its sixth part), walks to the front ({@code atck}, the man walking), changes shape ({@code gelo}),
+ * stands up as the demon with its parts ({@code die}), walks ({@code move}), jumps ({@code jump}) and keeps its upper
+ * body from step 48 of the jump on ({@code star}, the head of the demon). The demon and its parts are drawn with the
+ * sway table (20061).
+ *
+ * <p>
+ * Its colours are the registers of the objects of its set ({@link BossBody}, "Colours of boss 7"): the colours 0 to 6
+ * never change, 7 to 15 are those of the stage until the statue appears ({@link #getPalette()} -1), then of the
+ * palette 0 (the blue statue), 1 when it comes to the front, then the palette of its hit points after each hit
+ * ({@code (269 - hit points) / 53 + 1}), so the demon goes from yellow to red as it loses its points. The 1 to 4 last
+ * points, palette 6 in the original, read colours of its own code; they keep the palette 5 (docs/game.md).
  *
  * <p>
  * Values of the type file: {@value #STATUE} (column, row from the top, columns, rows, first tile of the statue in the
@@ -62,7 +72,7 @@ import com.b3dgs.lionheart.core.Scale;
  * {@value #STATUE_PLACE}, {@value #FLYER_ENEMY} and {@value #FLYER_PLACE}, {@value #PARTS} (first and last enemy),
  * {@value #PLATFORM_ENEMY}, {@value #BALL_ENEMY}, {@value #SHOT_ENEMY}, {@value #HAPPY}.
  */
-public final class PhasedBoss implements ActorBehaviour
+public final class PhasedBoss implements ActorBehaviour, BossBody
 {
     /** Name of the value of the type file: the statue in the map. */
     public static final String STATUE = "statue";
@@ -241,6 +251,41 @@ public final class PhasedBoss implements ActorBehaviour
     static final String DIE = "die";
     /** Chunk of the change of shape. */
     static final String GELO = "gelo";
+    /** Colours 0 to 6, always the same (19569-19581). */
+    private static final int[] FIXED_COLOURS =
+    {
+        0x000, 0xDDC, 0x8A9, 0x665, 0x543, 0x433, 0x222
+    };
+    /**
+     * Colours 7 to 15 of the stage, before the first palette: those of the palette of 7_2
+     * ({@code original/stages.tsv}), the colours the sheets of its set are converted with.
+     */
+    private static final int[] STAGE_COLOURS =
+    {
+        0x967, 0x745, 0x534, 0x323, 0x300, 0x572, 0x252, 0xA53, 0x000
+    };
+    /** Colours 7 to 15 of each palette ("Colours of boss 7"). */
+    private static final int[][] PALETTES =
+    {
+        {
+            0x669, 0x447, 0x335, 0xE42, 0x300, 0x572, 0x252, 0x821, 0x000
+        },
+        {
+            0x880, 0x861, 0x640, 0x420, 0x300, 0x572, 0x252, 0x821, 0x000
+        },
+        {
+            0x980, 0xA60, 0x840, 0x520, 0x400, 0x572, 0x252, 0x811, 0x000
+        },
+        {
+            0xB80, 0xB50, 0x940, 0x720, 0x400, 0x572, 0x252, 0x811, 0x000
+        },
+        {
+            0xC80, 0xC40, 0xA30, 0x810, 0x400, 0x572, 0x252, 0x811, 0x000
+        },
+        {
+            0xF80, 0xF30, 0xC00, 0x900, 0x400, 0x572, 0x252, 0x811, 0x000
+        }
+    };
     /** Index of the column. */
     private static final int COLUMN = 0;
     /** Index of the row. */
@@ -359,6 +404,8 @@ public final class PhasedBoss implements ActorBehaviour
     private int ballCount;
     /** Hits taken. */
     private int hits;
+    /** The counter of the sway of the demon, 0 to 31. */
+    private int swayCounter;
 
     /**
      * Create the behaviour.
@@ -381,6 +428,7 @@ public final class PhasedBoss implements ActorBehaviour
         speed = 0;
         falling = false;
         fullRate = false;
+        swayCounter = 0;
         BossPart.get(actors).setBoss(id);
         enter(actors, SLEEP);
         actor.getAnimation().start(Chunks.WARN);
@@ -406,8 +454,20 @@ public final class PhasedBoss implements ActorBehaviour
             if (PhasedFight.get(actors).getState() != DEAD)
             {
                 land(actors, id);
+                sway();
                 place(actors, id, actor, x - lastX);
             }
+        }
+    }
+
+    /**
+     * Advance the sway of the demon, once it is the demon.
+     */
+    private void sway()
+    {
+        if (fullRate)
+        {
+            swayCounter = (swayCounter + 1) % Units.SWAY_STEPS;
         }
     }
 
@@ -564,6 +624,7 @@ public final class PhasedBoss implements ActorBehaviour
     {
         if (state == STAND && steps >= STAND_STEPS)
         {
+            actor.getAnimation().start(Chunks.ATCK);
             enter(actors, FRONT);
         }
         else if (state == FRONT)
@@ -741,7 +802,7 @@ public final class PhasedBoss implements ActorBehaviour
         {
             erase(actors, false);
             offset += UPPER_SHIFT;
-            actor.getAnimation().start(Chunks.ATCK);
+            actor.getAnimation().start(Chunks.STAR);
         }
         else if (steps == LEAP_TOP)
         {
@@ -934,7 +995,7 @@ public final class PhasedBoss implements ActorBehaviour
     private void place(Actors actors, long id, Actor actor, double moveX)
     {
         Units.moveTo(actors, id, actor, x, y);
-        final double lift = Scale.toMeters(-offset / OFFSET_UNIT);
+        final double lift = Scale.toMeters(-offset / OFFSET_UNIT) - Scale.toMeters(getSway());
         final ActorAnimation animation = actor.getAnimation();
         actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY() + lift);
         for (final long part : partIds)
@@ -1058,6 +1119,60 @@ public final class PhasedBoss implements ActorBehaviour
     public int getHitPoints()
     {
         return hitPoints;
+    }
+
+    /**
+     * Get the colours 0 to 15 of a palette ("Colours of boss 7"): 0 to 6 always the same, 7 to 15 those of the stage
+     * for -1, else of the palette, the palette 5 for the 1 to 4 last points (palette 6).
+     *
+     * @param palette The palette, -1 to 6.
+     * @param colours The colours 0 to 15, written as 12-bit words {@code 0xRGB}, {@link BossBody#COLOURS} long.
+     */
+    static void getColours(int palette, int[] colours)
+    {
+        System.arraycopy(FIXED_COLOURS, 0, colours, 0, FIXED_COLOURS.length);
+        final int[] high = palette < 0 ? STAGE_COLOURS : PALETTES[Math.min(palette, PALETTES.length - 1)];
+        System.arraycopy(high, 0, colours, FIXED_COLOURS.length, high.length);
+    }
+
+    @Override
+    public int getPicture()
+    {
+        return NO_PICTURE;
+    }
+
+    @Override
+    public int getShiftX()
+    {
+        return 0;
+    }
+
+    @Override
+    public int getShiftY()
+    {
+        return getSway();
+    }
+
+    @Override
+    public boolean hasColours()
+    {
+        return palette >= 0;
+    }
+
+    @Override
+    public void getColours(int[] colours)
+    {
+        getColours(palette, colours);
+    }
+
+    /**
+     * Get the sway of the demon in this step, added to the drawn y of the demon and its parts: 0 before the demon.
+     *
+     * @return The sway, pixels downwards, -2 to 2.
+     */
+    public int getSway()
+    {
+        return fullRate ? Units.sway(swayCounter) : 0;
     }
 
     /**
