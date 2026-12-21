@@ -86,6 +86,27 @@ final class World6FlightTest
     private static final int HIT_PUSHED = 135;
     /** Most steps from the hit to the landing. */
     private static final int HIT_STEPS = 100;
+    /** Steps of the flight before the hit of the jump, the dragon brought down so the camera can follow him up. */
+    private static final int JUMP_BEFORE = 170;
+    /** Steps holding down before the hit of the jump. */
+    private static final int JUMP_DOWN = 80;
+    /**
+     * Rise of the feet of a hero hurt on his dragon over his saddle, pixels: 1 of the lift and 44 of the throw (6_1
+     * recording: 34 from the first picture of the hit, frame 8868, to the top, frame 8880, after a first step of 7 to 11).
+     */
+    private static final double JUMP_RISE = 45.0;
+    /** Error of the measure of the rise in the recording, pixels. */
+    private static final double JUMP_RISE_SLACK = 2.0;
+    /** Steps from the hit to the top of the jump (recording: frames 8880 to 8882, 13 to 15 steps after the hit). */
+    private static final int JUMP_APEX = 14;
+    /** Most steps from the hit to the saddle (recording: 26 frames, 8868 to 8894, the dragon some pixels higher). */
+    private static final int JUMP_LANDING = 29;
+    /** Fewest pixels aside with his dragon (recording: 17 pixels from frame 8866 to 8894). */
+    private static final double JUMP_ASIDE_MIN = 14.0;
+    /** Most pixels aside with his dragon. */
+    private static final double JUMP_ASIDE_MAX = 18.0;
+    /** Fewest pixels the camera follows him up: 85 % of his rise, the drop of the saddle apart (recording: 43). */
+    private static final int JUMP_CAMERA = 30;
     /** Width of the map of the metal dragon, pixels. */
     private static final int DRAGON_WIDTH = 800;
 
@@ -354,6 +375,64 @@ final class World6FlightTest
                          Scale.toPixels(play.getPlace(0).getY()) - getMountY(play),
                          SADDLE_SLACK,
                          "back on his saddle");
+        }
+    }
+
+    /**
+     * Test a hit on the dragon against the recording of 6_1 of the owner (2 min 57 s, frames 8864 to 8994, two steps of
+     * the hero per picture): a slight jump, thrown up by 6 pixels a step and 2 aside (hero-fight.md, "Sources of
+     * damage"), 45 pixels up at the 14th step, the camera following him up, the dragon aligned under him and back on
+     * the saddle; on his dragon he does not blink ({@link PlayDrawing#isHidden(Hero)}).
+     */
+    @Test
+    void testHitJump()
+    {
+        try (StagePlay play = create(FLIGHT))
+        {
+            step(play, LAND, null);
+            step(play, JUMP_BEFORE, null);
+            step(play, JUMP_DOWN, Actions.DOWN);
+            step(play, 1, null);
+            assertFlying(play);
+            final double feet = Scale.toPixels(play.getPlace(0).getY());
+            final double x = Scale.toPixels(play.getPlace(0).getX());
+            final int camera = play.getCamera(0).getScreenY();
+
+            final Hero hero = play.getHeroes().get(play.getHero(0));
+            hero.throwBack(play.getPlace(0), -Scale.toSpeed(HIT_ASIDE), Scale.toSpeed(HIT_UP), Scale.toMeters(1.0));
+            hero.setPushed(HIT_PUSHED);
+            double top = feet;
+            int apex = 0;
+            int highest = camera;
+            int steps = 0;
+            do
+            {
+                step(play, 1, null);
+                steps++;
+                final double now = Scale.toPixels(play.getPlace(0).getY());
+                if (now > top)
+                {
+                    top = now;
+                    apex = steps;
+                }
+                highest = Math.min(highest, play.getCamera(0).getScreenY());
+                assertFalse(PlayDrawing.isHidden(hero), "no blink on the dragon at " + steps);
+            }
+            while (hero.isInAir() && steps < HIT_STEPS);
+
+            assertEquals(JUMP_RISE, top - feet, JUMP_RISE_SLACK, "rise");
+            assertEquals(JUMP_APEX, apex, "top of the jump");
+            assertTrue(steps <= JUMP_LANDING, "back on the saddle after " + steps);
+            assertFlying(play);
+            final double aside = x - Scale.toPixels(play.getPlace(0).getX());
+            assertTrue(aside >= JUMP_ASIDE_MIN && aside <= JUMP_ASIDE_MAX, "aside " + aside);
+            assertTrue(camera - highest >= JUMP_CAMERA, "the camera follows him up by " + (camera - highest));
+            for (int i = steps; i < HIT_PUSHED; i++)
+            {
+                step(play, 1, null);
+                assertFalse(PlayDrawing.isHidden(hero), "no blink on the dragon at " + i);
+            }
+            assertEquals(0, hero.getPushed(), "invincibility over");
         }
     }
 
