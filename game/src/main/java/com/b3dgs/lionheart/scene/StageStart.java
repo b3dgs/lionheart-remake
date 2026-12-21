@@ -93,6 +93,22 @@ public record StageStart(ResourceKey stage, String levels, double strength, int 
     }
 
     /**
+     * Start the stage of a setup at once, as {@link #of(ResourceKey)}: a stage played alone.
+     * 
+     * @param setup The setup.
+     * @return The start.
+     * @throws IllegalArgumentException If the setup is a story.
+     */
+    static StageStart ofSetup(PlaySetup setup)
+    {
+        if (setup.isStory())
+        {
+            throw new IllegalArgumentException("A stage alone: " + setup);
+        }
+        return of(setup.stage());
+    }
+
+    /**
      * Start a stage of the original story at once, as {@link #of(ResourceKey)}: a stage key of the cheat mode in a
      * stage alone.
      * 

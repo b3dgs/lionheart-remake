@@ -25,15 +25,11 @@ import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.level.LevelExit;
-import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.boss.weakpoint.DragonFight;
 import com.b3dgs.lionheart.actor.ground.WaterLine;
-import com.b3dgs.lionheart.actor.scroller.Flight;
 import com.b3dgs.lionheart.actor.scroller.Mount;
-import com.b3dgs.lionheart.actor.shooter.ShotField;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.core.Slots;
@@ -43,8 +39,6 @@ import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.panel.Panel;
 import com.b3dgs.lionheart.panel.Prompt;
-import com.b3dgs.lionheart.sound.Sounds;
-import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.StageProgress;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.StageCamera;
@@ -95,8 +89,6 @@ public final class StagePlay implements AutoCloseable
     public static final int BLACK_STEPS = 10;
     /** Separator of the counts of an error. */
     private static final String FOR = " for ";
-    /** Pixels of a 16.16 position. */
-    private static final int FRACTION = 16;
 
     /** The world of the play. */
     private final Simulation simulation;
@@ -115,7 +107,7 @@ public final class StagePlay implements AutoCloseable
     /** The view of each player. */
     private final List<PlayerView> views;
     /** The camera of the original of each player. */
-    private final List<StageCamera> cameras = new ArrayList<>();
+    private final PlayCameras cameras;
     /** The panel of each player. */
     private final List<Panel> panels = new ArrayList<>();
     /** The prompts. */
@@ -128,16 +120,14 @@ public final class StagePlay implements AutoCloseable
     private final BossSwitch boss;
     /** The restarts of each player. */
     private final int[] restarts;
-    /** The music of the stage. */
-    private Track music;
+    /** The sounds and the music of the stage. */
+    private final PlayMusic music;
     /** {@code true} for the waits of the original. */
     private final boolean waits;
     /** {@code true} if the hero rides in the stage (hero.md, "Ride, world 5"). */
     private final boolean ride;
     /** {@code true} if the hero flies on his dragon in the stage (hero.md, "Flight, world 6"). */
     private final boolean flight;
-    /** The sounds, {@code null} for none. */
-    private Sounds sounds;
     /** Steps left without the game. */
     private int wait;
     /** Steps of the game left drawn black. */
@@ -163,7 +153,7 @@ public final class StagePlay implements AutoCloseable
                      List<PlayerView> views,
                      StringTable strings)
     {
-        this(resources, group, StageStart.of(checkStage(setup)), players, views, strings);
+        this(resources, group, StageStart.ofSetup(setup), players, views, strings);
     }
 
     /**
@@ -197,31 +187,25 @@ public final class StagePlay implements AutoCloseable
         stage.setCollision(simulation.getCollision());
         heroes = Heroes.load(simulation, resources);
         heroes.setWaterLine(stage.getWaterLine());
-        ride = stage.getFile().rules().ride();
-        if (ride)
-        {
-            heroes.setRideGround(Heroes.RIDE_GROUND);
-        }
+        ride = startRide();
+        cameras = new PlayCameras(this, ride);
         actors = StageActors.create(resources, simulation, stage);
         flight = startFlight();
         fights = Fights.load(simulation, resources, heroes, actors);
         fights.setStrength(start.strength());
         progress = new StageProgress(simulation, heroes, fights.getHeroBody(), stage.getLevel(), start.amulet());
-        boss = BossSwitch.create(resources, start, simulation, heroes, actors, cameras, stage);
+        boss = BossSwitch.create(resources, start, simulation, heroes, actors, cameras.getList(), stage);
         progress.setOrder(boss.getStartOrder());
         ids = new long[players.size()];
         restarts = new int[players.size()];
         createPlayers(strings);
         simulation.getWorld().addSystem(stepSeconds -> stepWater(), WATER_SLOT);
         simulation.getWorld().addSystem(progress, Slots.STAGE);
-        simulation.getWorld().addSystem(this::stepCameras, CAMERA_SLOT);
-        music = PlaySetup.getMusic(stage.getFile());
+        simulation.getWorld().addSystem(cameras, CAMERA_SLOT);
+        music = PlayMusic.create(simulation.getEvents(), stage.getFile());
         waits = start.waits();
-        if (waits)
-        {
-            wait = LOAD_WAIT;
-            black = BLACK_STEPS;
-        }
+        wait = waits ? LOAD_WAIT : 0;
+        black = waits ? BLACK_STEPS : 0;
         setCheats(PlayCheats.create(players.size()));
     }
 
@@ -242,6 +226,22 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
+     * Tell the heroes if the stage is one of the ride (hero.md, "Ride, world 5"), whose ground is
+     * {@link Heroes#RIDE_GROUND}.
+     * 
+     * @return {@code true} for a stage of the ride.
+     */
+    private boolean startRide()
+    {
+        final boolean rides = stage.getFile().rules().ride();
+        if (rides)
+        {
+            heroes.setRideGround(Heroes.RIDE_GROUND);
+        }
+        return rides;
+    }
+
+    /**
      * Tell the heroes if the stage is one of the flight: its set has a dragon of the hero (hero.md, "Flight, world 6"),
      * whose invented ground is {@link Heroes#FLIGHT_GROUND}.
      * 
@@ -259,22 +259,6 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Check that a setup is a stage alone.
-     * 
-     * @param setup The setup.
-     * @return Its stage.
-     * @throws IllegalArgumentException If it is a story.
-     */
-    private static ResourceKey checkStage(PlaySetup setup)
-    {
-        if (setup.isStory())
-        {
-            throw new IllegalArgumentException("A stage alone: " + setup);
-        }
-        return setup.stage();
-    }
-
-    /**
      * Create the hero, the camera and the panel of each player, at the farthest checkpoint.
      * 
      * @param strings The texts of the panel.
@@ -286,14 +270,7 @@ public final class StagePlay implements AutoCloseable
             final double x = getRestartX();
             ids[player] = heroes.create(player, x, getStartFeet(x, progress.getRestartY()), false);
             simulation.addCamera(views.get(player).getCamera());
-            final StageCamera camera = new StageCamera(stage.getWidthPixels(), stage.getHeightPixels());
-            cameras.add(camera);
-            if (ride)
-            {
-                camera.setHeroCenter(StageCamera.RIDE_CENTER);
-            }
-            camera.setFlight(flight);
-            startRide(camera);
+            cameras.add(player);
             final Panel panel = new Panel(simulation.getStock(player), strings);
             panels.add(panel);
             simulation.getEvents().addListener(panel);
@@ -301,7 +278,7 @@ public final class StagePlay implements AutoCloseable
         simulation.getWorld().flush();
         for (int player = 0; player < ids.length; player++)
         {
-            startCamera(player);
+            cameras.start(player);
             createMount(player);
         }
     }
@@ -318,23 +295,6 @@ public final class StagePlay implements AutoCloseable
         {
             Mount.create(actors, ids[player]);
         }
-    }
-
-    /**
-     * Force the scrolling of a camera at the speed of the ride at each start and restart of the ride before its boss
-     * part, and always in a stage of the flight (game-loop.md, "Start and restart", points 2 and 3), else stop it; the
-     * speed of the boss part is kept for the hero who sits on the mount again.
-     * 
-     * @param camera The camera.
-     */
-    private void startRide(StageCamera camera)
-    {
-        if (flight)
-        {
-            camera.setForced(true, boss.getForce(StageCamera.FLIGHT_SPEED));
-            return;
-        }
-        camera.setForced(ride && !boss.isSwitched(), boss.getForce(StageCamera.RIDE_SPEED));
     }
 
     /**
@@ -364,153 +324,6 @@ public final class StagePlay implements AutoCloseable
             return feet;
         }
         return HeroPlace.findFeet(actors.getGround(), x, feet, heroes.getRideGround());
-    }
-
-    /**
-     * Move the cameras after the stage rules and place the view of each player: with the {@code climbOffset} of his
-     * hero ({@link StageCamera#getClimbOffset(Hero)}) and the vertical window set by the trembling platforms under him
-     * ({@link Actors#isWindow(int)}). On the ride the hero on the ground forces the scrolling while he sits on the
-     * mount, and keeps it in the air (hero.md, "19. Picture", case 2); the forced scrolling carries him
-     * (camera-display.md, "Camera, horizontal", A.4 and A.5); the actors read the left of the screen of the first
-     * player ({@link com.b3dgs.lionheart.actor.ActorGround#setScreenX(double)}). In the step of the switch to the map
-     * of a boss part the views jump to their cameras. The spawn reads the window of the original of each player
-     * ({@link com.b3dgs.lionheart.actor.ActorSpawn#setWindow(int, double, double)}).
-     * 
-     * @param stepSeconds The duration of the step, seconds.
-     */
-    private void stepCameras(double stepSeconds)
-    {
-        final boolean snap = boss.takeSnap();
-        for (int player = 0; player < ids.length; player++)
-        {
-            final Transformable place = simulation.getTransformables().get(ids[player]);
-            final Hero hero = heroes.get(ids[player]);
-            final StageCamera camera = cameras.get(player);
-            if (ride && !hero.isInAir())
-            {
-                camera.setForced(hero.isRiding());
-            }
-            if (flight)
-            {
-                stepFlight(hero, camera);
-            }
-            final int heroX = HeroPlace.getX(place);
-            final int carried = camera.step(heroX,
-                                            getHeroY(place),
-                                            Math.abs(hero.getSpeedX()) <= 0.0,
-                                            StageCamera.getClimbOffset(hero),
-                                            actors.isWindow(player));
-            if (carried != heroX)
-            {
-                place.setPosition(place.getX() + Scale.toMeters((carried - heroX) / (double) (1 << FRACTION)),
-                                  place.getY());
-            }
-            if (snap)
-            {
-                camera.snap(views.get(player), stage.getMargin());
-            }
-            else
-            {
-                camera.place(views.get(player), stage.getMargin());
-            }
-            actors.getSpawn()
-                  .setWindow(player,
-                             Scale.toMeters(camera.getScreenX()),
-                             Scale.toMetersY(camera.getScreenY(), stage.getHeightPixels()));
-        }
-        if (ride || flight)
-        {
-            actors.getGround().setScreenX(Scale.toMeters(cameras.get(0).getScreenX()));
-        }
-        if (flight)
-        {
-            Flight.get(actors).setScreenTop(Scale.toMetersY(cameras.get(0).getScreenY(), stage.getHeightPixels()));
-        }
-    }
-
-    /**
-     * Give the flight its facts after the actors moved (hero.md, "Flight, world 6", "8. Flight", "19. Picture", case
-     * 1): the orders of the joystick of the hero, which the dragon obeys at its next step; in a boss part the saddle
-     * tells if he flies; the {@code dracheOffset} of a flying hero drops the camera; on the dragon the scrolling is
-     * forced while its speed is not 0 ({@code dir_flag} = {@code currForceX} not 0), off it while {@code forceX} is
-     * below 0, the retreat of the metal dragon (hero.md, "19. Picture", case 1.2). The metal dragon is told whether the
-     * hero stands on the ground of the map and whether he hangs on a rope ({@link DragonFight#setHero(boolean,
-     * boolean)}); once its lantern was hit, it gives the forced scrolling and the ground of the heroes
-     * (objects-castle-flight.md, "101 Laterne", 3 and 6).
-     * 
-     * @param hero The hero.
-     * @param camera His camera.
-     */
-    private void stepFlight(Hero hero, StageCamera camera)
-    {
-        final Flight facts = Flight.get(actors);
-        facts.setOrders(hero.isFlyingUp(), hero.isFlyingDown());
-        if (boss.isSwitched())
-        {
-            hero.setFlying(facts.isCarried());
-        }
-        camera.setDrop(hero.isFlying() ? facts.getDrop() : 0);
-        if (!hero.isInAir())
-        {
-            final boolean forced;
-            if (hero.isFlying())
-            {
-                forced = camera.getForce() != 0;
-            }
-            else
-            {
-                forced = ShotField.get(actors).getForceX() < 0;
-            }
-            camera.setForced(forced);
-        }
-        final DragonFight fight = DragonFight.get(actors);
-        final boolean standing = !hero.isInAir() && hero.getGround() >= 0 && !hero.isFlying();
-        fight.setHero(standing && !hero.isHanging() && !hero.isOnRope(), hero.isOnRope());
-        if (fight.isControlled())
-        {
-            ShotField.get(actors).setForceX(fight.getForceX());
-            camera.setForced(camera.isForced(), fight.getForceX());
-            heroes.setNoGround(fight.isNoGround());
-        }
-    }
-
-    /**
-     * Get {@code heroY} of the original, the middle of the hero, y downwards from the top of the map.
-     * 
-     * @param place The position of the hero.
-     * @return The y, pixels.
-     */
-    private int getHeroY(Transformable place)
-    {
-        return stage.getHeightPixels() - HeroPlace.getLine(place.getY(), place.getHeight());
-    }
-
-    /**
-     * Start the camera of a player at his hero and snap his view.
-     * 
-     * @param player The index of the player.
-     */
-    private void startCamera(int player)
-    {
-        final Transformable place = simulation.getTransformables().get(ids[player]);
-        final StageCamera camera = cameras.get(player);
-        camera.startAtHero(HeroPlace.getX(place) >> FRACTION, getHeroY(place));
-        camera.snap(views.get(player), stage.getMargin());
-    }
-
-    /**
-     * Set the sounds of the play and start the music of the stage.
-     * 
-     * @param sounds The sounds, {@code null} for none.
-     */
-    public void setSounds(Sounds sounds)
-    {
-        this.sounds = sounds;
-        if (sounds != null)
-        {
-            simulation.getEvents().addListener(sounds.getEffects());
-            sounds.play(music);
-        }
     }
 
     /**
@@ -554,11 +367,7 @@ public final class StagePlay implements AutoCloseable
     {
         cheats.stepped();
         simulation.step(Scale.STEP_SECONDS, inputs);
-        playBossSong();
-        if (sounds != null)
-        {
-            sounds.step();
-        }
+        music.step(boss);
         black = Math.max(0, black - 1);
         stepRestarts();
     }
@@ -575,38 +384,17 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Keep the cheat mode of the play of the stage before, as the original keeps it from a stage to the next.
+     * Get the sounds and the music of the stage.
      * 
-     * @param previous The play of the stage before.
+     * @return The music.
      */
-    public void keepCheats(StagePlay previous)
+    PlayMusic getMusic()
     {
-        setCheats(previous.cheats);
+        return music;
     }
 
     /**
-     * Take the stage a key of the cheat mode asks for, once its key is released.
-     * 
-     * @return The id of the stage in the story, {@code null} for none; given once.
-     */
-    public String takeCheatStage()
-    {
-        final int jump = cheats.takeJump();
-        return jump == PlayCheats.NONE ? null : PlayCheats.STAGES.get(jump);
-    }
-
-    /**
-     * Tell whether the pose of the key 5 of the cheat mode is over: the extro is wanted.
-     * 
-     * @return {@code true} once over.
-     */
-    public boolean isCheatExtro()
-    {
-        return cheats.isExtro();
-    }
-
-    /**
-     * Get the cheat mode.
+     * Get the cheat mode: the play scene reads the stage it asks for, its extro and the places of the mouse.
      * 
      * @return The cheat mode.
      */
@@ -616,66 +404,11 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Set the place of the mouse of a player in this step, before {@link #step(List)}: the flight of the cheat mode
-     * moves the hero by its moves.
-     * 
-     * @param player The index of the player.
-     * @param x The horizontal place, pixels of the frame.
-     * @param y The vertical place, pixels of the frame, y down.
-     */
-    public void setPointer(int player, double x, double y)
-    {
-        cheats.setPointer(player, x, y);
-    }
-
-    /**
-     * Stop the music at once: a stage key of the cheat mode, its key M.
-     */
-    void stopMusic()
-    {
-        if (sounds != null)
-        {
-            sounds.stop();
-        }
-    }
-
-    /**
-     * Play the music of the stage from its beginning: the key M of the cheat mode.
-     */
-    void playMusic()
-    {
-        if (sounds != null)
-        {
-            sounds.play(music);
-        }
-    }
-
-    /**
      * Draw the play black for {@link #BLACK_STEPS} steps: the keys of no stage of the cheat mode.
      */
     void blacken()
     {
         black = BLACK_STEPS;
-    }
-
-    /**
-     * Play the music the boss part asks for: its music at the switch, kept for the continues; its jingle at the
-     * victory.
-     */
-    private void playBossSong()
-    {
-        final Track song = boss.takeSong();
-        if (song != null)
-        {
-            if (song.equals(boss.getMusic()))
-            {
-                music = song;
-            }
-            if (sounds != null)
-            {
-                sounds.play(song);
-            }
-        }
     }
 
     /**
@@ -740,7 +473,7 @@ public final class StagePlay implements AutoCloseable
         place.setPreviousPosition(x, y);
         simulation.getMovables().get(id).setVelocity(0.0, 0.0);
         heroes.get(id).setSpeed(0.0, 0.0);
-        startCamera(player);
+        cameras.start(player);
     }
 
     /**
@@ -769,8 +502,8 @@ public final class StagePlay implements AutoCloseable
         final boolean every = WaterLine.get(actors).isRising() || ride && !boss.isSwitched() || boss.isWholeFight();
         actors.getSpawn().restart(every);
         boss.restart();
-        startRide(cameras.get(player));
-        startCamera(player);
+        cameras.startRide(player);
+        cameras.start(player);
         createMount(player);
         panels.get(player).refresh();
         restarts[player]++;
@@ -797,10 +530,7 @@ public final class StagePlay implements AutoCloseable
                 restart(player);
             }
         }
-        if (sounds != null)
-        {
-            sounds.play(music);
-        }
+        music.play();
     }
 
     /**

@@ -339,7 +339,7 @@ final class HeroSystem implements GameSystem
 
     /**
      * Run a step of a hero; nothing but a still velocity while he flies by the mouse of the cheat mode
-     * ({@link Hero#isCheatFlight()}).
+     * ({@link HeroSteed#isCheatFlight()}).
      * 
      * @param hero The hero.
      * @param transformable His position.

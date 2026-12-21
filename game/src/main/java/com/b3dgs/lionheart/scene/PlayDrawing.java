@@ -307,9 +307,9 @@ final class PlayDrawing implements AutoCloseable
     {
         if (picture.hasMount())
         {
-            final Hero hero = play.getHeroes().get(play.getHero(player));
+            final int mount = play.getHeroes().get(play.getHero(player)).getSteed().getMount();
             final int column = (int) Math.round(getHeroX(view, player, frame.getAlpha()));
-            picture.renderMount(commands, column, hero.getMount(), Heroes.getMountOffset(hero.getMount()));
+            picture.renderMount(commands, column, mount, Heroes.getMountOffset(mount));
         }
     }
 
@@ -336,7 +336,9 @@ final class PlayDrawing implements AutoCloseable
             return;
         }
         final double alpha = frame.getAlpha();
-        final double feet = getHeroFeet(view, player, alpha) + Scale.toPixels(hero.getSink()) + hero.getMountOffset();
+        final double feet = getHeroFeet(view, player, alpha)
+                            + Scale.toPixels(hero.getSink())
+                            + hero.getSteed().getMountOffset();
         final double x = getHeroX(view, player, alpha) + view.getGuardLeft() + Scale.toPixels(Heroes.PIVOT_X);
         final Fighter fighter = play.getFights().get(player);
         final int trail = fighter.isTrailShown() ? fighter.getTrailPicture() : HeroSprites.NO_TRAIL;

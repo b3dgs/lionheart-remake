@@ -189,7 +189,7 @@ final class World5PlaytestTest
                 final int picture = hero.getPicture();
                 if (hero.isRiding() && !hero.isInAir())
                 {
-                    mounts[hero.getMount()] = true;
+                    mounts[hero.getSteed().getMount()] = true;
                     if (picture >= RIDER_FIRST && picture <= RIDER_LAST)
                     {
                         riders[picture - RIDER_FIRST] = true;

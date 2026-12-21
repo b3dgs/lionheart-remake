@@ -45,7 +45,7 @@ final class DragonStrokeTest
         stage.heroes().setRideGround(Scale.toMeters(SADDLE));
         stage.heroes().setFlight(true, false);
         stage.step(2);
-        stage.hero().setFlying(true);
+        stage.hero().getSteed().setFlying(true);
         return stage;
     }
 

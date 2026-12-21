@@ -380,17 +380,17 @@ final class PlayCheatsTest
         switchCheats();
         tap(Actions.CONTROL);
         assertTrue(play.getCheats().isFlying(0));
-        assertTrue(getHero().isCheatFlight());
+        assertTrue(getHero().getSteed().isCheatFlight());
         final Transformable place = play.getPlace(0);
-        play.setPointer(0, 100.0, 100.0);
+        play.getCheats().setPointer(0, 100.0, 100.0);
         step();
         final double x = place.getX();
         final double y = place.getY();
-        play.setPointer(0, 110.0, 80.0);
+        play.getCheats().setPointer(0, 110.0, 80.0);
         step();
         assertEquals(x + Scale.toMeters(10.0), place.getX(), PRECISION);
         assertEquals(y + Scale.toMeters(20.0), place.getY(), PRECISION);
-        play.setPointer(0, 400.0, 80.0);
+        play.getCheats().setPointer(0, 400.0, 80.0);
         step();
         assertEquals(x + Scale.toMeters(10.0 + PlayCheats.POINTER_MAX), place.getX(), PRECISION);
         step();
@@ -398,7 +398,7 @@ final class PlayCheatsTest
 
         tap(Actions.CONTROL);
         assertFalse(play.getCheats().isFlying(0));
-        assertFalse(getHero().isCheatFlight());
+        assertFalse(getHero().getSteed().isCheatFlight());
     }
 
     /**

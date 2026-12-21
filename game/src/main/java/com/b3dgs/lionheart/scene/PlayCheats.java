@@ -312,7 +312,7 @@ final class PlayCheats
         if (held != NONE)
         {
             blackout = true;
-            play.stopMusic();
+            play.getMusic().stop();
         }
     }
 
@@ -454,11 +454,11 @@ final class PlayCheats
         musicOff = !musicOff;
         if (musicOff)
         {
-            play.stopMusic();
+            play.getMusic().stop();
         }
         else
         {
-            play.playMusic();
+            play.getMusic().play();
         }
     }
 
@@ -477,7 +477,7 @@ final class PlayCheats
         final Hero hero = getHero(play, player);
         if (hero != null)
         {
-            hero.setCheatFlight(flight);
+            hero.getSteed().setCheatFlight(flight);
         }
     }
 
@@ -570,7 +570,7 @@ final class PlayCheats
      */
     private static int clamp(long move)
     {
-        return (int) Math.clamp(move, POINTER_MIN, POINTER_MAX);
+        return Math.clamp(move, POINTER_MIN, POINTER_MAX);
     }
 
     /**
@@ -644,6 +644,17 @@ final class PlayCheats
         final int taken = jump;
         jump = NONE;
         return taken;
+    }
+
+    /**
+     * Take the stage a key asks for, once its key is released.
+     * 
+     * @return The id of the stage in the story, {@code null} for none; given once.
+     */
+    String takeStage()
+    {
+        final int taken = takeJump();
+        return taken == NONE ? null : STAGES.get(taken);
     }
 
     /**

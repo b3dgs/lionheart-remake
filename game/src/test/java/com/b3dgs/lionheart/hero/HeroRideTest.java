@@ -101,13 +101,13 @@ final class HeroRideTest
         {
             stage.step(1);
             final Hero hero = stage.hero();
-            assertEquals(HeroRide.getRider(hero.getMount()), hero.getPicture());
-            assertEquals(Heroes.getMountOffset(hero.getMount()), hero.getMountOffset());
-            mounts.add(Integer.valueOf(hero.getMount()));
+            assertEquals(HeroRide.getRider(hero.getSteed().getMount()), hero.getPicture());
+            assertEquals(Heroes.getMountOffset(hero.getSteed().getMount()), hero.getSteed().getMountOffset());
+            mounts.add(Integer.valueOf(hero.getSteed().getMount()));
             assertEquals(RIDE, stage.feet(), PIXEL);
         }
         final int steps = 41 + 20;
-        assertEquals(HeroRide.getMount(steps * Heroes.RIDE_COUNTER), stage.hero().getMount());
+        assertEquals(HeroRide.getMount(steps * Heroes.RIDE_COUNTER), stage.hero().getSteed().getMount());
         assertTrue(mounts.stream().distinct().count() > 1, "the mount moves");
         stage.close();
     }
@@ -146,7 +146,7 @@ final class HeroRideTest
         stage.step(60);
         assertFalse(stage.hero().isRiding());
         assertEquals(TestStage.FLOOR, stage.feet(), PIXEL);
-        assertEquals(0, stage.hero().getMountOffset());
+        assertEquals(0, stage.hero().getSteed().getMountOffset());
         stage.close();
     }
 
@@ -170,9 +170,9 @@ final class HeroRideTest
             stage.step(1);
             final Hero hero = stage.hero();
             assertTrue(hero.isRiding());
-            assertEquals(HeroRide.getRider(hero.getMount()), hero.getPicture());
-            assertEquals(0, hero.getMountOffset(), "no offset of the mount");
-            mounts.add(Integer.valueOf(hero.getMount()));
+            assertEquals(HeroRide.getRider(hero.getSteed().getMount()), hero.getPicture());
+            assertEquals(0, hero.getSteed().getMountOffset(), "no offset of the mount");
+            mounts.add(Integer.valueOf(hero.getSteed().getMount()));
         }
         assertTrue(mounts.stream().anyMatch(mount -> Heroes.getMountOffset(mount.intValue()) != 0), "offsets skipped");
         stage.close();

@@ -240,7 +240,8 @@ public final class Heroes
 
     /**
      * Set the flight of the stage (hero.md, "Flight, world 6"): none, the flight of a stage where the hero on the
-     * ground flies, or the flight of a boss part where the saddle of the dragon decides it ({@link Hero#setFlying}).
+     * ground flies, or the flight of a boss part where the saddle of the dragon decides it
+     * ({@link HeroSteed#setFlying}).
      * 
      * @param flight {@code true} for a stage of the flight.
      * @param part {@code true} in its boss part.

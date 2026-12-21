@@ -269,7 +269,7 @@ public final class PlayScene implements Scene
             {
                 loading.close();
                 loading = null;
-                play.setSounds(sounds);
+                play.getMusic().setSounds(sounds);
             }
             return;
         }
@@ -315,16 +315,16 @@ public final class PlayScene implements Scene
      */
     private boolean stepCheats()
     {
-        final String id = play.takeCheatStage();
+        final String id = play.getCheats().takeStage();
         if (id != null)
         {
             jump(id);
         }
-        else if (play.isCheatExtro())
+        else if (play.getCheats().isExtro())
         {
             extro();
         }
-        return id != null || play.isCheatExtro();
+        return id != null || play.getCheats().isExtro();
     }
 
     /**
@@ -598,7 +598,7 @@ public final class PlayScene implements Scene
         }
         else
         {
-            play.setSounds(sounds);
+            play.getMusic().setSounds(sounds);
         }
     }
 
@@ -611,7 +611,7 @@ public final class PlayScene implements Scene
     {
         if (previous != null)
         {
-            play.keepCheats(previous);
+            play.setCheats(previous.getCheats());
         }
     }
 
@@ -669,7 +669,7 @@ public final class PlayScene implements Scene
             }
             if (play != null && loading == null)
             {
-                play.setPointer(player, state.getPointerX(0), state.getPointerY(0));
+                play.getCheats().setPointer(player, state.getPointerX(0), state.getPointerY(0));
             }
         }
         step(inputs);
