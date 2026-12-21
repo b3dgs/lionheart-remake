@@ -164,7 +164,7 @@ public final class ThemeConverter implements Converter
             for (final String source : Layers.sources(stage))
             {
                 final String name = Layers.name(source);
-                output.write(folder + SLASH + name, Files.readAllBytes(original.resolve("backgrounds/" + source)));
+                output.write(folder + SLASH + name, LayerKeys.read(original.resolve("backgrounds/" + source)));
                 folders.get(folder).add(name);
             }
             if (Loading.picture(stage) != null)

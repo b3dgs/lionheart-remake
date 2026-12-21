@@ -32,6 +32,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.convert.level.Stage;
+import com.b3dgs.lionheart.convert.picture.IndexedPicture;
 
 /**
  * Test {@link ThemeConverter}: one theme per stage, the sky of {@code sky.tsv}, the mean of both skies, the gradation.
@@ -40,6 +41,8 @@ final class ThemeConverterTest
 {
     /** The original material of the repository. */
     private static final Path ORIGINAL = Path.of("..", "original");
+    /** Index of the wood of the ride that has the colour of the index 3 (233, the registers 11 and 13). */
+    private static final int WOOD_SHARED = 5;
     /** The water of 1_3, kept in 1_e by decision of the owner (docs/game.md, "Display of the boss parts"). */
     private static final String WATER_1_3 = "\"water\":{\"line\":-48,\"shift\":3,\"climb\":0,\"color\":\"014\","
                                             + "\"fade\":\"7501\",\"surface\":[\"164\",\"043\",\"021\"],"
@@ -85,7 +88,9 @@ final class ThemeConverterTest
     }
 
     /**
-     * Test the pictures of the loading, the layers of the themes and the same bytes for two runs.
+     * Test the pictures of the loading, the layers of the themes (the ride from its pictures of indexes, the files
+     * {@code -raw}; the wood with a key of its own for its index 5 and its colours written at its first line) and the
+     * same bytes for two runs.
      * 
      * @param folder The output folder.
      * @throws IOException If a file cannot be read or written.
@@ -111,6 +116,33 @@ final class ThemeConverterTest
         assertTrue(Files.isRegularFile(folder.resolve("worlds/world-1/theme/1-1-clouds.png")));
         assertTrue(Files.isRegularFile(folder.resolve("worlds/world-4/theme/4-1-mountains-far.png")));
         assertTrue(Files.isRegularFile(folder.resolve("worlds/world-5/theme/5-1-treetops5.png")));
+        for (final String part : new String[]{"treetops1", "treetops2", "treetops3", "treetops4", "treetops5"})
+        {
+            assertArrayEquals(Files.readAllBytes(ORIGINAL.resolve("backgrounds/5_1-" + part + "-raw.png")),
+                              Files.readAllBytes(folder.resolve("worlds/world-5/theme/5-1-" + part + ".png")),
+                              part);
+        }
+        assertFalse(Files.exists(folder.resolve("worlds/world-5/theme/5-1-wood-raw.png")));
+        final IndexedPicture raw = IndexedPicture.read(ORIGINAL.resolve("backgrounds/5_1-wood-raw.png"));
+        final IndexedPicture wood = IndexedPicture.read(folder.resolve("worlds/world-5/theme/5-1-wood.png"));
+        for (int y = 0; y < raw.getHeight(); y++)
+        {
+            for (int x = 0; x < raw.getWidth(); x++)
+            {
+                assertEquals(raw.get(x, y), wood.get(x, y));
+            }
+        }
+        assertEquals(0x223333, raw.getPalette()[WOOD_SHARED]);
+        assertEquals(0x223334, wood.getPalette()[WOOD_SHARED]);
+        final String ride = Files.readString(folder.resolve("worlds/world-5/theme/5-1.json"), StandardCharsets.UTF_8);
+        assertTrue(ride.replaceAll("\\s", "")
+                       .contains("\"name\":\"wood\",\"image\":\"5-1-wood.png\",\"order\":6,\"playfield\":2,"
+                                 + "\"planes\":3,\"place\":{\"anchor\":\"ride-u\",\"offset\":64},"),
+                   "the wood");
+        assertTrue(ride.replaceAll("\\s", "")
+                       .contains("\"keys\":[\"678\",\"567\",\"233\",\"344\",\"223334\",\"458\",\"146\"],"
+                                 + "\"written\":0"),
+                   "the keys and the colours of the wood");
         final String none = Files.readString(folder.resolve("worlds/world-3/theme/3-1.json"), StandardCharsets.UTF_8);
         assertFalse(none.contains("\"layers\""));
         final Path again = folder.resolveSibling("again");

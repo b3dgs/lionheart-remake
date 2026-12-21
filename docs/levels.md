@@ -21,6 +21,14 @@ The boss sets and the airship (`1_e`, `5_e`, `6_e`) are stages of their own, aft
 Tilesets: `1-1` (stages 1_1, 1_2, 1_3), `1-e`, `2-1` (2_1, 2_2), `3-1` (3_1 to 3_3), `4-1`, `5-1`, `5-e`, `6-1`, `6-e`, `7-1`, `7-2`, `8-1`.
 The theme, the sprites and the pictures of a world go in the same `worlds/world-<n>/` (G03).
 
+Colours of the objects of a set shared by two stages (`2_x`, `5_x`; reference/formats/obj.md, "Colours of the pictures"): the sheets
+have the colours of the first stage (2_1, 5_1) and a template for the other (`2-2`, `5-e`). A map draws its objects through the
+registers of its tileset, so a sheet takes the template named after the tileset of the map: 2-2 draws the tiles of 2-1 and keeps the
+sheets as they are, its palette gives them the colours of 2_2; the airship (tileset 5-e) takes the template `5-e`. The airship is
+played on the stage file of 5-1 (its boss part): after the switch its tiles and objects take the colour registers of the theme 5-e,
+the sky, the lists and the layers of the ride stay (`view.PictureSetup.withColours`). `view.ActorColoursTest` checks every object
+of both sets in both stages against `original/objects/<set>/` and `<set>-as-<stage>/`.
+
 ## Units and places
 
 Meters from the bottom left of the map, y up, through `core.Scale`. A cell of the level is one meter; `ground` rows are from the bottom.
