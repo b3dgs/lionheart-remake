@@ -4,10 +4,14 @@
 Usage (from the repository root):
     python3 -I scripts/check-sonar.py [--keep]
 
-Standard library only. Runs a SonarCloud branch analysis of the working tree on the analysis branch
+Standard library only. Runs a SonarCloud branch analysis of the committed working tree on the analysis branch
 "precheck/<current git branch>", waits for SonarCloud to process it, then lists its open issues that main
 does not have (same rule, file and message; the line is ignored, since it moves with unrelated edits). Prints each
 as "rule file:line message". Exit code 0 when none remains, 1 when some remain or a step fails.
+
+Commit first: the check refuses a tree with uncommitted changes. SonarCloud dates each line through git, and an
+analysis branch lists no issue on lines that are not committed (the same files gave no issue before their commit
+and four after).
 
 SonarCloud computes "new code only" for real pull requests, so a check before any push is a branch analysis
 compared with the open issues of main. It does not replace the quality gate of the analysis of the build workflow
@@ -71,6 +75,12 @@ def current_branch():
     if branch == "HEAD":
         raise RuntimeError("detached HEAD: check out a branch first")
     return branch
+
+
+def uncommitted():
+    """Return the files with uncommitted changes, untracked ones included, as git status lists them."""
+    result = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, check=True)
+    return result.stdout.splitlines()
 
 
 def analyze(branch):
@@ -181,6 +191,10 @@ def main(arguments):
             return 1
     try:
         branch = BRANCH_PREFIX + current_branch()
+        changes = uncommitted()
+        if changes:
+            raise RuntimeError(f"{len(changes)} uncommitted change(s), commit first: SonarCloud lists no issue on "
+                               "lines that are not committed")
     except (OSError, subprocess.CalledProcessError, RuntimeError) as error:
         print(f"check-sonar: {error}", file=sys.stderr)
         return 1

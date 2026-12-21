@@ -38,8 +38,10 @@ if [ "$ENGINE_MODULES" != all ]; then
   modules=(-pl "$ENGINE_MODULES" -am)
 fi
 rm -f "$stamp"
+# Only compiled and installed: the tests and the quality checks of the engine are the business of its own build, and
+# a check whose plugin is a moving snapshot (radial-encapsulation) would otherwise fail the install of a pinned revision.
 mvn -B -ntp -q -f "$engine/pom.xml" install -DskipTests -Dcheckstyle.skip -Dmaven.javadoc.skip \
-  -Dmaven.source.skip -Djacoco.skip ${modules[@]+"${modules[@]}"}
+  -Dmaven.source.skip -Djacoco.skip -Dradial-encapsulation.skip ${modules[@]+"${modules[@]}"}
 mkdir -p "$(dirname "$stamp")"
 echo "$wanted" > "$stamp"
 echo "engine $ENGINE_REF installed"
