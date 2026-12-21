@@ -35,6 +35,9 @@ import com.b3dgs.lionheart.core.Scale;
  * he can walk (docs/reference/specs/objects-swamp-tower.md, "Type 24: alien with a tongue"). A hit on the body does no
  * damage; the hits on the tongue take its points. Killed, the tongue goes back exploding piece by piece, and the alien
  * stays hidden until it is created again. It is not drawn below the bottom of its area ({@link Actor#getClip()}).
+ * Each step its picture and its box take the offset of the frame shown, as the original reads it ({@code GetOffset},
+ * objects.md): the pictures looking left are drawn 14 pixels right of the place, so that both ways the body rises
+ * from the same hole; then |{@code depth}| down (point 5).
  * 
  * <p>
  * Parameter 1: the length of the tongue, in pieces; 2: the pause with the tongue out, steps; 3: the distance at which
@@ -152,7 +155,8 @@ public final class TongueRiser implements ActorBehaviour
         {
             tongue(actors, id, actor);
         }
-        actor.setOffset(0.0, -Scale.toMeters(Math.abs(depth)));
+        final ActorAnimation animation = actor.getAnimation();
+        actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY() - Scale.toMeters(Math.abs(depth)));
     }
 
     /**

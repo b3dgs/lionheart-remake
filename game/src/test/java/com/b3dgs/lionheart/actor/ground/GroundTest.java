@@ -218,6 +218,55 @@ final class GroundTest
     }
 
     /**
+     * Test the alien with a tongue looking left at the offsets of its frames ("Type 24: alien with a tongue", point 5;
+     * objects.md, "GetOffset"): the pictures of the original looking left (1_x 31, {@code MOVE} part 2) are 14 pixels
+     * right of those looking right, one line up once open, so that it rises from the same hole both ways; |depth| is
+     * added down.
+     */
+    @Test
+    void testTongueRiserLooksLeft()
+    {
+        final ActorKind plain = ActorFixture.kind(GroundRegistry.TONGUE_RISER,
+                                                  48,
+                                                  61,
+                                                  0,
+                                                  null,
+                                                  "move 1 4 once",
+                                                  "move-2 1 4 once",
+                                                  "move-3 4 1 once",
+                                                  "move-4 4 1 once",
+                                                  "star 1 1 once",
+                                                  "star-2 1 1 once");
+        final ActorSheet sheet = plain.getSheet();
+        final ActorOffsets left = new ActorOffsets(0, 0, new int[] { 14, 14, 14, 14 }, new int[] { 0, -1, -1, -1 });
+        final ActorKind riser = new ActorKind(plain.getKey(),
+                                              plain.getFile(),
+                                              new ActorSheet(sheet.key(),
+                                                             sheet.cellWidth(),
+                                                             sheet.cellHeight(),
+                                                             sheet.animations(),
+                                                             Map.of("move-3", left, "move-4", left)),
+                                              plain.getFactory());
+        final ActorFixture play = new ActorFixture(1, new ActorSet(Map.of(Integer.valueOf(24), riser), Map.of()));
+        final long id = flush(play, play.getActors()
+                            .create(riser, placedRecord(24, 5.0, 6.0, 3.0, 4.0, 3, 20, 64, 4), 5.0, 6.0, 0, false));
+        final TongueRiser alien = play.behaviour(id, TongueRiser.class);
+        final Actor actor = play.getActors().get(id);
+        play.step(2);
+        assertEquals(0.0, actor.getOffsetX(), EPSILON, "hidden, the picture looking right");
+
+        play.hero(0, 3.0, 2.0);
+        play.step(1);
+        assertEquals(TongueRiser.RISING, alien.getDepth());
+        assertEquals(Scale.toMeters(14.0), actor.getOffsetX(), EPSILON, "looking left, 14 pixels right");
+        assertEquals(-Scale.toMeters(TongueRiser.RISING), actor.getOffsetY(), EPSILON);
+        play.step(17 + 3);
+        assertEquals(0, alien.getDepth());
+        assertEquals(Scale.toMeters(14.0), actor.getOffsetX(), EPSILON);
+        assertEquals(Scale.toMeters(1.0), actor.getOffsetY(), EPSILON, "open, one line up");
+    }
+
+    /**
      * Test the alien with a tongue ("Type 24: alien with a tongue"): hidden, it comes when the hero is near, rises in
      * 17 steps, opens its mouth, puts out a tip and its pieces, waits, takes the hits on the tongue only; killed, the
      * tongue goes back and it goes down and stays hidden.

@@ -72,6 +72,37 @@ final class StageCameraTest
     }
 
     /**
+     * Test the left limit of a boss part (camera-display.md, "Limits of the camera": 9136 in 1_e; step 3 of the three
+     * cases, "below the left limit: camera = limit"): the start, the dead zone and the forced scrolling stop on it, and
+     * a wider view starts where the picture of the original starts at that limit, never left of it.
+     */
+    @Test
+    void testLeftLimit()
+    {
+        final int limit = 1136;
+        final StageCamera camera = new StageCamera(WIDTH, HEIGHT);
+        assertEquals(0, camera.getLeftLimit());
+        camera.setLeftLimit(limit);
+        camera.start(900, 0);
+        assertEquals(limit, camera.getScreenX(), "the start kept right of it");
+
+        camera.start(1300, 0);
+        step(camera, 1300 + StageCamera.DEAD_LEFT - 1, 400);
+        assertEquals(1300 - 1, camera.getScreenX());
+        step(camera, 1000, 400);
+        assertEquals(limit, camera.getScreenX(), "the camera of the logic put on the limit");
+
+        final PlayerView view = new PlayerView(0, ViewMode.WIDE.size(1920, 1080));
+        camera.snap(view, StageCamera.MARGIN_TWO);
+        assertEquals(limit + StageCamera.MARGIN_TWO, view.getPixelLeft(1.0), "the view not left of the original");
+
+        camera.setLeftLimit(0);
+        camera.start(0, 0);
+        camera.place(view, StageCamera.MARGIN_TWO);
+        assertEquals(0, view.getPixelLeft(1.0), "without limit a view shows the left of the map");
+    }
+
+    /**
      * Test the dead zone: the camera stays while the hero is 134 to 166 pixels right of it, then moves as he does.
      */
     @Test

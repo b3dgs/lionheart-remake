@@ -138,6 +138,8 @@ public final class StageCamera
     private boolean flight;
     /** Drop of the vertical camera of the flight: the {@code dracheOffset} of a flying hero, else 0. */
     private int drop;
+    /** Left limit of the camera, pixels: 0, or the one a boss part sets (camera-display.md, 9136 in 1_e). */
+    private int leftLimit;
 
     /**
      * Create the camera of a map.
@@ -388,7 +390,7 @@ public final class StageCamera
             forceX = 0;
             currForceX = 0;
         }
-        screenX = Math.max(0, camera);
+        screenX = Math.max(leftLimit, camera);
         screenY = limitY(vertical(heroY, yWindow)) + climbOffset;
         return hero;
     }
@@ -521,7 +523,7 @@ public final class StageCamera
      */
     private int limitX(int x)
     {
-        return Math.clamp(x, 0, Math.max(0, getRightLimit()));
+        return Math.clamp(x, leftLimit, Math.max(leftLimit, getRightLimit()));
     }
 
     /**
@@ -537,7 +539,9 @@ public final class StageCamera
 
     /**
      * Give the camera of a view its place for this step: the camera of the logic moved by the earthquake, shifted for
-     * the size of the view, kept inside the map. Call it between the capture of the camera and its update.
+     * the size of the view, kept inside the map. With a left limit ({@link #setLeftLimit(int)}, a boss part) the view
+     * starts at the earliest where the picture of the original starts at that limit: a wider view never shows what
+     * the original hides left of the arena. Call it between the capture of the camera and its update.
      * 
      * @param view The view of the player.
      * @param margin The columns of the map left of the picture of the original: {@value #MARGIN_TWO} with two
@@ -549,7 +553,8 @@ public final class StageCamera
         final int height = view.getHeight();
         final int wantedLeft = screenX + earthquake.getOffsetX() + margin - getShiftX(view);
         final int wantedTop = screenY + earthquake.getOffsetY() + TOP - getShiftY(view, heroCenter);
-        final int left = Math.clamp(wantedLeft, 0, Math.max(0, mapWidth - width));
+        final int low = leftLimit > 0 ? leftLimit + margin : 0;
+        final int left = Math.clamp(wantedLeft, low, Math.max(low, mapWidth - width));
         final int top = Math.clamp(wantedTop, 0, Math.max(0, mapHeight - height));
         final Camera camera = view.getCamera();
         camera.setPosition(Scale.toMeters(left + width / 2.0), Scale.toMeters(mapHeight - top - height / 2.0));
@@ -624,6 +629,28 @@ public final class StageCamera
     public int getHeroCenter()
     {
         return heroCenter;
+    }
+
+    /**
+     * Set the left limit of the camera (camera-display.md, "Limits of the camera"): 0 for a map, the left of the
+     * placement of a boss part at its switch (9136 in 1_e, bosses.md, "Start of the fight of boss 1", 3). Below it
+     * the camera of the logic is put on it, and no view shows a column left of the picture of the original there.
+     * 
+     * @param leftLimit The limit, pixels from the left of the map.
+     */
+    public void setLeftLimit(int leftLimit)
+    {
+        this.leftLimit = leftLimit;
+    }
+
+    /**
+     * Get the left limit of the camera.
+     * 
+     * @return The limit, pixels from the left of the map, 0 by default.
+     */
+    public int getLeftLimit()
+    {
+        return leftLimit;
     }
 
     /**

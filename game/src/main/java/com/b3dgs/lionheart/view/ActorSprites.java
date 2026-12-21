@@ -65,7 +65,8 @@ import com.b3dgs.lionheart.core.Scale;
  * <p>
  * After the switch to a boss part, the objects of its set are drawn in the colours of its boss instead, as the body
  * ({@link BossColours}): the boss writes the registers 0 to 7 every frame, and the objects of the set of the boss use
- * these registers (docs/reference/specs/bosses.md, "Hardware").
+ * these registers (docs/reference/specs/bosses.md, "Hardware"). An actor whose type file has {@value #BEHIND_TILES}
+ * is drawn behind the tiles, after the body of the boss.
  * </p>
  * 
  * <p>
@@ -82,6 +83,12 @@ public final class ActorSprites implements AutoCloseable
 {
     /** Colour of the silhouette of a flash. */
     public static final int FLASH = 0xFFFFFF;
+    /**
+     * Name of the value of the type file of an actor drawn behind the tiles, on the layer of the body of the boss
+     * ({@link StagePicture#LAYER_BACKGROUND}), {@code false} by default: the explosions of the death of boss 1 sink
+     * with its body behind the ground (owner, 2026-12-21, a choice of the remake: the original draws them in front).
+     */
+    public static final String BEHIND_TILES = "behindTiles";
 
     /** The actors. */
     private final Actors actors;
@@ -370,6 +377,7 @@ public final class ActorSprites implements AutoCloseable
             return;
         }
         final int before = commands.size();
+        final int shownLayer = getLayer(actor.getKind(), layer);
         final Transformable place = actors.getTransformable(id);
         final double x = view.getScreenX(place, alpha) + view.getGuardLeft() + Scale.toPixels(actor.getOffsetX());
         final double y = view.getScreenY(place, alpha) - Scale.toPixels(actor.getOffsetY());
@@ -379,7 +387,7 @@ public final class ActorSprites implements AutoCloseable
         if (Double.isInfinite(clip))
         {
             shown.setFrame(cell);
-            shown.setLayer(layer);
+            shown.setLayer(shownLayer);
             shown.render(commands, (double) left, (double) top);
         }
         else
@@ -387,12 +395,26 @@ public final class ActorSprites implements AutoCloseable
             final long line = Math.round(view.getScreenY(clip, alpha));
             final SpriteSheet sheet = group.get(key);
             final int rows = getShownRows(top, line, sheet.getCellHeight(cell));
-            renderClipped(commands, shown, sheet, cell, layer, left, top, rows);
+            renderClipped(commands, shown, sheet, cell, shownLayer, left, top, rows);
         }
         if (palette != CommandBuffer.NO_RASTER && !actor.isFlashShown() && !boss && commands.size() == before + 1)
         {
             commands.raster(getIndexMap(key, shown.getImage()), palette);
         }
+    }
+
+    /**
+     * Get the layer of the picture of an actor: the layer of the body of the boss behind the tiles
+     * ({@link StagePicture#LAYER_BACKGROUND}) when its type file has {@value #BEHIND_TILES}, else the layer of the
+     * objects.
+     * 
+     * @param kind The kind of the actor.
+     * @param layer The layer of the objects.
+     * @return The layer of its picture.
+     */
+    static int getLayer(ActorKind kind, int layer)
+    {
+        return kind.getBoolean(BEHIND_TILES, false) ? StagePicture.LAYER_BACKGROUND : layer;
     }
 
     /**

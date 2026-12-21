@@ -23,11 +23,14 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.graphics.ColorMapping;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionheart.actor.ActorFixture;
+import com.b3dgs.lionheart.actor.ActorKind;
 
 /**
  * Test the clip line of the actors drawn by {@link ActorSprites} (docs/reference/specs/objects-swamp-tower.md, "Type
  * 17: spike": drawn only above the line {@code y} of the record; "Type 24: alien with a tongue": not drawn below the
- * bottom of its area), the name of the colours of a stage and a template then the colours of a boss.
+ * bottom of its area), the name of the colours of a stage and a template then the colours of a boss, and the layer of
+ * an actor drawn behind the tiles.
  */
 final class ActorSpritesTest
 {
@@ -35,6 +38,8 @@ final class ActorSpritesTest
     private static final int SPIKE = 32;
     /** Height of the picture of the alien with a tongue, pixels. */
     private static final int ALIEN = 61;
+    /** Type of the explosion of the death of boss 1. */
+    private static final int RISING_EXPLOSION = 53;
 
     /**
      * Test the spike: at its record (pos 0) nothing is shown, at the peep (pos 8) its top 8 lines, risen to its top
@@ -61,6 +66,21 @@ final class ActorSpritesTest
         assertEquals(ALIEN, ActorSprites.getShownRows(bottom - 61L, bottom, ALIEN), "out");
         assertEquals(30, ActorSprites.getShownRows(bottom - 30L, bottom, ALIEN), "half out");
         assertEquals(ALIEN, ActorSprites.getShownRows(bottom - 100L, bottom, ALIEN), "never more than the picture");
+    }
+
+    /**
+     * Test the layer of an actor: behind the tiles with the body of the boss when its type file says
+     * {@value ActorSprites#BEHIND_TILES} (the explosions of the death of boss 1, owner 2026-12-21), else among the
+     * objects.
+     */
+    @Test
+    void testBehindTiles()
+    {
+        final ActorKind behind = ActorFixture.kind(RISING_EXPLOSION, "{\"behindTiles\": true}", "move 1 1 once");
+        final ActorKind front = ActorFixture.kind(RISING_EXPLOSION, null, "move 1 1 once");
+        assertEquals(StagePicture.LAYER_BACKGROUND, ActorSprites.getLayer(behind, StagePicture.LAYER_OBJECTS));
+        assertTrue(StagePicture.LAYER_BACKGROUND < StagePicture.LAYER_TILES, "behind the tiles");
+        assertEquals(StagePicture.LAYER_OBJECTS, ActorSprites.getLayer(front, StagePicture.LAYER_OBJECTS));
     }
 
     /**
