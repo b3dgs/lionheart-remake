@@ -115,15 +115,27 @@ final class PlayLoading implements AutoCloseable
     {
         for (final LevelLayer layer : level.layers())
         {
-            if (layer instanceof final ObjectLayer objects)
+            if (layer instanceof final ObjectLayer objects && hasAmulet(objects))
             {
-                for (final LevelEntry entry : objects.entries())
-                {
-                    if (StageProgress.AMULET.equals(entry.name()))
-                    {
-                        return true;
-                    }
-                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Tell if a layer of objects has the entry {@value StageProgress#AMULET}.
+     * 
+     * @param objects The layer of objects.
+     * @return {@code true} if it has it.
+     */
+    private static boolean hasAmulet(ObjectLayer objects)
+    {
+        for (final LevelEntry entry : objects.entries())
+        {
+            if (StageProgress.AMULET.equals(entry.name()))
+            {
+                return true;
             }
         }
         return false;

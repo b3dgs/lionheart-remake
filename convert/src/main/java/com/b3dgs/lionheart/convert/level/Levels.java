@@ -176,24 +176,11 @@ public final class Levels
                 final int from = map.index(tx, height - 1 - ty);
                 final int tile = map.tiles()[from];
                 tiles[ty * width + tx] = tile;
-                int own = map.flags()[from] & ~tilesets.getMarks(tile);
                 final int ground = map.grounds()[from];
                 final int usual = tilesets.getGround(tile);
-                if (tx > 0 && tx < width - 1)
-                {
-                    if (Replacements.changesFloor(ground, usual))
-                    {
-                        own |= floorMarks(ground);
-                    }
-                    if (KEPT_WALLS.contains(stage.id()))
-                    {
-                        own |= wallMarks(ground, usual);
-                    }
-                }
-                else
-                {
-                    own |= wallMarks(ground, usual);
-                }
+                final boolean inside = tx > 0 && tx < width - 1;
+                final int own = (map.flags()[from] & ~tilesets.getMarks(tile))
+                                | cellMarks(inside, KEPT_WALLS.contains(stage.id()), ground, usual);
                 marks[ty * width + tx] = own;
                 any |= own != 0;
             }
@@ -201,6 +188,36 @@ public final class Levels
         final ResourceKey tileset = new ResourceKey(stage.getTilesetKey());
         return any ? new TileLayer(GROUND, tileset, width, height, tiles, null, marks)
                    : new TileLayer(GROUND, tileset, width, height, tiles, null);
+    }
+
+    /**
+     * Get the marks that a cell adds to those of its tile: the floor and the walls of the original that it keeps.
+     * 
+     * @param inside {@code true} if the cell is not in the first or last column.
+     * @param keptWalls {@code true} if the walls of the cells inside are kept in the stage.
+     * @param ground The ground byte of the original.
+     * @param usual The usual ground byte of the tile.
+     * @return The marks, {@code 0} for none.
+     */
+    private static int cellMarks(boolean inside, boolean keptWalls, int ground, int usual)
+    {
+        int own = 0;
+        if (inside)
+        {
+            if (Replacements.changesFloor(ground, usual))
+            {
+                own |= floorMarks(ground);
+            }
+            if (keptWalls)
+            {
+                own |= wallMarks(ground, usual);
+            }
+        }
+        else
+        {
+            own |= wallMarks(ground, usual);
+        }
+        return own;
     }
 
     /**

@@ -265,14 +265,25 @@ public final class Copper
             final ThemeLayer layer = layers.get(i);
             if (end[i] == bottom && layer.playfield() != 0 && layer.bands().isEmpty())
             {
-                for (int j = i + 1; j < layers.size(); j++)
-                {
-                    if (layers.get(j).playfield() == layer.playfield() && first[j] > first[i])
-                    {
-                        end[i] = Math.min(end[i], first[j]);
-                        break;
-                    }
-                }
+                endAtNext(i, layer.playfield());
+            }
+        }
+    }
+
+    /**
+     * End a layer where the next layer of its playfield starts below its first line.
+     * 
+     * @param i The index of the layer.
+     * @param playfield The playfield of the layer.
+     */
+    private void endAtNext(int i, int playfield)
+    {
+        for (int j = i + 1; j < layers.size(); j++)
+        {
+            if (layers.get(j).playfield() == playfield && first[j] > first[i])
+            {
+                end[i] = Math.min(end[i], first[j]);
+                break;
             }
         }
     }

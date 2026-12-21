@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.scene;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Locale;
 
 import com.b3dgs.lionengine.Log;
@@ -164,7 +165,9 @@ final class FrameRender implements RenderCallback
         frame.clear();
         scenes.render(alpha, unscaledDeltaSeconds);
         renderer.present(frame);
-        screenshots.take(LocalDateTime.now(), platform.getLogicalWidth(), platform.getLogicalHeight());
+        screenshots.take(LocalDateTime.now(ZoneId.systemDefault()),
+                         platform.getLogicalWidth(),
+                         platform.getLogicalHeight());
         showCursor(cursor, scenes.getActive());
     }
 }

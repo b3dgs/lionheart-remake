@@ -129,21 +129,33 @@ public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] t
         {
             if (list.stream().noneMatch(kept -> kept.name().equals(layer.name())))
             {
-                int at = list.size();
-                for (int i = list.size() - 1; i >= 0; i--)
-                {
-                    if (list.get(i).playfield() == layer.playfield())
-                    {
-                        at = i;
-                    }
-                }
-                list.add(at, layer);
+                list.add(firstOnPlayfield(list, layer.playfield()), layer);
             }
         }
         return list.size() == layers.list().size() ? layers
                                                    : new ThemeLayers(layers.horizon(),
                                                                      layers.counter(),
                                                                      List.copyOf(list));
+    }
+
+    /**
+     * Get the index of the first layer of a playfield.
+     * 
+     * @param list The layers.
+     * @param playfield The playfield.
+     * @return The index, the size of the list if none is on the playfield.
+     */
+    private static int firstOnPlayfield(List<ThemeLayer> list, int playfield)
+    {
+        int at = list.size();
+        for (int i = list.size() - 1; i >= 0; i--)
+        {
+            if (list.get(i).playfield() == playfield)
+            {
+                at = i;
+            }
+        }
+        return at;
     }
 
     @Override

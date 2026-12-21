@@ -112,12 +112,11 @@ final class DesktopLaunch
                 for (final String line : Files.readAllLines(dirs, StandardCharsets.UTF_8))
                 {
                     final String trimmed = line.trim();
-                    if (pictures == null && trimmed.startsWith(XDG_PICTURES + "="))
+                    if (pictures != null || !trimmed.startsWith(XDG_PICTURES + "="))
                     {
-                        pictures = trimmed.substring(XDG_PICTURES.length() + 1)
-                                          .replace("\"", "")
-                                          .replace("$HOME", home);
+                        continue;
                     }
+                    pictures = trimmed.substring(XDG_PICTURES.length() + 1).replace("\"", "").replace("$HOME", home);
                 }
             }
             catch (final IOException exception)

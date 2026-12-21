@@ -676,11 +676,11 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
             enter(actors, WALK);
             if (walkedRight)
             {
-                startAll(actors, actor, Chunks.MOVE);
+                PhasedAnimations.startAll(actors, actor, partIds, Chunks.MOVE);
             }
             else
             {
-                startAllBackward(actors, actor, Chunks.MOVE);
+                PhasedAnimations.startAllBackward(actors, actor, partIds, Chunks.MOVE);
             }
         }
     }
@@ -701,7 +701,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
         if (steps >= WALK_STEPS)
         {
             enter(actors, LEAP);
-            startAll(actors, actor, Chunks.JUMP);
+            PhasedAnimations.startAll(actors, actor, partIds, Chunks.JUMP);
         }
     }
 
@@ -944,44 +944,6 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
             }
         }
         partIds = Arrays.copyOf(partIds, count);
-    }
-
-    /**
-     * Start a chunk on the demon and its parts.
-     *
-     * @param actors The actors of the play.
-     * @param actor Its trait.
-     * @param chunk The chunk.
-     */
-    private void startAll(Actors actors, Actor actor, String chunk)
-    {
-        actor.getAnimation().start(chunk);
-        for (final long part : partIds)
-        {
-            if (actors.exists(part))
-            {
-                actors.get(part).getAnimation().start(chunk);
-            }
-        }
-    }
-
-    /**
-     * Start a chunk played backwards on the demon and its parts ({@link ActorAnimation#startBackward(String)}).
-     *
-     * @param actors The actors of the play.
-     * @param actor Its trait.
-     * @param chunk The chunk.
-     */
-    private void startAllBackward(Actors actors, Actor actor, String chunk)
-    {
-        actor.getAnimation().startBackward(chunk);
-        for (final long part : partIds)
-        {
-            if (actors.exists(part))
-            {
-                actors.get(part).getAnimation().startBackward(chunk);
-            }
-        }
     }
 
     /**

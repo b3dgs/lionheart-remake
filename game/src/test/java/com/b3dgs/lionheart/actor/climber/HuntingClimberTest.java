@@ -407,7 +407,7 @@ final class HuntingClimberTest
                          "x of the head at " + step);
             final double below = Scale.toPixels(body.getY() + actor.getOffsetY() - head.getY() - part.getOffsetY());
             assertTrue(TABLE_VALUES.contains(Integer.valueOf((int) Math.round(below))), "y of the head at " + step);
-            assertEquals(Math.round(below), below, EPSILON, "whole pixels at " + step);
+            assertEquals((double) Math.round(below), below, EPSILON, "whole pixels at " + step);
             assertEquals(Math.floor(Scale.toPixels(body.getX()) + EPSILON)
                          - Math.floor(Scale.toPixels(body.getPreviousX()) + EPSILON),
                          Scale.toPixels(head.getX() - head.getPreviousX()),

@@ -66,9 +66,9 @@ final class MarksTest
     @Test
     void testWallMasks()
     {
-        assertEquals(1 << 10, Marks.WALL_LEFT);
-        assertEquals(1 << 11, Marks.WALL_RIGHT);
-        assertEquals(Marks.WALL_LEFT | Marks.WALL_RIGHT, Marks.WALLS);
+        assertEquals(Marks.WALL_LEFT, 1 << 10);
+        assertEquals(Marks.WALL_RIGHT, 1 << 11);
+        assertEquals(Marks.WALLS, Marks.WALL_LEFT | Marks.WALL_RIGHT);
         assertEquals(0, Marks.WALLS & Marks.FLOOR_ALL);
     }
 
