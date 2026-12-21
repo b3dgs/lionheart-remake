@@ -1,7 +1,7 @@
 # Run: G24d, third round of the owner's playtest
 
-Mode: parallel (max 3), chosen by the lead (no mode given): F1, F3 and F4 at the same time, then F2 and F5, then F6 (after both), each in its
-own worktree started from the run branch with the batches before it merged.
+Mode: sequential (owner, 2026-12-21): F1, F3, F4, F2, F5, then F6, each in its own worktree started from the run branch with
+the batch before it merged.
 Branch: `claude/intelligent-noether-zxvjhp`. Source: the owner's notes of 2026-12-21 after playing the build of #408, with two
 screenshots (`picture1.png`: 3_3, the hero stands inside the red ground; `picture2.png`: 5_1 on the ride, the road is missing at
 the bottom). Each item quotes one note.
