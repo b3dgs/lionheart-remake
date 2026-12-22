@@ -252,3 +252,30 @@ Acceptance: a place that a jump reaches is reached and the route replays to it; 
 jump (`HeroJumpTest`) gets no route; the check of the editor names the checkpoint of a test stage that no route reaches; the 17
 playtests unchanged.
 
+## C5: random levels (G30, second step)
+Model: Opus. Effort: high (a level made at each start from blocks, proven with the real hero, a mode of the launcher menu: data, three packages and the editor meet). Depends on: C4.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/random/**`, `game/src/test/java/com/b3dgs/lionheart/random/**`, `game/src/main/resources/worlds/random/**`, `game/src/main/resources/stories/random/**`, `game/src/main/resources/strings/**`, `game/src/test/resources/data/**`, `game/src/test/resources/routes/**`, `game/src/main/java/com/b3dgs/lionheart/menu/GameMode.java`, `game/src/main/java/com/b3dgs/lionheart/menu/Launcher*.java`, `game/src/main/java/com/b3dgs/lionheart/scene/LauncherFlow.java`, `game/src/main/java/com/b3dgs/lionheart/scene/LauncherStart.java`, `game/src/main/java/com/b3dgs/lionheart/save/Options*.java`, `game/src/main/java/com/b3dgs/lionheart/Game.java`, `game/src/test/java/com/b3dgs/lionheart/**`, `editor/src/main/java/com/b3dgs/lionheart/editor/RandomBlocks*.java`, `editor/src/main/java/com/b3dgs/lionheart/editor/Editor.java`, `editor/src/test/java/**`, `docs/remake/random-levels.md`, `docs/remake/launcher.md`, `docs/remake/README.md`, `docs/levels.md`, `docs/editor.md`, `docs/architecture.md`, `docs/pictures/random/**`
+
+- Requirement E7 and batch G30: "Random levels: blocks with known entries and exits, joined, then checked with the real jumps of
+  the hero by the same tool as the checks of the editor. 1,000 seeds, all can be finished. Time of each in the report."
+- Defaults taken of [remake/transition-and-random-levels.md](../remake/transition-and-random-levels.md), "Random levels": a mode
+  "Random" of the launcher menu with its own stage, as the training (1, 10); the level is built in the game at each start (2);
+  blocks of the swamp only, 20 to 30, cut from the maps of 1-1, 1-2 and 1-3, which share one tileset (3, 4); 10 to 14 blocks, one
+  checkpoint every 4 blocks (5); tiles and pickups, no enemy (6); the seed is a row of the menu, shown before and after a level,
+  one more after a level is ended (7); the seed of the play itself unchanged (8); one level (11).
+- The blocks: a blocks file of the game, written by a tool of the editor module from a short table (source stage, rectangle,
+  entry and exit), never by hand; each block has an entry and an exit on flat ground of known height. A picture of every block
+  for the owner.
+- The joiner, in `game`: a seed and a number of blocks give the level, its start, its checkpoints, its pickups and its exit; the
+  same seed gives the same level on every machine; it is served to the game as resources in memory, so that the play, the
+  restart at a checkpoint and the end are those of any stage. No name of a world or of a stage in the code (rule 2): the folder
+  of the blocks and the stage file that the level completes are data.
+- The proof: `reach.Reach` finds once the route of each block, from standing at rest on its entry to standing at rest on its
+  exit, kept as a file; the route of a level is those of its blocks joined; the real hero replays it for 1,000 seeds, without a
+  life lost, to the exit. The time of each seed (build and replay) in a table of the report; in the build, every seed if the test
+  stays under 30 seconds, else a sample and a `main` for the thousand.
+
+Acceptance: the mode starts from the launcher menu, plays a level and comes back to the menu; seeds 0 to 999 are all ended by
+the replay of their joined route; two builds of a seed are equal byte for byte; no pair of tiles at a seam that the maps of the
+swamp never show (`editor.StageChecks`), or the pairs left are listed; the playtests unchanged.
+
