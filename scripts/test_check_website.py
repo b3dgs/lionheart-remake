@@ -83,6 +83,19 @@ class CheckWebsiteTest(unittest.TestCase):
             with self.subTest(fault=fault):
                 self.refused(PAGE + fault + "\n", "private source")
 
+    def test_private_places_in_decks(self):
+        """A deck of the presentation is read for the places of the private source, its notes included."""
+        deck = "---\nmarp: true\n---\n\n# Slide\n\n[site](https://example.org)\n\n<!--\n[0:00 - 1 min]\nNotes, 2026-12-22.\n-->\n"
+        self.write("presentation/deck.en.md", deck)
+        code, output = self.run_check()
+        self.assertEqual(0, code, output)
+        self.assertIn("1 file(s) of presentation/", output)
+
+        self.write("presentation/deck.en.md", deck.replace("Notes,", "See 28966-29602,"))
+        code, output = self.run_check()
+        self.assertEqual(1, code)
+        self.assertIn("presentation/deck.en.md:11: a range of line numbers of the private source", output)
+
     def test_external_addresses(self):
         """Only the two repositories are linked."""
         for url in ("https://example.org/a", "https://github.com/b3dgs/another-game", "//example.org"):

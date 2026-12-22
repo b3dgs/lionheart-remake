@@ -431,3 +431,19 @@ Files you may edit: `website/src/pt/**`, `website/.vitepress/locales/pt.json`
 
 Acceptance: every page of the English site has its translation with the same pictures, links and `Sources` comment; nothing
 of a code span, a path or a command is translated.
+
+## P1: a presentation of the remake, in English and in French
+Model: Opus. Effort: high (a talk of 25 to 30 minutes: what to tell and in which order is the work). Depends on: W1.
+Files you may edit: `presentation/**`, `.github/workflows/presentation.yml`, `.github/workflows/merge-agent-pr.yml`, `.gitignore`
+
+- Owner, 2026-12-22: "add a presentation (as made for LionEngine v11), in english and french only. The goal is to explain how
+  the remake were done, including a brief original game "how it has been made". For about 25-30min speaking."
+- As the folder `presentation/` of the engine: Marp decks in Markdown, one file per language, the French one a translation of
+  the English one slide for slide, the speaker notes in comments with the time at which each slide begins, a theme, an export
+  script and a workflow that exports the decks to PDF and HTML as an artifact.
+- The content comes from the documents of the repository; the part on the original follows the rules of the website pages on
+  the original (no place of its private source).
+
+Acceptance: the export script writes a PDF and an HTML file for both decks; no slide overflows its frame (looked at as
+pictures); the notes add up to 25 to 30 minutes; both decks have the same number of slides; `check-docs.py` passes.
+

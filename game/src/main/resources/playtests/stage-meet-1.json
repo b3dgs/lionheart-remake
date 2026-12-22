@@ -1,0 +1,39 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "worlds/custom/levels/meet-1/stage.json",
+  "steps": 900,
+  "input": [
+    {
+      "step": 0,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 241,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 261,
+      "action": "jump",
+      "down": false
+    }
+  ],
+  "expect": [
+    {
+      "probe": "ended",
+      "equals": true,
+      "by": 900
+    },
+    {
+      "probe": "restarts",
+      "equals": 0,
+      "always": true
+    }
+  ],
+  "frames": [
+    0,
+    400
+  ]
+}

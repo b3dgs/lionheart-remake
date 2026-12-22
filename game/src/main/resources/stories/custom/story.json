@@ -15,6 +15,27 @@
       "stage": "worlds/custom/levels/dusk/stage.json",
       "links": [
         {
+          "kind": "next",
+          "to": "meet-1"
+        }
+      ]
+    },
+    {
+      "id": "meet-1",
+      "stage": "worlds/custom/levels/meet-1/stage.json",
+      "links": [
+        {
+          "kind": "next",
+          "to": "meet-2",
+          "passage": "seamless"
+        }
+      ]
+    },
+    {
+      "id": "meet-2",
+      "stage": "worlds/custom/levels/meet-2/stage.json",
+      "links": [
+        {
           "kind": "next"
         }
       ]

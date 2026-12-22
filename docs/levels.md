@@ -64,6 +64,9 @@ Training: `worlds/training/levels/training/` (batch G28), written by hand for th
 blocks of the maps 1-1 and 1-2, over the tileset, the theme and the actors of world 1 and the dummy of the test world. Its stage file has
 the member `hints`: the texts shown along the way. Its places and the format of the hints are in [remake/training.md](remake/training.md).
 
+Random levels: `worlds/random/` (batch G30), blocks cut from the maps 1-1, 1-2 and 1-3 by the editor and a stage file whose level is made
+from a seed at each start ([remake/random-levels.md](remake/random-levels.md)).
+
 ## Units and places
 
 Meters from the bottom left of the map, y up, through `core.Scale`. A cell of the level is one meter; `ground` rows are from the bottom.
@@ -497,10 +500,34 @@ Measured on 4 cores (JDK 21, 2026-12-22, `editor.ReachCheck`, a search for each 
 |---|---|---|---|---|
 | `dusk` | 2 of 2, 2.1 s | 4.3 ms | 4.4 ms | 0.002 ms |
 | `training` | 5 of 5, 12.4 s | 5.0 ms | 5.7 ms | 0.005 ms |
+| `meet-1`, `meet-2` | 2 of 2 each, 9.4 s and 7.7 s (machine shared with other builds) | | | |
 | 1-1 | 8 of 8, 33.7 s | 7.0 ms | 6.6 ms | 0.012 ms |
 
 New play and copy: median of 100 and 60, one thread, once warm. Replayed step: the playtest of the stage, median of 100.
 `PlaytestSearch` and `RouteSearch` stay apart: their routes depend on their own segments, scores and look ahead.
+
+### The random levels
+
+The levels of the random mode ([remake/random-levels.md](remake/random-levels.md)) are proven with it: a route for each block, found once, then the
+routes of a level joined and replayed by the real hero. The seeds 0 to 999 are all ended, no life nor hit point lost. One thread of a
+machine of 4 cores that other work used too (JDK 21, 2026-12-22, load 6.4 at the start); each seed is in
+[random-levels-seeds.tsv](random-levels-seeds.tsv):
+
+| 1,000 seeds | Median | Longest | Total |
+|---|---|---|---|
+| Build of the level | 1.5 ms | 56.5 ms (the first) | 1.8 s |
+| Replay, a new play included | 23.0 ms | 681.2 ms (the first) | 26.4 s |
+| Both | 24.6 ms | 737.6 ms (the first) | 28.2 s |
+| Steps of the route | 3,071 | 4,118 | 3,089,772 |
+
+The search of the 27 routes and of the one to the exit takes 14 s. The build of the game replays 50 of the seeds (`random.RandomLevelsTest`): the
+thousand took 60 to 70 s there, measured for coverage on a loaded machine. After a change of the blocks, from the root, after
+`mvn -DskipTests package`, with `<cp>` = `game/target/test-classes:game/target/classes:editor/target/lionheart-remake-editor.jar`:
+
+```
+java -cp <cp> com.b3dgs.lionheart.random.BlockRoutes game/src/test/resources/routes [blocks]
+java -cp <cp> com.b3dgs.lionheart.random.SeedRun docs/random-levels-seeds.tsv
+```
 
 ## What a playtest expects
 

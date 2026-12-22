@@ -55,8 +55,15 @@ import com.b3dgs.lionheart.view.ViewSize;
  * neither stepped nor drawn, and goes on in the same stage after a YES (game-loop.md, "Game over and continue": a
  * restart without load).
  * </p>
+ * 
+ * <p>
+ * A stage whose link leads without interruption to a stage it meets is not ended by its exit: the next stage, loaded
+ * during the play, goes on in the same play ({@link PassageRun}, docs/remake/passage.md).
+ * </p>
  */
+// CHECKSTYLE OFF: ClassFanOutComplexity
 public final class PlayScene implements Scene
+// CHECKSTYLE ON: ClassFanOutComplexity
 {
     /** The time of the stage of a stage mode that is not ended. */
     public static final long NOT_ENDED = -1L;
@@ -92,15 +99,13 @@ public final class PlayScene implements Scene
     /** {@code true} for the original display. */
     private final boolean original;
     /** The loads of a stage since the scene was entered. */
-    private int loads;
+    private final PlayLoads loads = PlayLoads.create();
     /** {@code true} once the scene asked another one of the menu. */
     private boolean leaving;
     /** {@code true} while the menu asks the question of the continue: the play is not stepped. */
     private boolean asking;
     /** {@code true} from the question of the continue until the play is updated again: nothing is drawn. */
     private boolean covered;
-    /** {@code true} after a load of a stage, until {@link #takeLoaded()}. */
-    private boolean loaded;
     /** The load awaiting its loading picture, {@code null} for none. */
     private PendingLoad pending;
     /** The play closed by a load, its cheat mode kept in the next one, {@code null} for none. */
@@ -109,11 +114,10 @@ public final class PlayScene implements Scene
     private StageStart alone;
     /** Told when the stage of a stage mode ends or is quit, {@code null} outside a stage mode. */
     private Runnable told;
-    /**
-     * The steps played since the scene was entered, until it is left; {@link #NOT_ENDED} once a stage mode is quit or
-     * the cheat mode was on.
-     */
-    private long steps;
+    /** The time of the play since the scene was entered. */
+    private final SpeedrunClock clock = SpeedrunClock.create();
+    /** The run of the speedrun, {@code null} outside this mode. */
+    private Speedrun speedrun;
 
     /**
      * Create the scene.
@@ -227,9 +231,7 @@ public final class PlayScene implements Scene
      */
     boolean takeLoaded()
     {
-        final boolean taken = loaded;
-        loaded = false;
-        return taken;
+        return loads.take();
     }
 
     /**
@@ -249,7 +251,7 @@ public final class PlayScene implements Scene
      */
     public int getLoads()
     {
-        return loads;
+        return loads.getCount();
     }
 
     /**
@@ -294,30 +296,51 @@ public final class PlayScene implements Scene
     }
 
     /**
+     * Make the stage of the stage mode a run of the speedrun (docs/remake/speedrun.md): its clock is drawn over the
+     * play, and what its end tells is shown before the scene is left.
+     * 
+     * @param run The run.
+     * @return This scene.
+     */
+    PlayScene against(Speedrun run)
+    {
+        speedrun = run;
+        return this;
+    }
+
+    /**
      * Get the time of the stage of a stage mode, for the listener of its end.
      * 
-     * @return The steps played until the stage ended, the loading pictures left out and the pauses counted;
+     * @return The steps played until the stage ended, the loading pictures and the prompts (the pause) left out;
      *         {@link #NOT_ENDED} after a quit, and once the cheat mode was on (it changes the stage and the hero).
      *         While the stage is played, the steps played so far.
      */
     public long getResult()
     {
-        return steps;
+        return clock.getSteps();
     }
 
     /**
-     * Count a step of the play, until the scene is left. The cheat mode ends the count: its keys change the stage and
-     * the hero, so a stage mode has no time once it was on.
+     * Tell if the run of the speedrun is ended: what its end tells is shown over the last picture of the play.
+     * 
+     * @return {@code true} from the end of its stage.
      */
-    private void count()
+    private boolean isRunEnded()
     {
-        if (play.getCheats().isOn())
+        return speedrun != null && speedrun.isEnded();
+    }
+
+    /**
+     * Run a step of the end of the speedrun: the play stands still, its sounds go on, and a button leaves the scene.
+     * 
+     * @param input The actions of the player.
+     */
+    private void stepRunEnd(ActionFrame input)
+    {
+        play.getMusic().awaitJingle();
+        if (speedrun.step(input))
         {
-            steps = NOT_ENDED;
-        }
-        else if (!leaving && steps != NOT_ENDED)
-        {
-            steps++;
+            leave(told);
         }
     }
 
@@ -348,22 +371,83 @@ public final class PlayScene implements Scene
         {
             stepLoading(actions.get(0));
         }
+        else if (isRunEnded())
+        {
+            stepRunEnd(actions.get(0));
+        }
         else if (play.isEnded() && play.getMusic().isJinglePlaying())
         {
             play.getMusic().awaitJingle();
         }
         else
         {
-            count();
-            if (play.step(actions))
-            {
-                stage.step();
-            }
-            if (!stepCheats())
-            {
-                stepFlow();
-            }
+            stepPlay(actions);
         }
+    }
+
+    /**
+     * Run a step of the play, count it, then follow the cheat mode, the flow of the story and the passage.
+     * 
+     * @param actions The actions of each player.
+     */
+    private void stepPlay(List<ActionFrame> actions)
+    {
+        if (play.step(actions))
+        {
+            stage.step();
+        }
+        if (!leaving)
+        {
+            clock.step(play);
+        }
+        if (!stepCheats())
+        {
+            stepFlow();
+        }
+        if (stage != null && loading == null)
+        {
+            stage.stepPassage();
+        }
+    }
+
+    /**
+     * End the stage by the exit taken, or pass to the next stage in the same play
+     * ({@link PlayStage#pass(LevelExit, java.util.function.Consumer)}).
+     * 
+     * @param exit The exit taken, {@code null} after a boss.
+     */
+    private void end(LevelExit exit)
+    {
+        if (!stage.pass(exit, this::follow))
+        {
+            endStage(exit);
+        }
+        else if (original)
+        {
+            placeOriginal();
+        }
+    }
+
+    /**
+     * Follow a link to the stage passed to: the stock is taken, the progress written.
+     * 
+     * @param link The link.
+     */
+    private void follow(StoryLink link)
+    {
+        run.take(play.getStock(0));
+        run.follow(link);
+        StorySaves.keep(services.saves(), setup, run, true);
+    }
+
+    /**
+     * Get the stage loaded.
+     * 
+     * @return The stage, {@code null} until entered.
+     */
+    PlayStage getStage()
+    {
+        return stage;
     }
 
     /**
@@ -398,7 +482,7 @@ public final class PlayScene implements Scene
         }
         else if (play.isEnded())
         {
-            endStage(play.getExit());
+            end(play.getExit());
         }
         else if (play.isGameOver())
         {
@@ -481,7 +565,7 @@ public final class PlayScene implements Scene
     {
         if (told != null)
         {
-            steps = NOT_ENDED;
+            clock.cancel();
             leave(told);
         }
         else if (services.menus() != null)
@@ -529,7 +613,7 @@ public final class PlayScene implements Scene
         if (ended && services.menus() != null)
         {
             final MenuScenes menus = services.menus();
-            leave(() -> menus.end(amulet));
+            leave(run.getStory().ending() ? () -> menus.end(amulet) : menus::toLauncher);
         }
         else
         {
@@ -538,11 +622,16 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * End a stage played alone: the scene of a stage mode is left, its steps kept; else the stage starts again.
+     * End a stage played alone: a run of the speedrun that has a time tells it first; the scene of a stage mode is
+     * left, its steps kept; else the stage starts again.
      */
     private void endAlone()
     {
-        if (told != null)
+        if (speedrun != null && clock.hasTime() && !leaving)
+        {
+            speedrun.end(clock.getSteps());
+        }
+        else if (told != null)
         {
             leave(told);
         }
@@ -713,8 +802,7 @@ public final class PlayScene implements Scene
             previous = play;
         }
         closePlay();
-        loads++;
-        loaded = true;
+        loads.start();
         loading = game != null ? PlayLoading.create(services, start, size) : null;
         if (loading != null)
         {
@@ -760,11 +848,14 @@ public final class PlayScene implements Scene
                 play.getPanel(player).refresh();
             }
         }
-        if (debug == null && services.development())
+        // Its font is in the sheets of the stage, which leave with it.
+        debug = services.development() ? new DebugView(services.resources(), stage.getGroup()) : null;
+        if (speedrun != null)
         {
-            debug = new DebugView(services.resources(), stage.getGroup());
+            speedrun.open(play, clock, services, stage.getCache());
         }
-        loaded = true;
+        stage.startPassage(services, run, sounds, size.height());
+        loads.end();
     }
 
     /**
@@ -796,6 +887,10 @@ public final class PlayScene implements Scene
             loading = null;
         }
         pending = null;
+        if (speedrun != null)
+        {
+            speedrun.close();
+        }
         if (stage != null)
         {
             stage.close();
@@ -867,13 +962,17 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Draw the play with the hints of its stage, the touch controls and the debug view.
+     * Draw the play with the hints of its stage, the clock of the speedrun, the touch controls and the debug view.
      * 
      * @param alpha The part of the step to draw at.
      */
     private void renderPlay(double alpha)
     {
         stage.render(frame, alpha);
+        if (speedrun != null)
+        {
+            speedrun.render(frame);
+        }
         if (touch != null)
         {
             touch.render(frame);
@@ -893,7 +992,8 @@ public final class PlayScene implements Scene
         }
         else if (!covered)
         {
-            renderPlay(alpha);
+            // Nothing moves between two steps once the run is ended.
+            renderPlay(isRunEnded() ? 1.0 : alpha);
         }
     }
 

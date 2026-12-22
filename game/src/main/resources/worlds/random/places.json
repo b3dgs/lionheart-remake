@@ -1,0 +1,488 @@
+{
+  "format": "lionheart.blocks",
+  "version": 1,
+  "sky": 12,
+  "places": [
+    {
+      "name": "start",
+      "entry": 4,
+      "exit": 4,
+      "pickups": []
+    },
+    {
+      "name": "flat-crag",
+      "entry": 5,
+      "exit": 5,
+      "pickups": []
+    },
+    {
+      "name": "flat-stones",
+      "entry": 5,
+      "exit": 5,
+      "pickups": []
+    },
+    {
+      "name": "flat-creepers",
+      "entry": 6,
+      "exit": 6,
+      "pickups": []
+    },
+    {
+      "name": "flat-bump",
+      "entry": 4,
+      "exit": 4,
+      "pickups": []
+    },
+    {
+      "name": "flat-dip",
+      "entry": 6,
+      "exit": 6,
+      "pickups": []
+    },
+    {
+      "name": "flat-spires",
+      "entry": 6,
+      "exit": 6,
+      "pickups": []
+    },
+    {
+      "name": "flat-mound",
+      "entry": 6,
+      "exit": 6,
+      "pickups": []
+    },
+    {
+      "name": "hut",
+      "entry": 6,
+      "exit": 6,
+      "pickups": [
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            2.0,
+            7.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            2.0,
+            8.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            3.0,
+            9.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            5.0,
+            10.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            5.0,
+            11.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            6.0,
+            8.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            7.0,
+            8.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            8.0,
+            8.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            9.0,
+            10.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            9.0,
+            11.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            11.0,
+            9.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            12.0,
+            7.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            12.0,
+            8.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nook",
+      "entry": 6,
+      "exit": 6,
+      "pickups": [
+        {
+          "enemy": 11,
+          "type": 39,
+          "area": [
+            1.5,
+            7.4375,
+            1.0,
+            2.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "spikes-crystals",
+      "entry": 5,
+      "exit": 5,
+      "pickups": [
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            1.0,
+            6.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            2.0,
+            6.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            8.0,
+            6.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            9.0,
+            6.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "spikes-pairs",
+      "entry": 5,
+      "exit": 5,
+      "pickups": []
+    },
+    {
+      "name": "spikes-row",
+      "entry": 5,
+      "exit": 5,
+      "pickups": []
+    },
+    {
+      "name": "hole-1",
+      "entry": 6,
+      "exit": 6,
+      "pickups": []
+    },
+    {
+      "name": "holes-1-2",
+      "entry": 5,
+      "exit": 5,
+      "pickups": []
+    },
+    {
+      "name": "hole-3",
+      "entry": 5,
+      "exit": 5,
+      "pickups": []
+    },
+    {
+      "name": "hole-4",
+      "entry": 7,
+      "exit": 7,
+      "pickups": []
+    },
+    {
+      "name": "hump",
+      "entry": 7,
+      "exit": 7,
+      "pickups": []
+    },
+    {
+      "name": "pit-rope-short",
+      "entry": 10,
+      "exit": 10,
+      "pickups": [
+        {
+          "enemy": 11,
+          "type": 39,
+          "area": [
+            16.0,
+            7.0,
+            1.0,
+            2.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pit-rope-long",
+      "entry": 10,
+      "exit": 10,
+      "pickups": []
+    },
+    {
+      "name": "chasm-rope",
+      "entry": 8,
+      "exit": 8,
+      "pickups": [
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            13.0,
+            6.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            14.0,
+            6.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            20.0,
+            6.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            21.0,
+            6.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "valley",
+      "entry": 9,
+      "exit": 9,
+      "pickups": [
+        {
+          "enemy": 5,
+          "type": 38,
+          "area": [
+            3.0,
+            10.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "slope-up",
+      "entry": 4,
+      "exit": 12,
+      "pickups": [
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            24.0,
+            12.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            10.0,
+            5.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            12.0,
+            6.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            16.0,
+            8.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            18.0,
+            9.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "enemy": 6,
+          "type": 5,
+          "area": [
+            22.0,
+            11.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "slope-up-palms",
+      "entry": 8,
+      "exit": 16,
+      "pickups": []
+    },
+    {
+      "name": "slope-up-short",
+      "entry": 6,
+      "exit": 10,
+      "pickups": []
+    },
+    {
+      "name": "slope-down",
+      "entry": 14,
+      "exit": 6,
+      "pickups": []
+    },
+    {
+      "name": "slope-down-short",
+      "entry": 9,
+      "exit": 5,
+      "pickups": []
+    },
+    {
+      "name": "slope-down-spire",
+      "entry": 10,
+      "exit": 6,
+      "pickups": []
+    },
+    {
+      "name": "end",
+      "entry": 4,
+      "exit": 4,
+      "pickups": []
+    }
+  ]
+}

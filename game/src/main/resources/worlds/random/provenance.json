@@ -1,0 +1,35 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "blocks.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "Claude Code",
+        "lionheart-remake-editor (RandomBlocks)"
+      ],
+      "comment": "The blocks of the random levels (batch G30): rectangles of the converted levels 1-1, 1-2 and 1-3, their ground continued on both sides with its own pattern, by the table RandomBlocksTable of the editor. Never edited by hand"
+    },
+    "places.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "Claude Code",
+        "lionheart-remake-editor (RandomBlocks)"
+      ],
+      "comment": "The ground on the two sides of each block and its pickups, those of the converted placements of 1-1 and 1-2 (batch G30). Never edited by hand"
+    },
+    "stage.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "The stage of the random mode (batch G30): its level file is made from the seed at each start, its theme and its actors are named by path from world 1"
+    }
+  }
+}

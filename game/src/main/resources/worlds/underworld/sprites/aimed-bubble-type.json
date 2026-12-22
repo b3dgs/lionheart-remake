@@ -1,0 +1,16 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 104,
+  "sheet": "worlds/underworld/sprites/aimed-bubble.json",
+  "box": {
+    "x": 4,
+    "y": 3,
+    "width": 8,
+    "height": 8
+  },
+  "baseLine": 16,
+  "values": {
+    "aimSound": 10
+  }
+}

@@ -194,6 +194,8 @@ final class LauncherSceneTest
         press(Key.RIGHT);
         assertEquals("training", fixture.options().mode());
         press(Key.RIGHT);
+        assertEquals("random", fixture.options().mode());
+        press(Key.RIGHT);
         assertEquals("speedrun", fixture.options().mode());
         press(Key.DOWN);
         assertEquals(1, scene.getPage().getCursor());

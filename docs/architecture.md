@@ -16,7 +16,7 @@ Each module has its own package tree under `com.b3dgs.lionheart`, with a `packag
 
 ## Packages of `game` and what each may call
 
-Besides the engine. A package calls only those of its row; nothing but `scene` calls `debug` or `gallery`, and nothing but `reach` calls `scene` (the modules `convert` and `editor` use `gallery.Contents`).
+Besides the engine. A package calls only those of its row; nothing but `scene` calls `debug`, `gallery` or `random`, and nothing but `reach` calls `scene` (the modules `convert` and `editor` use `gallery.Contents`).
 
 | Package | Role | May call | Owner |
 |---|---|---|---|
@@ -39,9 +39,10 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `cinematic.effect` | Dynamic effects of the cinematics (requirement S8): `EffectFilter`, a post filter of the engine per effect, its fragment shader and the same arithmetic on the CPU | engine only | Owner request, 2026-12-21 |
 | `scene` | `Game`, `Startup`, the scenes and the way from one to the next (`MenuScenes`, `LauncherFlow`); builds a play: world, systems, views, listeners | all | G01, G13, G21 |
 | `reach` | The tool "can this place be reached": `Reach` searches a route (`Route`) with the real hero to a `Goal` within a `Budget`, headless, or plays one again (docs/levels.md, "Can this place be reached"). Never created during a play | core, input, actor, hero, fight, stage, strings, view, scene | G30 |
+| `random` | The random levels: `RandomStage` makes the files of the level of a seed from blocks (`BlockChooser`, `JoinedLevel`), served in memory before those of the game (docs/remake/random-levels.md) | core, actor, stage | G30 |
 | `debug`, `gallery` | Debug view (G11), plus the F12 screenshots in every build (G24d); gallery of the converted material (G01b, G05). Development builds only, but the screenshots | all, read only | as named |
 
-`convert` has `convert` (command line, G01b), `convert.level` (G02), `convert.picture`, `convert.theme`, `convert.sound` (G03), `convert.text` (G04). It may call `game`.
+`convert` has `convert` (command line, G01b), `convert.level` (G02), `convert.picture`, `convert.theme`, `convert.sound` (G03), `convert.text` (G04), `convert.underworld` (G25). It may call `game`.
 A development build ([0009](decisions/0009-development-build.md)): desktop `--development`, Android a debuggable APK with the extra `development`; it starts on the gallery.
 
 ## One step
@@ -71,7 +72,8 @@ The first scene is the launcher menu (`menu.LauncherScene`), in a logical frame 
 It chooses the mode (`menu.GameMode`), the story set, the difficulty and the options, in panels (`menu.LauncherPanels`). `scene.LauncherFlow`, wired at the start by `scene.LauncherStart`, starts the mode:
 
 - story: the introduction, the main menu of the original, the play of the story set, its end; the quit of the main menu comes back to the launcher menu;
-- a stage mode (speedrun): the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu with the time of the stage.
+- a stage mode (speedrun): the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu, after the time of the run ([speedrun](remake/speedrun.md)); the
+  training and the random mode play a stage of their own. The random mode gives the play the files of its level, made from the seed (`PlayServices.withResources`).
 
 To offer an option, add a row to its panel in `menu.LauncherPanels` and its change to `menu.LauncherModel`; a new subject is a new panel and its row in the panel of the options;
 a new mode is a constant of `menu.GameMode` and its start in `scene.LauncherFlow`. The screen places the rows itself, in its large font while the box holds them, else in its small one, and scrolls them.
@@ -100,6 +102,7 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `worlds/<world>/tilesets/` | Tile sheets and collisions | G02 |
 | `worlds/<world>/theme/` | Theme file and pictures (`theme`) | G03, G09 |
 | `worlds/<world>/sprites/` | Sheets `<class>.png` and `.json` (G03), an actor type file `<actor>-type.json` beside them (`actor`) | G03, actor batches |
+| `worlds/random/` | The blocks of the random levels, their places, the stage that names the level made from them | `editor.RandomBlocks` (G30); `stage.json` by hand |
 | `worlds/test/` | Test stages of the hero | G06 |
 | `hero/`, `panel/`, `sounds/`, `music/` | Hero, panel, effects, music | G03 |
 | `stories/<story>/story.json`, `difficulties/<difficulty>.json` | Story and difficulty files (`stage`) | G13 |
@@ -114,7 +117,7 @@ Converted files are written again, never edited ([0008](decisions/0008-converted
 for the same input; `--check` lists what differs. A hand change is an override `<name>-override.<ext>` next to the converted file, read instead of it.
 
 User data folder: `options.json` and `saves/<story>-<difficulty>.json`, one save per story and difficulty with a backup copy, written at each
-stage end and in the background (`save`, [0007](decisions/0007-saves.md)).
+stage end and in the background (`save`, [0007](decisions/0007-saves.md)); `times.json`, the best times of the speedrun.
 
 Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `version` first. The fields are in the Javadoc and the schema of each reader.
 
@@ -126,12 +129,14 @@ Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `
 | `worlds/<world>/sprites/<actor>-type.json` | `lionheart.actor` 1 | `actor.ActorTypeFile` | `data/actor.json` |
 | `worlds/<world>/levels/<stage>/placement.json` | `lionheart.placement` 1 | `actor.PlacementFile` | `PlacementFileTest` |
 | `worlds/<world>/levels/<stage>/hard.json` | `lionheart.differences` 1 | `stage.DifferencesFile` | `data/differences.json` |
+| `worlds/random/places.json` | `lionheart.blocks` 1 | `random.PlacesFile` | `PlacesFileTest`; `blocks.json` beside it is a `lionengine.blocks` of the engine |
 | `hero/moves.json` | `lionheart.hero-moves` 1 | `hero.MovesFile` | `data/hero-moves.json` |
 | `difficulties/<difficulty>.json` | `lionheart.difficulty` 1 | `stage.DifficultyFile` | `data/difficulty.json` |
 | `stories/<story>/story.json` | `lionheart.story` 1 | `stage.StoryFile` | `data/story.json` |
 | `stories/stories.json` | `lionheart.stories` 1 | `stage.StoryIndex` | `data/stories.json` |
 | `options.json` (user data) | `lionheart.options` 1 | `save.OptionsFile` | `OptionsFileTest` |
 | `saves/<story>-<difficulty>.json` (user data) | `lionheart.save` 1 | `save.ProgressFile` | `ProgressFileTest` |
+| `times.json` (user data) | `lionheart.times` 1 | `save.BestTimesFile` | `BestTimesTest` |
 | `gallery/<converter>.json` | `lionheart.gallery` 1 | `gallery.Contents` | `game/src/main/resources/gallery/` |
 | `cinematics/<program>/<program>.json` | `lionheart.cinematic` 1 | `cinematic.CinematicFile` | `cinematics/intro/intro.json` |
 | `cinematics/<program>/pictures.json` | `lionheart.cinematic-pictures` 1 | `cinematic.PictureTable` | `cinematics/intro/pictures.json` |
@@ -170,6 +175,8 @@ package has one batch.
 | `boss.weakpoint` | G19 | 89 NeckHead, 98 HeadBeam, 101 WeakPoint; the fight `DragonFight` |
 | `stream` | G20 | 62 StreamMarker, 63 SpittingHead, 64 Leaper |
 | `boss.phased` | G20 | 77 PhasedBoss, 78 BossFlyer, 79 WallLander, 80 LanderShot, 81 Post, 87 ThrownPlatform, 88 ScatterBall |
+| `swimmer` | G25 | 102 TideSwimmer, a type of the remake alone, after those of the original ([underworld.md](remake/underworld.md)) |
+| `boss.deep` | G25 | 103 PitBoss, 104 AimedBubble, types of the remake alone ([underworld.md](remake/underworld.md), "Boss"); what the boss makes, `PitMaker` |
 
 G08 may change the value of every registry (a class name today) into a factory, before the other actor batches start.
 

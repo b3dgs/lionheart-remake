@@ -45,7 +45,8 @@ import com.b3dgs.lionheart.actor.walker.HoleJumper;
 import com.b3dgs.lionheart.actor.walker.WalkerRegistry;
 
 /**
- * Test {@link ActorCatalog}: every type of {@code original/enemies.tsv} in exactly one package, the packages of the
+ * Test {@link ActorCatalog}: every type of {@code original/enemies.tsv} and of the remake in exactly one
+ * package, the packages of the
  * batches that run at the same time never shared, the classes named by behaviour.
  */
 final class ActorCatalogTest
@@ -56,6 +57,10 @@ final class ActorCatalogTest
     private static final String TACTIC = "tactic";
     /** Number of types of the original. */
     private static final int TYPES = 100;
+    /** First type of the remake alone, after those of the original (docs/remake/underworld.md, "Actors"). */
+    private static final int FIRST_REMAKE = 102;
+    /** Number of types of the remake alone. */
+    private static final int REMAKE_TYPES = 3;
     /** Root of the packages of actors. */
     private static final String ROOT = "com.b3dgs.lionheart.actor.";
     /** A class named in a registry. */
@@ -98,6 +103,7 @@ final class ActorCatalogTest
         batches.put("G18", types(48, 49, 50, 55, 56, 57, 58, 59, 61));
         batches.put("G19", types(range(65, 76), range(82, 86), range(89, 101)));
         batches.put("G20", types(62, 63, 64, 77, 78, 79, 80, 81, 87, 88));
+        batches.put("G25", types(range(102, 104)));
         return batches;
     }
 
@@ -159,7 +165,7 @@ final class ActorCatalogTest
     }
 
     /**
-     * Test that the catalog has exactly the types of the original.
+     * Test that the catalog has exactly the types of the original, and those of the remake after them.
      * 
      * @throws IOException If the table cannot be read.
      */
@@ -169,7 +175,7 @@ final class ActorCatalogTest
         final Set<Integer> original = readOriginalTypes();
 
         assertEquals(TYPES, original.size());
-        assertEquals(original, new ActorCatalog().getTypes());
+        assertEquals(original, new ActorCatalog().getTypes().headSet(Integer.valueOf(FIRST_REMAKE)));
     }
 
     /**
@@ -233,7 +239,7 @@ final class ActorCatalogTest
 
         assertEquals(HoleJumper.class, catalog.getFactory(WalkerRegistry.HOLE_JUMPER).create().getClass());
         assertEquals(WalkerRegistry.class, catalog.getRegistry(WalkerRegistry.EATER).getClass());
-        assertEquals(TYPES, catalog.getRegistries().size());
+        assertEquals(TYPES + REMAKE_TYPES, catalog.getRegistries().size());
         assertThrows(IllegalArgumentException.class, () -> catalog.getRegistry(1));
         final Set<Integer> types = catalog.getTypes();
         final Integer zero = Integer.valueOf(0);

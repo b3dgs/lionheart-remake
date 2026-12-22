@@ -33,6 +33,8 @@ import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.save.BestTime;
+import com.b3dgs.lionheart.save.BestTimes;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.OptionsFile;
 import com.b3dgs.lionheart.save.Saves;
@@ -77,9 +79,11 @@ final class LauncherModelTest
         model.changeMode(1);
         model.changeMode(1);
         model.changeMode(1);
+        assertEquals(GameMode.RANDOM, model.getMode());
+        model.changeMode(1);
         assertEquals(GameMode.SPEEDRUN, model.getMode());
         assertEquals("speedrun", fixture.options().mode());
-        assertEquals(4, fixture.pings.size());
+        assertEquals(5, fixture.pings.size());
         assertFalse(fixture.storage.has(Saves.OPTIONS_KEY));
         model.start();
         assertEquals(List.of("start"), fixture.asked);
@@ -138,7 +142,7 @@ final class LauncherModelTest
     @Test
     void testStory()
     {
-        assertEquals(List.of("lionheart", "third-cave", "custom"), model.getStories());
+        assertEquals(List.of("lionheart", "underworld", "third-cave", "custom"), model.getStories());
         assertEquals("lionheart", model.getStory());
         assertEquals("Original", model.getStoryText());
         assertEquals(new ResourceKey("stories/lionheart/story.json"), model.getStoryFile());
@@ -148,19 +152,25 @@ final class LauncherModelTest
         model.changeStage(1);
         assertEquals("2-1", fixture.options().stage());
         model.changeStory(1);
+        assertEquals("underworld", fixture.options().story());
+        assertEquals("Underworld", model.getStoryText());
+        assertEquals(List.of("u-1", "u-2", "u-e"), model.getStages());
+        model.changeStory(1);
         assertEquals("third-cave", fixture.options().story());
         assertEquals("Third cave", model.getStoryText());
         assertEquals(List.of("2-3"), model.getStages());
+        model.changeStage(1);
+        assertEquals("2-3", model.getStage(), "a ring of one stage");
         model.changeStory(1);
         assertEquals("custom", fixture.options().story());
         assertEquals("Custom", model.getStoryText());
         assertEquals("hard", fixture.options().difficulty(), "kept");
         assertEquals("", fixture.options().stage());
         assertEquals("dusk", model.getStage());
-        assertEquals(List.of("dusk"), model.getStages());
+        assertEquals(List.of("dusk", "meet-1", "meet-2"), model.getStages());
         assertEquals(new ResourceKey("worlds/custom/levels/dusk/stage.json"), model.getStageFile());
         model.changeStage(1);
-        assertEquals("dusk", model.getStage(), "a ring of one stage");
+        assertEquals("meet-1", model.getStage());
 
         model.changeStory(1);
         assertEquals("lionheart", model.getStory());
@@ -185,7 +195,39 @@ final class LauncherModelTest
         assertEquals("custom", model.getStory());
         assertFalse(model.getStories().contains("training"), "not a story set of the menu");
         model.changeMode(1);
+        assertEquals(new ResourceKey("stories/random/story.json"), model.getStoryFile());
+        assertEquals(new ResourceKey("worlds/random/stage.json"), model.getStageFile());
+        assertFalse(model.getStories().contains("random"), "not a story set of the menu");
+        model.changeMode(1);
         assertEquals(new ResourceKey("worlds/custom/levels/dusk/stage.json"), model.getStageFile());
+    }
+
+    /**
+     * Test the seed of the random mode: a ring from 0 to 9999, kept in the options; the next one after a level ended is
+     * written at once, without a sound.
+     * 
+     * @throws IOException If the options written cannot be read.
+     */
+    @Test
+    void testSeed() throws IOException
+    {
+        assertEquals(0, model.getSeed().get());
+        model.getSeed().change(-1);
+        assertEquals(9999, model.getSeed().get());
+        model.getSeed().change(1);
+        model.getSeed().change(1);
+        assertEquals(1, model.getSeed().get());
+        assertEquals(3, fixture.pings.size());
+        assertFalse(fixture.storage.has(Saves.OPTIONS_KEY));
+
+        model.getSeed().next();
+        assertEquals(2, model.getSeed().get());
+        assertEquals(3, fixture.pings.size());
+        final byte[] written = fixture.storage.open(Saves.OPTIONS_KEY).readAllBytes();
+        assertEquals(2, OptionsFile.decode(Saves.OPTIONS_KEY, written).seed());
+        fixture.saves.setOptions(fixture.options().change().seed(Options.SEEDS - 1).build());
+        model.getSeed().next();
+        assertEquals(0, model.getSeed().get(), "a ring");
     }
 
     /**
@@ -234,7 +276,7 @@ final class LauncherModelTest
         model.changeLanguage(-1);
         assertEquals(Options.SYSTEM_LANGUAGE, fixture.options().language());
         assertEquals("Mode de jeu", model.text("launcher.mode"), "the language of the system of the fixture");
-        assertEquals("Temps 0:01.00", model.text("launcher.hint.time", "0:01.00"));
+        assertEquals("Temps 0:01.00", model.text("speedrun.time", "0:01.00"));
     }
 
     /**
@@ -349,16 +391,35 @@ final class LauncherModelTest
     }
 
     /**
-     * Test the time of the stage of a stage mode: minutes, seconds and hundredths of the steps at 50 per second.
+     * Test the best time of the stage chosen: it follows the story set, the stage and the difficulty.
      */
     @Test
-    void testResult()
+    void testBestTime()
     {
-        assertNull(model.getResultText());
-        model.setResult(4173L);
-        assertEquals("Time 1:23.46", model.getResultText());
-        model.setResult(LauncherModel.NO_RESULT);
-        assertNull(model.getResultText());
+        final String none = "No best time yet";
+        assertEquals(none, model.getBestText());
+        fixture.saves.setBestTimes(BestTimes.NONE.with(new BestTime("lionheart", "1-1", "normal", 4173L))
+                                                 .with(new BestTime("lionheart", "2-1", "normal", 50L))
+                                                 .with(new BestTime("lionheart", "1-1", "hard", 100L)));
+        assertEquals("Best time 1:23.46", model.getBestText());
+        model.changeStage(1);
+        assertEquals("Best time 0:01.00", model.getBestText());
+        model.changeStage(-1);
+        model.changeDifficulty(1);
+        assertEquals("Best time 0:02.00", model.getBestText());
+        model.changeDifficulty(1);
+        assertEquals(none, model.getBestText());
+        model.changeDifficulty(-1);
+        model.changeStory(1);
+        assertEquals(none, model.getBestText(), "another story set");
+    }
+
+    /**
+     * Test the values: a time as minutes, seconds and hundredths of the steps at 50 per second, a ring.
+     */
+    @Test
+    void testValues()
+    {
         assertEquals("0:00.00", LauncherValues.formatTime(0L));
         assertEquals("0:00.98", LauncherValues.formatTime(49L));
         assertEquals("10:00.02", LauncherValues.formatTime(30001L));

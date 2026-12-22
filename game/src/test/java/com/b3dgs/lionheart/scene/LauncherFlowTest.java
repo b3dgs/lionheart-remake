@@ -55,6 +55,9 @@ import com.b3dgs.lionheart.menu.LauncherScene;
 import com.b3dgs.lionheart.menu.LauncherValues;
 import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.menu.MenuScene;
+import com.b3dgs.lionheart.random.JoinedLevel;
+import com.b3dgs.lionheart.random.RandomStage;
+import com.b3dgs.lionheart.random.Seam;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
@@ -82,8 +85,10 @@ final class LauncherFlowTest
     private final CommandBuffer frame = new CommandBuffer(PLAY.width(), PLAY.height(), Game.COMMAND_CAPACITY);
     /** The players. */
     private final List<Player> players = Actions.createPlayers(1);
+    /** The storage of the saves. */
+    private final MemoryProvider files = new MemoryProvider();
     /** The saves. */
-    private final Saves saves = new Saves(new MemoryProvider(), new Log((level, message, error) ->
+    private final Saves saves = new Saves(files, new Log((level, message, error) ->
     {
         // Silent
     }));
@@ -185,8 +190,80 @@ final class LauncherFlowTest
         play.dispose();
         assertEquals(1, switched.size(), "the exit");
         assertInstanceOf(LauncherScene.class, switched.get(0));
-        assertNull(flow.getModel().getResultText(), "no time");
+        assertFalse(files.has(Saves.TIMES_KEY), "no time");
         assertEquals(GameMode.TRAINING, flow.getModel().getMode());
+    }
+
+    /**
+     * Test the random mode: the level of the seed at once, the same after a death and a game over; the quit keeps the
+     * seed, the exit takes the next one, written, and comes back to the menu without time.
+     */
+    @Test
+    void testRandom()
+    {
+        create(null);
+        saves.setOptions(saves.getOptions().change().mode(GameMode.RANDOM.getId()).difficulty("hard").seed(9999).build());
+        final RandomStage stage = new RandomStage(RESOURCES, flow.getModel().getStageFile());
+        final JoinedLevel level = new JoinedLevel(stage.getBlocks(), stage.choose(9999));
+        final PlayScene play = (PlayScene) start();
+        play.enter();
+        assertFalse(play.isLoading(), "no loading picture");
+        assertNull(play.getRun(), "a stage alone");
+        assertEquals(level.getSeams().get(0).x(), play.getPlay().getPlace(0).getX());
+        assertEquals(level.getWidth(), play.getPlay().getStage().getLevel().width());
+
+        final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST));
+        play.step(inputs);
+        play.getPlay().getStock(0).setLives(0);
+        play.getPlay().getHeroes().get(play.getPlay().getHero(0)).die(play.getPlay().getPlace(0));
+        for (int i = 0; i < 1000; i++)
+        {
+            play.step(inputs);
+        }
+        assertTrue(switched.isEmpty(), "a game over goes on");
+        assertEquals(1, play.getPlay().getRestarts(0));
+        assertEquals(level.getWidth(), play.getPlay().getStage().getLevel().width(), "the same level");
+        assertEquals(level.getSeams().get(0).x(), play.getPlay().getPlace(0).getX());
+
+        final Seam end = level.getSeams().get(level.getSeams().size() - 1);
+        play.getPlay().place(0, end.x(), end.feet());
+        inputs.get(0).setDigital(Actions.RIGHT, true, true, false);
+        for (int i = 0; i < 1000 && switched.isEmpty(); i++)
+        {
+            play.step(inputs);
+        }
+        play.exit();
+        play.dispose();
+        assertEquals(1, switched.size(), "the exit");
+        assertInstanceOf(LauncherScene.class, switched.get(0));
+        assertFalse(files.has(Saves.TIMES_KEY), "no time");
+        assertEquals(0, flow.getModel().getSeed().get(), "the next seed, after the last the first");
+        assertEquals(0, new Saves(files, new Log()).loadOptions().seed(), "written");
+    }
+
+    /**
+     * Test the quit of a random level: the seed is kept.
+     */
+    @Test
+    void testRandomQuit()
+    {
+        create(null);
+        saves.setOptions(saves.getOptions().change().mode(GameMode.RANDOM.getId()).seed(5).build());
+        final PlayScene play = (PlayScene) start();
+        play.enter();
+        final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST));
+        play.step(inputs);
+        inputs.get(0).setDigital(Actions.BACK, true, true, false);
+        play.step(inputs);
+        inputs.get(0).clear();
+        inputs.get(0).setDigital(Actions.ATTACK, true, true, false);
+        play.step(inputs);
+        inputs.get(0).clear();
+        play.step(inputs);
+        play.exit();
+        play.dispose();
+        assertInstanceOf(LauncherScene.class, switched.get(0));
+        assertEquals(5, flow.getModel().getSeed().get());
     }
 
     /**
@@ -238,7 +315,7 @@ final class LauncherFlowTest
 
     /**
      * Test a stage mode: the stage chosen is played at once, alone, without loading picture, in the difficulty chosen;
-     * when its exit is taken the launcher menu comes back and says its time.
+     * when its exit is taken and its time was told, the launcher menu comes back and says the best one.
      */
     @Test
     void testStageMode()
@@ -266,9 +343,12 @@ final class LauncherFlowTest
             play.step(inputs);
             steps++;
         }
-        assertEquals(1, switched.size(), "the exit of the stage dusk, as its playtest");
-        assertTrue(steps < 700, "steps " + steps);
-        assertEquals(steps, play.getResult());
+        // The end of the run awaits a button (SpeedrunTest).
+        assertEquals(1000, steps, "the time is told");
+        steps = (int) play.getResult();
+        assertTrue(steps < 700, "the exit of the stage dusk, as its playtest, steps " + steps);
+        inputs.get(0).setDigital(Actions.ATTACK, true, true, false);
+        play.step(inputs);
         play.step(inputs);
         assertEquals(1, switched.size(), "left once");
         assertEquals(steps, play.getResult(), "the time stops at the end of the stage");
@@ -276,7 +356,7 @@ final class LauncherFlowTest
         play.dispose();
 
         assertInstanceOf(LauncherScene.class, switched.get(0));
-        assertEquals("Time " + LauncherValues.formatTime(steps), flow.getModel().getResultText());
+        assertEquals("Best time " + LauncherValues.formatTime(steps), flow.getModel().getBestText());
     }
 
     /**
@@ -287,10 +367,8 @@ final class LauncherFlowTest
     {
         create(null);
         saves.setOptions(saves.getOptions().change().mode(GameMode.SPEEDRUN.getId()).build());
-        flow.getModel().setResult(100L);
         final PlayScene play = (PlayScene) start();
         play.enter();
-        assertNull(flow.getModel().getResultText(), "the time of the stage before is forgotten at the start");
 
         final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST));
         play.step(inputs);
@@ -307,7 +385,7 @@ final class LauncherFlowTest
         assertEquals(1, switched.size());
         assertInstanceOf(LauncherScene.class, switched.get(0));
         assertEquals(PlayScene.NOT_ENDED, play.getResult());
-        assertNull(flow.getModel().getResultText());
+        assertEquals("No best time yet", flow.getModel().getBestText());
     }
 
     /**
@@ -347,7 +425,7 @@ final class LauncherFlowTest
 
         assertEquals(1, switched.size(), "the pose of the cheat mode ends the stage");
         assertInstanceOf(LauncherScene.class, switched.get(0));
-        assertNull(flow.getModel().getResultText());
+        assertEquals("No best time yet", flow.getModel().getBestText());
     }
 
     /**

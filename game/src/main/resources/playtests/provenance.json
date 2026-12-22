@@ -216,6 +216,15 @@
       ],
       "comment": "Plays the metal dragon 6-e alone from the boss point of 6-1 at 50 steps per second (batch G18c, 320 x 240), with no restart, along the videos of the original stage11_boss.avi and stage11_boss_destroyed.avi: the beams dodged on the dragon, the jump from the saddle onto the deck, the head struck in its attack and the thrower beaten, the first hit on the lantern by the leg sweep from the deck, the fall through the saddle onto the invented ground of world 6 during the retreat, the three other hits by jump strokes from it, then the climb onto the deck where the victory pose of 200 steps ends the stage at step 2666 with three hearts. Fly and Deck6 (goal beams of segments of 12 steps), written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep; batch G24 R4: the actors aim at the feet of the hero, so the route is repaired from step 417 (docs/levels.md, \"Finding a playtest\"): 2932 steps, never hurt, the first hit on the lantern by the leg sweep from the deck, the three others from the dragon, no restart"
     },
+    "stage-meet-1.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.6"
+      ],
+      "comment": "Route of the stage meet-1 to its exit, the seam to meet-2 (batch C6): right held, one jump over the hole"
+    },
     "stage-training.json": {
       "author": "Byron 3D Games Studio",
       "source": "generated",
@@ -225,6 +234,35 @@
         "scene.TrainingWalk"
       ],
       "comment": "Plays the stage of the training (batch G28) from its start to its exit at 50 steps per second with the moves its texts teach: the input of the walk of scene.TrainingPlayTest#testWalk, kept as a script"
+    },
+    "stage-u-1.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "scene.PlaytestSearch"
+      ],
+      "comment": "Plays u-1 (batch G25) from its start to its exit at 50 steps per second, 320 x 240, normal levels: 2243 steps, three hearts left, no restart. The valley is crossed at low tide without a wait. A beam of 2 to 4 over short macros (a wait, a run, a jump or a stroke, then a run) from one place of the floor to the next, every 4 to 8 tiles, scored by the hearts and the steps, written in the scratchpad; the expectations written with scene.PlaytestSearch and playtest.keep"
+    },
+    "stage-u-2.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "scene.PlaytestSearch"
+      ],
+      "comment": "Plays u-2 (batch G25) from its start to its exit at 50 steps per second, 320 x 240, normal levels, no restart, three hearts left: a wait of 230 steps on the first ledge, so that the logs are high at the second one, then from log to log over a whole tide, the last ledges at the next high tide and the jump into the opening of the ceiling. The beam of stage-u-1.json from log to log; the expectations written with scene.PlaytestSearch and playtest.keep"
+    },
+    "stage-u-e.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "Plays u-e (batch G25) from its start to the victory over its boss at 50 steps per second, 320 x 240, normal levels, no restart, no heart lost: the hero goes to the edge of the pit while the boss rises, then strikes forward to the left every 20 steps, twenty times, in its first attack; the strokes burst the bubbles that start over the boss. Input of a scripted player of a test that reads the phase of the boss, written as scene.PlaytestSearch writes it"
     }
   }
 }

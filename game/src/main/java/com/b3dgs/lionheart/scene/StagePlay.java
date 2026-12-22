@@ -101,7 +101,7 @@ public final class StagePlay implements AutoCloseable
     /** The fight. */
     private final Fights fights;
     /** The rules of the stage. */
-    private final StageProgress progress;
+    private final PassageRules rules;
     /** The hero of each player. */
     private final long[] ids;
     /** The view of each player. */
@@ -189,24 +189,20 @@ public final class StagePlay implements AutoCloseable
         stage.setCollision(simulation.getCollision());
         heroes = Heroes.load(simulation, resources);
         heroes.setWaterLine(stage.getWaterLine());
-        ride = startRide();
+        ride = StageActors.startRide(heroes, stage);
         cameras = new PlayCameras(this, ride);
         actors = StageActors.create(resources, simulation, stage);
-        flight = startFlight();
+        flight = StageActors.startFlight(actors, heroes, stage);
         fights = Fights.load(simulation, resources, heroes, actors);
         fights.setStrength(start.strength());
-        progress = new StageProgress(simulation,
-                                     heroes,
-                                     fights.getHeroBody(),
-                                     stage.getLevel(),
-                                     start.amulet()).withKinds(actors.getSet());
+        rules = new PassageRules(this, cameras, start.amulet());
         boss = BossSwitch.create(resources, start, simulation, heroes, actors, cameras.getList(), stage);
-        progress.setOrder(boss.getStartOrder());
+        rules.getProgress().setOrder(boss.getStartOrder());
         ids = new long[players.size()];
         restarts = new int[players.size()];
         createPlayers(strings);
-        simulation.getWorld().addSystem(stepSeconds -> stepWater(), WATER_SLOT);
-        simulation.getWorld().addSystem(progress, Slots.STAGE);
+        simulation.getWorld().addSystem(stepSeconds -> StageActors.stepWater(actors, heroes), WATER_SLOT);
+        simulation.getWorld().addSystem(rules, Slots.STAGE);
         simulation.getWorld().addSystem(cameras, CAMERA_SLOT);
         music = PlayMusic.create(simulation.getEvents(), stage.getFile());
         cheatStages = start.loadCheats(resources);
@@ -214,58 +210,6 @@ public final class StagePlay implements AutoCloseable
         wait = waits ? LOAD_WAIT : 0;
         black = waits ? BLACK_STEPS : 0;
         setCheats(PlayCheats.create(players.size()));
-    }
-
-    /**
-     * Move the water of the stage by one step, before the heroes and the actors, and give its line to the heroes, who
-     * drown under it (copper.md, "Water"; hero.md, "4. Water and lava": {@code realWaterLine}). A stage without the
-     * water of a theme keeps the line given at the load. Nobody drowns in the lava: it hurts ({@link
-     * WaterLine#isLava()}, the fight).
-     */
-    private void stepWater()
-    {
-        final WaterLine water = WaterLine.get(actors);
-        water.step();
-        if (water.isMoving())
-        {
-            heroes.setWaterLine(water.isLava() ? Double.NEGATIVE_INFINITY : water.getLine());
-        }
-    }
-
-    /**
-     * Tell the heroes if the stage is one of the ride (hero.md, "Ride, world 5"), whose ground is
-     * {@link Heroes#RIDE_GROUND}.
-     * 
-     * @return {@code true} for a stage of the ride.
-     */
-    private boolean startRide()
-    {
-        final boolean rides = stage.getFile().rules().ride();
-        if (rides)
-        {
-            heroes.setRideGround(Heroes.RIDE_GROUND);
-        }
-        return rides;
-    }
-
-    /**
-     * Tell the heroes if the stage is one of the flight: its set has a dragon of the hero (hero.md, "Flight, world 6").
-     * The flight has no invented ground: the first step of the dragon clears {@code fakeGround}
-     * (objects-castle-flight.md, "82 Flugdrache"), so a hero thrown up by a hit falls back on his saddle wherever it
-     * is, in the boss part too (BossSwitch). The actors are created and removed with the windows of world 6, from the
-     * top of the map ({@link com.b3dgs.lionheart.actor.ActorSpawn#setFlight(boolean, double)}).
-     * 
-     * @return {@code true} for a stage of the flight.
-     */
-    private boolean startFlight()
-    {
-        final boolean flies = Mount.findKind(actors.getSet()) != null;
-        actors.getSpawn().setFlight(flies, Scale.toMeters(stage.getHeightPixels()));
-        if (flies)
-        {
-            heroes.setFlight(true, false);
-        }
-        return flies;
     }
 
     /**
@@ -278,7 +222,7 @@ public final class StagePlay implements AutoCloseable
         for (int player = 0; player < ids.length; player++)
         {
             final double x = getRestartX();
-            ids[player] = heroes.create(player, x, getStartFeet(x, progress.getRestartY()), false);
+            ids[player] = heroes.create(player, x, getStartFeet(x, rules.getProgress().getRestartY()), false);
             simulation.addCamera(views.get(player).getCamera());
             cameras.add(player);
             final Panel panel = new Panel(simulation.getStock(player), strings);
@@ -314,7 +258,7 @@ public final class StagePlay implements AutoCloseable
      */
     private double getRestartX()
     {
-        return progress.getRestartX() + Scale.toMeters(StageLevel.HERO_MIDDLE);
+        return rules.getProgress().getRestartX() + Scale.toMeters(StageLevel.HERO_MIDDLE);
     }
 
     /**
@@ -511,7 +455,8 @@ public final class StagePlay implements AutoCloseable
         final long id = ids[player];
         final Transformable place = simulation.getTransformables().get(id);
         final double x = boss.hasOwnMap() ? stage.getStartX() : getRestartX();
-        final double feet = getStartFeet(x, boss.hasOwnMap() ? boss.getRestartFeet() : progress.getRestartY());
+        final double line = boss.hasOwnMap() ? boss.getRestartFeet() : rules.getProgress().getRestartY();
+        final double feet = getStartFeet(x, line);
         final double y = feet + place.getHeight() / 2.0;
         place.setPosition(x, y);
         place.setPreviousPosition(x, y);
@@ -522,6 +467,7 @@ public final class StagePlay implements AutoCloseable
         final boolean every = WaterLine.get(actors).isRising() || ride && !boss.isSwitched() || boss.isWholeFight();
         actors.getSpawn().restart(every);
         boss.restart();
+        rules.restart();
         cameras.startRide(player);
         cameras.start(player);
         createMount(player);
@@ -545,7 +491,7 @@ public final class StagePlay implements AutoCloseable
         gameOver = false;
         if (!boss.isSwitched())
         {
-            progress.setOrder(LevelProgress.NO_ORDER);
+            rules.getProgress().setOrder(LevelProgress.NO_ORDER);
         }
         for (int player = 0; player < ids.length; player++)
         {
@@ -575,7 +521,7 @@ public final class StagePlay implements AutoCloseable
      */
     public boolean isEnded()
     {
-        return progress.getExit() != null || boss.isEnded();
+        return rules.getProgress().getExit() != null || boss.isEnded();
     }
 
     /**
@@ -586,6 +532,16 @@ public final class StagePlay implements AutoCloseable
     public boolean isBossVictory()
     {
         return boss.isEnded();
+    }
+
+    /**
+     * Get the rules of the stage, which pass to another stage that meets it.
+     * 
+     * @return The rules.
+     */
+    PassageRules getRules()
+    {
+        return rules;
     }
 
     /**
@@ -605,7 +561,7 @@ public final class StagePlay implements AutoCloseable
      */
     public LevelExit getExit()
     {
-        return progress.getExit();
+        return rules.getProgress().getExit();
     }
 
     /**
@@ -645,7 +601,7 @@ public final class StagePlay implements AutoCloseable
      */
     public StageProgress getProgress()
     {
-        return progress;
+        return rules.getProgress();
     }
 
     /**

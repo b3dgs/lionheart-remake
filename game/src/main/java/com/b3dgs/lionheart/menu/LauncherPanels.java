@@ -28,11 +28,12 @@ import com.b3dgs.lionengine.input.Action;
 
 /**
  * The panels of the launcher menu and their rows. The first panel chooses what is played (the mode, the story set,
- * the difficulty, the stage of a stage mode) and starts it; the options are behind it, a panel per subject: the
- * display, the sound, the controls and the keys. In each panel the options, a text and its value, come first, then a
- * space, then the actions, centred. To offer a new option, add its row to the panel of its subject; to open a new
- * subject, add a panel and its row in {@link #options(LauncherModel, LauncherNavigator)}. A panel holds as many rows
- * as it needs: the screen draws them in its small font when the large one has no room for them, and scrolls them.
+ * the difficulty, the stage of a stage mode or the seed of its level) and starts it; the options are behind it, a
+ * panel per subject: the display, the sound, the controls and the keys. In each panel the options, a text and its
+ * value, come first, then a space, then the actions, centred. To offer a new option, add its row to the panel of its
+ * subject; to open a new subject, add a panel and its row in {@link #options(LauncherModel, LauncherNavigator)}. A
+ * panel holds as many rows as it needs: the screen draws them in its small font when the large one has no room for
+ * them, and scrolls them.
  */
 public final class LauncherPanels
 {
@@ -70,10 +71,10 @@ public final class LauncherPanels
     }
 
     /**
-     * Create the first panel: the mode, the story set, the difficulty, the stage of a stage mode, the start, the
-     * options and the quit (when the platform can). A mode with its own stage shows neither the story set nor the
-     * stage. Under the rows it says that a mode cannot be played yet, or the
-     * time of the last stage a stage mode played.
+     * Create the first panel: the mode, the story set, the difficulty, the stage of a stage mode or the seed of
+     * its level, the start, the options and the quit (when the platform can). A mode with its own stage shows neither
+     * the story set nor the stage. Under the rows it says that a mode cannot be played yet, or the
+     * best time of the stage chosen for the speedrun.
      * 
      * @param model The model.
      * @param navigator The navigator.
@@ -93,11 +94,7 @@ public final class LauncherPanels
         rows.add(row(model, "menu.difficulty").value(model::getDifficultyText)
                                               .onChange(model::changeDifficulty)
                                               .hint(state));
-        rows.add(row(model, "launcher.stage").value(model::getStage)
-                                             .onRepeatedChange(model::changeStage)
-                                             .shownWhen(() -> model.getMode().isStage()
-                                                              && !model.getMode().hasOwnStage())
-                                             .hint(state));
+        rows.add(level(model, state));
         rows.add(LauncherRow.space());
         rows.add(row(model, "menu.start").onActivate(model::start)
                                          .enabledWhen(() -> model.getMode().isAvailable())
@@ -111,10 +108,39 @@ public final class LauncherPanels
     }
 
     /**
+     * Create the row of the level a stage mode plays: the stage chosen, or the seed of a mode whose level is made from
+     * one. It is one row: no mode has both, and the first panel keeps its large font.
+     * 
+     * @param model The model.
+     * @param state What the panel says of the mode chosen.
+     * @return The row.
+     */
+    private static LauncherRow level(LauncherModel model, Supplier<String> state)
+    {
+        final BooleanSupplier seed = () -> model.getMode().hasSeed();
+        final LauncherRow row = new LauncherRow(pick(model, seed, "launcher.seed", "launcher.stage"));
+        row.value(() -> seed.getAsBoolean() ? String.valueOf(model.getSeed().get()) : model.getStage());
+        row.onRepeatedChange(direction ->
+        {
+            if (seed.getAsBoolean())
+            {
+                model.getSeed().change(direction);
+            }
+            else
+            {
+                model.changeStage(direction);
+            }
+        });
+        row.shownWhen(() -> seed.getAsBoolean() || model.getMode().isStage() && !model.getMode().hasOwnStage());
+        return row.hint(() -> seed.getAsBoolean() ? model.text("launcher.hint.seed") : state.get());
+    }
+
+    /**
      * Get what the first panel says of the mode chosen.
      * 
      * @param model The model.
-     * @return That the mode cannot be played yet, else the time of the last stage of a stage mode, else nothing.
+     * @return That the mode cannot be played yet, else the best time of the stage chosen for a mode
+     *         against the clock, else nothing.
      */
     private static String getState(LauncherModel model)
     {
@@ -123,9 +149,9 @@ public final class LauncherPanels
         {
             state = model.text(UNAVAILABLE);
         }
-        else if (model.getMode().isStage() && !model.getMode().hasOwnStage())
+        else if (model.getMode().isTimed())
         {
-            state = model.getResultText();
+            state = model.getBestText();
         }
         else
         {

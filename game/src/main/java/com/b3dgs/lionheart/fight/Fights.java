@@ -84,14 +84,23 @@ public final class Fights
         if (actors != null)
         {
             actors.setHeroBody(body);
-            final HeroLooks looks = new HeroLooks(this.heroes, fighters);
-            Duelist.setLook(actors, looks);
-            PhasedBoss.setLook(actors, looks);
-            final TraitStorage<Hero> storage = this.heroes;
-            SwingingPlatform.setKneeling(actors, hero -> storage.has(hero) && storage.get(hero).isKneeling());
+            showHeroes();
         }
         heroes.setFight(rules);
         simulation.getWorld().addSystem(this::step, Slots.FIGHT);
+    }
+
+    /**
+     * Show the heroes to the actors that look at them: the duelists, the last boss, the swings. Called again when the
+     * actors start another stage ({@link Actors#startStage}).
+     */
+    public void showHeroes()
+    {
+        final HeroLooks looks = new HeroLooks(heroes, fighters);
+        Duelist.setLook(actors, looks);
+        PhasedBoss.setLook(actors, looks);
+        final TraitStorage<Hero> storage = heroes;
+        SwingingPlatform.setKneeling(actors, hero -> storage.has(hero) && storage.get(hero).isKneeling());
     }
 
     /**

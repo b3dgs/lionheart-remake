@@ -26,6 +26,7 @@ import java.util.TreeMap;
 import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 import com.b3dgs.lionheart.actor.boss.brood.BroodRegistry;
+import com.b3dgs.lionheart.actor.boss.deep.DeepRegistry;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedRegistry;
 import com.b3dgs.lionheart.actor.boss.segmented.SegmentedRegistry;
 import com.b3dgs.lionheart.actor.boss.weakpoint.WeakPointRegistry;
@@ -46,6 +47,7 @@ import com.b3dgs.lionheart.actor.platform.PlatformRegistry;
 import com.b3dgs.lionheart.actor.scroller.ScrollerRegistry;
 import com.b3dgs.lionheart.actor.shooter.ShooterRegistry;
 import com.b3dgs.lionheart.actor.stream.StreamRegistry;
+import com.b3dgs.lionheart.actor.swimmer.SwimmerRegistry;
 import com.b3dgs.lionheart.actor.thrower.ThrowerRegistry;
 import com.b3dgs.lionheart.actor.walker.WalkerRegistry;
 
@@ -86,7 +88,9 @@ public final class ActorCatalog
                        new ScrollerRegistry(),
                        new WeakPointRegistry(),
                        new StreamRegistry(),
-                       new PhasedRegistry());
+                       new PhasedRegistry(),
+                       new SwimmerRegistry(),
+                       new DeepRegistry());
     }
 
     /** The registry of each type. */

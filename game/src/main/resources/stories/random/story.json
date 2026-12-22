@@ -1,0 +1,23 @@
+{
+  "format": "lionheart.story",
+  "version": 1,
+  "title": "launcher.mode.random",
+  "difficulties": [
+    "difficulties/beginner.json",
+    "difficulties/normal.json",
+    "difficulties/hard.json",
+    "difficulties/lionhard.json"
+  ],
+  "start": "random",
+  "stages": [
+    {
+      "id": "random",
+      "stage": "worlds/random/stage.json",
+      "links": [
+        {
+          "kind": "next"
+        }
+      ]
+    }
+  ]
+}

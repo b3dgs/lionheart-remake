@@ -22,6 +22,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -175,6 +176,31 @@ public final class ActorSprites implements AutoCloseable
                         PictureSetup setup,
                         ResourceKey tileset)
     {
+        this(resources, cache, group, actors, textures, setup, tileset);
+
+        getSheets(actors.getSet(), roles).forEach(this::getSprite);
+    }
+
+    /**
+     * Create the drawing without a sheet: {@link #make(ResourceKey)} loads them, for the actors of a stage loaded
+     * during the play of another one.
+     * 
+     * @param resources The resources of the game.
+     * @param cache The images of the scene.
+     * @param group The sheets of the stage.
+     * @param actors The actors of the play.
+     * @param textures The texture store of the renderer.
+     * @param setup The picture of the map drawn.
+     * @param tileset The tileset of the map drawn.
+     */
+    public ActorSprites(Resources resources,
+                        ImageCache cache,
+                        SheetGroup group,
+                        Actors actors,
+                        TextureStore textures,
+                        PictureSetup setup,
+                        ResourceKey tileset)
+    {
         super();
 
         this.actors = actors;
@@ -187,19 +213,64 @@ public final class ActorSprites implements AutoCloseable
         this.cache = cache;
         this.group = group;
         loader = new SheetLoader(resources);
-        final ActorSet set = actors.getSet();
+    }
+
+    /**
+     * Get the sheets of the kinds of a stage.
+     * 
+     * @param set The kinds.
+     * @param roles The roles whose sheets are wanted, with those of every enemy.
+     * @return The keys of the sheets, each once, in the order they are loaded.
+     */
+    public static Set<ResourceKey> getSheets(ActorSet set, Iterable<String> roles)
+    {
+        final Set<ResourceKey> sheets = new LinkedHashSet<>();
         for (final ActorKind kind : set.getEnemies().values())
         {
-            getSprite(kind.getSheet().key());
+            sheets.add(kind.getSheet().key());
         }
         for (final String role : roles)
         {
             final ActorKind kind = set.getRole(role);
             if (kind != null)
             {
-                getSprite(kind.getSheet().key());
+                sheets.add(kind.getSheet().key());
             }
         }
+        return sheets;
+    }
+
+    /**
+     * Make the next missing piece of a sheet: the sheet itself, its picture in the colours of the stage, or its index
+     * map. Each is one texture or index map given to the renderer at most.
+     * 
+     * @param key The key of the sheet.
+     * @return {@code true} if a piece was made, {@code false} if the sheet is whole.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If the sheet cannot be read.
+     */
+    public boolean make(ResourceKey key)
+    {
+        final boolean made;
+        if (!group.has(key))
+        {
+            loader.load(group, key);
+            made = true;
+        }
+        else if (!sprites.containsKey(key))
+        {
+            getSprite(key);
+            made = true;
+        }
+        else if (!indexMaps.containsKey(key))
+        {
+            getIndexMap(key, getSprite(key).getImage());
+            made = true;
+        }
+        else
+        {
+            made = false;
+        }
+        return made;
     }
 
     /**
@@ -715,17 +786,33 @@ public final class ActorSprites implements AutoCloseable
         }
     }
 
-    @Override
-    public void close()
+    /**
+     * Get the sheets loaded.
+     * 
+     * @return The keys of the sheets.
+     */
+    public Set<ResourceKey> getLoaded()
     {
+        return Collections.unmodifiableSet(sprites.keySet());
+    }
+
+    /**
+     * Take the releases of what the drawing holds, one handle each: it is closed once all are run. The sheets stay in
+     * their group.
+     * 
+     * @return The releases, to run on the runtime thread.
+     */
+    public List<Runnable> takeReleases()
+    {
+        final List<Runnable> releases = new ArrayList<>();
         for (final Integer handle : indexMaps.values())
         {
-            textures.release(handle.intValue());
+            releases.add(() -> textures.release(handle.intValue()));
         }
         indexMaps.clear();
         for (final Integer handle : flashMaps.values())
         {
-            textures.release(handle.intValue());
+            releases.add(() -> textures.release(handle.intValue()));
         }
         flashMaps.clear();
         flashes.clear();
@@ -734,9 +821,16 @@ public final class ActorSprites implements AutoCloseable
         {
             if (!image.isReleased())
             {
-                image.release();
+                releases.add(image::release);
             }
         }
         baked.clear();
+        return releases;
+    }
+
+    @Override
+    public void close()
+    {
+        takeReleases().forEach(Runnable::run);
     }
 }

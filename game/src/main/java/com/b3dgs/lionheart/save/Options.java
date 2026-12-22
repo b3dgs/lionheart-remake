@@ -49,6 +49,7 @@ import com.b3dgs.lionheart.view.ViewMode;
  *            flame of the candle, dust, wind of the wings), {@code false} for the pictures of the original alone.
  * @param mode The id of the mode of the game chosen in the launcher menu ({@code menu.GameMode}).
  * @param stage The id of the stage a stage mode plays, in the story chosen; empty for the first stage of the story.
+ * @param seed The seed of the level of the mode that makes it from one, from 0 to {@link #SEEDS} - 1.
  */
 public record Options(ViewMode view,
                       boolean originalFlicker,
@@ -68,7 +69,8 @@ public record Options(ViewMode view,
                       boolean jumpWithUp,
                       boolean cinematicEffects,
                       String mode,
-                      String stage)
+                      String stage,
+                      int seed)
 {
     /** The language of the system, the default. */
     public static final String SYSTEM_LANGUAGE = "system";
@@ -80,6 +82,8 @@ public record Options(ViewMode view,
     public static final String DEFAULT_MODE = "story";
     /** The stage of the stage modes of a first start: none named, the first stage of the story. */
     public static final String DEFAULT_STAGE = "";
+    /** The number of seeds of the levels made from one. */
+    public static final int SEEDS = 10_000;
     /** The number of sizes of the touch controls. */
     public static final int TOUCH_SIZES = 3;
     /** The size of the touch controls of a first start, the medium one. */
@@ -105,7 +109,8 @@ public record Options(ViewMode view,
                                                       true,
                                                       false,
                                                       DEFAULT_MODE,
-                                                      DEFAULT_STAGE);
+                                                      DEFAULT_STAGE,
+                                                      0);
 
     /**
      * Keep the values.
@@ -129,13 +134,18 @@ public record Options(ViewMode view,
      * @param cinematicEffects The dynamic effects of the cinematics.
      * @param mode The id of the mode of the game.
      * @param stage The id of the stage of the stage modes.
-     * @throws IllegalArgumentException If the size of the touch controls is out of its range.
+     * @param seed The seed of the levels made from one.
+     * @throws IllegalArgumentException If the size of the touch controls or the seed is out of its range.
      */
     public Options
     {
         if (touchSize < 0 || touchSize >= TOUCH_SIZES)
         {
             throw new IllegalArgumentException("Touch size " + touchSize);
+        }
+        if (seed < 0 || seed >= SEEDS)
+        {
+            throw new IllegalArgumentException("Seed " + seed);
         }
         bindings = List.copyOf(bindings);
     }
@@ -183,7 +193,8 @@ public record Options(ViewMode view,
              true,
              false,
              DEFAULT_MODE,
-             DEFAULT_STAGE);
+             DEFAULT_STAGE,
+             0);
     }
 
     /**

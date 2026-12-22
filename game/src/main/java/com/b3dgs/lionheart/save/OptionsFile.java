@@ -152,6 +152,12 @@ public final class OptionsFile
     private static final Parameter<String> STAGE = SCHEMA.text("stage")
                                                          .description("Stage a stage mode plays, empty for the first.")
                                                          .defaultValue(Options.DEFAULT_STAGE);
+    /** The seed of the levels made from one. */
+    private static final Parameter<Integer> SEED = SCHEMA.integer("seed")
+                                                         .description("Seed of the level of the random mode.")
+                                                         .min(Integer.valueOf(0))
+                                                         .max(Integer.valueOf(Options.SEEDS - 1))
+                                                         .defaultValue(Integer.valueOf(0));
 
     static
     {
@@ -220,6 +226,7 @@ public final class OptionsFile
         final boolean cinematicEffects = CINEMATIC_EFFECTS.readBoolean(configuration);
         final String mode = MODE.read(configuration);
         final String stage = STAGE.read(configuration);
+        final int seed = SEED.readInt(configuration);
         configuration.checkAllRead();
         return new Options(view,
                            flicker,
@@ -239,7 +246,8 @@ public final class OptionsFile
                            jumpWithUp,
                            cinematicEffects,
                            mode,
-                           stage);
+                           stage,
+                           seed);
     }
 
     /**
@@ -272,6 +280,7 @@ public final class OptionsFile
         writer.name(CINEMATIC_EFFECTS.getName()).value(options.cinematicEffects());
         writer.name(MODE.getName()).value(options.mode());
         writer.name(STAGE.getName()).value(options.stage());
+        writer.name(SEED.getName()).value(options.seed());
         writer.name(BINDINGS.getName()).beginArray();
         for (final Bindings bindings : options.bindings())
         {

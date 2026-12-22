@@ -48,12 +48,12 @@ import com.b3dgs.lionheart.view.ViewSize;
  */
 final class GalleryContentsTest
 {
-    /** Number of stages, with the hard version of five of them, and the third cave: levels shown. */
-    private static final int LEVELS = 23;
-    /** Number of themes: one per stage, and the third cave. */
-    private static final int THEMES = 18;
-    /** Number of worlds. */
-    private static final int WORLDS = 8;
+    /** Number of stages, with the hard version of five of them, the third cave and three of the Underworld: levels shown. */
+    private static final int LEVELS = 26;
+    /** Number of themes: one per stage, the third cave and the three of the Underworld. */
+    private static final int THEMES = 21;
+    /** Number of worlds, those of the original and the Underworld. */
+    private static final int WORLDS = 9;
     /** Size of the frame. */
     private static final ViewSize SIZE = new ViewSize(426, 240);
 

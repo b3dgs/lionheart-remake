@@ -1,0 +1,24 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "u-1.json": {
+      "author": "Byron 3D Games Studio, old remake of Lionheart. Author of the drawings to be confirmed",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/underworld (old remake, branch old, commit 46c2eeb)"
+    },
+    "u-1.png": {
+      "author": "Byron 3D Games Studio, old remake of Lionheart. Author of the drawings to be confirmed",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/underworld (old remake, branch old, commit 46c2eeb)"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/underworld/sprites/aimed-bubble.png",
+  "cellWidth": 16,
+  "cellHeight": 16,
+  "columns": 6,
+  "rows": 2,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "star": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "move": {
+      "frames": [
+        9,
+        10,
+        11,
+        10
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    }
+  },
+  "comment": "Cells: the pictures of boss/Bubble.png of the old remake. Pivot: top left corner of the cell. Converted from original/underworld, never edited"
+}

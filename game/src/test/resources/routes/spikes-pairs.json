@@ -1,0 +1,135 @@
+{
+  "steps": 255,
+  "input": [
+    {
+      "step": 0,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 0,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 30,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 66,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 67,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 114,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 115,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 162,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 192,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 192,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 203,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 203,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 213,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 213,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 222,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 222,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 223,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 223,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 225,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 225,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 227,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 227,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 230,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 230,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 238,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 238,
+      "action": "step",
+      "down": false
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "steps": 155,
+  "input": [
+    {
+      "step": 0,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 0,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 90,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 90,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 101,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 101,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 110,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 110,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 118,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 118,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 123,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 123,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 128,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 128,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 129,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 129,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 131,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 131,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 138,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 138,
+      "action": "step",
+      "down": false
+    }
+  ]
+}

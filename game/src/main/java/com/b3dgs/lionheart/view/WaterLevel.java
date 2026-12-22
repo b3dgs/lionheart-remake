@@ -127,6 +127,8 @@ public final class WaterLevel
     {
         final WaterLine line = WaterLine.create();
         line.setWater(mapHeight, mapHeight + water.line(), water.shift(), water.climb());
+        final ThemeWater.Tide tide = water.tide();
+        line.setTide(tide.depth(), tide.speed(), tide.raise(), tide.raiseSpeed());
         return line;
     }
 

@@ -30,6 +30,13 @@
       "tools": "Score compiler of the owner"
     },
     {
+      "files": "original/underworld/**",
+      "author": "Old remake of Lionheart, Byron 3D Games Studio. Author of each drawing to be confirmed",
+      "source": "Branch old of this repository, commit 46c2eeb, under assets/src/main/resources/com/b3dgs/lionheart/: level/underworld, stage/story, entity/underworld, boss/underworld, effect/underworld, raster/underworld, sprite/pic7.png, text. Copied as they are, without the pictures of the hit flash, the octopus and water2.png",
+      "license": "GPL-3.0-or-later, the licence of the old remake; to be confirmed with the author of each drawing",
+      "tools": "git show"
+    },
+    {
       "files": "original/unused/**",
       "author": "Thalion Software GmbH, 1993",
       "source": "Elements of the options screen of Lionheart for Amiga that the game does not use, given by the owner of this repository; options_test.png is the larger frame assembled from them",

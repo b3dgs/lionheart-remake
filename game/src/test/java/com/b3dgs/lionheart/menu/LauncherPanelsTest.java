@@ -29,6 +29,8 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.save.BestTime;
+import com.b3dgs.lionheart.save.BestTimes;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -96,10 +98,8 @@ final class LauncherPanelsTest
     }
 
     /**
-     * Test the first panel: what is played, a space, then the actions; the stage is shown for a stage mode only, neither
-     * the story set nor the stage for the training, which has its own; a
-     * mode the game cannot play yet cannot be started and the panel says so; the time of the last stage is said for a
-     * stage mode.
+     * Test the first panel: what is played, a space, then the actions; neither the story set nor the stage is shown for
+     * the training, which has its own.
      */
     @Test
     void testHome()
@@ -119,29 +119,69 @@ final class LauncherPanelsTest
         assertEquals("Training", row(home, "Game mode").getValue());
         assertEquals(List.of("Game mode", "Difficulty", "", "Start game", "Options", "Quit"), labels(home));
         assertTrue(row(home, "Start game").isEnabled());
-        model.setResult(150L);
         assertNull(row(home, "Start game").getHint(), "no time for the training");
-        model.setResult(LauncherModel.NO_RESULT);
+    }
+
+    /**
+     * Test the first panel for the random mode: the seed, with what the panel says of it, neither the story set nor the
+     * stage.
+     */
+    @Test
+    void testHomeRandom()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        final LauncherPanel home = page.getPanel();
 
         row(home, "Game mode").change(1);
+        row(home, "Game mode").change(1);
+        assertEquals("Random", row(home, "Game mode").getValue());
+        assertEquals(List.of("Game mode", "Difficulty", "Seed", "", "Start game", "Options", "Quit"), labels(home));
+        assertEquals("0", row(home, "Seed").getValue());
+        assertTrue(row(home, "Seed").isRepeating());
+        assertEquals("The same number makes the same level", row(home, "Seed").getHint());
+        assertNull(row(home, "Start game").getHint());
+        row(home, "Seed").change(-1);
+        assertEquals("9999", row(home, "Seed").getValue());
+    }
+
+    /**
+     * Test the first panel for the speedrun: the stage, its best time, the start and the quit.
+     */
+    @Test
+    void testHomeSpeedrun()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        final LauncherPanel home = page.getPanel();
+
+        model.changeMode(3);
         assertEquals("Speedrun", row(home, "Game mode").getValue());
         assertEquals(List.of("Game mode", "Story set", "Difficulty", "Stage", "", "Start game", "Options", "Quit"),
                      labels(home));
         assertEquals("1-1", row(home, "Stage").getValue());
         assertTrue(row(home, "Stage").isRepeating());
-        assertNull(row(home, "Game mode").getHint());
-        model.setResult(150L);
-        assertEquals("Time 0:03.00", row(home, "Start game").getHint());
+        assertEquals("No best time yet", row(home, "Game mode").getHint());
+        fixture.saves.setBestTimes(BestTimes.NONE.with(new BestTime("lionheart", "1-1", "normal", 150L)));
+        assertEquals("Best time 0:03.00", row(home, "Start game").getHint());
 
         confirm(page, "Start game");
         confirm(page, "Quit");
         assertEquals(List.of("start", "quit"), fixture.asked);
+    }
 
-        row(home, "Game mode").change(1);
+    /**
+     * Test the first panel for a mode the game cannot play yet: it cannot be started and the panel says so. A platform
+     * that cannot quit has no such row.
+     */
+    @Test
+    void testHomeUnavailable()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        final LauncherPanel home = page.getPanel();
+
+        model.changeMode(4);
         assertEquals("Battle", row(home, "Game mode").getValue());
         assertFalse(row(home, "Start game").isEnabled());
         assertEquals("Not available yet", row(home, "Start game").getHint());
-        fixture.asked.clear();
         row(home, "Start game").activate();
         assertTrue(fixture.asked.isEmpty());
 
@@ -331,31 +371,38 @@ final class LauncherPanelsTest
                                                              true);
                 translated.changeLanguage(-1);
                 translated.changeLanguage(1);
-                translated.changeMode(2);
-                final LauncherPage page = new LauncherPage(LauncherPanels.first(translated));
-                for (final BiFunction<LauncherModel, LauncherNavigator, LauncherPanel> factory : PANELS)
+                translated.getSeed().change(-1);
+                for (final int modes : new int[]
                 {
-                    final LauncherPanel panel = factory.apply(translated, page);
-                    final LauncherPlan plan = screen.plan(panel);
-                    final String name = play.width() + " " + language + " " + panel.heading().get();
-                    if (play.width() >= 320 && !plan.isLarge())
+                    2, 1
+                })
+                {
+                    translated.changeMode(modes);
+                    final LauncherPage page = new LauncherPage(LauncherPanels.first(translated));
+                    for (final BiFunction<LauncherModel, LauncherNavigator, LauncherPanel> factory : PANELS)
                     {
-                        problems.add(name + ": small font");
-                    }
-                    if (panel.getShown().size() > plan.getRows())
-                    {
-                        problems.add(name + ": " + panel.getShown().size() + " rows for " + plan.getRows());
-                    }
-                    for (final LauncherRow row : panel.getShown())
-                    {
-                        final int label = screen.getWidth(row.getLabel(), plan.isLarge());
-                        if (row.hasValue() && plan.getLabelX() + label > plan.getValueX())
+                        final LauncherPanel panel = factory.apply(translated, page);
+                        final LauncherPlan plan = screen.plan(panel);
+                        final String name = play.width() + " " + language + " " + panel.heading().get();
+                        if (play.width() >= 320 && !plan.isLarge())
                         {
-                            problems.add(name + ": text " + row.getLabel());
+                            problems.add(name + ": small font");
                         }
-                        if (row.getValue() != null && screen.getWidth(row.getValue(), plan.isLarge()) > plan.getValueWidth())
+                        if (panel.getShown().size() > plan.getRows())
                         {
-                            problems.add(name + ": value " + row.getValue());
+                            problems.add(name + ": " + panel.getShown().size() + " rows for " + plan.getRows());
+                        }
+                        for (final LauncherRow row : panel.getShown())
+                        {
+                            final int label = screen.getWidth(row.getLabel(), plan.isLarge());
+                            if (row.hasValue() && plan.getLabelX() + label > plan.getValueX())
+                            {
+                                problems.add(name + ": text " + row.getLabel());
+                            }
+                            if (row.getValue() != null && screen.getWidth(row.getValue(), plan.isLarge()) > plan.getValueWidth())
+                            {
+                                problems.add(name + ": value " + row.getValue());
+                            }
                         }
                     }
                 }

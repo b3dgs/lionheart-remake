@@ -178,6 +178,19 @@ final class OptionsFileTest
         assertEquals(Options.DEFAULT_MODE, before.mode());
         assertEquals(Options.DEFAULT_STAGE, before.stage());
         assertEquals("other", before.story());
+        assertEquals(0, before.seed());
+        final Options seeded = Options.DEFAULT.change().seed(9999).build();
+        assertEquals(9999, OptionsFile.decode(KEY, OptionsFile.write(seeded)).seed());
+        for (final int seed : new int[]
+        {
+            -1, 10_000
+        })
+        {
+            final OptionsBuilder builder = Options.DEFAULT.change().seed(seed);
+            assertThrows(IllegalArgumentException.class, builder::build);
+            final String document = "{\"format\": \"lionheart.options\", \"version\": 1, \"seed\": " + seed + "}";
+            assertThrows(DefinitionException.class, () -> read(document));
+        }
         assertThrows(DefinitionException.class,
                      () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"mode\": \"\"}"));
     }

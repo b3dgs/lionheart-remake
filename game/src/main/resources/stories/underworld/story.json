@@ -1,0 +1,49 @@
+{
+  "format": "lionheart.story",
+  "version": 1,
+  "title": "launcher.story.underworld",
+  "difficulties": [
+    "difficulties/beginner.json",
+    "difficulties/normal.json",
+    "difficulties/hard.json",
+    "difficulties/lionhard.json"
+  ],
+  "ending": false,
+  "start": "u-1",
+  "stages": [
+    {
+      "id": "u-1",
+      "stage": "worlds/underworld/levels/u-1/stage.json",
+      "links": [
+        {
+          "kind": "next",
+          "to": "u-2"
+        }
+      ]
+    },
+    {
+      "id": "u-2",
+      "stage": "worlds/underworld/levels/u-2/stage.json",
+      "links": [
+        {
+          "kind": "next",
+          "to": "u-e"
+        }
+      ]
+    },
+    {
+      "id": "u-e",
+      "stage": "worlds/underworld/levels/u-e/stage.json",
+      "links": [
+        {
+          "kind": "boss-victory"
+        }
+      ]
+    }
+  ],
+  "cheats": [
+    "u-1",
+    "u-2",
+    "u-e"
+  ]
+}

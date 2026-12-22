@@ -16,6 +16,9 @@ Checks (every Markdown page of website/src):
      and no other, each with the Sources line, the pictures, the link targets (a link of the site starting with
      /<lang>/), the number of headings by level and of table rows of its English page; its labels
      website/.vitepress/locales/<lang>.json have the keys of en.json and "nav" links starting with /<lang>/.
+
+The Markdown files of presentation/ (the decks of the talk, their notes included) are read for the places of the private
+source (check 4) only.
 """
 import collections
 import json
@@ -27,6 +30,7 @@ PAGES = os.path.join("website", "src")
 PUBLIC = os.path.join(PAGES, "public")
 SHOTS = os.path.join(PUBLIC, "shots")
 LOCALES = os.path.join("website", ".vitepress", "locales")
+DECKS = "presentation"
 PROVENANCE = "provenance.json"
 ENTRY_KEYS = ("author", "source", "license", "tools")
 ALLOWED = ("https://github.com/b3dgs/lionheart-remake", "https://github.com/b3dgs/lionengine")
@@ -93,6 +97,27 @@ def references(text):
     return found
 
 
+def check_private(where, text, errors):
+    """Refuse the places of the private source in a text."""
+    for number, line in enumerate(text.splitlines(), 1):
+        for what, pattern in PRIVATE:
+            found = pattern.search(line)
+            if found:
+                errors.append(f"{where}:{number}: {what} of the private source: {found.group(0)}")
+
+
+def check_decks(root, errors):
+    """Check the Markdown files of presentation/ and return their number."""
+    count = 0
+    for directory, _, files in os.walk(os.path.join(root, DECKS)):
+        for name in sorted(files):
+            if name.endswith(".md"):
+                path = os.path.join(directory, name)
+                check_private(os.path.relpath(path, root).replace(os.sep, "/"), read(path), errors)
+                count += 1
+    return count
+
+
 def check_page(root, path, errors, used):
     """Check one page and add the pictures of shots/ it shows to used."""
     where = os.path.relpath(path, root).replace(os.sep, "/")
@@ -112,11 +137,8 @@ def check_page(root, path, errors, used):
         if not os.path.isfile(os.path.join(root, name)):
             errors.append(f"{where}: source {name} does not exist")
 
+    check_private(where, text, errors)
     for number, line in enumerate(text.splitlines(), 1):
-        for what, pattern in PRIVATE:
-            found = pattern.search(line)
-            if found:
-                errors.append(f"{where}:{number}: {what} of the private source: {found.group(0)}")
         for url in URL.findall(line):
             url = url.rstrip(".,;:")
             if not any(url == allowed or url.startswith((allowed + "/", allowed + "#", allowed + "?"))
@@ -281,12 +303,14 @@ def main(root):
                 check_page(root, path, errors, used)
     languages = check_translations(root, pages, errors)
     check_shots(root, used, errors)
+    decks = check_decks(root, errors)
     if errors:
         print(f"{len(errors)} problem(s) found:")
         for message in errors:
             print(f"  - {message}")
         return 1
-    print(f"OK: {len(pages)} page(s), {len(used)} picture(s), translations: {', '.join(languages) or 'none'}.")
+    print(f"OK: {len(pages)} page(s), {len(used)} picture(s), translations: {', '.join(languages) or 'none'}, "
+          f"{decks} file(s) of {DECKS}/.")
     return 0
 
 

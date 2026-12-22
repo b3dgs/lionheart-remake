@@ -26,6 +26,7 @@ import com.b3dgs.lionheart.convert.picture.PictureConverter;
 import com.b3dgs.lionheart.convert.sound.SoundConverter;
 import com.b3dgs.lionheart.convert.text.TextConverter;
 import com.b3dgs.lionheart.convert.theme.ThemeConverter;
+import com.b3dgs.lionheart.convert.underworld.UnderworldConverter;
 
 /**
  * Every converter of the command line, one per package, in the order of
@@ -50,7 +51,8 @@ public final class Converters
                        new TextConverter(),
                        new MenuConverter(),
                        new CinematicConverter(),
-                       new CaveConverter());
+                       new CaveConverter(),
+                       new UnderworldConverter());
     }
 
     /**

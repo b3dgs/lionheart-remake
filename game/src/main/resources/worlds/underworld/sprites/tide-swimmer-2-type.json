@@ -1,0 +1,17 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 102,
+  "sheet": "worlds/underworld/sprites/tide-swimmer-2.json",
+  "box": {
+    "x": 32,
+    "y": 8,
+    "width": 32,
+    "height": 44
+  },
+  "baseLine": 52,
+  "values": {
+    "immersion": 256,
+    "hop": 0
+  }
+}

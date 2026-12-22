@@ -1,0 +1,30 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/underworld/sprites/sinking-platform-2.png",
+  "cellWidth": 48,
+  "cellHeight": 16,
+  "columns": 3,
+  "rows": 1,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "star": {
+      "frames": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDuration": 0.14,
+      "frameDurations": [
+        0.14,
+        0.14,
+        0.14,
+        0.14
+      ],
+      "loop": "loop"
+    }
+  },
+  "comment": "Cells: the pictures of entity/Floater2.png of the old remake. Pivot: top left corner of the cell. Converted from original/underworld, never edited"
+}

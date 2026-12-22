@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -25,6 +26,7 @@ import com.b3dgs.lionheart.actor.ActorGround;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.LevelHeight;
+import com.b3dgs.lionheart.actor.PlacementFile;
 import com.b3dgs.lionheart.actor.ShotField;
 import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedBoss;
@@ -33,6 +35,7 @@ import com.b3dgs.lionheart.actor.scroller.Mount;
 import com.b3dgs.lionheart.actor.shooter.TimedShooter;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
+import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.theme.ThemeWater;
 import com.b3dgs.lionheart.view.StageCamera;
@@ -43,6 +46,9 @@ import com.b3dgs.lionheart.view.StageCamera;
  */
 final class StageActors
 {
+    /** The placement of a level without placement file, for actors that had one before. */
+    private static final PlacementFile NONE = new PlacementFile(0.0, 0.0, 0.0, 0.0, List.of());
+
     /**
      * Create the actors of a stage. A type file not written yet is left out, so the objects of its type are not
      * created; a level without placement file has no object.
@@ -70,6 +76,23 @@ final class StageActors
         }
         setStageValues(actors, stage);
         return actors;
+    }
+
+    /**
+     * Give the actors the next stage in the same play (docs/remake/passage.md, "Change"): those of the stage left are
+     * removed, those of the next one appear as at its start. The wave of the water goes on, one step further.
+     * 
+     * @param actors The actors of the play.
+     * @param set The kinds of the next stage.
+     * @param stage The stage, already the next one.
+     */
+    static void change(Actors actors, ActorSet set, StageLevel stage)
+    {
+        actors.startStage(set);
+        final PlacementFile placement = stage.getObjects();
+        actors.getSpawn().setPlacement(placement == null ? NONE : placement);
+        setStageValues(actors, stage);
+        WaterLine.get(actors).step();
     }
 
     /**
@@ -110,6 +133,8 @@ final class StageActors
         {
             final int height = stage.getHeightPixels();
             line.setWater(height, height + water.line(), water.shift(), water.climb());
+            final ThemeWater.Tide tide = water.tide();
+            line.setTide(tide.depth(), tide.speed(), tide.raise(), tide.raiseSpeed());
         }
         else
         {
@@ -147,6 +172,66 @@ final class StageActors
         TimedShooter.revive(actors);
         WaterLine.get(actors).start();
         PhasedBoss.setUp(actors);
+    }
+
+    /**
+     * Move the water of the stage by one step, before the heroes and the actors, and give its line to the heroes, who
+     * drown under it (copper.md, "Water"; hero.md, "4. Water and lava": {@code realWaterLine}). A stage without the
+     * water of a theme keeps the line given at the load. Nobody drowns in the lava: it hurts ({@link
+     * WaterLine#isLava()}, the fight).
+     * 
+     * @param actors The actors of the stage.
+     * @param heroes The heroes.
+     */
+    static void stepWater(Actors actors, Heroes heroes)
+    {
+        final WaterLine water = WaterLine.get(actors);
+        water.step();
+        if (water.isMoving())
+        {
+            heroes.setWaterLine(water.isLava() ? Double.NEGATIVE_INFINITY : water.getLine());
+        }
+    }
+
+    /**
+     * Tell the heroes if the stage is one of the ride (hero.md, "Ride, world 5"), whose ground is
+     * {@link Heroes#RIDE_GROUND}.
+     * 
+     * @param heroes The heroes.
+     * @param stage The stage.
+     * @return {@code true} for a stage of the ride.
+     */
+    static boolean startRide(Heroes heroes, StageLevel stage)
+    {
+        final boolean rides = stage.getFile().rules().ride();
+        if (rides)
+        {
+            heroes.setRideGround(Heroes.RIDE_GROUND);
+        }
+        return rides;
+    }
+
+    /**
+     * Tell the heroes if the stage is one of the flight: its set has a dragon of the hero (hero.md, "Flight, world 6").
+     * The flight has no invented ground: the first step of the dragon clears {@code fakeGround}
+     * (objects-castle-flight.md, "82 Flugdrache"), so a hero thrown up by a hit falls back on his saddle wherever it
+     * is, in the boss part too (BossSwitch). The actors are created and removed with the windows of world 6, from the
+     * top of the map ({@link com.b3dgs.lionheart.actor.ActorSpawn#setFlight(boolean, double)}).
+     * 
+     * @param actors The actors of the stage.
+     * @param heroes The heroes.
+     * @param stage The stage.
+     * @return {@code true} for a stage of the flight.
+     */
+    static boolean startFlight(Actors actors, Heroes heroes, StageLevel stage)
+    {
+        final boolean flies = Mount.findKind(actors.getSet()) != null;
+        actors.getSpawn().setFlight(flies, Scale.toMeters(stage.getHeightPixels()));
+        if (flies)
+        {
+            heroes.setFlight(true, false);
+        }
+        return flies;
     }
 
     /**

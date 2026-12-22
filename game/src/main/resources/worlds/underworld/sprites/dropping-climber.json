@@ -1,0 +1,118 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/underworld/sprites/dropping-climber.png",
+  "cellWidth": 16,
+  "cellHeight": 16,
+  "columns": 7,
+  "rows": 8,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "move-2": {
+      "frames": [
+        29,
+        30,
+        31,
+        32,
+        33,
+        34
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "move-3": {
+      "frames": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "move-4": {
+      "frames": [
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "turn": {
+      "frames": [
+        14,
+        0
+      ],
+      "frameDuration": 0.1,
+      "frameDurations": [
+        0.1,
+        0.1
+      ],
+      "loop": "once"
+    },
+    "turn-2": {
+      "frames": [
+        42,
+        28
+      ],
+      "frameDuration": 0.1,
+      "frameDurations": [
+        0.1,
+        0.1
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: the pictures of entity/SeaUrchin.png of the old remake, then the same turned to the other side. Pivot: top left corner of the cell. Converted from original/underworld, never edited"
+}

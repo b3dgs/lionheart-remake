@@ -16,13 +16,13 @@
  */
 package com.b3dgs.lionheart.view;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import com.b3dgs.lionengine.composition.ViewFrame;
 import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
+import com.b3dgs.lionengine.graphics.PixelBuffer;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
@@ -30,7 +30,6 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.theme.ThemeBand;
-import com.b3dgs.lionheart.theme.ThemeColor;
 import com.b3dgs.lionheart.theme.ThemeGround;
 import com.b3dgs.lionheart.theme.ThemeLayer;
 import com.b3dgs.lionheart.theme.ThemeLight;
@@ -106,11 +105,6 @@ public final class StagePicture implements AutoCloseable
      * counted from the camera of the original, {@value StageCamera#TOP} lines above the first line of the picture.
      */
     public static final int WAVE_TOP = 8;
-    /** Colours 1 to 3 of the pictures of the waves as converted: 164, 043, 021 (copper.md, "Surface"). */
-    private static final int[] WAVE_SOURCES =
-    {
-        0x116644, 0x004433, 0x002211
-    };
     /** Opacity of what the original shows one step out of two, without the option "original flicker" (V4). */
     private static final float MEAN = 0.5F;
     /** Mask of the colour of a pixel. */
@@ -138,8 +132,8 @@ public final class StagePicture implements AutoCloseable
     private final WaterLevel water;
     /** Height of the map, in pixels. */
     private final int mapHeight;
-    /** The handles created, released at the end. */
-    private final List<Integer> handles = new ArrayList<>();
+    /** What the renderer was given, released at the end. */
+    private final StageTextures given;
     /** Colour of the sky by line of the frame. */
     private final int[] skyTable;
     /** Colours of the tiles by line of the frame. */
@@ -156,10 +150,8 @@ public final class StagePicture implements AutoCloseable
     private final int backgroundPalette;
     /** Texture of the tileset, the colour 0 transparent, and its index map. */
     private final IndexedPicture tiles;
-    /** Picture of each layer, {@code null} for a plain colour or a sprite. */
+    /** Picture of each layer, a pixel for a plain colour. */
     private final IndexedPicture[] layerPictures;
-    /** Texture of each plain colour, 0 for none. */
-    private final int[] plainTextures;
     /** Picture of the ground, {@code null} if none. */
     private final IndexedPicture ground;
     /** Picture of the light, {@code null} if none. */
@@ -215,6 +207,38 @@ public final class StagePicture implements AutoCloseable
                         PictureOptions options,
                         WaterLine line)
     {
+        this(setup,
+             view,
+             camera,
+             frameHeight,
+             textures,
+             options,
+             line,
+             read(setup, view, frameHeight, cache).makeAll(textures));
+    }
+
+    /**
+     * Create the picture of a stage of a play for a view from what the renderer was given before.
+     * 
+     * @param setup What the picture is drawn from.
+     * @param view The view of the player.
+     * @param camera The camera of the view.
+     * @param frameHeight The height of the logical frame: the palettes are by line of the frame.
+     * @param textures The texture store of the renderer.
+     * @param options The options of the picture.
+     * @param line The line of the water of the play, {@code null} for a line of its own, stepped by the picture.
+     * @param given What the renderer was given for the theme, the tileset and the view, all of it; closed with the
+     *            picture.
+     */
+    public StagePicture(PictureSetup setup,
+                        PlayerView view,
+                        StageCamera camera,
+                        int frameHeight,
+                        TextureStore textures,
+                        PictureOptions options,
+                        WaterLine line,
+                        StageTextures given)
+    {
         super();
 
         this.setup = setup;
@@ -223,6 +247,7 @@ public final class StagePicture implements AutoCloseable
         this.camera = camera;
         this.options = options;
         this.textures = textures;
+        this.given = given;
         final TileMap map = setup.map();
         mapHeight = map.getHeight() * map.getTileHeight();
         copper = new Copper(parts,
@@ -235,22 +260,59 @@ public final class StagePicture implements AutoCloseable
         alternation = new SkyAlternation(parts.sky().interlace());
         water = createWater(line, view.getHeight(), frameHeight);
 
-        skyTable = new int[frameHeight];
-        foregroundTable = new int[frameHeight * Copper.FOREGROUND_COLORS];
-        backgroundTable = new int[frameHeight * Copper.BACKGROUND_COLORS];
-        sky = createSky(view.getDrawnWidth(), view.getHeight());
-        skyPalette = keep(textures.createLinePalette(1, frameHeight, skyTable));
-        foregroundPalette = keep(textures.createLinePalette(Copper.FOREGROUND_COLORS, frameHeight, foregroundTable));
-        backgroundPalette = keep(textures.createLinePalette(Copper.BACKGROUND_COLORS, frameHeight, backgroundTable));
-        tiles = createTiles(map.getTileset().getSheet().getImage(), setup.tileRegisters());
+        skyTable = given.getSkyTable();
+        foregroundTable = given.getForegroundTable();
+        backgroundTable = given.getBackgroundTable();
+        sky = given.getSky();
+        skyPalette = given.getSkyPalette();
+        foregroundPalette = given.getForegroundPalette();
+        backgroundPalette = given.getBackgroundPalette();
+        tiles = given.getTiles();
+        layerPictures = given.getLayers();
+        ground = given.getGround();
+        light = parts.light() == null ? null
+                                      : new Paletted(given.getLight(), given.getLightPalette(), given.getLightTable());
+        waves = water == null ? null : new Paletted(given.getWaves(), given.getWavesPalette(), new int[0]);
+    }
 
-        final int count = parts.layers() == null ? 0 : parts.layers().list().size();
-        layerPictures = new IndexedPicture[count];
-        plainTextures = new int[count];
-        loadLayers(cache);
-        ground = parts.ground() == null ? null : loadGround(cache, parts.ground());
-        light = parts.light() == null ? null : createLight(cache, parts.light(), frameHeight);
-        waves = water == null ? null : createWaves(cache, frameHeight);
+    /**
+     * Read what the renderer is given for a picture.
+     * 
+     * @param setup What the picture is drawn from.
+     * @param view The view of the player.
+     * @param frameHeight The height of the logical frame.
+     * @param cache The images of the scene.
+     * @return What the renderer is given, none of it given yet.
+     */
+    private static StageTextures read(PictureSetup setup, PlayerView view, int frameHeight, ImageCache cache)
+    {
+        return new StageTextures(setup.parts(),
+                                 setup.folder(),
+                                 setup.map().getTileset().getSheet().getImage().copyToBuffer(),
+                                 setup.tileRegisters(),
+                                 view.getDrawnSize(),
+                                 frameHeight,
+                                 key -> read(cache, key));
+    }
+
+    /**
+     * Read a picture.
+     * 
+     * @param cache The images.
+     * @param key The key of the picture.
+     * @return Its pixels.
+     */
+    private static PixelBuffer read(ImageCache cache, ResourceKey key)
+    {
+        final Image image = cache.load(key);
+        try
+        {
+            return image.copyToBuffer();
+        }
+        finally
+        {
+            image.release();
+        }
     }
 
     /**
@@ -277,173 +339,6 @@ public final class StagePicture implements AutoCloseable
             level = new WaterLevel(parts.water(), line, lines, frameHeight);
         }
         return level;
-    }
-
-    /**
-     * Load the picture of the ground.
-     * 
-     * @param cache The images.
-     * @param theme The ground of the theme.
-     * @return The picture.
-     */
-    private IndexedPicture loadGround(ImageCache cache, ThemeGround theme)
-    {
-        return load(cache, setup.folder() + theme.image(), theme.colors());
-    }
-
-    /**
-     * Load the picture of the light and create its line palette, written each frame.
-     * 
-     * @param cache The images.
-     * @param source The light of the theme.
-     * @param frameHeight The height of the logical frame.
-     * @return The picture and its palette.
-     */
-    private Paletted createLight(ImageCache cache, ThemeLight source, int frameHeight)
-    {
-        final int colors = source.sources().length;
-        final IndexedPicture picture = load(cache, new ResourceKey(source.image()), source.sources(), colors);
-        final int[] table = new int[frameHeight * colors];
-        return new Paletted(picture, keep(textures.createLinePalette(colors, frameHeight, table)), table);
-    }
-
-    /**
-     * Create the texture of the sky: the size of the view, every pixel of the slot 1.
-     * 
-     * @param width The width of the view.
-     * @param height The height of the view.
-     * @return The texture and its index map.
-     */
-    private IndexedPicture createSky(int width, int height)
-    {
-        final int[] white = new int[width * height];
-        final byte[] ones = new byte[white.length];
-        Arrays.fill(white, ThemeColor.OPAQUE | RGB);
-        Arrays.fill(ones, (byte) 1);
-        final int texture = keep(textures.create(width, height, white));
-        final int indexMap = keep(textures.createIndexMap(0, 0, width, height, 1, ones));
-        return new IndexedPicture(texture, indexMap, width, height);
-    }
-
-    /**
-     * Create the texture of the tileset and its index map by the registers it was drawn with.
-     * 
-     * @param tiles The picture of the tileset.
-     * @param registers The registers the tileset was drawn with.
-     * @return The texture and its index map.
-     */
-    private IndexedPicture createTiles(Image tiles, int[] registers)
-    {
-        final int width = tiles.getWidth();
-        final int height = tiles.getHeight();
-        final int[] pixels = tiles.copyToBuffer().copyPixels();
-        final byte[] slots = PictureSlots.slotsOfRegisters(pixels, registers);
-        final int texture = keep(textures.create(width, height, pixels));
-        final int indexMap = keep(textures.createIndexMap(0, 0, width, height, Copper.FOREGROUND_COLORS, slots));
-        return new IndexedPicture(texture, indexMap, width, height);
-    }
-
-    /**
-     * Load the pictures of the layers, and the textures of their plain colours.
-     * 
-     * @param cache The images.
-     */
-    private void loadLayers(ImageCache cache)
-    {
-        for (int i = 0; i < layerPictures.length; i++)
-        {
-            final ThemeLayer layer = parts.layers().list().get(i);
-            if (layer.image() == null)
-            {
-                plainTextures[i] = keep(textures.create(1, 1, new int[]
-                {
-                    ThemeColor.OPAQUE | layer.color()
-                }));
-            }
-            else
-            {
-                final int[] colors = layer.playfield() == ThemeLayer.BACKGROUND ? layer.keys() : null;
-                layerPictures[i] = load(cache, setup.folder() + layer.image(), colors);
-            }
-        }
-    }
-
-    /**
-     * Load the pictures of the waves and create their line palette, the colours of the surface on every line.
-     * 
-     * @param cache The images.
-     * @param frameHeight The height of the logical frame.
-     * @return The pictures and their palette.
-     */
-    private Paletted createWaves(ImageCache cache, int frameHeight)
-    {
-        final IndexedPicture picture = load(cache, WAVES_FILE, WAVE_SOURCES, ThemeWater.SURFACE_COLORS);
-        final int[] surface = new int[frameHeight * ThemeWater.SURFACE_COLORS];
-        for (int i = 0; i < surface.length; i++)
-        {
-            surface[i] = parts.water().surface()[i % ThemeWater.SURFACE_COLORS];
-        }
-        final int palette = keep(textures.createLinePalette(ThemeWater.SURFACE_COLORS, frameHeight, surface));
-        return new Paletted(picture, palette, surface);
-    }
-
-    /**
-     * Load a picture of the second playfield and give it to the renderer.
-     * 
-     * @param cache The images.
-     * @param path The path of the picture.
-     * @param colors The colours of its indexes 1 and up, {@code 0xRRGGBB}, {@code null} to draw it as it is.
-     * @return The picture.
-     */
-    private IndexedPicture load(ImageCache cache, String path, int[] colors)
-    {
-        return load(cache, new ResourceKey(path), colors, Copper.BACKGROUND_COLORS);
-    }
-
-    /**
-     * Load a picture and give it to the renderer.
-     * 
-     * @param cache The images.
-     * @param key The key of the picture.
-     * @param colors The colours of its indexes 1 and up, {@code 0xRRGGBB}, {@code null} to draw it as it is.
-     * @param count The number of colours of the line palette it is drawn with.
-     * @return The picture.
-     */
-    private IndexedPicture load(ImageCache cache, ResourceKey key, int[] colors, int count)
-    {
-        final Image image = cache.load(key);
-        try
-        {
-            final int[] pixels = image.copyToBuffer().copyPixels();
-            int indexMap = 0;
-            if (colors != null)
-            {
-                indexMap = keep(textures.createIndexMap(0,
-                                                        0,
-                                                        image.getWidth(),
-                                                        image.getHeight(),
-                                                        count,
-                                                        PictureSlots.slotsOfColors(pixels, colors)));
-            }
-            final int texture = keep(textures.create(image.getWidth(), image.getHeight(), pixels));
-            return new IndexedPicture(texture, indexMap, image.getWidth(), image.getHeight());
-        }
-        finally
-        {
-            image.release();
-        }
-    }
-
-    /**
-     * Keep a handle to release it at the end.
-     * 
-     * @param handle The handle.
-     * @return The handle.
-     */
-    private int keep(int handle)
-    {
-        handles.add(Integer.valueOf(handle));
-        return handle;
     }
 
     /**
@@ -655,18 +550,18 @@ public final class StagePicture implements AutoCloseable
         final int end = depth == LAYER_BACKGROUND ? backgroundEnd : view.getHeight();
         final int first = Math.max(0, copper.getFirst(i) + shiftY);
         final int last = Math.min(end, copper.getEnd(i) + shiftY);
-        if (plainTextures[i] != 0)
+        if (layer.image() == null)
         {
             if (last > first)
             {
                 final int lines = last - first;
-                commands.add(plainTextures[i], 0, 0, 1, 1)
+                commands.add(layerPictures[i].texture(), 0, 0, 1, 1)
                         .position(0, (float) first)
                         .scale((float) view.getDrawnWidth(), (float) lines)
                         .layer(depth);
             }
         }
-        else if (layerPictures[i] != null)
+        else
         {
             if (layer.bands().isEmpty())
             {
@@ -702,7 +597,7 @@ public final class StagePicture implements AutoCloseable
         {
             final ThemeLayer layer = list.get(i);
             final IndexedPicture image = layerPictures[i];
-            if (layer.playfield() == 0 && layer.frames() > 0 && image != null)
+            if (layer.playfield() == 0 && layer.frames() > 0 && layer.image() != null)
             {
                 final int width = image.width() / layer.frames();
                 final int rows = Math.min(image.height(), lower);
@@ -1148,14 +1043,20 @@ public final class StagePicture implements AutoCloseable
         return water;
     }
 
+    /**
+     * Take the releases of what the renderer was given, one handle each: the picture is closed once all are run.
+     * 
+     * @return The releases, to run on the runtime thread.
+     */
+    public List<Runnable> takeReleases()
+    {
+        return given.takeReleases(textures);
+    }
+
     @Override
     public void close()
     {
-        for (final Integer handle : handles)
-        {
-            textures.release(handle.intValue());
-        }
-        handles.clear();
+        takeReleases().forEach(Runnable::run);
     }
 
     /**

@@ -1,0 +1,36 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "level.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.6",
+        "lionheart-remake-editor (MeetStages, the brush of the engine editor)"
+      ],
+      "comment": "Short stage made with the brush of the editor (batch C6): the ground of the stages meet-1 and meet-2 drawn as classes of tiles and painted at once, then cut in two levels that share 36 columns; the tiles are those of the converted tileset it names, which keeps its own provenance"
+    },
+    "placement.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.6",
+        "lionheart-remake-editor (MeetStages, the brush of the engine editor)"
+      ],
+      "comment": "Crystals and a pickup of the swamp, none in the columns shared with meet-1"
+    },
+    "stage.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.6",
+        "lionheart-remake-editor (MeetStages, the brush of the engine editor)"
+      ],
+      "comment": "Stage file of the stage (batch C6): its level, the dusk theme, the kinds of its objects among the converted ones of world 1, the music of world 1"
+    }
+  }
+}

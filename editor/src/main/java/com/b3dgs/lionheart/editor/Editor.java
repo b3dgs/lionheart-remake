@@ -36,6 +36,8 @@ import com.b3dgs.lionheart.fight.StrokesFile;
 import com.b3dgs.lionheart.gallery.Contents;
 import com.b3dgs.lionheart.hero.MovesFile;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.random.PlacesFile;
+import com.b3dgs.lionheart.save.BestTimesFile;
 import com.b3dgs.lionheart.save.OptionsFile;
 import com.b3dgs.lionheart.save.ProgressFile;
 import com.b3dgs.lionheart.scene.Game;
@@ -56,14 +58,13 @@ import com.b3dgs.lionheart.view.ViewMode;
  * The editor launcher of the game: the desktop editor of the engine, its window or its command line, with the
  * extension of the engine and this one, which gives the actions of the game, its scale and base view, its formats
  * (docs/architecture.md, "Data files": world, stage, theme, actor type, placement, differences, difficulty, story,
- * options, save, gallery list)
- * and its playtest hook ({@link PlayScenePlaytest}, any stage file), the names of the marks of its cells and the levels
- * where a play starts, for the stage map (the start of the story, and the stage made with the brush, played alone); a
- * stage file is checked with the levels it plays ({@link StageChecks}). Register here what the game adds: its trait
- * factories and formats. The brush of the editor is measured by {@link BrushMeasure}; {@link DuskStage} made a short
- * stage with it. The data of the game is at the root of the class path ({@link Game#RESOURCES} is empty), so the data
- * folder given to a command, {@code game/src/main/resources}, is
- * the root of the keys and no root is added.
+ * places of the blocks of the random levels, options, save, gallery list) and its playtest hook ({@link
+ * PlayScenePlaytest}, any stage file), the names of the marks of its cells and the levels where a play starts, for
+ * the stage map (the start of the story, and the stage made with the brush, played alone); a stage file is checked
+ * with the levels it plays ({@link StageChecks}). Register here what the game adds: its trait factories and formats.
+ * The brush of the editor is measured by {@link BrushMeasure}; {@link DuskStage} made a short stage with it. The data
+ * of the game is at the root of the class path ({@link Game#RESOURCES} is empty), so the data folder given to a
+ * command, {@code game/src/main/resources}, is the root of the keys and no root is added.
  */
 public final class Editor implements EditorExtension
 {
@@ -143,14 +144,26 @@ public final class Editor implements EditorExtension
         registry.addFormat(MovesFile.FORMAT, MovesFile.getSchema(), file -> MovesFile.read(file.root()));
         registry.addFormat(StrokesFile.FORMAT, StrokesFile.getSchema(), file -> StrokesFile.read(file.root()));
         registry.addFormat(DifficultyFile.FORMAT, DifficultyFile.getSchema(), file -> DifficultyFile.read(file.root()));
-        registry.addFormat(StoryFile.FORMAT, StoryFile.getSchema(), file -> StoryFile.read(file.root()));
+        registry.addFormat(StoryFile.FORMAT, StoryFile.getSchema(), SeamChecks::check);
         registry.addFormat(StoryIndex.FORMAT, StoryIndex.getSchema(), file -> StoryIndex.read(file.root()));
+        registry.addFormat(PlacesFile.FORMAT, PlacesFile.getSchema(), file -> PlacesFile.read(file.root()));
         registry.addFormat(OptionsFile.FORMAT, OptionsFile.getSchema(), file -> OptionsFile.read(file.root()));
         registry.addFormat(ProgressFile.FORMAT, ProgressFile.getSchema(), file -> ProgressFile.read(file.root()));
+        registry.addFormat(BestTimesFile.FORMAT, BestTimesFile.getSchema(), file -> BestTimesFile.read(file.root()));
         registry.addFormat(SoundBank.FORMAT, SoundBank.getSchema(), file -> SoundBank.read(file.root()));
         registry.addFormat(MusicTable.FORMAT, MusicTable.getSchema(), file -> MusicTable.read(file.root()));
         registry.addFormat(HeroFrames.FORMAT, HeroFrames.getSchema(), file -> HeroFrames.read(file.root()));
         registry.addFormat(Contents.FORMAT, Contents.getSchema(), file -> Contents.read(file.root()));
+        registerCinematics(registry);
+    }
+
+    /**
+     * Register the formats of the cinematics.
+     * 
+     * @param registry The registry.
+     */
+    private static void registerCinematics(EditorRegistry registry)
+    {
         registry.addFormat(CinematicFile.FORMAT, CinematicFile.getSchema(), file -> CinematicFile.read(file.root()));
         registry.addFormat(PictureTable.FORMAT, PictureTable.getSchema(), file -> PictureTable.read(file.root()));
         registry.addFormat(Credits.FORMAT, Credits.getSchema(), file -> Credits.read(file.root()));

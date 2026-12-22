@@ -41,6 +41,8 @@ public final class Sounds implements AutoCloseable
     private final EffectService effects;
     /** The music. */
     private final MusicService music;
+    /** The modules of the songs. */
+    private final MusicTable table;
 
     /**
      * Read the data files and create the sounds.
@@ -57,7 +59,8 @@ public final class Sounds implements AutoCloseable
         effectsOutput = new AudioEffects(audio, resources);
         musicOutput = new AudioMusic(audio, resources, decoder);
         effects = new EffectService(SoundBank.load(resources), effectsOutput);
-        music = new MusicService(MusicTable.load(resources), musicOutput);
+        table = MusicTable.load(resources);
+        music = new MusicService(table, musicOutput);
     }
 
     /**
@@ -81,6 +84,22 @@ public final class Sounds implements AutoCloseable
         {
             music.play(track);
             effects.setModule(music.getModule());
+        }
+    }
+
+    /**
+     * Read the module of a song that plays later and keep it in memory, so that the song starts without reading a file
+     * (docs/remake/passage.md, "Preload"). Any thread.
+     * 
+     * @param track The song, {@code null} for none.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If the module cannot be read.
+     */
+    public void keep(Track track)
+    {
+        final MusicTable.Entry entry = track == null ? null : table.get(track);
+        if (entry != null)
+        {
+            musicOutput.keep(entry.file());
         }
     }
 
