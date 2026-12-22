@@ -214,3 +214,13 @@ Files you may edit: `website/**`, `.github/workflows/website.yml`, `scripts/chec
   of `original/screens/`. No line of the original source, no address. Publication on request of the owner.
 
 Acceptance: the site builds; a check finds no place of the private source and no address in its pages; `check-docs.py` passes.
+
+## C3: training (G28)
+Model: Opus. Effort: high (a mode of the launcher menu, a level, texts drawn over the play: three packages meet; game-6-more.md routes G28 to Sonnet). Depends on: C2.
+Files you may edit: `game/src/main/resources/worlds/training/**`, `game/src/main/resources/stories/**`, `game/src/main/resources/strings/**`, `game/src/main/resources/playtests/stage-training.json`, `game/src/main/java/com/b3dgs/lionheart/menu/GameMode.java`, `game/src/main/java/com/b3dgs/lionheart/menu/LauncherModel.java`, `game/src/main/java/com/b3dgs/lionheart/menu/LauncherPanels.java`, `game/src/main/java/com/b3dgs/lionheart/scene/LauncherFlow.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayScene.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StagePlay.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayDrawing.java`, `game/src/main/java/com/b3dgs/lionheart/scene/Training*.java`, `game/src/main/java/com/b3dgs/lionheart/stage/**`, `game/src/main/java/com/b3dgs/lionheart/panel/**`, `game/src/test/java/com/b3dgs/lionheart/**`, `game/src/test/resources/data/**`, `editor/src/main/java/com/b3dgs/lionheart/editor/Editor.java`, `docs/remake/training.md`, `docs/remake/launcher.md`, `docs/remake/README.md`, `docs/levels.md`
+
+- Batch G28 of [game-6-more.md](game-6-more.md): a level that teaches each move, with texts in six languages and the buttons the
+  player chose. Ends with a fight. The mode "Training" of the launcher menu, listed and not played today, plays it.
+
+Acceptance: the mode starts from the launcher menu and comes back to it; each move of hero.md has its place and its text in the
+level; a playtest or a walk ends it by the fight; the texts fit their place in the six languages.
