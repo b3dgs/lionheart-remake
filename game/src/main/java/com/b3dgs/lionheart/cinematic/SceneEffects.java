@@ -17,7 +17,9 @@
 package com.b3dgs.lionheart.cinematic;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
+import java.util.Iterator;
 import java.util.List;
 
 import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
@@ -169,21 +171,20 @@ final class SceneEffects
     /**
      * Get how far a light of a scrolled picture is from the middle of the screen.
      * 
-     * @param rays The lights.
-     * @param light The index of the light in the lights.
+     * @param light The numbers of the light.
      * @param scroll The column of the picture at the left of the screen.
      * @return The distance, pixels; more than any screen for a light that does not reach the screen.
      */
-    private static int away(int[] rays, int light, int scroll)
+    private static int away(int[] light, int scroll)
     {
-        final int x = rays[light] - scroll;
-        final boolean reaches = x + rays[light + REACH] > 0 && x - rays[light + REACH] < WIDTH;
+        final int x = light[0] - scroll;
+        final boolean reaches = x + light[REACH] > 0 && x - light[REACH] < WIDTH;
         return reaches ? Math.abs(x - WIDTH / 2) : Integer.MAX_VALUE;
     }
 
     /**
      * Add the rays of the lights of a scrolled picture that reach the screen: those nearest to its middle, as many
-     * as a frame can show ({@link EffectFilter#rays()}). Call it after the picture, before what is drawn over it.
+     * as a frame can show ({@link EffectFilter#lights()}). Call it after the picture, before what is drawn over it.
      * 
      * @param shot The shot.
      * @param context The scene.
@@ -193,28 +194,32 @@ final class SceneEffects
     {
         final int[] rays = context.scene().effect(RAYS);
         final double level = context.effects() ? level(context) : 0.0;
-        final List<Integer> lights = new ArrayList<>();
+        final List<int[]> lights = new ArrayList<>();
         for (int i = 0; level > 0.0 && i + RAY <= rays.length; i += RAY)
         {
-            if (away(rays, i, scroll) < Integer.MAX_VALUE)
+            final int[] light = Arrays.copyOfRange(rays, i, i + RAY);
+            if (away(light, scroll) < Integer.MAX_VALUE)
             {
-                lights.add(Integer.valueOf(i));
+                lights.add(light);
             }
         }
-        lights.sort(Comparator.comparingInt(light -> away(rays, light.intValue(), scroll)));
-        for (int i = 0; i < Math.min(lights.size(), EffectFilter.rays().size()); i++)
+        lights.sort(Comparator.comparingInt(light -> away(light, scroll)));
+        final Iterator<EffectFilter> filters = EffectFilter.lights().iterator();
+        for (final int[] light : lights)
         {
-            final int light = lights.get(i).intValue();
-            final double angle = Math.toRadians(rays[light + ANGLE]);
-            shot.add(new Effect(EffectFilter.rays().get(i),
-                                (double) rays[light] - scroll,
-                                rays[light + 1],
-                                level,
-                                List.of(Double.valueOf(Math.cos(angle)),
-                                        Double.valueOf(-Math.sin(angle)),
-                                        Double.valueOf(rays[light + REACH]),
-                                        Double.valueOf(rays[light + SPREAD]),
-                                        Double.valueOf(rays[light + TONE] / PALE))));
+            if (filters.hasNext())
+            {
+                final double angle = Math.toRadians(light[ANGLE]);
+                shot.add(new Effect(filters.next(),
+                                    (double) light[0] - scroll,
+                                    light[1],
+                                    level,
+                                    List.of(Double.valueOf(Math.cos(angle)),
+                                            Double.valueOf(-Math.sin(angle)),
+                                            Double.valueOf(light[REACH]),
+                                            Double.valueOf(light[SPREAD]),
+                                            Double.valueOf(light[TONE] / PALE))));
+            }
         }
     }
 

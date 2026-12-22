@@ -129,7 +129,7 @@ final class EffectsDrawingTest
 
         final List<RecordedStage> stages = renderer.getStages(0);
         assertEquals(4, stages.size());
-        assertEquals(EffectFilter.rays().stream().map(EffectFilter::getFilter).toList(),
+        assertEquals(EffectFilter.lights().stream().map(EffectFilter::getFilter).toList(),
                      stages.stream().map(RecordedStage::filter).toList());
         assertEquals(CinematicDrawing.LAYER + 3, stages.get(3).layer());
         assertEquals(StageKind.EFFECT, stages.get(0).kind());

@@ -148,7 +148,7 @@ public final class EffectFilter implements CustomFilter
      * 
      * @return The effects, the first one first.
      */
-    public static List<EffectFilter> rays()
+    public static List<EffectFilter> lights()
     {
         return LIGHTS;
     }

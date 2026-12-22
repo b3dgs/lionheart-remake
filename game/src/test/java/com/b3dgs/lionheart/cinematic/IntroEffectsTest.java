@@ -122,7 +122,7 @@ final class IntroEffectsTest
         final CinematicPlayer player = Intro.effects(1L);
         Intro.until(player, 500);
         final Shot still = player.getShot();
-        assertEquals(EffectFilter.rays(), still.getEffects().stream().map(Effect::filter).toList());
+        assertEquals(EffectFilter.lights(), still.getEffects().stream().map(Effect::filter).toList());
         final Effect rays = still.getEffects().get(0);
         assertEquals(167.0, rays.x(), DELTA);
         assertEquals(90.0, rays.y(), DELTA);
