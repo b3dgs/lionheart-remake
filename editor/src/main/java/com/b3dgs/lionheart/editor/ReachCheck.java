@@ -64,12 +64,12 @@ public final class ReachCheck
             final StageRoutes stage = new StageRoutes(resources, new ResourceKey(args[1]), levels, budget);
             final List<StageRoute> routes = stage.search(out::println);
             final long found = routes.stream().filter(route -> route.answer().found()).count();
-            out.println(String.format(Locale.ROOT,
-                                      "%d of %d reached, %.1f s on %d cores",
-                                      Long.valueOf(found),
-                                      Integer.valueOf(routes.size()),
-                                      Double.valueOf((System.nanoTime() - start) / NANOS),
-                                      Integer.valueOf(Runtime.getRuntime().availableProcessors())));
+            out.printf(Locale.ROOT,
+                       "%d of %d reached, %.1f s on %d cores%n",
+                       Long.valueOf(found),
+                       Integer.valueOf(routes.size()),
+                       Double.valueOf((System.nanoTime() - start) / NANOS),
+                       Integer.valueOf(Runtime.getRuntime().availableProcessors()));
         }
     }
 

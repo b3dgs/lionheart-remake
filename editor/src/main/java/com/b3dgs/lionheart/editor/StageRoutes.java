@@ -71,6 +71,23 @@ final class StageRoutes
     }
 
     /**
+     * Add the starts of a layer.
+     * 
+     * @param objects The layer.
+     * @param starts The starts, completed.
+     */
+    private static void addStarts(ObjectLayer objects, List<Start> starts)
+    {
+        for (final LevelEntry entry : objects.entries())
+        {
+            if (StageProgress.START.equals(entry.name()))
+            {
+                starts.add(new Start(entry.name(), LevelProgress.NO_ORDER, entry.x(), entry.y()));
+            }
+        }
+    }
+
+    /**
      * Search the route of each checkpoint, by its order, then of each exit.
      * 
      * @param listener Gets each answer as soon as it is known.
@@ -86,13 +103,7 @@ final class StageRoutes
         {
             if (layer instanceof final ObjectLayer objects)
             {
-                for (final LevelEntry entry : objects.entries())
-                {
-                    if (StageProgress.START.equals(entry.name()))
-                    {
-                        starts.add(new Start(entry.name(), LevelProgress.NO_ORDER, entry.x(), entry.y()));
-                    }
-                }
+                addStarts(objects, starts);
                 checkpoints.addAll(objects.checkpoints());
                 exits.addAll(objects.exits());
             }

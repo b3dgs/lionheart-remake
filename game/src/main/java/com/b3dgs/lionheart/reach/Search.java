@@ -65,7 +65,7 @@ final class Search
     private final PriorityQueue<Entry> open = new PriorityQueue<>(Comparator.comparingDouble(Entry::score)
                                                                             .thenComparingInt(Entry::number));
     /** The states kept. */
-    private final Set<Long> known = new HashSet<>();
+    private final Set<Long> met = new HashSet<>();
     /** The states kept by cell. */
     private final Map<Integer, Integer> cells = new HashMap<>();
     /** The nearest state to the goal. */
@@ -160,7 +160,7 @@ final class Search
             {
                 found = node.getRoute();
             }
-            if (known.add(Long.valueOf(node.key())))
+            if (met.add(Long.valueOf(node.key())))
             {
                 final int before = cells.merge(Integer.valueOf(node.cell()), Integer.valueOf(1), Integer::sum) - 1;
                 final double score = GREED * node.left() + SPEED * node.steps() + KNOWN * before + HURT * node.hurts();

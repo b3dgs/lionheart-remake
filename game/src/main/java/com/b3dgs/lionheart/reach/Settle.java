@@ -58,7 +58,7 @@ final class Settle
     /** The places at rest already tried. */
     private final Set<Long> tried = new HashSet<>();
     /** The plays tried. */
-    private int tries;
+    private int played;
     /** What each short hold moves, by kind then steps, meters, {@link Double#NaN} if not measured. */
     private final double[][] moves = new double[LEFT + 1][TAPS + 1];
     /** The steps of each short hold until the hero is still again, by kind then steps. */
@@ -91,8 +91,8 @@ final class Settle
      */
     int takeTries()
     {
-        final int count = tries;
-        tries = 0;
+        final int count = played;
+        played = 0;
         return count;
     }
 
@@ -108,7 +108,7 @@ final class Settle
         int[] taps = null;
         try (Run run = runs.get())
         {
-            tries++;
+            played++;
             run.play(route);
             final int still = still(run);
             if (still >= 0 && isNew(run))
@@ -149,7 +149,7 @@ final class Settle
     {
         try (Run run = runs.get())
         {
-            tries++;
+            played++;
             run.play(new Route(holds));
             for (final int tap : taps)
             {
@@ -237,17 +237,13 @@ final class Settle
         final Hold hold = hold(tap);
         run.play(new Route(List.of(hold)));
         final int still = still(run);
-        if (still < 0)
-        {
-            return false;
-        }
-        if (tap > 0 || right)
+        if (still >= 0 && (tap > 0 || right))
         {
             final int kind = getKind(tap, right);
             moves[kind][hold.steps()] = run.getX() - from;
             waits[kind][hold.steps()] = still;
         }
-        return true;
+        return still >= 0;
     }
 
     /**

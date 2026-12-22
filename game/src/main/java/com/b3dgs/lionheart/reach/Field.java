@@ -328,8 +328,8 @@ final class Field
      */
     double getLeft(Run run)
     {
-        final int x = Math.max(0, Math.min(width - 1, (int) Math.floor(run.getX())));
-        final int y = Math.max(0, Math.min(height - 1, (int) Math.floor(run.getFeet() + FEET)));
+        final int x = Math.clamp((long) Math.floor(run.getX()), 0, width - 1);
+        final int y = Math.clamp((long) Math.floor(run.getFeet() + FEET), 0, height - 1);
         for (int over = y; over < Math.min(height, y + ROWS_OVER); over++)
         {
             if (left[x][over] < NONE)
