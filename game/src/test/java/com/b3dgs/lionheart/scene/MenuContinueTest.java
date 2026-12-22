@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.scene;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -63,6 +64,8 @@ final class MenuContinueTest
 
     /** Scenes switched to. */
     private final List<Scene> switched = new ArrayList<>();
+    /** Times the question was closed over the play. */
+    private int popped;
     /** Inputs. */
     private final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
     /** Storage. */
@@ -125,6 +128,7 @@ final class MenuContinueTest
                                false,
                                filter -> true,
                                60);
+        menus.setOverlay(switched::add, () -> popped++);
         scene = (PlayScene) menus.play();
         scene.enter();
         int steps = 0;
@@ -171,14 +175,14 @@ final class MenuContinueTest
     }
 
     /**
-     * Run a menu scene until the next scene is switched to.
+     * Run a menu scene until the next scene is switched to, or the play comes back.
      * 
      * @param confirm {@code true} to press the confirmation at the start.
      */
     private void runMenu(boolean confirm)
     {
         final MenuScene menu = (MenuScene) switched.get(0);
-        final int count = switched.size();
+        final int count = switched.size() + popped;
         menu.enter();
         for (int i = 0; i < MenuFade.STEPS; i++)
         {
@@ -191,17 +195,17 @@ final class MenuContinueTest
             players.get(0).getState().release(Key.SPACE);
         }
         int steps = 0;
-        while (switched.size() == count && steps < LIMIT)
+        while (switched.size() + popped == count && steps < LIMIT)
         {
             menu.update(Scale.STEP_SECONDS);
             steps++;
         }
-        assertEquals(count + 1, switched.size());
+        assertEquals(count + 1, switched.size() + popped);
     }
 
     /**
-     * Test that the game over asks the continue with the credits left, and a YES spends one and plays on, on the stage
-     * at once without its loading picture (game-loop.md, "Game over and continue": a restart without load; owner
+     * Test that the game over asks the continue with the credits left, and a YES spends one and plays on in the same
+     * scene and the same stage, without a load (game-loop.md, "Game over and continue": a restart without load; owner
      * 2026-12-20).
      */
     @Test
@@ -209,20 +213,24 @@ final class MenuContinueTest
     {
         create(2);
         final StoryRun run = scene.getRun();
+        final StagePlay play = scene.getPlay();
         kill();
         assertInstanceOf(MenuScene.class, switched.get(0));
         assertEquals(2, run.getContinues(), "asked, not yet spent");
+        step(null);
+        assertTrue(play.isGameOver(), "stopped during the question");
 
         runMenu(true);
         assertEquals(1, run.getContinues());
-        assertInstanceOf(PlayScene.class, switched.get(1));
+        assertEquals(1, switched.size(), "no other scene");
+        assertEquals(1, popped);
         assertEquals(1, saves().loadProgress("lionheart", "normal").orElseThrow().continues());
-        final PlayScene next = (PlayScene) switched.get(1);
-        next.enter();
-        assertEquals(1, next.getLoads());
-        assertFalse(next.isLoading(), "No loading picture after a continue");
-        assertEquals("1-1", next.getRun().getStage().id());
-        next.dispose();
+        assertSame(play, scene.getPlay());
+        assertSame(run, scene.getRun());
+        assertEquals(1, scene.getLoads());
+        assertFalse(scene.isLoading(), "No loading picture after a continue");
+        assertFalse(play.isGameOver());
+        assertEquals("1-1", run.getStage().id());
     }
 
     /**
@@ -236,7 +244,7 @@ final class MenuContinueTest
         kill();
         runMenu(false);
         assertInstanceOf(MenuScene.class, switched.get(1));
-                assertTrue(run.getContinues() > 1, "a new game gives the continues of the difficulty back");
+        assertTrue(run.getContinues() > 1, "a new game gives the continues of the difficulty back");
         runMenu(true);
         assertInstanceOf(MenuScene.class, switched.get(2));
     }

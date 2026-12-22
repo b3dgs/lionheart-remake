@@ -116,6 +116,7 @@ final class Startup
                                                 launch.original(),
                                                 renderer::isSupported,
                                                 launch.maxFrameRate());
+        menus.setOverlay(scenes::push, scenes::pop);
         final CinematicEffects effects = new CinematicEffects(renderer,
                                                               () -> !launch.original()
                                                                     && menus.getServices().cinematicEffects());

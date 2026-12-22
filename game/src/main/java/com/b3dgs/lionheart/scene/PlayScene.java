@@ -51,8 +51,9 @@ import com.b3dgs.lionheart.view.ViewSize;
  * rules name one, then plays; an exit ends it, the progress is saved (requirement P2) and the stage of the link of the
  * story loads; a death restarts at the farthest checkpoint; with no try left a continue is spent, the stage going on
  * from its start, or without one the game starts again from the first stage. A stage alone gives its tries back at a
- * game over. The play of a continue answered in the menu ({@link #continued()}) starts on its stage without the loading
- * picture (game-loop.md, "Game over and continue": a restart without load).
+ * game over. The question of the continue of the menu is an overlay of this scene: the play stays alive under it,
+ * neither stepped nor drawn, and goes on in the same stage after a YES (game-loop.md, "Game over and continue": a
+ * restart without load).
  * </p>
  */
 public final class PlayScene implements Scene
@@ -94,8 +95,10 @@ public final class PlayScene implements Scene
     private int loads;
     /** {@code true} once the scene asked another one of the menu. */
     private boolean leaving;
-    /** {@code true} until the first load of a play that goes on after a continue: no loading picture. */
-    private boolean continued;
+    /** {@code true} while the menu asks the question of the continue: the play is not stepped. */
+    private boolean asking;
+    /** {@code true} from the question of the continue until the play is updated again: nothing is drawn. */
+    private boolean covered;
     /** {@code true} after a load of a stage, until {@link #takeLoaded()}. */
     private boolean loaded;
     /** The start of the stage loaded once its picture is shown, {@code null} for none. */
@@ -216,19 +219,6 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Make the play go on after a continue answered in the menu: its first stage shows no loading picture, the
-     * original restarts the stage without a load (game-loop.md, "Game over and continue", owner 2026-12-20). Call it
-     * before {@link #enter()}.
-     * 
-     * @return This scene.
-     */
-    public PlayScene continued()
-    {
-        continued = true;
-        return this;
-    }
-
-    /**
      * Tell once that a stage was loaded since the last call: the time the load took is not caught up by the loop
      * ({@link Startup}), so the fades of the loading picture are seen from their first step.
      * 
@@ -325,12 +315,17 @@ public final class PlayScene implements Scene
 
     /**
      * Run a step with the actions of each player: the loading picture, else the play and the flow of the story; a stage
-     * ended by a victory awaits the first end of its jingle, the play stopped.
+     * ended by a victory awaits the first end of its jingle, the play stopped. Nothing runs while the menu asks the
+     * question of the continue.
      * 
      * @param actions The actions of each player.
      */
     public void step(List<ActionFrame> actions)
     {
+        if (asking)
+        {
+            return;
+        }
         if (loading != null)
         {
             stepLoading(actions.get(0));
@@ -584,13 +579,7 @@ public final class PlayScene implements Scene
         }
         else if (run.useContinue())
         {
-            for (int player = 0; player < players.size(); player++)
-            {
-                final Stock stock = play.getStock(player);
-                run.give(stock);
-                play.getPanel(player).refresh();
-            }
-            play.continueGame();
+            continueStage();
             StorySaves.keep(services.saves(), setup, run, false);
         }
         else
@@ -601,10 +590,24 @@ public final class PlayScene implements Scene
     }
 
     /**
+     * Go on in the same stage after a continue is spent: the stock of the continue given to each player, the stage kept
+     * as it is, its music from the start (game-loop.md, "Game over and continue").
+     */
+    private void continueStage()
+    {
+        for (int player = 0; player < players.size(); player++)
+        {
+            run.give(play.getStock(player));
+            play.getPanel(player).refresh();
+        }
+        play.continueGame();
+    }
+
+    /**
      * Go on after a game over in the menu: the question of the continue when credits are left, else the game over.
-     * A continue is spent when the player answers YES, and the story goes on from its saved stage in a new scene; a
-     * NO, a time out and no credit start a new game (TO BE DEFINED, docs/game.md "Flow of a story"), shown by the game
-     * over, then the main menu.
+     * The question is shown over this scene, silent and black meanwhile. A continue is spent when the player answers
+     * YES, and the same stage goes on; a NO, a time out and no credit start a new game (TO BE DEFINED, docs/game.md
+     * "Flow of a story"), shown by the game over, then the main menu.
      */
     private void askContinue()
     {
@@ -616,6 +619,9 @@ public final class PlayScene implements Scene
         final MenuScenes menus = services.menus();
         if (run.getContinues() > 0)
         {
+            asking = true;
+            covered = true;
+            silence();
             menus.askContinue(run.getContinues(), yes -> answerContinue(menus, yes.booleanValue()));
         }
         else
@@ -632,9 +638,12 @@ public final class PlayScene implements Scene
      */
     private void answerContinue(MenuScenes menus, boolean yes)
     {
+        asking = false;
         if (yes)
         {
+            leaving = false;
             run.useContinue();
+            continueStage();
         }
         else
         {
@@ -684,9 +693,7 @@ public final class PlayScene implements Scene
         closePlay();
         loads++;
         loaded = true;
-        final boolean picture = !continued;
-        continued = false;
-        loading = picture && game != null ? PlayLoading.create(services, start, size) : null;
+        loading = game != null ? PlayLoading.create(services, start, size) : null;
         if (loading != null)
         {
             pending = start;
@@ -798,9 +805,25 @@ public final class PlayScene implements Scene
         }
     }
 
+    /**
+     * Stop the sounds and give the pointer back: the scene is left, or covered by the question of the continue.
+     */
+    private void silence()
+    {
+        if (services.pointer() != null)
+        {
+            services.pointer().hold(false);
+        }
+        if (sounds != null)
+        {
+            sounds.stop();
+        }
+    }
+
     @Override
     public void update(double stepSeconds)
     {
+        covered = asking;
         for (int player = 0; player < players.size(); player++)
         {
             final InputState state = players.get(player).getState();
@@ -812,7 +835,7 @@ public final class PlayScene implements Scene
             {
                 touch.apply(state, input);
             }
-            if (play != null && loading == null)
+            if (play != null && loading == null && !asking)
             {
                 play.getCheats().readPointer(play, player, state, services.pointer());
             }
@@ -824,14 +847,13 @@ public final class PlayScene implements Scene
         step(inputs);
     }
 
-    @Override
-    public void render(double alpha, double unscaledDeltaSeconds)
+    /**
+     * Draw the play, the touch controls and the debug view.
+     * 
+     * @param alpha The part of the step to draw at.
+     */
+    private void renderPlay(double alpha)
     {
-        if (loading != null)
-        {
-            loading.render(frame, size);
-            return;
-        }
         stage.getDrawing().render(frame, alpha);
         if (touch != null)
         {
@@ -844,16 +866,22 @@ public final class PlayScene implements Scene
     }
 
     @Override
+    public void render(double alpha, double unscaledDeltaSeconds)
+    {
+        if (loading != null)
+        {
+            loading.render(frame, size);
+        }
+        else if (!covered)
+        {
+            renderPlay(alpha);
+        }
+    }
+
+    @Override
     public void exit()
     {
-        if (services.pointer() != null)
-        {
-            services.pointer().hold(false);
-        }
-        if (sounds != null)
-        {
-            sounds.stop();
-        }
+        silence();
     }
 
     @Override

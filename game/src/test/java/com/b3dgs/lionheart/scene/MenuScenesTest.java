@@ -155,9 +155,16 @@ final class MenuScenesTest
         menus.end();
         menus.gameOver();
         final List<Boolean> answers = new ArrayList<>();
+        assertThrows(IllegalStateException.class, () -> menus.askContinue(2, answers::add), "no overlay");
+        final List<Scene> pushed = new ArrayList<>();
+        menus.setOverlay(pushed::add, pushed::clear);
         menus.askContinue(2, answers::add);
+        assertEquals(1, pushed.size());
+        assertInstanceOf(MenuScene.class, pushed.get(0));
+        menus.toPlay();
+        assertTrue(pushed.isEmpty(), "the question closed");
 
-        assertEquals(4, switched.size());
+        assertEquals(3, switched.size());
         switched.forEach(scene -> assertInstanceOf(MenuScene.class, scene));
         assertTrue(answers.isEmpty());
         assertNotNull(menus.getModel());
