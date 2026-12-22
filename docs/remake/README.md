@@ -18,6 +18,7 @@ reader always knows which game a rule comes from.
 |---|---|---|---|
 | [launcher.md](launcher.md) | The launcher menu, the first screen: its panels, its input, the modes, the story sets, what each value changes and when | S9 (the options of S2, P4, P5, V1, V4, V5, V7, S8, W2) | `menu`, `save`, `scene`, `stage` |
 | [cinematic-effects.md](cinematic-effects.md) | The dynamic effects of the cinematics: where each one is placed, its numbers, its two versions | S8 | `cinematic`, `cinematic.effect` |
+| [underworld.md](underworld.md) | Underworld, the world of the old remake that the original does not have: its stages, its tide, its actors and its boss as the branch `old` has them, the files to convert, the questions for the owner. Written before batch G25: a description, not yet a spec | W3 | none yet |
 
 An addition that is one rule of a subsystem of the original stays with the requirement that asks for it and its row of
 [game.md](../game.md): the three views (V1 to V3, [decision 0003](../decisions/0003-views-and-borders.md)), the saves

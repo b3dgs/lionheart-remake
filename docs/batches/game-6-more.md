@@ -26,6 +26,10 @@ Its own story. Music: `original/music/underworld.mus`, song 0, a new module made
 It goes through the same converter and player as the others. It holds no sound effect: the world uses the common ones. If it cannot be played, the music of the
 secret stage, and tell the owner. Swimming stays linked to no action. Files taken: list of `docs/reference/README.md`.
 
+First step done with the review of G24: [remake/underworld.md](../remake/underworld.md) describes the world as `old` has it (three
+stages with a tide, sea urchins, turtles, fish, logs, the boss and its bubbles, the format of its levels, the files to convert) and
+ends with the 13 questions for the owner, each with the choice taken if there is no answer. The batch starts from the answers.
+
 ## G26: third cave, beginner levels
 
 `docs/reference/README.md`, "Third spider cave". Level from `cave3-map.tsv`, the theme is a colour shift of world 2 at loading: one picture of the tiles and of each object, never a second one. Beginner
