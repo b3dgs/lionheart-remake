@@ -1,0 +1,12 @@
+{
+  "format": "lionheart.gallery",
+  "version": 1,
+  "converter": "cave",
+  "files": [
+    "worlds/world-2/levels/2-3/level.json",
+    "worlds/world-2/levels/2-3/placement.json",
+    "worlds/world-2/levels/2-3/provenance.json",
+    "worlds/world-2/levels/2-3/stage.json",
+    "worlds/world-2/theme/2-3.json"
+  ]
+}

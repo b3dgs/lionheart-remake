@@ -33,12 +33,15 @@ import com.b3dgs.lionheart.stage.StoryStage;
  * numbers of the stages of the script of the original. An ordinary exit leads to the stage of the link {@code next} of
  * its stage in the story, else of its only link that is not secret; the secret exit leads to the stage of its link
  * {@code secret}. The exit enters the level at {@value Levels#START}, or at {@value Levels#RETURN} for a link
- * {@code return}. A stage whose exit has no fitting link fails the conversion.
+ * {@code return}. A stage whose exit has no fitting link fails the conversion. The exit of a stage alone in its story
+ * ({@link #ALONE}) names its own level, as an exit needs one: the end of the story takes it.
  */
 final class Exits
 {
     /** The story of the game, in the resources of the game. */
     static final String STORY = "stories/lionheart/story.json";
+    /** The exits of a stage alone in its story. */
+    static final Exits ALONE = new Exits(null);
     /** Name of the stage file of a stage. */
     private static final String STAGE_FILE = "/stage.json";
     /** Name of the level file of a stage. */
@@ -46,13 +49,13 @@ final class Exits
     /** Start of an error. */
     private static final String STAGE = "Stage ";
 
-    /** The story. */
+    /** The story, {@code null} for a stage alone in its story. */
     private final StoryFile storyFile;
 
     /**
      * Create the exits of a story.
      * 
-     * @param story The story.
+     * @param story The story, {@code null} for a stage alone in its story.
      */
     Exits(StoryFile story)
     {
@@ -90,6 +93,10 @@ final class Exits
      */
     Target of(Stage stage, boolean secret)
     {
+        if (storyFile == null)
+        {
+            return new Target(new ResourceKey(stage.getFolder() + LEVEL_FILE), Levels.START);
+        }
         final StoryStage from = find(stage.getFolder() + STAGE_FILE);
         final StoryLink link = from == null ? null : link(from, secret);
         if (link == null)

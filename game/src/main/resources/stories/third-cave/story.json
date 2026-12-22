@@ -1,0 +1,23 @@
+{
+  "format": "lionheart.story",
+  "version": 1,
+  "title": "launcher.story.third-cave",
+  "difficulties": [
+    "difficulties/beginner.json",
+    "difficulties/normal.json",
+    "difficulties/hard.json",
+    "difficulties/lionhard.json"
+  ],
+  "start": "2-3",
+  "stages": [
+    {
+      "id": "2-3",
+      "stage": "worlds/world-2/levels/2-3/stage.json",
+      "links": [
+        {
+          "kind": "next"
+        }
+      ]
+    }
+  ]
+}

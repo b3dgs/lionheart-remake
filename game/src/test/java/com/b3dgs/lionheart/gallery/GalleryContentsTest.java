@@ -48,10 +48,10 @@ import com.b3dgs.lionheart.view.ViewSize;
  */
 final class GalleryContentsTest
 {
-    /** Number of stages, with the hard version of five of them: levels shown (docs/reference/specs/levels.md). */
-    private static final int LEVELS = 22;
-    /** Number of themes: one per stage. */
-    private static final int THEMES = 17;
+    /** Number of stages, with the hard version of five of them, and the third cave: levels shown. */
+    private static final int LEVELS = 23;
+    /** Number of themes: one per stage, and the third cave. */
+    private static final int THEMES = 18;
     /** Number of worlds. */
     private static final int WORLDS = 8;
     /** Size of the frame. */

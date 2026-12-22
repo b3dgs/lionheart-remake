@@ -229,14 +229,14 @@ final class StageViewsTest
 
     /**
      * Test the lines 192 to 239 of world 2 in the base view ("What 240 lines ask for"): the original leaves them black
-     * behind its panel; they show the tiles of the map, in the colours of the stage.
+     * behind its panel; they show the tiles of the map, in the colours of the stage. So does the third cave.
      * 
      * @param stage The stage.
      */
     @ParameterizedTest
     @ValueSource(strings =
     {
-        "2-1", "2-2"
+        "2-1", "2-2", "2-3"
     })
     void testWorld2FullHeight(String stage)
     {

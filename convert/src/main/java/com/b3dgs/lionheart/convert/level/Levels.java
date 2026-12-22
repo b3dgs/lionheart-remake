@@ -134,6 +134,22 @@ public final class Levels
     }
 
     /**
+     * Convert a level that is alone in its story: its exit ends the story.
+     * 
+     * @param stage The stage.
+     * @param map The map.
+     * @param tilesets The usual collision of the tileset of the stage.
+     * @param objects The objects, in the order of the records.
+     * @param types The types of the objects, {@link Placement#readTypes}.
+     * @return The level.
+     */
+    public static Levels alone(Stage stage, OriginalMap map, Tilesets tilesets, List<Placement> objects,
+                               Map<String, Integer> types)
+    {
+        return new Levels(stage, map, tilesets, objects, types, Exits.ALONE);
+    }
+
+    /**
      * Get the level file.
      * 
      * @return The bytes.

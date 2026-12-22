@@ -39,6 +39,10 @@ import com.b3dgs.lionheart.stage.StageFile;
  * airship loading nothing (bosses.md, "Metal dragon and airship"). The specs give no number for 6_e: it keeps the
  * row of 6_1 (TO BE DEFINED, docs/game.md "Kinds of a stage"), its enemies 9, 10 and 1 being of the same kinds.
  * </p>
+ * 
+ * <p>
+ * The third cave of the remake, 2_3 ({@code convert.cave}), has the objects of 2_2.
+ * </p>
  */
 final class Roles
 {
@@ -82,6 +86,7 @@ final class Roles
                                                                     }),
                                                                     Map.entry("2_1", TREES),
                                                                     Map.entry("2_2", TREES),
+                                                                    Map.entry("2_3", TREES),
                                                                     Map.entry("3_1", TOWER),
                                                                     Map.entry("3_2", TOWER),
                                                                     Map.entry("3_3", TOWER),

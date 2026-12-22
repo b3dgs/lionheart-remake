@@ -51,7 +51,7 @@ public record Contents(String converter, List<ResourceKey> files)
     public static final String FOLDER = "gallery/";
     /**
      * Names of the converters, in the order of the gallery: levels (G02), pictures, themes and sounds (G03), texts
-     * (G04). The command line of {@code convert} registers one converter of each name.
+     * (G04), then the third cave (G26). The command line of {@code convert} registers one converter of each name.
      */
     public static final List<String> CONVERTERS = List.of("level",
                                                             "picture",
@@ -59,7 +59,8 @@ public record Contents(String converter, List<ResourceKey> files)
                                                             "sound",
                                                             "text",
                                                             "menu",
-                                                            "cinematic");
+                                                            "cinematic",
+                                                            "cave");
 
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();

@@ -55,6 +55,11 @@ played on the stage file of 5-1 (its boss part): after the switch its tiles and 
 the sky, the lists and the layers of the ride stay (`view.PictureSetup.withColours`). `view.ActorColoursTest` checks every object
 of both sets in both stages against `original/objects/<set>/` and `<set>-as-<stage>/`.
 
+Third spider cave: the stage `2-3` of world 2, that the original does not have, is written by the converter `cave` (batch G26): its
+level, placement and stage files in `levels/2-3/`, and `theme/2-3.json`, the palette of 2-2 with a colour shift. It has the tileset and
+the sheets of 2-2, no picture of its own, and the same level in hard. `world.json` does not list it, the story set `third-cave` does.
+Its sources, its objects and its colours are in [remake/third-cave.md](remake/third-cave.md).
+
 ## Units and places
 
 Meters from the bottom left of the map, y up, through `core.Scale`. A cell of the level is one meter; `ground` rows are from the bottom.

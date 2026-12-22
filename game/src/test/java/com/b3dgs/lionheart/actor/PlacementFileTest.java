@@ -90,10 +90,10 @@ final class PlacementFileTest
         """;
     /** Source named by the reader. */
     private static final String SOURCE = "placement.json";
-    /** Number of converted levels. */
-    private static final int LEVELS = 22;
-    /** Number of records of the converted levels, without the storage records of the converter. */
-    private static final int RECORDS = 2904;
+    /** Number of converted levels: 22 of the original and the third cave. */
+    private static final int LEVELS = 23;
+    /** Number of records of the converted levels, without the storage records of the converter, and those of the third cave. */
+    private static final int RECORDS = 2904 + 123;
 
     /**
      * Test the example: meters y upwards, the delay in steps, the flags and the parameters.

@@ -275,7 +275,7 @@ public final class LevelConverter implements Converter
      * @return The bytes.
      * @throws IllegalStateException If the object of a role has no type file.
      */
-    private static byte[] stageFile(Stage stage, String[] hard, Map<String, String> typeFiles)
+    public static byte[] stageFile(Stage stage, String[] hard, Map<String, String> typeFiles)
     {
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
