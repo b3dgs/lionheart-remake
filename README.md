@@ -107,8 +107,9 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
 - Run `xvfb-run -a mvn -DscreenTest=true verify` on Linux.
   This checks window bounds, every pixel and shutdown on an isolated screen.
 - With Python 3, Pillow, adb and a dedicated unlocked emulator, run
-  `python3 scripts/check-android.py` after assembling. It installs the APK
-  and checks the focused display on launch and after returning from Home.
+  `python3 scripts/check-android.py` after assembling. It installs the APK,
+  checks the focused display on launch and after returning from Home, and taps
+  a row of the launcher menu, which must take the cursor.
 - [GitHub Actions](.github/workflows/build.yml) runs two builds. The engine is
   installed once per run and cached by its revision. The **short** build, for
   every pull request, runs on Linux with JDK 21: compilation, checkstyle,

@@ -198,7 +198,7 @@ played; else, for a stage mode with a result, "Time m:ss.hh" (`launcher.hint.tim
 | View | `launcher.view` | Original = `original`, 4:3 = `base`, Wide = `wide` | Wide | On the original display |
 | Filter | `launcher.filter` | None = `lionengine:none`, Smooth = `lionengine:bilinear`, HQ2X, HQ3X, CRT; those the renderer supports | None | |
 | Whole scaling | `launcher.scaling` | Off = false, On = true | Off | |
-| Original flicker | `launcher.flicker` | Off = false, On = true | Off | When the highest frame rate is no multiple of 50 |
+| Original flicker | `launcher.flicker` | Off = false, On = true | Off | When the refresh rate of the display is no multiple of 50, or is not known |
 | Flight in 25 pictures | `launcher.half-rate` | Off = false, On = true | Off | |
 | Dynamic effects | `launcher.cinematic-effects` | Off = false, On = true | Off | On the original display |
 | | Space | | | |
@@ -511,15 +511,18 @@ drawing.
   and "Default keys" repairs it.
 - **Key of the cheat mode or of the screenshot.** Accepted. The key then does both.
 - **Android.** The rows of the keys are shown on every device. A tap opens the wait and the next one ends it without a change. The
-  back key of Android is bound to no action (`input.Actions.createDefaultBindings`): the engine closes the game on it, from any
-  panel.
+  back key of Android is bound to the back action (`input.Actions.createDefaultBindings`), as Escape: it leaves a panel. It stays
+  bound when the player gives the back action another key, is not shown in the keys panel, and is added to the bindings of an
+  `options.json` written before it.
 - **Mouse on the desktop.** The system cursor is shown over the launcher menu, as over the main menu and the gallery
   (`scene.FrameRender.showCursor`).
-- **Flicker.** `MenuScenes` reads the cap of the frame rate, not the rate of the display. The desktop and Android launchers give 0
-  (no cap), a multiple of 50: the row is always enabled there, whatever the display. The original display gives 50.
+- **Flicker.** The row is enabled when the refresh rate of the display is 50 Hz or a multiple of it (`scene.Launch`,
+  `refreshRate`: the mode of the screen on the desktop, the rate of the display on Android, 50 on the original display), read once
+  at the start. With another rate, or a rate that is not known, the row is disabled and a saved `originalFlicker` is not applied in
+  the play (`scene.MenuScenesTest#testFlicker`, `scene.OptionsPictureTest#testFlickerNotOffered`).
 - **Pauses in a stage mode.** They count in the time.
-- **Cheat mode in a stage mode.** A stage key loads that stage of the original story, and its end comes back to the launcher menu
-  without time.
+- **Cheat mode in a stage mode.** A stage key loads the stage that the story of the play names for it (`cheats` of its
+  `story.json`; a story without the member has no stage key), and its end comes back to the launcher menu without time.
 - **Clicks before the screen is shown** are lost, as every input during a fade.
 
 ## Display between steps
@@ -578,7 +581,6 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | Keys of the second player, buttons of a gamepad, `swordLevel` | No row |
 | Key also used by the cheat mode or the screenshot | Accepted without a warning, both actions answer |
 | Back key of Android | Bound to no action, it closes the game |
-| Flicker offered by the rate of the display (V4) | Offered whenever the frame rate has no cap |
 | Touch controls by pixels | Three sizes and a hand only |
 | Default view | Wide (`Options.DEFAULT_VIEW`) |
 | Modes training, battle, versus, co-op, network | Listed, cannot be started |

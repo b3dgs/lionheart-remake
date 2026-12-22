@@ -120,6 +120,9 @@ Owns across systems: music of a boss fight and of its defeat; flash and blink of
 Acceptance: `grep -rn "world ==\|WORLD_\|NO_BLINK_WORLD\|getFlashRegister" game/src/main/java` finds no rule by world number;
 `convert all --check` reports 0 differences; the playtests unchanged; the frames compared by the tests unchanged.
 
+Between R5 and R6 the lead merged the launcher menu and the dynamic effects of the intro (`claude/busy-ride-mbz21o`, pull request
+#414, which contains #413), on the advice of its session: R6 to R9 are written on top of them, and this run merges after them.
+
 ## R6: a continue keeps the stage
 Model: Opus. Effort: high (two scenes, the switch of the frame size, the saves). Depends on: R5.
 Files you may edit: `game/src/main/java/com/b3dgs/lionheart/scene/PlayScene.java`, `game/src/main/java/com/b3dgs/lionheart/scene/MenuScenes.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StagePlay.java`, `game/src/main/java/com/b3dgs/lionheart/scene/FrameSwitch.java`, `game/src/main/java/com/b3dgs/lionheart/menu/MenuScene.java`, `game/src/test/java/com/b3dgs/lionheart/scene/MenuContinueTest.java`, `game/src/test/java/com/b3dgs/lionheart/scene/StoryPlayTest.java`, `game/src/test/java/com/b3dgs/lionheart/scene/ContinueKeepsStageTest.java`
@@ -146,20 +149,21 @@ Files you may edit: `game/src/test/java/com/b3dgs/lionheart/scene/WholeStory*.ja
 
 Acceptance: the tests pass; the order of the stages played is the one of game-loop.md, "Order of the stages".
 
-## R8: tests of the options and of the taller views, small rules
-Model: Sonnet. Effort: medium (tests of existing code, three small rules). Depends on: R7.
-Files you may edit: `game/src/test/java/com/b3dgs/lionheart/**`, `game/src/main/java/com/b3dgs/lionheart/scene/MenuScenes.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayServices.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayCheats.java`, `game/src/main/java/com/b3dgs/lionheart/input/Actions.java`, `game/src/main/java/com/b3dgs/lionheart/view/**`, `desktop/src/main/java/**`, `android/src/main/java/**`, `scripts/check-android.py`
+## R8: small rules found by the review, tests of the options and of the taller views
+Model: Opus. Effort: high (seven small items across the stage progress, the menus, the cheat mode, a boss and the views). Depends on: R7.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/stage/StageProgress.java`, `game/src/test/java/com/b3dgs/lionheart/**`, `game/src/main/java/com/b3dgs/lionheart/scene/MenuScenes.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayServices.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayCheats.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayDrawing.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StagePlay.java`, `game/src/main/java/com/b3dgs/lionheart/scene/Game.java`, `game/src/main/java/com/b3dgs/lionheart/scene/Launch.java`, `game/src/main/java/com/b3dgs/lionheart/scene/LauncherStart.java`, `game/src/main/java/com/b3dgs/lionheart/menu/MenuModel.java`, `game/src/main/java/com/b3dgs/lionheart/menu/LauncherModel.java`, `game/src/main/java/com/b3dgs/lionheart/input/Actions.java`, `game/src/main/java/com/b3dgs/lionheart/view/**`, `game/src/main/java/com/b3dgs/lionheart/actor/boss/**`, `game/src/main/resources/strings/**`, `desktop/src/**`, `android/src/main/java/**`, `scripts/check-android.py`, `scripts/test_check_android.py`
 
-- No test reads an option to its effect: `Game.display(options)`, `Game.frame(width, height, options)`,
-  `PlayServices.pictureOptions()`.
-- "What 240 lines ask for": no test of the clear sky above the last band of clouds, nor of the map of world 2 on lines 192 to 239;
-  the wide view is not drawn for 5-1, 7-2 and the boss parts.
-- V4: the option "original flicker" is "only offered at 50 Hz or a multiple of it"; the condition reads the frame rate cap of the
+- Checkpoints of a flight stage (found by R7): the progress counts a checkpoint by the column of the hero at any height, as the
+  object does (objects-common.md, "Type 12: revive point").
+- V4: the option "original flicker" is "only offered at 50 Hz or a multiple of it"; the condition read the frame rate cap of the
   launch, never the rate of the display.
-- P13: the key I of the cheat mode (the alternating sky) has no action.
-- G6: the emulator check sends no touch, so "playable" is not checked.
+- The back key of Android bound to the back action; the key I of the alternating sky (P13).
+- The hit points of boss 1 kept at 0 when the hero dies between its last hit and its death.
+- Tests: an option followed to its effect (`PlayServices.pictureOptions`, `Game.display`, `Game.frame`); "What 240 lines ask for"
+  (the sky above the clouds, the map of world 2 on the lines 192 to 239); the wide view of 5-1, 7-2 and the boss parts.
+- G6: the emulator check taps a row of the first scene.
 
-Acceptance: the new tests pass; `python3 -I scripts/test_*.py` unchanged or adapted.
+Acceptance: for each item the test that fails without the change is named; every playtest unchanged.
 
 ## R9: what the code no longer needs
 Model: Sonnet. Effort: medium (removals and comments, no change of result). Depends on: R8.
@@ -171,3 +175,13 @@ Files you may edit: `game/src/main/java/**`, `game/src/test/java/**`, `convert/s
   of the gallery eased per picture.
 
 Acceptance: `mvn -B -q verify` passes with every playtest and every compared frame unchanged.
+
+## Final pass
+
+- [x] Every batch reported; each gap is routed to a batch of [game-6-more.md](game-6-more.md) (G31 to G36) or to the owner
+      ([review-g24.md](review-g24.md), "What is done with each gap", "For the owner").
+- [x] `mvn -B verify`, `python3 -I scripts/check-docs.py`, `check-assets.py --require-editor`, `convert all --check`, the Android
+      build with lint, the display check and the emulator check.
+- [x] `python3 -I scripts/check-sonar.py` before the first push.
+- [x] One pull request against `main`, with a report per batch. It contains #413 and #414 and merges after them; no session
+      merges: the owner does.

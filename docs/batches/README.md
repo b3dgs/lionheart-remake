@@ -33,7 +33,7 @@ Same order number: can run at the same time, in different sessions. A session st
 | 11 | G20c, playtests of world 7. **You record**: one run of 7_1 and of 7_2 in the original | lionheart-remake | Opus, high | `Run batch G20c of docs/batches/game-4-worlds.md.` with the recordings attached | G20 |
 | 11 | G21, G22, G23, menu, intro, extro | lionheart-remake | Opus, high | `Run batches G21, G22 and G23 of docs/batches/game-5-screens.md. Mode: parallel (max 2).` | G20 |
 | 12 | G24, integrated review. **You play the whole game** | lionheart-remake | Fable, high | `Run batch G24 of docs/batches/game-5-screens.md.` | G23 |
-| 13 | G25 to G30, after the story: one session per batch, order of your choice | lionheart-remake | Opus, high. Sonnet, medium for G26, G27, G28 | `Run batch <n> of docs/batches/game-6-more.md.` | G24. For G30: G14, E9 too |
+| 13 | G25 to G36, after the story: one session per batch, order of your choice. G31 to G36 are the gaps left by the review of G24; G35 waits for decisions of the owner | lionheart-remake | Opus, high. Sonnet, medium for G26, G27, G28 | `Run batch <n> of docs/batches/game-6-more.md.` | G24. For G30: G14, E9 too |
 
 `<B>` is `https://raw.githubusercontent.com/b3dgs/lionheart-remake/main/docs/batches/`.
 G14 can wait for the engine: the worlds do not need it, and it can run next to them.
