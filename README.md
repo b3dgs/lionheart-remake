@@ -133,8 +133,9 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
 
 The macOS capture and desktop startup benchmark are manual diagnostics.
 The benchmark measures time until AWT reports a visible window, sampled at
-100 ms intervals. The documentation site and agent decision packet workflows
-produce review artifacts without publishing a site or posting to an issue.
+100 ms intervals. The documentation site workflow builds [website](website) (VitePress)
+and keeps it as an artifact; like the agent decision packet workflow, it produces a review artifact without publishing a
+site or posting to an issue.
 
 Branch updates and merges are manual, restricted to same-repository
 `codex/`, `claude/` and `packet/` branches targeting main. Starting the merge

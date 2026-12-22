@@ -1,0 +1,77 @@
+/* Colors of the launcher menu (docs/remake/launcher.md, "Colours"): gold FFEE99, brown BB7744, blue 88BBEE on black. */
+.dark {
+  --vp-c-brand-1: #88bbee;
+  --vp-c-brand-2: #a6ccf2;
+  --vp-c-brand-3: #88bbee;
+  --vp-c-brand-soft: rgba(136, 187, 238, 0.16);
+  --vp-button-brand-bg: #ffee99;
+  --vp-button-brand-hover-bg: #fff3bb;
+  --vp-button-brand-active-bg: #ffbb66;
+  --vp-button-brand-text: #000000;
+  --vp-button-brand-hover-text: #000000;
+  --vp-button-brand-active-text: #000000;
+  --vp-c-bg: #000000;
+  --vp-c-bg-alt: #0c0906;
+  --vp-c-bg-elv: #140f0a;
+  --vp-c-bg-soft: #140f0a;
+  --vp-c-divider: #775533;
+  --vp-home-hero-name-color: #ffee99;
+  --vp-home-hero-image-background-image: radial-gradient(circle, rgba(187, 119, 68, 0.45), transparent 70%);
+  --vp-home-hero-image-filter: blur(44px);
+}
+
+.vp-doc h1,
+.vp-doc h2 {
+  color: #ffee99;
+}
+.vp-doc h2 {
+  border-top-color: #bb7744;
+}
+
+/* Screenshots: square pixels, enlarged on a click (theme/viewer.ts). */
+.vp-doc img[src*='/shots/'] {
+  display: block;
+  max-width: 100%;
+  margin: 16px 0;
+  border: 1px solid #bb7744;
+  border-radius: 4px;
+  image-rendering: pixelated;
+  cursor: zoom-in;
+}
+
+dialog.shot-viewer {
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: 100vw;
+  max-height: 100vh;
+  overflow: visible;
+  cursor: zoom-out;
+}
+dialog.shot-viewer::backdrop {
+  background: rgba(0, 0, 0, 0.88);
+}
+dialog.shot-viewer img {
+  display: block;
+  image-rendering: pixelated;
+  max-width: 100vw;
+}
+dialog.shot-viewer p {
+  margin: 10px 0 0;
+  color: #ffee99;
+  text-align: center;
+  font-size: 14px;
+}
+dialog.shot-viewer .shot-viewer-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #bb7744;
+  color: #000000;
+  font-size: 22px;
+  line-height: 30px;
+  cursor: pointer;
+}

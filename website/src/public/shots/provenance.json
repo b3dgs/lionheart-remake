@@ -1,0 +1,96 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "original-1-1.png": {
+      "author": "Thalion Software (Henk Nieborg, graphics)",
+      "source": "original/screens/1_1.png",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "Decoders of the owner"
+      ],
+      "comment": "All rights reserved by their holders. Published by decision of the repository owner"
+    },
+    "original-1-3.png": {
+      "author": "Thalion Software (Henk Nieborg, graphics)",
+      "source": "original/screens/1_3.png",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "Decoders of the owner"
+      ],
+      "comment": "All rights reserved by their holders. Published by decision of the repository owner"
+    },
+    "original-2-1.png": {
+      "author": "Thalion Software (Henk Nieborg, graphics)",
+      "source": "original/screens/2_1.png",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "Decoders of the owner"
+      ],
+      "comment": "All rights reserved by their holders. Published by decision of the repository owner"
+    },
+    "original-3-2.png": {
+      "author": "Thalion Software (Henk Nieborg, graphics)",
+      "source": "original/screens/3_2.png",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "Decoders of the owner"
+      ],
+      "comment": "All rights reserved by their holders. Published by decision of the repository owner"
+    },
+    "original-4-1.png": {
+      "author": "Thalion Software (Henk Nieborg, graphics)",
+      "source": "original/screens/4_1.png",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "Decoders of the owner"
+      ],
+      "comment": "All rights reserved by their holders. Published by decision of the repository owner"
+    },
+    "original-6-1.png": {
+      "author": "Thalion Software (Henk Nieborg, graphics)",
+      "source": "original/screens/6_1.png",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "Decoders of the owner"
+      ],
+      "comment": "All rights reserved by their holders. Published by decision of the repository owner"
+    },
+    "remake-1-1-side-by-side.png": {
+      "author": "Thalion Software (Henk Nieborg, graphics); remake by Byron 3D Games Studio",
+      "source": "docs/pictures/1-1/start-side-by-side.png",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "StageFramesTest"
+      ],
+      "comment": "Graphics of the original. All rights reserved by their holders. Published by decision of the repository owner"
+    },
+    "remake-6-1-side-by-side.png": {
+      "author": "Thalion Software (Henk Nieborg, graphics); remake by Byron 3D Games Studio",
+      "source": "docs/pictures/6-1/flight-side-by-side.png",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "World6FramesTest"
+      ],
+      "comment": "Graphics of the original. All rights reserved by their holders. Published by decision of the repository owner"
+    },
+    "remake-launcher.png": {
+      "author": "Thalion Software (Henk Nieborg, graphics); remake by Byron 3D Games Studio",
+      "source": "docs/pictures/launcher/home.png",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "Screenshot of the desktop launcher"
+      ],
+      "comment": "Graphics of the original. All rights reserved by their holders. Published by decision of the repository owner"
+    },
+    "remake-title.png": {
+      "author": "Thalion Software (Henk Nieborg, graphics); remake by Byron 3D Games Studio",
+      "source": "docs/pictures/menu/wide-title.png",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "Screenshot of the desktop launcher"
+      ],
+      "comment": "Graphics of the original. All rights reserved by their holders. Published by decision of the repository owner"
+    }
+  }
+}

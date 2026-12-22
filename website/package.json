@@ -1,0 +1,24 @@
+{
+  "name": "lionheart-remake-website",
+  "private": true,
+  "description": "Website of Lionheart Remake, built apart from the game.",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview",
+    "test:smoke": "node tests/smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "vitepress": "1.6.4"
+  },
+  "overrides": {
+    "vite": "7.3.8",
+    "esbuild": "0.28.2"
+  }
+}
