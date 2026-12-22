@@ -22,6 +22,7 @@ the decision of the owner, after playing the whole game ([review of G24](batches
 - Six languages: English, French, German, Spanish, Portuguese, Italian.
 - The cheat mode of the original, with its keys.
 - F12 saves a screenshot of the unscaled picture.
+- A [website](https://b3dgs.github.io/lionheart-remake/) on the game, the downloads, the remake, modding and the original.
 
 ### Packages
 
