@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 10,
+  "sheet": "worlds/underworld/sprites/explosion.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 48,
+    "height": 48
+  },
+  "baseLine": 48
+}

@@ -1,0 +1,62 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/underworld/sprites/explosion.png",
+  "cellWidth": 48,
+  "cellHeight": 48,
+  "columns": 5,
+  "rows": 4,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "star": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "frameDuration": 0.04,
+      "frameDurations": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: the pictures of effect/ExplodeBig.png of the old remake. Pivot: top left corner of the cell. Converted from original/underworld, never edited"
+}

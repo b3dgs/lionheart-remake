@@ -1,0 +1,12 @@
+{
+  "format": "lionheart.offsets",
+  "version": 1,
+  "animations": {
+    "move-3": {
+      "offsetY": -8
+    },
+    "move-4": {
+      "offsetY": -8
+    }
+  }
+}
