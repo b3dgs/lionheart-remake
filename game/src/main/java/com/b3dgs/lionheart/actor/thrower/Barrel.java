@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -49,11 +50,11 @@ public final class Barrel implements ActorBehaviour
     /** Line of the bounce over the ground of the ride, pixels ({@code realFakeGround - 8}). */
     static final int BOUNCE_LINE = 8;
     /** Loss of the speed x at a bounce, 16.16: 0.5 pixel. */
-    static final int BOUNCE_X = Units.ONE / 2;
+    static final int BOUNCE_X = ActorUnits.ONE / 2;
     /** Gravity, 16.16 by step: 0.125. */
     static final int GRAVITY = 0x2000;
     /** Highest speed of the fall, 16.16: 4 pixels. */
-    static final int FALL_LIMIT = 4 * Units.ONE;
+    static final int FALL_LIMIT = 4 * ActorUnits.ONE;
     /** Place of the blast from the position, pixels: (-8, -16). */
     static final int BLAST_X = -8;
     /** Place of the blast from the position, pixels. */
@@ -122,18 +123,18 @@ public final class Barrel implements ActorBehaviour
         final Transformable transformable = actors.getTransformable(id);
         if (!Double.isNaN(ground))
         {
-            final int line = Units.y(ground) - BOUNCE_LINE;
-            if (Units.y(transformable.getY()) > line)
+            final int line = ActorUnits.y(ground) - BOUNCE_LINE;
+            if (ActorUnits.y(transformable.getY()) > line)
             {
                 transformable.setPosition(transformable.getX(), -Scale.toMeters(line));
                 speedY = -speedY;
                 life--;
                 speedX -= BOUNCE_X;
-                Units.sound(actors, id, actor, BOUNCE_SOUND);
+                ActorUnits.sound(actors, id, actor, BOUNCE_SOUND);
             }
         }
         speedY = Math.min(FALL_LIMIT, speedY + GRAVITY);
-        actor.setMotion(Units.right(speedX), Units.down(speedY));
+        actor.setMotion(ActorUnits.right(speedX), ActorUnits.down(speedY));
     }
 
     /**
@@ -145,16 +146,16 @@ public final class Barrel implements ActorBehaviour
      */
     private static void blast(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, BLAST_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, BLAST_ENEMY);
         final Transformable transformable = actors.getTransformable(id);
         if (kind != null)
         {
-            Units.launch(actors,
+            ActorUnits.launch(actors,
                          kind,
-                         Units.x(transformable.getX()) + BLAST_X,
-                         Units.y(transformable.getY()) + BLAST_Y,
+                         ActorUnits.x(transformable.getX()) + BLAST_X,
+                         ActorUnits.y(transformable.getY()) + BLAST_Y,
                          Placed.LARGE_WINDOW);
-            Units.sound(actors, id, actor, BLAST_SOUND);
+            ActorUnits.sound(actors, id, actor, BLAST_SOUND);
         }
         actors.erase(id);
     }

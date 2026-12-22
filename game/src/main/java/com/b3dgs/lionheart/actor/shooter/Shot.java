@@ -22,6 +22,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorGround;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -51,6 +52,8 @@ public final class Shot implements ActorBehaviour
     public static final int WALL_DELAY = 10;
     /** Margin out of the screen that ends a counted shot, pixels (point 2). */
     public static final int MARGIN = 64;
+    /** A speed in 1/100 pixel to 16.16. */
+    static final int HUNDREDTHS = 656;
     /** Width of the screen of the test, more than the view of 320 pixels (point 2: {@code screenX + 336}). */
     private static final int SCREEN_EXTRA = 16;
     /** Line looked at under the position for the walls, pixels (point 4: {@code y + 3}). */
@@ -140,7 +143,7 @@ public final class Shot implements ActorBehaviour
         speedX = getLong(placed, PARAM_X);
         speedY = getLong(placed, PARAM_Y);
         strength = placed.getParam(PARAM_STRENGTH);
-        limit = placed.getParam(PARAM_LIMIT) * Units.HUNDREDTHS;
+        limit = placed.getParam(PARAM_LIMIT) * HUNDREDTHS;
         wallDelay = WALL_DELAY;
         owner = null;
     }
@@ -167,7 +170,7 @@ public final class Shot implements ActorBehaviour
             }
             final ShotField field = ShotField.get(actors);
             final int returned = field.isBoss() ? speedX : speedX - field.getForceX();
-            actor.setMotion(Units.motionX(returned), Units.motionY(speedY));
+            actor.setMotion(ActorUnits.down(returned), ActorUnits.right(speedY));
         }
     }
 
@@ -273,17 +276,17 @@ public final class Shot implements ActorBehaviour
             return;
         }
         final Transformable transformable = actors.getTransformable(id);
-        final int x = Units.x(transformable.getX());
-        final int y = Units.y(transformable.getY());
-        final int targetY = Units.heroY(actors, hero)
+        final int x = ActorUnits.x(transformable.getX());
+        final int y = ActorUnits.y(transformable.getY());
+        final int targetY = ActorUnits.heroY(actors, hero)
                             + actors.getRandom().nextInt(AIM_RANGE)
                             - AIM_HALF
                             - AIM_HEIGHT
                             - y;
-        final int targetX = Units.heroX(actors, hero)
+        final int targetX = ActorUnits.heroX(actors, hero)
                             + actors.getRandom().nextInt(AIM_RANGE)
                             - AIM_HALF
-                            + Units.HERO_MIDDLE
+                            + ActorUnits.HERO_MIDDLE
                             - x;
         final long sum = Math.max(1L, (long) Math.abs(targetX) + Math.abs(targetY));
         final int shift = strength + HOMING_SHIFT;

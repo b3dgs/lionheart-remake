@@ -21,6 +21,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -142,7 +143,7 @@ public final class TurningFireSpitter implements ActorBehaviour
             case MOVE -> move(actors, id, actor);
             case ATTACK_MODE -> attack(actors, id, actor);
             case TURN_MODE -> turn(actors, actor);
-            default -> actor.setMotion(Units.screen(actors, -FLEE * Units.ONE), 0.0);
+            default -> actor.setMotion(ScreenUnits.screen(actors, -FLEE * ActorUnits.ONE), 0.0);
         }
     }
 
@@ -171,10 +172,11 @@ public final class TurningFireSpitter implements ActorBehaviour
             return;
         }
         final Transformable transformable = actors.getTransformable(id);
-        final int dx = Units.screenX(actors) + PLACES[place][0] - Units.x(transformable.getX());
-        final int dy = Units.y(Flight.get(actors).getScreenTop()) + PLACES[place][1] - Units.y(transformable.getY());
-        speed = Units.aim(dx, dy, AIM_SPEED);
-        moves = Units.distance(dx, dy) >> 1;
+        final int dx = ScreenUnits.screenX(actors) + PLACES[place][0] - ActorUnits.x(transformable.getX());
+        final int dy = ActorUnits.y(Flight.get(actors).getScreenTop()) + PLACES[place][1]
+                       - ActorUnits.y(transformable.getY());
+        speed = ActorUnits.aim(dx, dy, AIM_SPEED);
+        moves = ActorUnits.distance(dx, dy) >> 1;
         place++;
         if (isBehind(dx))
         {
@@ -237,17 +239,17 @@ public final class TurningFireSpitter implements ActorBehaviour
         if (moves > 0)
         {
             moves--;
-            actor.setMotion(Units.screen(actors, speed[0]), Units.down(speed[1]));
+            actor.setMotion(ScreenUnits.screen(actors, speed[0]), ActorUnits.down(speed[1]));
             return;
         }
-        actor.setMotion(Units.screen(actors, 0), 0.0);
+        actor.setMotion(ScreenUnits.screen(actors, 0), 0.0);
         counter++;
         if (counter >= REST)
         {
             final long hero = actors.findHero(id);
             final int dx = hero == World.NO_OBJECT
                     ? 0
-                    : Units.heroX(actors, hero) - Units.x(actors.getTransformable(id).getX());
+                    : ActorUnits.heroX(actors, hero) - ActorUnits.x(actors.getTransformable(id).getX());
             if (isBehind(dx))
             {
                 startTurn(actor, ATTACK_MODE);
@@ -270,7 +272,7 @@ public final class TurningFireSpitter implements ActorBehaviour
      */
     private void attack(Actors actors, long id, Actor actor)
     {
-        actor.setMotion(Units.screen(actors, 0), 0.0);
+        actor.setMotion(ScreenUnits.screen(actors, 0), 0.0);
         counter++;
         if (counter == SHOT_1 || counter == SHOT_2 || counter == SHOT_3)
         {
@@ -282,7 +284,7 @@ public final class TurningFireSpitter implements ActorBehaviour
             if (mode == MOVE && moves > 0)
             {
                 moves--;
-                actor.setMotion(Units.screen(actors, speed[0]), Units.down(speed[1]));
+                actor.setMotion(ScreenUnits.screen(actors, speed[0]), ActorUnits.down(speed[1]));
             }
         }
     }
@@ -295,7 +297,7 @@ public final class TurningFireSpitter implements ActorBehaviour
      */
     private void turn(Actors actors, Actor actor)
     {
-        actor.setMotion(Units.screen(actors, 0), 0.0);
+        actor.setMotion(ScreenUnits.screen(actors, 0), 0.0);
         counter++;
         if (counter >= TURN)
         {
@@ -312,18 +314,18 @@ public final class TurningFireSpitter implements ActorBehaviour
      */
     private static void shoot(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, SHOT_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, SHOT_ENEMY);
         final long hero = actors.findHero(id);
         if (kind != null && hero != World.NO_OBJECT)
         {
             final Transformable transformable = actors.getTransformable(id);
-            final int x = Units.x(transformable.getX());
-            final int y = Units.y(transformable.getY()) + SHOT_Y;
-            final int[] aimed = Units.aim(Units.heroX(actors, hero) - x,
-                                          Units.heroY(actors, hero) - AIM_HEIGHT - y,
+            final int x = ActorUnits.x(transformable.getX());
+            final int y = ActorUnits.y(transformable.getY()) + SHOT_Y;
+            final int[] aimed = ActorUnits.aim(ActorUnits.heroX(actors, hero) - x,
+                                          ActorUnits.heroY(actors, hero) - AIM_HEIGHT - y,
                                           AIM_SPEED);
-            Units.launch(actors, kind, x, y, Placed.LARGE_WINDOW, Shot.params(-aimed[0], -aimed[1], 0, 0));
-            Units.sound(actors, id, actor, SHOT_SOUND);
+            ActorUnits.launch(actors, kind, x, y, Placed.LARGE_WINDOW, Shot.params(-aimed[0], -aimed[1], 0, 0));
+            ActorUnits.sound(actors, id, actor, SHOT_SOUND);
         }
     }
 

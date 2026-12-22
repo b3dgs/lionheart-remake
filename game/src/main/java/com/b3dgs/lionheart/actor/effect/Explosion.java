@@ -135,7 +135,7 @@ public final class Explosion implements ActorBehaviour
         {
             final double x = actors.getLeft(id) + SMALL_OFFSET + Scale.toMeters(SMALL_X[remaining]);
             final double top = actors.getTop(id) - SMALL_OFFSET - Scale.toMeters(SMALL_Y[remaining]);
-            actors.create(kind, Placed.at(kind.getType(), x, top), x, top, Actors.CREATED_DELAY, true);
+            actors.create(kind, Placed.at(kind.getType(), x, top, 0), x, top, Actors.CREATED_DELAY, true);
         }
     }
 

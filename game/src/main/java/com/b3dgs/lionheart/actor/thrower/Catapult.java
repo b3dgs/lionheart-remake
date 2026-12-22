@@ -21,6 +21,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -88,7 +89,7 @@ public final class Catapult implements ActorBehaviour
         if (!thrown && actor.getContacts().isGotHit())
         {
             thrown = true;
-            Units.sound(actors, id, actor, STONE_SOUND);
+            ActorUnits.sound(actors, id, actor, STONE_SOUND);
             actor.getAnimation().nextPart();
             if (actors.exists(stone) && actors.get(stone).getBehaviour() instanceof final CatapultStone free)
             {
@@ -108,15 +109,15 @@ public final class Catapult implements ActorBehaviour
      */
     private static long load(Actors actors, long id, Actor actor, boolean left)
     {
-        final ActorKind kind = Units.getKind(actors, actor, STONE_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, STONE_ENEMY);
         long created = id;
         if (kind != null)
         {
             final Transformable transformable = actors.getTransformable(id);
-            created = Units.launch(actors,
+            created = ActorUnits.launch(actors,
                                    kind,
-                                   Units.x(transformable.getX()) + (left ? STONE_LEFT_X : 0),
-                                   Units.y(transformable.getY()) + STONE_Y,
+                                   ActorUnits.x(transformable.getX()) + (left ? STONE_LEFT_X : 0),
+                                   ActorUnits.y(transformable.getY()) + STONE_Y,
                                    Placed.LARGE_WINDOW);
         }
         return created;

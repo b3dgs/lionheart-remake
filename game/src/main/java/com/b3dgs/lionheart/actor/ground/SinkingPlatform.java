@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.core.Scale;
@@ -73,8 +74,8 @@ public final class SinkingPlatform implements ActorBehaviour
         if (!Double.isNaN(line))
         {
             final Transformable transformable = actors.getTransformable(id);
-            final int target = Units.y(line + actor.getKind().getFile().baseLine());
-            actor.setMotion(0.0, -Scale.toMeters(target - (double) Units.y(transformable.getY())));
+            final int target = ActorUnits.y(line + actor.getKind().getFile().baseLine());
+            actor.setMotion(0.0, -Scale.toMeters(target - (double) ActorUnits.y(transformable.getY())));
         }
         final ActorAnimation animation = actor.getAnimation();
         actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY() - Scale.toMeters(sunk >> 1));

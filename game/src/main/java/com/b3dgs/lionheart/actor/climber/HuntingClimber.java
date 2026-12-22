@@ -23,6 +23,7 @@ import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorGround;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -249,7 +250,7 @@ public final class HuntingClimber implements ActorBehaviour
         actor.setBits(Actor.CHECKING | Actor.BLOCKING);
         actor.setHitPoints(actor.getRecord().getParam(PARAM_HIT_POINTS));
         timer = actor.getRecord().getParam(PARAM_STEPS);
-        startX = Units.x(actors.getTransformable(id).getX());
+        startX = ActorUnits.x(actors.getTransformable(id).getX());
     }
 
     @Override
@@ -303,7 +304,7 @@ public final class HuntingClimber implements ActorBehaviour
      */
     private void createHead(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, HEAD_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, HEAD_ENEMY);
         if (kind == null)
         {
             headMade = true;
@@ -311,7 +312,7 @@ public final class HuntingClimber implements ActorBehaviour
         }
         headMade = true;
         final Transformable transformable = actors.getTransformable(id);
-        headId = Units.create(actors,
+        headId = ActorUnits.create(actors,
                               kind,
                               transformable.getX() - Scale.toMeters(HEAD_X),
                               transformable.getY(),
@@ -435,7 +436,7 @@ public final class HuntingClimber implements ActorBehaviour
             height = 0;
             vy = -v >> 1;
         }
-        actor.setMotion(Units.meters(speedX), 0.0);
+        actor.setMotion(ActorUnits.right(speedX), 0.0);
         final ActorAnimation animation = actor.getAnimation();
         actor.setOffset(animation.getFrameOffsetX(),
                         animation.getFrameOffsetY() + Scale.toMeters(height >> HEIGHT_SHIFT));
@@ -458,8 +459,8 @@ public final class HuntingClimber implements ActorBehaviour
         {
             final double bodyX = transformable.getX() + actor.getMotionX() + actor.getOffsetX();
             final double bodyTop = transformable.getY() + actor.getMotionY() + actor.getOffsetY();
-            final int x = Units.x(bodyX) - HEAD_X;
-            final int down = Units.y(bodyTop) + table[tableIndex];
+            final int x = ActorUnits.x(bodyX) - HEAD_X;
+            final int down = ActorUnits.y(bodyTop) + table[tableIndex];
             final int shiftX = (int) Math.round(Scale.toPixels(actor.getOffsetX()));
             final int shiftUp = (int) Math.round(Scale.toPixels(actor.getOffsetY())) - table[tableIndex];
             final Transformable place = actors.getTransformable(headId);
@@ -502,8 +503,8 @@ public final class HuntingClimber implements ActorBehaviour
     private int walk(Actors actors, long id, Actor actor, Transformable transformable)
     {
         final long hero = actors.findHero(id);
-        final int x = Units.x(transformable.getX());
-        final int heroX = hero == World.NO_OBJECT ? x : Units.heroX(actors, hero);
+        final int x = ActorUnits.x(transformable.getX());
+        final int heroX = hero == World.NO_OBJECT ? x : ActorUnits.heroX(actors, hero);
         if (panic != 0)
         {
             panic--;
@@ -577,10 +578,10 @@ public final class HuntingClimber implements ActorBehaviour
         timer--;
         if (timer == SPIDER_TIMER)
         {
-            final ActorKind kind = Units.getKind(actors, actor, SPIDER_ENEMY);
+            final ActorKind kind = ActorUnits.getKind(actors, actor, SPIDER_ENEMY);
             if (kind != null)
             {
-                Units.create(actors,
+                ActorUnits.create(actors,
                              kind,
                              transformable.getX() + Scale.toMeters(SPIDER_X),
                              transformable.getY(),
@@ -729,16 +730,16 @@ public final class HuntingClimber implements ActorBehaviour
      */
     private void createBall(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, BALL_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, BALL_ENEMY);
         final Transformable transformable = actors.getTransformable(id);
-        ballX = Units.x(transformable.getX()) * PIXEL;
-        ballY = (Units.y(transformable.getY()) + BALL_Y) * PIXEL;
+        ballX = ActorUnits.x(transformable.getX()) * PIXEL;
+        ballY = (ActorUnits.y(transformable.getY()) + BALL_Y) * PIXEL;
         ballSpeedX = BALL_SPEED_X;
         ballSpeedY = BALL_SPEED_Y;
         burst = false;
         if (kind != null)
         {
-            ball = Units.create(actors,
+            ball = ActorUnits.create(actors,
                                 kind,
                                 transformable.getX(),
                                 transformable.getY() - Scale.toMeters(BALL_Y),
@@ -801,7 +802,7 @@ public final class HuntingClimber implements ActorBehaviour
         {
             final int x = Math.floorDiv(ballX, PIXEL);
             final int y = Math.floorDiv(ballY, PIXEL);
-            final int spiderY = Units.y(actors.getTransformable(id).getY());
+            final int spiderY = ActorUnits.y(actors.getTransformable(id).getY());
             if (y > spiderY + BALL_DEPTH || x < BALL_LEFT || isBallOnGround(actors, x, y))
             {
                 burst = true;

@@ -24,6 +24,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -197,10 +198,10 @@ public final class TongueRiser implements ActorBehaviour
             return;
         }
         final Placed placed = actor.getRecord();
-        final int centre = Units.x(actors.getCenterX(id));
-        final int heroX = Units.heroX(actors, hero);
-        final boolean near = Math.abs(centre - heroX - Units.HERO_MIDDLE) <= placed.getParam(PARAM_DISTANCE);
-        if (near && Units.y(placed.getY()) + REACH_BELOW >= Units.heroY(actors, hero))
+        final int centre = ActorUnits.x(actors.getCenterX(id));
+        final int heroX = ActorUnits.heroX(actors, hero);
+        final boolean near = Math.abs(centre - heroX - ActorUnits.HERO_MIDDLE) <= placed.getParam(PARAM_DISTANCE);
+        if (near && ActorUnits.y(placed.getY()) + REACH_BELOW >= ActorUnits.heroY(actors, hero))
         {
             depth = RISING;
             right = centre < heroX;
@@ -463,12 +464,12 @@ public final class TongueRiser implements ActorBehaviour
      */
     private static long create(Actors actors, Actor actor, String value, double x, double top, int flags)
     {
-        final ActorKind kind = Units.getKind(actors, actor, value);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, value);
         if (kind == null)
         {
             return World.NO_OBJECT;
         }
-        return Units.createPart(actors, kind, x, top, flags);
+        return ActorUnits.create(actors, kind, x, top, flags);
     }
 
     /**

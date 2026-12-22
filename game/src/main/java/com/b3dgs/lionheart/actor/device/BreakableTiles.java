@@ -100,7 +100,7 @@ public final class BreakableTiles implements ActorBehaviour
         {
             final double x = columns[i];
             final double top = rows[i] + Scale.TILE_METERS;
-            parts.add(actors.create(kind, Placed.at(kind.getType(), x, top), x, top));
+            parts.add(actors.create(kind, Placed.at(kind.getType(), x, top, 0), x, top));
         }
     }
 

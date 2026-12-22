@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.actor.drifter;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.boss.BossPart;
@@ -39,7 +40,9 @@ public final class BurningPlatform implements ActorBehaviour
     /** Timer at which the hero falls through it. */
     static final int FALL_THROUGH = -20;
     /** Sink speed, 16.16 pixels per step downwards: a quarter of a pixel. */
-    static final int SINK = Units.ONE / 4;
+    static final int SINK = ActorUnits.ONE / 4;
+    /** Shift of a 16.16 value to whole pixels. */
+    private static final int SHIFT = 16;
     /** Parameter of the delay. */
     private static final int PARAM_DELAY = 1;
 
@@ -106,7 +109,7 @@ public final class BurningPlatform implements ActorBehaviour
         actor.getAnimation().start(Chunks.MOVE, 1);
         if (!BossPart.get(actors).isStarted())
         {
-            Units.sound(actors, id, actor, BURN_SOUND);
+            ActorUnits.sound(actors, id, actor, BURN_SOUND);
         }
     }
 
@@ -122,9 +125,9 @@ public final class BurningPlatform implements ActorBehaviour
     private void burn(Actor actor)
     {
         final int code = actor.getAnimation().advance();
-        final int before = sunk >> Units.SHIFT;
+        final int before = sunk >> SHIFT;
         sunk += SINK;
-        actor.setMotion(0.0, Units.down(((sunk >> Units.SHIFT) - before) * Units.ONE));
+        actor.setMotion(0.0, ActorUnits.down(((sunk >> SHIFT) - before) * ActorUnits.ONE));
         if (timer == FALL_THROUGH)
         {
             actor.clear(Actor.CHECKING | Actor.WALKABLE);

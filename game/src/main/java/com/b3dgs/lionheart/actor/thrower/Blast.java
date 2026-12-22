@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.actor.thrower;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.shooter.ShotField;
@@ -74,8 +75,8 @@ public final class Blast implements ActorBehaviour
         }
         else
         {
-            final int drift = actor.getKind().getInt(DRIFT, DRIFT_DEFAULT) * Units.ONE;
-            actor.setMotion(Units.right(ShotField.get(actors).getForceX() - drift), 0.0);
+            final int drift = actor.getKind().getInt(DRIFT, DRIFT_DEFAULT) * ActorUnits.ONE;
+            actor.setMotion(ActorUnits.right(ShotField.get(actors).getForceX() - drift), 0.0);
         }
     }
 

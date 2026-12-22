@@ -32,7 +32,6 @@ import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
-import com.b3dgs.lionheart.actor.PlacedArea;
 import com.b3dgs.lionheart.actor.PlacementFile;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.catalog.ActorCatalog;
@@ -896,14 +895,7 @@ final class BossSwitch
         }
         final double x = Scale.toMeters(start[0]);
         final double top = Scale.toMetersY(start[1], mapHeight);
-        final Placed placed = new Placed(Placed.NO_RECORD,
-                                         Placed.NO_TYPE,
-                                         boss.getType(),
-                                         new PlacedArea(x, top, 0.0, 0.0),
-                                         Placed.NO_RECORD,
-                                         0,
-                                         Placed.LARGE_WINDOW,
-                                         new int[0]);
+        final Placed placed = Placed.at(boss.getType(), x, top, Placed.LARGE_WINDOW);
         actors.create(boss, placed, x, top, Actors.CREATED_DELAY, false);
     }
 

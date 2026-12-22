@@ -73,7 +73,7 @@ final class HeroOnPlatformTest
     private static long add(FightStage stage, String type, int kind, int... params)
     {
         final long id = stage.addActor(type,
-                                       Placed.at(kind, Scale.toMeters(LEFT), Scale.toMeters(TOP), params));
+                                       Placed.at(kind, Scale.toMeters(LEFT), Scale.toMeters(TOP), 0, params));
         stage.step(1);
         return id;
     }

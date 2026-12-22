@@ -407,7 +407,7 @@ public final class ActorFixture
      */
     public long create(ActorKind kind, double x, double top, int... params)
     {
-        return actors.create(kind, Placed.at(kind.getType(), x, top, params), x, top, 0, false);
+        return actors.create(kind, Placed.at(kind.getType(), x, top, 0, params), x, top, 0, false);
     }
 
     /**

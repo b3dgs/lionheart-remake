@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.actor.scroller;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -90,8 +91,8 @@ public final class MountFireBall implements ActorBehaviour
     public void step(Actors actors, long id, Actor actor)
     {
         final Transformable transformable = actors.getTransformable(id);
-        final int screen = Units.x(actors.getGround().getScreenX());
-        if (touched || Units.x(transformable.getX()) > screen + RIGHT)
+        final int screen = ActorUnits.x(actors.getGround().getScreenX());
+        if (touched || ActorUnits.x(transformable.getX()) > screen + RIGHT)
         {
             actors.erase(id);
             return;
@@ -102,9 +103,9 @@ public final class MountFireBall implements ActorBehaviour
             touched = strike(actors, id);
         }
         actor.getAnimation().advance();
-        final int follow = Mount.getMove(flight.isUp(), flight.isDown()) * Units.ONE;
-        actor.setMotion(Units.right(SPEED * Units.ONE + ShotField.get(actors).getForceX()),
-                        Units.down(speedY + follow));
+        final int follow = Mount.getMove(flight.isUp(), flight.isDown()) * ActorUnits.ONE;
+        actor.setMotion(ActorUnits.right(SPEED * ActorUnits.ONE + ShotField.get(actors).getForceX()),
+                        ActorUnits.down(speedY + follow));
     }
 
     /**

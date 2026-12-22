@@ -21,31 +21,19 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
-import com.b3dgs.lionheart.actor.PlacedArea;
 import com.b3dgs.lionheart.actor.flyer.LevelHeight;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * What the objects of the last fight share: the pixels of the specs, x to the right and y downwards from the top of the
- * map (docs/reference/specs/bosses.md, "Boss 7: before the demon": the places are given from the top of the map), the
- * moves to a place, the hero they look at, the aimed speed and the creation of their objects.
+ * What the big enemies count from the top of the map, as their specs do (docs/reference/specs/bosses.md, "Constants and
+ * tables"): the places in pixels, without the rounding of {@link com.b3dgs.lionheart.actor.ActorUnits}, the feet of the
+ * hero, the creation at such a place and the sway.
  */
-final class Units
+final class MapUnits
 {
-    /** One pixel in 16.16. */
-    static final int ONE = 0x10000;
-    /** Distance from {@code heroX} to the middle of the hero, pixels. */
-    static final int HERO_MIDDLE = 16;
-    /** No hero. */
-    static final int NO_HERO = Integer.MIN_VALUE;
-    /** A speed in 1/16 pixel to the 16.16 of the aimed speed (objects-castle-flight.md, "Aimed speed", 3). */
-    private static final int SIXTEENTH = 16;
-    /** The last shift of the aimed speed, to 16.16. */
-    private static final int AIM_SHIFT = 8;
-    /** No enemy named. */
-    private static final int NO_ENEMY = -1;
     /** The sway table, pixels added to the drawn y, one value for 4 steps (20061, 20708). */
     private static final int[] SWAY =
     {
@@ -125,17 +113,17 @@ final class Units
      *
      * @param actors The actors of the play.
      * @param id The object.
-     * @return The pixel, {@link #NO_HERO} without a hero.
+     * @return The pixel, {@link com.b3dgs.lionheart.actor.ActorUnits#NO_HERO} without a hero.
      */
-    static int heroX(Actors actors, long id)
+    static int lookX(Actors actors, long id)
     {
         final long hero = actors.findHero(id);
         if (hero == World.NO_OBJECT)
         {
-            return NO_HERO;
+            return ActorUnits.NO_HERO;
         }
         final double middle = actors.getSimulation().getTransformables().get(hero).getX();
-        return (int) Math.floor(Scale.toPixels(middle)) - HERO_MIDDLE;
+        return (int) Math.floor(Scale.toPixels(middle)) - ActorUnits.HERO_MIDDLE;
     }
 
     /**
@@ -143,39 +131,17 @@ final class Units
      *
      * @param actors The actors of the play.
      * @param id The object.
-     * @return The pixel from the top of the map, {@link #NO_HERO} without a hero.
+     * @return The pixel from the top of the map, {@link com.b3dgs.lionheart.actor.ActorUnits#NO_HERO} without a hero.
      */
-    static int heroY(Actors actors, long id)
+    static int lookY(Actors actors, long id)
     {
         final long hero = actors.findHero(id);
         if (hero == World.NO_OBJECT)
         {
-            return NO_HERO;
+            return ActorUnits.NO_HERO;
         }
         final Transformable place = actors.getSimulation().getTransformables().get(hero);
         return (int) Math.floor(Scale.toPixelsY(place.getY() - place.getHeight() / 2.0, mapHeight(actors)));
-    }
-
-    /**
-     * Get the aimed speed from a place to a target ({@code get_rvector}, objects-castle-flight.md, "Aimed speed"): each
-     * axis {@code ((d x p x 16) / dist) x 256}, the division towards 0; none at a distance of 0.
-     *
-     * @param dx The distance in x, pixels, right positive.
-     * @param dy The distance in y, pixels, down positive.
-     * @param speed The speed p, 1/16 pixel per step.
-     * @return The speeds x and y, 16.16 pixels per step, right and down positive.
-     */
-    static int[] aim(int dx, int dy, int speed)
-    {
-        final int distance = (int) Math.sqrt((double) dx * dx + (double) dy * dy);
-        if (distance == 0)
-        {
-            return new int[2];
-        }
-        return new int[]
-        {
-            dx * speed * SIXTEENTH / distance << AIM_SHIFT, dy * speed * SIXTEENTH / distance << AIM_SHIFT
-        };
     }
 
     /**
@@ -203,32 +169,6 @@ final class Units
     }
 
     /**
-     * Get the distance of a vector, its whole part.
-     *
-     * @param dx The distance in x, pixels.
-     * @param dy The distance in y, pixels.
-     * @return The distance, pixels.
-     */
-    static int distance(int dx, int dy)
-    {
-        return (int) Math.sqrt((double) dx * dx + (double) dy * dy);
-    }
-
-    /**
-     * Get the kind named by a value of the type file.
-     *
-     * @param actors The actors of the play.
-     * @param actor The trait of the creator.
-     * @param value The name of the value: the enemy index.
-     * @return The kind, {@code null} if the value or the enemy is missing.
-     */
-    static ActorKind getKind(Actors actors, Actor actor, String value)
-    {
-        final int enemy = actor.getKind().getInt(value, NO_ENEMY);
-        return enemy < 0 ? null : actors.getSet().getEnemy(enemy);
-    }
-
-    /**
      * Create an object at a place, with an initial delay of -2 (objects.md, "Creation").
      *
      * @param actors The actors of the play.
@@ -243,21 +183,14 @@ final class Units
     {
         final double left = Scale.toMeters(x);
         final double top = toMetersY(actors, y);
-        final Placed placed = new Placed(Placed.NO_RECORD,
-                                         Placed.NO_TYPE,
-                                         kind.getType(),
-                                         new PlacedArea(left, top, 0.0, 0.0),
-                                         Placed.NO_RECORD,
-                                         0,
-                                         flags,
-                                         params);
+        final Placed placed = Placed.at(kind.getType(), left, top, flags, params);
         return actors.create(kind, placed, left, top, Actors.CREATED_DELAY, false);
     }
 
     /**
      * Private constructor.
      */
-    private Units()
+    private MapUnits()
     {
         throw new UnsupportedOperationException();
     }

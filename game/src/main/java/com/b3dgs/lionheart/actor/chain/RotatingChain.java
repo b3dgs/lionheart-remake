@@ -21,6 +21,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -108,7 +109,7 @@ public final class RotatingChain implements ActorBehaviour
             create(actors, id, actor, placed);
         }
         angle = angle + placed.getParam(PARAM_SPEED) * (1 << FRACTION) & ANGLE_MASK;
-        Units.placeChain(actors, balls, balls.length, angle >> FRACTION);
+        Chains.placeChain(actors, balls, balls.length, angle >> FRACTION);
     }
 
     /**
@@ -121,25 +122,25 @@ public final class RotatingChain implements ActorBehaviour
      */
     private void create(Actors actors, long id, Actor actor, Placed placed)
     {
-        final ActorKind kind = Units.getKind(actors, actor, BALL_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, BALL_ENEMY);
         if (kind == null)
         {
             return;
         }
         final int count = Math.max(0, placed.getParam(PARAM_COUNT));
         final Transformable transformable = actors.getTransformable(id);
-        final int x = Units.x(transformable.getX());
-        final int y = Units.y(transformable.getY()) - CENTRE_Y;
+        final int x = ActorUnits.x(transformable.getX());
+        final int y = ActorUnits.y(transformable.getY()) - CENTRE_Y;
         balls = new long[count];
         Actor previous = actor;
         for (int i = 0; i < count; i++)
         {
             final int radius = FIRST_RADIUS + i * placed.getParam(PARAM_DISTANCE);
-            balls[i] = Units.createLink(actors, kind, x, y, radius, 0);
+            balls[i] = Chains.createLink(actors, kind, x, y, radius, 0);
             previous.setChainNext(balls[i]);
             previous = actors.get(balls[i]);
         }
-        Units.placeChain(actors, balls, count, angle >> FRACTION);
+        Chains.placeChain(actors, balls, count, angle >> FRACTION);
     }
 
     /**

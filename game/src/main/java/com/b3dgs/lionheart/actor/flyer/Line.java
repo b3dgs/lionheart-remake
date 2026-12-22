@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.actor.flyer;
 
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.core.Scale;
@@ -98,10 +99,10 @@ final class Line
     void start(Actors actors, Placed placed)
     {
         final double height = LevelHeight.get(actors).getHeight(actors.getSimulation());
-        startX = Units.x(placed.getX());
-        startY = Units.y(placed.getTop());
+        startX = ActorUnits.x(placed.getX());
+        startY = ActorUnits.y(placed.getTop());
         targetX = placed.getParam(1) * Scale.TILE_PIXELS;
-        targetY = Units.y(height - placed.getParam(2) * Scale.TILE_METERS);
+        targetY = ActorUnits.y(height - placed.getParam(2) * Scale.TILE_METERS);
         final int dx = targetX - startX;
         final int dy = targetY - startY;
         final int length = Math.max(1, root((long) dx * dx + (long) dy * dy));

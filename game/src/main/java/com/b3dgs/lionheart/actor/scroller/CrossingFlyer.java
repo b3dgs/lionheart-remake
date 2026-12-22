@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.actor.scroller;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 
@@ -87,7 +88,7 @@ public final class CrossingFlyer implements ActorBehaviour
         if (!placed)
         {
             placed = true;
-            Units.jump(actors, id, Units.screenX(actors) - BEHIND, Units.y(transformable.getY()));
+            ScreenUnits.jump(actors, id, ScreenUnits.screenX(actors) - BEHIND, ActorUnits.y(transformable.getY()));
         }
         if (FlashHits.check(actors, id, actor, FlashHits.FLASH_LONG))
         {
@@ -95,7 +96,7 @@ public final class CrossingFlyer implements ActorBehaviour
         }
         switch (phase)
         {
-            case ENTER_PHASE -> enter(actors, actor, Units.x(transformable.getX()));
+            case ENTER_PHASE -> enter(actors, actor, ActorUnits.x(transformable.getX()));
             case REST_PHASE -> rest(actors, actor);
             default -> charge(actors, id, actor);
         }
@@ -110,12 +111,12 @@ public final class CrossingFlyer implements ActorBehaviour
      */
     private void enter(Actors actors, Actor actor, int x)
     {
-        if (x > Units.screenX(actors))
+        if (x > ScreenUnits.screenX(actors))
         {
             phase = REST_PHASE;
             counter = REST;
         }
-        actor.setMotion(Units.screen(actors, ENTER * Units.ONE), 0.0);
+        actor.setMotion(ScreenUnits.screen(actors, ENTER * ActorUnits.ONE), 0.0);
     }
 
     /**
@@ -126,7 +127,7 @@ public final class CrossingFlyer implements ActorBehaviour
      */
     private void rest(Actors actors, Actor actor)
     {
-        actor.setMotion(Units.screen(actors, 0), 0.0);
+        actor.setMotion(ScreenUnits.screen(actors, 0), 0.0);
         counter--;
         if (counter <= 0)
         {
@@ -146,10 +147,10 @@ public final class CrossingFlyer implements ActorBehaviour
         if (!charged)
         {
             charged = true;
-            Units.sound(actors, id, actor, CHARGE_SOUND);
+            ActorUnits.sound(actors, id, actor, CHARGE_SOUND);
         }
         actor.getAnimation().advance();
-        actor.setMotion(Units.screen(actors, CHARGE * Units.ONE), 0.0);
+        actor.setMotion(ScreenUnits.screen(actors, CHARGE * ActorUnits.ONE), 0.0);
     }
 
     /**

@@ -21,6 +21,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -49,7 +50,7 @@ public final class CirclingShooter implements ActorBehaviour
     /** Phase: it flies on. */
     public static final int LEAVE = 2;
     /** Speed forward, 16.16: 2 pixels by step. */
-    static final int FORWARD = 2 * Units.ONE;
+    static final int FORWARD = 2 * ActorUnits.ONE;
     /** Distance flown by step, pixels. */
     static final int DISTANCE_STEP = 2;
     /** Place of a shot from the position, pixels: (3, 3). */
@@ -106,7 +107,8 @@ public final class CirclingShooter implements ActorBehaviour
     {
         return new int[]
         {
-            -Units.sinus(entry) * speed >> SPEED_SHIFT, Units.sinus(entry + Units.QUARTER) * speed >> SPEED_SHIFT
+            -ScreenUnits.sinus(entry) * speed >> SPEED_SHIFT,
+            ScreenUnits.sinus(entry + ScreenUnits.QUARTER) * speed >> SPEED_SHIFT
         };
     }
 
@@ -136,7 +138,7 @@ public final class CirclingShooter implements ActorBehaviour
         {
             final long hero = actors.findHero(id);
             final boolean right = hero == World.NO_OBJECT
-                                  || Units.x(actor.getRecord().getX()) < Units.heroX(actors, hero);
+                                  || ActorUnits.x(actor.getRecord().getX()) < ActorUnits.heroX(actors, hero);
             way = right ? 1 : -1;
             actor.getAnimation().start(Chunks.MOVE, right ? 0 : 1);
         }
@@ -171,7 +173,7 @@ public final class CirclingShooter implements ActorBehaviour
         }
         else
         {
-            actor.setMotion(Units.screen(actors, way * FORWARD), 0.0);
+            actor.setMotion(ScreenUnits.screen(actors, way * FORWARD), 0.0);
         }
     }
 
@@ -184,7 +186,7 @@ public final class CirclingShooter implements ActorBehaviour
      */
     private void attack(Actors actors, long id, Actor actor)
     {
-        actor.setMotion(Units.screen(actors, 0), 0.0);
+        actor.setMotion(ScreenUnits.screen(actors, 0), 0.0);
         counter--;
         if (counter < 0)
         {
@@ -208,15 +210,15 @@ public final class CirclingShooter implements ActorBehaviour
      */
     private void shoot(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, SHOT_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, SHOT_ENEMY);
         if (kind != null)
         {
             final Transformable transformable = actors.getTransformable(id);
             final int[] speeds = shotSpeed(angle >> ANGLE_SHIFT, actor.getRecord().getParam(PARAM_SPEED));
-            Units.launch(actors,
+            ActorUnits.launch(actors,
                          kind,
-                         Units.x(transformable.getX()) + SHOT_PLACE,
-                         Units.y(transformable.getY()) + SHOT_PLACE,
+                         ActorUnits.x(transformable.getX()) + SHOT_PLACE,
+                         ActorUnits.y(transformable.getY()) + SHOT_PLACE,
                          Placed.LARGE_WINDOW | DESTRUCTIBLE,
                          speeds[0] >> WORD,
                          speeds[0] & WORD_MASK,
@@ -224,7 +226,7 @@ public final class CirclingShooter implements ActorBehaviour
                          speeds[1] & WORD_MASK,
                          0,
                          0);
-            Units.sound(actors, id, actor, SHOT_SOUND);
+            ActorUnits.sound(actors, id, actor, SHOT_SOUND);
         }
     }
 

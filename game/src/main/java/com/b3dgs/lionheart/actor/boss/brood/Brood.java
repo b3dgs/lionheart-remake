@@ -21,7 +21,6 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
-import com.b3dgs.lionheart.actor.PlacedArea;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.core.Scale;
 
@@ -148,14 +147,7 @@ final class Brood
         }
         final double left = Scale.toMeters(x);
         final double top = BossPart.get(actors).toMetersY(y);
-        final Placed placed = new Placed(Placed.NO_RECORD,
-                                         Placed.NO_TYPE,
-                                         kind.getType(),
-                                         new PlacedArea(left, top, 0.0, 0.0),
-                                         Placed.NO_RECORD,
-                                         0,
-                                         Placed.LARGE_WINDOW,
-                                         new int[0]);
+        final Placed placed = Placed.at(kind.getType(), left, top, Placed.LARGE_WINDOW);
         return actors.create(kind, placed, left, top, Actors.CREATED_DELAY, front);
     }
 

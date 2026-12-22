@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -85,8 +86,8 @@ public final class StraightFlyer implements ActorBehaviour
         final Placed placed = actor.getRecord();
         final int distance = placed.getParam(PARAM_START);
         final Transformable transformable = actors.getTransformable(id);
-        final int x = Units.x(transformable.getX());
-        final int y = Units.y(transformable.getY());
+        final int x = ActorUnits.x(transformable.getX());
+        final int y = ActorUnits.y(transformable.getY());
         boolean moves = true;
         if (distance != 0 && !started)
         {
@@ -101,7 +102,7 @@ public final class StraightFlyer implements ActorBehaviour
         }
         if (moves)
         {
-            actor.setMotion(Units.motionX(line.getSpeedX()), Units.motionY(line.getSpeedY()));
+            actor.setMotion(ActorUnits.down(line.getSpeedX()), ActorUnits.right(line.getSpeedY()));
         }
         actor.setOffset(0.0, -Scale.toMeters(WAVE[waveCount >> WAVE_SHIFT]));
     }
@@ -118,7 +119,7 @@ public final class StraightFlyer implements ActorBehaviour
      */
     private static boolean isNear(Actors actors, long hero, int x, int y, int distance)
     {
-        final int sum = Math.abs(Units.heroX(actors, hero) - x) + Math.abs(Units.heroY(actors, hero) - y);
+        final int sum = Math.abs(ActorUnits.heroX(actors, hero) - x) + Math.abs(ActorUnits.heroY(actors, hero) - y);
         return sum >> 1 <= distance;
     }
 

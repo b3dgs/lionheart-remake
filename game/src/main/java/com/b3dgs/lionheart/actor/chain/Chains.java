@@ -18,20 +18,15 @@ package com.b3dgs.lionheart.actor.chain;
 
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.Placed;
-import com.b3dgs.lionheart.actor.PlacedArea;
-import com.b3dgs.lionheart.core.Scale;
 
 /**
- * What the chains share: the whole pixels of the specs (x to the right, y downwards, docs/reference/specs/
- * objects-swamp-tower.md, "Conventions of this document"), the table of the sine ("Root and sine") and the placing of
- * a chain ("Placing a chain").
+ * What the chains share: the table of the sine (docs/reference/specs/objects-swamp-tower.md, "Root and sine") and the
+ * placing of a chain ("Placing a chain").
  */
-final class Units
+final class Chains
 {
-    /** Error of the sums of the positions, pixels. */
-    private static final double EPSILON = 1.0E-6;
     /** Entries of the table of the sine ({@code sinus}, 33163): 640 words. */
     static final int SINUS_LENGTH = 640;
     /** Units of a turn. */
@@ -117,7 +112,7 @@ final class Units
      */
     static long createLink(Actors actors, ActorKind kind, int centreX, int centreY, int radius, int bits)
     {
-        final long id = launch(actors, kind, centreX, centreY, 0);
+        final long id = ActorUnits.launch(actors, kind, centreX, centreY, 0);
         final Actor actor = actors.get(id);
         actor.set(bits | Actor.CHAIN);
         if (actor.getBehaviour() instanceof final ChainLink link)
@@ -128,88 +123,9 @@ final class Units
     }
 
     /**
-     * Get the whole pixel of a horizontal position.
-     *
-     * @param meters The position, meters.
-     * @return The whole pixel.
-     */
-    static int x(double meters)
-    {
-        return (int) Math.floor(Scale.toPixels(meters) + EPSILON);
-    }
-
-    /**
-     * Get the whole pixel of a vertical position, downwards as in the specs.
-     *
-     * @param meters The position, meters, y upwards.
-     * @return The whole pixel, y downwards.
-     */
-    static int y(double meters)
-    {
-        return (int) Math.floor(-Scale.toPixels(meters) + EPSILON);
-    }
-
-    /**
-     * Get the kind of an object of the set named by a value of the type file of an actor.
-     *
-     * @param actors The actors of the play.
-     * @param actor The actor.
-     * @param value The name of the value: an enemy index of the set.
-     * @return The kind, {@code null} if the set has none or the value is missing.
-     */
-    static ActorKind getKind(Actors actors, Actor actor, String value)
-    {
-        final int enemy = actor.getKind().getInt(value, -1);
-        return enemy < 0 ? null : actors.getSet().getEnemy(enemy);
-    }
-
-    /**
-     * Create an object launched by another one, seen from its second step ("Creation").
-     *
-     * @param actors The actors of the play.
-     * @param kind The kind of the object.
-     * @param x The left, whole pixels.
-     * @param y The top, whole pixels, y downwards.
-     * @param flags The flags of its record: the window, {@link Placed#FORE_ENEMY}, the low bits of the type.
-     * @param params The parameters of its record.
-     * @return The object.
-     */
-    static long launch(Actors actors, ActorKind kind, int x, int y, int flags, int... params)
-    {
-        final double left = Scale.toMeters(x);
-        final double top = -Scale.toMeters(y);
-        final Placed placed = new Placed(Placed.NO_RECORD,
-                                         Placed.NO_TYPE,
-                                         kind.getType(),
-                                         new PlacedArea(left, top, 0.0, 0.0),
-                                         Placed.NO_RECORD,
-                                         0,
-                                         flags,
-                                         params);
-        return actors.create(kind, placed, left, top, Actors.CREATED_DELAY, (flags & Placed.FORE_ENEMY) != 0);
-    }
-
-    /**
-     * Ask for the effect named by a value of the type file, if the actor is visible.
-     *
-     * @param actors The actors of the play.
-     * @param id The object.
-     * @param actor Its trait.
-     * @param value The name of the value: the number of the effect.
-     */
-    static void sound(Actors actors, long id, Actor actor, String value)
-    {
-        final int sound = actor.getKind().getInt(value, -1);
-        if (sound >= 0)
-        {
-            actors.sound(id, sound);
-        }
-    }
-
-    /**
      * Private constructor.
      */
-    private Units()
+    private Chains()
     {
         throw new UnsupportedOperationException();
     }

@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor.stream;
 
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.actor.shooter.ShotField;
@@ -85,7 +86,7 @@ public final class StreamMarker implements ActorBehaviour
             return;
         }
         final int p = actor.getRecord().getParam(PARAM_EFFECT);
-        final int y = water.getMapHeight() + Units.y(actors.getTransformable(id).getY());
+        final int y = water.getMapHeight() + ActorUnits.y(actors.getTransformable(id).getY());
         final int rest = water.getRest();
         if (p < 0)
         {
@@ -112,9 +113,9 @@ public final class StreamMarker implements ActorBehaviour
      */
     private void jump(Actors actors, long id, WaterLine water, int target)
     {
-        final int heroY = Units.heroY(actors, id);
-        final int y = water.getMapHeight() + Units.y(actors.getTransformable(id).getY());
-        if (heroY != Units.NO_HERO && water.getMapHeight() + heroY <= y)
+        final int heroY = ActorUnits.lookY(actors, id);
+        final int y = water.getMapHeight() + ActorUnits.y(actors.getTransformable(id).getY());
+        if (heroY != ActorUnits.NO_HERO && water.getMapHeight() + heroY <= y)
         {
             if (water.getRest() > target)
             {

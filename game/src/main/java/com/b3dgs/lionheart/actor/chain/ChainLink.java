@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.actor.chain;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.core.Scale;
@@ -64,8 +65,8 @@ public final class ChainLink implements ActorBehaviour
         actor.setHitPoints(Actor.CANNOT_BE_HIT);
         actor.getAnimation().start(Chunks.MOVE);
         final Transformable transformable = actors.getTransformable(id);
-        centreX = Units.x(transformable.getX());
-        centreY = Units.y(transformable.getY());
+        centreX = ActorUnits.x(transformable.getX());
+        centreY = ActorUnits.y(transformable.getY());
         targetX = centreX;
         targetY = centreY;
     }
@@ -78,8 +79,8 @@ public final class ChainLink implements ActorBehaviour
             actor.getAnimation().advance();
         }
         final Transformable transformable = actors.getTransformable(id);
-        final int x = Units.x(transformable.getX());
-        final int y = Units.y(transformable.getY());
+        final int x = ActorUnits.x(transformable.getX());
+        final int y = ActorUnits.y(transformable.getY());
         actor.setMotion(Scale.toMeters(targetX - (double) x), -Scale.toMeters(targetY - (double) y));
     }
 

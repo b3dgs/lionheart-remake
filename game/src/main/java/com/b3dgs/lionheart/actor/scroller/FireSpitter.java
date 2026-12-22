@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -64,7 +65,7 @@ public final class FireSpitter implements ActorBehaviour
     /** Shift of the sine into the bob ({@code (sin >> 8) >> 1}). */
     private static final int BOB_SHIFT = 9;
     /** Factor of a speed in 1/16 into 16.16. */
-    private static final int SIXTEENTH = Units.ONE / 16;
+    private static final int SIXTEENTH = ActorUnits.ONE / 16;
     /** Parameter of the pause. */
     private static final int PARAM_PAUSE = 1;
     /** Parameter of the number of shots. */
@@ -107,7 +108,7 @@ public final class FireSpitter implements ActorBehaviour
         {
             return;
         }
-        if (phase == ARRIVE && Units.x(actors.getTransformable(id).getX()) <= Units.screenX(actors) + STOP)
+        if (phase == ARRIVE && ActorUnits.x(actors.getTransformable(id).getX()) <= ScreenUnits.screenX(actors) + STOP)
         {
             phase = SHOOT;
             counter = 0;
@@ -118,9 +119,9 @@ public final class FireSpitter implements ActorBehaviour
         }
         else
         {
-            actor.setMotion(Units.screen(actors, -SPEED * Units.ONE), 0.0);
+            actor.setMotion(ScreenUnits.screen(actors, -SPEED * ActorUnits.ONE), 0.0);
         }
-        bob = Units.sinus(angle) >> BOB_SHIFT;
+        bob = ScreenUnits.sinus(angle) >> BOB_SHIFT;
         actor.setOffset(0.0, -Scale.toMeters(bob));
     }
 
@@ -133,7 +134,7 @@ public final class FireSpitter implements ActorBehaviour
      */
     private void shoot(Actors actors, long id, Actor actor)
     {
-        actor.setMotion(Units.screen(actors, 0), 0.0);
+        actor.setMotion(ScreenUnits.screen(actors, 0), 0.0);
         angle += ANGLE_STEP;
         counter--;
         if (counter < 0)
@@ -162,17 +163,17 @@ public final class FireSpitter implements ActorBehaviour
      */
     private void spit(Actors actors, long id, Actor actor, int speed)
     {
-        final ActorKind kind = Units.getKind(actors, actor, SHOT_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, SHOT_ENEMY);
         if (kind != null)
         {
             final Transformable transformable = actors.getTransformable(id);
-            Units.launch(actors,
+            ActorUnits.launch(actors,
                          kind,
-                         Units.x(transformable.getX()),
-                         Units.y(transformable.getY()) + SHOT_Y + bob,
+                         ActorUnits.x(transformable.getX()),
+                         ActorUnits.y(transformable.getY()) + SHOT_Y + bob,
                          Placed.LARGE_WINDOW,
                          Shot.params(speed * SIXTEENTH, 0, 0, 0));
-            Units.sound(actors, id, actor, SHOT_SOUND);
+            ActorUnits.sound(actors, id, actor, SHOT_SOUND);
         }
     }
 

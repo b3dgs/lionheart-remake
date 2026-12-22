@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor.scroller;
 
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.core.Scale;
@@ -55,7 +56,7 @@ public final class WaveFlyer implements ActorBehaviour
      */
     static int drop(int angle)
     {
-        return MIDDLE + (Units.sinus(angle) >> WAVE_SHIFT);
+        return MIDDLE + (ScreenUnits.sinus(angle) >> WAVE_SHIFT);
     }
 
     /**
@@ -86,7 +87,7 @@ public final class WaveFlyer implements ActorBehaviour
         }
         angle += ANGLE_STEP;
         drop = drop(angle);
-        actor.setMotion(Units.screen(actors, -SPEED * Units.ONE), 0.0);
+        actor.setMotion(ScreenUnits.screen(actors, -SPEED * ActorUnits.ONE), 0.0);
         actor.setOffset(0.0, -Scale.toMeters(drop));
     }
 

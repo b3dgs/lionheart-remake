@@ -21,6 +21,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -110,7 +111,7 @@ public final class SpittingHead implements ActorBehaviour
         }
         if (!hits.check(actors, id, actor, HitCheck.FALLS))
         {
-            underWater = Units.water(actors) - UNDER < Units.y(actors.getTransformable(id).getY());
+            underWater = StreamWater.water(actors) - UNDER < ActorUnits.y(actors.getTransformable(id).getY());
             if (!underWater)
             {
                 count(actors, id, actor);
@@ -154,18 +155,18 @@ public final class SpittingHead implements ActorBehaviour
      */
     private void shoot(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, SHOT_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, SHOT_ENEMY);
         if (kind != null)
         {
             final int speed = actor.getRecord().getParam(PARAM_SPEED);
             final Transformable transformable = actors.getTransformable(id);
-            Units.launch(actors,
+            ActorUnits.launch(actors,
                          kind,
-                         Units.x(transformable.getX()) + (-speed >> SIXTEENTH) + SHOT_X,
-                         Units.y(transformable.getY()) + SHOT_Y,
+                         ActorUnits.x(transformable.getX()) + (-speed >> SIXTEENTH) + SHOT_X,
+                         ActorUnits.y(transformable.getY()) + SHOT_Y,
                          Placed.LARGE_WINDOW,
                          Shot.params(-speed << SIXTEENTHS, 0, 0, 0));
-            Units.sound(actors, id, actor, SHOT_SOUND);
+            ActorUnits.sound(actors, id, actor, SHOT_SOUND);
             shots++;
         }
     }

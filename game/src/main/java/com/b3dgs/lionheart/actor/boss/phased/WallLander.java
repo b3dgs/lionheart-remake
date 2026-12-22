@@ -20,6 +20,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -150,8 +151,8 @@ public final class WallLander implements ActorBehaviour
     public void init(Actors actors, long id, Actor actor)
     {
         actor.setBits(Actor.CHECKING | Actor.DAMAGING);
-        x = Units.x(actors, id);
-        y = Units.y(actors, id);
+        x = MapUnits.x(actors, id);
+        y = MapUnits.y(actors, id);
         ground = y + WAKE_HEIGHT;
         hitPoints = Math.max(1, actor.getKind().getFile().hits());
         actor.setHitPoints(hitPoints);
@@ -164,7 +165,7 @@ public final class WallLander implements ActorBehaviour
         fight.setStatue(id);
         fight.setFloor(ground + Scale.toPixels(actor.getKind().getSheet().cellHeight()));
         actor.getAnimation().start(Chunks.MOVE);
-        Units.moveTo(actors, id, actor, x, y);
+        MapUnits.moveTo(actors, id, actor, x, y);
     }
 
     @Override
@@ -183,7 +184,7 @@ public final class WallLander implements ActorBehaviour
         }
         if (mode != WAKE)
         {
-            Units.moveTo(actors, id, actor, x, y);
+            MapUnits.moveTo(actors, id, actor, x, y);
         }
         if (hitPoints <= 0)
         {
@@ -235,7 +236,7 @@ public final class WallLander implements ActorBehaviour
     private void wake(Actors actors, long id, Actor actor)
     {
         final int shake = (steps & 1) == 0 ? 1 + steps % 3 : -(1 + steps % 3);
-        Units.moveTo(actors, id, actor, x, y + (steps < WAKE_STEPS ? shake : 0));
+        MapUnits.moveTo(actors, id, actor, x, y + (steps < WAKE_STEPS ? shake : 0));
         if (steps >= WAKE_STEPS)
         {
             mode = FALL;
@@ -447,15 +448,15 @@ public final class WallLander implements ActorBehaviour
      */
     private void fire(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, SHOT_ENEMY);
-        final int heroY = Units.heroY(actors, id);
-        if (kind != null && heroY != Units.NO_HERO)
+        final ActorKind kind = ActorUnits.getKind(actors, actor, SHOT_ENEMY);
+        final int heroY = MapUnits.lookY(actors, id);
+        if (kind != null && heroY != ActorUnits.NO_HERO)
         {
             final double left = x + SIDE;
             final int dx = getHeroX(actors, id) - (int) left;
             final int dy = heroY - (high ? AIM_HIGH : AIM_LOW) - (int) y;
-            final int[] speed = Units.aim(dx, dy, SHOT_SPEED);
-            Units.launch(actors, kind, left, y, Placed.LARGE_WINDOW, speed[0], speed[1]);
+            final int[] speed = ActorUnits.aim(dx, dy, SHOT_SPEED);
+            MapUnits.launch(actors, kind, left, y, Placed.LARGE_WINDOW, speed[0], speed[1]);
             actors.sound(id, SOUND_SHOT);
             high = !high;
             shots++;
@@ -483,8 +484,8 @@ public final class WallLander implements ActorBehaviour
      */
     private int getHeroX(Actors actors, long id)
     {
-        final int heroX = Units.heroX(actors, id);
-        return heroX == Units.NO_HERO ? (int) x : heroX;
+        final int heroX = MapUnits.lookX(actors, id);
+        return heroX == ActorUnits.NO_HERO ? (int) x : heroX;
     }
 
     /**

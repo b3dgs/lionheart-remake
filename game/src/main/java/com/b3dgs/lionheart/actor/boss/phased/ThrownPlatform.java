@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor.boss.phased;
 
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -64,10 +65,10 @@ public final class ThrownPlatform implements ActorBehaviour
         final Placed placed = actor.getRecord();
         final int dx = placed.getParam(PARAM_X);
         final int dy = placed.getParam(PARAM_Y);
-        velocity = Units.aim(dx, dy, SPEED);
-        flight = Units.distance(dx, dy) / PIXELS;
-        x = Units.x(actors, id);
-        y = Units.y(actors, id);
+        velocity = ActorUnits.aim(dx, dy, SPEED);
+        flight = ActorUnits.distance(dx, dy) / PIXELS;
+        x = MapUnits.x(actors, id);
+        y = MapUnits.y(actors, id);
     }
 
     @Override
@@ -82,10 +83,10 @@ public final class ThrownPlatform implements ActorBehaviour
         if (flight > 0)
         {
             flight--;
-            x += velocity[0] / (double) Units.ONE;
-            y += velocity[1] / (double) Units.ONE;
+            x += velocity[0] / (double) ActorUnits.ONE;
+            y += velocity[1] / (double) ActorUnits.ONE;
         }
-        Units.moveTo(actors, id, actor, x, y);
+        MapUnits.moveTo(actors, id, actor, x, y);
     }
 
     /**

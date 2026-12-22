@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor.eruption;
 
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 
@@ -57,7 +58,7 @@ public final class FountainStone implements ActorBehaviour
         actor.setBits(Actor.CHECKING | Actor.WALKABLE);
         actor.setHitPoints(Actor.CANNOT_BE_HIT);
         actor.getAnimation().start(Chunks.MOVE);
-        top = Units.y(actors.getTransformable(id).getY()) * Units.ONE;
+        top = ActorUnits.y(actors.getTransformable(id).getY()) * ActorUnits.ONE;
         line = (top >> Short.SIZE) + HEIGHT;
         speed = 0;
         falling = false;
@@ -71,7 +72,7 @@ public final class FountainStone implements ActorBehaviour
         final int next;
         if (d < 0)
         {
-            next = ((top >> Short.SIZE) + d) * Units.ONE;
+            next = ((top >> Short.SIZE) + d) * ActorUnits.ONE;
             if (falling)
             {
                 speed = 0;
@@ -79,7 +80,7 @@ public final class FountainStone implements ActorBehaviour
             }
             else
             {
-                speed = -d * Units.ONE;
+                speed = -d * ActorUnits.ONE;
             }
         }
         else if (speed == 0 && d == 0)
@@ -92,7 +93,7 @@ public final class FountainStone implements ActorBehaviour
             falling = true;
             next = top - speed;
         }
-        actor.setMotion(0.0, Units.down(next - top));
+        actor.setMotion(0.0, ActorUnits.down(next - top));
         top = next;
     }
 

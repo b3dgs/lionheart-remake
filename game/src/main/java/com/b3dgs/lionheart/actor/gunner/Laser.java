@@ -21,6 +21,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -133,7 +134,7 @@ public final class Laser implements ActorBehaviour
         if (!placed)
         {
             placed = true;
-            final int x = (Units.x(transformable.getX()) & COLUMN) - SHIFT;
+            final int x = (ActorUnits.x(transformable.getX()) & COLUMN) - SHIFT;
             transformable.setPosition(Scale.toMeters(x), transformable.getY());
             transformable.setPreviousPosition(Scale.toMeters(x), transformable.getY());
         }
@@ -208,17 +209,17 @@ public final class Laser implements ActorBehaviour
         counter--;
         if (counter < 0)
         {
-            final ActorKind kind = Units.getKind(actors, actor, FLASH_ENEMY);
+            final ActorKind kind = ActorUnits.getKind(actors, actor, FLASH_ENEMY);
             if (kind != null)
             {
                 final Transformable transformable = actors.getTransformable(id);
-                final int x = Units.x(transformable.getX()) + TILE_LAST & COLUMN;
-                final int y = Units.y(transformable.getY()) + FLASH_Y;
-                flashA = Units.launch(actors, kind, x, y, Placed.LARGE_WINDOW);
-                flashB = Units.launch(actors, kind, x, y, Placed.LARGE_WINDOW);
+                final int x = ActorUnits.x(transformable.getX()) + TILE_LAST & COLUMN;
+                final int y = ActorUnits.y(transformable.getY()) + FLASH_Y;
+                flashA = ActorUnits.launch(actors, kind, x, y, Placed.LARGE_WINDOW);
+                flashB = ActorUnits.launch(actors, kind, x, y, Placed.LARGE_WINDOW);
             }
             counter = WARNING;
-            Units.sound(actors, id, actor, WARN_SOUND);
+            ActorUnits.sound(actors, id, actor, WARN_SOUND);
             phase = WARN;
         }
     }
@@ -235,11 +236,11 @@ public final class Laser implements ActorBehaviour
         if (counter < 0)
         {
             final Transformable transformable = actors.getTransformable(id);
-            final double ground = Units.ground(actors,
+            final double ground = ActorUnits.ground(actors,
                                                transformable.getX(),
                                                transformable.getY() - Scale.toMeters(FLASH_Y),
                                                GROUND_CELLS);
-            bottom = Double.isNaN(ground) ? Integer.MAX_VALUE : Units.y(ground) - OVER_GROUND;
+            bottom = Double.isNaN(ground) ? Integer.MAX_VALUE : ActorUnits.y(ground) - OVER_GROUND;
             phase = LOWER;
             lower(actors, id, actors.get(id));
         }
@@ -259,18 +260,18 @@ public final class Laser implements ActorBehaviour
             return;
         }
         final Transformable flash = actors.getTransformable(flashA);
-        final int y = Units.y(flash.getY()) + LOWER_STEP;
+        final int y = ActorUnits.y(flash.getY()) + LOWER_STEP;
         if (y > bottom)
         {
             flash.setPosition(flash.getX(), -Scale.toMeters(bottom));
-            final ActorKind kind = Units.getKind(actors, actor, BEAM_ENEMY);
+            final ActorKind kind = ActorUnits.getKind(actors, actor, BEAM_ENEMY);
             if (kind != null)
             {
                 final Transformable transformable = actors.getTransformable(id);
-                beam = Units.launch(actors,
+                beam = ActorUnits.launch(actors,
                                     kind,
-                                    Units.x(transformable.getX()) + TILE_LAST & COLUMN,
-                                    Units.y(transformable.getY()) + BEAM_Y,
+                                    ActorUnits.x(transformable.getX()) + TILE_LAST & COLUMN,
+                                    ActorUnits.y(transformable.getY()) + BEAM_Y,
                                     Placed.LARGE_WINDOW);
                 actors.get(beam).setClip(-Scale.toMeters((double) bottom + CUT));
             }
@@ -318,14 +319,14 @@ public final class Laser implements ActorBehaviour
         if (dust <= 0 && flashA != World.NO_OBJECT && actors.exists(flashA))
         {
             dust = random.next() % DUST_RANGE + DUST_MIN;
-            final ActorKind kind = Units.getKind(actors, actor, DUST_ENEMY);
+            final ActorKind kind = ActorUnits.getKind(actors, actor, DUST_ENEMY);
             if (kind != null)
             {
                 final Transformable flash = actors.getTransformable(flashA);
-                Units.launch(actors,
+                ActorUnits.launch(actors,
                              kind,
-                             Units.x(flash.getX()) + DUST_SHIFT,
-                             Units.y(flash.getY()) + DUST_SHIFT,
+                             ActorUnits.x(flash.getX()) + DUST_SHIFT,
+                             ActorUnits.y(flash.getY()) + DUST_SHIFT,
                              Placed.LARGE_WINDOW);
             }
         }

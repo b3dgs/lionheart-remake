@@ -22,6 +22,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorGround;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -130,10 +131,10 @@ public final class DroppingClimber implements ActorBehaviour
         actor.setBits(Actor.CHECKING | Actor.HITABLE | Actor.DAMAGING);
         actor.setHitPoints(actor.getRecord().getParam(PARAM_HIT_POINTS));
         ceiling = (actor.getRecord().getFlags() & CEILING_FLAG) != 0;
-        final int x = Units.x(actors.getTransformable(id).getX());
+        final int x = ActorUnits.x(actors.getTransformable(id).getX());
         startX = x;
         final long hero = actors.findHero(id);
-        left = hero != World.NO_OBJECT && x >= Units.heroX(actors, hero);
+        left = hero != World.NO_OBJECT && x >= ActorUnits.heroX(actors, hero);
         if (actor.getRecord().getParam(PARAM_HUNT) == 0 && actor.getRecord().getParam(PARAM_WALK) == 0)
         {
             hunting = true;
@@ -180,15 +181,15 @@ public final class DroppingClimber implements ActorBehaviour
             noturn--;
         }
         final Transformable transformable = actors.getTransformable(id);
-        final int x = Units.x(transformable.getX());
-        final int y = Units.y(transformable.getY());
+        final int x = ActorUnits.x(transformable.getX());
+        final int y = ActorUnits.y(transformable.getY());
         final long hero = actors.findHero(id);
         final boolean seen = hero != World.NO_OBJECT;
         final Place place = new Place(x,
                                       y,
-                                      Units.x(actors.getCenterX(id)),
-                                      seen ? Units.heroX(actors, hero) : x + Units.HERO_MIDDLE,
-                                      seen ? Units.heroY(actors, hero) : y,
+                                      ActorUnits.x(actors.getCenterX(id)),
+                                      seen ? ActorUnits.heroX(actors, hero) : x + ActorUnits.HERO_MIDDLE,
+                                      seen ? ActorUnits.heroY(actors, hero) : y,
                                       seen);
         if (falling || decide(actors, id, actor, place))
         {
@@ -250,7 +251,7 @@ public final class DroppingClimber implements ActorBehaviour
     private boolean decide(Actors actors, long id, Actor actor, Place place)
     {
         final boolean below = ceiling && noscan == 0 && place.seen();
-        final int gap = Math.abs(place.middle() - place.heroX() - Units.HERO_MIDDLE);
+        final int gap = Math.abs(place.middle() - place.heroX() - ActorUnits.HERO_MIDDLE);
         if (below && place.heroY() >= place.y() && gap < DROP_WIDTH)
         {
             noscan = NO_SCAN;
@@ -259,7 +260,7 @@ public final class DroppingClimber implements ActorBehaviour
         final boolean moves;
         if (hunting)
         {
-            final boolean toLeft = place.middle() - Units.HERO_MIDDLE >= place.heroX();
+            final boolean toLeft = place.middle() - ActorUnits.HERO_MIDDLE >= place.heroX();
             if (toLeft != left)
             {
                 left = toLeft;
@@ -294,7 +295,7 @@ public final class DroppingClimber implements ActorBehaviour
         boolean near = false;
         if (place.seen() && distance != 0)
         {
-            near = Math.abs(place.middle() - place.heroX() - Units.HERO_MIDDLE) < distance
+            near = Math.abs(place.middle() - place.heroX() - ActorUnits.HERO_MIDDLE) < distance
                    && Math.abs(place.y() + BASE - place.heroY()) <= HUNT_HEIGHT;
         }
         return near;
@@ -424,7 +425,7 @@ public final class DroppingClimber implements ActorBehaviour
         vy = 0;
         final Transformable transformable = actors.getTransformable(id);
         transformable.setPosition(transformable.getX(), transformable.getY() + Scale.toMeters(up));
-        actor.setMotion(Units.meters(speedX), 0.0);
+        actor.setMotion(ActorUnits.right(speedX), 0.0);
     }
 
     /**
@@ -478,7 +479,7 @@ public final class DroppingClimber implements ActorBehaviour
         falling = true;
         vy += GRAVITY;
         vy = Math.min(vy, FALL_MAX);
-        actor.setMotion(Units.meters(speedX), Units.meters(-vy));
+        actor.setMotion(ActorUnits.right(speedX), ActorUnits.right(-vy));
     }
 
     /**

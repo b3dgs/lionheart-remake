@@ -201,7 +201,7 @@ public final class WeakPoint implements ActorBehaviour
             {
                 final double left = actors.getTransformable(id).getX() + Scale.toMeters(EXPLOSION_X);
                 final double top = actors.getTransformable(id).getY() - Scale.toMeters(EXPLOSION_Y);
-                actors.create(kind, Placed.at(kind.getType(), left, top), left, top);
+                actors.create(kind, Placed.at(kind.getType(), left, top, 0), left, top);
             }
         }
     }

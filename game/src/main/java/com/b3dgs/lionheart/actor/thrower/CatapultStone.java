@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.actor.thrower;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.core.Scale;
@@ -33,7 +34,7 @@ public final class CatapultStone implements ActorBehaviour
     /** Gravity, 16.16 by step: 0.125. */
     static final int GRAVITY = 0x2000;
     /** Highest speed of the fall, 16.16: 6 pixels. */
-    static final int FALL_LIMIT = 6 * Units.ONE;
+    static final int FALL_LIMIT = 6 * ActorUnits.ONE;
     /** Column of the search of the ground, pixels ({@code x + 16}). */
     static final int SCAN_X = 16;
     /** Bottom of the stone, pixels ({@code y + 32}). */
@@ -83,11 +84,11 @@ public final class CatapultStone implements ActorBehaviour
             boolean lands = false;
             if (speedY >= 0)
             {
-                final double ground = Units.ground(actors,
+                final double ground = ActorUnits.ground(actors,
                                                    transformable.getX() + Scale.toMeters(SCAN_X),
-                                                   transformable.getY() - Scale.toMeters(Units.SCAN_START),
-                                                   Units.SCAN_CELLS);
-                lands = !Double.isNaN(ground) && Units.y(transformable.getY()) + BOTTOM >= Units.y(ground);
+                                                   transformable.getY() - Scale.toMeters(ActorUnits.SCAN_START),
+                                                   ActorUnits.SCAN_CELLS);
+                lands = !Double.isNaN(ground) && ActorUnits.y(transformable.getY()) + BOTTOM >= ActorUnits.y(ground);
             }
             if (lands)
             {
@@ -96,7 +97,7 @@ public final class CatapultStone implements ActorBehaviour
             else
             {
                 speedY = Math.min(FALL_LIMIT, speedY + GRAVITY);
-                actor.setMotion(Units.right(speedX), Units.down(speedY));
+                actor.setMotion(ActorUnits.right(speedX), ActorUnits.down(speedY));
             }
         }
     }

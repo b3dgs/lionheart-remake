@@ -32,6 +32,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.HitCheck;
 import com.b3dgs.lionheart.actor.Placed;
@@ -370,13 +371,13 @@ final class StreamTest
         int top = 0;
         while (behaviour.getLeaps() == 0)
         {
-            top = Units.y(place.getY());
+            top = ActorUnits.y(place.getY());
             play.step(1);
             step++;
         }
         final int leapStep = step;
-        assertTrue(top + Leaper.LEAP_LINE < Units.y(6.0), "48 over the wave");
-        assertTrue(top + Leaper.LEAP_LINE + 4 >= Units.y(6.0), "not before");
+        assertTrue(top + Leaper.LEAP_LINE < ActorUnits.y(6.0), "48 over the wave");
+        assertTrue(top + Leaper.LEAP_LINE + 4 >= ActorUnits.y(6.0), "not before");
         assertEquals(1, actor.getAnimation().getPart());
         while (behaviour.getShots() == 0)
         {

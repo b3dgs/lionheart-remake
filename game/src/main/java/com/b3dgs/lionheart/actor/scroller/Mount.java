@@ -22,6 +22,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -89,10 +90,10 @@ public final class Mount implements ActorBehaviour
             80, 47, 0
         },
         {
-            75, 42, -Units.ONE * 3 / 2
+            75, 42, -ActorUnits.ONE * 3 / 2
         },
         {
-            75, 52, Units.ONE * 3 / 2
+            75, 52, ActorUnits.ONE * 3 / 2
         }
     };
     /** Index of the order up in {@link #BALLS}. */
@@ -147,10 +148,10 @@ public final class Mount implements ActorBehaviour
             return World.NO_OBJECT;
         }
         final Transformable place = actors.getSimulation().getTransformables().get(hero);
-        return Units.launch(actors,
+        return ActorUnits.launch(actors,
                             kind,
-                            Units.heroX(actors, hero),
-                            Units.y(place.getY() - place.getHeight() / 2.0) - START_Y,
+                            ActorUnits.heroX(actors, hero),
+                            ActorUnits.y(place.getY() - place.getHeight() / 2.0) - START_Y,
                             Placed.LARGE_WINDOW);
     }
 
@@ -218,7 +219,7 @@ public final class Mount implements ActorBehaviour
      */
     private static int getLimit(Actors actors, long id, int y)
     {
-        final int d = Units.x(actors.getTransformable(id).getX()) - LIMIT_X;
+        final int d = ActorUnits.x(actors.getTransformable(id).getX()) - LIMIT_X;
         int limit = -1;
         if (d >= 0 && y >= LIMIT_Y)
         {
@@ -243,10 +244,10 @@ public final class Mount implements ActorBehaviour
         for (int i = 0; i < enemies.length; i++)
         {
             final ActorKind kind = set.getEnemy(enemies[i]);
-            created[i] = kind == null ? World.NO_OBJECT : Units.launch(actors,
+            created[i] = kind == null ? World.NO_OBJECT : ActorUnits.launch(actors,
                                                                        kind,
-                                                                       Units.x(place.getX()),
-                                                                       Units.y(place.getY()),
+                                                                       ActorUnits.x(place.getX()),
+                                                                       ActorUnits.y(place.getY()),
                                                                        Placed.LARGE_WINDOW);
             if (created[i] != World.NO_OBJECT && actors.get(created[i]).getBehaviour() instanceof final PassivePart p)
             {
@@ -277,15 +278,15 @@ public final class Mount implements ActorBehaviour
         if (shots < 0)
         {
             shots = SHOTS_NEXT;
-            final ActorKind kind = Units.getKind(actors, actor, FIRE_BALL);
+            final ActorKind kind = ActorUnits.getKind(actors, actor, FIRE_BALL);
             if (kind != null)
             {
                 final int[] place = BALLS[getOrder(up, down)];
                 final Transformable transformable = actors.getTransformable(id);
-                Units.launch(actors,
+                ActorUnits.launch(actors,
                              kind,
-                             Units.x(transformable.getX()) + place[0],
-                             Units.y(transformable.getY()) + place[1],
+                             ActorUnits.x(transformable.getX()) + place[0],
+                             ActorUnits.y(transformable.getY()) + place[1],
                              Placed.LARGE_WINDOW,
                              ball,
                              place[2],
@@ -347,7 +348,7 @@ public final class Mount implements ActorBehaviour
         {
             return;
         }
-        final int column = Units.heroX(actors, hero) + (ShotField.get(actors).getForceX() >> 16) - SHIFT_X;
+        final int column = ActorUnits.heroX(actors, hero) + (ShotField.get(actors).getForceX() >> 16) - SHIFT_X;
         final double x = Scale.toMeters(column);
         place(actors.getTransformable(id), x);
         for (final long part : partIds)
@@ -439,7 +440,7 @@ public final class Mount implements ActorBehaviour
     static int getLine(Actors actors, long id)
     {
         final double height = LevelHeight.get(actors).getHeight(actors.getSimulation());
-        return Units.y(actors.getTransformable(id).getY() - height);
+        return ActorUnits.y(actors.getTransformable(id).getY() - height);
     }
 
     /**

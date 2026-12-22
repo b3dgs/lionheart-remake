@@ -25,6 +25,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -262,7 +263,7 @@ public final class SwingingPlatform implements ActorBehaviour
         {
             created = true;
             create(actors, id, actor, placed);
-            Units.placeChain(actors, parts, parts.length, angle >> SHIFT & WHOLE);
+            Chains.placeChain(actors, parts, parts.length, angle >> SHIFT & WHOLE);
         }
         angle += speed;
         int whole = angle >> SHIFT & WHOLE;
@@ -274,7 +275,7 @@ public final class SwingingPlatform implements ActorBehaviour
         }
         angle = whole << SHIFT | angle & FRACTION;
         speed = accelerate(speed, whole, placed.getParam(PARAM_MODE), isKneeling(actors));
-        Units.placeChain(actors, parts, parts.length, whole);
+        Chains.placeChain(actors, parts, parts.length, whole);
     }
 
     /**
@@ -347,14 +348,14 @@ public final class SwingingPlatform implements ActorBehaviour
         final ActorKind link = actors.getSet().getRole(ROLE_CHAIN);
         final ActorKind end = actors.getSet().getRole(endRole);
         final Transformable transformable = actors.getTransformable(id);
-        final int x = Units.x(transformable.getX());
-        final int y = Units.y(transformable.getY());
+        final int x = ActorUnits.x(transformable.getX());
+        final int y = ActorUnits.y(transformable.getY());
         final long[] made = new long[count + 1];
         int madeCount = 0;
         Actor previous = actor;
         for (int i = 0; i < count && link != null; i++)
         {
-            made[madeCount] = Units.createLink(actors, link, x, y, FIRST_RADIUS + i * distance, 0);
+            made[madeCount] = Chains.createLink(actors, link, x, y, FIRST_RADIUS + i * distance, 0);
             previous.setChainNext(made[madeCount]);
             previous = actors.get(made[madeCount]);
             madeCount++;
@@ -365,7 +366,7 @@ public final class SwingingPlatform implements ActorBehaviour
             final long piece;
             if (ball)
             {
-                piece = Units.createLink(actors,
+                piece = Chains.createLink(actors,
                                          end,
                                          x - END_X,
                                          y - BALL_Y,
@@ -374,7 +375,7 @@ public final class SwingingPlatform implements ActorBehaviour
             }
             else
             {
-                piece = Units.createLink(actors, end, x - END_X, y, radius, Actor.CHECKING | Actor.WALKABLE);
+                piece = Chains.createLink(actors, end, x - END_X, y, radius, Actor.CHECKING | Actor.WALKABLE);
             }
             made[madeCount] = piece;
             previous.setChainNext(piece);

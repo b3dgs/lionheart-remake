@@ -21,6 +21,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.core.Scale;
@@ -215,9 +216,9 @@ public final class Duelist implements ActorBehaviour
         points = kept >= 0 ? kept : actor.getRecord().getParam(PARAM_HITS);
         actor.setHitPoints(Math.max(1, points));
         final Transformable transformable = actors.getTransformable(id);
-        startX = Units.x(transformable.getX());
+        startX = ActorUnits.x(transformable.getX());
         final long hero = actors.findHero(id);
-        dir = hero != World.NO_OBJECT && Units.heroX(actors, hero) > startX ? 1 : -1;
+        dir = hero != World.NO_OBJECT && ActorUnits.heroX(actors, hero) > startX ? 1 : -1;
         mode = WALK;
         start(actor, Chunks.MOVE);
     }
@@ -232,8 +233,8 @@ public final class Duelist implements ActorBehaviour
             createPost(actors, id, actor);
         }
         final long hero = actors.findHero(id);
-        final int x = Units.x(actors.getTransformable(id).getX());
-        final int heroX = hero == World.NO_OBJECT ? x : Units.heroX(actors, hero);
+        final int x = ActorUnits.x(actors.getTransformable(id).getX());
+        final int heroX = hero == World.NO_OBJECT ? x : ActorUnits.heroX(actors, hero);
         if (hit(actors, id, actor, x, heroX))
         {
             return;
@@ -691,13 +692,13 @@ public final class Duelist implements ActorBehaviour
      */
     private void createPost(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, POST_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, POST_ENEMY);
         if (kind != null)
         {
             final Transformable transformable = actors.getTransformable(id);
-            final int x = Units.x(transformable.getX()) + POST_X & CELL;
-            final int y = Units.y(transformable.getY()) + POST_Y;
-            post = Units.launch(actors, kind, x, y, 0);
+            final int x = ActorUnits.x(transformable.getX()) + POST_X & CELL;
+            final int y = ActorUnits.y(transformable.getY()) + POST_Y;
+            post = ActorUnits.launch(actors, kind, x, y, 0);
             actors.get(post).set(Actor.CHAIN);
             actor.setChainNext(post);
         }

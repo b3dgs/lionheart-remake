@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -39,11 +40,11 @@ public final class DroppedBall implements ActorBehaviour
     /** Name of the value of the type file: the effect of the blast. */
     public static final String BLAST_SOUND = "blastSound";
     /** Speed to the left of the screen, 16.16: 2 pixels by step. */
-    static final int SPEED_X = -2 * Units.ONE;
+    static final int SPEED_X = -2 * ActorUnits.ONE;
     /** Gravity, 16.16 by step: 0.125. */
     static final int GRAVITY = 0x2000;
     /** Highest speed of the fall, 16.16: 4 pixels by step. */
-    static final int FALL_LIMIT = 4 * Units.ONE;
+    static final int FALL_LIMIT = 4 * ActorUnits.ONE;
     /** Line of the search of the ground under the position, pixels ({@code y + 16}). */
     static final int GROUND_LINE = 16;
     /** Place of the blast from the position, pixels: (-8, -16). */
@@ -96,7 +97,7 @@ public final class DroppedBall implements ActorBehaviour
         final double line = transformable.getY() - Scale.toMeters(GROUND_LINE);
         final double middle = transformable.getX() + actor.getKind().getFile().box().x()
                               + actor.getKind().getFile().box().width() / 2.0;
-        final double ground = Units.ground(actors, middle, line, Units.SCAN_CELLS);
+        final double ground = ActorUnits.ground(actors, middle, line, ActorUnits.SCAN_CELLS);
         if (!Double.isNaN(ground) && line < ground)
         {
             blast(actors, id, actor);
@@ -104,7 +105,7 @@ public final class DroppedBall implements ActorBehaviour
         else
         {
             speedY = Math.min(FALL_LIMIT, speedY + GRAVITY);
-            actor.setMotion(Units.screen(actors, SPEED_X), Units.down(speedY));
+            actor.setMotion(ScreenUnits.screen(actors, SPEED_X), ActorUnits.down(speedY));
         }
     }
 
@@ -117,16 +118,16 @@ public final class DroppedBall implements ActorBehaviour
      */
     private static void blast(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, BLAST_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, BLAST_ENEMY);
         final Transformable transformable = actors.getTransformable(id);
         if (kind != null)
         {
-            Units.launch(actors,
+            ActorUnits.launch(actors,
                          kind,
-                         Units.x(transformable.getX()) + BLAST_X,
-                         Units.y(transformable.getY()) + BLAST_Y,
+                         ActorUnits.x(transformable.getX()) + BLAST_X,
+                         ActorUnits.y(transformable.getY()) + BLAST_Y,
                          Placed.LARGE_WINDOW);
-            Units.sound(actors, id, actor, BLAST_SOUND);
+            ActorUnits.sound(actors, id, actor, BLAST_SOUND);
         }
         actors.erase(id);
     }

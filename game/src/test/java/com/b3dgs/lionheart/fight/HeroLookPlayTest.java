@@ -245,7 +245,7 @@ final class HeroLookPlayTest
         final long post = stage.addActor("worlds/world-3/sprites/barrier-type.json",
                                          Placed.at(DuelRegistry.BARRIER,
                                                    Scale.toMeters(POST_X),
-                                                   Scale.toMeters(FightStage.FLOOR)));
+                                                   Scale.toMeters(FightStage.FLOOR), 0));
         stage.step(1);
         assertEquals(CollisionRole.NONE, stage.simulation().getCollidables().get(post).getRole());
         final int hearts = stage.fighter().stock.getHitPoints();
@@ -268,7 +268,7 @@ final class HeroLookPlayTest
         final FightStage stage = new FightStage(HERO_X, FightStage.FLOOR);
         stage.step(2);
         stage.addActor("worlds/world-3/sprites/barrier-type.json",
-                       Placed.at(DuelRegistry.BARRIER, Scale.toMeters(POST_X), Scale.toMeters(FightStage.FLOOR)));
+                       Placed.at(DuelRegistry.BARRIER, Scale.toMeters(POST_X), Scale.toMeters(FightStage.FLOOR), 0));
         stage.step(1);
         stage.hold(Actions.RIGHT, true).step(WALK);
         assertStands(stage);
@@ -309,7 +309,7 @@ final class HeroLookPlayTest
         final long post = stage.addActor("worlds/world-3/sprites/barrier-type.json",
                                          Placed.at(DuelRegistry.BARRIER,
                                                    Scale.toMeters(POST_X),
-                                                   Scale.toMeters(FightStage.FLOOR)));
+                                                   Scale.toMeters(FightStage.FLOOR), 0));
         stage.step(1);
         final double right = Scale.toPixels(stage.actors().getRight(post));
         final double center = Scale.toPixels(stage.actors().getCenterX(post));

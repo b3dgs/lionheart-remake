@@ -323,7 +323,7 @@ public final class NeckHead implements ActorBehaviour
         {
             final double left = Scale.toMeters(neckX[PART_POINTS[i]]);
             final double top = BossPart.get(actors).toMetersY(neckY[PART_POINTS[i]]);
-            parts[i] = actors.create(kind, Placed.at(kind.getType(), left, top), left, top);
+            parts[i] = actors.create(kind, Placed.at(kind.getType(), left, top, 0), left, top);
             if (actors.get(parts[i]).getBehaviour() instanceof final PassivePart part)
             {
                 part.setMarks(PassivePart.NECK);
@@ -425,7 +425,7 @@ public final class NeckHead implements ActorBehaviour
             {
                 final double left = Scale.toMeters(x);
                 final double top = BossPart.get(actors).toMetersY(y >> FRACTION);
-                actors.create(kind, Placed.at(kind.getType(), left, top), left, top);
+                actors.create(kind, Placed.at(kind.getType(), left, top, 0), left, top);
             }
         }
         else if (beamPhase >= BEAM_STEPS)

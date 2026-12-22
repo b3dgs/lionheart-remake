@@ -104,18 +104,19 @@ public final class Placed
     }
 
     /**
-     * Create a record made by the code at a place, without area, flag or parameter: the record of an explosion or of
-     * a part created by an object.
+     * Create a record made by the code at a place, without area: the record of an explosion, of a part created by an
+     * object or of what it launches.
      * 
      * @param type The type.
      * @param x The left, meters.
      * @param top The top, meters, y upwards.
+     * @param flags The flags.
      * @param params The parameters.
      * @return The record.
      */
-    public static Placed at(int type, double x, double top, int... params)
+    public static Placed at(int type, double x, double top, int flags, int... params)
     {
-        return new Placed(NO_RECORD, NO_TYPE, type, new PlacedArea(x, top, 0.0, 0.0), NO_RECORD, 0, 0, params);
+        return new Placed(NO_RECORD, NO_TYPE, type, new PlacedArea(x, top, 0.0, 0.0), NO_RECORD, 0, flags, params);
     }
 
     /**

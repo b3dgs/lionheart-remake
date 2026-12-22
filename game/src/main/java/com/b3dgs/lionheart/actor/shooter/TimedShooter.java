@@ -24,6 +24,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -116,7 +117,7 @@ public final class TimedShooter implements ActorBehaviour
     static int getPhase(int x, int y, int heroX, int heroY)
     {
         final int dy = Math.max(1, Math.abs(heroY - AIM_HEIGHT - y));
-        int dx = heroX + Units.HERO_MIDDLE - x - AIM_X;
+        int dx = heroX + ActorUnits.HERO_MIDDLE - x - AIM_X;
         final int side;
         if (dx >= 0)
         {
@@ -204,10 +205,10 @@ public final class TimedShooter implements ActorBehaviour
         final Transformable transformable = actors.getTransformable(id);
         if (hero != World.NO_OBJECT)
         {
-            final int aimed = getPhase(Units.x(transformable.getX()),
-                                       Units.y(transformable.getY()),
-                                       Units.heroX(actors, hero),
-                                       Units.heroY(actors, hero));
+            final int aimed = getPhase(ActorUnits.x(transformable.getX()),
+                                       ActorUnits.y(transformable.getY()),
+                                       ActorUnits.heroX(actors, hero),
+                                       ActorUnits.heroY(actors, hero));
             if (aimed != phase)
             {
                 phase = aimed;
@@ -232,21 +233,24 @@ public final class TimedShooter implements ActorBehaviour
      */
     private void shoot(Actors actors, long id, Actor actor, Transformable transformable)
     {
-        final ActorKind kind = Units.getKind(actors, actor, SHOT_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, SHOT_ENEMY);
         if (kind == null)
         {
             return;
         }
         final int speed = actor.getRecord().getParam(2);
-        final int speedX = SLOPE[phase] * speed / HUNDRED * Units.HUNDREDTHS;
-        final int speedY = DOWN * speed / HUNDRED * Units.HUNDREDTHS;
+        final int speedX = SLOPE[phase] * speed / HUNDRED * Shot.HUNDREDTHS;
+        final int speedY = DOWN * speed / HUNDRED * Shot.HUNDREDTHS;
         final int[] placesX = actor.getKind().getInts(SHOT_X);
         final int[] placesY = actor.getKind().getInts(SHOT_Y);
         final double x = transformable.getX() + Scale.toMeters(phase < placesX.length ? placesX[phase] : 0);
         final double top = transformable.getY() - Scale.toMeters(phase < placesY.length ? placesY[phase] : 0);
-        Units.createShot(actors,
-                         kind,
-                         Units.getShotRecord(kind, x, top, Shot.DESTRUCTIBLE, Shot.params(speedX, speedY, 0, 0)));
+        ActorUnits.create(actors,
+                          kind,
+                          x,
+                          top,
+                          Placed.FORE_ENEMY | Shot.DESTRUCTIBLE,
+                          Shot.params(speedX, speedY, 0, 0));
         final int sound = actor.getKind().getInt(SHOT_SOUND, -1);
         if (sound >= 0)
         {

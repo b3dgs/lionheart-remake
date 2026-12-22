@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorGround;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -84,17 +85,17 @@ public final class ThrownStone implements ActorBehaviour
         final ActorGround ground = actors.getGround();
         final double baseLine = actor.getKind().getFile().baseLine();
         final boolean found = ground.find(transformable.getX() + Scale.toMeters(SCAN_X),
-                                          transformable.getY() - baseLine + Scale.toMeters(Units.SCAN_START),
-                                          Units.SCAN_CELLS);
-        final int feetLine = Units.y(transformable.getY()) + (int) Math.round(Scale.toPixels(baseLine));
-        if (found && feetLine >= Units.y(ground.getHeight()))
+                                          transformable.getY() - baseLine + Scale.toMeters(ActorUnits.SCAN_START),
+                                          ActorUnits.SCAN_CELLS);
+        final int feetLine = ActorUnits.y(transformable.getY()) + (int) Math.round(Scale.toPixels(baseLine));
+        if (found && feetLine >= ActorUnits.y(ground.getHeight()))
         {
             actors.explode(id);
         }
         else
         {
             speedY = Math.min(FALL_LIMIT, speedY + GRAVITY);
-            actor.setMotion(0.0, Units.down(speedY));
+            actor.setMotion(0.0, ActorUnits.down(speedY));
         }
     }
 

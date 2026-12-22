@@ -23,6 +23,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -215,7 +216,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     /** Place of a homing shot from x, pixels. */
     static final int SHOT_X = 30;
     /** First speed of a homing shot, 16.16 pixels per step upwards: 2 down. */
-    static final int SHOT_SPEED = -2 * Units.ONE;
+    static final int SHOT_SPEED = -2 * ActorUnits.ONE;
     /** Homing strength of a shot. */
     static final int HOMING = 5;
     /** Highest speed of a shot, hundredths. */
@@ -329,8 +330,8 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     public void init(Actors actors, long id, Actor actor)
     {
         actor.setBits(0);
-        x = Units.x(actors, id) - FIRST_MOVE;
-        y = Units.y(actors, id);
+        x = MapUnits.x(actors, id) - FIRST_MOVE;
+        y = MapUnits.y(actors, id);
         hitPoints = actor.getKind().getFile().hits() > 0 ? actor.getKind().getFile().hits() : HIT_POINTS;
         actor.setHitPoints(hitPoints);
         paletteIndex = -1;
@@ -377,7 +378,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     {
         if (fullRate)
         {
-            swayCounter = (swayCounter + 1) % Units.SWAY_STEPS;
+            swayCounter = (swayCounter + 1) % MapUnits.SWAY_STEPS;
         }
     }
 
@@ -457,10 +458,11 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
         else if (steps >= SLEEP_STEPS * 2)
         {
             final int[] place = actor.getKind().getInts(FLYER_PLACE);
-            final ActorKind kind = Units.getKind(actors, actor, FLYER_ENEMY);
+            final ActorKind kind = ActorUnits.getKind(actors, actor, FLYER_ENEMY);
             if (kind != null && place.length == 2)
             {
-                PhasedFight.get(actors).setFlyer(Units.launch(actors, kind, place[0], place[1], Placed.LARGE_WINDOW));
+                final long flyer = MapUnits.launch(actors, kind, place[0], place[1], Placed.LARGE_WINDOW);
+                PhasedFight.get(actors).setFlyer(flyer);
             }
             enter(actors, RISE);
         }
@@ -498,10 +500,10 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
         {
             PhasedStatue.write(actors, actor.getKind().getInts(STATUE), actor.getKind().getInts(EMPTY), false);
             final int[] place = actor.getKind().getInts(STATUE_PLACE);
-            final ActorKind kind = Units.getKind(actors, actor, STATUE_ENEMY);
+            final ActorKind kind = ActorUnits.getKind(actors, actor, STATUE_ENEMY);
             if (kind != null && place.length == 2)
             {
-                Units.launch(actors, kind, place[0], place[1], Placed.LARGE_WINDOW);
+                MapUnits.launch(actors, kind, place[0], place[1], Placed.LARGE_WINDOW);
             }
             paletteIndex = 0;
             enter(actors, WAITING);
@@ -778,12 +780,12 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      */
     private void throwPlatform(Actors actors, long id, Actor actor, int index)
     {
-        final ActorKind kind = Units.getKind(actors, actor, PLATFORM_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, PLATFORM_ENEMY);
         if (kind != null)
         {
             final int aside = walkedRight ? -PLATFORM_GOALS[index][0] : PLATFORM_GOALS[index][0];
             final int down = PLATFORM_GOALS[index][1];
-            Units.launch(actors, kind, x + PLATFORM_X, PLATFORM_Y, Placed.LARGE_WINDOW, aside, down);
+            MapUnits.launch(actors, kind, x + PLATFORM_X, PLATFORM_Y, Placed.LARGE_WINDOW, aside, down);
             actors.sound(id, SOUND_PLATFORM);
             platformCount++;
         }
@@ -799,10 +801,10 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      */
     private void shoot(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, SHOT_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, SHOT_ENEMY);
         if (kind != null)
         {
-            Units.launch(actors,
+            MapUnits.launch(actors,
                          kind,
                          x + SHOT_X,
                          y,
@@ -824,11 +826,11 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     {
         if ((steps - 1) % BALL_RATE == 0 && (steps - 1) / BALL_RATE < BALL_COUNT)
         {
-            final ActorKind kind = Units.getKind(actors, actor, BALL_ENEMY);
+            final ActorKind kind = ActorUnits.getKind(actors, actor, BALL_ENEMY);
             final int speedX = PhasedBalls.getSpeed(BossRandom.get(actors).next());
             if (kind != null)
             {
-                Units.launch(actors, kind, x + BALL_X, y + BALL_Y, Placed.LARGE_WINDOW, speedX);
+                MapUnits.launch(actors, kind, x + BALL_X, y + BALL_Y, Placed.LARGE_WINDOW, speedX);
                 ballCount++;
             }
         }
@@ -898,7 +900,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      */
     private void place(Actors actors, long id, Actor actor, double moveX)
     {
-        Units.moveTo(actors, id, actor, x, y);
+        MapUnits.moveTo(actors, id, actor, x, y);
         final double lift = Scale.toMeters(-heightOffset / OFFSET_UNIT) - Scale.toMeters(getSway());
         final ActorAnimation animation = actor.getAnimation();
         actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY() + lift);
@@ -933,7 +935,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
             final ActorKind kind = actors.getSet().getEnemy(enemy);
             if (kind != null)
             {
-                final long part = Units.launch(actors, kind, x, y, Placed.LARGE_WINDOW);
+                final long part = MapUnits.launch(actors, kind, x, y, Placed.LARGE_WINDOW);
                 actors.get(part).getAnimation().start(DIE);
                 if (actors.get(part).getBehaviour() instanceof final PassivePart driven)
                 {
@@ -1030,7 +1032,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      */
     public int getSway()
     {
-        return fullRate ? Units.sway(swayCounter) : 0;
+        return fullRate ? MapUnits.sway(swayCounter) : 0;
     }
 
     /**

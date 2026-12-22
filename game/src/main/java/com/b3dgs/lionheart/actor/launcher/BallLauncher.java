@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -84,19 +85,19 @@ public final class BallLauncher implements ActorBehaviour
         {
             final Placed placed = actor.getRecord();
             counter = placed.getParam(PARAM_PAUSE);
-            final ActorKind kind = Units.getKind(actors, actor, BALL_ENEMY);
+            final ActorKind kind = ActorUnits.getKind(actors, actor, BALL_ENEMY);
             if (kind != null)
             {
                 final Transformable transformable = actors.getTransformable(id);
-                Units.launch(actors,
+                ActorUnits.launch(actors,
                              kind,
-                             Units.x(transformable.getX()) + BALL_X,
-                             Units.y(transformable.getY()),
+                             ActorUnits.x(transformable.getX()) + BALL_X,
+                             ActorUnits.y(transformable.getY()),
                              Placed.LARGE_WINDOW,
                              placed.getParam(PARAM_SPEED),
                              BALL_HITS);
             }
-            Units.sound(actors, id, actor, BALL_SOUND);
+            ActorUnits.sound(actors, id, actor, BALL_SOUND);
         }
     }
 
