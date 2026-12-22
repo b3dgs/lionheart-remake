@@ -57,3 +57,12 @@ jobs:
           else
             echo "The pull request does not change the website: no deployment."
           fi
+      - name: Start the presentation export of main
+        run: |
+          # presentation.yml exports the decks on a push to main that changes them: started here for the same reason.
+          files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[] | .filename, .previous_filename // empty')
+          if grep -qE '^(presentation/|\.github/workflows/presentation\.yml$)' <<< "$files"; then
+            gh workflow run presentation.yml --ref main
+          else
+            echo "The pull request does not change the presentation: no export."
+          fi
