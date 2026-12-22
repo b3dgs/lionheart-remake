@@ -33,6 +33,8 @@ import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.save.BestTime;
+import com.b3dgs.lionheart.save.BestTimes;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.OptionsFile;
 import com.b3dgs.lionheart.save.Saves;
@@ -274,7 +276,7 @@ final class LauncherModelTest
         model.changeLanguage(-1);
         assertEquals(Options.SYSTEM_LANGUAGE, fixture.options().language());
         assertEquals("Mode de jeu", model.text("launcher.mode"), "the language of the system of the fixture");
-        assertEquals("Temps 0:01.00", model.text("launcher.hint.time", "0:01.00"));
+        assertEquals("Temps 0:01.00", model.text("speedrun.time", "0:01.00"));
     }
 
     /**
@@ -389,16 +391,35 @@ final class LauncherModelTest
     }
 
     /**
-     * Test the time of the stage of a stage mode: minutes, seconds and hundredths of the steps at 50 per second.
+     * Test the best time of the stage chosen: it follows the story set, the stage and the difficulty.
      */
     @Test
-    void testResult()
+    void testBestTime()
     {
-        assertNull(model.getResultText());
-        model.setResult(4173L);
-        assertEquals("Time 1:23.46", model.getResultText());
-        model.setResult(LauncherModel.NO_RESULT);
-        assertNull(model.getResultText());
+        final String none = "No best time yet";
+        assertEquals(none, model.getBestText());
+        fixture.saves.setBestTimes(BestTimes.NONE.with(new BestTime("lionheart", "1-1", "normal", 4173L))
+                                                 .with(new BestTime("lionheart", "2-1", "normal", 50L))
+                                                 .with(new BestTime("lionheart", "1-1", "hard", 100L)));
+        assertEquals("Best time 1:23.46", model.getBestText());
+        model.changeStage(1);
+        assertEquals("Best time 0:01.00", model.getBestText());
+        model.changeStage(-1);
+        model.changeDifficulty(1);
+        assertEquals("Best time 0:02.00", model.getBestText());
+        model.changeDifficulty(1);
+        assertEquals(none, model.getBestText());
+        model.changeDifficulty(-1);
+        model.changeStory(1);
+        assertEquals(none, model.getBestText(), "another story set");
+    }
+
+    /**
+     * Test the values: a time as minutes, seconds and hundredths of the steps at 50 per second, a ring.
+     */
+    @Test
+    void testValues()
+    {
         assertEquals("0:00.00", LauncherValues.formatTime(0L));
         assertEquals("0:00.98", LauncherValues.formatTime(49L));
         assertEquals("10:00.02", LauncherValues.formatTime(30001L));

@@ -31,15 +31,16 @@ import com.b3dgs.lionengine.resources.SaveDecoder;
 import com.b3dgs.lionengine.resources.SaveStore;
 
 /**
- * The options and the progress of the player in the storage of the launcher, through the save store of the engine:
- * each file written whole, its former content kept as a backup that is read when the file is refused.
+ * The options, the progress and the best times of the player in the storage of the launcher, through the save
+ * store of the engine: each file written whole, its former content kept as a backup that is read when the file is
+ * refused.
  * 
  * <p>
- * Reading never stops the game: a missing file gives the defaults (no options, no progress); a broken file, a file of
- * another format or of a newer version gives its backup, or the defaults, with a logged warning. Writing happens only
- * at the end of a stage, when the stage flow calls {@link #write()}, and when the application goes to the background
- * ({@link #onForegroundChanged(boolean)}), never during the steps; it writes only a file that changed since it was
- * read or written, and a failed write is logged and tried again the next time. Runtime thread only.
+ * Reading never stops the game: a missing file gives the defaults (no options, no progress, no time); a broken file,
+ * a file of another format or of a newer version gives its backup, or the defaults, with a logged warning. Writing
+ * happens only at the end of a stage or a run, when the flow calls {@link #write()}, and when the application goes to
+ * the background ({@link #onForegroundChanged(boolean)}), never during the steps; it writes only a file that changed
+ * since it was read or written, and a failed write is logged and tried again the next time. Runtime thread only.
  */
 public final class Saves implements LifecycleListener
 {
@@ -47,6 +48,8 @@ public final class Saves implements LifecycleListener
     public static final String GAME_ID = "lionheart-remake";
     /** Key of the options. */
     public static final ResourceKey OPTIONS_KEY = new ResourceKey("options.json");
+    /** Key of the best times. */
+    public static final ResourceKey TIMES_KEY = new ResourceKey("times.json");
     /** Folder of the progress files. */
     public static final String FOLDER = "saves";
 
@@ -64,6 +67,10 @@ public final class Saves implements LifecycleListener
     private Progress progress;
     /** The bytes of the progress in play as last read or written, {@code null} if never. */
     private byte[] progressSaved;
+    /** The best times, {@code null} until asked for. */
+    private BestTimes times;
+    /** The bytes of the best times as last read or written, {@code null} if never. */
+    private byte[] timesSaved;
 
     /**
      * Create the saves over the storage of the launcher.
@@ -204,8 +211,34 @@ public final class Saves implements LifecycleListener
     }
 
     /**
-     * Write the options and the progress in play, each only if it changed since it was last read or written: at the
-     * end of each stage (requirement P2) and when the application goes to the background.
+     * Get the best times, read the first time they are asked for.
+     * 
+     * @return The times read, or their backup, or none.
+     */
+    public BestTimes getBestTimes()
+    {
+        if (times == null)
+        {
+            times = read(TIMES_KEY, BestTimesFile::decode, BestTimes.NONE);
+            timesSaved = BestTimesFile.write(times);
+        }
+        return times;
+    }
+
+    /**
+     * Change the best times, written at the next {@link #write()} or background.
+     * 
+     * @param times The times.
+     */
+    public void setBestTimes(BestTimes times)
+    {
+        this.times = times;
+    }
+
+    /**
+     * Write the options, the progress in play and the best times, each only if it changed since it was
+     * last read or written: at the end of each stage (requirement P2), at the end of a speedrun and when the
+     * application goes to the background.
      */
     public void write()
     {
@@ -220,6 +253,14 @@ public final class Saves implements LifecycleListener
             if (!Arrays.equals(progressBytes, progressSaved) && write(progressKey, progressBytes))
             {
                 progressSaved = progressBytes;
+            }
+        }
+        if (times != null)
+        {
+            final byte[] timesBytes = BestTimesFile.write(times);
+            if (!Arrays.equals(timesBytes, timesSaved) && write(TIMES_KEY, timesBytes))
+            {
+                timesSaved = timesBytes;
             }
         }
     }

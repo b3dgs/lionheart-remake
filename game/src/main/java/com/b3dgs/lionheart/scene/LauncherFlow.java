@@ -38,7 +38,8 @@ import com.b3dgs.lionheart.stage.DifficultyFile;
  * the quit of the main menu comes back here;</li>
  * <li>a stage mode plays the stage chosen, or its own ({@link LauncherModel#getStageFile()}), at once, without
  * introduction, menu nor loading picture, in the levels and with the strength of the difficulty chosen, and comes back
- * here when the stage ends or is quit, with the time of the stage ended (none for a mode with its own stage).</li>
+ * here when the stage ends or is quit; the speedrun shows its clock and the time at its end
+ * ({@link Speedrun}).</li>
  * </ul>
  * 
  * <p>
@@ -177,12 +178,12 @@ final class LauncherFlow
     private void start()
     {
         menus.applyView();
-        model.setResult(LauncherModel.NO_RESULT);
         switcher.accept(model.getMode().isStage() ? createStage() : menus.story());
     }
 
     /**
-     * Create the play of the stage of a stage mode, which comes back to the launcher menu with its time.
+     * Create the play of the stage of a stage mode, a run against the clock or not, which comes back to the launcher
+     * menu.
      * 
      * @return The scene.
      */
@@ -195,6 +196,10 @@ final class LauncherFlow
                                              prepare(),
                                              new PlaySetup(start.stage(), null, null),
                                              original);
+        if (model.getMode().isTimed())
+        {
+            play.against(Speedrun.of(menus.getServices(), model));
+        }
         return play.alone(start, () -> endStage(play.getResult()));
     }
 
@@ -236,14 +241,13 @@ final class LauncherFlow
     }
 
     /**
-     * Come back to the launcher menu after the stage of a stage mode, with its time but for a mode with its own stage.
-     * A level made from a seed that was ended gives its place to the one of the next seed.
+     * Come back to the launcher menu after the stage of a stage mode. A level made from a seed that was ended gives
+     * its place to the one of the next seed.
      * 
      * @param steps The steps played until the end of the stage, {@link PlayScene#NOT_ENDED} after a quit.
      */
     private void endStage(long steps)
     {
-        model.setResult(steps < 0 || model.getMode().hasOwnStage() ? LauncherModel.NO_RESULT : steps);
         if (steps >= 0 && model.getMode().hasSeed())
         {
             model.getSeed().next();

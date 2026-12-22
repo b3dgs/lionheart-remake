@@ -1,8 +1,8 @@
 # Other modes: what exists, what to decide
 
 Status: page of questions written before batch G29 (2026-12-22). Owner, 2026-12-22: the default of each of the 28 questions is
-taken. One batch per mode, each played by the owner before the next: the speedrun first (block C9 of
-[run-integrated-review.md](../batches/run-integrated-review.md)).
+taken. One batch per mode, each played by the owner before the next. The speedrun is built (block C9 of
+[run-integrated-review.md](../batches/run-integrated-review.md)): [speedrun.md](speedrun.md).
 
 ## What the old remake had
 
@@ -31,7 +31,7 @@ mode: a stroke hurts another player and pushes him away.
 | Mode | State | Where, and what is already true for it |
 |---|---|---|
 | Speedrun | Played | `LauncherFlow`, `PlayScene.alone`: any stage of the story set, with its enemies, for one player |
-| | | Time shown in the menu after an exit or a boss. No clock on screen, no best time. Pauses count |
+| | | Clock on screen, pauses out of it, time told at the end, best time by stage and difficulty in the menu |
 | | | The stock of a new game; a game over gives 2 lives back, the time goes on |
 | Battle | Listed only | `GameMode` calls it "fights against the bosses": not the waves of `old` |
 | Versus | Listed only | `GameMode` says two players. The strokes test the actors only, never another hero (`FightRules`) |
@@ -58,6 +58,8 @@ Places written for one player (review of G24, rule 3, counts eight; these are th
 7. Do friendly strokes hurt? `old`: yes, everywhere. Default: in versus only.
 8. How do we tell the heroes apart? Default: a colour of clothes for each, as `old` (blue, green, ochre, red).
 ### Speedrun
+Answered by the owner on 2026-12-22 (the four defaults) and built: [speedrun.md](speedrun.md).
+
 9. The stages of the story, the 4 empty maps of `old`, or both? Default: the story now, the 4 maps later as a story set.
 10. After a death? `old`: out. Today: back at the checkpoint, time running. Default: as today.
 11. A clock on screen, a best time kept by stage and difficulty, pauses out of the time? Default: yes to the three.
@@ -85,7 +87,7 @@ Places written for one player (review of G24, rule 3, counts eight; these are th
 
 ## Order proposed
 
-1. Speedrun: played already, only the clock, the times and the rules of 9 to 11 are missing. Engine: nothing new.
+1. Speedrun: built, to be played by the owner before the next mode.
 2. Battle for one player: one arena and its waves, no rule of several players. Engine: nothing new.
 3. Versus: the smallest stage with two players: devices, colours, strokes. Engine: `input-sdl` for gamepads on the desktop (G34).
 4. Co-op: one screen, then split; the places above are corrected first. Engine: cameras and views, already there.

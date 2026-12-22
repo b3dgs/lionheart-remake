@@ -37,6 +37,7 @@ import com.b3dgs.lionheart.gallery.Contents;
 import com.b3dgs.lionheart.hero.MovesFile;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.random.PlacesFile;
+import com.b3dgs.lionheart.save.BestTimesFile;
 import com.b3dgs.lionheart.save.OptionsFile;
 import com.b3dgs.lionheart.save.ProgressFile;
 import com.b3dgs.lionheart.scene.Game;
@@ -148,6 +149,7 @@ public final class Editor implements EditorExtension
         registry.addFormat(PlacesFile.FORMAT, PlacesFile.getSchema(), file -> PlacesFile.read(file.root()));
         registry.addFormat(OptionsFile.FORMAT, OptionsFile.getSchema(), file -> OptionsFile.read(file.root()));
         registry.addFormat(ProgressFile.FORMAT, ProgressFile.getSchema(), file -> ProgressFile.read(file.root()));
+        registry.addFormat(BestTimesFile.FORMAT, BestTimesFile.getSchema(), file -> BestTimesFile.read(file.root()));
         registry.addFormat(SoundBank.FORMAT, SoundBank.getSchema(), file -> SoundBank.read(file.root()));
         registry.addFormat(MusicTable.FORMAT, MusicTable.getSchema(), file -> MusicTable.read(file.root()));
         registry.addFormat(HeroFrames.FORMAT, HeroFrames.getSchema(), file -> HeroFrames.read(file.root()));

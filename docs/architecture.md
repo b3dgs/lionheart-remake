@@ -72,7 +72,7 @@ The first scene is the launcher menu (`menu.LauncherScene`), in a logical frame 
 It chooses the mode (`menu.GameMode`), the story set, the difficulty and the options, in panels (`menu.LauncherPanels`). `scene.LauncherFlow`, wired at the start by `scene.LauncherStart`, starts the mode:
 
 - story: the introduction, the main menu of the original, the play of the story set, its end; the quit of the main menu comes back to the launcher menu;
-- a stage mode (speedrun): the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu with the time of the stage; the
+- a stage mode (speedrun): the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu, after the time of the run ([speedrun](remake/speedrun.md)); the
   training and the random mode play a stage of their own. The random mode gives the play the files of its level, made from the seed (`PlayServices.withResources`).
 
 To offer an option, add a row to its panel in `menu.LauncherPanels` and its change to `menu.LauncherModel`; a new subject is a new panel and its row in the panel of the options;
@@ -117,7 +117,7 @@ Converted files are written again, never edited ([0008](decisions/0008-converted
 for the same input; `--check` lists what differs. A hand change is an override `<name>-override.<ext>` next to the converted file, read instead of it.
 
 User data folder: `options.json` and `saves/<story>-<difficulty>.json`, one save per story and difficulty with a backup copy, written at each
-stage end and in the background (`save`, [0007](decisions/0007-saves.md)).
+stage end and in the background (`save`, [0007](decisions/0007-saves.md)); `times.json`, the best times of the speedrun.
 
 Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `version` first. The fields are in the Javadoc and the schema of each reader.
 
@@ -136,6 +136,7 @@ Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `
 | `stories/stories.json` | `lionheart.stories` 1 | `stage.StoryIndex` | `data/stories.json` |
 | `options.json` (user data) | `lionheart.options` 1 | `save.OptionsFile` | `OptionsFileTest` |
 | `saves/<story>-<difficulty>.json` (user data) | `lionheart.save` 1 | `save.ProgressFile` | `ProgressFileTest` |
+| `times.json` (user data) | `lionheart.times` 1 | `save.BestTimesFile` | `BestTimesTest` |
 | `gallery/<converter>.json` | `lionheart.gallery` 1 | `gallery.Contents` | `game/src/main/resources/gallery/` |
 | `cinematics/<program>/<program>.json` | `lionheart.cinematic` 1 | `cinematic.CinematicFile` | `cinematics/intro/intro.json` |
 | `cinematics/<program>/pictures.json` | `lionheart.cinematic-pictures` 1 | `cinematic.PictureTable` | `cinematics/intro/pictures.json` |

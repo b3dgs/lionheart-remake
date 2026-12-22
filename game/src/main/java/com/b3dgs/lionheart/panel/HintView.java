@@ -51,7 +51,7 @@ public final class HintView implements AutoCloseable
     /** Pixels between the top or the bottom of the band and the lines. */
     public static final int PADDING_Y = 4;
     /** Colour of the band: black, three quarters opaque. */
-    private static final int BAND = 0xC0000000;
+    static final int BAND = 0xC0000000;
     /** What separates two words of a text: a space or the end of a line. */
     private static final Pattern WORDS = Pattern.compile("[ \\n]");
     /** Key of the font. */
@@ -163,6 +163,33 @@ public final class HintView implements AutoCloseable
      */
     public void render(CommandBuffer frame, String hint, Viewport view)
     {
+        final int height = getLines(hint, view.width()).size() * bitmapFont.getLineHeight();
+        render(frame, hint, view, view.y() + view.height() - BOTTOM - PADDING_Y - height);
+    }
+
+    /**
+     * Draw a text in the middle of a view: the end of a speedrun (docs/remake/speedrun.md).
+     * 
+     * @param frame The frame, with the viewport of the whole frame.
+     * @param message The text, its lines separated by a line feed.
+     * @param view The place of the view in the frame.
+     */
+    public void renderMiddle(CommandBuffer frame, String message, Viewport view)
+    {
+        final int height = getLines(message, view.width()).size() * bitmapFont.getLineHeight();
+        render(frame, message, view, view.y() + (view.height() - height) / 2);
+    }
+
+    /**
+     * Draw a text in a view, on its band.
+     * 
+     * @param frame The frame, with the viewport of the whole frame.
+     * @param hint The text, its lines separated by a line feed.
+     * @param view The place of the view in the frame.
+     * @param top The top of the first line, pixels of the frame.
+     */
+    private void render(CommandBuffer frame, String hint, Viewport view, int top)
+    {
         final List<String> shown = getLines(hint, view.width());
         int widest = 0;
         for (final String line : shown)
@@ -170,7 +197,6 @@ public final class HintView implements AutoCloseable
             widest = Math.max(widest, bitmapFont.getWidth(line, 1));
         }
         final int height = shown.size() * bitmapFont.getLineHeight();
-        final int top = view.y() + view.height() - BOTTOM - PADDING_Y - height;
         final int left = view.x() + (view.width() - widest) / 2 - PADDING_X;
         final int bandTop = top - PADDING_Y;
         final int bandWidth = widest + 2 * PADDING_X;

@@ -29,6 +29,8 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.save.BestTime;
+import com.b3dgs.lionheart.save.BestTimes;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -117,7 +119,6 @@ final class LauncherPanelsTest
         assertEquals("Training", row(home, "Game mode").getValue());
         assertEquals(List.of("Game mode", "Difficulty", "", "Start game", "Options", "Quit"), labels(home));
         assertTrue(row(home, "Start game").isEnabled());
-        model.setResult(150L);
         assertNull(row(home, "Start game").getHint(), "no time for the training");
     }
 
@@ -144,7 +145,7 @@ final class LauncherPanelsTest
     }
 
     /**
-     * Test the first panel for the speedrun: the stage, the time of the last stage, the start and the quit.
+     * Test the first panel for the speedrun: the stage, its best time, the start and the quit.
      */
     @Test
     void testHomeSpeedrun()
@@ -158,9 +159,9 @@ final class LauncherPanelsTest
                      labels(home));
         assertEquals("1-1", row(home, "Stage").getValue());
         assertTrue(row(home, "Stage").isRepeating());
-        assertNull(row(home, "Game mode").getHint());
-        model.setResult(150L);
-        assertEquals("Time 0:03.00", row(home, "Start game").getHint());
+        assertEquals("No best time yet", row(home, "Game mode").getHint());
+        fixture.saves.setBestTimes(BestTimes.NONE.with(new BestTime("lionheart", "1-1", "normal", 150L)));
+        assertEquals("Best time 0:03.00", row(home, "Start game").getHint());
 
         confirm(page, "Start game");
         confirm(page, "Quit");

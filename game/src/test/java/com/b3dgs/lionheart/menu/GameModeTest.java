@@ -60,6 +60,10 @@ final class GameModeTest
         assertTrue(GameMode.SPEEDRUN.isAvailable());
         assertTrue(GameMode.SPEEDRUN.isStage());
         assertFalse(GameMode.SPEEDRUN.hasOwnStage());
+        assertTrue(GameMode.SPEEDRUN.isTimed());
+        assertFalse(GameMode.TRAINING.isTimed());
+        assertFalse(GameMode.RANDOM.isTimed());
+        assertFalse(GameMode.STORY.isTimed());
         assertTrue(GameMode.TRAINING.isAvailable());
         assertTrue(GameMode.TRAINING.isStage());
         assertTrue(GameMode.TRAINING.hasOwnStage());

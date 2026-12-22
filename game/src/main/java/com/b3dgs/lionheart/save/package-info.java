@@ -15,11 +15,12 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The options and the saved progress of the player, in the per-user data folder the launcher gives
+ * The options, the saved progress and the best times of the player, in the per-user data folder the launcher gives
  * ({@code FileStorageProvider.forUserData} on the desktop, {@code ApplicationStorage.forFilesFolder} on Android),
- * through the {@code SaveStore} of the engine: {@code options.json} and one {@code saves/<story>-<difficulty>.json}
- * per story and difficulty, each with its backup copy (docs/decisions/0007-saves.md). A missing, broken, unknown or
- * newer file gives the defaults, or the backup, and a logged warning: it never stops the game. Owner: batch G01b, then
- * G21. It calls core, input, strings, view and the engine.
+ * through the {@code SaveStore} of the engine: {@code options.json}, {@code times.json} and one
+ * {@code saves/<story>-<difficulty>.json} per story and difficulty, each with its backup copy
+ * (docs/decisions/0007-saves.md). A missing, broken, unknown or newer file gives the defaults, or the backup, and a
+ * logged warning: it never stops the game. Owner: batch G01b, then G21. It calls core, input, strings, view and
+ * the engine.
  */
 package com.b3dgs.lionheart.save;

@@ -28,6 +28,7 @@ import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionheart.save.BestTimes;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.OptionsBuilder;
 import com.b3dgs.lionheart.save.Saves;
@@ -46,8 +47,6 @@ import com.b3dgs.lionheart.view.ViewMode;
  */
 public final class LauncherModel
 {
-    /** Steps of the last stage played alone when none was. */
-    public static final long NO_RESULT = -1L;
     /** Prefix of the keys of the texts of the launcher menu. */
     private static final String KEY = "launcher.";
     /** Prefix of the key of the name of a language. */
@@ -58,8 +57,10 @@ public final class LauncherModel
     private static final String FILTER_KEY = KEY + "filter.";
     /** Prefix of the key of the name of a size of the touch controls. */
     private static final String SIZE_KEY = KEY + "size.";
-    /** Key of the time of the last stage played alone. */
-    private static final String TIME_KEY = KEY + "hint.time";
+    /** Key of what the menu says of the best time of a stage. */
+    private static final String BEST_KEY = "speedrun.best";
+    /** Key of what the menu says of a stage without a best time. */
+    private static final String NO_TIME_KEY = "speedrun.none";
 
     /** The resources of the game. */
     private final Resources resources;
@@ -77,8 +78,6 @@ public final class LauncherModel
     private final LauncherSeed seed;
     /** The texts, in the language of the options. */
     private StringTable strings;
-    /** The steps of the last stage played alone, {@link #NO_RESULT} for none. */
-    private long result = NO_RESULT;
 
     /**
      * Create the model.
@@ -641,23 +640,14 @@ public final class LauncherModel
     }
 
     /**
-     * Keep the time of the stage a stage mode played.
+     * Get the best time of the stage chosen, in the story set and the difficulty chosen (docs/remake/speedrun.md).
      * 
-     * @param steps The steps of the play until the stage ended, {@link #NO_RESULT} when it was left before its end.
+     * @return The text with the minutes, the seconds and the hundredths, or that there is no time yet.
      */
-    public void setResult(long steps)
+    public String getBestText()
     {
-        result = steps;
-    }
-
-    /**
-     * Get the time of the last stage a stage mode played, as the player reads it.
-     * 
-     * @return The text with the minutes, the seconds and the hundredths, {@code null} when no stage was ended.
-     */
-    public String getResultText()
-    {
-        return result < 0 ? null : text(TIME_KEY, LauncherValues.formatTime(result));
+        final long best = saves.getBestTimes().get(getStory(), getStage(), getOptions().difficulty());
+        return best == BestTimes.NO_TIME ? text(NO_TIME_KEY) : text(BEST_KEY, LauncherValues.formatTime(best));
     }
 
     /**

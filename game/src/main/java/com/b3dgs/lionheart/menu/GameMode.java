@@ -117,7 +117,18 @@ public enum GameMode
      */
     public boolean isStage()
     {
-        return flow == Flow.STAGE || hasOwnStage();
+        return isTimed() || hasOwnStage();
+    }
+
+    /**
+     * Tell if the mode plays a stage against the clock: its time is shown and the best one kept
+     * (docs/remake/speedrun.md).
+     * 
+     * @return {@code true} for the stage mode where the player chooses the stage.
+     */
+    public boolean isTimed()
+    {
+        return flow == Flow.STAGE;
     }
 
     /**
@@ -148,7 +159,7 @@ public enum GameMode
     {
         /** The introduction, the main menu, the stages of the story. */
         STORY,
-        /** One stage at once, then the launcher menu. */
+        /** One stage at once, against the clock, then the launcher menu. */
         STAGE,
         /** The stage of the mode itself at once, then the launcher menu. */
         OWN_STAGE,

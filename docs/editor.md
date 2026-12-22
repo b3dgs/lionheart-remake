@@ -8,7 +8,7 @@ from the root (a window with a display, else a command: `validate`, `playtest`, 
 
 | Part | What | Where |
 |---|---|---|
-| Formats | World, stage, theme, actor type, placement, moves, strokes, difficulty, story, options, save, sounds, music, hero frames, gallery lists, places of the blocks of the random levels | `Editor.register` |
+| Formats | World, stage, theme, actor type, placement, moves, strokes, difficulty, story, options, save, best times, sounds, music, hero frames, gallery lists, places of the blocks of the random levels | `Editor.register` |
 | Marks of the cells | `rope`, `climbing`, `damaging`, `deadly`, `destructible`, by bit of `core.Marks`: the tool `Marks` of the level tab paints them | `Editor.MARK_NAMES` |
 | Start levels | The level of the first stage of the story, and the dusk stage: `View > Stage map` starts there | `Editor.startLevel` |
 | Checks of a stage | `validate` and the problems panel read each level a stage file plays, with the links of its exits (exit to nowhere). `StageChecks` lists a level without entry (missing start) and the cells whose pair of tiles was never seen in the original maps of its tileset (unknown pair) | `StageChecks` |

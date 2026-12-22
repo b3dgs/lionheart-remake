@@ -45,6 +45,7 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.resources.StringTableLoader;
 import com.b3dgs.lionheart.menu.LauncherLayout;
 import com.b3dgs.lionheart.panel.HintView;
+import com.b3dgs.lionheart.panel.PanelLayout;
 import com.b3dgs.lionheart.scene.Game;
 
 /**
@@ -394,6 +395,10 @@ final class StringsTest
                 else if (key.startsWith("training."))
                 {
                     problems.addAll(fit(table, key, loading, false, HintView.getLineWidth(320), 2));
+                }
+                else if (key.startsWith("speedrun."))
+                {
+                    problems.addAll(fit(table, key, loading, false, HintView.getLineWidth(PanelLayout.BASE_WIDTH), 1));
                 }
                 else if (!Strings.TITLE.equals(key))
                 {
