@@ -125,11 +125,12 @@ final class CaveObjects
         {
             addRevive(checkpoint);
         }
-        double last = 0.0;
-        for (final CavePlaces.Entity entity : places.entities())
-        {
-            last = Math.max(last, BOSS.equals(entity.kind()) ? entity.tx() : 0.0);
-        }
+        final double last = places.entities()
+                                  .stream()
+                                  .filter(entity -> BOSS.equals(entity.kind()))
+                                  .mapToDouble(CavePlaces.Entity::tx)
+                                  .max()
+                                  .orElse(0.0);
         for (final CavePlaces.Entity entity : places.entities())
         {
             add(entity, last);

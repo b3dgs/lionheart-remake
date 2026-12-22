@@ -238,21 +238,21 @@ final class Cave3StageTest
      * Find the live actor of a record.
      * 
      * @param play The play.
-     * @param record The number of the record.
+     * @param number The number of the record.
      * @return The actor.
      */
-    private static long find(StagePlay play, int record)
+    private static long find(StagePlay play, int number)
     {
         for (int i = 0; i < play.getActors().getCount(); i++)
         {
             final long id = play.getActors().getOrdered(i);
             final Placed placed = play.getActors().get(id).getRecord();
-            if (placed != null && placed.getRecord() == record)
+            if (placed != null && placed.getRecord() == number)
             {
                 return id;
             }
         }
-        throw new AssertionError("No actor of the record " + record);
+        throw new AssertionError("No actor of the record " + number);
     }
 
     /**

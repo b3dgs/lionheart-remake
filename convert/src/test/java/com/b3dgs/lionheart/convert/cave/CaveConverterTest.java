@@ -134,7 +134,7 @@ final class CaveConverterTest
      * @param number The number of the record.
      * @return The content.
      */
-    private static String record(int number)
+    private static String describe(int number)
     {
         final JsonObject object = records().get(number - 1).asObject();
         assertEquals(number, object.get("record").asInt());
@@ -254,23 +254,23 @@ final class CaveConverterTest
     void testRecords()
     {
         assertEquals(123, records().size());
-        assertEquals("12: 55.375 32.0 2.0 2.0 / 9999.0 / 4000", record(1));
-        assertEquals("12: 259.375 9.0 2.0 2.0 / -5.0 / 0", record(5));
-        assertEquals("28: 67.5 31.0 5.0 3.0 / 150.0 70.0 220.0 / 4000", record(6));
-        assertEquals("28: 253.5 8.0 5.0 3.0 / 150.0 70.0 250.0 / 2000", record(7), "the guard of the exit");
-        assertEquals("40: 16.0 35.0 1.0 1.0 / 0.0 / 0", record(9));
-        assertEquals("5: 7.0 35.0 1.0 1.0 / 0.0 / 0", record(10));
-        assertEquals("27: 70.5 36.0 1.0 1.0 / 11.0 0.0 24.0 10.0 / 4001", record(25), "walk on the ceiling");
-        assertEquals("27: 80.5 27.0 1.0 1.0 / 11.0 0.0 24.0 10.0 / 4000", record(28), "walk on a slope");
-        assertEquals("27: 80.75 27.0 1.0 1.0 / 11.0 0.0 24.0 10.0 / 4000", record(29), "4 pixels further");
-        assertEquals("27: 86.0 30.0 1.0 1.0 / 16.0 1.0 0.0 10.0 / 4000", record(32), "still");
-        assertEquals("27: 100.0 42.0 1.0 1.0 / 16.0 80.0 0.0 10.0 / 4000", record(38), "waits and hunts");
+        assertEquals("12: 55.375 32.0 2.0 2.0 / 9999.0 / 4000", describe(1));
+        assertEquals("12: 259.375 9.0 2.0 2.0 / -5.0 / 0", describe(5));
+        assertEquals("28: 67.5 31.0 5.0 3.0 / 150.0 70.0 220.0 / 4000", describe(6));
+        assertEquals("28: 253.5 8.0 5.0 3.0 / 150.0 70.0 250.0 / 2000", describe(7), "the guard of the exit");
+        assertEquals("40: 16.0 35.0 1.0 1.0 / 0.0 / 0", describe(9));
+        assertEquals("5: 7.0 35.0 1.0 1.0 / 0.0 / 0", describe(10));
+        assertEquals("27: 70.5 36.0 1.0 1.0 / 11.0 0.0 24.0 10.0 / 4001", describe(25), "walk on the ceiling");
+        assertEquals("27: 80.5 27.0 1.0 1.0 / 11.0 0.0 24.0 10.0 / 4000", describe(28), "walk on a slope");
+        assertEquals("27: 80.75 27.0 1.0 1.0 / 11.0 0.0 24.0 10.0 / 4000", describe(29), "4 pixels further");
+        assertEquals("27: 86.0 30.0 1.0 1.0 / 16.0 1.0 0.0 10.0 / 4000", describe(32), "still");
+        assertEquals("27: 100.0 42.0 1.0 1.0 / 16.0 80.0 0.0 10.0 / 4000", describe(38), "waits and hunts");
         for (int i = 0; i < records().size(); i++)
         {
             final JsonObject object = records().get(i).asObject();
             if (object.get("type").asInt() == 39)
             {
-                assertEquals("39: 199.0 36.0 1.0 2.0 / 0.0 / 0", record(i + 1));
+                assertEquals("39: 199.0 36.0 1.0 2.0 / 0.0 / 0", describe(i + 1));
             }
         }
     }
@@ -368,9 +368,9 @@ final class CaveConverterTest
         final CaveObjects objects = new CaveObjects(table, places);
         assertEquals(places.checkpoints().size() + places.entities().size(), objects.getRecords().size());
         final Map<Integer, Integer> counts = new TreeMap<>();
-        for (final Placement record : objects.getRecords())
+        for (final Placement placed : objects.getRecords())
         {
-            counts.merge(Integer.valueOf(record.enemy()), Integer.valueOf(1), Integer::sum);
+            counts.merge(Integer.valueOf(placed.enemy()), Integer.valueOf(1), Integer::sum);
         }
         assertEquals(Map.of(CaveObjects.SPIDER, 60, CaveObjects.BIG_SPIDER, 3, CaveObjects.CRYSTAL, 46,
                             CaveObjects.SMALL_POTION, 5, CaveObjects.BIG_POTION, 1, CaveObjects.LIFE, 3,
