@@ -915,7 +915,7 @@ Et il y a un site, en six langues, qui raconte les astuces de l'original avec pl
 | Les niveaux difficiles | Traversés, pas joués jusqu'au bout par un parcours |
 | La manette sur ordinateur | Marche seulement sur Android |
 | Une histoire sauvegardée | Écrite, mais aucun écran ne la reprend |
-| Underworld, un monde du premier remake | Décrit, pas construit |
+| Underworld, un monde du premier remake | Construit, trois niveaux et son boss ; pas encore joué par une personne |
 | Plusieurs joueurs, réseau | Questions tranchées, pas construit |
 
 La version 2.0.0 est une **version candidate** : la sortie attend qu'une personne la joue en entier.
@@ -923,7 +923,7 @@ La version 2.0.0 est une **version candidate** : la sortie attend qu'une person
 <!--
 [27:50 - 35 s]
 Que manque-t-il ? Les niveaux difficiles n'ont pas de parcours enregistré. Il n'y a pas de manette sur ordinateur. La progression est sauvegardée, mais aucun écran ne permet de la reprendre.
-Un monde du premier remake est décrit et pas construit, comme les modes à plusieurs joueurs.
+Un monde du premier remake est construit, avec son boss, mais personne n'y a encore joué ; les modes à plusieurs joueurs sont décrits et pas construits.
 C'est une version candidate. Tous les builds sont au vert, et vous savez maintenant ce que cela vaut. La sortie attend donc que j'aie joué tout le jeu.
 -->
 

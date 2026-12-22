@@ -920,7 +920,7 @@ And there is a website, in six languages, which tells the tricks of the original
 | Hard levels | Walked, not played to their end by a route |
 | Gamepad on a computer | Works on Android only |
 | A saved story | Written, but no screen resumes it |
-| Underworld, a world of the first remake | Described, not built |
+| Underworld, a world of the first remake | Built, three stages and its boss; not played by a person yet |
 | Several players, network | Questions answered, not built |
 
 Version 2.0.0 is a **release candidate**: the release waits for a person who plays it whole.
@@ -928,7 +928,7 @@ Version 2.0.0 is a **release candidate**: the release waits for a person who pla
 <!--
 [27:50 - 35 s]
 What is missing? The hard levels have no recorded route. There is no gamepad on a computer. The progress is saved, but no screen lets you resume it. One world of the first remake
-is described and not built, and so are the modes for several players.
+is built, with its boss, but nobody has played it yet; the modes for several players are described and not built.
 The version is a release candidate. All the builds are green, and you know now what that is worth. So the release waits until I have played the whole
 game.
 -->

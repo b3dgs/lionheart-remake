@@ -30,7 +30,7 @@ change are those of 2026-12-22, and the slide says so.
 - **The first person.** The notes speak as the owner ("I play", "I recorded myself playing the original"). Another speaker changes them.
 - **The figures with a date**, those of 2026-12-22: the tests (more than 1,300: 1,338 run by the build of main, 1,358 with the random
   levels), the coverage (93 %, measured by the review), the converted files (about 1,100: the check reads 1,091), and the table of
-  the slide "What is left", which changes as batches land: Underworld is being built.
+  the slide "What is left", which changes as batches land (Underworld is built since 2026-12-22, not played yet).
 
 ## Rules of the content
 

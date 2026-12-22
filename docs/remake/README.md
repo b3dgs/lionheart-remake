@@ -18,7 +18,7 @@ reader always knows which game a rule comes from.
 |---|---|---|---|
 | [launcher.md](launcher.md) | The launcher menu, the first screen: its panels, its input, the modes, the story sets, what each value changes and when | S9 (the options of S2, P4, P5, V1, V4, V5, V7, S8, W2) | `menu`, `save`, `scene`, `stage` |
 | [cinematic-effects.md](cinematic-effects.md) | The dynamic effects of the cinematics: where each one is placed, its numbers, its two versions | S8 | `cinematic`, `cinematic.effect` |
-| [underworld.md](underworld.md) | Underworld, the world of the old remake that the original does not have: its stages, its tide, what each actor became, its swimmers, its colours, its story set. Its boss is still the description of the old remake | W3, W2 | `convert.underworld`, `actor.swimmer`, `actor`, `theme` |
+| [underworld.md](underworld.md) | Underworld, the world of the old remake that the original does not have: its stages, its tide, what each actor became, its swimmers, its colours, its boss, its story set | W3, W2 | `convert.underworld`, `actor.swimmer`, `actor.boss.deep`, `actor`, `theme` |
 | [third-cave.md](third-cave.md) | The third spider cave: the stage 2-3, what each object of the old remake became, the colour shift of the theme, its story set | W4, W2 | `convert.cave`, `theme`, `view` |
 | [training.md](training.md) | The training: the level that teaches each move, the hints of a stage and the names of the buttons in them, the mode | G5 | `stage`, `scene`, `panel`, `menu` |
 | [random-levels.md](random-levels.md) | The random levels: the 27 blocks cut from the swamp, the joiner, the mode and its seed, the proof that each level can be ended | E7 | `random`, `scene`, `menu` |
