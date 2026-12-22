@@ -42,10 +42,12 @@ public final class EffectFilter implements CustomFilter
 {
     /** The farthest place, pixels. */
     public static final float FARTHEST = 4096.0F;
+    /** The farthest place the other way, pixels. */
+    public static final float OPPOSITE = -4096.0F;
     /** The horizontal place of the effect, pixels of the frame. */
-    public static final FilterParameter ORIGIN_X = new FilterParameter("originX", 0.0F, -FARTHEST, FARTHEST);
+    public static final FilterParameter ORIGIN_X = new FilterParameter("originX", 0.0F, OPPOSITE, FARTHEST);
     /** The vertical place of the effect, pixels of the frame from its top. */
-    public static final FilterParameter ORIGIN_Y = new FilterParameter("originY", 0.0F, -FARTHEST, FARTHEST);
+    public static final FilterParameter ORIGIN_Y = new FilterParameter("originY", 0.0F, OPPOSITE, FARTHEST);
     /** The time, seconds. */
     public static final FilterParameter CLOCK = new FilterParameter("clock", 0.0F, 0.0F, FARTHEST);
     /** The strength, 0 for the frame unchanged. */

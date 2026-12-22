@@ -17,10 +17,12 @@
 package com.b3dgs.lionheart.scene;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.input.InputDevice;
+import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -28,6 +30,7 @@ import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.LoopConfig;
+import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
 import com.b3dgs.lionheart.core.Scale;
@@ -117,18 +120,7 @@ final class Startup
         final CinematicEffects effects = new CinematicEffects(renderer,
                                                               () -> !launch.original()
                                                                     && menus.getServices().cinematicEffects());
-        menus.setIntro(CinematicScene.intro(menus::getServices,
-                                            frame,
-                                            size,
-                                            players.get(0).getState(),
-                                            scenes::switchTo,
-                                            effects));
-        menus.setExtro(CinematicScene.extro(menus,
-                                            frame,
-                                            size,
-                                            players.get(0).getState(),
-                                            scenes::switchTo,
-                                            effects));
+        setCinematics(menus, frame, size, players.get(0).getState(), scenes::switchTo, effects);
         if (launch.development() && System.getProperty(EXTRO) != null)
         {
             menus.end(AMULET.equals(System.getProperty(EXTRO)));
@@ -149,6 +141,27 @@ final class Startup
             scenes.switchTo(menus.start());
         }
         platform.start(loop, loop.getInbox());
+    }
+
+    /**
+     * Give the scenes of the menu their cinematics: the intro and the extro, with the dynamic effects of the remake.
+     * 
+     * @param menus The scenes of the menu.
+     * @param frame The frame.
+     * @param size The logical size of the frame.
+     * @param input The input of the first player.
+     * @param switcher Switches to a scene.
+     * @param effects The dynamic effects.
+     */
+    private static void setCinematics(MenuScenes menus,
+                                      CommandBuffer frame,
+                                      ViewSize size,
+                                      InputState input,
+                                      Consumer<Scene> switcher,
+                                      CinematicEffects effects)
+    {
+        menus.setIntro(CinematicScene.intro(menus::getServices, frame, size, input, switcher, effects));
+        menus.setExtro(CinematicScene.extro(menus, frame, size, input, switcher, effects));
     }
 
     /**

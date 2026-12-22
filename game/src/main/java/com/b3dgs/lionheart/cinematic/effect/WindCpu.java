@@ -40,68 +40,66 @@ final class WindCpu extends CpuEffect
     /** The parameters of the effect. */
     static final List<FilterParameter> EXTRAS = List.of(new FilterParameter("dirX", 1.0F, -1.0F, 1.0F),
                                                         new FilterParameter("dirY", 0.0F, -1.0F, 1.0F),
-                                                        new FilterParameter("fan", 0.0F, 0.0F, WindCpu.HALF_TURN),
+                                                        new FilterParameter("fan", 0.0F, 0.0F, (float) Math.PI),
                                                         new FilterParameter("reach",
                                                                             1.0F,
                                                                             1.0F,
                                                                             EffectFilter.FARTHEST));
-    /** Half a turn, radians. */
-    private static final float HALF_TURN = 3.14159F;
     /** Index of the reach. */
     private static final int REACH = 3;
     /** Streaks. */
     private static final int STREAKS = 24;
     /** Place of the first number of a streak. */
-    private static final float FIRST = 1.0F;
+    private static final double FIRST = 1.0;
     /** Place of the second number of a streak. */
-    private static final float SECOND = 2.0F;
+    private static final double SECOND = 2.0;
     /** Place of the third number of a streak. */
-    private static final float THIRD = 3.0F;
+    private static final double THIRD = 3.0;
     /** Slowest streak, runs per second. */
-    private static final float SPEED = 1.4F;
+    private static final double SPEED = 1.4;
     /** Runs per second the fastest streak gains. */
-    private static final float FASTER = 1.8F;
+    private static final double FASTER = 1.8;
     /** Start of a run, in reaches. */
-    private static final float START = 0.22F;
+    private static final double START = 0.22;
     /** Way of a run, in reaches. */
-    private static final float RUN = 0.78F;
+    private static final double RUN = 0.78;
     /** Shortest streak, in reaches. */
-    private static final float LENGTH = 0.16F;
+    private static final double LENGTH = 0.16;
     /** Length the longest streak gains, in reaches. */
-    private static final float LONGER = 0.3F;
+    private static final double LONGER = 0.3;
     /** Share of its length a streak has at its start. */
-    private static final float STRETCH = 0.4F;
+    private static final double STRETCH = 0.4;
     /** Width of the start of the streaks, in reaches. */
-    private static final float WIDTH = 0.55F;
+    private static final double WIDTH = 0.55;
     /** Most a streak leaves its line at the end of its way, in reaches, to either side. */
-    private static final float CURL = 0.45F;
+    private static final double CURL = 0.45;
     /** Half the thickness of a streak, pixels: no gap along a slanted one. */
-    private static final float THICK = 0.7F;
+    private static final double THICK = 0.7;
     /** Most of the colour of the air a pixel takes. */
-    private static final float AIR = 0.8F;
+    private static final double AIR = 0.8;
     /** Red of the air. */
-    private static final float RED = 0.86F;
+    private static final double RED = 0.86;
     /** Green of the air. */
-    private static final float GREEN = 0.9F;
+    private static final double GREEN = 0.9;
     /** Blue of the air. */
-    private static final float BLUE = 0.96F;
+    private static final double BLUE = 0.96;
 
     /** The horizontal direction of the streak shaded. */
-    private float dirX;
+    private double dirX;
     /** The vertical direction of the streak shaded. */
-    private float dirY;
+    private double dirY;
     /** The head of the streak shaded, pixels from the place of the effect. */
-    private float head;
+    private double head;
     /** The length of the streak shaded, pixels. */
-    private float length;
+    private double span;
     /** The streak shaded aside of the place of the effect, pixels. */
-    private float aside;
+    private double aside;
     /** The curve of the streak shaded: how far aside it goes at the end of its way, in reaches. */
-    private float curl;
+    private double bend;
     /** How far the streaks go, pixels. */
-    private float reach;
+    private double range;
     /** The light of the streak shaded. */
-    private float light;
+    private double light;
 
     /**
      * Create the effect.
@@ -118,15 +116,15 @@ final class WindCpu extends CpuEffect
      * @param dy The pixel from the place of the effect, vertically.
      * @return The light, 0 away from the streak.
      */
-    private float streak(float dx, float dy)
+    private double streak(double dx, double dy)
     {
-        final float way = dx * dirX + dy * dirY;
-        final float along = (head - way) / length;
-        final float side = dy * dirX - dx * dirY - aside - curl * way * way / reach;
-        float given = 0.0F;
-        if (along >= 0.0F && along <= 1.0F && Math.abs(side) <= THICK)
+        final double way = dx * dirX + dy * dirY;
+        final double along = (head - way) / span;
+        final double side = dy * dirX - dx * dirY - aside - bend * way * way / range;
+        double given = 0.0;
+        if (along >= 0.0 && along <= 1.0 && Math.abs(side) <= THICK)
         {
-            given = (1.0F - along) * light;
+            given = (1.0 - along) * light;
         }
         return given;
     }
@@ -137,9 +135,9 @@ final class WindCpu extends CpuEffect
      * @param way The way from the place of the effect, pixels.
      * @return The distance aside, pixels.
      */
-    private float aside(float way)
+    private double aside(double way)
     {
-        return aside + curl * way * way / reach;
+        return aside + bend * way * way / range;
     }
 
     /**
@@ -147,22 +145,22 @@ final class WindCpu extends CpuEffect
      * 
      * @param sums The light of each pixel.
      */
-    private void add(float[] sums)
+    private void add(double[] sums)
     {
-        final float tail = head - length;
-        final float near = Math.min(aside(tail), aside(head));
-        final float far = Math.max(aside(tail), aside(head));
-        final float x1 = Math.min(tail * dirX, head * dirX) + Math.min(-near * dirY, -far * dirY);
-        final float x2 = Math.max(tail * dirX, head * dirX) + Math.max(-near * dirY, -far * dirY);
-        final float y1 = Math.min(tail * dirY, head * dirY) + Math.min(near * dirX, far * dirX);
-        final float y2 = Math.max(tail * dirY, head * dirY) + Math.max(near * dirX, far * dirX);
+        final double tail = head - span;
+        final double near = Math.min(aside(tail), aside(head));
+        final double far = Math.max(aside(tail), aside(head));
+        final double x1 = Math.min(tail * dirX, head * dirX) + Math.min(-near * dirY, -far * dirY);
+        final double x2 = Math.max(tail * dirX, head * dirX) + Math.max(-near * dirY, -far * dirY);
+        final double y1 = Math.min(tail * dirY, head * dirY) + Math.min(near * dirX, far * dirX);
+        final double y2 = Math.max(tail * dirY, head * dirY) + Math.max(near * dirX, far * dirX);
         final int left = Math.clamp((long) Math.floor(getOriginX() + x1) - 2, 0, getWidth());
         final int right = Math.clamp((long) Math.ceil(getOriginX() + x2) + 2, 0, getWidth());
         final int top = Math.clamp((long) Math.floor(getOriginY() + y1) - 2, 0, getHeight());
         final int bottom = Math.clamp((long) Math.ceil(getOriginY() + y2) + 2, 0, getHeight());
         for (int y = top; y < bottom; y++)
         {
-            final float dy = y + Shading.HALF - getOriginY();
+            final double dy = y + Shading.HALF - getOriginY();
             for (int x = left; x < right; x++)
             {
                 sums[y * getWidth() + x] += streak(x + Shading.HALF - getOriginX(), dy);
@@ -177,27 +175,27 @@ final class WindCpu extends CpuEffect
      */
     private void place(int index)
     {
-        final float first = Shading.hash(index, FIRST);
-        final float second = Shading.hash(index, SECOND);
-        final float third = Shading.hash(index, THIRD);
-        final float angle = (first - Shading.HALF) * 2.0F * value(2);
-        final float cos = (float) Math.cos(angle);
-        final float sin = (float) Math.sin(angle);
+        final double first = Shading.hash(index, FIRST);
+        final double second = Shading.hash(index, SECOND);
+        final double third = Shading.hash(index, THIRD);
+        final double angle = (first - Shading.HALF) * 2.0 * value(2);
+        final double cos = Math.cos(angle);
+        final double sin = Math.sin(angle);
         dirX = value(0) * cos - value(1) * sin;
         dirY = value(0) * sin + value(1) * cos;
-        final float run = Shading.fract(getClock() * (SPEED + FASTER * second) + third);
+        final double run = Shading.fract(getClock() * (SPEED + FASTER * second) + third);
         head = (START + RUN * run) * value(REACH);
-        length = (LENGTH + LONGER * second) * value(REACH) * (STRETCH + run);
-        reach = value(REACH);
-        aside = (third - Shading.HALF) * WIDTH * reach;
-        curl = (first - Shading.HALF) * CURL;
-        light = (float) Math.sin(HALF_TURN * run);
+        span = (LENGTH + LONGER * second) * value(REACH) * (STRETCH + run);
+        range = value(REACH);
+        aside = (third - Shading.HALF) * WIDTH * range;
+        bend = (first - Shading.HALF) * CURL;
+        light = Math.sin(Math.PI * run);
     }
 
     @Override
     void shade()
     {
-        final float[] sums = getSums();
+        final double[] sums = getSums();
         for (int i = 0; i < STREAKS; i++)
         {
             place(i);
@@ -206,13 +204,13 @@ final class WindCpu extends CpuEffect
         final int[] target = getTarget();
         for (int i = 0; i < sums.length; i++)
         {
-            if (sums[i] > 0.0F)
+            if (sums[i] > 0.0)
             {
-                final float air = Math.min(sums[i], 1.0F) * getStrength() * AIR;
+                final double air = Math.min(sums[i], 1.0) * getStrength() * AIR;
                 target[i] = Shading.pack(Shading.mix(Shading.red(target[i]), RED, air),
                                          Shading.mix(Shading.green(target[i]), GREEN, air),
                                          Shading.mix(Shading.blue(target[i]), BLUE, air));
-                sums[i] = 0.0F;
+                sums[i] = 0.0;
             }
         }
     }

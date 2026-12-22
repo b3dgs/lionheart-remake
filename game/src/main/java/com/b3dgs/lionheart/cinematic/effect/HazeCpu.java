@@ -53,11 +53,11 @@ final class HazeCpu extends CpuEffect
                                                                             EffectFilter.FARTHEST),
                                                         new FilterParameter("lightX",
                                                                             0.0F,
-                                                                            -EffectFilter.FARTHEST,
+                                                                            EffectFilter.OPPOSITE,
                                                                             EffectFilter.FARTHEST),
                                                         new FilterParameter("lightY",
                                                                             0.0F,
-                                                                            -EffectFilter.FARTHEST,
+                                                                            EffectFilter.OPPOSITE,
                                                                             EffectFilter.FARTHEST),
                                                         new FilterParameter("lightReach",
                                                                             1.0F,
@@ -76,41 +76,41 @@ final class HazeCpu extends CpuEffect
     /** Sheets of fog. */
     private static final int SHEETS = 2;
     /** Height of a sheet over the one under it, as a share of the height of the view over the floor. */
-    private static final float LIFT = 0.3F;
+    private static final double LIFT = 0.3;
     /** Size of a cloud, in distances of the screen. */
-    private static final float CLOUD = 0.45F;
+    private static final double CLOUD = 0.45;
     /** Shift of the clouds of a sheet, horizontally. */
-    private static final float SHIFT_X = 19.7F;
+    private static final double SHIFT_X = 19.7;
     /** Shift of the clouds of a sheet, in depth. */
-    private static final float SHIFT_Z = 7.9F;
+    private static final double SHIFT_Z = 7.9;
     /** Speed of the drift, clouds per second. */
-    private static final float DRIFT = 0.09F;
+    private static final double DRIFT = 0.09;
     /** Speed of the sway, radians per second. */
-    private static final float SWAY_SPEED = 0.23F;
+    private static final double SWAY_SPEED = 0.23;
     /** Size of the sway, clouds. */
-    private static final float SWAY = 0.25F;
+    private static final double SWAY = 0.25;
     /** Factor of the smooth step between two corners of a cell. */
-    private static final float SMOOTH = 3.0F;
+    private static final double SMOOTH = 3.0;
     /** Density of a cloud under which the air is clear. */
-    private static final float CLEAR = 0.42F;
+    private static final double CLEAR = 0.42;
     /** Lines under the vanishing point where the fog, too far, is not seen. */
-    private static final float HIDDEN = 5.0F;
+    private static final double HIDDEN = 5.0;
     /** Lines over which the fog comes into sight. */
-    private static final float RISE = 26.0F;
+    private static final double RISE = 26.0;
     /** Light of the thickest fog. */
-    private static final float THICK = 0.2F;
+    private static final double THICK = 0.2;
     /** Light of the fog away from the light. */
-    private static final float DARK = 0.5F;
+    private static final double DARK = 0.5;
     /** Factor of the light of a pixel that hides the fog: what is lit stands before the fog, which fills the dark. */
-    private static final float HIDE = 2.5F;
+    private static final double HIDE = 2.5;
     /** Levels of the dithered fog. */
-    private static final float LEVELS = 48.0F;
+    private static final double LEVELS = 48.0;
     /** Red of the fog. */
-    private static final float RED = 0.7F;
+    private static final double RED = 0.7;
     /** Green of the fog. */
-    private static final float GREEN = 0.6F;
+    private static final double GREEN = 0.6;
     /** Blue of the fog. */
-    private static final float BLUE = 0.44F;
+    private static final double BLUE = 0.44;
 
     /**
      * Create the effect.
@@ -127,17 +127,17 @@ final class HazeCpu extends CpuEffect
      * @param y The place in depth, clouds.
      * @return The density, from 0 to 1.
      */
-    private static float cloud(float x, float y)
+    private static double cloud(double x, double y)
     {
-        final float cellX = (float) Math.floor(x);
-        final float cellY = (float) Math.floor(y);
-        final float inX = x - cellX;
-        final float inY = y - cellY;
-        final float shareX = inX * inX * (SMOOTH - 2.0F * inX);
-        final float shareY = inY * inY * (SMOOTH - 2.0F * inY);
-        final float low = Shading.mix(Shading.hash(cellX, cellY), Shading.hash(cellX + 1.0F, cellY), shareX);
-        final float high = Shading.mix(Shading.hash(cellX, cellY + 1.0F),
-                                       Shading.hash(cellX + 1.0F, cellY + 1.0F),
+        final double cellX = Math.floor(x);
+        final double cellY = Math.floor(y);
+        final double inX = x - cellX;
+        final double inY = y - cellY;
+        final double shareX = inX * inX * (SMOOTH - 2.0 * inX);
+        final double shareY = inY * inY * (SMOOTH - 2.0 * inY);
+        final double low = Shading.mix(Shading.hash(cellX, cellY), Shading.hash(cellX + 1.0, cellY), shareX);
+        final double high = Shading.mix(Shading.hash(cellX, cellY + 1.0),
+                                       Shading.hash(cellX + 1.0, cellY + 1.0),
                                        shareX);
         return Shading.mix(low, high, shareY);
     }
@@ -149,16 +149,16 @@ final class HazeCpu extends CpuEffect
      * @param dy The place under the vanishing point, more than 0.
      * @return The fog, 0 in clear air.
      */
-    private float haze(float dx, float dy)
+    private double haze(double dx, double dy)
     {
-        float haze = 0.0F;
+        double haze = 0.0;
         for (int i = 0; i < SHEETS; i++)
         {
-            final float far = value(1) * (1.0F - i * LIFT) / dy;
-            final float x = dx * far / value(2) / CLOUD + i * SHIFT_X + getClock() * DRIFT;
-            final float sway = (float) Math.sin(getClock() * SWAY_SPEED + i) * SWAY;
-            final float z = (far + value(0)) / CLOUD + i * SHIFT_Z + sway;
-            haze += Math.max(cloud(x, z) - CLEAR, 0.0F);
+            final double far = value(1) * (1.0 - i * LIFT) / dy;
+            final double x = dx * far / value(2) / CLOUD + i * SHIFT_X + getClock() * DRIFT;
+            final double sway = Math.sin(getClock() * SWAY_SPEED + i) * SWAY;
+            final double z = (far + value(0)) / CLOUD + i * SHIFT_Z + sway;
+            haze += Math.max(cloud(x, z) - CLEAR, 0.0);
         }
         return haze * Shading.clamp((dy - HIDDEN) / RISE);
     }
@@ -170,7 +170,7 @@ final class HazeCpu extends CpuEffect
      * @param top The first row of the block.
      * @param light The light of the fog of the block.
      */
-    private void light(int left, int top, float light)
+    private void light(int left, int top, double light)
     {
         final int[] target = getTarget();
         for (int y = top; y < Math.min(top + BLOCK_HEIGHT, getHeight()); y++)
@@ -178,12 +178,12 @@ final class HazeCpu extends CpuEffect
             for (int x = left; x < Math.min(left + BLOCK_WIDTH, getWidth()); x++)
             {
                 final int index = y * getWidth() + x;
-                final float red = Shading.red(target[index]);
-                final float green = Shading.green(target[index]);
-                final float blue = Shading.blue(target[index]);
-                final float dark = Shading.clamp(1.0F - Math.max(red, Math.max(green, blue)) * HIDE);
-                final float level = (float) Math.floor(light * dark * LEVELS + Shading.dither(x, y)) / LEVELS;
-                if (level > 0.0F)
+                final double red = Shading.red(target[index]);
+                final double green = Shading.green(target[index]);
+                final double blue = Shading.blue(target[index]);
+                final double dark = Shading.clamp(1.0 - Math.max(red, Math.max(green, blue)) * HIDE);
+                final double level = Math.floor(light * dark * LEVELS + Shading.dither(x, y)) / LEVELS;
+                if (level > 0.0)
                 {
                     target[index] = Shading.pack(red + level * RED, green + level * GREEN, blue + level * BLUE);
                 }
@@ -197,19 +197,19 @@ final class HazeCpu extends CpuEffect
      * @param top The first row of the blocks.
      * @param dy The middle of the blocks under the vanishing point, more than 0.
      */
-    private void shade(int top, float dy)
+    private void shade(int top, double dy)
     {
         for (int left = 0; left < getWidth(); left += BLOCK_WIDTH)
         {
-            final float dx = left + BLOCK_WIDTH / 2.0F - getOriginX();
-            final float haze = haze(dx, dy);
-            if (haze > 0.0F)
+            final double dx = left + BLOCK_WIDTH / 2.0 - getOriginX();
+            final double haze = haze(dx, dy);
+            if (haze > 0.0)
             {
-                final float awayX = dx - value(LIGHT_X);
-                final float awayY = dy - value(LIGHT_Y);
-                final float away = (float) Math.sqrt(awayX * awayX + awayY * awayY);
-                final float near = Shading.clamp(1.0F - away / value(LIGHT_REACH));
-                light(left, top, getStrength() * haze * THICK * (DARK + (1.0F - DARK) * near));
+                final double awayX = dx - value(LIGHT_X);
+                final double awayY = dy - value(LIGHT_Y);
+                final double away = Math.sqrt(awayX * awayX + awayY * awayY);
+                final double near = Shading.clamp(1.0 - away / value(LIGHT_REACH));
+                light(left, top, getStrength() * haze * THICK * (DARK + (1.0 - DARK) * near));
             }
         }
     }
@@ -219,8 +219,8 @@ final class HazeCpu extends CpuEffect
     {
         for (int top = 0; top < getHeight(); top += BLOCK_HEIGHT)
         {
-            final float dy = top + BLOCK_HEIGHT / 2.0F - getOriginY();
-            if (dy > 0.0F)
+            final double dy = top + BLOCK_HEIGHT / 2.0 - getOriginY();
+            if (dy > 0.0)
             {
                 shade(top, dy);
             }

@@ -35,15 +35,15 @@ abstract class CpuEffect implements CpuFilter
     /** The parameters of the effect, after those of every effect. */
     private final List<FilterParameter> extras;
     /** The values of the parameters of the effect. */
-    private final float[] values;
+    private final double[] values;
     /** The horizontal place of the effect, pixels of the frame. */
-    private float originX;
+    private double originX;
     /** The vertical place of the effect, pixels of the frame from its top. */
-    private float originY;
+    private double originY;
     /** The time, seconds. */
-    private float clock;
+    private double clock;
     /** The strength, from 0 to 1. */
-    private float strength;
+    private double strength;
     /** The frame before the effect, during {@link #apply}. */
     private int[] source;
     /** The frame after the effect, during {@link #apply}. */
@@ -53,7 +53,7 @@ abstract class CpuEffect implements CpuFilter
     /** The height of the frame. */
     private int height;
     /** A number per pixel of the frame, 0 between two frames, {@code null} before it is needed. */
-    private float[] sums;
+    private double[] sums;
 
     /**
      * Create the effect, each parameter at its default value.
@@ -65,7 +65,7 @@ abstract class CpuEffect implements CpuFilter
         super();
 
         this.extras = extras;
-        values = new float[extras.size()];
+        values = new double[extras.size()];
         for (int i = 0; i < values.length; i++)
         {
             values[i] = extras.get(i).defaultValue();
@@ -84,7 +84,7 @@ abstract class CpuEffect implements CpuFilter
      * @param index The index in the parameters of the effect.
      * @return The value.
      */
-    final float value(int index)
+    final double value(int index)
     {
         return values[index];
     }
@@ -94,7 +94,7 @@ abstract class CpuEffect implements CpuFilter
      * 
      * @return The place, pixels of the frame.
      */
-    final float getOriginX()
+    final double getOriginX()
     {
         return originX;
     }
@@ -104,7 +104,7 @@ abstract class CpuEffect implements CpuFilter
      * 
      * @return The place, pixels of the frame from its top.
      */
-    final float getOriginY()
+    final double getOriginY()
     {
         return originY;
     }
@@ -114,7 +114,7 @@ abstract class CpuEffect implements CpuFilter
      * 
      * @return The time, seconds.
      */
-    final float getClock()
+    final double getClock()
     {
         return clock;
     }
@@ -124,7 +124,7 @@ abstract class CpuEffect implements CpuFilter
      * 
      * @return The strength, from 0 to 1.
      */
-    final float getStrength()
+    final double getStrength()
     {
         return strength;
     }
@@ -175,11 +175,11 @@ abstract class CpuEffect implements CpuFilter
      * 
      * @return The numbers, row by row from the top, made once for a size of frame.
      */
-    final float[] getSums()
+    final double[] getSums()
     {
         if (sums == null || sums.length != width * height)
         {
-            sums = new float[width * height];
+            sums = new double[width * height];
         }
         return sums;
     }
@@ -190,7 +190,7 @@ abstract class CpuEffect implements CpuFilter
      * @param reach The reach, pixels.
      * @return The column, in the frame.
      */
-    final int getLeft(float reach)
+    final int getLeft(double reach)
     {
         return Math.clamp((long) Math.floor(originX - reach), 0, width);
     }
@@ -201,7 +201,7 @@ abstract class CpuEffect implements CpuFilter
      * @param reach The reach, pixels.
      * @return The column, in the frame or just after it.
      */
-    final int getRight(float reach)
+    final int getRight(double reach)
     {
         return Math.clamp((long) Math.ceil(originX + reach), 0, width);
     }
@@ -212,7 +212,7 @@ abstract class CpuEffect implements CpuFilter
      * @param reach The reach, pixels.
      * @return The row, in the frame.
      */
-    final int getTop(float reach)
+    final int getTop(double reach)
     {
         return Math.clamp((long) Math.floor(originY - reach), 0, height);
     }
@@ -223,7 +223,7 @@ abstract class CpuEffect implements CpuFilter
      * @param reach The reach, pixels.
      * @return The row, in the frame or just after it.
      */
-    final int getBottom(float reach)
+    final int getBottom(double reach)
     {
         return Math.clamp((long) Math.ceil(originY + reach), 0, height);
     }
@@ -234,7 +234,7 @@ abstract class CpuEffect implements CpuFilter
         if (sourceWidth == targetWidth && sourceHeight == targetHeight)
         {
             System.arraycopy(from, 0, to, 0, sourceWidth * sourceHeight);
-            if (strength > 0.0F)
+            if (strength > 0.0)
             {
                 source = from;
                 target = to;

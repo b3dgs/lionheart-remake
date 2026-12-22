@@ -86,7 +86,7 @@
             <version>${sc68.version}</version>
             <classifier>natives-windows-x86</classifier>
         </dependency>
-        <!-- Tests only: the renderer drawing on the GPU, to compare the shaders of the game with their CPU versions. -->
+        <!-- Tests only: the renderer drawing on the GPU, to compare the shaders of the game with their CPU twins. -->
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-platform-lwjgl</artifactId>
