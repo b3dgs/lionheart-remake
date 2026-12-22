@@ -80,6 +80,11 @@ README of `old` names no mode: its facts come from the menu texts, the stages an
 Transition: two new stages that meet, the next one loaded during the play (T5). No step over the budget.
 Random levels: blocks with known entries and exits, joined, then checked with the real jumps of the hero by the same tool as the checks of the editor. 1,000 seeds, all can be finished. Time of each in the report.
 
+The page of questions is written: [remake/transition-and-random-levels.md](../remake/transition-and-random-levels.md), 25 questions with
+a default each, what exists for both halves (the engine loads a level over the steps and changes it in one play, the game uses
+neither; no blocks file, no tool "can this place be reached" outside the tests) and the cost of a proof. The run of the review of
+G24 goes on with the defaults in three blocks (C4: the reach tool and the check of the editor; C5: random levels; C6: transition).
+
 ## G31: debug view
 
 Requirement G8. The debug view of the development build shows the state of the hero and the hit points only (`debug.DebugView`).

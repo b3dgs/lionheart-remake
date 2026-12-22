@@ -224,3 +224,31 @@ Files you may edit: `game/src/main/resources/worlds/training/**`, `game/src/main
 
 Acceptance: the mode starts from the launcher menu and comes back to it; each move of hero.md has its place and its text in the
 level; a playtest or a walk ends it by the fight; the texts fit their place in the six languages.
+
+## G30 in three blocks
+
+The questions of G30 are in [remake/transition-and-random-levels.md](../remake/transition-and-random-levels.md), each with a default.
+No answer of the owner yet: the blocks below take the defaults, and the page says what is built. C4 depends on no answer.
+
+## C4: the tool "can this place be reached" (G30, first step)
+Model: Opus. Effort: high (a search with the real hero in the main code, called by the editor and, next, by the random levels). Depends on: C3.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/reach/**`, `game/src/test/java/com/b3dgs/lionheart/reach/**`, `game/src/test/java/com/b3dgs/lionheart/scene/PlaytestSearch.java`, `game/src/test/java/com/b3dgs/lionheart/scene/PlaytestSearchTest.java`, `game/src/test/java/com/b3dgs/lionheart/scene/RouteSearch.java`, `game/src/test/java/com/b3dgs/lionheart/scene/RouteSearchTest.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StagePlay.java`, `game/src/test/resources/data/**`, `editor/src/main/java/com/b3dgs/lionheart/editor/**`, `editor/src/test/java/**`, `docs/editor.md`, `docs/levels.md`, `docs/architecture.md`
+
+- Requirements E4 and E7: "E7 and the checks of E4 share one tool, "can this place be reached", so it is written once". Today the
+  search with the real hero is written twice, in test classes (`scene.PlaytestSearch`, `scene.RouteSearch`): the editor and the
+  game cannot call it, and `editor.StageChecks` has no check of a route.
+- The tool, in a package of the main code of `game`: a stage, a place where the hero stands at rest, a place to reach standing, a
+  budget of steps. It gives the route (the actions held at each step, which the real hero replays to the place) or, when it finds
+  none, the farthest place it reached. Headless, seeded, the same input gives the same route. A search proves a route, never its
+  absence: the answer is "no route found within the budget", not "cannot be reached".
+- The two test tools keep what is theirs (bosses, pickups, goals placed by hand, the JSON of a playtest) and call the shared core,
+  if the routes they find for a seed stay the same; else the report says what stays double and why.
+- The check of the editor on it: for a stage, each checkpoint and the exit, reached with its number of steps or no route found
+  with the farthest place. Asked by hand, since it takes time, and without freezing the window.
+- Measured on this machine and written in docs/levels.md: the time of the check for `dusk`, `training` and 1-1, the time of one
+  copy of a run, the time of a replayed step.
+
+Acceptance: a place that a jump reaches is reached and the route replays to it; a place behind a wall higher than the highest
+jump (`HeroJumpTest`) gets no route; the check of the editor names the checkpoint of a test stage that no route reaches; the 17
+playtests unchanged.
+

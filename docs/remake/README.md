@@ -22,6 +22,7 @@ reader always knows which game a rule comes from.
 | [third-cave.md](third-cave.md) | The third spider cave: the stage 2-3, what each object of the old remake became, the colour shift of the theme, its story set | W4, W2 | `convert.cave`, `theme`, `view` |
 | [training.md](training.md) | The training: the level that teaches each move, the hints of a stage and the names of the buttons in them, the mode | G5 | `stage`, `scene`, `panel`, `menu` |
 | [modes.md](modes.md) | The other modes (speedrun, battle, versus, co-op, network): what the old remake had, what the game has today, the questions for the owner. Written before batch G29: one page of questions, not yet a spec | G5, S9 | none yet |
+| [transition-and-random-levels.md](transition-and-random-levels.md) | The passage between two stages without interruption and the random levels: what exists, the questions for the owner with the default taken, what is built. Written before batch G30: a page of questions, not yet a spec | T5, E7, E4 | none yet |
 
 An addition that is one rule of a subsystem of the original stays with the requirement that asks for it and its row of
 [game.md](../game.md): the three views (V1 to V3, [decision 0003](../decisions/0003-views-and-borders.md)), the saves
