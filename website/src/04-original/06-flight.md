@@ -34,5 +34,5 @@ When the screen is black, the wait for the second refresh is skipped.
 <img src="/shots/original-6-1.png" alt="The sky at the start of the flight, with clouds">
 
 ::: tip In the remake
-The flight is drawn at the rate of your screen. The option "original 25 pictures" brings the old rate back.
+The flight is drawn at the rate of your screen. The option "Flight in 25 pictures" brings the old rate back.
 :::
