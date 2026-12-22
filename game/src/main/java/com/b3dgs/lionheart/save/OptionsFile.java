@@ -141,6 +141,15 @@ public final class OptionsFile
     private static final Parameter<Boolean> CINEMATIC_EFFECTS =
         SCHEMA.bool("cinematicEffects").description("Dynamic effects of the remake in the cinematics.")
               .defaultValue(Boolean.FALSE);
+    /** The mode of the game. */
+    private static final Parameter<String> MODE = SCHEMA.text("mode")
+                                                        .description("Mode of the game chosen in the launcher menu.")
+                                                        .minLength(1)
+                                                        .defaultValue(Options.DEFAULT_MODE);
+    /** The stage of the stage modes. */
+    private static final Parameter<String> STAGE = SCHEMA.text("stage")
+                                                         .description("Stage a stage mode plays, empty for the first.")
+                                                         .defaultValue(Options.DEFAULT_STAGE);
 
     static
     {
@@ -207,6 +216,8 @@ public final class OptionsFile
         final int touchSize = TOUCH_SIZE.readInt(configuration);
         final boolean jumpWithUp = JUMP_WITH_UP.readBoolean(configuration);
         final boolean cinematicEffects = CINEMATIC_EFFECTS.readBoolean(configuration);
+        final String mode = MODE.read(configuration);
+        final String stage = STAGE.read(configuration);
         configuration.checkAllRead();
         return new Options(view,
                            flicker,
@@ -224,7 +235,9 @@ public final class OptionsFile
                            touchLeft,
                            touchSize,
                            jumpWithUp,
-                           cinematicEffects);
+                           cinematicEffects,
+                           mode,
+                           stage);
     }
 
     /**
@@ -255,6 +268,8 @@ public final class OptionsFile
         writer.name(TOUCH_SIZE.getName()).value(options.touchSize());
         writer.name(JUMP_WITH_UP.getName()).value(options.jumpWithUp());
         writer.name(CINEMATIC_EFFECTS.getName()).value(options.cinematicEffects());
+        writer.name(MODE.getName()).value(options.mode());
+        writer.name(STAGE.getName()).value(options.stage());
         writer.name(BINDINGS.getName()).beginArray();
         for (final Bindings bindings : options.bindings())
         {

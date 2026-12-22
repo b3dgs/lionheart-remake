@@ -70,7 +70,7 @@ final class DesktopTest
     private static final int BITS = 8;
     /** Number of color channels. */
     private static final int CHANNELS = 3;
-    /** Seconds the first scene check waits for the landscape of the intro, as {@code scripts/check-android.py}. */
+    /** Seconds the first scene check waits for the launcher menu, as {@code scripts/check-android.py}. */
     private static final int CHECK_SECONDS = 30;
 
     /**
@@ -159,7 +159,7 @@ final class DesktopTest
 
     /**
      * Assert that the screen passes the first scene check within {@link #CHECK_SECONDS}: enough pixels of its color.
-     * The first scene is the intro, black while the original unpacks, then its landscape fades in.
+     * The first scene is the launcher menu, black until its fade up.
      * 
      * @param robot The robot capturing the screen.
      * @param screen The bounds of the screen.

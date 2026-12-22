@@ -60,6 +60,10 @@ public final class OptionsBuilder
     private boolean jumpWithUp;
     /** The dynamic effects of the cinematics. */
     private boolean cinematicEffects;
+    /** The mode of the game. */
+    private String mode;
+    /** The stage of the stage modes. */
+    private String stage;
 
     /**
      * Create the builder.
@@ -87,6 +91,8 @@ public final class OptionsBuilder
         touchSize = options.touchSize();
         jumpWithUp = options.jumpWithUp();
         cinematicEffects = options.cinematicEffects();
+        mode = options.mode();
+        stage = options.stage();
     }
 
     /**
@@ -283,6 +289,30 @@ public final class OptionsBuilder
     }
 
     /**
+     * Set the mode of the game.
+     * 
+     * @param mode The id of the mode.
+     * @return This builder.
+     */
+    public OptionsBuilder mode(String mode)
+    {
+        this.mode = mode;
+        return this;
+    }
+
+    /**
+     * Set the stage of the stage modes.
+     * 
+     * @param stage The id of the stage in the story, empty for its first stage.
+     * @return This builder.
+     */
+    public OptionsBuilder stage(String stage)
+    {
+        this.stage = stage;
+        return this;
+    }
+
+    /**
      * Build the options.
      * 
      * @return The options.
@@ -306,6 +336,8 @@ public final class OptionsBuilder
                            touchLeftHanded,
                            touchSize,
                            jumpWithUp,
-                           cinematicEffects);
+                           cinematicEffects,
+                           mode,
+                           stage);
     }
 }

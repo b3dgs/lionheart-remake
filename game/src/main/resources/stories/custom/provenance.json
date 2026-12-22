@@ -1,0 +1,15 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "story.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "A story set of the remake, the example of a custom one for the launcher menu: the stage dusk of the world custom (docs/editor.md), then the end of the story"
+    }
+  }
+}

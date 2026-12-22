@@ -17,12 +17,10 @@
 package com.b3dgs.lionheart.scene;
 
 import java.util.List;
-import java.util.function.Consumer;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.input.InputDevice;
-import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -30,7 +28,6 @@ import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.LoopConfig;
-import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
 import com.b3dgs.lionheart.core.Scale;
@@ -44,14 +41,15 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * The wiring of a start: the frame of the logical size, switched for the menu in high resolution ({@link FrameSwitch}),
  * the scenes, the loop at {@link Scale#RATE} that updates them and presents each frame, the players with the bindings
- * of the options and their devices, the saves written when the application goes to the background, the menu
- * ({@link MenuScenes}) that starts the play of the story from its saved progress, or the gallery then the menu in a
- * development build. A development build started with the system property {@value #EXTRO} ({@code amulet} or
- * {@code plain}) shows that ending of the extro first, to check it without playing the story. The time a load of a
- * stage takes is not caught up ({@link LoadSteps}). The key F12 takes a screenshot of the frame drawn
- * ({@code debug.Screenshots}); the system cursor shows over the menus only ({@link FrameRender}). The dynamic effects
- * of the cinematics are registered on the renderer, and shown if the options ask for them, never on the original
- * display ({@link CinematicEffects}).
+ * of the options and their devices, the saves written when the application goes to the background, the launcher menu
+ * ({@link MenuScenes#start()}) that starts the mode chosen, or the gallery then the launcher menu in a development
+ * build. The launcher menu changes the view, the filter and the scaling of the display without a new start
+ * ({@link LauncherStart}). A development build started with the system
+ * property {@value #EXTRO} ({@code amulet} or {@code plain}) shows that ending of the extro first, to check it without
+ * playing the story. The time a load of a stage takes is not caught up ({@link LoadSteps}). The key F12 takes a
+ * screenshot of the frame drawn ({@code debug.Screenshots}); the system cursor shows over the menus only
+ * ({@link FrameRender}). The dynamic effects of the cinematics are registered on the renderer, and shown if the
+ * options ask for them, never on the original display ({@link CinematicEffects}).
  */
 final class Startup
 {
@@ -62,8 +60,9 @@ final class Startup
 
     /**
      * Wire the game and start the platform: the players with the bindings of the options, the devices of the launcher
-     * to the first player, the audio at every start, then the menu, or the gallery then the menu in a development
-     * build. The introduction and the extro are given to the {@link MenuScenes} here, before the first scene.
+     * to the first player, the audio at every start, then the launcher menu, or the gallery then the launcher menu in
+     * a development build. The introduction and the extro are given to the {@link MenuScenes} here, before the first
+     * scene, and again when the frame of the play changes with the view.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
@@ -120,7 +119,7 @@ final class Startup
         final CinematicEffects effects = new CinematicEffects(renderer,
                                                               () -> !launch.original()
                                                                     && menus.getServices().cinematicEffects());
-        setCinematics(menus, frame, size, players.get(0).getState(), scenes::switchTo, effects);
+        LauncherStart.wire(menus, platform, launch, frame, players, scenes::switchTo, effects);
         if (launch.development() && System.getProperty(EXTRO) != null)
         {
             menus.end(AMULET.equals(System.getProperty(EXTRO)));
@@ -141,27 +140,6 @@ final class Startup
             scenes.switchTo(menus.start());
         }
         platform.start(loop, loop.getInbox());
-    }
-
-    /**
-     * Give the scenes of the menu their cinematics: the intro and the extro, with the dynamic effects of the remake.
-     * 
-     * @param menus The scenes of the menu.
-     * @param frame The frame.
-     * @param size The logical size of the frame.
-     * @param input The input of the first player.
-     * @param switcher Switches to a scene.
-     * @param effects The dynamic effects.
-     */
-    private static void setCinematics(MenuScenes menus,
-                                      CommandBuffer frame,
-                                      ViewSize size,
-                                      InputState input,
-                                      Consumer<Scene> switcher,
-                                      CinematicEffects effects)
-    {
-        menus.setIntro(CinematicScene.intro(menus::getServices, frame, size, input, switcher, effects));
-        menus.setExtro(CinematicScene.extro(menus, frame, size, input, switcher, effects));
     }
 
     /**

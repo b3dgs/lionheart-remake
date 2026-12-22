@@ -1,7 +1,7 @@
 {
   "format": "lionheart.story",
   "version": 1,
-  "title": "game.title",
+  "title": "launcher.story.lionheart",
   "difficulties": [
     "difficulties/beginner.json",
     "difficulties/normal.json",

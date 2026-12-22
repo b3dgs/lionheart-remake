@@ -1,0 +1,376 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.menu;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiFunction;
+import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+import com.b3dgs.lionengine.input.Action;
+
+/**
+ * The panels of the launcher menu and their rows. The first panel chooses what is played (the mode, the story set,
+ * the difficulty, the stage of a stage mode) and starts it; the options are behind it, a panel per subject: the
+ * display, the sound, the controls and the keys. In each panel the options, a text and its value, come first, then a
+ * space, then the actions, centred. To offer a new option, add its row to the panel of its subject; to open a new
+ * subject, add a panel and its row in {@link #options(LauncherModel, LauncherNavigator)}. A panel holds as many rows
+ * as it needs: the screen draws them in its small font when the large one has no room for them, and scrolls them.
+ */
+public final class LauncherPanels
+{
+    /** Key of the row that comes back to the panel before. */
+    private static final String DONE = "menu.done";
+    /** Key of the heading of the options and of the row that opens them. */
+    private static final String OPTIONS = "menu.options";
+    /** Key of the heading of the display and of the row that opens it. */
+    private static final String DISPLAY = "launcher.display";
+    /** Key of the heading of the sound and of the row that opens it. */
+    private static final String SOUND = "launcher.sound";
+    /** Key of the heading of the controls and of the row that opens them. */
+    private static final String CONTROLS = "launcher.controls";
+    /** Key of the heading of the keys and of the row that opens them. */
+    private static final String KEYS = "launcher.keys";
+    /** Key of what the panel says of a mode the game cannot play yet. */
+    private static final String UNAVAILABLE = "launcher.hint.unavailable";
+    /** Key of what the panel says of an option that the original display fixes. */
+    private static final String VIEW_FIXED = "launcher.hint.view-fixed";
+    /** The value of the action whose key is waited for. */
+    private static final String WAITED = "...";
+    /** Prefix of the keys of the texts of the launcher menu. */
+    private static final String PREFIX = "launcher.";
+    /** Prefix of the keys of what a panel says of a row. */
+    private static final String HINT_PREFIX = "launcher.hint.";
+    /** Prefix of the key of the name of an action in the panel of the keys. */
+    private static final String KEY_PREFIX = "launcher.key.";
+
+    /**
+     * Create the helper, never used.
+     */
+    private LauncherPanels()
+    {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * Create the first panel: the mode, the story set, the difficulty, the stage of a stage mode, the start, the
+     * options and the quit (when the platform can). Under the rows it says that a mode cannot be played yet, or the
+     * time of the last stage a stage mode played.
+     * 
+     * @param model The model.
+     * @param navigator The navigator.
+     * @return The panel.
+     */
+    public static LauncherPanel home(LauncherModel model, LauncherNavigator navigator)
+    {
+        final Supplier<String> state = () -> getState(model);
+        final List<LauncherRow> rows = new ArrayList<>();
+        rows.add(row(model, "launcher.mode").value(() -> model.text(model.getMode().getKey()))
+                                            .onChange(model::changeMode)
+                                            .hint(state));
+        rows.add(row(model, "launcher.story").value(model::getStoryText).onChange(model::changeStory).hint(state));
+        rows.add(row(model, "menu.difficulty").value(model::getDifficultyText)
+                                              .onChange(model::changeDifficulty)
+                                              .hint(state));
+        rows.add(row(model, "launcher.stage").value(model::getStage)
+                                             .onRepeatedChange(model::changeStage)
+                                             .shownWhen(() -> model.getMode().isStage())
+                                             .hint(state));
+        rows.add(LauncherRow.space());
+        rows.add(row(model, "menu.start").onActivate(model::start)
+                                         .enabledWhen(() -> model.getMode().isAvailable())
+                                         .hint(state));
+        rows.add(link(model, navigator, OPTIONS, LauncherPanels::options));
+        if (model.getRequests().quit() != null)
+        {
+            rows.add(row(model, "menu.quit").onActivate(model::quit));
+        }
+        return new LauncherPanel(() -> model.text("game.title"), rows, true);
+    }
+
+    /**
+     * Get what the first panel says of the mode chosen.
+     * 
+     * @param model The model.
+     * @return That the mode cannot be played yet, else the time of the last stage of a stage mode, else nothing.
+     */
+    private static String getState(LauncherModel model)
+    {
+        final String state;
+        if (!model.getMode().isAvailable())
+        {
+            state = model.text(UNAVAILABLE);
+        }
+        else if (model.getMode().isStage())
+        {
+            state = model.getResultText();
+        }
+        else
+        {
+            state = null;
+        }
+        return state;
+    }
+
+    /**
+     * Create the panel of the options: the language, and a row per subject.
+     * 
+     * @param model The model.
+     * @param navigator The navigator.
+     * @return The panel.
+     */
+    public static LauncherPanel options(LauncherModel model, LauncherNavigator navigator)
+    {
+        final List<LauncherRow> rows = new ArrayList<>();
+        rows.add(row(model, "launcher.language").value(model::getLanguageText).onChange(model::changeLanguage));
+        rows.add(LauncherRow.space());
+        rows.add(link(model, navigator, DISPLAY, LauncherPanels::display));
+        rows.add(link(model, navigator, SOUND, LauncherPanels::sound));
+        rows.add(link(model, navigator, CONTROLS, LauncherPanels::controls));
+        rows.add(done(model, navigator));
+        return new LauncherPanel(() -> model.text(OPTIONS), rows);
+    }
+
+    /**
+     * Create the panel of the display: the view (requirement V1), the output filter (V7), the scaling by whole
+     * multiples, the flicker of the original where the display offers it (V4), the 25 pictures of the flight (V5),
+     * the dynamic effects of the cinematics (S8), which the original display never shows.
+     * 
+     * @param model The model.
+     * @param navigator The navigator.
+     * @return The panel.
+     */
+    public static LauncherPanel display(LauncherModel model, LauncherNavigator navigator)
+    {
+        final BooleanSupplier view = () -> model.getFeatures().view();
+        final BooleanSupplier flicker = () -> model.getFeatures().flicker();
+        final List<LauncherRow> rows = new ArrayList<>();
+        rows.add(row(model, "launcher.view").value(model::getViewText)
+                                            .onChange(model::changeView)
+                                            .enabledWhen(view)
+                                            .hint(pick(model, view, "launcher.hint.view", VIEW_FIXED)));
+        rows.add(row(model, "launcher.filter").value(model::getFilterText).onChange(model::changeFilter));
+        rows.add(toggle(model, "launcher.scaling", () -> model.getOptions().wholeScaling(), model::toggleScaling));
+        final LauncherRow original = toggle(model,
+                                            "launcher.flicker",
+                                            () -> model.getOptions().originalFlicker(),
+                                            model::toggleFlicker);
+        rows.add(original.enabledWhen(flicker)
+                         .hint(pick(model, flicker, "launcher.hint.flicker", "launcher.hint.flicker-rate")));
+        rows.add(toggle(model,
+                        "launcher.half-rate",
+                        () -> model.getOptions().originalHalfRate(),
+                        model::toggleHalfRate));
+        final LauncherRow effects = toggle(model,
+                                           "launcher.cinematic-effects",
+                                           () -> model.getOptions().cinematicEffects(),
+                                           model::toggleCinematicEffects);
+        rows.add(effects.enabledWhen(view)
+                        .hint(pick(model, view, "launcher.hint.cinematic-effects", VIEW_FIXED)));
+        rows.add(LauncherRow.space());
+        rows.add(done(model, navigator));
+        return new LauncherPanel(() -> model.text(DISPLAY), rows);
+    }
+
+    /**
+     * Create the panel of the sound: the volume of the music and of the effects, as bars.
+     * 
+     * @param model The model.
+     * @param navigator The navigator.
+     * @return The panel.
+     */
+    public static LauncherPanel sound(LauncherModel model, LauncherNavigator navigator)
+    {
+        final List<LauncherRow> rows = new ArrayList<>();
+        rows.add(row(model, "launcher.music").bar(() -> LauncherValues.getLevel(model.getOptions().musicVolume()),
+                                                  LauncherValues.VOLUME_LEVELS)
+                                             .onRepeatedChange(model::changeMusic));
+        rows.add(row(model, "launcher.effects").bar(() -> LauncherValues.getLevel(model.getOptions().effectsVolume()),
+                                                    LauncherValues.VOLUME_LEVELS)
+                                               .onRepeatedChange(model::changeEffects));
+        rows.add(LauncherRow.space());
+        rows.add(done(model, navigator));
+        return new LauncherPanel(() -> model.text(SOUND), rows);
+    }
+
+    /**
+     * Create the panel of the controls: the joystick of the original options (one or two buttons), the assisted jump
+     * (requirement P4), the keys, and the touch controls on a device that has them.
+     * 
+     * @param model The model.
+     * @param navigator The navigator.
+     * @return The panel.
+     */
+    public static LauncherPanel controls(LauncherModel model, LauncherNavigator navigator)
+    {
+        final BooleanSupplier touch = () -> model.getFeatures().touch();
+        final BooleanSupplier up = () -> model.getOptions().jumpWithUp();
+        final BooleanSupplier left = () -> model.getOptions().touchLeftHanded();
+        final List<LauncherRow> rows = new ArrayList<>();
+        rows.add(row(model, "menu.joystick").value(pick(model, up, "menu.joystick-1", "menu.joystick-2"))
+                                            .onChange(direction -> model.toggleJoystick())
+                                            .hint(pick(model,
+                                                       up,
+                                                       "launcher.hint.joystick-1",
+                                                       "launcher.hint.joystick-2")));
+        rows.add(toggle(model,
+                        "launcher.assisted-jump",
+                        () -> model.getOptions().assistedJump(),
+                        model::toggleAssistedJump));
+        rows.add(row(model, "launcher.touch-size").value(model::getTouchSizeText)
+                                                  .onChange(model::changeTouchSize)
+                                                  .shownWhen(touch));
+        rows.add(row(model, "launcher.touch-side").value(pick(model, left, "launcher.side.left", "launcher.side.right"))
+                                                  .onChange(direction -> model.toggleTouchSide())
+                                                  .shownWhen(touch));
+        rows.add(LauncherRow.space());
+        rows.add(link(model, navigator, KEYS, LauncherPanels::keys));
+        rows.add(done(model, navigator));
+        return new LauncherPanel(() -> model.text(CONTROLS), rows);
+    }
+
+    /**
+     * Create the panel of the keys: a row per action of {@link LauncherKeys#ACTIONS} with its keys, whose
+     * confirmation waits for the key to give it, its value then {@value #WAITED}, and the keys of a first start.
+     * 
+     * @param model The model.
+     * @param navigator The navigator.
+     * @return The panel.
+     */
+    public static LauncherPanel keys(LauncherModel model, LauncherNavigator navigator)
+    {
+        final List<LauncherRow> rows = new ArrayList<>();
+        final AtomicReference<Action> waited = new AtomicReference<>();
+        final Supplier<String> waiting = () -> navigator.isCapturing() ? model.text("launcher.hint.press") : null;
+        for (final Action action : LauncherKeys.ACTIONS)
+        {
+            final BooleanSupplier asked = () -> navigator.isCapturing() && action.equals(waited.get());
+            final Runnable capture = () ->
+            {
+                waited.set(action);
+                navigator.capture(code -> LauncherKeys.give(model, action, code));
+            };
+            final Supplier<String> keys = () -> asked.getAsBoolean() ? WAITED : getKeys(model, action);
+            rows.add(row(model, KEY_PREFIX + action.name()).value(keys)
+                                                           .onActivate(capture)
+                                                           .hint(waiting));
+        }
+        rows.add(LauncherRow.space());
+        rows.add(row(model, "launcher.keys-reset").onActivate(() -> LauncherKeys.reset(model)));
+        rows.add(done(model, navigator));
+        return new LauncherPanel(() -> model.text(KEYS), rows);
+    }
+
+    /**
+     * Get the keys of an action of the first player as the panel shows them.
+     * 
+     * @param model The model.
+     * @param action The action.
+     * @return The names of its keys.
+     */
+    private static String getKeys(LauncherModel model, Action action)
+    {
+        return LauncherKeys.getText(model.getOptions().getBindings(0), action);
+    }
+
+    /**
+     * Create a row.
+     * 
+     * @param model The model.
+     * @param key The key of the text of the row.
+     * @return The row.
+     */
+    private static LauncherRow row(LauncherModel model, String key)
+    {
+        return new LauncherRow(() -> model.text(key));
+    }
+
+    /**
+     * Get a text that depends on a condition.
+     * 
+     * @param model The model.
+     * @param condition The condition.
+     * @param met The key of the text when the condition is met.
+     * @param other The key of the text when it is not.
+     * @return The text.
+     */
+    private static Supplier<String> pick(LauncherModel model, BooleanSupplier condition, String met, String other)
+    {
+        return () -> model.text(condition.getAsBoolean() ? met : other);
+    }
+
+    /**
+     * Create a row whose value is on or off, switched by left, right and the confirmation, with what the panel says
+     * of it under the key {@code launcher.hint.<name>} for the row {@code launcher.<name>}.
+     * 
+     * @param model The model.
+     * @param key The key of the text of the row.
+     * @param value Tells the value.
+     * @param toggle Switches the value.
+     * @return The row.
+     */
+    private static LauncherRow toggle(LauncherModel model, String key, BooleanSupplier value, Runnable toggle)
+    {
+        final String hint = key.replace(PREFIX, HINT_PREFIX);
+        return row(model, key).value(pick(model, value, "launcher.on", "launcher.off"))
+                              .onChange(direction -> toggle.run())
+                              .hint(() -> model.text(hint));
+    }
+
+    /**
+     * Create a row that opens a panel.
+     * 
+     * @param model The model.
+     * @param navigator The navigator.
+     * @param key The key of the text of the row.
+     * @param panel Creates the panel.
+     * @return The row.
+     */
+    private static LauncherRow link(LauncherModel model,
+                                    LauncherNavigator navigator,
+                                    String key,
+                                    BiFunction<LauncherModel, LauncherNavigator, LauncherPanel> panel)
+    {
+        return row(model, key).onActivate(() -> navigator.open(() -> panel.apply(model, navigator)));
+    }
+
+    /**
+     * Create the row that comes back to the panel before.
+     * 
+     * @param model The model.
+     * @param navigator The navigator.
+     * @return The row.
+     */
+    private static LauncherRow done(LauncherModel model, LauncherNavigator navigator)
+    {
+        return row(model, DONE).onActivate(navigator::back);
+    }
+
+    /**
+     * Get what creates the first panel for a page.
+     * 
+     * @param model The model.
+     * @return The factory, given the navigator.
+     */
+    public static Function<LauncherNavigator, LauncherPanel> first(LauncherModel model)
+    {
+        return navigator -> home(model, navigator);
+    }
+}

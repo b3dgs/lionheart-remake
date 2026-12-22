@@ -35,6 +35,7 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.debug.Screenshots;
 import com.b3dgs.lionheart.gallery.GalleryScene;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.menu.LauncherScene;
 import com.b3dgs.lionheart.menu.MenuScene;
 
 /**
@@ -114,14 +115,16 @@ final class FrameRender implements RenderCallback
     }
 
     /**
-     * Show the system cursor over the menus and the gallery, hide it elsewhere; asked only on a change.
+     * Show the system cursor over the menus, the launcher menu included, and the gallery, hide it elsewhere; asked only
+     * on a change.
      * 
      * @param cursor The cursor of the platform, {@code null} where the system draws none.
      * @param scene The scene shown, {@code null} for none.
      */
     static void showCursor(SystemCursor cursor, Scene scene)
     {
-        final boolean visible = scene instanceof MenuScene || scene instanceof GalleryScene;
+        final boolean visible = scene instanceof MenuScene || scene instanceof LauncherScene
+                                || scene instanceof GalleryScene;
         if (cursor != null && cursor.isVisible() != visible)
         {
             cursor.setVisible(visible);

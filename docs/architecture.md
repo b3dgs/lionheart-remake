@@ -34,10 +34,10 @@ Besides the engine. A package calls only those of its row; nothing calls `scene`
 | `panel` | Energy, lives, points, keys | core, strings, hero | G10 |
 | `stage` | Readers of world, stage, story, difficulty; rules of a stage (checkpoints, exits, restart) | all of the above | G01b, G13 |
 | `save` | Options and saves through the engine storage | core, input, strings, view | G01b, G21 |
-| `menu` | Menus and options screens | core, input, strings, sound, save, view | G21 |
+| `menu` | Menus and options screens of the original; the launcher menu, the first scene of the game (`GameMode`, `Launcher*`) | core, input, strings, sound, stage (readers), save, view | G21, launcher menu |
 | `cinematic` | Intro, endings, between worlds; `SceneEffects` places the dynamic effects of the remake in the shots | core, input, strings, sound, view, cinematic.effect | G22, G23 |
 | `cinematic.effect` | Dynamic effects of the cinematics (requirement S8): `EffectFilter`, a post filter of the engine per effect, its fragment shader and the same arithmetic on the CPU | engine only | Owner request, 2026-12-21 |
-| `scene` | `Game`, `Startup`, the scenes; builds a play: world, systems, views, listeners | all | G01, G13, G21 |
+| `scene` | `Game`, `Startup`, the scenes and the way from one to the next (`MenuScenes`, `LauncherFlow`); builds a play: world, systems, views, listeners | all | G01, G13, G21 |
 | `debug`, `gallery` | Debug view (G11), plus the F12 screenshots in every build (G24d); gallery of the converted material (G01b, G05). Development builds only, but the screenshots | all, read only | as named |
 
 `convert` has `convert` (command line, G01b), `convert.level` (G02), `convert.picture`, `convert.theme`, `convert.sound` (G03), `convert.text` (G04). It may call `game`.
@@ -63,6 +63,17 @@ the camera of each player, places its view and gives the ride and the flight the
 and the music of the stage, steps them after the simulation and plays the songs of the boss part. `PlayCheats` holds the cheat
 mode, which the play scene reads through `StagePlay.getCheats()`. In `hero`, `HeroSteed` (`Hero.getSteed()`) holds the mount of
 the ride, the orders to the dragon and the cheat flight.
+
+## From one scene to the next
+
+The first scene is the launcher menu (`menu.LauncherScene`), in a logical frame twice the frame of the play, as the other menu screens.
+It chooses the mode (`menu.GameMode`), the story set, the difficulty and the options, in panels (`menu.LauncherPanels`). `scene.LauncherFlow`, wired at the start by `scene.LauncherStart`, starts the mode:
+
+- story: the introduction, the main menu of the original, the play of the story set, its end; the quit of the main menu comes back to the launcher menu;
+- a stage mode (speedrun): the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu with the time of the stage.
+
+To offer an option, add a row to its panel in `menu.LauncherPanels` and its change to `menu.LauncherModel`; a new subject is a new panel and its row in the panel of the options;
+a new mode is a constant of `menu.GameMode` and its start in `scene.LauncherFlow`. The screen places the rows itself, in its large font while the box holds them, else in its small one, and scrolls them.
 
 ## Who owns what
 
@@ -91,8 +102,9 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `worlds/test/` | Test stages of the hero | G06 |
 | `hero/`, `panel/`, `sounds/`, `music/` | Hero, panel, effects, music | G03 |
 | `stories/<story>/story.json`, `difficulties/<difficulty>.json` | Story and difficulty files (`stage`) | G13 |
+| `stories/stories.json` | The story sets the launcher menu offers, in its order: a new story set is a folder of `stories/` and a line here | By hand |
 | `playtests/` | Editor playtest scripts | G01, G13 |
-| `menu/` | Pictures of the menu screens, from `original/programs/x_x_opt` | `convert.menu` (G21) |
+| `menu/` | Pictures of the menu screens, from `original/programs/x_x_opt`; `launcher-frame.png` and `launcher-logo.png` of the launcher menu, from `original/unused` | `convert.menu` (G21) |
 | `cinematics/intro/`, `cinematics/extro/` | Timelines of the intro and the extro, their pictures and the credits, from `original/programs/x_*_int`, `x_*_ext` | `convert.cinematic` (G22, G23); `intro.json` and `extro.json` by hand |
 | `cinematics/effects/` | Fragment shaders of the dynamic effects of the cinematics, read by a renderer on the GPU from the resources of the game | By hand, each with its CPU version in `cinematic.effect` |
 | `gallery/<converter>.json` | List of the files each converter wrote (`gallery.Contents`) | `convert`, each run |
@@ -115,6 +127,7 @@ Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `
 | `hero/moves.json` | `lionheart.hero-moves` 1 | `hero.MovesFile` | `data/hero-moves.json` |
 | `difficulties/<difficulty>.json` | `lionheart.difficulty` 1 | `stage.DifficultyFile` | `data/difficulty.json` |
 | `stories/<story>/story.json` | `lionheart.story` 1 | `stage.StoryFile` | `data/story.json` |
+| `stories/stories.json` | `lionheart.stories` 1 | `stage.StoryIndex` | `data/stories.json` |
 | `options.json` (user data) | `lionheart.options` 1 | `save.OptionsFile` | `OptionsFileTest` |
 | `saves/<story>-<difficulty>.json` (user data) | `lionheart.save` 1 | `save.ProgressFile` | `ProgressFileTest` |
 | `gallery/<converter>.json` | `lionheart.gallery` 1 | `gallery.Contents` | `game/src/main/resources/gallery/` |

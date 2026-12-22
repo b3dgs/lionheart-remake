@@ -1,10 +1,10 @@
 {
   "format": "game.first-scene-check",
   "version": 1,
-  "name": "intro-scene",
-  "description": "The first scene, the intro, shows its landscape after its black start (at most 30 s), not a black screen: at most 90 % of the display is black (the bars of an other shape of screen included).",
-  "color": "#000000",
+  "name": "launcher-menu",
+  "description": "The first scene, the launcher menu, shows its rows after its fade up (at most 30 s), not a black screen: at least 0.1 % of the display is the grey of the rows that the cursor is not on.",
+  "color": "#999999",
   "tolerance": 8,
-  "coverage": 0.0,
-  "most": 0.9
+  "coverage": 0.001,
+  "most": 1.0
 }

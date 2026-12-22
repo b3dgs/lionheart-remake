@@ -1,0 +1,228 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.scene;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+
+import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.input.Player;
+import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.runtime.Scene;
+import com.b3dgs.lionheart.menu.LauncherModel;
+import com.b3dgs.lionheart.menu.LauncherScene;
+import com.b3dgs.lionheart.save.Options;
+import com.b3dgs.lionheart.stage.DifficultyFile;
+
+/**
+ * The launcher menu in the flow of the game. It is the first scene, and the one every mode comes back to:
+ * 
+ * <ul>
+ * <li>the story goes to the introduction, then to the main menu, which plays the story set and the difficulty chosen;
+ * the quit of the main menu comes back here;</li>
+ * <li>a stage mode plays the stage chosen at once, without introduction, menu nor loading picture, in the levels and
+ * with the strength of the difficulty chosen, and comes back here when the stage ends or is quit, with the time of
+ * the stage ended.</li>
+ * </ul>
+ * 
+ * <p>
+ * Before a mode starts, the frame of the play takes the size of the view chosen ({@link MenuScenes#applyView()}).
+ * The changes that the game follows at once go through {@link MenuScenes}: the texts of a new language, the keys of
+ * the players, the volumes; the filter and the scaling of the display go to the launcher of the platform
+ * ({@link #setDisplay(Consumer)}).
+ * </p>
+ */
+final class LauncherFlow
+{
+    /** The scenes of the menu. */
+    private final MenuScenes menus;
+    /** Switches to a scene at the next frame. */
+    private final Consumer<Scene> switcher;
+    /** The frame to draw in. */
+    private final CommandBuffer frame;
+    /** The players. */
+    private final List<Player> players;
+    /** {@code true} for the original display. */
+    private final boolean original;
+    /** Applies the filter and the scaling of the options to the display. */
+    private Consumer<Options> display = options ->
+    {
+        // No display to change.
+    };
+    /** The model of the panels, created with the first scene. */
+    private LauncherModel model;
+    /** The launcher menu shown, {@code null} before the first. */
+    private LauncherScene scene;
+
+    /**
+     * Create the flow.
+     * 
+     * @param menus The scenes of the menu.
+     * @param switcher Switches to a scene at the next frame.
+     * @param frame The frame to draw in.
+     * @param players The players, by index.
+     * @param original {@code true} for the original display, where the view is not chosen.
+     */
+    LauncherFlow(MenuScenes menus,
+                 Consumer<Scene> switcher,
+                 CommandBuffer frame,
+                 List<Player> players,
+                 boolean original)
+    {
+        super();
+
+        this.menus = menus;
+        this.switcher = switcher;
+        this.frame = frame;
+        this.players = List.copyOf(players);
+        this.original = original;
+    }
+
+    /**
+     * Give the flow what applies the filter and the scaling of the options to the display, after a change.
+     * 
+     * @param applier Told the options.
+     */
+    void setDisplay(Consumer<Options> applier)
+    {
+        display = applier;
+    }
+
+    /**
+     * Get the model of the panels.
+     * 
+     * @return The model, created with the first scene.
+     */
+    LauncherModel getModel()
+    {
+        if (model == null)
+        {
+            model = createModel();
+        }
+        return model;
+    }
+
+    /**
+     * Create the launcher menu.
+     * 
+     * @return The scene.
+     */
+    LauncherScene create()
+    {
+        scene = new LauncherScene(menus.createContext(), getModel(), menus::getSize);
+        return scene;
+    }
+
+    /**
+     * Create the model of the panels.
+     * 
+     * @return The model.
+     */
+    private LauncherModel createModel()
+    {
+        final PlayServices services = menus.getServices();
+        final LauncherModel.Features features = new LauncherModel.Features(menus.getFeatures().supported(),
+                                                                           menus.getFeatures().flicker(),
+                                                                           menus.getFeatures().touch(),
+                                                                           !original,
+                                                                           Locale.getDefault().getLanguage());
+        final Runnable quit = services.quit() == null ? null : () -> scene.leave(services.quit());
+        final LauncherModel.Requests requests = new LauncherModel.Requests(() -> scene.leave(this::start),
+                                                                           quit,
+                                                                           menus::setStrings,
+                                                                           menus::setBindings,
+                                                                           options -> display.accept(options),
+                                                                           this::applyVolumes);
+        return new LauncherModel(services.resources(),
+                                 services.saves(),
+                                 services.strings(),
+                                 features,
+                                 requests,
+                                 menus.sound());
+    }
+
+    /**
+     * Make the volumes of the options heard.
+     * 
+     * @param options The options.
+     */
+    private void applyVolumes(Options options)
+    {
+        if (menus.getServices().audio() != null)
+        {
+            menus.getServices().audio().applyVolumes(options.musicVolume(), options.effectsVolume());
+        }
+    }
+
+    /**
+     * Start the mode chosen, the screen black: the frame of the play takes the size of the view, then the story goes
+     * to its introduction and a stage mode to its stage.
+     */
+    private void start()
+    {
+        menus.applyView();
+        model.setResult(LauncherModel.NO_RESULT);
+        switcher.accept(model.getMode().isStage() ? createStage() : menus.story());
+    }
+
+    /**
+     * Create the play of the stage of a stage mode, which comes back to the launcher menu with its time.
+     * 
+     * @return The scene.
+     */
+    private Scene createStage()
+    {
+        final StageStart start = getStageStart();
+        final PlayScene play = new PlayScene(frame,
+                                             menus.getSize(),
+                                             players,
+                                             menus.prepare(),
+                                             new PlaySetup(start.stage(), null, null),
+                                             original);
+        return play.alone(start, () -> endStage(play.getResult()));
+    }
+
+    /**
+     * Get how the stage of a stage mode starts: the stage chosen from its start, at once, in the levels and with the
+     * strength of the difficulty chosen, its boss parts those of the story set chosen.
+     * 
+     * @return The start.
+     */
+    private StageStart getStageStart()
+    {
+        final DifficultyFile difficulty = DifficultyFile.load(menus.getServices().resources(),
+                                                              model.getDifficultyFile());
+        return new StageStart(model.getStageFile(),
+                              difficulty.levels(),
+                              difficulty.strength(),
+                              LevelProgress.NO_ORDER,
+                              false,
+                              model.getStoryFile());
+    }
+
+    /**
+     * Come back to the launcher menu after the stage of a stage mode.
+     * 
+     * @param steps The steps played until the end of the stage, {@link PlayScene#NOT_ENDED} after a quit.
+     */
+    private void endStage(long steps)
+    {
+        model.setResult(steps < 0 ? LauncherModel.NO_RESULT : steps);
+        switcher.accept(create());
+    }
+}

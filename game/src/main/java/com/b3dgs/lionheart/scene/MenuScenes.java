@@ -44,21 +44,24 @@ import com.b3dgs.lionheart.sound.Tracks;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * The scenes of the menu and the way the game goes through them: the start (the introduction, then the main menu),
- * the main menu, the play of the story chosen, the continue and the game over after the death of the last try, the
- * end of the story (the extro, then the main menu).
+ * The scenes of the menu and the way the game goes through them: the launcher menu at the start, where the mode, the
+ * story set and the options are chosen ({@link #setLauncher(Supplier)}, {@link LauncherFlow}); for the story, the
+ * introduction, the main menu, the play of the story chosen, the continue and the game over after the death of the
+ * last try, the end of the story (the extro, then the main menu), and the quit of the main menu back to the launcher
+ * menu; for a stage mode, the stage chosen at once, then the launcher menu.
  * 
  * <p>
  * The introduction and the extro are scenes of another batch: they are given to {@link #setIntro(Function)} and
  * {@link #setExtro(Function)} as a factory that takes the scene to show next, so that the menu knows neither what they
- * are nor how they end. Without them the game starts on the main menu, which has no row "Introduction", and the end of
- * the story goes to the main menu.
+ * are nor how they end. Without them the story starts on the main menu, which has no row "Introduction", and the end
+ * of the story goes to the main menu.
  * </p>
  * 
  * <p>
  * The scenes of the menu ask for a logical frame twice the frame of the play when they start and give it back when
  * they end ({@link FrameResize}): the play, the loading pictures and the cinematics keep the size they were created
- * for.
+ * for. The frame of the play is the one of the view of the options: when the player changes the view in the launcher
+ * menu, the frame takes its new size before the mode starts ({@link #applyView()}).
  * </p>
  */
 public final class MenuScenes
@@ -70,8 +73,6 @@ public final class MenuScenes
     private final Consumer<Scene> switcher;
     /** The frame to draw in. */
     private final CommandBuffer frame;
-    /** The logical size of the frame of the play. */
-    private final ViewSize size;
     /** Switches the logical frame size, for the menu in high resolution. */
     private final FrameResize resize;
     /** The players. */
@@ -98,6 +99,14 @@ public final class MenuScenes
     private Sounds pings;
     /** {@code true} when the last story ended with the amulet. */
     private boolean amulet;
+    /** The logical size of the frame of the play. */
+    private ViewSize size;
+    /** Gives the frame of the play of the view of the options, {@code null} when the frame never changes. */
+    private Function<Options, ViewSize> sizer;
+    /** Told the new frame of the play after a change of the view, {@code null} for nothing. */
+    private Consumer<ViewSize> resized;
+    /** Creates the launcher menu, {@code null} for none. */
+    private Supplier<Scene> launcher;
 
     /**
      * Create the scenes of the menu.
@@ -171,6 +180,58 @@ public final class MenuScenes
     }
 
     /**
+     * Give the scenes the launcher menu ({@link LauncherFlow}): the first scene of the game, the one the quit of the
+     * main menu comes back to. Without it the game starts on the story and the quit of the main menu leaves the game.
+     * 
+     * @param factory Creates the scene. Set before the first scene is shown.
+     */
+    public void setLauncher(Supplier<Scene> factory)
+    {
+        launcher = factory;
+    }
+
+    /**
+     * Give the scenes the frame of the play of each view, so that the view chosen in the launcher menu is shown
+     * without a new start of the game.
+     * 
+     * @param frames Gives the logical size of the frame of the play for the view of the options.
+     * @param listener Told the new frame of the play after a change, before the next scene is created: the scenes
+     *            created for a size, as the introduction and the extro, are given again.
+     */
+    public void setView(Function<Options, ViewSize> frames, Consumer<ViewSize> listener)
+    {
+        sizer = frames;
+        resized = listener;
+    }
+
+    /**
+     * Give the frame of the play the size of the view of the options, when it is another one: the size is asked at
+     * once, the screen black, and kept if the platform applies it; a size the platform refuses changes nothing.
+     */
+    void applyView()
+    {
+        final ViewSize wanted = sizer == null ? size : sizer.apply(services.saves().getOptions());
+        if (!wanted.equals(size) && wanted.equals(resize.apply(wanted)))
+        {
+            size = wanted;
+            if (resized != null)
+            {
+                resized.accept(size);
+            }
+        }
+    }
+
+    /**
+     * Get the logical size of the frame of the play.
+     * 
+     * @return The size, the one of the view applied.
+     */
+    public ViewSize getSize()
+    {
+        return size;
+    }
+
+    /**
      * Give the scenes the introduction: shown at the start, before the main menu, and by the row "Introduction".
      * 
      * @param factory Creates the scene, given the scene that follows it, which it switches to when it ends or is
@@ -212,11 +273,30 @@ public final class MenuScenes
     }
 
     /**
-     * Create the first scene of the game: the introduction when there is one, else the main menu.
+     * Create the first scene of the game: the launcher menu when there is one, else the first scene of the story.
      * 
      * @return The scene.
      */
     public Scene start()
+    {
+        return launcher != null ? launcher.get() : story();
+    }
+
+    /**
+     * Go to the launcher menu, or to the main menu when the game has none.
+     */
+    public void toLauncher()
+    {
+        stopTunes();
+        switcher.accept(launcher != null ? launcher.get() : title());
+    }
+
+    /**
+     * Create the first scene of the story: the introduction when there is one, else the main menu.
+     * 
+     * @return The scene.
+     */
+    public Scene story()
     {
         return intro != null ? intro.apply(this::title) : title();
     }
@@ -358,6 +438,29 @@ public final class MenuScenes
     }
 
     /**
+     * Get the services of a play that starts now, outside the story of the main menu: the sounds of the menu stopped,
+     * the touch controls those of the options.
+     * 
+     * @return The services.
+     */
+    PlayServices prepare()
+    {
+        stopSounds();
+        services = services.withTouch(TouchSizes.layout(services.saves().getOptions(), touch));
+        return services;
+    }
+
+    /**
+     * Get what the platform offers.
+     * 
+     * @return The features.
+     */
+    MenuModel.Features getFeatures()
+    {
+        return features;
+    }
+
+    /**
      * Create the model of the pages the first time it is needed.
      */
     private void ensureModel()
@@ -376,7 +479,7 @@ public final class MenuScenes
     private MenuModel createModel()
     {
         final Runnable introduction = intro == null ? null : this::replayIntro;
-        final Runnable quit = services.quit() == null ? null : () -> title.leave(services.quit());
+        final Runnable quit = getQuit();
         final Runnable start = () -> title.leave(() -> switcher.accept(startGame()));
         final MenuModel.Actions actions = new MenuModel.Actions(start,
                                                                 introduction,
@@ -384,6 +487,29 @@ public final class MenuScenes
                                                                 this::setStrings,
                                                                 this::setBindings);
         return new MenuModel(services.resources(), services.saves(), services.strings(), features, actions, sound());
+    }
+
+    /**
+     * Get what the quit of the main menu does: back to the launcher menu, else out of the game when the platform can.
+     * 
+     * @return The action, {@code null} for no quit.
+     */
+    private Runnable getQuit()
+    {
+        final Runnable quit;
+        if (launcher != null)
+        {
+            quit = () -> title.leave(this::toLauncher);
+        }
+        else if (services.quit() != null)
+        {
+            quit = () -> title.leave(services.quit());
+        }
+        else
+        {
+            quit = null;
+        }
+        return quit;
     }
 
     /**
@@ -395,13 +521,14 @@ public final class MenuScenes
     }
 
     /**
-     * Take the texts of a new language.
+     * Take the texts of a new language: the play and the pages of the menu, whose model is created again, read them.
      * 
      * @param strings The texts.
      */
-    private void setStrings(StringTable strings)
+    void setStrings(StringTable strings)
     {
         services = services.withStrings(strings);
+        model = null;
     }
 
     /**
@@ -409,7 +536,7 @@ public final class MenuScenes
      * 
      * @param bindings The bindings of each player, by index.
      */
-    private void setBindings(List<Bindings> bindings)
+    void setBindings(List<Bindings> bindings)
     {
         for (int i = 0; i < Math.min(bindings.size(), players.size()); i++)
         {
@@ -433,7 +560,7 @@ public final class MenuScenes
      * 
      * @return The context.
      */
-    private MenuContext createContext()
+    MenuContext createContext()
     {
         return new MenuContext(frame,
                                size,
@@ -448,7 +575,7 @@ public final class MenuScenes
      * 
      * @return The sounds, silent when the launcher has no audio (then the sounds cannot be created).
      */
-    private MenuSound sound()
+    MenuSound sound()
     {
         if (services.audio() == null || services.audio().getAudio() == null)
         {
@@ -504,6 +631,16 @@ public final class MenuScenes
             pings.close();
             pings = null;
         }
+    }
+
+    /**
+     * Tell if a tune of the sound test is loaded.
+     * 
+     * @return {@code true} from the choice of a tune until it is stopped.
+     */
+    boolean hasTune()
+    {
+        return tunes != null;
     }
 
     /**

@@ -18,8 +18,8 @@ package com.b3dgs.lionheart.convert.menu;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.Output;
@@ -37,7 +37,13 @@ import com.b3dgs.lionheart.convert.picture.IndexedPicture;
  * <li>{@code emblem.png}: the crown of 96 x 50 pixels, opaque (its black is drawn over the frame);</li>
  * <li>{@code title.png}: the logo of 192 x 66 pixels, opaque;</li>
  * <li>{@code hero-0.png} to {@code hero-6.png}: the seven pictures of the hero of the continue, 64 x 63 pixels, the
- * colour 0 transparent, with the colours 16 to 31 of the menu palette.</li>
+ * colour 0 transparent, with the colours 16 to 31 of the menu palette;</li>
+ * <li>{@code launcher-frame.png}: the larger frame of the launcher menu, 297 x 200 pixels, the colour 0 transparent,
+ * assembled by the owner from elements of the options screen that the original does not use
+ * ({@code original/unused/options_test.png}): a band of two corners and a crown at the top, the same at the bottom, an
+ * ornament at each side;</li>
+ * <li>{@code launcher-logo.png}: the small logo of these elements, 131 x 45 pixels, the colour 0 transparent
+ * ({@code original/unused/options.png}).</li>
  * </ul>
  * 
  * <p>
@@ -62,10 +68,26 @@ public final class MenuPictures
     };
     /** Folder of the source pictures, in the original material. */
     private static final String SOURCE = "programs/x_x_opt/";
+    /** Folder of the elements that the original does not use, in the original material. */
+    private static final String UNUSED = "unused/";
+    /** The larger frame in {@code options_test.png}. */
+    private static final Part FRAME = new Part(0, 22, 297, 200);
+    /** The small logo in {@code options.png}. */
+    private static final Part LOGO = new Part(12, 89, 131, 45);
+    /** What the provenance says of the pictures of the menu screens. */
+    private static final String FROM_PROGRAM = "Converted from original/programs/x_x_opt. All rights reserved by their"
+                                               + " holders, published by decision of the repository owner";
+    /** What the provenance says of the pictures of the launcher menu. */
+    private static final String FROM_UNUSED = "Converted from original/unused, elements of the options screen that the"
+                                              + " original does not use, given by the repository owner. All rights"
+                                              + " reserved by their holders, published by decision of the repository"
+                                              + " owner";
     /** Name of the picture of the frame. */
     private static final String BACKGROUND = "background";
     /** Extension of a picture. */
     private static final String PNG = ".png";
+    /** Between a folder and a file. */
+    private static final String SEPARATOR = "/";
     /** Bits of a component of the Amiga palette. */
     private static final int NIBBLE = 4;
     /** Bits of a byte. */
@@ -106,7 +128,7 @@ public final class MenuPictures
      */
     public static void convert(Path original, Output output) throws IOException
     {
-        final List<String> names = new ArrayList<>();
+        final Map<String, String> names = new TreeMap<>();
         final IndexedPicture background = IndexedPicture.read(original.resolve(SOURCE + BACKGROUND + PNG));
         write(output, names, BACKGROUND, opaque(background, background.getPalette()));
         final int[] title = background.getPalette();
@@ -128,7 +150,40 @@ public final class MenuPictures
             final IndexedPicture hero = IndexedPicture.read(original.resolve(SOURCE + "hero_0" + i + PNG));
             write(output, names, "hero-" + i, copy(hero, hero.getPalette(), 0));
         }
+        final IndexedPicture frame = IndexedPicture.read(original.resolve(UNUSED + "options_test.png"));
+        names.put(writePart(output, "launcher-frame", frame, FRAME), FROM_UNUSED);
+        final IndexedPicture elements = IndexedPicture.read(original.resolve(UNUSED + "options.png"));
+        names.put(writePart(output, "launcher-logo", elements, LOGO), FROM_UNUSED);
         output.write(FOLDER + "/provenance.json", provenance(names));
+    }
+
+    /**
+     * Write a part of a picture of the unused elements, the colour 0 transparent. Their palette holds each component
+     * of the Amiga in the high half of a byte ({@code F0} for 15): it is written as the other pictures have it, the
+     * 4 bits expanded to 8.
+     * 
+     * @param output The output.
+     * @param name The name of the picture, without extension.
+     * @param source The source picture.
+     * @param part The part.
+     * @return The name of the file written.
+     * @throws IOException If the file cannot be written.
+     */
+    private static String writePart(Output output, String name, IndexedPicture source, Part part) throws IOException
+    {
+        final int[] palette = source.getPalette();
+        final int[] colors = new int[COLORS];
+        for (int i = 0; i < COLORS; i++)
+        {
+            final int red = palette[i] >> BYTE * 2 + NIBBLE & MASK;
+            final int green = palette[i] >> BYTE + NIBBLE & MASK;
+            final int blue = palette[i] >> NIBBLE & MASK;
+            colors[i] = expand(red << NIBBLE * 2 | green << NIBBLE | blue);
+        }
+        final IndexedPicture picture = new IndexedPicture(part.width(), part.height(), colors, 0);
+        picture.copy(source, part.x(), part.y(), part.width(), part.height(), 0, 0);
+        output.write(FOLDER + SEPARATOR + name + PNG, picture.toPng());
+        return name + PNG;
     }
 
     /**
@@ -170,44 +225,56 @@ public final class MenuPictures
      * Write a picture.
      * 
      * @param output The output.
-     * @param names The names written, to complete.
+     * @param names The names written with what the provenance says of them, to complete.
      * @param name The name of the picture, without extension.
      * @param picture The picture.
      * @throws IOException If the file cannot be written.
      */
-    private static void write(Output output, List<String> names, String name, IndexedPicture picture)
-                                                                                                      throws IOException
+    private static void write(Output output, Map<String, String> names, String name, IndexedPicture picture)
+        throws IOException
     {
-        output.write(FOLDER + "/" + name + PNG, picture.toPng());
-        names.add(name + PNG);
+        output.write(FOLDER + SEPARATOR + name + PNG, picture.toPng());
+        names.put(name + PNG, FROM_PROGRAM);
     }
 
     /**
      * Write the provenance of the files.
      * 
-     * @param names The names of the files.
+     * @param names The names of the files, in order, with what the provenance says of each.
      * @return The content of {@code provenance.json}.
      */
-    private static byte[] provenance(List<String> names)
+    private static byte[] provenance(Map<String, String> names)
     {
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
         writer.name("format").value("game.provenance");
         writer.name("version").value(1);
         writer.name("files").beginObject();
-        for (final String name : names.stream().sorted().toList())
+        for (final Map.Entry<String, String> entry : names.entrySet())
         {
-            writer.name(name).beginObject();
+            writer.name(entry.getKey()).beginObject();
             writer.name("author").value("Thalion Software GmbH, 1993");
             writer.name("source").value("generated");
             writer.name("license").value("LicenseRef-Thalion-Lionheart");
             writer.name("tools").beginArray().value("lionheart-remake-convert").endArray();
-            writer.name("comment").value("Converted from original/programs/x_x_opt. All rights reserved by their"
-                                         + " holders, published by decision of the repository owner");
+            writer.name("comment").value(entry.getValue());
             writer.endObject();
         }
         writer.endObject();
         writer.endObject();
         return writer.toBytes();
+    }
+
+    /**
+     * A part of a picture.
+     * 
+     * @param x The left of its pixels.
+     * @param y The top of its pixels.
+     * @param width The width of its pixels.
+     * @param height The height of its pixels.
+     */
+    private record Part(int x, int y, int width, int height)
+    {
+        // Record
     }
 }

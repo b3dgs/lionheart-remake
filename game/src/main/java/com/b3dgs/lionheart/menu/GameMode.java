@@ -1,0 +1,131 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.menu;
+
+import java.util.Locale;
+
+/**
+ * The modes of the game the launcher menu offers (docs/requirements.md, "Modes after the story"). A mode is played
+ * in one of two ways: the story goes through the introduction, the main menu, the stages of the story set and its
+ * end; a stage mode plays one stage at once, without introduction, menu nor loading picture, and comes back to the
+ * launcher menu when the stage ends. A mode that the game cannot play yet is listed and cannot be started.
+ */
+public enum GameMode
+{
+    /** The story of the story set chosen. */
+    STORY(Flow.STORY),
+    /** The level that teaches each move. Not played yet. */
+    TRAINING(Flow.NONE),
+    /** One stage against the clock. */
+    SPEEDRUN(Flow.STAGE),
+    /** Fights against the bosses. Not played yet. */
+    BATTLE(Flow.NONE),
+    /** Two players against each other. Not played yet. */
+    VERSUS(Flow.NONE),
+    /** Two players together. Not played yet. */
+    COOP(Flow.NONE),
+    /** Players over the network. Not played yet. */
+    NETWORK(Flow.NONE);
+
+    /** Prefix of the key of the name of a mode in the strings files. */
+    private static final String KEY = "launcher.mode.";
+
+    /** How the mode is played. */
+    private final Flow flow;
+
+    /**
+     * Create a mode.
+     * 
+     * @param flow How the mode is played.
+     */
+    GameMode(Flow flow)
+    {
+        this.flow = flow;
+    }
+
+    /**
+     * Get the mode of an id of the options.
+     * 
+     * @param id The id, as {@link #getId()} gives it.
+     * @return The mode, {@link #STORY} for an id that names none.
+     */
+    public static GameMode of(String id)
+    {
+        GameMode found = STORY;
+        for (final GameMode mode : values())
+        {
+            if (mode.getId().equals(id))
+            {
+                found = mode;
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Get the id of the mode in the options.
+     * 
+     * @return The name of the mode in lower case.
+     */
+    public String getId()
+    {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Get the key of the name of the mode in the strings files.
+     * 
+     * @return The key.
+     */
+    public String getKey()
+    {
+        return KEY + getId();
+    }
+
+    /**
+     * Tell if the game can play the mode.
+     * 
+     * @return {@code true} if the mode can be started.
+     */
+    public boolean isAvailable()
+    {
+        return flow != Flow.NONE;
+    }
+
+    /**
+     * Tell if the mode plays one stage at once and comes back to the launcher menu at its end.
+     * 
+     * @return {@code true} for a stage mode, {@code false} for the story and the modes not played yet.
+     */
+    public boolean isStage()
+    {
+        return flow == Flow.STAGE;
+    }
+
+    /**
+     * How a mode is played.
+     */
+    private enum Flow
+    {
+        /** The introduction, the main menu, the stages of the story. */
+        STORY,
+        /** One stage at once, then the launcher menu. */
+        STAGE,
+        /** Not played yet. */
+        NONE
+    }
+}
