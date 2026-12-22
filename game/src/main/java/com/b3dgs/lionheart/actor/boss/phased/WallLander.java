@@ -20,6 +20,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -133,10 +134,6 @@ public final class WallLander implements ActorBehaviour
     private int hitPoints;
     /** Flash counter. */
     private int flashSteps;
-    /** Shots made. */
-    private int shots;
-    /** Jumps made. */
-    private int jumps;
 
     /**
      * Create the behaviour.
@@ -150,8 +147,8 @@ public final class WallLander implements ActorBehaviour
     public void init(Actors actors, long id, Actor actor)
     {
         actor.setBits(Actor.CHECKING | Actor.DAMAGING);
-        x = Units.x(actors, id);
-        y = Units.y(actors, id);
+        x = MapUnits.x(actors, id);
+        y = MapUnits.y(actors, id);
         ground = y + WAKE_HEIGHT;
         hitPoints = Math.max(1, actor.getKind().getFile().hits());
         actor.setHitPoints(hitPoints);
@@ -164,7 +161,7 @@ public final class WallLander implements ActorBehaviour
         fight.setStatue(id);
         fight.setFloor(ground + Scale.toPixels(actor.getKind().getSheet().cellHeight()));
         actor.getAnimation().start(Chunks.MOVE);
-        Units.moveTo(actors, id, actor, x, y);
+        MapUnits.moveTo(actors, id, actor, x, y);
     }
 
     @Override
@@ -183,7 +180,7 @@ public final class WallLander implements ActorBehaviour
         }
         if (mode != WAKE)
         {
-            Units.moveTo(actors, id, actor, x, y);
+            MapUnits.moveTo(actors, id, actor, x, y);
         }
         if (hitPoints <= 0)
         {
@@ -235,7 +232,7 @@ public final class WallLander implements ActorBehaviour
     private void wake(Actors actors, long id, Actor actor)
     {
         final int shake = (steps & 1) == 0 ? 1 + steps % 3 : -(1 + steps % 3);
-        Units.moveTo(actors, id, actor, x, y + (steps < WAKE_STEPS ? shake : 0));
+        MapUnits.moveTo(actors, id, actor, x, y + (steps < WAKE_STEPS ? shake : 0));
         if (steps >= WAKE_STEPS)
         {
             mode = FALL;
@@ -333,10 +330,10 @@ public final class WallLander implements ActorBehaviour
     }
 
     /**
-     * Choose the attack (20987-21013): with {@code d = |x + 8 - heroX|} over 128 or under 50, a jump, and the next
-     * choice in range is a shot; else a jump and a shot in turn. The side of a jump is the side of the hero against
-     * {@code x + 16}, not looked at again after a shot: the jump after a shot goes the way it faces, the way of the
-     * shot, and never straight up.
+     * Choose the attack (bosses.md, "Boss 7: before the demon"): with {@code d = |x + 8 - heroX|} over 128 or under 50,
+     * a jump, and the next choice in range is a shot; else a jump and a shot in turn. The side of a jump is the side of
+     * the hero against {@code x + 16}, not looked at again after a shot: the jump after a shot goes the way it faces,
+     * the way of the shot, and never straight up.
      *
      * @param actors The actors of the play.
      * @param id The object.
@@ -368,7 +365,6 @@ public final class WallLander implements ActorBehaviour
             landed = false;
             speedY = -JUMP_SPEED;
             mode = JUMP;
-            jumps++;
             actor.getAnimation().start(Chunks.STAR, right ? 0 : 1);
         }
         else
@@ -447,18 +443,17 @@ public final class WallLander implements ActorBehaviour
      */
     private void fire(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, SHOT_ENEMY);
-        final int heroY = Units.heroY(actors, id);
-        if (kind != null && heroY != Units.NO_HERO)
+        final ActorKind kind = ActorUnits.getKind(actors, actor, SHOT_ENEMY);
+        final int heroY = MapUnits.lookY(actors, id);
+        if (kind != null && heroY != ActorUnits.NO_HERO)
         {
             final double left = x + SIDE;
             final int dx = getHeroX(actors, id) - (int) left;
             final int dy = heroY - (high ? AIM_HIGH : AIM_LOW) - (int) y;
-            final int[] speed = Units.aim(dx, dy, SHOT_SPEED);
-            Units.launch(actors, kind, left, y, Placed.LARGE_WINDOW, speed[0], speed[1]);
+            final int[] speed = ActorUnits.aim(dx, dy, SHOT_SPEED);
+            MapUnits.launch(actors, kind, left, y, Placed.LARGE_WINDOW, speed[0], speed[1]);
             actors.sound(id, SOUND_SHOT);
             high = !high;
-            shots++;
         }
     }
 
@@ -483,8 +478,8 @@ public final class WallLander implements ActorBehaviour
      */
     private int getHeroX(Actors actors, long id)
     {
-        final int heroX = Units.heroX(actors, id);
-        return heroX == Units.NO_HERO ? (int) x : heroX;
+        final int heroX = MapUnits.lookX(actors, id);
+        return heroX == ActorUnits.NO_HERO ? (int) x : heroX;
     }
 
     /**
@@ -521,26 +516,6 @@ public final class WallLander implements ActorBehaviour
     }
 
     /**
-     * Get the shots made.
-     *
-     * @return The count.
-     */
-    public int getShots()
-    {
-        return shots;
-    }
-
-    /**
-     * Get the jumps made.
-     *
-     * @return The count.
-     */
-    public int getJumps()
-    {
-        return jumps;
-    }
-
-    /**
      * Get the left.
      *
      * @return The left, pixels.
@@ -558,15 +533,5 @@ public final class WallLander implements ActorBehaviour
     public double getY()
     {
         return y;
-    }
-
-    /**
-     * Get the top on the ground.
-     *
-     * @return The top, pixels from the top of the map.
-     */
-    public double getGround()
-    {
-        return ground;
     }
 }

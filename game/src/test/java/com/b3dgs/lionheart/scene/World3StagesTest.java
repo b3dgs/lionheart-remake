@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -35,10 +36,10 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.chain.ChainRegistry;
 import com.b3dgs.lionheart.actor.chain.SwingingPlatform;
 import com.b3dgs.lionheart.actor.duel.DuelRegistry;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.actor.launcher.LauncherRegistry;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.Actions;
@@ -124,7 +125,7 @@ final class World3StagesTest
             for (final ActorKind kind : play.getActors().getSet().getEnemies().values())
             {
                 types.add(Integer.valueOf(kind.getType()));
-                assertTrue(kind.getFactory().isAvailable(), kind::toString);
+                assertNotNull(kind.getFactory().create(), kind::toString);
             }
             for (final int type : new int[]
             {

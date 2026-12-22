@@ -41,9 +41,9 @@ public final class StreamRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(STREAM_MARKER), ActorFactory.of(StreamMarker.class, StreamMarker::new));
-        factories.put(Integer.valueOf(SPITTING_HEAD), ActorFactory.of(SpittingHead.class, SpittingHead::new));
-        factories.put(Integer.valueOf(LEAPER), ActorFactory.of(Leaper.class, Leaper::new));
+        factories.put(Integer.valueOf(STREAM_MARKER), ActorFactory.of(StreamMarker::new));
+        factories.put(Integer.valueOf(SPITTING_HEAD), ActorFactory.of(SpittingHead::new));
+        factories.put(Integer.valueOf(LEAPER), ActorFactory.of(Leaper::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

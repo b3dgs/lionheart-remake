@@ -50,11 +50,11 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Cells;
+import com.b3dgs.lionheart.actor.LevelHeight;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
-import com.b3dgs.lionheart.actor.flyer.LevelHeight;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
-import com.b3dgs.lionheart.actor.shooter.ShotField;
+import com.b3dgs.lionheart.actor.ShotField;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.shooter.TimedShooter;
 import com.b3dgs.lionheart.core.Event;
 import com.b3dgs.lionheart.core.EventKind;
@@ -288,7 +288,7 @@ final class StoryPlayTest
 
     /**
      * Test that a pod killed stays a stump until the stage starts again, a restart included (objects-swamp-tower.md,
-     * "Type 18", {@code DEAD} cleared at 6593-6601).
+     * "Type 18", {@code DEAD} cleared).
      */
     @Test
     void testStumpsRevivedAtRestart()

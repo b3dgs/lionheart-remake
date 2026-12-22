@@ -21,6 +21,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -144,21 +145,21 @@ public final class WallCannon implements ActorBehaviour
     private static void shoot(Actors actors, long id, Actor actor, int speed)
     {
         final long hero = actors.findHero(id);
-        final ActorKind kind = Units.getKind(actors, actor, SHOT_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, SHOT_ENEMY);
         if (hero == World.NO_OBJECT || kind == null)
         {
             return;
         }
         final Transformable transformable = actors.getTransformable(id);
-        final int x = Units.x(transformable.getX()) + SHOT_PLACE;
-        final int y = Units.y(transformable.getY()) + SHOT_PLACE;
-        final int dx = Units.heroX(actors, hero) + Units.HERO_MIDDLE - x;
-        final int dy = Units.heroY(actors, hero) - AIM_HEIGHT - y;
+        final int x = ActorUnits.x(transformable.getX()) + SHOT_PLACE;
+        final int y = ActorUnits.y(transformable.getY()) + SHOT_PLACE;
+        final int dx = ActorUnits.heroX(actors, hero) + ActorUnits.HERO_MIDDLE - x;
+        final int dy = ActorUnits.heroY(actors, hero) - AIM_HEIGHT - y;
         final int[] speeds = aim(dx, dy, speed);
         if (speeds.length > 0)
         {
-            Units.launch(actors, kind, x, y, Placed.LARGE_WINDOW, shotParams(speeds[0], speeds[1]));
-            Units.sound(actors, id, actor, SHOT_SOUND);
+            ActorUnits.launch(actors, kind, x, y, Placed.LARGE_WINDOW, shotParams(speeds[0], speeds[1]));
+            ActorUnits.sound(actors, id, actor, SHOT_SOUND);
         }
     }
 

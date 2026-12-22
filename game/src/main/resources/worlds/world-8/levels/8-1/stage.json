@@ -53,6 +53,8 @@
     "world": 8,
     "music": "8-x",
     "song": 0,
-    "water": 48
+    "water": 48,
+    "amuletMusic": "8-x",
+    "amuletSong": 1
   }
 }

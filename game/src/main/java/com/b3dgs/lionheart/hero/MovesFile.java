@@ -489,7 +489,7 @@ public record MovesFile(List<Ground> grounds, Accelerations accelerations, Jump 
      * 
      * @param speed The upward speed at the start (4.0).
      * @param boost The boost at the start (35328 / 65536).
-     * @param boostFlying The boost while flying (27648 / 65536), for the flight of a later batch.
+     * @param boostFlying The boost while the hero flies (27648 / 65536).
      * @param boostSteep The boost from a 60 degree slope (16896 / 65536).
      * @param speedSteep The horizontal speed of a jump from a 60 degree slope (2.5).
      * @param boostLoss The boost lost at each step (1536 / 65536).

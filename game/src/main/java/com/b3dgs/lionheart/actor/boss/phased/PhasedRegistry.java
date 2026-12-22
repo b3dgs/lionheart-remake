@@ -49,13 +49,13 @@ public final class PhasedRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(PHASED_BOSS), ActorFactory.of(PhasedBoss.class, PhasedBoss::new));
-        factories.put(Integer.valueOf(BOSS_FLYER), ActorFactory.of(BossFlyer.class, BossFlyer::new));
-        factories.put(Integer.valueOf(WALL_LANDER), ActorFactory.of(WallLander.class, WallLander::new));
-        factories.put(Integer.valueOf(LANDER_SHOT), ActorFactory.of(LanderShot.class, LanderShot::new));
-        factories.put(Integer.valueOf(POST), ActorFactory.of(Post.class, Post::new));
-        factories.put(Integer.valueOf(THROWN_PLATFORM), ActorFactory.of(ThrownPlatform.class, ThrownPlatform::new));
-        factories.put(Integer.valueOf(SCATTER_BALL), ActorFactory.of(ScatterBall.class, ScatterBall::new));
+        factories.put(Integer.valueOf(PHASED_BOSS), ActorFactory.of(PhasedBoss::new));
+        factories.put(Integer.valueOf(BOSS_FLYER), ActorFactory.of(BossFlyer::new));
+        factories.put(Integer.valueOf(WALL_LANDER), ActorFactory.of(WallLander::new));
+        factories.put(Integer.valueOf(LANDER_SHOT), ActorFactory.of(LanderShot::new));
+        factories.put(Integer.valueOf(POST), ActorFactory.of(Post::new));
+        factories.put(Integer.valueOf(THROWN_PLATFORM), ActorFactory.of(ThrownPlatform::new));
+        factories.put(Integer.valueOf(SCATTER_BALL), ActorFactory.of(ScatterBall::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

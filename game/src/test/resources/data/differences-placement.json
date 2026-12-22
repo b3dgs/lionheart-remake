@@ -1,0 +1,32 @@
+{
+  "format": "lionheart.placement",
+  "version": 1,
+  "camera": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 10.0,
+    "height": 5.0
+  },
+  "objects": [
+    {
+      "record": 1,
+      "enemy": 3,
+      "type": 11,
+      "area": [1.0, 2.0, 1.0, 1.0],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [0]
+    },
+    {
+      "record": 2,
+      "enemy": 4,
+      "type": 0,
+      "area": [3.0, 2.0, 1.0, 1.0],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [5, 6]
+    }
+  ]
+}

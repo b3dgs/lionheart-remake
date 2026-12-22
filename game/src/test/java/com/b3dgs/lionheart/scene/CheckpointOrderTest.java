@@ -64,7 +64,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  * converter from its order files; a stage of a new playtest without an order file fails here when its order by x then
  * y is not the order of the route. A boss part played alone starts at the boss point of its host, its farthest
  * checkpoint: it only checks that no checkpoint it touches is farther. The checkpoints of a kind reached by the column
- * of the hero (world 6, {@link Checkpoint#VALUE_COLUMN}) count as touched once his x passes the middle of their area, at
+ * of the hero (world 6, {@link Checkpoint#VALUE_COLUMN}) count as touched once his x passes the left of their area, at
  * any height, as the play reaches them.
  */
 final class CheckpointOrderTest
@@ -157,7 +157,8 @@ final class CheckpointOrderTest
     }
 
     /**
-     * Tell if the hero passes a checkpoint reached by his column: his x at the middle of its area or beyond.
+     * Tell if the hero passes a checkpoint reached by his column: his x at the left of its area, the place of its object,
+     * or beyond.
      *
      * @param x The x of the hero, m.
      * @param area The area of the checkpoint, its bottom left corner and its size.
@@ -165,7 +166,7 @@ final class CheckpointOrderTest
      */
     static boolean passes(double x, LevelArea area)
     {
-        return x >= area.x() + area.width() / 2.0;
+        return x >= area.x();
     }
 
     /**
@@ -280,15 +281,15 @@ final class CheckpointOrderTest
     }
 
     /**
-     * Test the column of the hero passing a checkpoint of world 6: from the middle of its area, at any height.
+     * Test the column of the hero passing a checkpoint of world 6: from the left of its area, at any height.
      */
     @Test
     void testPasses()
     {
         final LevelArea area = new LevelArea(2.0, 3.0, 1.0, 1.0);
 
-        assertFalse(passes(2.4, area));
-        assertTrue(passes(2.5, area));
+        assertFalse(passes(1.9, area));
+        assertTrue(passes(2.0, area));
         assertTrue(passes(9.0, area));
     }
 

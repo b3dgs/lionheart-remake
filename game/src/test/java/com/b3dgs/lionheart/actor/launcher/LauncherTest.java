@@ -190,8 +190,8 @@ final class LauncherTest
     }
 
     /**
-     * Test the bounce table of the ball ("Type 30", 13536-13545): {@code vx = a k1 + |c| k4}, {@code vy = c k2 + a k3},
-     * the second value of {@code k3} and {@code k4} for the odd slope.
+     * Test the bounce table of the ball (objects-swamp-tower.md, "Type 30: ball"): {@code vx = a k1 + |c| k4}, {@code
+     * vy = c k2 + a k3}, the second value of {@code k3} and {@code k4} for the odd slope.
      */
     @Test
     void testBounce()

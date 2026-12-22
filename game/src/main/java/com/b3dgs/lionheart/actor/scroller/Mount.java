@@ -22,13 +22,14 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.LevelHeight;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.ShotField;
 import com.b3dgs.lionheart.actor.boss.BossPart;
-import com.b3dgs.lionheart.actor.flyer.LevelHeight;
 import com.b3dgs.lionheart.actor.part.PassivePart;
-import com.b3dgs.lionheart.actor.shooter.ShotField;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -58,13 +59,13 @@ public final class Mount implements ActorBehaviour
     public static final String PARTS = "parts";
     /** Name of the value of the type file: the enemy of its fire ball. */
     public static final String FIRE_BALL = "fireBall";
-    /** Lines of its start above {@code heroY} (21345-21348). */
+    /** Lines of its start above {@code heroY} (objects-castle-flight.md, "82 Flugdrache"). */
     static final int START_Y = 72;
     /** Lines it is put lower when its parts are created: its saddle shows a step later, under the falling hero. */
     static final int SETTLE_Y = 2;
-    /** Columns between {@code heroX} and its x (21505-21510). */
+    /** Columns between {@code heroX} and its x (objects-castle-flight.md, "82 Flugdrache"). */
     static final int SHIFT_X = 42;
-    /** Steps of the counter of shots at the start (21448-21488). */
+    /** Steps of the counter of shots at the start (objects-castle-flight.md, "82 Flugdrache"). */
     static final int SHOTS_FIRST = 10;
     /** Steps of the counter of shots after a shot. */
     static final int SHOTS_NEXT = 20;
@@ -74,7 +75,7 @@ public final class Mount implements ActorBehaviour
     static final int LOWEST = 324;
     /** Highest line before the order up is cancelled. */
     static final int HIGHEST = 83;
-    /** Column of the metal dragon from which its limit holds, boss part (21404-21446). */
+    /** Column of the metal dragon from which its limit holds, boss part (objects-castle-flight.md, "82 Flugdrache"). */
     static final int LIMIT_X = 400;
     /** Line of the limit near the metal dragon. */
     static final int LIMIT_Y = 170;
@@ -89,10 +90,10 @@ public final class Mount implements ActorBehaviour
             80, 47, 0
         },
         {
-            75, 42, -Units.ONE * 3 / 2
+            75, 42, -ActorUnits.ONE * 3 / 2
         },
         {
-            75, 52, Units.ONE * 3 / 2
+            75, 52, ActorUnits.ONE * 3 / 2
         }
     };
     /** Index of the order up in {@link #BALLS}. */
@@ -121,7 +122,7 @@ public final class Mount implements ActorBehaviour
     {
         for (final ActorKind kind : set.getEnemies().values())
         {
-            if (kind.getType() == ScrollerRegistry.MOUNT && kind.getFactory().isAvailable())
+            if (kind.getType() == ScrollerRegistry.MOUNT)
             {
                 return kind;
             }
@@ -146,11 +147,10 @@ public final class Mount implements ActorBehaviour
         {
             return World.NO_OBJECT;
         }
-        final Transformable place = actors.getSimulation().getTransformables().get(hero);
-        return Units.launch(actors,
+        return ActorUnits.launch(actors,
                             kind,
-                            Units.heroX(actors, hero),
-                            Units.y(place.getY() - place.getHeight() / 2.0) - START_Y,
+                            ActorUnits.heroX(actors, hero),
+                            ActorUnits.heroY(actors, hero) - START_Y,
                             Placed.LARGE_WINDOW);
     }
 
@@ -208,8 +208,9 @@ public final class Mount implements ActorBehaviour
     }
 
     /**
-     * Get the limit near the metal dragon, in a boss part (21404-21446): from the column {@value #LIMIT_X} and the line
-     * {@value #LIMIT_Y} down, the line {@code min(d + 170, 300)}, where it cannot go up and above which it is put.
+     * Get the limit near the metal dragon, in a boss part (objects-castle-flight.md, "82 Flugdrache"): from the column
+     * {@value #LIMIT_X} and the line {@value #LIMIT_Y} down, the line {@code min(d + 170, 300)}, where it cannot go up
+     * and above which it is put.
      * 
      * @param actors The actors of the play.
      * @param id The dragon.
@@ -218,7 +219,7 @@ public final class Mount implements ActorBehaviour
      */
     private static int getLimit(Actors actors, long id, int y)
     {
-        final int d = Units.x(actors.getTransformable(id).getX()) - LIMIT_X;
+        final int d = ActorUnits.x(actors.getTransformable(id).getX()) - LIMIT_X;
         int limit = -1;
         if (d >= 0 && y >= LIMIT_Y)
         {
@@ -243,10 +244,10 @@ public final class Mount implements ActorBehaviour
         for (int i = 0; i < enemies.length; i++)
         {
             final ActorKind kind = set.getEnemy(enemies[i]);
-            created[i] = kind == null ? World.NO_OBJECT : Units.launch(actors,
+            created[i] = kind == null ? World.NO_OBJECT : ActorUnits.launch(actors,
                                                                        kind,
-                                                                       Units.x(place.getX()),
-                                                                       Units.y(place.getY()),
+                                                                       ActorUnits.x(place.getX()),
+                                                                       ActorUnits.y(place.getY()),
                                                                        Placed.LARGE_WINDOW);
             if (created[i] != World.NO_OBJECT && actors.get(created[i]).getBehaviour() instanceof final PassivePart p)
             {
@@ -277,15 +278,15 @@ public final class Mount implements ActorBehaviour
         if (shots < 0)
         {
             shots = SHOTS_NEXT;
-            final ActorKind kind = Units.getKind(actors, actor, FIRE_BALL);
+            final ActorKind kind = ActorUnits.getKind(actors, actor, FIRE_BALL);
             if (kind != null)
             {
                 final int[] place = BALLS[getOrder(up, down)];
                 final Transformable transformable = actors.getTransformable(id);
-                Units.launch(actors,
+                ActorUnits.launch(actors,
                              kind,
-                             Units.x(transformable.getX()) + place[0],
-                             Units.y(transformable.getY()) + place[1],
+                             ActorUnits.x(transformable.getX()) + place[0],
+                             ActorUnits.y(transformable.getY()) + place[1],
                              Placed.LARGE_WINDOW,
                              ball,
                              place[2],
@@ -347,7 +348,7 @@ public final class Mount implements ActorBehaviour
         {
             return;
         }
-        final int column = Units.heroX(actors, hero) + (ShotField.get(actors).getForceX() >> 16) - SHIFT_X;
+        final int column = ActorUnits.heroX(actors, hero) + (ShotField.get(actors).getForceX() >> 16) - SHIFT_X;
         final double x = Scale.toMeters(column);
         place(actors.getTransformable(id), x);
         for (final long part : partIds)
@@ -371,9 +372,8 @@ public final class Mount implements ActorBehaviour
         final long hero = actors.findHero(id);
         if (hero != World.NO_OBJECT)
         {
-            final Transformable feet = actors.getTransformable(hero);
             final Transformable self = actors.getTransformable(id);
-            final double y = feet.getY() - feet.getHeight() / 2.0 + Scale.toMeters((double) START_Y - SETTLE_Y);
+            final double y = ActorUnits.feet(actors, hero) + Scale.toMeters((double) START_Y - SETTLE_Y);
             self.setPosition(self.getX(), y);
             self.setPreviousPosition(self.getPreviousX(), y);
         }
@@ -439,16 +439,6 @@ public final class Mount implements ActorBehaviour
     static int getLine(Actors actors, long id)
     {
         final double height = LevelHeight.get(actors).getHeight(actors.getSimulation());
-        return Units.y(actors.getTransformable(id).getY() - height);
-    }
-
-    /**
-     * Get its parts.
-     * 
-     * @return The parts, the saddle last; empty before its first step.
-     */
-    public long[] getParts()
-    {
-        return partIds.clone();
+        return ActorUnits.y(actors.getTransformable(id).getY() - height);
     }
 }

@@ -70,7 +70,7 @@ final class BroodDeath
 
     /**
      * The death: it sinks, an explosion every 4 steps for 139 steps, then every 32 steps, each with the effect
-     * {@value BroodBoss#SOUND_LAND} asked by {@code PLAYFX} (16366, audio.md effects table): heard even before the new
+     * {@value BroodBoss#SOUND_LAND} asked by {@code PLAYFX} (audio.md effects table): heard even before the new
      * explosion is visible.
      * 
      * @param actors The actors of the play.

@@ -90,10 +90,13 @@ final class PlacementFileTest
         """;
     /** Source named by the reader. */
     private static final String SOURCE = "placement.json";
-    /** Number of converted levels. */
-    private static final int LEVELS = 22;
-    /** Number of records of the converted levels, without the storage records of the converter. */
-    private static final int RECORDS = 2904;
+    /** Number of levels with objects: 22 of the original, the third cave and the training. */
+    private static final int LEVELS = 24;
+    /**
+     * Number of records of the converted levels, without the storage records of the converter, those of the third cave
+     * and those of the training.
+     */
+    private static final int RECORDS = 2904 + 123 + 9;
 
     /**
      * Test the example: meters y upwards, the delay in steps, the flags and the parameters.
@@ -125,7 +128,7 @@ final class PlacementFileTest
     }
 
     /**
-     * Test that every converted level is read.
+     * Test that the objects of every level are read.
      * 
      * @throws IOException If a file cannot be listed.
      */

@@ -73,7 +73,7 @@ final class FlashHits
      */
     static void countFlash(Actors actors, Actor actor)
     {
-        if (Units.isFirstStep(actors))
+        if (ScreenUnits.isFirstStep(actors))
         {
             actor.setFlashSteps(actor.getFlashSteps() - 1);
             if (actor.getFlashSteps() == 0)

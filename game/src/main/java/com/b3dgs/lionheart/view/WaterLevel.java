@@ -17,7 +17,8 @@
 package com.b3dgs.lionheart.view;
 
 import com.b3dgs.lionengine.RandomSource;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
+import com.b3dgs.lionheart.actor.WaterLine;
+import com.b3dgs.lionheart.core.Sine;
 import com.b3dgs.lionheart.theme.ThemeWater;
 
 /**
@@ -47,8 +48,6 @@ public final class WaterLevel
     /** Seed of the random source of the wobble, a source of the drawing (game.md, "Rules of the code"). */
     public static final long WOBBLE_SEED = 0x5EE_D0F7_A7E4L;
 
-    /** The water of the theme. */
-    private final ThemeWater water;
     /** The line of the water: of the play, or of its own. */
     private final WaterLine source;
     /** {@code true} if the line is its own: stepped and started by this level. */
@@ -70,7 +69,7 @@ public final class WaterLevel
      */
     public WaterLevel(ThemeWater water, int mapHeight)
     {
-        this(water, own(water, mapHeight), true, null);
+        this(own(water, mapHeight), true, null);
     }
 
     /**
@@ -84,7 +83,7 @@ public final class WaterLevel
      */
     public WaterLevel(ThemeWater water, int mapHeight, int lines, int frameLines)
     {
-        this(water, own(water, mapHeight), true, wobble(water, lines, frameLines));
+        this(own(water, mapHeight), true, wobble(water, lines, frameLines));
     }
 
     /**
@@ -98,22 +97,20 @@ public final class WaterLevel
      */
     public WaterLevel(ThemeWater water, WaterLine source, int lines, int frameLines)
     {
-        this(water, source, false, wobble(water, lines, frameLines));
+        this(source, false, wobble(water, lines, frameLines));
     }
 
     /**
      * Create the water of a stage.
      * 
-     * @param water The water of the theme.
      * @param source The line of the water.
      * @param own {@code true} if the line is its own.
      * @param wobble The wobble of the lines under the surface, {@code null} for none.
      */
-    private WaterLevel(ThemeWater water, WaterLine source, boolean own, WaterWobble wobble)
+    private WaterLevel(WaterLine source, boolean own, WaterWobble wobble)
     {
         super();
 
-        this.water = water;
         this.source = source;
         this.own = own;
         this.wobble = wobble;
@@ -154,7 +151,7 @@ public final class WaterLevel
      */
     public static int sine(int index)
     {
-        return WaterLine.sine(index);
+        return Sine.get(index);
     }
 
     /**
@@ -278,15 +275,5 @@ public final class WaterLevel
     public WaterWobble getWobble()
     {
         return wobble;
-    }
-
-    /**
-     * Get the water of the theme.
-     * 
-     * @return The water.
-     */
-    public ThemeWater getWater()
-    {
-        return water;
     }
 }

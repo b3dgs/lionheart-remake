@@ -19,9 +19,9 @@ package com.b3dgs.lionheart.actor.boss.brood;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
-import com.b3dgs.lionheart.actor.PlacedArea;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.core.Scale;
 
@@ -126,8 +126,7 @@ final class Brood
         {
             return otherwise;
         }
-        final Transformable place = actors.getSimulation().getTransformables().get(hero);
-        return y(BossPart.get(actors), place.getY() - place.getHeight() / 2.0);
+        return y(BossPart.get(actors), ActorUnits.feet(actors, hero));
     }
 
     /**
@@ -142,20 +141,13 @@ final class Brood
      */
     static long create(Actors actors, ActorKind kind, double x, double y, boolean front)
     {
-        if (kind == null || !kind.getFactory().isAvailable())
+        if (kind == null)
         {
             return World.NO_OBJECT;
         }
         final double left = Scale.toMeters(x);
         final double top = BossPart.get(actors).toMetersY(y);
-        final Placed placed = new Placed(Placed.NO_RECORD,
-                                         Placed.NO_TYPE,
-                                         kind.getType(),
-                                         new PlacedArea(left, top, 0.0, 0.0),
-                                         Placed.NO_RECORD,
-                                         0,
-                                         Placed.LARGE_WINDOW,
-                                         new int[0]);
+        final Placed placed = Placed.at(kind.getType(), left, top, Placed.LARGE_WINDOW);
         return actors.create(kind, placed, left, top, Actors.CREATED_DELAY, front);
     }
 

@@ -56,6 +56,10 @@
     "world": 4,
     "music": "4-x",
     "song": 0,
-    "water": 46
+    "water": 46,
+    "bossMusic": "1-e",
+    "bossSong": 0,
+    "victoryMusic": "1-e",
+    "victorySong": 2
   }
 }

@@ -25,7 +25,7 @@ import com.b3dgs.lionheart.actor.Actors;
  */
 public final class BossRandom
 {
-    /** Seed at the start ({@code old_random}, 20359). */
+    /** Seed at the start ({@code old_random}, bosses.md, "Shared"). */
     public static final int SEED = 17;
     /** Factor of the generator. */
     private static final long FACTOR = 53527L;

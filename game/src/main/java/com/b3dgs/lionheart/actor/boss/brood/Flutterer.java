@@ -27,15 +27,15 @@ import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * Type 51: a flutterer sent by the boss lying on the ground (docs/reference/specs/bosses.md, "Objects of boss 1",
- * 16162-16259). It hurts and can be hit. Its speed is fixed at its creation: {@value #SPEED_X} pixel per step to the
- * left whatever the side of the hero (the owner's recording of 1_e: left with the hero on its left, frames 962-996, and
- * on its right, frames 1120-1190 and 2288-2352), (hero y - {@value #ABOVE} - y) / {@value #DIVISOR} in y. With it an
- * overlay ({@code overlayEnemy}, in front) at the same place, with its flash: its tuft stands still from the creation
- * (frame 962), shrinks away from the hit (997-1017) and grows back at the leave (1197-1205). Hit: the effect
- * {@value HitCheck#SOUND_HIT}, a flash of {@value #FLASH} steps, it can no longer be hit nor hurt, the hero can
- * stand on it (1036-1084), and it stops for {@value #STOP} steps (997-1196); then it hurts again, cannot be stood on
- * nor hit, and leaves upwards at {@value #LEAVE} pixels per step with the same x speed (1197-1244).
+ * Type 51: a flutterer sent by the boss lying on the ground (docs/reference/specs/bosses.md, "Objects of boss 1"). It
+ * hurts and can be hit. Its speed is fixed at its creation: {@value #SPEED_X} pixel per step to the left whatever the
+ * side of the hero (the owner's recording of 1_e: left with the hero on its left, frames 962-996, and on its right,
+ * frames 1120-1190 and 2288-2352), (hero y - {@value #ABOVE} - y) / {@value #DIVISOR} in y. With it an overlay ({@code
+ * overlayEnemy}, in front) at the same place, with its flash: its tuft stands still from the creation (frame 962),
+ * shrinks away from the hit (997-1017) and grows back at the leave (1197-1205). Hit: the effect {@value
+ * HitCheck#SOUND_HIT}, a flash of {@value #FLASH} steps, it can no longer be hit nor hurt, the hero can stand on it
+ * (1036-1084), and it stops for {@value #STOP} steps (997-1196); then it hurts again, cannot be stood on nor hit, and
+ * leaves upwards at {@value #LEAVE} pixels per step with the same x speed (1197-1244).
  */
 public final class Flutterer implements ActorBehaviour
 {
@@ -196,15 +196,5 @@ public final class Flutterer implements ActorBehaviour
     public boolean isHit()
     {
         return stopLeft >= 0;
-    }
-
-    /**
-     * Get the vertical speed.
-     * 
-     * @return The speed, pixels per step, downwards.
-     */
-    public double getSpeedY()
-    {
-        return speedY;
     }
 }

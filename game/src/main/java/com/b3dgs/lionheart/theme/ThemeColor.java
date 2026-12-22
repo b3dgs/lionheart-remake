@@ -83,6 +83,22 @@ public final class ThemeColor
     }
 
     /**
+     * Get the name of a colour of 12 bits, as {@link #parse(String)} reads it.
+     * 
+     * @param rgb The colour, {@code 0xRRGGBB} of 12 bits.
+     * @return Three hexadecimal digits {@code RGB}, in lower case.
+     */
+    public static String name(int rgb)
+    {
+        final StringBuilder name = new StringBuilder(SHORT);
+        for (int shift = 2 * BITS; shift >= 0; shift -= BITS)
+        {
+            name.append(Character.forDigit((rgb >> shift & BYTE) >> DIGIT_BITS, HEX));
+        }
+        return name.toString();
+    }
+
+    /**
      * Get the colour at half brightness of the Amiga (Extra Half-Brite): each digit of 4 bits shifted by one bit
      * (docs/reference/formats/stage.md, the 6 planes of world 2).
      * 

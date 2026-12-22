@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -97,11 +98,11 @@ public final class AreaGuard implements ActorBehaviour
     /** Distance under which it stands when the hero goes away, pixels. */
     static final int FAR = 108;
     /** Speed of the walk and of the somersault after a hurt or a stroke, 16.16: 1 pixel. */
-    static final int SLOW = Units.ONE;
+    static final int SLOW = ActorUnits.ONE;
     /** Speed of the somersault of a decision, 16.16: 2 pixels. */
-    static final int FAST = 2 * Units.ONE;
+    static final int FAST = 2 * ActorUnits.ONE;
     /** Speed of the step back when hurt, 16.16: 0.5 pixel. */
-    static final int BACK = Units.ONE / 2;
+    static final int BACK = ActorUnits.ONE / 2;
     /** Shift of the height from 8.8 to pixels. */
     private static final int HEIGHT_SHIFT = 8;
     /** Part of the animations to the right. */
@@ -159,7 +160,7 @@ public final class AreaGuard implements ActorBehaviour
     {
         final Placed placed = actor.getRecord();
         helmsmanId = (placed.getFlags() & HELMSMAN) != 0;
-        leftLimit = Units.x(placed.getX());
+        leftLimit = ActorUnits.x(placed.getX());
         width = placed.getParam(PARAM_WIDTH);
         actor.setBits(Actor.CHECKING | Actor.HITABLE | Actor.DAMAGING);
         int hits = placed.getParam(PARAM_HITS);
@@ -176,7 +177,7 @@ public final class AreaGuard implements ActorBehaviour
         life = hits;
         actor.setHitPoints(hits);
         final long hero = actors.findHero(id);
-        if (hero != World.NO_OBJECT && Units.heroX(actors, hero) < leftLimit)
+        if (hero != World.NO_OBJECT && ActorUnits.heroX(actors, hero) < leftLimit)
         {
             dir = -1;
         }
@@ -198,7 +199,7 @@ public final class AreaGuard implements ActorBehaviour
     }
 
     /**
-     * Take a hit (19140-19188).
+     * Take a hit (objects-castle-flight.md, "76 Killer", "Hit").
      *
      * @param actors The actors of the play.
      * @param id The object.
@@ -229,7 +230,7 @@ public final class AreaGuard implements ActorBehaviour
      */
     private boolean damage(Actors actors, long id, Actor actor)
     {
-        Units.sound(actors, id, actor, HIT_SOUND);
+        ActorUnits.sound(actors, id, actor, HIT_SOUND);
         life -= actor.getContacts().getStrength();
         actor.setHitPoints(Math.max(0, life));
         final boolean died = life < 0;
@@ -267,7 +268,7 @@ public final class AreaGuard implements ActorBehaviour
         final long hero = actors.findHero(id);
         if (hero != World.NO_OBJECT)
         {
-            dir = Units.heroX(actors, hero) < x(actors, id) ? -1 : 1;
+            dir = ActorUnits.heroX(actors, hero) < x(actors, id) ? -1 : 1;
         }
         if (jump == 0 && height == 0)
         {
@@ -352,7 +353,7 @@ public final class AreaGuard implements ActorBehaviour
         move(actors, id, actor, somersaultSteps);
         if (jump == 0 && height == 0)
         {
-            Units.sound(actors, id, actor, LAND_SOUND);
+            ActorUnits.sound(actors, id, actor, LAND_SOUND);
             mode = STAND;
             counter = AFTER_LANDING;
             show(actor, Chunks.STAR);
@@ -388,7 +389,7 @@ public final class AreaGuard implements ActorBehaviour
         counter--;
         if (counter == -1)
         {
-            Units.sound(actors, id, actor, ATTACK_SOUND);
+            ActorUnits.sound(actors, id, actor, ATTACK_SOUND);
             show(actor, Chunks.ATCK);
         }
         else if (counter < -STROKE)
@@ -422,7 +423,7 @@ public final class AreaGuard implements ActorBehaviour
     }
 
     /**
-     * Decide by the moves of the hero (19400-19522).
+     * Decide by the moves of the hero (objects-castle-flight.md, "76 Killer", "Decision").
      *
      * @param actors The actors of the play.
      * @param id The object.
@@ -433,7 +434,7 @@ public final class AreaGuard implements ActorBehaviour
         final long hero = actors.findHero(id);
         if (hero != World.NO_OBJECT && isWatched(actors, id, hero))
         {
-            decide(actors, id, actor, Units.heroX(actors, hero));
+            decide(actors, id, actor, ActorUnits.heroX(actors, hero));
         }
     }
 
@@ -448,8 +449,8 @@ public final class AreaGuard implements ActorBehaviour
      */
     private boolean isWatched(Actors actors, long id, long hero)
     {
-        final int heroX = Units.heroX(actors, hero);
-        return Units.heroY(actors, hero) <= Units.y(actors.getTransformable(id).getY()) + LOWER
+        final int heroX = ActorUnits.heroX(actors, hero);
+        return ActorUnits.heroY(actors, hero) <= ActorUnits.y(actors.getTransformable(id).getY()) + LOWER
                && heroX > leftLimit - AREA_LEFT
                && heroX <= leftLimit + width + AREA_RIGHT;
     }
@@ -593,11 +594,12 @@ public final class AreaGuard implements ActorBehaviour
     private boolean isLookingAway(Actors actors, long id)
     {
         final long hero = actors.findHero(id);
-        return hero != World.NO_OBJECT && (Units.heroX(actors, hero) - x(actors, id)) * dir < 0;
+        return hero != World.NO_OBJECT && (ActorUnits.heroX(actors, hero) - x(actors, id)) * dir < 0;
     }
 
     /**
-     * Move forward in its area (19381-19397): stopped at its limits; in a jump no horizontal move at a limit.
+     * Move forward in its area (objects-castle-flight.md, "76 Killer", "Modes"): stopped at its limits; in a jump no
+     * horizontal move at a limit.
      *
      * @param actors The actors of the play.
      * @param id The object.
@@ -608,15 +610,15 @@ public final class AreaGuard implements ActorBehaviour
     private boolean move(Actors actors, long id, Actor actor, int speed)
     {
         final Transformable transformable = actors.getTransformable(id);
-        final double next = transformable.getX() + Units.right(speed * dir);
+        final double next = transformable.getX() + ActorUnits.right(speed * dir);
         boolean stopped = false;
         double target = next;
-        if (Units.x(next) <= leftLimit)
+        if (ActorUnits.x(next) <= leftLimit)
         {
             target = Scale.toMeters(leftLimit);
             stopped = true;
         }
-        else if (Units.x(next) > leftLimit + width)
+        else if (ActorUnits.x(next) > leftLimit + width)
         {
             target = Scale.toMeters((double) leftLimit + width);
             stopped = true;
@@ -626,7 +628,8 @@ public final class AreaGuard implements ActorBehaviour
     }
 
     /**
-     * Jump at the end of every step (19361-19375): the height grows by the jump, which loses 32, until it lands.
+     * Jump at the end of every step (objects-castle-flight.md, "76 Killer", "Modes"): the height grows by the jump,
+     * which loses 32, until it lands.
      *
      * @param actor Its trait.
      */
@@ -667,7 +670,7 @@ public final class AreaGuard implements ActorBehaviour
      */
     private static int x(Actors actors, long id)
     {
-        return Units.x(actors.getTransformable(id).getX());
+        return ActorUnits.x(actors.getTransformable(id).getX());
     }
 
     /**

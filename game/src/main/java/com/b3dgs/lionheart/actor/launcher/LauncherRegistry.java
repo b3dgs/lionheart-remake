@@ -49,13 +49,13 @@ public final class LauncherRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(BALL_LAUNCHER), ActorFactory.of(BallLauncher.class, BallLauncher::new));
-        factories.put(Integer.valueOf(BOUNCING_BALL), ActorFactory.of(BouncingBall.class, BouncingBall::new));
-        factories.put(Integer.valueOf(LID_SHOOTER), ActorFactory.of(LidShooter.class, LidShooter::new));
-        factories.put(Integer.valueOf(ARC_SHOT), ActorFactory.of(ArcShot.class, ArcShot::new));
-        factories.put(Integer.valueOf(WALL_CANNON), ActorFactory.of(WallCannon.class, WallCannon::new));
-        factories.put(Integer.valueOf(HIDING_THROWER), ActorFactory.of(HidingThrower.class, HidingThrower::new));
-        factories.put(Integer.valueOf(THROWN_STONE), ActorFactory.of(ThrownStone.class, ThrownStone::new));
+        factories.put(Integer.valueOf(BALL_LAUNCHER), ActorFactory.of(BallLauncher::new));
+        factories.put(Integer.valueOf(BOUNCING_BALL), ActorFactory.of(BouncingBall::new));
+        factories.put(Integer.valueOf(LID_SHOOTER), ActorFactory.of(LidShooter::new));
+        factories.put(Integer.valueOf(ARC_SHOT), ActorFactory.of(ArcShot::new));
+        factories.put(Integer.valueOf(WALL_CANNON), ActorFactory.of(WallCannon::new));
+        factories.put(Integer.valueOf(HIDING_THROWER), ActorFactory.of(HidingThrower::new));
+        factories.put(Integer.valueOf(THROWN_STONE), ActorFactory.of(ThrownStone::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

@@ -40,7 +40,8 @@ import com.b3dgs.lionheart.core.Scale;
  * <li>{@link #GROUND}: it falls on the ground left of the hero, lies there 356 steps sending two flutterers, the hero
  * may stand on its back, then lifts to 944 and flies again.</li>
  * </ol>
- * Its hit points are those of its type file (59), or those kept from the last try when they are 0 or more. A hit, seen
+ * Its hit points are those of its type file (59), or those kept from the last try when they are 0 or more: beaten, it
+ * keeps 0, never the negative count that reads as none kept, and dies at the end of its next ground attack. A hit, seen
  * only while no earthquake runs, takes the strength of the stroke and starts an earthquake of {@value #EARTHQUAKE}
  * steps. It dies at the step 5 of its ground attack when its hit points are 0 or less, or at once with
  * {@code dieAtEndOfAttack} false (requirement P12).
@@ -106,7 +107,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     public static final int HAPPY = 200;
     /** Segments of the trunk. */
     public static final int SEGMENTS = 5;
-    /** Hit points when its type file gives none (15193-15196). */
+    /** Hit points when its type file gives none (bosses.md, "Boss 1, fields of the object"). */
     public static final int HIT_POINTS = 59;
     /** Name of the value of the type file: dies only at the end of its ground attack (P12). */
     public static final String DIE_AT_END = "dieAtEndOfAttack";
@@ -222,8 +223,6 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     private boolean hittable;
     /** Its objects are created. */
     private boolean ready;
-    /** The steps spent in the current step of the attack. */
-    private int stepSteps;
     /** Move of this step, y, to know if it arrived. */
     private boolean movedY;
     /** Its colours (P12). */
@@ -287,10 +286,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         final int startY = y;
         final int heroX = Brood.heroX(actors, id, x);
         move(heroX);
-        final int before = getPhase();
         attack(actors, id, actor, heroX, startY);
-        final int after = getPhase();
-        stepSteps = before == after ? stepSteps + 1 : 0;
         final boolean lying = attack == GROUND && step == LIE;
         if (!lying && !isDying())
         {
@@ -721,7 +717,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
             BossPart.get(actors).shake();
             flash = true;
             hitPoints -= actor.getContacts().getStrength();
-            BossPart.get(actors).keep(hitPoints);
+            BossPart.get(actors).keep(Math.max(0, hitPoints));
             boxes.hit();
             if (hitPoints <= 0 && !dieAtEnd)
             {
@@ -815,23 +811,13 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     }
 
     /**
-     * Get the phase: attack x 8 + step (15312-15315).
+     * Get the phase: attack x 8 + step (bosses.md, "Boss 1, fields of the object").
      * 
      * @return The phase.
      */
     public int getPhase()
     {
         return attack * (DEATH + 1) + step;
-    }
-
-    /**
-     * Get the steps spent in the step of the attack.
-     * 
-     * @return The steps, 0 in the step it changed.
-     */
-    public int getStepSteps()
-    {
-        return stepSteps;
     }
 
     /**
@@ -938,16 +924,6 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     public int getPicture()
     {
         return pose.getPicture();
-    }
-
-    /**
-     * Get the picture of the wings shown: they change each second step, except lying.
-     * 
-     * @return 0 or 1.
-     */
-    public int getWings()
-    {
-        return pose.getWings();
     }
 
     @Override

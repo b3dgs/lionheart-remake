@@ -30,7 +30,7 @@ import com.b3dgs.lionheart.convert.picture.IndexedPicture;
  * {@code glow} of the amulet over the {@code hall} (specs/cinematics.md 11.1).</li>
  * <li>{@code +dark}: each pixel takes the palette entry nearest to half its colour, half of a component c being (c + 1)
  * &gt;&gt; 1, the distance the sum of the three squared differences, the first entry winning a tie
- * ({@code darkenScreen 032D8}, {@code findNearest 03792}, specs/cinematics.md 11.3).</li>
+ * ({@code darkenScreen}, {@code findNearest}, specs/cinematics.md 11.3).</li>
  * <li>{@code +lines}: a picture whose colours change at each line (extro 2, a palette per line, section 10): each line
  * keeps its own colours, at most {@value #LINE_COLORS}, numbered from 0 in the order of the palette of the
  * original.</li>

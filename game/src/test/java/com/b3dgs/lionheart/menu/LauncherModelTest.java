@@ -138,7 +138,7 @@ final class LauncherModelTest
     @Test
     void testStory()
     {
-        assertEquals(List.of("lionheart", "custom"), model.getStories());
+        assertEquals(List.of("lionheart", "third-cave", "custom"), model.getStories());
         assertEquals("lionheart", model.getStory());
         assertEquals("Original", model.getStoryText());
         assertEquals(new ResourceKey("stories/lionheart/story.json"), model.getStoryFile());
@@ -147,6 +147,10 @@ final class LauncherModelTest
         model.changeDifficulty(1);
         model.changeStage(1);
         assertEquals("2-1", fixture.options().stage());
+        model.changeStory(1);
+        assertEquals("third-cave", fixture.options().story());
+        assertEquals("Third cave", model.getStoryText());
+        assertEquals(List.of("2-3"), model.getStages());
         model.changeStory(1);
         assertEquals("custom", fixture.options().story());
         assertEquals("Custom", model.getStoryText());
@@ -162,6 +166,26 @@ final class LauncherModelTest
         assertEquals("lionheart", model.getStory());
         fixture.saves.setOptions(fixture.options().change().story("unknown").build());
         assertEquals("lionheart", model.getStory(), "the first story set for a name the game does not have");
+    }
+
+    /**
+     * Test the training: its own story and stage, whatever the story set and the stage chosen, which are kept.
+     */
+    @Test
+    void testOwnStage()
+    {
+        fixture.saves.setOptions(fixture.options()
+                                        .change()
+                                        .mode(GameMode.TRAINING.getId())
+                                        .story("custom")
+                                        .stage("dusk")
+                                        .build());
+        assertEquals(new ResourceKey("stories/training/story.json"), model.getStoryFile());
+        assertEquals(new ResourceKey("worlds/training/levels/training/stage.json"), model.getStageFile());
+        assertEquals("custom", model.getStory());
+        assertFalse(model.getStories().contains("training"), "not a story set of the menu");
+        model.changeMode(1);
+        assertEquals(new ResourceKey("worlds/custom/levels/dusk/stage.json"), model.getStageFile());
     }
 
     /**

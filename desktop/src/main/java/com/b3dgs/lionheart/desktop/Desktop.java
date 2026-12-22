@@ -83,7 +83,11 @@ public final class Desktop
                                                      new Log().getSink());
         Game.start(platform,
                    new AwtRenderBackend(platform),
-                   DesktopLaunch.create(platform, storage, Arrays.asList(args).contains(DEVELOPMENT), original));
+                   DesktopLaunch.create(platform,
+                                        storage,
+                                        Arrays.asList(args).contains(DEVELOPMENT),
+                                        original,
+                                        getRefreshRate(original, mode)));
     }
 
     /**
@@ -97,6 +101,19 @@ public final class Desktop
     static int getMaxFrameRate(boolean original)
     {
         return original ? Scale.RATE : LoopDriver.UNCAPPED;
+    }
+
+    /**
+     * Get the refresh rate of the display, for the option "original flicker" (requirement V4): the original display is
+     * fixed at 50, one frame per update step; else the rate of the mode of the screen, which the game never changes.
+     * 
+     * @param original {@code true} for the original display ({@value #ORIGINAL}).
+     * @param mode The mode of the screen.
+     * @return The rate, hertz, {@link DisplayMode#REFRESH_RATE_UNKNOWN} (0) when the system does not tell it.
+     */
+    static int getRefreshRate(boolean original, DisplayMode mode)
+    {
+        return original ? Scale.RATE : mode.getRefreshRate();
     }
 
     /**

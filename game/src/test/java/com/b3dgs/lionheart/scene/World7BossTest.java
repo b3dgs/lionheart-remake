@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -41,19 +42,19 @@ import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.HeroLook;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacementFile;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedBoss;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedFight;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedRegistry;
-import com.b3dgs.lionheart.actor.duel.HeroLook;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.input.Actions;
-import com.b3dgs.lionheart.sound.Tracks;
+import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.StoryFile;
 import com.b3dgs.lionheart.stage.StoryRun;
@@ -163,7 +164,7 @@ final class World7BossTest
             assertEquals(play.getStage().getFile().actors().size(), play.getActors().getSet().getEnemies().size());
             for (final ActorKind kind : play.getActors().getSet().getEnemies().values())
             {
-                assertTrue(kind.getFactory().isAvailable(), kind::toString);
+                assertNotNull(kind.getFactory().create(), kind::toString);
             }
             final Map<Integer, Integer> counts = new HashMap<>();
             for (final Placed placed : PlacementFile.load(RESOURCES, play.getStage().getPlacement()).records())
@@ -183,7 +184,7 @@ final class World7BossTest
             step(play, 1);
             assertTrue(play.getBossSwitch().isSwitched());
             assertNull(play.getBossSwitch().getMusic(), "the music of the stage goes on");
-            assertEquals(Tracks.stage(7, "7-2", false), PlaySetup.getMusic(play.getStage().getFile()));
+            assertEquals(new Track("7-x", 1), PlaySetup.getMusic(play.getStage().getFile()));
             step(play, 300);
             assertFalse(play.isEnded());
             assertTrue(actors.exists(find(actors, PhasedRegistry.PHASED_BOSS)), "the boss created in the view");
@@ -235,6 +236,61 @@ final class World7BossTest
             assertTrue(hero.isInAir(), "thrown up");
             assertFalse(hero.isEaten(), "no drowning in the lava");
         }
+    }
+
+    /**
+     * Test the lava after the victory (requirement P11): the hero 30 pixels under its line, or fallen in the pit beside
+     * the ground, loses nothing and the pose ends the stage; a hero dying at the victory restarts without a life lost,
+     * the beaten boss does not come back.
+     */
+    @Test
+    void testAfterVictory()
+    {
+        for (final double x : new double[] {10.5, 21.0})
+        {
+            try (StagePlay play = play())
+            {
+                step(play, 100);
+                BossPart.get(play.getActors()).win(PhasedBoss.HAPPY_STEPS);
+                step(play, 1);
+                play.place(0, x, 6.0);
+                WaterLine.get(play.getActors()).setRest(MAP_HEIGHT - 6 * Scale.TILE_PIXELS - 30);
+                checkVictory(play, 0);
+            }
+        }
+        try (StagePlay play = play())
+        {
+            step(play, 100);
+            play.getFights().kill(0);
+            BossPart.get(play.getActors()).win(PhasedBoss.HAPPY_STEPS);
+            step(play, 1);
+            checkVictory(play, 1);
+        }
+    }
+
+    /**
+     * Run a won stage to its end, the hero without a heart nor a life lost.
+     *
+     * @param play The play.
+     * @param restarts The restarts expected.
+     */
+    private static void checkVictory(StagePlay play, int restarts)
+    {
+        final Stock stock = play.getStock(0);
+        final int lives = stock.getLives();
+        final int hearts = stock.getHitPoints();
+        int steps = 0;
+        while (!play.isEnded() && steps < 1000)
+        {
+            step(play, 1);
+            steps++;
+            assertEquals(hearts, stock.getHitPoints());
+            assertEquals(lives, stock.getLives());
+        }
+        assertTrue(play.isBossVictory(), "the pose taken, the stage ended");
+        assertTrue(steps >= PhasedBoss.HAPPY_STEPS - 1);
+        assertEquals(restarts, play.getRestarts(0));
+        assertEquals(Stock.LIVES_NEW_GAME, stock.getLives());
     }
 
     /**

@@ -107,6 +107,10 @@ public final class MenuScenes
     private Consumer<ViewSize> resized;
     /** Creates the launcher menu, {@code null} for none. */
     private Supplier<Scene> launcher;
+    /** Shows a scene over the current one, kept alive, at the next frame; {@code null} until set. */
+    private Consumer<Scene> pusher;
+    /** Closes the scene shown over another one at the next frame, {@code null} until set. */
+    private Runnable popper;
 
     /**
      * Create the scenes of the menu.
@@ -118,7 +122,7 @@ public final class MenuScenes
      * @param players The players, by index.
      * @param original {@code true} for the original display.
      * @param supported Tells if the renderer supports an output filter.
-     * @param maxFrameRate The refresh rate of the display.
+     * @param refreshRate The refresh rate of the display, hertz, 0 when it is not known.
      * @throws IllegalArgumentException If the services have no saves.
      */
     public MenuScenes(PlayServices base,
@@ -128,7 +132,7 @@ public final class MenuScenes
                       List<Player> players,
                       boolean original,
                       Predicate<OutputFilter> supported,
-                      int maxFrameRate)
+                      int refreshRate)
     {
         this(base,
              switcher,
@@ -136,7 +140,7 @@ public final class MenuScenes
              players,
              original,
              supported,
-             maxFrameRate);
+             refreshRate);
     }
 
     /**
@@ -148,7 +152,7 @@ public final class MenuScenes
      * @param players The players, by index.
      * @param original {@code true} for the original display.
      * @param supported Tells if the renderer supports an output filter.
-     * @param maxFrameRate The refresh rate of the display.
+     * @param refreshRate The refresh rate of the display, hertz, 0 when it is not known.
      * @throws IllegalArgumentException If the services have no saves.
      */
     public MenuScenes(PlayServices base,
@@ -157,7 +161,7 @@ public final class MenuScenes
                       List<Player> players,
                       boolean original,
                       Predicate<OutputFilter> supported,
-                      int maxFrameRate)
+                      int refreshRate)
     {
         super();
 
@@ -173,10 +177,22 @@ public final class MenuScenes
         this.original = original;
         touch = base.touch();
         features = new MenuModel.Features(supported,
-                                          maxFrameRate % FLICKER_RATE == 0,
+                                          isFlickerOffered(refreshRate),
                                           touch != null,
                                           players.size());
         services = base.withMenus(this);
+    }
+
+    /**
+     * Tell if a display can show the flicker of the original as it was (requirement V4).
+     * 
+     * @param refreshRate The refresh rate of the display, hertz, 0 when it is not known.
+     * @return {@code true} at {@value #FLICKER_RATE} hertz or a multiple of it, {@code false} at another rate or when
+     *         it is not known.
+     */
+    static boolean isFlickerOffered(int refreshRate)
+    {
+        return refreshRate > 0 && refreshRate % FLICKER_RATE == 0;
     }
 
     /**
@@ -188,6 +204,19 @@ public final class MenuScenes
     public void setLauncher(Supplier<Scene> factory)
     {
         launcher = factory;
+    }
+
+    /**
+     * Give the scenes the way to show the question of the continue over the play, which stays alive under it and goes
+     * on after a YES. A switch while it is shown leaves both.
+     * 
+     * @param push Shows a scene over the current one at the next frame.
+     * @param pop Closes the scene shown over the other one at the next frame.
+     */
+    public void setOverlay(Consumer<Scene> push, Runnable pop)
+    {
+        pusher = push;
+        popper = pop;
     }
 
     /**
@@ -374,35 +403,37 @@ public final class MenuScenes
     }
 
     /**
-     * Ask the player to continue after a game over, with the credits left.
+     * Ask the player to continue after a game over, with the credits left, over the play, which is neither left nor
+     * released: {@link #toPlay()} goes back to it, {@link #gameOver()} leaves it.
      * 
      * @param credits The continues left, from 1.
      * @param answer Told {@code true} for YES, {@code false} for NO or the time out.
+     * @throws IllegalStateException If no overlay is set ({@link #setOverlay(Consumer, Runnable)}).
      */
     public void askContinue(int credits, Consumer<Boolean> answer)
     {
+        if (pusher == null)
+        {
+            throw new IllegalStateException("The continue needs the overlays");
+        }
         ensureModel();
-        switcher.accept(MenuScene.continueScene(createContext(), model, credits, answer));
+        pusher.accept(MenuScene.continueScene(createContext(), model, credits, answer));
     }
 
     /**
-     * Go to the play of the story and the difficulty of the options, after a continue: on its stage at once, without
-     * the loading picture (game-loop.md, "Game over and continue").
+     * Go back to the play that asked the continue, after a YES: the question is closed, which gives the frame of the
+     * play back, and the same scene goes on, without a load (game-loop.md, "Game over and continue").
      */
     public void toPlay()
     {
-        final Scene next = play();
-        if (next instanceof final PlayScene scene)
-        {
-            scene.continued();
-        }
-        switcher.accept(next);
+        stopSounds();
+        popper.run();
     }
 
     /**
      * Start a new game of the story and the difficulty of the options: Start game of the main menu, as in the original,
      * which has no save (menu.md, "Main menu"): the saved progress is forgotten, the game starts on the first stage
-     * with its loading picture. Only a continue goes on from the save ({@link #toPlay()}).
+     * with its loading picture. A continue goes on in the play that asked it ({@link #toPlay()}).
      * 
      * @return The play scene.
      */

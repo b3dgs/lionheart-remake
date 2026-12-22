@@ -20,10 +20,11 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorGround;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -37,7 +38,7 @@ public final class FloatingStone implements ActorBehaviour
     /** Steps of flash after a hit, while the hits are ignored. */
     static final int FLASH = 15;
     /** Speed x given by a hit, 16.16 pixels per step. */
-    static final int PUSH = 4 * Units.ONE;
+    static final int PUSH = 4 * ActorUnits.ONE;
     /** Height of its water line over its top, pixels ({@code y + 32 - 24}). */
     static final int WATER_TOP = 8;
     /** Highest distance to the water line that floats, pixels. */
@@ -53,7 +54,7 @@ public final class FloatingStone implements ActorBehaviour
     /** Highest step it climbs, pixels. */
     static final int CLIMB = 10;
     /** Gravity, 16.16 per step (0.125 pixel). */
-    static final int GRAVITY = Units.ONE / 8;
+    static final int GRAVITY = ActorUnits.ONE / 8;
     /** Highest vertical move, pixels. */
     static final int MOVE_LIMIT = 8;
     /** Shift of the friction. */
@@ -100,8 +101,8 @@ public final class FloatingStone implements ActorBehaviour
     public void step(Actors actors, long id, Actor actor)
     {
         final Transformable transformable = actors.getTransformable(id);
-        final int x = Units.x(transformable.getX());
-        final int y = Units.y(transformable.getY());
+        final int x = ActorUnits.x(transformable.getX());
+        final int y = ActorUnits.y(transformable.getY());
         hit(actors, id, actor, x);
         final int move = vertical(actors, transformable, y);
         if (speedX != 0)
@@ -110,12 +111,12 @@ public final class FloatingStone implements ActorBehaviour
             speedX = friction == 0 ? 0 : speedX - friction;
         }
         int moved = move;
-        if (moved > MOVE_LIMIT * Units.ONE)
+        if (moved > MOVE_LIMIT * ActorUnits.ONE)
         {
-            moved = MOVE_LIMIT * Units.ONE;
+            moved = MOVE_LIMIT * ActorUnits.ONE;
             speedY = moved;
         }
-        actor.setMotion(Units.right(speedX), Units.down(moved));
+        actor.setMotion(ActorUnits.right(speedX), ActorUnits.down(moved));
         if (floats)
         {
             bob(actor.getContacts().isStoodOn());
@@ -158,7 +159,7 @@ public final class FloatingStone implements ActorBehaviour
         {
             actors.sound(id, HitCheck.SOUND_HIT);
             actor.setFlashSteps(FLASH);
-            speedX = x >= Units.heroX(actors, id) ? PUSH : -PUSH;
+            speedX = x >= ActorUnits.lookX(actors, id) ? PUSH : -PUSH;
         }
     }
 
@@ -175,11 +176,11 @@ public final class FloatingStone implements ActorBehaviour
         final double line = WaterLine.get(actors).getLine();
         if (!Double.isNaN(line))
         {
-            final int d = Units.y(line) - (y + WATER_TOP);
+            final int d = ActorUnits.y(line) - (y + WATER_TOP);
             if (d <= FLOAT_LIMIT)
             {
                 floats = true;
-                return d * Units.ONE;
+                return d * ActorUnits.ONE;
             }
         }
         floats = false;
@@ -187,7 +188,7 @@ public final class FloatingStone implements ActorBehaviour
         final boolean found = ground.find(transformable.getX() + Scale.toMeters(SCAN_X),
                                           transformable.getY() - Scale.toMeters(SCAN_Y),
                                           SCAN_CELLS);
-        final int g = found ? y + BOTTOM - Units.y(ground.getHeight()) : -1;
+        final int g = found ? y + BOTTOM - ActorUnits.y(ground.getHeight()) : -1;
         final int move;
         if (g < 0 || g > CLIMB)
         {
@@ -201,7 +202,7 @@ public final class FloatingStone implements ActorBehaviour
         else
         {
             speedY = 0;
-            move = -g * Units.ONE;
+            move = -g * ActorUnits.ONE;
         }
         return move;
     }
@@ -214,16 +215,6 @@ public final class FloatingStone implements ActorBehaviour
     public int getSpeedX()
     {
         return speedX;
-    }
-
-    /**
-     * Get the speed y.
-     *
-     * @return The speed, 16.16, positive down.
-     */
-    public int getSpeedY()
-    {
-        return speedY;
     }
 
     /**

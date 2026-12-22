@@ -17,13 +17,12 @@
 package com.b3dgs.lionheart.convert.picture;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import com.b3dgs.lionheart.convert.Tables;
 
 /**
  * The tables of the original that the sprites of the actors need: the types, the animations, the objects, and the
@@ -82,41 +81,20 @@ final class ActorTables
         super();
 
         this.original = original;
-        enemies = rows(original.resolve("enemies.tsv"));
-        animations = rows(original.resolve("animations.tsv"));
-        for (final String[] row : rows(original.resolve("objects.tsv")))
+        enemies = Tables.rows(original.resolve("enemies.tsv"));
+        animations = Tables.rows(original.resolve("animations.tsv"));
+        for (final String[] row : Tables.rows(original.resolve("objects.tsv")))
         {
             objects.put(row[0] + SLASH + row[1], row);
         }
-        for (final String[] row : rows(original.resolve("stages.tsv")))
+        for (final String[] row : Tables.rows(original.resolve("stages.tsv")))
         {
             stages.putIfAbsent(row[0], row);
         }
-        for (final String[] row : rows(original.resolve("object-colors.tsv")))
+        for (final String[] row : Tables.rows(original.resolve("object-colors.tsv")))
         {
             colours.put(row[0] + SLASH + row[1], row[2]);
         }
-    }
-
-    /**
-     * Get the rows of a table without its header.
-     * 
-     * @param file The file.
-     * @return The rows, split by tab.
-     * @throws IOException If the file cannot be read.
-     */
-    private static List<String[]> rows(Path file) throws IOException
-    {
-        final List<String[]> rows = new ArrayList<>();
-        final List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
-        for (int i = 1; i < lines.size(); i++)
-        {
-            if (!lines.get(i).isEmpty())
-            {
-                rows.add(lines.get(i).split("\t", -1));
-            }
-        }
-        return rows;
     }
 
     /**

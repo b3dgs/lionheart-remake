@@ -124,21 +124,6 @@ final class ChainTest
     }
 
     /**
-     * Test the table of the sine ("Root and sine"): 16384 x sin(2 pi i / 512), cut towards 0, 640 entries.
-     */
-    @Test
-    void testSinus()
-    {
-        assertEquals(0, Units.sinus(0));
-        assertEquals(11_585, Units.sinus(64));
-        assertEquals(16_384, Units.sinus(128));
-        assertEquals(0, Units.sinus(256));
-        assertEquals(-11_585, Units.sinus(320));
-        assertEquals(-16_384, Units.sinus(384));
-        assertEquals(16_382, Units.sinus(639), "the last entry, the cosine of 511");
-    }
-
-    /**
      * Test the placing of a chain ("Placing a chain"): angle 0 above the centre, 128 on the right, 256 below, 384 on
      * the left; the products round down.
      */
@@ -148,23 +133,23 @@ final class ChainTest
         assertArrayEquals(new int[]
         {
             100, 88
-        }, Units.place(100, 100, 12, 0));
+        }, Chains.place(100, 100, 12, 0));
         assertArrayEquals(new int[]
         {
             112, 100
-        }, Units.place(100, 100, 12, 128));
+        }, Chains.place(100, 100, 12, 128));
         assertArrayEquals(new int[]
         {
             100, 112
-        }, Units.place(100, 100, 12, 256));
+        }, Chains.place(100, 100, 12, 256));
         assertArrayEquals(new int[]
         {
             88, 100
-        }, Units.place(100, 100, 12, 384));
+        }, Chains.place(100, 100, 12, 384));
         assertArrayEquals(new int[]
         {
             108, 91
-        }, Units.place(100, 100, 12, 64), "139,020 >> 14 = 8, -139,020 >> 14 = -9");
+        }, Chains.place(100, 100, 12, 64), "139,020 >> 14 = 8, -139,020 >> 14 = -9");
     }
 
     /**
@@ -315,7 +300,7 @@ final class ChainTest
         assertEquals(Actor.CHECKING | Actor.WALKABLE | Actor.CHAIN, play.getActors().get(parts[2]).getBits());
         assertEquals(0, play.getActors().get(parts[0]).getBits() & ~Actor.CHAIN, "a link has no bit of its own");
         assertEquals(8 + 16, play.behaviour(parts[1], ChainLink.class).getRadius());
-        assertEquals(Units.place(152, -128, 40, 104)[0], end.getTargetX());
+        assertEquals(Chains.place(152, -128, 40, 104)[0], end.getTargetX());
         play.takeEvents();
         play.step(2);
         assertEquals(110 << 16, swing.getAngle(), "the angle at the limit");

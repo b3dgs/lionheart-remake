@@ -23,10 +23,12 @@ import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorGround;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.ShotParams;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -59,7 +61,7 @@ public final class JumpingShooter implements ActorBehaviour
     /** Rise of a jump with no landing found, 2.5 pixels ({@code 163,840}). */
     public static final int RISE_FAR = 163_840;
     /** Speed forward in the air, 150 hundredths ({@code 98,400}). */
-    public static final int AIR_SPEED = 150 * Units.HUNDREDTHS;
+    public static final int AIR_SPEED = 150 * Shot.HUNDREDTHS;
     /** Gravity per step ({@code 8192}). */
     public static final int GRAVITY = 8192;
     /** Fastest fall, 6 pixels per step ({@code -393,216}). */
@@ -164,8 +166,8 @@ public final class JumpingShooter implements ActorBehaviour
         final int time = crouch * TIME / TIME_SPEED;
         final int quotient = height / time;
         final int remainder = height % time;
-        final int fraction = remainder >= 0 ? (int) ((long) remainder * Units.ONE / time) : 0;
-        return quotient * Units.ONE + fraction + time * RISE_PER_TIME;
+        final int fraction = remainder >= 0 ? (int) ((long) remainder * ActorUnits.ONE / time) : 0;
+        return quotient * ActorUnits.ONE + fraction + time * RISE_PER_TIME;
     }
 
     /**
@@ -182,7 +184,7 @@ public final class JumpingShooter implements ActorBehaviour
         final Placed placed = actor.getRecord();
         actor.setBits(Actor.HITABLE | Actor.CHECKING | Actor.DAMAGING);
         actor.setHitPoints(placed.getParam(2));
-        walk = placed.getParam(1) * Units.HUNDREDTHS;
+        walk = placed.getParam(1) * Shot.HUNDREDTHS;
         actor.getAnimation().start(Chunks.MOVE, 0);
     }
 
@@ -217,7 +219,7 @@ public final class JumpingShooter implements ActorBehaviour
     }
 
     /**
-     * On the ground (10861-11036).
+     * On the ground (objects-swamp-tower.md, "Type 21: jumping shooter").
      * 
      * @param actors The actors of the play.
      * @param id The object.
@@ -275,9 +277,11 @@ public final class JumpingShooter implements ActorBehaviour
     private void act(Actors actors, long id, Actor actor, Transformable transformable)
     {
         final long hero = actors.findHero(id);
-        final int centre = Units.x(actors.getCenterX(id));
-        final int heroMiddle = hero == World.NO_OBJECT ? centre : Units.heroX(actors, hero) + Units.HERO_MIDDLE;
-        final int decision = decide(actors, actor, hero, Math.abs(heroMiddle - centre), Units.y(transformable.getY()));
+        final int centre = ActorUnits.x(actors.getCenterX(id));
+        final int heroMiddle = hero == World.NO_OBJECT ? centre
+                                                       : ActorUnits.heroX(actors, hero) + ActorUnits.HERO_MIDDLE;
+        final int distance = Math.abs(heroMiddle - centre);
+        final int decision = decide(actors, actor, hero, distance, ActorUnits.y(transformable.getY()));
         if (decision == JUMPS)
         {
             startJump(actor);
@@ -302,7 +306,7 @@ public final class JumpingShooter implements ActorBehaviour
     {
         if (decision == WALKS)
         {
-            actor.setMotion(Units.motionX(right ? -walk : walk), 0.0);
+            actor.setMotion(ActorUnits.down(right ? -walk : walk), 0.0);
         }
         else
         {
@@ -335,7 +339,7 @@ public final class JumpingShooter implements ActorBehaviour
             {
                 decision = WALKS;
             }
-            else if (Units.heroY(actors, hero) + HIGH < y)
+            else if (ActorUnits.heroY(actors, hero) + HIGH < y)
             {
                 decision = JUMPS;
             }
@@ -388,16 +392,16 @@ public final class JumpingShooter implements ActorBehaviour
         final int index = which;
         shoot = index < SALVO - 1 ? -placed.getParam(PARAM_BETWEEN) : placed.getParam(PARAM_PAUSE);
         which++;
-        final ActorKind kind = Units.getKind(actors, actor, TimedShooter.SHOT_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, TimedShooter.SHOT_ENEMY);
         if (kind == null)
         {
             return;
         }
-        final int speed = placed.getParam(PARAM_SHOT_SPEED) * -Units.HUNDREDTHS;
+        final int speed = placed.getParam(PARAM_SHOT_SPEED) * -Shot.HUNDREDTHS;
         final double x = transformable.getX() + Scale.toMeters(right ? SHOT_RIGHT : SHOT_LEFT);
         final double top = transformable.getY() - Scale.toMeters(SHOT_LINE[index]);
-        final int[] params = Shot.params(right ? speed : ~speed, SHOT_RISE[index], 0, 0);
-        Units.createShot(actors, kind, Units.getShotRecord(kind, x, top, Shot.DESTRUCTIBLE, params));
+        final int[] params = ShotParams.of(right ? speed : ~speed, SHOT_RISE[index], 0, 0);
+        ActorUnits.create(actors, kind, x, top, Placed.FORE_ENEMY | ShotParams.DESTRUCTIBLE, params);
         final double recoil = Scale.toMeters(right ? -RECOIL : RECOIL);
         transformable.setPosition(transformable.getX() + recoil, transformable.getY());
         final int sound = actor.getKind().getInt(TimedShooter.SHOT_SOUND, -1);
@@ -408,7 +412,7 @@ public final class JumpingShooter implements ActorBehaviour
     }
 
     /**
-     * Start a jump: it crouches (11040-11068).
+     * Start a jump: it crouches (objects-swamp-tower.md, "Type 21: jumping shooter").
      * 
      * @param actor Its trait.
      */
@@ -422,7 +426,7 @@ public final class JumpingShooter implements ActorBehaviour
     }
 
     /**
-     * Crouched, aiming at a landing (10715-10794).
+     * Crouched, aiming at a landing (objects-swamp-tower.md, "Type 21: jumping shooter").
      * 
      * @param actors The actors of the play.
      * @param id The object.
@@ -456,7 +460,7 @@ public final class JumpingShooter implements ActorBehaviour
     private boolean aim(Actors actors, long id, Actor actor)
     {
         final long hero = actors.findHero(id);
-        if (hero == World.NO_OBJECT || Units.heroY(actors, hero) - HERO_HEAD > Units.y(actors.getTop(id)))
+        if (hero == World.NO_OBJECT || ActorUnits.heroY(actors, hero) - HERO_HEAD > ActorUnits.y(actors.getTop(id)))
         {
             return false;
         }
@@ -467,13 +471,13 @@ public final class JumpingShooter implements ActorBehaviour
                               && ground.getSlope() < ActorGround.SLOPE_60;
         if (found)
         {
-            lift = getRise(Units.y(feet) - Units.y(ground.getHeight()), crouchLeft);
+            lift = getRise(ActorUnits.y(feet) - ActorUnits.y(ground.getHeight()), crouchLeft);
         }
         return found;
     }
 
     /**
-     * In the air (10798-10857).
+     * In the air (objects-swamp-tower.md, "Type 21: jumping shooter").
      * 
      * @param actors The actors of the play.
      * @param id The object.
@@ -498,14 +502,14 @@ public final class JumpingShooter implements ActorBehaviour
             justLeft = false;
         }
         else if (findGround(actors, id, actor, GROUND_START, GROUND_CELLS)
-                 && Units.y(getFeet(actors, id, actor)) > Units.y(actors.getGround().getHeight()))
+                 && ActorUnits.y(getFeet(actors, id, actor)) > ActorUnits.y(actors.getGround().getHeight()))
         {
             actors.sound(id, SOUND_LAND);
             actor.getAnimation().start(Chunks.MOVE, right ? 0 : 1);
             onGround(actors, id, actor);
             return;
         }
-        actor.setMotion(Units.motionX(right ? -AIR_SPEED : AIR_SPEED), Units.motionY(lift));
+        actor.setMotion(ActorUnits.down(right ? -AIR_SPEED : AIR_SPEED), ActorUnits.right(lift));
     }
 
     /**

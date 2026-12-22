@@ -21,6 +21,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -103,8 +104,8 @@ public final class GrenadeThrower implements ActorBehaviour
         actor.getAnimation().advance();
         if (falling)
         {
-            final int screen = Units.x(actors.getGround().getScreenX());
-            if (screen + BACK <= Units.x(actors.getTransformable(id).getX()))
+            final int screen = ActorUnits.x(actors.getGround().getScreenX());
+            if (screen + BACK <= ActorUnits.x(actors.getTransformable(id).getX()))
             {
                 stand(actor);
             }
@@ -165,10 +166,10 @@ public final class GrenadeThrower implements ActorBehaviour
         counterSteps--;
         final long hero = actors.findHero(id);
         final Transformable transformable = actors.getTransformable(id);
-        final int y = Units.y(transformable.getY());
+        final int y = ActorUnits.y(transformable.getY());
         if (counterSteps == 0)
         {
-            if (hero != World.NO_OBJECT && Units.heroY(actors, hero) - LOW > y)
+            if (hero != World.NO_OBJECT && ActorUnits.heroY(actors, hero) - LOW > y)
             {
                 actor.getAnimation().start(Chunks.MOVE);
             }
@@ -179,15 +180,15 @@ public final class GrenadeThrower implements ActorBehaviour
         }
         else if (counterSteps == -THROW)
         {
-            final ActorKind kind = Units.getKind(actors, actor, GRENADE_ENEMY);
+            final ActorKind kind = ActorUnits.getKind(actors, actor, GRENADE_ENEMY);
             if (kind != null && hero != World.NO_OBJECT)
             {
-                Units.launch(actors,
+                ActorUnits.launch(actors,
                              kind,
-                             Units.x(transformable.getX()),
+                             ActorUnits.x(transformable.getX()),
                              y + GRENADE_Y,
                              Placed.LARGE_WINDOW,
-                             Units.heroY(actors, hero) - AIM_HEIGHT);
+                             ActorUnits.heroY(actors, hero) - AIM_HEIGHT);
             }
             counterSteps = PAUSE;
         }

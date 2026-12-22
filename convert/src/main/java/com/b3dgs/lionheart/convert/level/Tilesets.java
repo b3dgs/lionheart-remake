@@ -31,20 +31,10 @@ import com.b3dgs.lionengine.JsonWriter;
  * 
  * <p>
  * The collision of a tile is written in the tileset file in the form of the engine: a slope, or the solid sides. The
- * flags are the marks of the tile, numbered as in {@link #ROPE} to {@link #DESTRUCTIBLE}.
+ * flags are the marks of the tile, the bits of {@link com.b3dgs.lionheart.core.Marks}.
  */
 public final class Tilesets
 {
-    /** Mark of a rope. */
-    public static final int ROPE = 0;
-    /** Mark of an edge that can be climbed. */
-    public static final int CLIMBING = 1;
-    /** Mark of a cell that hurts. */
-    public static final int DAMAGING = 2;
-    /** Mark of a cell that kills. */
-    public static final int DEADLY = 3;
-    /** Mark of a cell that can be destroyed. */
-    public static final int DESTRUCTIBLE = 4;
     /** Size of a cell, pixels. */
     private static final int CELL = 16;
     /** Every flag. */

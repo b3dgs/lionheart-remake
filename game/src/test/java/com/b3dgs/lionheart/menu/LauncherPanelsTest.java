@@ -96,7 +96,8 @@ final class LauncherPanelsTest
     }
 
     /**
-     * Test the first panel: what is played, a space, then the actions; the stage is shown for a stage mode only; a
+     * Test the first panel: what is played, a space, then the actions; the stage is shown for a stage mode only, neither
+     * the story set nor the stage for the training, which has its own; a
      * mode the game cannot play yet cannot be started and the panel says so; the time of the last stage is said for a
      * stage mode.
      */
@@ -116,10 +117,11 @@ final class LauncherPanelsTest
 
         row(home, "Game mode").change(1);
         assertEquals("Training", row(home, "Game mode").getValue());
-        assertFalse(row(home, "Start game").isEnabled());
-        assertEquals("Not available yet", row(home, "Start game").getHint());
-        row(home, "Start game").activate();
-        assertTrue(fixture.asked.isEmpty());
+        assertEquals(List.of("Game mode", "Difficulty", "", "Start game", "Options", "Quit"), labels(home));
+        assertTrue(row(home, "Start game").isEnabled());
+        model.setResult(150L);
+        assertNull(row(home, "Start game").getHint(), "no time for the training");
+        model.setResult(LauncherModel.NO_RESULT);
 
         row(home, "Game mode").change(1);
         assertEquals("Speedrun", row(home, "Game mode").getValue());
@@ -134,6 +136,14 @@ final class LauncherPanelsTest
         confirm(page, "Start game");
         confirm(page, "Quit");
         assertEquals(List.of("start", "quit"), fixture.asked);
+
+        row(home, "Game mode").change(1);
+        assertEquals("Battle", row(home, "Game mode").getValue());
+        assertFalse(row(home, "Start game").isEnabled());
+        assertEquals("Not available yet", row(home, "Start game").getHint());
+        fixture.asked.clear();
+        row(home, "Start game").activate();
+        assertTrue(fixture.asked.isEmpty());
 
         final LauncherModel other = new LauncherFixture().model(model.getFeatures(), false);
         assertFalse(labels(LauncherPanels.home(other, page)).contains("Quit"), "a platform that cannot quit");

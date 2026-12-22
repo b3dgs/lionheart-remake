@@ -24,10 +24,10 @@ import java.nio.file.Path;
 import com.b3dgs.lionengine.JsonWriter;
 
 /**
- * The credits of the extro ({@code credits 03CB2} of {@code x_3_ext}, specs/cinematics.md 11.4) from
- * {@code original/programs/texts.tsv} to the file {@value #FILE} (format {@value #FORMAT}): one entry per line of the
- * list, its wait in lines before the next entry, its column, its font and its text, in English as in the original.
- * The fonts of the game have no grave accent: the original uses it as an apostrophe, the file gives the apostrophe.
+ * The credits of the extro ({@code credits}, specs/cinematics.md 11.4) from {@code original/programs/texts.tsv} to the
+ * file {@value #FILE} (format {@value #FORMAT}): one entry per line of the list, its wait in lines before the next
+ * entry, its column, its font and its text, in English as in the original. The fonts of the game have no grave accent:
+ * the original uses it as an apostrophe, the file gives the apostrophe.
  */
 public final class CreditsText
 {

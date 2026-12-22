@@ -48,10 +48,10 @@ import com.b3dgs.lionheart.view.ViewSize;
  */
 final class GalleryContentsTest
 {
-    /** Number of stages, with the hard version of five of them: levels shown (docs/reference/specs/levels.md). */
-    private static final int LEVELS = 22;
-    /** Number of themes: one per stage. */
-    private static final int THEMES = 17;
+    /** Number of stages, with the hard version of five of them, and the third cave: levels shown. */
+    private static final int LEVELS = 23;
+    /** Number of themes: one per stage, and the third cave. */
+    private static final int THEMES = 18;
     /** Number of worlds. */
     private static final int WORLDS = 8;
     /** Size of the frame. */
@@ -171,6 +171,32 @@ final class GalleryContentsTest
         frame.clear();
         view.render(canvas);
         return frame.size();
+    }
+
+    /**
+     * Test that the camera of a level moves in the update only: drawn twice without a step, it stays where it is.
+     */
+    @Test
+    void testLevelCamera()
+    {
+        final Canvas canvas = canvas();
+        final LevelView view = new LevelView(canvas,
+                                             new ResourceKey("worlds/world-1/levels/1-1/level.json"),
+                                             List.of());
+        for (int i = 0; i < 100; i++)
+        {
+            view.update(Scale.STEP_SECONDS);
+        }
+        final double x = view.getCameraX();
+        final double y = view.getCameraY();
+
+        draw(view, canvas);
+        draw(view, canvas);
+
+        assertTrue(x > 0.0);
+        assertEquals(x, view.getCameraX());
+        assertEquals(y, view.getCameraY());
+        view.close();
     }
 
     /**

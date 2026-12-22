@@ -23,11 +23,11 @@ import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 
 /**
- * Type 46: an egg laid by the boss (docs/reference/specs/bosses.md, "Objects of boss 1", 15997-16037). It hurts and
- * cannot be hit. It starts upwards at 1.75 pixels per step and gains 0.25 downwards each step; on the ground line
- * ({@code ground} of its type file, 1104) it plays the effect {@value #SOUND_GROUND} once, stays there and shows its
- * second animation; {@code hatchDelay} (52) steps later it explodes and creates a hatchling ({@code hatchlingEnemy}) at
- * its x, y - {@code hatchRise} (19).
+ * Type 46: an egg laid by the boss (docs/reference/specs/bosses.md, "Objects of boss 1"). It hurts and cannot be hit.
+ * It starts upwards at 1.75 pixels per step and gains 0.25 downwards each step; on the ground line ({@code ground} of
+ * its type file, 1104) it plays the effect {@value #SOUND_GROUND} once, stays there and shows its second animation;
+ * {@code hatchDelay} (52) steps later it explodes and creates a hatchling ({@code hatchlingEnemy}) at its x, y - {@code
+ * hatchRise} (19).
  */
 public final class Egg implements ActorBehaviour
 {

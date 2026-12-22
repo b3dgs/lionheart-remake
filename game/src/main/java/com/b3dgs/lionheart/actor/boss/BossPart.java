@@ -118,16 +118,6 @@ public final class BossPart
     }
 
     /**
-     * Get the height of the map.
-     * 
-     * @return The height, pixels.
-     */
-    public int getMapHeight()
-    {
-        return mapHeight;
-    }
-
-    /**
      * Convert a vertical place of the specs to the engine.
      * 
      * @param y The place, pixels downwards from the top of the map.
@@ -162,7 +152,8 @@ public final class BossPart
     /**
      * Keep the hit points of the boss, at each hit ({@code enemyHitPoints}, game-loop.md "Edge cases", A17).
      * 
-     * @param hitPoints The hit points, negative included.
+     * @param hitPoints The hit points, 0 for a boss beaten and not dead yet, {@link #NONE} (any negative count) for
+     *            none kept: a boss that outlives its last hit keeps 0, not the negative count left.
      */
     public void keep(int hitPoints)
     {

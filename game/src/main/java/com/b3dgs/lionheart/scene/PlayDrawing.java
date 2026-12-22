@@ -31,7 +31,7 @@ import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.fight.Fighter;
 import com.b3dgs.lionheart.hero.Hero;
@@ -39,7 +39,6 @@ import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.panel.PanelLayout;
 import com.b3dgs.lionheart.panel.PanelView;
 import com.b3dgs.lionheart.stage.StageFile;
-import com.b3dgs.lionheart.stage.StageRules;
 import com.b3dgs.lionheart.view.ActorSprites;
 import com.b3dgs.lionheart.view.HeroSprites;
 import com.b3dgs.lionheart.view.LayerCounters;
@@ -62,8 +61,6 @@ final class PlayDrawing implements AutoCloseable
 {
     /** Steps of the blinking of a pushed hero: hidden when his steps of invulnerability are a multiple of it. */
     static final int BLINK = 4;
-    /** The world where a pushed hero never blinks (requirement V6). */
-    static final int NO_BLINK_WORLD = 6;
     /**
      * Columns of the guard band of the frame and of the picture drawn beyond the outer edges of the views: the largest
      * shift of the wobble of the water ({@link WaterWobble#MAX_SHIFT}), so the shifted lines bring in real pixels of
@@ -101,6 +98,8 @@ final class PlayDrawing implements AutoCloseable
     private ActorSprites actors;
     /** The map drawn: the version of the stage ({@link StageLevel#getVersion()}). */
     private int version;
+    /** The alternation of the sky of the pictures is switched ({@link PlayCheats#isSkySwitched()}). */
+    private boolean skySwitched;
     /** The body of the boss of the boss part. */
     private final BossDrawing boss;
     /** The panels. */
@@ -191,7 +190,7 @@ final class PlayDrawing implements AutoCloseable
                                   play.getActors(),
                                   StageFile.ROLES,
                                   textures,
-                                  setup.tileRegisters(),
+                                  setup,
                                   tileset);
         for (int player = 0; player < play.getPlayerCount(); player++)
         {
@@ -204,6 +203,10 @@ final class PlayDrawing implements AutoCloseable
                                                           textures,
                                                           view.getPictureOptions(),
                                                           WaterLine.get(play.getActors()));
+            if (skySwitched)
+            {
+                picture.getAlternation().toggle();
+            }
             pictures.add(picture);
             final SpriteWater water = stage.getParts().water() == null
                                       ? null
@@ -353,7 +356,7 @@ final class PlayDrawing implements AutoCloseable
                             int player)
     {
         final Hero hero = play.getHeroes().get(play.getHero(player));
-        if (isHidden(hero, play.getStage().getFile().rules().world()))
+        if (isHidden(hero, play.getBossSwitch().getFile().rules().blink()))
         {
             return;
         }
@@ -427,25 +430,27 @@ final class PlayDrawing implements AutoCloseable
     }
 
     /**
-     * Tell whether a pushed hero is hidden in this step (requirement V6: he blinks by steps). In world 6 (6_1 and 6_e)
-     * he never blinks, on his dragon or on the deck of the airship, and stays invincible for the same steps: the
-     * original runs two steps of the hero per picture there, so {@code pushed} falls by 2 between two pictures and the
-     * multiples of 4 may never be shown (hero-fight.md, "Not established"); the recording of 6_1 of the owner shows its
-     * hits without a blink (frames 4778 to 4840 and 8868 to 8994; requirement V6, owner, 2026-12-21).
+     * Tell whether a pushed hero is hidden in this step (requirement V6: he blinks by steps). In a stage whose rules
+     * say so (6_1 and 6_e: {@code StageRules.blink}) he never blinks, on his dragon or on the deck of the airship, and
+     * stays invincible for the same steps: the original runs two steps of the hero per picture there, so {@code pushed}
+     * falls by 2 between two pictures and the multiples of 4 may never be shown (hero-fight.md, "Not established"); the
+     * recording of 6_1 of the owner shows its hits without a blink (frames 4778 to 4840 and 8868 to 8994; requirement
+     * V6, owner, 2026-12-21).
      *
      * @param hero The hero.
-     * @param world The world of the stage, from 1 ({@link StageRules#NO_WORLD} if none).
+     * @param blink The rule of the stage played, {@code false} if he never blinks.
      * @return {@code true} if hidden.
      */
-    static boolean isHidden(Hero hero, int world)
+    static boolean isHidden(Hero hero, boolean blink)
     {
-        return world != NO_BLINK_WORLD && hero.getPushed() != 0 && hero.getPushed() % BLINK == 0;
+        return blink && hero.getPushed() != 0 && hero.getPushed() % BLINK == 0;
     }
 
     /**
      * Move the effects of the pictures by one step, after a step of the play, and keep whether each hero caught or left
      * a rope or a ledge in it. When the map changes in place (a boss part without load) the pictures are made again
-     * with the counters of their layers kept ({@link LayerCounters#keepFrom(LayerCounters)}).
+     * with the counters of their layers kept ({@link LayerCounters#keepFrom(LayerCounters)}) and the switch of the sky.
+     * The key I of this step switches the alternation of the sky first.
      */
     void step()
     {
@@ -464,11 +469,17 @@ final class PlayDrawing implements AutoCloseable
             }
         }
         final int line = getHeroLine();
+        final boolean toggled = play.getCheats().isSkySwitched() != skySwitched;
         for (final StagePicture picture : pictures)
         {
             picture.setHeroLine(line);
+            if (toggled)
+            {
+                picture.getAlternation().toggle();
+            }
             picture.step();
         }
+        skySwitched = play.getCheats().isSkySwitched();
         for (int player = 0; player < hanging.length; player++)
         {
             final boolean now = play.getHeroes().get(play.getHero(player)).isHanging();

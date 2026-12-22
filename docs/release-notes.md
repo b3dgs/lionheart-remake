@@ -1,0 +1,65 @@
+# Release notes
+
+## 2.0.0, release candidate
+
+The remake written again from nothing on LionEngine 11 (the previous remake, up to 1.3.0, stays on the branch `old`). The release is
+the decision of the owner, after playing the whole game ([review of G24](batches/review-g24.md)).
+
+### What is in it
+
+- The whole story of the original: 14 stages in 8 worlds with their five boss fights, the secret stage and its amulet, both
+  endings, the intro and the extro on their music points, the menu, the options, the continue and the game over of the original.
+- A launcher menu before them (pull request #414): the mode (story, or a stage alone against the clock), the story set, the
+  difficulty and every option of the remake: language, view, filter, original flicker, 25 pictures in the flight, dynamic effects
+  of the intro (#413), volumes, joystick, assisted jump, keys, touch controls.
+- Four difficulties: Normal, Hard and Lionhard as the original, with their own levels, and Beginner (one more heart and one more
+  try than Normal, strokes twice as strong).
+- A continue goes on in the stage as it was. The progress is saved at each stage and each checkpoint, but no screen resumes it
+  yet once the game was left: Start game starts a new game (a decision for the owner, review of G24).
+- The picture of the original line by line (colours, layers, water, moon), in three views: 320 x 240, as wide as the screen up to
+  426 x 240, and the original 280 x 208 on its screen of 320 x 240 (`--original`, 50 pictures per second in a window).
+- The music of the original modules played by their own replay program, the effects with the priorities of the original.
+- Six languages: English, French, German, Spanish, Portuguese, Italian.
+- The cheat mode of the original, with its keys.
+- F12 saves a screenshot of the unscaled picture.
+
+### Packages
+
+Made by the long build of [build.yml](../.github/workflows/build.yml), as artifacts of the run:
+
+| Artifact | Content |
+|---|---|
+| `LionheartRemake-Windows`, `LionheartRemake-Linux` | The application with its own Java runtime |
+| `LionheartRemake-Android` | The debug APK, for testing, and the unsigned release bundle (Android 8 and later) |
+
+From the sources: [README.md](../README.md), "Quick start" and "Android".
+
+### Controls
+
+| Action | Keyboard | Gamepad (Android) | Touch |
+|---|---|---|---|
+| Move, kneel, climb | Arrows | Pad | Pad on the left |
+| Jump | Space, or Up with the option "1 button" | A | Button |
+| Stroke | Left Control | X | Button |
+| Pause | P | Start | |
+| Back to the menu | Escape | Back | |
+| Screenshot | F12 | | |
+
+The keys of the first player are set in the launcher menu (Options, Controls, Keys). The options are kept in `options.json` in the
+user data folder (`~/.local/share/lionheart-remake/` on Linux, `%APPDATA%\lionheart-remake\` on Windows).
+
+### What differs from the original, on purpose
+
+The list is in [requirements.md](requirements.md): "Bugs of the original" (13 fixed, 4 kept), the restart at the farthest
+checkpoint, the new picture of the hero shown at once, no flicker by default, the effects of the fast Amiga everywhere.
+
+### Known gaps
+
+- No gamepad on the desktop yet (keyboard and mouse only); the gamepad works on Android (batch G34).
+- A saved story cannot be resumed after the game was left.
+- No route is recorded for the hard levels: the tests load them and walk the whole story in hard and lionhard, but play them to
+  their end in normal only (batch G33).
+- The sword level is not shown in the panel (option without effect), the effects do not overlap, and the texts of the intro, of
+  the credits and of the info page of the options are in English only.
+- The debug view of the development build shows the state of the hero and the hit points only.
+- The open points for the owner are in [game.md](game.md), "Open points", and in the review of G24, "For the owner".

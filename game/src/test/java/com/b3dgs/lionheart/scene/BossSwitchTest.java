@@ -38,9 +38,9 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.ShotField;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.brood.BroodBoss;
-import com.b3dgs.lionheart.actor.shooter.ShotField;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.hero.Hero;
@@ -70,11 +70,19 @@ final class BossSwitchTest
     /** The resources of the game. */
     private static final Resources RESOURCES = Game.createResources();
     /** The stage of boss 4, switched in place. */
-    private static final ResourceKey VOLCANO = new ResourceKey("worlds/world-4/levels/4-1/stage.json");
+    private static final ResourceKey IN_PLACE = new ResourceKey("worlds/world-4/levels/4-1/stage.json");
     /** A point 5555 of 4_1, m. */
-    private static final double VOLCANO_X = 867.0;
+    private static final double IN_PLACE_X = 867.0;
     /** The feet at the point 5555 of 4_1, m. */
-    private static final double VOLCANO_FEET = 19.0;
+    private static final double IN_PLACE_FEET = 19.0;
+    /** The secret stage, ended by the amulet. */
+    private static final ResourceKey SECRET = new ResourceKey("worlds/world-8/levels/8-1/stage.json");
+    /** The x of the amulet of 8_1, m. */
+    private static final double AMULET_X = 287.5;
+    /** The feet on the amulet of 8_1, m. */
+    private static final double AMULET_FEET = 45.0;
+    /** A place of 8_1 under the water, which has no bottom there, m. */
+    private static final double DEEP_X = 100.5;
     /** Capacity of the commands of a frame. */
     private static final int CAPACITY = 8192;
     /** Most steps before the switch. */
@@ -171,7 +179,7 @@ final class BossSwitchTest
             final ActorSet set = part.getSet();
             assertSame(set.getRole(ActorSet.EXPLOSION_SMALL),
                        play.getActors().getSet().getRole(ActorSet.EXPLOSION_SMALL),
-                       "both explosions become enemy 3 of the set of the boss (3857-3858): drawn in its colours");
+                       "both explosions become enemy 3 of the set of the boss: drawn in its colours");
             assertSame(set.getRole(ActorSet.EXPLOSION_BIG), play.getActors().getSet().getRole(ActorSet.EXPLOSION_BIG));
             assertTrue(set.getEnemies().containsValue(play.getActors().getSet().getRole(ActorSet.EXPLOSION_SMALL)));
         }
@@ -268,6 +276,41 @@ final class BossSwitchTest
     }
 
     /**
+     * Test the protection from the amulet (requirement P11): under the water of 8_1 a hero drowns before it, and loses
+     * nothing during 200 steps after it.
+     */
+    @Test
+    void testAmuletProtects()
+    {
+        try (StagePlay play = play(SECRET))
+        {
+            final Hero hero = play.getHeroes().get(play.getHero(0));
+            final int lives = play.getStock(0).getLives();
+            play.place(0, DEEP_X, -2.0);
+            step(play, 60);
+            assertEquals(1, play.getRestarts(0), "drowned");
+            assertEquals(lives - 1, play.getStock(0).getLives());
+
+            play.place(0, AMULET_X, AMULET_FEET);
+            for (int steps = 0; steps < 100 && !play.getStock(0).hasAmulet(); steps++)
+            {
+                keepHero(play);
+                step(play, 1);
+            }
+            assertTrue(play.getStock(0).hasAmulet());
+            assertTrue(hero.isProtected());
+            play.place(0, DEEP_X, -2.0);
+            final int hearts = play.getStock(0).getHitPoints();
+            step(play, SWITCH_STEPS);
+            assertFalse(hero.isEaten());
+            assertFalse(hero.isInAir(), "he stands for the pose");
+            assertEquals(hearts, play.getStock(0).getHitPoints());
+            assertEquals(lives - 1, play.getStock(0).getLives());
+            assertEquals(1, play.getRestarts(0));
+        }
+    }
+
+    /**
      * Strike the segments of the trunk, as the sword of the hero would, so that the trunk leaves.
      * 
      * @param play The play.
@@ -333,7 +376,7 @@ final class BossSwitchTest
         final ViewSize size = new ViewSize(320, 240);
         try (StagePlay play = new StagePlay(RESOURCES,
                                             new SheetGroup(cache),
-                                            new StageStart(VOLCANO, StageStart.NORMAL, 1.0, -1, false),
+                                            new StageStart(IN_PLACE, StageStart.NORMAL, 1.0, -1, false),
                                             Actions.createPlayers(1),
                                             PlayTouch.split(size, 1),
                                             Strings.load(RESOURCES, Strings.REFERENCE));
@@ -343,7 +386,7 @@ final class BossSwitchTest
             drawing.step();
             drawing.render(commands, 0.0);
             assertTrue(drawing.getPicture(0).getCopper().getHeroLine() >= Copper.HERO_LINE + Copper.HERO_FIRST);
-            play.place(0, VOLCANO_X, VOLCANO_FEET);
+            play.place(0, IN_PLACE_X, IN_PLACE_FEET);
             final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
             int steps = 0;
             while (!play.getBossSwitch().isSwitched() && steps < SWITCH_STEPS)

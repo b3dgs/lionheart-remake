@@ -1,0 +1,32 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "level.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Level of the old remake (branch old) in tiles of 2_2, from docs/reference/formats/cave3-map.tsv; its places from stage/story/veteran/stage2.xml"
+    },
+    "placement.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Places of the objects of the old remake (branch old), stage/story/veteran/stage2.xml"
+    },
+    "stage.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ]
+    }
+  }
+}

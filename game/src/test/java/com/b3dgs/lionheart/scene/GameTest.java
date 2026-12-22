@@ -40,6 +40,8 @@ import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.render.OutputFilter;
+import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
@@ -114,6 +116,48 @@ final class GameTest
     {
         assertEquals(new ViewSize(WIDE_WIDTH, WIDE_HEIGHT), Game.frame(SCREEN_WIDTH, SCREEN_HEIGHT));
         assertEquals(Game.VIEW.size(SCREEN_HEIGHT, SCREEN_WIDTH), Game.frame(SCREEN_HEIGHT, SCREEN_WIDTH));
+    }
+
+    /**
+     * Test the options saved by the player at the start: the frame has the size of their view, and the display request
+     * their filter and their scaling.
+     * 
+     * @throws IOException If the options cannot be written.
+     */
+    @Test
+    void testSavedOptions() throws IOException
+    {
+        final Options base = readOptions("\"view\": \"base\", \"filter\": \"lionengine:crt\", \"wholeScaling\": true");
+        assertEquals(new ViewSize(320, WIDE_HEIGHT), Game.frame(SCREEN_WIDTH, SCREEN_HEIGHT, base));
+        assertEquals(List.of(OutputFilter.CRT), Game.display(base).filters());
+        assertEquals(ScalingPolicy.INTEGER, Game.display(base).scalingPolicy());
+        assertEquals(ScreenMode.FULL_WINDOW, Game.display(base).screenMode());
+
+        final Options original = readOptions("\"view\": \"original\", \"filter\": \"lionengine:none\"");
+        assertEquals(new ViewSize(280, 208), Game.frame(SCREEN_WIDTH, SCREEN_HEIGHT, original));
+        assertEquals(List.of(), Game.display(original).filters());
+        assertEquals(ViewSize.SCALING, Game.display(original).scalingPolicy());
+
+        final Options wide = readOptions("\"view\": \"wide\"");
+        assertEquals(new ViewSize(WIDE_WIDTH, WIDE_HEIGHT), Game.frame(SCREEN_WIDTH, SCREEN_HEIGHT, wide));
+    }
+
+    /**
+     * Read options as a launcher does before it creates the platform.
+     * 
+     * @param members The members of the options file.
+     * @return The options.
+     * @throws IOException If the options cannot be written.
+     */
+    private static Options readOptions(String members) throws IOException
+    {
+        final MemoryProvider storage = new MemoryProvider();
+        try (OutputStream output = storage.openWrite(Saves.OPTIONS_KEY))
+        {
+            output.write(("{\"format\": \"lionheart.options\", \"version\": 1, " + members + "}")
+                                                                                              .getBytes(StandardCharsets.UTF_8));
+        }
+        return Game.readOptions(storage);
     }
 
     /**
@@ -269,8 +313,7 @@ final class GameTest
                               null,
                               () -> nanos[0],
                               Scale.RATE,
-                              original,
-                              null));
+                              original));
         final Runnable step = () ->
         {
             platform.iterate();

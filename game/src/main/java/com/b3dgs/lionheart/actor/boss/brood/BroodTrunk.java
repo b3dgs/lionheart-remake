@@ -28,8 +28,8 @@ import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * The trunk of the boss of the swamp (docs/reference/specs/bosses.md, "Boss 1", 15828-15921): a trunk of segments that
- * hurt, created one every 4 steps, kept 10,000 steps or until a hit, then removed one every 4 steps from the lowest.
+ * The trunk of the boss of the swamp (docs/reference/specs/bosses.md, "Boss 1"): a trunk of segments that hurt, created
+ * one every 4 steps, kept 10,000 steps or until a hit, then removed one every 4 steps from the lowest.
  */
 final class BroodTrunk
 {
@@ -68,7 +68,7 @@ final class BroodTrunk
      */
     static int swing(int angle, int shift)
     {
-        final int sine = (int) (SINE * Math.sin(2.0 * Math.PI * Math.floorMod(angle, CIRCLE) / CIRCLE));
+        final int sine = (int) (SINE * StrictMath.sin(2.0 * StrictMath.PI * Math.floorMod(angle, CIRCLE) / CIRCLE));
         return sine >> shift;
     }
 
@@ -108,8 +108,8 @@ final class BroodTrunk
     }
 
     /**
-     * The trunk routine (15828-15921): creates a segment every 4 steps, waits 10,000 steps or a hit, then removes one
-     * every 4 steps from the lowest.
+     * The trunk routine (bosses.md, "Boss 1"): creates a segment every 4 steps, waits 10,000 steps or a hit, then
+     * removes one every 4 steps from the lowest.
      * 
      * @param actors The actors of the play.
      * @param actor The trait of the boss.
@@ -162,7 +162,7 @@ final class BroodTrunk
 
     /**
      * Create the next segment of the trunk, with the effect {@value BroodBoss#SOUND_SEGMENT}, asked by {@code PLAYFX}
-     * (15889, audio.md effects table): the new segment is not yet visible, and the sound does not wait for it.
+     * (audio.md effects table): the new segment is not yet visible, and the sound does not wait for it.
      * 
      * @param actors The actors of the play.
      * @param actor The trait of the boss.

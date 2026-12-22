@@ -43,10 +43,10 @@ public final class WalkerRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(HOLE_JUMPER), ActorFactory.of(HoleJumper.class, HoleJumper::new));
-        factories.put(Integer.valueOf(BLOCK_CRAWLER), ActorFactory.of(BlockCrawler.class, BlockCrawler::new));
-        factories.put(Integer.valueOf(SLOPE_WALKER), ActorFactory.of(SlopeWalker.class, SlopeWalker::new));
-        factories.put(Integer.valueOf(EATER), ActorFactory.of(Eater.class, Eater::new));
+        factories.put(Integer.valueOf(HOLE_JUMPER), ActorFactory.of(HoleJumper::new));
+        factories.put(Integer.valueOf(BLOCK_CRAWLER), ActorFactory.of(BlockCrawler::new));
+        factories.put(Integer.valueOf(SLOPE_WALKER), ActorFactory.of(SlopeWalker::new));
+        factories.put(Integer.valueOf(EATER), ActorFactory.of(Eater::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

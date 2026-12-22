@@ -31,7 +31,11 @@ import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.level.LevelLayer;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.physics.Box;
+import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.HeroBody;
+import com.b3dgs.lionheart.actor.device.Checkpoint;
+import com.b3dgs.lionheart.actor.device.DeviceRegistry;
 import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.Heroes;
@@ -46,7 +50,9 @@ import com.b3dgs.lionheart.hero.Heroes;
  * <ul>
  * <li>The restart is at the farthest checkpoint reached, by its order in the level file, not at the last touched
  * (requirement P3): {@link #getRestartX()}, {@link #getRestartY()}. Each new farthest posts
- * {@code Events.checkpoint}.</li>
+ * {@code Events.checkpoint}. Where the revive points of the stage are reached by the column of the hero
+ * ({@link Checkpoint#VALUE_COLUMN}, the flight), a checkpoint is too: his x at or right of the left of its area, the
+ * place of the object, at any height (objects-common.md, "Type 12: revive point", "Conditions", 1).</li>
  * <li>An exit ends the stage once: {@code Events.stageEnd} with the index of the exit in the level file, then
  * {@link #getExit()}. A hero who dies, drowns or is eaten meets neither: he dies and restarts (requirement B1, the
  * edge case "Dying at the exit" of the original is fixed).</li>
@@ -69,6 +75,8 @@ public final class StageProgress implements GameSystem
     private final LevelProgress progress;
     /** The exits of the level, in the order of the file. */
     private final List<LevelExit> exits = new ArrayList<>();
+    /** The checkpoints of the level. */
+    private final List<LevelCheckpoint> checkpoints = new ArrayList<>();
     /** The orders of the checkpoints of the level. */
     private final Set<Integer> orders = new HashSet<>();
     /** The body of the heroes. */
@@ -77,6 +85,8 @@ public final class StageProgress implements GameSystem
     private final Box box = new Box();
     /** {@code true} when the heroes start at the entry {@value #AMULET}: the exits are plain checkpoints. */
     private final boolean atAmulet;
+    /** {@code true} when the column of a hero reaches the checkpoints, at any height. */
+    private boolean column;
     /** The exit taken, {@code null} until the stage ends. */
     private LevelExit exit;
     /** The player who took the exit, -1 for none. */
@@ -122,6 +132,7 @@ public final class StageProgress implements GameSystem
             if (layer instanceof final ObjectLayer objects)
             {
                 exits.addAll(objects.exits());
+                checkpoints.addAll(objects.checkpoints());
                 for (final LevelCheckpoint checkpoint : objects.checkpoints())
                 {
                     orders.add(Integer.valueOf(checkpoint.order()));
@@ -166,6 +177,23 @@ public final class StageProgress implements GameSystem
             }
         }
         return false;
+    }
+
+    /**
+     * Set how the checkpoints are reached, from the kind of the revive points of the stage: by the column of a hero, at
+     * any height, when its type file says so ({@link Checkpoint#VALUE_COLUMN}), else by his body.
+     * 
+     * @param set The kinds of the actors of the stage.
+     * @return This.
+     */
+    public StageProgress withKinds(ActorSet set)
+    {
+        column = false;
+        for (final ActorKind kind : set.getEnemies().values())
+        {
+            column |= kind.getType() == DeviceRegistry.CHECKPOINT && kind.getBoolean(Checkpoint.VALUE_COLUMN, false);
+        }
+        return this;
     }
 
     /**
@@ -267,6 +295,54 @@ public final class StageProgress implements GameSystem
         return !hero.isDying() && !hero.isEaten() && !hero.isReallyDead();
     }
 
+    /**
+     * Get the farthest checkpoint whose column a hero reached.
+     * 
+     * @param x The x of the hero, m.
+     * @return The order, {@link LevelProgress#NO_ORDER} for none.
+     */
+    private int getPassed(double x)
+    {
+        int passed = LevelProgress.NO_ORDER;
+        for (final LevelCheckpoint checkpoint : checkpoints)
+        {
+            if (x >= checkpoint.area().x())
+            {
+                passed = Math.max(passed, checkpoint.order());
+            }
+        }
+        return passed;
+    }
+
+    /**
+     * Take the checkpoints and the exit a hero meets in this step.
+     * 
+     * @param player The index of the player.
+     * @param id The object of his hero.
+     */
+    private void meet(int player, long id)
+    {
+        setBox(box, body, id);
+        final int before = progress.getOrder();
+        progress.update(box);
+        final LevelExit met = progress.getExit();
+        if (column)
+        {
+            final double x = simulation.getTransformables().get(id).getX();
+            progress.setOrder(Math.max(before, getPassed(x)));
+        }
+        if (progress.getOrder() > before)
+        {
+            simulation.getEvents().checkpoint(player, progress.getOrder());
+        }
+        if (met != null && !atAmulet)
+        {
+            exit = met;
+            exitPlayer = player;
+            simulation.getEvents().stageEnd(player, exits.indexOf(met));
+        }
+    }
+
     @Override
     public void update(double stepSeconds)
     {
@@ -279,19 +355,7 @@ public final class StageProgress implements GameSystem
             final long id = simulation.getHero(player);
             if (id != World.NO_OBJECT && simulation.getWorld().isAlive(id) && isActive(heroes.get(id)))
             {
-                setBox(box, body, id);
-                progress.update(box);
-                if (progress.getReached() != null)
-                {
-                    simulation.getEvents().checkpoint(player, progress.getOrder());
-                }
-                final LevelExit met = progress.getExit();
-                if (met != null && !atAmulet)
-                {
-                    exit = met;
-                    exitPlayer = player;
-                    simulation.getEvents().stageEnd(player, exits.indexOf(met));
-                }
+                meet(player, id);
             }
         }
     }

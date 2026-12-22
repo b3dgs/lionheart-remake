@@ -37,7 +37,7 @@ public final class PartRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(PASSIVE_PART), ActorFactory.of(PassivePart.class, PassivePart::new));
+        factories.put(Integer.valueOf(PASSIVE_PART), ActorFactory.of(PassivePart::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

@@ -47,13 +47,15 @@ import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.theme.ThemeColor;
+import com.b3dgs.lionheart.theme.ThemeParts;
 
 /**
  * Draws the actors of a play in the order of objects.md ("Draw order"), each the cell of its sheet that its animation
  * shows, its top left corner at its place moved by the offset of its frame, as a silhouette of one colour while it
- * flashes (requirement V6): the colour register of its world ({@link #getFlashRegister(ResourceKey)}). An actor with
- * a clip line ({@link Actor#getClip()}) shows only the lines of its picture above it. It changes nothing of the play;
- * call {@link #close()} at the end of the scene.
+ * flashes (requirement V6): the colour register its theme names ({@link com.b3dgs.lionheart.theme.ThemeFile#flash()}).
+ * An actor with a clip line ({@link Actor#getClip()}) shows only the lines of its picture above it. It changes nothing
+ * of the play; call {@link #close()} at the end of the scene.
  * 
  * <p>
  * The objects are part of the playfield of the tiles in the original (camera-display.md, "Layers, from front to
@@ -64,7 +66,7 @@ import com.b3dgs.lionheart.core.Scale;
  * </p>
  * 
  * <p>
- * The silhouette of a flash takes the colour register of its world as the original sets it (objects.md, "Colour of
+ * The silhouette of a flash takes the colour register of its theme as the original sets it (objects.md, "Colour of
  * the hit flash"), with the colour of that register where the object is drawn: on its line of the line palette of the
  * tiles, else in the registers of the tiles, and for an object of the set of a boss part in the colours its boss
  * writes. The owner's recordings show it: pale pink EB9 in 1_e (colour 1 written by boss 1, video frames 997 to 1016),
@@ -87,29 +89,16 @@ import com.b3dgs.lionheart.core.Scale;
  * {@code 5-e}, its registers then the colours of 5_e; 2-2 draws the tiles of 2-1, so its sheets keep the colours of
  * 2_1 and its registers give them the colours of 2_2.
  * </p>
+ * 
+ * <p>
+ * A theme can shift the colours of its registers, and show some of them in another colour on the objects than on the
+ * tiles ({@link ThemeParts#objects()}, the third cave, docs/remake/third-cave.md): the
+ * pixels of such a register take its colour of the objects at the loading, and no slot of the line palette
+ * ({@link #getObjectMapping(int[], int[], int[])}).
+ * </p>
  */
 public final class ActorSprites implements AutoCloseable
 {
-    /** Colour register of the flash in the worlds of 3 planes (1, 4, 5) and of an unknown world. */
-    static final int FLASH_THREE_PLANES = 1;
-    /** Colour register of the flash in the worlds of 4 planes (3, 6, 7, 8). */
-    static final int FLASH_FOUR_PLANES = 2;
-    /** Colour register of the flash in the world of 6 planes (2). */
-    static final int FLASH_SIX_PLANES = 17;
-    /** Folder of a world in the key of a tileset. */
-    private static final String WORLD = "worlds/world-";
-    /** Colour register of the flash by world, from world 1 (objects.md, "Colour of the hit flash"). */
-    private static final int[] FLASH_REGISTERS =
-    {
-        FLASH_THREE_PLANES,
-        FLASH_SIX_PLANES,
-        FLASH_FOUR_PLANES,
-        FLASH_THREE_PLANES,
-        FLASH_THREE_PLANES,
-        FLASH_FOUR_PLANES,
-        FLASH_FOUR_PLANES,
-        FLASH_FOUR_PLANES
-    };
     /** Mask of the colour of a pixel. */
     private static final int RGB = 0xFFFFFF;
     /**
@@ -133,7 +122,7 @@ public final class ActorSprites implements AutoCloseable
     private final Map<ResourceKey, Map<Integer, Sprite>> flashes = new HashMap<>();
     /** The index map of the silhouette of each sheet, every pixel of the register of the flash. */
     private final Map<ResourceKey, Integer> flashMaps = new HashMap<>();
-    /** The colour register of the flash of the world. */
+    /** The colour register of the flash. */
     private final int flashRegister;
     /** The images baked, released at the end. */
     private final List<Image> baked = new ArrayList<>();
@@ -143,6 +132,10 @@ public final class ActorSprites implements AutoCloseable
     private final TextureStore textures;
     /** The registers the tiles were drawn with, {@code 0xRRGGBB}. */
     private final int[] registers;
+    /** The theme of the map drawn. */
+    private final ThemeParts parts;
+    /** The new colour of the registers that the theme shows in another colour on the objects, none for most themes. */
+    private final ColorMapping objectColours;
     /** The index map of the registers of each sheet, created at its first drawing. */
     private final Map<ResourceKey, Integer> indexMaps = new HashMap<>();
     /** The colours of the boss of this frame. */
@@ -167,10 +160,10 @@ public final class ActorSprites implements AutoCloseable
      * @param actors The actors of the play.
      * @param roles The roles of the stage whose sheets are loaded at once.
      * @param textures The texture store of the renderer.
-     * @param registers The registers the tiles were drawn with, {@code 0xRRGGBB}
-     *            ({@link PictureSetup#tileRegisters()}).
+     * @param setup The picture of the map drawn: the registers its tiles were drawn with
+     *            ({@link PictureSetup#tileRegisters()}) and the register of the flash of its theme.
      * @param tileset The tileset of the map drawn, whose name without extension is the template of the colours of
-     *            {@code registers} ({@link #getColours(ResourceKey)}).
+     *            the registers ({@link #getColours(ResourceKey)}).
      * @throws com.b3dgs.lionengine.resources.ResourceException If a sheet cannot be read.
      */
     public ActorSprites(Resources resources,
@@ -179,16 +172,18 @@ public final class ActorSprites implements AutoCloseable
                         Actors actors,
                         List<String> roles,
                         TextureStore textures,
-                        int[] registers,
+                        PictureSetup setup,
                         ResourceKey tileset)
     {
         super();
 
         this.actors = actors;
         stageColours = getColours(tileset);
-        flashRegister = getFlashRegister(tileset);
+        flashRegister = setup.parts().flash();
         this.textures = textures;
-        this.registers = registers.clone();
+        registers = setup.tileRegisters().clone();
+        parts = setup.parts();
+        objectColours = getObjectMapping(registers, parts.palette(), parts.objects());
         this.cache = cache;
         this.group = group;
         loader = new SheetLoader(resources);
@@ -220,32 +215,6 @@ public final class ActorSprites implements AutoCloseable
         final String name = path.substring(path.lastIndexOf('/') + 1);
         final int dot = name.lastIndexOf('.');
         return dot < 0 ? name : name.substring(0, dot);
-    }
-
-    /**
-     * Get the colour register of the hit flash of the world of a tileset (objects.md, "Colour of the hit flash"): 1 in
-     * the worlds of 3 planes (1, 4, 5), 2 in those of 4 planes (3, 6, 7, 8), 17 in world 2 (6 planes); 1 for a tileset
-     * out of the worlds of the original.
-     * 
-     * @param tileset The tileset, {@code worlds/world-7/tilesets/7-2.json} for example.
-     * @return The colour register, 0 to {@value com.b3dgs.lionheart.theme.ThemeColor#REGISTER_COUNT} - 1.
-     */
-    public static int getFlashRegister(ResourceKey tileset)
-    {
-        final String path = tileset.path();
-        final int start = path.indexOf(WORLD);
-        final int from = start + WORLD.length();
-        int world = 0;
-        if (start >= 0 && from < path.length() && Character.isDigit(path.charAt(from)))
-        {
-            world = Character.digit(path.charAt(from), Character.MAX_RADIX);
-        }
-        final boolean single = from + 1 >= path.length() || !Character.isDigit(path.charAt(from + 1));
-        if (world >= 1 && world <= FLASH_REGISTERS.length && single)
-        {
-            return FLASH_REGISTERS[world - 1];
-        }
-        return FLASH_THREE_PLANES;
     }
 
     /**
@@ -302,6 +271,51 @@ public final class ActorSprites implements AutoCloseable
     }
 
     /**
+     * Get the mapping of the registers that a theme shows in another colour on the objects than on the tiles.
+     * 
+     * @param registers The registers the tiles were drawn with, {@code 0xRRGGBB}.
+     * @param palette The registers of the theme, {@code 0xRRGGBB}.
+     * @param objects The registers of the theme for the objects, {@code 0xRRGGBB}.
+     * @return The mapping of the colour of each such register, as the tileset has it, to its colour on the objects;
+     *         {@link ColorMapping#NONE} when the objects have the colours of the tiles.
+     */
+    public static ColorMapping getObjectMapping(int[] registers, int[] palette, int[] objects)
+    {
+        ColorMapping mapping = ColorMapping.NONE;
+        for (int i = 0; i < registers.length; i++)
+        {
+            if (objects[i] != palette[i] && PictureSlots.lowest(registers, registers[i]) == i)
+            {
+                mapping = mapping.with(ThemeColor.OPAQUE | registers[i], ThemeColor.OPAQUE | objects[i]);
+            }
+        }
+        return mapping;
+    }
+
+    /**
+     * Get the slots of the pixels of a sheet whose theme shows some registers in another colour on the objects
+     * ({@link #getSlots(int[], int[])}): none for the pixels of these registers, drawn as they are.
+     * 
+     * @param pixels The pixels in the colours of the tileset, ARGB.
+     * @param registers The registers, {@code 0xRRGGBB}.
+     * @param palette The registers of the theme, {@code 0xRRGGBB}.
+     * @param objects The registers of the theme for the objects, {@code 0xRRGGBB}.
+     * @return The slots, by row.
+     */
+    public static byte[] getSlots(int[] pixels, int[] registers, int[] palette, int[] objects)
+    {
+        final byte[] slots = getSlots(pixels, registers);
+        for (int i = 0; i < slots.length; i++)
+        {
+            if (objects[slots[i]] != palette[slots[i]])
+            {
+                slots[i] = 0;
+            }
+        }
+        return slots;
+    }
+
+    /**
      * Get the mapping of a mapping then another: each colour takes the colour the second mapping gives to the colour
      * the first one gives it.
      * 
@@ -342,7 +356,7 @@ public final class ActorSprites implements AutoCloseable
         if (sprite == null)
         {
             final SpriteSheet sheet = group.has(key) ? group.get(key) : loader.load(group, key);
-            final ColorMapping mapping = getStageMapping(sheet, stageColours);
+            final ColorMapping mapping = compose(getStageMapping(sheet, stageColours), objectColours);
             if (mapping.isIdentity())
             {
                 sprite = new Sprite(sheet);
@@ -418,15 +432,36 @@ public final class ActorSprites implements AutoCloseable
         {
             return known.intValue();
         }
-        final int[] pixels = image.copyToBuffer().copyPixels();
+        final int[] pixels = getTilesetPixels(key);
         final int handle = textures.createIndexMap(image.getTextureX(),
                                                    image.getTextureY(),
                                                    image.getWidth(),
                                                    image.getHeight(),
                                                    Copper.FOREGROUND_COLORS,
-                                                   getSlots(pixels, registers));
+                                                   getSlots(pixels, registers, parts.palette(), parts.objects()));
         indexMaps.put(key, Integer.valueOf(handle));
         return handle;
+    }
+
+    /**
+     * Get the pixels of a sheet in the colours of the tileset, before those of the objects alone.
+     * 
+     * @param key The key of the sheet.
+     * @return The pixels, ARGB.
+     */
+    private int[] getTilesetPixels(ResourceKey key)
+    {
+        final SpriteSheet sheet = group.get(key);
+        final int[] pixels = sheet.getImage().copyToBuffer().copyPixels();
+        final ColorMapping mapping = getStageMapping(sheet, stageColours);
+        if (!mapping.isIdentity())
+        {
+            for (int i = 0; i < pixels.length; i++)
+            {
+                pixels[i] = mapping.apply(pixels[i]);
+            }
+        }
+        return pixels;
     }
 
     /**

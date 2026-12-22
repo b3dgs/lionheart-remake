@@ -109,4 +109,24 @@ final class LauncherKeysTest
         final Bindings same = LauncherKeys.bind(defaults, Actions.JUMP, Key.SPACE);
         assertEquals("SPACE", LauncherKeys.getText(same, Actions.JUMP));
     }
+
+    /**
+     * Test the back key of an Android device: it is not shown, stays to the back action when a key is given to it, and
+     * cannot be given to another action: bound to no action it closes the game.
+     */
+    @Test
+    void testBackKey()
+    {
+        final Bindings defaults = Actions.createDefaultBindings();
+        assertFalse(LauncherKeys.isKey(Key.BACK));
+        assertEquals("ESCAPE", LauncherKeys.getText(defaults, Actions.BACK));
+
+        final Bindings bound = LauncherKeys.bind(defaults, Actions.BACK, Key.B);
+        assertEquals("B", LauncherKeys.getText(bound, Actions.BACK));
+        assertArrayEquals(new int[]
+        {
+            Key.BACK, GamepadButton.BACK, Key.B
+        }, bound.getCodes(Actions.BACK));
+        assertThrows(IllegalArgumentException.class, () -> LauncherKeys.bind(defaults, Actions.JUMP, Key.BACK));
+    }
 }

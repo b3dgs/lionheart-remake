@@ -195,11 +195,13 @@ public final class Fights
      * playfield (camera-display.md, "Layers, from front to back"). A hero who drowns is not.
      * 
      * @param player The index of the player.
-     * @return {@code true} from the step the plant eats him to the restart.
+     * @return {@code true} from the step the plant eats him to the restart, never for a protected hero, whom it
+     *         bites without effect (requirement P11).
      */
     public boolean isSwallowed(int player)
     {
-        return actors != null && Eater.getEaten(actors, player) != 0L;
+        final Hero hero = getHero(player);
+        return actors != null && hero != null && hero.isEaten() && Eater.getEaten(actors, player) != 0L;
     }
 
     /**
@@ -213,6 +215,7 @@ public final class Fights
     {
         final Stock stock = fighters[player].stock;
         stock.setHitPoints(stock.getHearts());
+        fighters[player].lifeLost = false;
         final Hero hero = getHero(player);
         if (hero != null)
         {
@@ -242,7 +245,9 @@ public final class Fights
 
     /**
      * The step of the fight after the contacts (hero-fight.md, "Water and eaters"): a hero eaten by a plant starts to
-     * sink, a hero at the end of the drowning dies (no second life if he was dying).
+     * sink, a hero at the end of the drowning dies (no second life if he was dying). A protected hero is not eaten; if
+     * he was dying at the victory, the life of this death is given back (requirement P11): he restarts, the victory
+     * goes on.
      * 
      * @param stepSeconds The duration of the step, seconds.
      */
@@ -253,7 +258,13 @@ public final class Fights
             final Hero hero = getHero(player);
             if (hero != null)
             {
-                if (actors != null && !hero.isEaten() && Eater.getEaten(actors, player) != 0L)
+                if (hero.isProtected() && fighters[player].lifeLost)
+                {
+                    final Stock stock = fighters[player].stock;
+                    stock.setLives(stock.getLives() + 1);
+                    fighters[player].lifeLost = false;
+                }
+                if (actors != null && !hero.isProtected() && !hero.isEaten() && Eater.getEaten(actors, player) != 0L)
                 {
                     hero.startEaten();
                 }

@@ -107,7 +107,7 @@ final class World2StageTest
                 for (final ActorKind kind : kinds)
                 {
                     assertNotNull(kind.getFactory());
-                    assertTrue(kind.getFactory().isAvailable(), stage + " type " + kind.getType());
+                    assertNotNull(kind.getFactory().create(), stage + " type " + kind.getType());
                 }
             }
         }

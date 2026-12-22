@@ -113,7 +113,8 @@ final class StagePictureTest
                                              wobble,
                                              false,
                                              water.margin()),
-                              parts.light());
+                              parts.light(),
+                              parts.flash());
     }
 
     /**
@@ -132,7 +133,8 @@ final class StagePictureTest
                               parts.layers(),
                               parts.ground(),
                               null,
-                              light);
+                              light,
+                              parts.flash());
     }
 
     /**

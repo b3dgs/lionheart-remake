@@ -27,7 +27,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.lionheart.actor.ground.WaterLine;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.theme.ThemeExample;
 import com.b3dgs.lionheart.theme.ThemeWater;
 

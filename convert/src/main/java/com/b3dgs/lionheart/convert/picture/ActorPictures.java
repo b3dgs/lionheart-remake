@@ -28,6 +28,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.convert.Provenance;
 
 /**
  * The sprites of the actors: the pictures of {@code original/objects} and the animations of
@@ -120,7 +121,8 @@ public final class ActorPictures
         }
         for (final Map.Entry<String, List<String>> folder : folders.entrySet())
         {
-            output.write(folder.getKey() + SLASH + "provenance.json", Provenance.bytes(folder.getValue()));
+            output.write(folder.getKey() + SLASH + "provenance.json", Provenance.bytes(folder.getValue(),
+                                                                   Provenance.Origin.ORIGINAL));
         }
     }
 

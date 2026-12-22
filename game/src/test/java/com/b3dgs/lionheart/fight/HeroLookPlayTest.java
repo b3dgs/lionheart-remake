@@ -245,7 +245,7 @@ final class HeroLookPlayTest
         final long post = stage.addActor("worlds/world-3/sprites/barrier-type.json",
                                          Placed.at(DuelRegistry.BARRIER,
                                                    Scale.toMeters(POST_X),
-                                                   Scale.toMeters(FightStage.FLOOR)));
+                                                   Scale.toMeters(FightStage.FLOOR), 0));
         stage.step(1);
         assertEquals(CollisionRole.NONE, stage.simulation().getCollidables().get(post).getRole());
         final int hearts = stage.fighter().stock.getHitPoints();
@@ -258,9 +258,9 @@ final class HeroLookPlayTest
 
     /**
      * The hero who walks into the post stands (regression of the owner play of world 3: he went on walking slowly):
-     * the side of a blocking object puts his speed x at 0 before the picture of the step (hero.md, "18. Collisions",
-     * 28284-28285), so the picture is the one of a hero without speed, 11 (hero.md, "19. Picture", case 8), at each
-     * step the stick is held against it.
+     * the side of a blocking object puts his speed x at 0 before the picture of the step (hero.md, "18. Collisions"),
+     * so the picture is the one of a hero without speed, 11 (hero.md, "19. Picture", case 8), at each step the stick is
+     * held against it.
      */
     @Test
     void testPostStopsTheWalk()
@@ -268,7 +268,7 @@ final class HeroLookPlayTest
         final FightStage stage = new FightStage(HERO_X, FightStage.FLOOR);
         stage.step(2);
         stage.addActor("worlds/world-3/sprites/barrier-type.json",
-                       Placed.at(DuelRegistry.BARRIER, Scale.toMeters(POST_X), Scale.toMeters(FightStage.FLOOR)));
+                       Placed.at(DuelRegistry.BARRIER, Scale.toMeters(POST_X), Scale.toMeters(FightStage.FLOOR), 0));
         stage.step(1);
         stage.hold(Actions.RIGHT, true).step(WALK);
         assertStands(stage);
@@ -309,7 +309,7 @@ final class HeroLookPlayTest
         final long post = stage.addActor("worlds/world-3/sprites/barrier-type.json",
                                          Placed.at(DuelRegistry.BARRIER,
                                                    Scale.toMeters(POST_X),
-                                                   Scale.toMeters(FightStage.FLOOR)));
+                                                   Scale.toMeters(FightStage.FLOOR), 0));
         stage.step(1);
         final double right = Scale.toPixels(stage.actors().getRight(post));
         final double center = Scale.toPixels(stage.actors().getCenterX(post));

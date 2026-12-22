@@ -176,7 +176,7 @@ public final class BreakablePart implements ActorBehaviour
             final int way = actors.nextDebrisRight() ? DEBRIS_RIGHT : DEBRIS_LEFT;
             final double x = transformable.getX();
             final double top = transformable.getY();
-            actors.create(kind, Placed.at(kind.getType(), x, top, way), x, top);
+            actors.create(kind, Placed.at(kind.getType(), x, top, 0, way), x, top);
         }
     }
 

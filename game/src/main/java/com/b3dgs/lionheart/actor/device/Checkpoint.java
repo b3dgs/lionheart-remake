@@ -47,8 +47,8 @@ public final class Checkpoint implements ActorBehaviour
     public static final String VALUE_COLUMN = "column";
     /** Parameter of the start of the stage, also a checkpoint. */
     public static final int START = 9999;
-    /** Parameter of the start of the volcano fight, also a checkpoint. */
-    public static final int VOLCANO = 5555;
+    /** Parameter of the start of a boss fight in place, in the map of its stage, also a checkpoint. */
+    public static final int IN_PLACE = 5555;
     /** Parameter of the start of a boss part, also a checkpoint. */
     public static final int BOSS = 7777;
 

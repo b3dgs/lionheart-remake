@@ -16,6 +16,13 @@
       "tools": "Bytes 367 to 6896 of music/swamp.sc68"
     },
     {
+      "files": "convert/src/main/resources/com/b3dgs/lionheart/convert/cave/stage2.xml",
+      "author": "Byron 3D Games Studio",
+      "source": "stage/story/veteran/stage2.xml of lionheart-remake, branch old: the places of the objects of the third spider cave",
+      "license": "GPL-3.0-or-later",
+      "tools": "Copied as it is, read by the converter cave (docs/remake/third-cave.md)"
+    },
+    {
       "files": "original/music/underworld.mus, original/music/underworld.txt",
       "author": "Composed with Claude for the owner of this repository, 2026. Strings, drum samples: Thalion Software GmbH, 1993",
       "source": "New music. Samples of the modules 2_x and 8_x",

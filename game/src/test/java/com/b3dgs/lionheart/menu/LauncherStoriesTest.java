@@ -38,12 +38,12 @@ final class LauncherStoriesTest
     private final LauncherStories stories = new LauncherStories(LauncherFixture.RESOURCES);
 
     /**
-     * Test the story sets of the game: the story of the original first, then the custom one.
+     * Test the story sets of the game: the story of the original first, the third cave, then the custom one.
      */
     @Test
     void testNames()
     {
-        assertEquals(List.of("lionheart", "custom"), stories.getNames());
+        assertEquals(List.of("lionheart", "third-cave", "custom"), stories.getNames());
         assertEquals("custom", stories.getName("custom"));
         assertEquals("lionheart", stories.getName("other"));
         assertEquals(new ResourceKey("stories/custom/story.json"), stories.getFile("custom"));

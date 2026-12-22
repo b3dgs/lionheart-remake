@@ -22,9 +22,12 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorGround;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.ShotField;
+import com.b3dgs.lionheart.actor.ShotParams;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
 
@@ -35,14 +38,12 @@ import com.b3dgs.lionheart.core.Simulation;
  * 
  * <p>
  * Parameters, words: 1-2 and 3-4 the stored speeds x and y (longs, 16.16, positive to the left and up), 5 the homing
- * strength (0 for none), 6 the highest speed in hundredths. Low bits of the flags of its record: {@link #DESTRUCTIBLE},
- * {@link #THROUGH_WALLS}, {@link #COUNTED}. A counted shot lowers the count of the nest that made it at its end
- * (requirement B15: each nest counts its own).
+ * strength (0 for none), 6 the highest speed in hundredths. Low bits of the flags of its record:
+ * {@link ShotParams#DESTRUCTIBLE}, {@link #THROUGH_WALLS}, {@link #COUNTED}. A counted shot lowers the count of the
+ * nest that made it at its end (requirement B15: each nest counts its own).
  */
 public final class Shot implements ActorBehaviour
 {
-    /** Bit of the record: a stroke can destroy it. */
-    public static final int DESTRUCTIBLE = 1;
     /** Bit of the record: it goes through walls. */
     public static final int THROUGH_WALLS = 1 << 1;
     /** Bit of the record: it lowers the count of its nest at its end, removed when far from the screen. */
@@ -51,6 +52,8 @@ public final class Shot implements ActorBehaviour
     public static final int WALL_DELAY = 10;
     /** Margin out of the screen that ends a counted shot, pixels (point 2). */
     public static final int MARGIN = 64;
+    /** A speed in 1/100 pixel to 16.16. */
+    static final int HUNDREDTHS = 656;
     /** Width of the screen of the test, more than the view of 320 pixels (point 2: {@code screenX + 336}). */
     private static final int SCREEN_EXTRA = 16;
     /** Line looked at under the position for the walls, pixels (point 4: {@code y + 3}). */
@@ -92,23 +95,6 @@ public final class Shot implements ActorBehaviour
     private Nest owner;
 
     /**
-     * Get the parameters of the record of a shot.
-     * 
-     * @param speedX The stored speed x, 16.16, positive to the left.
-     * @param speedY The stored speed y, 16.16, positive upwards.
-     * @param strength The homing strength, 0 for none.
-     * @param limit The highest speed in hundredths, used only when homing.
-     * @return The parameters, words.
-     */
-    public static int[] params(int speedX, int speedY, int strength, int limit)
-    {
-        return new int[]
-        {
-            speedX >> WORD, speedX & WORD_MASK, speedY >> WORD, speedY & WORD_MASK, strength, limit
-        };
-    }
-
-    /**
      * Get a long of two words of a record.
      * 
      * @param placed The record.
@@ -136,11 +122,11 @@ public final class Shot implements ActorBehaviour
         actor.setBits(Actor.CHECKING
                       | Actor.DAMAGING
                       | Actor.DAMAGING_ONLY
-                      | (placed.hasFlag(DESTRUCTIBLE) ? Actor.HITABLE : 0));
+                      | (placed.hasFlag(ShotParams.DESTRUCTIBLE) ? Actor.HITABLE : 0));
         speedX = getLong(placed, PARAM_X);
         speedY = getLong(placed, PARAM_Y);
         strength = placed.getParam(PARAM_STRENGTH);
-        limit = placed.getParam(PARAM_LIMIT) * Units.HUNDREDTHS;
+        limit = placed.getParam(PARAM_LIMIT) * HUNDREDTHS;
         wallDelay = WALL_DELAY;
         owner = null;
     }
@@ -167,7 +153,7 @@ public final class Shot implements ActorBehaviour
             }
             final ShotField field = ShotField.get(actors);
             final int returned = field.isBoss() ? speedX : speedX - field.getForceX();
-            actor.setMotion(Units.motionX(returned), Units.motionY(speedY));
+            actor.setMotion(ActorUnits.down(returned), ActorUnits.right(speedY));
         }
     }
 
@@ -273,17 +259,17 @@ public final class Shot implements ActorBehaviour
             return;
         }
         final Transformable transformable = actors.getTransformable(id);
-        final int x = Units.x(transformable.getX());
-        final int y = Units.y(transformable.getY());
-        final int targetY = Units.heroY(actors, hero)
+        final int x = ActorUnits.x(transformable.getX());
+        final int y = ActorUnits.y(transformable.getY());
+        final int targetY = ActorUnits.heroY(actors, hero)
                             + actors.getRandom().nextInt(AIM_RANGE)
                             - AIM_HALF
                             - AIM_HEIGHT
                             - y;
-        final int targetX = Units.heroX(actors, hero)
+        final int targetX = ActorUnits.heroX(actors, hero)
                             + actors.getRandom().nextInt(AIM_RANGE)
                             - AIM_HALF
-                            + Units.HERO_MIDDLE
+                            + ActorUnits.HERO_MIDDLE
                             - x;
         final long sum = Math.max(1L, (long) Math.abs(targetX) + Math.abs(targetY));
         final int shift = strength + HOMING_SHIFT;

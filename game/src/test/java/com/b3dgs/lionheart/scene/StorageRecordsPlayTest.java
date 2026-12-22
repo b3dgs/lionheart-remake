@@ -80,8 +80,8 @@ final class StorageRecordsPlayTest
 
     // CHECKSTYLE OFF: MagicNumber
     /**
-     * The bounds of the ranges of the removed records, by stage and played level: {@code stage/levels}; the hard
-     * differences are not applied (docs/game.md, "Flow of a story"), so only a hard level of its own has an entry.
+     * The bounds of the ranges of the removed records, by stage and played level: {@code stage/levels}, for the hard
+     * levels of their own and those made of differences.
      */
     private static final Map<String, int[]> REMOVED = Map.ofEntries(Map.entry("1-1/normal", new int[]
     {
@@ -92,7 +92,13 @@ final class StorageRecordsPlayTest
     }), Map.entry("1-2/normal", new int[]
     {
         52, 59
+    }), Map.entry("1-2/hard", new int[]
+    {
+        55, 62
     }), Map.entry("1-3/normal", new int[]
+    {
+        1, 8
+    }), Map.entry("1-3/hard", new int[]
     {
         1, 8
     }), Map.entry("2-1/normal", new int[]
@@ -122,13 +128,25 @@ final class StorageRecordsPlayTest
     }), Map.entry("3-3/normal", new int[]
     {
         67, 79
+    }), Map.entry("3-3/hard", new int[]
+    {
+        76, 88
     }), Map.entry("4-1/normal", new int[]
     {
         28, 31, 34, 35, 125, 130
+    }), Map.entry("4-1/hard", new int[]
+    {
+        29, 32, 36, 37, 128, 133
     }), Map.entry("7-1/normal", new int[]
     {
         1, 9
+    }), Map.entry("7-1/hard", new int[]
+    {
+        1, 9
     }), Map.entry("8-1/normal", new int[]
+    {
+        1, 9
+    }), Map.entry("8-1/hard", new int[]
     {
         1, 9
     }));
@@ -146,7 +164,7 @@ final class StorageRecordsPlayTest
     }
 
     /**
-     * Get the level played by a difficulty: the hard one only for a hard level of its own.
+     * Get the level played by a difficulty: the hard one for a hard level of its own or made of differences.
      *
      * @param stage The stage, as {@code 1-1}.
      * @param levels The difficulty.
@@ -155,7 +173,7 @@ final class StorageRecordsPlayTest
     private static String played(String stage, String levels)
     {
         final StageDifficulty difficulty = StageFile.load(RESOURCES, key(stage)).getDifficulty(levels);
-        final boolean own = difficulty != null && difficulty.level() != null;
+        final boolean own = difficulty != null && !difficulty.isSameLevel();
         return stage + "/" + (own ? levels : StageStart.NORMAL);
     }
 

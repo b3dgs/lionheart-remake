@@ -31,12 +31,13 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.BossRandom;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
 
@@ -426,13 +427,13 @@ final class PhasedBossTest
         assertEquals(383.0 - 66.0, top, 0.5, "66 pixels high");
         assertTrue(play.takeEarthquake());
         final long shotStatue = play.place(PhasedPlay.STATUE, 300, 287);
-        final long shot = play.place(PhasedPlay.LANDER_SHOT, 360, 300, 2 * Units.ONE, Units.ONE);
+        final long shot = play.place(PhasedPlay.LANDER_SHOT, 360, 300, 2 * ActorUnits.ONE, ActorUnits.ONE);
         play.step(1);
         play.getActors().get(shot).strike(10, Actor.LEFT);
         play.step(1);
         final LanderShot sent = play.getFixture().behaviour(shot, LanderShot.class);
         assertTrue(sent.isSentBack());
-        assertEquals(-2 * Units.ONE, sent.getSpeedX(), "x reversed");
+        assertEquals(-2 * ActorUnits.ONE, sent.getSpeedX(), "x reversed");
         assertEquals(0, sent.getSpeedY(), "y 0");
         assertTrue(play.getActors().get(shot).has(Actor.DAMAGING), "it still hurts");
         assertFalse(play.getActors().get(shot).has(Actor.HITABLE), "it cannot be hit again");

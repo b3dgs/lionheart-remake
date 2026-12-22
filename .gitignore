@@ -8,3 +8,6 @@ local.properties
 .engine/
 __pycache__/
 .claude/worktrees/
+website/node_modules/
+website/.vitepress/cache/
+website/.vitepress/dist/

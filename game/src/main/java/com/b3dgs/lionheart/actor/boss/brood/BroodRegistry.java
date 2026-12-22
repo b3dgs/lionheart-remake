@@ -47,12 +47,12 @@ public final class BroodRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(BROOD_BOSS), ActorFactory.of(BroodBoss.class, BroodBoss::new));
-        factories.put(Integer.valueOf(EGG), ActorFactory.of(Egg.class, Egg::new));
-        factories.put(Integer.valueOf(HATCHLING), ActorFactory.of(Hatchling.class, Hatchling::new));
-        factories.put(Integer.valueOf(FLUTTERER), ActorFactory.of(Flutterer.class, Flutterer::new));
-        factories.put(Integer.valueOf(FOLLOWING_BOX), ActorFactory.of(FollowingBox.class, FollowingBox::new));
-        factories.put(Integer.valueOf(RISING_EXPLOSION), ActorFactory.of(RisingExplosion.class, RisingExplosion::new));
+        factories.put(Integer.valueOf(BROOD_BOSS), ActorFactory.of(BroodBoss::new));
+        factories.put(Integer.valueOf(EGG), ActorFactory.of(Egg::new));
+        factories.put(Integer.valueOf(HATCHLING), ActorFactory.of(Hatchling::new));
+        factories.put(Integer.valueOf(FLUTTERER), ActorFactory.of(Flutterer::new));
+        factories.put(Integer.valueOf(FOLLOWING_BOX), ActorFactory.of(FollowingBox::new));
+        factories.put(Integer.valueOf(RISING_EXPLOSION), ActorFactory.of(RisingExplosion::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

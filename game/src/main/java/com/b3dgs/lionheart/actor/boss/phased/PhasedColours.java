@@ -21,7 +21,7 @@ package com.b3dgs.lionheart.actor.boss.phased;
  */
 final class PhasedColours
 {
-    /** Colours 0 to 6, always the same (19569-19581). */
+    /** Colours 0 to 6, always the same (bosses.md, "Colours of boss 7"). */
     private static final int[] FIXED_COLOURS =
     {
         0x000, 0xDDC, 0x8A9, 0x665, 0x543, 0x433, 0x222

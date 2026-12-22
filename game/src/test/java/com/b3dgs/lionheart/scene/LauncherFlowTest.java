@@ -47,6 +47,7 @@ import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.menu.GameMode;
 import com.b3dgs.lionheart.menu.LauncherModel;
@@ -144,6 +145,48 @@ final class LauncherFlowTest
         scene.dispose();
         assertEquals(1, switched.size());
         return switched.remove(0);
+    }
+
+    /**
+     * Test the training: its stage at once whatever the story set, in the difficulty chosen, and back to the launcher
+     * menu at its exit, without a time.
+     */
+    @Test
+    void testTraining()
+    {
+        create(null);
+        saves.setOptions(saves.getOptions().change().mode(GameMode.TRAINING.getId()).difficulty("hard").build());
+        final PlayScene play = (PlayScene) start();
+        play.enter();
+        assertFalse(play.isLoading(), "no loading picture");
+        assertNull(play.getRun(), "a stage alone");
+        assertEquals("training.walk", TrainingHints.of(play.getPlay()).get(0).text());
+        assertEquals(Stock.LIVES_NEW_GAME, play.getPlay().getStock(0).getLives());
+
+        final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST));
+        play.step(inputs);
+        assertTrue(switched.isEmpty());
+        play.getPlay().getStock(0).setLives(0);
+        play.getPlay().getHeroes().get(play.getPlay().getHero(0)).die(play.getPlay().getPlace(0));
+        for (int i = 0; i < 1000; i++)
+        {
+            play.step(inputs);
+        }
+        assertTrue(switched.isEmpty(), "a game over goes on");
+        assertEquals(1, play.getPlay().getRestarts(0));
+
+        play.getPlay().place(0, 240.0, 13.0);
+        inputs.get(0).setDigital(Actions.RIGHT, true, true, false);
+        for (int i = 0; i < 1000 && switched.isEmpty(); i++)
+        {
+            play.step(inputs);
+        }
+        play.exit();
+        play.dispose();
+        assertEquals(1, switched.size(), "the exit");
+        assertInstanceOf(LauncherScene.class, switched.get(0));
+        assertNull(flow.getModel().getResultText(), "no time");
+        assertEquals(GameMode.TRAINING, flow.getModel().getMode());
     }
 
     /**

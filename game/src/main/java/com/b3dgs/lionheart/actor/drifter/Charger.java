@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.actor.drifter;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -61,7 +62,7 @@ public final class Charger implements ActorBehaviour
     static final int WOBBLE_STEPS = 32;
     /** Steps of each entry of the wobble. */
     static final int WOBBLE_ENTRY = 4;
-    /** The wobble, pixels lower, by entry (17789-17797). */
+    /** The wobble, pixels lower, by entry (objects-castle-flight.md, "61 SecretGhost"). */
     static final int[] WOBBLE =
     {
         0, 1, 2, 1, 0, -1, -2, -1
@@ -141,7 +142,7 @@ public final class Charger implements ActorBehaviour
             actor.setFlashSteps(actor.getFlashSteps() - 1);
         }
         final Transformable transformable = actors.getTransformable(id);
-        final int x = Units.x(transformable.getX());
+        final int x = ActorUnits.x(transformable.getX());
         final boolean hit = actor.getContacts().isGotHit() && actor.getFlashSteps() == 0;
         if (!hit || !hurt(actors, id, actor, x))
         {
@@ -166,7 +167,7 @@ public final class Charger implements ActorBehaviour
         mode = HURT;
         counter = HURT_COUNTER;
         actor.setFlashSteps(FLASH);
-        speedX = Units.heroX(actors, id) > x ? -PUSH : PUSH;
+        speedX = ActorUnits.lookX(actors, id) > x ? -PUSH : PUSH;
         speedY = 0;
         final boolean dead = actor.hit(actor.getContacts().getStrength());
         if (dead)
@@ -195,7 +196,7 @@ public final class Charger implements ActorBehaviour
             counter--;
             if (counter < 0)
             {
-                start(actors, id, placed, x, Units.y(transformable.getY()));
+                start(actors, id, placed, x, ActorUnits.y(transformable.getY()));
             }
         }
         else
@@ -226,15 +227,15 @@ public final class Charger implements ActorBehaviour
      */
     private void start(Actors actors, long id, Placed placed, int x, int y)
     {
-        final int heroX = Units.heroX(actors, id);
+        final int heroX = ActorUnits.lookX(actors, id);
         final int speed = placed.getParam(PARAM_SPEED);
-        if (heroX == Units.NO_HERO || speed <= 0)
+        if (heroX == ActorUnits.NO_HERO || speed <= 0)
         {
             counter = placed.getParam(PARAM_PAUSE);
         }
         else
         {
-            final int[] aimed = aim(heroX - x, Units.heroY(actors, id) - AIM_Y - y, speed);
+            final int[] aimed = aim(heroX - x, ActorUnits.lookY(actors, id) - AIM_Y - y, speed);
             speedX = aimed[0];
             speedY = aimed[1];
             counter = (aimed[2] + placed.getParam(PARAM_PAST)) * AIM_FACTOR / speed;

@@ -18,7 +18,7 @@ package com.b3dgs.lionheart.actor.boss.phased;
 
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Cells;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -40,7 +40,7 @@ final class PhasedStatue
     private static final int STATUE_VALUES = 5;
 
     /**
-     * Write the statue or its empty place in the map (20290-20349).
+     * Write the statue or its empty place in the map (bosses.md, "The statue in colours 3, 4, 5").
      *
      * @param actors The actors of the play.
      * @param statue The value {@code statue}.
@@ -54,7 +54,7 @@ final class PhasedStatue
             return;
         }
         final Cells cells = actors.getCells();
-        final int mapRows = (int) Math.round(Units.mapHeight(actors) / Scale.TILE_PIXELS);
+        final int mapRows = (int) Math.round(MapUnits.mapHeight(actors) / Scale.TILE_PIXELS);
         for (int row = 0; row < statue[ROWS]; row++)
         {
             for (int column = 0; column < statue[COLUMNS]; column++)
@@ -83,7 +83,7 @@ final class PhasedStatue
     {
         PhasedFight.get(actors).setLava(lava);
         final WaterLine line = WaterLine.get(actors);
-        line.setRest((int) Math.round(Units.mapHeight(actors)) - lava);
+        line.setRest((int) Math.round(MapUnits.mapHeight(actors)) - lava);
     }
 
     /**

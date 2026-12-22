@@ -344,4 +344,30 @@ final class MetalDragonTest
         assertFalse(weak.isGuarded(), "exactly on the line only");
         assertTrue(play.getActors().get(lantern).has(Actor.HITABLE));
     }
+
+    /**
+     * Test the line of the attack ("89 DracheHead": {@code iy = heroY - 30}): with the feet of the hero 30 pixels under
+     * the point 0 of the neck, the head stays on its line within its wander of 16 pixels ({@code value >> 2}, -64 to
+     * 63) while it goes to him.
+     */
+    @Test
+    void testAttackLineFromTheFeet()
+    {
+        final ActorFixture play = play();
+        final int line = HEAD_Y;
+        hero(play, HEAD_X - 220, line + 30);
+        final long id = place(play, HEAD, HEAD_X, HEAD_Y);
+        final NeckHead head = play.behaviour(id, NeckHead.class);
+        play.step(1);
+        DragonFight.get(play.getActors()).setHero(true, false);
+        int steps = 0;
+        while (steps < 60)
+        {
+            play.step(1);
+            steps++;
+            final int y = DragonFight.get(play.getActors()).getHeadY();
+            assertEquals(line, y, 17.0, "step " + steps);
+        }
+        assertEquals(NeckHead.ATTACK, head.getState());
+    }
 }

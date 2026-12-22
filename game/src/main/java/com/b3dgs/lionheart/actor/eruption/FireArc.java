@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -111,13 +112,13 @@ public final class FireArc implements ActorBehaviour
     private void watch(Actors actors, long id, Actor actor)
     {
         final Placed placed = actor.getRecord();
-        final int heroX = Units.heroX(actors, id);
-        final int centre = Units.x(actors.getCenterX(id));
+        final int heroX = ActorUnits.lookX(actors, id);
+        final int centre = ActorUnits.x(actors.getCenterX(id));
         if (heroX != Integer.MIN_VALUE && Math.abs(centre - heroX) <= placed.getParam(PARAM_DISTANCE))
         {
             throwing = true;
             left = placed.getParam(PARAM_BALLS) * FAST_BALLS;
-            Units.sound(actors, id, actor, THROW_SOUND, false);
+            ActorUnits.sound(actors, id, actor, THROW_SOUND, false);
         }
     }
 
@@ -154,7 +155,7 @@ public final class FireArc implements ActorBehaviour
      */
     private static void launch(Actors actors, long id, Actor actor, Placed placed)
     {
-        final ActorKind kind = Units.getKind(actors, actor, BALL_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, BALL_ENEMY);
         if (kind == null)
         {
             return;
@@ -165,10 +166,10 @@ public final class FireArc implements ActorBehaviour
         {
             params[i] = placed.getParam(i + 1);
         }
-        Units.create(actors,
+        ActorUnits.launch(actors,
                      kind,
-                     Units.x(transformable.getX()),
-                     Units.y(transformable.getY()),
+                     ActorUnits.x(transformable.getX()),
+                     ActorUnits.y(transformable.getY()),
                      Placed.LARGE_WINDOW | placed.getFlags() & BALL_BITS,
                      params);
     }
@@ -181,15 +182,5 @@ public final class FireArc implements ActorBehaviour
     public boolean isThrowing()
     {
         return throwing;
-    }
-
-    /**
-     * Get the balls left in the series.
-     *
-     * @return The balls.
-     */
-    public int getLeft()
-    {
-        return left;
     }
 }

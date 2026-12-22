@@ -354,16 +354,6 @@ public final class HoleJumper implements ActorBehaviour
     }
 
     /**
-     * Get the upward speed.
-     * 
-     * @return The speed, 16.16 pixels per step.
-     */
-    public int getRise()
-    {
-        return rise;
-    }
-
-    /**
      * Tell if it goes right.
      * 
      * @return {@code true} to the right.

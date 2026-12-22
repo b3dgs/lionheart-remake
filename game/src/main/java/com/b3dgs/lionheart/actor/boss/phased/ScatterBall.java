@@ -72,8 +72,8 @@ public final class ScatterBall implements ActorBehaviour
         speedX = actor.getRecord().getParam(PARAM_X);
         speedY = 0;
         bounced = false;
-        x = Units.x(actors, id);
-        y = Units.y(actors, id);
+        x = MapUnits.x(actors, id);
+        y = MapUnits.y(actors, id);
     }
 
     @Override
@@ -95,12 +95,12 @@ public final class ScatterBall implements ActorBehaviour
             speedY = -(speedY / 2);
             actors.sound(id, SOUND_BOUNCE);
         }
-        if (y > Units.mapHeight(actors))
+        if (y > MapUnits.mapHeight(actors))
         {
             actors.erase(id);
             return;
         }
-        Units.moveTo(actors, id, actor, x, y);
+        MapUnits.moveTo(actors, id, actor, x, y);
     }
 
     /**

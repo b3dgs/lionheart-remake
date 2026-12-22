@@ -21,6 +21,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -144,7 +145,7 @@ public final class MagicCaster implements ActorBehaviour
         {
             case MOVE -> move(actor, actors);
             case CAST_MODE -> cast(actors, id, actor);
-            default -> actor.setMotion(Units.screen(actors, -FLEE * Units.ONE), 0.0);
+            default -> actor.setMotion(ScreenUnits.screen(actors, -FLEE * ActorUnits.ONE), 0.0);
         }
     }
 
@@ -175,11 +176,11 @@ public final class MagicCaster implements ActorBehaviour
         }
         else
         {
-            dx = Units.heroX(actors, hero) + PLACES[place][0] - Units.x(transformable.getX());
-            dy = Units.heroY(actors, hero) + PLACES[place][1] - Units.y(transformable.getY());
+            dx = ActorUnits.heroX(actors, hero) + PLACES[place][0] - ActorUnits.x(transformable.getX());
+            dy = ActorUnits.heroY(actors, hero) + PLACES[place][1] - ActorUnits.y(transformable.getY());
         }
-        speed = Units.aim(dx, dy, AIM_SPEED);
-        moves = Units.distance(dx, dy) >> 1;
+        speed = ActorUnits.aim(dx, dy, AIM_SPEED);
+        moves = ActorUnits.distance(dx, dy) >> 1;
         counter = 0;
         place++;
         mode = MOVE;
@@ -196,10 +197,10 @@ public final class MagicCaster implements ActorBehaviour
         if (moves > 0)
         {
             moves--;
-            actor.setMotion(Units.screen(actors, speed[0]), Units.down(speed[1]));
+            actor.setMotion(ScreenUnits.screen(actors, speed[0]), ActorUnits.down(speed[1]));
             return;
         }
-        actor.setMotion(Units.screen(actors, 0), 0.0);
+        actor.setMotion(ScreenUnits.screen(actors, 0), 0.0);
         counter++;
         if (counter > REST)
         {
@@ -218,7 +219,7 @@ public final class MagicCaster implements ActorBehaviour
      */
     private void cast(Actors actors, long id, Actor actor)
     {
-        actor.setMotion(Units.screen(actors, 0), 0.0);
+        actor.setMotion(ScreenUnits.screen(actors, 0), 0.0);
         counter++;
         if (counter == CAST)
         {
@@ -239,17 +240,17 @@ public final class MagicCaster implements ActorBehaviour
      */
     private static void throwFires(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, FIRE_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, FIRE_ENEMY);
         if (kind != null)
         {
             final Transformable transformable = actors.getTransformable(id);
-            final int x = Units.x(transformable.getX()) + FIRE_X;
-            final int y = Units.y(transformable.getY()) + FIRE_Y;
+            final int x = ActorUnits.x(transformable.getX()) + FIRE_X;
+            final int y = ActorUnits.y(transformable.getY()) + FIRE_Y;
             for (final int[] fire : FIRES)
             {
-                Units.launch(actors, kind, x, y, Placed.LARGE_WINDOW, fire[0], fire[1]);
+                ActorUnits.launch(actors, kind, x, y, Placed.LARGE_WINDOW, fire[0], fire[1]);
             }
-            Units.sound(actors, id, actor, FIRE_SOUND);
+            ActorUnits.sound(actors, id, actor, FIRE_SOUND);
         }
     }
 

@@ -21,11 +21,12 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
 import com.b3dgs.lionheart.actor.Placed;
-import com.b3dgs.lionheart.actor.shooter.Shot;
+import com.b3dgs.lionheart.actor.ShotParams;
 
 /**
  * Type 64: a fish of 7_1 made by the generators, that swims up, leaps out of the water and shoots
@@ -52,14 +53,14 @@ public final class Leaper implements ActorBehaviour
     public static final String SHOT_SOUND = "shotSound";
     /** Name of the value of the type file: the effect of a leap and of a turn. */
     public static final String LEAP_SOUND = "leapSound";
-    /** Lines from its top to the wave over which it leaps (18115-18128). */
+    /** Lines from its top to the wave over which it leaps (objects-castle-flight.md, "64 SuperFish"). */
     static final int LEAP_LINE = 48;
     /** Gravity, 16.16 pixels per step per step: 0.125. */
-    static final int GRAVITY = Units.ONE / 8;
+    static final int GRAVITY = ActorUnits.ONE / 8;
     /** Highest speed up, 16.16 pixels per step. */
-    static final int UP_LIMIT = -4 * Units.ONE;
+    static final int UP_LIMIT = -4 * ActorUnits.ONE;
     /** Highest speed down, 16.16 pixels per step. */
-    static final int DOWN_LIMIT = 3 * Units.ONE;
+    static final int DOWN_LIMIT = 3 * ActorUnits.ONE;
     /** Shot counter at a leap: it shoots when it reaches 0. */
     static final int SHOT_DELAY = -10;
     /** Leaps left after the first. */
@@ -69,7 +70,7 @@ public final class Leaper implements ActorBehaviour
     /** Place of a shot from the position, pixels. */
     static final int SHOT_Y = 8;
     /** Stored speed x of a shot, 16.16, positive to the left: 2 pixels. */
-    static final int SHOT_SPEED = 2 * Units.ONE;
+    static final int SHOT_SPEED = 2 * ActorUnits.ONE;
     /** Homing strength of a shot. */
     static final int HOMING = 4;
     /** Highest speed of a shot, hundredths. */
@@ -118,8 +119,8 @@ public final class Leaper implements ActorBehaviour
     public void init(Actors actors, long id, Actor actor)
     {
         actor.setBits(Actor.CHECKING | Actor.HITABLE | Actor.DAMAGING);
-        final int heroX = Units.heroX(actors, id);
-        right = heroX != Units.NO_HERO && heroX > Units.x(actors.getTransformable(id).getX());
+        final int heroX = ActorUnits.lookX(actors, id);
+        right = heroX != ActorUnits.NO_HERO && heroX > ActorUnits.x(actors.getTransformable(id).getX());
         base = right ? 0 : LEFT;
         start(actor, base);
         speedY = 0;
@@ -142,8 +143,8 @@ public final class Leaper implements ActorBehaviour
         // A part that loops back before its start ends there, as the parts played once
         ended |= actor.getAnimation().advance() != ActorAnimation.RUNNING;
         final Transformable transformable = actors.getTransformable(id);
-        final int y = Units.y(transformable.getY());
-        final int line = Units.water(actors);
+        final int y = ActorUnits.y(transformable.getY());
+        final int line = StreamWater.water(actors);
         if (leaping)
         {
             leap(actors, id, actor, y, line);
@@ -156,16 +157,16 @@ public final class Leaper implements ActorBehaviour
             fall = GRAVITY;
             speedY >>= 1;
             start(actor, base + LEAP);
-            Units.sound(actors, id, actor, LEAP_SOUND);
+            ActorUnits.sound(actors, id, actor, LEAP_SOUND);
             leaps++;
         }
         speedY = Math.clamp((long) speedY + fall, UP_LIMIT, DOWN_LIMIT);
-        actor.setMotion(0.0, Units.down(speedY));
+        actor.setMotion(0.0, ActorUnits.down(speedY));
     }
 
     /**
-     * Run the phase "leap" (18088-18113): the shot 10 steps after the leap, then the turn and the swim once back in
-     * the water with the part ended, while leaps are left.
+     * Run the phase "leap" (objects-castle-flight.md, "64 SuperFish"): the shot 10 steps after the leap, then the turn
+     * and the swim once back in the water with the part ended, while leaps are left.
      *
      * @param actors The actors of the play.
      * @param id The object.
@@ -187,7 +188,7 @@ public final class Leaper implements ActorBehaviour
             {
                 turning = false;
                 start(actor, base + TURN);
-                Units.sound(actors, id, actor, LEAP_SOUND);
+                ActorUnits.sound(actors, id, actor, LEAP_SOUND);
             }
             else
             {
@@ -219,17 +220,17 @@ public final class Leaper implements ActorBehaviour
      */
     private void shoot(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, SHOT_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, SHOT_ENEMY);
         if (kind != null)
         {
             final Transformable transformable = actors.getTransformable(id);
-            Units.launch(actors,
+            ActorUnits.launch(actors,
                          kind,
-                         Units.x(transformable.getX()) + SHOT_X,
-                         Units.y(transformable.getY()) + SHOT_Y,
-                         Placed.LARGE_WINDOW | Shot.DESTRUCTIBLE,
-                         Shot.params(right ? -SHOT_SPEED : SHOT_SPEED, 0, HOMING, LIMIT));
-            Units.sound(actors, id, actor, SHOT_SOUND);
+                         ActorUnits.x(transformable.getX()) + SHOT_X,
+                         ActorUnits.y(transformable.getY()) + SHOT_Y,
+                         Placed.LARGE_WINDOW | ShotParams.DESTRUCTIBLE,
+                         ShotParams.of(right ? -SHOT_SPEED : SHOT_SPEED, 0, HOMING, LIMIT));
+            ActorUnits.sound(actors, id, actor, SHOT_SOUND);
             shots++;
         }
     }
@@ -262,16 +263,6 @@ public final class Leaper implements ActorBehaviour
     public int getJumps()
     {
         return jumpsLeft;
-    }
-
-    /**
-     * Tell if it is in the phase "leap".
-     *
-     * @return {@code true} from a leap to the swim.
-     */
-    public boolean isLeaping()
-    {
-        return leaping;
     }
 
     /**

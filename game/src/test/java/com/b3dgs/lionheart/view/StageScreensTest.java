@@ -94,7 +94,8 @@ final class StageScreensTest
                               parts.layers(),
                               parts.ground(),
                               parts.water(),
-                              parts.light());
+                              parts.light(),
+                              parts.flash());
     }
 
     /**
@@ -113,7 +114,8 @@ final class StageScreensTest
                               parts.layers(),
                               parts.ground(),
                               parts.water(),
-                              null);
+                              null,
+                              parts.flash());
     }
 
     /**

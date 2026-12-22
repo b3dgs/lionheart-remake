@@ -16,7 +16,7 @@ Each module has its own package tree under `com.b3dgs.lionheart`, with a `packag
 
 ## Packages of `game` and what each may call
 
-Besides the engine. A package calls only those of its row; nothing calls `scene`, `debug` or `gallery` (but `convert`, which writes `gallery.Contents`).
+Besides the engine. A package calls only those of its row; nothing but `scene` calls `debug` or `gallery`, and nothing but `reach` calls `scene` (the modules `convert` and `editor` use `gallery.Contents`).
 
 | Package | Role | May call | Owner |
 |---|---|---|---|
@@ -25,19 +25,20 @@ Besides the engine. A package calls only those of its row; nothing calls `scene`
 | `strings` | Texts in six languages | core | G04, G21 |
 | `sound` | `SoundService`, effects and music | core | G10 |
 | `theme` | Tiles, parallax and colour effects of a world | core | G09 |
-| `actor` | `Actor` trait, `ActorRegistry`, spawn and pickup systems | core | G08 |
-| `actor.<behaviour>` | The types of the table below, one registry each | core, actor, actor.boss; a boss also `actor.part` (the parts it drives) | table below |
+| `actor` | `Actor` trait, `ActorRegistry`, spawn and pickup systems, `ActorUnits` (whole pixels, hero looked at, creation of what an object makes) and the state of the play that several packages read: `WaterLine`, `ShotField`, `LevelHeight`, `HeroLook`, `ShotParams` | core | G08 |
+| `actor.<behaviour>` | The types of the table below, one registry each | core, actor, actor.boss; a boss, `climber` and `scroller` also `actor.part` (the parts they drive) | table below |
 | `actor.catalog` | `ActorCatalog`: every registry, one owner per type | actor.* | G01, G08 |
 | `hero` | Moves of the hero, from the actions of his player | core, input | G06 |
 | `fight` | Strokes, hits given and taken | core, input, hero, actor | G07 |
-| `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world | core, theme, actor, hero (read only) | G01, G09 |
-| `panel` | Energy, lives, points, keys | core, strings, hero | G10 |
+| `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world | core, theme, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) | G01, G09 |
+| `panel` | Energy, lives, points, keys | core, strings, hero, view (`ViewMode`) | G10 |
 | `stage` | Readers of world, stage, story, difficulty; rules of a stage (checkpoints, exits, restart) | all of the above | G01b, G13 |
 | `save` | Options and saves through the engine storage | core, input, strings, view | G01b, G21 |
 | `menu` | Menus and options screens of the original; the launcher menu, the first scene of the game (`GameMode`, `Launcher*`) | core, input, strings, sound, stage (readers), save, view | G21, launcher menu |
 | `cinematic` | Intro, endings, between worlds; `SceneEffects` places the dynamic effects of the remake in the shots | core, input, strings, sound, view, cinematic.effect | G22, G23 |
 | `cinematic.effect` | Dynamic effects of the cinematics (requirement S8): `EffectFilter`, a post filter of the engine per effect, its fragment shader and the same arithmetic on the CPU | engine only | Owner request, 2026-12-21 |
 | `scene` | `Game`, `Startup`, the scenes and the way from one to the next (`MenuScenes`, `LauncherFlow`); builds a play: world, systems, views, listeners | all | G01, G13, G21 |
+| `reach` | The tool "can this place be reached": `Reach` searches a route (`Route`) with the real hero to a `Goal` within a `Budget`, headless, or plays one again (docs/levels.md, "Can this place be reached"). Never created during a play | core, input, actor, hero, fight, stage, strings, view, scene | G30 |
 | `debug`, `gallery` | Debug view (G11), plus the F12 screenshots in every build (G24d); gallery of the converted material (G01b, G05). Development builds only, but the screenshots | all, read only | as named |
 
 `convert` has `convert` (command line, G01b), `convert.level` (G02), `convert.picture`, `convert.theme`, `convert.sound` (G03), `convert.text` (G04). It may call `game`.
@@ -124,6 +125,7 @@ Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `
 | `worlds/<world>/theme/<theme>.json` | `lionheart.theme` 1 | `theme.ThemeFile` | `data/theme.json` |
 | `worlds/<world>/sprites/<actor>-type.json` | `lionheart.actor` 1 | `actor.ActorTypeFile` | `data/actor.json` |
 | `worlds/<world>/levels/<stage>/placement.json` | `lionheart.placement` 1 | `actor.PlacementFile` | `PlacementFileTest` |
+| `worlds/<world>/levels/<stage>/hard.json` | `lionheart.differences` 1 | `stage.DifferencesFile` | `data/differences.json` |
 | `hero/moves.json` | `lionheart.hero-moves` 1 | `hero.MovesFile` | `data/hero-moves.json` |
 | `difficulties/<difficulty>.json` | `lionheart.difficulty` 1 | `stage.DifficultyFile` | `data/difficulty.json` |
 | `stories/<story>/story.json` | `lionheart.story` 1 | `stage.StoryFile` | `data/story.json` |
@@ -140,7 +142,7 @@ Examples under `game/src/test/resources/`. The editor registers every format, so
 ## Actors
 
 Each type is the column `tactic` of `original/enemies.tsv`. `ActorCatalogTest` checks that every type is in one registry and that each
-package has one batch. Class names are planned; the batch writes them.
+package has one batch.
 
 | Package `actor.` | Batch | Types and classes |
 |---|---|---|

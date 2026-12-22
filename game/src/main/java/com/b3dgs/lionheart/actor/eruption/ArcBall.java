@@ -21,6 +21,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorGround;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -102,7 +103,7 @@ public final class ArcBall implements ActorBehaviour
             else
             {
                 speedY = Math.min(FALL_LIMIT, speedY + GRAVITY);
-                actor.setMotion(Units.right(speedX), Units.down(speedY));
+                actor.setMotion(ActorUnits.right(speedX), ActorUnits.down(speedY));
             }
         }
     }
@@ -140,30 +141,10 @@ public final class ArcBall implements ActorBehaviour
         final double baseLine = actor.getKind().getFile().baseLine();
         final double feet = transformable.getY() - baseLine;
         final boolean found = ground.find(transformable.getX() + Scale.toMeters(SCAN_X),
-                                          feet + Scale.toMeters(Units.SCAN_START),
-                                          Units.SCAN_CELLS);
-        final int feetLine = Units.y(transformable.getY()) + (int) Math.round(Scale.toPixels(baseLine));
-        return found && feetLine >= Units.y(ground.getHeight());
-    }
-
-    /**
-     * Get the speed x.
-     *
-     * @return The speed, 16.16, positive to the right.
-     */
-    public int getSpeedX()
-    {
-        return speedX;
-    }
-
-    /**
-     * Get the speed y.
-     *
-     * @return The speed, 16.16, positive down.
-     */
-    public int getSpeedY()
-    {
-        return speedY;
+                                          feet + Scale.toMeters(ActorUnits.SCAN_START),
+                                          ActorUnits.SCAN_CELLS);
+        final int feetLine = ActorUnits.y(transformable.getY()) + (int) Math.round(Scale.toPixels(baseLine));
+        return found && feetLine >= ActorUnits.y(ground.getHeight());
     }
 
     /**

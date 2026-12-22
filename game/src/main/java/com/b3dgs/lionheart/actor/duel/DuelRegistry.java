@@ -42,8 +42,8 @@ public final class DuelRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(DUELIST), ActorFactory.of(Duelist.class, Duelist::new));
-        factories.put(Integer.valueOf(BARRIER), ActorFactory.of(Barrier.class, Barrier::new));
+        factories.put(Integer.valueOf(DUELIST), ActorFactory.of(Duelist::new));
+        factories.put(Integer.valueOf(BARRIER), ActorFactory.of(Barrier::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

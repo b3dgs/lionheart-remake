@@ -44,6 +44,7 @@ import com.b3dgs.lionengine.StringTableBuilder;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.resources.StringTableLoader;
 import com.b3dgs.lionheart.menu.LauncherLayout;
+import com.b3dgs.lionheart.panel.HintView;
 import com.b3dgs.lionheart.scene.Game;
 
 /**
@@ -215,7 +216,7 @@ final class StringsTest
         final List<String> problems = new ArrayList<>();
         for (final String form : forms(table, key))
         {
-            final String[] rows = (upper ? form.toUpperCase(Locale.ROOT) : form).replace("{0}", "000").split("\n");
+            final String[] rows = (upper ? form.toUpperCase(Locale.ROOT) : form).replaceAll("\\{\\d\\}", "000").split("\n");
             if (rows.length > lines)
             {
                 problems.add(table.getLanguage() + " " + key + " lines " + rows.length);
@@ -389,6 +390,10 @@ final class StringsTest
                     {
                         problems.addAll(fit(table, key, large, false, launcherLargeWidth(key), 1));
                     }
+                }
+                else if (key.startsWith("training."))
+                {
+                    problems.addAll(fit(table, key, loading, false, HintView.getLineWidth(320), 2));
                 }
                 else if (!Strings.TITLE.equals(key))
                 {

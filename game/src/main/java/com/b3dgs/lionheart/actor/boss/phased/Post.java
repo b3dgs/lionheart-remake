@@ -74,13 +74,13 @@ public final class Post implements ActorBehaviour
     {
         actor.setBits(Actor.CHECKING | Actor.WALKABLE);
         actor.getAnimation().start(Chunks.STAR);
-        base = Units.y(actors, id);
-        x = Units.x(actors, id);
+        base = MapUnits.y(actors, id);
+        x = MapUnits.x(actors, id);
         height = LOW;
         phase = WAIT_LOW;
         steps = 0;
-        actor.setClip(Units.toMetersY(actors, base + 1.0));
-        Units.moveTo(actors, id, actor, x, getTop());
+        actor.setClip(MapUnits.toMetersY(actors, base + 1.0));
+        MapUnits.moveTo(actors, id, actor, x, getTop());
     }
 
     @Override
@@ -99,7 +99,7 @@ public final class Post implements ActorBehaviour
         {
             cycle();
         }
-        Units.moveTo(actors, id, actor, x, getTop());
+        MapUnits.moveTo(actors, id, actor, x, getTop());
     }
 
     /**

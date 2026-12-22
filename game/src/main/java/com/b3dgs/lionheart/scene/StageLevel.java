@@ -24,7 +24,6 @@ import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelEntry;
 import com.b3dgs.lionengine.level.LevelLayer;
 import com.b3dgs.lionengine.level.LevelMaps;
-import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
@@ -32,6 +31,7 @@ import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionengine.tilemap.TileMarks;
 import com.b3dgs.lionengine.traits.CollisionSystem;
 import com.b3dgs.lionheart.actor.Cells;
+import com.b3dgs.lionheart.actor.PlacementFile;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.stage.StageDifficulty;
 import com.b3dgs.lionheart.stage.StageFile;
@@ -75,16 +75,16 @@ public final class StageLevel implements AutoCloseable
     private final List<LevelMaps> read = new ArrayList<>();
     /** The level. */
     private Level level;
-    /** The maps of the level. */
-    private LevelMaps maps;
     /** The tiles of the collision. */
     private TileMap map;
     /** The start of the heroes. */
     private LevelEntry heroStart;
     /** The cells of the map played. */
     private StageCells cells;
-    /** The placement file of the level played. */
+    /** The key of the placement file of the level played. */
     private ResourceKey placement;
+    /** The placement of the level played, {@code null} for none. */
+    private PlacementFile objects;
     /** The collision of the play, {@code null} before it is given. */
     private CollisionSystem collision;
     /** The count of the maps switched in the play: 0 for the map of the stage. */
@@ -112,20 +112,23 @@ public final class StageLevel implements AutoCloseable
         file = StageFile.load(resources, stage);
         difficulty = file.getDifficultyOrFirst(levels);
         parts = ThemeParts.load(resources, file.theme());
-        read(file.getLevel(difficulty));
-        placement = file.getPlacement(difficulty);
+        read(file, difficulty);
     }
 
     /**
-     * Read a level and make it the one played: its maps, the start of the heroes, its cells.
+     * Read the level of a stage file and make it the one played: its maps, the start of the heroes, its cells and its
+     * placement, the differences of the difficulty applied to the level and to the placement.
      * 
-     * @param key The level file.
+     * @param from The stage file.
+     * @param played The difficulty played, one of the stage file.
      */
-    private void read(ResourceKey key)
+    private void read(StageFile from, StageDifficulty played)
     {
-        level = LevelReader.load(resources, key, null, null);
+        level = from.loadLevel(resources, played);
+        placement = from.getPlacement(played);
+        objects = from.loadPlacement(resources, played);
         heroStart = getStart(level);
-        maps = LevelMaps.create(level, group, resources);
+        final LevelMaps maps = LevelMaps.create(level, group, resources);
         read.add(maps);
         map = maps.getMap(GROUND);
         final TileMarks marks = maps.getMarks(GROUND);
@@ -148,9 +151,7 @@ public final class StageLevel implements AutoCloseable
     public void switchMap(ResourceKey part)
     {
         final StageFile partFile = StageFile.load(resources, part);
-        final StageDifficulty partDifficulty = partFile.getDifficultyOrFirst(levels);
-        read(partFile.getLevel(partDifficulty));
-        placement = partFile.getPlacement(partDifficulty);
+        read(partFile, partFile.getDifficultyOrFirst(levels));
         version++;
     }
 
@@ -247,13 +248,24 @@ public final class StageLevel implements AutoCloseable
     }
 
     /**
-     * Get the placement file of the level played.
+     * Get the key of the placement file of the level played, before the differences of the difficulty:
+     * {@link #getObjects()} gives the placement played.
      * 
      * @return The key of the placement file, which may not exist.
      */
     public ResourceKey getPlacement()
     {
         return placement;
+    }
+
+    /**
+     * Get the placement of the level played, the differences of the difficulty applied.
+     * 
+     * @return The placement, {@code null} if the level has no placement file.
+     */
+    public PlacementFile getObjects()
+    {
+        return objects;
     }
 
     /**
@@ -312,16 +324,6 @@ public final class StageLevel implements AutoCloseable
     }
 
     /**
-     * Get the start of the heroes.
-     * 
-     * @return The feet, m, y upwards.
-     */
-    public double getStartFeet()
-    {
-        return heroStart.y();
-    }
-
-    /**
      * Get the stage file.
      * 
      * @return The stage file.
@@ -349,16 +351,6 @@ public final class StageLevel implements AutoCloseable
     public TileMap getMap()
     {
         return map;
-    }
-
-    /**
-     * Get the marks of the tiles of the collision.
-     * 
-     * @return The marks, {@code null} for none.
-     */
-    public TileMarks getMarks()
-    {
-        return maps.getMarks(GROUND);
     }
 
     /**

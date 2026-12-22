@@ -57,7 +57,7 @@ final class ActorsTest
         final ActorFixture play = new ActorFixture(kind);
         final Actors actors = play.getActors();
         final World world = play.getSimulation().getWorld();
-        final long id = actors.create(kind, Placed.at(kind.getType(), 2.0, 3.0), 2.0, 3.0);
+        final long id = actors.create(kind, Placed.at(kind.getType(), 2.0, 3.0, 0), 2.0, 3.0);
         assertTrue(world.isPending(id));
         assertTrue(actors.exists(id));
         final Actor actor = actors.get(id);
@@ -71,7 +71,7 @@ final class ActorsTest
         assertSame(actor, actors.get(id));
         assertEquals(Actor.CHECKING | Actor.WALKABLE, actors.get(id).getBits(), "the bits given at the creation");
 
-        final long erased = actors.create(kind, Placed.at(kind.getType(), 4.0, 3.0), 4.0, 3.0);
+        final long erased = actors.create(kind, Placed.at(kind.getType(), 4.0, 3.0, 0), 4.0, 3.0);
         actors.erase(erased);
         assertFalse(actors.exists(erased));
         assertFalse(actors.exists(World.NO_OBJECT));

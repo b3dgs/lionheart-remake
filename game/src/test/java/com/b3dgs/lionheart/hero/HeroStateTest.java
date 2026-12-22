@@ -314,6 +314,42 @@ final class HeroStateTest
     }
 
     /**
+     * Dying on a moving platform he stays where he died (requirement B13: in the original he drifts with it): no speed
+     * x in the 25 steps of flight nor in the 50 frozen ones (hero-fight.md, "Dying by a hit"), the platform goes on. Frozen, his height does not change either, but
+     * in the last step, which runs as a living one ("Edge cases").
+     */
+    @Test
+    void testDeathOnPlatform()
+    {
+        final TestStage stage = new TestStage(TestStage.MOVES, PIT_X, TestStage.FLOOR);
+        final Movable platform = stage.addPlatform(PIT_X, TestStage.FLOOR, PLATFORM_WIDTH);
+        stage.step(1);
+        platform.setVelocity(Scale.toSpeed(PLATFORM), 0.0);
+        final double start = stage.x();
+        stage.step(LANDING);
+        final double x = stage.x();
+        assertEquals(start + LANDING * PLATFORM, x, EXACT, "carried alive");
+
+        assertTrue(stage.hero().die(stage.simulation().getTransformables().get(stage.simulation().getHero(0))));
+        double frozen = Double.NaN;
+        for (int step = 1; step <= HeroSystem.DEATH_STEPS; step++)
+        {
+            stage.step(1);
+            assertEquals(x, stage.x(), EXACT, "step " + step + " of the death");
+            if (step == HeroSystem.DEATH_STEPS - HeroSystem.DEATH_FREEZE + 1)
+            {
+                frozen = stage.feet();
+            }
+            else if (stage.hero().isFrozen() && step < HeroSystem.DEATH_STEPS)
+            {
+                assertEquals(frozen, stage.feet(), EXACT, "frozen at step " + step);
+            }
+        }
+        assertTrue(stage.hero().isReallyDead());
+        stage.close();
+    }
+
+    /**
      * Along a rope to its end, he falls 54 pixels under the line; standing on the rope, up jumps.
      */
     @Test

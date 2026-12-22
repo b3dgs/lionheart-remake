@@ -46,10 +46,10 @@ public final class ShooterRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(TIMED_SHOOTER), ActorFactory.of(TimedShooter.class, TimedShooter::new));
-        factories.put(Integer.valueOf(SHOT), ActorFactory.of(Shot.class, Shot::new));
-        factories.put(Integer.valueOf(NEST), ActorFactory.of(Nest.class, Nest::new));
-        factories.put(Integer.valueOf(JUMPING_SHOOTER), ActorFactory.of(JumpingShooter.class, JumpingShooter::new));
+        factories.put(Integer.valueOf(TIMED_SHOOTER), ActorFactory.of(TimedShooter::new));
+        factories.put(Integer.valueOf(SHOT), ActorFactory.of(Shot::new));
+        factories.put(Integer.valueOf(NEST), ActorFactory.of(Nest::new));
+        factories.put(Integer.valueOf(JUMPING_SHOOTER), ActorFactory.of(JumpingShooter::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

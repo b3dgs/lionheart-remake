@@ -38,8 +38,8 @@ public interface HeroFight
     /**
      * Correct him by the objects that block him (collisions.md, "Contacts with the objects", second pass, the objects
      * with {@code BLOCKING_NMY}), after his ground and before his picture: the speed x that the picture of the step
-     * looks at is 0 after a contact with the side of a blocking object (hero.md, "18. Collisions", 28284-28285), so a
-     * hero who walks into it stands. Not called while he dies, drowns or is eaten.
+     * looks at is 0 after a contact with the side of a blocking object (hero.md, "18. Collisions"), so a hero who walks
+     * into it stands. Not called while he dies, drowns or is eaten.
      * 
      * @param hero The hero.
      * @param transformable His position.

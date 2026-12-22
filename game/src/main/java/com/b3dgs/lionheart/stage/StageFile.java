@@ -29,9 +29,14 @@ import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.Parameter;
 import com.b3dgs.lionengine.Schema;
+import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.tilemap.TilesetLoader;
+import com.b3dgs.lionheart.actor.PlacementFile;
 import com.b3dgs.lionheart.core.DataFiles;
+import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.view.Copper;
 
 /**
@@ -41,14 +46,16 @@ import com.b3dgs.lionheart.view.Copper;
  * <p>
  * The level is a file of the engine format {@code lionengine.level}, read by its {@code LevelReader} when the stage is
  * played. Each difficulty names the version of the levels of {@link DifficultyFile#levels()} and plays the level as
- * it is, a level of its own (1_1, 2_1, 2_2, 3_1 and 3_2 in hard) or the level with differences.
+ * it is, a level of its own (1_1, 2_1, 2_2, 3_1 and 3_2 in hard) or the level with differences
+ * ({@link DifferencesFile}).
  * 
  * <pre>
  * {"format": "lionheart.stage", "version": 1, "theme": "worlds/swamp/theme/one.json",
  *  "level": "worlds/swamp/levels/one/level.json",
  *  "difficulties": [{"levels": "normal"}, {"levels": "hard", "differences": "worlds/swamp/levels/one/hard.json"}],
  *  "actors": {"0": "worlds/swamp/sprites/eater-type.json"},
- *  "objects": {"explosion-big": "worlds/swamp/sprites/explosion.json"}, "rules": {"ride": false, "water": 48}}
+ *  "objects": {"explosion-big": "worlds/swamp/sprites/explosion.json"}, "rules": {"ride": false, "water": 48},
+ *  "hints": [{"from": 10, "to": 24, "text": "training.walk", "actions": ["left", "right"]}]}
  * </pre>
  * 
  * <p>
@@ -63,6 +70,7 @@ import com.b3dgs.lionheart.view.Copper;
  * @param actors The actor type file of each enemy index of the records, by index.
  * @param objects The actor type files of the roles of {@link #ROLES} the stage gives, by role.
  * @param rules The rules of the stage.
+ * @param hints The hints shown along the stage, in the order they are looked for, empty for none.
  */
 public record StageFile(ResourceKey theme,
                         ResourceKey level,
@@ -70,7 +78,8 @@ public record StageFile(ResourceKey theme,
                         List<StageDifficulty> difficulties,
                         Map<Integer, ResourceKey> actors,
                         Map<String, ResourceKey> objects,
-                        StageRules rules)
+                        StageRules rules,
+                        List<StageHint> hints)
 {
     /** Name of the placement file beside a level file. */
     public static final String PLACEMENT_FILE = "placement.json";
@@ -160,6 +169,40 @@ public record StageFile(ResourceKey theme,
                                                         .description("Line of the water, pixels above the bottom.")
                                                         .min(Integer.valueOf(0))
                                                         .optional();
+    /** Blink. */
+    private static final Parameter<Boolean> BLINK = RULES_SCHEMA.bool("blink")
+                                                         .description("A pushed hero blinks.")
+                                                         .defaultValue(Boolean.TRUE);
+    /** Module of the boss fight in this map. */
+    private static final Parameter<String> BOSS_MUSIC = RULES_SCHEMA.text("bossMusic")
+        .description("Module of the boss fight in this map.")
+        .minLength(1)
+        .optional();
+    /** Song of the boss fight in this map. */
+    private static final Parameter<Integer> BOSS_SONG = RULES_SCHEMA.integer("bossSong")
+        .description("Song of the module of the boss fight in this map.")
+        .min(Integer.valueOf(0))
+        .defaultValue(Integer.valueOf(0));
+    /** Module of the defeat of the boss. */
+    private static final Parameter<String> VICTORY_MUSIC = RULES_SCHEMA.text("victoryMusic")
+        .description("Module of the defeat of the boss.")
+        .minLength(1)
+        .optional();
+    /** Song of the defeat of the boss. */
+    private static final Parameter<Integer> VICTORY_SONG = RULES_SCHEMA.integer("victorySong")
+        .description("Song of the module of the defeat of the boss.")
+        .min(Integer.valueOf(0))
+        .defaultValue(Integer.valueOf(0));
+    /** Module of the amulet. */
+    private static final Parameter<String> AMULET_MUSIC = RULES_SCHEMA.text("amuletMusic")
+        .description("Module of the amulet.")
+        .minLength(1)
+        .optional();
+    /** Song of the amulet. */
+    private static final Parameter<Integer> AMULET_SONG = RULES_SCHEMA.integer("amuletSong")
+        .description("Song of the module of the amulet.")
+        .min(Integer.valueOf(0))
+        .defaultValue(Integer.valueOf(0));
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Theme. */
@@ -203,6 +246,11 @@ public record StageFile(ResourceKey theme,
     private static final Parameter<Configuration> RULES_MEMBER = SCHEMA.object("rules", RULES_SCHEMA)
                                                                        .description("Rules of the stage.")
                                                                        .optional();
+    /** Hints. */
+    private static final Parameter<List<Configuration>> HINTS_MEMBER = SCHEMA.object("hints", StageHint.getSchema())
+                                                                             .description("Hints along the stage.")
+                                                                             .list()
+                                                                             .defaultValue(List.of());
 
     static
     {
@@ -219,12 +267,14 @@ public record StageFile(ResourceKey theme,
      * @param actors The actor type files by enemy index.
      * @param objects The actor type files by role.
      * @param rules The rules of the stage.
+     * @param hints The hints shown along the stage.
      */
     public StageFile
     {
         difficulties = List.copyOf(difficulties);
         actors = Map.copyOf(actors);
         objects = Map.copyOf(objects);
+        hints = List.copyOf(hints);
     }
 
     /**
@@ -301,7 +351,8 @@ public record StageFile(ResourceKey theme,
                                               difficulties,
                                               actors,
                                               objects,
-                                              rules);
+                                              rules,
+                                              HINTS_MEMBER.read(configuration).stream().map(StageHint::read).toList());
         configuration.checkAllRead();
         return stage;
     }
@@ -337,7 +388,25 @@ public record StageFile(ResourceKey theme,
                               MUSIC.isPresent(read) ? MUSIC.read(read) : null,
                               SONG.readInt(read),
                               HERO_LINE.readInt(read),
-                              WATER.isPresent(read) ? WATER.readInt(read) : StageRules.NO_WATER);
+                              WATER.isPresent(read) ? WATER.readInt(read) : StageRules.NO_WATER,
+                              BLINK.readBoolean(read),
+                              readTrack(read, BOSS_MUSIC, BOSS_SONG),
+                              readTrack(read, VICTORY_MUSIC, VICTORY_SONG),
+                              readTrack(read, AMULET_MUSIC, AMULET_SONG));
+    }
+
+    /**
+     * Read a song of the rules.
+     * 
+     * @param read The object of the rules.
+     * @param module The member of its module.
+     * @param song The member of its number.
+     * @return The song, {@code null} if its module is not named.
+     */
+    private static Track readTrack(Configuration read, Parameter<String> module, Parameter<Integer> song)
+    {
+        final int number = song.readInt(read);
+        return module.isPresent(read) ? new Track(module.read(read), number) : null;
     }
 
     /**
@@ -374,8 +443,8 @@ public record StageFile(ResourceKey theme,
     }
 
     /**
-     * Get the level file a difficulty plays: its own, else the level of the stage. The differences of a difficulty
-     * are not applied yet (docs/game.md, "Open points").
+     * Get the level file a difficulty plays: its own, else the level of the stage, which the differences of a
+     * difficulty change ({@link #loadLevel(Resources, StageDifficulty)}).
      * 
      * @param difficulty The difficulty, {@code null} for the level of the stage.
      * @return The key of the level file.
@@ -401,6 +470,55 @@ public record StageFile(ResourceKey theme,
         }
         final String path = played.path();
         return new ResourceKey(path.substring(0, path.lastIndexOf('/') + 1) + PLACEMENT_FILE);
+    }
+
+    /**
+     * Load the level a difficulty plays, its differences applied.
+     * 
+     * @param resources The resources of the game.
+     * @param difficulty The difficulty, {@code null} for the level of the stage.
+     * @return The level.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a file cannot be read.
+     * @throws com.b3dgs.lionengine.DefinitionException If a file is refused, or its differences cannot be applied.
+     */
+    public Level loadLevel(Resources resources, StageDifficulty difficulty)
+    {
+        final ResourceKey key = getLevel(difficulty);
+        if (difficulty == null || difficulty.differences() == null)
+        {
+            return LevelReader.load(resources, key, null, null);
+        }
+        final DifferencesFile differences = DifferencesFile.load(resources, difficulty.differences());
+        return LevelReader.read(differences.applyToLevel(resources, key), null, null, new TilesetLoader(resources));
+    }
+
+    /**
+     * Load the placement of the level a difficulty plays, its differences applied.
+     * 
+     * @param resources The resources of the game.
+     * @param difficulty The difficulty, {@code null} for the level of the stage.
+     * @return The placement, {@code null} if the level has no placement file.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a file cannot be read.
+     * @throws com.b3dgs.lionengine.DefinitionException If a file is refused, or its differences cannot be applied.
+     */
+    public PlacementFile loadPlacement(Resources resources, StageDifficulty difficulty)
+    {
+        final ResourceKey key = getPlacement(difficulty);
+        final PlacementFile loaded;
+        if (!resources.exists(key))
+        {
+            loaded = null;
+        }
+        else if (difficulty == null || difficulty.differences() == null)
+        {
+            loaded = PlacementFile.load(resources, key);
+        }
+        else
+        {
+            final DifferencesFile differences = DifferencesFile.load(resources, difficulty.differences());
+            loaded = PlacementFile.read(differences.applyToPlacement(resources, key));
+        }
+        return loaded;
     }
 
     /**

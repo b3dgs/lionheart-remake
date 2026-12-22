@@ -1,0 +1,60 @@
+# Remake specs: what the remake adds
+
+What the remake does where the original does nothing: a screen, an effect or a rule that the Amiga game does not have. Written
+here, by hand, from the code of the remake and the decisions of the owner. The behaviour of the original is in
+[reference/](../reference/README.md), generated from another repository and never edited here: the two are kept apart, so a
+reader always knows which game a rule comes from.
+
+| Question | Where |
+|---|---|
+| What the original does | [reference/specs/](../reference/specs/README.md) |
+| What the owner asked of the remake, in one line each | [requirements.md](../requirements.md) |
+| What the remake adds, with every number | This folder |
+| What was decided on the way, and what is still open | [game.md](../game.md), "Open points" |
+
+## Documents
+
+| Document | Subject | Requirement | Packages |
+|---|---|---|---|
+| [launcher.md](launcher.md) | The launcher menu, the first screen: its panels, its input, the modes, the story sets, what each value changes and when | S9 (the options of S2, P4, P5, V1, V4, V5, V7, S8, W2) | `menu`, `save`, `scene`, `stage` |
+| [cinematic-effects.md](cinematic-effects.md) | The dynamic effects of the cinematics: where each one is placed, its numbers, its two versions | S8 | `cinematic`, `cinematic.effect` |
+| [underworld.md](underworld.md) | Underworld, the world of the old remake that the original does not have: its stages, its tide, its actors and its boss as the branch `old` has them, the files to convert, the questions for the owner. Written before batch G25: a description, not yet a spec | W3 | none yet |
+| [third-cave.md](third-cave.md) | The third spider cave: the stage 2-3, what each object of the old remake became, the colour shift of the theme, its story set | W4, W2 | `convert.cave`, `theme`, `view` |
+| [training.md](training.md) | The training: the level that teaches each move, the hints of a stage and the names of the buttons in them, the mode | G5 | `stage`, `scene`, `panel`, `menu` |
+| [modes.md](modes.md) | The other modes (speedrun, battle, versus, co-op, network): what the old remake had, what the game has today, the questions for the owner. Written before batch G29: one page of questions, not yet a spec | G5, S9 | none yet |
+| [transition-and-random-levels.md](transition-and-random-levels.md) | The passage between two stages without interruption and the random levels: what exists, the questions for the owner with the default taken, what is built. Written before batch G30: a page of questions, not yet a spec | T5, E7, E4 | none yet |
+
+An addition that is one rule of a subsystem of the original stays with the requirement that asks for it and its row of
+[game.md](../game.md): the three views (V1 to V3, [decision 0003](../decisions/0003-views-and-borders.md)), the saves
+([decision 0007](../decisions/0007-saves.md)), the beginner difficulty (P1), the assisted jump (P4), the bugs fixed or kept
+(requirements, "Bugs of the original"). A document is written here when the addition has screens, states or numbers of its own.
+
+## Rules of writing
+
+The rules of the [specs of the original](../reference/specs/README.md), with these differences:
+
+1. The source is the code of the remake and its data files, cited by class (`menu.LauncherPanels`) or by file and member
+   (`intro.json`, `effects`). No line number: the code moves.
+2. A spec stands alone: every constant and small table it needs is written in it, with the name of the constant in the code. A
+   test (`scene.LauncherFlowTest`) is named where it asserts the rule.
+3. Units are those of the specs of the original: pixels, y downwards, and steps of 1/50 second, unless the document says otherwise.
+   The code converts through `core.Scale`.
+4. What the owner has not decided is in the section "To be defined", with the choice taken meanwhile. When it is decided, the
+   decision moves to its section, with its date.
+5. The original is never described here: a sentence that needs it names the spec and its section.
+
+## Structure of a document
+
+| Section | Content |
+|---|---|
+| Scope | What is covered, the requirement, where the rest is |
+| State | What is kept, where (options file, save, scene), its default |
+| Constants and tables | Values with the name of their constant or data member |
+| Screens, or Placement | What is drawn, where, in each view |
+| Input | Actions, by device |
+| Each step | Numbered steps, in the order of the code |
+| Events | What a choice, a press or a change of scene does |
+| Edge cases | Seen in the code and its tests |
+| Display between steps | What is drawn between two steps |
+| Tests | The tests that assert the rules |
+| To be defined | Open points for the owner, with the choice taken |

@@ -42,9 +42,9 @@ public final class DrifterRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(BURNING_PLATFORM), ActorFactory.of(BurningPlatform.class, BurningPlatform::new));
-        factories.put(Integer.valueOf(FLOATING_STONE), ActorFactory.of(FloatingStone.class, FloatingStone::new));
-        factories.put(Integer.valueOf(CHARGER), ActorFactory.of(Charger.class, Charger::new));
+        factories.put(Integer.valueOf(BURNING_PLATFORM), ActorFactory.of(BurningPlatform::new));
+        factories.put(Integer.valueOf(FLOATING_STONE), ActorFactory.of(FloatingStone::new));
+        factories.put(Integer.valueOf(CHARGER), ActorFactory.of(Charger::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

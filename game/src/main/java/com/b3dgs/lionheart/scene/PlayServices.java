@@ -206,7 +206,8 @@ public record PlayServices(Resources resources,
 
     /**
      * Get the options of the pictures that the player chose (requirements V4 and V5): the flicker of the original and
-     * the 25 pictures per second. The default ones without saves.
+     * the 25 pictures per second. The default ones without saves. A saved flicker is applied only where the menus offer
+     * it: on a display of 50 hertz or a multiple of it, never when the rate is not known or without menus.
      * 
      * @return The options of the pictures.
      */
@@ -216,7 +217,9 @@ public record PlayServices(Resources resources,
         {
             return PictureOptions.DEFAULT;
         }
-        return PictureOptions.of(saves.getOptions().originalFlicker(), saves.getOptions().originalHalfRate());
+        final boolean flicker = menus != null && menus.getFeatures().flicker();
+        return PictureOptions.of(flicker && saves.getOptions().originalFlicker(),
+                                 saves.getOptions().originalHalfRate());
     }
 
     /**

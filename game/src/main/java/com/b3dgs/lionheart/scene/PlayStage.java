@@ -21,6 +21,7 @@ import java.util.List;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.Player;
+import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -39,6 +40,10 @@ final class PlayStage implements AutoCloseable
     private final StagePlay play;
     /** The drawing. */
     private final PlayDrawing drawing;
+    /** The hints of the stage shown to the players. */
+    private final TrainingHints hints;
+    /** The drawing of the hints, {@code null} for a stage without hint. */
+    private final TrainingDrawing hintDrawing;
 
     /**
      * Load a stage.
@@ -64,6 +69,9 @@ final class PlayStage implements AutoCloseable
             views.get(player).setPictureOptions(services.pictureOptions());
         }
         drawing = new PlayDrawing(play, services.resources(), cache, group, services.textures(), size.height());
+        hints = TrainingHints.of(play);
+        hintDrawing = play.getStage().getFile().hints().isEmpty() ? null
+                                                                  : new TrainingDrawing(play, hints, services, cache);
     }
 
     /**
@@ -74,16 +82,6 @@ final class PlayStage implements AutoCloseable
     SheetGroup getGroup()
     {
         return group;
-    }
-
-    /**
-     * Get the pictures of the stage.
-     * 
-     * @return The pictures.
-     */
-    ImageCache getCache()
-    {
-        return cache;
     }
 
     /**
@@ -106,9 +104,37 @@ final class PlayStage implements AutoCloseable
         return drawing;
     }
 
+    /**
+     * Follow a step of the play: the effects of the pictures, then the hint of each player.
+     */
+    void step()
+    {
+        drawing.step();
+        hints.step();
+    }
+
+    /**
+     * Draw the stage in the views of the players, then its hints.
+     * 
+     * @param frame The frame.
+     * @param alpha The part of a step elapsed since the last step.
+     */
+    void render(CommandBuffer frame, double alpha)
+    {
+        drawing.render(frame, alpha);
+        if (hintDrawing != null)
+        {
+            hintDrawing.render(frame);
+        }
+    }
+
     @Override
     public void close()
     {
+        if (hintDrawing != null)
+        {
+            hintDrawing.close();
+        }
         drawing.close();
         play.close();
     }

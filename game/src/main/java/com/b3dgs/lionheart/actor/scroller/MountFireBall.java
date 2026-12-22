@@ -19,10 +19,11 @@ package com.b3dgs.lionheart.actor.scroller;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
-import com.b3dgs.lionheart.actor.shooter.ShotField;
+import com.b3dgs.lionheart.actor.ShotField;
 
 /**
  * Type 86, {@code FireBall}: a fire ball of the dragon of the hero, outside a boss part
@@ -43,7 +44,7 @@ public final class MountFireBall implements ActorBehaviour
 {
     /** Strength of a fire ball against an object (collisions.md, "Fire balls of the flight": 35). */
     public static final int STRENGTH = 35;
-    /** Own speed to the right, pixels by step (22438-22475). */
+    /** Own speed to the right, pixels by step (objects-castle-flight.md, "86 FireBall"). */
     static final int SPEED = 6;
     /** Columns right of the screen from which it is removed. */
     static final int RIGHT = 280;
@@ -54,8 +55,8 @@ public final class MountFireBall implements ActorBehaviour
     /** Parameter of its animation part. */
     private static final int PARAM_PART = 3;
     /**
-     * Animation part of the straight fire ball, as the specs count them (22425-22431: 1 straight, 2 up, 3 down); the
-     * parts of {@link com.b3dgs.lionheart.actor.ActorAnimation} count from 0.
+     * Animation part of the straight fire ball, as the specs count them (objects-castle-flight.md, "86 FireBall": 1
+     * straight, 2 up, 3 down); the parts of {@link com.b3dgs.lionheart.actor.ActorAnimation} count from 0.
      */
     private static final int PART_STRAIGHT = 1;
 
@@ -90,8 +91,8 @@ public final class MountFireBall implements ActorBehaviour
     public void step(Actors actors, long id, Actor actor)
     {
         final Transformable transformable = actors.getTransformable(id);
-        final int screen = Units.x(actors.getGround().getScreenX());
-        if (touched || Units.x(transformable.getX()) > screen + RIGHT)
+        final int screen = ActorUnits.x(actors.getGround().getScreenX());
+        if (touched || ActorUnits.x(transformable.getX()) > screen + RIGHT)
         {
             actors.erase(id);
             return;
@@ -102,14 +103,14 @@ public final class MountFireBall implements ActorBehaviour
             touched = strike(actors, id);
         }
         actor.getAnimation().advance();
-        final int follow = Mount.getMove(flight.isUp(), flight.isDown()) * Units.ONE;
-        actor.setMotion(Units.right(SPEED * Units.ONE + ShotField.get(actors).getForceX()),
-                        Units.down(speedY + follow));
+        final int follow = Mount.getMove(flight.isUp(), flight.isDown()) * ActorUnits.ONE;
+        actor.setMotion(ActorUnits.right(SPEED * ActorUnits.ONE + ShotField.get(actors).getForceX()),
+                        ActorUnits.down(speedY + follow));
     }
 
     /**
      * Strike each object that can be hit, shown, whose box meets the box of the fire ball
-     * ({@code DoFireballCollisions}, 28104-28162).
+     * ({@code DoFireballCollisions}, collisions.md, "Fire balls of the flight").
      * 
      * @param actors The actors of the play.
      * @param id The fire ball.
@@ -137,15 +138,5 @@ public final class MountFireBall implements ActorBehaviour
             }
         }
         return hit;
-    }
-
-    /**
-     * Get its number.
-     * 
-     * @return The number, 0 to 2.
-     */
-    public int getNumber()
-    {
-        return number;
     }
 }

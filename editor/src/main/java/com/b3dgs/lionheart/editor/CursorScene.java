@@ -134,14 +134,4 @@ final class CursorScene implements UpdateCallback, RenderCallback
             scene.exit();
         }
     }
-
-    /**
-     * Get the play scene.
-     * 
-     * @return The scene, {@code null} before the first update.
-     */
-    PlayScene getScene()
-    {
-        return scene;
-    }
 }

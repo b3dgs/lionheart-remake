@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.actor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -80,7 +81,7 @@ final class ActorKindTest
         for (final Path path : files)
         {
             final ActorKind kind = read(path);
-            assertTrue(kind.getFactory().isAvailable(), path::toString);
+            assertNotNull(kind.getFactory().create(), path::toString);
             assertTrue(kind.getSheet().getAnimation(Chunks.STAR) != null
                        || kind.getSheet().getAnimation(Chunks.MOVE) != null
                        || kind.getSheet().getAnimation(Chunks.TURN) != null

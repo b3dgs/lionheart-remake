@@ -46,9 +46,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Opus 5.5",
-        "a beam search toward goals on the headless play (batch G15c, scene.RouteSearch)"
+        "a beam search toward goals on the headless play (batch G15c, scene.RouteSearch)",
+        "the old route repaired from copies of the kept run (batch G24 R4)"
       ],
-      "comment": "Plays the stage 2-1 in its normal levels from its start to its exit at 50 steps per second (batch G15c, 320 x 240, replacing the run of P1), the straight route of the owner recording: scene.RouteSearch segment by segment toward goals placed on that route, with a wait by hand for the second big spider; 1266 steps against about 2110 in the recording; never hurt; kills the two big spiders by jump strokes on their open heads as the owner does; takes the crystal on the way; meets strokes (jump, downward, spin), hits, an explosion"
+      "comment": "Plays the stage 2-1 in its normal levels from its start to its exit at 50 steps per second (batch G15c, 320 x 240, replacing the run of P1), the straight route of the owner recording: scene.RouteSearch segment by segment toward goals placed on that route, with a wait by hand for the second big spider; 1266 steps against about 2110 in the recording; never hurt; kills the two big spiders by jump strokes on their open heads as the owner does; takes the crystal on the way; meets strokes (jump, downward, spin), hits, an explosion; batch G24 R4: the actors aim at the feet of the hero, so the route is repaired from step 905 (docs/levels.md, \"Finding a playtest\"): 1366 steps, three hurts, no restart"
     },
     "stage-1-e.json": {
       "author": "Byron 3D Games Studio",
@@ -66,9 +67,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Opus 5.5",
-        "a beam search toward goals on the headless play (batch P2, scene.RouteSearch)"
+        "a beam search toward goals on the headless play (batch P2, scene.RouteSearch)",
+        "the old route repaired from copies of the kept run (batch G24 R4)"
       ],
-      "comment": "Plays the stage 3-1 in its normal levels from its start to its exit at 50 steps per second (batch P2, searched again by G15c, 320 x 240), with no restart: beats the duelist at the first meeting and passes its post, rides the moving blocks (jumps while they turn), the islands, under the volleys of the lid shooters, then the bridge to the exit; scene.RouteSearch segment by segment toward hand-placed goals, a search of every chain of holds where the beam stalled; 4572 steps (the recording about 6343, where the owner dies once to the duelist), one hurt"
+      "comment": "Plays the stage 3-1 in its normal levels from its start to its exit at 50 steps per second (batch P2, searched again by G15c, 320 x 240), with no restart: beats the duelist at the first meeting and passes its post, rides the moving blocks (jumps while they turn), the islands, under the volleys of the lid shooters, then the bridge to the exit; scene.RouteSearch segment by segment toward hand-placed goals, a search of every chain of holds where the beam stalled; 4572 steps (the recording about 6343, where the owner dies once to the duelist), one hurt; batch G24 R4: the actors aim at the feet of the hero, so the route is repaired from step 912 (docs/levels.md, \"Finding a playtest\"): 4706 steps, one hurt, no restart"
     },
     "stage-1-2.json": {
       "author": "Byron 3D Games Studio",
@@ -76,9 +78,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Code",
-        "a beam search toward goals on the headless play (batch G15c, scene.RouteSearch)"
+        "a beam search toward goals on the headless play (batch G15c, scene.RouteSearch)",
+        "the old route repaired from copies of the kept run (batch G24 R4)"
       ],
-      "comment": "Plays the stage 1-2 in its normal levels from its start to its exit at 50 steps per second (batch G15c, 320 x 240), the straight route of the owner recording with no secret and no detour: the top branch, the path platforms over the spikes, the ledge columns and the rope, the frozen turning stones; scene.RouteSearch segment by segment, hand holds where the timing matters and a search of the jumps between ledges; 7389 steps (the recording 8005), one hurt, no restart"
+      "comment": "Plays the stage 1-2 in its normal levels from its start to its exit at 50 steps per second (batch G15c, 320 x 240), the straight route of the owner recording with no secret and no detour: the top branch, the path platforms over the spikes, the ledge columns and the rope, the frozen turning stones; scene.RouteSearch segment by segment, hand holds where the timing matters and a search of the jumps between ledges; 7389 steps (the recording 8005), one hurt, no restart; batch G24 R4: the actors aim at the feet of the hero, so the route is repaired from step 5438 (docs/levels.md, \"Finding a playtest\"): 7335 steps, four hurts, no restart"
     },
     "stage-3-2.json": {
       "author": "Byron 3D Games Studio",
@@ -86,9 +89,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Code",
-        "a beam search toward goals on the headless play (batch G15c, scene.RouteSearch)"
+        "a beam search toward goals on the headless play (batch G15c, scene.RouteSearch)",
+        "the old route repaired from copies of the kept run (batch G24 R4)"
       ],
-      "comment": "Plays the stage 3-2 in its normal levels from its start to its exit at 50 steps per second (batch G15c, 320 x 240), the straight route of the owner recording: the swinging and rotating planks, the tower climb, the two duelists, the bridge down and the rotating arms; scene.RouteSearch segment by segment, the duelists with the hero kept left of them; 4418 steps (the recording 6376), one hurt, no restart; G24e H1: since the search of the ground of the objects starts in the row y >> 4 of the original, its input kept to step 3936 and extended by scene.PlaytestSearch (playtest.keep, seed 1), 5066 steps"
+      "comment": "Plays the stage 3-2 in its normal levels from its start to its exit at 50 steps per second (batch G15c, 320 x 240), the straight route of the owner recording: the swinging and rotating planks, the tower climb, the two duelists, the bridge down and the rotating arms; scene.RouteSearch segment by segment, the duelists with the hero kept left of them; 4418 steps (the recording 6376), one hurt, no restart; G24e H1: since the search of the ground of the objects starts in the row y >> 4 of the original, its input kept to step 3936 and extended by scene.PlaytestSearch (playtest.keep, seed 1), 5066 steps; batch G24 R4: the actors aim at the feet of the hero, so the route is repaired from step 172 (docs/levels.md, \"Finding a playtest\"): 5066 steps, three hurts, no restart"
     },
     "stage-1-3.json": {
       "author": "Byron 3D Games Studio",
@@ -98,9 +102,10 @@
         "Claude Code",
         "a beam search toward goals on the headless play (batch G15c, scene.RouteSearch)",
         "the route of batch P11a followed from copies of the kept run (batch P11d)",
-        "a beam over holds past the tongue alien of x 376, then the old route followed again from copies of the kept run (batch D1)"
+        "a beam over holds past the tongue alien of x 376, then the old route followed again from copies of the kept run (batch D1)",
+        "the old route repaired from copies of the kept run (batch G24 R4)"
       ],
-      "comment": "Plays the stage 1-3 in its normal levels from its start to its boss point at 50 steps per second (batch G15c, 320 x 240), where the play switches to the boss part 1-e, the straight route of the owner recording with no secret: the tunnel and the vines cut, the path platforms, the vine block, the crawlers and the sinking platforms, the tongue aliens, the trunk (lifted by the knockback of a shell, then off a stunned shell, over a gap of 7 tiles between its ledges; world 1 has no climbing element) and the last crawler, a wait for the phase of the waves before the second swamp; hand holds and scene.RouteSearch segment by segment; 11459 steps (the recording about 12470), five hits and pickups on the way, no restart. Batch P11d: a kneel on the platform of x 64 at step 304 makes a jumping shooter jump in view (step 330), the keys of the route of batch P11a to the boss switch follow 504 steps later from step 3255, and from step 8900 they are followed again by splices while the hero stays on their trace, with a wait and holds right tried on copies of the kept run at each divergence; 12019 steps, the switch at step 12018, five hurts (steps 974, 4519, 10206, 11136 and 11409), no restart. Batch D1: the alien looking left takes the offset of its frame (14 pixels right) and the old jump of step 9469 landed in its box, so from step 9440 a beam over holds of 6 steps crosses it without a hurt (step 9530 at x 381.2), then the old keys follow again by splices, with a hold right of 186 steps at step 10256, a skip of 2 steps at step 10912 and a hold right of 105 steps at step 11392; 11995 steps, the switch at step 11994, five hurts (steps 974, 4519, 10210, 11144 and 11417), no restart"
+      "comment": "Plays the stage 1-3 in its normal levels from its start to its boss point at 50 steps per second (batch G15c, 320 x 240), where the play switches to the boss part 1-e, the straight route of the owner recording with no secret: the tunnel and the vines cut, the path platforms, the vine block, the crawlers and the sinking platforms, the tongue aliens, the trunk (lifted by the knockback of a shell, then off a stunned shell, over a gap of 7 tiles between its ledges; world 1 has no climbing element) and the last crawler, a wait for the phase of the waves before the second swamp; hand holds and scene.RouteSearch segment by segment; 11459 steps (the recording about 12470), five hits and pickups on the way, no restart. Batch P11d: a kneel on the platform of x 64 at step 304 makes a jumping shooter jump in view (step 330), the keys of the route of batch P11a to the boss switch follow 504 steps later from step 3255, and from step 8900 they are followed again by splices while the hero stays on their trace, with a wait and holds right tried on copies of the kept run at each divergence; 12019 steps, the switch at step 12018, five hurts (steps 974, 4519, 10206, 11136 and 11409), no restart. Batch D1: the alien looking left takes the offset of its frame (14 pixels right) and the old jump of step 9469 landed in its box, so from step 9440 a beam over holds of 6 steps crosses it without a hurt (step 9530 at x 381.2), then the old keys follow again by splices, with a hold right of 186 steps at step 10256, a skip of 2 steps at step 10912 and a hold right of 105 steps at step 11392; 11995 steps, the switch at step 11994, five hurts (steps 974, 4519, 10210, 11144 and 11417), no restart; batch G24 R4: the actors aim at the feet of the hero, so the route is repaired from step 3721 (docs/levels.md, \"Finding a playtest\"): the switch at step 12014, five hurts, no restart"
     },
     "stage-3-3.json": {
       "author": "Byron 3D Games Studio",
@@ -108,9 +113,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Code",
-        "a beam search toward goals on the headless play (batch G15c, scene.RouteSearch)"
+        "a beam search toward goals on the headless play (batch G15c, scene.RouteSearch)",
+        "the old route repaired from copies of the kept run (batch G24 R4)"
       ],
-      "comment": "Plays the stage 3-3 in its normal levels from its start to its exit at 50 steps per second (batch G15c, 320 x 240), the straight route of the owner recording with no secret: the first duel, the cannon level and the stone row, the spikes, the bridge, the drop from the tower through a broken block, the ground to the last tower, the pool crossed on its floating rocks, its roof and stones, the balls jumped, the second duel won and the barrier sunk; hand holds where the timing matters and scene.RouteSearch segment by segment; 8259 steps (the recording about 9951), four hurts, no restart"
+      "comment": "Plays the stage 3-3 in its normal levels from its start to its exit at 50 steps per second (batch G15c, 320 x 240), the straight route of the owner recording with no secret: the first duel, the cannon level and the stone row, the spikes, the bridge, the drop from the tower through a broken block, the ground to the last tower, the pool crossed on its floating rocks, its roof and stones, the balls jumped, the second duel won and the barrier sunk; hand holds where the timing matters and scene.RouteSearch segment by segment; 8259 steps (the recording about 9951), four hurts, no restart; batch G24 R4: the actors aim at the feet of the hero, so the route is repaired from step 7334 (docs/levels.md, \"Finding a playtest\"): 9116 steps, four hurts, no restart"
     },
     "stage-2-2.json": {
       "author": "Byron 3D Games Studio",
@@ -118,9 +124,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Code",
-        "a beam search toward goals on the headless play (batch G15c, scene.RouteSearch)"
+        "a beam search toward goals on the headless play (batch G15c, scene.RouteSearch)",
+        "the old route repaired from copies of the kept run (batch G24 R4)"
       ],
-      "comment": "Plays the stage 2-2 in its normal levels from its start to its exit at 50 steps per second (batch G15c, 320 x 240), the straight route of the owner recording with no secret: the first big spider killed by strokes on its open head, the slope down, the caves, the shaft climbed out, the last big spider killed after waiting left of it as the owner does; scene.RouteSearch segment by segment, hand holds for the approach and the exit; 3160 steps (the recording 5717), three hurts, no restart"
+      "comment": "Plays the stage 2-2 in its normal levels from its start to its exit at 50 steps per second (batch G15c, 320 x 240), the straight route of the owner recording with no secret: the first big spider killed by strokes on its open head, the slope down, the caves, the shaft climbed out, the last big spider killed after waiting left of it as the owner does; scene.RouteSearch segment by segment, hand holds for the approach and the exit; 3160 steps (the recording 5717), three hurts, no restart; batch G24 R4: the actors aim at the feet of the hero, so the route is repaired from step 984 (docs/levels.md, \"Finding a playtest\"): 4363 steps, five hurts, no restart"
     },
     "stage-7-1.json": {
       "author": "Byron 3D Games Studio",
@@ -128,9 +135,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Opus 5.5",
-        "a beam search toward goals on the headless play (batch G20c, scene.RouteSearch)"
+        "a beam search toward goals on the headless play (batch G20c, scene.RouteSearch)",
+        "the old route repaired from copies of the kept run (batch G24 R4)"
       ],
-      "comment": "Plays the stage 7-1 in its normal levels from its start to its exit to 7-2 at 50 steps per second (batch G20c, 320 x 240), with no restart, ahead of the rising water: the route of the owner's recording of the original, the blocks and floors of the tower, the swing of 23, 44 pumped (kneel on the way down, stand on the way up) until it throws the hero through the floor at 45, the two potions of the floor at 60, a wait there for the turning platform of 21, 69 that carries him to the left ledges, the fast wheel of 21, 86 and the blocks to the exit; goals by scene.RouteSearch segment by segment, the pumping, the waits and the jumps by scans of their step"
+      "comment": "Plays the stage 7-1 in its normal levels from its start to its exit to 7-2 at 50 steps per second (batch G20c, 320 x 240), with no restart, ahead of the rising water: the route of the owner's recording of the original, the blocks and floors of the tower, the swing of 23, 44 pumped (kneel on the way down, stand on the way up) until it throws the hero through the floor at 45, the two potions of the floor at 60, a wait there for the turning platform of 21, 69 that carries him to the left ledges, the fast wheel of 21, 86 and the blocks to the exit; goals by scene.RouteSearch segment by segment, the pumping, the waits and the jumps by scans of their step; batch G24 R4: the actors aim at the feet of the hero, so the route is repaired from step 1890 (docs/levels.md, \"Finding a playtest\"): 3204 steps, three hurts, no restart"
     },
     "stage-7-2.json": {
       "author": "Byron 3D Games Studio",
@@ -158,9 +166,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Code",
-        "a beam search on the headless play (batch G18c)"
+        "a beam search on the headless play (batch G18c)",
+        "the old route repaired from copies of the kept run (batch G24 R4)"
       ],
-      "comment": "Plays the secret stage 8-1 in its normal levels from its entry start at 50 steps per second (batch G18c, 320 x 240), with no restart, seeded from the owner's recording of the original: down the slopes to the checkpoint 192, over the swinging platforms 122 and 123 (carried), the bounce on the rising spikes at x 113 up to the ledge, the roofs and their potions, the hang onto the floor at x 192, the climb of the tower ledge by ledge from x 205 (feet 14.5 to 51.5), the flying shells stunned and ridden up to the checkpoints 47 and 52, over the two hole jumpers at x 248, down the small ledges at x 260 to 267 to the checkpoint 92, the amulet taken at step 4454 with three hearts, its pose of 350 steps and the end of the stage at step 4838. scene.PlaytestSearch, seed 1, with playtest.keep, aheadLands and gravity, waypoints for the shells and the ledges, segment by segment; the climbs, the spike bounce and the jumps over the hole jumpers found by a beam over holds of 12 steps toward hand-placed goals on the headless play"
+      "comment": "Plays the secret stage 8-1 in its normal levels from its entry start at 50 steps per second (batch G18c, 320 x 240), with no restart, seeded from the owner's recording of the original: down the slopes to the checkpoint 192, over the swinging platforms 122 and 123 (carried), the bounce on the rising spikes at x 113 up to the ledge, the roofs and their potions, the hang onto the floor at x 192, the climb of the tower ledge by ledge from x 205 (feet 14.5 to 51.5), the flying shells stunned and ridden up to the checkpoints 47 and 52, over the two hole jumpers at x 248, down the small ledges at x 260 to 267 to the checkpoint 92, the amulet taken at step 4454 with three hearts, its pose of 350 steps and the end of the stage at step 4838. scene.PlaytestSearch, seed 1, with playtest.keep, aheadLands and gravity, waypoints for the shells and the ledges, segment by segment; the climbs, the spike bounce and the jumps over the hole jumpers found by a beam over holds of 12 steps toward hand-placed goals on the headless play; batch G24 R4: the actors aim at the feet of the hero, so the route is repaired from step 1557 (docs/levels.md, \"Finding a playtest\"): 4884 steps, five hurts, no restart"
     },
     "stage-5-1.json": {
       "author": "Byron 3D Games Studio",
@@ -179,9 +188,10 @@
       "tools": [
         "Claude Code",
         "beam and grid searches on the headless play (batch G18c)",
-        "the old route followed from copies of the kept run, the fight by scene.RouteSearch (batch P11c)"
+        "the old route followed from copies of the kept run, the fight by scene.RouteSearch (batch P11c)",
+        "the old route repaired from copies of the kept run (batch G24 R4)"
       ],
-      "comment": "Plays the airship 5-e alone from its start on the mount at 50 steps per second (batch G18c, 320 x 240), with no restart, along the route of the recording of the owner: the hull ride, the rope bar under the laser 115, the swings 119 and 81 and the stone of the catapult 83 up to the roof, the guard 76, the swings 77 and 71 and the capitals (birds struck), a hurt bounce on the ball of the swing 52 up to the potion of the capital x 73 to 77, the guard 65 on the cabin roof, the stone of the catapult 64, the swing 41 pumped up to the potion of the crow's nest x 95 to 99, the yards past the laser 44, the stone of the catapult 53 over the wall x 132 to 134, the steps up to the platforms of y 60 and the helmsman beaten with 4 hearts, then the 150 steps of the victory pose and the end at step 15289. Batch P11c: the same route with the swings created by their reach, followed again from step 5100 by splices of the old keys, waits and skips tried on copies of the kept run, then the fight searched again from step 14080 (21 hits, the helmsman beaten at step 15903, the end at step 16055). Air (a goal beam of segments of 12 or 6 steps), Swing (pumping) and grids of holds, written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep"
+      "comment": "Plays the airship 5-e alone from its start on the mount at 50 steps per second (batch G18c, 320 x 240), with no restart, along the route of the recording of the owner: the hull ride, the rope bar under the laser 115, the swings 119 and 81 and the stone of the catapult 83 up to the roof, the guard 76, the swings 77 and 71 and the capitals (birds struck), a hurt bounce on the ball of the swing 52 up to the potion of the capital x 73 to 77, the guard 65 on the cabin roof, the stone of the catapult 64, the swing 41 pumped up to the potion of the crow's nest x 95 to 99, the yards past the laser 44, the stone of the catapult 53 over the wall x 132 to 134, the steps up to the platforms of y 60 and the helmsman beaten with 4 hearts, then the 150 steps of the victory pose and the end at step 15289. Batch P11c: the same route with the swings created by their reach, followed again from step 5100 by splices of the old keys, waits and skips tried on copies of the kept run, then the fight searched again from step 14080 (21 hits, the helmsman beaten at step 15903, the end at step 16055). Air (a goal beam of segments of 12 or 6 steps), Swing (pumping) and grids of holds, written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep; batch G24 R4: the actors aim at the feet of the hero, so the route is repaired from step 595 (docs/levels.md, \"Finding a playtest\"): 16060 steps, four hurts, no restart"
     },
     "stage-6-1.json": {
       "author": "Byron 3D Games Studio",
@@ -190,9 +200,10 @@
       "tools": [
         "Claude Code",
         "beam searches on the headless play (batch G18c)",
-        "repair of the losses on the headless play (batch G24d F6)"
+        "repair of the losses on the headless play (batch G24d F6)",
+        "the old route repaired from copies of the kept run (batch G24 R4)"
       ],
-      "comment": "Flies the stage 6-1 in its normal levels from its start on the dragon to the switch to the metal dragon at the boss point 7777 at 50 steps per second (batch G18c, 320 x 240), with no restart: a beam over holds of 12 steps of the orders (up, down, left, right, their diagonals, strokes), scored by the hearts, a look ahead of 48 to 72 steps with the keys released, the explosions heard, a penalty under the invented ground of world 6 and, from x 450, the distance to the left of the screen as in the recording of the owner; widened over the waves of the crossing flyers of x 490 to 525. Two hearts lost: a lit mine at x 208 and a wave of crossing flyers at x 682; the switch at step 22299. Fly, written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep. Batch G24d F6: the enemies of world 6 created at any height off the right of the screen, the hero hurt on his dragon falling back on its saddle; the same keys repaired from the first heart lost (step 4699) by FlyRepair in the scratchpad: 44 times, the 1 to 8 segments of 12 steps before a loss replaced by a hold of none, up, down, left, right, their diagonals or a stroke (alone, left, right, down) that pushes the next loss 150 steps further, the old keys kept after them; no heart lost, the switch at step 22270, the expectations written by a replay with scene.PlaytestSearch.Route"
+      "comment": "Flies the stage 6-1 in its normal levels from its start on the dragon to the switch to the metal dragon at the boss point 7777 at 50 steps per second (batch G18c, 320 x 240), with no restart: a beam over holds of 12 steps of the orders (up, down, left, right, their diagonals, strokes), scored by the hearts, a look ahead of 48 to 72 steps with the keys released, the explosions heard, a penalty under the invented ground of world 6 and, from x 450, the distance to the left of the screen as in the recording of the owner; widened over the waves of the crossing flyers of x 490 to 525. Two hearts lost: a lit mine at x 208 and a wave of crossing flyers at x 682; the switch at step 22299. Fly, written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep. Batch G24d F6: the enemies of world 6 created at any height off the right of the screen, the hero hurt on his dragon falling back on its saddle; the same keys repaired from the first heart lost (step 4699) by FlyRepair in the scratchpad: 44 times, the 1 to 8 segments of 12 steps before a loss replaced by a hold of none, up, down, left, right, their diagonals or a stroke (alone, left, right, down) that pushes the next loss 150 steps further, the old keys kept after them; no heart lost, the switch at step 22270, the expectations written by a replay with scene.PlaytestSearch.Route; batch G24 R4: the actors aim at the feet of the hero, so the route is repaired from step 3861 (docs/levels.md, \"Finding a playtest\"): the switch at step 22238, never hurt, no restart"
     },
     "stage-6-e.json": {
       "author": "Byron 3D Games Studio",
@@ -200,9 +211,20 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Code",
-        "goal beams on the headless play (batch G18c)"
+        "goal beams on the headless play (batch G18c)",
+        "the old route repaired from copies of the kept run, then a beam over holds of 12 steps on the headless play (batch G24 R4)"
       ],
-      "comment": "Plays the metal dragon 6-e alone from the boss point of 6-1 at 50 steps per second (batch G18c, 320 x 240), with no restart, along the videos of the original stage11_boss.avi and stage11_boss_destroyed.avi: the beams dodged on the dragon, the jump from the saddle onto the deck, the head struck in its attack and the thrower beaten, the first hit on the lantern by the leg sweep from the deck, the fall through the saddle onto the invented ground of world 6 during the retreat, the three other hits by jump strokes from it, then the climb onto the deck where the victory pose of 200 steps ends the stage at step 2666 with three hearts. Fly and Deck6 (goal beams of segments of 12 steps), written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep"
+      "comment": "Plays the metal dragon 6-e alone from the boss point of 6-1 at 50 steps per second (batch G18c, 320 x 240), with no restart, along the videos of the original stage11_boss.avi and stage11_boss_destroyed.avi: the beams dodged on the dragon, the jump from the saddle onto the deck, the head struck in its attack and the thrower beaten, the first hit on the lantern by the leg sweep from the deck, the fall through the saddle onto the invented ground of world 6 during the retreat, the three other hits by jump strokes from it, then the climb onto the deck where the victory pose of 200 steps ends the stage at step 2666 with three hearts. Fly and Deck6 (goal beams of segments of 12 steps), written in the scratchpad, then the expectations written with scene.PlaytestSearch and playtest.keep; batch G24 R4: the actors aim at the feet of the hero, so the route is repaired from step 417 (docs/levels.md, \"Finding a playtest\"): 2932 steps, never hurt, the first hit on the lantern by the leg sweep from the deck, the three others from the dragon, no restart"
+    },
+    "stage-training.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "scene.TrainingWalk"
+      ],
+      "comment": "Plays the stage of the training (batch G28) from its start to its exit at 50 steps per second with the moves its texts teach: the input of the walk of scene.TrainingPlayTest#testWalk, kept as a script"
     }
   }
 }

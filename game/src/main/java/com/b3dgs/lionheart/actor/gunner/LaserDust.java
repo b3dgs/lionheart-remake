@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.actor.gunner;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 
@@ -29,9 +30,9 @@ import com.b3dgs.lionheart.actor.Chunks;
 public final class LaserDust implements ActorBehaviour
 {
     /** Speed x, 16.16, to the right: 4 to the left. */
-    static final int SPEED_X = -4 * Units.ONE;
+    static final int SPEED_X = -4 * ActorUnits.ONE;
     /** Speed y, 16.16, down: 1 up. */
-    static final int SPEED_Y = -Units.ONE;
+    static final int SPEED_Y = -ActorUnits.ONE;
 
     /**
      * Create the behaviour.
@@ -57,7 +58,7 @@ public final class LaserDust implements ActorBehaviour
         }
         else
         {
-            actor.setMotion(Units.right(SPEED_X), Units.down(SPEED_Y));
+            actor.setMotion(ActorUnits.right(SPEED_X), ActorUnits.down(SPEED_Y));
         }
     }
 }

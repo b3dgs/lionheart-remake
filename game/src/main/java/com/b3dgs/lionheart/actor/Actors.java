@@ -579,7 +579,7 @@ public final class Actors
             final double half = narrow ? SMALL_HALF : BIG_HALF;
             final double x = (left + right) / 2.0 - half;
             final double top = middle + half;
-            create(kind, Placed.at(kind.getType(), x, top), x, top);
+            create(kind, Placed.at(kind.getType(), x, top, 0), x, top);
         }
     }
 

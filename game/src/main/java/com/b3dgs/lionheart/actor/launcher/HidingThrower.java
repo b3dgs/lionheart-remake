@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -133,7 +134,7 @@ public final class HidingThrower implements ActorBehaviour
             case DOWN ->
             {
                 state = RISING;
-                Units.sound(actors, id, actor, RISE_SOUND);
+                ActorUnits.sound(actors, id, actor, RISE_SOUND);
             }
             case UP ->
             {
@@ -203,14 +204,14 @@ public final class HidingThrower implements ActorBehaviour
      */
     private static void throwStone(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, STONE_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, STONE_ENEMY);
         if (kind != null)
         {
             final Transformable transformable = actors.getTransformable(id);
-            Units.launch(actors,
+            ActorUnits.launch(actors,
                          kind,
-                         Units.x(transformable.getX()) + STONE_X,
-                         Units.y(transformable.getY()) + STONE_Y,
+                         ActorUnits.x(transformable.getX()) + STONE_X,
+                         ActorUnits.y(transformable.getY()) + STONE_Y,
                          Placed.FORE_ENEMY | Placed.LARGE_WINDOW);
         }
     }

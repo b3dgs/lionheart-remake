@@ -7,5 +7,9 @@
     {
       "levels": "normal"
     }
-  ]
+  ],
+  "rules": {
+    "music": "4-x",
+    "song": 0
+  }
 }

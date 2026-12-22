@@ -19,9 +19,10 @@ package com.b3dgs.lionheart.actor.thrower;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
-import com.b3dgs.lionheart.actor.shooter.ShotField;
+import com.b3dgs.lionheart.actor.ShotField;
 
 /**
  * Type 70: an explosion that hurts (docs/reference/specs/objects-castle-flight.md, "70 FBExplo"), made by the barrels,
@@ -74,18 +75,8 @@ public final class Blast implements ActorBehaviour
         }
         else
         {
-            final int drift = actor.getKind().getInt(DRIFT, DRIFT_DEFAULT) * Units.ONE;
-            actor.setMotion(Units.right(ShotField.get(actors).getForceX() - drift), 0.0);
+            final int drift = actor.getKind().getInt(DRIFT, DRIFT_DEFAULT) * ActorUnits.ONE;
+            actor.setMotion(ActorUnits.right(ShotField.get(actors).getForceX() - drift), 0.0);
         }
-    }
-
-    /**
-     * Get the counter.
-     *
-     * @return The steps before it stops hurting, below 0 when over.
-     */
-    public int getCounter()
-    {
-        return counter;
     }
 }

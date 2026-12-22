@@ -55,6 +55,15 @@ played on the stage file of 5-1 (its boss part): after the switch its tiles and 
 the sky, the lists and the layers of the ride stay (`view.PictureSetup.withColours`). `view.ActorColoursTest` checks every object
 of both sets in both stages against `original/objects/<set>/` and `<set>-as-<stage>/`.
 
+Third spider cave: the stage `2-3` of world 2, that the original does not have, is written by the converter `cave` (batch G26): its
+level, placement and stage files in `levels/2-3/`, and `theme/2-3.json`, the palette of 2-2 with a colour shift. It has the tileset and
+the sheets of 2-2, no picture of its own, and the same level in hard. `world.json` does not list it, the story set `third-cave` does.
+Its sources, its objects and its colours are in [remake/third-cave.md](remake/third-cave.md).
+
+Training: `worlds/training/levels/training/` (batch G28), written by hand for the mode of the launcher menu, no converter. It is built from
+blocks of the maps 1-1 and 1-2, over the tileset, the theme and the actors of world 1 and the dummy of the test world. Its stage file has
+the member `hints`: the texts shown along the way. Its places and the format of the hints are in [remake/training.md](remake/training.md).
+
 ## Units and places
 
 Meters from the bottom left of the map, y up, through `core.Scale`. A cell of the level is one meter; `ground` rows are from the bottom.
@@ -129,7 +138,10 @@ Simplifications, to look at when the first stage is played:
 
 The differences of a hard level are a JSON Patch (RFC 6902, operations `add`, `remove`, `replace`) in a file of the format `lionheart.differences` 1:
 `{"format": "lionheart.differences", "version": 1, "level": [operations on level.json], "placement": [operations on placement.json]}`.
-`StageDifficulty.differences` names it. A row of tiles that changes is one operation; a list of another size (the objects) is replaced whole.
+`StageDifficulty.differences` names it, `stage.DifferencesFile` reads it, and `StageFile.loadLevel` and `loadPlacement` apply its lists
+(`EditDocument` of the engine) each time the stage is loaded in this difficulty: `scene.StageLevel` gives the level and the placement
+played to the actors, the boss points and the boss parts. `HardLevelsTest` plays the six stages; `LevelConverterTest` checks that the
+differences give back the hard documents byte for byte. A row of tiles that changes is one operation; a list of another size (the objects) is replaced whole.
 Same size of map: 1_2, 1_3, 3_3, 4_1, 7_1, 8_1 (5_1 and 6_1 have the same map but other objects, 7_2, 1_e, 5_e, 6_e have one version).
 
 ## A stage in play
@@ -142,9 +154,18 @@ Batch G13. The stage file names, besides its theme, level and difficulties:
 | `actors` | the actor type file of each enemy index of the records (`"15": "worlds/world-1/sprites/checkpoint-type.json"`) | none: no object is created |
 | `objects` | the type file of each role of the stage script (`convert.level.Roles`) | none |
 | `rules.world`, `rules.loading` | the world of the story text and the picture shown while the stage loads, until the fire button | none |
-| `rules.music`, `rules.song` | the module of `music/` and its song | the stage music of the world of the name of the theme |
+| `rules.music`, `rules.song` | the module of `music/` and its song | none: the music goes on as it was |
 | `rules.heroLine` | the first line of the hero of the copper list | 51 |
 | `rules.water` | the water line, pixels above the bottom of the map (`InitWater`: 48, 128 in world 3, 46 in 4_1, 0 for the lava of 7_2) | none: the hero drowns 64 pixels under the bottom of the map |
+| `rules.blink` | whether a pushed hero blinks (requirement V6); `false` in 6-1 and 6-e | `true` |
+| `rules.bossMusic`, `rules.bossSong` | the music of a boss that fights in the map of this stage from a point 5555 (4-1); a boss part with a stage file of its own names its `music` | none: the music of the stage goes on |
+| `rules.victoryMusic`, `rules.victorySong` | the jingle of the defeat of the boss, in the stage file that holds the boss: 1-e, 4-1, 6-e, 7-2 | none: the music goes on (world 5) |
+| `rules.amuletMusic`, `rules.amuletSong` | the jingle of the amulet of a secret stage (8-1) | none: the music goes on |
+
+Once switched to a boss part with a stage file of its own, `blink` and the jingles are those of the file of the part, not of the stage it is
+played in (`BossSwitch.getFile`). The colour register of the hit flash is the member `flash` of the theme (1 by default; 2 in the worlds 3, 6,
+7 and 8, 17 in world 2, written by `convert.theme`), and the stages of the keys F1 to F10 then 1 to 4 of the cheat mode are the member `cheats` of
+the story, ids in the order of the keys: a key without id does nothing.
 
 A type file that does not exist yet is left out: its objects are not created. The play follows the checkpoints and the exits of the level file
 (`stage.StageProgress`, the engine `LevelProgress`): the restart is at the farthest checkpoint by `order` (P3), an exit ends the stage unless the hero dies
@@ -154,7 +175,8 @@ over them standing (32 kneeling), the top and the bottom excluded; not by the bo
 of 1-2, 3 meters over the floor under it (`StageProgress.setBox`, also used by `scene.CheckpointOrderTest`). The story (`stories/lionheart/story.json`) chooses the next stage: the link whose stage plays the level the exit names, else its `next` link.
 
 The converter writes these members in every `stage.json` (batch L11): the actors of the set of the stage that have a sheet, the roles, and
-`rules` (`world`, `music`, `song`, `heroLine` 17 in worlds 2 and 6, `water` with the WATER flag, `ride`, `loading`). No stage has an override.
+`rules` (`world`, `music`, `song`, `heroLine` 17 in worlds 2 and 6, `water` with the WATER flag, `ride`, `loading`,
+`blink`, the songs of the boss, its defeat and the amulet: `convert.level.StageMusic`). No stage has an override.
 1_1, for example: actors 0 to 35 of `1_x`, roles 13, 14, 17, 19, 34, 35, loading picture of world 1, music `1-x` song 0, water 48.
 
 The 1_1 run of `playtests/stage-1-1.json` (normal, from the start to the exit `exit-129`) is played by `scene.StagePlaytestTest`.
@@ -202,7 +224,7 @@ segment, a loss in them counting as a loss) and `playtest.aheadHolds` (`true`: h
 beam farm a generator), `playtest.seg` (12). A restart costs 1,000,000: a playtest never has one. A stage that hosts a boss part
 (1-3) ends at the switch to it; a boss part (1-e, played from the boss point of its host) is scored by the hits on the boss, its
 phases and the distance to its head in its windows, with a beam of `playtest.bossBeam` (24) in them, until its victory. A
-stage that switches to its boss part in place (4-1, `BossSwitch.isVolcano`) goes on after the switch, scored as a boss part
+stage that switches to its boss part in place (4-1, `BossSwitch.isInPlace`) goes on after the switch, scored as a boss part
 from then on (for boss 4, the distance to a place 2.5 m beside its place); its exit is secret (-8888): taking it counts as a
 loss, and it is not a target. The written playtest expects every event probe its route meets (`scene.PlaytestSearch.Route`,
 the same probes as below).
@@ -301,7 +323,7 @@ five hits, to the boss point), `stage-1-e.json` 2277 (the owner's route under th
 
 What the searches of G15c taught:
 
-- The water waves in the logic since G20 (`actor.ground.WaterLine`): a hero 4 meters under the wave drowns. 1-3 crosses its
+- The water waves in the logic since G20 (`actor.WaterLine`): a hero 4 meters under the wave drowns. 1-3 crosses its
   sinking platforms from x 135 again and waits 223 steps on the ground at x 195 for the phase of the waves of its second
   swamp; 3-3 crosses the pool of x 482 to 540 on the floating rocks (x 494.5, 500.5, 505, 519.5 and 528), as the owner, not
   by its floor, which the high wave drowns.
@@ -413,8 +435,72 @@ the fight, the hit points of the foe and of the hero, a loss refused (also a hit
 Run of F5 (G24d): 7-2, 18089 steps, the first 432 kept, beam 24, look 24, the 18 options; boss 7 beaten at step 17673, three
 hurts, no restart (the flyer reads its places from the first entry, so the run of D2 no longer held).
 
+Runs of G24 R4: the actors aim at the feet of the hero (`heroY`), 24 pixels lower than before, so 12 of the routes met other
+shots and were repaired; the input is the old one up to the first change.
+
+| Playtest | First change at step | Steps | Hurt at steps |
+|---|---|---|---|
+| `stage-1-2.json` | 5438 | 7335 | 5353, 5909, 6590, 6886 |
+| `stage-1-3.json` | 3721 | 12015 (the switch) | 974, 4541, 10230, 11164, 11437 |
+| `stage-2-1.json` | 905 | 1366 | 928, 1226, 1361 |
+| `stage-2-2.json` | 984 | 4363 | 232, 477, 984, 2539, 4260 |
+| `stage-3-1.json` | 912 | 4706 | 2242 |
+| `stage-3-2.json` | 172 | 5066 | 2131, 2320, 3259 |
+| `stage-3-3.json` | 7334 | 9116 | 5508, 5837, 5995, 8292 |
+| `stage-5-e.json` | 595 | 16060 | 293, 9105, 11487, 13209 |
+| `stage-6-1.json` | 3861 | 22239 (the switch) | never |
+| `stage-6-e.json` | 417 | 2932 | never |
+| `stage-7-1.json` | 1890 | 3204 | 1371, 1552, 2125 |
+| `stage-8-1.json` | 1557 | 4884 | 1724, 1987, 3488, 4139, 4493 |
+
+The search (a tool of the scratchpad on `RouteSearch.Run.fork`, not committed) repaired a route against the trace of the old one
+(the place, the hit points and the pose of each step, recorded with the old aim). It plays the old keys until the hero is lost or
+more than 1 meter off the trace for 3 steps. From there it goes back 0 to 96 steps by 6 (then 400 by 20) and tries, on copies of
+the run, 16 holds of 3 to 48 steps, or a wait of 2 to 128 steps; after each it takes the step of the trace nearest by place, speed,
+pose and air, and plays the old keys from it. The score is the step of the trace reached, less 60 for a heart lost and 8 for a hit
+point more on a duelist or a big spider than in the trace; the best node of a queue goes first. A route takes 1 to 30 repairs, one
+to ten minutes. In the flight of 6-1 the screen scrolls by itself, so the old keys go on at the same step instead of the nearest one.
+6-e: the approach is repaired this way, the hero within 2 meters of the trace; from step 1050 a beam of 20 over 22 holds of 12
+steps with a look ahead of 36 stands on the deck, hits the thrower and gives the first hit to the lantern with the leg sweep
+(step 2026), then falls through the deck onto his dragon and gives the three others from it (steps 2152, 2691 and 2731). 8-1: a
+stroke at the ledge of step 1557 keeps `becameStrokeEdge`, which the repaired route no longer met.
+
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
+
+## Can this place be reached
+
+The package `reach` of the main code of `game` answers it with the real hero (requirements E4 and E7), headless, for the checks of
+the editor ([editor.md](editor.md), "The check of the routes") and the random levels. `Reach` takes the resources, a `StageStart` and the size of the view:
+
+| Call | Gives |
+|---|---|
+| `search(from, goal, budget)` | `Answer`: `found`, the `Route`, its `Arrival`, the way `left` (meters, an estimate over the cells), the plays tried. Without a route, the route to the nearest place reached |
+| `replay(from, route)` | `Arrival`: the place, the steps played, `rest` (stands at rest, looking to the right), `lost` (a life), `hurts` (hit points), the exit taken |
+
+- `from`: a `Place` (middle and feet, meters, y upwards) where the hero stands at rest, or `null` for where the stage puts him.
+- `Goal.stand(place, tolerance)` ends at rest there, looking to the right, so that `Route.then` appends another route; the tolerance 0
+  is exactly there. `Goal.checkpoint` and `Goal.exit` end at the touch.
+- `Budget`: the most steps of a route, plays tried and hit points lost. It counts no time: the same call gives the same answer.
+- `Route`: holds of actions by steps of 1/50 s, read and written as the `steps` and `input` of a playtest.
+- A level built in memory is a provider placed before the others in the resources (`reach.GroundStage` of the tests).
+
+A route found is a proof. "No route found within the budget" is none. The search keeps the states met (place, speed, pose, hit points
+of the actors around), takes the nearest to the goal first by the way over the cells, and holds each of 11 options for 48 steps from
+it, a state kept every 6 steps. The end at rest measures there what short holds left and right move, then chooses their sum. It walks,
+jumps, climbs and strikes, but it is no fencer: two of the four places of 2-1 are not found, a duelist bars the way. It is not
+made for a boss, the ride or the flight. Each try creates a play and replays its route: a new play costs no more than a copy of a run.
+
+Measured on 4 cores (JDK 21, 2026-12-22, `editor.ReachCheck`, a search for each checkpoint and the exit):
+
+| Stage | Check | New play | Copy of a run (`RouteSearch`) | Replayed step |
+|---|---|---|---|---|
+| `dusk` | 2 of 2, 2.1 s | 4.3 ms | 4.4 ms | 0.002 ms |
+| `training` | 5 of 5, 12.4 s | 5.0 ms | 5.7 ms | 0.005 ms |
+| 1-1 | 8 of 8, 33.7 s | 7.0 ms | 6.6 ms | 0.012 ms |
+
+New play and copy: median of 100 and 60, one thread, once warm. Replayed step: the playtest of the stage, median of 100.
+`PlaytestSearch` and `RouteSearch` stay apart: their routes depend on their own segments, scores and look ahead.
 
 ## What a playtest expects
 
@@ -442,9 +528,28 @@ its route climbs a ledge and wobbles at an edge once (no expectation forbids the
 water (lava) line 46; the boss part starts in place at the first point 5555 (x 866 to 892, bottom 19) or when the boss is created, hero line 17;
 its secret exit (-8888, without the amulet) leads to 8_1. 8_1: at least 7 chargers (61), the amulet at (287, 45), then back to 4_1.
 
-The water of 7_1 rises (batch G20a): from `mapH x 16 - 48` at speed 50 (`waterClimbSpeed x 536 / 65536`, 0.409 pixel per step) at each start and restart, changed by the 36 markers 62 of its map (`actor.stream.StreamMarker`: a new speed, or a jump of the water when the hero passes above). `actor.ground.WaterLine` holds the line of the step for the heroes, the actors and the view. 7_1 also has 7 stone heads (63), 3 leapers (64) and 4 generators.
+The water of 7_1 rises (batch G20a): from `mapH x 16 - 48` at speed 50 (`waterClimbSpeed x 536 / 65536`, 0.409 pixel per step) at each start and restart, changed by the 36 markers 62 of its map (`actor.stream.StreamMarker`: a new speed, or a jump of the water when the hero passes above). `actor.WaterLine` holds the line of the step for the heroes, the actors and the view. 7_1 also has 7 stone heads (63), 3 leapers (64) and 4 generators.
 
 7_2 (batch G20b) holds actors 0 to 17 of `7_e`, the boss (enemy 0 at 216, 368) and four posts (enemy 12, x 96, 176, 256, 336, y 441). It has no cage; each death restarts the whole fight: statue tiles written again in the map (cells 12 to 15, 17 to 21), lava line back at the bottom of the map, every record back.
+
+## The whole story
+
+Two tests go through the story by the real scenes (launcher menu, introduction, main menu, play, continue, extro), with the loop, the
+sounds and the saves of a start, no window (`scene.StoryWalk` drives them). They run with the others; alone:
+`mvn -pl game test -Dtest='WholeStory*Test'` (less than a minute).
+
+- `scene.WholeStoryTest` walks it in the four difficulties without playing the stages: the hero is put in the exit of the level played, or
+  before the boss, which is struck until it is beaten. It checks at each stage the order of the original, the loading picture or none, the
+  tiles and the objects of the level of the difficulty, the stock given by the stage before, the save written at the end, the pose and the
+  protection of a victory, then the ending without the amulet. The normal difficulty is walked a second time by the secret exit of 4-1, 8-1
+  and its amulet, the return to 4-1, to the ending with the amulet, a game started from the save alone at three places. Other tests
+  there: the way from the launcher menu, a game over answered YES then NO, "Start game" that forgets the save.
+- `scene.WholeStoryRoutesTest` plays it in the normal difficulty with the recorded routes of the 13 stages and the 3 boss parts, one after the
+  other, the stock carried, the boss way in 4-1; the route of 8-1 is played apart, from the secret exit to the return with the amulet.
+
+A route starts at the first step the game plays, 3 steps after the load, under the black steps. A route of a boss part (1-e, 5-e, 6-e) was
+recorded from the boss point loaded alone: in the play that reaches it the hero is elsewhere at the switch and the route loses him, so the test starts the game again from its save at the boss point
+(in 6-1 the save is one checkpoint before, a fault the test names). A route changed must still end its stage in this chain.
 
 ## Left to the other batches
 

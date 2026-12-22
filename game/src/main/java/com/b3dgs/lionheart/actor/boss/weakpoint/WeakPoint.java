@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -41,14 +42,15 @@ import com.b3dgs.lionheart.core.Scale;
  * the heroes ({@link DragonFight});</li>
  * <li>its animation advances;</li>
  * <li>its flash counter, if not 0, loses 1 in the first step of a frame; while it is odd the colours of the map are
- * those of the flash ({@link DragonFight#isFlashColors()});</li>
+ * those of the flash in the original; the remake keeps that state ({@link DragonFight#isFlashColors()}) and does not
+ * draw it yet;</li>
  * <li>else a hit: the effect of its value {@value #HIT_SOUND}, an earthquake, a flash of {@value #FLASH}, 1 hit point
  * less, kept. Left with some: the retreat of {@value #RETREAT_STEPS} steps, without ground for the heroes. At 0: the
  * last explosions ({@value #EXPLOSIONS} steps), the victory with its pose of {@value #HAPPY} steps (its value
  * {@value #HAPPY_VALUE}), the head and the neck explode in the next step.</li>
  * </ol>
  * After a retreat the counter is -1, then -3, -5...: {@code forceX} and the ground are given back in every step until
- * the next hit (Edge cases, 22314-22321).
+ * the next hit (objects-castle-flight.md, "Edge cases").
  */
 public final class WeakPoint implements ActorBehaviour
 {
@@ -168,7 +170,7 @@ public final class WeakPoint implements ActorBehaviour
         boolean now = false;
         if (hero != World.NO_OBJECT)
         {
-            final double feet = actors.getTransformable(hero).getY();
+            final double feet = ActorUnits.feet(actors, hero);
             final int line = (int) Math.floor(BossPart.get(actors).toPixelsY(feet) + EPSILON);
             now = DragonFight.get(actors).isOnRope() && line == HANG_LINE;
         }
@@ -201,7 +203,7 @@ public final class WeakPoint implements ActorBehaviour
             {
                 final double left = actors.getTransformable(id).getX() + Scale.toMeters(EXPLOSION_X);
                 final double top = actors.getTransformable(id).getY() - Scale.toMeters(EXPLOSION_Y);
-                actors.create(kind, Placed.at(kind.getType(), left, top), left, top);
+                actors.create(kind, Placed.at(kind.getType(), left, top, 0), left, top);
             }
         }
     }
@@ -264,16 +266,6 @@ public final class WeakPoint implements ActorBehaviour
     public int getHitPoints()
     {
         return hitPoints;
-    }
-
-    /**
-     * Get the counter of the retreat.
-     *
-     * @return The counter.
-     */
-    public int getRetreat()
-    {
-        return retreatSteps;
     }
 
     /**

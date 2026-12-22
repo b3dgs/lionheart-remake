@@ -22,9 +22,9 @@ import java.util.List;
 import com.b3dgs.lionengine.ecs.GameSystem;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.ShotField;
 import com.b3dgs.lionheart.actor.boss.weakpoint.DragonFight;
 import com.b3dgs.lionheart.actor.scroller.Flight;
-import com.b3dgs.lionheart.actor.shooter.ShotField;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.HeroSteed;
@@ -240,7 +240,7 @@ final class PlayCameras implements GameSystem
         }
         final DragonFight fight = DragonFight.get(actors);
         final boolean standing = !hero.isInAir() && hero.getGround() >= 0 && !hero.isFlying();
-        fight.setHero(standing && !hero.isHanging() && !hero.isOnRope(), hero.isOnRope());
+        fight.setHero(standing && !hero.isHanging() && !hero.isOnRope(), hero.isHanging());
         if (fight.isControlled())
         {
             ShotField.get(actors).setForceX(fight.getForceX());

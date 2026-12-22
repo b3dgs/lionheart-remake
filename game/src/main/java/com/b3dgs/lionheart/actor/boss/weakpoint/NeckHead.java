@@ -22,6 +22,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -107,8 +108,6 @@ public final class NeckHead implements ActorBehaviour
     static final int ATTACK_NEAR = 20;
     /** Height of the aim over the feet of the hero, pixels. */
     static final int AIM_HEIGHT = 30;
-    /** Distance from {@code heroX} to the middle of the hero, pixels. */
-    static final int HERO_MIDDLE = 16;
     /** Columns of the watch before the record, pixels ({@code + h - 20}). */
     static final int WATCH_X = 20;
     /** Heading when the hero is right of it. */
@@ -296,11 +295,10 @@ public final class NeckHead implements ActorBehaviour
                 x, specialHeroY
             };
         }
-        final Transformable place = actors.getTransformable(hero);
         return new int[]
         {
-            (int) Math.floor(Scale.toPixels(place.getX())) - HERO_MIDDLE,
-            (int) Math.floor(BossPart.get(actors).toPixelsY(place.getY()))
+            ActorUnits.heroX(actors, hero),
+            (int) Math.floor(BossPart.get(actors).toPixelsY(ActorUnits.feet(actors, hero)))
         };
     }
 
@@ -323,7 +321,7 @@ public final class NeckHead implements ActorBehaviour
         {
             final double left = Scale.toMeters(neckX[PART_POINTS[i]]);
             final double top = BossPart.get(actors).toMetersY(neckY[PART_POINTS[i]]);
-            parts[i] = actors.create(kind, Placed.at(kind.getType(), left, top), left, top);
+            parts[i] = actors.create(kind, Placed.at(kind.getType(), left, top, 0), left, top);
             if (actors.get(parts[i]).getBehaviour() instanceof final PassivePart part)
             {
                 part.setMarks(PassivePart.NECK);
@@ -425,7 +423,7 @@ public final class NeckHead implements ActorBehaviour
             {
                 final double left = Scale.toMeters(x);
                 final double top = BossPart.get(actors).toMetersY(y >> FRACTION);
-                actors.create(kind, Placed.at(kind.getType(), left, top), left, top);
+                actors.create(kind, Placed.at(kind.getType(), left, top, 0), left, top);
             }
         }
         else if (beamPhase >= BEAM_STEPS)

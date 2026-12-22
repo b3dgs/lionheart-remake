@@ -42,9 +42,9 @@ public final class PlatformRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(PATH_PLATFORM), ActorFactory.of(PathPlatform.class, PathPlatform::new));
+        factories.put(Integer.valueOf(PATH_PLATFORM), ActorFactory.of(PathPlatform::new));
         factories.put(Integer.valueOf(FREEZABLE_PLATFORM),
-                      ActorFactory.of(FreezablePlatform.class, FreezablePlatform::new));
+                      ActorFactory.of(FreezablePlatform::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

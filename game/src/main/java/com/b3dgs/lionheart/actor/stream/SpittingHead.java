@@ -21,11 +21,12 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
 import com.b3dgs.lionheart.actor.Placed;
-import com.b3dgs.lionheart.actor.shooter.Shot;
+import com.b3dgs.lionheart.actor.ShotParams;
 
 /**
  * Type 63: a stone head of 7_1 that opens its mouth and spits a shot (docs/reference/specs/objects-castle-flight.md,
@@ -45,9 +46,9 @@ public final class SpittingHead implements ActorBehaviour
     public static final String SHOT_ENEMY = "shotEnemy";
     /** Name of the value of the type file: the effect of a shot. */
     public static final String SHOT_SOUND = "shotSound";
-    /** Counter of the opening of the mouth (17977-17987). */
+    /** Counter of the opening of the mouth (objects-castle-flight.md, "63 StoneHead"). */
     static final int OPENING = 20;
-    /** Lines over the wave under which the head is under water (17972-17975). */
+    /** Lines over the wave under which the head is under water (objects-castle-flight.md, "63 StoneHead"). */
     static final int UNDER = 16;
     /** Place of a shot right of {@code floor(-p2 / 16)}, pixels. */
     static final int SHOT_X = 3;
@@ -110,7 +111,7 @@ public final class SpittingHead implements ActorBehaviour
         }
         if (!hits.check(actors, id, actor, HitCheck.FALLS))
         {
-            underWater = Units.water(actors) - UNDER < Units.y(actors.getTransformable(id).getY());
+            underWater = StreamWater.water(actors) - UNDER < ActorUnits.y(actors.getTransformable(id).getY());
             if (!underWater)
             {
                 count(actors, id, actor);
@@ -119,7 +120,8 @@ public final class SpittingHead implements ActorBehaviour
     }
 
     /**
-     * Count the steps out of the water: below 0 the mouth opens, or it shoots (17977-17987).
+     * Count the steps out of the water: below 0 the mouth opens, or it shoots (objects-castle-flight.md, "63
+     * StoneHead").
      *
      * @param actors The actors of the play.
      * @param id The object.
@@ -154,18 +156,18 @@ public final class SpittingHead implements ActorBehaviour
      */
     private void shoot(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, SHOT_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, SHOT_ENEMY);
         if (kind != null)
         {
             final int speed = actor.getRecord().getParam(PARAM_SPEED);
             final Transformable transformable = actors.getTransformable(id);
-            Units.launch(actors,
+            ActorUnits.launch(actors,
                          kind,
-                         Units.x(transformable.getX()) + (-speed >> SIXTEENTH) + SHOT_X,
-                         Units.y(transformable.getY()) + SHOT_Y,
+                         ActorUnits.x(transformable.getX()) + (-speed >> SIXTEENTH) + SHOT_X,
+                         ActorUnits.y(transformable.getY()) + SHOT_Y,
                          Placed.LARGE_WINDOW,
-                         Shot.params(-speed << SIXTEENTHS, 0, 0, 0));
-            Units.sound(actors, id, actor, SHOT_SOUND);
+                         ShotParams.of(-speed << SIXTEENTHS, 0, 0, 0));
+            ActorUnits.sound(actors, id, actor, SHOT_SOUND);
             shots++;
         }
     }

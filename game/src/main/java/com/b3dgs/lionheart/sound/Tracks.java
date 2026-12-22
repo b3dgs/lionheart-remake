@@ -17,17 +17,11 @@
 package com.b3dgs.lionheart.sound;
 
 /**
- * The song to play in each case of audio.md, "Which music plays when". A case with no music gives {@code null}: the
- * music goes on (or is silent) as it was.
+ * The songs of the menu, the intro and the extro (audio.md, "Which music plays when"). Those of a stage, its boss and
+ * its amulet are in its rules ({@code stage.StageRules}).
  */
 public final class Tracks
 {
-    /** Module of the music of a boss of the worlds 1 and 4, and of the jingles. */
-    public static final String BOSS_1 = "1-e";
-    /** Module of the music of the boss of the world 6. */
-    public static final String BOSS_6 = "6-e";
-    /** Stage with its own song. */
-    public static final String STAGE_7_2 = "7-2";
     /** Module of the intro. */
     public static final String INTRO = "intro";
     /** Module of the extro. */
@@ -37,103 +31,22 @@ public final class Tracks
      * plays when"), its effect {@link #MENU_PING} the tune effect of the menu (menu.md, "Input").
      */
     public static final String MENU = "options-ping";
-    /** The effect of the menu: effect -1, "Ping of the options menu" (audio.md, effects table, lion.s:1006-1010). */
+    /** The effect of the menu: effect -1, "Ping of the options menu" (audio.md, effects table). */
     public static final int MENU_PING = -1;
-    /** Suffix of the module of the stages of a world. */
+    /** Suffix of the module of a tune of the sound test. */
     private static final String STAGE_SUFFIX = "-x";
-    /** The first world, with its boss music. */
-    private static final int WORLD_SWAMP = 1;
-    /** The world of the boss of the world 4 music. */
-    private static final int WORLD_VOLCANO = 4;
-    /** The sixth world, with its boss music. */
-    private static final int WORLD_FLYING_CITADEL = 6;
-    /** The seventh world. */
-    private static final int WORLD_LAST_BOSS = 7;
-    /** The world of the secret stage. */
-    private static final int WORLD_SECRET = 8;
-    /** The song of a stage. */
-    private static final int STAGE_SONG = 0;
-    /** The song of the stage 7-2. */
-    private static final int SONG_7_2 = 1;
-    /** The jingle of the defeat of a boss of the worlds 1, 4 and 6. */
-    private static final int JINGLE_BOSS = 2;
-    /** The jingle of the defeat of the boss of the world 7. */
-    private static final int JINGLE_BOSS_7 = 3;
-    /** The jingle of the amulet. */
-    private static final int JINGLE_AMULET = 1;
-
-    /**
-     * Get the song of a stage, at its start, its reload, and after a game over.
-     * 
-     * @param world The world, from 1.
-     * @param stage The stage, such as {@code 7-2}.
-     * @param boss {@code true} for a boss stage loaded with the monster flag (the worlds 1 and 6 have a music for it).
-     * @return The song.
-     */
-    public static Track stage(int world, String stage, boolean boss)
-    {
-        final Track track;
-        if (boss && world == WORLD_SWAMP)
-        {
-            track = new Track(BOSS_1, STAGE_SONG);
-        }
-        else if (boss && world == WORLD_FLYING_CITADEL)
-        {
-            track = new Track(BOSS_6, STAGE_SONG);
-        }
-        else
-        {
-            track = new Track(world + STAGE_SUFFIX, STAGE_7_2.equals(stage) ? SONG_7_2 : STAGE_SONG);
-        }
-        return track;
-    }
-
-    /**
-     * Get the song of the boss of the world 4 when it appears, or when the load point 5555 is touched.
-     * 
-     * @return The song.
-     */
-    public static Track boss4()
-    {
-        return new Track(BOSS_1, STAGE_SONG);
-    }
-
-    /**
-     * Get the jingle of the defeat of a boss.
-     * 
-     * @param world The world, from 1.
-     * @return The jingle, {@code null} for a world whose boss has none (the music of the stage goes on).
-     */
-    public static Track bossDefeat(int world)
-    {
-        return switch (world)
-        {
-            case WORLD_SWAMP, WORLD_VOLCANO -> new Track(BOSS_1, JINGLE_BOSS);
-            case WORLD_FLYING_CITADEL -> new Track(BOSS_6, JINGLE_BOSS);
-            case WORLD_LAST_BOSS -> new Track(WORLD_LAST_BOSS + STAGE_SUFFIX, JINGLE_BOSS_7);
-            default -> null;
-        };
-    }
-
-    /**
-     * Get the jingle of the pick-up of the amulet, in the stage 8-1.
-     * 
-     * @return The jingle.
-     */
-    public static Track amulet()
-    {
-        return new Track(WORLD_SECRET + STAGE_SUFFIX, JINGLE_AMULET);
-    }
+    /** The first song of a module. */
+    private static final int FIRST_SONG = 0;
 
     /**
      * Get the song of the sound test of the options.
      * 
-     * @param world The world, from 1.
+     * @param tune The tune, from 1: the module {@code <tune>-x}.
      * @return The song.
      */
-    public static Track soundTest(int world)
+    public static Track soundTest(int tune)
     {
-        return new Track(world + STAGE_SUFFIX, STAGE_SONG);
+        return new Track(tune + STAGE_SUFFIX, FIRST_SONG);
     }
 
     /**
@@ -143,7 +56,7 @@ public final class Tracks
      */
     public static Track introSong()
     {
-        return new Track(INTRO, STAGE_SONG);
+        return new Track(INTRO, FIRST_SONG);
     }
 
     /**
@@ -153,7 +66,7 @@ public final class Tracks
      */
     public static Track extroSong()
     {
-        return new Track(EXTRO, STAGE_SONG);
+        return new Track(EXTRO, FIRST_SONG);
     }
 
     /**

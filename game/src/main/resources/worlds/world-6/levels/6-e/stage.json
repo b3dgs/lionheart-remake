@@ -40,6 +40,9 @@
     "world": 6,
     "music": "6-e",
     "song": 0,
-    "heroLine": 17
+    "heroLine": 17,
+    "blink": false,
+    "victoryMusic": "6-e",
+    "victorySong": 2
   }
 }

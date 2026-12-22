@@ -192,7 +192,7 @@ final class FightStage
      */
     long addEater(double x, double top)
     {
-        return actors.create(eater, Placed.at(EATER_TYPE, Scale.toMeters(x), Scale.toMeters(top)),
+        return actors.create(eater, Placed.at(EATER_TYPE, Scale.toMeters(x), Scale.toMeters(top), 0),
                              Scale.toMeters(x), Scale.toMeters(top), 0, false);
     }
 

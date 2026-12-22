@@ -83,7 +83,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  * distances in x and y from the middle of the hero that pass a waypoint ({@code 2,4} tiles). A stage that hosts a boss
  * part ends at the switch to it; a boss part is played from its boss point, scored by the hits on the boss, with the
  * strokes added to the options, until its victory. A stage that switches to its boss part in place, in its own map
- * (4_1, {@link BossSwitch#isVolcano()}), goes on after the switch, scored as a boss part from then on; its exits are
+ * (4_1, {@link BossSwitch#isInPlace()}), goes on after the switch, scored as a boss part from then on; its exits are
  * secret (-8888): taking one counts as a loss, never as the end.
  * </p>
  */
@@ -206,7 +206,7 @@ public final class PlaytestSearch
     /** {@code true} if the stage is a boss part: the playtest beats the boss. */
     private boolean boss;
     /** {@code true} if the stage switches to its boss part in place: the playtest beats the boss after the switch. */
-    private boolean volcano;
+    private boolean inPlace;
     /** The distance maps to each target (the checkpoints, then the exit), empty without an exit. */
     private int[][][] dists = new int[0][][];
     /** Width of the map. */
@@ -379,7 +379,7 @@ public final class PlaytestSearch
             final ResourceKey part = play.getBossSwitch().getBossPart();
             boss = stage.equals(part);
             host = part != null && !boss;
-            volcano = play.getBossSwitch().isVolcano();
+            inPlace = play.getBossSwitch().isInPlace();
             final int count = Integer.getInteger("playtest.options", boss ? OPTIONS.length : BASE_OPTIONS).intValue();
             if (count != BASE_OPTIONS)
             {
@@ -408,7 +408,7 @@ public final class PlaytestSearch
      */
     boolean isBossFight(StagePlay play)
     {
-        return boss || volcano && play.getBossSwitch().isSwitched();
+        return boss || inPlace && play.getBossSwitch().isSwitched();
     }
 
     /**
@@ -419,7 +419,7 @@ public final class PlaytestSearch
      */
     boolean isSecretExit(StagePlay play)
     {
-        return volcano && play.getExit() != null;
+        return inPlace && play.getExit() != null;
     }
 
     /**
@@ -1337,7 +1337,7 @@ public final class PlaytestSearch
         {
             return;
         }
-        if (exit != null && !volcano)
+        if (exit != null && !inPlace)
         {
             targets.add(new int[]
             {

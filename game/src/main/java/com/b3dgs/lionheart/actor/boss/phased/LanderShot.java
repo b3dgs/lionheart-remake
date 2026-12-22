@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor.boss.phased;
 
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -62,21 +63,6 @@ public final class LanderShot implements ActorBehaviour
         super();
     }
 
-    /**
-     * Get the parameters of a shot.
-     *
-     * @param speedX The speed x, 16.16 pixels per step, right positive.
-     * @param speedY The speed y, 16.16 pixels per step, down positive.
-     * @return The parameters.
-     */
-    static int[] params(int speedX, int speedY)
-    {
-        return new int[]
-        {
-            speedX, speedY
-        };
-    }
-
     @Override
     public void init(Actors actors, long id, Actor actor)
     {
@@ -85,8 +71,8 @@ public final class LanderShot implements ActorBehaviour
         final Placed placed = actor.getRecord();
         speedX = placed.getParam(PARAM_X);
         speedY = placed.getParam(PARAM_Y);
-        x = Units.x(actors, id);
-        y = Units.y(actors, id);
+        x = MapUnits.x(actors, id);
+        y = MapUnits.y(actors, id);
         sentBack = false;
     }
 
@@ -108,15 +94,15 @@ public final class LanderShot implements ActorBehaviour
         }
         else
         {
-            x += speedX / (double) Units.ONE;
-            y += speedY / (double) Units.ONE;
-            if (y > Units.mapHeight(actors) || x < -Scale.TILE_PIXELS)
+            x += speedX / (double) ActorUnits.ONE;
+            y += speedY / (double) ActorUnits.ONE;
+            if (y > MapUnits.mapHeight(actors) || x < -Scale.TILE_PIXELS)
             {
                 actors.erase(id);
             }
             else
             {
-                Units.moveTo(actors, id, actor, x, y);
+                MapUnits.moveTo(actors, id, actor, x, y);
             }
         }
     }
@@ -131,7 +117,7 @@ public final class LanderShot implements ActorBehaviour
     private static boolean isOnGround(Actors actors, long id)
     {
         final double floor = PhasedFight.get(actors).getFloor();
-        return !Double.isNaN(floor) && actors.getBottom(id) <= Units.toMetersY(actors, floor);
+        return !Double.isNaN(floor) && actors.getBottom(id) <= MapUnits.toMetersY(actors, floor);
     }
 
     /**

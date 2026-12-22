@@ -1,0 +1,15 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "2-3.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Palette of 2_2, from original/stages.tsv, with the colour shift of the third cave measured on the old remake (docs/reference/formats/cave3-colors.tsv, cave3-sprites.tsv). Written by the converter cave"
+    }
+  }
+}

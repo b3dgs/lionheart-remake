@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -64,7 +65,7 @@ public final class Grenade implements ActorBehaviour
     {
         actor.setBits(0);
         actor.getAnimation().start(Chunks.MOVE);
-        speed = START * Units.ONE;
+        speed = START * ActorUnits.ONE;
         final Placed placed = actor.getRecord();
         height = placed.getParamCount() >= PARAM_HEIGHT ? placed.getParam(PARAM_HEIGHT) : Integer.MIN_VALUE;
     }
@@ -74,15 +75,15 @@ public final class Grenade implements ActorBehaviour
     {
         speed += GRAVITY;
         final Transformable transformable = actors.getTransformable(id);
-        final int y = Units.y(transformable.getY());
+        final int y = ActorUnits.y(transformable.getY());
         if (y >= height)
         {
-            final ActorKind kind = Units.getKind(actors, actor, BLAST_ENEMY);
+            final ActorKind kind = ActorUnits.getKind(actors, actor, BLAST_ENEMY);
             if (kind != null)
             {
-                Units.launch(actors,
+                ActorUnits.launch(actors,
                              kind,
-                             Units.x(transformable.getX()) + BLAST_X,
+                             ActorUnits.x(transformable.getX()) + BLAST_X,
                              y + BLAST_Y,
                              Placed.LARGE_WINDOW);
             }
@@ -90,16 +91,6 @@ public final class Grenade implements ActorBehaviour
             actors.erase(id);
             return;
         }
-        actor.setMotion(Units.right(-Units.ONE), Units.down(speed));
-    }
-
-    /**
-     * Get the speed.
-     *
-     * @return The speed, 16.16, down.
-     */
-    public int getSpeed()
-    {
-        return speed;
+        actor.setMotion(ActorUnits.right(-ActorUnits.ONE), ActorUnits.down(speed));
     }
 }

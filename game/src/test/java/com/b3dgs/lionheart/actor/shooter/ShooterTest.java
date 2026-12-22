@@ -35,6 +35,7 @@ import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
+import com.b3dgs.lionheart.actor.ShotParams;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
 
@@ -52,7 +53,6 @@ final class ShooterTest
     private static final String POD = "{\"shotEnemy\": 22, \"shotSound\": 16,"
                                       + " \"shotX\": [-1, 2, 6, 10, 15, 20, 24, 25],"
                                       + " \"shotY\": [13, 14, 15, 16, 16, 15, 14, 13]}";
-
 
     /**
      * Put an actor created by a test in the world at once, as the end of a step does.
@@ -202,7 +202,7 @@ final class ShooterTest
     {
         final ActorKind kind = shot();
         final ActorFixture play = play(Integer.valueOf(19), kind);
-        final long id = flush(play, play.create(kind, 5.0, 8.0, Shot.params(-65_536, 32_768, 0, 0)));
+        final long id = flush(play, play.create(kind, 5.0, 8.0, ShotParams.of(-65_536, 32_768, 0, 0)));
         final Shot shot = play.behaviour(id, Shot.class);
         assertEquals(-65_536, shot.getSpeedX());
         assertEquals(32_768, shot.getSpeedY());
@@ -212,7 +212,7 @@ final class ShooterTest
         assertEquals(8.0 + Scale.toMeters(2.0), transformable.getY(), EPSILON);
         assertEquals(Actor.CHECKING | Actor.DAMAGING | Actor.DAMAGING_ONLY,
                      play.getActors().get(id).getBits(),
-                     "not destructible, hurts without throwing back (10305-10335)");
+                     "not destructible, hurts without throwing back");
 
         play.hero(0, transformable.getX() + 0.5, transformable.getY() - 1.0);
         play.step(2);
@@ -220,7 +220,7 @@ final class ShooterTest
 
         play.hero(0, -100.0, -100.0);
         play.solid(0.0, 0.0, 40.0, 2.0);
-        final long walled = flush(play, play.create(kind, 5.0, 1.5, Shot.params(0, 0, 0, 0)));
+        final long walled = flush(play, play.create(kind, 5.0, 1.5, ShotParams.of(0, 0, 0, 0)));
         play.step(10);
         assertTrue(play.getSimulation().getWorld().isAlive(walled), "the walls from the 11th step");
         play.step(1);
@@ -234,8 +234,8 @@ final class ShooterTest
                                                     new PlacedArea(5.0, 1.5, 0.0, 0.0),
                                                     0,
                                                     0,
-                                                    Shot.THROUGH_WALLS | Shot.DESTRUCTIBLE,
-                                                    Shot.params(0, 0, 0, 0)),
+                                                    Shot.THROUGH_WALLS | ShotParams.DESTRUCTIBLE,
+                                                    ShotParams.of(0, 0, 0, 0)),
                                          5.0,
                                          1.5,
                                          0,
@@ -256,7 +256,7 @@ final class ShooterTest
         final ActorKind kind = shot();
         final ActorFixture play = play(Integer.valueOf(19), kind);
         play.hero(0, 15.0, 4.0);
-        final long id = flush(play, play.create(kind, 5.0, 8.0, Shot.params(0, 0, 5, 100)));
+        final long id = flush(play, play.create(kind, 5.0, 8.0, ShotParams.of(0, 0, 5, 100)));
         final Shot shot = play.behaviour(id, Shot.class);
         for (int i = 0; i < 20; i++)
         {
@@ -427,5 +427,86 @@ final class ShooterTest
         }
         assertTrue(hovered && fell);
         assertEquals(2.0 + Scale.toMeters(47.0), play.getSimulation().getTransformables().get(id).getY(), EPSILON);
+    }
+
+    /**
+     * Test the pod aiming 30 pixels over the feet of the hero ("Type 18", points 3 to 5): at {@code dx} 41 and
+     * {@code dy} 100 the ratio is 41, the part 5; at the middle of his box it would be 53, the part 6.
+     */
+    @Test
+    void testTimedShooterAimsAtTheFeet()
+    {
+        final ActorKind pod = ActorFixture.kind(ShooterRegistry.TIMED_SHOOTER,
+                                                32,
+                                                32,
+                                                0,
+                                                POD,
+                                                "move 1 1 once",
+                                                "move-2 1 1 once",
+                                                "move-3 1 1 once",
+                                                "move-4 1 1 once",
+                                                "move-5 1 1 once",
+                                                "move-6 1 1 once",
+                                                "move-7 1 1 once",
+                                                "move-8 1 1 once",
+                                                "dead 1 1 once");
+        final ActorFixture play = play(Integer.valueOf(18), pod, Integer.valueOf(SHOT_ENEMY), shot());
+        play.hero(0, 5.0 + Scale.toMeters(20.0 + 41.0), 12.0 - Scale.toMeters(100.0 + 30.0));
+        final long id = flush(play, play.create(pod, 5.0, 12.0, 150, 100, 15));
+        play.step(1);
+        assertEquals(5, play.behaviour(id, TimedShooter.class).getPhase());
+    }
+
+    /**
+     * Test the homing of a shot ("Homing", point 1: {@code ty = heroY + (random & 127) - 64 - 30 - y}): with the feet
+     * of the hero 95 pixels under it, the aim is 1 to 128 pixels under it, so its first step always takes it down.
+     */
+    @Test
+    void testShotHomesOnTheFeet()
+    {
+        final ActorKind kind = shot();
+        final ActorFixture play = play(Integer.valueOf(19), kind);
+        play.hero(0, 25.0, 10.0 - Scale.toMeters(95.0));
+        for (int i = 0; i < 64; i++)
+        {
+            final long id = flush(play, play.create(kind, 5.0, 10.0, ShotParams.of(0, 0, 4, 131_072)));
+            play.step(1);
+            assertTrue(play.behaviour(id, Shot.class).getSpeedY() < 0, "shot " + i + " goes down");
+            play.getActors().erase(id);
+        }
+    }
+
+    /**
+     * Test the height of the hero that makes the jumping shooter jump ("Type 21", rule 3: {@code heroY + 30 < y}): his
+     * feet 30 pixels over its top do not, 31 pixels do.
+     */
+    @Test
+    void testJumpingShooterJumpsAtTheFeet()
+    {
+        for (final int over : new int[] { 30, 31 })
+        {
+            final ActorKind kind = ActorFixture.kind(ShooterRegistry.JUMPING_SHOOTER,
+                                                     32,
+                                                     48,
+                                                     47,
+                                                     null,
+                                                     "move 2 2 loop",
+                                                     "move-2 2 2 loop",
+                                                     "turn 2 2 once",
+                                                     "turn-2 2 2 once",
+                                                     "jump 1 1 once",
+                                                     "jump-2 1 1 once",
+                                                     "jump-3 1 1 once",
+                                                     "jump-4 1 1 once");
+            final ActorFixture play = play(Integer.valueOf(21), kind);
+            play.solid(0.0, 0.0, 40.0, 2.0);
+            final double top = 2.0 + Scale.toMeters(47.0);
+            play.hero(0, 8.0, top + Scale.toMeters(over));
+            final long id = flush(play, play.create(kind, 4.0, top, 175, 15, 96, 200, 150, 33));
+            play.step(1);
+            assertEquals(over == 30 ? JumpingShooter.GROUND : JumpingShooter.CROUCHED,
+                         play.behaviour(id, JumpingShooter.class).getPhase(),
+                         over + " pixels");
+        }
     }
 }

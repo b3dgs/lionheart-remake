@@ -41,16 +41,16 @@ final class FlightFactories
      */
     static void put(Map<Integer, ActorFactory> factories)
     {
-        factories.put(Integer.valueOf(ScrollerRegistry.WAVE_FLYER), ActorFactory.of(WaveFlyer.class, WaveFlyer::new));
+        factories.put(Integer.valueOf(ScrollerRegistry.WAVE_FLYER), ActorFactory.of(WaveFlyer::new));
         factories.put(Integer.valueOf(ScrollerRegistry.MAGIC_CASTER),
-                      ActorFactory.of(MagicCaster.class, MagicCaster::new));
+                      ActorFactory.of(MagicCaster::new));
         factories.put(Integer.valueOf(ScrollerRegistry.FIRE_SPITTER),
-                      ActorFactory.of(FireSpitter.class, FireSpitter::new));
+                      ActorFactory.of(FireSpitter::new));
         factories.put(Integer.valueOf(ScrollerRegistry.TURNING_FIRE_SPITTER),
-                      ActorFactory.of(TurningFireSpitter.class, TurningFireSpitter::new));
+                      ActorFactory.of(TurningFireSpitter::new));
         factories.put(Integer.valueOf(ScrollerRegistry.CROSSING_FLYER),
-                      ActorFactory.of(CrossingFlyer.class, CrossingFlyer::new));
+                      ActorFactory.of(CrossingFlyer::new));
         factories.put(Integer.valueOf(ScrollerRegistry.DRIFTING_MINE),
-                      ActorFactory.of(DriftingMine.class, DriftingMine::new));
+                      ActorFactory.of(DriftingMine::new));
     }
 }

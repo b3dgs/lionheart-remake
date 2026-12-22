@@ -21,6 +21,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -123,8 +124,8 @@ public final class ShuttleFlyer implements ActorBehaviour
         final Transformable transformable = actors.getTransformable(id);
         if (pause == 0 || isPauseOver(actors, actor))
         {
-            line.turn(Units.x(transformable.getX()), Units.y(transformable.getY()));
-            actor.setMotion(Units.motionX(line.getSpeedX()), Units.motionY(line.getSpeedY()));
+            line.turn(ActorUnits.x(transformable.getX()), ActorUnits.y(transformable.getY()));
+            actor.setMotion(ActorUnits.down(line.getSpeedX()), ActorUnits.right(line.getSpeedY()));
         }
         actor.setOffset(Scale.toMeters(SHAKING[warnCount >> 1]), -Scale.toMeters(WAVE[waveCount >> WAVE_SHIFT]));
         placeShell(actors, actor, transformable);
@@ -212,13 +213,13 @@ public final class ShuttleFlyer implements ActorBehaviour
      */
     private void createShell(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, SHELL_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, SHELL_ENEMY);
         if (kind == null)
         {
             return;
         }
         final Transformable transformable = actors.getTransformable(id);
-        shell = Units.createPart(actors,
+        shell = ActorUnits.create(actors,
                                  kind,
                                  transformable.getX() + Scale.toMeters(SHELL_X),
                                  transformable.getY() + Scale.toMeters(SHELL_Y),
@@ -258,15 +259,5 @@ public final class ShuttleFlyer implements ActorBehaviour
     public long getShell()
     {
         return shell;
-    }
-
-    /**
-     * Get the stored speed x.
-     * 
-     * @return The speed, 16.16, positive to the left.
-     */
-    public int getSpeedX()
-    {
-        return line.getSpeedX();
     }
 }

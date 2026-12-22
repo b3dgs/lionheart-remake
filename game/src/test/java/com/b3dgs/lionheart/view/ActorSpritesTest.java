@@ -116,26 +116,6 @@ final class ActorSpritesTest
     }
 
     /**
-     * Test the colour register of the hit flash of each world (objects.md, "Colour of the hit flash"): 1 in the worlds
-     * of 3 planes (1, 4, 5), 2 in those of 4 planes (3, 6, 7, 8), 17 in world 2; 1 out of the worlds of the original.
-     */
-    @Test
-    void testFlashRegister()
-    {
-        final int[] expected =
-        {
-            1, 17, 2, 1, 1, 2, 2, 2
-        };
-        for (int world = 1; world <= expected.length; world++)
-        {
-            final ResourceKey tileset = new ResourceKey("worlds/world-" + world + "/tilesets/" + world + "-1.json");
-            assertEquals(expected[world - 1], ActorSprites.getFlashRegister(tileset), "world " + world);
-        }
-        assertEquals(1, ActorSprites.getFlashRegister(new ResourceKey("worlds/custom/tilesets/a.json")));
-        assertEquals(1, ActorSprites.getFlashRegister(new ResourceKey("worlds/world-9/tilesets/9-1.json")));
-    }
-
-    /**
      * Test the colour of the hit flash against the owner's recordings: pale grey-green 8B8 in 2_1 (colour 17, video
      * frames 1136 to 1142), grey-green 8A9 in 7_2 (colour 2 of the tiles, and of boss 7, which never changes it, frames
      * 5103 to 5127), pale pink EB9 for the flutterer of 1_e (colour 1 that boss 1 writes from 20 to 39 hit points,

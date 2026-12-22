@@ -24,6 +24,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -143,7 +144,7 @@ public final class Fountain implements ActorBehaviour
         actor.setOffset(0.0, Scale.toMeters(high));
         if (actors.exists(stone) && actors.get(stone).getBehaviour() instanceof final FountainStone carried)
         {
-            carried.setLine(Units.y(transformable.getY()) - high);
+            carried.setLine(ActorUnits.y(transformable.getY()) - high);
         }
     }
 
@@ -156,12 +157,12 @@ public final class Fountain implements ActorBehaviour
      */
     private void start(Actors actors, Actor actor, Transformable transformable)
     {
-        final int x = Units.x(transformable.getX());
-        final int y = Units.y(transformable.getY());
-        final ActorKind kind = Units.getKind(actors, actor, STONE_ENEMY);
+        final int x = ActorUnits.x(transformable.getX());
+        final int y = ActorUnits.y(transformable.getY());
+        final ActorKind kind = ActorUnits.getKind(actors, actor, STONE_ENEMY);
         if ((actor.getRecord().getFlags() & BIT_STONE) != 0 && kind != null)
         {
-            stone = Units.create(actors, kind, x, y - STONE_Y, Placed.LARGE_WINDOW);
+            stone = ActorUnits.launch(actors, kind, x, y - STONE_Y, Placed.LARGE_WINDOW);
             actors.get(stone).set(Actor.CHAIN);
             actor.setChainNext(stone);
         }
@@ -199,7 +200,7 @@ public final class Fountain implements ActorBehaviour
         if (timer < 0)
         {
             mode = RISING;
-            Units.sound(actors, id, actor, RISE_SOUND, true);
+            ActorUnits.sound(actors, id, actor, RISE_SOUND, true);
         }
     }
 
@@ -228,7 +229,7 @@ public final class Fountain implements ActorBehaviour
             timer = placed.getParam(PARAM_UP);
             if (stone != World.NO_OBJECT)
             {
-                Units.sound(actors, id, actor, TOP_SOUND, true);
+                ActorUnits.sound(actors, id, actor, TOP_SOUND, true);
             }
         }
         else
@@ -248,14 +249,14 @@ public final class Fountain implements ActorBehaviour
      */
     private void addPiece(Actors actors, long id, Actor actor, Transformable transformable, int old)
     {
-        final ActorKind kind = Units.getKind(actors, actor, PIECE_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, PIECE_ENEMY);
         if (kind == null)
         {
             return;
         }
-        final int x = Units.x(transformable.getX()) + PIECE_PLACE;
-        final int y = Units.y(transformable.getY()) + PIECE_PLACE - (old + PIECE_ROUND & PIECE_MASK);
-        final long piece = Units.create(actors, kind, x, y, Placed.LARGE_WINDOW);
+        final int x = ActorUnits.x(transformable.getX()) + PIECE_PLACE;
+        final int y = ActorUnits.y(transformable.getY()) + PIECE_PLACE - (old + PIECE_ROUND & PIECE_MASK);
+        final long piece = ActorUnits.launch(actors, kind, x, y, Placed.LARGE_WINDOW);
         final Actor added = actors.get(piece);
         added.set(Actor.CHAIN);
         added.setClip(actor.getClip());

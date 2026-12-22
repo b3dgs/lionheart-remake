@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -29,6 +30,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.platform.DisplayMode;
 import com.b3dgs.lionengine.composition.LevelProgress;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
@@ -95,6 +97,18 @@ final class MenuScenesTest
      */
     private MenuScenes create(Saves saves)
     {
+        return create(saves, 60);
+    }
+
+    /**
+     * Create the menu scenes on a display.
+     * 
+     * @param saves The saves.
+     * @param refreshRate The refresh rate of the display, hertz.
+     * @return The menu scenes.
+     */
+    private MenuScenes create(Saves saves, int refreshRate)
+    {
         return new MenuScenes(services(saves),
                               switched::add,
                               new CommandBuffer(SIZE.width(), SIZE.height(), 1024),
@@ -102,7 +116,7 @@ final class MenuScenesTest
                               Actions.createPlayers(1),
                               false,
                               filter -> true,
-                              60);
+                              refreshRate);
     }
 
     /**
@@ -112,6 +126,28 @@ final class MenuScenesTest
     void testNoSaves()
     {
         assertThrows(IllegalArgumentException.class, () -> create(null));
+    }
+
+    /**
+     * Test the flicker of the original, offered on a display of 50 hertz or a multiple of it only (requirement V4), never
+     * when the rate is not known, and a flicker saved applied only where it is offered.
+     */
+    @Test
+    void testFlicker()
+    {
+        final Saves saves = saves();
+        saves.setOptions(saves.getOptions().change().originalFlicker(true).build());
+        for (final int rate : new int[]
+        {
+            50, 100, 60, 144, DisplayMode.UNKNOWN
+        })
+        {
+            final MenuScenes menus = create(saves, rate);
+            final boolean offered = rate == 50 || rate == 100;
+            assertEquals(offered, menus.getFeatures().flicker(), "Rate " + rate);
+            assertEquals(offered, menus.getServices().pictureOptions().flicker(), "Rate " + rate);
+        }
+        assertFalse(services(saves).pictureOptions().flicker(), "no menus: the rate is not known");
     }
 
     /**
@@ -155,9 +191,16 @@ final class MenuScenesTest
         menus.end();
         menus.gameOver();
         final List<Boolean> answers = new ArrayList<>();
+        assertThrows(IllegalStateException.class, () -> menus.askContinue(2, answers::add), "no overlay");
+        final List<Scene> pushed = new ArrayList<>();
+        menus.setOverlay(pushed::add, pushed::clear);
         menus.askContinue(2, answers::add);
+        assertEquals(1, pushed.size());
+        assertInstanceOf(MenuScene.class, pushed.get(0));
+        menus.toPlay();
+        assertTrue(pushed.isEmpty(), "the question closed");
 
-        assertEquals(4, switched.size());
+        assertEquals(3, switched.size());
         switched.forEach(scene -> assertInstanceOf(MenuScene.class, scene));
         assertTrue(answers.isEmpty());
         assertNotNull(menus.getModel());

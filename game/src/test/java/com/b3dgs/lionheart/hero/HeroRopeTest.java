@@ -65,6 +65,15 @@ final class HeroRopeTest
     private static final int LEDGE_TURN = 40;
     /** Steps of the turn at a ledge (hero.md, "Swing": 4). */
     private static final int LEDGE_TURN_STEPS = 4;
+    /** Middle and feet on a slope of 45 degrees up to the right of the stage "slopes", pixels, ground type 5. */
+    private static final double[] SLOPE_45 =
+    {
+        648.0, 120.0
+    };
+    /** Highest speed up 45 degrees, pixels per step (hero.md, "Speeds by ground type": 1). */
+    private static final double SLOPE_MAX = 1.0;
+    /** Speed of rest there, down (hero.md, "Speeds by ground type": -1). */
+    private static final double SLOPE_REST = -1.0;
     /** Steps of a climb up: the press and the counter to 55 (hero.md, "Climbs up"). */
     private static final int CLIMB_UP = 56;
     /** Steps of a climb down: the counter from 50 to 0 (hero.md, "Climbs down"). */
@@ -247,6 +256,53 @@ final class HeroRopeTest
         assertTrue(stage.hero().isHanging());
         assertEquals(ROPE, stage.feet(), EXACT);
         stage.close();
+    }
+
+    /**
+     * Down at a ledge, he lets go of it; dropped on 45 degrees he runs up at 1 pixel per step (requirement B12: in the
+     * original the state of the ledge stays, its acceleration of a quarter is less than the friction and he slides).
+     */
+    @Test
+    void testDropFromLedgeRuns()
+    {
+        final TestStage ledge = catchRope(LEDGE_X, SHORT, false);
+        assertTrue(ledge.hero().isAtLedge());
+        ledge.hold(Actions.DOWN, true).step(1).release();
+        checkDropped(ledge);
+        ledge.close();
+
+        final TestStage slope = new TestStage(TestStage.SLOPES, SLOPE_45[0], SLOPE_45[1] + LET_GO + 20.0);
+        slope.hero().hang = true;
+        slope.hero().ledge = true;
+        slope.hold(Actions.DOWN, true).step(1).release();
+        checkDropped(slope);
+        for (int step = 0; step < STEPS && slope.hero().isInAir(); step++)
+        {
+            slope.step(1);
+        }
+        assertEquals(5, slope.hero().getGround(), "landed on 45 degrees");
+        slope.step(LONG);
+        assertEquals(SLOPE_REST, slope.speedX(), EXACT, "he slides released");
+        slope.hold(Actions.RIGHT, true);
+        for (int step = 0; step < STEPS && slope.speedX() < SLOPE_MAX && slope.hero().getGround() == 5; step++)
+        {
+            slope.step(1);
+        }
+        assertEquals(5, slope.hero().getGround());
+        assertEquals(SLOPE_MAX, slope.speedX(), EXACT, "he runs up");
+        slope.close();
+    }
+
+    /**
+     * Check that a hero let go of a ledge.
+     * 
+     * @param stage The stage.
+     */
+    private static void checkDropped(TestStage stage)
+    {
+        assertTrue(stage.hero().isInAir());
+        assertFalse(stage.hero().isHanging());
+        assertFalse(stage.hero().isAtLedge());
     }
 
     /**

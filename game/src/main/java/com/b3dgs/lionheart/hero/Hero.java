@@ -430,6 +430,17 @@ public final class Hero
     }
 
     /**
+     * Tell whether nothing hurts nor kills him any more (requirement P11): from the victory over a boss or the amulet
+     * to the end of the play, a restart included ({@link Heroes#protect(double)}).
+     * 
+     * @return {@code true} if protected.
+     */
+    public boolean isProtected()
+    {
+        return hurt.safe;
+    }
+
+    /**
      * Start the death (hero-fight.md, "Death", {@code HeroDead}): the push and the joystick stop, {@link #getDead()}
      * is {@link HeroSystem#DEATH_STEPS}. If he was hanging he drops from the rope. The loss of the life is the fight's.
      * 
@@ -512,7 +523,7 @@ public final class Hero
 
     /**
      * Put the state of the start of a life at a restart (hero-fight.md, "State": not pushed, alive, not eaten), the
-     * player, the assisted jump and the picture delay kept. The place is the stage's.
+     * player, the assisted jump, the picture delay and the protection of the victory kept. The place is the stage's.
      */
     public void restart()
     {

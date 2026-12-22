@@ -31,6 +31,8 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.OptionsBuilder;
 import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.stage.StoryFile;
+import com.b3dgs.lionheart.stage.StoryIndex;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.Filters;
 import com.b3dgs.lionheart.view.ViewMode;
@@ -293,13 +295,14 @@ public final class LauncherModel
     }
 
     /**
-     * Get the story file of the story set chosen.
+     * Get the story file of the mode chosen: the one of the mode itself when it has its own stage
+     * ({@link GameMode#hasOwnStage()}), else the one of the story set chosen.
      * 
      * @return The key of the story file.
      */
     public ResourceKey getStoryFile()
     {
-        return stories.getFile(getStory());
+        return getMode().hasOwnStage() ? StoryIndex.getKey(getMode().getId()) : stories.getFile(getStory());
     }
 
     /**
@@ -389,12 +392,18 @@ public final class LauncherModel
     }
 
     /**
-     * Get the stage file of the stage chosen for the stage modes.
+     * Get the stage file a stage mode plays: the start of the story of the mode when it has its own stage, else the
+     * stage chosen.
      * 
      * @return The key of the stage file.
      */
     public ResourceKey getStageFile()
     {
+        if (getMode().hasOwnStage())
+        {
+            final StoryFile story = StoryFile.load(resources, getStoryFile());
+            return story.getStage(story.start()).stage();
+        }
         return stories.getStageFile(getStory(), getOptions().stage());
     }
 

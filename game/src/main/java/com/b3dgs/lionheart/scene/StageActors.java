@@ -24,13 +24,12 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.actor.ActorGround;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.PlacementFile;
+import com.b3dgs.lionheart.actor.LevelHeight;
+import com.b3dgs.lionheart.actor.ShotField;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedBoss;
 import com.b3dgs.lionheart.actor.catalog.ActorCatalog;
-import com.b3dgs.lionheart.actor.flyer.LevelHeight;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.actor.scroller.Mount;
-import com.b3dgs.lionheart.actor.shooter.ShotField;
 import com.b3dgs.lionheart.actor.shooter.TimedShooter;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
@@ -65,9 +64,9 @@ final class StageActors
                                                        existing(resources, file.objects()),
                                                        catalog::getFactory),
                                          stage.getActorCells());
-        if (resources.exists(stage.getPlacement()))
+        if (stage.getObjects() != null)
         {
-            actors.getSpawn().setPlacement(PlacementFile.load(resources, stage.getPlacement()));
+            actors.getSpawn().setPlacement(stage.getObjects());
         }
         setStageValues(actors, stage);
         return actors;
@@ -136,10 +135,10 @@ final class StageActors
 
     /**
      * Start the stage again for the actors: the stumps of the timed shooters are forgotten (objects-swamp-tower.md,
-     * "Type 18", 6593-6601); the water is back at its rest line with the speed of its rise (game-loop.md, "Start and
-     * restart", point 7: the original does it in world 7 only, the only world where the line moves); the last fight
-     * starts again, the statue in the map and the water as lava (bosses.md, "Boss 7: before the demon"). Called at the
-     * load of a stage and at each restart.
+     * "Type 18"); the water is back at its rest line with the speed of its rise (game-loop.md, "Start and restart",
+     * point 7: the original does it in world 7 only, the only world where the line moves); the last fight starts again,
+     * the statue in the map and the water as lava (bosses.md, "Boss 7: before the demon"). Called at the load of a
+     * stage and at each restart.
      * 
      * @param actors The actors of the stage.
      */

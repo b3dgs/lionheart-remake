@@ -39,9 +39,13 @@ import com.b3dgs.lionheart.panel.Prompt;
  * {@link Actions#HELP}; the pause ends, and the screen shakes 16 steps, the picture moving in the first 11 (checked on
  * the recording {@code cheats.mp4}). Releasing {@link Actions#CONTROL} first ends the pause. Once on, no life is lost
  * and its keys work: the stages (the screen black and the music stopped while the key is held, the stage loaded at its
- * release by the scene, the stock kept), the keys of no stage (the screen black for 10 steps, the music off until the
- * next load), the pose of 100 steps then the extro, the test sound, the flight by the mouse, the jump on a second
- * button, the earthquake, the death without a life lost, the music off and on from its beginning, and the single step.
+ * release by the scene, the stock kept; the story names the stages, {@code StoryFile.cheats}), the keys of no stage
+ * (the screen black for 10 steps, the music off until the next load), the pose of 100 steps then the extro, the test
+ * sound, the flight by the mouse, the jump on a second button, the earthquake, the death without a life lost, the music
+ * off and on from its beginning, and the single step.
+ *
+ * <p>
+ * The key of the alternating sky ({@link Actions#SKY}, the key I) works without the mode too, until the next load.
  *
  * <p>
  * Left out, as they do nothing in the shipped game or show nothing of the play: the white flashes of Space, the value
@@ -51,25 +55,10 @@ final class PlayCheats
 {
     /** Steps of the pose of the key 5 before the extro. */
     static final int POSE_STEPS = 100;
-    /** The stages of the keys F1 to F10 then 1 to 4: the ids of the story, in the order of the stage script. */
-    static final List<String> STAGES = List.of("1-1",
-                                               "2-1",
-                                               "1-2",
-                                               "2-2",
-                                               "1-3",
-                                               "3-1",
-                                               "3-2",
-                                               "3-3",
-                                               "4-1",
-                                               "5-1",
-                                               "6-1",
-                                               "7-1",
-                                               "7-2",
-                                               "8-1");
     /** No stage asked. */
     static final int NONE = -1;
     /** The keys 6 to 9: a stage that does not exist. */
-    static final int NO_STAGE = STAGES.size();
+    static final int NO_STAGE = Actions.STAGE_COUNT;
     /** Largest move of the mouse in a step, pixels (the counters are signed bytes). */
     static final int POINTER_MAX = 127;
     /** Smallest move of the mouse in a step, pixels. */
@@ -89,6 +78,8 @@ final class PlayCheats
     private final int[] moveX;
     /** Move of the mouse in the last step, by player, pixels, y down. */
     private final int[] moveY;
+    /** The ids of the stages of the keys F1 to F10 then 1 to 4, in the story played. */
+    private List<String> stages = List.of();
     /** The cheat mode is on. */
     private boolean on;
     /** The pause shown started while a hero kneeled. */
@@ -101,6 +92,8 @@ final class PlayCheats
     private boolean stepping;
     /** The music is off. */
     private boolean musicOff;
+    /** The alternation of the sky is switched: stopped where the stage has it, started where it does not. */
+    private boolean skySwitched;
     /** The stage whose key is held, {@link #NONE} for none. */
     private int held = NONE;
     /** The stage to load, {@link #NONE} for none. */
@@ -145,12 +138,13 @@ final class PlayCheats
 
     /**
      * Start with the play of a new stage: the mode and its test sound, single step and music state go on; the flight,
-     * the keys held, the pose and the black screen end. The lives are kept while the mode is on.
+     * the keys held, the switch of the sky, the pose and the black screen end. The lives are kept while the mode is on.
      *
      * @param play The play of the stage.
      */
     void start(StagePlay play)
     {
+        stages = play.getCheatStages();
         Arrays.fill(flying, false);
         held = NONE;
         jump = NONE;
@@ -159,6 +153,7 @@ final class PlayCheats
         extro = false;
         kneeling = false;
         musicOff = false;
+        skySwitched = false;
         switched = false;
         play.getFights().setLivesKept(on);
     }
@@ -242,8 +237,9 @@ final class PlayCheats
     }
 
     /**
-     * Read the keys of the mode in a step without prompt; not in the step whose pause switched it: its HELP is the key
-     * of the switch, not the one of the second button (owner, 2026-12-21: the switch disabled the jump by up).
+     * Read the key of the sky, then the keys of the mode, in a step without prompt; the latter not in the step whose
+     * pause switched it: its HELP is the key of the switch, not the one of the second button (owner, 2026-12-21: the
+     * switch disabled the jump by up).
      *
      * @param play The play.
      * @param inputs The actions of each player in this step.
@@ -252,6 +248,7 @@ final class PlayCheats
     boolean step(StagePlay play, List<ActionFrame> inputs)
     {
         final boolean wait;
+        readSky(inputs);
         if (!on || switched)
         {
             wait = false;
@@ -270,6 +267,23 @@ final class PlayCheats
         }
         switched = false;
         return wait;
+    }
+
+    /**
+     * Read the key that switches the alternation of the sky, with or without the mode; not while a stage key is held or
+     * its stage loads, where the original only waits.
+     * 
+     * @param inputs The actions of each player in this step.
+     */
+    private void readSky(List<ActionFrame> inputs)
+    {
+        for (final ActionFrame input : inputs)
+        {
+            if (held == NONE && jump == NONE && input.wasPressed(Actions.SKY))
+            {
+                skySwitched = !skySwitched;
+            }
+        }
     }
 
     /**
@@ -304,14 +318,15 @@ final class PlayCheats
     }
 
     /**
-     * Read the stage keys: the screen black and the music stopped at once.
+     * Read the stage keys: the screen black and the music stopped at once. A key the story names no stage for does
+     * nothing.
      *
      * @param play The play.
      * @param input The actions of a player.
      */
     private void readStage(StagePlay play, ActionFrame input)
     {
-        for (int i = 0; i < Actions.STAGES.size() && held == NONE; i++)
+        for (int i = 0; i < stages.size() && held == NONE; i++)
         {
             if (input.wasPressed(Actions.STAGES.get(i)))
             {
@@ -640,6 +655,16 @@ final class PlayCheats
     }
 
     /**
+     * Tell whether the alternation of the sky is switched, for the pictures of the views ({@link PlayDrawing}).
+     *
+     * @return {@code true} if switched since the load of the stage.
+     */
+    boolean isSkySwitched()
+    {
+        return skySwitched;
+    }
+
+    /**
      * Tell whether the music is off.
      *
      * @return {@code true} if off.
@@ -700,7 +725,7 @@ final class PlayCheats
     /**
      * Take the stage to load.
      *
-     * @return The index of the stage in {@link #STAGES}, {@link #NONE} for none; given once.
+     * @return The index of the stage in the order of the keys, {@link #NONE} for none; given once.
      */
     int takeJump()
     {
@@ -717,7 +742,7 @@ final class PlayCheats
     String takeStage()
     {
         final int taken = takeJump();
-        return taken == NONE ? null : STAGES.get(taken);
+        return taken == NONE ? null : stages.get(taken);
     }
 
     /**

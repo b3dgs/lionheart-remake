@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.convert.Provenance;
 
 /**
  * The fonts of the original to the folder {@code panel/fonts/}: for each, a page {@code font-<name>.png} (the ink in
@@ -238,7 +239,7 @@ public final class Fonts
             names.add(file + PNG);
             names.add(file + FNT);
         }
-        output.write(FOLDER + "/provenance.json", Provenance.bytes(names));
+        output.write(FOLDER + "/provenance.json", Provenance.bytes(names, Provenance.Origin.ORIGINAL));
     }
 
     /**

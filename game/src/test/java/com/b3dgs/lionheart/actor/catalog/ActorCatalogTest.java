@@ -27,12 +27,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.NavigableMap;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -43,6 +41,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
+import com.b3dgs.lionheart.actor.walker.HoleJumper;
 import com.b3dgs.lionheart.actor.walker.WalkerRegistry;
 
 /**
@@ -213,7 +212,7 @@ final class ActorCatalogTest
         final ActorCatalog catalog = new ActorCatalog();
         for (final Integer type : catalog.getTypes())
         {
-            final String name = catalog.getClassName(type.intValue());
+            final String name = catalog.getFactory(type.intValue()).create().getClass().getName();
             final String simple = name.substring(name.lastIndexOf('.') + 1);
             assertTrue(CLASS.matcher(simple).matches(), name);
             final String lower = name.substring(ROOT.length()).toLowerCase(Locale.ROOT);
@@ -232,7 +231,7 @@ final class ActorCatalogTest
     {
         final ActorCatalog catalog = new ActorCatalog();
 
-        assertEquals("com.b3dgs.lionheart.actor.walker.HoleJumper", catalog.getClassName(WalkerRegistry.HOLE_JUMPER));
+        assertEquals(HoleJumper.class, catalog.getFactory(WalkerRegistry.HOLE_JUMPER).create().getClass());
         assertEquals(WalkerRegistry.class, catalog.getRegistry(WalkerRegistry.EATER).getClass());
         assertEquals(TYPES, catalog.getRegistries().size());
         assertThrows(IllegalArgumentException.class, () -> catalog.getRegistry(1));
@@ -241,13 +240,12 @@ final class ActorCatalogTest
         assertThrows(UnsupportedOperationException.class, () -> types.remove(zero));
         final Map<Integer, ActorFactory> walkers = new WalkerRegistry().getFactories();
         final Integer one = Integer.valueOf(1);
-        final ActorFactory other = ActorFactory.planned("Other");
+        final ActorFactory other = ActorFactory.of(HoleJumper::new);
         assertThrows(UnsupportedOperationException.class, () -> walkers.put(one, other));
-        assertTrue(catalog.getFactory(WalkerRegistry.EATER).isAvailable());
     }
 
     /**
-     * Test that a type in two registries is refused, and that a class of another package is kept as named.
+     * Test that a type in two registries is refused.
      */
     @Test
     void testRegistries()
@@ -255,13 +253,5 @@ final class ActorCatalogTest
         final List<ActorRegistry> twice = List.of(new WalkerRegistry(), new WalkerRegistry());
         assertThrows(IllegalStateException.class, () -> new ActorCatalog(twice));
 
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>(new HashMap<>(Map.of(Integer.valueOf(200),
-                                                                                                  ActorFactory.planned("com.example.Other"))));
-        final ActorCatalog catalog = new ActorCatalog(List.of(() -> factories));
-
-        assertEquals("com.example.Other", catalog.getClassName(200));
-        assertFalse(catalog.getFactory(200).isAvailable());
-        final ActorFactory factory = catalog.getFactory(200);
-        assertThrows(UnsupportedOperationException.class, factory::create);
     }
 }

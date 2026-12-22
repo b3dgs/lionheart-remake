@@ -17,7 +17,6 @@
 package com.b3dgs.lionheart.convert.level;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -34,11 +33,10 @@ import javax.imageio.ImageIO;
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.Converter;
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.convert.Provenance;
 import com.b3dgs.lionheart.convert.picture.ActorPictures;
 import com.b3dgs.lionheart.convert.theme.Loading;
 import com.b3dgs.lionheart.convert.theme.Water;
-import com.b3dgs.lionheart.sound.Track;
-import com.b3dgs.lionheart.sound.Tracks;
 
 /**
  * The converter {@value #NAME}: the stages of {@code original/levels}, normal and hard, to the level format of the
@@ -51,7 +49,7 @@ import com.b3dgs.lionheart.sound.Tracks;
  * camera);</li>
  * <li>the stage file whole: its levels, the type file of each enemy index of its set of objects that has a sheet
  * ({@link ActorPictures#typeFiles}), the objects of its roles ({@link Roles}) and its rules: ride, loading picture,
- * world, music and song ({@link Tracks#stage}), first line of the hero and line of the water ({@link Water});</li>
+ * world, songs ({@link StageMusic}), first line of the hero, line of the water ({@link Water}) and blinking;</li>
  * <li>the hard version: {@code hard.json} (differences, {@link Differences}), or {@code hard/level.json} and
  * {@code hard/placement.json} for a level of its own (1_1, 2_1, 2_2, 3_1, 3_2).</li>
  * </ul>
@@ -65,15 +63,13 @@ public final class LevelConverter implements Converter
     /** Name of the converter. */
     public static final String NAME = "level";
     /** Author of the files made from the original. */
-    private static final String THALION = "Thalion Software GmbH, 1993";
+    private static final String THALION = Provenance.THALION;
     /** License of the files made from the original. */
-    private static final String ORIGINAL_LICENSE = "LicenseRef-Thalion-Lionheart";
+    private static final String ORIGINAL_LICENSE = Provenance.THALION_LICENSE;
     /** Author of the files of the structure of the game. */
     private static final String OWNER = "Byron 3D Games Studio";
     /** License of the files of the structure of the game. */
     private static final String OWN_LICENSE = "GPL-3.0-or-later";
-    /** Tool of the files. */
-    private static final String TOOL = "lionheart-remake-convert";
     /** Separator of a stage and its version. */
     private static final String SLASH = "/";
     /** Suffix of the level file. */
@@ -109,11 +105,13 @@ public final class LevelConverter implements Converter
     private static final int HERO_LINE_HIGH = 17;
     /** The worlds whose hero starts at {@link #HERO_LINE_HIGH}. */
     private static final Set<Integer> HERO_LINE_WORLDS = Set.of(Integer.valueOf(2), Integer.valueOf(6));
+    /** The worlds where a pushed hero never blinks (requirement V6): 6-1 and 6-e. */
+    private static final Set<Integer> NO_BLINK_WORLDS = Set.of(Integer.valueOf(6));
 
     /** The files to write, by path. */
     private final Map<String, byte[]> files = new TreeMap<>();
-    /** The provenance of the files, by path: author, license. */
-    private final Map<String, String[]> origins = new HashMap<>();
+    /** The provenance of the files, by path. */
+    private final Map<String, Provenance.Origin> origins = new HashMap<>();
 
     /**
      * Create the converter.
@@ -277,7 +275,7 @@ public final class LevelConverter implements Converter
      * @return The bytes.
      * @throws IllegalStateException If the object of a role has no type file.
      */
-    private static byte[] stageFile(Stage stage, String[] hard, Map<String, String> typeFiles)
+    public static byte[] stageFile(Stage stage, String[] hard, Map<String, String> typeFiles)
     {
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
@@ -371,9 +369,7 @@ public final class LevelConverter implements Converter
             writer.name("loading").value(loading);
         }
         writer.name("world").value(stage.world());
-        final Track track = Tracks.stage(stage.world(), stage.getName(), stage.isBossSet());
-        writer.name("music").value(track.module());
-        writer.name("song").value(track.song());
+        StageMusic.writeStage(writer, stage);
         if (HERO_LINE_WORLDS.contains(Integer.valueOf(stage.world())))
         {
             writer.name("heroLine").value(HERO_LINE_HIGH);
@@ -382,6 +378,11 @@ public final class LevelConverter implements Converter
         {
             writer.name("water").value(Water.line(stage));
         }
+        if (NO_BLINK_WORLDS.contains(Integer.valueOf(stage.world())))
+        {
+            writer.name("blink").value(false);
+        }
+        StageMusic.writeEvents(writer, stage);
         writer.endObject();
     }
 
@@ -424,7 +425,8 @@ public final class LevelConverter implements Converter
     private void put(String path, byte[] bytes, String author, String license)
     {
         files.put(path, bytes);
-        origins.put(path, new String[]{author, license});
+        final String comment = ORIGINAL_LICENSE.equals(license) ? Provenance.FROM_ORIGINAL : null;
+        origins.put(path, new Provenance.Origin(author, license, comment));
     }
 
     /**
@@ -435,31 +437,15 @@ public final class LevelConverter implements Converter
      */
     private byte[] provenance(String folder)
     {
-        final JsonWriter writer = new JsonWriter();
-        writer.beginObject();
-        writer.name(MEMBER_FORMAT).value("game.provenance");
-        writer.name(MEMBER_VERSION).value(1);
-        writer.name("files").beginObject();
-        for (final String path : new TreeSet<>(files.keySet()))
+        final Map<String, Provenance.Origin> inside = new TreeMap<>();
+        for (final Map.Entry<String, Provenance.Origin> file : origins.entrySet())
         {
-            final String[] origin = origins.get(path);
-            if (origin != null && path.substring(0, path.lastIndexOf('/')).equals(folder))
+            final String path = file.getKey();
+            if (path.substring(0, path.lastIndexOf('/')).equals(folder))
             {
-                writer.name(path.substring(folder.length() + 1)).beginObject();
-                writer.name("author").value(origin[0]);
-                writer.name("source").value("generated");
-                writer.name("license").value(origin[1]);
-                writer.name("tools").beginArray().value(TOOL).endArray();
-                if (origin[1].equals(ORIGINAL_LICENSE))
-                {
-                    writer.name("comment").value("Converted from original/. All rights reserved by their holders,"
-                                                 + " published by decision of the repository owner");
-                }
-                writer.endObject();
+                inside.put(path.substring(folder.length() + 1), file.getValue());
             }
         }
-        writer.endObject();
-        writer.endObject();
-        return new String(writer.toBytes(), StandardCharsets.UTF_8).getBytes(StandardCharsets.UTF_8);
+        return Provenance.bytes(inside);
     }
 }

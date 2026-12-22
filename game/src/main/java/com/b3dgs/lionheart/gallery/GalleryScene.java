@@ -180,16 +180,6 @@ public final class GalleryScene implements Scene
     }
 
     /**
-     * Get what is shown of the file.
-     * 
-     * @return The view, {@code null} when nothing could be shown.
-     */
-    View getView()
-    {
-        return view;
-    }
-
-    /**
      * Read the list of a converter; a missing or refused list leaves the gallery without its files.
      * 
      * @param converter The name of the converter.

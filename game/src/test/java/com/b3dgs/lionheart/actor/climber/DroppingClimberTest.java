@@ -345,4 +345,44 @@ final class DroppingClimberTest
         assertFalse(play.getActors().exists(id));
         assertEquals(1, play.count(EffectRegistry.SMALL_EXPLOSION));
     }
+
+    /**
+     * Test the height of the hunt ("Type 27", step 5: {@code |y + 14 - heroY| <= 32}): the hero standing 32 pixels over
+     * the ground of the spider starts it, one pixel higher he does not.
+     */
+    @Test
+    void testHuntHeightFromTheFeet()
+    {
+        for (final int over : new int[] { 32, 33 })
+        {
+            final ActorKind kind = kind();
+            final ActorFixture play = new ActorFixture(kind);
+            play.solid(0.0, -5.0, 40.0, 7.0);
+            play.hero(0, 14.0, 2.0 + Scale.toMeters(over));
+            final long id = create(play, kind, 10.0, 2.0 + BASE, 0, 16, 100, 0, 10);
+            play.step(1);
+            assertEquals(over == 32, play.behaviour(id, DroppingClimber.class).isHunting(), over + " pixels");
+        }
+    }
+
+    /**
+     * Test that a spider of the ceiling drops only on a hero whose feet are not over its top ("Type 27", step 3:
+     * {@code heroY >= y}).
+     */
+    @Test
+    void testCeilingDropFromTheFeet()
+    {
+        final ActorKind kind = kind();
+        final ActorFixture play = new ActorFixture(kind);
+        play.solid(0.0, 8.0, 40.0, 1.0);
+        final long id = create(play, kind, 10.0, 8.5, 1, 16, 0, 20, 10);
+        final Transformable transformable = play.getSimulation().getTransformables().get(id);
+        play.step(1);
+        play.hero(0, 10.5, transformable.getY() + Scale.toMeters(1.0));
+        play.step(1);
+        assertFalse(play.getActors().get(id).getAnimation().is(Chunks.TURN), "his feet one pixel over its top");
+        play.hero(0, 10.5, transformable.getY());
+        play.step(1);
+        assertTrue(play.getActors().get(id).getAnimation().is(Chunks.TURN), "his feet on the line of its top");
+    }
 }

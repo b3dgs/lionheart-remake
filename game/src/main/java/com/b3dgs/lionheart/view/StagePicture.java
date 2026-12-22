@@ -28,7 +28,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.tilemap.TileMap;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.theme.ThemeBand;
 import com.b3dgs.lionheart.theme.ThemeColor;
 import com.b3dgs.lionheart.theme.ThemeGround;
@@ -49,7 +49,7 @@ import com.b3dgs.lionheart.theme.ThemeWater;
  * <p>
  * Layers of the frame, from the back: {@link #LAYER_SKY}, {@link #LAYER_LIGHT}, {@link #LAYER_BACKGROUND},
  * {@link #LAYER_TILES}, {@link #LAYER_OBJECTS} and {@link #LAYER_HERO} (drawn by the hook, between the tiles and the
- * waves: the batches of the hero and of the actors plug their drawing there without changing this class),
+ * waves: {@code scene.PlayDrawing} plugs the drawing of the hero and of the actors there),
  * {@link #LAYER_WAVES}, {@link #LAYER_FOREGROUND}. The objects drawn by the hook take the colours of the tiles of their
  * line with {@link #getForegroundPalette()}.
  * </p>
@@ -89,8 +89,8 @@ public final class StagePicture implements AutoCloseable
     public static final ResourceKey WAVES_FILE = new ResourceKey("panel/waves.png");
     /**
      * Height of the lower part of the mount at the offset 0, lines: {@code s} = 42 - offset, 41 to 46 (copper.md,
-     * "Parallax of the ride"). The table 5179-5190 is not in the specs: inferred from its range and the offsets of the
-     * mount (hero.md, "Ride, world 5"), TO BE DEFINED by a frame of the original.
+     * "Parallax of the ride"). The table of the lines is not in the specs: inferred from its range and the offsets of
+     * the mount (hero.md, "Ride, world 5"), TO BE DEFINED by a frame of the original.
      */
     public static final int MOUNT_LOWER = 42;
     /** Columns from {@code heroX} of the original to the middle of the hero (collisions.md: {@code heroX + 16}). */

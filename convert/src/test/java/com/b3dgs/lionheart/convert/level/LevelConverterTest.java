@@ -24,7 +24,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -49,8 +52,12 @@ import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.ResourceProvider;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.core.Marks;
+import com.b3dgs.lionheart.sound.Track;
+import com.b3dgs.lionheart.stage.DifferencesFile;
 import com.b3dgs.lionheart.stage.LinkKind;
 import com.b3dgs.lionheart.stage.Passage;
 import com.b3dgs.lionheart.stage.StageFile;
@@ -77,6 +84,38 @@ final class LevelConverterTest
 
     /** The converted files. */
     private static Map<String, byte[]> files;
+
+    /**
+     * The converted files as the game reads them.
+     * 
+     * @param served The files by path.
+     */
+    private record Converted(Map<String, byte[]> served) implements ResourceProvider
+    {
+        @Override
+        public boolean has(ResourceKey key)
+        {
+            return served.containsKey(key.path());
+        }
+
+        @Override
+        public InputStream open(ResourceKey key)
+        {
+            return new ByteArrayInputStream(served.get(key.path()));
+        }
+
+        @Override
+        public boolean isWritable()
+        {
+            return false;
+        }
+
+        @Override
+        public OutputStream openWrite(ResourceKey key)
+        {
+            throw new UnsupportedOperationException(key.path());
+        }
+    }
 
     /**
      * Convert the original once.
@@ -716,6 +755,35 @@ final class LevelConverterTest
     }
 
     /**
+     * Test the songs of the rules (audio.md, "Which music plays when"): of each stage, of the boss that fights in the
+     * map of 4-1, of the defeat of the bosses of the worlds 1, 4, 6 and 7, none in the others, and of the amulet of 8-1;
+     * a pushed hero blinks everywhere but in 6-1 and 6-e (requirement V6).
+     */
+    @Test
+    void testStageSongs()
+    {
+        final Map<String, Track> songs = Map.of("1-e", new Track("1-e", 0),
+                                                "6-e", new Track("6-e", 0),
+                                                "7-2", new Track("7-x", 1));
+        final Map<String, Track> victories = Map.of("1-e", new Track("1-e", 2),
+                                                    "4-1", new Track("1-e", 2),
+                                                    "6-e", new Track("6-e", 2),
+                                                    "7-2", new Track("7-x", 3));
+        for (final Stage stage : Stage.ALL)
+        {
+            final String name = stage.getName();
+            final StageRules rules = stageFile(name).rules();
+            assertEquals(songs.getOrDefault(name, new Track(stage.world() + "-x", 0)),
+                         new Track(rules.music(), rules.song()),
+                         name);
+            assertEquals("4-1".equals(name) ? new Track("1-e", 0) : null, rules.bossMusic(), name);
+            assertEquals(victories.get(name), rules.victoryMusic(), name);
+            assertEquals("8-1".equals(name) ? new Track("8-x", 1) : null, rules.amuletMusic(), name);
+            assertEquals(stage.world() != 6, rules.blink(), name);
+        }
+    }
+
+    /**
      * Test the exits from the story of the game: 1-1 to the link {@code next} (2-1), the secret exit of 4-1 to the
      * link {@code secret} (8-1), from their start.
      */
@@ -762,7 +830,8 @@ final class LevelConverterTest
                                                                  second,
                                                                  new StoryLink(LinkKind.RETURN, "a", Passage.FADE,
                                                                                null)),
-                                                      storyStage("c", secret)));
+                                                      storyStage("c", secret)),
+                                              List.of());
         final Exits exits = new Exits(story);
         assertEquals(new Exits.Target(new ResourceKey(second.getFolder() + "/level.json"), Levels.START),
                      exits.of(first, false));
@@ -861,6 +930,58 @@ final class LevelConverterTest
         {
             assertArrayEquals(entry.getValue(), again.get(entry.getKey()), entry.getKey());
         }
+    }
+
+    /**
+     * Test that the differences written, applied by the reader of the game to the normal files, give back the hard
+     * documents of the original, byte for byte, for the six stages that have them.
+     * 
+     * @throws IOException If a file cannot be read.
+     */
+    @Test
+    void testDifferencesGiveTheHardLevel() throws IOException
+    {
+        final Material material = Material.read(ORIGINAL);
+        final Map<String, List<Placement>> placements = Placement.read(ORIGINAL);
+        final Map<String, Integer> types = Placement.readTypes(ORIGINAL);
+        final Exits exits = Exits.load();
+        final Resources resources = new Resources(new Converted(files));
+        final List<String> applied = new ArrayList<>();
+        for (final Stage stage : Stage.ALL)
+        {
+            final byte[] written = files.get(stage.getFolder() + "/hard.json");
+            if (written != null)
+            {
+                final Levels hard = new Levels(stage,
+                                               material.maps().get(stage.id() + "/1"),
+                                               material.tilesets().get(stage.tileset()),
+                                               StorageRecords.keep(stage.id(), 1, placements.get(stage.id() + "/1")),
+                                               types,
+                                               exits);
+                final DifferencesFile differences = DifferencesFile.read(READER.read(written, stage.id()));
+                final ResourceKey level = new ResourceKey(stage.getFolder() + "/level.json");
+                final ResourceKey placement = new ResourceKey(stage.getFolder() + "/placement.json");
+                assertArrayEquals(hard.getLevel(), bytes(differences.applyToLevel(resources, level)), stage.id());
+                assertArrayEquals(hard.getPlacement(),
+                                  bytes(differences.applyToPlacement(resources, placement)),
+                                  stage.id());
+                applied.add(stage.id());
+            }
+        }
+        assertEquals(List.of("1_2", "1_3", "3_3", "4_1", "7_1", "8_1"), applied);
+    }
+
+    /**
+     * Write a document with the canonical writer.
+     * 
+     * @param root The root of the document.
+     * @return Its bytes.
+     */
+    private static byte[] bytes(JsonValue root)
+    {
+        final JsonWriter writer = new JsonWriter();
+        write(writer, tree(root));
+        return writer.toBytes();
     }
 
     /**

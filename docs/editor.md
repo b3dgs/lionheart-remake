@@ -12,6 +12,7 @@ from the root (a window with a display, else a command: `validate`, `playtest`, 
 | Marks of the cells | `rope`, `climbing`, `damaging`, `deadly`, `destructible`, by bit of `core.Marks`: the tool `Marks` of the level tab paints them | `Editor.MARK_NAMES` |
 | Start levels | The level of the first stage of the story, and the dusk stage: `View > Stage map` starts there | `Editor.startLevel` |
 | Checks of a stage | `validate` and the problems panel read each level a stage file plays, with the links of its exits (exit to nowhere). `StageChecks` lists a level without entry (missing start) and the cells whose pair of tiles was never seen in the original maps of its tileset (unknown pair) | `StageChecks` |
+| Check of the routes | `ReachCheck` lists each checkpoint and each exit of a stage with the steps of a route of the real hero, or no route found (below) | `ReachCheck`, `StageRoutes` |
 | Play | The playtest hook plays any stage file alone; a script ends when the stage ends by its exit | `PlayScenePlaytest` |
 | Brush measure | The table and pictures below | `BrushMeasure` |
 | Line tool | A line of ground drawn as a polyline, its ends and its fill written with columns learnt from the maps, and the cut of what has no solution (batch F6) | `LineBrush`, `LineCut`, `LineMeasure` |
@@ -22,9 +23,26 @@ Commands (from the root, after the package):
 ```
 java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.BrushMeasure game/src/main/resources <pictures folder>
 java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.StageChecks game/src/main/resources worlds/custom/levels/dusk/stage.json
+java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.ReachCheck game/src/main/resources worlds/custom/levels/dusk/stage.json [levels]
 java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.DuskStage game/src/main/resources
 java -jar editor/target/lionheart-remake-editor.jar playtest game/src/main/resources/playtests/stage-dusk.json game/src/main/resources
 ```
+
+## The check of the routes
+
+`ReachCheck` (E4) searches with the real hero (docs/levels.md, "Can this place be reached") a route to each checkpoint, by its order,
+then to each exit, in the levels of a difficulty (`normal` by default). The hero starts where the game puts him: at the start or at the
+restart of a checkpoint of a lower order, the nearest first, then the one just before. A checkpoint without route does not stop the
+check. A route may cost hit points, never a life. A line for each place, as soon as it is known:
+
+```
+checkpoint-hole: reached from start in 340 steps, 0 hit points lost
+high: no route found from low within 12000 tries, nearest place 12.5, 5.2 in 36 steps
+```
+
+No route found is a warning, not a proof. It takes seconds to a minute (measures in docs/levels.md), more for places without route
+(up to 12,000 tries for each start). It is a command: the extension of the editor has no hook for a task that runs apart from
+its window, only drawings and the play from the cursor. Not made for a boss, a duelist who bars the way (2-1), the ride (5-1) or the flight (6-1).
 
 ## The brush, the blocks and the assistant (E2)
 

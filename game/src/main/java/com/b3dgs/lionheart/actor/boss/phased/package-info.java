@@ -21,8 +21,7 @@
  * 
  * <p>
  * Its types and their classes are in {@link PhasedRegistry}, the only registry of the package. It calls core, actor,
- * actor.boss, the parts it drives ({@code actor.part}), the homing shot ({@code actor.shooter}), the line of the lava
- * ({@code actor.ground}), the height of the level ({@code actor.flyer}), the look of the heroes ({@code actor.duel})
- * and the engine.
+ * actor.boss, the parts it drives ({@code actor.part}) and the engine; the line of the lava ({@code WaterLine}), the
+ * height of the level ({@code LevelHeight}) and the look of the heroes ({@code HeroLook}) are state of {@code actor}.
  */
 package com.b3dgs.lionheart.actor.boss.phased;

@@ -41,8 +41,8 @@ import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.input.Actions;
 
 /**
- * A play for the tests of the actors: players, their heroes (a plain box of 1 by 2 meters, its position at the middle of
- * its feet), their views of 20 by 13 meters, a grid of tiles and the events of the steps.
+ * A play for the tests of the actors: players, their heroes (a plain box of the size of the hero, 8 by 48 pixels, its
+ * position at its middle, 24 pixels over his feet, as {@code hero.Heroes} makes them), their views of 20 by 13 meters, a grid of tiles and the events of the steps.
  */
 public final class ActorFixture
 {
@@ -57,6 +57,10 @@ public final class ActorFixture
     /** Height of a view, meters. */
     public static final double VIEW_HEIGHT = Scale.toMeters(HEIGHT);
 
+    /** Width of a hero, meters. */
+    private static final double HERO_WIDTH = Scale.toMeters(8.0);
+    /** Height of a hero, meters. */
+    private static final double HERO_HEIGHT = Scale.toMeters(48.0);
     /** The catalog of the types. */
     private static final ActorCatalog CATALOG = new ActorCatalog();
 
@@ -92,11 +96,11 @@ public final class ActorFixture
             view(player, 0.0, 0.0);
             final long hero = simulation.getWorld().create();
             places[player] = simulation.getTransformables().add(hero);
+            places[player].setSize(HERO_WIDTH, HERO_HEIGHT);
             places[player].setPosition(-100.0, -100.0);
             simulation.getMovables().add(hero);
             final Collidable box = simulation.getCollidables().add(hero);
-            box.setSize(1.0, 2.0);
-            box.setOffset(0.0, 1.0);
+            box.setSize(HERO_WIDTH, HERO_HEIGHT);
             box.setLayer(CollisionLayers.HERO);
             box.setMask(CollisionLayers.ENEMY
                         | CollisionLayers.PICKUP
@@ -305,20 +309,21 @@ public final class ActorFixture
     }
 
     /**
-     * Place the hero of a player.
+     * Stand the hero of a player on a line: his position is the middle of his box, 24 pixels over it.
      * 
      * @param player The player.
      * @param x The middle of his feet, meters.
-     * @param y His feet, meters.
+     * @param feet His feet, meters: the first line of the ground under him ({@code heroY}).
      */
-    public void hero(int player, double x, double y)
+    public void hero(int player, double x, double feet)
     {
+        final double y = feet + HERO_HEIGHT / 2.0;
         places[player].setPosition(x, y);
         places[player].setPreviousPosition(x, y);
     }
 
     /**
-     * Get the place of the hero of a player.
+     * Get the place of the hero of a player: its position is the middle of his box.
      * 
      * @param player The player.
      * @return His place.
@@ -407,7 +412,7 @@ public final class ActorFixture
      */
     public long create(ActorKind kind, double x, double top, int... params)
     {
-        return actors.create(kind, Placed.at(kind.getType(), x, top, params), x, top, 0, false);
+        return actors.create(kind, Placed.at(kind.getType(), x, top, 0, params), x, top, 0, false);
     }
 
     /**

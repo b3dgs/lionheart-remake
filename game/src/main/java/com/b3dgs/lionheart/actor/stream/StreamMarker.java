@@ -18,9 +18,10 @@ package com.b3dgs.lionheart.actor.stream;
 
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
-import com.b3dgs.lionheart.actor.shooter.ShotField;
+import com.b3dgs.lionheart.actor.ShotField;
+import com.b3dgs.lionheart.actor.WaterLine;
 
 /**
  * Type 62: a marker without picture nor contact that changes the stream (docs/reference/specs/objects-castle-flight.md,
@@ -43,7 +44,7 @@ public final class StreamMarker implements ActorBehaviour
 {
     /** Name of the value of the type file: the factor of p to {@code forceX}, in 1/65536 pixel per step. */
     public static final String FORCE = "force";
-    /** Lines above the marker where the rest line changes the speed (17900-17915). */
+    /** Lines above the marker where the rest line changes the speed (objects-castle-flight.md, "62 WaterSpeed"). */
     static final int REACH = 10;
     /** Parameter of the effect. */
     private static final int PARAM_EFFECT = 1;
@@ -85,7 +86,7 @@ public final class StreamMarker implements ActorBehaviour
             return;
         }
         final int p = actor.getRecord().getParam(PARAM_EFFECT);
-        final int y = water.getMapHeight() + Units.y(actors.getTransformable(id).getY());
+        final int y = water.getMapHeight() + ActorUnits.y(actors.getTransformable(id).getY());
         final int rest = water.getRest();
         if (p < 0)
         {
@@ -112,9 +113,9 @@ public final class StreamMarker implements ActorBehaviour
      */
     private void jump(Actors actors, long id, WaterLine water, int target)
     {
-        final int heroY = Units.heroY(actors, id);
-        final int y = water.getMapHeight() + Units.y(actors.getTransformable(id).getY());
-        if (heroY != Units.NO_HERO && water.getMapHeight() + heroY <= y)
+        final int heroY = ActorUnits.lookY(actors, id);
+        final int y = water.getMapHeight() + ActorUnits.y(actors.getTransformable(id).getY());
+        if (heroY != ActorUnits.NO_HERO && water.getMapHeight() + heroY <= y)
         {
             if (water.getRest() > target)
             {

@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor.gunner;
 
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -36,7 +37,7 @@ public final class DivingFlyer implements ActorBehaviour
     /** Change of the speed by step, 16.16: 0.125. */
     static final int ACCELERATION = 0x2000;
     /** Descent by step, 16.16: 2 pixels. */
-    static final int DESCENT = 2 * Units.ONE;
+    static final int DESCENT = 2 * ActorUnits.ONE;
     /** Factor of a speed in 1/16 into 16.16. */
     static final int SIXTEENTH = 4096;
     /** Parameter of the speed. */
@@ -88,7 +89,7 @@ public final class DivingFlyer implements ActorBehaviour
                 descentSteps--;
                 down = DESCENT;
             }
-            actor.setMotion(Units.right(-speed), Units.down(down));
+            actor.setMotion(ActorUnits.right(-speed), ActorUnits.down(down));
         }
     }
 

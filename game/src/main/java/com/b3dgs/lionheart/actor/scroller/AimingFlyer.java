@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -49,9 +50,9 @@ public final class AimingFlyer implements ActorBehaviour
     /** Speed of the arrival, 1/16 pixel: 4 pixels by step. */
     static final int ARRIVE_SPEED = 64;
     /** Speed of the attack, 16.16, to the right: 1 to the left. */
-    static final int ATTACK_X = -Units.ONE;
+    static final int ATTACK_X = -ActorUnits.ONE;
     /** Speed of the leave, 16.16, to the right and down: 2 to the left, 2 up. */
-    static final int LEAVE_SPEED = -2 * Units.ONE;
+    static final int LEAVE_SPEED = -2 * ActorUnits.ONE;
     /** Margin out of the left of the screen that removes it, pixels ({@code x + 50 < screenX}). */
     static final int LEFT_MARGIN = 50;
     /** Place of a ball from the position, pixels: (6, 12). */
@@ -104,10 +105,10 @@ public final class AimingFlyer implements ActorBehaviour
         {
             final int dx = placed.getParam(PARAM_DX);
             final int dy = placed.getParam(PARAM_DY);
-            speed = Units.aim(dx, dy, ARRIVE_SPEED);
-            counter = (Units.distance(dx, dy) >> STEPS_SHIFT) + 1;
+            speed = ActorUnits.aim(dx, dy, ARRIVE_SPEED);
+            counter = (ActorUnits.distance(dx, dy) >> STEPS_SHIFT) + 1;
         }
-        if (Units.isLeftOfScreen(actors, id, LEFT_MARGIN))
+        if (ScreenUnits.isLeftOfScreen(actors, id, LEFT_MARGIN))
         {
             actors.erase(id);
         }
@@ -135,7 +136,7 @@ public final class AimingFlyer implements ActorBehaviour
         {
             case ARRIVE -> arrive(actors, actor);
             case ATTACK -> attack(actors, id, actor, placed);
-            default -> actor.setMotion(Units.screen(actors, LEAVE_SPEED), Units.down(LEAVE_SPEED));
+            default -> actor.setMotion(ScreenUnits.screen(actors, LEAVE_SPEED), ActorUnits.down(LEAVE_SPEED));
         }
     }
 
@@ -147,7 +148,7 @@ public final class AimingFlyer implements ActorBehaviour
      */
     private void arrive(Actors actors, Actor actor)
     {
-        actor.setMotion(Units.screen(actors, speed[0]), Units.down(speed[1]));
+        actor.setMotion(ScreenUnits.screen(actors, speed[0]), ActorUnits.down(speed[1]));
         counter--;
         if (counter <= 0)
         {
@@ -166,7 +167,7 @@ public final class AimingFlyer implements ActorBehaviour
      */
     private void attack(Actors actors, long id, Actor actor, Placed placed)
     {
-        actor.setMotion(Units.screen(actors, ATTACK_X), 0.0);
+        actor.setMotion(ScreenUnits.screen(actors, ATTACK_X), 0.0);
         counter--;
         if (counter < 0)
         {
@@ -189,16 +190,16 @@ public final class AimingFlyer implements ActorBehaviour
      */
     private static void drop(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, BALL_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, BALL_ENEMY);
         if (kind != null)
         {
             final Transformable transformable = actors.getTransformable(id);
-            Units.launch(actors,
+            ActorUnits.launch(actors,
                          kind,
-                         Units.x(transformable.getX()) + BALL_X,
-                         Units.y(transformable.getY()) + BALL_Y,
+                         ActorUnits.x(transformable.getX()) + BALL_X,
+                         ActorUnits.y(transformable.getY()) + BALL_Y,
                          Placed.LARGE_WINDOW);
-            Units.sound(actors, id, actor, BALL_SOUND);
+            ActorUnits.sound(actors, id, actor, BALL_SOUND);
         }
     }
 

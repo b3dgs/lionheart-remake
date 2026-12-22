@@ -23,16 +23,17 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.HeroLook;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.ShotParams;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.BossRandom;
-import com.b3dgs.lionheart.actor.duel.HeroLook;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.actor.part.PassivePart;
-import com.b3dgs.lionheart.actor.shooter.Shot;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -56,7 +57,7 @@ import com.b3dgs.lionheart.core.Scale;
  * ({@code warn}, its sixth part), walks to the front ({@code atck}, the man walking), changes shape ({@code gelo}),
  * stands up as the demon with its parts ({@code die}), walks ({@code move}), jumps ({@code jump}) and keeps its upper
  * body from step 48 of the jump on ({@code star}, the head of the demon). The demon and its parts are drawn with the
- * sway table (20061).
+ * sway table (bosses.md, "Constants and tables").
  *
  * <p>
  * Its colours are the registers of the objects of its set ({@link BossBody}, "Colours of boss 7"): the colours 0 to 6
@@ -123,7 +124,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     public static final int WALK = 11;
     /** State 12: dead. */
     public static final int DEAD = 12;
-    /** Hit points (19629). */
+    /** Hit points (bosses.md, "Boss 7"). */
     public static final int HIT_POINTS = 269;
     /** The {@code fightType} of the downward stroke of a jump, the only one that counts. */
     public static final int DOWNWARD = 24;
@@ -215,7 +216,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     /** Place of a homing shot from x, pixels. */
     static final int SHOT_X = 30;
     /** First speed of a homing shot, 16.16 pixels per step upwards: 2 down. */
-    static final int SHOT_SPEED = -2 * Units.ONE;
+    static final int SHOT_SPEED = -2 * ActorUnits.ONE;
     /** Homing strength of a shot. */
     static final int HOMING = 5;
     /** Highest speed of a shot, hundredths. */
@@ -226,7 +227,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     static final int BALL_RATE = 13;
     /** Step of the end of the attack of the balls. */
     static final int BALLS_END = 248;
-    /** Seed of the generator at each attack of the balls (19900). */
+    /** Seed of the generator at each attack of the balls (bosses.md, "Shared"). */
     static final int BALL_SEED = 37;
     /** Place of a ball from x, pixels. */
     static final int BALL_X = 22;
@@ -244,8 +245,9 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     static final String GELO = "gelo";
 
     /**
-     * Set up the last fight at each start of the stage and after each death (3426-3448): the fight starts again, the
-     * map shows the statue above the throne, the water of the stage is lava. Nothing for a stage without the boss.
+     * Set up the last fight at each start of the stage and after each death (bosses.md, "Boss 7: before the demon"):
+     * the fight starts again, the map shows the statue above the throne, the water of the stage is lava. Nothing for a
+     * stage without the boss.
      *
      * @param actors The actors of the play.
      */
@@ -329,8 +331,8 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     public void init(Actors actors, long id, Actor actor)
     {
         actor.setBits(0);
-        x = Units.x(actors, id) - FIRST_MOVE;
-        y = Units.y(actors, id);
+        x = MapUnits.x(actors, id) - FIRST_MOVE;
+        y = MapUnits.y(actors, id);
         hitPoints = actor.getKind().getFile().hits() > 0 ? actor.getKind().getFile().hits() : HIT_POINTS;
         actor.setHitPoints(hitPoints);
         paletteIndex = -1;
@@ -377,7 +379,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     {
         if (fullRate)
         {
-            swayCounter = (swayCounter + 1) % Units.SWAY_STEPS;
+            swayCounter = (swayCounter + 1) % MapUnits.SWAY_STEPS;
         }
     }
 
@@ -457,10 +459,11 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
         else if (steps >= SLEEP_STEPS * 2)
         {
             final int[] place = actor.getKind().getInts(FLYER_PLACE);
-            final ActorKind kind = Units.getKind(actors, actor, FLYER_ENEMY);
+            final ActorKind kind = ActorUnits.getKind(actors, actor, FLYER_ENEMY);
             if (kind != null && place.length == 2)
             {
-                PhasedFight.get(actors).setFlyer(Units.launch(actors, kind, place[0], place[1], Placed.LARGE_WINDOW));
+                final long flyer = MapUnits.launch(actors, kind, place[0], place[1], Placed.LARGE_WINDOW);
+                PhasedFight.get(actors).setFlyer(flyer);
             }
             enter(actors, RISE);
         }
@@ -498,10 +501,10 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
         {
             PhasedStatue.write(actors, actor.getKind().getInts(STATUE), actor.getKind().getInts(EMPTY), false);
             final int[] place = actor.getKind().getInts(STATUE_PLACE);
-            final ActorKind kind = Units.getKind(actors, actor, STATUE_ENEMY);
+            final ActorKind kind = ActorUnits.getKind(actors, actor, STATUE_ENEMY);
             if (kind != null && place.length == 2)
             {
-                Units.launch(actors, kind, place[0], place[1], Placed.LARGE_WINDOW);
+                MapUnits.launch(actors, kind, place[0], place[1], Placed.LARGE_WINDOW);
             }
             paletteIndex = 0;
             enter(actors, WAITING);
@@ -558,8 +561,8 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     }
 
     /**
-     * The flash, then the hit (19684-19703): only the downward stroke of a jump counts; effect 68, a flash of 39 steps
-     * without hurting nor being hit, the points less the strength, the palette; the death at 0.
+     * The flash, then the hit (bosses.md, "Boss 7: the demon"): only the downward stroke of a jump counts; effect 68, a
+     * flash of 39 steps without hurting nor being hit, the points less the strength, the palette; the death at 0.
      *
      * @param actors The actors of the play.
      * @param id The object.
@@ -611,8 +614,8 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     }
 
     /**
-     * The death (19707-19720): state 12, the pose of the end of 400 steps, the jingle, the demon and its parts explode;
-     * the platforms explode by themselves.
+     * The death (bosses.md, "Death of boss 7"): state 12, the pose of the end of 400 steps, the jingle, the demon and
+     * its parts explode; the platforms explode by themselves.
      *
      * @param actors The actors of the play.
      * @param id The object.
@@ -778,12 +781,12 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      */
     private void throwPlatform(Actors actors, long id, Actor actor, int index)
     {
-        final ActorKind kind = Units.getKind(actors, actor, PLATFORM_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, PLATFORM_ENEMY);
         if (kind != null)
         {
             final int aside = walkedRight ? -PLATFORM_GOALS[index][0] : PLATFORM_GOALS[index][0];
             final int down = PLATFORM_GOALS[index][1];
-            Units.launch(actors, kind, x + PLATFORM_X, PLATFORM_Y, Placed.LARGE_WINDOW, aside, down);
+            MapUnits.launch(actors, kind, x + PLATFORM_X, PLATFORM_Y, Placed.LARGE_WINDOW, aside, down);
             actors.sound(id, SOUND_PLATFORM);
             platformCount++;
         }
@@ -799,15 +802,15 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      */
     private void shoot(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, SHOT_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, SHOT_ENEMY);
         if (kind != null)
         {
-            Units.launch(actors,
+            MapUnits.launch(actors,
                          kind,
                          x + SHOT_X,
                          y,
-                         Placed.LARGE_WINDOW | Shot.DESTRUCTIBLE,
-                         Shot.params(0, SHOT_SPEED, HOMING, LIMIT));
+                         Placed.LARGE_WINDOW | ShotParams.DESTRUCTIBLE,
+                         ShotParams.of(0, SHOT_SPEED, HOMING, LIMIT));
             actors.sound(id, SOUND_SHOT);
             shots++;
         }
@@ -824,11 +827,11 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     {
         if ((steps - 1) % BALL_RATE == 0 && (steps - 1) / BALL_RATE < BALL_COUNT)
         {
-            final ActorKind kind = Units.getKind(actors, actor, BALL_ENEMY);
+            final ActorKind kind = ActorUnits.getKind(actors, actor, BALL_ENEMY);
             final int speedX = PhasedBalls.getSpeed(BossRandom.get(actors).next());
             if (kind != null)
             {
-                Units.launch(actors, kind, x + BALL_X, y + BALL_Y, Placed.LARGE_WINDOW, speedX);
+                MapUnits.launch(actors, kind, x + BALL_X, y + BALL_Y, Placed.LARGE_WINDOW, speedX);
                 ballCount++;
             }
         }
@@ -867,7 +870,8 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     }
 
     /**
-     * The gravity (20031-20041): offset less speed, then speed less 8; at 0 or more the ground, where it stops.
+     * The gravity (bosses.md, "Boss 7: the demon"): offset less speed, then speed less 8; at 0 or more the ground,
+     * where it stops.
      *
      * @return {@code true} in the step it reaches the ground.
      */
@@ -898,7 +902,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      */
     private void place(Actors actors, long id, Actor actor, double moveX)
     {
-        Units.moveTo(actors, id, actor, x, y);
+        MapUnits.moveTo(actors, id, actor, x, y);
         final double lift = Scale.toMeters(-heightOffset / OFFSET_UNIT) - Scale.toMeters(getSway());
         final ActorAnimation animation = actor.getAnimation();
         actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY() + lift);
@@ -933,7 +937,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
             final ActorKind kind = actors.getSet().getEnemy(enemy);
             if (kind != null)
             {
-                final long part = Units.launch(actors, kind, x, y, Placed.LARGE_WINDOW);
+                final long part = MapUnits.launch(actors, kind, x, y, Placed.LARGE_WINDOW);
                 actors.get(part).getAnimation().start(DIE);
                 if (actors.get(part).getBehaviour() instanceof final PassivePart driven)
                 {
@@ -1030,7 +1034,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      */
     public int getSway()
     {
-        return fullRate ? Units.sway(swayCounter) : 0;
+        return fullRate ? MapUnits.sway(swayCounter) : 0;
     }
 
     /**

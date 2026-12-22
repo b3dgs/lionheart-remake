@@ -46,7 +46,7 @@ public final class Explosion implements ActorBehaviour
     public static final int EXPLOSION_SOUNDS = 4;
     /**
      * Number of changes of the note of the effect, -2 to 1, drawn even when the sound is refused (objects-common.md,
-     * "Type 10", 2.2; game-loop.md, line 9148: + (r and 3) - 2).
+     * "Type 10", 2.2; game-loop.md, "All uses": + (r and 3) - 2).
      */
     public static final int NOTES = 4;
     /** Lowest change of the note of the effect, in half tones. */
@@ -135,7 +135,7 @@ public final class Explosion implements ActorBehaviour
         {
             final double x = actors.getLeft(id) + SMALL_OFFSET + Scale.toMeters(SMALL_X[remaining]);
             final double top = actors.getTop(id) - SMALL_OFFSET - Scale.toMeters(SMALL_Y[remaining]);
-            actors.create(kind, Placed.at(kind.getType(), x, top), x, top, Actors.CREATED_DELAY, true);
+            actors.create(kind, Placed.at(kind.getType(), x, top, 0), x, top, Actors.CREATED_DELAY, true);
         }
     }
 

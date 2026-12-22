@@ -18,7 +18,6 @@ package com.b3dgs.lionheart.theme;
 
 import java.util.Arrays;
 
-import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.resources.ResourceKey;
@@ -32,6 +31,10 @@ import com.b3dgs.lionengine.resources.Resources;
  * "tints": {"palette": ["015", "ccc", ...]}
  * </pre>
  * 
+ * <p>
+ * The tints may shift the colours of their palette ({@link ThemeTints}).
+ * </p>
+ * 
  * @param sky The sky.
  * @param foreground The list of the colours of the tiles by line of the map ({@code .FOR}), {@link ThemeList#NONE} if
  *            none.
@@ -43,6 +46,9 @@ import com.b3dgs.lionengine.resources.Resources;
  * @param ground The 2.5D ground, {@code null} if none.
  * @param water The water or the lava, {@code null} if none.
  * @param light The light source, {@code null} if none.
+ * @param flash The colour register of the hit flash ({@link ThemeFile#flash()}).
+ * @param objects The colour registers of the objects, those of {@code palette} but the colours that the tints change
+ *            for the objects alone. A register that differs is drawn in this colour on every line: no list, no water.
  */
 public record ThemeParts(ThemeSky sky,
                          ThemeList foreground,
@@ -51,12 +57,40 @@ public record ThemeParts(ThemeSky sky,
                          ThemeLayers layers,
                          ThemeGround ground,
                          ThemeWater water,
-                         ThemeLight light)
+                         ThemeLight light,
+                         int flash,
+                         int[] objects)
 {
     /** Member of the list of the tiles. */
     private static final String MEMBER_FOREGROUND = "foreground";
     /** Member of the list of the second playfield. */
     private static final String MEMBER_BACKGROUND = "background";
+
+    /**
+     * Create parts whose objects have the colours of the tiles.
+     * 
+     * @param sky The sky.
+     * @param foreground The list of the colours of the tiles.
+     * @param background The list of the colours of the second playfield.
+     * @param palette The colour registers of the stage.
+     * @param layers The layers of the background, {@code null} if none.
+     * @param ground The 2.5D ground, {@code null} if none.
+     * @param water The water or the lava, {@code null} if none.
+     * @param light The light source, {@code null} if none.
+     * @param flash The colour register of the hit flash.
+     */
+    public ThemeParts(ThemeSky sky,
+                      ThemeList foreground,
+                      ThemeList background,
+                      int[] palette,
+                      ThemeLayers layers,
+                      ThemeGround ground,
+                      ThemeWater water,
+                      ThemeLight light,
+                      int flash)
+    {
+        this(sky, foreground, background, palette, layers, ground, water, light, flash, palette);
+    }
 
     /**
      * Load the parts of a theme file.
@@ -100,11 +134,13 @@ public record ThemeParts(ThemeSky sky,
                               themeLayers,
                               themeGround,
                               themeWater,
-                              themeLight);
+                              themeLight,
+                              theme.flash(),
+                              ThemeTints.objects(theme.tints()));
     }
 
     /**
-     * Read the colour registers of the tints.
+     * Read the colour registers of the tints, their shift applied.
      * 
      * @param tints The part of the theme, {@code null} for none: every register black.
      * @return The registers.
@@ -112,21 +148,7 @@ public record ThemeParts(ThemeSky sky,
      */
     public static int[] palette(JsonValue tints)
     {
-        if (tints == null)
-        {
-            return new int[ThemeColor.REGISTER_COUNT];
-        }
-        final JsonArray array = ThemeJson.array(ThemeJson.object(tints), "palette");
-        if (array.size() > ThemeColor.COLORS)
-        {
-            throw ThemeJson.refuse(array, "At most " + ThemeColor.COLORS + " colours are expected");
-        }
-        final int[] colors = new int[array.size()];
-        for (int i = 0; i < colors.length; i++)
-        {
-            colors[i] = ThemeJson.color(array.get(i));
-        }
-        return ThemeColor.registers(colors);
+        return ThemeTints.palette(tints);
     }
 
     /**
@@ -158,7 +180,8 @@ public record ThemeParts(ThemeSky sky,
     {
         return "ThemeParts[sky=" + sky + ", foreground=" + foreground + ", background=" + background + ", palette="
                + Arrays.toString(palette) + ", layers=" + layers + ", ground=" + ground + ", water=" + water
-               + ", light=" + light + "]";
+               + ", light=" + light + ", flash=" + flash
+               + ", objects=" + Arrays.toString(objects) + "]";
     }
 
     /**
@@ -177,7 +200,9 @@ public record ThemeParts(ThemeSky sky,
             layers,
             ground,
             water,
-            light
+            light,
+            Integer.valueOf(flash),
+            objects
         };
     }
 }

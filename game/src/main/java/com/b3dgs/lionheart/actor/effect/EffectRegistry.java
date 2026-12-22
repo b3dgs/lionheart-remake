@@ -41,9 +41,9 @@ public final class EffectRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(BIG_EXPLOSION), ActorFactory.of(Explosion.class, Explosion::new));
-        factories.put(Integer.valueOf(SMALL_EXPLOSION), ActorFactory.of(Explosion.class, Explosion::new));
-        factories.put(Integer.valueOf(DEBRIS), ActorFactory.of(Debris.class, Debris::new));
+        factories.put(Integer.valueOf(BIG_EXPLOSION), ActorFactory.of(Explosion::new));
+        factories.put(Integer.valueOf(SMALL_EXPLOSION), ActorFactory.of(Explosion::new));
+        factories.put(Integer.valueOf(DEBRIS), ActorFactory.of(Debris::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

@@ -41,6 +41,7 @@
     "world": 6,
     "music": "6-x",
     "song": 0,
-    "heroLine": 17
+    "heroLine": 17,
+    "blink": false
   }
 }

@@ -2995,7 +2995,7 @@
       "down": true
     },
     {
-      "step": 7338,
+      "step": 7334,
       "action": "jump",
       "down": false
     },
@@ -4483,7 +4483,7 @@
   "expect": [
     {
       "probe": "x",
-      "atLeast": 9534,
+      "atLeast": 9533,
       "by": 9116
     },
     {

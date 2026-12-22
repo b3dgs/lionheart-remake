@@ -44,9 +44,9 @@ public final class GroundRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(SPIKE), ActorFactory.of(Spike.class, Spike::new));
-        factories.put(Integer.valueOf(SINKING_PLATFORM), ActorFactory.of(SinkingPlatform.class, SinkingPlatform::new));
-        factories.put(Integer.valueOf(TONGUE_RISER), ActorFactory.of(TongueRiser.class, TongueRiser::new));
+        factories.put(Integer.valueOf(SPIKE), ActorFactory.of(Spike::new));
+        factories.put(Integer.valueOf(SINKING_PLATFORM), ActorFactory.of(SinkingPlatform::new));
+        factories.put(Integer.valueOf(TONGUE_RISER), ActorFactory.of(TongueRiser::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

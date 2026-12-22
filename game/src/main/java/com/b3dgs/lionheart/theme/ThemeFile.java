@@ -30,12 +30,16 @@ import com.b3dgs.lionheart.core.DataFiles;
  * ambience. Every stage has a sky; the other parts are optional.
  * 
  * <p>
- * Version 1 holds each part as a placeholder: a JSON value the reader keeps as it is, for batch G09 to give each part
- * its own members (and the converter of G03 to write them).
+ * The reader of this file keeps each part as a JSON value; {@link ThemeParts} reads the members of each of them.
  * 
  * <pre>
- * {"format": "lionheart.theme", "version": 1, "sky": {}, "water": {}}
+ * {"format": "lionheart.theme", "version": 1, "sky": {}, "water": {}, "flash": 17}
  * </pre>
+ * 
+ * <p>
+ * The colour register of the hit flash is of the theme too: a silhouette takes the colour the theme gives it
+ * (docs/reference/specs/objects.md, "Colour of the hit flash").
+ * </p>
  * 
  * @param sky The sky: colours at chosen heights.
  * @param gradation The gradation of the foreground, {@code null} if none.
@@ -45,6 +49,7 @@ import com.b3dgs.lionheart.core.DataFiles;
  * @param water The water or the lava, {@code null} if none.
  * @param light The light source, moon or sun, {@code null} if none.
  * @param ambience The particles and the music, {@code null} if none.
+ * @param flash The colour register of the hit flash, {@value #DEFAULT_FLASH} by default.
  */
 public record ThemeFile(JsonValue sky,
                         JsonValue gradation,
@@ -53,48 +58,57 @@ public record ThemeFile(JsonValue sky,
                         JsonValue ground,
                         JsonValue water,
                         JsonValue light,
-                        JsonValue ambience)
+                        JsonValue ambience,
+                        int flash)
 {
     /** Name of the format. */
     public static final String FORMAT = DataFiles.PREFIX + "theme";
     /** Newest version of the format. */
     public static final int VERSION = 1;
+    /** Colour register of the hit flash of a theme that names none: the one of the stages of 3 planes. */
+    public static final int DEFAULT_FLASH = 1;
 
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Sky. */
     private static final Parameter<JsonValue> SKY_MEMBER = SCHEMA.value("sky")
-                                                                 .description("Sky: colours at chosen heights (G09).")
+                                                                 .description("Sky: colours at chosen heights.")
                                                                  .required();
     /** Gradation. */
     private static final Parameter<JsonValue> GRADATION_MEMBER = SCHEMA.value("gradation")
                                                                        .description(
-                                                                           "Gradation of the foreground (G09).")
+                                                                           "Gradation of the foreground.")
                                                                        .optional();
     /** Tints. */
     private static final Parameter<JsonValue> TINTS_MEMBER = SCHEMA.value("tints")
-                                                                   .description("Tints by group (G09).")
+                                                                   .description("Tints by group.")
                                                                    .optional();
     /** Layers. */
     private static final Parameter<JsonValue> LAYERS_MEMBER = SCHEMA.value("layers")
-                                                                    .description("Layers of the background (G09).")
+                                                                    .description("Layers of the background.")
                                                                     .optional();
     /** Ground. */
     private static final Parameter<JsonValue> GROUND_MEMBER = SCHEMA.value("ground")
-                                                                    .description("2.5D ground (G09).")
+                                                                    .description("2.5D ground.")
                                                                     .optional();
     /** Water. */
     private static final Parameter<JsonValue> WATER_MEMBER = SCHEMA.value("water")
-                                                                   .description("Water or lava (G09).")
+                                                                   .description("Water or lava.")
                                                                    .optional();
     /** Light. */
     private static final Parameter<JsonValue> LIGHT_MEMBER = SCHEMA.value("light")
-                                                                   .description("Light source, moon or sun (G09).")
+                                                                   .description("Light source, moon or sun.")
                                                                    .optional();
     /** Ambience. */
     private static final Parameter<JsonValue> AMBIENCE_MEMBER = SCHEMA.value("ambience")
-                                                                      .description("Particles and music (G09).")
+                                                                      .description("Particles and music.")
                                                                       .optional();
+    /** Hit flash. */
+    private static final Parameter<Integer> FLASH_MEMBER = SCHEMA.integer("flash")
+                                                                 .description("Colour register of the hit flash.")
+                                                                 .min(Integer.valueOf(0))
+                                                                 .max(Integer.valueOf(ThemeColor.REGISTER_COUNT - 1))
+                                                                 .defaultValue(Integer.valueOf(DEFAULT_FLASH));
 
     static
     {
@@ -142,7 +156,8 @@ public record ThemeFile(JsonValue sky,
                                               readPart(GROUND_MEMBER, configuration),
                                               readPart(WATER_MEMBER, configuration),
                                               readPart(LIGHT_MEMBER, configuration),
-                                              readPart(AMBIENCE_MEMBER, configuration));
+                                              readPart(AMBIENCE_MEMBER, configuration),
+                                              FLASH_MEMBER.readInt(configuration));
         configuration.checkAllRead();
         return theme;
     }

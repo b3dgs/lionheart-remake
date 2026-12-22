@@ -41,9 +41,9 @@ public final class WeakPointRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(NECK_HEAD), ActorFactory.of(NeckHead.class, NeckHead::new));
-        factories.put(Integer.valueOf(HEAD_BEAM), ActorFactory.of(HeadBeam.class, HeadBeam::new));
-        factories.put(Integer.valueOf(WEAK_POINT), ActorFactory.of(WeakPoint.class, WeakPoint::new));
+        factories.put(Integer.valueOf(NECK_HEAD), ActorFactory.of(NeckHead::new));
+        factories.put(Integer.valueOf(HEAD_BEAM), ActorFactory.of(HeadBeam::new));
+        factories.put(Integer.valueOf(WEAK_POINT), ActorFactory.of(WeakPoint::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

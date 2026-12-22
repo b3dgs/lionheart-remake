@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor.scroller;
 
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -37,7 +38,7 @@ public final class MagicFire implements ActorBehaviour
     /** Parameter of the speed y. */
     private static final int PARAM_Y = 2;
     /** A sixteenth of a pixel in 16.16. */
-    private static final int SIXTEENTH = Units.ONE / 16;
+    private static final int SIXTEENTH = ActorUnits.ONE / 16;
 
     /** Speed x, 16.16, to the right. */
     private int speedX;
@@ -65,32 +66,12 @@ public final class MagicFire implements ActorBehaviour
     @Override
     public void step(Actors actors, long id, Actor actor)
     {
-        if (Units.isLeftOfScreen(actors, id, LEFT_MARGIN))
+        if (ScreenUnits.isLeftOfScreen(actors, id, LEFT_MARGIN))
         {
             actors.erase(id);
             return;
         }
         actor.getAnimation().advance();
-        actor.setMotion(Units.screen(actors, speedX), Units.down(speedY));
-    }
-
-    /**
-     * Get the speed x.
-     *
-     * @return The speed, 16.16, to the right of the screen.
-     */
-    public int getSpeedX()
-    {
-        return speedX;
-    }
-
-    /**
-     * Get the speed y.
-     *
-     * @return The speed, 16.16, down.
-     */
-    public int getSpeedY()
-    {
-        return speedY;
+        actor.setMotion(ScreenUnits.screen(actors, speedX), ActorUnits.down(speedY));
     }
 }

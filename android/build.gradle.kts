@@ -48,8 +48,8 @@ val buildtools = configurations.create("buildtools") { isTransitive = false }
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-    for (module in listOf("runtime", "platform-api", "render-opengl", "ecs", "traits", "camera", "composition", "input-api",
-                          "resources-file", "audio-api", "audio-mixer")) {
+    for (module in listOf("runtime", "platform-api", "render-opengl", "ecs", "traits", "camera", "composition", "edit",
+                          "input-api", "resources-file", "audio-api", "audio-mixer")) {
         implementation("com.b3dgs.lionengine:lionengine-$module:$engineVersion")
     }
     // The music modules: the decoder of Sonic Arranger, on the AAR of sc68 with libsc68.so for each Android ABI.

@@ -32,7 +32,6 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.sound.Track;
-import com.b3dgs.lionheart.sound.Tracks;
 
 /**
  * Test the jingle of a victory counted by {@link PlayMusic} until its first end, awaited by the end of the stage
@@ -62,7 +61,7 @@ final class PlayMusicTest
             music.setSounds(sounds);
             music.step(stage, stage);
             assertFalse(music.isJinglePlaying());
-            music.step(Tracks.bossDefeat(1), stage);
+            music.step(new Track("1-e", 2), stage);
             final int steps = (int) Math.ceil(3 * 16 * 6 / AudioSetup.REPLAY_RATE * Scale.RATE);
             assertEquals(291, steps);
             for (int i = 1; i < steps; i++)
@@ -80,7 +79,7 @@ final class PlayMusicTest
             assertTrue(music.isJinglePlaying());
             music.awaitJingle();
             assertFalse(music.isJinglePlaying());
-            music.step(Tracks.bossDefeat(1), stage);
+            music.step(new Track("1-e", 2), stage);
             music.stop();
             assertFalse(music.isJinglePlaying());
         }

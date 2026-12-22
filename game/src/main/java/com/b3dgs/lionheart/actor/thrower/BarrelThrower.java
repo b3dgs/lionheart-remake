@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -134,14 +135,14 @@ public final class BarrelThrower implements ActorBehaviour
      */
     private void release(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, BARREL_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, BARREL_ENEMY);
         if (kind != null)
         {
             final Transformable transformable = actors.getTransformable(id);
-            Units.launch(actors,
+            ActorUnits.launch(actors,
                          kind,
-                         Units.x(transformable.getX()) + BARREL_X,
-                         Units.y(transformable.getY()) + BARREL_Y,
+                         ActorUnits.x(transformable.getX()) + BARREL_X,
+                         ActorUnits.y(transformable.getY()) + BARREL_Y,
                          Placed.LARGE_WINDOW);
             barrels++;
         }

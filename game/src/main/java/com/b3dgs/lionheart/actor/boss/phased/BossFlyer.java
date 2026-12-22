@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor.boss.phased;
 
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -36,7 +37,7 @@ import com.b3dgs.lionheart.actor.HitCheck;
  * pictures, objects 16 and 17), {@code warn} the scream, {@code atck} the attack, {@code gehi} the hurt; the first part
  * faces right, the second left (docs/game.md, open point of G20). The owner's playtest of 2026-12-20 saw it big in the
  * back: the little pictures are those of the back, the big ones those of the front. It is drawn with the sway table,
- * up and down by 2 pixels in 32 steps ({@link #getSway()}), in all its modes (20708).
+ * up and down by 2 pixels in 32 steps ({@link #getSway()}), in all its modes (bosses.md, "Constants and tables").
  */
 public final class BossFlyer implements ActorBehaviour
 {
@@ -67,9 +68,9 @@ public final class BossFlyer implements ActorBehaviour
     /** Distance between two places of the slides, pixels. */
     static final int PLACE = 90;
     /**
-     * Places of the slides, read in a circle from the first (20744-20761): the owner's recording of 7_2 slides it to
-     * -1 then 0 after the arrival (video frames about 458 and 556), then -1, 0, 1 (about 860, 952, 1040) and 0, 1,
-     * -1 (about 1310, 1390, 1515).
+     * Places of the slides, read in a circle from the first (bosses.md, "Boss 7: before the demon"): the owner's
+     * recording of 7_2 slides it to -1 then 0 after the arrival (video frames about 458 and 556), then -1, 0, 1 (about
+     * 860, 952, 1040) and 0, 1, -1 (about 1310, 1390, 1515).
      */
     private static final int[] PLACES =
     {
@@ -155,8 +156,8 @@ public final class BossFlyer implements ActorBehaviour
     public void init(Actors actors, long id, Actor actor)
     {
         actor.setBits(0);
-        x = Units.x(actors, id);
-        y = Units.y(actors, id);
+        x = MapUnits.x(actors, id);
+        y = MapUnits.y(actors, id);
         hitPoints = Math.max(1, actor.getKind().getFile().hits());
         actor.setHitPoints(hitPoints);
         placeIndex = 0;
@@ -166,7 +167,7 @@ public final class BossFlyer implements ActorBehaviour
         right = false;
         swayCounter = 0;
         start(actor, BACK_PICTURE);
-        Units.moveTo(actors, id, actor, x, y);
+        MapUnits.moveTo(actors, id, actor, x, y);
     }
 
     @Override
@@ -194,9 +195,9 @@ public final class BossFlyer implements ActorBehaviour
             case BACK -> back(actor);
             default -> hurt(actor);
         }
-        swayCounter = (swayCounter + 1) % Units.SWAY_STEPS;
-        Units.moveTo(actors, id, actor, x, y);
-        Units.shift(actor, getSway());
+        swayCounter = (swayCounter + 1) % MapUnits.SWAY_STEPS;
+        MapUnits.moveTo(actors, id, actor, x, y);
+        MapUnits.shift(actor, getSway());
     }
 
     /**
@@ -321,12 +322,12 @@ public final class BossFlyer implements ActorBehaviour
         else if (steps >= STAND_STEPS)
         {
             look(actors, id);
-            final int heroX = Units.heroX(actors, id);
-            final int heroY = Units.heroY(actors, id);
-            final int dx = heroX == Units.NO_HERO ? 0 : heroX - (int) x;
-            final int dy = heroY == Units.NO_HERO ? 0 : heroY - AIM_HEIGHT - (int) y;
-            speed = Units.aim(dx, dy, ATTACK_SPEED);
-            attackSteps = Units.distance(dx, dy) / FLY_SPEED + ATTACK_EXTRA;
+            final int heroX = MapUnits.lookX(actors, id);
+            final int heroY = MapUnits.lookY(actors, id);
+            final int dx = heroX == ActorUnits.NO_HERO ? 0 : heroX - (int) x;
+            final int dy = heroY == ActorUnits.NO_HERO ? 0 : heroY - AIM_HEIGHT - (int) y;
+            speed = ActorUnits.aim(dx, dy, ATTACK_SPEED);
+            attackSteps = ActorUnits.distance(dx, dy) / FLY_SPEED + ATTACK_EXTRA;
             enter(actor, ATTACK, Chunks.ATCK);
         }
     }
@@ -336,8 +337,8 @@ public final class BossFlyer implements ActorBehaviour
      */
     private void attack()
     {
-        x += speed[0] / (double) Units.ONE;
-        y += speed[1] / (double) Units.ONE;
+        x += speed[0] / (double) ActorUnits.ONE;
+        y += speed[1] / (double) ActorUnits.ONE;
         if (steps >= attackSteps)
         {
             delay = BACK_DELAY;
@@ -397,8 +398,8 @@ public final class BossFlyer implements ActorBehaviour
      */
     private void look(Actors actors, long id)
     {
-        final int heroX = Units.heroX(actors, id);
-        if (heroX != Units.NO_HERO)
+        final int heroX = MapUnits.lookX(actors, id);
+        if (heroX != ActorUnits.NO_HERO)
         {
             right = heroX > x;
         }
@@ -476,6 +477,6 @@ public final class BossFlyer implements ActorBehaviour
      */
     public int getSway()
     {
-        return Units.sway(swayCounter);
+        return MapUnits.sway(swayCounter);
     }
 }

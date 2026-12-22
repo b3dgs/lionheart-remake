@@ -21,6 +21,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.HitCheck;
 import com.b3dgs.lionheart.actor.Placed;
@@ -90,28 +91,18 @@ public final class LidShooter implements ActorBehaviour
             final Placed placed = actor.getRecord();
             counter = placed.getParam(PARAM_PAUSE);
             animation.nextPart();
-            final ActorKind kind = Units.getKind(actors, actor, SHOT_ENEMY);
+            final ActorKind kind = ActorUnits.getKind(actors, actor, SHOT_ENEMY);
             if (kind != null)
             {
                 final Transformable transformable = actors.getTransformable(id);
-                final int x = Units.x(transformable.getX());
-                final int y = Units.y(transformable.getY());
+                final int x = ActorUnits.x(transformable.getX());
+                final int y = ActorUnits.y(transformable.getY());
                 final int speedX = placed.getParam(PARAM_SPEED_X);
                 final int speedY = placed.getParam(PARAM_SPEED_Y);
-                Units.launch(actors, kind, x, y, Placed.LARGE_WINDOW, -speedX, speedY);
-                Units.launch(actors, kind, x + RIGHT_X, y, Placed.LARGE_WINDOW, speedX, speedY);
+                ActorUnits.launch(actors, kind, x, y, Placed.LARGE_WINDOW, -speedX, speedY);
+                ActorUnits.launch(actors, kind, x + RIGHT_X, y, Placed.LARGE_WINDOW, speedX, speedY);
             }
-            Units.sound(actors, id, actor, SHOT_SOUND);
+            ActorUnits.sound(actors, id, actor, SHOT_SOUND);
         }
-    }
-
-    /**
-     * Get the counter.
-     *
-     * @return The steps before the next shots, below 0 to shoot.
-     */
-    public int getCounter()
-    {
-        return counter;
     }
 }

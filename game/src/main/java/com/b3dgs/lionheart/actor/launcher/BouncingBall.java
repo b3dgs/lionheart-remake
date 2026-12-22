@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorGround;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
@@ -51,7 +52,7 @@ public final class BouncingBall implements ActorBehaviour
     static final int LOUD = 12_288;
     /** Highest height of the ground over the feet that is a landing, pixels. */
     static final int LANDING = 8;
-    /** Factor {@code k1} by slope row (13536-13545). */
+    /** Factor {@code k1} by slope row (objects-swamp-tower.md, "Type 30: ball"). */
     static final int[] K1 =
     {
         256, 240, 224, 208
@@ -142,15 +143,15 @@ public final class BouncingBall implements ActorBehaviour
         final Transformable transformable = actors.getTransformable(id);
         final ActorGround ground = actors.getGround();
         final double baseLine = actor.getKind().getFile().baseLine();
-        final double scan = transformable.getY() - baseLine + Scale.toMeters(Units.SCAN_START);
+        final double scan = transformable.getY() - baseLine + Scale.toMeters(ActorUnits.SCAN_START);
         final double wallX = transformable.getX() + (speedX < 0 ? Scale.toMeters(WALL_LEFT_X) : 0.0);
-        ground.find(wallX, scan, Units.SCAN_CELLS);
+        ground.find(wallX, scan, ActorUnits.SCAN_CELLS);
         final int wall = speedX >= 0 ? ActorGround.WALL_RIGHT : ActorGround.WALL_LEFT;
         if ((ground.getValue() & wall) != 0)
         {
             speedX = -speedX;
         }
-        final boolean found = ground.find(transformable.getX() + Scale.toMeters(MIDDLE), scan, Units.SCAN_CELLS);
+        final boolean found = ground.find(transformable.getX() + Scale.toMeters(MIDDLE), scan, ActorUnits.SCAN_CELLS);
         if (ground.isHurting())
         {
             actors.explode(id);
@@ -164,7 +165,7 @@ public final class BouncingBall implements ActorBehaviour
                 land(actors, id, actor, transformable);
             }
             speedY = Math.min(FALL_LIMIT, speedY + GRAVITY);
-            actor.setMotion(Units.right(speedX), Units.down(speedY));
+            actor.setMotion(ActorUnits.right(speedX), ActorUnits.down(speedY));
         }
     }
 
@@ -180,8 +181,8 @@ public final class BouncingBall implements ActorBehaviour
     {
         final ActorGround ground = actors.getGround();
         final double baseLine = actor.getKind().getFile().baseLine();
-        final int feetLine = Units.y(transformable.getY()) + (int) Math.round(Scale.toPixels(baseLine));
-        final int groundLine = Units.y(ground.getHeight());
+        final int feetLine = ActorUnits.y(transformable.getY()) + (int) Math.round(Scale.toPixels(baseLine));
+        final int groundLine = ActorUnits.y(ground.getHeight());
         if (groundLine <= feetLine && groundLine >= feetLine - LANDING)
         {
             transformable.setPosition(transformable.getX(), ground.getHeight() + baseLine);
@@ -190,7 +191,7 @@ public final class BouncingBall implements ActorBehaviour
             speedY = bounced[1];
             if (speedY > LOUD || speedY <= -LOUD)
             {
-                Units.sound(actors, id, actor, BOUNCE_SOUND);
+                ActorUnits.sound(actors, id, actor, BOUNCE_SOUND);
             }
         }
     }

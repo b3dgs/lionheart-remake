@@ -21,10 +21,12 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.core.Sine;
 
 /**
  * Type 95, {@code FlyingMine}: a mine of 6_1 that stands still in the map and is lit by the hero
@@ -126,7 +128,7 @@ public final class DriftingMine implements ActorBehaviour
      */
     private void light(Actors actors, long id, Actor actor)
     {
-        if (!lit && !Units.isFirstStep(actors) && isNear(actors, id))
+        if (!lit && !ScreenUnits.isFirstStep(actors) && isNear(actors, id))
         {
             lit = true;
             fuseSteps = FUSE;
@@ -134,7 +136,7 @@ public final class DriftingMine implements ActorBehaviour
             actor.getAnimation().start(Chunks.MOVE, 1);
         }
         angle += ANGLE_STEP;
-        bob = Units.sinus(angle) >> BOB_SHIFT;
+        bob = Sine.get(angle) >> BOB_SHIFT;
         actor.setOffset(0.0, -Scale.toMeters(bob));
     }
 
@@ -153,8 +155,8 @@ public final class DriftingMine implements ActorBehaviour
             return false;
         }
         final Transformable transformable = actors.getTransformable(id);
-        final int dx = Units.heroX(actors, hero) - Units.x(transformable.getX());
-        final int dy = Units.heroY(actors, hero) - HERO_HEIGHT - Units.y(transformable.getY());
+        final int dx = ActorUnits.heroX(actors, hero) - ActorUnits.x(transformable.getX());
+        final int dy = ActorUnits.heroY(actors, hero) - HERO_HEIGHT - ActorUnits.y(transformable.getY());
         return Math.abs(dx) + Math.abs(dy) <= DISTANCE;
     }
 
@@ -167,15 +169,15 @@ public final class DriftingMine implements ActorBehaviour
      */
     private void blow(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, EXPLOSION_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, EXPLOSION_ENEMY);
         if (kind != null)
         {
             final Transformable transformable = actors.getTransformable(id);
-            final int x = Units.x(transformable.getX());
-            final int y = Units.y(transformable.getY()) + bob;
+            final int x = ActorUnits.x(transformable.getX());
+            final int y = ActorUnits.y(transformable.getY()) + bob;
             for (final int[] explosion : EXPLOSIONS)
             {
-                Units.launch(actors, kind, x + explosion[0], y + explosion[1], Placed.LARGE_WINDOW, explosion[2]);
+                ActorUnits.launch(actors, kind, x + explosion[0], y + explosion[1], Placed.LARGE_WINDOW, explosion[2]);
             }
         }
         actors.erase(id);

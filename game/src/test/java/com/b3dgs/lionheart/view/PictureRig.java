@@ -278,6 +278,16 @@ final class PictureRig implements AutoCloseable
     }
 
     /**
+     * Get the tiles of the stage.
+     * 
+     * @return The first map of the level.
+     */
+    TileMap getMap()
+    {
+        return maps.getMaps().get(0);
+    }
+
+    /**
      * Get the resources.
      * 
      * @return The resources.

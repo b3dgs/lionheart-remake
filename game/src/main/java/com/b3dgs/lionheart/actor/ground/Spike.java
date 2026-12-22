@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor.ground;
 
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.core.Scale;
@@ -72,7 +73,7 @@ public final class Spike implements ActorBehaviour
         actor.getAnimation().start(Chunks.STAR);
         actor.setBits(0);
         actor.setClip(actor.getRecord().getTop());
-        top = Units.x(actor.getRecord().getHeight()) / ROUND * ROUND;
+        top = ActorUnits.x(actor.getRecord().getHeight()) / ROUND * ROUND;
         pos = 0;
         up = true;
         counter = 1;

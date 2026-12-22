@@ -18,7 +18,6 @@ package com.b3dgs.lionheart.editor;
 
 import java.util.Arrays;
 
-import com.b3dgs.lionengine.level.TileLayer;
 
 /**
  * The values of a tile layer for the line tool ({@link LineBrush}, batch F6), rows from the bottom.
@@ -29,25 +28,6 @@ import com.b3dgs.lionengine.level.TileLayer;
  */
 public record LineGrid(int width, int height, int[] values)
 {
-    /**
-     * Get the values of a tile layer.
-     * 
-     * @param layer The layer.
-     * @return The grid.
-     */
-    public static LineGrid of(TileLayer layer)
-    {
-        final int[] values = new int[layer.width() * layer.height()];
-        for (int ty = 0; ty < layer.height(); ty++)
-        {
-            for (int tx = 0; tx < layer.width(); tx++)
-            {
-                values[ty * layer.width() + tx] = BrushMeasure.valueAt(layer, tx, ty);
-            }
-        }
-        return new LineGrid(layer.width(), layer.height(), values);
-    }
-
     /**
      * Get a grid of one value.
      * 

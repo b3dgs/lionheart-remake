@@ -121,17 +121,6 @@ final class Sky
     }
 
     /**
-     * Get the colour of a band.
-     * 
-     * @param band The index of the band.
-     * @return The opaque colour.
-     */
-    int getColor(int band)
-    {
-        return colors[band];
-    }
-
-    /**
      * Draw the sky over a frame.
      * 
      * @param canvas The canvas.

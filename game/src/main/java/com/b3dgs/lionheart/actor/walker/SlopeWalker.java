@@ -280,14 +280,4 @@ public final class SlopeWalker implements ActorBehaviour
     {
         return right;
     }
-
-    /**
-     * Get the sliding speed.
-     * 
-     * @return The speed, 16.16 pixels per step.
-     */
-    public int getSlide()
-    {
-        return slide;
-    }
 }

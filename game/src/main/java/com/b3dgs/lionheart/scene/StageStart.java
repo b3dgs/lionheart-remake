@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import java.util.List;
+
 import com.b3dgs.lionengine.composition.LevelProgress;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
@@ -31,7 +33,8 @@ import com.b3dgs.lionheart.stage.StoryFile;
  * @param checkpoint The order of the farthest checkpoint, {@link LevelProgress#NO_ORDER} for the start of the stage.
  * @param waits {@code true} for the black steps after a load and a death (game-loop.md, "The 43 black frames of a
  *            lost life"), {@code false} to play at once, as the test stages and their playtests do.
- * @param story The key of the story whose links give the boss parts ({@code stage.BossLinks}), {@code null} for the
+ * @param story The key of the story whose links give the boss parts ({@code stage.BossLinks}) and whose stages
+ *            the keys of the cheat mode load, {@code null} for the
  *            story of the original ({@link PlaySetup#ORIGINAL_STORY}).
  * @param amulet {@code true} if the heroes own the amulet: a level with the entry {@code amulet} (4_1) starts there.
  */
@@ -79,6 +82,29 @@ public record StageStart(ResourceKey stage, String levels, double strength, int 
     public ResourceKey resolveStory()
     {
         return story != null ? story : PlaySetup.ORIGINAL_STORY.story();
+    }
+
+    /**
+     * Load the story of the start.
+     * 
+     * @param resources The resources of the game.
+     * @return The story, {@code null} if its file does not exist.
+     */
+    StoryFile loadStory(Resources resources)
+    {
+        return resources.exists(resolveStory()) ? StoryFile.load(resources, resolveStory()) : null;
+    }
+
+    /**
+     * Load the stages of the keys of the cheat mode, from the story of the start.
+     * 
+     * @param resources The resources of the game.
+     * @return The ids of the stages in the story, in the order of the keys, empty without a story file.
+     */
+    List<String> loadCheats(Resources resources)
+    {
+        final StoryFile loaded = loadStory(resources);
+        return loaded == null ? List.of() : loaded.cheats();
     }
 
     /**

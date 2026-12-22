@@ -1,0 +1,411 @@
+# Dynamic effects of the cinematics
+
+An option of the remake that adds moving light, dust, fog and wind to the scenes of the intro. The pictures, the texts, the
+colours and the timing of the cinematic stay those of the original.
+
+Status: pull request #413 (also in #414), not on main when this was written (2026-12-22).
+
+## Scope
+
+Covered: requirement S8 ([requirements.md](../requirements.md)): the option, the six effects, their places in the intro, their
+arithmetic and their two versions. The cinematics themselves are in [cinematics.md](../reference/specs/cinematics.md):
+"Landscape, texts, title, scroll", "Gate", "Corridor", "Hero enters, seen from the back", "Equipment", "Intro part 2 (x_4_int):
+castle, dragon, take-off".
+
+No effect: every other scene of the intro, the whole extro (`extro.json` has no member `effects`), and the original display
+(`--original`), whatever the option says.
+
+Units: pixels, y downwards, steps of 1/50 second. "Frame" with a number is a frame of the recording, as the numbers of
+`intro.json`; the step of the cinematic is the frame plus the shift of its scene (`cinematic.Timeline`). Colours are from 0 to 1
+per channel. "Lit pixels" are those already drawn when the effect runs. Angles of `intro.json` are in degrees, counter-clockwise
+from the right; the waves of the formulas are in radians, with the clock in seconds.
+
+| Effect | Scene of `intro.json` | What it shows |
+|---|---|---|
+| `rays` | `landscape` | The light of the sun shimmers along its own rays |
+| `fall` | `gate` | Dust falls from the lintel and the seam of the gate as it opens |
+| `candle` | `corridor` | The flame dances and glows, the hall follows its flicker |
+| `haze` | `corridor` | A low fog on the floor, which passes under the camera |
+| `dust` | `corridor` | Motes just over the floor, which pass by the camera |
+| `wind` | `flight` | Streaks of air at two beats of the wings, behind the ride |
+
+## State
+
+**The option.** `cinematicEffects` in `options.json`, a boolean, `false` by default (`save.Options`, `save.OptionsFile`). A file
+without it reads as `false`. `scene.PlayServices.cinematicEffects` gives it, `false` without saves. `scene.CinematicEffects.isShown`
+is true when there is a renderer and the choice is true; the choice of `scene.Startup` is "not the original display, and the
+option". It is read once, when the scene of a cinematic is entered (`scene.CinematicScene.enter`): a change shows at the next
+cinematic. The option `view` has no part in the choice.
+
+**What is kept.** An effect keeps nothing from a step to the next. Its values are computed again for each shot, from the script
+of the scene and the step.
+
+| Where | What |
+|---|---|
+| `cinematic.SceneData`, `effects` | The numbers of the scene, by name of effect, read from `intro.json` |
+| `cinematic.CinematicPlayer`, `cinematic.ScriptContext`, `effects` | True when the shots receive effects |
+| `cinematic.Shot`, step | The step of the cinematic, set each time the shot is asked |
+| `cinematic.Effect` | One effect of a shot: filter, x, y, strength 0 to 1, values of its own parameters |
+| `cinematic.GateScript`, `moved` | Frames since the gate moved, negative before |
+| `cinematic.FlightScript`, `run` | Passes of the flight run, 0 before the first |
+| Renderer | One value per parameter of each filter, replaced at each shot |
+
+**The clock.** `clock` = step of the cinematic / 50, in seconds. It counts from the start of the cinematic, not of the scene, and
+goes on during the fade after a press. `fall` does not use it: its time is `age`, the frames since the gate moved / 50.
+
+## Constants and tables
+
+The constants of the arithmetic are written twice: as numbers in the shader `cinematics/effects/<name>.frag` and as named
+constants in the class `cinematic.effect.<Name>Cpu`. The names below are those of the class. The constants of
+`cinematic.SceneEffects` are written once.
+
+### Common
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `EffectFilter.FARTHEST`, `OPPOSITE` | 4096, -4096 | Limits of a place, in pixels. `clock` is 0 to 4096 seconds |
+| `STRENGTH` | 0 to 1 | 0 leaves the picture unchanged |
+| `CinematicDrawing.LAYER` | 70 | Layer of the pictures before the first effect |
+
+Shared functions (`cinematic.effect.Shading`, and in each shader that needs them):
+
+- `fract(v)` = v - floor(v). `clamp(v)` keeps v from 0 to 1. `mix(a, b, s)` = a + (b - a) x s.
+- `hash(x, y)`, a fixed number from 0 to 1 for a place: a = fract(0.1031 x), b = fract(0.1031 y),
+  s = a (b + 33.33) + b (a + 33.33) + a (a + 33.33), result = fract((a + s + b + s) (a + s)). The CPU rounds each operation to
+  single precision, to give the numbers of the shader.
+- `dither(x, y)`, the threshold of a pixel in an ordered dither of 4 x 4: b(floor(x / 2), floor(y / 2)) / 4 + b(x, y), with
+  b(x, y) = fract(x / 2 + 0.75 y y). It is from 0 to 0.9375.
+- `warm` = clamp(3 x (red - blue)): 1 for a pixel of the sun or the flame, 0 for a grey or blue one.
+
+### rays
+
+`intro.json`, `effects.rays`, five numbers per light; one light:
+
+| Number | Value | Meaning |
+|---|---|---|
+| 1, 2 | 167, 90 | x and y of the light in the picture `landscape`, pixels |
+| 3 | 30 | Angle of the rays, degrees: up and to the right |
+| 4 | 125 | `reach`: half the length of the lit oval, pixels |
+| 5 | 62 | `spread`: half its width, pixels |
+
+For a pixel at (dx, dy) from the light: u = (dx dirX + dy dirY) / reach, v = (dy dirX - dx dirY) / spread,
+f = 1 - (u u + v v). A pixel with f <= 0, or with `warm` 0, is unchanged. Else:
+
+- shift = 1.7 sin(13 v + 0.9 clock); along = sin(9 |u| - 2.6 clock + shift); across = sin(23 v - 1.7 clock + 5 u);
+- shimmer = 0.5 + 0.3 along + 0.2 across, from 0 to 1;
+- gain = strength x f x warm x (shimmer - 0.35) x 0.9: from -0.315 (darker) to 0.585 (brighter);
+- colour = colour x (1 + gain) + max(gain, 0) x (0.3, 0.16, 0.04).
+
+| Constant | Value | Constant | Value |
+|---|---|---|---|
+| `WARM` | 3 | `ACROSS_WAVES`, `ACROSS_SPEED`, `ACROSS_SLANT` | 23, 1.7, 5 |
+| `ALONG_WAVES`, `ALONG_SPEED` | 9, 2.6 | `ALONG_SHARE`, `ACROSS_SHARE` | 0.3, 0.2 |
+| `SHIFT_WAVES`, `SHIFT_SPEED`, `SHIFT` | 13, 0.9, 1.7 | `DIM`, `GAIN` | 0.35, 0.9 |
+| `TINT_RED`, `TINT_GREEN`, `TINT_BLUE` | 0.3, 0.16, 0.04 | | |
+
+### fall
+
+`intro.json`, `effects.fall`: 160, 12 (x and y of the middle of the lintel on the screen), 58 (`width`, half the width of the
+lintel), 130 (`height` of the seam under it), 62 (frames the dust falls).
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `SceneEffects.FALL_FADE` | 15 | Last frames, over which the whole effect fades |
+| `MOTES` | 72 | Motes, numbered i from 0; n1 to n4 = hash(i, 1) to hash(i, 4) |
+| `DELAY` | 0.6 s | Longest delay: t = age - 0.6 n3. No mote while t <= 0 |
+| `LINTEL` | 0.6 | A mote with n4 <= 0.6 leaves the lintel, the others the seam |
+| `SEAM`, `SEAM_HEIGHT` | 6 px, 0.8 | Width of the seam, share of its height that motes leave |
+| `SWAY_SPEED`, `TURN`, `SWAY` | 3 rad/s, 6.2832, 3 px/s | Sway aside, wider with the time |
+| `SPEED`, `FASTER`, `GAIN` | 8 px/s, 26 px/s, 30 px/s2 | Fall: start speed 8 to 34, `GAIN` is half the acceleration |
+| `LIFE`, `LONGER` | 1 s, 0.9 s | Life of a mote, 1 to 1.9 s |
+| `FADE_IN` | 8 | Full light 0.125 s after its start |
+| `LARGE` | 0.7 | A mote with n2 >= 0.7 is 2 pixels wide, the others 1 |
+| `RED`, `GREEN`, `BLUE` | 0.3, 0.27, 0.2 | Light added by a full mote |
+
+From the middle of the lintel, a mote is at x = (n1 - 0.5) x W + 3 t sin(3 t + 6.2832 n1), W = 2 x `width` for the lintel and 6
+for the seam; y = Y + t (8 + 26 n2) + 30 t t, Y = 0 for the lintel and 0.8 n2 x `height` for the seam. Its light is
+min(8 t, 1) x clamp(1 - t / (1 + 0.9 n4)). A pixel adds min(sum of the motes on it, 1) x strength x colour.
+
+### candle
+
+`intro.json`, `effects.candle`: 5 (number of the object in `tables.objects` of the corridor, from 0: the picture `corridor-1`),
+12, 16 (x and y of the foot of the flame in that picture, 32 x 95 pixels), 16 (height of the flame in it).
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `SceneEffects.SMALLEST` | 0.5 px | Smallest `size` |
+| `SceneEffects.REST` | 0.5 | Light at rest of `flicker` |
+| `FLICKER_SHARES` | 0.25, 0.15, 0.1 | Shares of its three waves |
+| `FLICKER_SPEEDS` | 11.3, 17.9, 29.3 rad/s | Their speeds |
+| `FLICKER_PHASES` | 0, 1.3, 0.5 rad | Their phases |
+| `BELOW`, `ABOVE`, `ASIDE` | -0.1, 1.7, 0.9 | Box of the flame moved, in heights of the flame, from its foot |
+| `SWAY_WAVES`, `SWAY_SPEED`, `SWAY` | 4.5, 11 rad/s, 0.2 | Sway of the flame, nothing at the foot |
+| `STRETCH` | 0.2 | Share of its height the flame gains or loses |
+| `PULSE`, `PULSE_WARM` | 0.05, 0.2 | Light every pixel, and a warm one besides, gains or loses |
+| `GLOW_RADIUS`, `GLOW_BREATH` | 6, 0.12 | Radius of the glow in heights of the flame, and its change |
+| `GLOW`, `GLOW_PULSE`, `GLOW_LEVELS` | 0.5, 0.15, 12 | Glow at rest, its change, levels of its dither |
+| Colour of the glow | 1, 0.6, 0.2 | Red has no constant; `GLOW_GREEN`, `GLOW_BLUE` |
+
+1. flicker = 0.5 + 0.25 sin(11.3 c) + 0.15 sin(17.9 c + 1.3) + 0.1 sin(29.3 c + 0.5), c the clock: from 0 to 1.
+   pulse = 2 flicker - 1.
+2. Flame: a pixel at (X, h) from the foot, in heights of the flame, h upwards, inside the box, shows the pixel at
+   (X - 0.2 l sin(4.5 l - 11 clock), l / (1 + 0.2 pulse) + min(h, 0)), l = max(h, 0). This move does not depend on the strength.
+3. Light: colour x (1 + strength x pulse x (0.05 + 0.2 warm)), on the whole screen of the cinematic, at any distance.
+4. Glow, around half a height above the foot: near = max(0, 1 - distance / (6 size (1 + 0.12 pulse))),
+   g = strength x (0.5 + 0.15 pulse) x near^3, level = floor(12 g + dither) / 12, added in the colour of the glow.
+
+### haze
+
+`intro.json`, `effects.haze`: 180, `ground`, the height of the camera over the floor in units of the world of the corridor.
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `SceneEffects.HALL_LIGHT` | 130 px | Shortest reach of the light of the hall (haze and dust) |
+| `SceneEffects.LIGHT` | 9 | Reach of the light in heights of the flame. With the data of the corridor it never passes 130 |
+| `BLOCK_WIDTH`, `BLOCK_HEIGHT` | 4, 2 px | Block of one density |
+| `SHEETS`, `LIFT` | 2, 0.3 | Sheets of fog; the second is at 0.3 of the height of the camera |
+| `CLOUD` | 0.45 | Size of a cloud, in distances of the screen (256 units) |
+| `SHIFT_X`, `SHIFT_Z` | 19.7, 7.9 | Shift of the clouds of the second sheet, in clouds |
+| `DRIFT` | 0.09 clouds/s | Drift aside |
+| `SWAY_SPEED`, `SWAY` | 0.23 rad/s, 0.25 clouds | Sway in depth |
+| `CLEAR` | 0.42 | Density under which the air is clear |
+| `HIDDEN`, `RISE` | 5, 26 lines | No fog in the 5 lines under the vanishing point, full fog from 31 lines under it |
+| `THICK`, `DARK` | 0.2, 0.5 | Light of the thickest fog; share of it away from the light |
+| `HIDE` | 2.5 | The fog ends on a pixel with a channel of 0.4 or more |
+| `LEVELS` | 48 | Levels of the dither |
+| `RED`, `GREEN`, `BLUE` | 0.7, 0.6, 0.44 | Colour of the fog |
+
+For the middle (dx, dy) of a block, from the vanishing point, only where dy > 0:
+
+1. For each sheet i (0, 1): far = ground (1 - 0.3 i) / dy; x = dx far / screen / 0.45 + 19.7 i + 0.09 clock;
+   z = (far + travel) / 0.45 + 7.9 i + 0.25 sin(0.23 clock + i). Add max(cloud(x, z) - 0.42, 0). `cloud` blends the `hash` of the
+   four corners of the cell of (x, z), each share s smoothed as s s (3 - 2 s).
+2. haze = the sum x clamp((dy - 5) / 26).
+3. near = clamp(1 - distance to the light / lightReach); light = strength x haze x 0.2 x (0.5 + 0.5 near).
+4. For each pixel of the block: dark = clamp(1 - 2.5 x its highest channel), level = floor(48 x light x dark + dither) / 48, and
+   level x (0.7, 0.6, 0.44) is added.
+
+### dust
+
+`intro.json`, `effects.dust`: 180, `ground`, as for the haze.
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `SHEETS` | 6 | Sheets of motes across the view, numbered i from 0 |
+| `FAR`, `RANGE` | 7, 5.4 | A sheet comes from 7 to 1.6 distances of the screen, then starts again |
+| `CELL` | 30 | Size of a cell, units of the world; at most one mote per cell |
+| `BAND` | 80 | Motes float from 0 to 80 units over the floor |
+| `SHIFT` | 7.3 | Shift of the cells of a sheet |
+| `DRIFT`, `DRIFT_SPEED`, `DRIFT_PHASE` | 0.15 cells, 0.31 rad/s, 1.7 rad | Drift aside |
+| `FIRST`, `SECOND`, `SECOND_SHEET`, `THIRD`, `THIRD_SHEET`, `THIRD_ROW` | 31, 57, 13, 11, 5, 91 | Places of the numbers of a cell |
+| `EMPTY` | 0.62 | Share of the cells without a mote |
+| `MARGIN`, `ROOM` | 0.2, 0.6 | A mote is from 0.2 to 0.8 of its cell |
+| `GROWTH` | 0.75 px | Half size: 0.5 far away to 1.25 at the nearest |
+| `FADE_IN`, `FADE_OUT` | 5, 4 | Full light from 1/5 to 3/4 of the way of a sheet |
+| `TWINKLE`, `TWINKLE_SPEED`, `TURN` | 0.6, 1.5 rad/s, 6.2832 | Twinkle: light 0.2 to 1 around 0.6, speed 1.5 to 3.5 |
+| `DARK` | 0.5 | Share of the light away from the flame |
+| `RED`, `GREEN`, `BLUE` | 0.21, 0.18, 0.12 | Light added by a full mote |
+
+1. For each sheet: come = fract((travel + 0.9 i) / 5.4), distance = 7 - 5.4 come, slide = 7.3 i + 0.15 sin(0.31 clock + 1.7 i).
+2. The cell of a pixel is the floor of (dx distance / 30 + slide, dy distance / 30), as (cx, cy). Its numbers are
+   n1 = hash(cx + 31 i, cy), n2 = hash(cx + 57, cy + 13 i), n3 = hash(cx + 11 + 5 i, cy + 91).
+3. The mote is at (0.2 + 0.6 n1, 0.2 + 0.6 n2) in the cell. It is drawn if n3 >= 0.62 and its height over the floor,
+   ground - 30 (cy + 0.2 + 0.6 n2), is from 0 to 80, on the pixels at most 0.5 + 0.75 come from it on each axis.
+4. Its light is min(5 come, 1) x min(4 (1 - come), 1) x (0.6 + 0.4 sin(clock (1.5 + 2 n1) + 6.2832 n2)).
+5. A pixel adds strength x sum of the motes x (0.5 + 0.5 near) x (0.21, 0.18, 0.12), `near` as for the haze.
+
+### wind and gusts
+
+`intro.json`, `effects.wind`: 70, 96 (start of the wind in the picture `ride`), 195 (angle, degrees: to the left and a little
+down), 28 (half the angle of the fan, degrees), 150 (`reach`, pixels). `effects.gusts`, by three:
+
+| Gust | First pass | Passes | Strength |
+|---|---|---|---|
+| 1 | 18 | 44 | 100 % |
+| 2 | 70 | 40 | 60 % |
+
+Strength of a gust at q = passes since its first / its passes, for 0 <= q < 1: min(1, q / 0.15) x (1 - q) x its percent
+(`SceneEffects.RISE` 0.15, `FULL` 100). The highest gust counts. The shape peaks at 0.85, not at 1: the most is 0.84 in gust 1
+(its pass 7) and 0.51 in gust 2 (its pass 6).
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `STREAKS` | 24 | Streaks, numbered i from 0; n1 to n3 = hash(i, 1) to hash(i, 3) |
+| `SPEED`, `FASTER` | 1.4, 1.8 | Runs per second: 1.4 to 3.2 |
+| `START`, `RUN` | 0.22, 0.78 | The head goes from 0.22 to 1 reach |
+| `LENGTH`, `LONGER`, `STRETCH` | 0.16, 0.3, 0.4 | Length, in reaches: (0.16 + 0.3 n2) (0.4 + run) |
+| `WIDTH` | 0.55 | Width of the start of the streaks, in reaches |
+| `CURL` | 0.45 | Curve: at most 0.225 reach aside at the end of the way |
+| `THICK` | 0.7 px | Half the thickness |
+| `AIR` | 0.8 | Most of the colour of the air a pixel takes |
+| `RED`, `GREEN`, `BLUE` | 0.86, 0.9, 0.96 | Colour of the air |
+
+A streak goes in the direction of the wind turned by (n1 - 0.5) x 2 fan. run = fract(clock (1.4 + 1.8 n2) + n3),
+head = (0.22 + 0.78 run) reach. For a pixel at `way` along that direction and `side` across it: along = (head - way) / length, and
+the pixel is on the streak if along is from 0 to 1 and side differs from (n3 - 0.5) 0.55 reach + (n1 - 0.5) 0.45 way way / reach
+by at most 0.7. Its light is (1 - along) sin(pi run). The pixel is mixed with the colour of the air by
+min(sum of the streaks, 1) x strength x 0.8.
+
+## Placement
+
+An effect changes what the shot holds before it. What comes after it is drawn over the result, unchanged.
+
+| Scene | Order in the shot | Frames |
+|---|---|---|
+| `landscape` | Picture `landscape`, **rays**, page or title, objects | 171 (first step of light) to 1253 |
+| `gate` | Halves of the gate, **fall** | 2533 to 2594, the last of the scene |
+| `corridor` | The twelve objects, **candle**, **haze**, **dust** | From 2712 |
+| `back` | The corridor and its three effects, then the hero | To the start of `equipment` |
+| `equipment` | The same, until the picture `dressing` covers the screen | To 3777: the hall is black from 3778 |
+| `flight` | Picture `castle`, **wind**, picture `ride` | 5364 to 5406 and 5416 to 5454 |
+
+**Rays.** x = 167 - column of the picture at the left of the screen, y = 90. The column is 0 before pass 438 of the landscape,
+then (pass - 438 + 2) / 2, whole: the light moves by one pixel every two steps, with its picture. Of several lights, the one nearest
+to x 160 is taken, among those with x + reach > 0 and x - reach < 320. dirX = cos 30, dirY = -sin 30.
+
+**Fall.** `age` = frames since frame 2533, / 50. The strength is the level of the screen x min(1, (62 - frames) / 15).
+
+**The hall.** The candle is asked with its picture as projected. With (px, py, pw, ph) the picture on the screen:
+x = px + 12 pw / 32, y = py + 16 ph / 95, size = max(0.5, 16 ph / 95). The size goes from 1.2 at the first frame to 14.3 at the
+last pass. px, py, pw and ph are whole, so the place moves by small jumps, as the picture does.
+
+The haze and the dust are placed at the vanishing point of the corridor, x 160, y 72, with the distance of the screen 256:
+
+- `travel` = camera / 256, camera = 640 + 32 (pass - 1): from 2.75 at pass 3 to 26.125 at pass 190;
+- `ground` = 180: the floor is 180 x 256 / d lines under y 72 at the distance d, as the feet of the objects;
+- `screen` = 256 (haze only);
+- `lightX`, `lightY` = the foot of the flame minus (160, 72); 0, 0 when the candle is not drawn;
+- `lightReach` = max(130, 9 x size): 130 at every pass with the present data.
+
+After the last pass the camera stops: fog and motes no longer come nearer, they only drift and twinkle.
+
+**Wind.** x = left of the ride on the screen + 70, y = top of the ride + 96: the wind follows the ride. pass = frame - 5345. Once
+the flight has ended (its rows are read) there is no wind.
+
+**On the frame.** The screen of the cinematic is 320 wide, centred: left = (width of the frame - 320) / 2. Its first line is
+(height - 240) / 2 + top of the part - 48: 28 for the first part (144 lines), 8 for the second (208 lines) in a frame of 240
+lines. The place of an effect is given to the renderer with these two added, and the effect runs inside that screen only.
+
+## Each step
+
+At each step, `CinematicPlayer.step`:
+
+1. The step advances by one. The scenes due start.
+2. The fades of the scene change the colours, then the script of the scene steps: pass of the landscape, of the corridor (with
+   its steps of light) or of the flight, frames of the gate.
+
+At each frame drawn, `CinematicPlayer.getShot`, then `CinematicDrawing.render`:
+
+3. The shot is emptied and receives the step and the colours. The scripts under the scene draw, then the script of the scene.
+4. Each script adds its pictures and asks `SceneEffects` for its effects. Nothing is added without the option, without the numbers
+   of the effect, or when the level is 0.
+5. The level of the screen: sum of the components of its colours / sum of those of the palette of the first picture of the scene,
+   over the colours of that palette (16 for the landscape, the gate and the corridor, 32 for the flight), at most 1; 0 if the
+   palette is black. It is the strength of the rays, the candle, the haze and the dust, and a factor of those of the fall and the
+   wind.
+6. `Shot.add` keeps one effect of a kind: one added again replaces the first. A picture that covers the screen removes the effects
+   before it.
+7. The items are drawn in order from layer 70. An effect with some strength gives its values to the renderer, each kept in the
+   range of its parameter, and is asked after the current layer; the next items go one layer above.
+
+## The two versions
+
+Each effect is a post filter of the engine (`cinematic.effect.EffectFilter`, a `CustomFilter`), named `lionheart:rays`,
+`lionheart:fall`, `lionheart:candle`, `lionheart:haze`, `lionheart:dust`, `lionheart:wind`. `CommandBuffer.effect` runs it after a
+layer, on the frame drawn so far, at the logical size, before the scaling to the window. `Startup` registers the six on the
+renderer at every start, with or without the option.
+
+| | On the GPU | On the CPU |
+|---|---|---|
+| Used by | A renderer with shaders: `GlRenderBackend`, Android | A renderer without: `AwtRenderBackend`, desktop |
+| Version | `cinematics/effects/<name>.frag` | `cinematic.effect.<Name>Cpu`, on packed pixels |
+| Work | Every pixel tests every mote or streak | Each mote or streak is tested on the pixels around it only |
+| Precision | Single, or that of the device | Double, but `hash`, in single precision |
+
+The renderer takes the version it can run; the game does not choose. The parameters are the same: `originX`, `originY`, `clock`,
+`strength`, then those of the effect in the order of its class. The shaders have no `#version` and no precision line, which the
+renderer adds.
+
+**Tolerance.** `desktop.EffectsParityTest` compares both on a frame of 160 x 120, 13 cases. A pixel is far when a channel differs
+by more than 2 of 255 (`TOLERANCE`); up to 9 pixels of the 19200 may be far (`OUTLIERS`), for the edges of motes and streaks. The
+test needs a display with OpenGL: `xvfb-run -a mvn -B -pl desktop -am verify -DshaderTest=true`. The builds skip it.
+
+**Android.** `GameActivity` gives `GlRenderBackend` the resources of the game (`Game.createResources`), where the renderer reads
+the shaders by their path.
+
+## Events
+
+| Event | Effect |
+|---|---|
+| Start of a scene | The effects follow its script. In the hall they come with the fifteen steps of light of the corridor, frames 2712 to 2768 |
+| Scene drawn over another (`back`, `equipment`) | The effects of the scene under it stay, under the new pictures |
+| Scene not drawn over (`zoom` after `gate`) | The effects of the scene before end at once |
+| Fade | The level falls or rises with the colours, by up to 16 levels per component |
+| Picture over the whole screen | Opaque, all its colours, from x <= 0 to 320 and over every line: it ends the effects under it |
+| Press that skips | The script stops: scroll, camera, pass of the flight and `age` keep their last value. The clock goes on, so rays, flame, fog and streaks still move while the level goes to 0. The motes of the gate stay in the air and fade there |
+| End of the cinematic | The shot is empty |
+
+## Edge cases
+
+- **Option off.** No item is added and no renderer is given to the drawing: one layer, no effect stage, the commands of a drawing
+  without the option.
+- **`--original`.** The choice is false whatever `options.json` says. The effects are registered all the same.
+- **Renderer without the effects.** `CinematicDrawing` asks `isSupported`: an unsupported effect is left out and takes no layer.
+- **Scene without numbers.** No effect. `candle` needs exactly 4 numbers, `fall` and `wind` exactly 5: with another count they
+  are left out, without an error. `rays` is read by 5 and `gusts` by 3, a rest is ignored. `haze` and `dust` read the first number.
+- **Candle not drawn.** The haze and the dust are lit from the vanishing point, over 130 pixels. The present corridor always draws
+  it.
+- **Candle and pillars.** The candle is applied after all objects, so a nearer picture would not hide its glow. With the present
+  data no picture is drawn over the foot of the flame at the passes checked (3 to 33, every twentieth, 189 and 190).
+- **Width of the frame.** The rays give the same pixels in a frame of 320 and in the middle of one of 426. The blocks and the
+  dither of the haze, and the dither of the glow, are aligned on the frame, not on the screen of the cinematic. In a frame of 426
+  the screen starts at x 53, so their patterns differ from those of a frame of 320.
+- **Wrong count of values.** `cinematic.Effect` refuses values that are not those of its filter (`IllegalArgumentException`).
+- **Another size of result.** The CPU version put in the output chain only copies the frame, each pixel from the nearest one.
+- **Memory.** The CPU version keeps one number per pixel for `fall`, `dust` and `wind`, and allocates again only when the size of
+  the frame changes.
+- **Cost on the CPU.** `docs/game.md` gives, per frame of 426 x 240: candle 1.6 ms, haze 2.2, dust 0.7, rays 0.5, wind 0.3, fall
+  less. No test checks them. The cost on a GPU is not established.
+
+## Display between steps
+
+Nothing is interpolated. The shot shows the last step, and the clock is that step: an effect changes 50 times per second at most,
+as the pictures of the cinematic. Several frames drawn in the same step show the same pixels.
+
+## Tests
+
+| Test | What it asserts |
+|---|---|
+| `cinematic.IntroEffectsTest#testNoneWithoutTheOption` | No shot of the intro holds an effect without the option |
+| `#testSamePictures` | With it, the same pictures, texts, colours, frames and end |
+| `#testRays` | Place, values, order over the landscape, scroll, none at frame 1400 |
+| `#testFall` | None before the gate moves, place, `age`, fade over 15 frames, none in the zoom |
+| `#testCandleHazeAndDust` | Places and values from the projection of the corridor, order, over every object |
+| `#testHallUnderTheNextScenes` | The hero over the effects, the fade, the end under `dressing` |
+| `#testWind` | Strengths of both gusts, place on the ride, behind it, none between and after |
+| `#testFadeAfterAPress` | After a press the strength never rises and falls to nothing |
+| `#testFlicker` | From 0 to 1 over 10000 steps, the same at the same step |
+| `#testShot` | One effect of a kind, the picture that covers, the count of values |
+| `cinematic.EffectsDrawingTest#testEffectAfterItsLayer`, `#testSeveralEffects` | Layers 70 to 73, the part of the frame, the values given to the renderer |
+| `#testWideFrame`, `#testPixels` | Centred in a frame of 426; the rays change pixels inside the screen only, the same in both widths |
+| `#testNoEffectDrawn` | One layer and no stage without a renderer of the effects |
+| `cinematic.effect.EffectFilterTest` | The six filters, the parameters declared by each shader, registration, no change at strength 0, what each effect may reach, nothing kept between frames, other size |
+| `desktop.EffectsParityTest#testShadersAndCpuVersions` | Shader and CPU version alike; run by hand |
+| `scene.CinematicSceneTest#testEffects` | The choice read at the entry, the renderer needed, none without saves |
+| `scene.GameTest#testCinematicEffects` | From `options.json` to the renderer; none on the original display |
+| `save.OptionsFileTest#testCinematicEffects` | Off by default and in an old file, written and read again |
+
+Not tested: the first and last frame of the rays, the haze and the glow in a frame wider than 320, the shaders inside a part of
+the frame (the comparison uses the whole one), the effects on an Android device.
+
+## To be defined
+
+| Point | Choice taken meanwhile |
+|---|---|
+| Row of the option in the new menu | None: the option is changed in `options.json` only |
+| Strengths, speeds and colours | Constants, written in each shader and in its CPU class |
+| Effects in the extro | None |
+| Smoother motion between steps | 50 changes per second, as the pictures |
+| Renderer on the GPU without high precision in its fragment shaders | Not handled: the fog, the dust and the wind would be placed differently |
+| "Dusk while walking in the cave", asked by the owner | Read as the fog and the dust on the floor, to show the movement |
+| Pictures of the effects for the review | `docs/pictures/intro/effects.png` |

@@ -28,7 +28,7 @@ import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.scroller.Mount;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
@@ -122,6 +122,8 @@ public final class StagePlay implements AutoCloseable
     private final int[] restarts;
     /** The sounds and the music of the stage. */
     private final PlayMusic music;
+    /** The ids of the stages of the keys of the cheat mode, in the story. */
+    private final List<String> cheatStages;
     /** {@code true} for the waits of the original. */
     private final boolean waits;
     /** {@code true} if the hero rides in the stage (hero.md, "Ride, world 5"). */
@@ -193,7 +195,11 @@ public final class StagePlay implements AutoCloseable
         flight = startFlight();
         fights = Fights.load(simulation, resources, heroes, actors);
         fights.setStrength(start.strength());
-        progress = new StageProgress(simulation, heroes, fights.getHeroBody(), stage.getLevel(), start.amulet());
+        progress = new StageProgress(simulation,
+                                     heroes,
+                                     fights.getHeroBody(),
+                                     stage.getLevel(),
+                                     start.amulet()).withKinds(actors.getSet());
         boss = BossSwitch.create(resources, start, simulation, heroes, actors, cameras.getList(), stage);
         progress.setOrder(boss.getStartOrder());
         ids = new long[players.size()];
@@ -203,6 +209,7 @@ public final class StagePlay implements AutoCloseable
         simulation.getWorld().addSystem(progress, Slots.STAGE);
         simulation.getWorld().addSystem(cameras, CAMERA_SLOT);
         music = PlayMusic.create(simulation.getEvents(), stage.getFile());
+        cheatStages = start.loadCheats(resources);
         waits = start.waits();
         wait = waits ? LOAD_WAIT : 0;
         black = waits ? BLACK_STEPS : 0;
@@ -211,9 +218,9 @@ public final class StagePlay implements AutoCloseable
 
     /**
      * Move the water of the stage by one step, before the heroes and the actors, and give its line to the heroes, who
-     * drown under it (copper.md, "Water: 28966-29602"; hero.md, "4. Water and lava": {@code realWaterLine}). A stage
-     * without the water of a theme keeps the line given at the load. Nobody drowns in the lava: it hurts
-     * ({@link WaterLine#isLava()}, the fight).
+     * drown under it (copper.md, "Water"; hero.md, "4. Water and lava": {@code realWaterLine}). A stage without the
+     * water of a theme keeps the line given at the load. Nobody drowns in the lava: it hurts ({@link
+     * WaterLine#isLava()}, the fight).
      */
     private void stepWater()
     {
@@ -288,7 +295,7 @@ public final class StagePlay implements AutoCloseable
 
     /**
      * Create the dragon of the hero of a player at each start and restart of a stage of the flight
-     * (objects-castle-flight.md, "82 Flugdrache": 3485-3489).
+     * (objects-castle-flight.md, "82 Flugdrache").
      * 
      * @param player The index of the player.
      */
@@ -384,6 +391,16 @@ public final class StagePlay implements AutoCloseable
     {
         this.cheats = cheats;
         cheats.start(this);
+    }
+
+    /**
+     * Get the stages the keys of the cheat mode jump to, from the story played.
+     * 
+     * @return The ids of the stages in the story, in the order of the keys.
+     */
+    List<String> getCheatStages()
+    {
+        return cheatStages;
     }
 
     /**
@@ -520,12 +537,16 @@ public final class StagePlay implements AutoCloseable
     /**
      * Go on after a game over, once the stock of each player is given its new tries: each player whose death is over
      * restarts at the start of the stage, the checkpoints count again, the music starts again (game-loop.md, "Game over
-     * and continue"). Nothing else of the stage is reset.
+     * and continue"). Nothing else of the stage is reset. In a boss part the restart stays the one of the boss part
+     * (game-loop.md, "Start position and checkpoints": the start is not searched again there).
      */
     public void continueGame()
     {
         gameOver = false;
-        progress.setOrder(LevelProgress.NO_ORDER);
+        if (!boss.isSwitched())
+        {
+            progress.setOrder(LevelProgress.NO_ORDER);
+        }
         for (int player = 0; player < ids.length; player++)
         {
             if (fights.isRestartWanted(player))

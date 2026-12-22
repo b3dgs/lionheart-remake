@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.convert;
 
 import java.util.List;
 
+import com.b3dgs.lionheart.convert.cave.CaveConverter;
 import com.b3dgs.lionheart.convert.cinematic.CinematicConverter;
 import com.b3dgs.lionheart.convert.level.LevelConverter;
 import com.b3dgs.lionheart.convert.menu.MenuConverter;
@@ -31,7 +32,9 @@ import com.b3dgs.lionheart.convert.theme.ThemeConverter;
  * {@link com.b3dgs.lionheart.gallery.Contents#CONVERTERS}. It is written once, with every package: a batch fills the
  * converter of its own package, never this file.
  */
+// CHECKSTYLE OFF: ClassDataAbstractionCoupling
 public final class Converters
+// CHECKSTYLE ON: ClassDataAbstractionCoupling
 {
     /**
      * Create the converters.
@@ -46,7 +49,8 @@ public final class Converters
                        new SoundConverter(),
                        new TextConverter(),
                        new MenuConverter(),
-                       new CinematicConverter());
+                       new CinematicConverter(),
+                       new CaveConverter());
     }
 
     /**

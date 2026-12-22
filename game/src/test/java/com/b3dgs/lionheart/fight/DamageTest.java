@@ -103,7 +103,7 @@ final class DamageTest
     /**
      * An enemy with {@code DAMAGING_ONLY} (a shot) hurts without throwing him back while he has 2 hearts or more: a
      * heart, 135 steps of invincibility, thrown up at 3 pixels per step, his feet 2 pixels higher, his speed x kept
-     * (hero-fight.md, "Sources of damage", 28318-28331).
+     * (hero-fight.md, "Sources of damage").
      */
     @Test
     void testDamagingOnly()
@@ -125,7 +125,8 @@ final class DamageTest
 
     /**
      * With his last heart, an enemy with {@code DAMAGING_ONLY} throws him back as any enemy: the flight of the death is
-     * the one of a hit at 6 up and 2 away (18.75 pixels higher, 29.6875 away at the freeze; 28324-28325).
+     * the one of a hit at 6 up and 2 away (18.75 pixels higher, 29.6875 away at the freeze; hero-fight.md, "Sources of
+     * damage").
      */
     @Test
     void testDamagingOnlyLastHeart()
@@ -208,6 +209,26 @@ final class DamageTest
         assertFalse(hero.isDying());
         assertFalse(hero.isReallyDead());
         assertEquals(0, hero.getPushed());
+        stage.close();
+    }
+
+    /**
+     * The last step of the death runs as a living one (hero-fight.md, "Edge cases"): an enemy that touches him there
+     * never takes a second life.
+     */
+    @Test
+    void testLastStepOfDeath()
+    {
+        final FightStage stage = new FightStage(TOUCH, FightStage.FLOOR);
+        hurtingDummy(stage);
+        final Stock stock = stage.simulation().getStock(0);
+        stock.setHitPoints(1);
+        stage.step(DEATH);
+        assertTrue(stage.hero().isDying());
+        stage.drop(TOUCH, FightStage.FLOOR + 2.0).step(1);
+        assertTrue(stage.fights().isRestartWanted(0));
+        assertFalse(stage.hero().isDying());
+        assertEquals(Stock.LIVES_NEW_GAME - 1, stock.getLives());
         stage.close();
     }
 

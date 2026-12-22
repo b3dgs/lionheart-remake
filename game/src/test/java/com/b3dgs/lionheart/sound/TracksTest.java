@@ -52,36 +52,6 @@ final class TracksTest
     });
 
     /**
-     * Test the song of a stage: the module of its world, song 0, song 1 in 7-2, the boss modules of worlds 1 and 6.
-     */
-    @Test
-    void testStage()
-    {
-        assertEquals(new Track("1-x", 0), Tracks.stage(1, "1-2", false));
-        assertEquals(new Track("4-x", 0), Tracks.stage(4, "4-1", false));
-        assertEquals(new Track("7-x", 0), Tracks.stage(7, "7-1", false));
-        assertEquals(new Track("7-x", 1), Tracks.stage(7, "7-2", false));
-        assertEquals(new Track("1-e", 0), Tracks.stage(1, "1-3", true));
-        assertEquals(new Track("6-e", 0), Tracks.stage(6, "6-1", true));
-        assertEquals(new Track("3-x", 0), Tracks.stage(3, "3-3", true));
-    }
-
-    /**
-     * Test the boss of the world 4, the jingles and the amulet.
-     */
-    @Test
-    void testBossesAndAmulet()
-    {
-        assertEquals(new Track("1-e", 0), Tracks.boss4());
-        assertEquals(new Track("1-e", 2), Tracks.bossDefeat(1));
-        assertEquals(new Track("1-e", 2), Tracks.bossDefeat(4));
-        assertEquals(new Track("6-e", 2), Tracks.bossDefeat(6));
-        assertEquals(new Track("7-x", 3), Tracks.bossDefeat(7));
-        assertNull(Tracks.bossDefeat(5));
-        assertEquals(new Track("8-x", 1), Tracks.amulet());
-    }
-
-    /**
      * Test the options, the intro and the extro.
      */
     @Test
@@ -101,11 +71,11 @@ final class TracksTest
     @Test
     void testPlayedFromTheGameFiles()
     {
-        service.play(Tracks.stage(7, "7-2", false));
+        service.play(new Track("7-x", 1));
         assertEquals(List.of("music/7-x.sa#2"), log);
         assertEquals("7-x", service.getModule());
 
-        service.play(Tracks.bossDefeat(7));
+        service.play(new Track("7-x", 3));
         assertEquals(List.of("music/7-x.sa#2", "stop", "music/7-x.sa#4"), log);
 
         service.play(null);
@@ -117,14 +87,13 @@ final class TracksTest
         assertEquals("music/extro.sa#3", log.get(log.size() - 1));
         for (int world = 1; world <= 8; world++)
         {
-            service.play(Tracks.stage(world, world + "-1", false));
+            service.play(Tracks.soundTest(world));
             assertNotNull(service.getPlaying());
         }
-        service.play(Tracks.stage(1, "1-3", true));
-        service.play(Tracks.stage(6, "6-1", true));
-        service.play(Tracks.boss4());
-        service.play(Tracks.bossDefeat(6));
-        service.play(Tracks.amulet());
+        service.play(new Track("1-e", 0));
+        service.play(new Track("6-e", 0));
+        service.play(new Track("6-e", 2));
+        service.play(new Track("8-x", 1));
         assertEquals("music/8-x.sa#2", log.get(log.size() - 1));
     }
 
@@ -156,12 +125,12 @@ final class TracksTest
     void testJingleLengths()
     {
         final MusicTable table = MusicTable.load(Game.createResources());
-        assertEquals(3 * 16 * 6, table.getTicks(Tracks.bossDefeat(1)));
-        assertEquals(5 * 16 * 6, table.getTicks(Tracks.bossDefeat(7)));
-        assertEquals(3 * 16 * 6, table.getTicks(Tracks.amulet()));
+        assertEquals(3 * 16 * 6, table.getTicks(new Track("1-e", 2)));
+        assertEquals(5 * 16 * 6, table.getTicks(new Track("7-x", 3)));
+        assertEquals(3 * 16 * 6, table.getTicks(new Track("8-x", 1)));
         assertEquals(0, table.getTicks(new Track("none", 0)));
-        assertEquals(3 * 16 * 6 / AudioSetup.REPLAY_RATE, service.getSeconds(Tracks.bossDefeat(6)), 1E-9);
-        assertEquals(5.81, service.getSeconds(Tracks.bossDefeat(4)), 0.01);
-        assertEquals(9.69, service.getSeconds(Tracks.bossDefeat(7)), 0.01);
+        assertEquals(3 * 16 * 6 / AudioSetup.REPLAY_RATE, service.getSeconds(new Track("6-e", 2)), 1E-9);
+        assertEquals(5.81, service.getSeconds(new Track("1-e", 2)), 0.01);
+        assertEquals(9.69, service.getSeconds(new Track("7-x", 3)), 0.01);
     }
 }

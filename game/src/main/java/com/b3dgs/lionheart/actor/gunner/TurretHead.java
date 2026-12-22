@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -47,7 +48,7 @@ public final class TurretHead implements ActorBehaviour
     /** Place of a shot from the position, pixels. */
     static final int SHOT_Y = 28;
     /** Stored speed x of a shot, 16.16, positive to the left: 2 pixels to the left. */
-    static final int SHOT_SPEED = 2 * Units.ONE;
+    static final int SHOT_SPEED = 2 * ActorUnits.ONE;
     /** Homing strength of a shot. */
     static final int HOMING = 5;
     /** Highest speed of a shot, hundredths. */
@@ -116,14 +117,14 @@ public final class TurretHead implements ActorBehaviour
      */
     private void shoot(Actors actors, long id, Actor actor)
     {
-        final ActorKind kind = Units.getKind(actors, actor, SHOT_ENEMY);
+        final ActorKind kind = ActorUnits.getKind(actors, actor, SHOT_ENEMY);
         if (kind != null)
         {
             final Transformable transformable = actors.getTransformable(id);
-            Units.launch(actors,
+            ActorUnits.launch(actors,
                          kind,
-                         Units.x(transformable.getX()) + SHOT_X,
-                         Units.y(transformable.getY()) + SHOT_Y,
+                         ActorUnits.x(transformable.getX()) + SHOT_X,
+                         ActorUnits.y(transformable.getY()) + SHOT_Y,
                          Placed.LARGE_WINDOW | DESTRUCTIBLE,
                          SHOT_SPEED >> WORD,
                          0,
@@ -131,7 +132,7 @@ public final class TurretHead implements ActorBehaviour
                          0,
                          HOMING,
                          LIMIT);
-            Units.sound(actors, id, actor, SHOT_SOUND);
+            ActorUnits.sound(actors, id, actor, SHOT_SOUND);
             shots++;
         }
     }

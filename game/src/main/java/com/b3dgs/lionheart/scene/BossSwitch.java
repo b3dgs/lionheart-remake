@@ -32,14 +32,14 @@ import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
-import com.b3dgs.lionheart.actor.PlacedArea;
 import com.b3dgs.lionheart.actor.PlacementFile;
+import com.b3dgs.lionheart.actor.ShotField;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.catalog.ActorCatalog;
 import com.b3dgs.lionheart.actor.device.Checkpoint;
 import com.b3dgs.lionheart.actor.pickup.PickupRegistry;
 import com.b3dgs.lionheart.actor.scroller.Mount;
-import com.b3dgs.lionheart.actor.shooter.ShotField;
 import com.b3dgs.lionheart.core.Event;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
@@ -48,8 +48,8 @@ import com.b3dgs.lionheart.core.Slots;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.sound.Track;
-import com.b3dgs.lionheart.sound.Tracks;
 import com.b3dgs.lionheart.stage.BossLinks;
+import com.b3dgs.lionheart.stage.StageDifficulty;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StoryFile;
 import com.b3dgs.lionheart.view.StageCamera;
@@ -65,19 +65,19 @@ import com.b3dgs.lionheart.view.StageCamera;
  * <li>the wanted {@code heroY - screenY} of the cameras goes from 152 to 176, 1 pixel per step;</li>
  * <li>the earthquakes the boss asks for shake the cameras;</li>
  * <li>a restart after a death creates a new boss at its start, unless it is beaten;</li>
- * <li>its victory plays the jingle of the defeat, the objects no longer hurt (requirement P11), and once a hero is on
- * the ground the pose of the end lasts its steps, then the stage ends.</li>
+ * <li>its victory plays the jingle of the defeat, nothing hurts nor kills the heroes any more (requirement P11), and
+ * once a hero is on the ground the pose of the end lasts its steps, then the stage ends.</li>
  * </ul>
  * The values of the switch are in the type file of the boss of the set of the boss part, the kind that has
  * {@value #START}: its start (x, y in pixels from the top of the map), {@value #CAGE} (left x, right in tiles from the
  * right of the map), {@value #HERO_CENTER} (from, to) and {@value #HERO_LINE}, the line of the hero in the picture.
  *
  * <p>
- * A stage whose placement has revive points of parameter {@value Checkpoint#VOLCANO} switches in place, without a set
- * of its own (bosses.md, "Boss 4"): at the first of them a hero touches, or when its boss is created, once; the music
- * of the boss plays, the burning stones go silent ({@link BossPart#isStarted()}), and there is no cage. Its boss is an
- * object of the stage, created again by the spawn after a death. The hero line is the {@value #HERO_LINE} of the kind
- * of the stage that has one.
+ * A stage whose placement has revive points of parameter {@value Checkpoint#IN_PLACE} switches in place, without a set
+ * of its own (bosses.md, "Boss 4"): at the first of them a hero touches, or when its boss is created, once; the
+ * {@code bossMusic} of the rules of the stage plays, the burning stones go silent ({@link BossPart#isStarted()}), and
+ * there is no cage. Its boss is an object of the stage, created again by the spawn after a death. The hero line is the
+ * {@value #HERO_LINE} of the kind of the stage that has one.
  *
  * <p>
  * A boss part whose set has no kind with {@value #START} has a map of its own, played in place of the map of the stage
@@ -103,8 +103,8 @@ final class BossSwitch
 {
     /** Slot of the rules of the boss part: after the stage rules, before the cameras. */
     static final int SLOT = Slots.STAGE + 100;
-    /** Slot of the protection of the heroes after the victory: before the fight. */
-    static final int PROTECTION_SLOT = Slots.FIGHT - 1;
+    /** Slot of the protection of the heroes from the victory: after the actors, before the contacts and the fight. */
+    static final int PROTECTION_SLOT = Slots.HERO_CONTACTS - 1;
     /** Name of the value of the type file of the boss: its start. */
     static final String START = "start";
     /** Name of the value of the type file of the boss: the cage. */
@@ -132,18 +132,6 @@ final class BossSwitch
     private static final int PAIR = 2;
 
     /**
-     * Get the story of a start, for its boss parts.
-     * 
-     * @param resources The resources of the game.
-     * @param start How the stage starts.
-     * @return The story, {@code null} if its file does not exist.
-     */
-    private static StoryFile getStory(Resources resources, StageStart start)
-    {
-        return resources.exists(start.resolveStory()) ? StoryFile.load(resources, start.resolveStory()) : null;
-    }
-
-    /**
      * Get the stage a play loads: the stage of the start, or the stage a boss part played alone comes from
      * ({@link BossLinks}).
      * 
@@ -153,7 +141,7 @@ final class BossSwitch
      */
     static ResourceKey getPlayed(Resources resources, StageStart start)
     {
-        final StoryFile story = getStory(resources, start);
+        final StoryFile story = start.loadStory(resources);
         final ResourceKey host = story == null ? null : BossLinks.getHost(story, start.stage());
         return host != null ? host : start.stage();
     }
@@ -184,14 +172,12 @@ final class BossSwitch
     private boolean snap;
     /** Feet of the hero at the switch of the map, m, y upwards. */
     private double restartFeet;
-    /** {@code true} if the stage switches to its boss part in place, at a point {@value Checkpoint#VOLCANO}. */
-    private final boolean volcano;
+    /** {@code true} if the stage switches to its boss part in place, at a point {@value Checkpoint#IN_PLACE}. */
+    private final boolean inPlace;
     /** {@code true} for a secret stage, ended by the amulet. */
     private final boolean secret;
     /** {@code true} if the stage is the fight of a boss of its own set, which starts again whole after a death. */
     private final boolean wholeFight;
-    /** The world of the boss part, for the jingle of its defeat. */
-    private int world;
     /** {@code true} once the switch is done. */
     private boolean switched;
     /** The file of the boss part, read at the switch. */
@@ -260,21 +246,20 @@ final class BossSwitch
         this.stage = stage;
         mapWidth = stage.getWidthPixels();
         mapHeight = stage.getHeightPixels();
-        final StoryFile story = getStory(resources, start);
+        final StoryFile story = start.loadStory(resources);
         if (story != null && BossLinks.getHost(story, start.stage()) != null)
         {
             bossPart = start.stage();
-            startOrder = BossPoints.getBossPointOrder(resources, stage);
+            startOrder = BossPoints.getBossPointOrder(stage);
         }
         else
         {
             bossPart = story == null ? null : BossLinks.getBossPart(story, start.stage());
             startOrder = start.checkpoint();
         }
-        world = stage.getFile().rules().world();
-        volcano = bossPart == null && BossPoints.hasVolcanoPoint(resources, stage);
+        inPlace = bossPart == null && BossPoints.hasInPlacePoint(stage);
         secret = story != null && BossLinks.getReturn(story, start.stage()) != null;
-        wholeFight = bossPart == null && !volcano && BossPoints.hasWholeFight(actors.getSet());
+        wholeFight = bossPart == null && !inPlace && BossPoints.hasWholeFight(actors.getSet());
         if (isActive())
         {
             simulation.getWorld().addSystem(stepSeconds -> update(), SLOT);
@@ -294,11 +279,11 @@ final class BossSwitch
      */
     private boolean isActive()
     {
-        return bossPart != null || volcano || secret || wholeFight;
+        return bossPart != null || inPlace || secret || wholeFight;
     }
 
     /**
-     * Listen to the events of a secret stage: the amulet picked up.
+     * Listen to the events of a secret stage: the amulet picked up, which protects the heroes at once.
      * 
      * @param event The event.
      */
@@ -307,6 +292,7 @@ final class BossSwitch
         if (event.getKind() == EventKind.PICKUP && event.getValue() == PickupRegistry.AMULET)
         {
             victory.amulet = true;
+            protect();
         }
     }
 
@@ -342,23 +328,23 @@ final class BossSwitch
 
     /**
      * Tell if the stage is the fight of a boss of its own set, which starts again whole after a death: every record
-     * comes back at a restart (bosses.md, "The hero dies": boss 7).
+     * comes back at a restart (bosses.md, "The hero dies": boss 7). A beaten boss does not come back (requirement P11).
      * 
-     * @return {@code true} for such a stage.
+     * @return {@code true} for such a stage before the victory.
      */
     boolean isWholeFight()
     {
-        return wholeFight;
+        return wholeFight && victory.request < 0;
     }
 
     /**
      * Tell if the stage switches to its boss part in place.
      * 
-     * @return {@code true} for a point {@value Checkpoint#VOLCANO}.
+     * @return {@code true} for a point {@value Checkpoint#IN_PLACE}.
      */
-    boolean isVolcano()
+    boolean isInPlace()
     {
-        return volcano;
+        return inPlace;
     }
 
     /**
@@ -370,6 +356,17 @@ final class BossSwitch
     int getHeroLine(int stageLine)
     {
         return switched && zone.heroLine != NO_LINE ? zone.heroLine : stageLine;
+    }
+
+    /**
+     * Get the stage file whose rules hold: the one of the boss part once switched to it, else the one of the stage,
+     * also for a fight in its own map.
+     * 
+     * @return The stage file.
+     */
+    StageFile getFile()
+    {
+        return file == null ? stage.getFile() : file;
     }
 
     /**
@@ -437,16 +434,6 @@ final class BossSwitch
     }
 
     /**
-     * Get the kind of the boss.
-     * 
-     * @return The kind, {@code null} before the switch.
-     */
-    ActorKind getBoss()
-    {
-        return boss;
-    }
-
-    /**
      * Tell if the stage ended by the victory over the boss and the pose of the end.
      * 
      * @return {@code true} once ended.
@@ -495,7 +482,7 @@ final class BossSwitch
         if (victory.amulet && victory.request < 0)
         {
             victory.request = AMULET_POSE;
-            victory.song = Tracks.amulet();
+            victory.song = getFile().rules().amuletMusic();
         }
         victory.amulet = false;
         if (victory.request >= 0)
@@ -506,7 +493,7 @@ final class BossSwitch
 
     /**
      * Switch when its point is reached: the boss point with a hero on the ground, or in place a point
-     * {@value Checkpoint#VOLCANO} or the boss created.
+     * {@value Checkpoint#IN_PLACE} or the boss created.
      */
     private void trySwitch()
     {
@@ -517,9 +504,9 @@ final class BossSwitch
                 startPart();
             }
         }
-        else if (volcano && (isPointReached(Checkpoint.VOLCANO) || actors.exists(BossPart.get(actors).getBoss())))
+        else if (inPlace && (isPointReached(Checkpoint.IN_PLACE) || actors.exists(BossPart.get(actors).getBoss())))
         {
-            startVolcano();
+            startInPlace();
         }
         else if (wholeFight)
         {
@@ -550,7 +537,7 @@ final class BossSwitch
         }
         if (part.takeDefeatSong())
         {
-            victory.song = Tracks.bossDefeat(world);
+            victory.song = getFile().rules().victoryMusic();
         }
         if (part.isVictory() && victory.request < 0)
         {
@@ -577,7 +564,8 @@ final class BossSwitch
     }
 
     /**
-     * Tell if a hero stands: the switch waits while they are all in the air (9410-9411).
+     * Tell if a hero stands: the switch waits while they are all in the air (bosses.md, "Start of the fight of boss
+     * 1").
      * 
      * @return {@code true} if one is on the ground.
      */
@@ -624,7 +612,6 @@ final class BossSwitch
         zone.heroCenterEnd = center.length == PAIR ? center[1] : StageCamera.HERO_CENTER;
         music = PlaySetup.getMusic(file);
         victory.song = music;
-        world = file.rules().world();
         zone.heroLine = boss.getInt(HERO_LINE, NO_LINE);
         switched = true;
         createBoss();
@@ -639,18 +626,15 @@ final class BossSwitch
      */
     private int readLeftLimit()
     {
-        final ResourceKey placement = file.getPlacement(file.getDifficultyOrFirst(stage.getDifficulty().levels()));
-        if (!resources.exists(placement))
-        {
-            return 0;
-        }
-        return (int) Math.round(Scale.toPixels(PlacementFile.load(resources, placement).cameraX()));
+        final StageDifficulty difficulty = file.getDifficultyOrFirst(stage.getDifficulty().levels());
+        final PlacementFile placement = file.loadPlacement(resources, difficulty);
+        return placement == null ? 0 : (int) Math.round(Scale.toPixels(placement.cameraX()));
     }
 
     /**
      * Get the kinds of the stage with the explosions of the boss part: at the switch, both explosions become those of
-     * the set of the boss (bosses.md, "Start of the fight of boss 1", 3857-3858), so an object of the stage that
-     * explodes is drawn in the colours of the boss as the objects of its set. The other kinds stay those of the stage.
+     * the set of the boss (bosses.md, "Start of the fight of boss 1"), so an object of the stage that explodes is drawn
+     * in the colours of the boss as the objects of its set. The other kinds stay those of the stage.
      * 
      * @param stage The kinds of the stage.
      * @param part The kinds of the boss part.
@@ -702,7 +686,6 @@ final class BossSwitch
         startFlight(set);
         music = PlaySetup.getMusic(file);
         victory.song = Objects.equals(music, PlaySetup.getMusic(stage.getFile())) ? null : music;
-        world = file.rules().world();
         zone.heroLine = file.rules().heroLine();
         ownMap = true;
         snap = true;
@@ -743,8 +726,7 @@ final class BossSwitch
     {
         actors.getSpawn().restart(true);
         actors.setSet(set);
-        final boolean records = resources.exists(stage.getPlacement());
-        actors.getSpawn().setPlacement(records ? PlacementFile.load(resources, stage.getPlacement()) : empty());
+        actors.getSpawn().setPlacement(stage.getObjects() == null ? empty() : stage.getObjects());
         BossPart.get(actors).start(set, mapHeight);
         StageActors.setStageValues(actors, stage);
     }
@@ -838,14 +820,14 @@ final class BossSwitch
      * Switch to the boss part in place, once: the actors of the stage are those of the boss part, its music plays,
      * there is no cage (bosses.md, "Boss 4").
      */
-    void startVolcano()
+    void startInPlace()
     {
         BossPart.get(actors).start(actors.getSet(), mapHeight);
         zone.cageLeft = 0;
         zone.cageRight = mapWidth;
         zone.heroCenter = StageCamera.HERO_CENTER;
         zone.heroCenterEnd = StageCamera.HERO_CENTER;
-        music = Tracks.boss4();
+        music = getFile().rules().bossMusic();
         victory.song = music;
         zone.heroLine = BossPoints.findHeroLine(actors.getSet());
         switched = true;
@@ -877,7 +859,7 @@ final class BossSwitch
     {
         for (final ActorKind kind : set.getEnemies().values())
         {
-            if (kind.getInts(START).length == PAIR && kind.getFactory().isAvailable())
+            if (kind.getInts(START).length == PAIR)
             {
                 return kind;
             }
@@ -897,14 +879,7 @@ final class BossSwitch
         }
         final double x = Scale.toMeters(start[0]);
         final double top = Scale.toMetersY(start[1], mapHeight);
-        final Placed placed = new Placed(Placed.NO_RECORD,
-                                         Placed.NO_TYPE,
-                                         boss.getType(),
-                                         new PlacedArea(x, top, 0.0, 0.0),
-                                         Placed.NO_RECORD,
-                                         0,
-                                         Placed.LARGE_WINDOW,
-                                         new int[0]);
+        final Placed placed = Placed.at(boss.getType(), x, top, Placed.LARGE_WINDOW);
         actors.create(boss, placed, x, top, Actors.CREATED_DELAY, false);
     }
 
@@ -921,7 +896,8 @@ final class BossSwitch
     }
 
     /**
-     * Keep each hero in the cage, limits included: out of it, on the limit with no horizontal speed (26916-26925).
+     * Keep each hero in the cage, limits included: out of it, on the limit with no horizontal speed (bosses.md, "Start
+     * of the fight of boss 1").
      */
     private void cage()
     {
@@ -1000,7 +976,7 @@ final class BossSwitch
      */
     private static boolean isCelebrating(Hero hero)
     {
-        if (hero.isDying())
+        if (hero.isDying() || hero.isEaten())
         {
             return false;
         }
@@ -1008,12 +984,18 @@ final class BossSwitch
     }
 
     /**
-     * After the victory or the amulet, no object hurts the heroes (requirement P11; 28312-28316).
+     * From the victory or the amulet, no object hurts the heroes, and nothing else hurts or kills them (requirement
+     * P11): protected in the step the boss is beaten, before their contacts. The play of the next stage starts without
+     * it.
      */
     private void protect()
     {
-        if (victory.request >= 0)
+        final boolean won = victory.amulet || victory.request >= 0;
+        if (won || switched && BossPart.get(actors).isVictory())
         {
+            final WaterLine water = WaterLine.get(actors);
+            final boolean lava = water.isLava() && !Double.isNaN(water.getLine());
+            heroes.protect(lava ? water.getLine() : Double.NEGATIVE_INFINITY);
             for (int i = 0; i < actors.getCount(); i++)
             {
                 final long id = actors.getOrdered(i);

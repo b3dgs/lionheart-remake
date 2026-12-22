@@ -24,12 +24,12 @@ import com.b3dgs.lionheart.actor.HitCheck;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * Type 47: the hatchling of an egg (docs/reference/specs/bosses.md, "Objects of boss 1", 16081-16126). It hurts, has
- * the hit points of its type file (10) and is not pushed when hit. It looks at the hero once, when created, and jumps
- * as the egg; on its ground line ({@code ground}, 1088) it stays there and walks {@value #WALK} pixel per step in its
- * direction. It is erased out of {@code limits} (x below 9100 or above 9800). Its chunk {@code move}: part 0 (object 6)
- * to the right, part 1 (object 5, the mirror of object 6) to the left; the owner's playtest of 2026-12-20 saw the other
- * order walk backwards.
+ * Type 47: the hatchling of an egg (docs/reference/specs/bosses.md, "Objects of boss 1"). It hurts, has the hit points
+ * of its type file (10) and is not pushed when hit. It looks at the hero once, when created, and jumps as the egg; on
+ * its ground line ({@code ground}, 1088) it stays there and walks {@value #WALK} pixel per step in its direction. It is
+ * erased out of {@code limits} (x below 9100 or above 9800). Its chunk {@code move}: part 0 (object 6) to the right,
+ * part 1 (object 5, the mirror of object 6) to the left; the owner's playtest of 2026-12-20 saw the other order walk
+ * backwards.
  */
 public final class Hatchling implements ActorBehaviour
 {

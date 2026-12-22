@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -39,8 +40,8 @@ import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacementFile;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.device.DeviceRegistry;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.actor.stream.StreamRegistry;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
@@ -49,11 +50,11 @@ import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * Test the stage 7-1 and its rising water (docs/reference/formats/copper.md, "Water: 28966-29602";
+ * Test the stage 7-1 and its rising water (docs/reference/formats/copper.md, "Water";
  * docs/reference/specs/camera-display.md, "Level, each step"; objects-castle-flight.md, "62 WaterSpeed" to "64
- * SuperFish"; game-loop.md, "Start and restart", points 7 and 8): its actors with their type files, the line that
- * rises by 50 x 536 / 65536 pixel per step from {@code mapH x 16 - 48}, a marker that raises it, a hero drowned by it,
- * the restart that sets it back with every record.
+ * SuperFish"; game-loop.md, "Start and restart", points 7 and 8): its actors with their type files, the line that rises
+ * by 50 x 536 / 65536 pixel per step from {@code mapH x 16 - 48}, a marker that raises it, a hero drowned by it, the
+ * restart that sets it back with every record.
  */
 final class World7StagesTest
 {
@@ -127,7 +128,7 @@ final class World7StagesTest
             assertEquals(play.getStage().getFile().actors().size(), play.getActors().getSet().getEnemies().size());
             for (final ActorKind kind : play.getActors().getSet().getEnemies().values())
             {
-                assertTrue(kind.getFactory().isAvailable(), kind::toString);
+                assertNotNull(kind.getFactory().create(), kind::toString);
             }
             final Map<Integer, Integer> counts = new HashMap<>();
             for (final Placed placed : PlacementFile.load(RESOURCES, play.getStage().getPlacement()).records())

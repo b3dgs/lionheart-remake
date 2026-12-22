@@ -37,7 +37,7 @@ public final class SegmentedRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(SEGMENTED_BOSS), ActorFactory.of(SegmentedBoss.class, SegmentedBoss::new));
+        factories.put(Integer.valueOf(SEGMENTED_BOSS), ActorFactory.of(SegmentedBoss::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 
