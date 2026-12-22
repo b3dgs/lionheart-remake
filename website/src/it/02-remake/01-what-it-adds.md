@@ -1,0 +1,37 @@
+---
+title: Che cosa aggiunge il remake
+description: Il menu del launcher e gli effetti dinamici dell'intro, dove l'originale non fa nulla.
+---
+
+<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/third-cave.md -->
+
+# Che cosa aggiunge il remake
+
+Alcune cose non esistono nell'originale. Sono descritte a parte rispetto alla descrizione dell'originale, così sai sempre
+da quale gioco viene una regola.
+
+## Il menu del launcher
+
+È la prima schermata. Scegli la modalità (storia, oppure un livello da solo contro il tempo), lo scenario, la difficoltà
+e ogni opzione del remake. Il menu principale dell'originale arriva dopo l'introduzione, come prima.
+
+<img src="/shots/remake-launcher.png" alt="Il menu del launcher: modalità, scenario, difficoltà">
+
+## Effetti dinamici nell'intro
+
+Un'opzione, disattivata in modo predefinito, aggiunge all'intro luce in movimento, polvere, nebbia e vento. Le immagini, i
+testi, i colori e i tempi restano quelli dell'originale. Lo schermo originale non li mostra mai.
+
+| Effetto | Che cosa vedi |
+|---|---|
+| Raggi | La luce del sole tremola lungo i propri raggi |
+| Caduta | La polvere cade dal portone mentre si apre |
+| Candela | La fiamma danza, la sala segue il suo tremolio |
+| Foschia | Una nebbia bassa sul pavimento |
+| Polvere | Granelli appena sopra il pavimento |
+| Vento | Scie d'aria dietro il drago in volo |
+
+## Una terza grotta dei ragni
+
+Un livello del remake precedente, `2-3`, si gioca con le tile e gli oggetti del mondo 2 in altri colori. È uno scenario a
+sé nel menu del launcher.
