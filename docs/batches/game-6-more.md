@@ -60,6 +60,11 @@ translation (a folder `src/<language>/`).
 
 A level that teaches each move, with texts in six languages and the buttons the player chose. Ends with a fight.
 
+Done with the run of the review of G24 (block C3 of [run-integrated-review.md](run-integrated-review.md)): the mode Training of the
+launcher menu plays `worlds/training/levels/training` (256 x 34 cells on the tiles of the swamp: walk, kneel, jump, hole, ledge,
+slopes, rope, four dummies for the strokes, crystals, a fight, the exit), with hints named in its `stage.json` and drawn over the
+play. Spec and what is left to the owner: [remake/training.md](../remake/training.md).
+
 ## G29: other modes
 
 One batch per mode, in this order, each played before the next: speedrun, battle, versus, co-op on one screen then split, network with `lionengine-multiplayer`. First a page of 1 page with the questions
