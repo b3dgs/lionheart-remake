@@ -17,6 +17,27 @@
   "notFound": {
     "title": "Página no encontrada",
     "quote": "Este camino no lleva a ninguna parte.",
-    "linkText": "Volver al juego"
+    "linkText": "Volver al juego",
+    "linkLabel": "ir al inicio"
+  },
+  "search": {
+    "translations": {
+      "button": { "buttonText": "Buscar", "buttonAriaLabel": "Buscar" },
+      "modal": {
+        "displayDetails": "Ver la lista detallada",
+        "resetButtonTitle": "Borrar la búsqueda",
+        "backButtonTitle": "Cerrar la búsqueda",
+        "noResultsText": "Sin resultados para",
+        "footer": {
+          "selectText": "para elegir",
+          "selectKeyAriaLabel": "intro",
+          "navigateText": "para moverse",
+          "navigateUpKeyAriaLabel": "flecha arriba",
+          "navigateDownKeyAriaLabel": "flecha abajo",
+          "closeText": "para cerrar",
+          "closeKeyAriaLabel": "escape"
+        }
+      }
+    }
   }
 }

@@ -17,6 +17,27 @@
   "notFound": {
     "title": "Page introuvable",
     "quote": "Ce chemin ne mène nulle part.",
-    "linkText": "Retour au jeu"
+    "linkText": "Retour au jeu",
+    "linkLabel": "aller à l'accueil"
+  },
+  "search": {
+    "translations": {
+      "button": { "buttonText": "Rechercher", "buttonAriaLabel": "Rechercher" },
+      "modal": {
+        "displayDetails": "Afficher la liste détaillée",
+        "resetButtonTitle": "Effacer la recherche",
+        "backButtonTitle": "Fermer la recherche",
+        "noResultsText": "Aucun résultat pour",
+        "footer": {
+          "selectText": "pour choisir",
+          "selectKeyAriaLabel": "entrée",
+          "navigateText": "pour naviguer",
+          "navigateUpKeyAriaLabel": "flèche haut",
+          "navigateDownKeyAriaLabel": "flèche bas",
+          "closeText": "pour fermer",
+          "closeKeyAriaLabel": "échap"
+        }
+      }
+    }
   }
 }

@@ -64,7 +64,10 @@ export default defineConfig({
     search: {
       provider: 'local',
       options: {
-        locales: Object.fromEntries(TRANSLATIONS.map((lang) => [lang, labels(lang).search]))
+        locales: {
+          root: labels('en').search,
+          ...Object.fromEntries(TRANSLATIONS.map((lang) => [lang, labels(lang).search]))
+        }
       }
     }
   }

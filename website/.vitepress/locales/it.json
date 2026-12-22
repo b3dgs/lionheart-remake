@@ -17,6 +17,27 @@
   "notFound": {
     "title": "Pagina non trovata",
     "quote": "Questo sentiero non porta da nessuna parte.",
-    "linkText": "Torna al gioco"
+    "linkText": "Torna al gioco",
+    "linkLabel": "vai alla pagina iniziale"
+  },
+  "search": {
+    "translations": {
+      "button": { "buttonText": "Cerca", "buttonAriaLabel": "Cerca" },
+      "modal": {
+        "displayDetails": "Mostra l'elenco dettagliato",
+        "resetButtonTitle": "Cancella la ricerca",
+        "backButtonTitle": "Chiudi la ricerca",
+        "noResultsText": "Nessun risultato per",
+        "footer": {
+          "selectText": "per scegliere",
+          "selectKeyAriaLabel": "invio",
+          "navigateText": "per spostarsi",
+          "navigateUpKeyAriaLabel": "freccia su",
+          "navigateDownKeyAriaLabel": "freccia giù",
+          "closeText": "per chiudere",
+          "closeKeyAriaLabel": "esc"
+        }
+      }
+    }
   }
 }
