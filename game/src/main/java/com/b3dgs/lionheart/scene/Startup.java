@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.scene;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
@@ -33,6 +34,7 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.gallery.AudioJukebox;
 import com.b3dgs.lionheart.gallery.GalleryScene;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -40,12 +42,15 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * The wiring of a start: the frame of the logical size, switched for the menu in high resolution ({@link FrameSwitch}),
  * the scenes, the loop at {@link Scale#RATE} that updates them and presents each frame, the players with the bindings
- * of the options and their devices, the saves written when the application goes to the background, the menu
- * ({@link MenuScenes}) that starts the play of the story from its saved progress, or the gallery then the menu in a
- * development build. A development build started with the system property {@value #EXTRO} ({@code amulet} or
- * {@code plain}) shows that ending of the extro first, to check it without playing the story. The time a load of a
- * stage takes is not caught up ({@link LoadSteps}). The key F12 takes a screenshot of the frame drawn
- * ({@code debug.Screenshots}); the system cursor shows over the menus only ({@link FrameRender}).
+ * of the options and their devices, the saves written when the application goes to the background, the launcher menu
+ * ({@link MenuScenes#start()}) that starts the mode chosen, or the gallery then the launcher menu in a development
+ * build. The launcher menu changes the view, the filter and the scaling of the display without a new start: the scenes
+ * are given the frame of each view of the platform ({@link Game#frame(Platform, boolean, Options)}) and what applies
+ * a display request to it ({@link Game#display(Platform, Options)}). A development build started with the system
+ * property {@value #EXTRO} ({@code amulet} or {@code plain}) shows that ending of the extro first, to check it without
+ * playing the story. The time a load of a stage takes is not caught up ({@link LoadSteps}). The key F12 takes a
+ * screenshot of the frame drawn ({@code debug.Screenshots}); the system cursor shows over the menus only
+ * ({@link FrameRender}).
  */
 final class Startup
 {
@@ -56,8 +61,9 @@ final class Startup
 
     /**
      * Wire the game and start the platform: the players with the bindings of the options, the devices of the launcher
-     * to the first player, the audio at every start, then the menu, or the gallery then the menu in a development
-     * build. The introduction and the extro are given to the {@link MenuScenes} here, before the first scene.
+     * to the first player, the audio at every start, then the launcher menu, or the gallery then the launcher menu in
+     * a development build. The introduction and the extro are given to the {@link MenuScenes} here, before the first
+     * scene, and again when the frame of the play changes with the view.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
@@ -110,12 +116,20 @@ final class Startup
                                                 launch.original(),
                                                 renderer::isSupported,
                                                 launch.maxFrameRate());
-        menus.setIntro(CinematicScene.intro(menus::getServices,
-                                            frame,
-                                            size,
-                                            players.get(0).getState(),
-                                            scenes::switchTo));
-        menus.setExtro(CinematicScene.extro(menus, frame, size, players.get(0).getState(), scenes::switchTo));
+        final Consumer<ViewSize> cinematics = playSize ->
+        {
+            menus.setIntro(CinematicScene.intro(menus::getServices,
+                                                frame,
+                                                playSize,
+                                                players.get(0).getState(),
+                                                scenes::switchTo));
+            menus.setExtro(CinematicScene.extro(menus, frame, playSize, players.get(0).getState(), scenes::switchTo));
+        };
+        cinematics.accept(size);
+        menus.setView(options -> Game.frame(platform, launch.original(), options), cinematics);
+        final LauncherFlow launcher = new LauncherFlow(menus, scenes::switchTo, frame, players, launch.original());
+        launcher.setDisplay(options -> platform.apply(Game.display(platform, options)));
+        menus.setLauncher(launcher::create);
         if (launch.development() && System.getProperty(EXTRO) != null)
         {
             menus.end(AMULET.equals(System.getProperty(EXTRO)));

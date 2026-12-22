@@ -27,6 +27,7 @@ import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.platform.DisplayRequest;
+import com.b3dgs.lionengine.platform.EffectiveResult;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.WindowAppearance;
@@ -109,6 +110,41 @@ public final class Game
     }
 
     /**
+     * Create the display request of the options over a request already applied: its screen mode, its display mode and
+     * its window are kept, the filter and the scaling policy are those of the options. The launcher menu applies it
+     * after a change, whatever the launcher asked at the start (the whole display, or the window of the original
+     * display).
+     * 
+     * @param current The request applied.
+     * @param options The options.
+     * @return The request.
+     */
+    public static DisplayRequest display(DisplayRequest current, Options options)
+    {
+        final DisplayRequest chosen = display(options);
+        return new DisplayRequest(current.screenMode(),
+                                  current.displayMode(),
+                                  current.windowSize(),
+                                  chosen.scalingPolicy(),
+                                  chosen.filters());
+    }
+
+    /**
+     * Create the display request of the options on a running platform: the request it applied with the filter and
+     * the scaling policy of the options ({@link #display(DisplayRequest, Options)}), or the request of a start when it
+     * applied none yet.
+     * 
+     * @param platform The platform.
+     * @param options The options.
+     * @return The request.
+     */
+    public static DisplayRequest display(Platform platform, Options options)
+    {
+        final EffectiveResult result = platform.getEffectiveResult();
+        return result == null ? display(options) : display(result.requested(), options);
+    }
+
+    /**
      * Read the saved options of the player, before the platform exists: the view, the filter and the scaling of the
      * start are in them.
      * 
@@ -157,6 +193,25 @@ public final class Game
     public static ViewSize frame(int screenWidth, int screenHeight, Options options)
     {
         return options.view().size(screenWidth, screenHeight);
+    }
+
+    /**
+     * Get the logical frame of the play for the view of the options on a running platform, the size the launcher
+     * menu asks for when the player changes the view.
+     * 
+     * @param platform The platform, whose surface is the screen or the window.
+     * @param original {@code true} for the original display, whose frame never changes.
+     * @param options The options.
+     * @return The size of {@link #frameOriginal()} on the original display, else of the frame of
+     *         {@link Options#view()} for the surface of the platform, or for the shape of its logical frame while the
+     *         surface is not known.
+     */
+    public static ViewSize frame(Platform platform, boolean original, Options options)
+    {
+        final boolean surface = platform.getSurfaceWidth() > 0 && platform.getSurfaceHeight() > 0;
+        final int width = surface ? platform.getSurfaceWidth() : platform.getLogicalWidth();
+        final int height = surface ? platform.getSurfaceHeight() : platform.getLogicalHeight();
+        return original ? frameOriginal() : frame(width, height, options);
     }
 
     /**

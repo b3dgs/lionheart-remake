@@ -45,6 +45,8 @@ import com.b3dgs.lionheart.view.ViewMode;
  * @param touchSize The size of the touch controls, from 0 (small) to {@link #TOUCH_SIZES} - 1 (large).
  * @param jumpWithUp {@code true} if the stick up jumps (one button, the original default), {@code false}
  *            if only the jump button does (two buttons, menu.md, "What the values change in the game").
+ * @param mode The id of the mode of the game chosen in the launcher menu ({@code menu.GameMode}).
+ * @param stage The id of the stage a stage mode plays, in the story chosen; empty for the first stage of the story.
  */
 public record Options(ViewMode view,
                       boolean originalFlicker,
@@ -61,7 +63,9 @@ public record Options(ViewMode view,
                       boolean wholeScaling,
                       boolean touchLeftHanded,
                       int touchSize,
-                      boolean jumpWithUp)
+                      boolean jumpWithUp,
+                      String mode,
+                      String stage)
 {
     /** The language of the system, the default. */
     public static final String SYSTEM_LANGUAGE = "system";
@@ -69,6 +73,10 @@ public record Options(ViewMode view,
     public static final String DEFAULT_STORY = "lionheart";
     /** The difficulty of a first start. */
     public static final String DEFAULT_DIFFICULTY = "normal";
+    /** The mode of a first start: the story. */
+    public static final String DEFAULT_MODE = "story";
+    /** The stage of the stage modes of a first start: none named, the first stage of the story. */
+    public static final String DEFAULT_STAGE = "";
     /** The number of sizes of the touch controls. */
     public static final int TOUCH_SIZES = 3;
     /** The size of the touch controls of a first start, the medium one. */
@@ -91,7 +99,9 @@ public record Options(ViewMode view,
                                                       false,
                                                       false,
                                                       DEFAULT_TOUCH_SIZE,
-                                                      true);
+                                                      true,
+                                                      DEFAULT_MODE,
+                                                      DEFAULT_STAGE);
 
     /**
      * Keep the values.
@@ -112,6 +122,8 @@ public record Options(ViewMode view,
      * @param touchLeftHanded The touch controls for the left hand.
      * @param touchSize The size of the touch controls.
      * @param jumpWithUp The stick up jumps.
+     * @param mode The id of the mode of the game.
+     * @param stage The id of the stage of the stage modes.
      * @throws IllegalArgumentException If the size of the touch controls is out of its range.
      */
     public Options
@@ -124,7 +136,7 @@ public record Options(ViewMode view,
     }
 
     /**
-     * Keep the values, the story, the scaling and the touch controls of a first start.
+     * Keep the values, the story, the scaling, the touch controls and the mode of a first start.
      * 
      * @param view The view.
      * @param originalFlicker The flicker of the original.
@@ -163,7 +175,9 @@ public record Options(ViewMode view,
              false,
              false,
              DEFAULT_TOUCH_SIZE,
-             true);
+             true,
+             DEFAULT_MODE,
+             DEFAULT_STAGE);
     }
 
     /**

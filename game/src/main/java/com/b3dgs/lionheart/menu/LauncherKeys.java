@@ -1,0 +1,156 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.menu;
+
+import java.util.List;
+
+import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionengine.input.Bindings;
+import com.b3dgs.lionengine.input.BindingsBuilder;
+import com.b3dgs.lionengine.input.InputCodes;
+import com.b3dgs.lionheart.input.Actions;
+
+/**
+ * The keys of the keyboard the player gives to the actions of the play (requirement P5): the actions offered, the
+ * names of their keys, and the bindings with a key given to an action. The key given replaces the keys of the action
+ * and is taken from the other actions offered, so that a key does one thing in the play; the buttons of the pad and
+ * of the pointer of the action stay, and so do the keys of the cheat mode, which are those of the original.
+ */
+public final class LauncherKeys
+{
+    /** The actions whose keys the player chooses, in the order of the panel. */
+    public static final List<Action> ACTIONS = List.of(Actions.LEFT,
+                                                       Actions.RIGHT,
+                                                       Actions.UP,
+                                                       Actions.DOWN,
+                                                       Actions.JUMP,
+                                                       Actions.ATTACK,
+                                                       Actions.PAUSE,
+                                                       Actions.BACK);
+    /** What is shown for an action without key. */
+    public static final String NONE = "-";
+    /** Between two keys of an action. */
+    private static final String SEPARATOR = ", ";
+
+    /**
+     * Create the helper, never used.
+     */
+    private LauncherKeys()
+    {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * Tell if a code is a key of the keyboard.
+     * 
+     * @param code The code of a button.
+     * @return {@code true} for a key, {@code false} for a button of the pad or of the pointer.
+     */
+    public static boolean isKey(int code)
+    {
+        return InputCodes.isCode(code) && InputCodes.getName(code).startsWith(InputCodes.KEY_PREFIX);
+    }
+
+    /**
+     * Get the name of a key as the panel shows it: the name of its code without its prefix, its words apart.
+     * 
+     * @param code The code of the key.
+     * @return The name, in capitals.
+     */
+    public static String getName(int code)
+    {
+        return InputCodes.getName(code).substring(InputCodes.KEY_PREFIX.length()).replace('_', ' ');
+    }
+
+    /**
+     * Get the keys of an action as the panel shows them.
+     * 
+     * @param bindings The bindings of the player.
+     * @param action The action.
+     * @return The names of its keys, {@link #NONE} when it has none.
+     */
+    public static String getText(Bindings bindings, Action action)
+    {
+        final StringBuilder text = new StringBuilder();
+        if (bindings.contains(action))
+        {
+            for (final int code : bindings.getCodes(action))
+            {
+                if (isKey(code))
+                {
+                    text.append(text.length() == 0 ? "" : SEPARATOR).append(getName(code));
+                }
+            }
+        }
+        return text.length() == 0 ? NONE : text.toString();
+    }
+
+    /**
+     * Give a key to an action.
+     * 
+     * @param bindings The bindings of the player.
+     * @param action The action, one of {@link #ACTIONS}.
+     * @param key The code of the key.
+     * @return The bindings with the key as the only key of the action, taken from the other actions of
+     *         {@link #ACTIONS}; the buttons that are not keys and the other actions are kept.
+     * @throws IllegalArgumentException If the code is not a key.
+     */
+    public static Bindings bind(Bindings bindings, Action action, int key)
+    {
+        if (!isKey(key))
+        {
+            throw new IllegalArgumentException("Not a key: " + key);
+        }
+        final BindingsBuilder builder = new BindingsBuilder();
+        for (final Action other : Actions.LIST)
+        {
+            builder.declare(other);
+            if (bindings.contains(other))
+            {
+                copy(builder, bindings, other, other.equals(action), key);
+            }
+            if (other.equals(action))
+            {
+                builder.bind(other, key);
+            }
+        }
+        return builder.build();
+    }
+
+    /**
+     * Copy the buttons of an action.
+     * 
+     * @param builder The bindings built.
+     * @param bindings The bindings copied.
+     * @param action The action.
+     * @param changed {@code true} for the action that takes the key: its keys are left out.
+     * @param key The code of the key given: left out of the other actions offered.
+     */
+    private static void copy(BindingsBuilder builder, Bindings bindings, Action action, boolean changed, int key)
+    {
+        final boolean offered = ACTIONS.contains(action);
+        for (final int code : bindings.getCodes(action))
+        {
+            final boolean replaced = changed && isKey(code);
+            final boolean taken = offered && code == key;
+            if (!replaced && !taken)
+            {
+                builder.bind(action, code);
+            }
+        }
+    }
+}

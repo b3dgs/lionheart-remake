@@ -92,6 +92,24 @@
       ],
       "comment": "Converted from original/programs/x_x_opt. All rights reserved by their holders, published by decision of the repository owner"
     },
+    "launcher-frame.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/unused, elements of the options screen that the original does not use, given by the repository owner. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "launcher-logo.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/unused, elements of the options screen that the original does not use, given by the repository owner. All rights reserved by their holders, published by decision of the repository owner"
+    },
     "title.png": {
       "author": "Thalion Software GmbH, 1993",
       "source": "generated",

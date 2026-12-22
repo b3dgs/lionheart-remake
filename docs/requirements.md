@@ -106,6 +106,7 @@ Modes after the story: training first, then speedrun, battle, versus, co-op, and
 | S5 | Original Sonic Arranger modules, played by `lionengine-audio-codec-sc68` with the replay program, which is in the public repository. Fallback: SC68 files | R31, owner, 2026-12-17 |
 | S6 | Music never cut, effects overlap with the original priorities, softer stereo, the three unused effects played | R32 to R34 |
 | S7 | A continue restarts the stage at once, without loading picture and without load: the stage keeps its state (killed enemies, pickups, used checkpoints, water line, hit points of the boss), crystals 0, lives 2, the music from its start (game-loop.md "Game over and continue"). Partial (G24a): no picture, but the stage is loaded again | Owner, 2026-12-20 |
+| S8 | A launcher menu is the first screen: the mode of the game (story; speedrun and the modes to come), the story set (the original, custom ones), the difficulty, and every option of the remake (language, view, filter, scaling, flicker, 25 pictures, volumes, joystick, assisted jump, keys, touch controls), in panels that a new option extends. In the frame of the menu in high resolution, with the unused elements of the options screen (`original/unused`) and their colours. The story goes on to the introduction; another mode plays its stage at once, without introduction, menu nor loading picture, and comes back to this menu when it ends | Owner, 2026-12-21 |
 
 ## 6 Themes
 

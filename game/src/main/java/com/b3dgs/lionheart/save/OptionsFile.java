@@ -137,6 +137,15 @@ public final class OptionsFile
     private static final Parameter<Boolean> JUMP_WITH_UP =
         SCHEMA.bool("jumpWithUp").description("The stick up jumps, else only the jump button does.")
               .defaultValue(Boolean.TRUE);
+    /** The mode of the game. */
+    private static final Parameter<String> MODE = SCHEMA.text("mode")
+                                                        .description("Mode of the game chosen in the launcher menu.")
+                                                        .minLength(1)
+                                                        .defaultValue(Options.DEFAULT_MODE);
+    /** The stage of the stage modes. */
+    private static final Parameter<String> STAGE = SCHEMA.text("stage")
+                                                         .description("Stage a stage mode plays, empty for the first.")
+                                                         .defaultValue(Options.DEFAULT_STAGE);
 
     static
     {
@@ -202,6 +211,8 @@ public final class OptionsFile
         final boolean touchLeft = TOUCH_LEFT.readBoolean(configuration);
         final int touchSize = TOUCH_SIZE.readInt(configuration);
         final boolean jumpWithUp = JUMP_WITH_UP.readBoolean(configuration);
+        final String mode = MODE.read(configuration);
+        final String stage = STAGE.read(configuration);
         configuration.checkAllRead();
         return new Options(view,
                            flicker,
@@ -218,7 +229,9 @@ public final class OptionsFile
                            wholeScaling,
                            touchLeft,
                            touchSize,
-                           jumpWithUp);
+                           jumpWithUp,
+                           mode,
+                           stage);
     }
 
     /**
@@ -248,6 +261,8 @@ public final class OptionsFile
         writer.name(TOUCH_LEFT.getName()).value(options.touchLeftHanded());
         writer.name(TOUCH_SIZE.getName()).value(options.touchSize());
         writer.name(JUMP_WITH_UP.getName()).value(options.jumpWithUp());
+        writer.name(MODE.getName()).value(options.mode());
+        writer.name(STAGE.getName()).value(options.stage());
         writer.name(BINDINGS.getName()).beginArray();
         for (final Bindings bindings : options.bindings())
         {

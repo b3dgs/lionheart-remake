@@ -43,6 +43,7 @@ import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.StringTableBuilder;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.resources.StringTableLoader;
+import com.b3dgs.lionheart.menu.LauncherLayout;
 import com.b3dgs.lionheart.scene.Game;
 
 /**
@@ -52,6 +53,15 @@ final class StringsTest
 {
     /** A placeholder: an argument <code>{0}</code> to <code>{9}</code> or the count <code>{n}</code>. */
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{|\\}\\}|\\{([0-9n])\\}");
+    /** Prefix of the keys of the texts of the launcher menu. */
+    private static final String LAUNCHER = "launcher.";
+    /** The keys of the headings of the panels of the launcher menu. */
+    private static final Set<String> LAUNCHER_HEADINGS = Set.of("launcher.display",
+                                                                "launcher.sound",
+                                                                "launcher.controls",
+                                                                "launcher.keys");
+    /** The keys of the values on and off of the launcher menu. */
+    private static final Set<String> LAUNCHER_SWITCH = Set.of("launcher.on", "launcher.off");
     /** Counts that reach every plural form of the languages of the game. */
     private static final long[] COUNTS =
     {
@@ -234,6 +244,51 @@ final class StringsTest
     }
 
     /**
+     * Get the place of a text of the launcher menu, by its key: what a panel says of a row, a heading, the text of a
+     * row, or a value. A value is the name of a choice, {@code launcher.<option>.<choice>}, or on and off; the names
+     * of the actions of the panel of the keys are texts of rows.
+     * 
+     * @param key The key of the text, starting with {@code launcher.}.
+     * @return The width of its place in pixels.
+     */
+    private static int launcherWidth(String key)
+    {
+        final boolean choice = key.indexOf('.', LAUNCHER.length()) > 0 && !key.startsWith(LAUNCHER + "key.");
+        final int width;
+        if (key.startsWith(LAUNCHER + "hint."))
+        {
+            width = LauncherLayout.HINT_WIDTH;
+        }
+        else if (LAUNCHER_HEADINGS.contains(key))
+        {
+            width = LauncherLayout.HEADING_WIDTH;
+        }
+        else if (choice || LAUNCHER_SWITCH.contains(key))
+        {
+            width = LauncherLayout.VALUE_WIDTH;
+        }
+        else
+        {
+            width = LauncherLayout.LABEL_WIDTH;
+        }
+        return width;
+    }
+
+    /**
+     * Get the place of a text of the launcher menu in the large font, in which the rows of a panel are drawn when the
+     * box holds them: a value in the room of a value; the text of a row and a heading only need the glyphs, a panel
+     * whose texts are too wide is drawn in the small font. What a panel says of a row is never drawn in it.
+     * 
+     * @param key The key of a text of a row or of a heading, starting with {@code launcher.}.
+     * @return The width of its place in pixels.
+     */
+    private static int launcherLargeWidth(String key)
+    {
+        return launcherWidth(key) == LauncherLayout.VALUE_WIDTH ? LauncherLayout.LARGE_VALUE_WIDTH
+                                                                : LauncherLayout.BOX_WIDTH;
+    }
+
+    /**
      * Test the constructor.
      * 
      * @throws ReflectiveOperationException If the constructor is not found.
@@ -297,7 +352,9 @@ final class StringsTest
 
     /**
      * Test that each text has the glyphs of the font of its key and fits its place: the capitals of the panel in 72
-     * pixels, the story texts in the 320 pixels of the loading picture, the menu texts in 250 pixels.
+     * pixels, the story texts in the 320 pixels of the loading picture, the menu texts in 250 pixels, the texts of the
+     * launcher menu in the place of their kind in its small font ({@link #launcherWidth(String)}) and, for those of
+     * its rows, in its large font ({@link #launcherLargeWidth(String)}).
      * 
      * @throws IOException If a font cannot be read.
      */
@@ -325,6 +382,14 @@ final class StringsTest
                 {
                     problems.addAll(fit(table, key, loading, false, 320, 1));
                 }
+                else if (key.startsWith(LAUNCHER))
+                {
+                    problems.addAll(fit(table, key, loading, false, launcherWidth(key), 1));
+                    if (!key.startsWith(LAUNCHER + "hint."))
+                    {
+                        problems.addAll(fit(table, key, large, false, launcherLargeWidth(key), 1));
+                    }
+                }
                 else if (!Strings.TITLE.equals(key))
                 {
                     problems.addAll(fit(table, key, large, false, 250, 1));
@@ -335,6 +400,58 @@ final class StringsTest
         final StringTable table = new StringTableBuilder("en").put("a", "AAAAAAAAAAAAA").put("b", "\u4e2d").build();
         assertEquals(1, fit(table, "a", panel, true, 72, 1).size());
         assertEquals(1, fit(table, "b", panel, true, 72, 1).size());
+    }
+
+    /**
+     * Test that the texts of the menu screens that the launcher menu shows too fit its places in its small font: the
+     * rows that open a panel or act, the difficulty, the joystick and its values, the title of the game as the
+     * heading of its first panel when the logo is not drawn.
+     * 
+     * @throws IOException If a font cannot be read.
+     */
+    @Test
+    void testMenuTextsFitTheLauncher() throws IOException
+    {
+        final Map<Integer, Integer> loading = advances("loading");
+        final List<String> problems = new ArrayList<>();
+        for (final String language : Strings.LANGUAGES)
+        {
+            final StringTable table = loadFile(language);
+            for (final String key : List.of("menu.start", "menu.quit", "menu.done", "menu.difficulty", "menu.joystick"))
+            {
+                problems.addAll(fit(table, key, loading, false, LauncherLayout.LABEL_WIDTH, 1));
+            }
+            for (final String key : List.of("menu.joystick-1", "menu.joystick-2", "difficulty.1", "difficulty.2",
+                                            "difficulty.3", "difficulty.4"))
+            {
+                problems.addAll(fit(table, key, loading, false, LauncherLayout.VALUE_WIDTH, 1));
+                problems.addAll(fit(table, key, advances("large"), false, LauncherLayout.LARGE_VALUE_WIDTH, 1));
+            }
+            for (final String key : List.of("menu.options", Strings.TITLE))
+            {
+                problems.addAll(fit(table, key, loading, false, LauncherLayout.HEADING_WIDTH, 1));
+            }
+        }
+        assertEquals(List.of(), problems);
+    }
+
+    /**
+     * Test the places of the texts of the launcher menu by their keys.
+     */
+    @Test
+    void testLauncherWidths()
+    {
+        assertEquals(LauncherLayout.HINT_WIDTH, launcherWidth("launcher.hint.view"));
+        assertEquals(LauncherLayout.HEADING_WIDTH, launcherWidth("launcher.display"));
+        assertEquals(LauncherLayout.HEADING_WIDTH, launcherWidth("launcher.keys"));
+        assertEquals(LauncherLayout.LABEL_WIDTH, launcherWidth("launcher.mode"));
+        assertEquals(LauncherLayout.LABEL_WIDTH, launcherWidth("launcher.key.attack"));
+        assertEquals(LauncherLayout.LABEL_WIDTH, launcherWidth("launcher.keys-reset"));
+        assertEquals(LauncherLayout.VALUE_WIDTH, launcherWidth("launcher.mode.story"));
+        assertEquals(LauncherLayout.VALUE_WIDTH, launcherWidth("launcher.language.fr"));
+        assertEquals(LauncherLayout.VALUE_WIDTH, launcherWidth("launcher.on"));
+        assertTrue(LauncherLayout.VALUE_WIDTH < LauncherLayout.LABEL_WIDTH);
+        assertTrue(LauncherLayout.HEADING_WIDTH < LauncherLayout.HINT_WIDTH);
     }
 
     /**

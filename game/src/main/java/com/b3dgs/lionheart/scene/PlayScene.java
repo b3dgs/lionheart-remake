@@ -57,6 +57,9 @@ import com.b3dgs.lionheart.view.ViewSize;
  */
 public final class PlayScene implements Scene
 {
+    /** The time of the stage of a stage mode that is not ended. */
+    public static final long NOT_ENDED = -1L;
+
     /** The frame, cleared by the loop before each rendering. */
     private final CommandBuffer frame;
     /** The size of the frame. */
@@ -101,6 +104,14 @@ public final class PlayScene implements Scene
     private StoryRun pendingGame;
     /** The play closed by a load, its cheat mode kept in the next one, {@code null} for none. */
     private StagePlay previous;
+    /** How the stage of a stage mode starts, {@code null} for the start of a stage alone. */
+    private StageStart alone;
+    /** Told when the stage of a stage mode ends or is quit, {@code null} outside a stage mode. */
+    private Runnable ended;
+    /** The steps played since the scene was entered. */
+    private long steps;
+    /** The steps played until the stage of a stage mode ended, {@link #NOT_ENDED} until then. */
+    private long result = NOT_ENDED;
 
     /**
      * Create the scene.
@@ -273,6 +284,58 @@ public final class PlayScene implements Scene
     }
 
     /**
+     * Make this scene the play of a stage mode: the stage alone starts as told, and when it ends, by an exit or the
+     * victory over its boss, the scene is left, without the stage starting again; a quit leaves it too. The listener
+     * switches to the scene that follows and reads {@link #getResult()}.
+     * 
+     * @param start How the stage starts: its levels, the strength of the strokes, the story of its boss parts.
+     * @param listener Told when the stage ended or was quit.
+     * @return This scene.
+     * @throws IllegalArgumentException If the scene plays a story.
+     */
+    public PlayScene alone(StageStart start, Runnable listener)
+    {
+        if (setup.isStory())
+        {
+            throw new IllegalArgumentException("A stage mode plays a stage alone");
+        }
+        alone = start;
+        ended = listener;
+        return this;
+    }
+
+    /**
+     * Get the time of the stage of a stage mode.
+     * 
+     * @return The steps played until the stage ended, the loading pictures left out; {@link #NOT_ENDED} while it is
+     *         played and after a quit.
+     */
+    public long getResult()
+    {
+        return result;
+    }
+
+    /**
+     * Get the steps played since the scene was entered, the loading pictures left out.
+     * 
+     * @return The steps.
+     */
+    public long getSteps()
+    {
+        return steps;
+    }
+
+    /**
+     * Get how the stage played alone starts.
+     * 
+     * @return The start of the stage mode, else the start of the stage at once in its normal levels.
+     */
+    private StageStart startAlone()
+    {
+        return alone != null ? alone : StageStart.of(setup.stage());
+    }
+
+    /**
      * Run a step with the actions of each player: the loading picture, else the play and the flow of the story; a stage
      * ended by a victory awaits the first end of its jingle, the play stopped.
      * 
@@ -290,6 +353,7 @@ public final class PlayScene implements Scene
         }
         else
         {
+            steps++;
             if (play.step(actions))
             {
                 stage.getDrawing().step();
@@ -406,11 +470,15 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Quit the play: back to the main menu, else the application.
+     * Quit the play: back to the launcher menu from a stage mode, else to the main menu, else the application.
      */
     private void quit()
     {
-        if (services.menus() != null)
+        if (ended != null)
+        {
+            leave(ended);
+        }
+        else if (services.menus() != null)
         {
             leave(services.menus()::toTitle);
         }
@@ -423,7 +491,7 @@ public final class PlayScene implements Scene
     /**
      * End the stage by an exit or by the victory over its boss: the stock is kept, the link of the story followed (the
      * link of the victory of the boss part after a boss), the progress written, the next stage loaded. A stage alone
-     * starts again.
+     * starts again; the stage of a stage mode keeps its steps and the scene is left.
      * 
      * @param exit The exit taken, {@code null} after a boss.
      */
@@ -431,7 +499,7 @@ public final class PlayScene implements Scene
     {
         if (run == null)
         {
-            load(StageStart.of(setup.stage()), null);
+            endAlone();
             return;
         }
         if (play.isBossVictory())
@@ -460,6 +528,23 @@ public final class PlayScene implements Scene
         else
         {
             loadStory();
+        }
+    }
+
+    /**
+     * End a stage played alone: the stage of a stage mode keeps its steps and the scene is left; else the stage
+     * starts again.
+     */
+    private void endAlone()
+    {
+        if (ended != null)
+        {
+            result = steps;
+            leave(ended);
+        }
+        else
+        {
+            load(startAlone(), null);
         }
     }
 
@@ -722,7 +807,7 @@ public final class PlayScene implements Scene
         }
         else
         {
-            load(StageStart.of(setup.stage()), null);
+            load(startAlone(), null);
         }
     }
 

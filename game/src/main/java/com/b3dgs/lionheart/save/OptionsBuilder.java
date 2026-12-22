@@ -58,6 +58,10 @@ public final class OptionsBuilder
     private int touchSize;
     /** The stick up jumps. */
     private boolean jumpWithUp;
+    /** The mode of the game. */
+    private String mode;
+    /** The stage of the stage modes. */
+    private String stage;
 
     /**
      * Create the builder.
@@ -84,6 +88,8 @@ public final class OptionsBuilder
         touchLeftHanded = options.touchLeftHanded();
         touchSize = options.touchSize();
         jumpWithUp = options.jumpWithUp();
+        mode = options.mode();
+        stage = options.stage();
     }
 
     /**
@@ -267,6 +273,30 @@ public final class OptionsBuilder
     }
 
     /**
+     * Set the mode of the game.
+     * 
+     * @param mode The id of the mode.
+     * @return This builder.
+     */
+    public OptionsBuilder mode(String mode)
+    {
+        this.mode = mode;
+        return this;
+    }
+
+    /**
+     * Set the stage of the stage modes.
+     * 
+     * @param stage The id of the stage in the story, empty for its first stage.
+     * @return This builder.
+     */
+    public OptionsBuilder stage(String stage)
+    {
+        this.stage = stage;
+        return this;
+    }
+
+    /**
      * Build the options.
      * 
      * @return The options.
@@ -289,6 +319,8 @@ public final class OptionsBuilder
                            wholeScaling,
                            touchLeftHanded,
                            touchSize,
-                           jumpWithUp);
+                           jumpWithUp,
+                           mode,
+                           stage);
     }
 }
