@@ -53,6 +53,9 @@ for the owner, read the modes of the README of `old`. The review of G24 lists th
 ([review-g24.md](review-g24.md), "Rules of the code", rule 3: one flight and one dragon fight for all, the stock of the story, the
 game over and the restart of all): the rule of several players is one of the questions.
 
+The page of questions is written: [remake/modes.md](../remake/modes.md), 28 questions with the choice taken if there is no answer. The
+README of `old` names no mode: its facts come from the menu texts, the stages and the rules of `old`.
+
 ## G30: transition and random levels
 
 Transition: two new stages that meet, the next one loaded during the play (T5). No step over the budget.
