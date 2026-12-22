@@ -68,7 +68,7 @@ final class BroodTrunk
      */
     static int swing(int angle, int shift)
     {
-        final int sine = (int) (SINE * Math.sin(2.0 * Math.PI * Math.floorMod(angle, CIRCLE) / CIRCLE));
+        final int sine = (int) (SINE * StrictMath.sin(2.0 * StrictMath.PI * Math.floorMod(angle, CIRCLE) / CIRCLE));
         return sine >> shift;
     }
 

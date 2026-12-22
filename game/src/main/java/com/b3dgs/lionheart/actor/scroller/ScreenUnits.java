@@ -24,28 +24,10 @@ import com.b3dgs.lionheart.core.Scale;
 
 /**
  * What the actors of the forced scrolling share beside {@link com.b3dgs.lionheart.actor.ActorUnits}: the screen of the
- * ride (docs/reference/specs/objects-castle-flight.md, "Units") and its table of the sine.
+ * ride (docs/reference/specs/objects-castle-flight.md, "Units").
  */
 final class ScreenUnits
 {
-    /** Scale of the sine: one is 16384. */
-    static final int SINUS_ONE = 16_384;
-    /** Units of a turn of the table of the sine. */
-    static final int TURN = 512;
-    /** Units of a quarter of a turn: the cosine of {@code a} is the sine of {@code a + 128}. */
-    static final int QUARTER = 128;
-
-    /**
-     * Get an entry of the table of the sine ({@code sinus}): 16384 x sin(2 pi i / 512), cut towards 0.
-     *
-     * @param index The entry, any value: taken modulo 512.
-     * @return The sine, 16384 for one.
-     */
-    static int sinus(int index)
-    {
-        return (int) (SINUS_ONE * Math.sin(2.0 * Math.PI * Math.floorMod(index, TURN) / TURN));
-    }
-
     /**
      * Get the speed of the objects relative to the screen: the forced scrolling added (objects-castle-flight.md, "83
      * ReitFlugi1": "All speeds below are relative to the screen").

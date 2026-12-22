@@ -22,6 +22,7 @@ import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.core.Sine;
 
 /**
  * Type 90, {@code FlyShadow}: a flyer of 6_1 that waves under its record
@@ -56,7 +57,7 @@ public final class WaveFlyer implements ActorBehaviour
      */
     static int drop(int angle)
     {
-        return MIDDLE + (ScreenUnits.sinus(angle) >> WAVE_SHIFT);
+        return MIDDLE + (Sine.get(angle) >> WAVE_SHIFT);
     }
 
     /**

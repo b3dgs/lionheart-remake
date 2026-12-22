@@ -26,6 +26,7 @@ import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.shooter.Shot;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.core.Sine;
 
 /**
  * Type 92, {@code FeuerKotzer1}: a spitter of 6_1 that stops on the right of the screen and spits shots to the left
@@ -121,7 +122,7 @@ public final class FireSpitter implements ActorBehaviour
         {
             actor.setMotion(ScreenUnits.screen(actors, -SPEED * ActorUnits.ONE), 0.0);
         }
-        bob = ScreenUnits.sinus(angle) >> BOB_SHIFT;
+        bob = Sine.get(angle) >> BOB_SHIFT;
         actor.setOffset(0.0, -Scale.toMeters(bob));
     }
 

@@ -23,6 +23,7 @@ import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.HitCheck;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.core.Sine;
 
 /**
  * Type 25: a part placed or driven by another object (docs/reference/specs/objects-swamp-tower.md, "Type 25: passive
@@ -78,10 +79,6 @@ public final class PassivePart implements ActorBehaviour
     public static final int WOBBLE_SHIFT = 2;
     /** Advance of the angle of the wobble per step ({@code var15} + 8). */
     public static final int WOBBLE_STEP = 8;
-    /** Units of a turn of the sine. */
-    public static final int TURN = 512;
-    /** Amplitude of the sine table. */
-    public static final int AMPLITUDE = 16384;
     /** Shift of an entry of the sine to pixels ({@code >> 8}). */
     private static final int SINE_SHIFT = 8;
 
@@ -113,17 +110,6 @@ public final class PassivePart implements ActorBehaviour
     private double placeX = Double.NaN;
     /** Place given by the owner of a part of the neck, top, meters, y upwards. */
     private double placeTop;
-
-    /**
-     * Get an entry of the sine table ({@code sinus}, 33163): 16384 x sin(2 pi i / 512), cut towards 0.
-     * 
-     * @param index The entry, 0 to 511.
-     * @return The value.
-     */
-    public static int sine(int index)
-    {
-        return (int) (AMPLITUDE * Math.sin(2.0 * Math.PI * index / TURN));
-    }
 
     /**
      * Create the behaviour.
@@ -262,7 +248,7 @@ public final class PassivePart implements ActorBehaviour
             trunkHit = true;
         }
         angle += WOBBLE_STEP;
-        final int wobble = (sine(angle & TURN - 1) >> SINE_SHIFT) >> wobbleShift;
+        final int wobble = (Sine.get(angle) >> SINE_SHIFT) >> wobbleShift;
         actor.setMotion(speedX, speedY);
         actor.setOffset(offsetX + Scale.toMeters(wobble), offsetY);
     }

@@ -124,21 +124,6 @@ final class ChainTest
     }
 
     /**
-     * Test the table of the sine ("Root and sine"): 16384 x sin(2 pi i / 512), cut towards 0, 640 entries.
-     */
-    @Test
-    void testSinus()
-    {
-        assertEquals(0, Chains.sinus(0));
-        assertEquals(11_585, Chains.sinus(64));
-        assertEquals(16_384, Chains.sinus(128));
-        assertEquals(0, Chains.sinus(256));
-        assertEquals(-11_585, Chains.sinus(320));
-        assertEquals(-16_384, Chains.sinus(384));
-        assertEquals(16_382, Chains.sinus(639), "the last entry, the cosine of 511");
-    }
-
-    /**
      * Test the placing of a chain ("Placing a chain"): angle 0 above the centre, 128 on the right, 256 below, 384 on
      * the left; the products round down.
      */

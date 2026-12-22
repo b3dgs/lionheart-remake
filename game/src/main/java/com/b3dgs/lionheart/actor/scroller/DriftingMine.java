@@ -26,6 +26,7 @@ import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.core.Sine;
 
 /**
  * Type 95, {@code FlyingMine}: a mine of 6_1 that stands still in the map and is lit by the hero
@@ -135,7 +136,7 @@ public final class DriftingMine implements ActorBehaviour
             actor.getAnimation().start(Chunks.MOVE, 1);
         }
         angle += ANGLE_STEP;
-        bob = ScreenUnits.sinus(angle) >> BOB_SHIFT;
+        bob = Sine.get(angle) >> BOB_SHIFT;
         actor.setOffset(0.0, -Scale.toMeters(bob));
     }
 

@@ -35,6 +35,7 @@ import com.b3dgs.lionheart.actor.ActorSheet;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.core.Sine;
 
 /**
  * Test of the passive part (docs/reference/specs/objects-swamp-tower.md, "Type 25: passive part").
@@ -65,19 +66,6 @@ final class PartTest
     private static ActorKind part()
     {
         return ActorFixture.kind(PartRegistry.PASSIVE_PART, 16, 16, 0, null, "move 4 1 loop");
-    }
-
-    /**
-     * Test the sine table ({@code sinus}, "Root and sine"): 16384 x sin(2 pi i / 512), cut towards 0.
-     */
-    @Test
-    void testSine()
-    {
-        assertEquals(0, PassivePart.sine(0));
-        assertEquals(16_384, PassivePart.sine(128));
-        assertEquals(11_585, PassivePart.sine(64));
-        assertEquals(-16_384, PassivePart.sine(384));
-        assertEquals(-11_585, PassivePart.sine(320));
     }
 
     /**
@@ -178,7 +166,7 @@ final class PartTest
         actor.setBits(Actor.CHECKING | Actor.HITABLE);
         part.setMarks(PassivePart.TRUNK);
         play.step(16);
-        assertEquals(Scale.toMeters((PassivePart.sine(128) >> 8) >> 2), actor.getOffsetX(), EPSILON);
+        assertEquals(Scale.toMeters((Sine.get(128) >> 8) >> 2), actor.getOffsetX(), EPSILON);
         assertEquals(ActorAnimation.END, part.getCode(), "no animation");
         play.takeEvents();
         assertTrue(actor.strike(1, Actor.RIGHT));

@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor.ground;
 
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.core.Sine;
 
 /**
  * The line of the water of a play, a state of the step (docs/reference/formats/copper.md, "Water: 28966-29602";
@@ -35,9 +36,9 @@ import com.b3dgs.lionheart.core.Scale;
 public final class WaterLine
 {
     /** Entries of the sine table, a period (objects-castle-flight.md, "Sine"). */
-    public static final int SINE_ENTRIES = 512;
+    public static final int SINE_ENTRIES = Sine.TURN;
     /** Amplitude of the sine table. */
-    public static final int SINE_AMPLITUDE = 16_384;
+    public static final int SINE_AMPLITUDE = Sine.ONE;
     /** Advance of the place in the sine table by step (copper.md, "Water", step 2). */
     public static final int WAVE_SPEED = 2;
     /** Rise of the water by unit of speed, in 1/65536 pixel by step (copper.md, "Water", step 1). */
@@ -46,17 +47,6 @@ public final class WaterLine
     public static final int FRACTION = 16;
     /** Shift of an entry of the sine table to its high byte. */
     private static final int HIGH_BYTE = 8;
-    /** The sine table: {@code (int) (16384 x sin(2 pi i / 512))}, the table {@code sinus} of the original. */
-    private static final int[] SINE = new int[SINE_ENTRIES];
-
-    static
-    {
-        for (int i = 0; i < SINE_ENTRIES; i++)
-        {
-            SINE[i] = (int) (SINE_AMPLITUDE * StrictMath.sin(2.0 * StrictMath.PI * i / SINE_ENTRIES));
-        }
-    }
-
     /** The line without wave, meters, y upwards, {@link Double#NaN} for none; used while the water does not move. */
     private double line = Double.NaN;
     /** {@code true} once the water of a theme is given: it moves at each step. */
@@ -109,7 +99,7 @@ public final class WaterLine
      */
     public static int sine(int index)
     {
-        return SINE[index];
+        return Sine.get(index);
     }
 
     /**
@@ -173,7 +163,7 @@ public final class WaterLine
         {
             rest -= climb * CLIMB_BY_SPEED;
             counter = (counter + WAVE_SPEED) % SINE_ENTRIES;
-            final int high = SINE[counter] >> HIGH_BYTE;
+            final int high = Sine.get(counter) >> HIGH_BYTE;
             real = (rest >> FRACTION) + (high >> shift);
         }
     }

@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.view;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionheart.actor.ground.WaterLine;
+import com.b3dgs.lionheart.core.Sine;
 import com.b3dgs.lionheart.theme.ThemeWater;
 
 /**
@@ -154,7 +155,7 @@ public final class WaterLevel
      */
     public static int sine(int index)
     {
-        return WaterLine.sine(index);
+        return Sine.get(index);
     }
 
     /**

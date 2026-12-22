@@ -26,6 +26,7 @@ import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.core.Sine;
 
 /**
  * Type 84: a flyer of the ride that flies in, stops and shoots around it, then flies on (docs/reference/specs/
@@ -107,8 +108,8 @@ public final class CirclingShooter implements ActorBehaviour
     {
         return new int[]
         {
-            -ScreenUnits.sinus(entry) * speed >> SPEED_SHIFT,
-            ScreenUnits.sinus(entry + ScreenUnits.QUARTER) * speed >> SPEED_SHIFT
+            -Sine.get(entry) * speed >> SPEED_SHIFT,
+            Sine.get(entry + Sine.QUARTER) * speed >> SPEED_SHIFT
         };
     }
 

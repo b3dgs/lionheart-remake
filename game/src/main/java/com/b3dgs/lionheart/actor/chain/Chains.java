@@ -20,44 +20,15 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.core.Sine;
 
 /**
- * What the chains share: the table of the sine (docs/reference/specs/objects-swamp-tower.md, "Root and sine") and the
- * placing of a chain ("Placing a chain").
+ * What the chains share: the placing of a chain (docs/reference/specs/objects-swamp-tower.md, "Placing a chain").
  */
 final class Chains
 {
-    /** Entries of the table of the sine ({@code sinus}, 33163): 640 words. */
-    static final int SINUS_LENGTH = 640;
-    /** Units of a turn. */
-    static final int TURN = 512;
-    /** Units of a quarter of a turn: the cosine of {@code a} is the entry {@code a + 128}. */
-    static final int QUARTER = 128;
-    /** Scale of the sine: one is 16384. */
-    static final int SINUS_ONE = 16_384;
     /** Shift of a product by the sine ({@code (r * S) >> 14}). */
     static final int SINUS_SHIFT = 14;
-    /** The table of the sine: entry {@code i} is 16384 x sin(2 pi i / 512), cut towards 0. */
-    private static final int[] SINUS = new int[SINUS_LENGTH];
-
-    static
-    {
-        for (int i = 0; i < SINUS_LENGTH; i++)
-        {
-            SINUS[i] = (int) (SINUS_ONE * Math.sin(2.0 * Math.PI * i / TURN));
-        }
-    }
-
-    /**
-     * Get an entry of the table of the sine.
-     * 
-     * @param index The entry, 0 to 639.
-     * @return The sine, 16384 for one.
-     */
-    static int sinus(int index)
-    {
-        return SINUS[index];
-    }
 
     /**
      * Get the place of a link of a chain ({@code calcsin_kette}, 13958-13988): angle 0 is above the centre, 128 on
@@ -71,8 +42,8 @@ final class Chains
      */
     static int[] place(int centreX, int centreY, int radius, int angle)
     {
-        final long sine = SINUS[angle];
-        final long cosine = -SINUS[angle + QUARTER];
+        final long sine = Sine.get(angle);
+        final long cosine = -Sine.get(angle + Sine.QUARTER);
         return new int[]
         {
             centreX + (int) (radius * sine >> SINUS_SHIFT), centreY + (int) (radius * cosine >> SINUS_SHIFT)
