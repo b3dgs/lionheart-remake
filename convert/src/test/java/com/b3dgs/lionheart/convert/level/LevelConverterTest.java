@@ -24,7 +24,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -49,8 +52,11 @@ import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.ResourceProvider;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.core.Marks;
+import com.b3dgs.lionheart.stage.DifferencesFile;
 import com.b3dgs.lionheart.stage.LinkKind;
 import com.b3dgs.lionheart.stage.Passage;
 import com.b3dgs.lionheart.stage.StageFile;
@@ -77,6 +83,38 @@ final class LevelConverterTest
 
     /** The converted files. */
     private static Map<String, byte[]> files;
+
+    /**
+     * The converted files as the game reads them.
+     * 
+     * @param served The files by path.
+     */
+    private record Converted(Map<String, byte[]> served) implements ResourceProvider
+    {
+        @Override
+        public boolean has(ResourceKey key)
+        {
+            return served.containsKey(key.path());
+        }
+
+        @Override
+        public InputStream open(ResourceKey key)
+        {
+            return new ByteArrayInputStream(served.get(key.path()));
+        }
+
+        @Override
+        public boolean isWritable()
+        {
+            return false;
+        }
+
+        @Override
+        public OutputStream openWrite(ResourceKey key)
+        {
+            throw new UnsupportedOperationException(key.path());
+        }
+    }
 
     /**
      * Convert the original once.
@@ -861,6 +899,58 @@ final class LevelConverterTest
         {
             assertArrayEquals(entry.getValue(), again.get(entry.getKey()), entry.getKey());
         }
+    }
+
+    /**
+     * Test that the differences written, applied by the reader of the game to the normal files, give back the hard
+     * documents of the original, byte for byte, for the six stages that have them.
+     * 
+     * @throws IOException If a file cannot be read.
+     */
+    @Test
+    void testDifferencesGiveTheHardLevel() throws IOException
+    {
+        final Material material = Material.read(ORIGINAL);
+        final Map<String, List<Placement>> placements = Placement.read(ORIGINAL);
+        final Map<String, Integer> types = Placement.readTypes(ORIGINAL);
+        final Exits exits = Exits.load();
+        final Resources resources = new Resources(new Converted(files));
+        final List<String> applied = new ArrayList<>();
+        for (final Stage stage : Stage.ALL)
+        {
+            final byte[] written = files.get(stage.getFolder() + "/hard.json");
+            if (written != null)
+            {
+                final Levels hard = new Levels(stage,
+                                               material.maps().get(stage.id() + "/1"),
+                                               material.tilesets().get(stage.tileset()),
+                                               StorageRecords.keep(stage.id(), 1, placements.get(stage.id() + "/1")),
+                                               types,
+                                               exits);
+                final DifferencesFile differences = DifferencesFile.read(READER.read(written, stage.id()));
+                final ResourceKey level = new ResourceKey(stage.getFolder() + "/level.json");
+                final ResourceKey placement = new ResourceKey(stage.getFolder() + "/placement.json");
+                assertArrayEquals(hard.getLevel(), bytes(differences.applyToLevel(resources, level)), stage.id());
+                assertArrayEquals(hard.getPlacement(),
+                                  bytes(differences.applyToPlacement(resources, placement)),
+                                  stage.id());
+                applied.add(stage.id());
+            }
+        }
+        assertEquals(List.of("1_2", "1_3", "3_3", "4_1", "7_1", "8_1"), applied);
+    }
+
+    /**
+     * Write a document with the canonical writer.
+     * 
+     * @param root The root of the document.
+     * @return Its bytes.
+     */
+    private static byte[] bytes(JsonValue root)
+    {
+        final JsonWriter writer = new JsonWriter();
+        write(writer, tree(root));
+        return writer.toBytes();
     }
 
     /**

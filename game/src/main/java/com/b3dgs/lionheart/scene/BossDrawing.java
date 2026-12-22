@@ -31,7 +31,6 @@ import com.b3dgs.lionengine.graphics.Sprite;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelMaps;
-import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.tilemap.TileMap;
@@ -170,14 +169,15 @@ final class BossDrawing implements AutoCloseable
     }
 
     /**
-     * Load the bank: the tile layer of the level of the boss part.
+     * Load the bank: the tile layer of the level of the boss part, in the difficulty played.
      * 
      * @param boss The switch.
      */
     private void load(BossSwitch boss)
     {
         final StageFile file = StageFile.load(resources, boss.getBossPart());
-        final Level level = LevelReader.load(resources, file.level(), null, null);
+        final String levels = play.getStage().getDifficulty().levels();
+        final Level level = file.loadLevel(resources, file.getDifficultyOrFirst(levels));
         maps = LevelMaps.create(level, group, resources);
         bank = maps.getMap(StageLevel.GROUND);
     }

@@ -24,7 +24,6 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.actor.ActorGround;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.PlacementFile;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedBoss;
 import com.b3dgs.lionheart.actor.catalog.ActorCatalog;
 import com.b3dgs.lionheart.actor.flyer.LevelHeight;
@@ -65,9 +64,9 @@ final class StageActors
                                                        existing(resources, file.objects()),
                                                        catalog::getFactory),
                                          stage.getActorCells());
-        if (resources.exists(stage.getPlacement()))
+        if (stage.getObjects() != null)
         {
-            actors.getSpawn().setPlacement(PlacementFile.load(resources, stage.getPlacement()));
+            actors.getSpawn().setPlacement(stage.getObjects());
         }
         setStageValues(actors, stage);
         return actors;

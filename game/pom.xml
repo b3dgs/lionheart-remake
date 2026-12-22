@@ -38,6 +38,11 @@
         </dependency>
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-edit</artifactId>
+            <version>${lionengine.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-input-api</artifactId>
         </dependency>
         <dependency>

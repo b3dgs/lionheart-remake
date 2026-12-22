@@ -50,6 +50,7 @@ import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.sound.Tracks;
 import com.b3dgs.lionheart.stage.BossLinks;
+import com.b3dgs.lionheart.stage.StageDifficulty;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StoryFile;
 import com.b3dgs.lionheart.view.StageCamera;
@@ -264,7 +265,7 @@ final class BossSwitch
         if (story != null && BossLinks.getHost(story, start.stage()) != null)
         {
             bossPart = start.stage();
-            startOrder = BossPoints.getBossPointOrder(resources, stage);
+            startOrder = BossPoints.getBossPointOrder(stage);
         }
         else
         {
@@ -272,7 +273,7 @@ final class BossSwitch
             startOrder = start.checkpoint();
         }
         world = stage.getFile().rules().world();
-        volcano = bossPart == null && BossPoints.hasVolcanoPoint(resources, stage);
+        volcano = bossPart == null && BossPoints.hasVolcanoPoint(stage);
         secret = story != null && BossLinks.getReturn(story, start.stage()) != null;
         wholeFight = bossPart == null && !volcano && BossPoints.hasWholeFight(actors.getSet());
         if (isActive())
@@ -639,12 +640,9 @@ final class BossSwitch
      */
     private int readLeftLimit()
     {
-        final ResourceKey placement = file.getPlacement(file.getDifficultyOrFirst(stage.getDifficulty().levels()));
-        if (!resources.exists(placement))
-        {
-            return 0;
-        }
-        return (int) Math.round(Scale.toPixels(PlacementFile.load(resources, placement).cameraX()));
+        final StageDifficulty difficulty = file.getDifficultyOrFirst(stage.getDifficulty().levels());
+        final PlacementFile placement = file.loadPlacement(resources, difficulty);
+        return placement == null ? 0 : (int) Math.round(Scale.toPixels(placement.cameraX()));
     }
 
     /**
@@ -743,8 +741,7 @@ final class BossSwitch
     {
         actors.getSpawn().restart(true);
         actors.setSet(set);
-        final boolean records = resources.exists(stage.getPlacement());
-        actors.getSpawn().setPlacement(records ? PlacementFile.load(resources, stage.getPlacement()) : empty());
+        actors.getSpawn().setPlacement(stage.getObjects() == null ? empty() : stage.getObjects());
         BossPart.get(actors).start(set, mapHeight);
         StageActors.setStageValues(actors, stage);
     }

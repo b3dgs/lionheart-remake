@@ -42,6 +42,7 @@ import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.scene.PlaySetup;
 import com.b3dgs.lionheart.sound.MusicTable;
 import com.b3dgs.lionheart.sound.SoundBank;
+import com.b3dgs.lionheart.stage.DifferencesFile;
 import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StoryFile;
@@ -53,7 +54,8 @@ import com.b3dgs.lionheart.view.ViewMode;
 /**
  * The editor launcher of the game: the desktop editor of the engine, its window or its command line, with the
  * extension of the engine and this one, which gives the actions of the game, its scale and base view, its formats
- * (docs/architecture.md, "Data files": world, stage, theme, actor type, difficulty, story, options, save, gallery list)
+ * (docs/architecture.md, "Data files": world, stage, theme, actor type, placement, differences, difficulty, story,
+ * options, save, gallery list)
  * and its playtest hook ({@link PlayScenePlaytest}, any stage file), the names of the marks of its cells and the levels
  * where a play starts, for the stage map (the start of the story, and the stage made with the brush, played alone); a
  * stage file is checked with the levels it plays ({@link StageChecks}). Register here what the game adds: its trait
@@ -134,6 +136,9 @@ public final class Editor implements EditorExtension
         registry.addFormat(ThemeFile.FORMAT, ThemeFile.getSchema(), file -> ThemeFile.read(file.root()));
         registry.addFormat(ActorTypeFile.FORMAT, ActorTypeFile.getSchema(), file -> ActorTypeFile.read(file.root()));
         registry.addFormat(PlacementFile.FORMAT, PlacementFile.getSchema(), file -> PlacementFile.read(file.root()));
+        registry.addFormat(DifferencesFile.FORMAT,
+                           DifferencesFile.getSchema(),
+                           file -> DifferencesFile.read(file.root()));
         registry.addFormat(MovesFile.FORMAT, MovesFile.getSchema(), file -> MovesFile.read(file.root()));
         registry.addFormat(StrokesFile.FORMAT, StrokesFile.getSchema(), file -> StrokesFile.read(file.root()));
         registry.addFormat(DifficultyFile.FORMAT, DifficultyFile.getSchema(), file -> DifficultyFile.read(file.root()));

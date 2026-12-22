@@ -129,7 +129,10 @@ Simplifications, to look at when the first stage is played:
 
 The differences of a hard level are a JSON Patch (RFC 6902, operations `add`, `remove`, `replace`) in a file of the format `lionheart.differences` 1:
 `{"format": "lionheart.differences", "version": 1, "level": [operations on level.json], "placement": [operations on placement.json]}`.
-`StageDifficulty.differences` names it. A row of tiles that changes is one operation; a list of another size (the objects) is replaced whole.
+`StageDifficulty.differences` names it, `stage.DifferencesFile` reads it, and `StageFile.loadLevel` and `loadPlacement` apply its lists
+(`EditDocument` of the engine) each time the stage is loaded in this difficulty: `scene.StageLevel` gives the level and the placement
+played to the actors, the boss points and the boss parts. `HardLevelsTest` plays the six stages; `LevelConverterTest` checks that the
+differences give back the hard documents byte for byte. A row of tiles that changes is one operation; a list of another size (the objects) is replaced whole.
 Same size of map: 1_2, 1_3, 3_3, 4_1, 7_1, 8_1 (5_1 and 6_1 have the same map but other objects, 7_2, 1_e, 5_e, 6_e have one version).
 
 ## A stage in play

@@ -23,8 +23,8 @@ import com.b3dgs.lionengine.resources.ResourceKey;
  * 
  * @param levels The version of the levels, as {@link DifficultyFile#levels()} names it.
  * @param level The key of a level file of its own, {@code null} if it plays the level of the stage.
- * @param differences The key of the changes to the level of the stage, {@code null} if none. Their form is TO BE
- *            DEFINED by batch G02 (docs/game.md, "Open points").
+ * @param differences The key of the changes to the level of the stage, {@code null} if none
+ *            ({@link DifferencesFile}, applied by {@link StageFile#loadLevel} and {@link StageFile#loadPlacement}).
  */
 public record StageDifficulty(String levels, ResourceKey level, ResourceKey differences)
 {

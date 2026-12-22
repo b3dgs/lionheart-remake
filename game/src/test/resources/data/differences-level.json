@@ -1,0 +1,18 @@
+{
+  "format": "lionengine.level",
+  "version": 1,
+  "width": 10,
+  "height": 5,
+  "layers": [
+    {
+      "name": "objects",
+      "objects": [],
+      "entries": [
+        {
+          "name": "start",
+          "point": [1.0, 2.0]
+        }
+      ]
+    }
+  ]
+}

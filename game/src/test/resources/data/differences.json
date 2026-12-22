@@ -1,0 +1,34 @@
+{
+  "format": "lionheart.differences",
+  "version": 1,
+  "level": [
+    {
+      "op": "replace",
+      "path": "/width",
+      "value": 12
+    },
+    {
+      "op": "add",
+      "path": "/layers/1",
+      "value": {
+        "name": "added",
+        "objects": []
+      }
+    },
+    {
+      "op": "remove",
+      "path": "/layers/0/entries"
+    }
+  ],
+  "placement": [
+    {
+      "op": "remove",
+      "path": "/objects/0"
+    },
+    {
+      "op": "replace",
+      "path": "/objects/0/params/1",
+      "value": 7
+    }
+  ]
+}

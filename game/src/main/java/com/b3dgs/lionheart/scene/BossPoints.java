@@ -17,11 +17,9 @@
 package com.b3dgs.lionheart.scene;
 
 import com.b3dgs.lionengine.composition.LevelProgress;
-import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Placed;
-import com.b3dgs.lionheart.actor.PlacementFile;
 import com.b3dgs.lionheart.actor.device.Checkpoint;
 
 /**
@@ -36,16 +34,15 @@ final class BossPoints
      * Get the order of the checkpoint of the boss point of a stage: the checkpoint of the level named after the record
      * of parameter {@value Checkpoint#BOSS} ({@code checkpoint-<record>}). A boss part played alone starts there.
      * 
-     * @param resources The resources of the game.
      * @param stage The stage.
      * @return The order, {@link LevelProgress#NO_ORDER} for none.
      */
-    static int getBossPointOrder(Resources resources, StageLevel stage)
+    static int getBossPointOrder(StageLevel stage)
     {
         int order = LevelProgress.NO_ORDER;
-        if (resources.exists(stage.getPlacement()))
+        if (stage.getObjects() != null)
         {
-            for (final Placed placed : PlacementFile.load(resources, stage.getPlacement()).records())
+            for (final Placed placed : stage.getObjects().records())
             {
                 if (isBossPoint(placed))
                 {
@@ -83,15 +80,14 @@ final class BossPoints
      * Tell if a stage switches to its boss part in place: its placement has a revive point of parameter
      * {@value Checkpoint#VOLCANO}.
      * 
-     * @param resources The resources of the game.
      * @param stage The stage.
      * @return {@code true} if it has one.
      */
-    static boolean hasVolcanoPoint(Resources resources, StageLevel stage)
+    static boolean hasVolcanoPoint(StageLevel stage)
     {
-        if (resources.exists(stage.getPlacement()))
+        if (stage.getObjects() != null)
         {
-            for (final Placed placed : PlacementFile.load(resources, stage.getPlacement()).records())
+            for (final Placed placed : stage.getObjects().records())
             {
                 if (isPoint(placed, Checkpoint.VOLCANO))
                 {

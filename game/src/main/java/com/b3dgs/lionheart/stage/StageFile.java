@@ -29,8 +29,12 @@ import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.Parameter;
 import com.b3dgs.lionengine.Schema;
+import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.tilemap.TilesetLoader;
+import com.b3dgs.lionheart.actor.PlacementFile;
 import com.b3dgs.lionheart.core.DataFiles;
 import com.b3dgs.lionheart.view.Copper;
 
@@ -41,7 +45,8 @@ import com.b3dgs.lionheart.view.Copper;
  * <p>
  * The level is a file of the engine format {@code lionengine.level}, read by its {@code LevelReader} when the stage is
  * played. Each difficulty names the version of the levels of {@link DifficultyFile#levels()} and plays the level as
- * it is, a level of its own (1_1, 2_1, 2_2, 3_1 and 3_2 in hard) or the level with differences.
+ * it is, a level of its own (1_1, 2_1, 2_2, 3_1 and 3_2 in hard) or the level with differences
+ * ({@link DifferencesFile}).
  * 
  * <pre>
  * {"format": "lionheart.stage", "version": 1, "theme": "worlds/swamp/theme/one.json",
@@ -374,8 +379,8 @@ public record StageFile(ResourceKey theme,
     }
 
     /**
-     * Get the level file a difficulty plays: its own, else the level of the stage. The differences of a difficulty
-     * are not applied yet (docs/game.md, "Open points").
+     * Get the level file a difficulty plays: its own, else the level of the stage, which the differences of a
+     * difficulty change ({@link #loadLevel(Resources, StageDifficulty)}).
      * 
      * @param difficulty The difficulty, {@code null} for the level of the stage.
      * @return The key of the level file.
@@ -401,6 +406,55 @@ public record StageFile(ResourceKey theme,
         }
         final String path = played.path();
         return new ResourceKey(path.substring(0, path.lastIndexOf('/') + 1) + PLACEMENT_FILE);
+    }
+
+    /**
+     * Load the level a difficulty plays, its differences applied.
+     * 
+     * @param resources The resources of the game.
+     * @param difficulty The difficulty, {@code null} for the level of the stage.
+     * @return The level.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a file cannot be read.
+     * @throws com.b3dgs.lionengine.DefinitionException If a file is refused, or its differences cannot be applied.
+     */
+    public Level loadLevel(Resources resources, StageDifficulty difficulty)
+    {
+        final ResourceKey key = getLevel(difficulty);
+        if (difficulty == null || difficulty.differences() == null)
+        {
+            return LevelReader.load(resources, key, null, null);
+        }
+        final DifferencesFile differences = DifferencesFile.load(resources, difficulty.differences());
+        return LevelReader.read(differences.applyToLevel(resources, key), null, null, new TilesetLoader(resources));
+    }
+
+    /**
+     * Load the placement of the level a difficulty plays, its differences applied.
+     * 
+     * @param resources The resources of the game.
+     * @param difficulty The difficulty, {@code null} for the level of the stage.
+     * @return The placement, {@code null} if the level has no placement file.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a file cannot be read.
+     * @throws com.b3dgs.lionengine.DefinitionException If a file is refused, or its differences cannot be applied.
+     */
+    public PlacementFile loadPlacement(Resources resources, StageDifficulty difficulty)
+    {
+        final ResourceKey key = getPlacement(difficulty);
+        final PlacementFile loaded;
+        if (!resources.exists(key))
+        {
+            loaded = null;
+        }
+        else if (difficulty == null || difficulty.differences() == null)
+        {
+            loaded = PlacementFile.load(resources, key);
+        }
+        else
+        {
+            final DifferencesFile differences = DifferencesFile.load(resources, difficulty.differences());
+            loaded = PlacementFile.read(differences.applyToPlacement(resources, key));
+        }
+        return loaded;
     }
 
     /**
