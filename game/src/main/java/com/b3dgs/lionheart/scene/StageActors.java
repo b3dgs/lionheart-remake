@@ -35,6 +35,7 @@ import com.b3dgs.lionheart.actor.scroller.Mount;
 import com.b3dgs.lionheart.actor.shooter.TimedShooter;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
+import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.theme.ThemeWater;
 import com.b3dgs.lionheart.view.StageCamera;
@@ -169,6 +170,66 @@ final class StageActors
         TimedShooter.revive(actors);
         WaterLine.get(actors).start();
         PhasedBoss.setUp(actors);
+    }
+
+    /**
+     * Move the water of the stage by one step, before the heroes and the actors, and give its line to the heroes, who
+     * drown under it (copper.md, "Water"; hero.md, "4. Water and lava": {@code realWaterLine}). A stage without the
+     * water of a theme keeps the line given at the load. Nobody drowns in the lava: it hurts ({@link
+     * WaterLine#isLava()}, the fight).
+     * 
+     * @param actors The actors of the stage.
+     * @param heroes The heroes.
+     */
+    static void stepWater(Actors actors, Heroes heroes)
+    {
+        final WaterLine water = WaterLine.get(actors);
+        water.step();
+        if (water.isMoving())
+        {
+            heroes.setWaterLine(water.isLava() ? Double.NEGATIVE_INFINITY : water.getLine());
+        }
+    }
+
+    /**
+     * Tell the heroes if the stage is one of the ride (hero.md, "Ride, world 5"), whose ground is
+     * {@link Heroes#RIDE_GROUND}.
+     * 
+     * @param heroes The heroes.
+     * @param stage The stage.
+     * @return {@code true} for a stage of the ride.
+     */
+    static boolean startRide(Heroes heroes, StageLevel stage)
+    {
+        final boolean rides = stage.getFile().rules().ride();
+        if (rides)
+        {
+            heroes.setRideGround(Heroes.RIDE_GROUND);
+        }
+        return rides;
+    }
+
+    /**
+     * Tell the heroes if the stage is one of the flight: its set has a dragon of the hero (hero.md, "Flight, world 6").
+     * The flight has no invented ground: the first step of the dragon clears {@code fakeGround}
+     * (objects-castle-flight.md, "82 Flugdrache"), so a hero thrown up by a hit falls back on his saddle wherever it
+     * is, in the boss part too (BossSwitch). The actors are created and removed with the windows of world 6, from the
+     * top of the map ({@link com.b3dgs.lionheart.actor.ActorSpawn#setFlight(boolean, double)}).
+     * 
+     * @param actors The actors of the stage.
+     * @param heroes The heroes.
+     * @param stage The stage.
+     * @return {@code true} for a stage of the flight.
+     */
+    static boolean startFlight(Actors actors, Heroes heroes, StageLevel stage)
+    {
+        final boolean flies = Mount.findKind(actors.getSet()) != null;
+        actors.getSpawn().setFlight(flies, Scale.toMeters(stage.getHeightPixels()));
+        if (flies)
+        {
+            heroes.setFlight(true, false);
+        }
+        return flies;
     }
 
     /**

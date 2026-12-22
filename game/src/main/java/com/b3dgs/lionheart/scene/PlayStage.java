@@ -21,16 +21,21 @@ import java.util.Deque;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.Player;
+import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.level.LevelMaps;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionheart.hero.Hero;
+import com.b3dgs.lionheart.sound.Sounds;
+import com.b3dgs.lionheart.stage.StoryLink;
+import com.b3dgs.lionheart.stage.StoryRun;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -52,6 +57,8 @@ final class PlayStage implements AutoCloseable
     private final StagePlay play;
     /** The drawing. */
     private final PlayDrawing drawing;
+    /** The passage to the next stage without interruption, {@code null} for none. */
+    private PassageRun passage;
     /** The hints of the stage shown to the players. */
     private final TrainingHints hints;
     /** The drawing of the hints, {@code null} for a stage without hint. */
@@ -104,6 +111,65 @@ final class PlayStage implements AutoCloseable
     }
 
     /**
+     * Prepare the passage of the stage played to the stage it meets, if any.
+     * 
+     * @param services The services of the launcher.
+     * @param run The game of the story, {@code null} for a stage alone.
+     * @param sounds The sounds of the play, {@code null} for none.
+     * @param frameHeight The height of the logical frame.
+     */
+    void startPassage(PlayServices services, StoryRun run, Sounds sounds, int frameHeight)
+    {
+        passage = PassageRun.create(services, run, this, sounds, frameHeight);
+    }
+
+    /**
+     * Get the passage to the next stage.
+     * 
+     * @return The passage, {@code null} if the stage has none.
+     */
+    PassageRun getPassage()
+    {
+        return passage;
+    }
+
+    /**
+     * Run a step of the passage: release one handle of the stage left, else go on with the load of the next one.
+     */
+    void stepPassage()
+    {
+        if (!release() && passage != null)
+        {
+            passage.step();
+        }
+    }
+
+    /**
+     * Pass to the next stage without interruption when the exit taken leads to it: the progress is written as at any
+     * end of a stage, then the play goes on in the next stage. The play waits, its last picture shown, while that stage
+     * is not loaded.
+     * 
+     * @param exit The exit taken, {@code null} for none.
+     * @param save Follows the link and writes the progress, before the change.
+     * @return {@code true} if the stage does not end as any other.
+     */
+    boolean pass(LevelExit exit, Consumer<StoryLink> save)
+    {
+        if (passage == null || exit == null)
+        {
+            return false;
+        }
+        final boolean awaited = passage.isAwaited(exit);
+        final boolean crossed = !awaited && passage.isCrossed(exit);
+        if (crossed)
+        {
+            save.accept(passage.getLink());
+            passage = passage.cross();
+        }
+        return awaited || crossed;
+    }
+
+    /**
      * Go on in the next stage, in the same play, between two steps: what the stage left holds is released later, one
      * handle a step ({@link #release()}).
      * 
@@ -116,7 +182,7 @@ final class PlayStage implements AutoCloseable
         {
             left.add(map.getTileset().getSheet().getId());
         }
-        final List<LevelMaps> maps = play.change(next.getStage(), next.getMaps());
+        final List<LevelMaps> maps = play.getRules().change(next.getStage(), next.getMaps());
         releases.addAll(drawing.change(next.getPicture()));
         for (final LevelMaps closed : maps)
         {
@@ -205,6 +271,11 @@ final class PlayStage implements AutoCloseable
     @Override
     public void close()
     {
+        if (passage != null)
+        {
+            passage.close();
+            passage = null;
+        }
         if (hintDrawing != null)
         {
             hintDrawing.close();

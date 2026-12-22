@@ -222,7 +222,7 @@ public final class ActorSprites implements AutoCloseable
      * @param roles The roles whose sheets are wanted, with those of every enemy.
      * @return The keys of the sheets, each once, in the order they are loaded.
      */
-    public static Set<ResourceKey> getSheets(ActorSet set, List<String> roles)
+    public static Set<ResourceKey> getSheets(ActorSet set, Iterable<String> roles)
     {
         final Set<ResourceKey> sheets = new LinkedHashSet<>();
         for (final ActorKind kind : set.getEnemies().values())

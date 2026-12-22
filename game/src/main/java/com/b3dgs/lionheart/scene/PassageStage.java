@@ -165,14 +165,21 @@ final class PassageStage
         {
             if (layer instanceof final ObjectLayer places)
             {
-                for (final LevelExit exit : places.exits())
-                {
-                    if (file.level().equals(exit.level()) || file.getLevel(difficulty).equals(exit.level()))
-                    {
-                        seams.put(exit, LevelChange.seamless(exit, level));
-                    }
-                }
+                places.exits().forEach(this::findSeam);
             }
+        }
+    }
+
+    /**
+     * Keep the place of this level at an exit that leads to it.
+     * 
+     * @param exit The exit.
+     */
+    private void findSeam(LevelExit exit)
+    {
+        if (file.level().equals(exit.level()) || file.getLevel(difficulty).equals(exit.level()))
+        {
+            seams.put(exit, LevelChange.seamless(exit, level));
         }
     }
 

@@ -124,7 +124,7 @@ final class PassageTest
                 final boolean passed = play.getProgress().getOrder() == CHECKPOINT;
                 test.getFiles().start();
                 test.step();
-                started = scene.getPassage() != null && scene.getPassage().getLoad() != null || started;
+                started = scene.getStage().getPassage() != null && scene.getStage().getPassage().getLoad() != null || started;
                 assertEquals(started, passed || play.getProgress().getOrder() == CHECKPOINT || test.isCrossed());
                 assertStep(test);
             }
@@ -135,7 +135,7 @@ final class PassageTest
             assertEquals(Scale.toMeters(2.0), play.getPlace(0).getX() + OFFSET - x, EPSILON);
             assertEquals(pose, play.getHeroes().getPose(hero(play)));
             assertEquals(1, scene.getLoads());
-            assertNull(scene.getPassage(), "the second stage leads to none");
+            assertNull(scene.getStage().getPassage(), "the second stage leads to none");
             assertEquals(new Progress("meet-2", LevelProgress.NO_ORDER, 4, 4, 3, 2, 3, 1, 0L, false),
                          test.getProgress());
 
@@ -392,7 +392,7 @@ final class PassageTest
             {
                 test.step();
             }
-            assertTrue(play.getWall().isClosed());
+            assertTrue(play.getRules().getWall().isClosed());
             assertTrue(hero(play).die(play.getPlace(0)));
             test.hold(Actions.RIGHT, false);
             for (int i = 0; i < DEATH && play.getRestarts(0) == 0; i++)
@@ -403,7 +403,7 @@ final class PassageTest
             assertTrue(test.isCrossed());
             assertSame(play, test.getPlay());
             assertEquals(SEAM + Scale.toMeters(StageLevel.HERO_MIDDLE), play.getPlace(0).getX(), EPSILON);
-            assertFalse(play.getWall().isClosed());
+            assertFalse(play.getRules().getWall().isClosed());
             assertEquals("meet-2", test.getProgress().stage());
 
             test.hold(Actions.RIGHT, true);
@@ -439,12 +439,12 @@ final class PassageTest
                 test.step();
             }
             assertTrue(play.getPlace(0).getX() < SEAM - 1.0, () -> "x " + play.getPlace(0).getX());
-            assertFalse(play.getWall().isClosed());
-            assertEquals((int) Scale.toPixels(SEAM), play.getWall().getSeam());
+            assertFalse(play.getRules().getWall().isClosed());
+            assertEquals((int) Scale.toPixels(SEAM), play.getRules().getWall().getSeam());
 
             test.hold(Actions.LEFT, false);
             test.hold(Actions.RIGHT, true);
-            for (int i = 0; i < ROUTE && !play.getWall().isClosed(); i++)
+            for (int i = 0; i < ROUTE && !play.getRules().getWall().isClosed(); i++)
             {
                 test.step();
             }
@@ -481,7 +481,7 @@ final class PassageTest
             {
                 test.step();
             }
-            assertEquals(i == 2, i > 0 && test.getScene().getPassage().getLoad().isReady());
+            assertEquals(i == 2, i > 0 && test.getScene().getStage().getPassage().getLoad().isReady());
             test.close();
             left[i] = test.getTextures().getAlive();
         }

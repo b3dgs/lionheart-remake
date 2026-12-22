@@ -94,22 +94,18 @@ public final class PlayScene implements Scene
     private PlayTouch touch;
     /** The debug view, {@code null} outside a development build. */
     private DebugView debug;
-    /** The passage to the next stage without interruption, {@code null} for none. */
-    private PassageRun passage;
     /** The loading picture shown, {@code null} when none. */
     private PlayLoading loading;
     /** {@code true} for the original display. */
     private final boolean original;
     /** The loads of a stage since the scene was entered. */
-    private int loads;
+    private final PlayLoads loads = PlayLoads.create();
     /** {@code true} once the scene asked another one of the menu. */
     private boolean leaving;
     /** {@code true} while the menu asks the question of the continue: the play is not stepped. */
     private boolean asking;
     /** {@code true} from the question of the continue until the play is updated again: nothing is drawn. */
     private boolean covered;
-    /** {@code true} after a load of a stage, until {@link #takeLoaded()}. */
-    private boolean loaded;
     /** The load awaiting its loading picture, {@code null} for none. */
     private PendingLoad pending;
     /** The play closed by a load, its cheat mode kept in the next one, {@code null} for none. */
@@ -236,9 +232,7 @@ public final class PlayScene implements Scene
      */
     boolean takeLoaded()
     {
-        final boolean taken = loaded;
-        loaded = false;
-        return taken;
+        return loads.take();
     }
 
     /**
@@ -258,7 +252,7 @@ public final class PlayScene implements Scene
      */
     public int getLoads()
     {
-        return loads;
+        return loads.getCount();
     }
 
     /**
@@ -372,74 +366,41 @@ public final class PlayScene implements Scene
             {
                 stepFlow();
             }
-            stepPassage();
+            if (stage != null && loading == null)
+            {
+                stage.stepPassage();
+            }
         }
     }
 
     /**
-     * Run a step of the passage: release one handle of the stage left, else go on with the load of the next one.
-     */
-    private void stepPassage()
-    {
-        if (stage != null && loading == null && !stage.release() && passage != null)
-        {
-            passage.step();
-        }
-    }
-
-    /**
-     * Pass to the next stage without interruption when the exit taken leads to it: the progress is written as at any
-     * end of a stage, then the play goes on in the next stage. The play waits, its last picture shown, while that stage
-     * is not loaded.
+     * End the stage by the exit taken, or pass to the next stage in the same play
+     * ({@link PlayStage#pass(LevelExit, java.util.function.Consumer)}).
      * 
-     * @param exit The exit taken.
-     * @return {@code true} if the stage does not end as any other.
+     * @param exit The exit taken, {@code null} after a boss.
      */
-    private boolean pass(LevelExit exit)
+    private void end(LevelExit exit)
     {
-        final boolean awaited = passage != null && exit != null && passage.isAwaited(exit);
-        final boolean crossed = !awaited && passage != null && exit != null && passage.isCrossed(exit);
-        if (crossed)
+        if (!stage.pass(exit, this::follow))
         {
-            cross();
+            endStage(exit);
         }
-        return awaited || crossed;
-    }
-
-    /**
-     * Pass to the next stage: the stock is taken, the link followed and the progress written, then the play goes on.
-     */
-    private void cross()
-    {
-        run.take(play.getStock(0));
-        run.follow(passage.getLink());
-        StorySaves.keep(services.saves(), setup, run, true);
-        passage.cross();
-        if (original)
+        else if (original)
         {
             placeOriginal();
         }
-        passage = createPassage();
     }
 
     /**
-     * Create the passage of the stage played.
+     * Follow a link to the stage passed to: the stock is taken, the progress written.
      * 
-     * @return The passage, {@code null} if the stage has none.
+     * @param link The link.
      */
-    private PassageRun createPassage()
+    private void follow(StoryLink link)
     {
-        return PassageRun.create(services, run, stage, sounds, size.height());
-    }
-
-    /**
-     * Get the passage to the next stage.
-     * 
-     * @return The passage, {@code null} if the stage has none.
-     */
-    PassageRun getPassage()
-    {
-        return passage;
+        run.take(play.getStock(0));
+        run.follow(link);
+        StorySaves.keep(services.saves(), setup, run, true);
     }
 
     /**
@@ -484,10 +445,7 @@ public final class PlayScene implements Scene
         }
         else if (play.isEnded())
         {
-            if (!pass(play.getExit()))
-            {
-                endStage(play.getExit());
-            }
+            end(play.getExit());
         }
         else if (play.isGameOver())
         {
@@ -802,8 +760,7 @@ public final class PlayScene implements Scene
             previous = play;
         }
         closePlay();
-        loads++;
-        loaded = true;
+        loads.start();
         loading = game != null ? PlayLoading.create(services, start, size) : null;
         if (loading != null)
         {
@@ -851,8 +808,8 @@ public final class PlayScene implements Scene
         }
         // Its font is in the sheets of the stage, which leave with it.
         debug = services.development() ? new DebugView(services.resources(), stage.getGroup()) : null;
-        passage = createPassage();
-        loaded = true;
+        stage.startPassage(services, run, sounds, size.height());
+        loads.end();
     }
 
     /**
@@ -884,11 +841,6 @@ public final class PlayScene implements Scene
             loading = null;
         }
         pending = null;
-        if (passage != null)
-        {
-            passage.close();
-            passage = null;
-        }
         if (stage != null)
         {
             stage.close();

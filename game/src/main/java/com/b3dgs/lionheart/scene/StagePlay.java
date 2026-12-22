@@ -20,13 +20,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.StringTable;
-import com.b3dgs.lionengine.composition.LevelOffset;
 import com.b3dgs.lionengine.composition.LevelProgress;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.level.LevelExit;
-import com.b3dgs.lionengine.level.LevelMaps;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actors;
@@ -103,7 +101,7 @@ public final class StagePlay implements AutoCloseable
     /** The fight. */
     private final Fights fights;
     /** The rules of the stage. */
-    private StageProgress progress;
+    private final PassageRules rules;
     /** The hero of each player. */
     private final long[] ids;
     /** The view of each player. */
@@ -120,8 +118,6 @@ public final class StagePlay implements AutoCloseable
     private boolean stepped;
     /** The switch to the boss part of the stage. */
     private final BossSwitch boss;
-    /** The wall at the seam, {@code null} for a play that passed to no other stage. */
-    private PassageWall wall;
     /** The restarts of each player. */
     private final int[] restarts;
     /** The sounds and the music of the stage. */
@@ -193,24 +189,20 @@ public final class StagePlay implements AutoCloseable
         stage.setCollision(simulation.getCollision());
         heroes = Heroes.load(simulation, resources);
         heroes.setWaterLine(stage.getWaterLine());
-        ride = startRide();
+        ride = StageActors.startRide(heroes, stage);
         cameras = new PlayCameras(this, ride);
         actors = StageActors.create(resources, simulation, stage);
-        flight = startFlight();
+        flight = StageActors.startFlight(actors, heroes, stage);
         fights = Fights.load(simulation, resources, heroes, actors);
         fights.setStrength(start.strength());
-        progress = new StageProgress(simulation,
-                                     heroes,
-                                     fights.getHeroBody(),
-                                     stage.getLevel(),
-                                     start.amulet()).withKinds(actors.getSet());
+        rules = new PassageRules(this, cameras, start.amulet());
         boss = BossSwitch.create(resources, start, simulation, heroes, actors, cameras.getList(), stage);
-        progress.setOrder(boss.getStartOrder());
+        rules.getProgress().setOrder(boss.getStartOrder());
         ids = new long[players.size()];
         restarts = new int[players.size()];
         createPlayers(strings);
-        simulation.getWorld().addSystem(stepSeconds -> stepWater(), WATER_SLOT);
-        simulation.getWorld().addSystem(this::stepRules, Slots.STAGE);
+        simulation.getWorld().addSystem(stepSeconds -> StageActors.stepWater(actors, heroes), WATER_SLOT);
+        simulation.getWorld().addSystem(rules, Slots.STAGE);
         simulation.getWorld().addSystem(cameras, CAMERA_SLOT);
         music = PlayMusic.create(simulation.getEvents(), stage.getFile());
         cheatStages = start.loadCheats(resources);
@@ -218,133 +210,6 @@ public final class StagePlay implements AutoCloseable
         wait = waits ? LOAD_WAIT : 0;
         black = waits ? BLACK_STEPS : 0;
         setCheats(PlayCheats.create(players.size()));
-    }
-
-    /**
-     * Move the water of the stage by one step, before the heroes and the actors, and give its line to the heroes, who
-     * drown under it (copper.md, "Water"; hero.md, "4. Water and lava": {@code realWaterLine}). A stage without the
-     * water of a theme keeps the line given at the load. Nobody drowns in the lava: it hurts ({@link
-     * WaterLine#isLava()}, the fight).
-     */
-    private void stepWater()
-    {
-        final WaterLine water = WaterLine.get(actors);
-        water.step();
-        if (water.isMoving())
-        {
-            heroes.setWaterLine(water.isLava() ? Double.NEGATIVE_INFINITY : water.getLine());
-        }
-    }
-
-    /**
-     * Run the rules of the stage played: its checkpoints and its exits, then the wall at the seam the hero passed, if
-     * any.
-     * 
-     * @param stepSeconds The duration of the step, seconds.
-     */
-    private void stepRules(double stepSeconds)
-    {
-        progress.update(stepSeconds);
-        if (wall != null)
-        {
-            wall.step();
-        }
-    }
-
-    /**
-     * Tell if the stage can be left by a passage: no ride, no flight, no hint, none of the rules of a boss part.
-     * 
-     * @return {@code true} if it can.
-     */
-    boolean isPlain()
-    {
-        return !ride && !flight && !boss.isActive() && stage.getFile().hints().isEmpty();
-    }
-
-    /**
-     * Go on in the next stage, in the same play, between two steps (docs/remake/passage.md, "Change"): the entry named
-     * by the exit taken falls on that exit, and the hero, his speed, his pose, his stock, his fight, the camera, the
-     * randomness and the count of the steps are kept. The actors, the water, the rules, the checkpoints and the music
-     * are those of the next stage.
-     * 
-     * @param next The next stage.
-     * @param maps The maps of its level, owned by this from now on.
-     * @return The maps of the stage left, owned by the caller.
-     */
-    List<LevelMaps> change(PassageStage next, LevelMaps maps)
-    {
-        final LevelOffset seam = next.getSeam(getExit());
-        final double entry = getExit().area().x() - seam.x();
-        final int height = stage.getHeightPixels();
-        final List<LevelMaps> left = stage.change(next, maps);
-        StageActors.change(actors, next.getSet(), stage);
-        fights.showHeroes();
-        heroes.setWaterLine(stage.getWaterLine());
-        progress = new StageProgress(simulation,
-                                     heroes,
-                                     fights.getHeroBody(),
-                                     stage.getLevel(),
-                                     simulation.getStock(0).hasAmulet()).withKinds(actors.getSet());
-        move(-seam.x(), -seam.y(), height);
-        wall = PassageWall.create(this, entry);
-        simulation.getWorld().flush();
-        music.change(PlaySetup.getMusic(stage.getFile()));
-        return left;
-    }
-
-    /**
-     * Move the hero and the camera to the same place in the next map, with their places at the start of the step.
-     * 
-     * @param x The meters to the right.
-     * @param y The meters upwards.
-     * @param oldHeight The height of the map left, pixels.
-     */
-    private void move(double x, double y, int oldHeight)
-    {
-        final Transformable place = getPlace(0);
-        final double previousX = place.getPreviousX() + x;
-        final double previousY = place.getPreviousY() + y;
-        place.setPosition(place.getX() + x, place.getY() + y);
-        place.setPreviousPosition(previousX, previousY);
-        final int columns = (int) Math.round(Scale.toPixels(-x));
-        final int lines = oldHeight - stage.getHeightPixels() + (int) Math.round(Scale.toPixels(y));
-        cameras.move(0, columns, lines, x, y);
-    }
-
-    /**
-     * Tell the heroes if the stage is one of the ride (hero.md, "Ride, world 5"), whose ground is
-     * {@link Heroes#RIDE_GROUND}.
-     * 
-     * @return {@code true} for a stage of the ride.
-     */
-    private boolean startRide()
-    {
-        final boolean rides = stage.getFile().rules().ride();
-        if (rides)
-        {
-            heroes.setRideGround(Heroes.RIDE_GROUND);
-        }
-        return rides;
-    }
-
-    /**
-     * Tell the heroes if the stage is one of the flight: its set has a dragon of the hero (hero.md, "Flight, world 6").
-     * The flight has no invented ground: the first step of the dragon clears {@code fakeGround}
-     * (objects-castle-flight.md, "82 Flugdrache"), so a hero thrown up by a hit falls back on his saddle wherever it
-     * is, in the boss part too (BossSwitch). The actors are created and removed with the windows of world 6, from the
-     * top of the map ({@link com.b3dgs.lionheart.actor.ActorSpawn#setFlight(boolean, double)}).
-     * 
-     * @return {@code true} for a stage of the flight.
-     */
-    private boolean startFlight()
-    {
-        final boolean flies = Mount.findKind(actors.getSet()) != null;
-        actors.getSpawn().setFlight(flies, Scale.toMeters(stage.getHeightPixels()));
-        if (flies)
-        {
-            heroes.setFlight(true, false);
-        }
-        return flies;
     }
 
     /**
@@ -357,7 +222,7 @@ public final class StagePlay implements AutoCloseable
         for (int player = 0; player < ids.length; player++)
         {
             final double x = getRestartX();
-            ids[player] = heroes.create(player, x, getStartFeet(x, progress.getRestartY()), false);
+            ids[player] = heroes.create(player, x, getStartFeet(x, rules.getProgress().getRestartY()), false);
             simulation.addCamera(views.get(player).getCamera());
             cameras.add(player);
             final Panel panel = new Panel(simulation.getStock(player), strings);
@@ -393,7 +258,7 @@ public final class StagePlay implements AutoCloseable
      */
     private double getRestartX()
     {
-        return progress.getRestartX() + Scale.toMeters(StageLevel.HERO_MIDDLE);
+        return rules.getProgress().getRestartX() + Scale.toMeters(StageLevel.HERO_MIDDLE);
     }
 
     /**
@@ -590,7 +455,8 @@ public final class StagePlay implements AutoCloseable
         final long id = ids[player];
         final Transformable place = simulation.getTransformables().get(id);
         final double x = boss.hasOwnMap() ? stage.getStartX() : getRestartX();
-        final double feet = getStartFeet(x, boss.hasOwnMap() ? boss.getRestartFeet() : progress.getRestartY());
+        final double line = boss.hasOwnMap() ? boss.getRestartFeet() : rules.getProgress().getRestartY();
+        final double feet = getStartFeet(x, line);
         final double y = feet + place.getHeight() / 2.0;
         place.setPosition(x, y);
         place.setPreviousPosition(x, y);
@@ -601,10 +467,7 @@ public final class StagePlay implements AutoCloseable
         final boolean every = WaterLine.get(actors).isRising() || ride && !boss.isSwitched() || boss.isWholeFight();
         actors.getSpawn().restart(every);
         boss.restart();
-        if (wall != null)
-        {
-            wall.open();
-        }
+        rules.restart();
         cameras.startRide(player);
         cameras.start(player);
         createMount(player);
@@ -628,7 +491,7 @@ public final class StagePlay implements AutoCloseable
         gameOver = false;
         if (!boss.isSwitched())
         {
-            progress.setOrder(LevelProgress.NO_ORDER);
+            rules.getProgress().setOrder(LevelProgress.NO_ORDER);
         }
         for (int player = 0; player < ids.length; player++)
         {
@@ -658,7 +521,7 @@ public final class StagePlay implements AutoCloseable
      */
     public boolean isEnded()
     {
-        return progress.getExit() != null || boss.isEnded();
+        return rules.getProgress().getExit() != null || boss.isEnded();
     }
 
     /**
@@ -672,13 +535,13 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Get the wall at the seam.
+     * Get the rules of the stage, which pass to another stage that meets it.
      * 
-     * @return The wall, {@code null} for a play that passed to no other stage.
+     * @return The rules.
      */
-    PassageWall getWall()
+    PassageRules getRules()
     {
-        return wall;
+        return rules;
     }
 
     /**
@@ -698,7 +561,7 @@ public final class StagePlay implements AutoCloseable
      */
     public LevelExit getExit()
     {
-        return progress.getExit();
+        return rules.getProgress().getExit();
     }
 
     /**
@@ -738,7 +601,7 @@ public final class StagePlay implements AutoCloseable
      */
     public StageProgress getProgress()
     {
-        return progress;
+        return rules.getProgress();
     }
 
     /**

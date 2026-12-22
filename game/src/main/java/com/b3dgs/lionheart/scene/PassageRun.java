@@ -25,7 +25,6 @@ import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.stage.SeamLinks;
-import com.b3dgs.lionheart.stage.StoryFile;
 import com.b3dgs.lionheart.stage.StoryLink;
 import com.b3dgs.lionheart.stage.StoryRun;
 
@@ -42,8 +41,8 @@ final class PassageRun implements AutoCloseable
 
     /** The services of the launcher. */
     private final PlayServices services;
-    /** The story. */
-    private final StoryFile story;
+    /** The game of the story. */
+    private final StoryRun run;
     /** The link to the next stage. */
     private final StoryLink link;
     /** The stage played. */
@@ -72,25 +71,25 @@ final class PassageRun implements AutoCloseable
     static PassageRun create(PlayServices services, StoryRun run, PlayStage stage, Sounds sounds, int frameHeight)
     {
         final StoryLink link = run == null ? null : SeamLinks.getSeam(run.getStory(), run.getStage());
-        if (link == null || stage.getPlay().getPlayerCount() > 1 || !stage.getPlay().isPlain())
+        if (link == null || stage.getPlay().getPlayerCount() > 1 || !stage.getPlay().getRules().isPlain())
         {
             return null;
         }
-        return new PassageRun(services, run.getStory(), link, stage, sounds, frameHeight);
+        return new PassageRun(services, run, link, stage, sounds, frameHeight);
     }
 
     /**
      * Create the passage of the stage played.
      * 
      * @param services The services of the launcher.
-     * @param story The story.
+     * @param run The game of the story.
      * @param link The link to the next stage.
      * @param stage The stage played.
      * @param sounds The sounds of the play, {@code null} for none.
      * @param frameHeight The height of the logical frame.
      */
     private PassageRun(PlayServices services,
-                       StoryFile story,
+                       StoryRun run,
                        StoryLink link,
                        PlayStage stage,
                        Sounds sounds,
@@ -99,7 +98,7 @@ final class PassageRun implements AutoCloseable
         super();
 
         this.services = services;
-        this.story = story;
+        this.run = run;
         this.link = link;
         this.stage = stage;
         this.sounds = sounds;
@@ -149,7 +148,7 @@ final class PassageRun implements AutoCloseable
      */
     private void start()
     {
-        load = new PassageLoad(services, story, getNext(), sounds, stage, frameHeight);
+        load = new PassageLoad(services, run.getStory(), getNext(), sounds, stage, frameHeight);
     }
 
     /**
@@ -159,7 +158,7 @@ final class PassageRun implements AutoCloseable
      */
     private ResourceKey getNext()
     {
-        return story.getStage(link.to()).stage();
+        return run.getStory().getStage(link.to()).stage();
     }
 
     /**
@@ -241,11 +240,14 @@ final class PassageRun implements AutoCloseable
     }
 
     /**
-     * Change the stage of the play for the next one.
+     * Change the stage of the play for the next one, the link already followed by the game.
+     * 
+     * @return The passage of the next stage, {@code null} if it has none.
      */
-    void cross()
+    PassageRun cross()
     {
         stage.change(load.take());
+        return create(services, run, stage, sounds, frameHeight);
     }
 
     @Override

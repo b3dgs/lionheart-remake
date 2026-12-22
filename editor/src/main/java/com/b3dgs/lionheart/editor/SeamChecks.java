@@ -250,15 +250,29 @@ public final class SeamChecks
     {
         for (final LevelLayer layer : level.layers())
         {
-            if (layer instanceof final ObjectLayer objects)
+            final LevelExit found = layer instanceof final ObjectLayer objects ? findExit(objects, to) : null;
+            if (found != null)
             {
-                for (final LevelExit exit : objects.exits())
-                {
-                    if (to.equals(exit.level()))
-                    {
-                        return exit;
-                    }
-                }
+                return found;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Find the exit of a layer of objects to another level.
+     * 
+     * @param objects The layer.
+     * @param to The key of the other level.
+     * @return The exit, {@code null} for none.
+     */
+    private static LevelExit findExit(ObjectLayer objects, ResourceKey to)
+    {
+        for (final LevelExit exit : objects.exits())
+        {
+            if (to.equals(exit.level()))
+            {
+                return exit;
             }
         }
         return null;

@@ -23,15 +23,13 @@ import java.util.concurrent.locks.LockSupport;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
 
-import org.junit.jupiter.api.Test;
-
 import com.b3dgs.lionengine.platform.ThreadWorkerPool;
 
 /**
- * The measure of the budget of a passage (docs/remake/passage.md, "Budget"): the time of each step of the route from
- * {@code meet-1} to {@code meet-2}, its drawing included, with real workers and at the rate of the game. It is no test:
- * it asserts nothing, since the time depends on the machine, and its name keeps it out of the build. Run
- * {@code mvn -pl game -Dtest=PassageMeasure test} and read the lines {@value #TITLE}.
+ * The measure of the budget of a passage (docs/remake/passage.md, "Budget"), a tool started by hand: the time of each step of the route from
+ * {@code meet-1} to {@code meet-2}, its drawing included, with real workers and at the rate of the game. No test: the time
+ * depends on the machine. The structure of the budget is tested by {@link PassageTest}. How to start it is in the
+ * document.
  */
 final class PassageMeasure
 {
@@ -49,10 +47,11 @@ final class PassageMeasure
     private static final double MILLI = 1.0E6;
 
     /**
-     * Measure the runs.
+     * Measure the runs and print them.
+     * 
+     * @param args Nothing.
      */
-    @Test
-    void measure()
+    public static void main(String[] args)
     {
         System.out.println(TITLE + " cores " + Runtime.getRuntime().availableProcessors());
         for (int run = 0; run < RUNS; run++)
@@ -89,7 +88,7 @@ final class PassageMeasure
                 test.present(0.5);
                 times[i] = System.nanoTime() - start;
                 work[i] = threads.getCurrentThreadCpuTime() - before;
-                final PassageRun passage = test.getScene().getPassage();
+                final PassageRun passage = test.getScene().getStage().getPassage();
                 first = first < 0 && passage != null && passage.getLoad() != null ? i : first;
                 ready = ready < 0 && first >= 0 && passage != null && passage.getLoad().isReady() ? i : ready;
                 crossed = crossed < 0 && test.isCrossed() ? i : crossed;
@@ -126,14 +125,22 @@ final class PassageMeasure
     {
         final long[] shown = IntStream.range(0, times.length).filter(kept).mapToLong(i -> times[i]).sorted().toArray();
         final long[] worked = IntStream.range(0, work.length).filter(kept).mapToLong(i -> work[i]).sorted().toArray();
-        System.out.println(String.format(Locale.ROOT,
-                                         "%s run %d, %s: median %.2f ms, longest %.2f ms; processor %.2f ms, %.2f ms",
-                                         TITLE,
-                                         Integer.valueOf(run),
-                                         name,
-                                         Double.valueOf(shown[shown.length / 2] / MILLI),
-                                         Double.valueOf(shown[shown.length - 1] / MILLI),
-                                         Double.valueOf(worked[worked.length / 2] / MILLI),
-                                         Double.valueOf(worked[worked.length - 1] / MILLI)));
+        System.out.printf(Locale.ROOT,
+                          "%s run %d, %s: median %.2f ms, longest %.2f ms; processor %.2f ms, %.2f ms%n",
+                          TITLE,
+                          Integer.valueOf(run),
+                          name,
+                          Double.valueOf(shown[shown.length / 2] / MILLI),
+                          Double.valueOf(shown[shown.length - 1] / MILLI),
+                          Double.valueOf(worked[worked.length / 2] / MILLI),
+                          Double.valueOf(worked[worked.length - 1] / MILLI));
+    }
+
+    /**
+     * Private constructor.
+     */
+    private PassageMeasure()
+    {
+        throw new UnsupportedOperationException();
     }
 }

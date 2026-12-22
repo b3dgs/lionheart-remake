@@ -17,11 +17,11 @@ Units: cells of the level (16 pixels, one meter), x from the left, y upwards; pi
 
 | What | Where | Life |
 |---|---|---|
-| The passage of the stage played: its link, its load, the steps waited | `scene.PassageRun`, held by `scene.PlayScene` | From the load of a stage of a story to its end; none without such a link |
+| The passage of the stage played: its link, its load, the steps waited | `scene.PassageRun`, held by `scene.PlayStage` | From the load of a stage of a story to its end; none without such a link |
 | The load of the next stage | `scene.PassageLoad` | From the last checkpoint to the change, or to the end of the play |
 | The files read by the worker | `scene.PassageStage` | With the load |
 | What the stage left still holds | `scene.PlayStage`, a queue | Emptied by one handle a step |
-| The wall at the seam | `scene.PassageWall`, held by `scene.StagePlay` | From the change to the end of the play |
+| The wall at the seam | `scene.PassageWall`, held by `scene.PassageRules`, the rules of the stage played | From the change to the end of the play |
 
 Nothing new is saved: the save names the stage reached and its checkpoint, as before.
 
@@ -111,7 +111,7 @@ No step reads a file. From `meet-1` to `meet-2` it takes about 48 steps; the her
 
 ### Change
 
-In the step in which the hero meets the exit, after the world has stepped and before it is drawn (`PlayScene.pass`):
+In the step in which the hero meets the exit, after the world has stepped and before it is drawn (`PlayStage.pass`, then `PassageRules.change`):
 
 1. The stock is taken, the link followed and the save written: the next stage, without checkpoint.
 2. The files, the theme, the level and the maps of the stage are replaced; the collision and the cells follow.
@@ -161,21 +161,27 @@ ends as any other. While the play waits, the last picture is drawn at its end.
 ## Budget
 
 `scene.PassageMeasure` plays the route at 50 steps a second with two workers, in the widest view, on the software renderer of the
-desktop without a window. A step is the logic, the piece and the drawing. It asserts nothing.
+desktop without a window, and prints its measure. A step is the logic, the piece and the drawing. It is a `main` in the test sources of
+`game`, not a test, so the build never runs it. Four plays, about 80 seconds, while nothing else is built:
 
-Measured on 2026-12-22, 4 cores, two series of four runs in one Java machine each. **The machine was shared**: other builds held it at a load
-of 7 to 10 on the 4 cores. The time of the processor leaves out the waits for them.
+```sh
+mvn -B -q -pl game test-compile dependency:build-classpath -Dmdep.outputFile=target/cp.txt -Dmdep.includeScope=test
+java -cp game/target/test-classes:game/target/classes:$(cat game/target/cp.txt) com.b3dgs.lionheart.scene.PassageMeasure
+```
 
-| Steps | Median | Longest, first run of a series | Longest, the six others | Processor, longest: first run, others |
+Measured on 2026-12-22, 4 cores, the tool started three times, four plays each. Load of the machine (one minute) 3.1, 2.4 and 1.4 at the
+start of each, 0.8 at the end of the last: another build ended during the first. The time of the processor leaves out the waits for others.
+
+| Steps | Median | Longest, first play of each start | Longest, the nine others | Processor, longest: first play, others |
 |---|---|---|---|---|
-| Before the load, 5 to 301 | 1.8 to 2.7 ms | 84.1 ms | 17.8 ms | 30.5 ms, 4.5 ms |
-| Load, about 48 steps | 1.3 to 2.1 ms | 28.3 ms (15.1 in the other series) | 12.2 ms | 10.7 ms, 3.2 ms |
-| The change, 1 step | 5.0 to 16.3 ms | 10.2 ms | 16.3 ms | 7.0 ms, 4.4 ms |
-| Release, 24 steps | 2.0 to 2.4 ms | 5.4 ms | 10.6 ms | 3.2 ms, 2.7 ms |
+| Before the load, 5 to 301 | 1.6 to 2.6 ms | 29.8 ms | 10.4 ms | 23.2 ms, 4.7 ms |
+| Load, about 48 steps | 1.6 to 2.4 ms | 13.7 ms | 8.0 ms | 12.2 ms, 3.6 ms |
+| The change, 1 step | 3.1 to 12.7 ms | 12.7 ms | 5.8 ms | 12.6 ms, 4.5 ms |
+| Release, 24 steps | 1.7 to 2.0 ms | 2.6 ms | 3.7 ms | 2.6 ms, 2.6 ms |
+| Whole passage | 1.6 to 2.2 ms | 13.7 ms | 10.1 ms | 12.6 ms, 6.4 ms |
 
-The work of every step is under the budget: 10.7 ms at most, in a Java machine that has just started. The time on the clock went over it in one of
-the eight runs, the first of a series: 28.3 ms during the load, of which the processor worked 9.3 ms at most. To be measured again on a free
-machine.
+The budget is held in the twelve plays: 13.7 ms at most, in a Java machine that has just started. The 29.8 ms are a step of the play before
+any load. A first measure, the same day at a load of 7 to 10, had one step of the load at 28.3 ms in eight plays.
 
 Another song at the seam, which these two stages do not have: opened from the module kept in memory in 0.8 to 1.2 ms, 9.6 ms the first time.
 
