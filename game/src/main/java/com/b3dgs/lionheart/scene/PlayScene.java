@@ -108,10 +108,11 @@ public final class PlayScene implements Scene
     private StageStart alone;
     /** Told when the stage of a stage mode ends or is quit, {@code null} outside a stage mode. */
     private Runnable told;
-    /** The steps played since the scene was entered, until it is left; {@link #NOT_ENDED} once a stage mode is quit. */
+    /**
+     * The steps played since the scene was entered, until it is left; {@link #NOT_ENDED} once a stage mode is quit or
+     * the cheat mode was on.
+     */
     private long steps;
-    /** {@code true} once the cheat mode was on: the stage of a stage mode then ends without a time. */
-    private boolean cheated;
 
     /**
      * Create the scene.
@@ -313,7 +314,23 @@ public final class PlayScene implements Scene
      */
     public long getResult()
     {
-        return cheated ? NOT_ENDED : steps;
+        return steps;
+    }
+
+    /**
+     * Count a step of the play, until the scene is left. The cheat mode ends the count: its keys change the stage and
+     * the hero, so a stage mode has no time once it was on.
+     */
+    private void count()
+    {
+        if (play.getCheats().isOn())
+        {
+            steps = NOT_ENDED;
+        }
+        else if (!leaving && steps != NOT_ENDED)
+        {
+            steps++;
+        }
     }
 
     /**
@@ -344,8 +361,7 @@ public final class PlayScene implements Scene
         }
         else
         {
-            steps += leaving ? 0 : 1;
-            cheated = cheated || play.getCheats().isOn();
+            count();
             if (play.step(actions))
             {
                 stage.getDrawing().step();
