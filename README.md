@@ -11,9 +11,10 @@
 [![Tests](https://img.shields.io/sonar/tests/b3dgs_lionheart-remake?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_lionheart-remake&metric=tests)
 
 A remake of the Amiga game Lionheart (Thalion, 1993) on [LionEngine](https://github.com/b3dgs/lionengine) 11, in Java 21,
-with a desktop (AWT) and an Android launcher. The gameplay follows the original, with a picture as close as possible. For now the
-initial scene is a **black screen** at the current display resolution: the game is being rebuilt batch by batch, see
-[docs/batches](docs/batches/README.md) and [docs/game.md](docs/game.md).
+with a desktop (AWT) and an Android launcher. The gameplay follows the original, with a picture as close as possible. The whole
+story is played, from the intro to both endings, in four difficulties (beginner, normal, hard, lionhard). What the owner asked for
+is in [docs/requirements.md](docs/requirements.md), how the game is made in [docs/game.md](docs/game.md) and, batch by batch, in
+[docs/batches](docs/batches/README.md); the notes of the release candidate are in [docs/release-notes.md](docs/release-notes.md).
 
 The previous remake is kept on the branch [`old`](https://github.com/b3dgs/lionheart-remake/tree/old); its releases, up to `v1.3.0`,
 stay available. The decoded material of the original is in [original](original/README.md), what the original does in
@@ -140,3 +141,26 @@ workflow as a repository admin is the approval. The merge job checks that
 starter's permission, the build status (`required` and `docs`) and the exact head
 commit. It requires a repository that allows workflow writes and squash merges.
 No unattended merges are enabled.
+
+## Credits
+
+Lionheart was made by Thalion Software and published in 1993 for the Amiga. Its authors, as the game names them in its ending:
+
+| Author | Part |
+|---|---|
+| Erwin Kloibhofer | General programming |
+| Michael Bittner | Additional programming, intro, extro, 3D scroller, ideas |
+| Henk Nieborg | Graphics, animations, ideas |
+| Erik Simon | Concept, game design, some colours |
+| Matthias Steinwachs | Composing, music, sound effects |
+| Matthias Moerstedt | Sound routine patching |
+| Jurie Horneman | Story writing, ideas |
+| Dieter Rottermund | Cover illustration |
+
+Testing and help: Manfred Trenz, Karsten Koeper, Matthias Rieke, Frans Beumer, Marcel Vloetgraven, Wolfgang Breyha and Reinhardt
+Franz. The game shows the first five in its intro and all of them in the credits of both endings
+([credits.json](game/src/main/resources/cinematics/extro/credits.json), converted from the original).
+
+The remake is written by Byron 3D Games Studio on [LionEngine](https://github.com/b3dgs/lionengine), under the
+[GNU General Public License 3](LICENSE). The pictures, levels, sounds and music of [original](original/README.md) are the work
+of the authors above; every file of the game names its author, source and licence in the `provenance.json` of its folder.

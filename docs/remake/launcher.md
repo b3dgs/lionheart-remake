@@ -1,0 +1,565 @@
+# Launcher menu
+
+The first screen of the remake: the player chooses the mode, the story set and the difficulty, sets every option of the remake,
+then starts. It comes before the introduction and the main menu of the original, which stay as they are.
+
+Status: branch claude/busy-ride-mbz21o, not merged when this was written (2026-12-22).
+
+## Scope
+
+Covered: requirement S9 ([requirements.md](../requirements.md)): the scene (`menu.LauncherScene`), its panels, its drawing, its input, the way
+to each mode and back (`scene.LauncherFlow`, `scene.LauncherStart`), and the list of the story sets (`stage.StoryIndex`).
+
+Elsewhere:
+
+- The main menu, the options, the continue and the game over: [menu.md](../reference/specs/menu.md), "Screens".
+- What an option does once it is set: requirement V1 (view), V4 (flicker), V5 (25 pictures), V7 (filters), S8 (dynamic effects,
+  specified in [cinematic-effects.md](cinematic-effects.md)), P4 (assisted jump), P5 (keys), P1 and P2 (difficulty, progress).
+
+Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left", "top" and the like are inclusive.
+
+## State
+
+**Kept in `options.json`** (`save.Options`, `save.OptionsFile`, held by `save.Saves`). The menu reads and writes these members:
+
+| Member | Type | Default | Range | Applied |
+|---|---|---|---|---|
+| `mode` | text, 1 character at least | `story` | An id of `menu.GameMode`; another id counts as `story` | When a mode starts |
+| `story` | text, 1 character at least | `lionheart` | A folder of `stories/` | When a mode starts |
+| `difficulty` | text, 1 character at least | `normal` | A file of `difficulties/`, without extension | When a mode starts |
+| `stage` | text | empty | An id of a stage of the story; empty or unknown is the member `start` of the story | When a stage mode starts |
+| `language` | choice | `system` | `system`, `en`, `fr`, `es`, `de`, `pt`, `it` | At once |
+| `view` | choice | `wide` | `original`, `base`, `wide` | When a mode starts |
+| `filter` | id of the engine | `lionengine:none` | Any id | At once |
+| `wholeScaling` | boolean | false | | At once |
+| `originalFlicker` | boolean | false | | In the next play |
+| `originalHalfRate` | boolean | false | | In the next play |
+| `cinematicEffects` | boolean | false | | At the next cinematic |
+| `musicVolume`, `effectsVolume` | number | 1.0 | 0 to 1 | At once |
+| `jumpWithUp` | boolean | true (1 button) | | In the next play |
+| `assistedJump` | boolean | false | | In the next play |
+| `touchSize` | whole number | 1 | 0 to 2 | When a play starts |
+| `touchLeftHanded` | boolean | false | | When a play starts |
+| `bindings` | list, a document per player | the default keys | The menu changes the first player only | At once |
+
+`swordLevel` is in the file too. No row changes it: the menu keeps it.
+
+**When it is written.** A change goes at once to the options held in memory. The file is written, if its content changed:
+
+1. When a panel is left by the way back, by the back action or by "Done" (`LauncherPage.back`).
+2. When a mode that can be played starts (`LauncherModel.start`).
+3. When the platform tells that the game goes to the background (`Saves.onForegroundChanged`).
+
+The quit of the launcher menu does not write: see "Edge cases".
+
+**Kept while the game runs** (`menu.LauncherModel`, created once, with the first launcher scene):
+
+| What | Content |
+|---|---|
+| Result | Steps of the last stage of a stage mode, -1 (`NO_RESULT`) for none |
+| Texts | The table of the language chosen, loaded again when the language changes |
+| Story sets | Their names, read once from `stories.json` |
+| Features | Filters the renderer supports, flicker offered, touch controls present, view that can be chosen, language of the system |
+
+**Kept while the scene is shown** (`menu.LauncherPage`, `menu.LauncherScene`), created again at each return to the menu:
+
+| What | Start |
+|---|---|
+| Panel shown, and the stack of the panels it was opened from, each with its cursor and its scroll | First panel, empty stack |
+| Row of the cursor | First row that can be chosen |
+| First row drawn (scroll) | 0 |
+| Action whose key is waited for | None |
+| Fade: black, up, shown, down, with its step | Black |
+| Place of the pointer at the last step, and whether it was on the frame | Not on the frame |
+
+## Constants and tables
+
+### Frame and box
+
+The frame asked is twice the frame of the play (`MenuFrame.FACTOR` = 2). The box is centred in it, 6 pixels at least from its
+sides (`MARGIN`), 620 x 448 at most (`BOX_WIDTH`, `BOX_HEIGHT`), its size rounded down to an even number.
+
+| View | Frame of the play | Frame of the menu | Box: left, top, width, height |
+|---|---|---|---|
+| Original | 280 x 208 | 560 x 416 | 6, 6, 548, 404 |
+| Base, and the original display (`--original`) | 320 x 240 | 640 x 480 | 10, 16, 620, 448 |
+| Wide on a screen of 16:9 | 426 x 240 | 852 x 480 | 116, 16, 620, 448 |
+
+The wide view is 320 to 426 wide, in the shape of the screen (`view.ViewMode`); the box is the same at any of these widths.
+
+Places in the box (`menu.LauncherLayout`):
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `EDGE_Y` | 24 | From the top of the box to the top line. The bottom line starts 26 above the bottom |
+| `EDGE_X` | 11 | From the left of the box to the left line. The right line starts 13 before the right |
+| `LOGO_Y` | 46 | Top of the logo |
+| `LOGO_WIDTH`, `LOGO_HEIGHT` | 262, 90 | Logo as drawn, twice its picture |
+| `LARGE_HEADING_Y`, `HEADING_Y` | 46, 50 | Top of the heading, large font, small font |
+| `LARGE_ROWS_Y`, `ROWS_Y` | 78, 74 | Top of the first row, large font, small font |
+| `LOGO_ROWS_Y` | 144 | Top of the first row under the logo, both fonts |
+| `TITLE_GAP` | 14, 8 | Space added over the first row when there is room: large, small |
+| `ROWS_BOTTOM` | 55 | The rows end this far over the bottom of the box |
+| `CORNER_BOTTOM` | 72 | The same for a row that is not clear of the corners |
+| `CORNER_SIDE` | 97 | From each side of the box: a row inside is clear of the corners |
+| `HINT_BOTTOM` | 53 | The line under the rows starts this far over the bottom of the box |
+| `SIDE` | 30 | Kept at each side of the box by the columns |
+
+Fonts:
+
+| | Large | Small |
+|---|---|---|
+| File | `panel/fonts/font-large.fnt` | `panel/fonts/font-loading.fnt` |
+| Lines of a text | 22 (`LARGE_LINES`) | 11 (`LINES`) |
+| From a row to the next | 26 (`LARGE_PITCH`) | 14 (`PITCH`) |
+| Room of a value between its arrows | 210 (`LARGE_VALUE_WIDTH`) | 140 (`VALUE_WIDTH`) |
+| From the texts to the left arrow (`GAP`) | 20 | 16 |
+| From the left arrow to the value (`ARROW`) | 16 | 12 |
+| From the end of a value to its right arrow | 8 | 6 |
+
+Widest texts in the small font, checked by a test for each language: row 160 (`LABEL_WIDTH`), value 140, heading 150
+(`HEADING_WIDTH`), line under the rows 300 (`HINT_WIDTH`).
+
+### Ornaments
+
+`menu/launcher-frame.png` (297 x 200) holds the eight ornaments, drawn at their own pixels (`menu.LauncherOrnament`). The places
+are from the left and the top of the box, for the box of 620 x 448.
+
+| Ornament | Part of the picture: x, y, width, height | Place in the box |
+|---|---|---|
+| `TOP_LEFT` | 16, 21, 95, 48 | 0, 21 |
+| `TOP_RIGHT` | 188, 21, 95, 48 | 525, 21 |
+| `BOTTOM_LEFT` | 16, 136, 95, 48 | 0, 379 |
+| `BOTTOM_RIGHT` | 188, 136, 95, 48 | 525, 379 |
+| `TOP` | 112, 0, 75, 41 | 272, 0 |
+| `BOTTOM` | 112, 159, 75, 41 | 272, 407 |
+| `LEFT` | 0, 77, 24, 51 | 0, 198 |
+| `RIGHT` | 273, 77, 24, 51 | 596, 198 |
+
+`menu/launcher-logo.png` (131 x 45) is the logo, drawn at twice its size, centred.
+
+Both pictures are made by `convert.menu.MenuPictures` from `original/unused`: the frame from `options_test.png` (part 0, 22,
+297 x 200), the logo from `options.png` (part 12, 89, 131 x 45). Colour 0 is transparent. Each component of the palette is its
+high 4 bits expanded to 8. `menu/provenance.json` gives them the licence `LicenseRef-Thalion-Lionheart`.
+
+### Colours
+
+Constants of `menu.LauncherScreen`, before the fade:
+
+| Name | Value | Use |
+|---|---|---|
+| `WHITE` | `0xFFFFFF` | Row of the cursor, arrows of its value |
+| `GREY` | `0x999999` | Other rows |
+| `BLUE` | `0x88BBEE` | Values, full levels of a bar |
+| `GOLD` | `0xFFEE99` | Heading, marks of the hidden rows |
+| `LINE` | `0xFFBB66` | Lines of the box |
+| `BROWN` | `0xBB7744` | Line under the rows |
+| `DARK` | `0x775533` | Row and value that cannot be chosen, empty levels of a bar, shade of the lines |
+
+### Panels
+
+Defined by `menu.LauncherPanels`. "Value" is a text and its value, changed by left, right and the confirmation. "Action" is
+centred. "Link" is an action that opens a panel. "Space" is an empty row that the cursor skips. The texts are those of
+`strings/en.json`. A default is the one of a first start. Every list of values is a ring, except the volumes.
+
+**First panel** (`home`), heading `game.title` "Lionheart Remake", with the logo:
+
+| Row | Kind | Key | Values, in order | When |
+|---|---|---|---|---|
+| Game mode | Value | `launcher.mode` | The seven modes below | |
+| Story set | Value | `launcher.story` | The story sets below | |
+| Difficulty | Value | `menu.difficulty` | The member `difficulties` of the story set | |
+| Stage | Value, repeats | `launcher.stage` | The ids of the stages of the story set, in its order | Shown for a stage mode only |
+| | Space | | | |
+| Start game | Action | `menu.start` | | Disabled for a mode that cannot be played |
+| Options | Link | `menu.options` | | |
+| Quit | Action | `menu.quit` | | Absent when the platform cannot quit |
+
+The line under these rows, except the last two, says: "Not available yet" (`launcher.hint.unavailable`) for a mode that cannot be
+played; else, for a stage mode with a result, "Time m:ss.hh" (`launcher.hint.time`); else nothing.
+
+**Options** (`options`), heading `menu.options` "Options":
+
+| Row | Kind | Key | Values, in order |
+|---|---|---|---|
+| Language | Value | `launcher.language` | System, English, Français, Español, Deutsch, Português, Italiano |
+| | Space | | |
+| Display, Sound, Controls | Links | `launcher.display`, `launcher.sound`, `launcher.controls` | |
+| Done | Action | `menu.done` | Back to the panel before |
+
+**Display** (`display`), heading `launcher.display`:
+
+| Row | Key | Values, in order: text = what is written | Default | Disabled |
+|---|---|---|---|---|
+| View | `launcher.view` | Original = `original`, 4:3 = `base`, Wide = `wide` | Wide | On the original display |
+| Filter | `launcher.filter` | None = `lionengine:none`, Smooth = `lionengine:bilinear`, HQ2X, HQ3X, CRT; those the renderer supports | None | |
+| Whole scaling | `launcher.scaling` | Off = false, On = true | Off | |
+| Original flicker | `launcher.flicker` | Off = false, On = true | Off | When the highest frame rate is no multiple of 50 |
+| Flight in 25 pictures | `launcher.half-rate` | Off = false, On = true | Off | |
+| Dynamic effects | `launcher.cinematic-effects` | Off = false, On = true | Off | On the original display |
+| | Space | | | |
+| Done | `menu.done` | | | |
+
+The line under the rows, the keys starting with `launcher.hint.`:
+
+| Row | Text | When the row is disabled |
+|---|---|---|
+| View | `view` "Applied when the game starts" | `view-fixed` "Fixed by the original display" |
+| Filter | None | |
+| Whole scaling | `scaling` "Whole pixels only, with borders" | |
+| Original flicker | `flicker` "Skies and waves flicker as on the Amiga" | `flicker-rate` "Only on a display of 50 Hz" |
+| Flight in 25 pictures | `half-rate` "The dragon flight as on the Amiga" | |
+| Dynamic effects | `cinematic-effects` "Light, dust and wind in the introduction" | `view-fixed` |
+
+The cursor skips a disabled row, so its second text is not shown: the line belongs to the row of the cursor.
+
+**Sound** (`sound`), heading `launcher.sound`: Music (`launcher.music`, `musicVolume`), Sound effects (`launcher.effects`,
+`effectsVolume`), space, Done. Both are bars of 10 levels (`VOLUME_LEVELS`), full by default. They repeat while the direction is
+held and stop at 0 and 10. Level = volume x 10, rounded; a change writes the level / 10.
+
+**Controls** (`controls`), heading `launcher.controls`:
+
+| Row | Kind | Key | Values | Default | When |
+|---|---|---|---|---|---|
+| Joystick | Value | `menu.joystick` | 1 Button = `jumpWithUp` true, 2 Buttons = false | 1 Button | |
+| Assisted jump | Value | `launcher.assisted-jump` | Off, On | Off | |
+| Touch size | Value | `launcher.touch-size` | Small = 0, Medium = 1, Large = 2 | Medium | Shown with touch controls only |
+| Touch pad | Value | `launcher.touch-side` | Right hand = `touchLeftHanded` false, Left hand = true | Right hand | Shown with touch controls only |
+| | Space | | | | |
+| Keys | Link | `launcher.keys` | | | |
+| Done | Action | `menu.done` | | | |
+
+Under Joystick: "Up jumps, as in the original" (`launcher.hint.joystick-1`) or "Only the jump button jumps"
+(`launcher.hint.joystick-2`). Under Assisted jump: "A jump a little late or early still counts" (`launcher.hint.assisted-jump`).
+
+The touch sizes multiply the pad and the buttons of the launcher of the platform by 0.75, 1.0 and 1.35, rounded; the margin is
+kept (`menu.TouchSizes`). From the layout of Android (`input.TouchLayout.DEFAULT`: pad 76, button 36, margin 10):
+
+| Size | Pad | Button |
+|---|---|---|
+| Small | 57 | 27 |
+| Medium | 76 | 36 |
+| Large | 103 | 49 |
+
+**Keys** (`keys`), heading `launcher.keys`: a row per action, a space, Default keys (`launcher.keys-reset`), Done. A row shows the
+keys of its action, joined by ", ", or "-" for none (`menu.LauncherKeys`). A key shows as its engine name without `KEY_`, its
+words apart. Its confirmation waits for a key; left and right do nothing.
+
+| Row | Key of the text | Action | Default key shown |
+|---|---|---|---|
+| Left | `launcher.key.left` | `LEFT` | LEFT |
+| Right | `launcher.key.right` | `RIGHT` | RIGHT |
+| Up | `launcher.key.up` | `UP` | UP |
+| Down | `launcher.key.down` | `DOWN` | DOWN |
+| Jump | `launcher.key.jump` | `JUMP` | SPACE |
+| Sword | `launcher.key.attack` | `ATTACK` | CONTROL LEFT |
+| Pause | `launcher.key.pause` | `PAUSE` | P |
+| Quit | `launcher.key.back` | `BACK` | ESCAPE |
+
+### Modes
+
+`menu.GameMode`, in the order of the row. The id is the name in lower case.
+
+| Mode | Id | Text | Played |
+|---|---|---|---|
+| `STORY` | `story` | Story | Yes: introduction, main menu, story |
+| `TRAINING` | `training` | Training | No, listed only |
+| `SPEEDRUN` | `speedrun` | Speedrun | Yes: a stage mode, one stage at once |
+| `BATTLE` | `battle` | Battle | No, listed only |
+| `VERSUS` | `versus` | Versus | No, listed only |
+| `COOP` | `coop` | Co-op | No, listed only |
+| `NETWORK` | `network` | Network | No, listed only |
+
+### Story sets
+
+`stories/stories.json` (format `lionheart.stories`, version 1, read by `stage.StoryIndex`) lists the story files in its member
+`stories`, at least one. The name of a set is the folder of its file, and must be a folder of `stories/`. The menu shows the text
+of the member `title` of the story file. A new set is a folder with its `story.json` and a line in `stories.json`; no other place
+is searched, in the package or outside it.
+
+| Name | Title | Difficulties | Stages, in order |
+|---|---|---|---|
+| `lionheart` | `launcher.story.lionheart` "Original" | `beginner`, `normal`, `hard`, `lionhard` | 1-1, 2-1, 1-2, 2-2, 1-3, 1-e, 3-1, 3-2, 3-3, 4-1, 8-1, 5-1, 5-e, 6-1, 6-e, 7-1, 7-2 |
+| `custom` | `launcher.story.custom` "Custom" | The same four | dusk |
+
+What a stage mode takes of the difficulty:
+
+| Difficulty | Text | Levels | Strength of the strokes |
+|---|---|---|---|
+| `beginner` | Beginner | `normal` | 2.0 |
+| `normal` | Normal | `normal` | 1.0 |
+| `hard` | Hard | `hard` | 1.0 |
+| `lionhard` | Lionhard | `hard` | 0.5 |
+
+## Screens
+
+**Drawing.** Background to front: the lines of the box (layer 80), the ornaments and the logo (layer 81), the texts, bars and
+marks (layer 82). Everything else is black.
+
+**Lines.** Eight, 2 pixels thick: 1 pixel of `LINE`, then 1 of `DARK` under it (horizontal) or at its right (vertical). Two at
+the top and two at the bottom, from each corner to the crown. Two at each side, from each corner to the ornament of the side.
+
+**Logo and heading.** The first panel shows the logo in place of its heading. The others show their heading, centred, in the font
+of their rows.
+
+**Columns.** A row with a value has its text at the left of a column as wide as the widest text of these rows, then the gap, the
+left arrow, the value, its right arrow. The two columns are centred together as if a value took half its room. They then move left
+as needed to keep the whole room of the values 30 pixels from the side of the box. A row without value is centred.
+
+**Font.** Decided for each panel at each drawing (`LauncherLayout.plan`), from all its rows, hidden ones and spaces included:
+
+1. The large font needs the two columns within the box less 60 pixels, and a place for every row: its bottom at most 55 over the
+   bottom of the box, and 72 if the row is less than 97 pixels from a side of the box.
+2. The rows start `TITLE_GAP` lower when they still all fit; else right under the heading or the logo.
+3. If the large font does not fit, the same is tried in the small font.
+4. If the small font does not hold them all, the rows start right under the heading, as many as fit are drawn, and they scroll.
+
+The rows the box holds at most, right under the heading or the logo, clear of the corners:
+
+| Box | Large, heading | Large, logo | Small, heading | Small, logo |
+|---|---|---|---|---|
+| 620 x 448 | 12 | 9 | 23 | 18 |
+| 548 x 404 | 10 | 8 | 19 | 14 |
+
+With the texts of the game the result is the same in the six languages (base and wide view by a test, original view computed
+from the widths of the fonts):
+
+| Panel | Rows, hidden and spaces included | Base and wide view | Original view |
+|---|---|---|---|
+| First | 8 | Large | Large, right under the logo |
+| Options | 6 | Large | Large |
+| Display | 8 | Large | Small |
+| Sound | 4 | Large | Large |
+| Controls | 7 | Large | Large |
+| Keys | 11 | Large | Small |
+
+No panel of the menu scrolls outside the fallback, and none does in it: 11 rows at most for 13 places.
+
+**Values.** The arrows `<` and `>` are drawn on the row of the cursor only, when left and right change it. A bar has a level each
+1/12 of the room of a value, less a quarter for the space between two levels: 17 pixels apart and 13 wide in the large font, 11
+apart and 9 wide in the small one. A level is 14 lines high in the large font, 7 in the small one.
+
+**Marks of the hidden rows.** A triangle of `GOLD`, 6 lines high, 10 pixels wide at its base, in the middle: 9 lines over the
+first row when rows are hidden above, 2 lines over the end of the last place when rows are hidden below.
+
+**Line under the rows.** The text of the row of the cursor, centred, always in the small font.
+
+**Fallback.** While the platform applies less than twice the frame of the play, the texts are drawn alone, in the small font: no
+box, no ornament, no logo; the first panel shows its heading. The block is 190 lines high and at most 320 wide, centred: heading,
+first row 18 lower, 13 rows (`FALLBACK_ROWS`) of 12 lines, then the line under them, 176 under the heading.
+
+**Fade.** `menu.MenuFade`, 15 steps (`STEPS`): the components of the colours, 4 bits each, go up from 0 to their value, or down to
+0, by 1 per step. The scene fades up when it starts and down when it is left. A panel opens and closes without a fade.
+
+## Input
+
+Read once per step from the first player (`menu.MenuInput`). Nothing acts during a fade.
+
+| What | Keys and buttons at a first start | Effect |
+|---|---|---|
+| Up, down | Arrows, pad | Cursor to the next row that can be chosen. One row per press, no repeat. Stops at both ends |
+| Left, right | Arrows, pad | Value before, next value. The action of a row without value ignores them |
+| Jump, attack or pause | Space, left control, P; pad buttons A, X, start | Runs the action of the row, else its next value |
+| Back | Escape; pad button back | Leaves the panel. Nothing on the first panel |
+
+These are the actions of the play: keys changed in the panel of the keys act on the menu at once. The desktop launcher attaches
+the keyboard and the mouse only (`desktop.DesktopLaunch`), no gamepad.
+
+**Repeat.** Left and right held repeat after 20 steps (`REPEAT_DELAY`), then every 7 (`REPEAT_INTERVAL`), on the rows Stage,
+Music and Sound effects only.
+
+**Pointer**, the mouse or the first finger:
+
+- The cursor goes to the row under the pointer when the pointer moves. A pointer that rests on a row when the menu appears, or
+  that has just come on the frame, does not move the cursor.
+- A row is reached as far from the middle of the box as the widest of the columns, plus 8 pixels (`REACH`), over its whole pitch.
+- A click puts the cursor on the row and acts: the value before on the left arrow (8 pixels further at its left), else the action
+  or the next value, the right arrow included. A click on a disabled row, a space or elsewhere does nothing.
+- A click on a mark of the hidden rows puts the cursor on the first row hidden on that side that can be chosen. The mark is
+  reached 24 pixels at each side of the middle, on 8 lines.
+- The pad and the buttons of the touch controls are not drawn: a finger clicks the rows.
+
+**Capture of a key.** The confirmation of a row of the keys waits for a button. The value shows "...", the line under the rows
+says "Press a key" (`launcher.hint.press`). The next step with a button pressed decides:
+
+| Button | Result |
+|---|---|
+| Back action, whatever its key | The wait ends, nothing changes |
+| Key of the keyboard | It becomes the only key of the action, and the wait ends |
+| Button of a gamepad | The wait ends, nothing changes |
+| Button of the pointer | Ignored, the wait goes on |
+
+The key is taken from the seven other actions of the panel, which may then show "-". The gamepad buttons of every action are
+kept, and so are the keys of the other actions of the game, those of the cheat mode for example. "Default keys" gives the first
+player every binding of a first start, gamepad included.
+
+**Sound.** A move of the cursor and a change of an option each play the tune effect of the main menu (`MenuSound.ping`). A
+confirmation of an action, the opening of a panel and the way back play nothing. The menu has no music.
+
+## Each step
+
+`LauncherScene.update`:
+
+1. While the frame is the fallback, ask again for twice the frame of the play. Once it is applied, the drawing is made again for
+   it, with the box.
+2. Read the input.
+3. Move the fade by one step.
+4. If the scene is leaving and the screen is black, run what follows, once. Nothing is drawn after it.
+5. Else, if the fade is over, run the panel:
+   1. Place the rows of the panel shown.
+   2. If the pointer moved while it was on the frame, put the cursor on its row.
+   3. Put the cursor on the first row that can be chosen if its own row is hidden or disabled; bring its row into the rows drawn.
+   4. Do one thing at most, the first that applies: the button waited for; back; a click; left or right; the confirmation;
+      up; down.
+   5. Do step 3 again, for the panel shown now.
+
+## Events
+
+**Start of the game** (`scene.Startup`). The options are read before the window opens: view, filter and scaling are those of the
+file. The first scene is the launcher menu (`MenuScenes.start`).
+
+**Start, any mode.** The options are written, the screen fades down in 15 steps. Then, the screen black
+(`LauncherFlow.start`, `MenuScenes.applyView`):
+
+1. The frame of the play of the view chosen is computed for the surface of the platform. If it is another one, it is asked of the
+   platform. If applied, it becomes the frame of the play, and the introduction and the extro are made again for it.
+2. The result of the last stage is forgotten.
+3. The mode starts.
+4. The scene, as it ends, asks for the frame of the play as it is now.
+
+**Start, story.** The introduction, then the main menu of the original, which plays the story set and the difficulty of the
+options.
+
+- Its row Quit comes back to the launcher menu (`MenuScenes.toLauncher`).
+- The end of the story plays the extro, then the main menu.
+- The game over follows the reference spec (`docs/reference/specs/menu.md`, "Screens"), then the main menu.
+- The quit of the play goes to the main menu. None of them goes to the launcher menu directly.
+
+**Start, speedrun** (`LauncherFlow.createStage`, `PlayScene.alone`). The stage of the row Stage starts at once, from its start:
+
+- No introduction, main menu, story text nor loading picture.
+- The levels and the strength of the strokes of the difficulty. Not its hearts, tries nor continues: the stock of a new game.
+- The parts of a boss are those of the story set. A stage that is the boss part of another starts from that other stage
+  (`scene.BossSwitch`).
+- No progress is written.
+
+| End of the stage | What follows |
+|---|---|
+| Exit reached, or victory over the boss | Launcher menu, with the time |
+| Quit | Launcher menu, without time |
+| Game over | No question: 2 lives are given back (`Stock.LIVES_NEW_GAME`), the stage goes on, the time too |
+
+The time is the number of steps of the play until the end of the stage. Pauses and prompts count. The jingle of a victory does
+not. It shows as minutes, seconds on 2 digits, hundredths on 2 digits (`LauncherValues.formatTime`): 150 steps are 0:03.00.
+
+**Return to the launcher menu.** A new scene on the same model: first panel, cursor on the first row, fade up.
+
+**Quit of the launcher menu.** The screen fades down, then the loop stops.
+
+**Changes:**
+
+| Change | What follows at once |
+|---|---|
+| Story set | The difficulty is kept if the set has it, else its first one. The stage becomes empty: the start of the set |
+| Language | The texts are loaded again, for this menu, the main menu and the play. `system` is the language of the system, English when the game has no text for it |
+| View | Nothing. The frame changes when a mode starts |
+| Filter, whole scaling | The display request applied, with the new filter and scaling policy (whole multiples, or fit); the window and the screen mode are kept (`Game.display`) |
+| Volume | The volumes of the audio |
+| Key | The bindings of the players |
+
+Every change of a view, a filter or a language leaves the panel and the cursor as they are. The rows are placed again at the next
+drawing.
+
+## Edge cases
+
+- **First frame refused.** The first scene starts before the platform knows its surface, and the frame asked is refused. The
+  fallback is shown and the frame asked again at each step. The fade goes on meanwhile.
+- **Original display** (`--original`). The frame of the play is always 320 x 240, the one of the menu 640 x 480. View and Dynamic
+  effects are disabled, their values still shown. The option `view` is kept in the file, and has no effect.
+- **Development build.** The gallery comes first, then the launcher menu. The story plays the test level from "Start game" of the
+  main menu, whatever the story set. A stage mode plays the stage chosen.
+- **Story set without stages, without difficulties, or an empty list of sets.** Refused when the file is read: each list has one
+  item at least. A set listed without its file fails when it is chosen. There is no message to the player.
+- **Saved mode unknown.** It counts as the story. The file keeps the unknown id until the row changes.
+- **Saved stage unknown.** The start of the story set is shown and played.
+- **Saved story unknown.** The first set is shown, and a stage mode plays it. The option keeps the unknown name, and the story
+  mode reads it as it is: `stories/<name>/story.json` is missing, and the main menu or the play fails.
+- **Saved difficulty unknown.** Its file is read to show its name, at the first drawing of the first panel: the menu fails.
+- **Saved difficulty that the story set does not have**, with its file present. It is shown and used until the row changes.
+- **Saved filter that the renderer does not support.** Its name is shown; the next value is counted from the first of the list.
+- **`options.json` refused** (a member out of its range, an unknown member). The backup is read, else every option takes its
+  default.
+- **Changes on the first panel, then Quit.** Not written by the menu. The desktop platform tells the background only when the
+  window is minimised, so the mode, the story set, the difficulty and the stage chosen are lost. A change made in a panel of the
+  options is lost too when the window is closed before the panel is left.
+- **Key given twice.** The last action to take it has it; the other shows "-". The key of the back action cannot be given to
+  another action: it ends the wait. An action can lose its last key: a menu without key for up or down is used with the pointer,
+  and "Default keys" repairs it.
+- **Key of the cheat mode or of the screenshot.** Accepted. The key then does both.
+- **Android.** The rows of the keys are shown on every device. A touch opens the wait, and a touch does not end it. A key, a
+  gamepad button or the back action does. The back key of Android is not bound to the back action: the engine closes the game on
+  it instead of leaving a panel.
+- **Mouse on the desktop.** `scene.FrameRender.showCursor` shows the system cursor on the scenes of the main menu and the gallery
+  only: it is hidden on the launcher menu, where the pointer works all the same.
+- **Flicker.** The desktop and Android launchers give a highest frame rate of 0 (no cap), a multiple of 50: the row is always
+  enabled there, whatever the display.
+- **Cheat mode in a stage mode.** A stage key loads that stage of the original story and the time goes on. The pose of the extro
+  goes to the extro, then to the main menu, not to the launcher menu.
+- **Tune of the sound test.** One started in the options of the original is not stopped by the quit of the main menu, nor by the
+  start of the story. While it is loaded the menu plays no tune effect. A stage mode and the play of the story stop it
+  (`MenuScenes.stopSounds`).
+- **Clicks before the screen is shown** are lost, as every input during a fade.
+
+## Display between steps
+
+Nothing is drawn between two steps: the fade, the cursor and the values change by steps, whatever the rate of the screen. The
+rows are placed at each picture from the state of the last step. `render` ignores its two arguments.
+
+After the action that follows the fade down, the scene draws nothing: the picture stays black until the next scene.
+
+## Tests
+
+Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is named.
+
+| Test | What it asserts |
+|---|---|
+| `menu.GameModeTest#testIds`, `#testFlows`, `#testNames` | Ids, unknown id as the story, the two modes played, names in the strings |
+| `menu.LauncherLayoutTest#testBox`, `#testRules`, `#testBoxOfEachView` | Places of the ornaments and of the lines, box of each view |
+| `menu.LauncherLayoutTest#testFontOfThePlan`, `#testSpaceUnderTheHeading` | Font by number of rows and width, space under the heading and the logo |
+| `menu.LauncherLayoutTest#testColumns`, `#testTextsClearOfTheFrame` | Columns inside the box, texts clear of the ornaments in each view |
+| `menu.LauncherLayoutTest#testFallback`, `#testPointer` | Rows inside the frame of the play; what the pointer is on |
+| `menu.LauncherRowTest` (5 tests) | Label, change, action, bar, disabled and hidden rows |
+| `menu.LauncherPageTest#testCursor`, `#testRepeat`, `#testSettle` | Moves of the cursor, repeat, cursor of a row that disappears |
+| `menu.LauncherPageTest#testOpenAndBack`, `#testPointer` | Stack of the panels; hover, click, left arrow |
+| `menu.LauncherPageTest#testScroll`, `#testCapture` | Scroll and marks; the button waited for |
+| `menu.LauncherPanelsTest#testHome`, `#testOptions`, `#testDisplay`, `#testSound`, `#testControls`, `#testKeys` | Rows, values and texts of each panel |
+| `menu.LauncherPanelsTest#testPanelsFitInEveryLanguage` | Large font in the base and wide view, no text over another, in six languages |
+| `menu.LauncherModelTest` (9 tests) | Change of each option, what is told to the game, time of a stage |
+| `menu.LauncherKeysTest#testNames`, `#testBind`, `#testTaken` | Names of the keys, key given, key taken from another action, cheat keys kept |
+| `menu.LauncherStoriesTest#testNames`, `#testEveryStorySet` | Sets of the game, each with its texts and its files |
+| `menu.LauncherSceneTest#testEnter`, `#testLeave` | Frame asked, fades of 15 steps, what follows run once |
+| `menu.LauncherSceneTest#testInput`, `#testPointer` | Input ignored in a fade, options written at the way back; pointer at rest |
+| `menu.LauncherSceneTest#testFrameAskedAgain`, `#testPlayFrameAtTheEnd` | Fallback then box; frame of the play given back |
+| `scene.LauncherFlowTest#testFirstScene`, `#testStory`, `#testView`, `#testDisplay` | First scene, way of the story, change of the view and of the display |
+| `scene.LauncherFlowTest#testStageMode`, `#testStageQuit`, `#testStageModeNeedsAStage` | Stage played alone, time, quit without time, story refused |
+| `scene.GameTest#testCinematicEffects` | Start of the game with the real menu, up to the introduction |
+| `stage.StoryIndexTest#testExample`, `#testGame`, `#testRefused` | List of the story sets, documents refused |
+| `save.OptionsFileTest#testModeAndStage` | `mode` and `stage` written, read, defaults of a file without them, empty mode refused |
+| `strings.StringsTest#testMenuTextsFitTheLauncher`, `#testLauncherWidths` | Widths of the texts |
+| `convert.menu.MenuPicturesTest#testLauncherPictures` (module convert) | Size, palette and transparency of the two pictures |
+| `game/src/test/resources/first-scene-check.json` (desktop screen test, `scripts/check-android.py`) | Within 30 s, at least 0.1 % of the display in `#999999`, tolerance 8 |
+
+## To be defined
+
+| Subject | Choice taken |
+|---|---|
+| Speedrun: clock on the screen, best times | None. The time of the last stage is under the rows, until the next start or the end of the game |
+| Speedrun: hearts and tries of the difficulty, game over | The stock of a new game, the lives given back at a game over |
+| Speedrun: boss part offered as a stage | It starts from the stage that holds it |
+| Introduction and extro of a custom story set | Those of the original |
+| Keys of the second player, buttons of a gamepad, `swordLevel` | No row |
+| Key also used by the cheat mode | Accepted, both actions answer |
+| Touch controls by pixels | Three sizes and a hand only |
+| Default view | Wide (`Options.DEFAULT_VIEW`) |
+| Modes training, battle, versus, co-op, network | Listed, cannot be started |
+| Texts `launcher.*` in fr, es, de, pt, it | Machine translations, to be reviewed by the owner |

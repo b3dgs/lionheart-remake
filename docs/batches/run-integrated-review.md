@@ -1,0 +1,173 @@
+# Run: G24, integrated review
+
+Mode: sequential (owner, 2026-12-22: "stay sequential"). Each batch in its own worktree started from the run branch with the batch
+before it merged.
+Branch: `claude/modest-maxwell-cr37tb`. Source: batch G24 of [game-5-screens.md](game-5-screens.md), done by the lead on main
+a439121, then on main with the launcher menu and the dynamic effects of the intro merged. The findings, row by row, are in
+[review-g24.md](review-g24.md); each block below fixes the findings it names.
+
+Orchestrator: when every batch passes its checks, merge their commits on the branch, apply the changes they ask of the lead (common
+packages, `docs/game.md`, `docs/requirements.md`, `docs/architecture.md`), run `mvn -B verify`, `python3 -I scripts/check-sonar.py`
+and fix what it reports, then push it and open one pull request, ready for review.
+
+Subagent header: the shared header of [README.md](README.md), "Shared header", and: you work in your own worktree on your own
+branch, given by the lead; commit there, never push. `docs/game.md`, `docs/requirements.md` and `docs/batches/` belong to the lead:
+report the exact change you want there. The declared files are the area of the batch; a small change outside of it that a fix needs
+is allowed, kept minimal and named in the report. Each fix starts by finding the cause: the spec of the original (grep
+`docs/reference/INDEX.tsv`, then read the lines), the data and the code; a fix of data that a converter writes goes to the converter
+or to an override file (docs/decisions/0008-converted-files.md). Each fixed rule gets a headless regression test. A place of the
+private source of the original (a range of line numbers such as `28312-28316`, `lion.s:1006`, an offset of a program) is never
+copied into the code or the documents: cite the spec file and its section. An engine defect: stop that item and report the engine
+class, the defect, a reproducer and the fix you propose.
+
+## R1: the hard levels made of differences are played
+Model: Opus. Effort: high (a data reader used at each load of a stage, both launchers). Depends on: nothing.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/stage/**`, `game/src/test/java/com/b3dgs/lionheart/stage/**`, `game/src/main/java/com/b3dgs/lionheart/scene/StageLevel.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StageActors.java`, `game/src/main/java/com/b3dgs/lionheart/scene/BossPoints.java`, `game/src/main/java/com/b3dgs/lionheart/scene/BossSwitch.java`, `game/src/main/java/com/b3dgs/lionheart/scene/BossDrawing.java`, `game/src/test/java/com/b3dgs/lionheart/scene/HardLevelsTest.java`, `game/src/test/resources/data/**`, `game/pom.xml`, `android/build.gradle.kts`, `editor/src/main/java/com/b3dgs/lionheart/editor/Editor.java`, `editor/src/main/java/com/b3dgs/lionheart/editor/LevelStage.java`, `editor/src/main/java/com/b3dgs/lionheart/editor/PlacementDrawing.java`, `editor/src/test/java/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/level/**`, `docs/levels.md`, `docs/architecture.md`
+
+- Requirement P1 and E5. The difficulties hard and lionhard play `levels: hard`. Five stages have a hard level of their own, played.
+  Six stages (1-2, 1-3, 3-3, 4-1, 7-1, 8-1) have a hard level made of differences (`hard.json`, format `lionheart.differences`, a
+  JSON Patch on `level.json` and on `placement.json`): the stage files name it, nothing reads it, so hard and lionhard played the
+  normal level and objects there (1-2: 352 cells and 30 objects lost).
+- A reader of the format in `stage`, applied with the JSON Patch of the engine (`lionengine-edit`); `scene.StageLevel` plays the
+  level and the placement of the difficulty, also for the map of a boss part; the editor validates the six files.
+- Tests: the reader; each of the six hard levels against its differences; a play of each in `hard`; in `convert`, the differences
+  applied to the normal document give back the hard document of the converter.
+
+Owns across systems: the objects of a hard level created by `actor.ActorSpawn`; the boss points (5555, 7777) of a hard level.
+
+Acceptance: `HardLevelsTest` passes; `check-assets.py --require-editor` no longer skips `lionheart.differences`; the 17 playtests
+unchanged.
+
+## R2: no hurt and no death after a victory, sparks of the laser, three fixed bugs tested
+Model: Opus. Effort: high (the fight, the moves of the hero and the boss switch meet). Depends on: R1.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/fight/**`, `game/src/test/java/com/b3dgs/lionheart/fight/**`, `game/src/main/java/com/b3dgs/lionheart/hero/**`, `game/src/test/java/com/b3dgs/lionheart/hero/**`, `game/src/main/java/com/b3dgs/lionheart/scene/BossSwitch.java`, `game/src/main/java/com/b3dgs/lionheart/scene/BossVictory.java`, `game/src/test/java/com/b3dgs/lionheart/scene/BossSwitchTest.java`, `game/src/test/java/com/b3dgs/lionheart/scene/World4StagesTest.java`, `game/src/test/java/com/b3dgs/lionheart/scene/World7BossTest.java`, `game/src/main/java/com/b3dgs/lionheart/actor/gunner/**`, `game/src/test/java/com/b3dgs/lionheart/actor/gunner/**`, `game/src/main/resources/worlds/world-5/sprites/laser-type.json`, `game/src/test/java/com/b3dgs/lionheart/actor/scroller/**`
+
+- P11 and B2: "From the victory over a boss the hero cannot be hurt or die." `BossSwitch.protect()` only clears `Actor.DAMAGING`
+  of the objects. After the victory (and after the amulet, which uses the same protection) the damaging and deadly ground, the lava
+  (`fight.FightRules.ground`, `kill`, `isInLava`) and the drowning (`hero.HeroSystem.step`, the test of `DROWN_DEPTH`) still hurt
+  and kill: a hero who falls in the lava of 4-1 after boss 4 loses a heart, one who falls in the water dies. Give the heroes one
+  protection that the fight and the moves read, set by the victory and the amulet, cleared at the load of the next stage. A hero
+  already dying when the boss falls: taken as the simplest, he restarts without a life lost and the victory goes on (report it, the
+  lead writes it as TO BE DEFINED). Tests: after the victory of 4-1 a hero placed in the lava and one placed under the water line
+  lose nothing; a hero dying at the victory keeps his lives; before the victory the same places hurt and kill as today.
+- P9: "Effects of the fast Amiga everywhere: more explosions, debris and sparks". The sparks of the laser are never made:
+  `actor.gunner.LaserDust` (type 74) is written and tested, nothing creates it, and `dustEnemy` of
+  `worlds/world-5/sprites/laser-type.json` is read by nobody (`actor.gunner.Laser` says they are not made, as on the 68000). Read
+  objects-castle-flight.md (grep "dust" in `docs/reference/INDEX.tsv`, then the lines of the laser) and create them as the fast
+  Amiga does, with the randomness of the world; a test in `GunnerTest`.
+- Three bugs of the original are fixed in the code without a test: B9 (with sword 4, a fire ball of the dragon heals a flashing
+  enemy: a stroke during the flash, `actor.scroller.FlashHits`), B12 (after some drops from an edge he slides on a 45 degree slope
+  and cannot run: `hero.HeroContacts`, the ledge let go), B13 (a dying hero drifts with the platform: `hero.HeroSystem`). One
+  headless test each, with the numbers of hero.md and hero-fight.md.
+
+Owns across systems: hero and ground after a victory; hero and water after a victory; laser and its sparks.
+
+Acceptance: the new tests pass; the playtests of 4-1, 5-e, 6-e and 7-2 still end with their victory, unchanged or searched again
+(docs/levels.md) if the sparks take random numbers earlier than before (say which).
+
+## R3: one `ActorUnits` for the 14 `Units`, the shared state of the actors in `actor`
+Model: Sonnet. Effort: medium (a move without any change of result, proven by the recorded routes). Depends on: R2.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/**`, `game/src/test/java/com/b3dgs/lionheart/actor/**`, `game/src/main/java/com/b3dgs/lionheart/core/**`, `game/src/test/java/com/b3dgs/lionheart/core/**`, `game/src/main/java/com/b3dgs/lionheart/fight/**`, `game/src/main/java/com/b3dgs/lionheart/view/**`, `game/src/main/java/com/b3dgs/lionheart/scene/**`, `game/src/test/java/com/b3dgs/lionheart/**`, `docs/architecture.md`
+
+- Doubles: 14 package-private classes `Units` (one per `actor.<behaviour>` package, 2,602 lines) hold the same helpers. One public
+  `actor.ActorUnits` takes the shared ones (`x`, `y`, `heroX`, `heroY`, `right`, `down`, `getKind`, `sound`, `launch`, `create`,
+  `distance`, `aim`, the constants); the form that looks for the nearest hero of an object gets its own names (`lookX`, `lookY`), since
+  today `heroX(Actors, long)` takes a hero in nine packages and an object in four. What is specific stays in its package under a
+  name that says it (chain, scroller, boss.phased, stream). **No result changes**: `heroY` keeps returning what it returns today
+  (R4 changes it, in one place).
+- One sine table (`StrictMath`, as `actor.ground.WaterLine` has) in place of the four written with `Math.sin` or `StrictMath`
+  (`chain.Units`, `scroller.Units`, `part.PassivePart`, `boss.brood.BroodTrunk`): the result must not depend on the machine.
+- Package table of docs/architecture.md: `WaterLine` (`actor.ground`), `ShotField` (`actor.shooter`), `LevelHeight` (`actor.flyer`),
+  `HeroLook` (`actor.duel`) are state of the play read by many packages: they move to `actor`. The flag and the parameters of a
+  shot that five packages read from `actor.shooter.Shot` move to `actor` too.
+- The planned factories (`ActorFactory.planned`, `isAvailable`, `getName`, `getQualifiedName`) go: every behaviour is written.
+- `Placed.at` with flags replaces the 16 copies of `new Placed(NO_RECORD, NO_TYPE, ...)`.
+
+Acceptance: `mvn -B -q verify` passes with every playtest unchanged; no file named `Units.java` holds a helper another one has.
+
+## R4: the actors aim at the feet of the hero
+Model: Opus. Effort: high (the aim of 17 actors changes, the recorded routes may change). Depends on: R3.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/**`, `game/src/test/java/com/b3dgs/lionheart/actor/**`, `game/src/test/java/com/b3dgs/lionheart/scene/**`, `game/src/main/resources/playtests/**`, `docs/levels.md`
+
+- `heroY` of the specs is the line of the feet of the hero (hero.md, "State": "On the ground, `heroY` is the first line of the
+  ground"). The position of the hero of the remake is the middle of his box, 24 pixels above his feet (`hero.Heroes.create`), and
+  `heroY` of ten `Units` returned that middle while their Javadoc said "the line of his feet": every aim and test made from it was
+  24 pixels too high (wall cannon, shots, timed and jumping shooters, charger, grenades, mine, fire spitter, tongue riser, dropping
+  climber, area guard, straight flyer, magic caster, also `boss.weakpoint.WeakPoint` and `NeckHead`). `boss.phased` and
+  `boss.brood` already took the feet, after the same fault was found on the flutterer (G15c).
+- `ActorUnits.heroY` and `lookY` return the feet. The test fixture of the actors gives the hero his size, so the tests tell the
+  feet from the middle. Each caller is read against its spec once (the constant it adds is the one of the spec).
+- The routes that the aim changes are searched again (docs/levels.md, "Finding a playtest").
+
+Acceptance: a test per caller family with a hero of 48 pixels; every playtest ends its stage.
+
+## R5: the rules of one world leave the code
+Model: Opus. Effort: high (converters, stage and theme readers, the boss switch and the drawing meet). Depends on: R4.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/stage/**`, `game/src/test/java/com/b3dgs/lionheart/stage/**`, `game/src/main/java/com/b3dgs/lionheart/theme/**`, `game/src/test/java/com/b3dgs/lionheart/theme/**`, `game/src/main/java/com/b3dgs/lionheart/sound/Tracks.java`, `game/src/test/java/com/b3dgs/lionheart/sound/**`, `game/src/main/java/com/b3dgs/lionheart/view/ActorSprites.java`, `game/src/test/java/com/b3dgs/lionheart/view/**`, `game/src/main/java/com/b3dgs/lionheart/scene/BossSwitch.java`, `game/src/main/java/com/b3dgs/lionheart/scene/BossPoints.java`, `game/src/main/java/com/b3dgs/lionheart/scene/BossVictory.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayDrawing.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayStage.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayCheats.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayScene.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayMusic.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlaySetup.java`, `game/src/test/java/com/b3dgs/lionheart/scene/**`, `game/src/main/java/com/b3dgs/lionheart/actor/device/Checkpoint.java`, `convert/src/main/java/com/b3dgs/lionheart/convert/level/**`, `convert/src/main/java/com/b3dgs/lionheart/convert/theme/**`, `convert/src/test/java/**`, `game/src/main/resources/worlds/**`, `game/src/main/resources/stories/**`, `game/src/main/resources/gallery/**`, `game/src/test/resources/data/**`, `editor/src/main/java/com/b3dgs/lionheart/editor/**`, `docs/levels.md`, `docs/architecture.md`
+
+- Rule 2 of docs/game.md and requirement G1, W1: "No name of a world, a stage or an enemy of one world in the code. A stage names
+  its theme, its objects and its rules in data." Eight places still decide by the number of the world:
+  the register of the hit flash, read from the path of the tileset (`view.ActorSprites`); no blink of a hurt hero in world 6
+  (`scene.PlayDrawing`, `NO_BLINK_WORLD`); the jingle of a boss defeat, the music of boss 4 and the song of the amulet
+  (`sound.Tracks`, `scene.BossSwitch`); the 14 stages of the cheat keys (`scene.PlayCheats`); the music guessed from the name of
+  the theme file (`scene.PlaySetup`, `Tracks.stage`); the names of the volcano for a boss fight in place (`Checkpoint.VOLCANO`,
+  `hasVolcanoPoint`, `startVolcano`).
+- Each becomes a member of the theme, of the rules of the stage or of the story, written by its converter (a converted file is
+  never edited by hand), with the default of today for a stage that does not name it; a custom world gets every rule by its data.
+
+Owns across systems: music of a boss fight and of its defeat; flash and blink of the drawing by stage.
+
+Acceptance: `grep -rn "world ==\|WORLD_\|NO_BLINK_WORLD\|getFlashRegister" game/src/main/java` finds no rule by world number;
+`convert all --check` reports 0 differences; the playtests unchanged; the frames compared by the tests unchanged.
+
+## R6: a continue keeps the stage
+Model: Opus. Effort: high (two scenes, the switch of the frame size, the saves). Depends on: R5.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/scene/PlayScene.java`, `game/src/main/java/com/b3dgs/lionheart/scene/MenuScenes.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StagePlay.java`, `game/src/main/java/com/b3dgs/lionheart/scene/FrameSwitch.java`, `game/src/main/java/com/b3dgs/lionheart/menu/MenuScene.java`, `game/src/test/java/com/b3dgs/lionheart/scene/MenuContinueTest.java`, `game/src/test/java/com/b3dgs/lionheart/scene/StoryPlayTest.java`, `game/src/test/java/com/b3dgs/lionheart/scene/ContinueKeepsStageTest.java`
+
+- Requirement S7: "A continue restarts the stage at once, without loading picture and without load: the stage keeps its state
+  (killed enemies, pickups, used checkpoints, water line, hit points of the boss), crystals 0, lives 2, the music from its start."
+  With the menus (the game as shipped) a YES creates a new play scene that loads the stage again; only the path without menus
+  keeps it (`StagePlay.continueGame`). The play scene stays alive while the menu asks, and a YES goes back to it.
+
+Owns across systems: the stage across the question of the continue; the music of the stage after a continue.
+
+Acceptance: a test kills an enemy, takes a pickup and passes a checkpoint, loses the last life, answers YES in the menu scene and
+finds the enemy dead, the pickup gone, the checkpoint used, crystals 0, lives 2, one load counted.
+
+## R7: the whole story, from the menu to both endings, in the four difficulties
+Model: Opus. Effort: high (every scene of the flow in one test). Depends on: R6.
+Files you may edit: `game/src/test/java/com/b3dgs/lionheart/scene/WholeStory*.java`, `game/src/test/java/com/b3dgs/lionheart/scene/StoryWalk.java`, `docs/levels.md`
+
+- No test goes from the menu to the extro: each stage has its playtest, alone, in normal. One test walks the story in beginner,
+  normal, hard and lionhard through the real scenes: Start game, the loading pictures, each stage left by its exit or by the
+  defeat of its boss, the order of the stages, the secret stage and the return with the amulet, both endings, the save after each
+  stage and the resume from it.
+- A second test chains the recorded routes of the normal levels through the story.
+
+Acceptance: the tests pass; the order of the stages played is the one of game-loop.md, "Order of the stages".
+
+## R8: tests of the options and of the taller views, small rules
+Model: Sonnet. Effort: medium (tests of existing code, three small rules). Depends on: R7.
+Files you may edit: `game/src/test/java/com/b3dgs/lionheart/**`, `game/src/main/java/com/b3dgs/lionheart/scene/MenuScenes.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayServices.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayCheats.java`, `game/src/main/java/com/b3dgs/lionheart/input/Actions.java`, `game/src/main/java/com/b3dgs/lionheart/view/**`, `desktop/src/main/java/**`, `android/src/main/java/**`, `scripts/check-android.py`
+
+- No test reads an option to its effect: `Game.display(options)`, `Game.frame(width, height, options)`,
+  `PlayServices.pictureOptions()`.
+- "What 240 lines ask for": no test of the clear sky above the last band of clouds, nor of the map of world 2 on lines 192 to 239;
+  the wide view is not drawn for 5-1, 7-2 and the boss parts.
+- V4: the option "original flicker" is "only offered at 50 Hz or a multiple of it"; the condition reads the frame rate cap of the
+  launch, never the rate of the display.
+- P13: the key I of the cheat mode (the alternating sky) has no action.
+- G6: the emulator check sends no touch, so "playable" is not checked.
+
+Acceptance: the new tests pass; `python3 -I scripts/test_*.py` unchanged or adapted.
+
+## R9: what the code no longer needs
+Model: Sonnet. Effort: medium (removals and comments, no change of result). Depends on: R8.
+Files you may edit: `game/src/main/java/**`, `game/src/test/java/**`, `convert/src/main/java/**`, `convert/src/test/java/**`, `editor/src/main/java/**`, `editor/src/test/java/**`, `desktop/src/**`
+
+- The members nobody references, the comments that describe the plan of the first batches, the places of the private source of
+  the original copied into Javadoc (ranges of line numbers), the generator of the original written twice, the conversion of a
+  colour of 12 bits written five times, three readers of a table and seven writers of a provenance in the converters, the camera
+  of the gallery eased per picture.
+
+Acceptance: `mvn -B -q verify` passes with every playtest and every compared frame unchanged.
