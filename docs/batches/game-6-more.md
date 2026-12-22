@@ -30,6 +30,9 @@ First step done with the review of G24: [remake/underworld.md](../remake/underwo
 stages with a tide, sea urchins, turtles, fish, logs, the boss and its bubbles, the format of its levels, the files to convert) and
 ends with the 13 questions for the owner, each with the choice taken if there is no answer. The batch starts from the answers.
 
+Owner, 2026-12-22: every default is taken. Two blocks of the run of the review of G24: C7 (the world, its tide, its swimmers, the
+story set) and C8 (the boss).
+
 ## G26: third cave, beginner levels
 
 `docs/reference/README.md`, "Third spider cave". Level from `cave3-map.tsv`, the theme is a colour shift of world 2 at loading: one picture of the tiles and of each object, never a second one. Beginner
@@ -75,6 +78,9 @@ game over and the restart of all): the rule of several players is one of the que
 The page of questions is written: [remake/modes.md](../remake/modes.md), 28 questions with the choice taken if there is no answer. The
 README of `old` names no mode: its facts come from the menu texts, the stages and the rules of `old`.
 
+Owner, 2026-12-22: every default is taken. The speedrun is block C9 of the run of the review of G24; the owner plays it before
+the battle.
+
 ## G30: transition and random levels
 
 Transition: two new stages that meet, the next one loaded during the play (T5). No step over the budget.
@@ -84,6 +90,7 @@ The page of questions is written: [remake/transition-and-random-levels.md](../re
 a default each, what exists for both halves (the engine loads a level over the steps and changes it in one play, the game uses
 neither; no blocks file, no tool "can this place be reached" outside the tests) and the cost of a proof. The run of the review of
 G24 goes on with the defaults in three blocks (C4: the reach tool and the check of the editor; C5: random levels; C6: transition).
+Owner, 2026-12-22: every default is taken.
 
 ## G31: debug view
 

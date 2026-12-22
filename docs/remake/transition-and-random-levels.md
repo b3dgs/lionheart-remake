@@ -1,8 +1,8 @@
 # Transition without interruption and random levels: what exists, what to decide
 
-Status: page of questions written before batch G30 (2026-12-22). No answer of the owner yet. The run of the review of G24 goes on
-with the default of each question (blocks C4 to C6 of [run-integrated-review.md](../batches/run-integrated-review.md)); what is
-built is written under "Built so far", at the end, and an answer that differs from a default changes it.
+Status: page of questions written before batch G30 (2026-12-22). Owner, 2026-12-22: the default of each question is taken
+(blocks C4 to C6 of [run-integrated-review.md](../batches/run-integrated-review.md)); what is built is written under
+"Built so far", at the end.
 
 ## Transition
 ### What exists

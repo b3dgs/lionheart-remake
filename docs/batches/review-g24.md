@@ -354,7 +354,8 @@ the strength of the effects.
 
 ## For the owner
 
-Decisions that the review could not take. Each has the choice taken meanwhile.
+Decisions that the review could not take. Each has the choice taken meanwhile. Owner, 2026-12-22: the choice taken meanwhile
+stands for each row; a proposal named in a row is not built by that.
 
 | Decision | Choice taken meanwhile |
 |---|---|

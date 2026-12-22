@@ -1,6 +1,8 @@
 # Other modes: what exists, what to decide
 
-Status: page of questions written before batch G29 (2026-12-22). Nothing of it is decided.
+Status: page of questions written before batch G29 (2026-12-22). Owner, 2026-12-22: the default of each of the 28 questions is
+taken. One batch per mode, each played by the owner before the next: the speedrun first (block C9 of
+[run-integrated-review.md](../batches/run-integrated-review.md)).
 
 ## What the old remake had
 

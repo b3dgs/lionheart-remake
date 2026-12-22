@@ -1,7 +1,8 @@
 # Underworld
 
-Status: description of the world as the old remake has it, written before batch G25 (2026-12-22). Not a spec yet: the
-questions of the last section are open, and nothing of it is in the game.
+Status: description of the world as the old remake has it, written before batch G25 (2026-12-22). Owner, 2026-12-22: the default
+of each of the 13 questions of the last section is taken. Not a spec yet: it becomes one as the world is built (blocks C7 and C8 of
+[run-integrated-review.md](../batches/run-integrated-review.md)).
 
 Sources: the branch `old` at `46c2eeb`. Paths of `old` are under `assets/src/main/resources/com/b3dgs/lionheart/`, its classes
 under `java/lionheart-game/src/main/java/com/b3dgs/lionheart/`. No code is copied. Texts marked "computed" are not written on

@@ -1,7 +1,7 @@
 # Run: G24, integrated review
 
-Mode: sequential (owner, 2026-12-22: "stay sequential"). Each batch in its own worktree started from the run branch with the batch
-before it merged.
+Mode: sequential up to C5 (owner, 2026-12-22: "stay sequential"), each batch in its own worktree started from the run branch with
+the batch before it merged; parallel from C6 (owner, 2026-12-22: "you can do parallel now"), three blocks at most at once.
 Branch: `claude/modest-maxwell-cr37tb`. Source: batch G24 of [game-5-screens.md](game-5-screens.md), done by the lead on main
 a439121, then on main with the launcher menu and the dynamic effects of the intro merged. The findings, row by row, are in
 [review-g24.md](review-g24.md); each block below fixes the findings it names.
@@ -188,9 +188,9 @@ Acceptance: `mvn -B -q verify` passes with every playtest and every compared fra
 
 ## After the review: the next batches of game-6-more.md
 
-Same session and branch, sequential (owner, 2026-12-22). G25 waits for the answers of the owner to the questions of
-[remake/underworld.md](../remake/underworld.md), G29 for those of [remake/modes.md](../remake/modes.md). Each block below is merged on
-the branch only when its checks pass.
+Same session and branch, sequential (owner, 2026-12-22). G25 waited for the answers of the owner to the questions of
+[remake/underworld.md](../remake/underworld.md), G29 for those of [remake/modes.md](../remake/modes.md): the owner took every
+default on 2026-12-22 (blocks C7 to C9). Each block below is merged on the branch only when its checks pass.
 
 ## C1: third spider cave (G26, first half)
 Model: Opus. Effort: high (a new converter, a theme made by a colour shift, a story set; game-6-more.md routes G26 to Sonnet, the colour shift of the drawing is rendering work). Depends on: R9.
@@ -254,7 +254,7 @@ playtests unchanged.
 
 ## C5: random levels (G30, second step)
 Model: Opus. Effort: high (a level made at each start from blocks, proven with the real hero, a mode of the launcher menu: data, three packages and the editor meet). Depends on: C4.
-Files you may edit: `game/src/main/java/com/b3dgs/lionheart/random/**`, `game/src/test/java/com/b3dgs/lionheart/random/**`, `game/src/main/resources/worlds/random/**`, `game/src/main/resources/stories/random/**`, `game/src/main/resources/strings/**`, `game/src/test/resources/data/**`, `game/src/test/resources/routes/**`, `game/src/main/java/com/b3dgs/lionheart/menu/GameMode.java`, `game/src/main/java/com/b3dgs/lionheart/menu/Launcher*.java`, `game/src/main/java/com/b3dgs/lionheart/scene/LauncherFlow.java`, `game/src/main/java/com/b3dgs/lionheart/scene/LauncherStart.java`, `game/src/main/java/com/b3dgs/lionheart/save/Options*.java`, `game/src/main/java/com/b3dgs/lionheart/Game.java`, `game/src/test/java/com/b3dgs/lionheart/**`, `editor/src/main/java/com/b3dgs/lionheart/editor/RandomBlocks*.java`, `editor/src/main/java/com/b3dgs/lionheart/editor/Editor.java`, `editor/src/test/java/**`, `docs/remake/random-levels.md`, `docs/remake/launcher.md`, `docs/remake/README.md`, `docs/levels.md`, `docs/editor.md`, `docs/architecture.md`, `docs/pictures/random/**`
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/random/**`, `game/src/test/java/com/b3dgs/lionheart/random/**`, `game/src/main/resources/worlds/random/**`, `game/src/main/resources/stories/random/**`, `game/src/main/resources/strings/**`, `game/src/test/resources/data/random/**`, `game/src/test/resources/routes/**`, `game/src/main/java/com/b3dgs/lionheart/menu/GameMode.java`, `game/src/main/java/com/b3dgs/lionheart/menu/Launcher*.java`, `game/src/main/java/com/b3dgs/lionheart/scene/LauncherFlow.java`, `game/src/main/java/com/b3dgs/lionheart/scene/LauncherStart.java`, `game/src/main/java/com/b3dgs/lionheart/save/Options*.java`, `game/src/main/java/com/b3dgs/lionheart/Game.java`, `game/src/test/java/com/b3dgs/lionheart/menu/**`, `game/src/test/java/com/b3dgs/lionheart/save/**`, `game/src/test/java/com/b3dgs/lionheart/scene/Launcher*.java`, `game/src/test/java/com/b3dgs/lionheart/scene/Random*.java`, `game/src/test/java/com/b3dgs/lionheart/GameTest.java`, `editor/src/main/java/com/b3dgs/lionheart/editor/RandomBlocks*.java`, `editor/src/main/java/com/b3dgs/lionheart/editor/Editor.java`, `editor/src/test/java/com/b3dgs/lionheart/editor/RandomBlocks*.java`, `docs/remake/random-levels.md`, `docs/remake/launcher.md`, `docs/remake/README.md`, `docs/levels.md`, `docs/editor.md`, `docs/architecture.md`, `docs/pictures/random/**`
 
 - Requirement E7 and batch G30: "Random levels: blocks with known entries and exits, joined, then checked with the real jumps of
   the hero by the same tool as the checks of the editor. 1,000 seeds, all can be finished. Time of each in the report."
@@ -280,8 +280,8 @@ the replay of their joined route; two builds of a seed are equal byte for byte; 
 swamp never show (`editor.StageChecks`), or the pairs left are listed; the playtests unchanged.
 
 ## C6: a passage without interruption (G30, third step)
-Model: Opus. Effort: high (the load of a stage spread over the steps of a play and the change of stage inside one play: scene, stage, theme, actors and sound meet). Depends on: C5.
-Files you may edit: `game/src/main/java/com/b3dgs/lionheart/scene/**`, `game/src/test/java/com/b3dgs/lionheart/scene/**`, `game/src/main/java/com/b3dgs/lionheart/stage/**`, `game/src/test/java/com/b3dgs/lionheart/stage/**`, `game/src/main/java/com/b3dgs/lionheart/theme/**`, `game/src/test/java/com/b3dgs/lionheart/theme/**`, `game/src/main/java/com/b3dgs/lionheart/sound/**`, `game/src/main/resources/worlds/custom/**`, `game/src/main/resources/stories/custom/story.json`, `game/src/main/resources/playtests/stage-meet-1.json`, `game/src/test/resources/data/**`, `editor/src/main/java/com/b3dgs/lionheart/editor/MeetStages.java`, `editor/src/main/java/com/b3dgs/lionheart/editor/StageChecks.java`, `editor/src/main/java/com/b3dgs/lionheart/editor/Editor.java`, `editor/src/test/java/**`, `docs/remake/passage.md`, `docs/remake/README.md`, `docs/remake/launcher.md`, `docs/levels.md`, `docs/editor.md`, `docs/architecture.md`, `docs/pictures/passage/**`
+Model: Opus. Effort: high (the load of a stage spread over the steps of a play and the change of stage inside one play: scene, stage, theme, actors and sound meet). Depends on: C4.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/scene/PlayScene.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StagePlay.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayStage.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlaySetup.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayLoading.java`, `game/src/main/java/com/b3dgs/lionheart/scene/LoadSteps.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayMusic.java`, `game/src/main/java/com/b3dgs/lionheart/scene/BossSwitch.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StageLevel.java`, `game/src/main/java/com/b3dgs/lionheart/scene/StageActors.java`, `game/src/main/java/com/b3dgs/lionheart/scene/Passage*.java`, `game/src/test/java/com/b3dgs/lionheart/scene/Passage*.java`, `game/src/main/java/com/b3dgs/lionheart/stage/**`, `game/src/test/java/com/b3dgs/lionheart/stage/**`, `game/src/main/java/com/b3dgs/lionheart/theme/ThemeFile.java`, `game/src/main/java/com/b3dgs/lionheart/theme/ThemeLayers.java`, `game/src/main/java/com/b3dgs/lionheart/theme/ThemeParts.java`, `game/src/main/java/com/b3dgs/lionheart/sound/**`, `game/src/main/resources/worlds/custom/**`, `game/src/main/resources/stories/custom/story.json`, `game/src/main/resources/playtests/stage-meet-1.json`, `game/src/test/resources/data/passage/**`, `editor/src/main/java/com/b3dgs/lionheart/editor/MeetStages.java`, `editor/src/main/java/com/b3dgs/lionheart/editor/StageChecks.java`, `editor/src/test/java/com/b3dgs/lionheart/editor/MeetStages*.java`, `editor/src/test/java/com/b3dgs/lionheart/editor/StageChecks*.java`, `docs/remake/passage.md`, `docs/pictures/passage/**`
 
 - Requirement T5 and batch G30: "Transition: two new stages that meet, the next one loaded during the play (T5). No step over the
   budget." Today a link `seamless` is read for the three boss parts only (`stage.BossLinks`, `scene.BossSwitch`), which load their
@@ -305,4 +305,58 @@ Acceptance: a recorded route crosses the seam; the tiles drawn in the step befor
 pixels where both stages overlap; the place of the hero from the seam, his speed and his pose are equal on both sides; the
 longest step of the passage is measured and under 20 ms on this machine; a death after the seam restarts in the second stage;
 the tests of the whole story and the playtests unchanged.
+
+## Blocks in parallel
+
+From C6 on, three blocks at most run at once, each in its own worktree started from the run branch. Files that several blocks
+need belong to one block or to the lead: the six strings files, `docs/levels.md`, `docs/editor.md`, `docs/architecture.md`,
+`docs/remake/README.md`, `docs/remake/launcher.md`, `editor/.../Editor.java`. A block that needs lines there adds them in its
+worktree, as few as it can, and names them in its report; the lead joins them. C6 and C7 run beside C5; C8 follows C7; C9 follows
+C5 and C6.
+
+## C7: Underworld, the world, its tide and its swimmers (G25, first half)
+Model: Opus. Effort: high (a converter of the files of the old remake, a world folder, a tide in the shared water code, new actors: `convert`, `actor` and `theme` meet). Depends on: C4.
+Files you may edit: `original/underworld/**`, `original/provenance.json`, `convert/src/main/java/com/b3dgs/lionheart/convert/underworld/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/underworld/**`, `convert/src/main/java/com/b3dgs/lionheart/convert/Convert.java`, `convert/src/main/java/com/b3dgs/lionheart/convert/Converters.java`, `convert/src/main/resources/**`, `game/src/main/resources/worlds/underworld/**`, `game/src/main/resources/stories/underworld/**`, `game/src/main/resources/stories/stories.json`, `game/src/main/resources/playtests/stage-u-1.json`, `game/src/main/resources/playtests/stage-u-2.json`, `game/src/main/java/com/b3dgs/lionheart/actor/WaterLine.java`, `game/src/main/java/com/b3dgs/lionheart/theme/ThemeWater.java`, `game/src/main/java/com/b3dgs/lionheart/actor/swimmer/**`, `game/src/main/java/com/b3dgs/lionheart/actor/catalog/**`, `game/src/test/java/com/b3dgs/lionheart/actor/swimmer/**`, `game/src/test/java/com/b3dgs/lionheart/actor/catalog/**`, `game/src/test/java/com/b3dgs/lionheart/actor/WaterLine*.java`, `game/src/test/java/com/b3dgs/lionheart/theme/ThemeWater*.java`, `game/src/test/java/com/b3dgs/lionheart/scene/Underworld*.java`, `game/src/test/resources/data/underworld/**`, `docs/remake/underworld.md`, `docs/pictures/underworld/**`
+
+- Requirement W3 and batch G25 of [game-6-more.md](game-6-more.md): "Proof that a world is a folder: no change of the code of the
+  other worlds." The world as [remake/underworld.md](../remake/underworld.md) describes it, with the default of each of its 13
+  questions (owner, 2026-12-22), by its "Plan for the batch", points 1 to 8 without the boss.
+- The files of the old remake are copied to `original/underworld/` with their provenance; a converter `underworld` writes the
+  tileset, the three levels, the stage files, the placements, the sheets of the actors and the themes with their water; the
+  music is `music/underworld.sa`, already converted.
+- The tide: optional members of the water of a theme (depth, speed, raise and its limit), off for every other world.
+- The actors of stages 1 and 2: sea urchin, turtle, fish, the three floaters, the pickups and effects, with type numbers after
+  101 and their own registry in the catalog.
+- The story set `underworld`, second in the list of the launcher menu, three stages, the third one (the boss) played without its
+  boss until C8.
+
+Acceptance: `convert all --check` without difference; the files of `world-1` to `world-8` and of the story `lionheart` keep the
+same bytes, the 17 playtests and the tests of the whole story unchanged; stages `u-1` and `u-2` load, their objects are created,
+a playtest or a walk ends each; the tide and each actor have their headless tests with the numbers of the description.
+
+## C8: Underworld, the boss (G25, second half)
+Model: Opus. Effort: high (a boss in phases, its bubbles and its turtles, the end of the story set). Depends on: C7.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/actor/boss/deep/**`, `game/src/test/java/com/b3dgs/lionheart/actor/boss/deep/**`, `game/src/main/java/com/b3dgs/lionheart/actor/catalog/**`, `game/src/test/java/com/b3dgs/lionheart/actor/catalog/**`, `game/src/main/resources/worlds/underworld/**`, `game/src/main/resources/playtests/stage-u-e.json`, `game/src/test/java/com/b3dgs/lionheart/scene/UnderworldBoss*.java`, `convert/src/main/java/com/b3dgs/lionheart/convert/underworld/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/underworld/**`, `docs/remake/underworld.md`, `docs/pictures/underworld/**`
+
+- The boss of [remake/underworld.md](../remake/underworld.md), "Boss": the eye, the bubbles (4 then 6), its turtles (three alive
+  at most), 200 hit points kept after a death of the hero, the rules of the other bosses at its death (the hero safe from the
+  victory, his pose, then the end), the music of 1-e then its jingle, the tide stopped at the end.
+- The story set ends after the boss with a return to the menu, without an ending.
+
+Acceptance: each phase of the boss, its bubbles and its death have their headless tests; a playtest or a walk ends the stage by
+the victory; the whole story set is walked from the launcher menu to the return to the menu; the files of the other worlds keep
+the same bytes.
+
+## C9: speedrun (G29, first mode)
+Model: Opus. Effort: high (a clock drawn over the play, best times saved, a mode of the launcher menu already listed: `menu`, `scene`, `panel` and `save` meet). Depends on: C5, C6.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/menu/**`, `game/src/test/java/com/b3dgs/lionheart/menu/**`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayScene.java`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayDrawing.java`, `game/src/main/java/com/b3dgs/lionheart/scene/LauncherFlow.java`, `game/src/main/java/com/b3dgs/lionheart/scene/Speedrun*.java`, `game/src/test/java/com/b3dgs/lionheart/scene/Speedrun*.java`, `game/src/main/java/com/b3dgs/lionheart/panel/**`, `game/src/test/java/com/b3dgs/lionheart/panel/**`, `game/src/main/java/com/b3dgs/lionheart/save/**`, `game/src/test/java/com/b3dgs/lionheart/save/**`, `game/src/main/resources/strings/**`, `docs/remake/speedrun.md`, `docs/remake/modes.md`, `docs/remake/launcher.md`, `docs/remake/README.md`
+
+- Batch G29 of [game-6-more.md](game-6-more.md), first mode, with the defaults 9 to 12 of [remake/modes.md](../remake/modes.md)
+  (owner, 2026-12-22): the stages of the story; after a death the hero is back at the checkpoint and the time runs; a clock on
+  the screen, the best time kept by stage and difficulty, the pauses out of the time; one player.
+- The mode Speedrun of the launcher menu exists and plays a stage alone (`GameMode.SPEEDRUN`): the clock, the times and these
+  rules are what is missing. The owner plays it before the next mode.
+
+Acceptance: the mode starts from the launcher menu, shows the clock during the play and the time at the end, keeps the best time
+of a stage and a difficulty in the saves and shows it in the menu; a pause does not count; texts in six languages.
 
