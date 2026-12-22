@@ -75,6 +75,14 @@ final class BossSwitchTest
     private static final double VOLCANO_X = 867.0;
     /** The feet at the point 5555 of 4_1, m. */
     private static final double VOLCANO_FEET = 19.0;
+    /** The secret stage, ended by the amulet. */
+    private static final ResourceKey SECRET = new ResourceKey("worlds/world-8/levels/8-1/stage.json");
+    /** The x of the amulet of 8_1, m. */
+    private static final double AMULET_X = 287.5;
+    /** The feet on the amulet of 8_1, m. */
+    private static final double AMULET_FEET = 45.0;
+    /** A place of 8_1 under the water, which has no bottom there, m. */
+    private static final double DEEP_X = 100.5;
     /** Capacity of the commands of a frame. */
     private static final int CAPACITY = 8192;
     /** Most steps before the switch. */
@@ -265,6 +273,41 @@ final class BossSwitchTest
         final StoryRun at13 = StoryRun.resume(story, difficulty, "1-3", 21, new Stock(4, 4, 2, 1), 3, 3, 0L);
         at13.followBossVictory();
         assertEquals("3-1", at13.getStage().id());
+    }
+
+    /**
+     * Test the protection from the amulet (requirement P11): under the water of 8_1 a hero drowns before it, and loses
+     * nothing during 200 steps after it.
+     */
+    @Test
+    void testAmuletProtects()
+    {
+        try (StagePlay play = play(SECRET))
+        {
+            final Hero hero = play.getHeroes().get(play.getHero(0));
+            final int lives = play.getStock(0).getLives();
+            play.place(0, DEEP_X, -2.0);
+            step(play, 60);
+            assertEquals(1, play.getRestarts(0), "drowned");
+            assertEquals(lives - 1, play.getStock(0).getLives());
+
+            play.place(0, AMULET_X, AMULET_FEET);
+            for (int steps = 0; steps < 100 && !play.getStock(0).hasAmulet(); steps++)
+            {
+                keepHero(play);
+                step(play, 1);
+            }
+            assertTrue(play.getStock(0).hasAmulet());
+            assertTrue(hero.isProtected());
+            play.place(0, DEEP_X, -2.0);
+            final int hearts = play.getStock(0).getHitPoints();
+            step(play, SWITCH_STEPS);
+            assertFalse(hero.isEaten());
+            assertFalse(hero.isInAir(), "he stands for the pose");
+            assertEquals(hearts, play.getStock(0).getHitPoints());
+            assertEquals(lives - 1, play.getStock(0).getLives());
+            assertEquals(1, play.getRestarts(0));
+        }
     }
 
     /**

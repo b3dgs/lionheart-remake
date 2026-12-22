@@ -49,6 +49,7 @@ import com.b3dgs.lionheart.actor.drifter.DrifterRegistry;
 import com.b3dgs.lionheart.actor.eruption.EruptionRegistry;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Stock;
+import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.sound.Tracks;
 import com.b3dgs.lionheart.stage.DifficultyFile;
@@ -80,6 +81,10 @@ final class World4StagesTest
     private static final double VOLCANO_FEET = 19.0;
     /** The x of the hero left of the boss, meters (the boss record at 860, 13760 pixels). */
     private static final double BOSS_X = 850.0;
+    /** The x of a pit of lava of 4-1, meters: no bottom, the line of the lava at 2.875. */
+    private static final double LAVA_X = 500.5;
+    /** Feet in the lava, more than 64 pixels under its line, meters. */
+    private static final double LAVA_FEET = -2.0;
     /** The feet of the hero left of the boss, meters. */
     private static final double BOSS_FEET = 7.0;
 
@@ -254,6 +259,106 @@ final class World4StagesTest
         final StoryRun run = StoryRun.resume(story, difficulty, "4-1", 22, new Stock(4, 4, 2, 1), 3, 3, 0L);
         run.followBossVictory();
         assertEquals("5-1", run.getStage().id());
+    }
+
+    /**
+     * Test the lava of 4-1 (requirement P11): before the victory a hero under its line dies and loses a life; from the
+     * victory he loses nothing, stands in it, and the pose of 200 steps ends the stage.
+     */
+    @Test
+    void testLavaAfterVictory()
+    {
+        try (StagePlay play = play(StageStart.NORMAL))
+        {
+            final int lives = play.getStock(0).getLives();
+            play.place(0, LAVA_X, LAVA_FEET);
+            stepAlone(play, 1);
+            assertTrue(hero(play).isEaten(), "he drowns before the victory");
+            stepAlone(play, WAIT);
+            assertEquals(1, play.getRestarts(0));
+            assertEquals(lives - 1, play.getStock(0).getLives());
+        }
+        try (StagePlay play = play(StageStart.NORMAL))
+        {
+            assertFalse(hero(play).isProtected(), "a new play starts without the protection");
+            play.place(0, VOLCANO_X, VOLCANO_FEET);
+            assertTrue(untilSwitch(play) < WAIT);
+            BossPart.get(play.getActors()).win(200);
+            stepAlone(play, 1);
+            play.place(0, LAVA_X, LAVA_FEET);
+            final int lives = play.getStock(0).getLives();
+            final int hearts = play.getStock(0).getHitPoints();
+            int steps = 0;
+            while (!play.isEnded() && steps < 400)
+            {
+                stepAlone(play, 1);
+                steps++;
+                assertFalse(hero(play).isEaten() || hero(play).isDying());
+                assertEquals(hearts, play.getStock(0).getHitPoints());
+            }
+            assertTrue(play.isBossVictory(), "the pose taken in the lava");
+            assertTrue(steps >= WAIT - 1);
+            assertEquals(lives, play.getStock(0).getLives());
+            assertEquals(0, play.getRestarts(0));
+        }
+    }
+
+    /**
+     * Test a hero already dying when the boss is beaten (requirement P11): with his last life, he restarts at the
+     * checkpoint without a life lost, still protected, and the victory goes on to the end of the stage.
+     */
+    @Test
+    void testDyingAtVictory()
+    {
+        try (StagePlay play = play(StageStart.NORMAL))
+        {
+            play.place(0, VOLCANO_X, VOLCANO_FEET);
+            assertTrue(untilSwitch(play) < WAIT);
+            play.getStock(0).setLives(0);
+            play.getFights().kill(0);
+            assertEquals(-1, play.getStock(0).getLives());
+            stepAlone(play, 10);
+            BossPart.get(play.getActors()).win(200);
+            stepAlone(play, 1);
+            assertEquals(0, play.getStock(0).getLives(), "the life given back");
+            int steps = 0;
+            while (!play.isEnded() && !play.isGameOver() && steps < 600)
+            {
+                stepAlone(play, 1);
+                steps++;
+            }
+            assertFalse(play.isGameOver());
+            assertTrue(play.isBossVictory());
+            assertEquals(1, play.getRestarts(0));
+            assertEquals(0, play.getStock(0).getLives());
+            assertTrue(hero(play).isProtected(), "kept by the restart");
+        }
+    }
+
+    /**
+     * Get the hero of a play.
+     *
+     * @param play The play.
+     * @return The hero.
+     */
+    private static Hero hero(StagePlay play)
+    {
+        return play.getHeroes().get(play.getHero(0));
+    }
+
+    /**
+     * Run steps without input, the hero not kept alive.
+     *
+     * @param play The play.
+     * @param count The steps.
+     */
+    private static void stepAlone(StagePlay play, int count)
+    {
+        final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
+        for (int i = 0; i < count; i++)
+        {
+            play.step(inputs);
+        }
     }
 
     /**

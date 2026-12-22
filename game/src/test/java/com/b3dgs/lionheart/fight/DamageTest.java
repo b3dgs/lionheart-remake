@@ -212,6 +212,26 @@ final class DamageTest
     }
 
     /**
+     * The last step of the death runs as a living one (hero-fight.md, "Edge cases"): an enemy that touches him there
+     * never takes a second life.
+     */
+    @Test
+    void testLastStepOfDeath()
+    {
+        final FightStage stage = new FightStage(TOUCH, FightStage.FLOOR);
+        hurtingDummy(stage);
+        final Stock stock = stage.simulation().getStock(0);
+        stock.setHitPoints(1);
+        stage.step(DEATH);
+        assertTrue(stage.hero().isDying());
+        stage.drop(TOUCH, FightStage.FLOOR + 2.0).step(1);
+        assertTrue(stage.fights().isRestartWanted(0));
+        assertFalse(stage.hero().isDying());
+        assertEquals(Stock.LIVES_NEW_GAME - 1, stock.getLives());
+        stage.close();
+    }
+
+    /**
      * Get the picture of the death.
      * 
      * @param dead The steps left after the decrease.

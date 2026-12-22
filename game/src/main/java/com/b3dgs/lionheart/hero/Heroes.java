@@ -51,6 +51,8 @@ public final class Heroes
      * map height x 16 - 80).
      */
     public static final double RIDE_GROUND = Scale.toMeters(80.0);
+    /** Feet under the line of the lava from which it hurts, m (hero.md, "4. Water and lava": 20 pixels). */
+    public static final double LAVA_DEPTH = Scale.toMeters(20.0);
     /** Pixels added to the counter of the ride by step (copper.md, "Parallax of the ride": +3 per frame). */
     public static final int RIDE_COUNTER = 3;
 
@@ -174,6 +176,26 @@ public final class Heroes
     public static void setHappy(Hero hero, boolean happy)
     {
         hero.counters.happy = happy;
+    }
+
+    /**
+     * Protect every hero to the end of the play (requirement P11), a restart included: no hit, no damaging nor deadly
+     * ground, no drowning, no eater. The water and the lava hold him at the depth where they would drown or hurt him,
+     * so that he always finds a ground for the pose of the victory. Called at each step for the line of the lava.
+     * 
+     * @param lava The line of the lava, m, y upwards, {@link Double#NEGATIVE_INFINITY} for none.
+     */
+    public void protect(double lava)
+    {
+        control.setLavaLine(lava);
+        for (int player = 0; player < simulation.getPlayerCount(); player++)
+        {
+            final long id = simulation.getHero(player);
+            if (id != World.NO_OBJECT && storage.has(id))
+            {
+                storage.get(id).safe = true;
+            }
+        }
     }
 
     /**

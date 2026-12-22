@@ -219,6 +219,36 @@ final class FlightFlyersTest
     }
 
     /**
+     * Test a fire ball of sword 4 on a flashing enemy (requirement B9: in the original it heals it): refused at each
+     * step of the flash, the hit points unchanged, and the flash not longer.
+     */
+    @Test
+    void testFlashNotHealed()
+    {
+        final ActorKind kind = ActorFixture.kind(ScrollerRegistry.WAVE_FLYER, null, "move 1 1 loop");
+        final ActorFixture play = play(Integer.valueOf(ScrollerRegistry.WAVE_FLYER), kind);
+        final int alone = hit(play, place(play, kind, 150, 5.0, 10.0), ScrollerRegistry.WAVE_FLYER);
+        final long id = place(play, kind, 150, 5.0, 10.0);
+        final Actor actor = play.getActors().get(id);
+        assertTrue(actor.strike(BALL, Actor.RIGHT));
+        play.step(1);
+        assertEquals(150 - BALL, actor.getHitPoints());
+        int steps = 0;
+        while (!actor.has(Actor.HITABLE) && steps < 100)
+        {
+            assertTrue(actor.getFlashSteps() > 0);
+            assertFalse(actor.strike(BALL, Actor.RIGHT), "refused while it flashes");
+            play.step(1);
+            assertEquals(150 - BALL, actor.getHitPoints(), "neither hurt nor healed");
+            steps++;
+        }
+        assertEquals(alone, steps, 2.0, "the flash of one hit");
+        assertTrue(actor.strike(BALL, Actor.RIGHT), "the next hit after the flash");
+        play.step(1);
+        assertEquals(150 - 2 * BALL, actor.getHitPoints());
+    }
+
+    /**
      * Test the magic caster ("91 ShadowBoss"): it flies at 2 pixels by step to (heroX, heroY - 120) for
      * {@code dist >> 1} steps, rests 29 steps, casts five magic fires 25 steps after the start of its spell with sound
      * 58, chooses the next place 40 steps after it; after three spells it flees 2 to the left.

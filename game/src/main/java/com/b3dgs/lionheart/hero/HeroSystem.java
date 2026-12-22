@@ -144,6 +144,8 @@ final class HeroSystem implements GameSystem
     private final TraitStorage<Collidable> collidables;
     /** Line of the water, m, negative infinity for none. */
     private double water = Double.NEGATIVE_INFINITY;
+    /** Line of the lava that holds the protected heroes, m, negative infinity for none. */
+    private double lava = Double.NEGATIVE_INFINITY;
     /** Line of the ground of the ride ({@code fakeGround}), m, {@link Double#NaN} for none. */
     private double rideGround = Double.NaN;
     /** Counter of the ride ({@code fakeX} of the layers), pixels. */
@@ -209,6 +211,28 @@ final class HeroSystem implements GameSystem
     void setWaterLine(double line)
     {
         water = line;
+    }
+
+    /**
+     * Set the line of the lava that holds the protected heroes ({@link Heroes#protect(double)}).
+     * 
+     * @param line The line, m, y upwards, {@link Double#NEGATIVE_INFINITY} for none.
+     */
+    void setLavaLine(double line)
+    {
+        lava = line;
+    }
+
+    /**
+     * Get the line that holds a protected hero (requirement P11): the depth of the water where he would drown or the
+     * one of the lava where it would hurt him.
+     * 
+     * @param hero The hero.
+     * @return The line, m, y upwards, {@link Double#NEGATIVE_INFINITY} for none, always for a hero not protected.
+     */
+    double getSafeLine(Hero hero)
+    {
+        return hero.safe ? Math.max(water - DROWN_DEPTH, lava - Heroes.LAVA_DEPTH) : Double.NEGATIVE_INFINITY;
     }
 
     /**
@@ -368,7 +392,7 @@ final class HeroSystem implements GameSystem
             return;
         }
         begin(hero, transformable);
-        if (hero.hurt.eaten == 0 && hero.step.startFeet <= water - DROWN_DEPTH)
+        if (!hero.safe && hero.hurt.eaten == 0 && hero.step.startFeet <= water - DROWN_DEPTH)
         {
             if (hero.hurt.dead == 0)
             {

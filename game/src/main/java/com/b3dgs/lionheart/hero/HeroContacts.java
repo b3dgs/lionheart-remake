@@ -115,6 +115,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     private int type;
     /** The line found is the ground of the ride (collisions.md, "Invented ground"). */
     private boolean invented;
+    /** The line found is the one that holds a protected hero in the water or the lava (requirement P11). */
+    private boolean held;
 
     /**
      * Create the system, without listening to the contacts of the collision: {@link #create} does both.
@@ -493,7 +495,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     {
         final double bottom = HeroSystem.feet(transformable);
         final double reach = hero.step.floor ? moves.tolerance[type + 1] : 0.0;
-        final boolean through = invented && bottom <= line + EPSILON;
+        final boolean through = (invented || held) && bottom <= line + EPSILON;
         if (found && hero.speedY <= 0.0 && (Math.abs(line - bottom) <= reach + EPSILON || through))
         {
             stands(hero, transformable, line, type);
@@ -675,6 +677,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
             default -> Math.max(typeLeft, typeRight);
         };
         invent();
+        hold(hero);
     }
 
     /**
@@ -692,6 +695,26 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
             marks = 0;
             type = 0;
             invented = true;
+        }
+    }
+
+    /**
+     * The line that holds a protected hero in the water or the lava (requirement P11): flat, both feet, without marks,
+     * when no ground is found above it. The water has no bottom in most stages: without it he would fall for ever, and
+     * the pose of the victory never start.
+     * 
+     * @param hero The hero.
+     */
+    private void hold(Hero hero)
+    {
+        final double safe = control.getSafeLine(hero);
+        held = !hero.hang && Double.isFinite(safe) && (feet == GroundContact.NONE || line <= safe);
+        if (held)
+        {
+            line = safe;
+            feet = GroundContact.BOTH;
+            marks = 0;
+            type = 0;
         }
     }
 
@@ -819,7 +842,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
 
     /**
      * Damaging and deadly ground (hero.md, "14. Ground"), only within 4 pixels of the feet (requirement B11): he is
-     * thrown up. The loss of energy or of the life is the fight's, which reads {@link Hero#getHazard()}.
+     * thrown up. The loss of energy or of the life is the fight's, which reads {@link Hero#getHazard()}. A protected
+     * hero stands on it (requirement P11).
      * 
      * @param hero The hero.
      * @param transformable His position.
@@ -829,7 +853,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     private boolean hazard(Hero hero, Transformable transformable, double bottom)
     {
         boolean thrown = false;
-        if (Math.abs(line - bottom) <= HAZARD_REACH)
+        if (!hero.safe && Math.abs(line - bottom) <= HAZARD_REACH)
         {
             hero.step.hazard = marks & (Marks.DEADLY | Marks.DAMAGING);
             thrown = (hero.step.hazard & Marks.DEADLY) != 0 || hero.step.hazard != 0 && hero.hurt.pushed == 0;

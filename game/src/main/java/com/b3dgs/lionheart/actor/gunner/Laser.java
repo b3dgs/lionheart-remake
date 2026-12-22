@@ -24,18 +24,20 @@ import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.boss.BossRandom;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
  * Type 71: the laser gun of the ship (docs/reference/specs/objects-castle-flight.md, "71 Laser"). Off for its pause,
  * it warns with two flashes for 31 steps, lowers one of them 8 pixels by step to the ground, then burns with a beam
  * for its burning time, and goes off again. Its contact hurts; 65 hit points, each hit followed by 15 steps without
- * hits, without sound; at 0 or less the gun and its parts explode. The dust of a fast processor is not made (the
- * reference is a 68000).
+ * hits, without sound; at 0 or less the gun and its parts explode. While it burns, dust
+ * ({@link LaserDust}) flies from the place where the beam meets the ground, as with a fast processor (requirement P9).
  *
  * <p>
- * Parameter 1: the pause; 2: the burning time, steps. Values of the type file: {@code flashEnemy} and
- * {@code beamEnemy} the objects of the set of the flashes and of the beam, {@code warnSound} the effect of the warning.
+ * Parameter 1: the pause; 2: the burning time, steps. Values of the type file: {@code flashEnemy},
+ * {@code beamEnemy} and {@code dustEnemy} the objects of the set of the flashes, of the beam and of the dust,
+ * {@code warnSound} the effect of the warning.
  */
 public final class Laser implements ActorBehaviour
 {
@@ -43,6 +45,8 @@ public final class Laser implements ActorBehaviour
     public static final String FLASH_ENEMY = "flashEnemy";
     /** Name of the value of the type file: the object of the set of the beam. */
     public static final String BEAM_ENEMY = "beamEnemy";
+    /** Name of the value of the type file: the object of the set of the dust. */
+    public static final String DUST_ENEMY = "dustEnemy";
     /** Name of the value of the type file: the effect of the warning. */
     public static final String WARN_SOUND = "warnSound";
     /** Phase: off. */
@@ -69,6 +73,12 @@ public final class Laser implements ActorBehaviour
     static final int LOWER_STEP = 8;
     /** Lines of the beam drawn under the flash ({@code A.y + 8}). */
     static final int CUT = 8;
+    /** Place of a dust right of and under the first flash, pixels ({@code A.x + 3}, {@code A.y + 3}). */
+    static final int DUST_SHIFT = 3;
+    /** Least steps between two dusts. */
+    static final int DUST_MIN = 4;
+    /** Lengths of the time between two dusts: 4 to 7 steps. */
+    static final int DUST_RANGE = 4;
     /** Mask of a column of a tile. */
     private static final int COLUMN = ~15;
     /** Width of a tile minus one, pixels. */
@@ -92,6 +102,10 @@ public final class Laser implements ActorBehaviour
     private long beam = World.NO_OBJECT;
     /** The line where the first flash stops, pixels, y downwards. */
     private int bottom;
+    /** The random numbers of the dust, a decoration: apart from those of the play, which it never changes. */
+    private final BossRandom random = new BossRandom();
+    /** Steps of burning left before the next dust. */
+    private int dust;
     /** {@code true} after the first step. */
     private boolean placed;
 
@@ -109,6 +123,7 @@ public final class Laser implements ActorBehaviour
         actor.setBits(Actor.CHECKING | Actor.HITABLE | Actor.DAMAGING);
         actor.getAnimation().start(Chunks.MOVE);
         counter = actor.getRecord().getParam(PARAM_PAUSE);
+        random.reseed(actor.getRecord().getRecord() << 1 | 1);
     }
 
     @Override
@@ -132,7 +147,7 @@ public final class Laser implements ActorBehaviour
             case OFF -> off(actors, id, actor);
             case WARN -> warn(actors, id);
             case LOWER -> lower(actors, id, actor);
-            default -> burn(actors, actor);
+            default -> burn(actors, id, actor);
         }
     }
 
@@ -260,6 +275,7 @@ public final class Laser implements ActorBehaviour
                 actors.get(beam).setClip(-Scale.toMeters((double) bottom + CUT));
             }
             counter = actor.getRecord().getParam(PARAM_BURN);
+            dust = 0;
             phase = BURN;
         }
         else
@@ -269,13 +285,15 @@ public final class Laser implements ActorBehaviour
     }
 
     /**
-     * Burn: after the burning time all the parts are removed and the gun is off for its pause.
+     * Burn: dust, then after the burning time all the parts are removed and the gun is off for its pause.
      *
      * @param actors The actors of the play.
+     * @param id The object.
      * @param actor Its trait.
      */
-    private void burn(Actors actors, Actor actor)
+    private void burn(Actors actors, long id, Actor actor)
     {
+        dust(actors, actor);
         counter--;
         if (counter < 0)
         {
@@ -284,6 +302,32 @@ public final class Laser implements ActorBehaviour
             erase(actors, beam);
             counter = actor.getRecord().getParam(PARAM_PAUSE);
             phase = OFF;
+        }
+    }
+
+    /**
+     * Make a dust at the first flash, where the beam meets the ground, every 4 to 7 steps at random, as the fast
+     * processor does (requirement P9).
+     *
+     * @param actors The actors of the play.
+     * @param actor Its trait.
+     */
+    private void dust(Actors actors, Actor actor)
+    {
+        dust--;
+        if (dust <= 0 && flashA != World.NO_OBJECT && actors.exists(flashA))
+        {
+            dust = random.next() % DUST_RANGE + DUST_MIN;
+            final ActorKind kind = Units.getKind(actors, actor, DUST_ENEMY);
+            if (kind != null)
+            {
+                final Transformable flash = actors.getTransformable(flashA);
+                Units.launch(actors,
+                             kind,
+                             Units.x(flash.getX()) + DUST_SHIFT,
+                             Units.y(flash.getY()) + DUST_SHIFT,
+                             Placed.LARGE_WINDOW);
+            }
         }
     }
 

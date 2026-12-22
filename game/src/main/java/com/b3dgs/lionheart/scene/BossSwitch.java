@@ -37,6 +37,7 @@ import com.b3dgs.lionheart.actor.PlacementFile;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.catalog.ActorCatalog;
 import com.b3dgs.lionheart.actor.device.Checkpoint;
+import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.actor.pickup.PickupRegistry;
 import com.b3dgs.lionheart.actor.scroller.Mount;
 import com.b3dgs.lionheart.actor.shooter.ShotField;
@@ -66,8 +67,8 @@ import com.b3dgs.lionheart.view.StageCamera;
  * <li>the wanted {@code heroY - screenY} of the cameras goes from 152 to 176, 1 pixel per step;</li>
  * <li>the earthquakes the boss asks for shake the cameras;</li>
  * <li>a restart after a death creates a new boss at its start, unless it is beaten;</li>
- * <li>its victory plays the jingle of the defeat, the objects no longer hurt (requirement P11), and once a hero is on
- * the ground the pose of the end lasts its steps, then the stage ends.</li>
+ * <li>its victory plays the jingle of the defeat, nothing hurts nor kills the heroes any more (requirement P11), and
+ * once a hero is on the ground the pose of the end lasts its steps, then the stage ends.</li>
  * </ul>
  * The values of the switch are in the type file of the boss of the set of the boss part, the kind that has
  * {@value #START}: its start (x, y in pixels from the top of the map), {@value #CAGE} (left x, right in tiles from the
@@ -104,8 +105,8 @@ final class BossSwitch
 {
     /** Slot of the rules of the boss part: after the stage rules, before the cameras. */
     static final int SLOT = Slots.STAGE + 100;
-    /** Slot of the protection of the heroes after the victory: before the fight. */
-    static final int PROTECTION_SLOT = Slots.FIGHT - 1;
+    /** Slot of the protection of the heroes from the victory: after the actors, before the contacts and the fight. */
+    static final int PROTECTION_SLOT = Slots.HERO_CONTACTS - 1;
     /** Name of the value of the type file of the boss: its start. */
     static final String START = "start";
     /** Name of the value of the type file of the boss: the cage. */
@@ -299,7 +300,7 @@ final class BossSwitch
     }
 
     /**
-     * Listen to the events of a secret stage: the amulet picked up.
+     * Listen to the events of a secret stage: the amulet picked up, which protects the heroes at once.
      * 
      * @param event The event.
      */
@@ -308,6 +309,7 @@ final class BossSwitch
         if (event.getKind() == EventKind.PICKUP && event.getValue() == PickupRegistry.AMULET)
         {
             victory.amulet = true;
+            protect();
         }
     }
 
@@ -343,13 +345,13 @@ final class BossSwitch
 
     /**
      * Tell if the stage is the fight of a boss of its own set, which starts again whole after a death: every record
-     * comes back at a restart (bosses.md, "The hero dies": boss 7).
+     * comes back at a restart (bosses.md, "The hero dies": boss 7). A beaten boss does not come back (requirement P11).
      * 
-     * @return {@code true} for such a stage.
+     * @return {@code true} for such a stage before the victory.
      */
     boolean isWholeFight()
     {
-        return wholeFight;
+        return wholeFight && victory.request < 0;
     }
 
     /**
@@ -997,7 +999,7 @@ final class BossSwitch
      */
     private static boolean isCelebrating(Hero hero)
     {
-        if (hero.isDying())
+        if (hero.isDying() || hero.isEaten())
         {
             return false;
         }
@@ -1005,12 +1007,18 @@ final class BossSwitch
     }
 
     /**
-     * After the victory or the amulet, no object hurts the heroes (requirement P11; 28312-28316).
+     * From the victory or the amulet, no object hurts the heroes, and nothing else hurts or kills them (requirement
+     * P11): protected in the step the boss is beaten, before their contacts. The play of the next stage starts without
+     * it.
      */
     private void protect()
     {
-        if (victory.request >= 0)
+        final boolean won = victory.amulet || victory.request >= 0;
+        if (won || switched && BossPart.get(actors).isVictory())
         {
+            final WaterLine water = WaterLine.get(actors);
+            final boolean lava = water.isLava() && !Double.isNaN(water.getLine());
+            heroes.protect(lava ? water.getLine() : Double.NEGATIVE_INFINITY);
             for (int i = 0; i < actors.getCount(); i++)
             {
                 final long id = actors.getOrdered(i);

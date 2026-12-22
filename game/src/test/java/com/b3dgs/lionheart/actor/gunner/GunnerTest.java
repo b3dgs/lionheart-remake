@@ -20,8 +20,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -50,6 +54,8 @@ final class GunnerTest
     private static final int FLASH_ENEMY = 21;
     /** Enemy index of the beam. */
     private static final int BEAM_ENEMY = 22;
+    /** Enemy index of the dust. */
+    private static final int DUST_ENEMY = 23;
     /** Steps of "hurt" and "somersault" of the guard (33 + 65). */
     private static final int HURT_AND_SOMERSAULT = 98;
 
@@ -242,6 +248,67 @@ final class GunnerTest
     }
 
     /**
+     * Test the dust made by the laser (requirement P9; "71 Laser", with a 68020 or better): only while it burns, at
+     * (A.x + 3, A.y + 3), every 4 to 7 steps at random, the same at each play, without a random number of the play.
+     */
+    @Test
+    void testLaserSparks()
+    {
+        final List<Integer> steps = sparks();
+        assertTrue(steps.size() >= 41 / 7 && steps.size() <= 41 / 4 + 1, () -> "41 steps of burning: " + steps);
+        final Set<Integer> times = new HashSet<>();
+        for (int i = 1; i < steps.size(); i++)
+        {
+            times.add(steps.get(i) - steps.get(i - 1));
+        }
+        assertTrue(times.stream().allMatch(time -> time >= 4 && time <= 7), () -> "4 to 7 steps: " + times);
+        assertTrue(times.size() > 1, () -> "at random: " + times);
+        assertEquals(steps, sparks(), "the same at each play");
+    }
+
+    /**
+     * Run the laser of the tests for a whole burning.
+     *
+     * @return The steps of the dusts, counted from the first burning step.
+     */
+    private List<Integer> sparks()
+    {
+        final LaserCase laser = createLaser();
+        final ActorFixture play = laser.play();
+        final Laser behaviour = laser.behaviour();
+        final int still = createLaser().play().getActors().getRandom().nextInt(Integer.MAX_VALUE);
+        while (behaviour.getPhase() != Laser.BURN)
+        {
+            assertEquals(0, play.count(GunnerRegistry.LASER_DUST), "none before the beam");
+            play.step(1);
+        }
+        final Transformable flash = play.getActors().getTransformable(behaviour.getFlash());
+        final double x = flash.getX() + Scale.toMeters(Laser.DUST_SHIFT);
+        final double y = flash.getY() - Scale.toMeters(Laser.DUST_SHIFT);
+        final Set<Long> seen = new HashSet<>();
+        final List<Integer> steps = new ArrayList<>();
+        for (int step = 0; step < 80; step++)
+        {
+            play.step(1);
+            for (int i = 0; i < play.getActors().getCount(); i++)
+            {
+                final long id = play.getActors().getOrdered(i);
+                if (play.getActors().exists(id)
+                    && play.getActors().get(id).getType() == GunnerRegistry.LASER_DUST
+                    && seen.add(id))
+                {
+                    steps.add(step);
+                    assertEquals(x, play.getActors().getTransformable(id).getX(), EPSILON);
+                    assertEquals(y, play.getActors().getTransformable(id).getY(), EPSILON);
+                }
+            }
+        }
+        assertEquals(0, play.count(GunnerRegistry.LASER_DUST), "none once it is off");
+        assertEquals(still, play.getActors().getRandom().nextInt(Integer.MAX_VALUE), "no random number of the play");
+        return steps;
+    }
+
+    /**
      * The laser of the tests of the laser.
      *
      * @param play The play of the laser.
@@ -264,16 +331,20 @@ final class GunnerTest
                                                   16,
                                                   32,
                                                   0,
-                                                  "{\"flashEnemy\": 21, \"beamEnemy\": 22, \"warnSound\": 52}",
+                                                  "{\"flashEnemy\": 21, \"beamEnemy\": 22, \"dustEnemy\": 23, "
+                                                      + "\"warnSound\": 52}",
                                                   "move 1 1 loop");
         final ActorKind flash = ActorFixture.kind(GunnerRegistry.LASER_FLASH, null, "move 1 1 loop");
         final ActorKind beam = ActorFixture.kind(GunnerRegistry.LASER_BEAM, 16, 128, 0, null, "move 1 1 loop");
+        final ActorKind dust = ActorFixture.kind(GunnerRegistry.LASER_DUST, null, "move 20 1 once");
         final ActorFixture play = play(Integer.valueOf(GunnerRegistry.LASER),
                                        laser,
                                        Integer.valueOf(FLASH_ENEMY),
                                        flash,
                                        Integer.valueOf(BEAM_ENEMY),
-                                       beam);
+                                       beam,
+                                       Integer.valueOf(DUST_ENEMY),
+                                       dust);
         play.getActors().getGround().setRide(1.0);
         final long id = place(play, laser, Scale.toMeters(85.0), 8.0, 0, 20, 40);
         final Laser behaviour = play.behaviour(id, Laser.class);

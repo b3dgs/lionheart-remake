@@ -50,6 +50,8 @@ public final class Fighter
     int trailPicture;
     /** A hit zone waits for its test ({@code fighting}). */
     boolean pending;
+    /** The death that runs took a life: given back by a victory before the restart (requirement P11). */
+    boolean lifeLost;
     /** Left of the zone, m. */
     double zoneLeft;
     /** Right of the zone, m. */

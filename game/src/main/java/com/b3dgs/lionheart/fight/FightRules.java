@@ -27,6 +27,7 @@ import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.HeroFight;
+import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.input.Actions;
 
 /**
@@ -84,10 +85,6 @@ final class FightRules implements HeroFight
     static final double BLOCK_FALL = Scale.toSpeed(1.0);
     /** Error of the sums of the positions, pixels. */
     private static final double PIXEL_EPSILON = 1.0E-6;
-    /** Depth of the feet under the line of the lava from which it hurts, pixels (hero.md, "4. Water and lava"). */
-    static final int LAVA_DEPTH_PIXELS = 20;
-    /** Depth of the feet under the line of the lava from which it hurts, m. */
-    static final double LAVA_DEPTH = Scale.toMeters(LAVA_DEPTH_PIXELS);
     /** The play. */
     private final Simulation simulation;
     /** The tables of the strokes. */
@@ -145,19 +142,20 @@ final class FightRules implements HeroFight
 
     /**
      * Start the death of a hero (hero-fight.md, "Death", {@code HeroDead}): a life lost, unless the cheat mode keeps
-     * them, the sound 13 unless he is eaten or drowns. Nothing if he dies already.
+     * them, the sound 13 unless he is eaten or drowns. Nothing if he dies already or is protected (requirement P11).
      * 
      * @param hero The hero.
      * @param transformable His position.
      */
     void kill(Hero hero, Transformable transformable)
     {
-        if (hero.die(transformable))
+        if (!hero.isProtected() && hero.die(transformable))
         {
-            final Stock stock = fighters[hero.getPlayer()].stock;
+            final Fighter fighter = fighters[hero.getPlayer()];
             if (!livesKept)
             {
-                stock.setLives(stock.getLives() - 1);
+                fighter.stock.setLives(fighter.stock.getLives() - 1);
+                fighter.lifeLost = true;
             }
             if (!hero.isEaten())
             {
@@ -266,7 +264,7 @@ final class FightRules implements HeroFight
 
     /**
      * The damaging and deadly ground found under him in this step ("Sources of damage", "Death"): the throw is done by
-     * his moves; deadly ground kills whatever the invincibility.
+     * his moves; deadly ground kills whatever the invincibility, but not again in the last step of a death.
      * 
      * @param hero The hero.
      * @param transformable His position.
@@ -277,7 +275,10 @@ final class FightRules implements HeroFight
         final int hazard = hero.getHazard();
         if ((hazard & Marks.DEADLY) != 0)
         {
-            kill(hero, transformable);
+            if (!hero.isReallyDead())
+            {
+                kill(hero, transformable);
+            }
         }
         else if ((hazard & Marks.DAMAGING) != 0)
         {
@@ -293,7 +294,7 @@ final class FightRules implements HeroFight
 
     /**
      * Tell whether a hero is in the lava (hero.md, "4. Water and lava"; hero-fight.md, "Sources of damage": lava of
-     * 7_2): not hurt, his feet {@value #LAVA_DEPTH_PIXELS} pixels or more under the line of the lava ({@code heroY - 20
+     * 7_2): not hurt, his feet 20 pixels or more under the line of the lava ({@code heroY - 20
      * >= realWaterLine}). He is then thrown up at 3 pixels per step, his feet 2 pixels higher, in the air, and loses a
      * heart.
      * 
@@ -303,19 +304,20 @@ final class FightRules implements HeroFight
      */
     private boolean isInLava(Hero hero, Transformable transformable)
     {
-        if (actors == null || hero.getPushed() != 0 || hero.isDying())
+        if (actors == null || hero.getPushed() != 0 || hero.isDying() || hero.isProtected())
         {
             return false;
         }
         final WaterLine water = WaterLine.get(actors);
         final double line = water.getLine();
         final double feet = transformable.getY() - transformable.getHeight() / 2.0;
-        return water.isLava() && !Double.isNaN(line) && feet <= line - LAVA_DEPTH;
+        return water.isLava() && !Double.isNaN(line) && feet <= line - Heroes.LAVA_DEPTH;
     }
 
     /**
      * A hit received ("What a hit does", {@code HeroDamaged}): a heart less, the climb stopped, then the death at 0 or
-     * the sound 1 and the invincibility. Nothing while invincible or dying.
+     * the sound 1 and the invincibility. Nothing while invincible, dying or protected (requirement P11),
+     * nor in the last step of a death, which runs as a living one: it would take a second life.
      * 
      * @param hero The hero.
      * @param transformable His position.
@@ -324,7 +326,7 @@ final class FightRules implements HeroFight
      */
     private void hurt(Hero hero, Transformable transformable, long id, long source)
     {
-        if (hero.getPushed() != 0 || hero.isDying())
+        if (hero.getPushed() != 0 || hero.isDying() || hero.isReallyDead() || hero.isProtected())
         {
             return;
         }
@@ -357,7 +359,7 @@ final class FightRules implements HeroFight
      */
     private void contacts(Hero hero, Transformable transformable, Fighter fighter, long id)
     {
-        if (actors == null || hero.getPushed() != 0)
+        if (actors == null || hero.getPushed() != 0 || hero.isProtected())
         {
             return;
         }
