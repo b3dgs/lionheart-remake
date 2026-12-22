@@ -85,7 +85,7 @@ class CheckWebsiteTest(unittest.TestCase):
 
     def test_external_addresses(self):
         """Only the two repositories are linked."""
-        for url in ("https://example.org/a", "https://github.com/b3dgs/lionheart-remake-other", "//example.org"):
+        for url in ("https://example.org/a", "https://github.com/b3dgs/another-game", "//example.org"):
             with self.subTest(url=url):
                 self.refused(PAGE + f"[x]({url})\n", "external address")
 
