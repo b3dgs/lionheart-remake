@@ -103,6 +103,10 @@ One session, in this order, each with its tests:
 - The hero on the `HangSystem` of the engine (docs/game.md, "Hang of the engine").
 - `fight.Fights` names four actor types: shared facts in `actor` instead.
 - The origin of the 222 constants that name a file only or nothing (the cinematic scripts first).
+- What R9 of the review left in the files of the pull requests #413 and #414, once they are merged: 17 members that nothing
+  references (`menu`, `save`, `cinematic`, `scene.Game`), 20 comments that cite a private place of the source of the original, the
+  generator of the original written twice (`actor.boss.BossRandom`, `cinematic.ProgramRandom`) and the colour of 12 bits widened in
+  five classes (`cinematic.Palettes`, `theme.ThemeColor`, `menu.MenuFade`, `view.BossColours`, `panel.LoadingFade`).
 - The long files: `PhasedBoss`, `HeroSystem`, `BroodBoss`, `HeroContacts`, `Actors`, `StagePlay`, `PlayScene`, `ActorSpawn`,
   `PlayCheats` by the splits of the review.
 - Mods without a build (G7), once the owner has decided: a data folder beside the application read before the resources of the

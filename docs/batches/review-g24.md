@@ -278,14 +278,14 @@ lines (1,231 lines in 37 blocks), no TODO or FIXME.
 
 | Rule | State on a439121 | Done |
 |---|---|---|
-| 1, 4: one logic of 50 steps, the drawing only interpolates | Kept. One place in the gallery eases a camera per picture (`gallery.LevelView`) | R9 |
+| 1, 4: one logic of 50 steps, the drawing only interpolates | Kept. One place in the gallery eased a camera per picture (`gallery.LevelView`) | R9: the camera moves in the update |
 | 2: no name of a world or a stage in the code | 8 places decide by the number of the world: the register of the hit flash (`view.ActorSprites`), no blink in world 6 (`scene.PlayDrawing`), the jingle of a boss defeat, the music of boss 4 and of the amulet (`sound.Tracks`, `scene.BossSwitch`), the 14 stages of the cheat keys (`scene.PlayCheats`), the music guessed from the name of a theme file (`scene.PlaySetup`), the names of the volcano for a fight in place | R5: members of the theme, stage and story files |
 | 3: no global hero, inputs by player, one camera per view, seeded random | Kept: no static field that changes, no `java.util.Random`, no clock in a play, no raw key in a rule. With one player (`Game.PLAYERS`) eight places would be wrong with two: one `Flight` and one `DragonFight` for all, the dragon follows the nearest hero and not its rider, the story keeps the stock of the first player and gives it to all | G29 (co-op): the rule of several players is the owner's |
 | 5: converted files never edited | Kept: `convert all --check` reports 0 difference on 1,083 files | - |
 | 6: what the engine lacks goes to the engine | Kept; the launcher menu reported lionengine#1408 | - |
 | 7: the old game is never a reference | Kept | - |
 | Packages ([architecture.md](../architecture.md)) | 35 imports broke the table: 18 through four classes of state kept in behaviour packages, the others through calls the table did not name | R3: `WaterLine`, `ShotField`, `LevelHeight`, `HeroLook`, `ShotParams` in `actor`, the table says what is called. Left: `fight.Fights` names four actor types |
-| Private places of the source of the original in the code | 81 Javadoc comments cite ranges of line numbers or `lion.s`, which [reference/README.md](../reference/README.md) forbids | R9 |
+| Private places of the source of the original in the code | Javadoc comments cite ranges of line numbers or `lion.s`, which [reference/README.md](../reference/README.md) forbids | R9: 105 places removed, the spec and its section kept. Left: 20 lines in the files of #413 and #414 (G36) |
 
 ### Doubles, dead code, long files
 
@@ -294,8 +294,8 @@ lines (1,231 lines in 37 blocks), no TODO or FIXME.
 | 14 classes `Units`, 2,602 lines of the same helpers | R3: `actor.ActorUnits`; the main sources lose 1,800 lines |
 | The table of the sine written four times | R3: `core.Sine` |
 | Planned factories of the actors, while every behaviour is written | R3 |
-| 68 members that nothing references, 20 comments that describe the plan of the first batches | R9 |
-| The generator of the original twice (`BossRandom`, `ProgramRandom`), the 12 bit colour to 8 bits five times, three readers of a table and seven writers of a provenance in the converters | R9 |
+| 68 members that nothing references, 20 comments that describe the plan of the first batches | R9: 44 methods, 7 constants and 5 fields removed, the comments of 9 files rewritten. Left: 17 members and 2 comments in the files of #413 and #414 (`menu`, `save`, `cinematic`, `scene.Game`) |
+| The generator of the original twice (`BossRandom`, `ProgramRandom`), the 12 bit colour to 8 bits five times, three readers of a table and seven writers of a provenance in the converters | R9 for the converters (`convert.Tables`, `convert.Provenance`, the converted files unchanged). The generator and the colours touch the files of #413: G36 |
 | 27 main sources over 600 lines; the longest: `view.StagePicture` 1,203, `boss.phased.PhasedBoss` 1,125, `scene.BossSwitch` 1,027. The splits that cost least: `HuntingClimber` (head and ball), `FightRules` (hits taken, strokes), `BossSwitch` (cage, victory, creation), `StagePicture` (ground, layers) | G36. The names of the 12 splits are in that batch |
 | 1,482 numeric constants: 109 name their origin, 1,151 rely on the Javadoc of their class, 191 have a file name only, 31 nothing (most in the cinematic scripts) | G36; rule 4 of game.md now says that the class may carry the origin |
 | The 20 playtests are shipped in the packages; the game never reads them | Kept: the editor and the tests read them from the resources of the game |
@@ -348,8 +348,8 @@ the strength of the effects.
 | Names of the authors of the original | In the game: the intro names Thalion and five authors, the credits of both endings name them all (`cinematics/extro/credits.json`, the 198 lines of the original). In the README: section "Credits", added by this run |
 | README | Said that the first scene was a black screen: corrected. Credits added |
 | Version | 2.0.0-SNAPSHOT in the poms and the Android build; a release sets the version and its tag: the decision of the owner |
-| Display check | Desktop under Xvfb, 1280 x 800: @DISPLAY@ |
-| Android | @ANDROID@ |
+| Display check | Desktop under Xvfb, 1280 x 800: the launcher menu, its display panel (the row "Original flicker" not enabled on a display that is not at 50 Hz), Start game, the introduction skipped by a press, the main menu, the loading picture of 1-1 and the play, in the wide view and on the original display (`--original`: a window of 640 x 480, the view and the dynamic effects not enabled, the play in 280 x 208 at its place) |
+| Android | `./android/gradlew -p android assembleDebug lintDebug` and `scripts/check-apk.py` pass (APK of 9.5 MB). On the emulator (API 26, software) `scripts/check-android.py` passes once the dialog "System UI isn't responding" of the emulator is closed: the launcher menu at launch and after a resume (2340 x 1080), and the tap on the difficulty row, which takes the cursor |
 | Not in the candidate | A gamepad on the desktop (G34): the launcher reads the keyboard and the mouse only. The owner decides whether the candidate waits for it |
 
 ## For the owner
