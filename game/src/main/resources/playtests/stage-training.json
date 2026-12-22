@@ -1,0 +1,289 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "worlds/training/levels/training/stage.json",
+  "steps": 2568,
+  "input": [
+    {
+      "step": 0,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 216,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 242,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 335,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 361,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 506,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 517,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 543,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 556,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 612,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 613,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 940,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 954,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 980,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 988,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1240,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1260,
+      "action": "down",
+      "down": true
+    },
+    {
+      "step": 1261,
+      "action": "down",
+      "down": false
+    },
+    {
+      "step": 1268,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1795,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1795,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 1916,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1918,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1919,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1921,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1922,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1924,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1925,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1927,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1928,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1930,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1931,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1933,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1934,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1935,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1943,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1945,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1946,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1948,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1949,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1951,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1952,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1954,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1955,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1957,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1958,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1960,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1960,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 1980,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2131,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2142,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2142,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 2168,
+      "action": "jump",
+      "down": false
+    }
+  ],
+  "expect": [
+    {
+      "probe": "ended",
+      "equals": true,
+      "by": 2568
+    },
+    {
+      "probe": "restarts",
+      "equals": 0,
+      "always": true
+    }
+  ],
+  "frames": [
+    0,
+    300
+  ]
+}

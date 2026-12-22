@@ -1,0 +1,146 @@
+{
+  "format": "lionheart.stage",
+  "version": 1,
+  "theme": "worlds/world-1/theme/1-1.json",
+  "level": "worlds/training/levels/training/level.json",
+  "difficulties": [
+    {
+      "levels": "normal"
+    }
+  ],
+  "actors": {
+    "0": "worlds/test/sprites/dummy-type.json",
+    "1": "worlds/world-1/sprites/slope-walker-type.json",
+    "2": "worlds/world-1/sprites/pickup-3-type.json",
+    "3": "worlds/world-1/sprites/pickup-2-type.json",
+    "4": "worlds/world-1/sprites/explosion-2-type.json",
+    "5": "worlds/world-1/sprites/explosion-3-type.json",
+    "6": "worlds/world-1/sprites/explosion-4-type.json"
+  },
+  "objects": {
+    "explosion-big": "worlds/world-1/sprites/explosion-2-type.json",
+    "explosion-small": "worlds/world-1/sprites/explosion-3-type.json",
+    "crystal-stars": "worlds/world-1/sprites/explosion-4-type.json"
+  },
+  "rules": {
+    "music": "1-x",
+    "song": 0
+  },
+  "hints": [
+    {
+      "from": 9,
+      "to": 24,
+      "text": "training.walk",
+      "actions": [
+        "left",
+        "right"
+      ]
+    },
+    {
+      "from": 24,
+      "to": 36,
+      "text": "training.kneel",
+      "actions": [
+        "down"
+      ]
+    },
+    {
+      "from": 36,
+      "to": 47,
+      "text": "training.jump",
+      "actions": [
+        "jump"
+      ]
+    },
+    {
+      "from": 47,
+      "to": 66,
+      "text": "training.hole",
+      "actions": [
+        "jump"
+      ]
+    },
+    {
+      "from": 66,
+      "to": 84,
+      "text": "training.ledge",
+      "actions": [
+        "jump",
+        "up"
+      ]
+    },
+    {
+      "from": 86,
+      "to": 116,
+      "text": "training.slope"
+    },
+    {
+      "from": 118,
+      "to": 140,
+      "text": "training.rope",
+      "actions": [
+        "jump",
+        "up",
+        "down"
+      ]
+    },
+    {
+      "from": 140,
+      "to": 155,
+      "text": "training.rope-strike",
+      "actions": [
+        "attack",
+        "down"
+      ]
+    },
+    {
+      "from": 155,
+      "to": 168,
+      "text": "training.sword",
+      "actions": [
+        "attack",
+        "left",
+        "right",
+        "up"
+      ]
+    },
+    {
+      "from": 168,
+      "to": 179,
+      "text": "training.sweep",
+      "actions": [
+        "down",
+        "attack",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "from": 179,
+      "to": 191,
+      "text": "training.air",
+      "actions": [
+        "attack",
+        "down"
+      ]
+    },
+    {
+      "from": 191,
+      "to": 200,
+      "text": "training.pickup"
+    },
+    {
+      "from": 200,
+      "to": 230,
+      "text": "training.fight",
+      "actions": [
+        "attack"
+      ]
+    },
+    {
+      "from": 230,
+      "to": 248,
+      "text": "training.exit"
+    }
+  ]
+}

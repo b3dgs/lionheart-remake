@@ -169,6 +169,26 @@ final class LauncherModelTest
     }
 
     /**
+     * Test the training: its own story and stage, whatever the story set and the stage chosen, which are kept.
+     */
+    @Test
+    void testOwnStage()
+    {
+        fixture.saves.setOptions(fixture.options()
+                                        .change()
+                                        .mode(GameMode.TRAINING.getId())
+                                        .story("custom")
+                                        .stage("dusk")
+                                        .build());
+        assertEquals(new ResourceKey("stories/training/story.json"), model.getStoryFile());
+        assertEquals(new ResourceKey("worlds/training/levels/training/stage.json"), model.getStageFile());
+        assertEquals("custom", model.getStory());
+        assertFalse(model.getStories().contains("training"), "not a story set of the menu");
+        model.changeMode(1);
+        assertEquals(new ResourceKey("worlds/custom/levels/dusk/stage.json"), model.getStageFile());
+    }
+
+    /**
      * Test the difficulty and the stage of the stage modes: rings over those of the story.
      */
     @Test

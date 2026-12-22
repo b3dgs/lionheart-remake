@@ -19,14 +19,19 @@ package com.b3dgs.lionheart.stage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.DefinitionException;
+import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.DataExamples;
+import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.view.Copper;
 
@@ -78,6 +83,27 @@ final class StageFileTest
         assertEquals(stage.getDifficulty("normal"), stage.getDifficultyOrFirst("lionhard"));
         assertEquals(stage.getDifficulty("hard"), stage.getDifficultyOrFirst("hard"));
         assertEquals(10, StageFile.ROLES.size());
+        assertEquals(List.of(new StageHint(2.0, 8.5, "training.walk", List.of(Actions.LEFT, Actions.RIGHT)),
+                             new StageHint(8.5, 12.0, "training.slope", List.of())),
+                     stage.hints());
+    }
+
+    /**
+     * Test the hints: their part of the level, a part that ends before it starts and an action no text can name
+     * refused.
+     */
+    @Test
+    void testHints()
+    {
+        final StageHint hint = new StageHint(2.0, 8.5, "training.walk", List.of());
+        assertFalse(hint.isAt(1.99));
+        assertTrue(hint.isAt(2.0));
+        assertTrue(hint.isAt(8.49));
+        assertFalse(hint.isAt(8.5));
+        final JsonValue empty = DataExamples.change(EXAMPLE, "\"to\": 8.5", "\"to\": 2");
+        assertThrows(DefinitionException.class, () -> StageFile.read(empty));
+        final JsonValue action = DataExamples.change(EXAMPLE, "\"left\"", "\"pause\"");
+        assertThrows(DefinitionException.class, () -> StageFile.read(action));
     }
 
     /**

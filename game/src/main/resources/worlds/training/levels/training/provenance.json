@@ -1,0 +1,34 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "level.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "python3"
+      ],
+      "comment": "The level of the training mode (batch G28): the layout is new, its tiles and its blocks of tiles are those of the converted levels 1-1 and 1-2, over the converted tileset it names, which keep their own provenance"
+    },
+    "stage.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "The stage of the training mode (batch G28): its hints, its theme and its actors, named by path from world 1 and the test world"
+    },
+    "placement.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "Objects of the training (batch G28): the training dummies, the crystals, the potion, the enemy of the fight"
+    }
+  }
+}

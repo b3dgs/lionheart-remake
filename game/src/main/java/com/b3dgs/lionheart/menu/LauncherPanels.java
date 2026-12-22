@@ -71,7 +71,8 @@ public final class LauncherPanels
 
     /**
      * Create the first panel: the mode, the story set, the difficulty, the stage of a stage mode, the start, the
-     * options and the quit (when the platform can). Under the rows it says that a mode cannot be played yet, or the
+     * options and the quit (when the platform can). A mode with its own stage shows neither the story set nor the
+     * stage. Under the rows it says that a mode cannot be played yet, or the
      * time of the last stage a stage mode played.
      * 
      * @param model The model.
@@ -85,13 +86,17 @@ public final class LauncherPanels
         rows.add(row(model, "launcher.mode").value(() -> model.text(model.getMode().getKey()))
                                             .onChange(model::changeMode)
                                             .hint(state));
-        rows.add(row(model, "launcher.story").value(model::getStoryText).onChange(model::changeStory).hint(state));
+        rows.add(row(model, "launcher.story").value(model::getStoryText)
+                                             .onChange(model::changeStory)
+                                             .shownWhen(() -> !model.getMode().hasOwnStage())
+                                             .hint(state));
         rows.add(row(model, "menu.difficulty").value(model::getDifficultyText)
                                               .onChange(model::changeDifficulty)
                                               .hint(state));
         rows.add(row(model, "launcher.stage").value(model::getStage)
                                              .onRepeatedChange(model::changeStage)
-                                             .shownWhen(() -> model.getMode().isStage())
+                                             .shownWhen(() -> model.getMode().isStage()
+                                                              && !model.getMode().hasOwnStage())
                                              .hint(state));
         rows.add(LauncherRow.space());
         rows.add(row(model, "menu.start").onActivate(model::start)
@@ -118,7 +123,7 @@ public final class LauncherPanels
         {
             state = model.text(UNAVAILABLE);
         }
-        else if (model.getMode().isStage())
+        else if (model.getMode().isStage() && !model.getMode().hasOwnStage())
         {
             state = model.getResultText();
         }

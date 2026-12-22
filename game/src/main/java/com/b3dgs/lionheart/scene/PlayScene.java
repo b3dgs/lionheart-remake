@@ -867,13 +867,13 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Draw the play, the touch controls and the debug view.
+     * Draw the play with the hints of its stage, the touch controls and the debug view.
      * 
      * @param alpha The part of the step to draw at.
      */
     private void renderPlay(double alpha)
     {
-        stage.getDrawing().render(frame, alpha);
+        stage.render(frame, alpha);
         if (touch != null)
         {
             touch.render(frame);

@@ -54,7 +54,8 @@ import com.b3dgs.lionheart.view.Copper;
  *  "level": "worlds/swamp/levels/one/level.json",
  *  "difficulties": [{"levels": "normal"}, {"levels": "hard", "differences": "worlds/swamp/levels/one/hard.json"}],
  *  "actors": {"0": "worlds/swamp/sprites/eater-type.json"},
- *  "objects": {"explosion-big": "worlds/swamp/sprites/explosion.json"}, "rules": {"ride": false, "water": 48}}
+ *  "objects": {"explosion-big": "worlds/swamp/sprites/explosion.json"}, "rules": {"ride": false, "water": 48},
+ *  "hints": [{"from": 10, "to": 24, "text": "training.walk", "actions": ["left", "right"]}]}
  * </pre>
  * 
  * <p>
@@ -69,6 +70,7 @@ import com.b3dgs.lionheart.view.Copper;
  * @param actors The actor type file of each enemy index of the records, by index.
  * @param objects The actor type files of the roles of {@link #ROLES} the stage gives, by role.
  * @param rules The rules of the stage.
+ * @param hints The hints shown along the stage, in the order they are looked for, empty for none.
  */
 public record StageFile(ResourceKey theme,
                         ResourceKey level,
@@ -76,7 +78,8 @@ public record StageFile(ResourceKey theme,
                         List<StageDifficulty> difficulties,
                         Map<Integer, ResourceKey> actors,
                         Map<String, ResourceKey> objects,
-                        StageRules rules)
+                        StageRules rules,
+                        List<StageHint> hints)
 {
     /** Name of the placement file beside a level file. */
     public static final String PLACEMENT_FILE = "placement.json";
@@ -243,6 +246,11 @@ public record StageFile(ResourceKey theme,
     private static final Parameter<Configuration> RULES_MEMBER = SCHEMA.object("rules", RULES_SCHEMA)
                                                                        .description("Rules of the stage.")
                                                                        .optional();
+    /** Hints. */
+    private static final Parameter<List<Configuration>> HINTS_MEMBER = SCHEMA.object("hints", StageHint.getSchema())
+                                                                             .description("Hints along the stage.")
+                                                                             .list()
+                                                                             .defaultValue(List.of());
 
     static
     {
@@ -259,12 +267,14 @@ public record StageFile(ResourceKey theme,
      * @param actors The actor type files by enemy index.
      * @param objects The actor type files by role.
      * @param rules The rules of the stage.
+     * @param hints The hints shown along the stage.
      */
     public StageFile
     {
         difficulties = List.copyOf(difficulties);
         actors = Map.copyOf(actors);
         objects = Map.copyOf(objects);
+        hints = List.copyOf(hints);
     }
 
     /**
@@ -341,7 +351,8 @@ public record StageFile(ResourceKey theme,
                                               difficulties,
                                               actors,
                                               objects,
-                                              rules);
+                                              rules,
+                                              HINTS_MEMBER.read(configuration).stream().map(StageHint::read).toList());
         configuration.checkAllRead();
         return stage;
     }

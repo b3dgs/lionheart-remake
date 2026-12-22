@@ -60,7 +60,7 @@ The file takes them at the next write.
 
 | What | Content |
 |---|---|
-| Result | Steps of the last stage of a stage mode, -1 (`NO_RESULT`) for none |
+| Result | Steps of the last stage of the speedrun, -1 (`NO_RESULT`) for none |
 | Texts | The table of the language chosen, loaded again when the language changes |
 | Story sets | Their names, read once from `stories.json` |
 | Features | Filters the renderer supports, flicker offered, touch controls present, view that can be chosen, language of the system |
@@ -171,16 +171,16 @@ centred. "Link" is an action that opens a panel. "Space" is an empty row that th
 | Row | Kind | Key | Values, in order | When |
 |---|---|---|---|---|
 | Game mode | Value | `launcher.mode` | The seven modes below | |
-| Story set | Value | `launcher.story` | The story sets below | |
+| Story set | Value | `launcher.story` | The story sets below | Hidden for the training |
 | Difficulty | Value | `menu.difficulty` | The member `difficulties` of the story set | |
-| Stage | Value, repeats | `launcher.stage` | The ids of the stages of the story set, in its order | Shown for a stage mode only |
+| Stage | Value, repeats | `launcher.stage` | The ids of the stages of the story set, in its order | Shown for the speedrun only |
 | | Space | | | |
 | Start game | Action | `menu.start` | | Disabled for a mode that cannot be played |
 | Options | Link | `menu.options` | | |
 | Quit | Action | `menu.quit` | | Absent when the platform cannot quit |
 
 The line under these rows, except the last two, says: "Not available yet" (`launcher.hint.unavailable`) for a mode that cannot be
-played; else, for a stage mode with a result, "Time m:ss.hh" (`launcher.hint.time`); else nothing.
+played; else, for the speedrun with a result, "Time m:ss.hh" (`launcher.hint.time`); else nothing.
 
 **Options** (`options`), heading `menu.options` "Options":
 
@@ -267,12 +267,15 @@ words apart. Its confirmation waits for a key; left and right do nothing.
 | Mode | Id | Text | Played |
 |---|---|---|---|
 | `STORY` | `story` | Story | Yes: introduction, main menu, story |
-| `TRAINING` | `training` | Training | No, listed only |
+| `TRAINING` | `training` | Training | Yes: a stage mode with a stage of its own ([training.md](training.md)) |
 | `SPEEDRUN` | `speedrun` | Speedrun | Yes: a stage mode, one stage at once |
 | `BATTLE` | `battle` | Battle | No, listed only |
 | `VERSUS` | `versus` | Versus | No, listed only |
 | `COOP` | `coop` | Co-op | No, listed only |
 | `NETWORK` | `network` | Network | No, listed only |
+
+The training plays the start of `stories/training/story.json`, a story set that `stories.json` does not list (`GameMode.hasOwnStage`,
+`LauncherModel.getStageFile`). The story set and the stage of the options are kept for the other modes.
 
 ### Story sets
 
@@ -468,6 +471,8 @@ Once the cheat mode was on, the stage has no time, whatever its end and even if 
 The time is the number of steps of the play until the end of the stage. Pauses and prompts count. The jingle of a victory does
 not. It shows as minutes, seconds on 2 digits, hundredths on 2 digits (`LauncherValues.formatTime`): 150 steps are 0:03.00.
 
+**Start, training.** As the speedrun, on its own stage, and back to the launcher menu without time in every case.
+
 **Return to the launcher menu.** A new scene on the same model: first panel, cursor on the first row, fade up.
 
 **Quit of the launcher menu.** The options are written, the screen fades down, then the loop stops.
@@ -539,7 +544,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 
 | Test | What it asserts |
 |---|---|
-| `menu.GameModeTest#testIds`, `#testFlows`, `#testNames` | Ids, unknown id as the story, the two modes played, names in the strings |
+| `menu.GameModeTest#testIds`, `#testFlows`, `#testNames` | Ids, unknown id as the story, the three modes played, names in the strings |
 | `menu.LauncherLayoutTest#testBox`, `#testRules`, `#testBoxOfEachView` | Places of the ornaments and of the lines, box of each view |
 | `menu.LauncherLayoutTest#testFontOfThePlan`, `#testSpaceUnderTheHeading` | Font by number of rows and width, space under the heading and the logo |
 | `menu.LauncherLayoutTest#testColumns`, `#testTextsClearOfTheFrame` | Columns inside the box, texts clear of the ornaments in each view |
@@ -561,6 +566,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `menu.LauncherSceneTest#testFrameAskedAgain`, `#testPlayFrameAtTheEnd` | Fallback then box; frame of the play given back |
 | `scene.LauncherFlowTest#testFirstScene`, `#testStory`, `#testView`, `#testDisplay` | First scene, way of the story, change of the view and of the display |
 | `scene.LauncherFlowTest#testStageMode`, `#testStageQuit`, `#testStageModeNeedsAStage` | Stage played alone, time, quit without time, story refused |
+| `scene.LauncherFlowTest#testTraining`, `menu.LauncherModelTest#testOwnStage` | The stage of the training, the game over, the exit without time; the choices of the other modes kept |
 | `scene.LauncherFlowTest#testStageCheats` | No time once the cheat mode was on; the pose of the extro leaves for the launcher menu |
 | `scene.LauncherFlowTest#testQuitWrites`, `#testTuneStopped`, `#testSystemCursor` | Options written before the fade of the quit; sound test stopped; system cursor shown |
 | `scene.GameTest#testCinematicEffects` | Start of the game with the real menu, up to the introduction |
@@ -584,5 +590,5 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | Back key of Android | Bound to no action, it closes the game |
 | Touch controls by pixels | Three sizes and a hand only |
 | Default view | Wide (`Options.DEFAULT_VIEW`) |
-| Modes training, battle, versus, co-op, network | Listed, cannot be started |
+| Modes battle, versus, co-op, network | Listed, cannot be started |
 | Texts `launcher.*` in fr, es, de, pt, it | Machine translations, to be reviewed by the owner |

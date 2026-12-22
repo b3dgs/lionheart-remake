@@ -39,6 +39,7 @@ import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.panel.Panel;
 import com.b3dgs.lionheart.panel.Prompt;
+import com.b3dgs.lionheart.stage.StageHint;
 import com.b3dgs.lionheart.stage.StageProgress;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.StageCamera;
@@ -110,6 +111,8 @@ public final class StagePlay implements AutoCloseable
     private final PlayCameras cameras;
     /** The panel of each player. */
     private final List<Panel> panels = new ArrayList<>();
+    /** The hints of the stage. */
+    private TrainingHints hints;
     /** The prompts. */
     private final PlayPrompts prompts = new PlayPrompts();
     /** The cheat mode, the play's own until the scene gives the one of the game. */
@@ -269,7 +272,7 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Create the hero, the camera and the panel of each player, at the farthest checkpoint.
+     * Create the hero, the camera and the panel of each player, at the farthest checkpoint, then the hints.
      * 
      * @param strings The texts of the panel.
      */
@@ -291,6 +294,7 @@ public final class StagePlay implements AutoCloseable
             cameras.start(player);
             createMount(player);
         }
+        hints = TrainingHints.of(this);
     }
 
     /**
@@ -380,6 +384,18 @@ public final class StagePlay implements AutoCloseable
         music.step(boss);
         black = Math.max(0, black - 1);
         stepRestarts();
+        hints.step();
+    }
+
+    /**
+     * Get the hint of the stage shown to a player.
+     * 
+     * @param player The index of the player.
+     * @return The hint where his hero is, {@code null} for none.
+     */
+    public StageHint getHint(int player)
+    {
+        return hints.get(player);
     }
 
     /**

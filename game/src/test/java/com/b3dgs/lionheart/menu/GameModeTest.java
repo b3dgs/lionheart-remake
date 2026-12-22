@@ -49,8 +49,8 @@ final class GameModeTest
     }
 
     /**
-     * Test what the game can play: the story, and the speedrun as a stage mode; the other modes are listed and cannot
-     * be started.
+     * Test what the game can play: the story, the speedrun as a stage mode, the training as a stage mode with a stage
+     * of its own; the other modes are listed and cannot be started.
      */
     @Test
     void testFlows()
@@ -59,9 +59,14 @@ final class GameModeTest
         assertFalse(GameMode.STORY.isStage());
         assertTrue(GameMode.SPEEDRUN.isAvailable());
         assertTrue(GameMode.SPEEDRUN.isStage());
+        assertFalse(GameMode.SPEEDRUN.hasOwnStage());
+        assertTrue(GameMode.TRAINING.isAvailable());
+        assertTrue(GameMode.TRAINING.isStage());
+        assertTrue(GameMode.TRAINING.hasOwnStage());
+        assertFalse(GameMode.STORY.hasOwnStage());
         for (final GameMode mode : new GameMode[]
         {
-            GameMode.TRAINING, GameMode.BATTLE, GameMode.VERSUS, GameMode.COOP, GameMode.NETWORK
+            GameMode.BATTLE, GameMode.VERSUS, GameMode.COOP, GameMode.NETWORK
         })
         {
             assertFalse(mode.isAvailable(), mode.name());

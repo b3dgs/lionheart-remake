@@ -35,9 +35,9 @@ import com.b3dgs.lionheart.stage.DifficultyFile;
  * <ul>
  * <li>the story goes to the introduction, then to the main menu, which plays the story set and the difficulty chosen;
  * the quit of the main menu comes back here;</li>
- * <li>a stage mode plays the stage chosen at once, without introduction, menu nor loading picture, in the levels and
- * with the strength of the difficulty chosen, and comes back here when the stage ends or is quit, with the time of
- * the stage ended.</li>
+ * <li>a stage mode plays the stage chosen, or its own ({@link LauncherModel#getStageFile()}), at once, without
+ * introduction, menu nor loading picture, in the levels and with the strength of the difficulty chosen, and comes back
+ * here when the stage ends or is quit, with the time of the stage ended (none for a mode with its own stage).</li>
  * </ul>
  * 
  * <p>
@@ -198,8 +198,8 @@ final class LauncherFlow
     }
 
     /**
-     * Get how the stage of a stage mode starts: the stage chosen from its start, at once, in the levels and with the
-     * strength of the difficulty chosen, its boss parts those of the story set chosen.
+     * Get how the stage of a stage mode starts: the stage of the mode from its start, at once, in the levels and with
+     * the strength of the difficulty chosen, its boss parts those of the story of the mode.
      * 
      * @return The start.
      */
@@ -216,13 +216,13 @@ final class LauncherFlow
     }
 
     /**
-     * Come back to the launcher menu after the stage of a stage mode.
+     * Come back to the launcher menu after the stage of a stage mode, with its time but for a mode with its own stage.
      * 
      * @param steps The steps played until the end of the stage, {@link PlayScene#NOT_ENDED} after a quit.
      */
     private void endStage(long steps)
     {
-        model.setResult(steps < 0 ? LauncherModel.NO_RESULT : steps);
+        model.setResult(steps < 0 || model.getMode().hasOwnStage() ? LauncherModel.NO_RESULT : steps);
         switcher.accept(create());
     }
 }

@@ -20,6 +20,7 @@ reader always knows which game a rule comes from.
 | [cinematic-effects.md](cinematic-effects.md) | The dynamic effects of the cinematics: where each one is placed, its numbers, its two versions | S8 | `cinematic`, `cinematic.effect` |
 | [underworld.md](underworld.md) | Underworld, the world of the old remake that the original does not have: its stages, its tide, its actors and its boss as the branch `old` has them, the files to convert, the questions for the owner. Written before batch G25: a description, not yet a spec | W3 | none yet |
 | [third-cave.md](third-cave.md) | The third spider cave: the stage 2-3, what each object of the old remake became, the colour shift of the theme, its story set | W4, W2 | `convert.cave`, `theme`, `view` |
+| [training.md](training.md) | The training: the level that teaches each move, the hints of a stage and the names of the buttons in them, the mode | G5 | `stage`, `scene`, `panel`, `menu` |
 | [modes.md](modes.md) | The other modes (speedrun, battle, versus, co-op, network): what the old remake had, what the game has today, the questions for the owner. Written before batch G29: one page of questions, not yet a spec | G5, S9 | none yet |
 
 An addition that is one rule of a subsystem of the original stays with the requirement that asks for it and its row of

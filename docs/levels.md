@@ -60,6 +60,10 @@ level, placement and stage files in `levels/2-3/`, and `theme/2-3.json`, the pal
 the sheets of 2-2, no picture of its own, and the same level in hard. `world.json` does not list it, the story set `third-cave` does.
 Its sources, its objects and its colours are in [remake/third-cave.md](remake/third-cave.md).
 
+Training: `worlds/training/levels/training/` (batch G28), written by hand for the mode of the launcher menu, no converter. It is built from
+blocks of the maps 1-1 and 1-2, over the tileset, the theme and the actors of world 1 and the dummy of the test world. Its stage file has
+the member `hints`: the texts shown along the way. Its places and the format of the hints are in [remake/training.md](remake/training.md).
+
 ## Units and places
 
 Meters from the bottom left of the map, y up, through `core.Scale`. A cell of the level is one meter; `ground` rows are from the bottom.

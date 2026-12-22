@@ -67,6 +67,18 @@ final class DrawnStage implements AutoCloseable
      */
     DrawnStage(String id, ViewSize size, UnaryOperator<PlayServices> change)
     {
+        this(new ResourceKey("worlds/world-" + id.charAt(0) + "/levels/" + id + "/stage.json"), size, change);
+    }
+
+    /**
+     * Load a stage in its normal levels.
+     * 
+     * @param key The key of its stage file.
+     * @param size The size of the view and of the frame.
+     * @param change The change of the services of the play, which have no saves.
+     */
+    DrawnStage(ResourceKey key, ViewSize size, UnaryOperator<PlayServices> change)
+    {
         super();
 
         this.size = size;
@@ -85,7 +97,6 @@ final class DrawnStage implements AutoCloseable
                                                        null,
                                                        null,
                                                        false);
-        final ResourceKey key = new ResourceKey("worlds/world-" + id.charAt(0) + "/levels/" + id + "/stage.json");
         stage = new PlayStage(change.apply(services),
                               new StageStart(key, StageStart.NORMAL, 1.0, LevelProgress.NO_ORDER, false),
                               Actions.createPlayers(1),
@@ -148,7 +159,31 @@ final class DrawnStage implements AutoCloseable
     int[] draw(double alpha)
     {
         final CommandBuffer commands = new CommandBuffer(size.width(), size.height(), CAPACITY);
+        stage.render(commands, alpha);
+        return capture(commands);
+    }
+
+    /**
+     * Draw the stage without its hints.
+     * 
+     * @param alpha The part of a step elapsed.
+     * @return The pixels.
+     */
+    int[] drawWithoutHints(double alpha)
+    {
+        final CommandBuffer commands = new CommandBuffer(size.width(), size.height(), CAPACITY);
         stage.getDrawing().render(commands, alpha);
+        return capture(commands);
+    }
+
+    /**
+     * Draw commands and capture the frame.
+     * 
+     * @param commands The commands.
+     * @return The pixels.
+     */
+    private int[] capture(CommandBuffer commands)
+    {
         backend.present(commands);
         final int[] pixels = new int[size.width() * size.height()];
         backend.capture(FrameSource.LOGICAL, pixels);

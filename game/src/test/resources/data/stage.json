@@ -23,5 +23,21 @@
     "ride": true,
     "victoryMusic": "1-e",
     "victorySong": 2
-  }
+  },
+  "hints": [
+    {
+      "from": 2,
+      "to": 8.5,
+      "text": "training.walk",
+      "actions": [
+        "left",
+        "right"
+      ]
+    },
+    {
+      "from": 8.5,
+      "to": 12,
+      "text": "training.slope"
+    }
+  ]
 }

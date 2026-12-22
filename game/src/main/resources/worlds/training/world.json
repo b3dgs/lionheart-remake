@@ -1,0 +1,8 @@
+{
+  "format": "lionheart.world",
+  "version": 1,
+  "title": "launcher.mode.training",
+  "stages": [
+    "worlds/training/levels/training/stage.json"
+  ]
+}

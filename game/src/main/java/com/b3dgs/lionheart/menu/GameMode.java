@@ -22,14 +22,16 @@ import java.util.Locale;
  * The modes of the game the launcher menu offers (docs/requirements.md, "Modes after the story"). A mode is played
  * in one of two ways: the story goes through the introduction, the main menu, the stages of the story set and its
  * end; a stage mode plays one stage at once, without introduction, menu nor loading picture, and comes back to the
- * launcher menu when the stage ends. A mode that the game cannot play yet is listed and cannot be started.
+ * launcher menu when the stage ends. The stage is one the player chooses, or the one of the mode itself: the start of
+ * the story set in the folder of {@code stories/} that has the id of the mode, which the menu does not list. A mode
+ * that the game cannot play yet is listed and cannot be started.
  */
 public enum GameMode
 {
     /** The story of the story set chosen. */
     STORY(Flow.STORY),
-    /** The level that teaches each move. Not played yet. */
-    TRAINING(Flow.NONE),
+    /** The level that teaches each move. */
+    TRAINING(Flow.OWN_STAGE),
     /** One stage against the clock. */
     SPEEDRUN(Flow.STAGE),
     /** Fights against the bosses. Not played yet. */
@@ -113,7 +115,18 @@ public enum GameMode
      */
     public boolean isStage()
     {
-        return flow == Flow.STAGE;
+        return flow == Flow.STAGE || flow == Flow.OWN_STAGE;
+    }
+
+    /**
+     * Tell if the mode plays its own stage: the start of the story set of its id, instead of the stage chosen in the
+     * story set chosen. It has no time.
+     * 
+     * @return {@code true} for a stage mode without a choice of the stage.
+     */
+    public boolean hasOwnStage()
+    {
+        return flow == Flow.OWN_STAGE;
     }
 
     /**
@@ -125,6 +138,8 @@ public enum GameMode
         STORY,
         /** One stage at once, then the launcher menu. */
         STAGE,
+        /** The stage of the mode itself at once, then the launcher menu. */
+        OWN_STAGE,
         /** Not played yet. */
         NONE
     }

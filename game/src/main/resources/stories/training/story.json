@@ -1,0 +1,23 @@
+{
+  "format": "lionheart.story",
+  "version": 1,
+  "title": "launcher.mode.training",
+  "difficulties": [
+    "difficulties/beginner.json",
+    "difficulties/normal.json",
+    "difficulties/hard.json",
+    "difficulties/lionhard.json"
+  ],
+  "start": "training",
+  "stages": [
+    {
+      "id": "training",
+      "stage": "worlds/training/levels/training/stage.json",
+      "links": [
+        {
+          "kind": "next"
+        }
+      ]
+    }
+  ]
+}
