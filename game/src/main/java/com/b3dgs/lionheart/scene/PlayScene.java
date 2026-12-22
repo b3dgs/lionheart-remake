@@ -576,7 +576,7 @@ public final class PlayScene implements Scene
         if (ended && services.menus() != null)
         {
             final MenuScenes menus = services.menus();
-            leave(() -> menus.end(amulet));
+            leave(run.getStory().ending() ? () -> menus.end(amulet) : menus::toLauncher);
         }
         else
         {

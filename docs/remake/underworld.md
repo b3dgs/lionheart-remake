@@ -1,12 +1,13 @@
 # Underworld
 
-Status: description of the world as the old remake has it, written before batch G25 (2026-12-22). Owner, 2026-12-22: the default
-of each of the 13 questions of the last section is taken. Not a spec yet: it becomes one as the world is built (blocks C7 and C8 of
-[run-integrated-review.md](../batches/run-integrated-review.md)).
+Status: spec of the world, its tide and its swimmers, built by batch G25, first half (block C7 of
+[run-integrated-review.md](../batches/run-integrated-review.md)). The section [Boss](#boss) is still the description of the old
+remake: the next block builds it. Owner, 2026-12-22: the default of each of the 13 questions is taken ([Decisions](#decisions)).
 
-Sources: the branch `old` at `46c2eeb`. Paths of `old` are under `assets/src/main/resources/com/b3dgs/lionheart/`, its classes
-under `java/lionheart-game/src/main/java/com/b3dgs/lionheart/`. No code is copied. Texts marked "computed" are not written on
-`old`: they follow from its numbers. Texts marked "meant" are what the data intends, where the running result was not checked.
+Sources: the branch `old` at `46c2eeb`, its files copied in `original/underworld/`. Paths of `old` are under
+`assets/src/main/resources/com/b3dgs/lionheart/`, its classes under `java/lionheart-game/src/main/java/com/b3dgs/lionheart/`. No
+code is copied. Texts marked "computed" are not written on `old`: they follow from its numbers. Texts marked "meant" are what the
+data intends, where the running result was not checked. "On `old`" is the old remake, the rest is the game.
 
 ## Scope
 
@@ -16,7 +17,10 @@ under `java/lionheart-game/src/main/java/com/b3dgs/lionheart/`. No code is copie
 - Requirement W3: Underworld is added without changing the code of the other worlds. W2: it is a story of its own. W1: a world is
   a folder, code only for a new behaviour. P7: no new move, swimming is linked to no action.
 - The three stages are `stage3.xml`, `stage4.xml` and `stage5.xml` of the sets `veteran` and `beginner`. The set `original` of
-  `old` has none of them. The names 1, 2 and 3 below are the numbers of the map files.
+  `old` has none of them. The names 1, 2 and 3 below are the numbers of the map files: the stages `u-1`, `u-2` and `u-e` of the
+  game, in `worlds/underworld/`, made from the set `veteran` for every difficulty.
+- The code of the other worlds does not change. What the world adds is data, one actor type (102) and three optional members:
+  `tide` of the water of a theme, `ending` of a story file, and the values of the type 102.
 
 ### Units
 
@@ -46,7 +50,10 @@ the map.
 | 3 (boss) | beginner | `beginner/stage3.lvl` | 36 x 13 | 20, 0.5 | none | death of the boss | `stage6.xml`, ancient town |
 
 Rules of the places: a checkpoint counts within 4 tiles, once the hero is right of it; an exit within 2 tiles. No secret exit, no
-amulet.
+amulet. In the game the body of the hero (56 pixels standing) meets an area, so the areas are made for his feet
+(`LevelFiles.getArea`): an exit is 4 tiles wide and goes from 1.5 to 2 tiles over its place, a checkpoint 4 tiles wide from 0.5
+under to 4 over it. The exit of `u-2` thus asks for a jump from the last ledge. The exit of `u-2` names the level of `u-e`; the
+story has no link to it yet, so its link `next` without target ends the story.
 
 Order on `old`: swamp (stage 1), its secret spider cave (stage 2), then Underworld 1, 2, 3, then the ancient town. Underworld is
 therefore an episode between two worlds, not a story of its own.
@@ -84,13 +91,28 @@ above the bottom of the map. The place `a` starts at 0, so a stage starts at **h
 2. `raise` goes from 0 to its value by 0.48 px per step: in stage 3 the arena is dry at first and fills in 267 steps, 5.3 s.
 3. When the boss dies the water stops: neither the tide nor the raise moves any more.
 4. A restart after a death starts the raise again, not the place in the cosine.
-5. `a` is wrapped at 360 although it is in radians: a jump of the level after 90,000 steps (30 minutes) in stage 1. A bug, not to
-   keep.
+5. `a` is wrapped at 360 although it is in radians: a jump of the level after 90,000 steps (30 minutes) in stage 1. A bug, not
+   kept: the game wraps it at a whole turn.
+
+In the game the tide is the optional member `tide` of `water` in a theme file (`theme.ThemeWater.Tide`), moved by
+`actor.WaterLine`. A water with a tide has no `shift`: the wave of 64 pixels at most of the original does not move its line.
+
+| Member | Unit | Default | `u-1` | `u-2` | `u-e` |
+|---|---|---|---|---|---|
+| `line` of the water | The middle of the tide, pixels from the bottom, y down | | -224 | -80 | 72 |
+| `tide.depth` | Pixels on both sides of the middle, at least 1 | | 160 | 48 | 24 |
+| `tide.speed` | Radians per step, positive | | 0.004 | 0.013 | 0.006 |
+| `tide.raise` | Pixels added in the end | 0 | | | 128 |
+| `tide.raiseSpeed` | Pixels per step, needed with `raise` | | | | 0.48 |
+
+The line of a step is a whole pixel, rounded. The play steps it before the heroes and the actors; the pictures of the waves go on
+as in the other worlds. `WaterLine.stopTide` stops the tide and its raise until the next start of the stage: for the end of the
+boss, no code calls it yet. The theme names no `climb`: the water rises by its tide alone.
 
 ### Course
 
-Stage 1, veteran. A corridor (floor 423 px high, never flooded), a valley going down to a floor of 263 px (tile columns 103 to
-160), then the corridor again. The valley floor is deadly while the level is over 314: 31 % of the time (computed), so the hero
+Stage 1, veteran. A corridor (floor 423 px high, 424 in the game, never flooded), a valley going down to a floor of 263 px (tile columns 103
+to 160), then the corridor again. The valley floor is deadly while the level is over 314: 31 % of the time (computed), so the hero
 waits for the tide. An optional cave lies under it, entered by a hole at columns 117 to 120, floors from 55 to 135 px: it holds
 eight talismans, two small potions and an extra life. Its lowest floor is deadly 76 % of the time: about 7.5 s of safety per tide.
 Urchins sit on the ground and on the ceilings. Fish and turtle swim under the corridor, out of reach.
@@ -104,7 +126,7 @@ from the ledge at row 9, columns 122-123 (beginner: 58-59).
 
 Stage 3: one screen and a half. A floor at 7 px with a pit in its middle (columns 12 to 15), slopes on both sides, ledges to
 climb. The floor is deadly while the level is over 58: 47 % of the time (computed). The ledges are never deadly: 7-8, 23-24 and
-27-28 at row 6, and for beginner also 11-12 at row 4 and 20-21 at row 3.
+27-28 at row 6, and for beginner also 11-12 at row 4 and 20-21 at row 3. `u-e` has no object and no exit until the boss is built.
 
 ### Difficulties
 
@@ -120,38 +142,40 @@ The menu of `old` offers the sets `Original`, `Beginner` and `Veteran`, then a d
 Within a set, the difficulty changes the hearts and lives of the hero; Lionhard doubles the hit points of every actor (boss: 40).
 There is no hard variant of an Underworld stage: normal, hard and Lionhard play the same map and the same objects.
 
-## Files to convert
+In the game every difficulty plays the large maps. The small ones are in `original/underworld/`, read by the test of the reader
+only: they are for the beginner levels (G26).
 
-`<w>` is `worlds/<name of the world>/`. The converters read `original/` only, so the files are copied there first (for example
-`original/underworld/`) with their entry in `original/provenance.json`.
+## Files
 
-| On `old` | Holds | Format | Becomes | Converter |
-|---|---|---|---|---|
-| `level/underworld/{veteran,beginner}/stage1..3.lvl` | the tiles of the maps | binary, below | `<w>levels/<stage>/level.json` | new reader; the writer of `convert.level.Levels` |
-| `level/underworld/0.png` | tile sheet, 224 x 1088: 14 columns, 68 rows, 23 colours | PNG 8 bits | `<w>tilesets/<name>.png` | new: 20 columns, numbers shifted by 1 |
-| `level/underworld/groups.xml` | the collision group of 143 tiles | XML | `<w>tilesets/<name>.json` | new, table below |
-| `level/underworld/sheets.xml` | tile size 16 x 16, the sheet `0.png` | XML | nothing, two constants | none |
-| `level/underworld/*/stage1..3.png` | the maps as pictures | PNG | nothing: check of the reader | test only |
-| `stage/story/{veteran,beginner}/stage3..5.xml` | water, places, checkpoints, exits, objects | XML | `stage.json`, `placement.json`, objects of `level.json` | new |
-| `entity/underworld/*.xml`, `surface/*.png` | actors: animations, boxes, values | XML, PNG | `<w>sprites/<actor>.png`, `.json`, `<actor>-type.json` | new; the type files by hand |
-| `entity/underworld/surface/*_shade.png` | one-colour picture of the hit flash | PNG | nothing: the game flashes itself | none |
-| `boss/underworld/` | the boss, the bubble | XML, PNG | the same folder of sprites | the same |
-| `effect/underworld/` | two explosions, the stars of a pickup | XML, PNG | `explosion-*.json`, roles `explosion-big`, `explosion-small`, `crystal-stars` | the same |
-| `raster/underworld/underworld/water.png` | 30 colour pairs, dry above, wet under | PNG 30 x 2 | the water of `<w>theme/<stage>.json` | new |
-| `raster/underworld/underworld/water2.png` | the same bytes as `water.png` | PNG | nothing | none |
-| `sprite/pic7.png` | picture shown before stage 1, with its frame, 232 x 168, 31 colours | PNG | `<w>theme/loading.png` (320 x 169 for the other worlds) | new: centre on black |
-| `text/*/underworld.txt` | the story text | UTF-8 text | `strings/*.json` | by hand, see [Texts](#texts) |
+The converter `underworld` (`convert.underworld.UnderworldConverter`) reads `original/underworld/` and writes `worlds/underworld/`. Its
+list is `gallery/underworld.json`.
 
-`sprite/pic7.png` is **not** in the list of `docs/reference/README.md`: add it there. `level/collisions.xml` and
-`level/formulas.xml` of `old` explain the groups; they are read once by a person, not taken.
+| In `original/underworld/` | From, on `old` | Becomes |
+|---|---|---|
+| `level/veteran/stage1..3.lvl` | `level/underworld/` | Tile layer of `levels/<stage>/level.json` |
+| `level/beginner/stage1..3.lvl`, `level/*/stage1..3.png` | the same | Nothing: read by the test of the reader |
+| `level/0.png`, 224 x 1088, 14 columns, 68 rows | the same | `tilesets/u-1.png`, 20 columns, 48 rows, the first cell empty |
+| `level/groups.xml`, 143 tiles | the same | `tilesets/u-1.json` ([table](#collision-of-the-tiles)) |
+| `stage/veteran/stage3..5.xml` | `stage/story/` | `stage.json`, `placement.json`, places of `level.json`, `tide` of `theme/<stage>.json` |
+| `stage/beginner/stage3..5.xml` | the same | Nothing yet |
+| `entity/*.png`, `effect/*.png` | `entity/underworld/surface/`, `effect/underworld/` | `sprites/<actor>.png` and `.json` ([Actors](#actors)) |
+| `entity/*.xml`, `effect/*.xml` | `entity/underworld/`, `effect/underworld/` | Nothing: their numbers are in this document and in the type files |
+| `boss/*` | `boss/underworld/` | Their colours only, in the registers of the themes |
+| `raster/water.png` | `raster/underworld/underworld/` | `fade` and `surface` of the themes ([Colours](#colours)) |
+| `pic7.png`, 232 x 168, 31 colours | `sprite/pic7.png` | `theme/loading.png`, 320 x 169, in the middle on black, its colours kept |
+| `text/*.txt` | `text/<language>/underworld.txt` | By hand in `strings/<language>.json` ([Texts](#texts)) |
 
-Provenance of every file: author and licence of the old remake (Byron 3D Games Studio, GPL-3.0; the author of each drawing is not
-established), source `branch old, commit 46c2eeb`, tool `lionheart-remake-convert`. Many pictures look redrawn from sprites of the
-original (urchin, logs, frame of the loading picture, bubble): `old` says nothing about it.
+Not copied: the one-colour pictures of the hit flash (the game flashes itself), `water2.png` (the bytes of `water.png`), `sheets.xml`,
+the octopus. By hand in `sprites/`: the type files `<actor>-type.json` and `dropping-climber-offsets.json`, with
+`provenance-override.json`.
+
+Provenance of every file: author and licence of the old remake (Byron 3D Games Studio, GPL-3.0; the author of each drawing is to be
+confirmed), source `branch old, commit 46c2eeb`. Many pictures look redrawn from sprites of the original (urchin, logs, frame of the
+loading picture, bubble): `old` says nothing about it.
 
 ### Format of a `.lvl`
 
-Big endian. Verified: the six files decode to the size of their picture, and stage 3 is identical to it pixel by pixel.
+Big endian. `UnderworldConverterTest#testMaps` decodes the six files and compares them with their picture: no pixel differs.
 
 | Offset | Size | Value |
 |---|---|---|
@@ -163,30 +187,67 @@ Big endian. Verified: the six files decode to the size of their picture, and sta
 | end | 4 | zero, meaning not established |
 
 The number is the place in the sheet, from 0, row by row. A cell without entry is empty. Tile 0 is a real tile, used 21 times in
-stage 1 veteran and 14 times in beginner: shift every number by 1, since 0 is taken as an empty cell in the level files of the
-remake.
+stage 1 veteran and 14 times in beginner: every number is shifted by 1 (`OldMap`), since 0 is an empty cell in the level files.
 
 ### Collision of the tiles
 
-Height from the bottom of the tile, `x` from 0 to 15.
+Height from the bottom of the tile, `x` from 0 to 15. On `old` the feet of the hero are on a row of pixels; the floor of the game is
+the top of this row, so 7 becomes 8 and 15 the top of the tile. The table is `OldGroups`.
 
-| Group | Tiles | Rule on `old` | Collision of the engine |
+| Group | Tiles | Rule on `old` | Collision of the game, sixteenths |
 |---|---|---|---|
-| `ground` | 4 | floor at 0 | floor of the tile under it, or a slope flat at 0 |
-| `ground7` | 25 | floor at 7 | a floor in the middle of the tile: flat slope at 7/16, to try |
-| `ground15` | 8 | floor at 15 | solid side `top` |
-| `incline7_1_left`, `incline7_2_left` | 6, 6 | floor at `x - 8`, `x + 8`: 45 degrees over two tiles | slopes, clipped to the cell |
-| `incline7_1_right`, `incline7_2_right` | 6, 7 | floor at `8 - x`, `24 - x`: the same, going down to the right | mirrored |
-| `horizontal` | 36 | ceiling | side `bottom` |
-| `left_vertical`, `right_vertical` | 20, 19 | walls | sides `right` and `left`: which is which is to check on the picture |
-| `left_horizontal`, `right_horizontal` | 4, 2 | ceiling and wall | both |
-| `grip` | 0 | climbing edge | none: the world has no edge, no rope, no spike |
+| `ground` | 4 | floor at 0 | None of its own; the cell under it gets a floor on its top (marks `FLOOR`, `FLOOR_HALF`) |
+| `ground7` | 25 | floor at 7 | Slope from 8 to 8: flat |
+| `ground15` | 8 | floor at 15 | Solid side `top` |
+| `incline7_1_left`, `incline7_2_left` | 6, 6 | floor at `x - 8`, `x + 8`: 45 degrees over two tiles | Slopes from -8 to 8 and from 8 to 24, cut by the cell |
+| `incline7_1_right`, `incline7_2_right` | 6, 7 | floor at `8 - x`, `24 - x`: the same, going down to the right | Slopes from 8 to -8 and from 24 to 8 |
+| `horizontal` | 36 | ceiling | Side `bottom` |
+| `left_vertical`, `right_vertical` | 20, 19 | walls | Sides `left` and `right`: the left and the right tile of a pillar |
+| `left_horizontal`, `right_horizontal` | 4, 2 | ceiling and wall | Sides `left` and `bottom`, `right` and `bottom` |
+| `grip` | 0 | climbing edge | None: the world has no edge, no rope, no spike |
+
+A floor of `ground` at the bottom of its own cell let the hero fall into the pillar by its side: he crossed the line of the wall just
+over its top, then went down beside the floor. With a floor on the top of the pillar he lands on it.
+
+### Colours
+
+1. Each colour of the old pictures is a colour of 12 bits: only its high digits are kept (`C0C0C0` and `CCCCCC` are `ccc`). The
+   tiles, the actors and the boss have 32 colours then, exactly the registers of a theme (`OldColours.getPalette`; the three
+   themes have the same `palette`). Every pixel of a tile or of an actor is a register, so the water colours it.
+2. Under the water, `fade` is the one step by component that comes closest to the 30 pairs of `water.png`, by the least sum of the
+   squares: red - 6, green + 1, blue - 2, the word `5612`. Black stays black (`color` `000`).
+3. The waves take the colours that `old` gives under the water to `A07090`, `705070` and `504050`: `486`, `063`, `053`.
+4. `flash` is the register of `ccc`, the colour of the pictures of the hit flash of `old`. The sky is black, without layer.
 
 ## Actors
 
 Hit points: on `old` a stroke takes 1 with the first sword (2, 3, 4 with the next ones), twice as much for the downward stroke. In
-the new remake it takes 10 x sword, 15 x sword for the downward one. **1 point of `old` is 10 points.** A contact takes 1 heart
-and the hero is safe for 2 s: the rule of the new remake replaces it.
+the game it takes 10 x sword, 15 x sword for the downward one. **1 point of `old` is 10 points.** A contact takes 1 heart and the
+hero is safe for 2 s on `old`: the rule of the game replaces it.
+
+The actors of a stage file, the same 13 in the three stages (`OldActor.ALL`):
+
+| Number | On `old` | Type | Sheet in `sprites/` | Box (x, y, width, height), base line |
+|---|---|---|---|---|
+| 0 | `SeaUrchin` | 27 `climber.DroppingClimber` | `dropping-climber` | 1, 2, 14, 14; 16 |
+| 1 | `Turtle` | 102 `swimmer.TideSwimmer` | `tide-swimmer` | 0, 4, 32, 16; 20 |
+| 2 | `Fish` | 102 `swimmer.TideSwimmer` | `tide-swimmer-2` | 32, 8, 32, 44; 52 |
+| 3, 4 | `Floater1`, `Floater2` | 22 `ground.SinkingPlatform` | `sinking-platform`, `sinking-platform-2` | 8, 9, 32, 7; 10 |
+| 5 | `Floater3` | 0 `platform.PathPlatform` | `path-platform` | 8, 9, 32, 7; 10 |
+| 6 | `Talisment` | 5 `pickup.Pickup` | `pickup` | 0, 0, 16, 16; 16 |
+| 7 | `PotionLittle` | 38 `pickup.Pickup` | `pickup-2` | 0, 0, 16, 16; 16 |
+| 8 | `PotionBig` | 39 `pickup.Pickup` | `pickup-3` | 0, 0, 16, 32; 32 |
+| 9 | `Life` | 40 `pickup.Pickup` | `pickup-4` | 0, 0, 16, 16; 16 |
+| 10 | `ExplodeBig` | 10 `effect.Explosion` | `explosion`, role `explosion-big` | 0, 0, 48, 48; 48 |
+| 11 | `ExplodeLittle` | 11 `effect.Explosion` | `explosion-2`, role `explosion-small` | 0, 0, 16, 16; 16 |
+| 12 | `Taken` | 11 `effect.Explosion` | `explosion-3`, role `crystal-stars` | 0, 0, 16, 16; 16 |
+
+- **Pictures.** A sheet has the cells of its old picture; the first three have them again, turned to the left, under the others. A
+  speed of `old` in pictures per step becomes the nearest whole number of steps per picture.
+- **Records** (`OldObjects`). The top right corner of the picture is the top right corner of the tile `tx`, `ty`; a record is as
+  large as the picture. No record for the checkpoints: the level file has them.
+- **Removal.** The climbers have `SMALL_WINDOW`. The swimmers have `LARGE_WINDOW`: the tide takes them up to 320 pixels away from
+  their record.
 
 ### Sea urchin
 
@@ -210,11 +271,22 @@ Walk on the ceiling: 16 to 21. The rows for walls are not used.
 | Hop | starts at 4.2 px per step, about 38 px high (computed) |
 | Gravity, fastest fall | 0.54, 6.6; hunting 0.65, 7.8; dropping from the ceiling 0.45, 5.4 |
 
-Existing behaviour: **type 27, `climber.DroppingClimber`** (small spider), only a type file and its sheet. Parameters: speed (16 =
-1 px per step), hunting distance, half width of the walk, hit points; flag 0 starts on the ceiling. So a patrol is `6, 0,
-amplitude / 2, 10` with the start moved by `amplitude / 2`, a hunter `16, 80, 0, 10`. Differences: type 27 hunts by the distance
-in x and at most 32 px of height; a patrol is 0.375 px per step instead of 0.4. An urchin that never moves is `0, 0, 1, 10` (a
-speed of 0), to check in play.
+In the game: type 27 ([objects-swamp-tower.md](../reference/specs/objects-swamp-tower.md), "Type 27: small spider"). Parameters: speed (16 =
+1 px per step), distance of the hunt, half width of the walk, hit points.
+
+| Urchin | Parameters | Record |
+|---|---|---|
+| With a patrol, 15 in `u-1` | 6, 0, `amplitude / 2`, 10 | Moved right by `amplitude / 2 + offset`: the middle of its walk |
+| Without, 12 in `u-1`, 1 in `u-2` | 16, 80, 0, 10 | Its place |
+| `follow="false"` without patrol, 2 in `u-2` | 0, 0, 1, 10: it never moves | Its place |
+
+- **Ceiling.** A patrol under a ceiling, or placed in its row (record 43), has the flag 0: it starts on the ceiling. The cells over its
+  walk get a floor (marks `FLOOR` and `FLOOR_HALF`), the only thing that the search of a climber finds on a ceiling. Type 27 keeps
+  its place 24 pixels under the top of this cell: `dropping-climber-offsets.json` draws it 8 pixels higher, at the ceiling.
+- **One exception.** Over the ceiling of the record 48 (column 114) a ledge is 2 rows higher: the search of type 27 starts 3 rows
+  over the ceiling and would find it first. This urchin starts on the ground under it. So 10 climbers are on a ceiling, 11 on `old`.
+- **Differences with `old`.** Type 27 hunts by the distance in x and at most 32 px of height; a patrol is 0.375 px per step instead
+  of 0.4; an urchin that waits shows its first picture of the walk, not the closed one; the closed pictures are those of its drop.
 
 ### Turtle
 
@@ -235,8 +307,7 @@ to 14, 0.3. Hop: 11. Fall: 4.
 | Hop | every 150 steps, starts at 4.2 px per step, slowed by 0.22 per step: 19 steps, about 38 px (computed) |
 | Gravity, fastest fall | 0.1, 3.0 |
 
-New behaviour: "tide swimmer". Type 23 `StraightFlyer` goes back and forth but not with the water and never hops; type 64 `Leaper`
-follows the water but never moves in x, shoots and dies by itself. The line of the water is there: `actor.ground.WaterLine`.
+In the game: [Tide swimmer](#tide-swimmer), `immersion` 128, `hop` 150.
 
 ### Fish
 
@@ -246,7 +317,31 @@ Pictures: `Fish.png`, 96 x 64, 4 columns, 4 rows, 12 px lower than its place, bo
 1. It is the turtle without the hop: it floats (meant 25.6 px under the level), swims, turns.
 2. One is placed: stage 1 veteran, 35, 20, amplitude 80, 0.8 px per step. Hit points 2, big explosion.
 
-Existing behaviour: none; the new one of the turtle with a pause of 0 (no hop) in its type file.
+In the game: [Tide swimmer](#tide-swimmer), `immersion` 256, `hop` 0.
+
+### Tide swimmer
+
+Type 102, `actor.swimmer.TideSwimmer`, the first type after those of the original. It hurts by its contact, takes strokes, cannot be
+stood on.
+
+| Value | Where | Turtle | Fish |
+|---|---|---|---|
+| Length of the way, pixels | Parameter 1 | 80 in `u-1`, 48 in `u-2` | 80 |
+| Speed, 100 for 1 px per step, negative for the left first | Parameter 2 | 80 in `u-1`, -80 in `u-2` | 80 |
+| Hit points | Parameter 3 | 20 | 20 |
+| `immersion`: feet under the line of the water, tenths of a pixel | Type file | 128 | 256 |
+| `hop`: steps between two hops, 0 for none | Type file | 150 | 0 |
+
+Each step:
+
+1. A stroke pushes it by 1 px in the first step, 0.1 px less in each of the 10 steps of the flash. It ends a hop. At 0 hit points it
+   flashes, then a big explosion.
+2. Swimming: once `hop` steps have passed since the last hop, it hops. Else, at the end of its way, it turns: 17 steps in place, then
+   it swims back.
+3. Height: its feet are `immersion` under the line, whatever the line did. Without water it keeps its height.
+4. Hop: the speed starts at 4.2 px per step and loses 0.22 at each step: 19 steps, 38 px. Then it falls with 0.1 px per step at each
+   step, 3 px at most, until it meets its height in the water. It goes on in its direction all the time.
+5. A swimmer created over the water falls into it the same way; one created under the line is at its height in its first step.
 
 ### Floaters 1 and 2
 
@@ -259,29 +354,31 @@ Pictures: 48 x 16, 3 pictures played to and fro; `Floater1.png` at 0.2, `Floater
 3. It carries the hero with the tide. The hero drowns if he stays: about 2 s (computed, 51 px at 0.5 px per step).
 4. Out of the screen, it goes back to its place and forgets its sinking.
 
-Existing behaviour: **type 22, `ground.SinkingPlatform`**: the same rule with the same sinking speed, a rise of 1 px per step
-instead of 1.2, the same absence of limit (B14). Only type files, with `baseLine` for the height.
+In the game: type 22 ([objects-swamp-tower.md](../reference/specs/objects-swamp-tower.md), "Type 22: floating platform"), only type files. The
+base line 10 puts the top of the picture 10 px over the line of the water, the box 9 px under this top: the hero stands 1 px over the
+line. It sinks by 0.5 px per step under him, without limit (B14), and rises by 1 px per step without him, 1.2 on `old`.
 
 ### Floater 3
 
 The picture 1 of `Floater1.png`, without animation, neither floating nor sinking. The hero can stand on it. Two are made when the
 boss dies, at x 208 and 240, y 4: a bridge over the pit of the arena.
 
-Existing behaviour: type 0 `platform.PathPlatform` with its target at its start, if it accepts it (not established); else the pit
-gets a floor from the boss.
+In the game: type 0 with no parameter, so no waypoint: it stays at its place and holds the hero
+(`scene.UnderworldStageTest#testBridge`). The type file is there, the boss will create the two.
 
 ### Pickups and effects
 
-| On `old` | Effect | Pictures, speed | Existing behaviour |
+| On `old` | Effect on `old` | Pictures, speed | In the game |
 |---|---|---|---|
-| `Talisment` | 1 talisman | 8, 0.3 | type 5, `pickup.Pickup` |
+| `Talisment` | 1 talisman | 8, 0.3 | type 5 |
 | `PotionLittle` | 1 heart | 8, 0.27 | type 38 |
 | `PotionBig` | 8 hearts, so all | 8, 0.27 | type 39 |
 | `Life` | 1 life | 8, 0.3 | type 40 |
-| `ExplodeBig` | 48 x 48, 5 explosion sounds 150 ms apart | 20, 0.48 | types 10, 11, `effect.Explosion` |
-| `ExplodeLittle` | 16 x 16, 1 sound | 10, 0.48 | the same |
-| `Taken` | stars of a pickup | 8, 0.3 | the same, role `crystal-stars` |
+| `ExplodeBig` | 48 x 48, 5 explosion sounds 150 ms apart | 20, 0.48 | type 10 |
+| `ExplodeLittle` | 16 x 16, 1 sound | 10, 0.48 | type 11 |
+| `Taken` | stars of a pickup | 8, 0.3 | type 11 |
 
+The effects and the sounds are those of the types: 4 sounds for a big explosion, with its small ones.
 All are drawn in the colours of the water under its surface.
 
 ## Boss
@@ -345,7 +442,8 @@ aim.
 2. The part of him under the surface is drawn in the colours of the water (`raster/hero/valdyn/`).
 3. He drowns when the level is more than 51 px over his feet (his height 55, less 4). He loses all his hearts and a life, sinks by
    0.7 px per step, and starts again at the checkpoint 1 s later.
-4. The new remake does the same at 64 px (`Heroes.setWaterLine`), 13 px later. Effect (computed):
+4. The game does the same at 64 px (`Heroes.setWaterLine`), 13 px later, the rule of the other worlds. No code for this world.
+   Effect (computed):
 
 | Place | Deadly at 51 px, as on `old` | Deadly at 64 px |
 |---|---|---|
@@ -354,18 +452,18 @@ aim.
 | Floor of the boss (7 px) | 47 % | 29 % |
 | Standing on a log | 2.0 s | 2.6 s |
 
-So "no swimming" costs nothing: the world was made without it. Nothing else is special for the hero.
+So "no swimming" costs nothing: the world was made without it. Nothing else is special for the hero. His colours under the water
+are those of the fade of the theme.
 
 ## Music and sounds
 
 | Where | On `old` | In the new remake |
 |---|---|---|
 | Stages 1 and 2 | `music/secret.sc68`, the music of the secret stage | `music/underworld.sa`, song 0. Already converted from `original/music/underworld.mus` |
-| Boss | `music/boss.sc68` | `1-e` song 0, the boss music of worlds 1 and 4, or `underworld` again: question 6 |
-| Victory | the jingle of a boss | the jingle of a boss |
+| Boss | `music/boss.sc68` | `1-e` song 0, the boss music of worlds 1 and 4: `music` of `u-e` |
+| Victory | the jingle of a boss | `1-e` song 2: `victoryMusic` and `victorySong` of `u-e` |
 
-`sound.Tracks.bossDefeat` chooses the jingle by the number of the world, 1, 4, 6 or 7: another world has none. A stage names its
-own music in data (`rules.music`), a jingle does not.
+The members are `rules` of the stage files. The song of the stages goes on from `u-1` to `u-2`.
 
 Sounds of `old`: `MONSTER_SPIDER` an urchin starts to hunt; `MONSTER_HURT` a hit on an actor or a bubble; `BOSS3_HURT` a hit on
 the boss; `projectile_flower` a bubble is made; `MONSTER_LAND` a bubble leaves to the hero; `monster_frog` a turtle of the boss is
@@ -386,36 +484,56 @@ have none.
 | it | Pensieroso, Valdyn lascia le paludi, ma davanti / a sé vede un mondo sotterraneo. Il suo viaggio / sembra essere più lungo di quanto immaginasse... | 3 | 48 | 143 |
 | pt | Valdyn, achando que saía do pântano, / encontra um túnel para o submundo. Sua / jornada parece mais longa que o esperado... | 3 | 43 | 119 |
 
-In the new remake: `story.world.<n>` of `strings/<language>.json`, `n` the number `rules.world` of the stage; the title of the
-world in `world.<n>`; the title of the story in a new key. The loading picture draws lines 12 px apart from line 190, "Push
-button" at 230: three lines fit, so the Spanish text is cut to three. The width is checked by the test of the texts (S4); the
-French line of 54 is to check first. The English text has mistakes ("thinking leave", "find", "Journey"). A proposal: "Valdyn
-thought he was leaving the swamps, / but an underworld opened before him. / His journey would be longer than expected..."
+In the game: `story.world.9` of `strings/<language>.json`, 9 being the number `rules.world` of the stages; `world.9` the title of the world
+and `launcher.story.underworld` the one of the story: "Underworld", "Monde souterrain", "Unterwelt", "Inframundo", "Mondo
+sotterraneo", "Submundo". Only `u-1` has a loading picture.
 
-## Plan for the batch
+**For the review of the owner**, the texts that changed (question 13):
 
-1. Copy the files of the table to `original/underworld/` with their provenance; add `sprite/pic7.png` to the list of
-   `docs/reference`.
-2. A new converter `underworld` in `convert/` for every row of the table, tested against the six map pictures of `old`.
-3. The folder `<w>`: `world.json`, a tileset, three stages, three themes, the sheets; type files by hand (types 5, 10, 11, 22, 27,
-   38, 39, 40 and the new ones).
-4. The tide, shared code: `WaterLine` has a wave of 64 px at most and a fixed period of 256 steps, `ThemeWater` names no other.
-   Add optional members (depth, speed, raise and its limit) and a stop for the end of the boss.
-5. New behaviours, type numbers after 101, two packages: the tide swimmer (turtle, fish); the boss (eye, bubble, bridge). Two
-   registries more in `ActorCatalog`; `ActorCatalogTest` counts exactly the 100 types of `enemies.tsv` and must accept those of
-   the remake.
-6. `stories/underworld/story.json`, strings in six languages. Shared code: `MenuModel.STORIES` lists one story, the menu has no
-   row to choose it, `Tracks.bossDefeat` needs the jingle.
-7. Tests: tide, swimmer, each phase of the boss, its bubbles 4 then 6, its death. Playtests of the three stages
-   (`scene.PlaytestSearch`), pictures at high and low tide.
-8. Must not change: the actors of the other worlds, `world-1` to `world-8`, the story `lionheart`. Proof: same bytes (`--check`),
-   playtests and pictures unchanged. The shared additions of points 4 to 6 are optional and off for them.
-9. Size, an estimate: converter 800 to 1,200 lines, tide 150, swimmer 250, boss 600, tests 800 to 1,000, about 40 data files: one
-   long session, or two (converter and stages 1 and 2, then the boss).
-10. Risks: the 32 colour registers of a theme (tiles 23 colours, actors 7 to 15 each), no common palette yet; the floor in the
-    middle of a tile (`ground7`), most of stage 1; playtests that wait for the tide.
+| Language | Text of the game | Why |
+|---|---|---|
+| en | Valdyn thought he was leaving the swamps, / but an underworld opened before him. / His journey would be longer than expected... | Mistakes of the old text |
+| es | Valdyn, deseando salir del pantano, / encuentra frente a él un inframundo. / Su viaje será más largo de lo que pensó... | Four lines, three fit |
+| fr | the first two lines, then: Son voyage sera plus long que prévu... | A line of 54 characters, too wide for the picture |
 
-## Questions for the owner
+## Story set
+
+`stories/underworld/story.json`, second in `stories/stories.json`: `u-1`, then `u-2`, the four difficulties of the original story. Its
+member `"ending": false` (`stage.StoryFile`, `true` by default) goes back to the launcher menu at the end of the story, without the
+ending of the game. `u-e` loads, with its map, its theme and its tide, but no story leads to it yet. The save is
+`saves/underworld-<difficulty>.json`.
+
+## Tests
+
+| Test | Rule |
+|---|---|
+| `convert.underworld.UnderworldConverterTest` | The six maps against their pictures; collision of each group; places; a record of each kind; floors of the ceilings and of the pillars; colours; themes; refusals; same bytes |
+| `actor.WaterLineTideTest` | The level at given steps for the three stages, limits, restart, stop, no tide |
+| `theme.ThemeWaterTest` | The members of the tide and their refusals |
+| `actor.swimmer.TideSwimmerTest` | Tide, way, turn, hop, fall, strokes, no water |
+| `scene.UnderworldStageTest` | Load of the three stages in both levels, tide in play, objects by type, walks of the climbers, exits, bridge, story set, frames at high and low tide |
+| `scene.UnderworldPlaytestTest` | The playtests `stage-u-1.json` and `stage-u-2.json`, from the start to the exit |
+
+The pictures of the stages at low and high tide are in [pictures/underworld/](../pictures/underworld/README.md).
+
+## To build
+
+The boss (block C8): the eye and its phases, the bubbles, at most three turtles alive, the bridge of two floaters 3, 200 hit points
+kept after a death of the hero, the victory with the rules of the other bosses, the tide stopped, a playtest of `u-e`, the third stage in
+the story set.
+
+## To be defined
+
+| Point | Choice taken |
+|---|---|
+| Colours of the waves: `old` draws none | Three colours of its water |
+| Urchin of the record 48, which type 27 cannot hold on its ceiling | On the ground under it |
+| Picture of an urchin that waits | The first of its walk |
+| Loading picture of `u-1` when the launcher starts at `u-1`: its text speaks of the swamps, which the story set does not have | Shown as on `old` |
+
+## Decisions
+
+Asked before the batch; owner, 2026-12-22: the default of each one.
 
 1. The tide needs optional members in the shared water code, and the story needs one entry in the shared menu. Is this accepted
    under W3, since no other world uses them? **Default: yes.**

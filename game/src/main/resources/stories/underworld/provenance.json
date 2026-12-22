@@ -1,0 +1,15 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "story.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "The story set of the Underworld (requirements W2 and W3, docs/remake/underworld.md): the stages u-1 and u-2, then the return to the launcher menu"
+    }
+  }
+}

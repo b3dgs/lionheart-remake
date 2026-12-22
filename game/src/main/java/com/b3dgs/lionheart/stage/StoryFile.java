@@ -51,9 +51,11 @@ import com.b3dgs.lionheart.input.Actions;
  * @param stages The stages of the story, at least one.
  * @param cheats The ids of the stages the keys of the cheat mode jump to, in the order of the keys (F1 to F10, then 1
  *            to 4), empty if none: a key without id does nothing.
+ * @param ending {@code true} if the ending of the game plays at the end of the story, by default; {@code false} to go
+ *            back to the launcher menu at once.
  */
 public record StoryFile(String title, List<ResourceKey> difficulties, String start, List<StoryStage> stages,
-                        List<String> cheats)
+                        List<String> cheats, boolean ending)
 {
     /** Name of the format. */
     public static final String FORMAT = DataFiles.PREFIX + "story";
@@ -135,6 +137,12 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
                                                                        .maxCount(Actions.STAGE_COUNT)
                                                                        .defaultValue(List.of());
 
+    /** Ending of the game at the end of the story. */
+    private static final Parameter<Boolean> ENDING_MEMBER = SCHEMA.bool("ending")
+                                                                  .description("Whether the ending of the game plays "
+                                                                               + "at the end of the story.")
+                                                                  .defaultValue(Boolean.TRUE);
+
     static
     {
         SCHEMA.close();
@@ -148,12 +156,28 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
      * @param start The id of the first stage.
      * @param stages The stages of the story.
      * @param cheats The ids of the stages of the keys of the cheat mode, in the order of the keys.
+     * @param ending {@code true} if the ending of the game plays at the end of the story.
      */
     public StoryFile
     {
         difficulties = List.copyOf(difficulties);
         stages = List.copyOf(stages);
         cheats = List.copyOf(cheats);
+    }
+
+    /**
+     * Create a story that ends with the ending of the game.
+     * 
+     * @param title The key of the name of the story in the strings files.
+     * @param difficulties The keys of the difficulty files of the story.
+     * @param start The id of the first stage.
+     * @param stages The stages of the story.
+     * @param cheats The ids of the stages of the keys of the cheat mode, in the order of the keys.
+     */
+    public StoryFile(String title, List<ResourceKey> difficulties, String start, List<StoryStage> stages,
+                     List<String> cheats)
+    {
+        this(title, difficulties, start, stages, cheats, true);
     }
 
     /**
@@ -220,7 +244,12 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
                 throw configuration.createError(CHEATS_MEMBER.getName(), NO_STAGE + cheat);
             }
         }
-        final StoryFile story = new StoryFile(TITLE_MEMBER.read(configuration), difficulties, start, stages, cheats);
+        final StoryFile story = new StoryFile(TITLE_MEMBER.read(configuration),
+                                              difficulties,
+                                              start,
+                                              stages,
+                                              cheats,
+                                              ENDING_MEMBER.read(configuration).booleanValue());
         configuration.checkAllRead();
         return story;
     }

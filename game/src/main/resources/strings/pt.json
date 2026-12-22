@@ -93,6 +93,7 @@
     "launcher.story.custom": "Personalizado",
     "launcher.story.lionheart": "Original",
     "launcher.story.third-cave": "Terceira caverna",
+    "launcher.story.underworld": "Submundo",
     "launcher.touch-side": "Comando tátil",
     "launcher.touch-size": "Tamanho tátil",
     "launcher.view": "Vista",
@@ -136,6 +137,7 @@
     "story.world.5": "Valdyn encontrou uma montaria para levá-lo\natravés da florestra sinistra. Ao longe,\na aeronave de Norka se aproximava...",
     "story.world.6": "Valdyn libertou seu dragão dos escombros\nda aeronave destruída. Mais seguro, ele\npartiu para a cidadela voadora de Norka.",
     "story.world.7": "Valdyn penetrou pelas defesas de Norka\ne agora a cidadela se revela para ele.\nDebaixo dela, ele viu uma entrada...",
+    "story.world.9": "Valdyn, achando que saía do pântano,\nencontra um túnel para o submundo. Sua\njornada parece mais longa que o esperado...",
     "training.air": "Num salto, {0} para golpear.\nCom {1}, golpeia para baixo ao cair.",
     "training.exit": "Muito bem! Siga para a direita\npara acabar o treino.",
     "training.fight": "Vença o monstro com {0}.\nNão o deixe tocar-lhe!",
@@ -157,6 +159,7 @@
     "world.5": "Cavalgada",
     "world.6": "Voo do dragão",
     "world.7": "Cidadela voadora",
-    "world.8": "Mundo secreto"
+    "world.8": "Mundo secreto",
+    "world.9": "Submundo"
   }
 }

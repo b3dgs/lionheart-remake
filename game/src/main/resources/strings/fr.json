@@ -93,6 +93,7 @@
     "launcher.story.custom": "Personnalisé",
     "launcher.story.lionheart": "Original",
     "launcher.story.third-cave": "Troisième grotte",
+    "launcher.story.underworld": "Monde souterrain",
     "launcher.touch-side": "Pavé tactile",
     "launcher.touch-size": "Taille tactile",
     "launcher.view": "Vue",
@@ -136,6 +137,7 @@
     "story.world.5": "Valdyn a trouvé un animal à chevaucher\npour l'emmener dans la forêt enchantée.\nAu loin, le dirigeable de Norka approchait...",
     "story.world.6": "Valdyn a libéré son dragon des débris du\ndirigeable détruit. Se sentant en sécurité, il\ns'envole vers la citadelle volante de Norka.",
     "story.world.7": "Valdyn a pénétré les défenses de Norka et\nvoit maintenant la citadelle se dresser\ndevant lui. En bas il voit une entrée...",
+    "story.world.9": "Valdyn, pensant quitter les marais,\nse retrouve face à un monde souterrain.\nSon voyage sera plus long que prévu...",
     "training.air": "En sautant, {0} : frapper.\nEn tombant, avec {1} : vers le bas.",
     "training.exit": "Bravo ! Continue à droite\npour finir l'entraînement.",
     "training.fight": "Bats le monstre avec {0}.\nNe le laisse pas te toucher !",
@@ -157,6 +159,7 @@
     "world.5": "Chevauchée",
     "world.6": "Vol du dragon",
     "world.7": "Citadelle volante",
-    "world.8": "Monde secret"
+    "world.8": "Monde secret",
+    "world.9": "Monde souterrain"
   }
 }

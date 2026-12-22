@@ -3,6 +3,7 @@
   "version": 1,
   "stories": [
     "stories/lionheart/story.json",
+    "stories/underworld/story.json",
     "stories/third-cave/story.json",
     "stories/custom/story.json"
   ]

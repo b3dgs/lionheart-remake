@@ -93,6 +93,7 @@
     "launcher.story.custom": "Eigenes",
     "launcher.story.lionheart": "Original",
     "launcher.story.third-cave": "Dritte Höhle",
+    "launcher.story.underworld": "Unterwelt",
     "launcher.touch-side": "Touch-Feld",
     "launcher.touch-size": "Touch-Format",
     "launcher.view": "Ansicht",
@@ -136,6 +137,7 @@
     "story.world.5": "Valdyn fand ein Reittier, um ihn durch\nden unheimlichen Wald mitzunehmen.\nWeit weg, näherte sich Norkas Luftschiff...",
     "story.world.6": "Valdyn befreite seinen Drachen aus dem\nWrack des zerstörten Luftschiffes. Er\nfühlt sich sicherer, er flog zu Norkas\nfliegender Zitadelle.",
     "story.world.7": "Valdyn hatte Norkas Verteidigung\ndurchdrungen und sah nun die\nZitadelle vor sich aufragen.\nUnten sah er einen Eingang...",
+    "story.world.9": "Valdyn, der daran denkt die\nSümpfe zu verlassen, findet\nvor sich eine Unterwelt.",
     "training.air": "Im Sprung: {0} zum Schlagen.\nIm Fall mit {1}: Schlag nach unten.",
     "training.exit": "Gut gemacht! Geh nach rechts,\num das Training zu beenden.",
     "training.fight": "Besiege das Monster mit {0}.\nEs darf dich nicht berühren!",
@@ -157,6 +159,7 @@
     "world.5": "Ritt",
     "world.6": "Drachenflug",
     "world.7": "Fliegende Zitadelle",
-    "world.8": "Geheime Welt"
+    "world.8": "Geheime Welt",
+    "world.9": "Unterwelt"
   }
 }

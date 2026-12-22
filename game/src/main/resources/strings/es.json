@@ -93,6 +93,7 @@
     "launcher.story.custom": "Personalizado",
     "launcher.story.lionheart": "Original",
     "launcher.story.third-cave": "Tercera cueva",
+    "launcher.story.underworld": "Inframundo",
     "launcher.touch-side": "Mando táctil",
     "launcher.touch-size": "Tamaño táctil",
     "launcher.view": "Vista",
@@ -136,6 +137,7 @@
     "story.world.5": "Valdyn encontró un animal al que podría\nmontar para huir del bosque encantado.\nA la distancia, una aeronave de Norka\nestá aproximándose...",
     "story.world.6": "Valdyn liberó a su dragón de entre los restos\nde la aeronave destruida, y sintiéndose un\npoco más seguro, retomó su vuelo hacia la\nciudadela flotante de Norka.",
     "story.world.7": "Valdyn había superado las defensas de Norka\ny ahora veía la ciudadela ante él.\nAbajo descubrió una entrada...",
+    "story.world.9": "Valdyn, deseando salir del pantano,\nencuentra frente a él un inframundo.\nSu viaje será más largo de lo que pensó...",
     "training.air": "En un salto, {0}: golpear.\nCon {1}, golpeas abajo al caer.",
     "training.exit": "¡Bien hecho! Sigue a la derecha\npara acabar el entrenamiento.",
     "training.fight": "Vence al monstruo con {0}.\n¡Que no te toque!",
@@ -157,6 +159,7 @@
     "world.5": "Cabalgata",
     "world.6": "Vuelo del dragón",
     "world.7": "Ciudadela voladora",
-    "world.8": "Mundo secreto"
+    "world.8": "Mundo secreto",
+    "world.9": "Inframundo"
   }
 }
