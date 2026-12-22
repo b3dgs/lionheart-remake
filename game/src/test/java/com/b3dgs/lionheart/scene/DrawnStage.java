@@ -1,0 +1,185 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.scene;
+
+import java.awt.Canvas;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.UnaryOperator;
+
+import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.graphics.PixelBuffer;
+import com.b3dgs.lionengine.graphics.PngEncoder;
+import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.platform.awt.AwtSurface;
+import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.FrameSource;
+import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
+import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.ViewSize;
+
+/**
+ * A stage played alone and drawn as the play scene does ({@link PlayStage}), with the renderer of the desktop, without
+ * a window: no key is pressed, and a frame is captured.
+ */
+final class DrawnStage implements AutoCloseable
+{
+    /** Capacity of the buffer of the frame. */
+    private static final int CAPACITY = 8192;
+
+    /** The size of the frame. */
+    private final ViewSize size;
+    /** The renderer. */
+    private final AwtRenderBackend backend;
+    /** The stage. */
+    private final PlayStage stage;
+    /** The actions of the player, none pressed. */
+    private final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
+
+    /**
+     * Load a stage in its normal levels.
+     * 
+     * @param id The id of the stage, {@code 1-1} for example.
+     * @param size The size of the view and of the frame.
+     * @param change The change of the services of the play, which have no saves.
+     */
+    DrawnStage(String id, ViewSize size, UnaryOperator<PlayServices> change)
+    {
+        super();
+
+        this.size = size;
+        final HeadlessPlatform platform = new HeadlessPlatform(size.width(),
+                                                               size.height(),
+                                                               Game.display(),
+                                                               new Log().getSink());
+        final Canvas canvas = new Canvas();
+        platform.setCapability(AwtSurface.class, () -> canvas);
+        backend = new AwtRenderBackend(platform);
+        platform.attach(backend);
+        final PlayServices services = new PlayServices(Game.createResources(),
+                                                       backend.getTextureStore(),
+                                                       Strings.load(Game.createResources(), Strings.REFERENCE),
+                                                       null,
+                                                       null,
+                                                       null,
+                                                       false);
+        final ResourceKey key = new ResourceKey("worlds/world-" + id.charAt(0) + "/levels/" + id + "/stage.json");
+        stage = new PlayStage(change.apply(services),
+                              new StageStart(key, StageStart.NORMAL, 1.0, LevelProgress.NO_ORDER, false),
+                              Actions.createPlayers(1),
+                              PlayTouch.split(size, 1),
+                              size);
+    }
+
+    /**
+     * Get the play.
+     * 
+     * @return The play.
+     */
+    StagePlay getPlay()
+    {
+        return stage.getPlay();
+    }
+
+    /**
+     * Get the drawing.
+     * 
+     * @return The drawing.
+     */
+    PlayDrawing getDrawing()
+    {
+        return stage.getDrawing();
+    }
+
+    /**
+     * Get the actions of the player in the next steps.
+     * 
+     * @return The actions.
+     */
+    ActionFrame getInput()
+    {
+        return inputs.get(0);
+    }
+
+    /**
+     * Run steps.
+     * 
+     * @param count The number of steps.
+     */
+    void step(int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            if (stage.getPlay().step(inputs))
+            {
+                stage.getDrawing().step();
+            }
+        }
+    }
+
+    /**
+     * Draw a frame.
+     * 
+     * @param alpha The part of a step elapsed since the last step.
+     * @return The pixels of the frame, ARGB.
+     */
+    int[] draw(double alpha)
+    {
+        final CommandBuffer commands = new CommandBuffer(size.width(), size.height(), CAPACITY);
+        stage.getDrawing().render(commands, alpha);
+        backend.present(commands);
+        final int[] pixels = new int[size.width() * size.height()];
+        backend.capture(FrameSource.LOGICAL, pixels);
+        return pixels;
+    }
+
+    /**
+     * Write a frame as a PNG file if the property {@value StageFramesTest#FRAMES} names a folder.
+     * 
+     * @param pixels The pixels.
+     * @param name The name of the file.
+     * @throws IOException If it cannot be written.
+     */
+    void write(int[] pixels, String name) throws IOException
+    {
+        final String folder = System.getProperty(StageFramesTest.FRAMES);
+        if (folder != null)
+        {
+            final PixelBuffer buffer = new PixelBuffer(size.width(), size.height());
+            buffer.setPixels(pixels);
+            Files.createDirectories(Path.of(folder));
+            try (OutputStream output = Files.newOutputStream(Path.of(folder, name)))
+            {
+                new PngEncoder().encode(buffer, output);
+            }
+        }
+    }
+
+    @Override
+    public void close()
+    {
+        stage.close();
+    }
+}

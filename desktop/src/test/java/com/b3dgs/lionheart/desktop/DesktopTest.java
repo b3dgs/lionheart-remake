@@ -264,6 +264,23 @@ final class DesktopTest
     }
 
     /**
+     * Test the refresh rate given to the game, for the option "original flicker": 50 on the original display, else the one
+     * of the mode of the screen, 0 when the system does not tell it.
+     */
+    @Test
+    void testRefreshRate()
+    {
+        final java.awt.DisplayMode screen = new java.awt.DisplayMode(1920, 1080, 32, 144);
+        final java.awt.DisplayMode unknown = new java.awt.DisplayMode(1920,
+                                                                      1080,
+                                                                      32,
+                                                                      java.awt.DisplayMode.REFRESH_RATE_UNKNOWN);
+        assertEquals(144, Desktop.getRefreshRate(false, screen));
+        assertEquals(Scale.RATE, Desktop.getRefreshRate(true, screen));
+        assertEquals(com.b3dgs.lionengine.platform.DisplayMode.UNKNOWN, Desktop.getRefreshRate(false, unknown));
+    }
+
+    /**
      * Test the folder of the screenshots of F12: the XDG pictures folder of the environment, else of the user folders
      * file, else the folder Pictures of the home folder, with the folder of the game in it.
      * 

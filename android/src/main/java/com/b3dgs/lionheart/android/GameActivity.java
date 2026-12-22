@@ -79,7 +79,10 @@ public final class GameActivity extends Activity
                               isDevelopment(),
                               TouchLayout.DEFAULT,
                               System::nanoTime,
-                              LoopDriver.UNCAPPED));
+                              LoopDriver.UNCAPPED,
+                              false,
+                              null,
+                              Devices.getRefreshRate(this)));
     }
 
     /**

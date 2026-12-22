@@ -122,7 +122,7 @@ public final class MenuScenes
      * @param players The players, by index.
      * @param original {@code true} for the original display.
      * @param supported Tells if the renderer supports an output filter.
-     * @param maxFrameRate The refresh rate of the display.
+     * @param refreshRate The refresh rate of the display, hertz, 0 when it is not known.
      * @throws IllegalArgumentException If the services have no saves.
      */
     public MenuScenes(PlayServices base,
@@ -132,7 +132,7 @@ public final class MenuScenes
                       List<Player> players,
                       boolean original,
                       Predicate<OutputFilter> supported,
-                      int maxFrameRate)
+                      int refreshRate)
     {
         this(base,
              switcher,
@@ -140,7 +140,7 @@ public final class MenuScenes
              players,
              original,
              supported,
-             maxFrameRate);
+             refreshRate);
     }
 
     /**
@@ -152,7 +152,7 @@ public final class MenuScenes
      * @param players The players, by index.
      * @param original {@code true} for the original display.
      * @param supported Tells if the renderer supports an output filter.
-     * @param maxFrameRate The refresh rate of the display.
+     * @param refreshRate The refresh rate of the display, hertz, 0 when it is not known.
      * @throws IllegalArgumentException If the services have no saves.
      */
     public MenuScenes(PlayServices base,
@@ -161,7 +161,7 @@ public final class MenuScenes
                       List<Player> players,
                       boolean original,
                       Predicate<OutputFilter> supported,
-                      int maxFrameRate)
+                      int refreshRate)
     {
         super();
 
@@ -177,10 +177,22 @@ public final class MenuScenes
         this.original = original;
         touch = base.touch();
         features = new MenuModel.Features(supported,
-                                          maxFrameRate % FLICKER_RATE == 0,
+                                          isFlickerOffered(refreshRate),
                                           touch != null,
                                           players.size());
         services = base.withMenus(this);
+    }
+
+    /**
+     * Tell if a display can show the flicker of the original as it was (requirement V4).
+     * 
+     * @param refreshRate The refresh rate of the display, hertz, 0 when it is not known.
+     * @return {@code true} at {@value #FLICKER_RATE} hertz or a multiple of it, {@code false} at another rate or when
+     *         it is not known.
+     */
+    static boolean isFlickerOffered(int refreshRate)
+    {
+        return refreshRate > 0 && refreshRate % FLICKER_RATE == 0;
     }
 
     /**

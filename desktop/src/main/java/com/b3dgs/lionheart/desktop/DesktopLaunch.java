@@ -57,9 +57,14 @@ final class DesktopLaunch
      * @param storage The storage of the options and the saves of the player.
      * @param development {@code true} for a development build.
      * @param original {@code true} for the original display.
+     * @param refreshRate The refresh rate of the display, hertz, 0 when it is not known.
      * @return The start.
      */
-    static Launch create(AwtPlatform platform, ResourceProvider storage, boolean development, boolean original)
+    static Launch create(AwtPlatform platform,
+                         ResourceProvider storage,
+                         boolean development,
+                         boolean original,
+                         int refreshRate)
     {
         return new Launch(inbox -> List.of(new AwtInput(platform, inbox)),
                           Desktop::createAudio,
@@ -69,7 +74,8 @@ final class DesktopLaunch
                           System::nanoTime,
                           Desktop.getMaxFrameRate(original),
                           original,
-                          new FileStorageProvider(getScreenshots(System.getenv(), System.getProperty("user.home"))));
+                          new FileStorageProvider(getScreenshots(System.getenv(), System.getProperty("user.home"))),
+                          refreshRate);
     }
 
     /**

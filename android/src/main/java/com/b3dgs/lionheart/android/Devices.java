@@ -30,7 +30,8 @@ import com.b3dgs.lionengine.input.android.AndroidInput;
 import com.b3dgs.lionengine.platform.android.AndroidPlatform;
 
 /**
- * The devices of the activity: its input, touches, keys and gamepads, and the size of its window.
+ * The devices of the activity: its input, touches, keys and gamepads, the size of its window and the refresh rate of
+ * its display.
  */
 final class Devices
 {
@@ -70,6 +71,18 @@ final class Devices
         final DisplayMetrics metrics = new DisplayMetrics();
         activity.getWindowManager().getDefaultDisplay().getRealMetrics(metrics);
         return new Rect(0, 0, metrics.widthPixels, metrics.heightPixels);
+    }
+
+    /**
+     * Get the refresh rate of the display of an activity, as it is at the call.
+     * 
+     * @param activity The activity.
+     * @return The rate rounded to the hertz, 0 when the system does not tell it.
+     */
+    @SuppressWarnings("deprecation")
+    static int getRefreshRate(Activity activity)
+    {
+        return Math.max(0, Math.round(activity.getWindowManager().getDefaultDisplay().getRefreshRate()));
     }
 
     /**

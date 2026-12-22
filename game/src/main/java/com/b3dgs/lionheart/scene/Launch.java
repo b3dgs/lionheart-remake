@@ -22,8 +22,10 @@ import java.util.function.Function;
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.input.InputDevice;
+import com.b3dgs.lionengine.platform.DisplayMode;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.runtime.Clock;
+import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.TouchLayout;
 
 /**
@@ -38,12 +40,15 @@ import com.b3dgs.lionheart.input.TouchLayout;
  * @param clock The clock of the loop.
  * @param maxFrameRate The highest number of frames per second the platform presents, {@code LoopDriver.UNCAPPED} to
  *            present at the refresh rate of the display with the drawing interpolated between steps, or
- *            {@link com.b3dgs.lionheart.core.Scale#RATE} for one frame per update step (the original display).
+ *            {@link Scale#RATE} for one frame per update step (the original display).
  * @param original {@code true} for the original display (requirement V1): the frame is the base view of
  *            {@link com.b3dgs.lionheart.view.OriginalScreen#FRAME}, the play draws its picture of 280 x 208 at the
  *            place of the Amiga, the rest black.
  * @param screenshots The writable folder of the screenshots of the key F12 ({@code debug.Screenshots}), {@code null}
  *            for none.
+ * @param refreshRate The refresh rate of the display, hertz: that of the screen, {@link Scale#RATE} on the original
+ *            display, {@link DisplayMode#UNKNOWN} when the launcher does not know it. The option "original flicker" is
+ *            offered at 50 or a multiple of it only (requirement V4).
  */
 public record Launch(Function<Inbox, List<InputDevice>> devices,
                      Function<Inbox, AudioBackend> audio,
@@ -53,7 +58,8 @@ public record Launch(Function<Inbox, List<InputDevice>> devices,
                      Clock clock,
                      int maxFrameRate,
                      boolean original,
-                     ResourceProvider screenshots)
+                     ResourceProvider screenshots,
+                     int refreshRate)
 {
     /**
      * Create the start of a launcher without a folder of screenshots.
@@ -76,7 +82,8 @@ public record Launch(Function<Inbox, List<InputDevice>> devices,
                   int maxFrameRate,
                   boolean original)
     {
-        this(devices, audio, storage, development, touch, clock, maxFrameRate, original, null);
+        this(devices, audio, storage, development, touch, clock, maxFrameRate, original, null,
+             original ? Scale.RATE : DisplayMode.UNKNOWN);
     }
 
     /**
@@ -99,6 +106,6 @@ public record Launch(Function<Inbox, List<InputDevice>> devices,
                   Clock clock,
                   int maxFrameRate)
     {
-        this(devices, audio, storage, development, touch, clock, maxFrameRate, false, null);
+        this(devices, audio, storage, development, touch, clock, maxFrameRate, false, null, DisplayMode.UNKNOWN);
     }
 }
