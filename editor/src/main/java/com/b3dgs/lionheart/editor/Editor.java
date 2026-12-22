@@ -143,7 +143,7 @@ public final class Editor implements EditorExtension
         registry.addFormat(MovesFile.FORMAT, MovesFile.getSchema(), file -> MovesFile.read(file.root()));
         registry.addFormat(StrokesFile.FORMAT, StrokesFile.getSchema(), file -> StrokesFile.read(file.root()));
         registry.addFormat(DifficultyFile.FORMAT, DifficultyFile.getSchema(), file -> DifficultyFile.read(file.root()));
-        registry.addFormat(StoryFile.FORMAT, StoryFile.getSchema(), file -> StoryFile.read(file.root()));
+        registry.addFormat(StoryFile.FORMAT, StoryFile.getSchema(), SeamChecks::check);
         registry.addFormat(StoryIndex.FORMAT, StoryIndex.getSchema(), file -> StoryIndex.read(file.root()));
         registry.addFormat(PlacesFile.FORMAT, PlacesFile.getSchema(), file -> PlacesFile.read(file.root()));
         registry.addFormat(OptionsFile.FORMAT, OptionsFile.getSchema(), file -> OptionsFile.read(file.root()));
