@@ -51,8 +51,7 @@ import com.b3dgs.lionheart.save.Progress;
  * played are others: played on at once, these routes lose the hero, also when they start at the step of their own
  * switch or up to 10 steps around it (5 in 6-e; tried on 2026-12-22). So once the route of the stage has switched to
  * its boss part, the game is started again from its save, which is at the boss point with the same stock, and the route
- * of the boss part is played there. In 6-1 the save has to be moved from the checkpoint before to the boss point
- * ({@link #playToBoss(StoryWalk, String)}).
+ * of the boss part is played there.
  * </p>
  */
 final class WholeStoryRoutesTest
@@ -61,8 +60,8 @@ final class WholeStoryRoutesTest
     private static final String NORMAL = "normal";
     /** The stage of the flight. */
     private static final String FLIGHT = "6-1";
-    /** The order of the last checkpoint of 6-1 met by the dragon on its route, the one before the boss point. */
-    private static final int LAST_MET = 13;
+    /** The order of the boss point of 6-1, reached by the column of the hero as every checkpoint of the flight. */
+    private static final int FLIGHT_BOSS = 14;
     /** Tolerance of a place, m. */
     private static final double EXACT = 1.0E-9;
 
@@ -83,20 +82,12 @@ final class WholeStoryRoutesTest
         final int reached = walk.getRun().getCheckpoint();
         walk.toBackground();
         assertEquals(kept.toProgress(id, reached), walk.readSave(NORMAL), "the save in the background");
+        assertEquals(getRestartX(level, point), getRestartX(level, reached), EXACT, "the save is at the boss point");
         if (FLIGHT.equals(id))
         {
-            // Fault of stage.StageProgress#update, reported by R7: the checkpoints of 6-1 are reached by the column of the
-            // hero at any height (objects-common.md, "Type 12: revive point", 1; actor.device.Checkpoint, "column"), but
-            // the progress asks the body to meet their area of 1 m, so the dragon flies over 8 of the 15, the boss point
-            // included. Once repaired, the save is at the boss point as in the other stages: remove this branch.
-            assertEquals(LAST_MET, reached);
-            walk.resumeAt(id, point, kept);
+            assertEquals(FLIGHT_BOSS, reached, "the last of the 15 checkpoints");
         }
-        else
-        {
-            assertEquals(getRestartX(level, point), getRestartX(level, reached), EXACT, "the save is at the boss point");
-            walk.resume();
-        }
+        walk.resume();
         assertEquals(id, walk.getRun().getStage().id());
         walk.passLoading();
         assertEquals(kept, walk.getKept(walk.getPlay()), "the stock of the save");
