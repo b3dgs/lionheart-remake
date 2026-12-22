@@ -234,6 +234,26 @@
         "scene.TrainingWalk"
       ],
       "comment": "Plays the stage of the training (batch G28) from its start to its exit at 50 steps per second with the moves its texts teach: the input of the walk of scene.TrainingPlayTest#testWalk, kept as a script"
+    },
+    "stage-u-1.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "scene.PlaytestSearch"
+      ],
+      "comment": "Plays u-1 (batch G25) from its start to its exit at 50 steps per second, 320 x 240, normal levels: 2243 steps, three hearts left, no restart. The valley is crossed at low tide without a wait. A beam of 2 to 4 over short macros (a wait, a run, a jump or a stroke, then a run) from one place of the floor to the next, every 4 to 8 tiles, scored by the hearts and the steps, written in the scratchpad; the expectations written with scene.PlaytestSearch and playtest.keep"
+    },
+    "stage-u-2.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "scene.PlaytestSearch"
+      ],
+      "comment": "Plays u-2 (batch G25) from its start to its exit at 50 steps per second, 320 x 240, normal levels, no restart, three hearts left: a wait of 230 steps on the first ledge, so that the logs are high at the second one, then from log to log over a whole tide, the last ledges at the next high tide and the jump into the opening of the ceiling. The beam of stage-u-1.json from log to log; the expectations written with scene.PlaytestSearch and playtest.keep"
     }
   }
 }
