@@ -13,8 +13,15 @@ those since the start of the stage.
 | `u-2`, the last ledge under the exit | | [u-2-exit.png](u-2-exit.png), 242 steps |
 | `u-e`, the arena, hero at 27.5, 7 | [u-e-high.png](u-e-high.png), 1047 steps | [u-e-low.png](u-e-low.png), 524 steps |
 
+The boss, by `scene.UnderworldBossFramesTest` (block C8):
+
+| Picture | What it shows |
+|---|---|
+| [u-e-boss.png](u-e-boss.png), 606 steps | The first attack: the eye out of its pit, a bubble that turns around its start, one that leaves to the hero |
+| [u-e-turtles.png](u-e-turtles.png), 1250 steps | The boss hidden at high tide, two of its three turtles |
+
 To write them again:
 
 ```
-mvn -B -q -pl game -am test -Dtest=UnderworldStageTest#testFrames -Dsurefire.failIfNoSpecifiedTests=false -Dlionheart.frames=/tmp/frames
+mvn -B -q -pl game -am test "-Dtest=UnderworldStageTest#testFrames,UnderworldBossFramesTest" -Dsurefire.failIfNoSpecifiedTests=false -Dlionheart.frames=/tmp/frames
 ```

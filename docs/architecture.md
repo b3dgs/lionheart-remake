@@ -176,6 +176,7 @@ package has one batch.
 | `stream` | G20 | 62 StreamMarker, 63 SpittingHead, 64 Leaper |
 | `boss.phased` | G20 | 77 PhasedBoss, 78 BossFlyer, 79 WallLander, 80 LanderShot, 81 Post, 87 ThrownPlatform, 88 ScatterBall |
 | `swimmer` | G25 | 102 TideSwimmer, a type of the remake alone, after those of the original ([underworld.md](remake/underworld.md)) |
+| `boss.deep` | G25 | 103 PitBoss, 104 AimedBubble, types of the remake alone ([underworld.md](remake/underworld.md), "Boss"); what the boss makes, `PitMaker` |
 
 G08 may change the value of every registry (a class name today) into a factory, before the other actor batches start.
 

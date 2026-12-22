@@ -1,8 +1,8 @@
 # Underworld
 
-Status: spec of the world, its tide and its swimmers, built by batch G25, first half (block C7 of
-[run-integrated-review.md](../batches/run-integrated-review.md)). The section [Boss](#boss) is still the description of the old
-remake: the next block builds it. Owner, 2026-12-22: the default of each of the 13 questions is taken ([Decisions](#decisions)).
+Status: spec of the world, its tide, its swimmers and its boss, built by batch G25 (blocks C7 and C8 of
+[run-integrated-review.md](../batches/run-integrated-review.md)). Owner, 2026-12-22: the default of each of the 13 questions is
+taken ([Decisions](#decisions)).
 
 Sources: the branch `old` at `46c2eeb`, its files copied in `original/underworld/`. Paths of `old` are under
 `assets/src/main/resources/com/b3dgs/lionheart/`, its classes under `java/lionheart-game/src/main/java/com/b3dgs/lionheart/`. No
@@ -19,8 +19,8 @@ data intends, where the running result was not checked. "On `old`" is the old re
 - The three stages are `stage3.xml`, `stage4.xml` and `stage5.xml` of the sets `veteran` and `beginner`. The set `original` of
   `old` has none of them. The names 1, 2 and 3 below are the numbers of the map files: the stages `u-1`, `u-2` and `u-e` of the
   game, in `worlds/underworld/`, made from the set `veteran` for every difficulty.
-- The code of the other worlds does not change. What the world adds is data, one actor type (102) and three optional members:
-  `tide` of the water of a theme, `ending` of a story file, and the values of the type 102.
+- The code of the other worlds does not change. What the world adds is data, three actor types (102 to 104) with the values of
+  their type files, and two optional members: `tide` of the water of a theme and `ending` of a story file.
 
 ### Units
 
@@ -52,8 +52,7 @@ the map.
 Rules of the places: a checkpoint counts within 4 tiles, once the hero is right of it; an exit within 2 tiles. No secret exit, no
 amulet. In the game the body of the hero (56 pixels standing) meets an area, so the areas are made for his feet
 (`LevelFiles.getArea`): an exit is 4 tiles wide and goes from 1.5 to 2 tiles over its place, a checkpoint 4 tiles wide from 0.5
-under to 4 over it. The exit of `u-2` thus asks for a jump from the last ledge. The exit of `u-2` names the level of `u-e`; the
-story has no link to it yet, so its link `next` without target ends the story.
+under to 4 over it. The exit of `u-2` thus asks for a jump from the last ledge. `u-e` has no exit: the victory ends it.
 
 Order on `old`: swamp (stage 1), its secret spider cave (stage 2), then Underworld 1, 2, 3, then the ancient town. Underworld is
 therefore an episode between two worlds, not a story of its own.
@@ -106,8 +105,8 @@ In the game the tide is the optional member `tide` of `water` in a theme file (`
 | `tide.raiseSpeed` | Pixels per step, needed with `raise` | | | | 0.48 |
 
 The line of a step is a whole pixel, rounded. The play steps it before the heroes and the actors; the pictures of the waves go on
-as in the other worlds. `WaterLine.stopTide` stops the tide and its raise until the next start of the stage: for the end of the
-boss, no code calls it yet. The theme names no `climb`: the water rises by its tide alone.
+as in the other worlds. `WaterLine.stopTide` stops the tide and its raise until the next start of the stage: the boss calls it when
+it is beaten. The theme names no `climb`: the water rises by its tide alone.
 
 ### Course
 
@@ -126,7 +125,7 @@ from the ledge at row 9, columns 122-123 (beginner: 58-59).
 
 Stage 3: one screen and a half. A floor at 7 px with a pit in its middle (columns 12 to 15), slopes on both sides, ledges to
 climb. The floor is deadly while the level is over 58: 47 % of the time (computed). The ledges are never deadly: 7-8, 23-24 and
-27-28 at row 6, and for beginner also 11-12 at row 4 and 20-21 at row 3. `u-e` has no object and no exit until the boss is built.
+27-28 at row 6, and for beginner also 11-12 at row 4 and 20-21 at row 3. The slopes are dry enough from 17 px up.
 
 ### Difficulties
 
@@ -160,7 +159,8 @@ list is `gallery/underworld.json`.
 | `stage/beginner/stage3..5.xml` | the same | Nothing yet |
 | `entity/*.png`, `effect/*.png` | `entity/underworld/surface/`, `effect/underworld/` | `sprites/<actor>.png` and `.json` ([Actors](#actors)) |
 | `entity/*.xml`, `effect/*.xml` | `entity/underworld/`, `effect/underworld/` | Nothing: their numbers are in this document and in the type files |
-| `boss/*` | `boss/underworld/` | Their colours only, in the registers of the themes |
+| `boss/*.png` | `boss/underworld/` | `sprites/pit-boss` and `sprites/aimed-bubble`, `.png` and `.json` ([Boss](#boss)) |
+| `boss/*.xml` | the same | Nothing: their numbers are in this document and in the type files |
 | `raster/water.png` | `raster/underworld/underworld/` | `fade` and `surface` of the themes ([Colours](#colours)) |
 | `pic7.png`, 232 x 168, 31 colours | `sprite/pic7.png` | `theme/loading.png`, 320 x 169, in the middle on black, its colours kept |
 | `text/*.txt` | `text/<language>/underworld.txt` | By hand in `strings/<language>.json` ([Texts](#texts)) |
@@ -225,7 +225,8 @@ Hit points: on `old` a stroke takes 1 with the first sword (2, 3, 4 with the nex
 the game it takes 10 x sword, 15 x sword for the downward one. **1 point of `old` is 10 points.** A contact takes 1 heart and the
 hero is safe for 2 s on `old`: the rule of the game replaces it.
 
-The actors of a stage file, the same 13 in the three stages (`OldActor.ALL`):
+The actors of a stage file: the same 13 in the three stages (`OldActor.ALL`), then two in `u-e` alone (`OldActor.BOSS`), since a
+stage whose actors have a boss with `wholeFight` is its fight:
 
 | Number | On `old` | Type | Sheet in `sprites/` | Box (x, y, width, height), base line |
 |---|---|---|---|---|
@@ -241,13 +242,16 @@ The actors of a stage file, the same 13 in the three stages (`OldActor.ALL`):
 | 10 | `ExplodeBig` | 10 `effect.Explosion` | `explosion`, role `explosion-big` | 0, 0, 48, 48; 48 |
 | 11 | `ExplodeLittle` | 11 `effect.Explosion` | `explosion-2`, role `explosion-small` | 0, 0, 16, 16; 16 |
 | 12 | `Taken` | 11 `effect.Explosion` | `explosion-3`, role `crystal-stars` | 0, 0, 16, 16; 16 |
+| 13 | `Boss` | 103 `boss.deep.PitBoss` | `pit-boss` | 4, 16, 24, 64; 80 |
+| 14 | `Bubble` | 104 `boss.deep.AimedBubble` | `aimed-bubble` | 4, 3, 8, 8; 16 |
 
-- **Pictures.** A sheet has the cells of its old picture; the first three have them again, turned to the left, under the others. A
-  speed of `old` in pictures per step becomes the nearest whole number of steps per picture.
+- **Pictures.** A sheet has the cells of its old picture; the first three and the boss have them again, turned to the other side,
+  under the others: the picture of the boss looks to the left, the others to the right. A speed of `old` in pictures per step
+  becomes the nearest whole number of steps per picture.
 - **Records** (`OldObjects`). The top right corner of the picture is the top right corner of the tile `tx`, `ty`; a record is as
   large as the picture. No record for the checkpoints: the level file has them.
 - **Removal.** The climbers have `SMALL_WINDOW`. The swimmers have `LARGE_WINDOW`: the tide takes them up to 320 pixels away from
-  their record.
+  their record. The boss and what it makes have it too: they stay in the whole arena.
 
 ### Sea urchin
 
@@ -364,7 +368,7 @@ The picture 1 of `Floater1.png`, without animation, neither floating nor sinking
 boss dies, at x 208 and 240, y 4: a bridge over the pit of the arena.
 
 In the game: type 0 with no parameter, so no waypoint: it stays at its place and holds the hero
-(`scene.UnderworldStageTest#testBridge`). The type file is there, the boss will create the two.
+(`scene.UnderworldStageTest#testBridge`). The boss makes the two when it is beaten.
 
 ### Pickups and effects
 
@@ -383,57 +387,71 @@ All are drawn in the colours of the water under its surface.
 
 ## Boss
 
-A giant eye with tentacles that comes out of the pit of the arena, shoots bubbles, goes down and lets turtles fall from above.
+A giant eye with tentacles that comes out of the pit of the arena, shoots bubbles, goes down and lets turtles fall from above. The
+stage `u-e` is its fight, from the first step.
 
-Pictures: `Boss.png`, 32 x 80, 5 columns, 2 rows, 10 pictures, 0.25 (40 steps for the ten). Box of the body and of the contact: 24
-x 64. It never moves in x: its middle is at 224 px. It looks at the hero.
+Type 103, `actor.boss.deep.PitBoss`. Its places are pixels from the bottom left corner of the map; its feet are its base line. Its
+place never moves in x: its middle is at 224. It looks at the hero (parts of `move`: 0 to the left, 1 to the right), 4 steps for
+each of its 10 pictures. It is drawn over the bottom of the map only. Its numbers are those of `old`.
 
-| Phase | Lasts | What it does |
+| Phase (`PitBoss.Phase`) | Lasts | What it does |
 |---|---|---|
-| Wait | 6 s, 300 steps, once | hidden in the pit, feet at y -80, while the water rises |
-| Rise | 144 steps | shake of the screen, +0.5 px per step from y -80 to -8 |
-| Attack | 10 s, 500 steps | sways around y -8 by 4 px, 4 degrees per step (90 steps); fires its bubbles |
-| Go down | 144 steps | shake, -0.5 px per step to y -80 |
-| Turtles | 3 s, 150 steps | hidden; three turtles fall; then shake, and rise again |
+| `WAIT` | `wait`: 300 steps, 6 s, once | Hidden in the pit, feet at y -80, while the water rises |
+| `RISE` | 144 steps | Shake of the screen, +0.5 px per step (`SPEED`) from y -80 to -8 (`rise`: 72) |
+| `ATTACK` | `attack`: 500 steps, 10 s | Sways around y -8 by 4 px (`SWAY`), 4 degrees per step (`SWAY_TURN`, 90 steps); fires its bubbles |
+| `DOWN` | 144 steps | Shake, -0.5 px per step to y -80 |
+| `HIDDEN` | `hidden`: 150 steps, 3 s | Hidden; its turtles fall; then shake, and `RISE` again |
+| `BEATEN` | 5 steps (`LAST_FLASH`) | Flashes, then explodes |
 
-One turn is 938 steps, 18.8 s (computed). There is no change of phase with its hit points.
+One turn is 938 steps, 18.8 s. A phase starts by its time alone, never by the hit points: the boss does not change as it weakens. The
+sway starts again at 0 with each attack, so that each turn is the same; on `old` it went on from where it was.
 
 ### Bubbles
 
-1. The first attack fires four bubbles, 1, 2, 3 and 4 s after the start of the phase.
-2. The next attack fires six: three at 1.0, 1.1, 1.2 s, three at 3.0, 3.1, 3.2 s. Then four again, six again, in turn.
-3. A bubble starts 30 px above the feet of the boss, grows in 12 pictures (48 steps).
-4. It turns around its start: 2 degrees per step, radius + 0.5 px per step, up to 50 px. This takes 101 steps.
-5. Then it goes straight to the place the hero has at that step (his feet), with a shake and the landing sound. Its faster axis
-   goes at 2.5 px per step, so a diagonal is up to 1.41 times faster. It does not follow him.
-6. It bursts on the hero (1 heart), on a floor, slope, wall or ceiling, and by any stroke (1 hit point). Small explosion, shake of
-   the screen.
+Type 104, `actor.boss.deep.AimedBubble`, made by `PitMaker`.
 
-Pictures: `Bubble.png`, 16 x 16, 12 pictures; then 10 to 12 and back. Box of the contact 8 x 8, box for strokes 12 x 12. Sound of
-the flower.
+1. The first attack fires four bubbles, 1, 2, 3 and 4 s after the start of the phase (`bubbles`: 50, 100, 150, 200 steps).
+2. The next attack fires six: three at 1.0, 1.1, 1.2 s, three at 3.0, 3.1, 3.2 s (`nextBubbles`: 50, 55, 60, 150, 155, 160). Then
+   four again, six again, in turn.
+3. A bubble starts 30 px above the feet of the boss (`bubbleHeight`), grows in 12 pictures (48 steps), then shows its last three to
+   and fro.
+4. It turns around its start: 2 degrees per step (`ANGLE`), radius + 0.5 px per step (`WIDENING`), up to 50 px (`RADIUS`). This takes
+   101 steps. The ground does not count then.
+5. Then it goes straight to the place the hero has at that step (his feet), with a shake and the landing sound. Its faster axis
+   goes at 2.5 px per step (`SPEED`), so a diagonal is up to 1.41 times faster. It does not follow him.
+6. It bursts on the hero (1 heart, without throwing him), by any stroke from its start on, and in its flight once its middle is in a
+   floor, a slope, a wall or a ceiling; the floor it may be in when it leaves its circle counts once it is out of it. Small
+   explosion, shake of the screen.
+
+Its box is the one of the contact on `old`, 8 x 8; `old` had one of 12 x 12 for the strokes, the game has a single one.
 
 ### Turtles of the boss
 
-Three turtles as in [Turtle](#turtle) (amplitude 48, to the left, hop every 3 s), 0, 1 and 2 s after the boss is down. Places: 208
-and 112 px left of the boss and 80 px right of it, 224 px above its feet, so x 16, 112 and 304, y 144. They fall into the water
-and stay there: nothing removes them but the strokes, and three more come at each turn.
+The turtle of the other stages ([Tide swimmer](#tide-swimmer)), 48 px to the left first, 20 hit points (`swimmerParams`: 48, -80,
+20). One falls at 0, 1 and 2 s after the boss is down (`swimmers`: 0, 50, 100 steps), its feet at y 144 (`swimmerHeight`), into the
+water, where it stays. Nothing removes it but the strokes.
+
+- **Three alive at most** (`swimmersAlive`): a turtle whose time comes while three are alive does not fall. The next turn gives back
+  those that were beaten.
+- **Places** (`swimmerPlaces`): 432, 112 and 304. On `old` they are 208 and 112 px left of the boss and 80 px right of it, so 16, 112
+  and 304; 16 is in the wall of the arena, where nobody sees nor strikes a turtle and where it would hold one of the three places for
+  ever. The first is put on the other side, 208 px right of the boss.
 
 ### Hit points and death
 
-1. 20 hit points (40 in Lionhard). Every stroke counts, anywhere on its box, in every phase; under the floor it cannot be reached.
-   After a hit it is safe for 300 ms. The downward stroke counts twice.
+1. 200 hit points (`hits`): 20 strokes of the first sword, 40 in Lionhard, whose strokes take half. Every stroke counts, anywhere on
+   its box, in every phase; under the floor it cannot be reached. After a hit it is safe for 15 steps, 300 ms (`SAFE`), and flashes;
+   it goes on with its phase.
 2. Its contact takes 1 heart.
-3. At 0: it flashes, explodes (one big explosion at its middle) and disappears; its bubbles and turtles stay.
-4. The water stops at once. Two floaters 3 close the pit. The music of the victory plays.
-5. The next stage loads 5 s later. The hero can still be hurt or drown during it (requirement P11 forbids it in the new remake).
+3. At 0 hit points, in the same step: the tide stops (`WaterLine.stopTide`), two floaters 3 close the pit, their middles at x 208 and
+   240, their bottom at y 4 (`bridgePlaces`, `bridgeHeight`), the jingle plays and the hero is safe (`BossPart.win`): no object, no
+   water, no pit hurts him any more (requirement P11, `BossSwitch.protect`). The boss flashes for 5 steps, then a big explosion at its
+   middle. Its bubbles and its turtles stay and hurt nobody.
+4. Once the hero stands he takes his pose for 250 steps, 5 s (`happy`, the wait of `old`), then the stage ends, and the story with it.
 
-After a death of the hero the fight goes on: the boss keeps its hit points and its phase, the turtles stay, only the raise of the
-water starts again (no stage of Underworld has the `reload` mark that the other boss stages use).
-
-New behaviour: no boss fits. The bosses of the remake are written each for one fight (`boss.brood`, `boss.segmented`,
-`boss.weakpoint`, `boss.phased`). Reused: `boss.BossPart` (hit points, shakes, end of the fight), the whole fight of 7-2
-(`wholeFight` of a type file), `BossVictory`. The bubble is new too: type 85 `DroppedBall` and type 32 `ArcShot` do not turn, then
-aim.
+After a death of the hero the whole fight starts again (`wholeFight`, as the stage of the last boss of the original): the boss at its
+`WAIT`, no bubble, no turtle, the raise of the water. It keeps the hit points it had left (`BossPart.keep`), as the bosses of worlds 1
+and 4, also after a continue. On `old` it kept its phase and its turtles too.
 
 ## Hero
 
@@ -468,7 +486,16 @@ The members are `rules` of the stage files. The song of the stages goes on from 
 Sounds of `old`: `MONSTER_SPIDER` an urchin starts to hunt; `MONSTER_HURT` a hit on an actor or a bubble; `BOSS3_HURT` a hit on
 the boss; `projectile_flower` a bubble is made; `MONSTER_LAND` a bubble leaves to the hero; `monster_frog` a turtle of the boss is
 made; explosions 1 to 3 at random; `ITEM_TAKEN`, `ITEM_POTIONLITTLE`, `ITEM_POTIONBIG` the pickups. The game plays the
-effects of the types, all in `sounds/`: none is new. The bubble and the turtles of the boss come with it.
+effects of the types, all in `sounds/`: none is new.
+
+The sounds of the boss are effects of the module `1-e`, values of its type files:
+
+| Value | Effect | When | On `old` |
+|---|---|---|---|
+| `hitSound` | 25, "metal dragon is hit" | A hit on the boss | `BOSS3_HURT` |
+| `bubbleSound` | 24, "grenade thrown" | A bubble is made | `projectile_flower`, which `1-e` does not have |
+| `aimSound` | 10, "big enemies land" | A bubble leaves to the hero | `MONSTER_LAND` |
+| `swimmerSound` | 8, "enemies jump" | A turtle falls | `monster_frog` |
 
 ## Texts
 
@@ -499,9 +526,10 @@ sotterraneo" ("Sotterraneo" in the launcher menu, where the first is too wide), 
 
 ## Story set
 
-`stories/underworld/story.json`, second in `stories/stories.json`: `u-1`, then `u-2`, the four difficulties of the original story. Its
+`stories/underworld/story.json`, second in `stories/stories.json`: `u-1`, `u-2`, then `u-e`, the four difficulties of the original
+story. The link `boss-victory` of `u-e` ends it. Its member `cheats` gives the keys F1 to F3 of the cheat mode to the three stages. Its
 member `"ending": false` (`stage.StoryFile`, `true` by default) goes back to the launcher menu at the end of the story, without the
-ending of the game. `u-e` loads, with its map, its theme and its tide, but no story leads to it yet. The save is
+ending of the game. The save is
 `saves/underworld-<difficulty>.json`.
 
 ## Tests
@@ -515,14 +543,14 @@ ending of the game. `u-e` loads, with its map, its theme and its tide, but no st
 | `scene.UnderworldStageTest` | Load of the three stages in both levels, tide in play, objects by type, walks of the climbers, exits, bridge, story set, frames at high and low tide |
 | `scene.UnderworldStoryTest` | The end of the story set: the launcher menu, where `third-cave` plays the ending |
 | `scene.UnderworldPlaytestTest` | The playtests `stage-u-1.json` and `stage-u-2.json`, from the start to the exit |
+| `actor.boss.deep.PitBossTest` | The steps and the heights of each phase, the shakes, the bubbles by attack, the turtles and their three places, the look, the strokes that beat it and those that do not, the end, the points kept |
+| `actor.boss.deep.AimedBubbleTest` | Growth, circle, flight, what bursts a bubble |
+| `scene.UnderworldBossTest` | The fight in play: its start, a death of the hero, the victory under the water, in the pit and on a ledge, the victory of a dying hero, the bridge, the ends of the bubbles in the arena, the effects in the module of the music |
+| `scene.UnderworldBossPlaytestTest` | The playtest `stage-u-e.json`: the boss beaten by 20 strokes in its first attack, no heart lost |
+| `scene.UnderworldBossStoryTest` | The whole story set, from the launcher menu to the launcher menu, with its songs |
+| `scene.UnderworldBossFramesTest` | The frames of the fight, nothing drawn under the map |
 
 The pictures of the stages at low and high tide are in [pictures/underworld/](../pictures/underworld/README.md).
-
-## To build
-
-The boss (block C8): the eye and its phases, the bubbles, at most three turtles alive, the bridge of two floaters 3, 200 hit points
-kept after a death of the hero, the victory with the rules of the other bosses, the tide stopped, a playtest of `u-e`, the third stage in
-the story set.
 
 ## To be defined
 
@@ -531,6 +559,11 @@ the story set.
 | Colours of the waves: `old` draws none | Three colours of its water |
 | Urchin of the record 48, which type 27 cannot hold on its ceiling | On the ground under it |
 | Picture of an urchin that waits | The first of its walk |
+| Place of the first turtle of the boss: 16 on `old`, in the wall | 432, its mirror |
+| Phase of the boss after a death of the hero: kept on `old`, with the turtles | The fight from its start, the hit points kept |
+| Pose of the end: 200 steps for most bosses, a wait of 5 s on `old` | 250 steps |
+| Sound of a new bubble: the one of `old` is not in the module `1-e` | Effect 24 |
+| Strength of the boss: 20 strokes fit in its first attack, before the floor floods (the playtest of `u-e` ends in 1075 steps) | The numbers of `old`, to tune after the owner's play |
 | Loading picture of `u-1` when the launcher starts at `u-1`: its text speaks of the swamps, which the story set does not have | Shown as on `old` |
 
 ## Decisions
