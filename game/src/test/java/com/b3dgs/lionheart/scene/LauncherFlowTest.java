@@ -29,11 +29,15 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.Inbox;
+import com.b3dgs.lionengine.InboxEvent;
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.platform.SystemCursor;
 import com.b3dgs.lionengine.platform.WindowSize;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.OutputFilter;
@@ -52,6 +56,7 @@ import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.menu.MenuScene;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -81,6 +86,8 @@ final class LauncherFlowTest
     {
         // Silent
     }));
+    /** The audio of the game, {@code null} for none. */
+    private AudioSetup audio;
     /** The menu scenes. */
     private MenuScenes menus;
     /** The flow under test. */
@@ -97,7 +104,7 @@ final class LauncherFlowTest
         final PlayServices services = new PlayServices(RESOURCES,
                                                        new RecordingBackend(),
                                                        Strings.load(RESOURCES, Strings.REFERENCE),
-                                                       null,
+                                                       audio,
                                                        quit,
                                                        null,
                                                        false,
@@ -261,6 +268,147 @@ final class LauncherFlowTest
     }
 
     /**
+     * Test the cheat mode in a stage mode: once it was on the stage has no time, and the extro of its pose key leaves
+     * for the launcher menu, not for the extro and the main menu.
+     */
+    @Test
+    void testStageCheats()
+    {
+        create(null);
+        saves.setOptions(saves.getOptions().change().mode(GameMode.SPEEDRUN.getId()).build());
+        final PlayScene play = (PlayScene) start();
+        play.enter();
+        final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST));
+        play.step(inputs);
+        assertEquals(1L, play.getResult());
+
+        play.getPlay().getCheats().toggle(play.getPlay());
+        play.step(inputs);
+        assertEquals(PlayScene.NOT_ENDED, play.getResult());
+        play.getPlay().getCheats().toggle(play.getPlay());
+        play.step(inputs);
+        assertEquals(PlayScene.NOT_ENDED, play.getResult(), "no time once the cheat mode was on");
+
+        play.getPlay().getCheats().toggle(play.getPlay());
+        inputs.get(0).setDigital(Actions.POSE, true, true, false);
+        play.step(inputs);
+        inputs.get(0).clear();
+        int steps = 0;
+        while (switched.isEmpty() && steps < 1000)
+        {
+            play.step(inputs);
+            steps++;
+        }
+        play.exit();
+        play.dispose();
+
+        assertEquals(1, switched.size(), "the pose of the cheat mode ends the stage");
+        assertInstanceOf(LauncherScene.class, switched.get(0));
+        assertNull(flow.getModel().getResultText());
+    }
+
+    /**
+     * Test the quit of the launcher menu: the options are written before the game is left, so that a choice of the
+     * first panel is kept.
+     */
+    @Test
+    void testQuitWrites()
+    {
+        final MemoryProvider storage = new MemoryProvider();
+        final Saves kept = new Saves(storage, new Log((level, message, error) ->
+        {
+            // Silent
+        }));
+        kept.loadOptions();
+        final List<String> quits = new ArrayList<>();
+        final PlayServices services = new PlayServices(RESOURCES,
+                                                       new RecordingBackend(),
+                                                       Strings.load(RESOURCES, Strings.REFERENCE),
+                                                       null,
+                                                       () -> quits.add("quit"),
+                                                       null,
+                                                       false,
+                                                       kept);
+        menus = new MenuScenes(services, switched::add, new MenuScenes.Frame(frame, PLAY, wanted ->
+        {
+            frame.resize(wanted.width(), wanted.height());
+            return wanted;
+        }), players, false, filter -> true, 60);
+        flow = new LauncherFlow(menus, switched::add, frame, players, false);
+        menus.setLauncher(flow::create);
+        final LauncherScene scene = (LauncherScene) menus.start();
+        scene.enter();
+        for (int i = 0; i < MenuFade.STEPS; i++)
+        {
+            scene.update(0.02);
+        }
+
+        flow.getModel().changeMode(1);
+        assertFalse(storage.has(Saves.OPTIONS_KEY));
+        flow.getModel().quit();
+        assertTrue(storage.has(Saves.OPTIONS_KEY), "written before the fade down");
+        assertTrue(quits.isEmpty());
+        for (int i = 0; i < MenuFade.STEPS; i++)
+        {
+            scene.update(0.02);
+        }
+        assertEquals(List.of("quit"), quits);
+        scene.dispose();
+    }
+
+    /**
+     * Test the tune of the sound test of the main menu: it stops when the main menu is left for the launcher menu,
+     * where it would play on and keep the tune effect silent.
+     */
+    @Test
+    void testTuneStopped()
+    {
+        audio = AudioSetup.create(new FakeAudioBackend(new NoInbox()), RESOURCES, new Log((level, message, error) ->
+        {
+            // Silent
+        }));
+        create(null);
+        menus.sound().tune(1);
+        assertTrue(menus.hasTune());
+
+        menus.toLauncher();
+        assertFalse(menus.hasTune());
+        assertInstanceOf(LauncherScene.class, switched.get(0));
+    }
+
+    /**
+     * Test the system cursor: it is shown over the launcher menu, where the mouse chooses the rows.
+     */
+    @Test
+    void testSystemCursor()
+    {
+        create(null);
+        final boolean[] visible =
+        {
+            false
+        };
+        final SystemCursor cursor = new SystemCursor()
+        {
+            @Override
+            public void setVisible(boolean shown)
+            {
+                visible[0] = shown;
+            }
+
+            @Override
+            public boolean isVisible()
+            {
+                return visible[0];
+            }
+        };
+
+        FrameRender.showCursor(cursor, menus.start());
+        assertTrue(visible[0]);
+        FrameRender.showCursor(cursor, null);
+        assertFalse(visible[0]);
+    }
+
+    /**
      * Test that only a stage alone is the play of a stage mode: a story is refused.
      */
     @Test
@@ -347,5 +495,37 @@ final class LauncherFlowTest
         final DisplayRequest live = Game.display(platform, options);
         assertEquals(List.of(OutputFilter.CRT), live.filters());
         assertEquals(ScalingPolicy.INTEGER, live.scalingPolicy());
+    }
+
+    /**
+     * An inbox that delivers nothing.
+     */
+    private static final class NoInbox implements Inbox
+    {
+        /**
+         * Create the inbox.
+         */
+        NoInbox()
+        {
+            super();
+        }
+
+        @Override
+        public boolean post(InboxEvent event)
+        {
+            return true;
+        }
+
+        @Override
+        public void deliverAll()
+        {
+            // Nothing is kept.
+        }
+
+        @Override
+        public long getDroppedCount()
+        {
+            return 0L;
+        }
     }
 }

@@ -62,7 +62,7 @@ public final class LauncherPage implements LauncherNavigator
         super();
 
         panel = first.apply(this);
-        cursor = next(panel.getShown(), NO_ROW, 1);
+        cursor = first(panel.getShown());
     }
 
     /**
@@ -152,7 +152,7 @@ public final class LauncherPage implements LauncherNavigator
     {
         stack.push(new LauncherPage.Opened(panel, cursor, scroll));
         panel = next.get();
-        cursor = next(panel.getShown(), NO_ROW, 1);
+        cursor = first(panel.getShown());
         scroll = 0;
     }
 
@@ -194,7 +194,26 @@ public final class LauncherPage implements LauncherNavigator
     }
 
     /**
-     * Keep the cursor on a row that can be chosen and inside the rows drawn: a change may hide or disable its row, a
+     * Find the row the cursor starts on: the first one that is enabled, else the first one that can take it.
+     * 
+     * @param rows The rows shown.
+     * @return The row, {@code null} if none.
+     */
+    private static LauncherRow first(List<LauncherRow> rows)
+    {
+        LauncherRow found = null;
+        for (int i = 0; found == null && i < rows.size(); i++)
+        {
+            if (rows.get(i).isChoice() && rows.get(i).isEnabled())
+            {
+                found = rows.get(i);
+            }
+        }
+        return found != null ? found : next(rows, NO_ROW, 1);
+    }
+
+    /**
+     * Keep the cursor on a row that can take it and inside the rows drawn: a change may hide or disable its row, a
      * move may take it out of the rows drawn.
      * 
      * @param plan The places of the rows of the panel.
@@ -204,7 +223,7 @@ public final class LauncherPage implements LauncherNavigator
         final List<LauncherRow> rows = panel.getShown();
         if (cursor == null || !cursor.isChoice() || !rows.contains(cursor))
         {
-            cursor = next(rows, NO_ROW, 1);
+            cursor = first(rows);
         }
         final int visible = plan.getRows();
         final int index = rows.indexOf(cursor);
@@ -249,13 +268,14 @@ public final class LauncherPage implements LauncherNavigator
     }
 
     /**
-     * Take the button of the binding waited for; the back action stops waiting.
+     * Take the button of the binding waited for; the back action, a click or a tap stop waiting (a touch screen has no
+     * key to give).
      * 
      * @param input What the player did.
      */
     private void capture(MenuInput input)
     {
-        if (input.isBack())
+        if (input.isBack() || input.isClicked())
         {
             capture = null;
         }

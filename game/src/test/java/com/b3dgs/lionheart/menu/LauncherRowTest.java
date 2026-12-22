@@ -136,4 +136,25 @@ final class LauncherRowTest
         assertEquals(2, panel.getShown().size());
         assertEquals("Heading", panel.heading().get());
     }
+
+    /**
+     * Test a row that is not enabled and says why: the cursor can go on it, so that its hint is read, and it does
+     * nothing.
+     */
+    @Test
+    void testDisabledWithHint()
+    {
+        final List<String> done = new ArrayList<>();
+        final LauncherRow row = new LauncherRow(() -> "Text").onActivate(() -> done.add("act"))
+                                                           .onChange(direction -> done.add("change"))
+                                                           .enabledWhen(() -> false)
+                                                           .hint(() -> "Why");
+
+        assertFalse(row.isEnabled());
+        assertTrue(row.isChoice());
+        assertFalse(row.activate());
+        assertFalse(row.change(1));
+        assertTrue(done.isEmpty());
+        assertEquals("Why", row.getHint());
+    }
 }

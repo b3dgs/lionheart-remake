@@ -304,6 +304,7 @@ public final class MenuScenes
      */
     public void toLauncher()
     {
+        stopTunes();
         switcher.accept(launcher != null ? launcher.get() : title());
     }
 
@@ -649,6 +650,16 @@ public final class MenuScenes
             pings.close();
             pings = null;
         }
+    }
+
+    /**
+     * Tell if a tune of the sound test is loaded.
+     * 
+     * @return {@code true} from the choice of a tune until it is stopped.
+     */
+    boolean hasTune()
+    {
+        return tunes != null;
     }
 
     /**

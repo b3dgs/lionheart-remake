@@ -327,7 +327,7 @@ public final class LauncherScreen implements AutoCloseable
         {
             text(commands, label, plan.getLabelX(), y, big, color);
             final int right = renderValue(commands, row, plan, y, fade);
-            if (cursor != null && row.hasChange())
+            if (cursor != null && row.hasChange() && row.isEnabled())
             {
                 final int white = OPAQUE | cursor.getColor(WHITE);
                 text(commands, PREVIOUS, plan.getValueX(), y, big, white);
@@ -352,7 +352,7 @@ public final class LauncherScreen implements AutoCloseable
         final int color;
         if (!row.isEnabled())
         {
-            color = DARK;
+            color = cursor ? BROWN : DARK;
         }
         else if (cursor)
         {

@@ -111,7 +111,10 @@ public final class PlayScene implements Scene
     private StageStart alone;
     /** Told when the stage of a stage mode ends or is quit, {@code null} outside a stage mode. */
     private Runnable told;
-    /** The steps played since the scene was entered, until it is left; {@link #NOT_ENDED} once a stage mode is quit. */
+    /**
+     * The steps played since the scene was entered, until it is left; {@link #NOT_ENDED} once a stage mode is quit or
+     * the cheat mode was on.
+     */
     private long steps;
 
     /**
@@ -295,12 +298,29 @@ public final class PlayScene implements Scene
     /**
      * Get the time of the stage of a stage mode, for the listener of its end.
      * 
-     * @return The steps played until the stage ended, the loading pictures left out; {@link #NOT_ENDED} after a quit.
+     * @return The steps played until the stage ended, the loading pictures left out and the pauses counted;
+     *         {@link #NOT_ENDED} after a quit, and once the cheat mode was on (it changes the stage and the hero).
      *         While the stage is played, the steps played so far.
      */
     public long getResult()
     {
         return steps;
+    }
+
+    /**
+     * Count a step of the play, until the scene is left. The cheat mode ends the count: its keys change the stage and
+     * the hero, so a stage mode has no time once it was on.
+     */
+    private void count()
+    {
+        if (play.getCheats().isOn())
+        {
+            steps = NOT_ENDED;
+        }
+        else if (!leaving && steps != NOT_ENDED)
+        {
+            steps++;
+        }
     }
 
     /**
@@ -336,7 +356,7 @@ public final class PlayScene implements Scene
         }
         else
         {
-            steps += leaving ? 0 : 1;
+            count();
             if (play.step(actions))
             {
                 stage.getDrawing().step();
@@ -436,12 +456,16 @@ public final class PlayScene implements Scene
 
     /**
      * Play the extro after the pose of the key 5 of the cheat mode, with the ending of the amulet held: the menu
-     * shows it, else the play is quit.
+     * shows it, else the play is quit. A stage mode has no extro: its scene is left for the launcher menu.
      */
     private void extro()
     {
         final boolean amulet = play.getStock(0).hasAmulet();
-        if (services.menus() != null)
+        if (told != null)
+        {
+            leave(told);
+        }
+        else if (services.menus() != null)
         {
             final MenuScenes menus = services.menus();
             leave(() -> menus.end(amulet));
