@@ -283,6 +283,13 @@ is a stop every 8 entries from the top to the horizon colour; the moon of 1-1 is
 copies of those of 1-1, coloured by the theme.
 `playtests/stage-dusk.json` ends it: right held, one jump over the hole, the exit at step 558.
 
+## The stages that meet
+
+`MeetStages` writes `meet-1` and `meet-2` of the custom world, one ground cut in two, the last columns of the first being the
+first columns of the second. `StageChecks <data> stories/custom/story.json` names the first cell where two stages joined by a
+`seamless` link differ (`SeamChecks`, [remake/passage.md](remake/passage.md)); the editor runs the same check when it validates
+a story file.
+
 ## Objects drawn with their frame
 
 G14b, engine `LevelPen.sprite` (b3dgs/lionengine#1397): the level tab of the editor, toggle `Game` on, seen under xvfb at 1280 x 800,

@@ -292,7 +292,7 @@ is searched, in the package or outside it.
 |---|---|---|---|
 | `lionheart` | `launcher.story.lionheart` "Original" | `beginner`, `normal`, `hard`, `lionhard` | 1-1, 2-1, 1-2, 2-2, 1-3, 1-e, 3-1, 3-2, 3-3, 4-1, 8-1, 5-1, 5-e, 6-1, 6-e, 7-1, 7-2 |
 | `third-cave` | `launcher.story.third-cave` "Third cave" | The same four | 2-3 ([third-cave.md](third-cave.md)) |
-| `custom` | `launcher.story.custom` "Custom" | The same four | dusk |
+| `custom` | `launcher.story.custom` "Custom" | The same four | dusk, meet-1, meet-2 |
 
 What a stage mode takes of the difficulty:
 

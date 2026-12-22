@@ -500,6 +500,7 @@ Measured on 4 cores (JDK 21, 2026-12-22, `editor.ReachCheck`, a search for each 
 |---|---|---|---|---|
 | `dusk` | 2 of 2, 2.1 s | 4.3 ms | 4.4 ms | 0.002 ms |
 | `training` | 5 of 5, 12.4 s | 5.0 ms | 5.7 ms | 0.005 ms |
+| `meet-1`, `meet-2` | 2 of 2 each, 9.4 s and 7.7 s (machine shared with other builds) | | | |
 | 1-1 | 8 of 8, 33.7 s | 7.0 ms | 6.6 ms | 0.012 ms |
 
 New play and copy: median of 100 and 60, one thread, once warm. Replayed step: the playtest of the stage, median of 100.
