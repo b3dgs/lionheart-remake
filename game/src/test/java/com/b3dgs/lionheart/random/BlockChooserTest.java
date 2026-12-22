@@ -78,9 +78,9 @@ final class BlockChooserTest
             {
                 final String name = names.get(i);
                 height += BLOCKS.getPlace(name).getRise();
-                assertTrue(height >= 0 && height <= BlockChooser.HEIGHTS, () -> names.toString());
+                assertTrue(height >= 0 && height <= BlockChooser.HEIGHTS, names::toString);
                 assertTrue(BLOCKS.fits(last, name));
-                assertFalse(names.subList(Math.max(0, i - BlockChooser.DIFFERENT), i).contains(name), () -> names.toString());
+                assertFalse(names.subList(Math.max(0, i - BlockChooser.DIFFERENT), i).contains(name), names::toString);
                 last = name;
             }
         }

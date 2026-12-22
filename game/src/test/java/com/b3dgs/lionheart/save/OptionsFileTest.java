@@ -186,9 +186,10 @@ final class OptionsFileTest
             -1, 10_000
         })
         {
-            assertThrows(IllegalArgumentException.class, () -> Options.DEFAULT.change().seed(seed).build());
-            assertThrows(DefinitionException.class,
-                         () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"seed\": " + seed + "}"));
+            final OptionsBuilder builder = Options.DEFAULT.change().seed(seed);
+            assertThrows(IllegalArgumentException.class, builder::build);
+            final String document = "{\"format\": \"lionheart.options\", \"version\": 1, \"seed\": " + seed + "}";
+            assertThrows(DefinitionException.class, () -> read(document));
         }
         assertThrows(DefinitionException.class,
                      () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"mode\": \"\"}"));

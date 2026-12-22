@@ -150,7 +150,7 @@ After a change of the blocks, write the two files, then the routes, then the tab
 | `random.PlacesFileTest` | Format, documents refused, blocks and places that do not match |
 | `editor.RandomBlocksTest` | The committed files are those of the tool; no pair of tiles never seen at the 784 seams nor in a level of every block |
 | `scene.LauncherFlowTest#testRandom`, `#testRandomQuit` | The mode from the menu and back, the same level after a game over, the seed after the exit and the quit |
-| `menu.LauncherModelTest#testSeed`, `menu.LauncherPanelsTest#testHome` | The seed and its row |
+| `menu.LauncherModelTest#testSeed`, `menu.LauncherPanelsTest#testHomeRandom` | The seed (`menu.LauncherSeed`) and its row |
 
 ## To be defined
 

@@ -47,23 +47,25 @@ public record BlockPickup(int enemy, int type, PlacedArea area)
     /** Members of a pickup. */
     private static final Schema SCHEMA = new Schema();
     /** Index of the object. */
-    private static final Parameter<Integer> ENEMY = SCHEMA.integer(ENEMY_NAME)
-                                                          .description("Index in the actors of the stage.")
-                                                          .min(Integer.valueOf(0))
-                                                          .required();
+    private static final Parameter<Integer> ENEMY_MEMBER =
+        SCHEMA.integer(ENEMY_NAME)
+              .description("Index in the actors of the stage.")
+              .min(Integer.valueOf(0))
+              .required();
     /** Type of the object. */
-    private static final Parameter<Integer> TYPE = SCHEMA.integer(TYPE_NAME)
-                                                         .description("Type of the object.")
-                                                         .min(Integer.valueOf(0))
-                                                         .required();
+    private static final Parameter<Integer> TYPE_MEMBER =
+        SCHEMA.integer(TYPE_NAME)
+              .description("Type of the object.")
+              .min(Integer.valueOf(0))
+              .required();
     /** Area. */
-    private static final Parameter<List<Double>> AREA = SCHEMA.real(AREA_NAME)
-                                                              .description("Left, bottom, width, height in the block, "
-                                                                           + "meters, y up.")
-                                                              .list()
-                                                              .minCount(AREA_VALUES)
-                                                              .maxCount(AREA_VALUES)
-                                                              .required();
+    private static final Parameter<List<Double>> AREA_MEMBER =
+        SCHEMA.real(AREA_NAME)
+              .description("Left, bottom, width, height in the block, meters, y up.")
+              .list()
+              .minCount(AREA_VALUES)
+              .maxCount(AREA_VALUES)
+              .required();
 
     /**
      * Get the schema of a pickup, for the schema of the file.
@@ -83,9 +85,9 @@ public record BlockPickup(int enemy, int type, PlacedArea area)
      */
     static BlockPickup read(Configuration configuration)
     {
-        final List<Double> area = AREA.read(configuration);
-        return new BlockPickup(ENEMY.readInt(configuration),
-                               TYPE.readInt(configuration),
+        final List<Double> area = AREA_MEMBER.read(configuration);
+        return new BlockPickup(ENEMY_MEMBER.readInt(configuration),
+                               TYPE_MEMBER.readInt(configuration),
                                new PlacedArea(area.get(0).doubleValue(),
                                               area.get(1).doubleValue(),
                                               area.get(2).doubleValue(),

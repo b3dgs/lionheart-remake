@@ -51,16 +51,18 @@ public record PlacesFile(int sky, List<BlockPlace> places)
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Tile of the sky. */
-    private static final Parameter<Integer> SKY = SCHEMA.integer("sky")
-                                                        .description("Tile that fills a level around the blocks.")
-                                                        .min(Integer.valueOf(0))
-                                                        .required();
+    private static final Parameter<Integer> SKY_MEMBER =
+        SCHEMA.integer("sky")
+              .description("Tile that fills a level around the blocks.")
+              .min(Integer.valueOf(0))
+              .required();
     /** Places. */
-    private static final Parameter<List<Configuration>> PLACES = SCHEMA.object("places", BlockPlace.getSchema())
-                                                                       .description("Sides and pickups of each block.")
-                                                                       .list()
-                                                                       .minCount(1)
-                                                                       .required();
+    private static final Parameter<List<Configuration>> PLACES_MEMBER =
+        SCHEMA.object("places", BlockPlace.getSchema())
+              .description("Sides and pickups of each block.")
+              .list()
+              .minCount(1)
+              .required();
 
     static
     {
@@ -112,9 +114,9 @@ public record PlacesFile(int sky, List<BlockPlace> places)
     public static PlacesFile read(JsonValue root)
     {
         final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
-        final int sky = SKY.readInt(configuration);
+        final int sky = SKY_MEMBER.readInt(configuration);
         final List<BlockPlace> places = new ArrayList<>();
-        for (final Configuration place : PLACES.read(configuration))
+        for (final Configuration place : PLACES_MEMBER.read(configuration))
         {
             places.add(BlockPlace.read(place));
         }
@@ -131,7 +133,7 @@ public record PlacesFile(int sky, List<BlockPlace> places)
     {
         final JsonWriter json = new JsonWriter();
         json.beginObject().name(Configuration.FORMAT).value(FORMAT).name(Configuration.VERSION).value(VERSION);
-        json.name(SKY.getName()).value(sky).name(PLACES.getName()).beginArray();
+        json.name(SKY_MEMBER.getName()).value(sky).name(PLACES_MEMBER.getName()).beginArray();
         for (final BlockPlace place : places)
         {
             place.write(json);

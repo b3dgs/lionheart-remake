@@ -22,6 +22,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -66,22 +67,39 @@ public final class RandomBlocksPicture
      * Write the picture.
      * 
      * @param args The data folder of the game, then the picture.
-     * @throws IOException If a file cannot be read or written.
+     * @throws UncheckedIOException If a file cannot be read or written.
      */
-    public static void main(String[] args) throws IOException // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
+    public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
         if (args.length != 2)
         {
             throw new IllegalArgumentException("Usage: RandomBlocksPicture <data folder> <picture>");
         }
-        final Resources resources = new Resources(new FileProvider(new File(args[0])));
-        final BlockSet blocks = new RandomStage(resources, new ResourceKey("worlds/random/stage.json")).getBlocks();
-        final File file = new File(args[1]);
+        try
+        {
+            write(new Resources(new FileProvider(new File(args[0]))), new File(args[1]));
+        }
+        catch (final IOException exception)
+        {
+            throw new UncheckedIOException(exception);
+        }
+    }
+
+    /**
+     * Write the picture.
+     * 
+     * @param resources The resources of the game.
+     * @param file The picture.
+     * @throws IOException If a file cannot be read or written.
+     */
+    private static void write(Resources resources, File file) throws IOException
+    {
         final File folder = Objects.requireNonNull(file.getAbsoluteFile().getParentFile());
         if (!folder.isDirectory() && !folder.mkdirs())
         {
             throw new IOException("Cannot create " + folder);
         }
+        final BlockSet blocks = new RandomStage(resources, new ResourceKey("worlds/random/stage.json")).getBlocks();
         ImageIO.write(draw(resources, blocks), "png", file);
     }
 

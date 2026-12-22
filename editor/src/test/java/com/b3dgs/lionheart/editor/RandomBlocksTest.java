@@ -82,8 +82,8 @@ final class RandomBlocksTest
     {
         final RandomBlocks made = new RandomBlocks(RESOURCES);
 
-        assertArrayEquals(Files.readAllBytes(new File(DATA, RandomBlocks.BLOCKS.path()).toPath()), made.writeBlocks());
-        assertArrayEquals(Files.readAllBytes(new File(DATA, RandomBlocks.PLACES.path()).toPath()), made.writePlaces());
+        assertArrayEquals(Files.readAllBytes(new File(DATA, RandomBlocks.BLOCKS_KEY.path()).toPath()), made.writeBlocks());
+        assertArrayEquals(Files.readAllBytes(new File(DATA, RandomBlocks.PLACES_KEY.path()).toPath()), made.writePlaces());
         assertEquals(RandomBlocksTable.CUTS.size() + 2, made.getBlocks().size());
     }
 

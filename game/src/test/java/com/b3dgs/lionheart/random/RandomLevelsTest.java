@@ -78,7 +78,7 @@ final class RandomLevelsTest
 
         assertTrue(arrival.lost());
         assertEquals(20, level.getSeams().get(3).row() - level.getSeams().get(0).row());
-        assertTrue(arrival.steps() < FALL_STEPS, () -> arrival.toString());
+        assertTrue(arrival.steps() < FALL_STEPS, arrival::toString);
     }
 
     /**

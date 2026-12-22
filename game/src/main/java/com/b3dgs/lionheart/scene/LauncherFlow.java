@@ -214,7 +214,7 @@ final class LauncherFlow
         }
         return services.withResources(Game.createResources(RandomStage.makeFiles(services.resources(),
                                                                                  model.getStageFile(),
-                                                                                 model.getSeed())));
+                                                                                 model.getSeed().get())));
     }
 
     /**
@@ -246,7 +246,7 @@ final class LauncherFlow
         model.setResult(steps < 0 || model.getMode().hasOwnStage() ? LauncherModel.NO_RESULT : steps);
         if (steps >= 0 && model.getMode().hasSeed())
         {
-            model.nextSeed();
+            model.getSeed().next();
         }
         switcher.accept(create());
     }

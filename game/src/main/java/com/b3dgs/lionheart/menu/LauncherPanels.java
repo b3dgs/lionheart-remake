@@ -119,12 +119,12 @@ public final class LauncherPanels
     {
         final BooleanSupplier seed = () -> model.getMode().hasSeed();
         final LauncherRow row = new LauncherRow(pick(model, seed, "launcher.seed", "launcher.stage"));
-        row.value(() -> seed.getAsBoolean() ? String.valueOf(model.getSeed()) : model.getStage());
+        row.value(() -> seed.getAsBoolean() ? String.valueOf(model.getSeed().get()) : model.getStage());
         row.onRepeatedChange(direction ->
         {
             if (seed.getAsBoolean())
             {
-                model.changeSeed(direction);
+                model.getSeed().change(direction);
             }
             else
             {

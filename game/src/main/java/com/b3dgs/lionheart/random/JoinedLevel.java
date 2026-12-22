@@ -209,15 +209,15 @@ public final class JoinedLevel
         json.name("x").value(0.0).name("y").value(0.0);
         json.name("width").value((double) width).name("height").value((double) height).endObject();
         json.name("objects").beginArray();
-        int record = 1;
+        int number = 1;
         for (int i = 0; i < pieces.size(); i++)
         {
             for (final BlockPickup pickup : blocks.getPlace(pieces.get(i)).pickups())
             {
-                json.beginObject().name("record").value(record);
+                json.beginObject().name("record").value(number);
                 pickup.write(json, columns[i], rows[i]);
                 json.name("params").beginArray().value(0).endArray().endObject();
-                record++;
+                number++;
             }
         }
         json.endArray().endObject();

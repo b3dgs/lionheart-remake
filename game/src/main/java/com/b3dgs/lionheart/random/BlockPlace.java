@@ -38,25 +38,29 @@ public record BlockPlace(String name, int entry, int exit, List<BlockPickup> pic
     /** Members of a place. */
     private static final Schema SCHEMA = new Schema();
     /** Name of the block. */
-    private static final Parameter<String> NAME = SCHEMA.text("name")
-                                                        .description("Name of the block in the blocks file.")
-                                                        .minLength(1)
-                                                        .required();
+    private static final Parameter<String> NAME_MEMBER =
+        SCHEMA.text("name")
+              .description("Name of the block in the blocks file.")
+              .minLength(1)
+              .required();
     /** Row of the entry. */
-    private static final Parameter<Integer> ENTRY = SCHEMA.integer("entry")
-                                                          .description("Row of the ground on the left.")
-                                                          .min(Integer.valueOf(0))
-                                                          .required();
+    private static final Parameter<Integer> ENTRY_MEMBER =
+        SCHEMA.integer("entry")
+              .description("Row of the ground on the left.")
+              .min(Integer.valueOf(0))
+              .required();
     /** Row of the exit. */
-    private static final Parameter<Integer> EXIT = SCHEMA.integer("exit")
-                                                         .description("Row of the ground on the right.")
-                                                         .min(Integer.valueOf(0))
-                                                         .required();
+    private static final Parameter<Integer> EXIT_MEMBER =
+        SCHEMA.integer("exit")
+              .description("Row of the ground on the right.")
+              .min(Integer.valueOf(0))
+              .required();
     /** Pickups. */
-    private static final Parameter<List<Configuration>> PICKUPS = SCHEMA.object("pickups", BlockPickup.getSchema())
-                                                                        .description("Pickups of the block.")
-                                                                        .list()
-                                                                        .defaultValue(List.of());
+    private static final Parameter<List<Configuration>> PICKUPS_MEMBER =
+        SCHEMA.object("pickups", BlockPickup.getSchema())
+              .description("Pickups of the block.")
+              .list()
+              .defaultValue(List.of());
 
     /**
      * Keep the values.
@@ -89,10 +93,10 @@ public record BlockPlace(String name, int entry, int exit, List<BlockPickup> pic
      */
     static BlockPlace read(Configuration configuration)
     {
-        return new BlockPlace(NAME.read(configuration),
-                              ENTRY.readInt(configuration),
-                              EXIT.readInt(configuration),
-                              PICKUPS.read(configuration).stream().map(BlockPickup::read).toList());
+        return new BlockPlace(NAME_MEMBER.read(configuration),
+                              ENTRY_MEMBER.readInt(configuration),
+                              EXIT_MEMBER.readInt(configuration),
+                              PICKUPS_MEMBER.read(configuration).stream().map(BlockPickup::read).toList());
     }
 
     /**
@@ -102,8 +106,8 @@ public record BlockPlace(String name, int entry, int exit, List<BlockPickup> pic
      */
     void write(JsonWriter json)
     {
-        json.beginObject().name(NAME.getName()).value(name).name(ENTRY.getName()).value(entry);
-        json.name(EXIT.getName()).value(exit).name(PICKUPS.getName()).beginArray();
+        json.beginObject().name(NAME_MEMBER.getName()).value(name).name(ENTRY_MEMBER.getName()).value(entry);
+        json.name(EXIT_MEMBER.getName()).value(exit).name(PICKUPS_MEMBER.getName()).beginArray();
         for (final BlockPickup pickup : pickups)
         {
             json.beginObject();

@@ -22,6 +22,7 @@ import java.util.Locale;
 
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.StoryFile;
 import com.b3dgs.lionheart.stage.StoryIndex;
@@ -130,6 +131,32 @@ public final class LauncherStories
                                  .toLowerCase(Locale.ROOT));
         }
         return difficulties;
+    }
+
+    /**
+     * Pick a difficulty of a story set.
+     * 
+     * @param story The name of the story set.
+     * @param wanted The name of the difficulty wanted.
+     * @return The name wanted when the story has it, else the difficulty of a first start, else the first one.
+     */
+    public String pickDifficulty(String story, String wanted)
+    {
+        final List<String> difficulties = getDifficulties(story);
+        final String picked;
+        if (difficulties.contains(wanted))
+        {
+            picked = wanted;
+        }
+        else if (difficulties.contains(Options.DEFAULT_DIFFICULTY))
+        {
+            picked = Options.DEFAULT_DIFFICULTY;
+        }
+        else
+        {
+            picked = difficulties.get(0);
+        }
+        return picked;
     }
 
     /**

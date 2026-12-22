@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.random;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -187,7 +188,7 @@ final class JoinedLevelTest
             }
         }
         final int length = new Resources(STAGE.makeFiles(1)).readBytes(LEVEL, 1 << 24).length;
-        assertTrue(length != new Resources(STAGE.makeFiles(2)).readBytes(LEVEL, 1 << 24).length);
+        assertNotEquals(length, new Resources(STAGE.makeFiles(2)).readBytes(LEVEL, 1 << 24).length);
         new JsonReader().read(joined.writeLevel(LEVEL), LEVEL.path());
     }
 }

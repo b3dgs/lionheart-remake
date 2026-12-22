@@ -58,9 +58,9 @@ public final class RandomBlocks
 // CHECKSTYLE ON: ClassDataAbstractionCoupling
 {
     /** The blocks file. */
-    static final ResourceKey BLOCKS = new ResourceKey("worlds/random/blocks.json");
+    static final ResourceKey BLOCKS_KEY = new ResourceKey("worlds/random/blocks.json");
     /** The places file. */
-    static final ResourceKey PLACES = BlockSet.beside(BLOCKS, BlockSet.PLACES_FILE);
+    static final ResourceKey PLACES_KEY = BlockSet.beside(BLOCKS_KEY, BlockSet.PLACES_FILE);
     /** Name of the side of a block that ends the pattern of the ground. */
     static final String SIDE = "ground";
     /** Types of the pickups kept: what the hero takes or leaves, but the sword and the amulet. */
@@ -84,8 +84,8 @@ public final class RandomBlocks
         final RandomBlocks made = new RandomBlocks(new Resources(new FileProvider(data)));
         try
         {
-            Files.write(new File(data, BLOCKS.path()).toPath(), made.writeBlocks());
-            Files.write(new File(data, PLACES.path()).toPath(), made.writePlaces());
+            Files.write(new File(data, BLOCKS_KEY.path()).toPath(), made.writeBlocks());
+            Files.write(new File(data, PLACES_KEY.path()).toPath(), made.writePlaces());
         }
         catch (final IOException exception)
         {

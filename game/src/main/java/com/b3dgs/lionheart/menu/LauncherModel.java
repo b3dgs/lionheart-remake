@@ -73,6 +73,8 @@ public final class LauncherModel
     private final MenuSound sound;
     /** The story sets of the game. */
     private final LauncherStories stories;
+    /** The seed of the mode whose level is made from one. */
+    private final LauncherSeed seed;
     /** The texts, in the language of the options. */
     private StringTable strings;
     /** The steps of the last stage played alone, {@link #NO_RESULT} for none. */
@@ -104,6 +106,7 @@ public final class LauncherModel
         this.requests = requests;
         this.sound = sound;
         stories = new LauncherStories(resources);
+        seed = new LauncherSeed(saves, sound);
         settle();
     }
 
@@ -117,36 +120,11 @@ public final class LauncherModel
     {
         final Options options = getOptions();
         final String story = stories.getName(options.story());
-        final String difficulty = pick(stories.getDifficulties(story), options.difficulty());
+        final String difficulty = stories.pickDifficulty(story, options.difficulty());
         if (!story.equals(options.story()) || !difficulty.equals(options.difficulty()))
         {
             saves.setOptions(options.change().story(story).difficulty(difficulty).build());
         }
-    }
-
-    /**
-     * Pick a difficulty among those of a story.
-     * 
-     * @param difficulties The names of the difficulties of the story, in the order of the menu.
-     * @param wanted The name wanted.
-     * @return The name wanted when the story has it, else the difficulty of a first start, else the first one.
-     */
-    private static String pick(List<String> difficulties, String wanted)
-    {
-        final String picked;
-        if (difficulties.contains(wanted))
-        {
-            picked = wanted;
-        }
-        else if (difficulties.contains(Options.DEFAULT_DIFFICULTY))
-        {
-            picked = Options.DEFAULT_DIFFICULTY;
-        }
-        else
-        {
-            picked = difficulties.get(0);
-        }
-        return picked;
     }
 
     /**
@@ -325,7 +303,7 @@ public final class LauncherModel
     public void changeStory(int direction)
     {
         final String story = LauncherValues.next(stories.getNames(), getStory(), direction);
-        final String difficulty = pick(stories.getDifficulties(story), getOptions().difficulty());
+        final String difficulty = stories.pickDifficulty(story, getOptions().difficulty());
         change(options -> options.story(story).difficulty(difficulty).stage(""));
     }
 
@@ -419,32 +397,13 @@ public final class LauncherModel
     }
 
     /**
-     * Get the seed chosen for the mode whose level is made from one.
+     * Get the seed of the mode whose level is made from one.
      * 
-     * @return The seed.
+     * @return The seed, to read and to change.
      */
-    public int getSeed()
+    public LauncherSeed getSeed()
     {
-        return getOptions().seed();
-    }
-
-    /**
-     * Change the seed: the next one or the one before, as a ring.
-     * 
-     * @param direction -1 or +1.
-     */
-    public void changeSeed(int direction)
-    {
-        change(options -> options.seed(Math.floorMod(getSeed() + direction, Options.SEEDS)));
-    }
-
-    /**
-     * Take the next seed after the level of the seed was ended, and write the options.
-     */
-    public void nextSeed()
-    {
-        saves.setOptions(getOptions().change().seed((getSeed() + 1) % Options.SEEDS).build());
-        write();
+        return seed;
     }
 
     /**

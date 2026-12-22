@@ -86,9 +86,9 @@ final class LauncherFlowTest
     /** The players. */
     private final List<Player> players = Actions.createPlayers(1);
     /** The storage of the saves. */
-    private final MemoryProvider storage = new MemoryProvider();
+    private final MemoryProvider files = new MemoryProvider();
     /** The saves. */
-    private final Saves saves = new Saves(storage, new Log((level, message, error) ->
+    private final Saves saves = new Saves(files, new Log((level, message, error) ->
     {
         // Silent
     }));
@@ -237,8 +237,8 @@ final class LauncherFlowTest
         assertEquals(1, switched.size(), "the exit");
         assertInstanceOf(LauncherScene.class, switched.get(0));
         assertNull(flow.getModel().getResultText(), "no time");
-        assertEquals(0, flow.getModel().getSeed(), "the next seed, after the last the first");
-        assertEquals(0, new Saves(storage, new Log()).loadOptions().seed(), "written");
+        assertEquals(0, flow.getModel().getSeed().get(), "the next seed, after the last the first");
+        assertEquals(0, new Saves(files, new Log()).loadOptions().seed(), "written");
     }
 
     /**
@@ -263,7 +263,7 @@ final class LauncherFlowTest
         play.exit();
         play.dispose();
         assertInstanceOf(LauncherScene.class, switched.get(0));
-        assertEquals(5, flow.getModel().getSeed());
+        assertEquals(5, flow.getModel().getSeed().get());
     }
 
     /**

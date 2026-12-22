@@ -96,10 +96,8 @@ final class LauncherPanelsTest
     }
 
     /**
-     * Test the first panel: what is played, a space, then the actions; the stage is shown for a stage mode only, neither
-     * the story set nor the stage for the training, which has its own; a
-     * mode the game cannot play yet cannot be started and the panel says so; the time of the last stage is said for a
-     * stage mode.
+     * Test the first panel: what is played, a space, then the actions; neither the story set nor the stage is shown for
+     * the training, which has its own.
      */
     @Test
     void testHome()
@@ -121,8 +119,19 @@ final class LauncherPanelsTest
         assertTrue(row(home, "Start game").isEnabled());
         model.setResult(150L);
         assertNull(row(home, "Start game").getHint(), "no time for the training");
-        model.setResult(LauncherModel.NO_RESULT);
+    }
 
+    /**
+     * Test the first panel for the random mode: the seed, with what the panel says of it, neither the story set nor the
+     * stage.
+     */
+    @Test
+    void testHomeRandom()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        final LauncherPanel home = page.getPanel();
+
+        row(home, "Game mode").change(1);
         row(home, "Game mode").change(1);
         assertEquals("Random", row(home, "Game mode").getValue());
         assertEquals(List.of("Game mode", "Difficulty", "Seed", "", "Start game", "Options", "Quit"), labels(home));
@@ -132,8 +141,18 @@ final class LauncherPanelsTest
         assertNull(row(home, "Start game").getHint());
         row(home, "Seed").change(-1);
         assertEquals("9999", row(home, "Seed").getValue());
+    }
 
-        row(home, "Game mode").change(1);
+    /**
+     * Test the first panel for the speedrun: the stage, the time of the last stage, the start and the quit.
+     */
+    @Test
+    void testHomeSpeedrun()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        final LauncherPanel home = page.getPanel();
+
+        model.changeMode(3);
         assertEquals("Speedrun", row(home, "Game mode").getValue());
         assertEquals(List.of("Game mode", "Story set", "Difficulty", "Stage", "", "Start game", "Options", "Quit"),
                      labels(home));
@@ -146,12 +165,22 @@ final class LauncherPanelsTest
         confirm(page, "Start game");
         confirm(page, "Quit");
         assertEquals(List.of("start", "quit"), fixture.asked);
+    }
 
-        row(home, "Game mode").change(1);
+    /**
+     * Test the first panel for a mode the game cannot play yet: it cannot be started and the panel says so. A platform
+     * that cannot quit has no such row.
+     */
+    @Test
+    void testHomeUnavailable()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        final LauncherPanel home = page.getPanel();
+
+        model.changeMode(4);
         assertEquals("Battle", row(home, "Game mode").getValue());
         assertFalse(row(home, "Start game").isEnabled());
         assertEquals("Not available yet", row(home, "Start game").getHint());
-        fixture.asked.clear();
         row(home, "Start game").activate();
         assertTrue(fixture.asked.isEmpty());
 
@@ -341,7 +370,7 @@ final class LauncherPanelsTest
                                                              true);
                 translated.changeLanguage(-1);
                 translated.changeLanguage(1);
-                translated.changeSeed(-1);
+                translated.getSeed().change(-1);
                 for (final int modes : new int[]
                 {
                     2, 1

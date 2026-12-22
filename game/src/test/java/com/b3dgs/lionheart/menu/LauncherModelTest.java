@@ -203,23 +203,23 @@ final class LauncherModelTest
     @Test
     void testSeed() throws IOException
     {
-        assertEquals(0, model.getSeed());
-        model.changeSeed(-1);
-        assertEquals(9999, model.getSeed());
-        model.changeSeed(1);
-        model.changeSeed(1);
-        assertEquals(1, model.getSeed());
+        assertEquals(0, model.getSeed().get());
+        model.getSeed().change(-1);
+        assertEquals(9999, model.getSeed().get());
+        model.getSeed().change(1);
+        model.getSeed().change(1);
+        assertEquals(1, model.getSeed().get());
         assertEquals(3, fixture.pings.size());
         assertFalse(fixture.storage.has(Saves.OPTIONS_KEY));
 
-        model.nextSeed();
-        assertEquals(2, model.getSeed());
+        model.getSeed().next();
+        assertEquals(2, model.getSeed().get());
         assertEquals(3, fixture.pings.size());
         final byte[] written = fixture.storage.open(Saves.OPTIONS_KEY).readAllBytes();
         assertEquals(2, OptionsFile.decode(Saves.OPTIONS_KEY, written).seed());
         fixture.saves.setOptions(fixture.options().change().seed(Options.SEEDS - 1).build());
-        model.nextSeed();
-        assertEquals(0, model.getSeed(), "a ring");
+        model.getSeed().next();
+        assertEquals(0, model.getSeed().get(), "a ring");
     }
 
     /**
