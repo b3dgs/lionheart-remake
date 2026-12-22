@@ -1,0 +1,22 @@
+{
+  "label": "Português",
+  "lang": "pt-PT",
+  "description": "Um remake do jogo de Amiga Lionheart (Thalion, 1993), e como funciona o original.",
+  "nav": [
+    { "text": "O jogo", "link": "/pt/" },
+    { "text": "Descarregamentos", "link": "/pt/01-download/" },
+    { "text": "Como fazer mods", "link": "/pt/03-modding/" },
+    { "text": "O original", "link": "/pt/04-original/" }
+  ],
+  "footer": "Um remake sob a GNU General Public License 3. As imagens, os níveis e a música do original são obra dos respetivos autores.",
+  "outline": "Nesta página",
+  "docFooter": { "prev": "Anterior", "next": "Seguinte" },
+  "sidebarMenuLabel": "Menu",
+  "returnToTopLabel": "Voltar ao topo",
+  "langMenuLabel": "Idioma",
+  "notFound": {
+    "title": "Página não encontrada",
+    "quote": "Este caminho não leva a lado nenhum.",
+    "linkText": "Voltar ao jogo"
+  }
+}
