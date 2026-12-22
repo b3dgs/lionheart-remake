@@ -16,7 +16,7 @@ Each module has its own package tree under `com.b3dgs.lionheart`, with a `packag
 
 ## Packages of `game` and what each may call
 
-Besides the engine. A package calls only those of its row; nothing but `scene` calls `debug` or `gallery`, and nothing calls `scene` (the modules `convert` and `editor` use `gallery.Contents`).
+Besides the engine. A package calls only those of its row; nothing but `scene` calls `debug` or `gallery`, and nothing but `reach` calls `scene` (the modules `convert` and `editor` use `gallery.Contents`).
 
 | Package | Role | May call | Owner |
 |---|---|---|---|
@@ -38,6 +38,7 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `cinematic` | Intro, endings, between worlds; `SceneEffects` places the dynamic effects of the remake in the shots | core, input, strings, sound, view, cinematic.effect | G22, G23 |
 | `cinematic.effect` | Dynamic effects of the cinematics (requirement S8): `EffectFilter`, a post filter of the engine per effect, its fragment shader and the same arithmetic on the CPU | engine only | Owner request, 2026-12-21 |
 | `scene` | `Game`, `Startup`, the scenes and the way from one to the next (`MenuScenes`, `LauncherFlow`); builds a play: world, systems, views, listeners | all | G01, G13, G21 |
+| `reach` | The tool "can this place be reached": `Reach` searches a route (`Route`) with the real hero to a `Goal` within a `Budget`, headless, or plays one again (docs/levels.md, "Can this place be reached"). Never created during a play | core, input, actor, hero, fight, stage, strings, view, scene | G30 |
 | `debug`, `gallery` | Debug view (G11), plus the F12 screenshots in every build (G24d); gallery of the converted material (G01b, G05). Development builds only, but the screenshots | all, read only | as named |
 
 `convert` has `convert` (command line, G01b), `convert.level` (G02), `convert.picture`, `convert.theme`, `convert.sound` (G03), `convert.text` (G04). It may call `game`.

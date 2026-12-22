@@ -468,6 +468,40 @@ stroke at the ledge of step 1557 keeps `becameStrokeEdge`, which the repaired ro
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
 
+## Can this place be reached
+
+The package `reach` of the main code of `game` answers it with the real hero (requirements E4 and E7), headless, for the checks of
+the editor ([editor.md](editor.md), "The check of the routes") and the random levels. `Reach` takes the resources, a `StageStart` and the size of the view:
+
+| Call | Gives |
+|---|---|
+| `search(from, goal, budget)` | `Answer`: `found`, the `Route`, its `Arrival`, the way `left` (meters, an estimate over the cells), the plays tried. Without a route, the route to the nearest place reached |
+| `replay(from, route)` | `Arrival`: the place, the steps played, `rest` (stands at rest, looking to the right), `lost` (a life), `hurts` (hit points), the exit taken |
+
+- `from`: a `Place` (middle and feet, meters, y upwards) where the hero stands at rest, or `null` for where the stage puts him.
+- `Goal.stand(place, tolerance)` ends at rest there, looking to the right, so that `Route.then` appends another route; the tolerance 0
+  is exactly there. `Goal.checkpoint` and `Goal.exit` end at the touch.
+- `Budget`: the most steps of a route, plays tried and hit points lost. It counts no time: the same call gives the same answer.
+- `Route`: holds of actions by steps of 1/50 s, read and written as the `steps` and `input` of a playtest.
+- A level built in memory is a provider placed before the others in the resources (`reach.GroundStage` of the tests).
+
+A route found is a proof. "No route found within the budget" is none. The search keeps the states met (place, speed, pose, hit points
+of the actors around), takes the nearest to the goal first by the way over the cells, and holds each of 11 options for 48 steps from
+it, a state kept every 6 steps. The end at rest measures there what short holds left and right move, then chooses their sum. It walks,
+jumps, climbs and strikes, but it is no fencer: two of the four places of 2-1 are not found, a duelist bars the way. It is not
+made for a boss, the ride or the flight. Each try creates a play and replays its route: a new play costs no more than a copy of a run.
+
+Measured on 4 cores (JDK 21, 2026-12-22, `editor.ReachCheck`, a search for each checkpoint and the exit):
+
+| Stage | Check | New play | Copy of a run (`RouteSearch`) | Replayed step |
+|---|---|---|---|---|
+| `dusk` | 2 of 2, 2.1 s | 4.3 ms | 4.4 ms | 0.002 ms |
+| `training` | 5 of 5, 12.4 s | 5.0 ms | 5.7 ms | 0.005 ms |
+| 1-1 | 8 of 8, 33.7 s | 7.0 ms | 6.6 ms | 0.012 ms |
+
+New play and copy: median of 100 and 60, one thread, once warm. Replayed step: the playtest of the stage, median of 100.
+`PlaytestSearch` and `RouteSearch` stay apart: their routes depend on their own segments, scores and look ahead.
+
 ## What a playtest expects
 
 A playtest checks what happens on the way, not only how far it goes. The editor hook (`PlayScenePlaytest`) and
