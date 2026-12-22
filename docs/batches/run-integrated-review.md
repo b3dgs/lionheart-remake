@@ -203,3 +203,14 @@ Files you may edit: `convert/src/main/java/com/b3dgs/lionheart/convert/cave/**`,
 
 Acceptance: no new picture in the resources; each colour of the shift found in the drawn frame; the stage loads, its objects are
 created, a playtest or a walk ends it; `convert all --check` without difference.
+
+## C2: website (G27)
+Model: Sonnet. Effort: medium (pages written from the documents of the repository, the site generator of the engine's website). Depends on: C1.
+Files you may edit: `website/**`, `.github/workflows/website.yml`, `scripts/check-website.py`, `scripts/test_check_website.py`, `.gitignore`, `README.md` (its paragraph on the optional workflows)
+
+- Batch G27 of [game-6-more.md](game-6-more.md): as the site of LionEngine v11. Pages: the game, downloads of the last release, how the
+  remake works, how to mod (from docs/modding.md), how the original works (colours by line, 2.5D marsh without a picture per line,
+  waves one frame out of two, sound effects as instruments, double speed of the flight), from the specs and formats, with pictures
+  of `original/screens/`. No line of the original source, no address. Publication on request of the owner.
+
+Acceptance: the site builds; a check finds no place of the private source and no address in its pages; `check-docs.py` passes.
