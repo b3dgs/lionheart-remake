@@ -108,6 +108,7 @@ Full speed takes 15 steps. From a slope of 60 degrees the height is 29.5. `hero/
 | Block | What | Where |
 |---|---|---|
 | C4 | The tool "can this place be reached": a search and a replay with the real hero, headless, the same answer for the same input; a route ends at rest on its goal, so that routes are joined. The check of the editor on it, started by hand | `reach.Reach`, `editor.ReachCheck`; docs/levels.md, "Can this place be reached"; docs/editor.md, "The check of the routes" |
+| C5 | The random levels: 27 blocks cut from the maps of the swamp by a tool, the joiner of a seed, the mode Random and its seed row, the levels of the seeds 0 to 999 ended by the real hero with the routes of their blocks | [random-levels.md](random-levels.md); `random`, `editor.RandomBlocks`; docs/random-levels-seeds.tsv |
 
 Limits of C4: it walks, jumps, climbs and strikes but beats no enemy that bars the way (two of the four places of 2-1 get no route),
 and it is not made for a boss, the ride or the flight. `PlaytestSearch` and `RouteSearch` stay apart: their routes depend on
