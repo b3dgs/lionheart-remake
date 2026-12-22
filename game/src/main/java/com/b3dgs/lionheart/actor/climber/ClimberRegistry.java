@@ -44,8 +44,8 @@ public final class ClimberRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(DROPPING_CLIMBER), ActorFactory.of(DroppingClimber.class, DroppingClimber::new));
-        factories.put(Integer.valueOf(HUNTING_CLIMBER), ActorFactory.of(HuntingClimber.class, HuntingClimber::new));
+        factories.put(Integer.valueOf(DROPPING_CLIMBER), ActorFactory.of(DroppingClimber::new));
+        factories.put(Integer.valueOf(HUNTING_CLIMBER), ActorFactory.of(HuntingClimber::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

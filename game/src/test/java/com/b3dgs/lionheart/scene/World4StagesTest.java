@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -173,7 +174,7 @@ final class World4StagesTest
             assertEquals(play.getStage().getFile().actors().size(), play.getActors().getSet().getEnemies().size());
             for (final ActorKind kind : play.getActors().getSet().getEnemies().values())
             {
-                assertTrue(kind.getFactory().isAvailable(), kind::toString);
+                assertNotNull(kind.getFactory().create(), kind::toString);
             }
             final Map<Integer, Integer> counts = new HashMap<>();
             for (final Placed placed : PlacementFile.load(RESOURCES, play.getStage().getPlacement()).records())

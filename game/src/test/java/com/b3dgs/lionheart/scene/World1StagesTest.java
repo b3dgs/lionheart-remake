@@ -134,7 +134,7 @@ final class World1StagesTest
                 {
                     final ActorKind kind = set.getEnemy(placed.getEnemy());
                     assertNotNull(kind, () -> name + " record " + placed.getRecord());
-                    assertTrue(kind.getFactory().isAvailable(), () -> name + " type " + kind.getType());
+                    assertNotNull(kind.getFactory().create(), () -> name + " type " + kind.getType());
                     assertEquals(placed.getType(), kind.getType(), () -> name + " record " + placed.getRecord());
                 }
             }

@@ -875,7 +875,7 @@ final class BossSwitch
     {
         for (final ActorKind kind : set.getEnemies().values())
         {
-            if (kind.getInts(START).length == PAIR && kind.getFactory().isAvailable())
+            if (kind.getInts(START).length == PAIR)
             {
                 return kind;
             }

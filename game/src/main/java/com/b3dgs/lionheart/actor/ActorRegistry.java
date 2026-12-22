@@ -24,9 +24,7 @@ import java.util.NavigableMap;
  * batches that write actors never edit the same file (docs/architecture.md, "Actors").
  * 
  * <p>
- * A type whose behaviour is not written yet has a planned factory ({@link ActorFactory#planned(String)}) with the
- * simple name of its class, in the package of the registry. A type may map to a behaviour of another package written by
- * an earlier batch.
+ * A type may map to a behaviour of another package.
  */
 public interface ActorRegistry
 {

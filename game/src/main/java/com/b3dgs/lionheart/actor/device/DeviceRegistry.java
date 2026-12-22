@@ -47,11 +47,11 @@ public final class DeviceRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(TARGET), ActorFactory.of(Target.class, Target::new));
-        factories.put(Integer.valueOf(CHECKPOINT), ActorFactory.of(Checkpoint.class, Checkpoint::new));
-        factories.put(Integer.valueOf(GENERATOR), ActorFactory.of(Generator.class, Generator::new));
-        factories.put(Integer.valueOf(BREAKABLE_TILES), ActorFactory.of(BreakableTiles.class, BreakableTiles::new));
-        factories.put(Integer.valueOf(BREAKABLE_PART), ActorFactory.of(BreakablePart.class, BreakablePart::new));
+        factories.put(Integer.valueOf(TARGET), ActorFactory.of(Target::new));
+        factories.put(Integer.valueOf(CHECKPOINT), ActorFactory.of(Checkpoint::new));
+        factories.put(Integer.valueOf(GENERATOR), ActorFactory.of(Generator::new));
+        factories.put(Integer.valueOf(BREAKABLE_TILES), ActorFactory.of(BreakableTiles::new));
+        factories.put(Integer.valueOf(BREAKABLE_PART), ActorFactory.of(BreakablePart::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

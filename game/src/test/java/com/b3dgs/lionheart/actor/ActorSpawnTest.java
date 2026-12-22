@@ -238,7 +238,7 @@ final class ActorSpawnTest
         final ActorKind reaching = new ActorKind(plain.getKey(),
                                                  plain.getFile(),
                                                  plain.getSheet(),
-                                                 ActorFactory.of(ActorBehaviour.class, base::create, (p, s) -> 2.0));
+                                                 ActorFactory.of(base::create, (p, s) -> 2.0));
         final ActorFixture play = new ActorFixture(1,
                                                    new ActorSet(Map.of(Integer.valueOf(TARGET),
                                                                        plain,
@@ -276,7 +276,7 @@ final class ActorSpawnTest
         final ActorKind reaching = new ActorKind(plain.getKey(),
                                                  plain.getFile(),
                                                  plain.getSheet(),
-                                                 ActorFactory.of(ActorBehaviour.class, base::create, (p, s) -> 2.0));
+                                                 ActorFactory.of(base::create, (p, s) -> 2.0));
         final ActorFixture play = new ActorFixture(1,
                                                    new ActorSet(Map.of(Integer.valueOf(TARGET),
                                                                        plain,

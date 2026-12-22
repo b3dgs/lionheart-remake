@@ -323,7 +323,7 @@ public final class ActorSpawn implements GameSystem
     public long generate(Placed placed, boolean inView)
     {
         final ActorKind kind = actors.getSet().getEnemy(placed.getEnemy());
-        if (kind == null || !kind.getFactory().isAvailable() || !inView && touchesView(placed, 0.0, 0.0, false))
+        if (kind == null || !inView && touchesView(placed, 0.0, 0.0, false))
         {
             return World.NO_OBJECT;
         }
@@ -485,16 +485,11 @@ public final class ActorSpawn implements GameSystem
      * Get the kind of a record that can be created.
      * 
      * @param placed The record.
-     * @return The kind, {@code null} for a place without object or a behaviour not written yet.
+     * @return The kind, {@code null} for a place without object.
      */
     private ActorKind getKind(Placed placed)
     {
-        final ActorKind kind = placed.hasObject() ? actors.getSet().getEnemy(placed.getEnemy()) : null;
-        if (kind == null || !kind.getFactory().isAvailable())
-        {
-            return null;
-        }
-        return kind;
+        return placed.hasObject() ? actors.getSet().getEnemy(placed.getEnemy()) : null;
     }
 
     /**

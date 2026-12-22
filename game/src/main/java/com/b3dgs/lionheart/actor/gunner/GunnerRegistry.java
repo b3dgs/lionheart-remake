@@ -43,19 +43,19 @@ public final class GunnerRegistry implements ActorRegistry
     public static final int DIVING_FLYER = 75;
     /** Type 76: guards its area; one of them is the boss of the ship (section "76 Killer"). */
     public static final int AREA_GUARD = 76;
-    /** The factory of each type, planned until the batch of the package writes its behaviours. */
+    /** The factory of each type. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(TURRET_HEAD), ActorFactory.of(TurretHead.class, TurretHead::new));
-        factories.put(Integer.valueOf(LASER), ActorFactory.of(Laser.class, Laser::new));
-        factories.put(Integer.valueOf(LASER_FLASH), ActorFactory.of(LaserFlash.class, LaserFlash::new));
-        factories.put(Integer.valueOf(LASER_BEAM), ActorFactory.of(LaserFlash.class, LaserFlash::new));
-        factories.put(Integer.valueOf(LASER_DUST), ActorFactory.of(LaserDust.class, LaserDust::new));
-        factories.put(Integer.valueOf(DIVING_FLYER), ActorFactory.of(DivingFlyer.class, DivingFlyer::new));
-        factories.put(Integer.valueOf(AREA_GUARD), ActorFactory.of(AreaGuard.class, AreaGuard::new));
+        factories.put(Integer.valueOf(TURRET_HEAD), ActorFactory.of(TurretHead::new));
+        factories.put(Integer.valueOf(LASER), ActorFactory.of(Laser::new));
+        factories.put(Integer.valueOf(LASER_FLASH), ActorFactory.of(LaserFlash::new));
+        factories.put(Integer.valueOf(LASER_BEAM), ActorFactory.of(LaserFlash::new));
+        factories.put(Integer.valueOf(LASER_DUST), ActorFactory.of(LaserDust::new));
+        factories.put(Integer.valueOf(DIVING_FLYER), ActorFactory.of(DivingFlyer::new));
+        factories.put(Integer.valueOf(AREA_GUARD), ActorFactory.of(AreaGuard::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

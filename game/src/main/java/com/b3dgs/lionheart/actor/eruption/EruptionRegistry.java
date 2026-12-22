@@ -45,11 +45,11 @@ public final class EruptionRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(FOUNTAIN), ActorFactory.of(Fountain.class, Fountain::new));
-        factories.put(Integer.valueOf(FOUNTAIN_PIECE), ActorFactory.of(FountainPiece.class, FountainPiece::new));
-        factories.put(Integer.valueOf(FOUNTAIN_STONE), ActorFactory.of(FountainStone.class, FountainStone::new));
-        factories.put(Integer.valueOf(FIRE_ARC), ActorFactory.of(FireArc.class, FireArc::new));
-        factories.put(Integer.valueOf(ARC_BALL), ActorFactory.of(ArcBall.class, ArcBall::new));
+        factories.put(Integer.valueOf(FOUNTAIN), ActorFactory.of(Fountain::new));
+        factories.put(Integer.valueOf(FOUNTAIN_PIECE), ActorFactory.of(FountainPiece::new));
+        factories.put(Integer.valueOf(FOUNTAIN_STONE), ActorFactory.of(FountainStone::new));
+        factories.put(Integer.valueOf(FIRE_ARC), ActorFactory.of(FireArc::new));
+        factories.put(Integer.valueOf(ARC_BALL), ActorFactory.of(ArcBall::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

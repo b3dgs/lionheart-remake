@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -124,7 +125,7 @@ final class World3StagesTest
             for (final ActorKind kind : play.getActors().getSet().getEnemies().values())
             {
                 types.add(Integer.valueOf(kind.getType()));
-                assertTrue(kind.getFactory().isAvailable(), kind::toString);
+                assertNotNull(kind.getFactory().create(), kind::toString);
             }
             for (final int type : new int[]
             {

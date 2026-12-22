@@ -141,7 +141,7 @@ final class Brood
      */
     static long create(Actors actors, ActorKind kind, double x, double y, boolean front)
     {
-        if (kind == null || !kind.getFactory().isAvailable())
+        if (kind == null)
         {
             return World.NO_OBJECT;
         }

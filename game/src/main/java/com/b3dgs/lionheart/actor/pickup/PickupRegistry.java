@@ -47,12 +47,12 @@ public final class PickupRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(CRYSTAL), ActorFactory.of(Pickup.class, Pickup::new));
-        factories.put(Integer.valueOf(SMALL_POTION), ActorFactory.of(Pickup.class, Pickup::new));
-        factories.put(Integer.valueOf(BIG_POTION), ActorFactory.of(Pickup.class, Pickup::new));
-        factories.put(Integer.valueOf(EXTRA_LIFE), ActorFactory.of(Pickup.class, Pickup::new));
-        factories.put(Integer.valueOf(SWORD), ActorFactory.of(Pickup.class, Pickup::new));
-        factories.put(Integer.valueOf(AMULET), ActorFactory.of(Pickup.class, Pickup::new));
+        factories.put(Integer.valueOf(CRYSTAL), ActorFactory.of(Pickup::new));
+        factories.put(Integer.valueOf(SMALL_POTION), ActorFactory.of(Pickup::new));
+        factories.put(Integer.valueOf(BIG_POTION), ActorFactory.of(Pickup::new));
+        factories.put(Integer.valueOf(EXTRA_LIFE), ActorFactory.of(Pickup::new));
+        factories.put(Integer.valueOf(SWORD), ActorFactory.of(Pickup::new));
+        factories.put(Integer.valueOf(AMULET), ActorFactory.of(Pickup::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

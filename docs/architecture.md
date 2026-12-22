@@ -126,7 +126,7 @@ Examples under `game/src/test/resources/`. The editor registers every format, so
 ## Actors
 
 Each type is the column `tactic` of `original/enemies.tsv`. `ActorCatalogTest` checks that every type is in one registry and that each
-package has one batch. Class names are planned; the batch writes them.
+package has one batch.
 
 | Package `actor.` | Batch | Types and classes |
 |---|---|---|

@@ -49,13 +49,13 @@ public final class ThrowerRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(CATAPULT), ActorFactory.of(Catapult.class, Catapult::new));
-        factories.put(Integer.valueOf(CATAPULT_STONE), ActorFactory.of(CatapultStone.class, CatapultStone::new));
-        factories.put(Integer.valueOf(BARREL_THROWER), ActorFactory.of(BarrelThrower.class, BarrelThrower::new));
-        factories.put(Integer.valueOf(BARREL), ActorFactory.of(Barrel.class, Barrel::new));
-        factories.put(Integer.valueOf(BLAST), ActorFactory.of(Blast.class, Blast::new));
-        factories.put(Integer.valueOf(GRENADE_THROWER), ActorFactory.of(GrenadeThrower.class, GrenadeThrower::new));
-        factories.put(Integer.valueOf(GRENADE), ActorFactory.of(Grenade.class, Grenade::new));
+        factories.put(Integer.valueOf(CATAPULT), ActorFactory.of(Catapult::new));
+        factories.put(Integer.valueOf(CATAPULT_STONE), ActorFactory.of(CatapultStone::new));
+        factories.put(Integer.valueOf(BARREL_THROWER), ActorFactory.of(BarrelThrower::new));
+        factories.put(Integer.valueOf(BARREL), ActorFactory.of(Barrel::new));
+        factories.put(Integer.valueOf(BLAST), ActorFactory.of(Blast::new));
+        factories.put(Integer.valueOf(GRENADE_THROWER), ActorFactory.of(GrenadeThrower::new));
+        factories.put(Integer.valueOf(GRENADE), ActorFactory.of(Grenade::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

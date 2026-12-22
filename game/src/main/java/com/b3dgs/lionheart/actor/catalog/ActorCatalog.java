@@ -173,7 +173,7 @@ public final class ActorCatalog
      * Get the factory of the behaviour of a type.
      * 
      * @param type The type.
-     * @return The factory, planned when the behaviour is not written yet.
+     * @return The factory.
      * @throws IllegalArgumentException If no registry has the type.
      */
     public ActorFactory getFactory(int type)
@@ -181,16 +181,4 @@ public final class ActorCatalog
         return getRegistry(type).getFactories().get(Integer.valueOf(type));
     }
 
-    /**
-     * Get the qualified name of the class of a type: a planned class is in the package of its registry.
-     * 
-     * @param type The type.
-     * @return The qualified name of its class.
-     * @throws IllegalArgumentException If no registry has the type.
-     */
-    public String getClassName(int type)
-    {
-        final ActorRegistry registry = getRegistry(type);
-        return registry.getFactories().get(Integer.valueOf(type)).getQualifiedName(registry);
-    }
 }

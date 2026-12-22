@@ -41,8 +41,8 @@ public final class FlyerRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(STRAIGHT_FLYER), ActorFactory.of(StraightFlyer.class, StraightFlyer::new));
-        factories.put(Integer.valueOf(SHUTTLE_FLYER), ActorFactory.of(ShuttleFlyer.class, ShuttleFlyer::new));
+        factories.put(Integer.valueOf(STRAIGHT_FLYER), ActorFactory.of(StraightFlyer::new));
+        factories.put(Integer.valueOf(SHUTTLE_FLYER), ActorFactory.of(ShuttleFlyer::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

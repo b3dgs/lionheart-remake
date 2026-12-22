@@ -122,7 +122,7 @@ public final class Mount implements ActorBehaviour
     {
         for (final ActorKind kind : set.getEnemies().values())
         {
-            if (kind.getType() == ScrollerRegistry.MOUNT && kind.getFactory().isAvailable())
+            if (kind.getType() == ScrollerRegistry.MOUNT)
             {
                 return kind;
             }

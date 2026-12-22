@@ -61,15 +61,15 @@ public final class ScrollerRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(MOUNT), ActorFactory.of(Mount.class, Mount::new));
-        factories.put(Integer.valueOf(AIMING_FLYER), ActorFactory.of(AimingFlyer.class, AimingFlyer::new));
-        factories.put(Integer.valueOf(CIRCLING_SHOOTER), ActorFactory.of(CirclingShooter.class, CirclingShooter::new));
-        factories.put(Integer.valueOf(DROPPED_BALL), ActorFactory.of(DroppedBall.class, DroppedBall::new));
-        factories.put(Integer.valueOf(MOUNT_FIRE_BALL), ActorFactory.of(MountFireBall.class, MountFireBall::new));
+        factories.put(Integer.valueOf(MOUNT), ActorFactory.of(Mount::new));
+        factories.put(Integer.valueOf(AIMING_FLYER), ActorFactory.of(AimingFlyer::new));
+        factories.put(Integer.valueOf(CIRCLING_SHOOTER), ActorFactory.of(CirclingShooter::new));
+        factories.put(Integer.valueOf(DROPPED_BALL), ActorFactory.of(DroppedBall::new));
+        factories.put(Integer.valueOf(MOUNT_FIRE_BALL), ActorFactory.of(MountFireBall::new));
         FlightFactories.put(factories);
         factories.put(Integer.valueOf(DELAYED_EXPLOSION),
-                      ActorFactory.of(DelayedExplosion.class, DelayedExplosion::new));
-        factories.put(Integer.valueOf(MAGIC_FIRE), ActorFactory.of(MagicFire.class, MagicFire::new));
+                      ActorFactory.of(DelayedExplosion::new));
+        factories.put(Integer.valueOf(MAGIC_FIRE), ActorFactory.of(MagicFire::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }
 

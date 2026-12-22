@@ -48,8 +48,7 @@ public final class ActorSet
      * Load the kinds of a stage, each type file once.
      * 
      * @param resources The resources of the game.
-     * @param enemies The actor type file of each object of the set, by index; a type whose behaviour is only planned
-     *            is kept, the spawn leaves it alone.
+     * @param enemies The actor type file of each object of the set, by index.
      * @param roles The actor type file of each role.
      * @param factories The factory of the behaviour of each type, the catalog of the types.
      * @return The set.
