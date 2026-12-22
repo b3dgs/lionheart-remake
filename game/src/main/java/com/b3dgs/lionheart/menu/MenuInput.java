@@ -61,7 +61,7 @@ public final class MenuInput
     private boolean confirm;
     /** {@code true} if the back action was pressed. */
     private boolean back;
-    /** {@code true} if the pointer was pressed. */
+    /** {@code true} if the pointer was pressed, on the frame or not any more (a tap shorter than a step). */
     private boolean clicked;
     /** {@code true} if the pointer is on the frame. */
     private boolean pointerInside;
@@ -98,7 +98,7 @@ public final class MenuInput
         pointerInside = state.isPointerInside(POINTER);
         pointerX = state.getPointerX(POINTER);
         pointerY = state.getPointerY(POINTER);
-        clicked = pointerInside && code == PointerButton.LEFT;
+        clicked = code == PointerButton.LEFT;
     }
 
     /**
@@ -327,7 +327,9 @@ public final class MenuInput
     }
 
     /**
-     * Tell if the pointer was pressed.
+     * Tell if the pointer was pressed. A finger that touched and left the screen inside one step is a press too: the
+     * pointer is then {@link #isPointerInside() out of the frame} already, at the place it touched, which says what was
+     * pressed.
      * 
      * @return {@code true} for a click of the mouse or the first touch of a finger.
      */

@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.input.Actions;
@@ -239,6 +240,33 @@ final class LauncherSceneTest
         state.setPointer(0, x + 1.0, plan.getRowY(1) + 2.0, true);
         steps(1);
         assertEquals(1, scene.getPage().getCursor());
+    }
+
+    /**
+     * Test a tap shorter than a step on a row, as a finger gives on a slow display: the pointer is out of the frame
+     * again when the step is read, and the row acts all the same.
+     */
+    @Test
+    void testShortTap()
+    {
+        enter();
+        steps(MenuFade.STEPS + 1);
+        final LauncherPlan plan = scene.getScreen().plan(scene.getPage().getPanel());
+        final List<LauncherRow> rows = scene.getPage().getPanel().getShown();
+        int options = 0;
+        while (!"Options".equals(rows.get(options).getLabel()))
+        {
+            options++;
+        }
+
+        state.setPointer(0, plan.getCenterX(), plan.getRowY(options) + 2.0, true);
+        state.press(PointerButton.LEFT);
+        state.release(PointerButton.LEFT);
+        state.setPointer(0, plan.getCenterX(), plan.getRowY(options) + 2.0, false);
+        steps(1);
+
+        assertEquals(1, scene.getPage().getDepth());
+        assertEquals("Options", scene.getPage().getPanel().heading().get());
     }
 
     /**
