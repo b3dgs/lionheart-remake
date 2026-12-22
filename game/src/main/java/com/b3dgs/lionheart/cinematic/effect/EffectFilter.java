@@ -54,6 +54,12 @@ public final class EffectFilter implements CustomFilter
     public static final FilterParameter STRENGTH = new FilterParameter("strength", 0.0F, 0.0F, 1.0F);
     /** The light of the sun crossing the clouds, which shimmers along its rays. */
     public static final EffectFilter RAYS = new EffectFilter(CpuEffects.RAYS, RaysCpu.EXTRAS);
+    /** The same for a second light of a frame. */
+    public static final EffectFilter RAYS_2 = new EffectFilter(CpuEffects.RAYS, "-2", RaysCpu.EXTRAS);
+    /** The same for a third light of a frame. */
+    public static final EffectFilter RAYS_3 = new EffectFilter(CpuEffects.RAYS, "-3", RaysCpu.EXTRAS);
+    /** The same for a fourth light of a frame. */
+    public static final EffectFilter RAYS_4 = new EffectFilter(CpuEffects.RAYS, "-4", RaysCpu.EXTRAS);
     /** The flame of a candle, which dances, and its light. */
     public static final EffectFilter CANDLE = new EffectFilter(CpuEffects.CANDLE, CandleCpu.EXTRAS);
     /** The dust that falls from a door shut for long, as it opens. */
@@ -72,7 +78,17 @@ public final class EffectFilter implements CustomFilter
     /** Extension of a fragment shader. */
     private static final String EXTENSION = ".frag";
     /** The effects. */
-    private static final List<EffectFilter> ALL = List.of(RAYS, FALL, CANDLE, HAZE, DUST, WIND);
+    private static final List<EffectFilter> ALL = List.of(RAYS,
+                                                          RAYS_2,
+                                                          RAYS_3,
+                                                          RAYS_4,
+                                                          FALL,
+                                                          CANDLE,
+                                                          HAZE,
+                                                          DUST,
+                                                          WIND);
+    /** The rays, one effect for each light a frame can show. */
+    private static final List<EffectFilter> LIGHTS = List.of(RAYS, RAYS_2, RAYS_3, RAYS_4);
 
     /** The identifier of the filter. */
     private final OutputFilter filter;
@@ -94,9 +110,21 @@ public final class EffectFilter implements CustomFilter
      */
     private EffectFilter(String name, List<FilterParameter> extras)
     {
+        this(name, "", extras);
+    }
+
+    /**
+     * Create one more effect of a name, with its own values on the renderer: a frame shows it beside the first.
+     * 
+     * @param name The name: of the shader in its folder, of the CPU version ({@link CpuEffects}).
+     * @param suffix The end of the name of the filter after the name, empty for the first effect of the name.
+     * @param extras The parameters of the effect, after those of every effect.
+     */
+    private EffectFilter(String name, String suffix, List<FilterParameter> extras)
+    {
         super();
 
-        filter = new OutputFilter(NAMESPACE + name, FilterKind.POST);
+        filter = new OutputFilter(NAMESPACE + name + suffix, FilterKind.POST);
         shader = new ResourceKey(FOLDER + name + EXTENSION);
         this.extras = extras;
         final List<FilterParameter> all = new ArrayList<>(List.of(ORIGIN_X, ORIGIN_Y, CLOCK, STRENGTH));
@@ -113,6 +141,16 @@ public final class EffectFilter implements CustomFilter
     public static List<EffectFilter> all()
     {
         return ALL;
+    }
+
+    /**
+     * Get the effects of the rays: a frame shows one light with each.
+     * 
+     * @return The effects, the first one first.
+     */
+    public static List<EffectFilter> rays()
+    {
+        return LIGHTS;
     }
 
     /**

@@ -107,8 +107,9 @@ final class EffectsParityTest
      */
     private static List<Case> cases()
     {
-        return List.of(new Case(EffectFilter.RAYS, 60.5F, 20.25F, 3.0F, 1.0F, 0.866F, -0.5F, 70.0F, 30.0F),
-                       new Case(EffectFilter.RAYS, 100.0F, 30.0F, 201.7F, 0.6F, 0.0F, 1.0F, 40.0F, 60.0F),
+        return List.of(new Case(EffectFilter.RAYS, 60.5F, 20.25F, 3.0F, 1.0F, 0.866F, -0.5F, 70.0F, 30.0F, 0.0F),
+                       new Case(EffectFilter.RAYS, 100.0F, 30.0F, 201.7F, 0.6F, 0.0F, 1.0F, 40.0F, 60.0F, 0.0F),
+                       new Case(EffectFilter.RAYS_3, 80.0F, 50.0F, 7.3F, 1.0F, 0.906F, 0.423F, 70.0F, 20.0F, 1.0F),
                        new Case(EffectFilter.FALL, 80.0F, 8.0F, 0.0F, 1.0F, 0.5F, 58.0F, 100.0F),
                        new Case(EffectFilter.FALL, 70.5F, 20.25F, 0.0F, 0.6F, 1.1F, 40.0F, 60.0F),
                        new Case(EffectFilter.CANDLE, 80.5F, 74.0F, 0.3F, 1.0F, 14.0F, 0.5F),

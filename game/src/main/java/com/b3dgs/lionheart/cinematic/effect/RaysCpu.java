@@ -27,8 +27,9 @@ import com.b3dgs.lionengine.render.FilterParameter;
  * 
  * <p>
  * Parameters: {@code dirX}, {@code dirY} (the direction of the rays, of length 1, y downwards), {@code reach} (half the
- * oval along the rays, pixels), {@code spread} (half the oval across them). A lit pixel is a warm one, found by its
- * red over its blue: the sky and the clouds around the light are left as they are.
+ * oval along the rays, pixels), {@code spread} (half the oval across them), {@code tone} (0 for a warm light, whose
+ * lit pixels are found by their red over their blue; 1 for a pale one, the grey rays that cross the clouds, found by
+ * their brightness and by a red equal to their green, which the purple sky has not). The rest is left as it is.
  * </p>
  */
 final class RaysCpu extends CpuEffect
@@ -43,11 +44,26 @@ final class RaysCpu extends CpuEffect
                                                         new FilterParameter("spread",
                                                                             1.0F,
                                                                             1.0F,
-                                                                            EffectFilter.FARTHEST));
+                                                                            EffectFilter.FARTHEST),
+                                                        new FilterParameter("tone", 0.0F, 0.0F, 1.0F));
     /** Index of the reach. */
     private static final int REACH = 2;
     /** Index of the spread. */
     private static final int SPREAD = 3;
+    /** Index of the tone. */
+    private static final int TONE = 4;
+    /** Green under which a pixel is no pale light. */
+    private static final double PALE_FLOOR = 0.3;
+    /** Factor of the green of a pale light. */
+    private static final double PALE = 3.0;
+    /** Factor of the red away from the green that makes a pixel no pale light: the sky is purple, the rays grey. */
+    private static final double GREY = 8.0;
+    /** Red added by a pale light. */
+    private static final double PALE_RED = 0.14;
+    /** Green added by a pale light. */
+    private static final double PALE_GREEN = 0.14;
+    /** Blue added by a pale light. */
+    private static final double PALE_BLUE = 0.18;
     /** Red over blue that makes a pixel a warm light, as a factor. */
     private static final double WARM = 3.0;
     /** Waves along the rays, over the reach. */
@@ -103,21 +119,25 @@ final class RaysCpu extends CpuEffect
         final double v = (dy * value(0) - dx * value(1)) / value(SPREAD);
         final double fall = 1.0 - (u * u + v * v);
         final double red = Shading.red(pixel);
+        final double green = Shading.green(pixel);
         final double blue = Shading.blue(pixel);
+        final double tone = value(TONE);
         final double warm = Shading.clamp((red - blue) * WARM);
+        final double grey = Shading.clamp(1.0 - Math.abs(red - green) * GREY);
+        final double pale = Shading.clamp((green - PALE_FLOOR) * PALE) * grey;
+        final double lit = Shading.mix(warm, pale, tone);
         final int shaded;
-        if (fall > 0.0 && warm > 0.0)
+        if (fall > 0.0 && lit > 0.0)
         {
-            final double green = Shading.green(pixel);
             final double shift = Math.sin(v * SHIFT_WAVES + getClock() * SHIFT_SPEED) * SHIFT;
             final double along = Math.sin(Math.abs(u) * ALONG_WAVES - getClock() * ALONG_SPEED + shift);
             final double across = Math.sin(v * ACROSS_WAVES - getClock() * ACROSS_SPEED + u * ACROSS_SLANT);
             final double shimmer = Shading.HALF + ALONG_SHARE * along + ACROSS_SHARE * across;
-            final double gain = getStrength() * fall * warm * (shimmer - DIM) * GAIN;
+            final double gain = getStrength() * fall * lit * (shimmer - DIM) * GAIN;
             final double more = Math.max(gain, 0.0);
-            shaded = Shading.pack(red * (1.0 + gain) + more * TINT_RED,
-                                  green * (1.0 + gain) + more * TINT_GREEN,
-                                  blue * (1.0 + gain) + more * TINT_BLUE);
+            shaded = Shading.pack(red * (1.0 + gain) + more * Shading.mix(TINT_RED, PALE_RED, tone),
+                                  green * (1.0 + gain) + more * Shading.mix(TINT_GREEN, PALE_GREEN, tone),
+                                  blue * (1.0 + gain) + more * Shading.mix(TINT_BLUE, PALE_BLUE, tone));
         }
         else
         {

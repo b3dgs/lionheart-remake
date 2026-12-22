@@ -367,7 +367,7 @@ final class GameTest
     @Test
     void testCinematicEffects() throws IOException
     {
-        assertEquals(1, effects(false));
+        assertEquals(4, effects(false));
         assertEquals(0, effects(true));
     }
 

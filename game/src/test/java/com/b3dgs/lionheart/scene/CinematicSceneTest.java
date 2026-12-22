@@ -132,9 +132,9 @@ final class CinematicSceneTest
         final RecordingBackend chosen = new RecordingBackend();
         EffectFilter.register(chosen);
         final CinematicScene dynamic = create(chosen, () -> true);
-        assertEquals(List.of(EffectFilter.RAYS),
+        assertEquals(EffectFilter.rays(),
                      dynamic.getPlayer().getShot().getEffects().stream().map(Effect::filter).toList());
-        assertEquals(1, chosen.getStages(0).size());
+        assertEquals(4, chosen.getStages(0).size());
         assertEquals(EffectFilter.RAYS.getFilter(), chosen.getStages(0).get(0).filter());
 
         final RecordingBackend refused = new RecordingBackend();
