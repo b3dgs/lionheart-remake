@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.convert.underworld;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -41,6 +42,7 @@ import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelCheckpoint;
 import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
@@ -300,7 +302,7 @@ final class UnderworldConverterTest
         final ObjectLayer first = (ObjectLayer) readLevel("u-1").layers().get(1);
         assertEquals(5.0, first.entries().get(0).x());
         assertEquals(26.5 + 46.0 / 16.0, first.entries().get(0).y());
-        assertEquals(List.of(72.0, 172.0), first.checkpoints().stream().map(point -> point.restartX()).toList());
+        assertEquals(List.of(72.0, 172.0), first.checkpoints().stream().map(LevelCheckpoint::restartX).toList());
         assertEquals(73.0, first.checkpoints().get(0).area().x());
         assertEquals(4.0, first.checkpoints().get(0).area().width());
         assertEquals(26.5 - 4.0 + 3.5, first.checkpoints().get(0).area().y());
@@ -466,7 +468,7 @@ final class UnderworldConverterTest
         assertEquals(0xCCCCCC, parts.palette()[parts.flash()]);
         for (int i = 1; i < ThemeColor.COLORS; i++)
         {
-            assertTrue(parts.palette()[i] != 0, "register " + i);
+            assertNotEquals(0, parts.palette()[i], "register " + i);
         }
     }
 

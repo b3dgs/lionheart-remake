@@ -213,42 +213,48 @@ final class OldObjects
      */
     private void addClimber(Kind kind, OldStage.Entity entity)
     {
-        final int tx = (int) entity.tx();
-        final int ty = (int) entity.ty();
-        final OldStage.Patrol patrol = entity.patrol();
-        if (patrol == null)
+        if (entity.patrol() != null)
         {
-            final int speed = entity.follow() ? CLIMBER_SPEED : 0;
-            final int hunt = entity.follow() ? HUNT : 0;
-            put(kind,
-                entity,
-                0,
-                SMALL_WINDOW,
-                speed,
-                hunt,
-                entity.follow() ? 0 : 1,
-                CLIMBER_POINTS);
+            addPatrol(kind, entity, entity.patrol());
+        }
+        else if (entity.follow())
+        {
+            put(kind, entity, 0, SMALL_WINDOW, CLIMBER_SPEED, HUNT, 0, CLIMBER_POINTS);
         }
         else
         {
-            final int half = patrol.amplitude() / 2;
-            final int shift = half + patrol.offset();
-            final int middle = tx * TILE + TILE / 2 + shift;
-            final int row = groups.isCeiling(map.get(tx, ty + 1)) ? ty + 1 : ty;
-            final boolean ceiling = isClimbable(middle - half, middle + half, row);
-            if (ceiling)
-            {
-                addFloors(middle - half, middle + half, row);
-            }
-            put(kind,
-                new OldStage.Entity(entity.kind(), tx, ceiling ? row - 1 : ty, patrol, entity.follow()),
-                shift,
-                SMALL_WINDOW | (ceiling ? CEILING : 0),
-                (int) Math.round(Math.abs(patrol.speed()) * WALK_SPEED * CLIMBER_SPEED),
-                0,
-                half,
-                CLIMBER_POINTS);
+            put(kind, entity, 0, SMALL_WINDOW, 0, 0, 1, CLIMBER_POINTS);
         }
+    }
+
+    /**
+     * Add a climber that walks.
+     * 
+     * @param kind Its actor.
+     * @param entity The object of the old remake.
+     * @param patrol Its walk.
+     */
+    private void addPatrol(Kind kind, OldStage.Entity entity, OldStage.Patrol patrol)
+    {
+        final int tx = (int) entity.tx();
+        final int ty = (int) entity.ty();
+        final int half = patrol.amplitude() / 2;
+        final int shift = half + patrol.offset();
+        final int middle = tx * TILE + TILE / 2 + shift;
+        final int row = groups.isCeiling(map.get(tx, ty + 1)) ? ty + 1 : ty;
+        final boolean ceiling = isClimbable(middle - half, middle + half, row);
+        if (ceiling)
+        {
+            addFloors(middle - half, middle + half, row);
+        }
+        put(kind,
+            new OldStage.Entity(entity.kind(), tx, ceiling ? row - 1 : ty, patrol, entity.follow()),
+            shift,
+            SMALL_WINDOW | (ceiling ? CEILING : 0),
+            (int) Math.round(Math.abs(patrol.speed()) * WALK_SPEED * CLIMBER_SPEED),
+            0,
+            half,
+            CLIMBER_POINTS);
     }
 
     /**

@@ -204,23 +204,23 @@ final class LevelFiles
         writer.name("height").value((double) map.height());
         writer.endObject();
         writer.name(OBJECTS).beginArray();
-        for (final Placement record : records)
+        for (final Placement placed : records)
         {
             writer.beginObject();
-            writer.name("record").value(record.number());
-            writer.name("enemy").value(record.enemy());
-            writer.name("type").value(OldObjects.TYPES.get(record.enemy()).intValue());
+            writer.name("record").value(placed.number());
+            writer.name("enemy").value(placed.enemy());
+            writer.name("type").value(OldObjects.TYPES.get(placed.enemy()).intValue());
             writer.name("area").beginArray();
-            writer.value(Scale.toMeters(record.x()));
-            writer.value(Scale.toMetersY(record.y2(), height));
-            writer.value(Scale.toMeters((double) record.x2() - record.x()));
-            writer.value(Scale.toMeters((double) record.y2() - record.y()));
+            writer.value(Scale.toMeters(placed.x()));
+            writer.value(Scale.toMetersY(placed.y2(), height));
+            writer.value(Scale.toMeters((double) placed.x2() - placed.x()));
+            writer.value(Scale.toMeters((double) placed.y2() - placed.y()));
             writer.endArray();
-            writer.name("attached").value(record.attached());
-            writer.name("delay").value(Scale.toSeconds(record.delay()));
-            writer.name("flags").value(record.flags());
+            writer.name("attached").value(placed.attached());
+            writer.name("delay").value(Scale.toSeconds(placed.delay()));
+            writer.name("flags").value(placed.flags());
             writer.name("params").beginArray();
-            for (final int param : record.params())
+            for (final int param : placed.params())
             {
                 writer.value(param);
             }

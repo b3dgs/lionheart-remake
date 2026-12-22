@@ -245,14 +245,13 @@ public record ThemeWater(int line,
         {
             final JsonObject object = ThemeJson.object(tide);
             final int depth = ThemeJson.integer(object, "depth");
-            final double speed = number(object, "speed");
             final int raise = ThemeJson.integer(object, MEMBER_RAISE, 0);
-            final double raiseSpeed = raise == 0 ? 0.0 : number(object, "raiseSpeed");
             if (depth < 1 || raise < 0)
             {
                 throw ThemeJson.refuse(object, "The depth must be positive and the raise not negative");
             }
-            return new Tide(depth, speed, raise, raiseSpeed);
+            final double speed = number(object, "speed");
+            return new Tide(depth, speed, raise, raise == 0 ? 0.0 : number(object, "raiseSpeed"));
         }
 
         /**
