@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.view;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -24,12 +26,22 @@ import java.nio.file.Path;
 import java.util.Locale;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import com.b3dgs.lionengine.graphics.SpriteSheet;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.tilemap.TileMap;
+import com.b3dgs.lionheart.theme.SkyColor;
+import com.b3dgs.lionheart.theme.ThemeParts;
+import com.b3dgs.lionheart.theme.ThemeSky;
 
 /**
  * Test the picture of the start of the stages of {@code original/screens} in the base and wide views (requirements V1
  * to V3): where the larger view holds the whole picture of the original around the hero, at its place, it shows it
  * unchanged. A larger view kept inside the map is not compared: its layers stop with it while the camera of the original
- * goes on (owner, play of 1-1), so they differ from the original.
+ * goes on (owner, play of 1-1), so they differ from the original. The lines the original never made, above its clouds and
+ * in world 2, are tested apart; the stages without a screen of the original are drawn by {@code scene.WideStagesTest}.
  * 
  * <p>
  * With the system property {@value StageScreensTest#PICTURES} naming a folder, the test writes there the picture of
@@ -50,6 +62,14 @@ final class StageViewsTest
     };
     /** Highest share of the picture of the original that may differ inside a larger view. */
     private static final double LIMIT = 0.005;
+    /** Lines of the clouds of 1-1, the six bands (copper.md, "Clouds"). */
+    private static final int CLOUDS = 128;
+    /** Vertical camera of 1-1 high over the ground: no tile on the first lines, the horizon at its highest line. */
+    private static final int HIGH = 300;
+    /** Lines the original shows in world 2 (camera-display.md): black below, behind its panel. */
+    private static final int WORLD_2_LINES = 192;
+    /** Mask of the colour of a pixel. */
+    private static final int RGB = 0xFFFFFF;
     /** Frames measured by view. */
     private static final int FRAMES = 50;
 
@@ -164,5 +184,113 @@ final class StageViewsTest
         {
             Files.writeString(Path.of(folder, "timings.txt"), times);
         }
+    }
+
+    /**
+     * Test the sky above the last band of clouds in the base view of 1-1 ("What 240 lines ask for"): the original has
+     * clouds up to the first line of its picture only; the lines above them show the sky of the theme, each of one
+     * colour, neither a band repeated nor black.
+     */
+    @Test
+    void testSkyAboveClouds()
+    {
+        try (PictureRig rig = rig("1-1", ViewMode.BASE))
+        {
+            final StageCamera camera = rig.getCamera();
+            camera.start(camera.getScreenX(), HIGH);
+            camera.snap(rig.getView(), StageCamera.MARGIN_TWO);
+            final int[] pixels = rig.draw();
+            final Copper copper = rig.getPicture().getCopper();
+            final int above = copper.getHorizon() + copper.getShiftY() - CLOUDS;
+            assertEquals(copper.getFirst(0) + copper.getShiftY(), above, "the first line of the last band");
+            assertEquals(camera.getOriginY(rig.getView()), above, "the lines of the view over the original");
+            assertTrue(above > 0, () -> "Lines above the clouds " + above);
+
+            final ThemeSky sky = ThemeParts.load(rig.getResources(), new ResourceKey("worlds/world-1/theme/1-1.json"))
+                                           .sky();
+            final int width = copper.getWidth();
+            for (int line = 0; line < above; line++)
+            {
+                final int color = sky.color(Copper.SKY_LINE - copper.getHorizon() + line - above, SkyColor.MEAN);
+                assertNotEquals(0, color);
+                for (int column = 0; column < width; column++)
+                {
+                    assertEquals(color, pixels[line * width + column] & RGB, "Line " + line + " column " + column);
+                }
+            }
+            int clouds = 0;
+            for (int i = above * width; i < (above + CLOUDS) * width; i++)
+            {
+                clouds += (pixels[i] & RGB) == copper.getSky(i / width) ? 0 : 1;
+            }
+            assertTrue(clouds > 0, "the clouds are under them");
+        }
+    }
+
+    /**
+     * Test the lines 192 to 239 of world 2 in the base view ("What 240 lines ask for"): the original leaves them black
+     * behind its panel; they show the tiles of the map, in the colours of the stage.
+     * 
+     * @param stage The stage.
+     */
+    @ParameterizedTest
+    @ValueSource(strings =
+    {
+        "2-1", "2-2"
+    })
+    void testWorld2FullHeight(String stage)
+    {
+        try (PictureRig rig = rig(stage, ViewMode.BASE))
+        {
+            final int[] pixels = rig.draw();
+            final Copper copper = rig.getPicture().getCopper();
+            final TileMap map = rig.getMap();
+            final SpriteSheet sheet = map.getTileset().getSheet();
+            final int[] registers = PictureSetup.getTileRegisters(rig.getResources(), map.getTileset().getId());
+            final int size = map.getTileWidth();
+            final int width = copper.getWidth();
+            int drawn = 0;
+            for (int line = WORLD_2_LINES; line < copper.getHeight(); line++)
+            {
+                for (int column = 0; column < width; column++)
+                {
+                    final int x = copper.getLeft() + column;
+                    final int y = copper.getTop() + line;
+                    final int tile = map.get(x / size, map.getHeight() - 1 - y / size);
+                    int expected = 0;
+                    if (tile != TileMap.EMPTY)
+                    {
+                        assertEquals(0, map.getOrientation(x / size, map.getHeight() - 1 - y / size));
+                        final int pixel = sheet.getImage()
+                                               .getPixel(sheet.getCellX(tile) + x % size, sheet.getCellY(tile) + y % size);
+                        final int register = pixel >>> 24 == 0 ? 0 : find(registers, pixel & RGB);
+                        expected = register == 0 ? 0 : copper.getForeground(line, register);
+                    }
+                    assertEquals(expected, pixels[line * width + column] & RGB, "Line " + line + " column " + column);
+                    drawn += expected == 0 ? 0 : 1;
+                }
+            }
+            final int shown = drawn;
+            assertTrue(shown > width * (copper.getHeight() - WORLD_2_LINES) / 4, () -> "Pixels drawn " + shown);
+        }
+    }
+
+    /**
+     * Find the register of a colour.
+     * 
+     * @param registers The colours of the registers.
+     * @param color The colour, {@code 0xRRGGBB}.
+     * @return The first register of the colour, 0 for black.
+     */
+    private static int find(int[] registers, int color)
+    {
+        for (int i = 0; i < registers.length; i++)
+        {
+            if (registers[i] == color)
+            {
+                return i;
+            }
+        }
+        throw new AssertionError("No register of " + Integer.toHexString(color));
     }
 }
