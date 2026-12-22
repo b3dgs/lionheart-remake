@@ -1,0 +1,304 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.menu;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionengine.input.GamepadButton;
+import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.render.OutputFilter;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.save.Options;
+import com.b3dgs.lionheart.save.OptionsFile;
+import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.view.ViewMode;
+
+/**
+ * Test {@link LauncherModel}: each change of an option, what it asks of the game, and what is written.
+ */
+final class LauncherModelTest
+{
+    /** The fixture. */
+    private final LauncherFixture fixture = new LauncherFixture();
+    /** The model under test. */
+    private final LauncherModel model = fixture.model();
+
+    /**
+     * Get the keys of an action of the first player as the panel shows them.
+     * 
+     * @param action The action.
+     * @return The names of its keys.
+     */
+    private String keys(Action action)
+    {
+        return LauncherKeys.getText(fixture.options().getBindings(0), action);
+    }
+
+    /**
+     * Test the mode: a ring over every mode, kept in the options; only a mode the game can play starts, the options
+     * written first.
+     * 
+     * @throws IOException If the options written cannot be read.
+     */
+    @Test
+    void testMode() throws IOException
+    {
+        assertEquals(GameMode.STORY, model.getMode());
+        model.changeMode(-1);
+        assertEquals(GameMode.NETWORK, model.getMode());
+        model.start();
+        assertTrue(fixture.asked.isEmpty(), "not available yet");
+
+        model.changeMode(1);
+        model.changeMode(1);
+        model.changeMode(1);
+        assertEquals(GameMode.SPEEDRUN, model.getMode());
+        assertEquals("speedrun", fixture.options().mode());
+        assertEquals(4, fixture.pings.size());
+        assertFalse(fixture.storage.has(Saves.OPTIONS_KEY));
+        model.start();
+        assertEquals(List.of("start"), fixture.asked);
+        final Options written = OptionsFile.decode(Saves.OPTIONS_KEY, fixture.storage.open(Saves.OPTIONS_KEY).readAllBytes());
+        assertEquals("speedrun", written.mode());
+    }
+
+    /**
+     * Test the story set: a ring over the story sets of the game; the stage of the stage modes goes back to the first
+     * of the new story, the difficulty is kept when the story has it.
+     */
+    @Test
+    void testStory()
+    {
+        assertEquals(List.of("lionheart", "custom"), model.getStories());
+        assertEquals("lionheart", model.getStory());
+        assertEquals("Original", model.getStoryText());
+        assertEquals(new ResourceKey("stories/lionheart/story.json"), model.getStoryFile());
+        assertEquals("1-1", model.getStage());
+
+        model.changeDifficulty(1);
+        model.changeStage(1);
+        assertEquals("2-1", fixture.options().stage());
+        model.changeStory(1);
+        assertEquals("custom", fixture.options().story());
+        assertEquals("Custom", model.getStoryText());
+        assertEquals("hard", fixture.options().difficulty(), "kept");
+        assertEquals("", fixture.options().stage());
+        assertEquals("dusk", model.getStage());
+        assertEquals(List.of("dusk"), model.getStages());
+        assertEquals(new ResourceKey("worlds/custom/levels/dusk/stage.json"), model.getStageFile());
+        model.changeStage(1);
+        assertEquals("dusk", model.getStage(), "a ring of one stage");
+
+        model.changeStory(1);
+        assertEquals("lionheart", model.getStory());
+        fixture.saves.setOptions(fixture.options().change().story("unknown").build());
+        assertEquals("lionheart", model.getStory(), "the first story set for a name the game does not have");
+    }
+
+    /**
+     * Test the difficulty and the stage of the stage modes: rings over those of the story.
+     */
+    @Test
+    void testDifficultyAndStage()
+    {
+        assertEquals(List.of("beginner", "normal", "hard", "lionhard"), model.getDifficulties());
+        assertEquals("Normal", model.getDifficultyText());
+        model.changeDifficulty(-1);
+        model.changeDifficulty(-1);
+        assertEquals("lionhard", fixture.options().difficulty());
+        assertEquals("Lionhard", model.getDifficultyText());
+        assertEquals(new ResourceKey("difficulties/lionhard.json"), model.getDifficultyFile());
+
+        assertEquals(17, model.getStages().size());
+        model.changeStage(-1);
+        assertEquals("7-2", model.getStage());
+        assertEquals(new ResourceKey("worlds/world-7/levels/7-2/stage.json"), model.getStageFile());
+        model.changeStage(1);
+        assertEquals("1-1", model.getStage());
+    }
+
+    /**
+     * Test the language: a ring over the language of the system and the languages of the game; the texts follow at
+     * once, and the game is told.
+     */
+    @Test
+    void testLanguage()
+    {
+        assertEquals(7, LauncherModel.getLanguages().size());
+        assertEquals("System", model.getLanguageText());
+        assertEquals("Game mode", model.text("launcher.mode"));
+
+        model.changeLanguage(1);
+        assertEquals("en", fixture.options().language());
+        assertEquals("English", model.getLanguageText());
+        model.changeLanguage(1);
+        assertEquals("fr", fixture.options().language());
+        assertEquals("Mode de jeu", model.text("launcher.mode"));
+        assertEquals("Français", model.getLanguageText());
+        assertEquals(List.of("language en", "language fr"), fixture.asked);
+
+        model.changeLanguage(-1);
+        model.changeLanguage(-1);
+        assertEquals(Options.SYSTEM_LANGUAGE, fixture.options().language());
+        assertEquals("Mode de jeu", model.text("launcher.mode"), "the language of the system of the fixture");
+        assertEquals("Temps 0:01.00", model.text("launcher.hint.time", "0:01.00"));
+    }
+
+    /**
+     * Test the display: the view as a ring, not changed when the display fixes it; the filter as a ring over those
+     * the renderer supports, and the scaling, told to the display at once; the flicker only where it is offered.
+     */
+    @Test
+    void testDisplay()
+    {
+        assertEquals("Wide", model.getViewText());
+        model.changeView(1);
+        assertEquals(ViewMode.ORIGINAL, fixture.options().view());
+        assertEquals("Original", model.getViewText());
+        model.changeView(-1);
+        model.changeView(-1);
+        assertEquals(ViewMode.BASE, fixture.options().view());
+
+        assertEquals(5, model.getFilters().size());
+        assertEquals("None", model.getFilterText());
+        model.changeFilter(-1);
+        assertEquals(OutputFilter.CRT.id(), fixture.options().filter());
+        assertEquals("CRT", model.getFilterText());
+        model.toggleScaling();
+        assertEquals(List.of("display lionengine:crt false", "display lionengine:crt true"), fixture.asked);
+
+        model.toggleFlicker();
+        model.toggleHalfRate();
+        model.toggleCinematicEffects();
+        assertTrue(fixture.options().originalFlicker());
+        assertTrue(fixture.options().originalHalfRate());
+        assertTrue(fixture.options().cinematicEffects());
+
+        final LauncherFixture plain = new LauncherFixture();
+        final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, false, "en"),
+                                                false);
+        fixed.changeView(1);
+        fixed.toggleFlicker();
+        fixed.toggleCinematicEffects();
+        assertFalse(plain.options().cinematicEffects(), "never on the original display");
+        assertEquals(Options.DEFAULT_VIEW, plain.options().view(), "fixed by the display");
+        assertFalse(plain.options().originalFlicker(), "not offered");
+        assertEquals(List.of(OutputFilter.NONE.id()), fixed.getFilters());
+        assertNull(fixed.getRequests().quit());
+        assertTrue(plain.pings.isEmpty());
+    }
+
+    /**
+     * Test the volumes: ten levels, one at a time, kept from 0 to 1, heard at once.
+     */
+    @Test
+    void testVolumes()
+    {
+        assertEquals(10, LauncherValues.getLevel(fixture.options().musicVolume()));
+        model.changeMusic(1);
+        assertEquals(1.0, fixture.options().musicVolume());
+        model.changeMusic(-1);
+        model.changeMusic(-1);
+        assertEquals(0.8, fixture.options().musicVolume());
+        assertEquals(8, LauncherValues.getLevel(0.8));
+        for (int i = 0; i < 12; i++)
+        {
+            model.changeEffects(-1);
+        }
+        assertEquals(0.0, fixture.options().effectsVolume());
+        assertEquals("volumes 0.8 0.0", fixture.asked.get(fixture.asked.size() - 1));
+        assertEquals(15, fixture.asked.size());
+    }
+
+    /**
+     * Test the controls: the joystick, the assisted jump, the size and the hand of the touch controls.
+     */
+    @Test
+    void testControls()
+    {
+        model.toggleJoystick();
+        model.toggleAssistedJump();
+        model.toggleTouchSide();
+        assertFalse(fixture.options().jumpWithUp());
+        assertTrue(fixture.options().assistedJump());
+        assertTrue(fixture.options().touchLeftHanded());
+
+        assertEquals("Medium", model.getTouchSizeText());
+        model.changeTouchSize(1);
+        assertEquals("Large", model.getTouchSizeText());
+        model.changeTouchSize(1);
+        assertEquals(0, fixture.options().touchSize());
+        model.changeTouchSize(-1);
+        assertEquals(Options.TOUCH_SIZES - 1, fixture.options().touchSize());
+    }
+
+    /**
+     * Test the keys: a key given to an action of the first player, who has it at once; a button of the pad changes
+     * nothing; the keys of a first start.
+     */
+    @Test
+    void testKeys()
+    {
+        assertEquals("SPACE", keys(Actions.JUMP));
+        LauncherKeys.give(model, Actions.JUMP, Key.W);
+        assertEquals("W", keys(Actions.JUMP));
+        assertEquals(List.of("bindings 1"), fixture.asked);
+        assertArrayEquals(new int[]
+        {
+            GamepadButton.A, Key.W
+        }, fixture.options().getBindings(0).getCodes(Actions.JUMP));
+
+        LauncherKeys.give(model, Actions.JUMP, GamepadButton.B);
+        assertEquals(1, fixture.asked.size());
+        LauncherKeys.reset(model);
+        assertEquals("SPACE", keys(Actions.JUMP));
+        assertEquals(2, fixture.asked.size());
+    }
+
+    /**
+     * Test the time of the stage of a stage mode: minutes, seconds and hundredths of the steps at 50 per second.
+     */
+    @Test
+    void testResult()
+    {
+        assertNull(model.getResultText());
+        model.setResult(4173L);
+        assertEquals("Time 1:23.46", model.getResultText());
+        model.setResult(LauncherModel.NO_RESULT);
+        assertNull(model.getResultText());
+        assertEquals("0:00.00", LauncherValues.formatTime(0L));
+        assertEquals("0:00.98", LauncherValues.formatTime(49L));
+        assertEquals("10:00.02", LauncherValues.formatTime(30001L));
+        assertEquals("b", LauncherValues.next(List.of("a", "b"), "a", 1));
+        assertEquals("b", LauncherValues.next(List.of("a", "b"), "a", -1));
+        assertEquals("b", LauncherValues.next(List.of("a", "b"), "unknown", 1), "an unknown value counts as the first");
+        assertEquals(1.0, LauncherValues.step(1.0, 1));
+        assertEquals(0.0, LauncherValues.step(0.0, -1));
+        assertEquals(0.5, LauncherValues.step(0.4, 1));
+    }
+}

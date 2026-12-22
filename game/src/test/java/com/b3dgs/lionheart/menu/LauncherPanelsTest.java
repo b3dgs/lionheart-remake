@@ -1,0 +1,352 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.menu;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiFunction;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.ViewSize;
+
+/**
+ * Test {@link LauncherPanels}: the rows of each panel over the model, and their place in the frame in every language.
+ */
+final class LauncherPanelsTest
+{
+    /** The panels, by their factory. */
+    private static final List<BiFunction<LauncherModel, LauncherNavigator, LauncherPanel>> PANELS = List.of(LauncherPanels::home,
+                                                                                                           LauncherPanels::options,
+                                                                                                           LauncherPanels::display,
+                                                                                                           LauncherPanels::sound,
+                                                                                                           LauncherPanels::controls,
+                                                                                                           LauncherPanels::keys);
+    /** A measure of 12 pixels per character in the large font and 7 in the small one. */
+    private static final LauncherLayout.Measure MEASURE = (text, large) -> text.length() * (large ? 12 : 7);
+    /** The layout of the frame of the base view. */
+    private static final LauncherLayout LAYOUT = new LauncherLayout(640, 480, true);
+
+    /** The fixture. */
+    private final LauncherFixture fixture = new LauncherFixture();
+    /** The model. */
+    private final LauncherModel model = fixture.model();
+    /** What the player did. */
+    private final MenuInput input = new MenuInput();
+
+    /**
+     * Find a row of a panel by its text.
+     * 
+     * @param panel The panel.
+     * @param label The text of the row.
+     * @return The row.
+     */
+    private static LauncherRow row(LauncherPanel panel, String label)
+    {
+        return panel.rows().stream().filter(row -> label.equals(row.getLabel())).findFirst().orElseThrow();
+    }
+
+    /**
+     * Get the texts of the rows shown of a panel.
+     * 
+     * @param panel The panel.
+     * @return The texts.
+     */
+    private static List<String> labels(LauncherPanel panel)
+    {
+        return panel.getShown().stream().map(LauncherRow::getLabel).toList();
+    }
+
+    /**
+     * Press the confirmation on a row of the page.
+     * 
+     * @param page The page.
+     * @param label The text of the row.
+     */
+    private void confirm(LauncherPage page, String label)
+    {
+        final LauncherPlan plan = LAYOUT.plan(page.getPanel(), MEASURE);
+        final int index = labels(page.getPanel()).indexOf(label);
+        page.hover(plan, plan.getCenterX(), plan.getRowY(index - page.getScroll()) + 2.0);
+        assertEquals(label, page.getCursorRow().getLabel());
+        page.update(input.clear().act(true, false), plan);
+        input.clear();
+    }
+
+    /**
+     * Test the first panel: what is played, a space, then the actions; the stage is shown for a stage mode only; a
+     * mode the game cannot play yet cannot be started and the panel says so; the time of the last stage is said for a
+     * stage mode.
+     */
+    @Test
+    void testHome()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        final LauncherPanel home = page.getPanel();
+
+        assertTrue(home.logo());
+        assertEquals("Lionheart Remake", home.heading().get());
+        assertEquals(List.of("Game mode", "Story set", "Difficulty", "", "Start game", "Options", "Quit"), labels(home));
+        assertEquals("Story", row(home, "Game mode").getValue());
+        assertEquals("Original", row(home, "Story set").getValue());
+        assertEquals("Normal", row(home, "Difficulty").getValue());
+        assertNull(row(home, "Game mode").getHint());
+
+        row(home, "Game mode").change(1);
+        assertEquals("Training", row(home, "Game mode").getValue());
+        assertFalse(row(home, "Start game").isEnabled());
+        assertEquals("Not available yet", row(home, "Start game").getHint());
+        row(home, "Start game").activate();
+        assertTrue(fixture.asked.isEmpty());
+
+        row(home, "Game mode").change(1);
+        assertEquals("Speedrun", row(home, "Game mode").getValue());
+        assertEquals(List.of("Game mode", "Story set", "Difficulty", "Stage", "", "Start game", "Options", "Quit"),
+                     labels(home));
+        assertEquals("1-1", row(home, "Stage").getValue());
+        assertTrue(row(home, "Stage").isRepeating());
+        assertNull(row(home, "Game mode").getHint());
+        model.setResult(150L);
+        assertEquals("Time 0:03.00", row(home, "Start game").getHint());
+
+        confirm(page, "Start game");
+        confirm(page, "Quit");
+        assertEquals(List.of("start", "quit"), fixture.asked);
+
+        final LauncherModel other = new LauncherFixture().model(model.getFeatures(), false);
+        assertFalse(labels(LauncherPanels.home(other, page)).contains("Quit"), "a platform that cannot quit");
+    }
+
+    /**
+     * Test the options: the language, a space, then a row per subject that opens its panel, and the way back.
+     */
+    @Test
+    void testOptions()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        confirm(page, "Options");
+
+        assertEquals("Options", page.getPanel().heading().get());
+        assertFalse(page.getPanel().logo());
+        assertEquals(List.of("Language", "", "Display", "Sound", "Controls", "Done"), labels(page.getPanel()));
+        for (final String subject : List.of("Display", "Sound", "Controls"))
+        {
+            confirm(page, subject);
+            assertEquals(subject, page.getPanel().heading().get());
+            assertEquals(2, page.getDepth());
+            confirm(page, "Done");
+            assertEquals(1, page.getDepth());
+        }
+        confirm(page, "Done");
+        assertEquals(0, page.getDepth());
+        assertTrue(page.getPanel().logo());
+    }
+
+    /**
+     * Test the display: its rows and their values, switched by the rows, and what the panel says of them.
+     */
+    @Test
+    void testDisplay()
+    {
+        final LauncherPanel panel = LauncherPanels.display(model, new LauncherPage(LauncherPanels.first(model)));
+
+        assertEquals(List.of("View",
+                             "Filter",
+                             "Whole scaling",
+                             "Original flicker",
+                             "Flight in 25 pictures",
+                             "Dynamic effects",
+                             "",
+                             "Done"),
+                     labels(panel));
+        assertEquals("Wide", row(panel, "View").getValue());
+        assertEquals("Applied when the game starts", row(panel, "View").getHint());
+        row(panel, "Filter").change(1);
+        assertEquals("Smooth", row(panel, "Filter").getValue());
+        assertEquals("Off", row(panel, "Whole scaling").getValue());
+        row(panel, "Whole scaling").activate();
+        assertEquals("On", row(panel, "Whole scaling").getValue());
+        assertEquals("Whole pixels only, with borders", row(panel, "Whole scaling").getHint());
+        row(panel, "Original flicker").change(-1);
+        assertTrue(fixture.options().originalFlicker());
+        assertEquals("Skies and waves flicker as on the Amiga", row(panel, "Original flicker").getHint());
+        row(panel, "Flight in 25 pictures").change(1);
+        assertTrue(fixture.options().originalHalfRate());
+        assertEquals("Off", row(panel, "Dynamic effects").getValue());
+        row(panel, "Dynamic effects").activate();
+        assertTrue(fixture.options().cinematicEffects());
+        assertEquals("Light, dust and wind in the introduction", row(panel, "Dynamic effects").getHint());
+
+        final LauncherFixture plain = new LauncherFixture();
+        final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, false, "en"),
+                                                true);
+        final LauncherPanel other = LauncherPanels.display(fixed, new LauncherPage(LauncherPanels.first(fixed)));
+        assertFalse(row(other, "View").isEnabled());
+        assertEquals("Fixed by the original display", row(other, "View").getHint());
+        assertFalse(row(other, "Dynamic effects").isChoice());
+        assertEquals("Fixed by the original display", row(other, "Dynamic effects").getHint());
+        assertFalse(row(other, "Original flicker").isChoice());
+        assertEquals("Only on a display of 50 Hz", row(other, "Original flicker").getHint());
+    }
+
+    /**
+     * Test the sound: a bar per volume, changed by its row while the direction is held.
+     */
+    @Test
+    void testSound()
+    {
+        final LauncherPanel panel = LauncherPanels.sound(model, new LauncherPage(LauncherPanels.first(model)));
+
+        assertEquals(List.of("Music", "Sound effects", "", "Done"), labels(panel));
+        assertEquals(10, row(panel, "Music").getBar());
+        assertEquals(LauncherValues.VOLUME_LEVELS, row(panel, "Music").getLevels());
+        assertTrue(row(panel, "Music").isRepeating());
+        row(panel, "Music").change(-1);
+        row(panel, "Sound effects").change(-1);
+        row(panel, "Sound effects").change(-1);
+        assertEquals(9, row(panel, "Music").getBar());
+        assertEquals(8, row(panel, "Sound effects").getBar());
+    }
+
+    /**
+     * Test the controls: the joystick, the assisted jump, the keys, and the touch controls only on a device that has
+     * them.
+     */
+    @Test
+    void testControls()
+    {
+        final LauncherPanel panel = LauncherPanels.controls(model, new LauncherPage(LauncherPanels.first(model)));
+
+        assertEquals(List.of("Joystick", "Assisted jump", "Touch size", "Touch pad", "", "Keys", "Done"), labels(panel));
+        assertEquals("1 Button", row(panel, "Joystick").getValue());
+        assertEquals("Up jumps, as in the original", row(panel, "Joystick").getHint());
+        row(panel, "Joystick").change(1);
+        assertEquals("2 Buttons", row(panel, "Joystick").getValue());
+        assertEquals("Only the jump button jumps", row(panel, "Joystick").getHint());
+        row(panel, "Assisted jump").activate();
+        assertEquals("On", row(panel, "Assisted jump").getValue());
+        assertEquals("Medium", row(panel, "Touch size").getValue());
+        assertEquals("Right hand", row(panel, "Touch pad").getValue());
+        row(panel, "Touch pad").change(1);
+        assertEquals("Left hand", row(panel, "Touch pad").getValue());
+
+        final LauncherModel desktop = new LauncherFixture().model(new LauncherModel.Features(filter -> true,
+                                                                                             true,
+                                                                                             false,
+                                                                                             true,
+                                                                                             "en"),
+                                                                  true);
+        assertEquals(List.of("Joystick", "Assisted jump", "", "Keys", "Done"),
+                     labels(LauncherPanels.controls(desktop, new LauncherPage(LauncherPanels.first(desktop)))));
+    }
+
+    /**
+     * Test the keys: a row per action with its keys; its confirmation waits for a key, the panel says so, and the key
+     * pressed is given to the action; the keys of a first start.
+     */
+    @Test
+    void testKeys()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        page.open(() -> LauncherPanels.keys(model, page));
+        final LauncherPanel panel = page.getPanel();
+
+        assertEquals(List.of("Left", "Right", "Up", "Down", "Jump", "Sword", "Pause", "Quit", "", "Default keys", "Done"),
+                     labels(panel));
+        assertEquals("SPACE", row(panel, "Jump").getValue());
+        assertNull(row(panel, "Jump").getHint());
+
+        confirm(page, "Jump");
+        assertTrue(page.isCapturing());
+        assertEquals("...", row(panel, "Jump").getValue());
+        assertEquals("LEFT", row(panel, "Left").getValue());
+        assertEquals("Press a key", row(panel, "Jump").getHint());
+        page.update(input.clear().code(Key.J), LAYOUT.plan(panel, MEASURE));
+        assertFalse(page.isCapturing());
+        assertEquals("J", row(panel, "Jump").getValue());
+        assertEquals(List.of("bindings 1"), fixture.asked);
+
+        confirm(page, "Default keys");
+        assertEquals("SPACE", row(panel, "Jump").getValue());
+    }
+
+    /**
+     * Test the place of the panels in every language, with the fonts of the game: in the frames of the base and of
+     * the wide view every panel is drawn in the large font, all its rows shown; in each view the text of every row
+     * ends before the values and every value is inside its room.
+     */
+    @Test
+    void testPanelsFitInEveryLanguage()
+    {
+        final List<String> problems = new ArrayList<>();
+        for (final ViewSize play : List.of(new ViewSize(280, 208), new ViewSize(320, 240), new ViewSize(426, 240)))
+        {
+            final LauncherLayout layout = LauncherLayout.of(MenuFrame.doubled(play), play);
+            final LauncherScreen screen = new LauncherScreen(LauncherFixture.RESOURCES, new RecordingBackend(), layout);
+            for (final String language : Strings.LANGUAGES)
+            {
+                final LauncherFixture other = new LauncherFixture();
+                final LauncherModel translated = other.model(new LauncherModel.Features(filter -> true,
+                                                                                        true,
+                                                                                        true,
+                                                                                        true,
+                                                                                        language),
+                                                             true);
+                translated.changeLanguage(-1);
+                translated.changeLanguage(1);
+                translated.changeMode(2);
+                final LauncherPage page = new LauncherPage(LauncherPanels.first(translated));
+                for (final BiFunction<LauncherModel, LauncherNavigator, LauncherPanel> factory : PANELS)
+                {
+                    final LauncherPanel panel = factory.apply(translated, page);
+                    final LauncherPlan plan = screen.plan(panel);
+                    final String name = play.width() + " " + language + " " + panel.heading().get();
+                    if (play.width() >= 320 && !plan.isLarge())
+                    {
+                        problems.add(name + ": small font");
+                    }
+                    if (panel.getShown().size() > plan.getRows())
+                    {
+                        problems.add(name + ": " + panel.getShown().size() + " rows for " + plan.getRows());
+                    }
+                    for (final LauncherRow row : panel.getShown())
+                    {
+                        final int label = screen.getWidth(row.getLabel(), plan.isLarge());
+                        if (row.hasValue() && plan.getLabelX() + label > plan.getValueX())
+                        {
+                            problems.add(name + ": text " + row.getLabel());
+                        }
+                        if (row.getValue() != null && screen.getWidth(row.getValue(), plan.isLarge()) > plan.getValueWidth())
+                        {
+                            problems.add(name + ": value " + row.getValue());
+                        }
+                    }
+                }
+            }
+            screen.close();
+        }
+        assertEquals(List.of(), problems);
+    }
+}

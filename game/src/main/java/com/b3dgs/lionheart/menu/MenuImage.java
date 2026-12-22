@@ -118,6 +118,16 @@ final class MenuImage implements AutoCloseable
     }
 
     /**
+     * Get the height.
+     * 
+     * @return The height of the picture, pixels.
+     */
+    int getHeight()
+    {
+        return height;
+    }
+
+    /**
      * Draw the picture.
      * 
      * @param frame The frame to draw in.
@@ -129,6 +139,17 @@ final class MenuImage implements AutoCloseable
      */
     void render(CommandBuffer frame, MenuFade fade, float x, float y, float scale, int layer)
     {
+        update(fade);
+        draw(frame, new MenuImage.Part(0, 0, width, height), x, y, scale, layer);
+    }
+
+    /**
+     * Give the picture the colours shown by a fade, before its parts are drawn ({@link #draw}).
+     * 
+     * @param fade The fade that gives the colours shown.
+     */
+    void update(MenuFade fade)
+    {
         final int count = Math.max(1, colors.length);
         for (int c = 0; c < colors.length; c++)
         {
@@ -139,7 +160,21 @@ final class MenuImage implements AutoCloseable
             }
         }
         textures.update(palette);
-        frame.add(texture, 0, 0, width, height)
+    }
+
+    /**
+     * Draw a part of the picture with the colours of the last {@link #update(MenuFade)}.
+     * 
+     * @param frame The frame to draw in.
+     * @param part The part of the picture.
+     * @param x The left, pixels of the frame.
+     * @param y The top, pixels of the frame.
+     * @param scale The scale of the picture.
+     * @param layer The layer.
+     */
+    void draw(CommandBuffer frame, Part part, float x, float y, float scale, int layer)
+    {
+        frame.add(texture, part.x(), part.y(), part.width(), part.height())
              .pivot(0, 0)
              .position(x, y)
              .scale(scale, scale)
@@ -153,5 +188,18 @@ final class MenuImage implements AutoCloseable
         textures.release(palette);
         textures.release(indexMap);
         textures.release(texture);
+    }
+
+    /**
+     * A part of a picture.
+     * 
+     * @param x The left of the part in the picture, pixels.
+     * @param y The top of the part in the picture, pixels.
+     * @param width The width of the part, pixels.
+     * @param height The height of the part, pixels.
+     */
+    record Part(int x, int y, int width, int height)
+    {
+        // Record
     }
 }

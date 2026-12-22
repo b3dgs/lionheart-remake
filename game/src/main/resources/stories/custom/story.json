@@ -1,0 +1,23 @@
+{
+  "format": "lionheart.story",
+  "version": 1,
+  "title": "launcher.story.custom",
+  "difficulties": [
+    "difficulties/beginner.json",
+    "difficulties/normal.json",
+    "difficulties/hard.json",
+    "difficulties/lionhard.json"
+  ],
+  "start": "dusk",
+  "stages": [
+    {
+      "id": "dusk",
+      "stage": "worlds/custom/levels/dusk/stage.json",
+      "links": [
+        {
+          "kind": "next"
+        }
+      ]
+    }
+  ]
+}

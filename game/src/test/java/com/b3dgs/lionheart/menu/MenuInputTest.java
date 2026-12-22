@@ -128,6 +128,28 @@ final class MenuInputTest
     }
 
     /**
+     * Test a tap shorter than a step: the finger touched and left the screen before the step is read, so the pointer is
+     * out of the frame at the place it touched, and the tap is a click all the same.
+     */
+    @Test
+    void testShortTap()
+    {
+        state.setPointer(0, 12.0, 34.0, true);
+        state.press(PointerButton.LEFT);
+        state.release(PointerButton.LEFT);
+        state.setPointer(0, 12.0, 34.0, false);
+        step();
+
+        assertTrue(input.isClicked());
+        assertFalse(input.isPointerInside());
+        assertEquals(12.0, input.getPointerX(), 0.0);
+        assertEquals(34.0, input.getPointerY(), 0.0);
+
+        step();
+        assertFalse(input.isClicked());
+    }
+
+    /**
      * Test the input set by hand, as the tests of the pages do.
      */
     @Test

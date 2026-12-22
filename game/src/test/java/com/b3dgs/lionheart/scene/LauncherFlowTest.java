@@ -1,0 +1,351 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.scene;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.input.Player;
+import com.b3dgs.lionengine.platform.DisplayRequest;
+import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.platform.WindowSize;
+import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.OutputFilter;
+import com.b3dgs.lionengine.render.ScalingPolicy;
+import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.resources.memory.MemoryProvider;
+import com.b3dgs.lionengine.runtime.Scene;
+import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
+import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.menu.GameMode;
+import com.b3dgs.lionheart.menu.LauncherModel;
+import com.b3dgs.lionheart.menu.LauncherScene;
+import com.b3dgs.lionheart.menu.LauncherValues;
+import com.b3dgs.lionheart.menu.MenuFade;
+import com.b3dgs.lionheart.menu.MenuScene;
+import com.b3dgs.lionheart.save.Options;
+import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.ViewMode;
+import com.b3dgs.lionheart.view.ViewSize;
+
+/**
+ * Test {@link LauncherFlow}: the launcher menu as the first scene of the game, the story that goes to its
+ * introduction, a stage mode that plays its stage at once and comes back with its time, the quit of the main menu back
+ * to the launcher menu, the frame of the play of the view chosen, and the display request of a change.
+ */
+final class LauncherFlowTest
+{
+    /** Resources. */
+    private static final Resources RESOURCES = Game.createResources();
+    /** The frame of the play. */
+    private static final ViewSize PLAY = new ViewSize(320, 240);
+
+    /** Scenes switched to. */
+    private final List<Scene> switched = new ArrayList<>();
+    /** The sizes of the frame asked. */
+    private final List<ViewSize> sizes = new ArrayList<>();
+    /** The frame. */
+    private final CommandBuffer frame = new CommandBuffer(PLAY.width(), PLAY.height(), Game.COMMAND_CAPACITY);
+    /** The players. */
+    private final List<Player> players = Actions.createPlayers(1);
+    /** The saves. */
+    private final Saves saves = new Saves(new MemoryProvider(), new Log((level, message, error) ->
+    {
+        // Silent
+    }));
+    /** The menu scenes. */
+    private MenuScenes menus;
+    /** The flow under test. */
+    private LauncherFlow flow;
+
+    /**
+     * Create the menu scenes with the launcher menu, in a frame that takes every size asked.
+     * 
+     * @param quit What quits the game, {@code null} for a platform that cannot.
+     */
+    private void create(Runnable quit)
+    {
+        saves.loadOptions();
+        final PlayServices services = new PlayServices(RESOURCES,
+                                                       new RecordingBackend(),
+                                                       Strings.load(RESOURCES, Strings.REFERENCE),
+                                                       null,
+                                                       quit,
+                                                       null,
+                                                       false,
+                                                       saves);
+        menus = new MenuScenes(services, switched::add, new MenuScenes.Frame(frame, PLAY, wanted ->
+        {
+            frame.resize(wanted.width(), wanted.height());
+            sizes.add(wanted);
+            return wanted;
+        }), players, false, filter -> true, 60);
+        flow = new LauncherFlow(menus, switched::add, frame, players, false);
+        menus.setLauncher(flow::create);
+    }
+
+    /**
+     * Enter the launcher menu, wait for the end of its fade, start the mode chosen and wait for the scene that
+     * follows.
+     * 
+     * @return The scene that follows.
+     */
+    private Scene start()
+    {
+        final LauncherScene scene = (LauncherScene) menus.start();
+        scene.enter();
+        for (int i = 0; i < MenuFade.STEPS; i++)
+        {
+            scene.update(0.02);
+        }
+        flow.getModel().start();
+        assertTrue(switched.isEmpty(), "the screen fades down first");
+        for (int i = 0; i < MenuFade.STEPS; i++)
+        {
+            scene.update(0.02);
+        }
+        assertTrue(scene.isLeft());
+        scene.exit();
+        scene.dispose();
+        assertEquals(1, switched.size());
+        return switched.remove(0);
+    }
+
+    /**
+     * Test the first scene: the launcher menu, created again each time the game comes back to it, over one model.
+     */
+    @Test
+    void testFirstScene()
+    {
+        create(null);
+        final Scene first = menus.start();
+        assertInstanceOf(LauncherScene.class, first);
+        final LauncherModel model = flow.getModel();
+        assertSame(model, ((LauncherScene) first).getModel());
+        assertNull(model.getRequests().quit(), "a platform that cannot quit");
+        assertTrue(model.getFeatures().view());
+
+        menus.toLauncher();
+        assertEquals(1, switched.size());
+        assertInstanceOf(LauncherScene.class, switched.get(0));
+        assertSame(model, ((LauncherScene) switched.get(0)).getModel());
+    }
+
+    /**
+     * Test the story: the launcher menu goes to the introduction when there is one, else to the main menu, whose quit
+     * comes back to the launcher menu.
+     */
+    @Test
+    void testStory()
+    {
+        create(() -> switched.add(null));
+        final Scene title = start();
+        assertInstanceOf(MenuScene.class, title, "the main menu without introduction");
+        assertEquals("Quit", menus.getModel().text("menu.quit"));
+        title.enter();
+        menus.getModel().getActions().quit().run();
+        for (int i = 0; i < MenuFade.STEPS * 2; i++)
+        {
+            title.update(0.02);
+        }
+        assertEquals(1, switched.size());
+        assertInstanceOf(LauncherScene.class, switched.remove(0), "the quit of the main menu");
+        title.dispose();
+
+        final Scene intro = new CinematicScene(menus::getServices, frame, PLAY, players.get(0).getState(), switched::add,
+                                               menus::title);
+        menus.setIntro(next -> intro);
+        assertSame(intro, start());
+    }
+
+    /**
+     * Test a stage mode: the stage chosen is played at once, alone, without loading picture, in the difficulty chosen;
+     * when its exit is taken the launcher menu comes back and says its time.
+     */
+    @Test
+    void testStageMode()
+    {
+        create(null);
+        saves.setOptions(saves.getOptions()
+                              .change()
+                              .mode(GameMode.SPEEDRUN.getId())
+                              .story("custom")
+                              .difficulty("hard")
+                              .build());
+        final PlayScene play = (PlayScene) start();
+        play.enter();
+        assertFalse(play.isLoading(), "no loading picture");
+        assertNull(play.getRun(), "a stage alone");
+        assertEquals(0L, play.getResult(), "no step played yet");
+
+        final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST));
+        int steps = 0;
+        while (switched.isEmpty() && steps < 1000)
+        {
+            inputs.get(0).clear();
+            inputs.get(0).setDigital(Actions.RIGHT, true, steps == 0, false);
+            inputs.get(0).setDigital(Actions.JUMP, steps >= 275 && steps < 295, steps == 275, steps == 295);
+            play.step(inputs);
+            steps++;
+        }
+        assertEquals(1, switched.size(), "the exit of the stage dusk, as its playtest");
+        assertTrue(steps < 700, "steps " + steps);
+        assertEquals(steps, play.getResult());
+        play.step(inputs);
+        assertEquals(1, switched.size(), "left once");
+        assertEquals(steps, play.getResult(), "the time stops at the end of the stage");
+        play.exit();
+        play.dispose();
+
+        assertInstanceOf(LauncherScene.class, switched.get(0));
+        assertEquals("Time " + LauncherValues.formatTime(steps), flow.getModel().getResultText());
+    }
+
+    /**
+     * Test the stage of a stage mode that is quit: the launcher menu comes back without a time.
+     */
+    @Test
+    void testStageQuit()
+    {
+        create(null);
+        saves.setOptions(saves.getOptions().change().mode(GameMode.SPEEDRUN.getId()).build());
+        flow.getModel().setResult(100L);
+        final PlayScene play = (PlayScene) start();
+        play.enter();
+        assertNull(flow.getModel().getResultText(), "the time of the stage before is forgotten at the start");
+
+        final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST));
+        play.step(inputs);
+        inputs.get(0).setDigital(Actions.BACK, true, true, false);
+        play.step(inputs);
+        inputs.get(0).clear();
+        inputs.get(0).setDigital(Actions.ATTACK, true, true, false);
+        play.step(inputs);
+        inputs.get(0).clear();
+        play.step(inputs);
+        play.exit();
+        play.dispose();
+
+        assertEquals(1, switched.size());
+        assertInstanceOf(LauncherScene.class, switched.get(0));
+        assertEquals(PlayScene.NOT_ENDED, play.getResult());
+        assertNull(flow.getModel().getResultText());
+    }
+
+    /**
+     * Test that only a stage alone is the play of a stage mode: a story is refused.
+     */
+    @Test
+    void testStageModeNeedsAStage()
+    {
+        create(null);
+        final PlayScene story = new PlayScene(frame, PLAY, players, menus.getServices(), PlaySetup.ORIGINAL_STORY);
+        final StageStart start = StageStart.of(PlaySetup.TEST.stage());
+
+        assertThrows(IllegalArgumentException.class, () -> story.alone(start, () -> switched.add(null)));
+        assertTrue(switched.isEmpty());
+    }
+
+    /**
+     * Test the view chosen in the launcher menu: the frame of the play takes its size before the mode starts, the
+     * scenes created for a size are given again, and the scene that follows is created for it; a size that the
+     * platform refuses changes nothing.
+     */
+    @Test
+    void testView()
+    {
+        create(null);
+        final List<ViewSize> resized = new ArrayList<>();
+        final boolean[] refused =
+        {
+            false
+        };
+        menus.setView(options -> refused[0] ? new ViewSize(4000, 3000) : options.view().size(1280, 720), resized::add);
+        saves.setOptions(saves.getOptions().change().view(ViewMode.ORIGINAL).build());
+        assertEquals(PLAY, menus.getSize());
+
+        start();
+        assertEquals(new ViewSize(280, 208), menus.getSize());
+        assertEquals(List.of(new ViewSize(280, 208)), resized);
+        assertEquals(new ViewSize(280, 208), sizes.get(sizes.size() - 1), "the frame given to the scene that follows");
+
+        start();
+        assertEquals(1, resized.size(), "the same view: nothing changes");
+
+        refused[0] = true;
+        final MenuScenes fixed = new MenuScenes(menus.getServices(),
+                                                switched::add,
+                                                frame,
+                                                PLAY,
+                                                players,
+                                                false,
+                                                filter -> true,
+                                                60);
+        fixed.setView(options -> new ViewSize(4000, 3000), resized::add);
+        fixed.applyView();
+        assertEquals(PLAY, fixed.getSize(), "refused by a frame that never changes");
+        assertEquals(1, resized.size());
+    }
+
+    /**
+     * Test the display request of a change of the filter or of the scaling: the screen mode and the window of the
+     * request applied are kept, and the launcher menu asks for it at each change.
+     */
+    @Test
+    void testDisplay()
+    {
+        final DisplayRequest window = new DisplayRequest(ScreenMode.WINDOWED,
+                                                         null,
+                                                         new WindowSize(960, 720),
+                                                         ScalingPolicy.FIT,
+                                                         List.of());
+        final Options options = Options.DEFAULT.change().filter(OutputFilter.CRT.id()).wholeScaling(true).build();
+        final DisplayRequest request = Game.display(window, options);
+        assertEquals(ScreenMode.WINDOWED, request.screenMode());
+        assertEquals(new WindowSize(960, 720), request.windowSize());
+        assertEquals(ScalingPolicy.INTEGER, request.scalingPolicy());
+        assertEquals(List.of(OutputFilter.CRT), request.filters());
+
+        create(null);
+        final List<String> applied = new ArrayList<>();
+        flow.setDisplay(changed -> applied.add(changed.filter() + " " + changed.wholeScaling()));
+        flow.getModel().changeFilter(1);
+        flow.getModel().toggleScaling();
+        assertEquals(List.of("lionengine:bilinear false", "lionengine:bilinear true"), applied);
+
+        final HeadlessPlatform platform = new HeadlessPlatform(320, 240, window, new Log().getSink());
+        assertEquals(PLAY, Game.frameOriginal());
+        assertEquals(240, Game.frame(platform, options).height());
+        final DisplayRequest live = Game.display(platform, options);
+        assertEquals(List.of(OutputFilter.CRT), live.filters());
+        assertEquals(ScalingPolicy.INTEGER, live.scalingPolicy());
+    }
+}

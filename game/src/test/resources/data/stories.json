@@ -1,0 +1,8 @@
+{
+  "format": "lionheart.stories",
+  "version": 1,
+  "stories": [
+    "data/story.json",
+    "data/other/story.json"
+  ]
+}

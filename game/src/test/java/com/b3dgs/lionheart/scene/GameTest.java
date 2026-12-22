@@ -35,6 +35,9 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.LoopDriver;
+import com.b3dgs.lionengine.input.InputDevice;
+import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.resources.memory.MemoryProvider;
@@ -43,6 +46,7 @@ import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.menu.MenuScreen;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
@@ -66,6 +70,10 @@ final class GameTest
     private static final int FRAMES = 120;
     /** Simulated duration of a frame at 60 frames per second, in nanoseconds. */
     private static final long FRAME_NANOS = 16_666_667L;
+    /** Frames of the intro run to see its landscape lit: six seconds, one frame per step. */
+    private static final int INTRO_FRAMES = 300;
+    /** Simulated duration of a step, in nanoseconds. */
+    private static final long STEP_NANOS = 20_000_000L;
 
     /**
      * Test the constructor.
@@ -223,6 +231,104 @@ final class GameTest
     }
 
     /**
+     * Start the game with the dynamic effects of the cinematics chosen in the options, start the story from the
+     * launcher menu, run the intro past the fade in of its landscape, and count the effects of its last frame.
+     * 
+     * @param original {@code true} for the original display.
+     * @return The number of effects the last frame gave the renderer.
+     * @throws IOException If the options cannot be written.
+     */
+    private static int effects(boolean original) throws IOException
+    {
+        final MemoryProvider storage = new MemoryProvider();
+        try (OutputStream output = storage.openWrite(Saves.OPTIONS_KEY))
+        {
+            output.write("{\"format\": \"lionheart.options\", \"version\": 1, \"cinematicEffects\": true}"
+                                                                                                           .getBytes(StandardCharsets.UTF_8));
+        }
+        final long[] nanos =
+        {
+            0L
+        };
+        final ViewSize frame = Game.frameOriginal();
+        final HeadlessPlatform platform = new HeadlessPlatform(frame.width(),
+                                                               frame.height(),
+                                                               Game.display(),
+                                                               (level, message, error) ->
+                                                               {
+                                                                   // Silent
+                                                               });
+        final RecordingBackend backend = new RecordingBackend();
+        final Keys keys = new Keys();
+        Game.start(platform,
+                   backend,
+                   new Launch(inbox -> List.of(keys),
+                              inbox -> null,
+                              storage,
+                              false,
+                              null,
+                              () -> nanos[0],
+                              Scale.RATE,
+                              original,
+                              null));
+        final Runnable step = () ->
+        {
+            platform.iterate();
+            nanos[0] += STEP_NANOS;
+        };
+        startStory(keys, step);
+        for (int i = 0; i < INTRO_FRAMES; i++)
+        {
+            step.run();
+        }
+        assertFalse(backend.getLastFrame().isEmpty());
+        return backend.getStages(backend.getFrameCount() - 1).size();
+    }
+
+    /**
+     * Start the story from the launcher menu, the first scene: once its fade up is over, the cursor goes down from the
+     * mode to the start, over the story set and the difficulty, and the confirmation starts the introduction after
+     * the fade down.
+     * 
+     * @param keys The keyboard of the player.
+     * @param frame Runs a frame.
+     */
+    private static void startStory(Keys keys, Runnable frame)
+    {
+        for (int i = 0; i < MenuFade.STEPS + 2; i++)
+        {
+            frame.run();
+        }
+        for (final int key : new int[]
+        {
+            Key.DOWN, Key.DOWN, Key.DOWN, Key.SPACE
+        })
+        {
+            keys.state.press(key);
+            frame.run();
+            keys.state.release(key);
+            frame.run();
+        }
+        for (int i = 0; i < MenuFade.STEPS + 2; i++)
+        {
+            frame.run();
+        }
+    }
+
+    /**
+     * Test the dynamic effects of the cinematics at the start: chosen in the options, the intro gives the rays of its
+     * landscape to the renderer; never on the original display, which shows the original alone.
+     * 
+     * @throws IOException If the options cannot be written.
+     */
+    @Test
+    void testCinematicEffects() throws IOException
+    {
+        assertEquals(1, effects(false));
+        assertEquals(0, effects(true));
+    }
+
+    /**
      * Test the frame of the original display: the base view of 320 x 240 whatever the screen, the screen of the
      * loading pictures, not the picture of 280 x 208 of the play.
      */
@@ -261,5 +367,58 @@ final class GameTest
                                                   .filter(command -> command.getLayer() == MenuScreen.LAYER_BACKGROUND)
                                                   .toList();
         assertEquals(List.of(), menu);
+    }
+
+    /**
+     * A keyboard whose keys the test presses on the state of the player it is given to.
+     */
+    private static final class Keys implements InputDevice
+    {
+        /** The state of the player, {@code null} until attached. */
+        private InputState state;
+
+        /**
+         * Create the keyboard.
+         */
+        Keys()
+        {
+            super();
+        }
+
+        @Override
+        public void attach(InputState player)
+        {
+            state = player;
+        }
+
+        @Override
+        public void detach()
+        {
+            state = null;
+        }
+
+        @Override
+        public boolean isAttached()
+        {
+            return state != null;
+        }
+
+        @Override
+        public boolean isAttachedTo(InputState player)
+        {
+            return state == player;
+        }
+
+        @Override
+        public int getIndex()
+        {
+            return 0;
+        }
+
+        @Override
+        public boolean isConnected()
+        {
+            return true;
+        }
     }
 }

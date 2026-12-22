@@ -1,0 +1,85 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.menu;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.StringTable;
+import com.b3dgs.lionheart.save.Options;
+import com.b3dgs.lionheart.strings.Strings;
+
+/**
+ * Test {@link GameMode}.
+ */
+final class GameModeTest
+{
+    /**
+     * Test the ids of the options: each mode is found by its id, an unknown id is the story, the mode of a first start
+     * is the story.
+     */
+    @Test
+    void testIds()
+    {
+        for (final GameMode mode : GameMode.values())
+        {
+            assertEquals(mode, GameMode.of(mode.getId()));
+        }
+        assertEquals("speedrun", GameMode.SPEEDRUN.getId());
+        assertEquals(GameMode.STORY, GameMode.of("unknown"));
+        assertEquals(GameMode.STORY, GameMode.of(null));
+        assertEquals(GameMode.STORY, GameMode.of(Options.DEFAULT_MODE));
+    }
+
+    /**
+     * Test what the game can play: the story, and the speedrun as a stage mode; the other modes are listed and cannot
+     * be started.
+     */
+    @Test
+    void testFlows()
+    {
+        assertTrue(GameMode.STORY.isAvailable());
+        assertFalse(GameMode.STORY.isStage());
+        assertTrue(GameMode.SPEEDRUN.isAvailable());
+        assertTrue(GameMode.SPEEDRUN.isStage());
+        for (final GameMode mode : new GameMode[]
+        {
+            GameMode.TRAINING, GameMode.BATTLE, GameMode.VERSUS, GameMode.COOP, GameMode.NETWORK
+        })
+        {
+            assertFalse(mode.isAvailable(), mode.name());
+            assertFalse(mode.isStage(), mode.name());
+        }
+    }
+
+    /**
+     * Test that each mode has its name in the strings.
+     */
+    @Test
+    void testNames()
+    {
+        final StringTable strings = Strings.load(LauncherFixture.RESOURCES, Strings.REFERENCE);
+        for (final GameMode mode : GameMode.values())
+        {
+            assertTrue(strings.has(mode.getKey()), mode.getKey());
+        }
+        assertEquals("launcher.mode.coop", GameMode.COOP.getKey());
+    }
+}

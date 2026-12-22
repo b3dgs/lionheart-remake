@@ -62,7 +62,8 @@
             ],
             "fade": [3, 17]
           },
-          "targets": ["white", "landscape", "title", "black", "gate"]
+          "targets": ["white", "landscape", "title", "black", "gate"],
+          "effects": {"rays": [167, 90, 30, 125, 62]}
         },
         {
           "name": "gate",
@@ -73,7 +74,8 @@
           "fades": [
             {"at": 2472, "to": "gate", "every": 1, "steps": 1, "count": 16}
           ],
-          "tables": {"durations": [61, 6, 6, 6, 6, 6, 32], "places": [48, 160]}
+          "tables": {"durations": [61, 6, 6, 6, 6, 6, 32], "places": [48, 160]},
+          "effects": {"fall": [160, 12, 58, 130, 62]}
         },
         {
           "name": "zoom",
@@ -107,7 +109,8 @@
             ],
             "lights": [3, 4, 7, 8, 11, 12, 15, 16, 19, 20, 23, 24, 27, 28, 31]
           },
-          "targets": ["corridor-0"]
+          "targets": ["corridor-0"],
+          "effects": {"candle": [5, 12, 16, 16], "haze": [180], "dust": [180]}
         },
         {
           "name": "back",
@@ -228,7 +231,8 @@
               0, 0, 16, 0, 0, 16, 0, 0, 16, 0, 0, 16, 0, 0, 16, 0, 0, 16, 0, 0, 16, 0, 0, 16, 0, 0, 16, 0, 0, -1,
               0, 0
             ]
-          }
+          },
+          "effects": {"wind": [70, 96, 195, 28, 150], "gusts": [18, 44, 100, 70, 40, 60]}
         }
       ]
     },

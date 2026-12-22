@@ -46,6 +46,7 @@ import com.b3dgs.lionheart.stage.DifferencesFile;
 import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StoryFile;
+import com.b3dgs.lionheart.stage.StoryIndex;
 import com.b3dgs.lionheart.stage.WorldFile;
 import com.b3dgs.lionheart.theme.ThemeFile;
 import com.b3dgs.lionheart.view.HeroFrames;
@@ -143,6 +144,7 @@ public final class Editor implements EditorExtension
         registry.addFormat(StrokesFile.FORMAT, StrokesFile.getSchema(), file -> StrokesFile.read(file.root()));
         registry.addFormat(DifficultyFile.FORMAT, DifficultyFile.getSchema(), file -> DifficultyFile.read(file.root()));
         registry.addFormat(StoryFile.FORMAT, StoryFile.getSchema(), file -> StoryFile.read(file.root()));
+        registry.addFormat(StoryIndex.FORMAT, StoryIndex.getSchema(), file -> StoryIndex.read(file.root()));
         registry.addFormat(OptionsFile.FORMAT, OptionsFile.getSchema(), file -> OptionsFile.read(file.root()));
         registry.addFormat(ProgressFile.FORMAT, ProgressFile.getSchema(), file -> ProgressFile.read(file.root()));
         registry.addFormat(SoundBank.FORMAT, SoundBank.getSchema(), file -> SoundBank.read(file.root()));

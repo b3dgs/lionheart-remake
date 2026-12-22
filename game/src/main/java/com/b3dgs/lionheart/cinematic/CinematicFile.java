@@ -45,7 +45,7 @@ import com.b3dgs.lionheart.core.DataFiles;
  *                         "targets": [],
  *                         "fades": [{"at": 2472, "to": "gate", "every": 1, "steps": 1, "first": 0,
  *                                    "count": 16}],
- *                         "tables": {"durations": [61, 6]}}]}]}
+ *                         "tables": {"durations": [61, 6]}, "effects": {"rays": [167, 90, 30, 125, 62]}}]}]}
  * </pre>
  * 
  * <p>
@@ -204,6 +204,15 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
                                                                              .list()
                                                                              .map(Parameter.Type.TEXT)
                                                                              .optional();
+    /** Dynamic effects. */
+    private static final Parameter<Map<String, List<Integer>>> EFFECTS = SCENE.integer("effects")
+                                                                              .description("Dynamic effects of"
+                                                                                           + " the remake over the"
+                                                                                           + " scene: the numbers"
+                                                                                           + " of each one.")
+                                                                              .list()
+                                                                              .map(Parameter.Type.TEXT)
+                                                                              .optional();
 
     /** Members of the skip of a part. */
     private static final Schema SKIP = new Schema();
@@ -423,19 +432,20 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
     }
 
     /**
-     * Read the tables of a scene.
+     * Read tables of numbers of a scene.
      * 
+     * @param parameter The tables: those of the kind, or those of the effects.
      * @param scene The scene.
-     * @return The tables, by name.
+     * @return The tables, by name, none when absent.
      */
-    private static Map<String, int[]> readTables(Configuration scene)
+    private static Map<String, int[]> readTables(Parameter<Map<String, List<Integer>>> parameter, Configuration scene)
     {
         final Map<String, int[]> tables = new HashMap<>();
-        if (TABLES.isPresent(scene))
+        if (parameter.isPresent(scene))
         {
-            TABLES.read(scene)
-                  .forEach((name, values) -> tables.put(name,
-                                                        values.stream().mapToInt(Integer::intValue).toArray()));
+            parameter.read(scene)
+                     .forEach((name, values) -> tables.put(name,
+                                                           values.stream().mapToInt(Integer::intValue).toArray()));
         }
         return tables;
     }
@@ -449,7 +459,7 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
     private static SceneData readScene(Configuration scene)
     {
         final List<Fade> fades = readFades(scene);
-        final Map<String, int[]> tables = readTables(scene);
+        final Map<String, int[]> tables = readTables(TABLES, scene);
         final List<Integer> skip = SKIP_FRAMES.isPresent(scene) ? SKIP_FRAMES.read(scene) : List.of();
         final int musicPoint = MUSIC_POINT.isPresent(scene) ? MUSIC_POINT.readInt(scene) : NONE;
         final int skipFrom = skip.isEmpty() ? NONE : skip.get(0).intValue();
@@ -470,7 +480,8 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
                              fades,
                              tables,
                              when,
-                             song);
+                             song,
+                             readTables(EFFECTS, scene));
     }
 
     /**

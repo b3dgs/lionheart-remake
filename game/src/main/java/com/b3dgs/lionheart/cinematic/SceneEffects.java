@@ -1,0 +1,347 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.cinematic;
+
+import java.util.List;
+
+import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
+import com.b3dgs.lionheart.core.Scale;
+
+/**
+ * The dynamic effects of the remake over the scenes of the original, an option off by default: each scene names its
+ * effects and their numbers in its member {@code effects} of the timeline, and its script adds them to its shots where
+ * they belong among its pictures. Without the option ({@link ScriptContext#effects()}), nothing is added.
+ * 
+ * <p>
+ * Numbers of the effects, by name:
+ * </p>
+ * <ul>
+ * <li>{@code rays} (x and y of the light in its picture, angle of its rays in degrees, counter-clockwise from the
+ * right, half the length and half the width of the lit oval; by five, the light nearest to the middle of the screen is
+ * shown): the light of the sun crossing the clouds shimmers along its rays;</li>
+ * <li>{@code fall} (x and y of the middle of the lintel of the gate, half its width, height of the seam of the gate
+ * under it, frames the dust falls): dust falls from the lintel and the seam of the gate, shut for long, as it
+ * opens;</li>
+ * <li>{@code candle} (number of the object in the objects of the corridor, x and y of the foot of its flame in its
+ * picture, height of the flame): the flame dances, glows, and its light flickers on the hall;</li>
+ * <li>{@code haze} and {@code dust} (height of the camera over the floor of the hall, in units of the world): a low
+ * fog lies on the floor and motes of dust float just over it, both lit by the flame; they come to the camera and pass
+ * under it as it moves forward, as the floor does, which shows the way made;</li>
+ * <li>{@code wind} (x and y of the start of the wind in the picture of the ride, angle of the wind in degrees, half
+ * the angle of its fan, how far it goes) and {@code gusts} (first pass, passes and strength in percent of each gust, by
+ * three): the wind of the beats of the wings of the dragon as it takes off.</li>
+ * </ul>
+ * 
+ * <p>
+ * Every effect is as strong as the screen is lit ({@link #level(ScriptContext)}): it fades with the colours of the
+ * scene, at its start, its end and after a press.
+ * </p>
+ */
+final class SceneEffects
+{
+    /** Effect of the rays. */
+    static final String RAYS = "rays";
+    /** Effect of the fall. */
+    static final String FALL = "fall";
+    /** Effect of the candle. */
+    static final String CANDLE = "candle";
+    /** Effect of the haze. */
+    static final String HAZE = "haze";
+    /** Effect of the dust. */
+    static final String DUST = "dust";
+    /** Effect of the wind. */
+    static final String WIND = "wind";
+    /** Gusts of the wind. */
+    static final String GUSTS = "gusts";
+    /** Numbers of a light of the rays. */
+    private static final int RAY = 5;
+    /** Index of the angle in a light, and in the wind. */
+    private static final int ANGLE = 2;
+    /** Index of the reach in a light, and of the fan in the wind. */
+    private static final int REACH = 3;
+    /** Index of the spread in a light, and of the reach in the wind. */
+    private static final int SPREAD = 4;
+    /** Numbers of the fall. */
+    private static final int FALL_NUMBERS = 5;
+    /** Index of the frames in the fall. */
+    private static final int FALL_FRAMES = 4;
+    /** Last frames of the fall, over which it fades. */
+    private static final double FALL_FADE = 15.0;
+    /** Numbers of the candle. */
+    private static final int CANDLE_NUMBERS = 4;
+    /** Index of the height of the flame in the candle. */
+    private static final int FLAME = 3;
+    /** Smallest flame, pixels. */
+    private static final double SMALLEST = 0.5;
+    /** Reach of the light of the candle on the haze and the dust, in heights of the flame. */
+    private static final double LIGHT = 9.0;
+    /** Shortest reach of the light of the hall on the haze and the dust, pixels. */
+    private static final double HALL_LIGHT = 130.0;
+    /** Numbers of the wind. */
+    private static final int WIND_NUMBERS = 5;
+    /** Numbers of a gust. */
+    private static final int GUST = 3;
+    /** Full strength of a gust, percent. */
+    private static final double FULL = 100.0;
+    /** Share of a gust in which it rises. */
+    private static final double RISE = 0.15;
+    /** Width of the screen. */
+    private static final int WIDTH = 320;
+    /** Bits of a component of a colour. */
+    private static final int NIBBLE = 4;
+    /** Light of the flame at rest. */
+    private static final double REST = 0.5;
+    /** Shares of the three waves of the flicker of the flame. */
+    private static final double[] FLICKER_SHARES = {0.25, 0.15, 0.1};
+    /** Speeds of the three waves of the flicker of the flame, radians per second. */
+    private static final double[] FLICKER_SPEEDS = {11.3, 17.9, 29.3};
+    /** Phases of the three waves of the flicker of the flame, radians. */
+    private static final double[] FLICKER_PHASES = {0.0, 1.3, 0.5};
+
+    /**
+     * Get the sum of the components of a colour.
+     * 
+     * @param color The colour, 12 bits.
+     * @return The sum.
+     */
+    private static int light(int color)
+    {
+        return (color >> NIBBLE * 2 & Palettes.MAX) + (color >> NIBBLE & Palettes.MAX) + (color & Palettes.MAX);
+    }
+
+    /**
+     * Get how lit the screen is: the light of its colours over that of the palette of the first picture of the scene.
+     * 
+     * @param context The scene.
+     * @return The level, from 0 for a black screen to 1 for the picture as lit as its palette, or more.
+     */
+    static double level(ScriptContext context)
+    {
+        final int[] palette = context.picture(0).palette();
+        int lit = 0;
+        int full = 0;
+        for (int i = 0; i < Math.min(palette.length, Palettes.COLORS); i++)
+        {
+            lit += light(context.colors().get(i));
+            full += light(palette[i]);
+        }
+        return full == 0 ? 0.0 : Math.min(1.0, lit / (double) full);
+    }
+
+    /**
+     * Get the light of a flame at a step: three waves that never meet twice the same way within a scene.
+     * 
+     * @param step The step of the cinematic.
+     * @return The light, from 0 to 1, 0.5 at rest.
+     */
+    static double flicker(int step)
+    {
+        final double time = step * Scale.STEP_SECONDS;
+        double light = REST;
+        for (int i = 0; i < FLICKER_SHARES.length; i++)
+        {
+            light += FLICKER_SHARES[i] * Math.sin(time * FLICKER_SPEEDS[i] + FLICKER_PHASES[i]);
+        }
+        return light;
+    }
+
+    /**
+     * Add the rays of the light of a scrolled picture that is nearest to the middle of the screen, if one reaches the
+     * screen. Call it after the picture, before what is drawn over it.
+     * 
+     * @param shot The shot.
+     * @param context The scene.
+     * @param scroll The column of the picture at the left of the screen.
+     */
+    static void addRays(Shot shot, ScriptContext context, int scroll)
+    {
+        final int[] rays = context.scene().effect(RAYS);
+        final double level = level(context);
+        int nearest = -1;
+        for (int i = 0; context.effects() && level > 0.0 && i + RAY <= rays.length; i += RAY)
+        {
+            final int x = rays[i] - scroll;
+            final boolean reaches = x + rays[i + REACH] > 0 && x - rays[i + REACH] < WIDTH;
+            if (reaches && (nearest < 0 || Math.abs(x - WIDTH / 2) < Math.abs(rays[nearest] - scroll - WIDTH / 2)))
+            {
+                nearest = i;
+            }
+        }
+        if (nearest >= 0)
+        {
+            final double angle = Math.toRadians(rays[nearest + ANGLE]);
+            shot.add(new Effect(EffectFilter.RAYS,
+                                (double) rays[nearest] - scroll,
+                                rays[nearest + 1],
+                                level,
+                                List.of(Double.valueOf(Math.cos(angle)),
+                                        Double.valueOf(-Math.sin(angle)),
+                                        Double.valueOf(rays[nearest + REACH]),
+                                        Double.valueOf(rays[nearest + SPREAD]))));
+        }
+    }
+
+    /**
+     * Add the dust that falls from a gate as it opens, for the frames it lasts; it fades over its last frames. Call
+     * it after the pictures of the gate.
+     * 
+     * @param shot The shot.
+     * @param context The scene.
+     * @param frames The frames since the gate moved, negative before.
+     */
+    static void addFall(Shot shot, ScriptContext context, int frames)
+    {
+        final int[] fall = context.scene().effect(FALL);
+        if (context.effects() && fall.length == FALL_NUMBERS && frames >= 0 && frames < fall[FALL_FRAMES])
+        {
+            final double strength = level(context) * Math.min(1.0, (fall[FALL_FRAMES] - frames) / FALL_FADE);
+            shot.add(new Effect(EffectFilter.FALL,
+                                fall[0],
+                                fall[1],
+                                strength,
+                                List.of(Double.valueOf(frames * Scale.STEP_SECONDS),
+                                        Double.valueOf(fall[2]),
+                                        Double.valueOf(fall[REACH]))));
+        }
+    }
+
+    /**
+     * Add the effects of a hall seen from a point: the candle, if it is drawn, then the haze on the floor and the dust
+     * over it, lit from the flame, or from the end of the hall while the candle is not drawn. Call it after the
+     * pictures of the hall.
+     * 
+     * @param shot The shot.
+     * @param context The scene.
+     * @param candle The picture of the candle as drawn, {@code null} when it is not.
+     * @param hall The vanishing point of the hall on the screen (x, y) and the distance of the screen, pixels.
+     * @param camera The way of the camera, in units of the world.
+     */
+    static void addHall(Shot shot, ScriptContext context, Draw candle, int[] hall, int camera)
+    {
+        final double level = context.effects() ? level(context) : 0.0;
+        final int[] flame = context.scene().effect(CANDLE);
+        final int[] haze = context.scene().effect(HAZE);
+        final int[] dust = context.scene().effect(DUST);
+        final double travel = camera / (double) hall[2];
+        double lightX = 0.0;
+        double lightY = 0.0;
+        double reach = HALL_LIGHT;
+        if (level > 0.0 && candle != null && flame.length == CANDLE_NUMBERS)
+        {
+            final double size = Math.max(SMALLEST, flame[FLAME] * candle.height() / (double) candle.sh());
+            final double x = candle.x() + flame[1] * candle.width() / (double) candle.sw();
+            final double y = candle.y() + flame[2] * candle.height() / (double) candle.sh();
+            lightX = x - hall[0];
+            lightY = y - hall[1];
+            reach = Math.max(HALL_LIGHT, size * LIGHT);
+            shot.add(new Effect(EffectFilter.CANDLE,
+                                x,
+                                y,
+                                level,
+                                List.of(Double.valueOf(size), Double.valueOf(flicker(shot.getStep())))));
+        }
+        if (level > 0.0 && haze.length > 0)
+        {
+            shot.add(new Effect(EffectFilter.HAZE,
+                                hall[0],
+                                hall[1],
+                                level,
+                                List.of(Double.valueOf(travel),
+                                        Double.valueOf(haze[0]),
+                                        Double.valueOf(hall[2]),
+                                        Double.valueOf(lightX),
+                                        Double.valueOf(lightY),
+                                        Double.valueOf(reach))));
+        }
+        if (level > 0.0 && dust.length > 0)
+        {
+            shot.add(new Effect(EffectFilter.DUST,
+                                hall[0],
+                                hall[1],
+                                level,
+                                List.of(Double.valueOf(travel),
+                                        Double.valueOf(dust[0]),
+                                        Double.valueOf(lightX),
+                                        Double.valueOf(lightY),
+                                        Double.valueOf(reach))));
+        }
+    }
+
+    /**
+     * Get the strength of a gust at a pass: it rises fast, then falls to its end.
+     * 
+     * @param pass The pass, from the first of the gust.
+     * @param passes The passes of the gust.
+     * @return The strength, from 0 to 1.
+     */
+    private static double gust(int pass, int passes)
+    {
+        final double time = pass / (double) passes;
+        final double strength;
+        if (time < 0.0 || time >= 1.0)
+        {
+            strength = 0.0;
+        }
+        else
+        {
+            strength = Math.min(1.0, time / RISE) * (1.0 - time);
+        }
+        return strength;
+    }
+
+    /**
+     * Add the wind of the wings of a ride, while one of its gusts blows. Call it before the picture of the ride: the
+     * wind passes behind it.
+     * 
+     * @param shot The shot.
+     * @param context The scene.
+     * @param x The left of the picture of the ride on the screen.
+     * @param y The top of the picture of the ride on the screen.
+     * @param pass The pass of the flight.
+     */
+    static void addWind(Shot shot, ScriptContext context, int x, int y, int pass)
+    {
+        final int[] wind = context.scene().effect(WIND);
+        final int[] gusts = context.scene().effect(GUSTS);
+        double strength = 0.0;
+        for (int i = 0; context.effects() && wind.length == WIND_NUMBERS && i + GUST <= gusts.length; i += GUST)
+        {
+            strength = Math.max(strength, gust(pass - gusts[i], gusts[i + 1]) * gusts[i + 2] / FULL);
+        }
+        strength *= level(context);
+        if (strength > 0.0)
+        {
+            final double angle = Math.toRadians(wind[ANGLE]);
+            shot.add(new Effect(EffectFilter.WIND,
+                                (double) x + wind[0],
+                                (double) y + wind[1],
+                                strength,
+                                List.of(Double.valueOf(Math.cos(angle)),
+                                        Double.valueOf(-Math.sin(angle)),
+                                        Double.valueOf(Math.toRadians(wind[REACH])),
+                                        Double.valueOf(wind[SPREAD]))));
+        }
+    }
+
+    /**
+     * No instance.
+     */
+    private SceneEffects()
+    {
+        throw new UnsupportedOperationException();
+    }
+}

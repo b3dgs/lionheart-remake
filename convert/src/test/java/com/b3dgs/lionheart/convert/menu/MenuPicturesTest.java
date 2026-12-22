@@ -101,9 +101,52 @@ final class MenuPicturesTest
             assertEquals(0, hero.getTransparent());
         }
         final List<String> files = output.getFiles().stream().map(ResourceKey::path).toList();
-        assertEquals(11, files.stream().filter(path -> path.endsWith(".png")).count());
+        assertEquals(13, files.stream().filter(path -> path.endsWith(".png")).count());
         assertTrue(files.contains("menu/provenance.json"));
         assertFalse(Files.readString(folder.resolve("menu/provenance.json")).isEmpty());
+    }
+
+    /**
+     * Test the pictures of the launcher menu, from the elements that the original does not use: the larger frame and
+     * the small logo, their sizes, the colour 0 transparent, the palette of the Amiga expanded to 8 bits, every edge of
+     * the frame reached by a pixel and its middle empty for the texts.
+     * 
+     * @param folder A folder.
+     * @throws IOException If a file cannot be written or read.
+     */
+    @Test
+    void testLauncherPictures(@TempDir Path folder) throws IOException
+    {
+        MenuPictures.convert(ORIGINAL, new Output(folder));
+        final IndexedPicture frame = read(folder, "launcher-frame");
+        assertEquals(297, frame.getWidth());
+        assertEquals(200, frame.getHeight());
+        assertEquals(0, frame.getTransparent());
+        assertEquals(MenuPictures.expand(0xFE9), frame.getPalette()[2] & 0xFFFFFF);
+        assertEquals(MenuPictures.expand(0x8BE), frame.getPalette()[8] & 0xFFFFFF);
+        assertEquals(MenuPictures.expand(0x999), frame.getPalette()[15] & 0xFFFFFF);
+        final IndexedPicture.Bounds bounds = frame.bounds();
+        assertEquals(0, bounds.minX());
+        assertEquals(296, bounds.maxX());
+        assertEquals(0, bounds.minY());
+        assertEquals(199, bounds.maxY());
+        for (int y = 78; y < 122; y++)
+        {
+            for (int x = 30; x < 266; x++)
+            {
+                assertTrue(frame.isTransparent(x, y), x + " " + y);
+            }
+        }
+        final IndexedPicture logo = read(folder, "launcher-logo");
+        assertEquals(131, logo.getWidth());
+        assertEquals(45, logo.getHeight());
+        assertEquals(0, logo.getTransparent());
+        final IndexedPicture.Bounds marks = logo.bounds();
+        assertEquals(0, marks.minX());
+        assertEquals(130, marks.maxX());
+        assertEquals(0, marks.minY());
+        assertEquals(44, marks.maxY());
+        assertTrue(Files.readString(folder.resolve("menu/provenance.json")).contains("original/unused"));
     }
 
     /**
