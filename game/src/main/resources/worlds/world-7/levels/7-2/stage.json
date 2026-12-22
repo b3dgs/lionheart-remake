@@ -39,6 +39,8 @@
     "world": 7,
     "music": "7-x",
     "song": 1,
-    "water": 0
+    "water": 0,
+    "victoryMusic": "7-x",
+    "victorySong": 3
   }
 }

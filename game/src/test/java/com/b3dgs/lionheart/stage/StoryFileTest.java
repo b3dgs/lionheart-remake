@@ -26,6 +26,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionheart.core.DataExamples;
+import com.b3dgs.lionheart.input.Actions;
 
 /**
  * Test {@link StoryFile} on its example, {@code data/story.json}: three stages, every kind of link and passage.
@@ -59,6 +60,11 @@ final class StoryFileTest
         assertTrue(last.get(1).isEnd());
         assertFalse(last.get(0).isEnd());
         assertNull(story.getStage("none"));
+        assertEquals(List.of("first", "secret"), story.cheats());
+        final StoryFile none = StoryFile.read(DataExamples.change(EXAMPLE,
+                                                                  ",\n  \"cheats\": [\n    \"first\",\n    \"secret\"\n  ]",
+                                                                  ""));
+        assertEquals(List.of(), none.cheats());
     }
 
     /**
@@ -75,7 +81,7 @@ final class StoryFileTest
 
     /**
      * Test the refusals: another format, a newer version, each missing field, an unknown field, an unknown kind, a
-     * stage id twice, a start or a link to no stage, a condition without its kind, a condition link without condition.
+     * stage id twice, a start, a link or a cheat key to no stage, more cheat stages than keys, a condition without its kind, a condition link without condition.
      */
     @Test
     void testRefusals()
@@ -106,5 +112,12 @@ final class StoryFileTest
                                    "\"kind\": \"condition\", \"to\": \"first\"",
                                    "kind");
         DataExamples.assertRefused(StoryFile::read, EXAMPLE, "\"data/difficulty.json\"", "", "difficulties");
+        final String keys = "\"cheats\": [\n    \"first\"";
+        DataExamples.assertRefused(StoryFile::read, EXAMPLE, keys, "\"cheats\": [\n    \"none\"", "cheats");
+        DataExamples.assertRefused(StoryFile::read,
+                                   EXAMPLE,
+                                   keys,
+                                   keys + ", \"first\"".repeat(Actions.STAGE_COUNT),
+                                   "cheats");
     }
 }

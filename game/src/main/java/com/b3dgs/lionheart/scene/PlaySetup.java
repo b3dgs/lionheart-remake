@@ -18,8 +18,8 @@ package com.b3dgs.lionheart.scene;
 
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.sound.Track;
-import com.b3dgs.lionheart.sound.Tracks;
 import com.b3dgs.lionheart.stage.StageFile;
+import com.b3dgs.lionheart.stage.StageRules;
 
 /**
  * What a play scene plays: one stage, or a story in a difficulty (requirement P1).
@@ -38,11 +38,6 @@ public record PlaySetup(ResourceKey stage, ResourceKey story, ResourceKey diffic
     public static final PlaySetup ORIGINAL_STORY = new PlaySetup(null,
                                                         new ResourceKey("stories/lionheart/story.json"),
                                                         new ResourceKey("difficulties/normal.json"));
-
-    /** Separator of the world in the name of a theme file. */
-    private static final char SEPARATOR = '-';
-    /** Extension of the theme files. */
-    private static final String EXTENSION = ".json";
 
     /**
      * Check the setup.
@@ -71,38 +66,14 @@ public record PlaySetup(ResourceKey stage, ResourceKey story, ResourceKey diffic
     }
 
     /**
-     * Get the music of a stage: the one its rules name, else the stage music of the world of its theme, read from
-     * the name of the theme file ({@code <world>-<stage>.json}).
+     * Get the music of a stage: the one its rules name.
      * 
      * @param file The stage file.
-     * @return The song, {@code null} if none is named and the theme file is not named after a world.
+     * @return The song, {@code null} if none is named: the music goes on as it was.
      */
     public static Track getMusic(StageFile file)
     {
-        if (file.rules().music() != null)
-        {
-            return new Track(file.rules().music(), file.rules().song());
-        }
-        final String path = file.theme().path();
-        final String name = path.substring(path.lastIndexOf('/') + 1);
-        final int separator = name.indexOf(SEPARATOR);
-        Track track = null;
-        if (separator > 0 && name.endsWith(EXTENSION) && isNumber(name.substring(0, separator)))
-        {
-            final int world = Integer.parseInt(name.substring(0, separator));
-            track = Tracks.stage(world, name.substring(0, name.length() - EXTENSION.length()), false);
-        }
-        return track;
-    }
-
-    /**
-     * Tell if a text is a number.
-     * 
-     * @param text The text.
-     * @return {@code true} if it has only digits.
-     */
-    private static boolean isNumber(String text)
-    {
-        return !text.isEmpty() && text.chars().allMatch(Character::isDigit);
+        final StageRules rules = file.rules();
+        return rules.music() == null ? null : new Track(rules.music(), rules.song());
     }
 }

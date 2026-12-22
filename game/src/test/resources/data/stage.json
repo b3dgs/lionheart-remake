@@ -20,6 +20,8 @@
     "explosion-big": "data/actor.json"
   },
   "rules": {
-    "ride": true
+    "ride": true,
+    "victoryMusic": "1-e",
+    "victorySong": 2
   }
 }

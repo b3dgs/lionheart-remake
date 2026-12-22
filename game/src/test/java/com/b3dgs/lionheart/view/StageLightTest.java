@@ -116,7 +116,8 @@ final class StageLightTest
                               parts.layers(),
                               parts.ground(),
                               parts.water(),
-                              new ThemeLight(light.image(), light.x(), light.line(), light.sources(), offsets));
+                              new ThemeLight(light.image(), light.x(), light.line(), light.sources(), offsets),
+                              parts.flash());
     }
 
     /**

@@ -54,7 +54,7 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.input.Actions;
-import com.b3dgs.lionheart.sound.Tracks;
+import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.StoryFile;
 import com.b3dgs.lionheart.stage.StoryRun;
@@ -184,7 +184,7 @@ final class World7BossTest
             step(play, 1);
             assertTrue(play.getBossSwitch().isSwitched());
             assertNull(play.getBossSwitch().getMusic(), "the music of the stage goes on");
-            assertEquals(Tracks.stage(7, "7-2", false), PlaySetup.getMusic(play.getStage().getFile()));
+            assertEquals(new Track("7-x", 1), PlaySetup.getMusic(play.getStage().getFile()));
             step(play, 300);
             assertFalse(play.isEnded());
             assertTrue(actors.exists(find(actors, PhasedRegistry.PHASED_BOSS)), "the boss created in the view");

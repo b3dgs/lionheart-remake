@@ -36,6 +36,7 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.tilemap.TilesetLoader;
 import com.b3dgs.lionheart.actor.PlacementFile;
 import com.b3dgs.lionheart.core.DataFiles;
+import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.view.Copper;
 
 /**
@@ -165,6 +166,40 @@ public record StageFile(ResourceKey theme,
                                                         .description("Line of the water, pixels above the bottom.")
                                                         .min(Integer.valueOf(0))
                                                         .optional();
+    /** Blink. */
+    private static final Parameter<Boolean> BLINK = RULES_SCHEMA.bool("blink")
+                                                         .description("A pushed hero blinks.")
+                                                         .defaultValue(Boolean.TRUE);
+    /** Module of the boss fight in this map. */
+    private static final Parameter<String> BOSS_MUSIC = RULES_SCHEMA.text("bossMusic")
+        .description("Module of the boss fight in this map.")
+        .minLength(1)
+        .optional();
+    /** Song of the boss fight in this map. */
+    private static final Parameter<Integer> BOSS_SONG = RULES_SCHEMA.integer("bossSong")
+        .description("Song of the module of the boss fight in this map.")
+        .min(Integer.valueOf(0))
+        .defaultValue(Integer.valueOf(0));
+    /** Module of the defeat of the boss. */
+    private static final Parameter<String> VICTORY_MUSIC = RULES_SCHEMA.text("victoryMusic")
+        .description("Module of the defeat of the boss.")
+        .minLength(1)
+        .optional();
+    /** Song of the defeat of the boss. */
+    private static final Parameter<Integer> VICTORY_SONG = RULES_SCHEMA.integer("victorySong")
+        .description("Song of the module of the defeat of the boss.")
+        .min(Integer.valueOf(0))
+        .defaultValue(Integer.valueOf(0));
+    /** Module of the amulet. */
+    private static final Parameter<String> AMULET_MUSIC = RULES_SCHEMA.text("amuletMusic")
+        .description("Module of the amulet.")
+        .minLength(1)
+        .optional();
+    /** Song of the amulet. */
+    private static final Parameter<Integer> AMULET_SONG = RULES_SCHEMA.integer("amuletSong")
+        .description("Song of the module of the amulet.")
+        .min(Integer.valueOf(0))
+        .defaultValue(Integer.valueOf(0));
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Theme. */
@@ -342,7 +377,25 @@ public record StageFile(ResourceKey theme,
                               MUSIC.isPresent(read) ? MUSIC.read(read) : null,
                               SONG.readInt(read),
                               HERO_LINE.readInt(read),
-                              WATER.isPresent(read) ? WATER.readInt(read) : StageRules.NO_WATER);
+                              WATER.isPresent(read) ? WATER.readInt(read) : StageRules.NO_WATER,
+                              BLINK.readBoolean(read),
+                              readTrack(read, BOSS_MUSIC, BOSS_SONG),
+                              readTrack(read, VICTORY_MUSIC, VICTORY_SONG),
+                              readTrack(read, AMULET_MUSIC, AMULET_SONG));
+    }
+
+    /**
+     * Read a song of the rules.
+     * 
+     * @param read The object of the rules.
+     * @param module The member of its module.
+     * @param song The member of its number.
+     * @return The song, {@code null} if its module is not named.
+     */
+    private static Track readTrack(Configuration read, Parameter<String> module, Parameter<Integer> song)
+    {
+        final int number = song.readInt(read);
+        return module.isPresent(read) ? new Track(module.read(read), number) : null;
     }
 
     /**

@@ -31,6 +31,8 @@
     "world": 1,
     "music": "1-e",
     "song": 0,
-    "water": 48
+    "water": 48,
+    "victoryMusic": "1-e",
+    "victorySong": 2
   }
 }

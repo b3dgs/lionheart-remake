@@ -78,18 +78,18 @@ final class BossPoints
 
     /**
      * Tell if a stage switches to its boss part in place: its placement has a revive point of parameter
-     * {@value Checkpoint#VOLCANO}.
+     * {@value Checkpoint#IN_PLACE}.
      * 
      * @param stage The stage.
      * @return {@code true} if it has one.
      */
-    static boolean hasVolcanoPoint(StageLevel stage)
+    static boolean hasInPlacePoint(StageLevel stage)
     {
         if (stage.getObjects() != null)
         {
             for (final Placed placed : stage.getObjects().records())
             {
-                if (isPoint(placed, Checkpoint.VOLCANO))
+                if (isPoint(placed, Checkpoint.IN_PLACE))
                 {
                     return true;
                 }

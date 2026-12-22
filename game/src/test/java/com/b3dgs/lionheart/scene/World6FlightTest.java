@@ -421,7 +421,7 @@ final class World6FlightTest
                     apex = steps;
                 }
                 highest = Math.min(highest, play.getCamera(0).getScreenY());
-                assertFalse(PlayDrawing.isHidden(hero, PlayDrawing.NO_BLINK_WORLD), "no blink on the dragon at " + steps);
+                assertFalse(PlayDrawing.isHidden(hero, play.getBossSwitch().getFile().rules().blink()), "no blink on the dragon at " + steps);
             }
             while (hero.isInAir() && steps < HIT_STEPS);
 
@@ -435,7 +435,7 @@ final class World6FlightTest
             for (int i = steps; i < HIT_PUSHED; i++)
             {
                 step(play, 1, null);
-                assertFalse(PlayDrawing.isHidden(hero, PlayDrawing.NO_BLINK_WORLD), "no blink on the dragon at " + i);
+                assertFalse(PlayDrawing.isHidden(hero, play.getBossSwitch().getFile().rules().blink()), "no blink on the dragon at " + i);
             }
             assertEquals(0, hero.getPushed(), "invincibility over");
         }

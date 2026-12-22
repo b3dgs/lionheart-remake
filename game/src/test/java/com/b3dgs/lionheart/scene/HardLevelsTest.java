@@ -233,7 +233,7 @@ final class HardLevelsTest
     }
 
     /**
-     * Test the 805 operations on the placement of 4_1: the flags of record 24, the place of the volcano point 102 and of
+     * Test the 805 operations on the placement of 4_1: the flags of record 24, the place of the in-place point 102 and of
      * record 179.
      */
     @Test
@@ -255,7 +255,7 @@ final class HardLevelsTest
     }
 
     /**
-     * Test the boss points of the hard levels: the volcano points of 4_1, and the point 284 of 1_3 (248 in the normal
+     * Test the boss points of the hard levels: the in-place points of 4_1, and the point 284 of 1_3 (248 in the normal
      * one), whose checkpoint is the last of the hard level.
      */
     @Test
@@ -265,7 +265,7 @@ final class HardLevelsTest
              StagePlay normal = play("1-3", StageStart.NORMAL);
              StagePlay hard = play("1-3", HARD))
         {
-            assertTrue(BossPoints.hasVolcanoPoint(cave.getStage()));
+            assertTrue(BossPoints.hasInPlacePoint(cave.getStage()));
             assertEquals(BossCheckpoints.findOrder(normal.getStage(), "checkpoint-248"),
                          BossPoints.getBossPointOrder(normal.getStage()));
             assertEquals(19, BossPoints.getBossPointOrder(hard.getStage()));

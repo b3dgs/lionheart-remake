@@ -52,7 +52,7 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.input.Actions;
-import com.b3dgs.lionheart.sound.Tracks;
+import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.LinkKind;
 import com.b3dgs.lionheart.stage.StoryFile;
@@ -187,7 +187,7 @@ final class World4StagesTest
             assertEquals(Integer.valueOf(25), counts.get(Integer.valueOf(EruptionRegistry.FIRE_ARC)));
             assertEquals(Integer.valueOf(6), counts.get(Integer.valueOf(DrifterRegistry.FLOATING_STONE)));
             assertEquals(Integer.valueOf(1), counts.get(Integer.valueOf(SegmentedRegistry.SEGMENTED_BOSS)));
-            assertTrue(play.getBossSwitch().isVolcano());
+            assertTrue(play.getBossSwitch().isInPlace());
             step(play, WAIT);
             assertFalse(play.isEnded());
             assertFalse(play.getBossSwitch().isSwitched(), "far from the boss");
@@ -200,13 +200,13 @@ final class World4StagesTest
      * stones silent; no cage.
      */
     @Test
-    void testVolcanoPoint()
+    void testInPlacePoint()
     {
         try (StagePlay play = play(StageStart.NORMAL))
         {
             play.place(0, VOLCANO_X, VOLCANO_FEET);
             assertTrue(untilSwitch(play) < WAIT);
-            assertEquals(Tracks.boss4(), play.getBossSwitch().getMusic());
+            assertEquals(new Track("1-e", 0), play.getBossSwitch().getMusic());
             assertEquals(17, play.getBossSwitch().getHeroLine(51));
             assertTrue(BossPart.get(play.getActors()).isStarted(), "the burning stones go silent");
             assertEquals("worlds/world-4/theme/4-1.json", play.getStage().getFile().theme().path(), "no load");

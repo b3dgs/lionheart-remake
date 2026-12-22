@@ -70,11 +70,11 @@ final class BossSwitchTest
     /** The resources of the game. */
     private static final Resources RESOURCES = Game.createResources();
     /** The stage of boss 4, switched in place. */
-    private static final ResourceKey VOLCANO = new ResourceKey("worlds/world-4/levels/4-1/stage.json");
+    private static final ResourceKey IN_PLACE = new ResourceKey("worlds/world-4/levels/4-1/stage.json");
     /** A point 5555 of 4_1, m. */
-    private static final double VOLCANO_X = 867.0;
+    private static final double IN_PLACE_X = 867.0;
     /** The feet at the point 5555 of 4_1, m. */
-    private static final double VOLCANO_FEET = 19.0;
+    private static final double IN_PLACE_FEET = 19.0;
     /** The secret stage, ended by the amulet. */
     private static final ResourceKey SECRET = new ResourceKey("worlds/world-8/levels/8-1/stage.json");
     /** The x of the amulet of 8_1, m. */
@@ -376,7 +376,7 @@ final class BossSwitchTest
         final ViewSize size = new ViewSize(320, 240);
         try (StagePlay play = new StagePlay(RESOURCES,
                                             new SheetGroup(cache),
-                                            new StageStart(VOLCANO, StageStart.NORMAL, 1.0, -1, false),
+                                            new StageStart(IN_PLACE, StageStart.NORMAL, 1.0, -1, false),
                                             Actions.createPlayers(1),
                                             PlayTouch.split(size, 1),
                                             Strings.load(RESOURCES, Strings.REFERENCE));
@@ -386,7 +386,7 @@ final class BossSwitchTest
             drawing.step();
             drawing.render(commands, 0.0);
             assertTrue(drawing.getPicture(0).getCopper().getHeroLine() >= Copper.HERO_LINE + Copper.HERO_FIRST);
-            play.place(0, VOLCANO_X, VOLCANO_FEET);
+            play.place(0, IN_PLACE_X, IN_PLACE_FEET);
             final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
             int steps = 0;
             while (!play.getBossSwitch().isSwitched() && steps < SWITCH_STEPS)

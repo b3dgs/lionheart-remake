@@ -45,7 +45,7 @@ final class PlaytestSearchTest
     /** The test stage. */
     private static final String STAGE = "worlds/test/levels/moves/stage.json";
     /** The stage that switches to its boss part in place. */
-    private static final ResourceKey VOLCANO = new ResourceKey("worlds/world-4/levels/4-1/stage.json");
+    private static final ResourceKey IN_PLACE = new ResourceKey("worlds/world-4/levels/4-1/stage.json");
     /** Size of the view. */
     private static final ViewSize SIZE = new ViewSize(320, 240);
     /** Most steps to wait for an event. */
@@ -72,12 +72,12 @@ final class PlaytestSearchTest
      * its secret exit is a loss, not a target.
      */
     @Test
-    void testVolcanoGoesOnAfterSwitch()
+    void testInPlaceGoesOnAfterSwitch()
     {
-        final PlaytestSearch search = new PlaytestSearch(VOLCANO, StageStart.NORMAL, SIZE, 1L);
+        final PlaytestSearch search = new PlaytestSearch(IN_PLACE, StageStart.NORMAL, SIZE, 1L);
         search.prepare();
         assertEquals(23, search.getTargets(), "the checkpoints, not the secret exit");
-        try (StagePlay play = RouteSearch.create(VOLCANO, SIZE))
+        try (StagePlay play = RouteSearch.create(IN_PLACE, SIZE))
         {
             assertFalse(search.isBossFight(play));
             play.place(0, 867.0, 19.0);
@@ -86,7 +86,7 @@ final class PlaytestSearchTest
             assertFalse(play.isEnded());
             assertFalse(search.failed(play));
         }
-        try (StagePlay play = RouteSearch.create(VOLCANO, SIZE))
+        try (StagePlay play = RouteSearch.create(IN_PLACE, SIZE))
         {
             play.place(0, 580.0, 3.0);
             until(play, search, true);
@@ -100,7 +100,7 @@ final class PlaytestSearchTest
      * target.
      */
     @Test
-    void testStageWithoutVolcano()
+    void testStageWithoutInPlace()
     {
         final PlaytestSearch search = new PlaytestSearch(new ResourceKey(STAGE), StageStart.NORMAL, SIZE, 1L);
         search.prepare();

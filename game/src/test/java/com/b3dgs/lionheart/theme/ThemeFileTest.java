@@ -49,6 +49,7 @@ final class ThemeFileTest
         assertNull(theme.ground());
         assertNull(theme.light());
         assertNull(theme.ambience());
+        assertEquals(17, theme.flash());
     }
 
     /**
@@ -63,6 +64,7 @@ final class ThemeFileTest
                                                                                     + " \"ground\": 4, \"water\": 5,"
                                                                                     + " \"light\": 6, \"ambience\": 7"));
 
+        assertEquals(17, theme.flash());
         assertEquals(1, theme.gradation().asInt());
         assertEquals(2, theme.tints().asInt());
         assertEquals(3, theme.layers().asInt());
@@ -70,6 +72,17 @@ final class ThemeFileTest
         assertEquals(5, theme.water().asInt());
         assertEquals(6, theme.light().asInt());
         assertEquals(7, theme.ambience().asInt());
+    }
+
+    /**
+     * Test the register of the hit flash: 1 when the theme names none, 0 to 63.
+     */
+    @Test
+    void testFlash()
+    {
+        final String named = ",\n  \"flash\": 17";
+        assertEquals(1, ThemeFile.read(DataExamples.change(EXAMPLE, named, "")).flash());
+        DataExamples.assertRefused(ThemeFile::read, EXAMPLE, named, ", \"flash\": 64", "flash");
     }
 
     /**

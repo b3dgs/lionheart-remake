@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.DataExamples;
+import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.view.Copper;
 
 /**
@@ -61,7 +62,11 @@ final class StageFileTest
                                     null,
                                     0,
                                     Copper.HERO_LINE,
-                                    StageRules.NO_WATER),
+                                    StageRules.NO_WATER,
+                                    true,
+                                    null,
+                                    new Track("1-e", 2),
+                                    null),
                      stage.rules());
         assertFalse(stage.rules().hasWater());
         assertNull(stage.placement());
@@ -82,7 +87,7 @@ final class StageFileTest
     void testDefaults()
     {
         final StageFile stage = StageFile.read(DataExamples.change(EXAMPLE,
-                                                                   "\"objects\": {\n    \"explosion-big\": \"data/actor.json\"\n  },\n  \"rules\": {\n    \"ride\": true\n  }",
+                                                                   "\"objects\": {\n    \"explosion-big\": \"data/actor.json\"\n  },\n  \"rules\": {\n    \"ride\": true,\n    \"victoryMusic\": \"1-e\",\n    \"victorySong\": 2\n  }",
                                                                    "\"rules\": {\"loading\": \"a.png\"}"));
 
         assertEquals(Map.of(), stage.objects());
@@ -94,12 +99,16 @@ final class StageFileTest
                                     null,
                                     0,
                                     Copper.HERO_LINE,
-                                    StageRules.NO_WATER));
+                                    StageRules.NO_WATER,
+                                    true,
+                                    null,
+                                    null,
+                                    null));
     }
 
     /**
      * Test the members added for the play of a story: the placement, the actors by enemy index, the rules of the
-     * loading picture, the music, the hero line and the water (game-loop.md, "Load of a stage", {@code InitWater}).
+     * loading picture, the songs, the hero line, the blinking and the water (game-loop.md, "Load of a stage", {@code InitWater}).
      */
     @Test
     void testPlayMembers()
@@ -107,23 +116,39 @@ final class StageFileTest
         final String members = "\"placement\": \"data/objects.json\", "
                                + "\"actors\": {\"12\": \"data/actor.json\", \"3\": \"data/actor.json\"}, "
                                + "\"rules\": {\"world\": 1, \"music\": \"1-x\", \"song\": 2, "
-                               + "\"heroLine\": 17, \"water\": 48}";
+                               + "\"heroLine\": 17, \"water\": 48, \"blink\": false, "
+                               + "\"bossMusic\": \"2-e\", \"victoryMusic\": \"3-e\", \"victorySong\": 4, "
+                               + "\"amuletMusic\": \"4-x\", \"amuletSong\": 5}";
         final StageFile stage = StageFile.read(DataExamples.change(EXAMPLE,
-                                                                   "\"rules\": {\n    \"ride\": true\n  }",
+                                                                   "\"rules\": {\n    \"ride\": true,\n    \"victoryMusic\": \"1-e\",\n    \"victorySong\": 2\n  }",
                                                                    members));
         assertEquals(new ResourceKey("data/objects.json"), stage.placement());
         assertEquals(new ResourceKey("data/objects.json"), stage.getPlacement(stage.getDifficulty("normal")));
         assertEquals(new ResourceKey("data/placement.json"), stage.getPlacement(stage.getDifficulty("beginner")));
         final ResourceKey actor = DataExamples.key("actor");
         assertEquals(Map.of(Integer.valueOf(3), actor, Integer.valueOf(12), actor), stage.actors());
-        assertEquals(new StageRules(false, null, 1, "1-x", 2, 17, 48), stage.rules());
+        assertEquals(new StageRules(false,
+                                    null,
+                                    1,
+                                    "1-x",
+                                    2,
+                                    17,
+                                    48,
+                                    false,
+                                    new Track("2-e", 0),
+                                    new Track("3-e", 4),
+                                    new Track("4-x", 5)),
+                     stage.rules());
         assertTrue(stage.rules().hasWater());
         DataExamples.assertRefused(StageFile::read,
                                    EXAMPLE,
                                    "\"ride\": true",
-                                   "\"ride\": true}, \"actors\": {\"a\": \"data/actor.json\"",
+                                   "\"ride\": true}, \"actors\": {\"a\": \"data/actor.json\"}, \"other\": {\"ride\": true",
                                    "actors");
         DataExamples.assertRefused(StageFile::read, EXAMPLE, "\"ride\": true", "\"water\": -2", "water");
+        DataExamples.assertRefused(StageFile::read, EXAMPLE, "\"victorySong\": 2", "\"victorySong\": -1",
+                                   "victorySong");
+        DataExamples.assertRefused(StageFile::read, EXAMPLE, "\"ride\": true", "\"blink\": 0", "blink");
     }
 
     /**

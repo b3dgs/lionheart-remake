@@ -152,6 +152,31 @@ final class ThemeConverterTest
     }
 
     /**
+     * Test the colour register of the hit flash of each theme (objects.md, "Colour of the hit flash"): 1 in the worlds
+     * of 3 planes (1, 4, 5), 2 in those of 4 planes (3, 6, 7, 8), 17 in world 2.
+     * 
+     * @param folder The output folder.
+     * @throws IOException If a file cannot be read or written.
+     */
+    @Test
+    void testFlash(@TempDir Path folder) throws IOException
+    {
+        new ThemeConverter().convert(ORIGINAL, new Output(folder));
+
+        final int[] expected =
+        {
+            1, 17, 2, 1, 1, 2, 2, 2
+        };
+        for (final Stage stage : Stage.ALL)
+        {
+            final String theme = compact(folder, "world-" + stage.world() + "/theme/" + stage.getName() + ".json");
+            assertTrue(theme.contains("\"flash\":" + expected[stage.world() - 1] + ",")
+                       || theme.contains("\"flash\":" + expected[stage.world() - 1] + "}"),
+                       stage.id());
+        }
+    }
+
+    /**
      * Test the text of a colour: three digits for a colour of the Amiga, six otherwise.
      */
     @Test

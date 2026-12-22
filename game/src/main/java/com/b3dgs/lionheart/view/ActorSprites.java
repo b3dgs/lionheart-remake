@@ -51,9 +51,9 @@ import com.b3dgs.lionheart.core.Scale;
 /**
  * Draws the actors of a play in the order of objects.md ("Draw order"), each the cell of its sheet that its animation
  * shows, its top left corner at its place moved by the offset of its frame, as a silhouette of one colour while it
- * flashes (requirement V6): the colour register of its world ({@link #getFlashRegister(ResourceKey)}). An actor with
- * a clip line ({@link Actor#getClip()}) shows only the lines of its picture above it. It changes nothing of the play;
- * call {@link #close()} at the end of the scene.
+ * flashes (requirement V6): the colour register its theme names ({@link com.b3dgs.lionheart.theme.ThemeFile#flash()}).
+ * An actor with a clip line ({@link Actor#getClip()}) shows only the lines of its picture above it. It changes nothing
+ * of the play; call {@link #close()} at the end of the scene.
  * 
  * <p>
  * The objects are part of the playfield of the tiles in the original (camera-display.md, "Layers, from front to
@@ -64,7 +64,7 @@ import com.b3dgs.lionheart.core.Scale;
  * </p>
  * 
  * <p>
- * The silhouette of a flash takes the colour register of its world as the original sets it (objects.md, "Colour of
+ * The silhouette of a flash takes the colour register of its theme as the original sets it (objects.md, "Colour of
  * the hit flash"), with the colour of that register where the object is drawn: on its line of the line palette of the
  * tiles, else in the registers of the tiles, and for an object of the set of a boss part in the colours its boss
  * writes. The owner's recordings show it: pale pink EB9 in 1_e (colour 1 written by boss 1, video frames 997 to 1016),
@@ -90,26 +90,6 @@ import com.b3dgs.lionheart.core.Scale;
  */
 public final class ActorSprites implements AutoCloseable
 {
-    /** Colour register of the flash in the worlds of 3 planes (1, 4, 5) and of an unknown world. */
-    static final int FLASH_THREE_PLANES = 1;
-    /** Colour register of the flash in the worlds of 4 planes (3, 6, 7, 8). */
-    static final int FLASH_FOUR_PLANES = 2;
-    /** Colour register of the flash in the world of 6 planes (2). */
-    static final int FLASH_SIX_PLANES = 17;
-    /** Folder of a world in the key of a tileset. */
-    private static final String WORLD = "worlds/world-";
-    /** Colour register of the flash by world, from world 1 (objects.md, "Colour of the hit flash"). */
-    private static final int[] FLASH_REGISTERS =
-    {
-        FLASH_THREE_PLANES,
-        FLASH_SIX_PLANES,
-        FLASH_FOUR_PLANES,
-        FLASH_THREE_PLANES,
-        FLASH_THREE_PLANES,
-        FLASH_FOUR_PLANES,
-        FLASH_FOUR_PLANES,
-        FLASH_FOUR_PLANES
-    };
     /** Mask of the colour of a pixel. */
     private static final int RGB = 0xFFFFFF;
     /**
@@ -133,7 +113,7 @@ public final class ActorSprites implements AutoCloseable
     private final Map<ResourceKey, Map<Integer, Sprite>> flashes = new HashMap<>();
     /** The index map of the silhouette of each sheet, every pixel of the register of the flash. */
     private final Map<ResourceKey, Integer> flashMaps = new HashMap<>();
-    /** The colour register of the flash of the world. */
+    /** The colour register of the flash. */
     private final int flashRegister;
     /** The images baked, released at the end. */
     private final List<Image> baked = new ArrayList<>();
@@ -167,10 +147,10 @@ public final class ActorSprites implements AutoCloseable
      * @param actors The actors of the play.
      * @param roles The roles of the stage whose sheets are loaded at once.
      * @param textures The texture store of the renderer.
-     * @param registers The registers the tiles were drawn with, {@code 0xRRGGBB}
-     *            ({@link PictureSetup#tileRegisters()}).
+     * @param setup The picture of the map drawn: the registers its tiles were drawn with
+     *            ({@link PictureSetup#tileRegisters()}) and the register of the flash of its theme.
      * @param tileset The tileset of the map drawn, whose name without extension is the template of the colours of
-     *            {@code registers} ({@link #getColours(ResourceKey)}).
+     *            the registers ({@link #getColours(ResourceKey)}).
      * @throws com.b3dgs.lionengine.resources.ResourceException If a sheet cannot be read.
      */
     public ActorSprites(Resources resources,
@@ -179,16 +159,16 @@ public final class ActorSprites implements AutoCloseable
                         Actors actors,
                         List<String> roles,
                         TextureStore textures,
-                        int[] registers,
+                        PictureSetup setup,
                         ResourceKey tileset)
     {
         super();
 
         this.actors = actors;
         stageColours = getColours(tileset);
-        flashRegister = getFlashRegister(tileset);
+        flashRegister = setup.parts().flash();
         this.textures = textures;
-        this.registers = registers.clone();
+        registers = setup.tileRegisters().clone();
         this.cache = cache;
         this.group = group;
         loader = new SheetLoader(resources);
@@ -220,32 +200,6 @@ public final class ActorSprites implements AutoCloseable
         final String name = path.substring(path.lastIndexOf('/') + 1);
         final int dot = name.lastIndexOf('.');
         return dot < 0 ? name : name.substring(0, dot);
-    }
-
-    /**
-     * Get the colour register of the hit flash of the world of a tileset (objects.md, "Colour of the hit flash"): 1 in
-     * the worlds of 3 planes (1, 4, 5), 2 in those of 4 planes (3, 6, 7, 8), 17 in world 2 (6 planes); 1 for a tileset
-     * out of the worlds of the original.
-     * 
-     * @param tileset The tileset, {@code worlds/world-7/tilesets/7-2.json} for example.
-     * @return The colour register, 0 to {@value com.b3dgs.lionheart.theme.ThemeColor#REGISTER_COUNT} - 1.
-     */
-    public static int getFlashRegister(ResourceKey tileset)
-    {
-        final String path = tileset.path();
-        final int start = path.indexOf(WORLD);
-        final int from = start + WORLD.length();
-        int world = 0;
-        if (start >= 0 && from < path.length() && Character.isDigit(path.charAt(from)))
-        {
-            world = Character.digit(path.charAt(from), Character.MAX_RADIX);
-        }
-        final boolean single = from + 1 >= path.length() || !Character.isDigit(path.charAt(from + 1));
-        if (world >= 1 && world <= FLASH_REGISTERS.length && single)
-        {
-            return FLASH_REGISTERS[world - 1];
-        }
-        return FLASH_THREE_PLANES;
     }
 
     /**

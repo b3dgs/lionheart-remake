@@ -37,8 +37,6 @@ import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.convert.picture.ActorPictures;
 import com.b3dgs.lionheart.convert.theme.Loading;
 import com.b3dgs.lionheart.convert.theme.Water;
-import com.b3dgs.lionheart.sound.Track;
-import com.b3dgs.lionheart.sound.Tracks;
 
 /**
  * The converter {@value #NAME}: the stages of {@code original/levels}, normal and hard, to the level format of the
@@ -51,7 +49,7 @@ import com.b3dgs.lionheart.sound.Tracks;
  * camera);</li>
  * <li>the stage file whole: its levels, the type file of each enemy index of its set of objects that has a sheet
  * ({@link ActorPictures#typeFiles}), the objects of its roles ({@link Roles}) and its rules: ride, loading picture,
- * world, music and song ({@link Tracks#stage}), first line of the hero and line of the water ({@link Water});</li>
+ * world, songs ({@link StageMusic}), first line of the hero, line of the water ({@link Water}) and blinking;</li>
  * <li>the hard version: {@code hard.json} (differences, {@link Differences}), or {@code hard/level.json} and
  * {@code hard/placement.json} for a level of its own (1_1, 2_1, 2_2, 3_1, 3_2).</li>
  * </ul>
@@ -109,6 +107,8 @@ public final class LevelConverter implements Converter
     private static final int HERO_LINE_HIGH = 17;
     /** The worlds whose hero starts at {@link #HERO_LINE_HIGH}. */
     private static final Set<Integer> HERO_LINE_WORLDS = Set.of(Integer.valueOf(2), Integer.valueOf(6));
+    /** The worlds where a pushed hero never blinks (requirement V6): 6-1 and 6-e. */
+    private static final Set<Integer> NO_BLINK_WORLDS = Set.of(Integer.valueOf(6));
 
     /** The files to write, by path. */
     private final Map<String, byte[]> files = new TreeMap<>();
@@ -371,9 +371,7 @@ public final class LevelConverter implements Converter
             writer.name("loading").value(loading);
         }
         writer.name("world").value(stage.world());
-        final Track track = Tracks.stage(stage.world(), stage.getName(), stage.isBossSet());
-        writer.name("music").value(track.module());
-        writer.name("song").value(track.song());
+        StageMusic.writeStage(writer, stage);
         if (HERO_LINE_WORLDS.contains(Integer.valueOf(stage.world())))
         {
             writer.name("heroLine").value(HERO_LINE_HIGH);
@@ -382,6 +380,11 @@ public final class LevelConverter implements Converter
         {
             writer.name("water").value(Water.line(stage));
         }
+        if (NO_BLINK_WORLDS.contains(Integer.valueOf(stage.world())))
+        {
+            writer.name("blink").value(false);
+        }
+        StageMusic.writeEvents(writer, stage);
         writer.endObject();
     }
 

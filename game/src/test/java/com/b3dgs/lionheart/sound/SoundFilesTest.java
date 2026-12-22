@@ -89,7 +89,7 @@ final class SoundFilesTest
         final MusicTable table = MusicTable.load(resources);
 
         assertTrue(bank.has("1-x"));
-        assertNotNull(table.get(Tracks.stage(1, "1-1", false)));
+        assertNotNull(table.get(new Track("1-x", 0)));
         assertNotNull(table.getPlayer());
         assertEquals("lionheart.sounds", SoundBank.FORMAT);
         assertEquals("lionheart.music", MusicTable.FORMAT);

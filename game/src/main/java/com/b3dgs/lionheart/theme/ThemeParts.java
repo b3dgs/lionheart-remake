@@ -43,6 +43,7 @@ import com.b3dgs.lionengine.resources.Resources;
  * @param ground The 2.5D ground, {@code null} if none.
  * @param water The water or the lava, {@code null} if none.
  * @param light The light source, {@code null} if none.
+ * @param flash The colour register of the hit flash ({@link ThemeFile#flash()}).
  */
 public record ThemeParts(ThemeSky sky,
                          ThemeList foreground,
@@ -51,7 +52,8 @@ public record ThemeParts(ThemeSky sky,
                          ThemeLayers layers,
                          ThemeGround ground,
                          ThemeWater water,
-                         ThemeLight light)
+                         ThemeLight light,
+                         int flash)
 {
     /** Member of the list of the tiles. */
     private static final String MEMBER_FOREGROUND = "foreground";
@@ -100,7 +102,8 @@ public record ThemeParts(ThemeSky sky,
                               themeLayers,
                               themeGround,
                               themeWater,
-                              themeLight);
+                              themeLight,
+                              theme.flash());
     }
 
     /**
@@ -158,7 +161,7 @@ public record ThemeParts(ThemeSky sky,
     {
         return "ThemeParts[sky=" + sky + ", foreground=" + foreground + ", background=" + background + ", palette="
                + Arrays.toString(palette) + ", layers=" + layers + ", ground=" + ground + ", water=" + water
-               + ", light=" + light + "]";
+               + ", light=" + light + ", flash=" + flash + "]";
     }
 
     /**
@@ -177,7 +180,8 @@ public record ThemeParts(ThemeSky sky,
             layers,
             ground,
             water,
-            light
+            light,
+            Integer.valueOf(flash)
         };
     }
 }

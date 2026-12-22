@@ -145,9 +145,18 @@ Batch G13. The stage file names, besides its theme, level and difficulties:
 | `actors` | the actor type file of each enemy index of the records (`"15": "worlds/world-1/sprites/checkpoint-type.json"`) | none: no object is created |
 | `objects` | the type file of each role of the stage script (`convert.level.Roles`) | none |
 | `rules.world`, `rules.loading` | the world of the story text and the picture shown while the stage loads, until the fire button | none |
-| `rules.music`, `rules.song` | the module of `music/` and its song | the stage music of the world of the name of the theme |
+| `rules.music`, `rules.song` | the module of `music/` and its song | none: the music goes on as it was |
 | `rules.heroLine` | the first line of the hero of the copper list | 51 |
 | `rules.water` | the water line, pixels above the bottom of the map (`InitWater`: 48, 128 in world 3, 46 in 4_1, 0 for the lava of 7_2) | none: the hero drowns 64 pixels under the bottom of the map |
+| `rules.blink` | whether a pushed hero blinks (requirement V6); `false` in 6-1 and 6-e | `true` |
+| `rules.bossMusic`, `rules.bossSong` | the music of a boss that fights in the map of this stage from a point 5555 (4-1); a boss part with a stage file of its own names its `music` | none: the music of the stage goes on |
+| `rules.victoryMusic`, `rules.victorySong` | the jingle of the defeat of the boss, in the stage file that holds the boss: 1-e, 4-1, 6-e, 7-2 | none: the music goes on (world 5) |
+| `rules.amuletMusic`, `rules.amuletSong` | the jingle of the amulet of a secret stage (8-1) | none: the music goes on |
+
+Once switched to a boss part with a stage file of its own, `blink` and the jingles are those of the file of the part, not of the stage it is
+played in (`BossSwitch.getFile`). The colour register of the hit flash is the member `flash` of the theme (1 by default; 2 in the worlds 3, 6,
+7 and 8, 17 in world 2, written by `convert.theme`), and the stages of the keys F1 to F10 then 1 to 4 of the cheat mode are the member `cheats` of
+the story, ids in the order of the keys: a key without id does nothing.
 
 A type file that does not exist yet is left out: its objects are not created. The play follows the checkpoints and the exits of the level file
 (`stage.StageProgress`, the engine `LevelProgress`): the restart is at the farthest checkpoint by `order` (P3), an exit ends the stage unless the hero dies
@@ -157,7 +166,8 @@ over them standing (32 kneeling), the top and the bottom excluded; not by the bo
 of 1-2, 3 meters over the floor under it (`StageProgress.setBox`, also used by `scene.CheckpointOrderTest`). The story (`stories/lionheart/story.json`) chooses the next stage: the link whose stage plays the level the exit names, else its `next` link.
 
 The converter writes these members in every `stage.json` (batch L11): the actors of the set of the stage that have a sheet, the roles, and
-`rules` (`world`, `music`, `song`, `heroLine` 17 in worlds 2 and 6, `water` with the WATER flag, `ride`, `loading`). No stage has an override.
+`rules` (`world`, `music`, `song`, `heroLine` 17 in worlds 2 and 6, `water` with the WATER flag, `ride`, `loading`,
+`blink`, the songs of the boss, its defeat and the amulet: `convert.level.StageMusic`). No stage has an override.
 1_1, for example: actors 0 to 35 of `1_x`, roles 13, 14, 17, 19, 34, 35, loading picture of world 1, music `1-x` song 0, water 48.
 
 The 1_1 run of `playtests/stage-1-1.json` (normal, from the start to the exit `exit-129`) is played by `scene.StagePlaytestTest`.
@@ -205,7 +215,7 @@ segment, a loss in them counting as a loss) and `playtest.aheadHolds` (`true`: h
 beam farm a generator), `playtest.seg` (12). A restart costs 1,000,000: a playtest never has one. A stage that hosts a boss part
 (1-3) ends at the switch to it; a boss part (1-e, played from the boss point of its host) is scored by the hits on the boss, its
 phases and the distance to its head in its windows, with a beam of `playtest.bossBeam` (24) in them, until its victory. A
-stage that switches to its boss part in place (4-1, `BossSwitch.isVolcano`) goes on after the switch, scored as a boss part
+stage that switches to its boss part in place (4-1, `BossSwitch.isInPlace`) goes on after the switch, scored as a boss part
 from then on (for boss 4, the distance to a place 2.5 m beside its place); its exit is secret (-8888): taking it counts as a
 loss, and it is not a target. The written playtest expects every event probe its route meets (`scene.PlaytestSearch.Route`,
 the same probes as below).

@@ -28,27 +28,32 @@ import com.b3dgs.lionengine.Schema;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.core.DataFiles;
+import com.b3dgs.lionheart.input.Actions;
 
 /**
  * A story file, {@code stories/<story>/story.json}: a story is a level set (requirement W2), its stages with their
  * links, the stage it starts with and its difficulties. Each link has its kind (next, secret, return, boss victory,
- * condition) and its passage (cut, fade, seamless: requirement T5, fade by default); a link without {@code to} ends
- * the story. The reader refuses two stages of one id, a start or a link to no stage of the story, a condition link
- * without its condition and a condition on another kind.
+ * condition) and its passage (cut, fade, seamless: requirement T5, fade by default); a link without {@code to} ends the
+ * story. The reader refuses two stages of one id, a start, a link or a cheat key to no stage of the story, a condition
+ * link without its condition and a condition on another kind.
  * 
  * <pre>
  * {"format": "lionheart.story", "version": 1, "title": "story.original",
  *  "difficulties": ["difficulties/normal.json"], "start": "one",
  *  "stages": [{"id": "one", "stage": "worlds/swamp/levels/one/stage.json",
- *              "links": [{"kind": "next", "to": "two", "passage": "fade"}]}, ...]}
+ *              "links": [{"kind": "next", "to": "two", "passage": "fade"}]}, ...],
+ *  "cheats": ["one", "two"]}
  * </pre>
  * 
  * @param title The key of the name of the story in the strings files.
  * @param difficulties The keys of the difficulty files of the story, in the order of the menu, at least one.
  * @param start The id of the first stage.
  * @param stages The stages of the story, at least one.
+ * @param cheats The ids of the stages the keys of the cheat mode jump to, in the order of the keys (F1 to F10, then 1
+ *            to 4), empty if none: a key without id does nothing.
  */
-public record StoryFile(String title, List<ResourceKey> difficulties, String start, List<StoryStage> stages)
+public record StoryFile(String title, List<ResourceKey> difficulties, String start, List<StoryStage> stages,
+                        List<String> cheats)
 {
     /** Name of the format. */
     public static final String FORMAT = DataFiles.PREFIX + "story";
@@ -121,6 +126,14 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
                                                                               .list()
                                                                               .minCount(1)
                                                                               .required();
+    /** Stages of the keys of the cheat mode. */
+    private static final Parameter<List<String>> CHEATS_MEMBER = SCHEMA.text("cheats")
+                                                                       .description(
+                                                                           "Ids of the stages of the cheat keys.")
+                                                                       .minLength(1)
+                                                                       .list()
+                                                                       .maxCount(Actions.STAGE_COUNT)
+                                                                       .defaultValue(List.of());
 
     static
     {
@@ -134,11 +147,13 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
      * @param difficulties The keys of the difficulty files of the story.
      * @param start The id of the first stage.
      * @param stages The stages of the story.
+     * @param cheats The ids of the stages of the keys of the cheat mode, in the order of the keys.
      */
     public StoryFile
     {
         difficulties = List.copyOf(difficulties);
         stages = List.copyOf(stages);
+        cheats = List.copyOf(cheats);
     }
 
     /**
@@ -197,7 +212,15 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
             }
             stages.add(new StoryStage(ID.read(stage), new ResourceKey(FILE.read(stage)), links));
         }
-        final StoryFile story = new StoryFile(TITLE_MEMBER.read(configuration), difficulties, start, stages);
+        final List<String> cheats = CHEATS_MEMBER.read(configuration);
+        for (final String cheat : cheats)
+        {
+            if (!ids.contains(cheat))
+            {
+                throw configuration.createError(CHEATS_MEMBER.getName(), NO_STAGE + cheat);
+            }
+        }
+        final StoryFile story = new StoryFile(TITLE_MEMBER.read(configuration), difficulties, start, stages, cheats);
         configuration.checkAllRead();
         return story;
     }

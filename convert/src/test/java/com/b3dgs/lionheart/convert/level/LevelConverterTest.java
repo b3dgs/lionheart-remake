@@ -56,6 +56,7 @@ import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.core.Marks;
+import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.DifferencesFile;
 import com.b3dgs.lionheart.stage.LinkKind;
 import com.b3dgs.lionheart.stage.Passage;
@@ -754,6 +755,35 @@ final class LevelConverterTest
     }
 
     /**
+     * Test the songs of the rules (audio.md, "Which music plays when"): of each stage, of the boss that fights in the
+     * map of 4-1, of the defeat of the bosses of the worlds 1, 4, 6 and 7, none in the others, and of the amulet of 8-1;
+     * a pushed hero blinks everywhere but in 6-1 and 6-e (requirement V6).
+     */
+    @Test
+    void testStageSongs()
+    {
+        final Map<String, Track> songs = Map.of("1-e", new Track("1-e", 0),
+                                                "6-e", new Track("6-e", 0),
+                                                "7-2", new Track("7-x", 1));
+        final Map<String, Track> victories = Map.of("1-e", new Track("1-e", 2),
+                                                    "4-1", new Track("1-e", 2),
+                                                    "6-e", new Track("6-e", 2),
+                                                    "7-2", new Track("7-x", 3));
+        for (final Stage stage : Stage.ALL)
+        {
+            final String name = stage.getName();
+            final StageRules rules = stageFile(name).rules();
+            assertEquals(songs.getOrDefault(name, new Track(stage.world() + "-x", 0)),
+                         new Track(rules.music(), rules.song()),
+                         name);
+            assertEquals("4-1".equals(name) ? new Track("1-e", 0) : null, rules.bossMusic(), name);
+            assertEquals(victories.get(name), rules.victoryMusic(), name);
+            assertEquals("8-1".equals(name) ? new Track("8-x", 1) : null, rules.amuletMusic(), name);
+            assertEquals(stage.world() != 6, rules.blink(), name);
+        }
+    }
+
+    /**
      * Test the exits from the story of the game: 1-1 to the link {@code next} (2-1), the secret exit of 4-1 to the
      * link {@code secret} (8-1), from their start.
      */
@@ -800,7 +830,8 @@ final class LevelConverterTest
                                                                  second,
                                                                  new StoryLink(LinkKind.RETURN, "a", Passage.FADE,
                                                                                null)),
-                                                      storyStage("c", secret)));
+                                                      storyStage("c", secret)),
+                                              List.of());
         final Exits exits = new Exits(story);
         assertEquals(new Exits.Target(new ResourceKey(second.getFolder() + "/level.json"), Levels.START),
                      exits.of(first, false));

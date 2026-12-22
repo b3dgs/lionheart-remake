@@ -334,8 +334,8 @@ final class PlayCheatsTest
         assertFalse(step());
         assertEquals(2, play.getCheats().takeJump());
         assertEquals(PlayCheats.NONE, play.getCheats().takeJump());
-        assertEquals("1-2", PlayCheats.STAGES.get(2));
-        assertEquals("8-1", PlayCheats.STAGES.get(Actions.STAGE_COUNT - 1));
+        assertEquals("1-2", play.getCheatStages().get(2));
+        assertEquals("8-1", play.getCheatStages().get(Actions.STAGE_COUNT - 1));
 
         play.setCheats(play.getCheats());
         assertFalse(play.isBlack());
@@ -587,7 +587,8 @@ final class PlayCheatsTest
         final StoryFile story = StoryFile.load(RESOURCES, PlaySetup.ORIGINAL_STORY.story());
         final DifficultyFile difficulty = DifficultyFile.load(RESOURCES, PlaySetup.ORIGINAL_STORY.difficulty());
         final StoryRun run = StoryRun.resume(story, difficulty, "1-1", 2, new Stock(4, 4, 2, 1), 3, 3, 0L);
-        for (final String id : PlayCheats.STAGES)
+        assertEquals(Actions.STAGE_COUNT, story.cheats().size());
+        for (final String id : story.cheats())
         {
             run.jump(id);
             assertEquals(id, run.getStage().id());

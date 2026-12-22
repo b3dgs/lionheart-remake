@@ -44,6 +44,7 @@ import com.b3dgs.lionheart.convert.level.Stage;
  * <li>{@code gradation}: {@code foreground} and {@code background}, each by colour register the changes {@code [line,
  * colour]} where the colour differs from the previous one (the line of the entry is its index minus 16);</li>
  * <li>{@code tints.palette}: the 32 colours of the palette of the stage;</li>
+ * <li>{@code flash}: the colour register of the hit flash ({@link Flash});</li>
  * <li>{@code layers} and {@code ground}: the parallax layers, if the stage has some ({@link Layers});</li>
  * <li>{@code water}: the water or the lava, if the stage has some ({@link Water});</li>
  * <li>{@code light}: the moon, if the stage has it ({@link Light}).</li>
@@ -204,6 +205,7 @@ public final class ThemeConverter implements Converter
         }
         writer.endArray();
         writer.endObject();
+        writer.name("flash").value(Flash.register(stage));
         if (Layers.has(stage))
         {
             Layers.write(writer, stage, original);

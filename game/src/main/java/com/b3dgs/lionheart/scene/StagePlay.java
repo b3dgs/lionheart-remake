@@ -122,6 +122,8 @@ public final class StagePlay implements AutoCloseable
     private final int[] restarts;
     /** The sounds and the music of the stage. */
     private final PlayMusic music;
+    /** The ids of the stages of the keys of the cheat mode, in the story. */
+    private final List<String> cheatStages;
     /** {@code true} for the waits of the original. */
     private final boolean waits;
     /** {@code true} if the hero rides in the stage (hero.md, "Ride, world 5"). */
@@ -203,6 +205,7 @@ public final class StagePlay implements AutoCloseable
         simulation.getWorld().addSystem(progress, Slots.STAGE);
         simulation.getWorld().addSystem(cameras, CAMERA_SLOT);
         music = PlayMusic.create(simulation.getEvents(), stage.getFile());
+        cheatStages = start.loadCheats(resources);
         waits = start.waits();
         wait = waits ? LOAD_WAIT : 0;
         black = waits ? BLACK_STEPS : 0;
@@ -384,6 +387,16 @@ public final class StagePlay implements AutoCloseable
     {
         this.cheats = cheats;
         cheats.start(this);
+    }
+
+    /**
+     * Get the stages the keys of the cheat mode jump to, from the story played.
+     * 
+     * @return The ids of the stages in the story, in the order of the keys.
+     */
+    List<String> getCheatStages()
+    {
+        return cheatStages;
     }
 
     /**
