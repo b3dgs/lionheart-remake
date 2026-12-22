@@ -185,3 +185,21 @@ Acceptance: `mvn -B -q verify` passes with every playtest and every compared fra
 - [x] `python3 -I scripts/check-sonar.py` before the first push.
 - [x] One pull request against `main`, with a report per batch. It contains #413 and #414 and merges after them; no session
       merges: the owner does.
+
+## After the review: the next batches of game-6-more.md
+
+Same session and branch, sequential (owner, 2026-12-22). G25 waits for the answers of the owner to the questions of
+[remake/underworld.md](../remake/underworld.md), G29 for those of [remake/modes.md](../remake/modes.md). Each block below is merged on
+the branch only when its checks pass.
+
+## C1: third spider cave (G26, first half)
+Model: Opus. Effort: high (a new converter, a theme made by a colour shift, a story set; game-6-more.md routes G26 to Sonnet, the colour shift of the drawing is rendering work). Depends on: R9.
+Files you may edit: `convert/src/main/java/com/b3dgs/lionheart/convert/cave/**`, `convert/src/main/java/com/b3dgs/lionheart/convert/Convert.java`, `convert/src/main/resources/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/cave/**`, `game/src/main/java/com/b3dgs/lionheart/theme/**`, `game/src/test/java/com/b3dgs/lionheart/theme/**`, `game/src/main/java/com/b3dgs/lionheart/view/**`, `game/src/test/java/com/b3dgs/lionheart/view/**`, `game/src/test/java/com/b3dgs/lionheart/scene/Cave3*.java`, `game/src/main/resources/worlds/world-2/levels/2-3/**`, `game/src/main/resources/worlds/world-2/theme/**`, `game/src/main/resources/stories/**`, `game/src/main/resources/gallery/**`, `game/src/main/resources/strings/**`, `game/src/main/resources/playtests/stage-2-3.json`, `game/src/test/resources/data/**`, `original/provenance.json`, `docs/levels.md`, `docs/remake/third-cave.md`
+
+- Requirement W4 and docs/reference/README.md, "Third spider cave": the level from `cave3-map.tsv` (tiles of 2_2), the places of its
+  objects from `stage/story/veteran/stage2.xml` of `old`, the theme a colour shift of world 2 (`cave3-colors.tsv`,
+  `cave3-sprites.tsv`): one picture of the tiles and of each object, never a second one.
+- A story set of its own (W2), listed in the launcher menu.
+
+Acceptance: no new picture in the resources; each colour of the shift found in the drawn frame; the stage loads, its objects are
+created, a playtest or a walk ends it; `convert all --check` without difference.
