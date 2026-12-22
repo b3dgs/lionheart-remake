@@ -42,7 +42,8 @@ import com.b3dgs.lionheart.core.Scale;
  * the heroes ({@link DragonFight});</li>
  * <li>its animation advances;</li>
  * <li>its flash counter, if not 0, loses 1 in the first step of a frame; while it is odd the colours of the map are
- * those of the flash ({@link DragonFight#isFlashColors()});</li>
+ * those of the flash in the original; the remake keeps that state ({@link DragonFight#isFlashColors()}) and does not
+ * draw it yet;</li>
  * <li>else a hit: the effect of its value {@value #HIT_SOUND}, an earthquake, a flash of {@value #FLASH}, 1 hit point
  * less, kept. Left with some: the retreat of {@value #RETREAT_STEPS} steps, without ground for the heroes. At 0: the
  * last explosions ({@value #EXPLOSIONS} steps), the victory with its pose of {@value #HAPPY} steps (its value

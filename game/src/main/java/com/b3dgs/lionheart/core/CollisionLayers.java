@@ -19,7 +19,7 @@ package com.b3dgs.lionheart.core;
 /**
  * The collision layers of the objects of a play, as the masks of the engine {@code Collidable} ({@code setLayer} with
  * one of them, {@code setMask} with the layers met): the hero, the actors and the fight agree on them without calling
- * each other. A batch that needs another layer asks the lead.
+ * each other.
  */
 public final class CollisionLayers
 {

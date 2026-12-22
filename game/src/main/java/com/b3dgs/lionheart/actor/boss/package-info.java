@@ -15,8 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The part the bosses share: the state of a fight with a boss, its hit points and its end. Owner: batch G15; batches
- * G18, G19 and G20 use it and ask the lead for a change. Each boss has its own package below it. It calls core, actor
- * and the engine.
+ * The part the bosses share: the state of a fight with a boss, its hit points and its end. Each boss has its own
+ * package below it. It calls core, actor and the engine.
  */
 package com.b3dgs.lionheart.actor.boss;

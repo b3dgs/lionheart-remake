@@ -51,9 +51,8 @@ import com.b3dgs.lionheart.actor.walker.WalkerRegistry;
 
 // CHECKSTYLE OFF: ClassDataAbstractionCoupling|ClassFanOutComplexity
 /**
- * Every type of actor of the game: the registries of all the packages of actors, joined. It is written once, with every
- * package; a batch adds its types and classes to the registry of its own package, never here. A type in two
- * registries is refused.
+ * Every type of actor of the game: the registries of all the packages of actors, joined. A type and its class are added
+ * to the registry of their own package, not here. A type in two registries is refused.
  */
 public final class ActorCatalog
 // CHECKSTYLE ON: ClassDataAbstractionCoupling|ClassFanOutComplexity
@@ -61,7 +60,7 @@ public final class ActorCatalog
     /**
      * Create the registry of each package of actors.
      * 
-     * @return The registries, in the order of the batches that own them.
+     * @return The registries.
      */
     public static List<ActorRegistry> createRegistries()
     {

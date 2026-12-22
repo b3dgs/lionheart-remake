@@ -30,8 +30,7 @@ import com.b3dgs.lionheart.core.DataFiles;
  * ambience. Every stage has a sky; the other parts are optional.
  * 
  * <p>
- * Version 1 holds each part as a placeholder: a JSON value the reader keeps as it is, for batch G09 to give each part
- * its own members (and the converter of G03 to write them).
+ * The reader of this file keeps each part as a JSON value; {@link ThemeParts} reads the members of each of them.
  * 
  * <pre>
  * {"format": "lionheart.theme", "version": 1, "sky": {}, "water": {}, "flash": 17}
@@ -73,36 +72,36 @@ public record ThemeFile(JsonValue sky,
     private static final Schema SCHEMA = new Schema();
     /** Sky. */
     private static final Parameter<JsonValue> SKY_MEMBER = SCHEMA.value("sky")
-                                                                 .description("Sky: colours at chosen heights (G09).")
+                                                                 .description("Sky: colours at chosen heights.")
                                                                  .required();
     /** Gradation. */
     private static final Parameter<JsonValue> GRADATION_MEMBER = SCHEMA.value("gradation")
                                                                        .description(
-                                                                           "Gradation of the foreground (G09).")
+                                                                           "Gradation of the foreground.")
                                                                        .optional();
     /** Tints. */
     private static final Parameter<JsonValue> TINTS_MEMBER = SCHEMA.value("tints")
-                                                                   .description("Tints by group (G09).")
+                                                                   .description("Tints by group.")
                                                                    .optional();
     /** Layers. */
     private static final Parameter<JsonValue> LAYERS_MEMBER = SCHEMA.value("layers")
-                                                                    .description("Layers of the background (G09).")
+                                                                    .description("Layers of the background.")
                                                                     .optional();
     /** Ground. */
     private static final Parameter<JsonValue> GROUND_MEMBER = SCHEMA.value("ground")
-                                                                    .description("2.5D ground (G09).")
+                                                                    .description("2.5D ground.")
                                                                     .optional();
     /** Water. */
     private static final Parameter<JsonValue> WATER_MEMBER = SCHEMA.value("water")
-                                                                   .description("Water or lava (G09).")
+                                                                   .description("Water or lava.")
                                                                    .optional();
     /** Light. */
     private static final Parameter<JsonValue> LIGHT_MEMBER = SCHEMA.value("light")
-                                                                   .description("Light source, moon or sun (G09).")
+                                                                   .description("Light source, moon or sun.")
                                                                    .optional();
     /** Ambience. */
     private static final Parameter<JsonValue> AMBIENCE_MEMBER = SCHEMA.value("ambience")
-                                                                      .description("Particles and music (G09).")
+                                                                      .description("Particles and music.")
                                                                       .optional();
     /** Hit flash. */
     private static final Parameter<Integer> FLASH_MEMBER = SCHEMA.integer("flash")
