@@ -310,8 +310,8 @@ Les trois versions suivantes listent soixante-six corrections. Certaines sont de
 une chaîne un peu trop courte, un délai, une hauteur, une force trop faible. Ce sont des nombres de l'original qui n'étaient pas justes,
 corrigés un par un, version après version.
 Ce remake fonctionne, et il a beaucoup ajouté. Le point faible est ailleurs : son dépôt ne contient aucun document avec les nombres de l'original.
-Pour chaque valeur, il n'y avait donc rien à quoi se comparer, sauf le souvenir du jeu et l'œil.
-Et avec un tel projet, on ne peut jamais répondre à la question toute simple : qu'est-ce qui est vraiment pareil ?
+Quand une longueur ou un délai est corrigé, rien d'écrit ne dit donc si la nouvelle valeur est la bonne.
+Et sans cela, on ne peut pas répondre à la question toute simple : qu'est-ce qui est vraiment pareil ?
 -->
 
 ---
@@ -440,7 +440,7 @@ un script les refuse désormais.
 
 # Les fichiers sont convertis, jamais retouchés
 
-- Niveaux, images, couleurs, sons, textes : **1 085 fichiers** écrits par des convertisseurs
+- Niveaux, images, couleurs, sons, textes : **environ 1 100 fichiers** écrits par des convertisseurs
 - Même entrée, mêmes octets : une vérification peut comparer
 
 ```text
@@ -455,7 +455,7 @@ java -jar convert/target/lionheart-remake-convert.jar all --check
 <!--
 [12:15 - 55 s]
 Deuxième chemin : la matière. Le remake ne lit pas les fichiers de l'Amiga. Des convertisseurs les lisent et écrivent des fichiers simples : niveaux, images,
-listes de couleurs, sons, textes. Le 22 décembre, cela faisait mille quatre-vingt-cinq fichiers.
+listes de couleurs, sons, textes. Le 22 décembre, cela faisait environ onze cents fichiers, et chaque nouveau monde en ajoute.
 Une règle tient le tout : un fichier converti ne se modifie jamais à la main. Le convertisseur écrit toujours les mêmes octets, alors le build convertit de nouveau
 et compare. Si quelqu'un déplace une seule tuile à la main, le build échoue.
 Cela paraît strict, mais pensez à l'inverse. Vous corrigez un fichier à la main, deux jours plus tard quelqu'un relance le convertisseur pour une autre raison,
@@ -520,13 +520,13 @@ sur chaque machine. Une partie peut donc être enregistrée, et devenir un test.
 | 100 cristaux perdus quand on a déjà 8 cœurs | Une vie de plus | Ramasse le dernier cristal |
 | Le sol qui blesse touche 16 pixels trop tôt | 4 au plus | Tombe dessus |
 
-- Environ **1 270 tests** le 22 décembre 2026, 93 % du code couvert
+- **Plus de 1 300 tests** le 22 décembre 2026, 93 % du code couvert
 - Bugs de l'original : **13 corrigés, 4 gardés**, chacun par une décision
 
 <!--
 [15:15 - 45 s]
 Les tests, maintenant. Chaque règle a le sien, qui tourne sans fenêtre, avec les nombres des documents. Le test maintient haut pendant douze pas et mesure la hauteur.
-Il y en a environ mille deux cent soixante-dix.
+Il y en a plus de mille trois cents.
 Les bugs de l'original ont leur propre tableau. Treize sont corrigés, comme les cent cristaux que vous perdiez quand vous aviez déjà huit cœurs. Quatre sont gardés, parce qu'ils
 font partie du jeu : une tuile cassée reste cassée quand vous mourez, par exemple. Chacun a été une décision, et elle est écrite.
 -->
@@ -846,7 +846,7 @@ Testez à partir du menu, et demandez des preuves.
 </div>
 <div class="smooth">
 
-![w:560 Le menu de lancement](../docs/pictures/launcher/home.png)
+![w:560 Le menu de lancement](../docs/pictures/launcher/home-fr.png)
 
 </div>
 </div>

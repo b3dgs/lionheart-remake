@@ -310,8 +310,8 @@ cent cloned. The three versions after it list sixty-six corrections. Some are or
 a chain a little too short, a delay, a height, a force too low. These are numbers of the original that were not right,
 corrected one by one, release after release.
 That remake works, and it added a lot. The weak point is elsewhere: its repository holds no document with the numbers of the original.
-So for each value, there was nothing to compare with, except the memory of the game and the eye.
-And with such a project you can never answer the simple question: how much is really the same?
+So when a length or a delay is corrected, nothing written tells whether the new value is the right one.
+And without that, you cannot answer the simple question: how much is really the same?
 -->
 
 ---
@@ -441,7 +441,7 @@ a script now refuses them.
 
 # The files are converted, never touched
 
-- Levels, pictures, colours, sounds, texts: **1,085 files** written by converters
+- Levels, pictures, colours, sounds, texts: **about 1,100 files** written by converters
 - Same input, same bytes: a check can compare
 
 ```text
@@ -456,7 +456,7 @@ java -jar convert/target/lionheart-remake-convert.jar all --check
 <!--
 [12:15 - 55 s]
 Second path: the material. The remake does not read the files of the Amiga. Converters read them and write plain files: levels, pictures,
-lists of colours, sounds, texts. On the 22nd of December that made one thousand and eighty-five files.
+lists of colours, sounds, texts. On the 22nd of December that made about eleven hundred files, and each new world adds some.
 One rule holds all this together: a converted file is never edited by hand. The converter always writes the same bytes, so the build converts again
 and compares. If somebody moved one tile by hand, the build fails.
 It looks strict, but think of the other way. You correct a file by hand, two days later somebody runs the converter for another
@@ -522,13 +522,13 @@ on every machine. So a play can be recorded, and it can be a test.
 | 100 crystals are lost when 8 hearts are reached | An extra life | Picks up the last crystal |
 | Damaging ground hurts 16 pixels too early | 4 at most | Falls on it |
 
-- About **1,270 tests** on 22 December 2026, 93 % of the code covered
+- **More than 1,300 tests** on 22 December 2026, 93 % of the code covered
 - Bugs of the original: **13 fixed, 4 kept**, each by a decision
 
 <!--
 [15:15 - 45 s]
 Now the tests. Each rule has one that runs without a window, with the numbers of the documents. The test holds "up" for twelve steps and measures
-the height. There are about one thousand two hundred and seventy of them.
+the height. There are more than thirteen hundred of them.
 The bugs of the original have a table of their own. Thirteen are fixed, like the hundred crystals that you lost when you already had eight hearts. Four are
 kept, because they are part of the game: a broken tile stays broken when you die, for instance. Each one was a decision, and it is written.
 -->

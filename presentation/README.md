@@ -9,7 +9,7 @@ why there is a new remake, how it was made, with what worked and what did not, w
 | [`how-the-remake-was-made.fr.md`](how-the-remake-was-made.fr.md) | French, translated from the English file, slide for slide |
 
 English is the reference, and a change is made in both files: the same slides in the same order, the same pictures, the same
-times in the notes. French is the only other language of this folder (owner, 2026-12-22).
+times in the notes. One picture has a version per language: the launcher menu (`home.png`, `home-fr.png`). French is the only other language of this folder (owner, 2026-12-22).
 
 The decks are a summary for an audience, not a contract: [`docs/`](../docs/game.md) wins when they differ. The numbers that
 change are those of 2026-12-22, and the slide says so.
@@ -21,6 +21,16 @@ change are those of 2026-12-22, and the slide says so.
 | 2. Why a new remake | 2 |
 | 3. How the remake was made | 15 and a half |
 | 4. What it adds, what is left | 3 |
+
+## To confirm before the talk
+
+- **The first remake** (slide 12). The deck says what its release notes show, corrections of lengths, delays and forces release
+  after release, and what follows: its repository holds nothing written to compare them with. How it was made is not written
+  anywhere: only its author can say more.
+- **The first person.** The notes speak as the owner ("I play", "I recorded myself playing the original"). Another speaker changes them.
+- **The figures with a date**, those of 2026-12-22: the tests (more than 1,300: 1,338 run by the build of main, 1,358 with the random
+  levels), the coverage (93 %, measured by the review), the converted files (about 1,100: the check reads 1,091), and the table of
+  the slide "What is left", which changes as batches land: Underworld is being built.
 
 ## Rules of the content
 
