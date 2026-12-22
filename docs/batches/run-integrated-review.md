@@ -327,8 +327,8 @@ Files you may edit: `original/underworld/**`, `original/provenance.json`, `conve
 - The tide: optional members of the water of a theme (depth, speed, raise and its limit), off for every other world.
 - The actors of stages 1 and 2: sea urchin, turtle, fish, the three floaters, the pickups and effects, with type numbers after
   101 and their own registry in the catalog.
-- The story set `underworld`, second in the list of the launcher menu, three stages, the third one (the boss) played without its
-  boss until C8.
+- The story set `underworld`, second in the list of the launcher menu: its stages 1 and 2, then the return to the menu. The
+  third stage is converted and loads with its map, its theme and its tide; it joins the story with its boss in C8.
 
 Acceptance: `convert all --check` without difference; the files of `world-1` to `world-8` and of the story `lionheart` keep the
 same bytes, the 17 playtests and the tests of the whole story unchanged; stages `u-1` and `u-2` load, their objects are created,
