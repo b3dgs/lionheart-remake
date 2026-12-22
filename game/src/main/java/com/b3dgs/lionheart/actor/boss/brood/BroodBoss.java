@@ -40,7 +40,8 @@ import com.b3dgs.lionheart.core.Scale;
  * <li>{@link #GROUND}: it falls on the ground left of the hero, lies there 356 steps sending two flutterers, the hero
  * may stand on its back, then lifts to 944 and flies again.</li>
  * </ol>
- * Its hit points are those of its type file (59), or those kept from the last try when they are 0 or more. A hit, seen
+ * Its hit points are those of its type file (59), or those kept from the last try when they are 0 or more: beaten, it
+ * keeps 0, never the negative count that reads as none kept, and dies at the end of its next ground attack. A hit, seen
  * only while no earthquake runs, takes the strength of the stroke and starts an earthquake of {@value #EARTHQUAKE}
  * steps. It dies at the step 5 of its ground attack when its hit points are 0 or less, or at once with
  * {@code dieAtEndOfAttack} false (requirement P12).
@@ -721,7 +722,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
             BossPart.get(actors).shake();
             flash = true;
             hitPoints -= actor.getContacts().getStrength();
-            BossPart.get(actors).keep(hitPoints);
+            BossPart.get(actors).keep(Math.max(0, hitPoints));
             boxes.hit();
             if (hitPoints <= 0 && !dieAtEnd)
             {

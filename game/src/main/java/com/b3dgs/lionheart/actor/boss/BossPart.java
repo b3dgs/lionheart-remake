@@ -162,7 +162,8 @@ public final class BossPart
     /**
      * Keep the hit points of the boss, at each hit ({@code enemyHitPoints}, game-loop.md "Edge cases", A17).
      * 
-     * @param hitPoints The hit points, negative included.
+     * @param hitPoints The hit points, 0 for a boss beaten and not dead yet, {@link #NONE} (any negative count) for
+     *            none kept: a boss that outlives its last hit keeps 0, not the negative count left.
      */
     public void keep(int hitPoints)
     {
