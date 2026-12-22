@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.scene;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -118,7 +119,7 @@ final class StageDataTest
     {
         final String text = new String(GAME.readBytes(key, MAX_SIZE), StandardCharsets.UTF_8);
         final String changed = text.replaceFirst(from, to);
-        assertFalse(text.equals(changed), from);
+        assertNotEquals(text, changed, from);
         final MemoryProvider provider = new MemoryProvider();
         try (OutputStream output = provider.openWrite(DataFiles.getOverride(key)))
         {

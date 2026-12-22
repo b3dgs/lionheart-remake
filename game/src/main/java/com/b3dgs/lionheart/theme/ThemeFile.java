@@ -49,7 +49,7 @@ import com.b3dgs.lionheart.core.DataFiles;
  * @param water The water or the lava, {@code null} if none.
  * @param light The light source, moon or sun, {@code null} if none.
  * @param ambience The particles and the music, {@code null} if none.
- * @param flash The colour register of the hit flash, {@value #FLASH} by default.
+ * @param flash The colour register of the hit flash, {@value #DEFAULT_FLASH} by default.
  */
 public record ThemeFile(JsonValue sky,
                         JsonValue gradation,
@@ -66,7 +66,7 @@ public record ThemeFile(JsonValue sky,
     /** Newest version of the format. */
     public static final int VERSION = 1;
     /** Colour register of the hit flash of a theme that names none: the one of the stages of 3 planes. */
-    public static final int FLASH = 1;
+    public static final int DEFAULT_FLASH = 1;
 
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
@@ -108,7 +108,7 @@ public record ThemeFile(JsonValue sky,
                                                                  .description("Colour register of the hit flash.")
                                                                  .min(Integer.valueOf(0))
                                                                  .max(Integer.valueOf(ThemeColor.REGISTER_COUNT - 1))
-                                                                 .defaultValue(Integer.valueOf(FLASH));
+                                                                 .defaultValue(Integer.valueOf(DEFAULT_FLASH));
 
     static
     {

@@ -69,7 +69,7 @@ public final class WaterLevel
      */
     public WaterLevel(ThemeWater water, int mapHeight)
     {
-        this(water, own(water, mapHeight), true, null);
+        this(own(water, mapHeight), true, null);
     }
 
     /**
@@ -83,7 +83,7 @@ public final class WaterLevel
      */
     public WaterLevel(ThemeWater water, int mapHeight, int lines, int frameLines)
     {
-        this(water, own(water, mapHeight), true, wobble(water, lines, frameLines));
+        this(own(water, mapHeight), true, wobble(water, lines, frameLines));
     }
 
     /**
@@ -97,18 +97,17 @@ public final class WaterLevel
      */
     public WaterLevel(ThemeWater water, WaterLine source, int lines, int frameLines)
     {
-        this(water, source, false, wobble(water, lines, frameLines));
+        this(source, false, wobble(water, lines, frameLines));
     }
 
     /**
      * Create the water of a stage.
      * 
-     * @param water The water of the theme.
      * @param source The line of the water.
      * @param own {@code true} if the line is its own.
      * @param wobble The wobble of the lines under the surface, {@code null} for none.
      */
-    private WaterLevel(ThemeWater water, WaterLine source, boolean own, WaterWobble wobble)
+    private WaterLevel(WaterLine source, boolean own, WaterWobble wobble)
     {
         super();
 

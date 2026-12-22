@@ -201,7 +201,7 @@ final class HardLevelsTest
      * @param stage The stage.
      * @param normalCount The records of the normal placement.
      * @param hardCount The records of the hard placement.
-     * @param record The number of the record.
+     * @param number The number of the record.
      * @param normalX The left of its area in the normal placement, m.
      * @param hardX The left of its area in the hard placement, m.
      * @param normalParam The parameter 1 of the normal record.
@@ -216,7 +216,7 @@ final class HardLevelsTest
     void testPlacement(String stage,
                        int normalCount,
                        int hardCount,
-                       int record,
+                       int number,
                        double normalX,
                        double hardX,
                        int normalParam,
@@ -226,10 +226,10 @@ final class HardLevelsTest
         final PlacementFile hard = placement(stage, HARD);
         assertEquals(normalCount, normal.records().size());
         assertEquals(hardCount, hard.records().size());
-        assertEquals(normalX, find(normal, record).getX());
-        assertEquals(hardX, find(hard, record).getX());
-        assertEquals(normalParam, find(normal, record).getParam(1));
-        assertEquals(hardParam, find(hard, record).getParam(1));
+        assertEquals(normalX, find(normal, number).getX());
+        assertEquals(hardX, find(hard, number).getX());
+        assertEquals(normalParam, find(normal, number).getParam(1));
+        assertEquals(hardParam, find(hard, number).getParam(1));
     }
 
     /**

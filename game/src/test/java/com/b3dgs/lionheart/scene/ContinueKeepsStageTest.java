@@ -301,14 +301,14 @@ final class ContinueKeepsStageTest
     /**
      * Tell if a record of the placement is used and its object gone: killed or taken.
      * 
-     * @param record The number of the record.
+     * @param number The number of the record.
      * @return {@code true} if it is gone for good.
      */
-    private boolean isGone(int record)
+    private boolean isGone(int number)
     {
         final StagePlay play = scene.getPlay();
         final ActorSpawn spawn = play.getActors().getSpawn();
-        return spawn.isInitialized(record) && !play.getSimulation().getWorld().isAlive(spawn.getObject(record));
+        return spawn.isInitialized(number) && !play.getSimulation().getWorld().isAlive(spawn.getObject(number));
     }
 
     /**
@@ -342,6 +342,24 @@ final class ContinueKeepsStageTest
     }
 
     /**
+     * Check what a continue of 1-1 gives: one continue spent and saved, the stock of a restart, the music asked again.
+     * 
+     * @param hearts The hearts of the game before the game over.
+     */
+    private void checkContinueSpent(int hearts)
+    {
+        final StagePlay play = scene.getPlay();
+        assertEquals(CONTINUES - 1, scene.getRun().getContinues());
+        assertEquals(0, play.getStock(0).getCrystals());
+        assertEquals(2, play.getStock(0).getLives());
+        assertEquals(hearts, play.getStock(0).getHearts());
+        assertEquals(new Track("1-x", 0), scene.getSounds().getPlaying(), "asked again after the stop");
+        final Progress saved = saves().loadProgress("lionheart", "normal").orElseThrow();
+        assertEquals(CONTINUES - 1, saved.continues());
+        assertEquals(Progress.NO_CHECKPOINT, saved.checkpoint());
+    }
+
+    /**
      * Test a YES in 1-1: the same play without a load, the enemy dead and the crystal taken, the stock and the restart
      * of a continue, the music from its start, the frame of the play and the touch controls back.
      */
@@ -370,14 +388,7 @@ final class ContinueKeepsStageTest
         assertNotNull(touch);
         assertSame(touch, scene.getTouch());
 
-        assertEquals(CONTINUES - 1, run.getContinues());
-        assertEquals(0, play.getStock(0).getCrystals());
-        assertEquals(2, play.getStock(0).getLives());
-        assertEquals(hearts, play.getStock(0).getHearts());
-        assertEquals(new Track("1-x", 0), scene.getSounds().getPlaying(), "asked again after the stop");
-        final Progress saved = saves().loadProgress("lionheart", "normal").orElseThrow();
-        assertEquals(CONTINUES - 1, saved.continues());
-        assertEquals(Progress.NO_CHECKPOINT, saved.checkpoint());
+        checkContinueSpent(hearts);
 
         assertEquals(1, play.getRestarts(0));
         assertFalse(play.isGameOver());

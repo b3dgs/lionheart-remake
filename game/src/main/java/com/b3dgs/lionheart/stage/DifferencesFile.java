@@ -177,11 +177,11 @@ public record DifferencesFile(List<Operation> level, List<Operation> placement)
     private static Operation readOperation(Configuration configuration)
     {
         final String op = OP_MEMBER.read(configuration);
-        final String path = PATH_MEMBER.read(configuration);
         if (REMOVE.equals(op) == VALUE_MEMBER.isPresent(configuration))
         {
             throw configuration.createError(VALUE_MEMBER.getName(), "a value is for add and replace, which need one");
         }
+        final String path = PATH_MEMBER.read(configuration);
         try
         {
             return switch (op)

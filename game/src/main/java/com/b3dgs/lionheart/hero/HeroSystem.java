@@ -232,7 +232,7 @@ final class HeroSystem implements GameSystem
      */
     double getSafeLine(Hero hero)
     {
-        return hero.safe ? Math.max(water - DROWN_DEPTH, lava - Heroes.LAVA_DEPTH) : Double.NEGATIVE_INFINITY;
+        return hero.hurt.safe ? Math.max(water - DROWN_DEPTH, lava - Heroes.LAVA_DEPTH) : Double.NEGATIVE_INFINITY;
     }
 
     /**
@@ -392,7 +392,7 @@ final class HeroSystem implements GameSystem
             return;
         }
         begin(hero, transformable);
-        if (!hero.safe && hero.hurt.eaten == 0 && hero.step.startFeet <= water - DROWN_DEPTH)
+        if (!hero.hurt.safe && hero.hurt.eaten == 0 && hero.step.startFeet <= water - DROWN_DEPTH)
         {
             if (hero.hurt.dead == 0)
             {

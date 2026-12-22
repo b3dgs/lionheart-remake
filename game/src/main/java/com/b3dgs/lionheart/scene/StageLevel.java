@@ -75,8 +75,6 @@ public final class StageLevel implements AutoCloseable
     private final List<LevelMaps> read = new ArrayList<>();
     /** The level. */
     private Level level;
-    /** The maps of the level. */
-    private LevelMaps maps;
     /** The tiles of the collision. */
     private TileMap map;
     /** The start of the heroes. */
@@ -130,7 +128,7 @@ public final class StageLevel implements AutoCloseable
         placement = from.getPlacement(played);
         objects = from.loadPlacement(resources, played);
         heroStart = getStart(level);
-        maps = LevelMaps.create(level, group, resources);
+        final LevelMaps maps = LevelMaps.create(level, group, resources);
         read.add(maps);
         map = maps.getMap(GROUND);
         final TileMarks marks = maps.getMarks(GROUND);

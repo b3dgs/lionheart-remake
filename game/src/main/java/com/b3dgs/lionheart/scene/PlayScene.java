@@ -101,10 +101,8 @@ public final class PlayScene implements Scene
     private boolean covered;
     /** {@code true} after a load of a stage, until {@link #takeLoaded()}. */
     private boolean loaded;
-    /** The start of the stage loaded once its picture is shown, {@code null} for none. */
-    private StageStart pending;
-    /** The game of the story of the stage {@link #pending}, {@code null} for a stage alone. */
-    private StoryRun pendingGame;
+    /** The load awaiting its loading picture, {@code null} for none. */
+    private PendingLoad pending;
     /** The play closed by a load, its cheat mode kept in the next one, {@code null} for none. */
     private StagePlay previous;
     /** How the stage of a stage mode starts, {@code null} for the start of a stage alone. */
@@ -720,8 +718,7 @@ public final class PlayScene implements Scene
         loading = game != null ? PlayLoading.create(services, start, size) : null;
         if (loading != null)
         {
-            pending = start;
-            pendingGame = game;
+            pending = new PendingLoad(start, game);
         }
         else
         {
@@ -735,10 +732,9 @@ public final class PlayScene implements Scene
      */
     private void loadPending()
     {
-        final StageStart start = pending;
+        final PendingLoad load = pending;
         pending = null;
-        loadStage(start, pendingGame);
-        pendingGame = null;
+        loadStage(load.start(), load.game());
     }
 
     /**
@@ -800,7 +796,6 @@ public final class PlayScene implements Scene
             loading = null;
         }
         pending = null;
-        pendingGame = null;
         if (stage != null)
         {
             stage.close();
@@ -922,5 +917,16 @@ public final class PlayScene implements Scene
             touch = null;
         }
         closePlay();
+    }
+
+    /**
+     * The load of a stage awaiting its loading picture.
+     * 
+     * @param start How the stage starts.
+     * @param game The game of the story, {@code null} for a stage alone.
+     */
+    private record PendingLoad(StageStart start, StoryRun game)
+    {
+        // Values only
     }
 }

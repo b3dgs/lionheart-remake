@@ -853,7 +853,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     private boolean hazard(Hero hero, Transformable transformable, double bottom)
     {
         boolean thrown = false;
-        if (!hero.safe && Math.abs(line - bottom) <= HAZARD_REACH)
+        if (!hero.hurt.safe && Math.abs(line - bottom) <= HAZARD_REACH)
         {
             hero.step.hazard = marks & (Marks.DEADLY | Marks.DAMAGING);
             thrown = (hero.step.hazard & Marks.DEADLY) != 0 || hero.step.hazard != 0 && hero.hurt.pushed == 0;

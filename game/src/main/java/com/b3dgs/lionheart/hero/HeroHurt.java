@@ -34,6 +34,11 @@ final class HeroHurt
     boolean freeze;
     /** The death is over, the stage must restart ({@code really_dead}). */
     boolean reallyDead;
+    /**
+     * Nothing hurts nor kills him any more: from the victory to the end of the stage (requirement P11). Kept by
+     * {@link #reset()}: a restart does not end it.
+     */
+    boolean safe;
 
     /**
      * Create the harm of the start of a life: none.

@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.actor.scroller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
@@ -559,10 +560,10 @@ final class FlightFlyersTest
             final long other = play.getActors().getOrdered(i);
             if (play.getActors().get(other).getType() == SHOT_ENEMY)
             {
-                final Placed record = play.getActors().get(other).getRecord();
-                assertEquals(0, record.getParam(3), "the high word of its speed y");
-                assertEquals(0, record.getParam(4), "level");
-                assertTrue(record.getParam(1) != 0, "to the hero");
+                final Placed placed = play.getActors().get(other).getRecord();
+                assertEquals(0, placed.getParam(3), "the high word of its speed y");
+                assertEquals(0, placed.getParam(4), "level");
+                assertNotEquals(0, placed.getParam(1), "to the hero");
             }
         }
     }

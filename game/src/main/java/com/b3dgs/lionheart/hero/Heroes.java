@@ -193,7 +193,7 @@ public final class Heroes
             final long id = simulation.getHero(player);
             if (id != World.NO_OBJECT && storage.has(id))
             {
-                storage.get(id).safe = true;
+                storage.get(id).hurt.safe = true;
             }
         }
     }

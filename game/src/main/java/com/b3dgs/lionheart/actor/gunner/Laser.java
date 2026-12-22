@@ -148,7 +148,7 @@ public final class Laser implements ActorBehaviour
             case OFF -> off(actors, id, actor);
             case WARN -> warn(actors, id);
             case LOWER -> lower(actors, id, actor);
-            default -> burn(actors, id, actor);
+            default -> burn(actors, actor);
         }
     }
 
@@ -290,10 +290,9 @@ public final class Laser implements ActorBehaviour
      * Burn: dust, then after the burning time all the parts are removed and the gun is off for its pause.
      *
      * @param actors The actors of the play.
-     * @param id The object.
      * @param actor Its trait.
      */
-    private void burn(Actors actors, long id, Actor actor)
+    private void burn(Actors actors, Actor actor)
     {
         dust(actors, actor);
         counter--;

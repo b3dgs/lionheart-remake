@@ -71,8 +71,6 @@ public final class Hero
     boolean kneel;
     /** Moved by the mouse of the cheat mode, his own rules not run (game-loop.md, "Cheat mode", flying). */
     boolean cheatFlight;
-    /** Nothing hurts nor kills him any more: from the victory to the end of the stage (requirement P11). */
-    boolean safe;
     /** Horizontal speed, m/s, positive to the right. */
     double speedX;
     /** Vertical speed, m/s, positive upwards. */
@@ -439,7 +437,7 @@ public final class Hero
      */
     public boolean isProtected()
     {
-        return safe;
+        return hurt.safe;
     }
 
     /**
