@@ -50,6 +50,12 @@ As the site of LionEngine v11. Pages: the game, downloads of the last release, h
 line, waves one frame out of two, sound effects as instruments, double speed of the flight. From the specs and formats, with pictures of `original/screens/`. No line of the original source, no address.
 Publication on request of the owner.
 
+Done with the run of the review of G24 (block C2 of [run-integrated-review.md](run-integrated-review.md)): `website/`, a VitePress site as
+the one of the engine, 13 pages in English, built by the workflow `website.yml` when started by hand, as an artifact only. Its
+rules are in `website/AGENTS.md`; `scripts/check-website.py` refuses a page with a place of the private source of the original or
+an address other than the repository of the game and of the engine. Left to the owner: the publication, a logo and icons, a
+translation (a folder `src/<language>/`).
+
 ## G28: training
 
 A level that teaches each move, with texts in six languages and the buttons the player chose. Ends with a fight.
