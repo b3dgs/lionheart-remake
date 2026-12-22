@@ -209,6 +209,10 @@ final class OptionsFileTest
         }, bindings.getCodes(Actions.HELP));
         assertArrayEquals(defaults.getCodes(Actions.CONTROL), bindings.getCodes(Actions.CONTROL));
         assertArrayEquals(defaults.getCodes(Actions.STEP), bindings.getCodes(Actions.STEP));
+        assertArrayEquals(new int[]
+        {
+            Key.ESCAPE, Key.BACK
+        }, bindings.getCodes(Actions.BACK), "the back key of an Android device, unbound it closes the game");
         for (final Action action : Actions.LIST)
         {
             assertTrue(bindings.contains(action) || !defaults.contains(action), action.name());

@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.input;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -76,8 +77,8 @@ final class ActionsTest
     }
 
     /**
-     * Test that the default bindings give each action of the play a key and a button, each key of the cheat mode its
-     * key of the original, four keys for the keys of no stage.
+     * Test that the default bindings give each action of the play a key and a button, two keys to the back action, each
+     * key of the cheat mode its key of the original, four keys for the keys of no stage.
      */
     @Test
     void testDefaultBindings()
@@ -88,7 +89,11 @@ final class ActionsTest
         for (final Action action : Actions.LIST)
         {
             final int codes;
-            if (action.id() <= Actions.BACK.id())
+            if (action == Actions.BACK)
+            {
+                codes = 3;
+            }
+            else if (action.id() < Actions.BACK.id())
             {
                 codes = 2;
             }
@@ -100,6 +105,25 @@ final class ActionsTest
         }
         assertEquals(Key.SPACE, bindings.getCodes(Actions.JUMP)[0]);
         assertEquals(GamepadButton.X, bindings.getCodes(Actions.ATTACK)[1]);
+        assertEquals(Key.I, bindings.getCodes(Actions.SKY)[0]);
+    }
+
+    /**
+     * Test the back key of an Android device: it is the back action, as Escape and the back button of a pad. Bound to no
+     * action it closes the game.
+     */
+    @Test
+    void testBackKey()
+    {
+        assertArrayEquals(new int[]
+        {
+            Key.ESCAPE, Key.BACK, GamepadButton.BACK
+        }, Actions.createDefaultBindings().getCodes(Actions.BACK));
+
+        final Player player = Actions.createPlayers(1).get(0);
+        player.getState().press(Key.BACK);
+        player.getState().advance();
+        assertTrue(player.getState().wasPressed(Actions.BACK));
     }
 
     /**

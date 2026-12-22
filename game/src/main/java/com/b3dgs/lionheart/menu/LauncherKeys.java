@@ -23,6 +23,7 @@ import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.input.BindingsBuilder;
 import com.b3dgs.lionengine.input.InputCodes;
+import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionheart.input.Actions;
 
 /**
@@ -56,14 +57,17 @@ public final class LauncherKeys
     }
 
     /**
-     * Tell if a code is a key of the keyboard.
+     * Tell if a code is a key of the keyboard. The back key of an Android device is a button of the device: it is
+     * neither shown nor given, and stays on its action, since unbound it closes the game.
      * 
      * @param code The code of a button.
      * @return {@code true} for a key, {@code false} for a button of the pad or of the pointer.
      */
     public static boolean isKey(int code)
     {
-        return InputCodes.isCode(code) && InputCodes.getName(code).startsWith(InputCodes.KEY_PREFIX);
+        return code != Key.BACK
+               && InputCodes.isCode(code)
+               && InputCodes.getName(code).startsWith(InputCodes.KEY_PREFIX);
     }
 
     /**

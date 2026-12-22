@@ -41,7 +41,8 @@ import com.b3dgs.lionengine.input.PointerButton;
  * The keys of the cheat mode of the original (requirement P13, docs/reference/specs/game-loop.md, "Keys" and "Cheat
  * mode") are actions too, bound by default to the keys of the original: HELP is Page Down on a PC (owner,
  * 2026-12-20), Return the main enter key. Only the play reads them, and only once the cheat mode is on, but
- * {@link #HELP} and {@link #CONTROL} also switch it on and off during a pause. {@link #SCREENSHOT} (F12, which the
+ * {@link #HELP} and {@link #CONTROL} also switch it on and off during a pause, and {@link #SKY} works without it, as in
+ * the original. {@link #SCREENSHOT} (F12, which the
  * original does not have) works in every scene.
  */
 public final class Actions
@@ -97,6 +98,8 @@ public final class Actions
      * mode; owner, 2026-12-21). Read by the launch of the frames, never by the rules.
      */
     public static final Action SCREENSHOT = new Action(STEP.id() + 1, "screenshot", ActionKind.DIGITAL);
+    /** Switches the alternating sky of the stage (I), with or without the cheat mode. */
+    public static final Action SKY = new Action(SCREENSHOT.id() + 1, "sky", ActionKind.DIGITAL);
     /** Every action, by id. */
     public static final List<Action> LIST = List.copyOf(createList());
     /** The keys of the stages of the cheat mode: F1 to F10, then 1 to 4. */
@@ -108,8 +111,8 @@ public final class Actions
 
     /**
      * Create the bindings of a player before the options give his own: the arrows and the pad, space and A to jump,
-     * control and X to strike, P and start to pause, escape and back to leave, the keys of the original for the cheat
-     * mode.
+     * control and X to strike, P and start to pause, escape and back to leave, back on a pad and on an Android device,
+     * where a back key bound to no action closes the game, and the keys of the original for the cheat mode.
      * 
      * @return The default bindings.
      */
@@ -130,6 +133,7 @@ public final class Actions
                                                              .bind(PAUSE, Key.P)
                                                              .bind(PAUSE, GamepadButton.START)
                                                              .bind(BACK, Key.ESCAPE)
+                                                             .bind(BACK, Key.BACK)
                                                              .bind(BACK, GamepadButton.BACK)
                                                              .bind(HELP, Key.PAGE_DOWN)
                                                              .bind(CONTROL, Key.CONTROL_LEFT)
@@ -151,6 +155,7 @@ public final class Actions
                            .bind(STEP_MODE, PointerButton.RIGHT)
                            .bind(STEP, PointerButton.LEFT)
                            .bind(SCREENSHOT, Key.F12)
+                           .bind(SKY, Key.I)
                            .build();
     }
 
@@ -183,6 +188,7 @@ public final class Actions
         list.addAll(STAGES);
         list.addAll(List.of(NO_STAGE, SOUND_PREVIOUS, SOUND_NEXT, SOUND_TEST, QUAKE, DIE, MUSIC, STEP_MODE, STEP));
         list.add(SCREENSHOT);
+        list.add(SKY);
         return list;
     }
 

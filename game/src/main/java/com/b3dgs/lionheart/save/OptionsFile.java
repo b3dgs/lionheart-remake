@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.UnaryOperator;
+import java.util.stream.IntStream;
 
 import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonObject;
@@ -32,6 +33,7 @@ import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.input.BindingsBuilder;
 import com.b3dgs.lionengine.input.InputCodes;
+import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.DataFiles;
 import com.b3dgs.lionheart.input.Actions;
@@ -282,7 +284,9 @@ public final class OptionsFile
 
     /**
      * Read the bindings of a player. An action the document does not hold, as the actions of the cheat mode in a file
-     * written before them, takes its default bindings ({@link Actions#createDefaultBindings()}).
+     * written before them, takes its default bindings ({@link Actions#createDefaultBindings()}). Such a file may also
+     * be older than the back key of an Android device ({@link Key#BACK}): its back action takes it, since unbound it
+     * closes the game.
      * 
      * @param player The bindings document of the player.
      * @return The bindings of every action.
@@ -309,8 +313,25 @@ public final class OptionsFile
                     builder.bind(action, code);
                 }
             }
+            if (action.equals(Actions.BACK) && !isBound(source, action, Key.BACK))
+            {
+                builder.bind(action, Key.BACK);
+            }
         }
         return builder.build();
+    }
+
+    /**
+     * Tell if a code is bound to an action.
+     * 
+     * @param bindings The bindings.
+     * @param action The action.
+     * @param code The code of a button.
+     * @return {@code true} if it is one of the buttons of the action.
+     */
+    private static boolean isBound(Bindings bindings, Action action, int code)
+    {
+        return bindings.contains(action) && IntStream.of(bindings.getCodes(action)).anyMatch(bound -> bound == code);
     }
 
     /**

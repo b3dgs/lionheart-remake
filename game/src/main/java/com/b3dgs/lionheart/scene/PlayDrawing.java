@@ -98,6 +98,8 @@ final class PlayDrawing implements AutoCloseable
     private ActorSprites actors;
     /** The map drawn: the version of the stage ({@link StageLevel#getVersion()}). */
     private int version;
+    /** The alternation of the sky of the pictures is switched ({@link PlayCheats#isSkySwitched()}). */
+    private boolean skySwitched;
     /** The body of the boss of the boss part. */
     private final BossDrawing boss;
     /** The panels. */
@@ -201,6 +203,10 @@ final class PlayDrawing implements AutoCloseable
                                                           textures,
                                                           view.getPictureOptions(),
                                                           WaterLine.get(play.getActors()));
+            if (skySwitched)
+            {
+                picture.getAlternation().toggle();
+            }
             pictures.add(picture);
             final SpriteWater water = stage.getParts().water() == null
                                       ? null
@@ -443,7 +449,8 @@ final class PlayDrawing implements AutoCloseable
     /**
      * Move the effects of the pictures by one step, after a step of the play, and keep whether each hero caught or left
      * a rope or a ledge in it. When the map changes in place (a boss part without load) the pictures are made again
-     * with the counters of their layers kept ({@link LayerCounters#keepFrom(LayerCounters)}).
+     * with the counters of their layers kept ({@link LayerCounters#keepFrom(LayerCounters)}) and the switch of the sky.
+     * The key I of this step switches the alternation of the sky first.
      */
     void step()
     {
@@ -462,11 +469,17 @@ final class PlayDrawing implements AutoCloseable
             }
         }
         final int line = getHeroLine();
+        final boolean toggled = play.getCheats().isSkySwitched() != skySwitched;
         for (final StagePicture picture : pictures)
         {
             picture.setHeroLine(line);
+            if (toggled)
+            {
+                picture.getAlternation().toggle();
+            }
             picture.step();
         }
+        skySwitched = play.getCheats().isSkySwitched();
         for (int player = 0; player < hanging.length; player++)
         {
             final boolean now = play.getHeroes().get(play.getHero(player)).isHanging();

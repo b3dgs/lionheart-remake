@@ -55,7 +55,9 @@ import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StoryFile;
 import com.b3dgs.lionheart.stage.StoryRun;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.theme.SkyColor;
 import com.b3dgs.lionheart.view.Earthquake;
+import com.b3dgs.lionheart.view.SkyAlternation;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -533,6 +535,66 @@ final class PlayCheatsTest
     }
 
     /**
+     * Test the key I (game-loop.md, "Keys", column "Always"; camera-display.md, "Sky and key I"): without the cheat mode it
+     * stops the alternation of the sky of 1-1, and starts it again; not during a pause; a load sets it again.
+     */
+    @Test
+    void testSky()
+    {
+        try (DrawnStage stage = new DrawnStage("1-1", SIZE, services -> services))
+        {
+            play = stage.getPlay();
+            final SkyAlternation sky = stage.getDrawing().getPicture(0).getAlternation();
+            stage.step(1);
+            assertFalse(play.getCheats().isOn());
+            assertTrue(sky.isAlternating());
+
+            stage.getInput().setDigital(Actions.SKY, true, true, false);
+            stage.step(1);
+            assertFalse(sky.isAlternating());
+            assertEquals(SkyColor.FIRST, sky.getShown(false), "the first colour, not the mean");
+            stage.getInput().setDigital(Actions.SKY, true, false, false);
+            stage.step(2);
+            assertFalse(sky.isAlternating(), "a key held switches once");
+
+            stage.getInput().setDigital(Actions.SKY, true, true, false);
+            stage.step(1);
+            assertTrue(sky.isAlternating());
+            stage.step(1);
+            assertFalse(sky.isAlternating());
+
+            stage.getInput().clear();
+            stage.getInput().setDigital(Actions.PAUSE, true, true, false);
+            stage.step(1);
+            assertEquals(Prompt.PAUSE, play.getPrompt());
+            stage.getInput().clear();
+            stage.getInput().setDigital(Actions.SKY, true, true, false);
+            stage.step(1);
+            assertTrue(play.getCheats().isSkySwitched(), "not read during the pause");
+
+            play.getCheats().start(play);
+            assertFalse(play.getCheats().isSkySwitched(), "a load sets it again");
+        }
+    }
+
+    /**
+     * Test the key I in a stage whose sky does not alternate, 1-2: it starts the alternation.
+     */
+    @Test
+    void testSkyStarted()
+    {
+        try (DrawnStage stage = new DrawnStage("1-2", SIZE, services -> services))
+        {
+            final SkyAlternation sky = stage.getDrawing().getPicture(0).getAlternation();
+            stage.step(1);
+            assertFalse(sky.isAlternating());
+            stage.getInput().setDigital(Actions.SKY, true, true, false);
+            stage.step(1);
+            assertTrue(sky.isAlternating());
+        }
+    }
+
+    /**
      * Test the single step: the right button switches it, each step then waits for a click of the left button.
      */
     @Test
@@ -568,6 +630,7 @@ final class PlayCheatsTest
         assertArrayEquals(new int[] { Key.F10 }, bindings.getCodes(Actions.STAGES.get(9)));
         assertArrayEquals(new int[] { Key.DIGIT_4 }, bindings.getCodes(Actions.STAGES.get(13)));
         assertEquals(4, bindings.getCodes(Actions.NO_STAGE).length);
+        assertArrayEquals(new int[] { Key.I }, bindings.getCodes(Actions.SKY));
         assertArrayEquals(new int[] { Key.ENTER }, bindings.getCodes(Actions.QUAKE));
         assertArrayEquals(new int[] { PointerButton.RIGHT }, bindings.getCodes(Actions.STEP_MODE));
         assertArrayEquals(new int[] { PointerButton.LEFT }, bindings.getCodes(Actions.STEP));
