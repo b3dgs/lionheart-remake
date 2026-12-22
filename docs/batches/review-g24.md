@@ -383,4 +383,5 @@ stands for each row; a proposal named in a row is not built by that.
 | bosses.md, boss 1 | Between its last hit and its death at the end of its attack, what does a death of the hero do to its hit points? The remake keeps them at 0 |
 | game-loop.md, "Game over and continue" | After a YES the start is searched again while the used revive points stay used: confirm that the hero then restarts at the start of the stage with the passed points gone |
 | docs/reference/README.md, "What is taken from the old remake" | The swimming pictures and the letters with accents are listed and were not taken (the old remake has no swimming picture; the accents are drawn by the converter) |
+| docs/reference/README.md, "What is taken from the old remake" (G25) | The list lacks `sprite/pic7.png`, the picture shown before the first stage of the Underworld, and the other files of the old remake now copied to `original/underworld/` (57 files, listed in `original/provenance.json`) |
 | audio.md | Which three of the twelve effects with a sample that are never asked does requirement S6 mean |
