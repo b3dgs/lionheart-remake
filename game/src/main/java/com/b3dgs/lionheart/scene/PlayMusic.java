@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import java.util.Objects;
+
 import com.b3dgs.lionheart.core.Events;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.sound.Sounds;
@@ -77,6 +79,26 @@ final class PlayMusic
         {
             events.addListener(sounds.getEffects());
             sounds.play(music);
+        }
+    }
+
+    /**
+     * Go on with the music of the next stage, passed to without interruption: the music that plays goes on when it is
+     * the same song, else the one of the stage starts (docs/remake/passage.md, "Change").
+     * 
+     * @param next The music of the next stage, {@code null} for none.
+     */
+    void change(Track next)
+    {
+        final boolean same = Objects.equals(music, next);
+        music = next;
+        if (!same && next == null)
+        {
+            stop();
+        }
+        else if (!same)
+        {
+            play();
         }
     }
 

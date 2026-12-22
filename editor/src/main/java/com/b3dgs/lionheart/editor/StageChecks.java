@@ -56,6 +56,7 @@ import com.b3dgs.lionheart.stage.StageFile;
  * <li>Unknown pair of tiles: the cells of the level whose pair with the cell on their right or above was never seen in
  * the original maps of their tileset, the stage itself left out ({@link #unknownPairs(Resources, File, ResourceKey)}):
  * a warning, never a refusal, listed by {@link #main(String[])}.</li>
+ * <li>Edges of two stages that meet: {@link SeamChecks}.</li>
  * </ul>
  * Object without ground: TO BE DEFINED, the objects of a stage are in its placement file, not in its level yet
  * (docs/game.md, "Objects of a level").
@@ -74,19 +75,25 @@ public final class StageChecks
     /**
      * Print the unknown pairs of a stage.
      * 
-     * @param args The data folder, then the stage file.
+     * @param args The data folder, then the stage file; a story file lists the stages that do not meet
+     *            ({@link SeamChecks}).
      */
     public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
         if (args.length != 2)
         {
-            throw new IllegalArgumentException("Usage: StageChecks <data folder> <stage file key>");
+            throw new IllegalArgumentException("Usage: StageChecks <data folder> <stage or story file key>");
         }
         final File data = new File(args[0]);
         final Resources resources = new Resources(new FileProvider(data));
         final ResourceKey stage = new ResourceKey(args[1]);
         try (PrintStream out = new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8))
         {
+            if (SeamChecks.isStory(resources, stage))
+            {
+                SeamChecks.seams(resources, stage).forEach(out::println);
+                return;
+            }
             for (final ResourceKey level : levels(resources, stage))
             {
                 print(out, resources, data, level);

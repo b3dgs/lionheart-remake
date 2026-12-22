@@ -20,11 +20,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.StringTable;
+import com.b3dgs.lionengine.composition.LevelOffset;
 import com.b3dgs.lionengine.composition.LevelProgress;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.level.LevelExit;
+import com.b3dgs.lionengine.level.LevelMaps;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actors;
@@ -101,7 +103,7 @@ public final class StagePlay implements AutoCloseable
     /** The fight. */
     private final Fights fights;
     /** The rules of the stage. */
-    private final StageProgress progress;
+    private StageProgress progress;
     /** The hero of each player. */
     private final long[] ids;
     /** The view of each player. */
@@ -118,6 +120,8 @@ public final class StagePlay implements AutoCloseable
     private boolean stepped;
     /** The switch to the boss part of the stage. */
     private final BossSwitch boss;
+    /** The wall at the seam, {@code null} for a play that passed to no other stage. */
+    private PassageWall wall;
     /** The restarts of each player. */
     private final int[] restarts;
     /** The sounds and the music of the stage. */
@@ -206,7 +210,7 @@ public final class StagePlay implements AutoCloseable
         restarts = new int[players.size()];
         createPlayers(strings);
         simulation.getWorld().addSystem(stepSeconds -> stepWater(), WATER_SLOT);
-        simulation.getWorld().addSystem(progress, Slots.STAGE);
+        simulation.getWorld().addSystem(this::stepRules, Slots.STAGE);
         simulation.getWorld().addSystem(cameras, CAMERA_SLOT);
         music = PlayMusic.create(simulation.getEvents(), stage.getFile());
         cheatStages = start.loadCheats(resources);
@@ -230,6 +234,81 @@ public final class StagePlay implements AutoCloseable
         {
             heroes.setWaterLine(water.isLava() ? Double.NEGATIVE_INFINITY : water.getLine());
         }
+    }
+
+    /**
+     * Run the rules of the stage played: its checkpoints and its exits, then the wall at the seam the hero passed, if
+     * any.
+     * 
+     * @param stepSeconds The duration of the step, seconds.
+     */
+    private void stepRules(double stepSeconds)
+    {
+        progress.update(stepSeconds);
+        if (wall != null)
+        {
+            wall.step();
+        }
+    }
+
+    /**
+     * Tell if the stage can be left by a passage: no ride, no flight, no hint, none of the rules of a boss part.
+     * 
+     * @return {@code true} if it can.
+     */
+    boolean isPlain()
+    {
+        return !ride && !flight && !boss.isActive() && stage.getFile().hints().isEmpty();
+    }
+
+    /**
+     * Go on in the next stage, in the same play, between two steps (docs/remake/passage.md, "Change"): the entry named
+     * by the exit taken falls on that exit, and the hero, his speed, his pose, his stock, his fight, the camera, the
+     * randomness and the count of the steps are kept. The actors, the water, the rules, the checkpoints and the music
+     * are those of the next stage.
+     * 
+     * @param next The next stage.
+     * @param maps The maps of its level, owned by this from now on.
+     * @return The maps of the stage left, owned by the caller.
+     */
+    List<LevelMaps> change(PassageStage next, LevelMaps maps)
+    {
+        final LevelOffset seam = next.getSeam(getExit());
+        final double entry = getExit().area().x() - seam.x();
+        final int height = stage.getHeightPixels();
+        final List<LevelMaps> left = stage.change(next, maps);
+        StageActors.change(actors, next.getSet(), stage);
+        fights.showHeroes();
+        heroes.setWaterLine(stage.getWaterLine());
+        progress = new StageProgress(simulation,
+                                     heroes,
+                                     fights.getHeroBody(),
+                                     stage.getLevel(),
+                                     simulation.getStock(0).hasAmulet()).withKinds(actors.getSet());
+        move(-seam.x(), -seam.y(), height);
+        wall = PassageWall.create(this, entry);
+        simulation.getWorld().flush();
+        music.change(PlaySetup.getMusic(stage.getFile()));
+        return left;
+    }
+
+    /**
+     * Move the hero and the camera to the same place in the next map, with their places at the start of the step.
+     * 
+     * @param x The meters to the right.
+     * @param y The meters upwards.
+     * @param oldHeight The height of the map left, pixels.
+     */
+    private void move(double x, double y, int oldHeight)
+    {
+        final Transformable place = getPlace(0);
+        final double previousX = place.getPreviousX() + x;
+        final double previousY = place.getPreviousY() + y;
+        place.setPosition(place.getX() + x, place.getY() + y);
+        place.setPreviousPosition(previousX, previousY);
+        final int columns = (int) Math.round(Scale.toPixels(-x));
+        final int lines = oldHeight - stage.getHeightPixels() + (int) Math.round(Scale.toPixels(y));
+        cameras.move(0, columns, lines, x, y);
     }
 
     /**
@@ -522,6 +601,10 @@ public final class StagePlay implements AutoCloseable
         final boolean every = WaterLine.get(actors).isRising() || ride && !boss.isSwitched() || boss.isWholeFight();
         actors.getSpawn().restart(every);
         boss.restart();
+        if (wall != null)
+        {
+            wall.open();
+        }
         cameras.startRide(player);
         cameras.start(player);
         createMount(player);
@@ -586,6 +669,16 @@ public final class StagePlay implements AutoCloseable
     public boolean isBossVictory()
     {
         return boss.isEnded();
+    }
+
+    /**
+     * Get the wall at the seam.
+     * 
+     * @return The wall, {@code null} for a play that passed to no other stage.
+     */
+    PassageWall getWall()
+    {
+        return wall;
     }
 
     /**

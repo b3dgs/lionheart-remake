@@ -16,12 +16,20 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
+import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.Player;
+import com.b3dgs.lionengine.level.LevelMaps;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -32,8 +40,12 @@ import com.b3dgs.lionheart.view.ViewSize;
  */
 final class PlayStage implements AutoCloseable
 {
-    /** The sheets of the stage. */
+    /** The sheets kept for the whole play: those of the heroes and of the debug view. */
     private final SheetGroup group;
+    /** The sheets of the stage: its tilesets and its actors. */
+    private SheetGroup sheets;
+    /** What a stage left still holds, released one handle a step. */
+    private final Deque<Runnable> releases = new ArrayDeque<>();
     /** The pictures of the stage. */
     private final ImageCache cache;
     /** The play. */
@@ -60,7 +72,8 @@ final class PlayStage implements AutoCloseable
 
         cache = new ImageCache(services.resources(), services.textures());
         group = new SheetGroup(cache);
-        play = new StagePlay(services.resources(), group, start, players, views, services.strings());
+        sheets = new SheetGroup(cache);
+        play = new StagePlay(services.resources(), sheets, start, players, views, services.strings());
         for (int player = 0; player < play.getPlayerCount(); player++)
         {
             final Hero hero = play.getHeroes().get(play.getHero(player));
@@ -68,14 +81,75 @@ final class PlayStage implements AutoCloseable
             hero.getStick().setJumpWithUp(services.jumpWithUp());
             views.get(player).setPictureOptions(services.pictureOptions());
         }
-        drawing = new PlayDrawing(play, services.resources(), cache, group, services.textures(), size.height());
+        drawing = new PlayDrawing(play,
+                                  services.resources(),
+                                  cache,
+                                  group,
+                                  sheets,
+                                  services.textures(),
+                                  size.height());
         hints = TrainingHints.of(play);
         hintDrawing = play.getStage().getFile().hints().isEmpty() ? null
                                                                   : new TrainingDrawing(play, hints, services, cache);
     }
 
     /**
-     * Get the sheets of the stage.
+     * Get the images of the scene.
+     * 
+     * @return The images.
+     */
+    ImageCache getCache()
+    {
+        return cache;
+    }
+
+    /**
+     * Go on in the next stage, in the same play, between two steps: what the stage left holds is released later, one
+     * handle a step ({@link #release()}).
+     * 
+     * @param next The next stage, taken from its load.
+     */
+    void change(PassageLoad next)
+    {
+        final Set<ResourceKey> left = new LinkedHashSet<>(drawing.getActorSheets());
+        for (final TileMap map : play.getStage().getMaps())
+        {
+            left.add(map.getTileset().getSheet().getId());
+        }
+        final List<LevelMaps> maps = play.change(next.getStage(), next.getMaps());
+        releases.addAll(drawing.change(next.getPicture()));
+        for (final LevelMaps closed : maps)
+        {
+            releases.add(closed::close);
+        }
+        // Each picture is held on its own, so that the group leaves in one step and its pictures one by one.
+        for (final ResourceKey sheet : left)
+        {
+            final Image image = sheets.get(sheet).getImage();
+            releases.add(cache.acquire(image.getKey(), image.getDiscriminator())::release);
+        }
+        sheets.release();
+        sheets = next.getGroup();
+    }
+
+    /**
+     * Release one handle of what a stage left holds.
+     * 
+     * @return {@code true} if one was released, {@code false} if nothing is left.
+     */
+    boolean release()
+    {
+        final Runnable next = releases.poll();
+        if (next == null)
+        {
+            return false;
+        }
+        next.run();
+        return true;
+    }
+
+    /**
+     * Get the sheets kept for the whole play.
      * 
      * @return The sheets.
      */
@@ -137,5 +211,9 @@ final class PlayStage implements AutoCloseable
         }
         drawing.close();
         play.close();
+        releases.forEach(Runnable::run);
+        releases.clear();
+        sheets.release();
+        group.release();
     }
 }

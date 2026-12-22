@@ -241,6 +241,23 @@ public final class PlayerView
     }
 
     /**
+     * Move the camera with its place at the start of the step: the picture between the two steps stays the same when
+     * the world moves by as much (a passage to a stage that meets the one played).
+     * 
+     * @param x The meters to the right.
+     * @param y The meters upwards.
+     */
+    public void move(double x, double y)
+    {
+        final double left = camera.getX() + x;
+        final double bottom = camera.getY() + y;
+        camera.setPosition(numbers.getLeft(0.0) + numbers.getWidth(0.0) / 2.0 + x,
+                           numbers.getBottom(0.0) + numbers.getHeight(0.0) / 2.0 + y);
+        camera.capture();
+        camera.setPosition(left, bottom);
+    }
+
+    /**
      * Set the columns of the picture drawn beyond the edges of the view (lionengine ADR-0452): the line scroll of the
      * water then shifts real pixels of the picture in at these edges, as the Amiga fetched its playfields beyond the
      * visible window (copper.md, "Water", "Wobble"). The picture is drawn in {@link #getDrawnViewport()}, every column
@@ -291,6 +308,16 @@ public final class PlayerView
     public int getDrawnWidth()
     {
         return getWidth() + guardLeft + guardRight;
+    }
+
+    /**
+     * Get the size of the view with its guard columns.
+     * 
+     * @return The size.
+     */
+    public ViewSize getDrawnSize()
+    {
+        return new ViewSize(getDrawnWidth(), getHeight());
     }
 
     /**

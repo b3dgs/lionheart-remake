@@ -175,6 +175,24 @@ public final class StageCamera
     }
 
     /**
+     * Go on in another map, whose picture is the same around the camera: only the numbers change, the picture and the
+     * scrolling do not. The left limit is the left of the map.
+     * 
+     * @param width The width of the map, pixels.
+     * @param height The height of the map, pixels.
+     * @param columns The columns from the left of the map left to the left of this one.
+     * @param lines The lines from the top of the map left to the top of this one, downwards.
+     */
+    public void move(int width, int height, int columns, int lines)
+    {
+        setMap(width, height);
+        screenX -= columns;
+        realScreenX -= columns << FRACTION;
+        screenY -= lines;
+        leftLimit = 0;
+    }
+
+    /**
      * Get the shift of a view from the view of the original, so that the hero keeps his proportion of its width
      * (requirement V3).
      * 

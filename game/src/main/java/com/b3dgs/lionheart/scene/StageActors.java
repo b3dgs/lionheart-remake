@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -25,6 +26,7 @@ import com.b3dgs.lionheart.actor.ActorGround;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.LevelHeight;
+import com.b3dgs.lionheart.actor.PlacementFile;
 import com.b3dgs.lionheart.actor.ShotField;
 import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedBoss;
@@ -43,6 +45,9 @@ import com.b3dgs.lionheart.view.StageCamera;
  */
 final class StageActors
 {
+    /** The placement of a level without placement file, for actors that had one before. */
+    private static final PlacementFile NONE = new PlacementFile(0.0, 0.0, 0.0, 0.0, List.of());
+
     /**
      * Create the actors of a stage. A type file not written yet is left out, so the objects of its type are not
      * created; a level without placement file has no object.
@@ -70,6 +75,23 @@ final class StageActors
         }
         setStageValues(actors, stage);
         return actors;
+    }
+
+    /**
+     * Give the actors the next stage in the same play (docs/remake/passage.md, "Change"): those of the stage left are
+     * removed, those of the next one appear as at its start. The wave of the water goes on, one step further.
+     * 
+     * @param actors The actors of the play.
+     * @param set The kinds of the next stage.
+     * @param stage The stage, already the next one.
+     */
+    static void change(Actors actors, ActorSet set, StageLevel stage)
+    {
+        actors.startStage(set);
+        final PlacementFile placement = stage.getObjects();
+        actors.getSpawn().setPlacement(placement == null ? NONE : placement);
+        setStageValues(actors, stage);
+        WaterLine.get(actors).step();
     }
 
     /**

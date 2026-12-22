@@ -55,8 +55,15 @@ import com.b3dgs.lionheart.view.ViewSize;
  * neither stepped nor drawn, and goes on in the same stage after a YES (game-loop.md, "Game over and continue": a
  * restart without load).
  * </p>
+ * 
+ * <p>
+ * A stage whose link leads without interruption to a stage it meets is not ended by its exit: the next stage, loaded
+ * during the play, goes on in the same play ({@link PassageRun}, docs/remake/passage.md).
+ * </p>
  */
+// CHECKSTYLE OFF: ClassFanOutComplexity
 public final class PlayScene implements Scene
+// CHECKSTYLE ON: ClassFanOutComplexity
 {
     /** The time of the stage of a stage mode that is not ended. */
     public static final long NOT_ENDED = -1L;
@@ -87,6 +94,8 @@ public final class PlayScene implements Scene
     private PlayTouch touch;
     /** The debug view, {@code null} outside a development build. */
     private DebugView debug;
+    /** The passage to the next stage without interruption, {@code null} for none. */
+    private PassageRun passage;
     /** The loading picture shown, {@code null} when none. */
     private PlayLoading loading;
     /** {@code true} for the original display. */
@@ -363,7 +372,84 @@ public final class PlayScene implements Scene
             {
                 stepFlow();
             }
+            stepPassage();
         }
+    }
+
+    /**
+     * Run a step of the passage: release one handle of the stage left, else go on with the load of the next one.
+     */
+    private void stepPassage()
+    {
+        if (stage != null && loading == null && !stage.release() && passage != null)
+        {
+            passage.step();
+        }
+    }
+
+    /**
+     * Pass to the next stage without interruption when the exit taken leads to it: the progress is written as at any
+     * end of a stage, then the play goes on in the next stage. The play waits, its last picture shown, while that stage
+     * is not loaded.
+     * 
+     * @param exit The exit taken.
+     * @return {@code true} if the stage does not end as any other.
+     */
+    private boolean pass(LevelExit exit)
+    {
+        final boolean awaited = passage != null && exit != null && passage.isAwaited(exit);
+        final boolean crossed = !awaited && passage != null && exit != null && passage.isCrossed(exit);
+        if (crossed)
+        {
+            cross();
+        }
+        return awaited || crossed;
+    }
+
+    /**
+     * Pass to the next stage: the stock is taken, the link followed and the progress written, then the play goes on.
+     */
+    private void cross()
+    {
+        run.take(play.getStock(0));
+        run.follow(passage.getLink());
+        StorySaves.keep(services.saves(), setup, run, true);
+        passage.cross();
+        if (original)
+        {
+            placeOriginal();
+        }
+        passage = createPassage();
+    }
+
+    /**
+     * Create the passage of the stage played.
+     * 
+     * @return The passage, {@code null} if the stage has none.
+     */
+    private PassageRun createPassage()
+    {
+        return PassageRun.create(services, run, stage, sounds, size.height());
+    }
+
+    /**
+     * Get the passage to the next stage.
+     * 
+     * @return The passage, {@code null} if the stage has none.
+     */
+    PassageRun getPassage()
+    {
+        return passage;
+    }
+
+    /**
+     * Get the stage loaded.
+     * 
+     * @return The stage, {@code null} until entered.
+     */
+    PlayStage getStage()
+    {
+        return stage;
     }
 
     /**
@@ -398,7 +484,10 @@ public final class PlayScene implements Scene
         }
         else if (play.isEnded())
         {
-            endStage(play.getExit());
+            if (!pass(play.getExit()))
+            {
+                endStage(play.getExit());
+            }
         }
         else if (play.isGameOver())
         {
@@ -760,10 +849,9 @@ public final class PlayScene implements Scene
                 play.getPanel(player).refresh();
             }
         }
-        if (debug == null && services.development())
-        {
-            debug = new DebugView(services.resources(), stage.getGroup());
-        }
+        // Its font is in the sheets of the stage, which leave with it.
+        debug = services.development() ? new DebugView(services.resources(), stage.getGroup()) : null;
+        passage = createPassage();
         loaded = true;
     }
 
@@ -796,6 +884,11 @@ public final class PlayScene implements Scene
             loading = null;
         }
         pending = null;
+        if (passage != null)
+        {
+            passage.close();
+            passage = null;
+        }
         if (stage != null)
         {
             stage.close();

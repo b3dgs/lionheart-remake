@@ -46,6 +46,8 @@ import com.b3dgs.lionheart.view.ViewSize;
  *            the game over then continues at once and the quit calls {@code quit}.
  * @param pointer The mouse held in the window while the hero flies by the mouse in the cheat mode, {@code null} where
  *            there is no mouse to hold.
+ * @param workers The workers that read the next stage during a play and the log, {@code null} to read it in the steps
+ *            ({@link #getWorkers()}).
  */
 public record PlayServices(Resources resources,
                            TextureStore textures,
@@ -56,8 +58,37 @@ public record PlayServices(Resources resources,
                            boolean development,
                            Saves saves,
                            MenuScenes menus,
-                           PlayPointer pointer)
+                           PlayPointer pointer,
+                           PassageWorkers workers)
 {
+    /**
+     * Create the services without workers.
+     * 
+     * @param resources The resources of the game.
+     * @param textures The texture store of the renderer.
+     * @param strings The texts of the player.
+     * @param audio The audio of the launcher, {@code null} for none.
+     * @param quit Called when the player confirms to quit.
+     * @param touch The layout of the touch controls of the first player, {@code null} for none.
+     * @param development {@code true} for a development build: the debug view is drawn, the test level is played.
+     * @param saves The saves of the user, {@code null} for none.
+     * @param menus The scenes of the menu, {@code null} for none.
+     * @param pointer The mouse to hold, {@code null} for none.
+     */
+    public PlayServices(Resources resources,
+                        TextureStore textures,
+                        StringTable strings,
+                        AudioSetup audio,
+                        Runnable quit,
+                        TouchLayout touch,
+                        boolean development,
+                        Saves saves,
+                        MenuScenes menus,
+                        PlayPointer pointer)
+    {
+        this(resources, textures, strings, audio, quit, touch, development, saves, menus, pointer, null);
+    }
+
     /**
      * Create the services without a mouse to hold.
      * 
@@ -179,7 +210,17 @@ public record PlayServices(Resources resources,
      */
     public PlayServices withStrings(StringTable other)
     {
-        return new PlayServices(resources, textures, other, audio, quit, touch, development, saves, menus, pointer);
+        return new PlayServices(resources,
+                                textures,
+                                other,
+                                audio,
+                                quit,
+                                touch,
+                                development,
+                                saves,
+                                menus,
+                                pointer,
+                                workers);
     }
 
     /**
@@ -190,7 +231,17 @@ public record PlayServices(Resources resources,
      */
     public PlayServices withTouch(TouchLayout other)
     {
-        return new PlayServices(resources, textures, strings, audio, quit, other, development, saves, menus, pointer);
+        return new PlayServices(resources,
+                                textures,
+                                strings,
+                                audio,
+                                quit,
+                                other,
+                                development,
+                                saves,
+                                menus,
+                                pointer,
+                                workers);
     }
 
     /**
@@ -201,7 +252,17 @@ public record PlayServices(Resources resources,
      */
     public PlayServices withMenus(MenuScenes other)
     {
-        return new PlayServices(resources, textures, strings, audio, quit, touch, development, saves, other, pointer);
+        return new PlayServices(resources,
+                                textures,
+                                strings,
+                                audio,
+                                quit,
+                                touch,
+                                development,
+                                saves,
+                                other,
+                                pointer,
+                                workers);
     }
 
     /**
@@ -212,7 +273,48 @@ public record PlayServices(Resources resources,
      */
     public PlayServices withPointer(PlayPointer other)
     {
-        return new PlayServices(resources, textures, strings, audio, quit, touch, development, saves, menus, other);
+        return new PlayServices(resources,
+                                textures,
+                                strings,
+                                audio,
+                                quit,
+                                touch,
+                                development,
+                                saves,
+                                menus,
+                                other,
+                                workers);
+    }
+
+    /**
+     * Get the same services with the workers and the log of the platform.
+     * 
+     * @param other The workers and the log.
+     * @return The services.
+     */
+    PlayServices withWorkers(PassageWorkers other)
+    {
+        return new PlayServices(resources,
+                                textures,
+                                strings,
+                                audio,
+                                quit,
+                                touch,
+                                development,
+                                saves,
+                                menus,
+                                pointer,
+                                other);
+    }
+
+    /**
+     * Get the workers that read the next stage during a play, and the log.
+     * 
+     * @return The workers, those of the calling step without any.
+     */
+    PassageWorkers getWorkers()
+    {
+        return workers == null ? PassageWorkers.direct() : workers;
     }
 
     /**

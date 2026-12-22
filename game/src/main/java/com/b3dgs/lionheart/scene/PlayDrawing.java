@@ -18,13 +18,12 @@ package com.b3dgs.lionheart.scene;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import com.b3dgs.lionengine.composition.ViewFrame;
 import com.b3dgs.lionengine.composition.ViewRenderer;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
-import com.b3dgs.lionengine.level.LevelLayer;
-import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.render.Viewport;
@@ -86,7 +85,7 @@ final class PlayDrawing implements AutoCloseable
     private final Resources resources;
     /** The images of the scene. */
     private final ImageCache cache;
-    /** The sheets of the scene. */
+    /** The sheets of the stage: its tilesets and its actors. */
     private final SheetGroup group;
     /** The texture store of the renderer. */
     private final TextureStore textures;
@@ -129,6 +128,30 @@ final class PlayDrawing implements AutoCloseable
                 TextureStore textures,
                 int frameHeight)
     {
+        this(play, resources, cache, group, group, textures, frameHeight);
+    }
+
+    /**
+     * Create the drawing with the sheets of the heroes apart: those of the stage leave with it
+     * ({@link #change(PassagePicture)}).
+     * 
+     * @param play The play.
+     * @param resources The resources of the game.
+     * @param cache The images of the scene.
+     * @param kept The sheets kept for the whole play: those of the heroes.
+     * @param group The sheets of the stage.
+     * @param textures The texture store of the renderer.
+     * @param frameHeight The height of the logical frame.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a picture cannot be read.
+     */
+    PlayDrawing(StagePlay play,
+                Resources resources,
+                ImageCache cache,
+                SheetGroup kept,
+                SheetGroup group,
+                TextureStore textures,
+                int frameHeight)
+    {
         super();
 
         this.play = play;
@@ -137,7 +160,7 @@ final class PlayDrawing implements AutoCloseable
         this.group = group;
         this.textures = textures;
         this.frameHeight = frameHeight;
-        heroes = new HeroSprites(resources, cache, group);
+        heroes = new HeroSprites(resources, cache, kept);
         boss = new BossDrawing(play, resources, cache, group);
         panel = new PanelView(cache, resources);
         hanging = new boolean[play.getPlayerCount()];
@@ -176,7 +199,7 @@ final class PlayDrawing implements AutoCloseable
         final StageLevel stage = play.getStage();
         version = stage.getVersion();
         final String theme = stage.getFile().theme().path();
-        final ResourceKey tileset = getTileset(stage);
+        final ResourceKey tileset = PassageStage.getTileset(stage.getLevel());
         final PictureSetup setup = new PictureSetup(PictureSetup.withColours(resources,
                                                                              stage.getParts(),
                                                                              getPartColours(stage)),
@@ -203,22 +226,88 @@ final class PlayDrawing implements AutoCloseable
                                                           textures,
                                                           view.getPictureOptions(),
                                                           WaterLine.get(play.getActors()));
-            if (skySwitched)
-            {
-                picture.getAlternation().toggle();
-            }
-            pictures.add(picture);
             final SpriteWater water = stage.getParts().water() == null
                                       ? null
-                                      : heroes.createWater(textures, stage.getParts().water().fade(), frameHeight);
-            if (water != null)
-            {
-                waters.add(water);
-            }
-            final PictureHook hook = createHook(view, picture, water);
-            renderers.add((buffer, frame) -> picture.render(buffer, frame, hook));
-            layouts.add(PanelLayout.of(Game.VIEW, view.getWidth()));
+                                      : createWater(stage.getParts().water().fade());
+            add(view, picture, water);
         }
+    }
+
+    /**
+     * Create the colours of the heroes in the water of a theme.
+     * 
+     * @param fade The change of the colours under the surface.
+     * @return The colours, one line palette given to the renderer.
+     */
+    SpriteWater createWater(int fade)
+    {
+        return heroes.createWater(textures, fade, frameHeight);
+    }
+
+    /**
+     * Add the picture of a view and its renderer.
+     * 
+     * @param view The view.
+     * @param picture The picture.
+     * @param water The colours of the heroes in the water, {@code null} without water.
+     */
+    private void add(PlayerView view, StagePicture picture, SpriteWater water)
+    {
+        if (skySwitched)
+        {
+            picture.getAlternation().toggle();
+        }
+        pictures.add(picture);
+        if (water != null)
+        {
+            waters.add(water);
+        }
+        final PictureHook hook = createHook(view, picture, water);
+        renderers.add((buffer, frame) -> picture.render(buffer, frame, hook));
+        layouts.add(PanelLayout.of(Game.VIEW, view.getWidth()));
+    }
+
+    /**
+     * Draw the next stage from the next frame on, once the play goes on in it (docs/remake/passage.md, "Change"): the
+     * clouds go on where they are.
+     * 
+     * @param next The drawing of the next stage, for the only view.
+     * @return The releases of the drawing of the stage left, one handle each.
+     */
+    List<Runnable> change(PassagePicture next)
+    {
+        final List<Runnable> releases = new ArrayList<>();
+        final LayerCounters counters = pictures.get(0).getCounters();
+        for (final StagePicture picture : pictures)
+        {
+            releases.addAll(picture.takeReleases());
+        }
+        for (final SpriteWater water : waters)
+        {
+            releases.add(water::close);
+        }
+        releases.addAll(actors.takeReleases());
+        clearPictures();
+        version = play.getStage().getVersion();
+        actors = next.actors();
+        final StagePicture picture = next.picture();
+        picture.getCounters().keepFrom(counters);
+        if (picture.getWater() != null)
+        {
+            picture.getWater().step();
+        }
+        add(play.getView(0), picture, next.water());
+        return releases;
+    }
+
+    /**
+     * Get the sheets of the actors loaded.
+     * 
+     * @return The keys of the sheets.
+     */
+    Set<ResourceKey> getActorSheets()
+    {
+        return actors.getLoaded();
     }
 
     /**
@@ -235,6 +324,14 @@ final class PlayDrawing implements AutoCloseable
             water.close();
         }
         actors.close();
+        clearPictures();
+    }
+
+    /**
+     * Forget the pictures of the views.
+     */
+    private void clearPictures()
+    {
         pictures.clear();
         waters.clear();
         renderers.clear();
@@ -264,25 +361,6 @@ final class PlayDrawing implements AutoCloseable
     {
         final ResourceKey part = play.getBossSwitch().getBossPart();
         return stage.getVersion() == 0 || part == null ? null : StageFile.load(resources, part).theme();
-    }
-
-    /**
-     * Get the tileset of the collision layer.
-     * 
-     * @param stage The stage.
-     * @return The key of the tileset.
-     * @throws IllegalArgumentException If the level has no tile layer {@value StageLevel#GROUND}.
-     */
-    private static ResourceKey getTileset(StageLevel stage)
-    {
-        for (final LevelLayer layer : stage.getLevel().layers())
-        {
-            if (layer instanceof final TileLayer tiles && StageLevel.GROUND.equals(tiles.name()))
-            {
-                return tiles.tileset();
-            }
-        }
-        throw new IllegalArgumentException("No tile layer " + StageLevel.GROUND);
     }
 
     /**

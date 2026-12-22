@@ -64,11 +64,11 @@ public final class StageLevel implements AutoCloseable
     /** The version of the levels of the difficulty. */
     private final String levels;
     /** The stage file. */
-    private final StageFile file;
+    private StageFile file;
     /** The theme of the stage. */
-    private final ThemeParts parts;
+    private ThemeParts parts;
     /** The difficulty played. */
-    private final StageDifficulty difficulty;
+    private StageDifficulty difficulty;
     /** The cells the actors change, which follow the map played. */
     private final CellsLink link = new CellsLink();
     /** The maps of every level read, closed at the end of the play. */
@@ -127,8 +127,17 @@ public final class StageLevel implements AutoCloseable
         level = from.loadLevel(resources, played);
         placement = from.getPlacement(played);
         objects = from.loadPlacement(resources, played);
+        play(LevelMaps.create(level, group, resources));
+    }
+
+    /**
+     * Play the maps of the level: its start, the cells of the actors and the collision follow them.
+     * 
+     * @param maps The maps, closed at the end of the play.
+     */
+    private void play(LevelMaps maps)
+    {
         heroStart = getStart(level);
-        final LevelMaps maps = LevelMaps.create(level, group, resources);
         read.add(maps);
         map = maps.getMap(GROUND);
         final TileMarks marks = maps.getMarks(GROUND);
@@ -156,9 +165,33 @@ public final class StageLevel implements AutoCloseable
     }
 
     /**
+     * Play the next stage in place of this one, in the same play: its file, its theme, its level and its placement read
+     * before, its maps made before (docs/remake/passage.md, "Change").
+     * 
+     * @param next The next stage.
+     * @param maps The maps of its level, owned by this from now on.
+     * @return The maps of the stage left, owned by the caller.
+     * @throws IllegalArgumentException If its level has no start.
+     */
+    List<LevelMaps> change(PassageStage next, LevelMaps maps)
+    {
+        final List<LevelMaps> old = List.copyOf(read);
+        read.clear();
+        file = next.getFile();
+        parts = next.getParts();
+        difficulty = next.getDifficulty();
+        level = next.getLevel();
+        placement = file.getPlacement(difficulty);
+        objects = next.getObjects();
+        play(maps);
+        version++;
+        return old;
+    }
+
+    /**
      * Get the count of the maps switched in the play: the drawing draws the map again when it changes.
      * 
-     * @return 0 for the map of the stage, 1 after the switch to the map of its boss part.
+     * @return 0 for the map of the stage, 1 after the switch to the map of its boss part or to the next stage.
      */
     public int getVersion()
     {
@@ -351,6 +384,18 @@ public final class StageLevel implements AutoCloseable
     public TileMap getMap()
     {
         return map;
+    }
+
+    /**
+     * Get the tile maps of the levels read.
+     * 
+     * @return The maps, those of a map switched in the play included.
+     */
+    List<TileMap> getMaps()
+    {
+        final List<TileMap> maps = new ArrayList<>();
+        read.forEach(made -> maps.addAll(made.getMaps()));
+        return maps;
     }
 
     /**

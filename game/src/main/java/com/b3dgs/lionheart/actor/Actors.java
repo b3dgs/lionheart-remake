@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.actor;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.RandomSource;
@@ -194,6 +195,23 @@ public final class Actors
     public void setSet(ActorSet set)
     {
         this.set = set;
+    }
+
+    /**
+     * Start another stage in the same play: every actor is removed, the kinds are those of the stage, and what the
+     * actors of the stage left shared is forgotten as at the start of a play. The line of the water stays the same
+     * object, for the picture made before the change. The caller gives the placement, the look of the heroes and the
+     * values of the stage again (docs/remake/passage.md, "Change").
+     * 
+     * @param set The kinds of the stage.
+     */
+    public void startStage(ActorSet set)
+    {
+        spawn.restart(true);
+        this.set = set;
+        shared.keySet().retainAll(Set.of(WaterLine.class));
+        checkpoint = null;
+        debrisRight = false;
     }
 
     /**

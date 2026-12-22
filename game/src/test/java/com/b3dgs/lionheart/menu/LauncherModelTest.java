@@ -153,16 +153,18 @@ final class LauncherModelTest
         assertEquals("third-cave", fixture.options().story());
         assertEquals("Third cave", model.getStoryText());
         assertEquals(List.of("2-3"), model.getStages());
+        model.changeStage(1);
+        assertEquals("2-3", model.getStage(), "a ring of one stage");
         model.changeStory(1);
         assertEquals("custom", fixture.options().story());
         assertEquals("Custom", model.getStoryText());
         assertEquals("hard", fixture.options().difficulty(), "kept");
         assertEquals("", fixture.options().stage());
         assertEquals("dusk", model.getStage());
-        assertEquals(List.of("dusk"), model.getStages());
+        assertEquals(List.of("dusk", "meet-1", "meet-2"), model.getStages());
         assertEquals(new ResourceKey("worlds/custom/levels/dusk/stage.json"), model.getStageFile());
         model.changeStage(1);
-        assertEquals("dusk", model.getStage(), "a ring of one stage");
+        assertEquals("meet-1", model.getStage());
 
         model.changeStory(1);
         assertEquals("lionheart", model.getStory());

@@ -23,6 +23,7 @@ import com.b3dgs.lionengine.audio.LongSound;
 import com.b3dgs.lionengine.audio.LongSoundLoader;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionheart.core.MemoryFiles;
 
 /**
  * The music on the engine audio: the modules are played by the decoder of Sonic Arranger, one track per song, looping.
@@ -36,6 +37,8 @@ public final class AudioMusic implements MusicOutput, AutoCloseable
     private final Audio audio;
     /** The loader of the long sounds. */
     private final LongSoundLoader loader;
+    /** The modules, those of the next songs kept in memory. */
+    private final MemoryFiles files;
     /** Can the modules be decoded. */
     private final boolean decodable;
     /** The music that plays, {@code null} if none. */
@@ -55,11 +58,25 @@ public final class AudioMusic implements MusicOutput, AutoCloseable
         super();
 
         this.audio = audio;
-        loader = new LongSoundLoader(resources);
+        files = new MemoryFiles(resources);
+        loader = new LongSoundLoader(new Resources(files));
         decodable = decoder != null;
         if (decodable)
         {
             loader.setDecoder(EXTENSION, decoder);
+        }
+    }
+
+    /**
+     * Read a module and keep it in memory, so that its song starts without reading a file. Any thread.
+     * 
+     * @param file The module.
+     */
+    void keep(ResourceKey file)
+    {
+        if (decodable)
+        {
+            files.keep(file);
         }
     }
 

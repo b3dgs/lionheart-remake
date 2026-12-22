@@ -277,7 +277,7 @@ final class BossSwitch
      * 
      * @return {@code true} if its rules run at each step.
      */
-    private boolean isActive()
+    boolean isActive()
     {
         return bossPart != null || inPlace || secret || wholeFight;
     }

@@ -121,6 +121,40 @@ final class PlayCameras implements GameSystem
     }
 
     /**
+     * Go on in the map of the next stage, which meets the one left: the views show the same place
+     * (docs/remake/passage.md, "Change").
+     * 
+     * @param player The index of the player.
+     * @param columns The columns from the left of the map left to the left of the one played now.
+     * @param lines The lines from the top of the map left to the top of the one played now, downwards.
+     * @param x The meters every place moves by, to the right.
+     * @param y The meters every place moves by, upwards.
+     */
+    void move(int player, int columns, int lines, double x, double y)
+    {
+        final StageLevel stage = play.getStage();
+        final StageCamera camera = cameras.get(player);
+        camera.move(stage.getWidthPixels(), stage.getHeightPixels(), columns, lines);
+        play.getView(player).move(x, y);
+        setWindow(player);
+    }
+
+    /**
+     * Give the spawn the window of the original of a player.
+     * 
+     * @param player The index of the player.
+     */
+    private void setWindow(int player)
+    {
+        final StageCamera camera = cameras.get(player);
+        play.getActors()
+            .getSpawn()
+            .setWindow(player,
+                       Scale.toMeters(camera.getScreenX()),
+                       Scale.toMetersY(camera.getScreenY(), play.getStage().getHeightPixels()));
+    }
+
+    /**
      * Start the camera of a player at his hero and snap his view.
      * 
      * @param player The index of the player.
@@ -184,10 +218,7 @@ final class PlayCameras implements GameSystem
             {
                 camera.place(play.getView(player), stage.getMargin());
             }
-            actors.getSpawn()
-                  .setWindow(player,
-                             Scale.toMeters(camera.getScreenX()),
-                             Scale.toMetersY(camera.getScreenY(), stage.getHeightPixels()));
+            setWindow(player);
         }
         if (ride || flight)
         {

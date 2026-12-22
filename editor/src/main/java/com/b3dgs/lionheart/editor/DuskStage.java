@@ -156,7 +156,7 @@ public final class DuskStage
      * @param bytes The bytes.
      * @throws IOException If it cannot be written.
      */
-    private static void write(File file, byte[] bytes) throws IOException
+    static void write(File file, byte[] bytes) throws IOException
     {
         Files.createDirectories(Objects.requireNonNull(file.getParentFile()).toPath());
         Files.write(file.toPath(), bytes);
@@ -199,7 +199,7 @@ public final class DuskStage
      * @param levels The levels.
      * @return The value.
      */
-    private static int mostFrequent(List<Level> levels)
+    static int mostFrequent(List<Level> levels)
     {
         final List<Map.Entry<ResourceKey, Level>> entries = new ArrayList<>();
         for (final Level level : levels)
@@ -276,7 +276,7 @@ public final class DuskStage
      * @return The class.
      * @throws IllegalArgumentException If the tileset has no such class.
      */
-    private static int find(TileClasses classes, TileCollision collision, double left, double right, int sides)
+    static int find(TileClasses classes, TileCollision collision, double left, double right, int sides)
     {
         for (int i = 0; i < classes.getCount(); i++)
         {

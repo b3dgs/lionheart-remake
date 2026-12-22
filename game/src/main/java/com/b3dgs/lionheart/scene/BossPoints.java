@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.composition.LevelProgress;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.PlacementFile;
 import com.b3dgs.lionheart.actor.device.Checkpoint;
 
 /**
@@ -77,17 +78,27 @@ final class BossPoints
     }
 
     /**
-     * Tell if a stage switches to its boss part in place: its placement has a revive point of parameter
-     * {@value Checkpoint#IN_PLACE}.
+     * Tell if a stage switches in place: its placement has a point {@value Checkpoint#IN_PLACE}.
      * 
      * @param stage The stage.
      * @return {@code true} if it has one.
      */
     static boolean hasInPlacePoint(StageLevel stage)
     {
-        if (stage.getObjects() != null)
+        return hasInPlacePoint(stage.getObjects());
+    }
+
+    /**
+     * Tell if a placement has a point {@value Checkpoint#IN_PLACE}.
+     * 
+     * @param placement The placement, {@code null} for none.
+     * @return {@code true} if it has one.
+     */
+    static boolean hasInPlacePoint(PlacementFile placement)
+    {
+        if (placement != null)
         {
-            for (final Placed placed : stage.getObjects().records())
+            for (final Placed placed : placement.records())
             {
                 if (isPoint(placed, Checkpoint.IN_PLACE))
                 {

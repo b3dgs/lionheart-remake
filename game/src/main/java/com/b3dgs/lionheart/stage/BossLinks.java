@@ -24,6 +24,10 @@ import com.b3dgs.lionengine.resources.ResourceKey;
  * original: the restart point 7777 of 1_3 and the set 1_e). The stage of the boss part keeps the display of the stage
  * it comes from, its host (docs/game.md, "Display of the boss parts"). A secret stage goes back by its link
  * {@link LinkKind#RETURN} ({@link #getReturn(StoryFile, ResourceKey)}).
+ * 
+ * <p>
+ * A boss part ends by a victory: it has a link {@link LinkKind#BOSS_VICTORY}. A link {@link Passage#SEAMLESS} to a
+ * stage without one joins two stages that meet ({@link SeamLinks}).
  */
 public final class BossLinks
 {
@@ -67,7 +71,7 @@ public final class BossLinks
     }
 
     /**
-     * Tell if a link leads seamlessly to a stage of the story.
+     * Tell if a link leads seamlessly to a boss part of the story.
      * 
      * @param story The story.
      * @param link The link.
@@ -75,7 +79,28 @@ public final class BossLinks
      */
     private static boolean isBossLink(StoryFile story, StoryLink link)
     {
-        return link.passage() == Passage.SEAMLESS && !link.isEnd() && story.getStage(link.to()) != null;
+        return link.passage() == Passage.SEAMLESS
+               && !link.isEnd()
+               && story.getStage(link.to()) != null
+               && isBossPart(story.getStage(link.to()));
+    }
+
+    /**
+     * Tell if a stage of a story is a boss part: it goes on by the victory over its boss.
+     * 
+     * @param stage The stage.
+     * @return {@code true} if it has a link {@link LinkKind#BOSS_VICTORY}.
+     */
+    static boolean isBossPart(StoryStage stage)
+    {
+        for (final StoryLink link : stage.links())
+        {
+            if (link.kind() == LinkKind.BOSS_VICTORY)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

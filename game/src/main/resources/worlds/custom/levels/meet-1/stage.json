@@ -1,0 +1,24 @@
+{
+  "format": "lionheart.stage",
+  "version": 1,
+  "theme": "worlds/world-1/theme/1-1.json",
+  "level": "worlds/custom/levels/meet-1/level.json",
+  "difficulties": [
+    {
+      "levels": "normal"
+    }
+  ],
+  "actors": {
+    "0": "worlds/world-1/sprites/pickup-3-type.json",
+    "1": "worlds/world-1/sprites/pickup-2-type.json"
+  },
+  "objects": {
+    "explosion-big": "worlds/world-1/sprites/explosion-2-type.json",
+    "explosion-small": "worlds/world-1/sprites/explosion-3-type.json",
+    "crystal-stars": "worlds/world-1/sprites/explosion-4-type.json"
+  },
+  "rules": {
+    "music": "1-x",
+    "song": 0
+  }
+}
