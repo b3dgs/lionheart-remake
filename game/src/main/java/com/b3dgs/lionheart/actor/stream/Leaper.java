@@ -53,7 +53,7 @@ public final class Leaper implements ActorBehaviour
     public static final String SHOT_SOUND = "shotSound";
     /** Name of the value of the type file: the effect of a leap and of a turn. */
     public static final String LEAP_SOUND = "leapSound";
-    /** Lines from its top to the wave over which it leaps (18115-18128). */
+    /** Lines from its top to the wave over which it leaps (objects-castle-flight.md, "64 SuperFish"). */
     static final int LEAP_LINE = 48;
     /** Gravity, 16.16 pixels per step per step: 0.125. */
     static final int GRAVITY = ActorUnits.ONE / 8;
@@ -165,8 +165,8 @@ public final class Leaper implements ActorBehaviour
     }
 
     /**
-     * Run the phase "leap" (18088-18113): the shot 10 steps after the leap, then the turn and the swim once back in
-     * the water with the part ended, while leaps are left.
+     * Run the phase "leap" (objects-castle-flight.md, "64 SuperFish"): the shot 10 steps after the leap, then the turn
+     * and the swim once back in the water with the part ended, while leaps are left.
      *
      * @param actors The actors of the play.
      * @param id The object.

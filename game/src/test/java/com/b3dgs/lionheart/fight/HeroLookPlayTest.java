@@ -258,9 +258,9 @@ final class HeroLookPlayTest
 
     /**
      * The hero who walks into the post stands (regression of the owner play of world 3: he went on walking slowly):
-     * the side of a blocking object puts his speed x at 0 before the picture of the step (hero.md, "18. Collisions",
-     * 28284-28285), so the picture is the one of a hero without speed, 11 (hero.md, "19. Picture", case 8), at each
-     * step the stick is held against it.
+     * the side of a blocking object puts his speed x at 0 before the picture of the step (hero.md, "18. Collisions"),
+     * so the picture is the one of a hero without speed, 11 (hero.md, "19. Picture", case 8), at each step the stick is
+     * held against it.
      */
     @Test
     void testPostStopsTheWalk()

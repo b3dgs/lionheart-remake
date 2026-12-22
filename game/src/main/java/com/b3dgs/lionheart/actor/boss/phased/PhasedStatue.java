@@ -40,7 +40,7 @@ final class PhasedStatue
     private static final int STATUE_VALUES = 5;
 
     /**
-     * Write the statue or its empty place in the map (20290-20349).
+     * Write the statue or its empty place in the map (bosses.md, "The statue in colours 3, 4, 5").
      *
      * @param actors The actors of the play.
      * @param statue The value {@code statue}.

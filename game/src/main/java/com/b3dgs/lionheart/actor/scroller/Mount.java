@@ -59,13 +59,13 @@ public final class Mount implements ActorBehaviour
     public static final String PARTS = "parts";
     /** Name of the value of the type file: the enemy of its fire ball. */
     public static final String FIRE_BALL = "fireBall";
-    /** Lines of its start above {@code heroY} (21345-21348). */
+    /** Lines of its start above {@code heroY} (objects-castle-flight.md, "82 Flugdrache"). */
     static final int START_Y = 72;
     /** Lines it is put lower when its parts are created: its saddle shows a step later, under the falling hero. */
     static final int SETTLE_Y = 2;
-    /** Columns between {@code heroX} and its x (21505-21510). */
+    /** Columns between {@code heroX} and its x (objects-castle-flight.md, "82 Flugdrache"). */
     static final int SHIFT_X = 42;
-    /** Steps of the counter of shots at the start (21448-21488). */
+    /** Steps of the counter of shots at the start (objects-castle-flight.md, "82 Flugdrache"). */
     static final int SHOTS_FIRST = 10;
     /** Steps of the counter of shots after a shot. */
     static final int SHOTS_NEXT = 20;
@@ -75,7 +75,7 @@ public final class Mount implements ActorBehaviour
     static final int LOWEST = 324;
     /** Highest line before the order up is cancelled. */
     static final int HIGHEST = 83;
-    /** Column of the metal dragon from which its limit holds, boss part (21404-21446). */
+    /** Column of the metal dragon from which its limit holds, boss part (objects-castle-flight.md, "82 Flugdrache"). */
     static final int LIMIT_X = 400;
     /** Line of the limit near the metal dragon. */
     static final int LIMIT_Y = 170;
@@ -208,8 +208,9 @@ public final class Mount implements ActorBehaviour
     }
 
     /**
-     * Get the limit near the metal dragon, in a boss part (21404-21446): from the column {@value #LIMIT_X} and the line
-     * {@value #LIMIT_Y} down, the line {@code min(d + 170, 300)}, where it cannot go up and above which it is put.
+     * Get the limit near the metal dragon, in a boss part (objects-castle-flight.md, "82 Flugdrache"): from the column
+     * {@value #LIMIT_X} and the line {@value #LIMIT_Y} down, the line {@code min(d + 170, 300)}, where it cannot go up
+     * and above which it is put.
      * 
      * @param actors The actors of the play.
      * @param id The dragon.

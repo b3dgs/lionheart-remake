@@ -57,7 +57,7 @@ import com.b3dgs.lionheart.core.Scale;
  * ({@code warn}, its sixth part), walks to the front ({@code atck}, the man walking), changes shape ({@code gelo}),
  * stands up as the demon with its parts ({@code die}), walks ({@code move}), jumps ({@code jump}) and keeps its upper
  * body from step 48 of the jump on ({@code star}, the head of the demon). The demon and its parts are drawn with the
- * sway table (20061).
+ * sway table (bosses.md, "Constants and tables").
  *
  * <p>
  * Its colours are the registers of the objects of its set ({@link BossBody}, "Colours of boss 7"): the colours 0 to 6
@@ -124,7 +124,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     public static final int WALK = 11;
     /** State 12: dead. */
     public static final int DEAD = 12;
-    /** Hit points (19629). */
+    /** Hit points (bosses.md, "Boss 7"). */
     public static final int HIT_POINTS = 269;
     /** The {@code fightType} of the downward stroke of a jump, the only one that counts. */
     public static final int DOWNWARD = 24;
@@ -227,7 +227,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     static final int BALL_RATE = 13;
     /** Step of the end of the attack of the balls. */
     static final int BALLS_END = 248;
-    /** Seed of the generator at each attack of the balls (19900). */
+    /** Seed of the generator at each attack of the balls (bosses.md, "Shared"). */
     static final int BALL_SEED = 37;
     /** Place of a ball from x, pixels. */
     static final int BALL_X = 22;
@@ -245,8 +245,9 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     static final String GELO = "gelo";
 
     /**
-     * Set up the last fight at each start of the stage and after each death (3426-3448): the fight starts again, the
-     * map shows the statue above the throne, the water of the stage is lava. Nothing for a stage without the boss.
+     * Set up the last fight at each start of the stage and after each death (bosses.md, "Boss 7: before the demon"):
+     * the fight starts again, the map shows the statue above the throne, the water of the stage is lava. Nothing for a
+     * stage without the boss.
      *
      * @param actors The actors of the play.
      */
@@ -560,8 +561,8 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     }
 
     /**
-     * The flash, then the hit (19684-19703): only the downward stroke of a jump counts; effect 68, a flash of 39 steps
-     * without hurting nor being hit, the points less the strength, the palette; the death at 0.
+     * The flash, then the hit (bosses.md, "Boss 7: the demon"): only the downward stroke of a jump counts; effect 68, a
+     * flash of 39 steps without hurting nor being hit, the points less the strength, the palette; the death at 0.
      *
      * @param actors The actors of the play.
      * @param id The object.
@@ -613,8 +614,8 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     }
 
     /**
-     * The death (19707-19720): state 12, the pose of the end of 400 steps, the jingle, the demon and its parts explode;
-     * the platforms explode by themselves.
+     * The death (bosses.md, "Death of boss 7"): state 12, the pose of the end of 400 steps, the jingle, the demon and
+     * its parts explode; the platforms explode by themselves.
      *
      * @param actors The actors of the play.
      * @param id The object.
@@ -869,7 +870,8 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     }
 
     /**
-     * The gravity (20031-20041): offset less speed, then speed less 8; at 0 or more the ground, where it stops.
+     * The gravity (bosses.md, "Boss 7: the demon"): offset less speed, then speed less 8; at 0 or more the ground,
+     * where it stops.
      *
      * @return {@code true} in the step it reaches the ground.
      */

@@ -50,7 +50,7 @@ import com.b3dgs.lionheart.core.Scale;
  * {@value #HAPPY_VALUE}), the head and the neck explode in the next step.</li>
  * </ol>
  * After a retreat the counter is -1, then -3, -5...: {@code forceX} and the ground are given back in every step until
- * the next hit (Edge cases, 22314-22321).
+ * the next hit (objects-castle-flight.md, "Edge cases").
  */
 public final class WeakPoint implements ActorBehaviour
 {

@@ -46,9 +46,9 @@ public final class SpittingHead implements ActorBehaviour
     public static final String SHOT_ENEMY = "shotEnemy";
     /** Name of the value of the type file: the effect of a shot. */
     public static final String SHOT_SOUND = "shotSound";
-    /** Counter of the opening of the mouth (17977-17987). */
+    /** Counter of the opening of the mouth (objects-castle-flight.md, "63 StoneHead"). */
     static final int OPENING = 20;
-    /** Lines over the wave under which the head is under water (17972-17975). */
+    /** Lines over the wave under which the head is under water (objects-castle-flight.md, "63 StoneHead"). */
     static final int UNDER = 16;
     /** Place of a shot right of {@code floor(-p2 / 16)}, pixels. */
     static final int SHOT_X = 3;
@@ -120,7 +120,8 @@ public final class SpittingHead implements ActorBehaviour
     }
 
     /**
-     * Count the steps out of the water: below 0 the mouth opens, or it shoots (17977-17987).
+     * Count the steps out of the water: below 0 the mouth opens, or it shoots (objects-castle-flight.md, "63
+     * StoneHead").
      *
      * @param actors The actors of the play.
      * @param id The object.

@@ -136,10 +136,10 @@ final class FlightFlyersTest
     }
 
     /**
-     * Test the picture of a fire ball of the dragon ("86 FireBall": animation part 1, 2 or 3 for straight, up, down,
-     * 22425-22431), regression of the owner play of 6-1: the parts of the specs count from 1, those of the animation
-     * from 0, so the straight fire ball showed the picture going up, the one going up the picture going down and the
-     * one going down none.
+     * Test the picture of a fire ball of the dragon ("86 FireBall": animation part 1, 2 or 3 for straight, up, down),
+     * regression of the owner play of 6-1: the parts of the specs count from 1, those of the animation from 0, so the
+     * straight fire ball showed the picture going up, the one going up the picture going down and the one going down
+     * none.
      */
     @Test
     void testFireBallPicture()

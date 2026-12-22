@@ -52,7 +52,7 @@ public final class BouncingBall implements ActorBehaviour
     static final int LOUD = 12_288;
     /** Highest height of the ground over the feet that is a landing, pixels. */
     static final int LANDING = 8;
-    /** Factor {@code k1} by slope row (13536-13545). */
+    /** Factor {@code k1} by slope row (objects-swamp-tower.md, "Type 30: ball"). */
     static final int[] K1 =
     {
         256, 240, 224, 208

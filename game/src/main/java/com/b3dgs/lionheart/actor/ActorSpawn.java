@@ -46,13 +46,12 @@ import com.b3dgs.lionheart.core.Simulation;
  * 
  * <p>
  * In world 6 ({@link #setFlight(boolean, double)}) the creation from the level has no vertical limit and the inner
- * window starts at x 0 (objects.md, "Windows": 13083-13087, 24583-24591): a record is created when it touches the
- * creation window at any height and its left side is beyond the right side of the view of the step before, so the
- * enemies of the flight come in from the right, off screen, whatever the height of the hero; none comes from the left.
- * Its windows of removal take {@code camY = screenY x 85 / 100} for the top of the window of the original
- * (13083-13087): the window of removal around the view is moved up by {@code screenY - camY} pixels, {@code screenY}
- * the top of the window of the original of the player ({@link #setWindow(int, double, double)}) from the top of the
- * map.
+ * window starts at x 0 (objects.md, "Windows"): a record is created when it touches the creation window at any height
+ * and its left side is beyond the right side of the view of the step before, so the enemies of the flight come in from
+ * the right, off screen, whatever the height of the hero; none comes from the left. Its windows of removal take {@code
+ * camY = screenY x 85 / 100} for the top of the window of the original (objects.md, "Windows"): the window of removal
+ * around the view is moved up by {@code screenY - camY} pixels, {@code screenY} the top of the window of the original
+ * of the player ({@link #setWindow(int, double, double)}) from the top of the map.
  */
 public final class ActorSpawn implements GameSystem
 {

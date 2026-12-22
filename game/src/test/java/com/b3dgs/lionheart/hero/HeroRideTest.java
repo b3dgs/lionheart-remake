@@ -45,7 +45,7 @@ final class HeroRideTest
     {
         109, 109, 110, 110, 111, 111, 112, 112, 109, 109, 110, 110, 111, 111
     };
-    /** Vertical offsets of the mount (4859, 5190). */
+    /** Vertical offsets of the mount (hero.md, "Ride, world 5"). */
     private static final int[] OFFSETS =
     {
         0, -1, -2, -3, -1, 1, 1, 0, -1, -2, -4, -1, 1, 1

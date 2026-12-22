@@ -192,8 +192,9 @@ final class Layers
     private static final String BACKGROUNDS = "backgrounds/";
     /**
      * Lines before their first line where the mountains of world 1, the marsh, the lava, the wood and the foreground of
-     * the ride write their colours (the foreground: its colours of 32361 at its first line, copper.md, "Parallax of the
-     * ride", so that it shows the colours of its picture, owner 2026-12-21; no entry of {@code .BCK} falls below it).
+     * the ride write their colours (the foreground: its colours at its first line, copper.md,
+     * "Parallax of the ride", so that it shows the colours of its picture, owner 2026-12-21; no entry of {@code .BCK}
+     * falls below it).
      */
     private static final int WRITTEN_AT_TOP = 0;
     /** Lines before their first line where the far mountains of world 4 write their colours (interrupt of h - 2). */

@@ -330,10 +330,10 @@ public final class WallLander implements ActorBehaviour
     }
 
     /**
-     * Choose the attack (20987-21013): with {@code d = |x + 8 - heroX|} over 128 or under 50, a jump, and the next
-     * choice in range is a shot; else a jump and a shot in turn. The side of a jump is the side of the hero against
-     * {@code x + 16}, not looked at again after a shot: the jump after a shot goes the way it faces, the way of the
-     * shot, and never straight up.
+     * Choose the attack (bosses.md, "Boss 7: before the demon"): with {@code d = |x + 8 - heroX|} over 128 or under 50,
+     * a jump, and the next choice in range is a shot; else a jump and a shot in turn. The side of a jump is the side of
+     * the hero against {@code x + 16}, not looked at again after a shot: the jump after a shot goes the way it faces,
+     * the way of the shot, and never straight up.
      *
      * @param actors The actors of the play.
      * @param id The object.

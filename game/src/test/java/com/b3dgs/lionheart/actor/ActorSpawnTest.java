@@ -114,9 +114,9 @@ final class ActorSpawnTest
     }
 
     /**
-     * Test the windows of world 6 (objects.md, "Windows": 13083-13087, 24583-24591): the view walking right by 1 m a
-     * step, the records at 12 m are created at the step where they enter the creation window, off the view on its
-     * right, at any height; walking back left, a record on the left is never created, the inner window starting at x
+     * Test the windows of world 6 (objects.md, "Windows"): the view walking right by 1 m a step, the records at 12 m
+     * are created at the step where they enter the creation window, off the view on its right, at any height; walking
+     * back left, a record on the left is never created, the inner window starting at x
      * 0. Without the flight the records above and under the view are not created, and the one on the left is.
      */
     @Test

@@ -50,7 +50,7 @@ final class Line
     private boolean toTarget = true;
 
     /**
-     * Get the whole part of the square root ({@code root}, 24365-24379).
+     * Get the whole part of the square root ({@code root}, objects-swamp-tower.md, "Root and sine").
      * 
      * @param value The value, 0 or more.
      * @return The root.

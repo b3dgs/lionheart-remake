@@ -530,8 +530,8 @@ final class FightRules implements HeroFight
     }
 
     /**
-     * Tell whether a box meets the one of an actor (28391-28399): {@code x2 >= ex1}, {@code x1 <= ex2},
-     * {@code y2 > ey1}, {@code y1 < ey2}, y downwards.
+     * Tell whether a box meets the one of an actor (hero-fight.md, "A stroke hits"): {@code x2 >= ex1}, {@code x1 <=
+     * ex2}, {@code y2 > ey1}, {@code y1 < ey2}, y downwards.
      * 
      * @param left The left of the box, m.
      * @param right The right, m.

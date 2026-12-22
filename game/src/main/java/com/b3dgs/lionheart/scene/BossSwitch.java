@@ -564,7 +564,8 @@ final class BossSwitch
     }
 
     /**
-     * Tell if a hero stands: the switch waits while they are all in the air (9410-9411).
+     * Tell if a hero stands: the switch waits while they are all in the air (bosses.md, "Start of the fight of boss
+     * 1").
      * 
      * @return {@code true} if one is on the ground.
      */
@@ -632,8 +633,8 @@ final class BossSwitch
 
     /**
      * Get the kinds of the stage with the explosions of the boss part: at the switch, both explosions become those of
-     * the set of the boss (bosses.md, "Start of the fight of boss 1", 3857-3858), so an object of the stage that
-     * explodes is drawn in the colours of the boss as the objects of its set. The other kinds stay those of the stage.
+     * the set of the boss (bosses.md, "Start of the fight of boss 1"), so an object of the stage that explodes is drawn
+     * in the colours of the boss as the objects of its set. The other kinds stay those of the stage.
      * 
      * @param stage The kinds of the stage.
      * @param part The kinds of the boss part.
@@ -895,7 +896,8 @@ final class BossSwitch
     }
 
     /**
-     * Keep each hero in the cage, limits included: out of it, on the limit with no horizontal speed (26916-26925).
+     * Keep each hero in the cage, limits included: out of it, on the limit with no horizontal speed (bosses.md, "Start
+     * of the fight of boss 1").
      */
     private void cage()
     {

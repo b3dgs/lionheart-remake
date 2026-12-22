@@ -25,9 +25,9 @@ final class HeroFlight
 {
     /** No flight in the stage. */
     static final int NONE = 0;
-    /** Flight outside a boss part: on the ground he flies ({@code flying} = true, 26994-27043). */
+    /** Flight outside a boss part: on the ground he flies ({@code flying} = true, hero.md, "19. Picture"). */
     static final int STAGE = 1;
-    /** Flight of a boss part: the saddle of the dragon decides if he flies (11851-11852). */
+    /** Flight of a boss part: the saddle of the dragon decides if he flies (hero.md, "Flight, world 6"). */
     static final int PART = 2;
     /** First picture on the dragon (hero.md, "19. Picture", 1.5: 117 + ((blowingInTheWind >> 2) and 3)). */
     static final int PICTURE_FLYING = 117;

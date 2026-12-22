@@ -178,8 +178,8 @@ final class RideLayersTest
     /**
      * Test the foreground of the ride for every camera: the wood ends at its first line (copper.md, "Parallax of the
      * ride": a layer of a playfield ends where the next one starts), and from there every pixel of the picture shows
-     * the colour of {@code original/backgrounds/5_1-foreground.png}, the colours of 32361 written at its first line
-     * (owner, 2026-12-21: the foreground in the colours of the original file).
+     * the colour of {@code original/backgrounds/5_1-foreground.png}, the colours of the foreground written at its first
+     * line (owner, 2026-12-21: the foreground in the colours of the original file).
      * 
      * @throws IOException If a picture cannot be read.
      */

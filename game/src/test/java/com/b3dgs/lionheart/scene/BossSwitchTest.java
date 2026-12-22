@@ -179,7 +179,7 @@ final class BossSwitchTest
             final ActorSet set = part.getSet();
             assertSame(set.getRole(ActorSet.EXPLOSION_SMALL),
                        play.getActors().getSet().getRole(ActorSet.EXPLOSION_SMALL),
-                       "both explosions become enemy 3 of the set of the boss (3857-3858): drawn in its colours");
+                       "both explosions become enemy 3 of the set of the boss: drawn in its colours");
             assertSame(set.getRole(ActorSet.EXPLOSION_BIG), play.getActors().getSet().getRole(ActorSet.EXPLOSION_BIG));
             assertTrue(set.getEnemies().containsValue(play.getActors().getSet().getRole(ActorSet.EXPLOSION_SMALL)));
         }

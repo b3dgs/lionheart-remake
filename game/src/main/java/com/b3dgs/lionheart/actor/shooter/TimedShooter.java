@@ -55,7 +55,10 @@ public final class TimedShooter implements ActorBehaviour
     public static final String SHOT_Y = "shotY";
     /** Animation of the stump. */
     public static final String DEAD = "dead";
-    /** Horizontal speed of a shot by phase, hundredths of its speed (10217). */
+    /**
+     * Horizontal speed of a shot by phase, hundredths of its speed (objects-swamp-tower.md, "Type 18: shooting pod and
+     * cannon").
+     */
     static final int[] SLOPE =
     {
         100, 67, 41, 15, -15, -41, -67, -100
@@ -143,7 +146,7 @@ public final class TimedShooter implements ActorBehaviour
     }
 
     /**
-     * Forget the stumps of a play: the stage starts again (6593-6601).
+     * Forget the stumps of a play: the stage starts again (objects-swamp-tower.md, "Type 18: shooting pod and cannon").
      * 
      * @param actors The actors of the play.
      */
@@ -260,7 +263,8 @@ public final class TimedShooter implements ActorBehaviour
     }
 
     /**
-     * Die: an explosion at the middle of its box, the record marked dead, the stump shown (6944-6957).
+     * Die: an explosion at the middle of its box, the record marked dead, the stump shown (objects-swamp-tower.md,
+     * "Type 18: shooting pod and cannon").
      * 
      * @param actors The actors of the play.
      * @param id The object.
@@ -279,7 +283,7 @@ public final class TimedShooter implements ActorBehaviour
     }
 
     /**
-     * Show the stump: no bits, nothing else runs ({@code DeadManagement}, 23909-23931).
+     * Show the stump: no bits, nothing else runs ({@code DeadManagement}, objects.md, "DeadManagement").
      * 
      * @param actor Its trait.
      */

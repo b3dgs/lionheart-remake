@@ -20,11 +20,11 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Sine;
 
 /**
- * The line of the water of a play, a state of the step (docs/reference/formats/copper.md, "Water: 28966-29602";
- * docs/reference/specs/camera-display.md, "Level, each step"): the rest line ({@code waterLine}), its rise
- * ({@code waterClimbSpeed}), the place in the sine table ({@code waveCounter}) and the line of the wave
- * ({@code realWaterLine}). The stage gives the water of its theme ({@link #setWater(int, int, int, int)}), starts it at
- * each start and restart ({@link #start()}) and steps it before the heroes and the actors ({@link #step()}); the heroes
+ * The line of the water of a play, a state of the step (docs/reference/formats/copper.md, "Water";
+ * docs/reference/specs/camera-display.md, "Level, each step"): the rest line ({@code waterLine}), its rise ({@code
+ * waterClimbSpeed}), the place in the sine table ({@code waveCounter}) and the line of the wave ({@code
+ * realWaterLine}). The stage gives the water of its theme ({@link #setWater(int, int, int, int)}), starts it at each
+ * start and restart ({@link #start()}) and steps it before the heroes and the actors ({@link #step()}); the heroes
  * drown under it, the floating platforms, the stone heads and the leapers read it ({@link #getLine()}), the view draws
  * it and never steps it. A line without wave can be set instead ({@link #set(double)}).
  *

@@ -50,11 +50,11 @@ import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * Test the stage 7-1 and its rising water (docs/reference/formats/copper.md, "Water: 28966-29602";
+ * Test the stage 7-1 and its rising water (docs/reference/formats/copper.md, "Water";
  * docs/reference/specs/camera-display.md, "Level, each step"; objects-castle-flight.md, "62 WaterSpeed" to "64
- * SuperFish"; game-loop.md, "Start and restart", points 7 and 8): its actors with their type files, the line that
- * rises by 50 x 536 / 65536 pixel per step from {@code mapH x 16 - 48}, a marker that raises it, a hero drowned by it,
- * the restart that sets it back with every record.
+ * SuperFish"; game-loop.md, "Start and restart", points 7 and 8): its actors with their type files, the line that rises
+ * by 50 x 536 / 65536 pixel per step from {@code mapH x 16 - 48}, a marker that raises it, a hero drowned by it, the
+ * restart that sets it back with every record.
  */
 final class World7StagesTest
 {

@@ -212,7 +212,7 @@ final class ShooterTest
         assertEquals(8.0 + Scale.toMeters(2.0), transformable.getY(), EPSILON);
         assertEquals(Actor.CHECKING | Actor.DAMAGING | Actor.DAMAGING_ONLY,
                      play.getActors().get(id).getBits(),
-                     "not destructible, hurts without throwing back (10305-10335)");
+                     "not destructible, hurts without throwing back");
 
         play.hero(0, transformable.getX() + 0.5, transformable.getY() - 1.0);
         play.step(2);

@@ -288,7 +288,7 @@ final class StoryPlayTest
 
     /**
      * Test that a pod killed stays a stump until the stage starts again, a restart included (objects-swamp-tower.md,
-     * "Type 18", {@code DEAD} cleared at 6593-6601).
+     * "Type 18", {@code DEAD} cleared).
      */
     @Test
     void testStumpsRevivedAtRestart()

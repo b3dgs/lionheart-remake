@@ -93,8 +93,8 @@ final class EffectTest
 
     /**
      * Test the change of the note of each sound of the big explosion: -2 to 1 half tones, drawn with the randomness of
-     * the world (objects-common.md "Type 10", 2.2; game-loop.md, line 9148): the same seed gives the same notes, and the
-     * four values come.
+     * the world (objects-common.md "Type 10", 2.2; game-loop.md, "All uses"): the same seed gives the same notes, and
+     * the four values come.
      */
     @Test
     void testNotes()

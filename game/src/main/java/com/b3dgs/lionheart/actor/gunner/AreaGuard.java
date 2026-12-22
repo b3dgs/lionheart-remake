@@ -199,7 +199,7 @@ public final class AreaGuard implements ActorBehaviour
     }
 
     /**
-     * Take a hit (19140-19188).
+     * Take a hit (objects-castle-flight.md, "76 Killer", "Hit").
      *
      * @param actors The actors of the play.
      * @param id The object.
@@ -423,7 +423,7 @@ public final class AreaGuard implements ActorBehaviour
     }
 
     /**
-     * Decide by the moves of the hero (19400-19522).
+     * Decide by the moves of the hero (objects-castle-flight.md, "76 Killer", "Decision").
      *
      * @param actors The actors of the play.
      * @param id The object.
@@ -598,7 +598,8 @@ public final class AreaGuard implements ActorBehaviour
     }
 
     /**
-     * Move forward in its area (19381-19397): stopped at its limits; in a jump no horizontal move at a limit.
+     * Move forward in its area (objects-castle-flight.md, "76 Killer", "Modes"): stopped at its limits; in a jump no
+     * horizontal move at a limit.
      *
      * @param actors The actors of the play.
      * @param id The object.
@@ -627,7 +628,8 @@ public final class AreaGuard implements ActorBehaviour
     }
 
     /**
-     * Jump at the end of every step (19361-19375): the height grows by the jump, which loses 32, until it lands.
+     * Jump at the end of every step (objects-castle-flight.md, "76 Killer", "Modes"): the height grows by the jump,
+     * which loses 32, until it lands.
      *
      * @param actor Its trait.
      */

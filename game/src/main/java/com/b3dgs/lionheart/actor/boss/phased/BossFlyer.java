@@ -37,7 +37,7 @@ import com.b3dgs.lionheart.actor.HitCheck;
  * pictures, objects 16 and 17), {@code warn} the scream, {@code atck} the attack, {@code gehi} the hurt; the first part
  * faces right, the second left (docs/game.md, open point of G20). The owner's playtest of 2026-12-20 saw it big in the
  * back: the little pictures are those of the back, the big ones those of the front. It is drawn with the sway table,
- * up and down by 2 pixels in 32 steps ({@link #getSway()}), in all its modes (20708).
+ * up and down by 2 pixels in 32 steps ({@link #getSway()}), in all its modes (bosses.md, "Constants and tables").
  */
 public final class BossFlyer implements ActorBehaviour
 {
@@ -68,9 +68,9 @@ public final class BossFlyer implements ActorBehaviour
     /** Distance between two places of the slides, pixels. */
     static final int PLACE = 90;
     /**
-     * Places of the slides, read in a circle from the first (20744-20761): the owner's recording of 7_2 slides it to
-     * -1 then 0 after the arrival (video frames about 458 and 556), then -1, 0, 1 (about 860, 952, 1040) and 0, 1,
-     * -1 (about 1310, 1390, 1515).
+     * Places of the slides, read in a circle from the first (bosses.md, "Boss 7: before the demon"): the owner's
+     * recording of 7_2 slides it to -1 then 0 after the arrival (video frames about 458 and 556), then -1, 0, 1 (about
+     * 860, 952, 1040) and 0, 1, -1 (about 1310, 1390, 1515).
      */
     private static final int[] PLACES =
     {

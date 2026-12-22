@@ -57,8 +57,8 @@ public final class Strokes
     public static final int NO_PICTURE = -1;
 
     /**
-     * Hit zones, pixels from {@code heroX} and {@code heroY}, y downwards (hero-fight.md, "Hit zones", 27475-27497), by
-     * stroke number - 1: x1, x2 looking left, x1, x2 looking right, y1, y2. The mount and the dragon look right only.
+     * Hit zones, pixels from {@code heroX} and {@code heroY}, y downwards (hero-fight.md, "Hit zones"), by stroke
+     * number - 1: x1, x2 looking left, x1, x2 looking right, y1, y2. The mount and the dragon look right only.
      */
     private static final int[][] ZONES =
     {
@@ -192,8 +192,8 @@ public final class Strokes
     }
 
     /**
-     * Get the strength of a stroke (hero-fight.md, "Strength", 27534-27542): its strength times the sword, times the
-     * factor of the difficulty, rounded down; the leg sweep keeps its strength.
+     * Get the strength of a stroke (hero-fight.md, "Strength"): its strength times the sword, times the factor of the
+     * difficulty, rounded down; the leg sweep keeps its strength.
      * 
      * @param number The number of the stroke.
      * @param sword The level of the sword, 1 to 4.

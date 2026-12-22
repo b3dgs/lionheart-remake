@@ -107,7 +107,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     public static final int HAPPY = 200;
     /** Segments of the trunk. */
     public static final int SEGMENTS = 5;
-    /** Hit points when its type file gives none (15193-15196). */
+    /** Hit points when its type file gives none (bosses.md, "Boss 1, fields of the object"). */
     public static final int HIT_POINTS = 59;
     /** Name of the value of the type file: dies only at the end of its ground attack (P12). */
     public static final String DIE_AT_END = "dieAtEndOfAttack";
@@ -811,7 +811,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     }
 
     /**
-     * Get the phase: attack x 8 + step (15312-15315).
+     * Get the phase: attack x 8 + step (bosses.md, "Boss 1, fields of the object").
      * 
      * @return The phase.
      */

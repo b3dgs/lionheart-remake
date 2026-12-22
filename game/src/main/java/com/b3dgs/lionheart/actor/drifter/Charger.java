@@ -62,7 +62,7 @@ public final class Charger implements ActorBehaviour
     static final int WOBBLE_STEPS = 32;
     /** Steps of each entry of the wobble. */
     static final int WOBBLE_ENTRY = 4;
-    /** The wobble, pixels lower, by entry (17789-17797). */
+    /** The wobble, pixels lower, by entry (objects-castle-flight.md, "61 SecretGhost"). */
     static final int[] WOBBLE =
     {
         0, 1, 2, 1, 0, -1, -2, -1

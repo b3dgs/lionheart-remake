@@ -153,7 +153,8 @@ public final class Laser implements ActorBehaviour
     }
 
     /**
-     * Take a hit (18740-18752): 15 steps without hits, no sound; at 0 or less the gun and its parts explode.
+     * Take a hit (objects-castle-flight.md, "71 Laser"): 15 steps without hits, no sound; at 0 or less the gun and its
+     * parts explode.
      *
      * @param actors The actors of the play.
      * @param id The object.

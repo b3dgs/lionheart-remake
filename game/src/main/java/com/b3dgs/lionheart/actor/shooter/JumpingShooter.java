@@ -219,7 +219,7 @@ public final class JumpingShooter implements ActorBehaviour
     }
 
     /**
-     * On the ground (10861-11036).
+     * On the ground (objects-swamp-tower.md, "Type 21: jumping shooter").
      * 
      * @param actors The actors of the play.
      * @param id The object.
@@ -412,7 +412,7 @@ public final class JumpingShooter implements ActorBehaviour
     }
 
     /**
-     * Start a jump: it crouches (11040-11068).
+     * Start a jump: it crouches (objects-swamp-tower.md, "Type 21: jumping shooter").
      * 
      * @param actor Its trait.
      */
@@ -426,7 +426,7 @@ public final class JumpingShooter implements ActorBehaviour
     }
 
     /**
-     * Crouched, aiming at a landing (10715-10794).
+     * Crouched, aiming at a landing (objects-swamp-tower.md, "Type 21: jumping shooter").
      * 
      * @param actors The actors of the play.
      * @param id The object.
@@ -477,7 +477,7 @@ public final class JumpingShooter implements ActorBehaviour
     }
 
     /**
-     * In the air (10798-10857).
+     * In the air (objects-swamp-tower.md, "Type 21: jumping shooter").
      * 
      * @param actors The actors of the play.
      * @param id The object.

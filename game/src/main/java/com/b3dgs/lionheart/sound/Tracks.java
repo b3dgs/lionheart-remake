@@ -31,7 +31,7 @@ public final class Tracks
      * plays when"), its effect {@link #MENU_PING} the tune effect of the menu (menu.md, "Input").
      */
     public static final String MENU = "options-ping";
-    /** The effect of the menu: effect -1, "Ping of the options menu" (audio.md, effects table, lion.s:1006-1010). */
+    /** The effect of the menu: effect -1, "Ping of the options menu" (audio.md, effects table). */
     public static final int MENU_PING = -1;
     /** Suffix of the module of a tune of the sound test. */
     private static final String STAGE_SUFFIX = "-x";

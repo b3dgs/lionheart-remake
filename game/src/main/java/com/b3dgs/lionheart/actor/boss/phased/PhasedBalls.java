@@ -31,8 +31,8 @@ final class PhasedBalls
     private static final int BALL_LEAST = 96;
 
     /**
-     * Get the speed x of a ball from a draw (21256-21273): 0 for a draw multiple of 16, else {@code r mod 1025 - 512}
-     * taken 96 further from 0; the ball goes left for a positive value.
+     * Get the speed x of a ball from a draw (bosses.md, "Horizontal speeds of the 17 balls of boss 7"): 0 for a draw
+     * multiple of 16, else {@code r mod 1025 - 512} taken 96 further from 0; the ball goes left for a positive value.
      *
      * @param draw The draw of the generator.
      * @return The speed, 1/256 pixel per step, right positive.

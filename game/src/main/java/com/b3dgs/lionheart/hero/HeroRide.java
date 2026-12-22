@@ -23,7 +23,7 @@ package com.b3dgs.lionheart.hero;
  */
 final class HeroRide
 {
-    /** Number of pictures of the mount ({@code blowingInTheWind}, 4850-4855). */
+    /** Number of pictures of the mount ({@code blowingInTheWind}, hero.md, "Ride, world 5"). */
     static final int PICTURES = 14;
     /** Pixels of the counter of the ride by picture of the mount (copper.md, "Parallax of the ride": fakeX / 8). */
     static final int PIXELS_BY_PICTURE = 8;
@@ -31,7 +31,10 @@ final class HeroRide
     static final int PICTURE_RIDER = 109;
     /** Mask of the picture of the rider: {@code (blowingInTheWind >> 1) and 3}. */
     private static final int RIDER_MASK = 3;
-    /** Vertical offset of the mount and of its rider by picture of the mount, pixels, y downwards (4859, 5190). */
+    /**
+     * Vertical offset of the mount and of its rider by picture of the mount, pixels, y downwards (hero.md, "Ride, world
+     * 5").
+     */
     private static final int[] OFFSETS =
     {
         0, -1, -2, -3, -1, 1, 1, 0, -1, -2, -4, -1, 1, 1

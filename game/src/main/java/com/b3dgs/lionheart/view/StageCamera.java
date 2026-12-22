@@ -50,9 +50,15 @@ import com.b3dgs.lionheart.hero.Hero;
  */
 public final class StageCamera
 {
-    /** Pixels between the left of the camera and the right limit, from the right of the map (6605-6615). */
+    /**
+     * Pixels between the left of the camera and the right limit, from the right of the map (camera-display.md,
+     * "Constants and tables").
+     */
     public static final int RIGHT = 304;
-    /** Lines between the top of the camera and the lower limit, from the bottom of the map (6605-6615). */
+    /**
+     * Lines between the top of the camera and the lower limit, from the bottom of the map (camera-display.md,
+     * "Constants and tables").
+     */
     public static final int BOTTOM = 224;
     /** Lines of the map above the first line of the picture of the original: the panel (copper.md, "Screen"). */
     public static final int TOP = 16;
@@ -83,7 +89,7 @@ public final class StageCamera
     public static final int CLIMB_OFFSET = 52;
     /** Wanted {@code heroY - screenY} on the ride (game-loop.md, "Load of a stage", point 5: 144). */
     public static final int RIDE_CENTER = 144;
-    /** Forced speed of the ride, 16.16 pixels by step (camera-display.md, "The three cameras": 3 in 5_1, line 3363). */
+    /** Forced speed of the ride, 16.16 pixels by step (camera-display.md, "The three cameras": 3 in 5_1). */
     public static final int RIDE_SPEED = 3 << 16;
     /** Change of the forced speed by step, in 1/65536 pixel ({@code $1000}). */
     public static final int FORCE_STEP = 0x1000;

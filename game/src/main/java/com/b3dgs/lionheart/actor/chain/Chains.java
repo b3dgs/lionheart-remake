@@ -31,8 +31,8 @@ final class Chains
     static final int SINUS_SHIFT = 14;
 
     /**
-     * Get the place of a link of a chain ({@code calcsin_kette}, 13958-13988): angle 0 is above the centre, 128 on
-     * the right, 256 below, 384 on the left.
+     * Get the place of a link of a chain ({@code calcsin_kette}, objects-swamp-tower.md, "Placing a chain"): angle 0 is
+     * above the centre, 128 on the right, 256 below, 384 on the left.
      * 
      * @param centreX The centre x, pixels.
      * @param centreY The centre y, pixels, y downwards.

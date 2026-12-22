@@ -34,7 +34,7 @@ import com.b3dgs.lionheart.core.Scale;
  */
 final class MapUnits
 {
-    /** The sway table, pixels added to the drawn y, one value for 4 steps (20061, 20708). */
+    /** The sway table, pixels added to the drawn y, one value for 4 steps (bosses.md, "Constants and tables"). */
     private static final int[] SWAY =
     {
         0, 1, 2, 1, 0, -1, -2, -1

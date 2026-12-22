@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * Test the line of the water of a play, a state of the step (docs/reference/formats/copper.md, "Water: 28966-29602";
+ * Test the line of the water of a play, a state of the step (docs/reference/formats/copper.md, "Water";
  * docs/reference/specs/camera-display.md, "Level, each step"; game-loop.md, "Start and restart", point 7).
  */
 final class WaterLineTest

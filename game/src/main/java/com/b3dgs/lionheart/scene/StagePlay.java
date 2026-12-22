@@ -218,9 +218,9 @@ public final class StagePlay implements AutoCloseable
 
     /**
      * Move the water of the stage by one step, before the heroes and the actors, and give its line to the heroes, who
-     * drown under it (copper.md, "Water: 28966-29602"; hero.md, "4. Water and lava": {@code realWaterLine}). A stage
-     * without the water of a theme keeps the line given at the load. Nobody drowns in the lava: it hurts
-     * ({@link WaterLine#isLava()}, the fight).
+     * drown under it (copper.md, "Water"; hero.md, "4. Water and lava": {@code realWaterLine}). A stage without the
+     * water of a theme keeps the line given at the load. Nobody drowns in the lava: it hurts ({@link
+     * WaterLine#isLava()}, the fight).
      */
     private void stepWater()
     {
@@ -295,7 +295,7 @@ public final class StagePlay implements AutoCloseable
 
     /**
      * Create the dragon of the hero of a player at each start and restart of a stage of the flight
-     * (objects-castle-flight.md, "82 Flugdrache": 3485-3489).
+     * (objects-castle-flight.md, "82 Flugdrache").
      * 
      * @param player The index of the player.
      */

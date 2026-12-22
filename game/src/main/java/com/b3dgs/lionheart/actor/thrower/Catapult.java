@@ -105,7 +105,7 @@ public final class Catapult implements ActorBehaviour
      * @param id The object.
      * @param actor Its trait.
      * @param left {@code true} to the left.
-     * @return The stone, its own object if none (18358-18363).
+     * @return The stone, its own object if none (objects-castle-flight.md, "Edge cases").
      */
     private static long load(Actors actors, long id, Actor actor, boolean left)
     {

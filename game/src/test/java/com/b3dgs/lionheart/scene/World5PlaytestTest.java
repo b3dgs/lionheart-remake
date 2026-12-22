@@ -232,7 +232,7 @@ final class World5PlaytestTest
      * Test that the script of the airship 5_e, played alone from its start on the mount, beats the helmsman with no
      * restart: the victory pose lasts 150 steps and ends the stage. The forced scrolling ({@code forceX} 0.5) acts only
      * while the hero sits on his mount: on the deck nothing scrolls by itself and the screen follows the hero
-     * (objects-castle-flight.md, {@code forceX}: {@code dir_flag}, 27047-27063; camera-display.md, world 5).
+     * (objects-castle-flight.md, {@code forceX}: {@code dir_flag}; camera-display.md, world 5).
      */
     @Test
     void testStage5e()

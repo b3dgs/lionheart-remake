@@ -89,8 +89,8 @@ public final class StagePicture implements AutoCloseable
     public static final ResourceKey WAVES_FILE = new ResourceKey("panel/waves.png");
     /**
      * Height of the lower part of the mount at the offset 0, lines: {@code s} = 42 - offset, 41 to 46 (copper.md,
-     * "Parallax of the ride"). The table 5179-5190 is not in the specs: inferred from its range and the offsets of the
-     * mount (hero.md, "Ride, world 5"), TO BE DEFINED by a frame of the original.
+     * "Parallax of the ride"). The table of the lines is not in the specs: inferred from its range and the offsets of
+     * the mount (hero.md, "Ride, world 5"), TO BE DEFINED by a frame of the original.
      */
     public static final int MOUNT_LOWER = 42;
     /** Columns from {@code heroX} of the original to the middle of the hero (collisions.md: {@code heroX + 16}). */

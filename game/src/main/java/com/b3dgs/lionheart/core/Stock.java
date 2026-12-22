@@ -24,11 +24,11 @@ package com.b3dgs.lionheart.core;
  */
 public final class Stock
 {
-    /** Hearts and hit points at a new game in the normal difficulty (hud-text.md, "State", 1204-1205). */
+    /** Hearts and hit points at a new game in the normal difficulty (hud-text.md, "State"). */
     public static final int HEARTS_NEW_GAME = 4;
-    /** Lives at a new game or a continue (hud-text.md, "State", 1221). */
+    /** Lives at a new game or a continue (hud-text.md, "State"). */
     public static final int LIVES_NEW_GAME = 2;
-    /** Level of the sword at a new game (hero-fight.md, "State", 1207). */
+    /** Level of the sword at a new game (hero-fight.md, "State"). */
     public static final int SWORD_NEW_GAME = 1;
 
     /** Crystals, 0 to 99. */
