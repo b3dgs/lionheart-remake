@@ -21,7 +21,6 @@ import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelEntry;
 import com.b3dgs.lionengine.level.LevelLayer;
-import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
@@ -95,10 +94,7 @@ final class PlayLoading implements AutoCloseable
     {
         final StageFile file = StageFile.load(resources, start.stage());
         if (file.rules().loading() == null
-            || start.amulet() && hasAmulet(LevelReader.load(resources,
-                                                            file.getLevel(file.getDifficultyOrFirst(start.levels())),
-                                                            null,
-                                                            null)))
+            || start.amulet() && hasAmulet(file.loadLevel(resources, file.getDifficultyOrFirst(start.levels()))))
         {
             return null;
         }
