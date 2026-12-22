@@ -1,0 +1,43 @@
+{
+  "label": "Deutsch",
+  "lang": "de-DE",
+  "description": "Ein Remake des Amiga-Spiels Lionheart (Thalion, 1993) und wie das Original funktioniert.",
+  "nav": [
+    { "text": "Das Spiel", "link": "/de/" },
+    { "text": "Downloads", "link": "/de/01-download/" },
+    { "text": "Modding", "link": "/de/03-modding/" },
+    { "text": "Das Original", "link": "/de/04-original/" }
+  ],
+  "footer": "Ein Remake unter der GNU General Public License 3. Die Bilder, Level und die Musik des Originals sind das Werk ihrer Urheber.",
+  "outline": "Auf dieser Seite",
+  "docFooter": { "prev": "Zurück", "next": "Weiter" },
+  "sidebarMenuLabel": "Menü",
+  "returnToTopLabel": "Nach oben",
+  "langMenuLabel": "Sprache",
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "quote": "Dieser Weg führt nirgendwohin.",
+    "linkText": "Zurück zum Spiel",
+    "linkLabel": "zur Startseite"
+  },
+  "search": {
+    "translations": {
+      "button": { "buttonText": "Suchen", "buttonAriaLabel": "Suchen" },
+      "modal": {
+        "displayDetails": "Detailliste anzeigen",
+        "resetButtonTitle": "Suche zurücksetzen",
+        "backButtonTitle": "Suche schließen",
+        "noResultsText": "Keine Ergebnisse für",
+        "footer": {
+          "selectText": "auswählen",
+          "selectKeyAriaLabel": "Eingabetaste",
+          "navigateText": "navigieren",
+          "navigateUpKeyAriaLabel": "Pfeil nach oben",
+          "navigateDownKeyAriaLabel": "Pfeil nach unten",
+          "closeText": "schließen",
+          "closeKeyAriaLabel": "Escape-Taste"
+        }
+      }
+    }
+  }
+}

@@ -12,7 +12,7 @@ Read this file only for a website task. The website tells people about the game.
 
 ```text
 website/
-  .vitepress/config.mts      languages (TRANSLATIONS), base, search
+  .vitepress/config.mts      languages (read from the folders), base, search
   .vitepress/locales/*.json  interface labels of each language
   .vitepress/sidebar.mts     navigation built from the folders: never list pages by hand
   .vitepress/theme/          colours of the launcher menu (style.css) and the picture viewer (viewer.ts)
@@ -21,8 +21,17 @@ website/
   src/public/shots/          pictures, each with its entry in provenance.json
 ```
 
-A translation is added later as a folder: `src/<lang>/` with the same paths, `.vitepress/locales/<lang>.json`, and the
-code in `TRANSLATIONS` of `config.mts`. English is the only language now.
+A translation is added as a folder and a file, and nothing to list: the languages are read from the folders.
+
+- `src/<lang>/` (two letters) holds every page of the English site, at the same path and no other, with the same `Sources`
+  comment, pictures, link targets, headings and table rows. Translate the texts, the titles and the alternative texts,
+  never a code span, a path or a command. A link of the site written from its root starts with `/<lang>/`; anchors follow
+  the translated headings.
+- `.vitepress/locales/<lang>.json` holds the keys of `en.json`, its `nav` links starting with `/<lang>/`, and the name of
+  the language in `label`, shown in the language menu.
+- The names of the game (modes, difficulties, options) are those of `game/src/main/resources/strings/<lang>.json`.
+
+English is the root: a change of an English page changes its translations in the same pull request.
 
 ## A page
 
@@ -62,4 +71,5 @@ cd website && npm ci && npm run build && npm run test:smoke
 ```
 
 The smoke test serves the built site and visits every page with Chromium. Set `PW_CHROMIUM_PATH` to use a Chromium that
-is already installed. Publication is on request of the owner: the workflow only makes an artifact.
+is already installed. The workflow [website.yml](../.github/workflows/website.yml) checks and builds the site on a pull
+request that changes it, and deploys it to GitHub Pages from main.

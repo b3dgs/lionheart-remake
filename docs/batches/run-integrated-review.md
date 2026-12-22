@@ -360,3 +360,74 @@ Files you may edit: `game/src/main/java/com/b3dgs/lionheart/menu/**`, `game/src/
 Acceptance: the mode starts from the launcher menu, shows the clock during the play and the time at the end, keeps the best time
 of a stage and a difficulty in the saves and shows it in the menu; a pause does not count; texts in six languages.
 
+## The website published and in the six languages of the game (G27, second step)
+
+Owner, 2026-12-22: "build website and update README to point to it", "add all game language to the website". Blocks W1 to W6
+run in parallel, beside the blocks C5 to C7; none of them changes a file of the game.
+
+## W1: the website published by its workflow, the README points to it
+Model: Sonnet. Effort: medium (a workflow modelled on the one of the engine's site, a check script, a link). Depends on: C4.
+Files you may edit: `.github/workflows/website.yml`, `.github/workflows/merge-agent-pr.yml`, `scripts/check-website.py`, `scripts/test_check_website.py`, `website/.vitepress/config.mts`, `website/.vitepress/sidebar.mts`, `website/.vitepress/theme/**`, `website/tests/**`, `website/package.json`, `website/package-lock.json`, `website/AGENTS.md`, `README.md`, `AGENTS.md`, `docs/release-notes.md`
+
+- The site is built and checked on a pull request that changes it, and built and deployed to GitHub Pages on main: on a push
+  that changes it, by hand, and when `merge-agent-pr.yml` merged a pull request that changes it (a merge made with the token of
+  a workflow starts no push workflow). As `website.yml` and `merge-agent-pr.yml` of the engine do; actions pinned to commits.
+- The base of the site follows the address GitHub Pages gives it (a project address or a custom domain).
+- A language is a folder `src/<lang>/` with its `locales/<lang>.json`: the configuration lists the languages from the folders,
+  and `check-website.py` refuses a translation that lacks a page, a picture or a link of the English page, or keeps another
+  `Sources` comment.
+- The README names the site and links to it, first thing after its title; the paragraph "Optional workflows" says what the
+  workflow does now.
+
+Acceptance: `check-website.py` and its tests pass; the site builds with a translation folder and its smoke test opens a page
+of it; the workflow file is valid YAML with the jobs `build` and `deploy`; `check-docs.py` passes.
+
+## W2: the website in French
+Model: Sonnet. Effort: medium (a translation of 13 pages, 5,000 words, with the words of the game). Depends on: C4.
+Files you may edit: `website/src/fr/**`, `website/.vitepress/locales/fr.json`
+
+- The 13 pages of `website/src/` in French, under `website/src/fr/` with the same paths, and the labels of the interface. The
+  names of the game (modes, difficulties, options) are those of `game/src/main/resources/strings/fr.json`.
+
+Acceptance: every page of the English site has its translation with the same pictures, links and `Sources` comment; nothing
+of a code span, a path or a command is translated.
+
+## W3: the website in German
+Model: Sonnet. Effort: medium (a translation of 13 pages, 5,000 words, with the words of the game). Depends on: C4.
+Files you may edit: `website/src/de/**`, `website/.vitepress/locales/de.json`
+
+- The 13 pages of `website/src/` in German, under `website/src/de/` with the same paths, and the labels of the interface. The
+  names of the game (modes, difficulties, options) are those of `game/src/main/resources/strings/de.json`.
+
+Acceptance: every page of the English site has its translation with the same pictures, links and `Sources` comment; nothing
+of a code span, a path or a command is translated.
+
+## W4: the website in Spanish
+Model: Sonnet. Effort: medium (a translation of 13 pages, 5,000 words, with the words of the game). Depends on: C4.
+Files you may edit: `website/src/es/**`, `website/.vitepress/locales/es.json`
+
+- The 13 pages of `website/src/` in Spanish, under `website/src/es/` with the same paths, and the labels of the interface. The
+  names of the game (modes, difficulties, options) are those of `game/src/main/resources/strings/es.json`.
+
+Acceptance: every page of the English site has its translation with the same pictures, links and `Sources` comment; nothing
+of a code span, a path or a command is translated.
+
+## W5: the website in Italian
+Model: Sonnet. Effort: medium (a translation of 13 pages, 5,000 words, with the words of the game). Depends on: C4.
+Files you may edit: `website/src/it/**`, `website/.vitepress/locales/it.json`
+
+- The 13 pages of `website/src/` in Italian, under `website/src/it/` with the same paths, and the labels of the interface. The
+  names of the game (modes, difficulties, options) are those of `game/src/main/resources/strings/it.json`.
+
+Acceptance: every page of the English site has its translation with the same pictures, links and `Sources` comment; nothing
+of a code span, a path or a command is translated.
+
+## W6: the website in Portuguese
+Model: Sonnet. Effort: medium (a translation of 13 pages, 5,000 words, with the words of the game). Depends on: C4.
+Files you may edit: `website/src/pt/**`, `website/.vitepress/locales/pt.json`
+
+- The 13 pages of `website/src/` in Portuguese, under `website/src/pt/` with the same paths, and the labels of the interface. The
+  names of the game (modes, difficulties, options) are those of `game/src/main/resources/strings/pt.json`.
+
+Acceptance: every page of the English site has its translation with the same pictures, links and `Sources` comment; nothing
+of a code span, a path or a command is translated.

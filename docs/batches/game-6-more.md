@@ -59,6 +59,15 @@ rules are in `website/AGENTS.md`; `scripts/check-website.py` refuses a page with
 an address other than the repository of the game and of the engine. Left to the owner: the publication, a logo and icons, a
 translation (a folder `src/<language>/`).
 
+Owner, 2026-12-22: "build website and update README to point to it", "add all game language to the website" (blocks W1 to W6 of
+the same run). The workflow checks and builds the site on a pull request that changes it and deploys it to GitHub Pages from main
+(a push, a manual start, a merge by `merge-agent-pr.yml`); its address is https://b3dgs.github.io/lionheart-remake/, named by the
+README. The site is in the six languages of the game (`src/fr`, `de`, `es`, `it`, `pt`, the labels in `locales/`), the languages
+read from the folders, and the check refuses a translation that differs from the English pages in pages, pictures, links or
+structure. The five translations are machine translations with the words of the game's own texts: to be read by a speaker.
+Left to the owner: the Pages source "GitHub Actions" in the settings of the repository, `lionheart.b3dgs.com` (today the site of
+the old remake, on another server), a logo and icons.
+
 ## G28: training
 
 A level that teaches each move, with texts in six languages and the buttons the player chose. Ends with a fight.

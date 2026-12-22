@@ -47,3 +47,13 @@ jobs:
           # itself; build.yml computes its tier from the commit main was at before the merge, as for a push.
           gh workflow run build.yml --ref main -f base="$BEFORE"
           gh workflow run docs-check.yml --ref main
+      - name: Start the website deployment of main
+        run: |
+          # website.yml deploys on a push to main that changes the site: started here for a pull request that changes one
+          # of the paths of that trigger, old path of a renamed file included.
+          files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[] | .filename, .previous_filename // empty')
+          if grep -qE '^(website/|scripts/check-website\.py$|\.github/workflows/website\.yml$)' <<< "$files"; then
+            gh workflow run website.yml --ref main
+          else
+            echo "The pull request does not change the website: no deployment."
+          fi

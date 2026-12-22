@@ -10,6 +10,9 @@
 [![Coverage](https://img.shields.io/sonar/coverage/b3dgs_lionheart-remake?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_lionheart-remake&metric=coverage)
 [![Tests](https://img.shields.io/sonar/tests/b3dgs_lionheart-remake?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_lionheart-remake&metric=tests)
 
+**Website: [b3dgs.github.io/lionheart-remake](https://b3dgs.github.io/lionheart-remake/)** (the game, downloads, how the
+remake works, how to mod and how the original works, in the six languages of the game).
+
 A remake of the Amiga game Lionheart (Thalion, 1993) on [LionEngine](https://github.com/b3dgs/lionengine) 11, in Java 21,
 with a desktop (AWT) and an Android launcher. The gameplay follows the original, with a picture as close as possible. The whole
 story is played, from the intro to both endings, in four difficulties (beginner, normal, hard, lionhard). What the owner asked for
@@ -133,9 +136,10 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
 
 The macOS capture and desktop startup benchmark are manual diagnostics.
 The benchmark measures time until AWT reports a visible window, sampled at
-100 ms intervals. The documentation site workflow builds [website](website) (VitePress)
-and keeps it as an artifact; like the agent decision packet workflow, it produces a review artifact without publishing a
-site or posting to an issue.
+100 ms intervals. The documentation site workflow checks and builds [website](website) (VitePress)
+on a pull request that changes it, and deploys it to GitHub Pages from main (a push, a manual start, or a merge of an
+agent pull request). The agent decision packet workflow produces a review artifact without publishing a site or posting
+to an issue.
 
 Branch updates and merges are manual, restricted to same-repository
 `codex/`, `claude/` and `packet/` branches targeting main. Starting the merge

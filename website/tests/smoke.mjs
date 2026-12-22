@@ -1,6 +1,7 @@
 // Browser smoke test of the built site: serves .vitepress/dist under its base, visits every page with Chromium, and
 // fails on a console error, a page error or a failed request, or a picture that did not load. On one page with a
-// picture it checks that a click opens the viewer.
+// picture it checks that a click opens the viewer. For each translation (src/<lang>/ with locales/<lang>.json) it opens
+// the home page and one inner page, and checks the language of the document and that the language menu lists them all.
 // Run after `npm run build`: `npm run test:smoke`. Set PW_CHROMIUM_PATH to use an installed Chromium instead of the
 // one that `npx playwright install chromium` downloads.
 import { createServer } from 'node:http'
@@ -13,6 +14,10 @@ const DIST = fileURLToPath(new URL('../.vitepress/dist', import.meta.url))
 const BASE = process.env.SITE_BASE ?? '/lionheart-remake/'
 /** The page whose picture is clicked to open the viewer. */
 const VIEWER_PAGE = '04-original/02-colours'
+/** The inner page opened in each translation. */
+const INNER_PAGE = '01-download/'
+const SRC = fileURLToPath(new URL('../src', import.meta.url))
+const LOCALES = fileURLToPath(new URL('../.vitepress/locales', import.meta.url))
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -40,6 +45,18 @@ function pages(directory = DIST) {
   }
   return found.sort()
 }
+
+/** Returns the labels of one language. */
+function labels(lang) {
+  return JSON.parse(readFileSync(join(LOCALES, `${lang}.json`), 'utf-8'))
+}
+
+/** The translations, as config.mts lists them. */
+const translations = readdirSync(SRC, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && /^[a-z]{2}$/.test(entry.name) && entry.name !== 'en')
+  .map((entry) => entry.name)
+  .filter((lang) => existsSync(join(LOCALES, `${lang}.json`)))
+  .sort()
 
 /** Resolves a request path under the base to a file of the build, as a static host does. */
 function resolve(pathname) {
@@ -106,6 +123,27 @@ try {
     problems.push(...broken.map((src) => `${where}: picture not loaded: ${src}`))
   }
 
+  const names = ['en', ...translations].map((lang) => labels(lang).label)
+  for (const lang of translations) {
+    for (const path of [`${lang}/`, `${lang}/${INNER_PAGE}`]) {
+      where = `${path} (language)`
+      await page.goto(`${origin}${BASE}${path}`, { waitUntil: 'networkidle' })
+      await page.waitForSelector('.VPContent')
+      const found = await page.evaluate(() => ({
+        lang: document.documentElement.lang,
+        menu: [...document.querySelectorAll('.VPNavBarTranslations .title, .VPNavBarTranslations .VPMenuLink')]
+          .map((element) => element.textContent.trim())
+      }))
+      if (found.lang !== labels(lang).lang) {
+        problems.push(`${where}: document language "${found.lang}" instead of "${labels(lang).lang}"`)
+      }
+      const missing = names.filter((name) => !found.menu.includes(name))
+      if (missing.length > 0) {
+        problems.push(`${where}: the language menu lacks ${missing.join(', ')}`)
+      }
+    }
+  }
+
   where = `${VIEWER_PAGE} (viewer)`
   await page.goto(`${origin}${BASE}${VIEWER_PAGE}`, { waitUntil: 'networkidle' })
   await page.click('.vp-doc img[src*="/shots/"]')
@@ -123,4 +161,4 @@ if (problems.length > 0) {
   }
   process.exit(1)
 }
-console.log(`OK: ${list.length} page(s) visited, pictures loaded, the viewer opens.`)
+console.log(`OK: ${list.length} page(s) visited, pictures loaded, the viewer opens, translations: ${translations.join(', ') || 'none'}.`)

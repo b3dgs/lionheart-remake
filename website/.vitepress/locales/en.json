@@ -17,6 +17,27 @@
   "notFound": {
     "title": "Page not found",
     "quote": "This path leads nowhere.",
-    "linkText": "Back to the game"
+    "linkText": "Back to the game",
+    "linkLabel": "go to the home page"
+  },
+  "search": {
+    "translations": {
+      "button": { "buttonText": "Search", "buttonAriaLabel": "Search" },
+      "modal": {
+        "displayDetails": "Show detailed list",
+        "resetButtonTitle": "Reset search",
+        "backButtonTitle": "Close search",
+        "noResultsText": "No results for",
+        "footer": {
+          "selectText": "to select",
+          "selectKeyAriaLabel": "enter",
+          "navigateText": "to navigate",
+          "navigateUpKeyAriaLabel": "up arrow",
+          "navigateDownKeyAriaLabel": "down arrow",
+          "closeText": "to close",
+          "closeKeyAriaLabel": "escape"
+        }
+      }
+    }
   }
 }

@@ -98,5 +98,117 @@ class CheckWebsiteTest(unittest.TestCase):
         self.assertIn("b.png: no entry", output)
 
 
+ENGLISH = """---
+title: Home
+description: A home.
+hero:
+  image:
+    src: /shots/a.png
+    alt: A picture
+  actions:
+    - text: Downloads
+      link: /01-download/
+---
+
+<!-- Sources: docs/a.md -->
+
+## Title
+
+| A | B |
+|---|---|
+| 1 | 2 |
+
+<img src="/shots/a.png" alt="A picture">
+
+See [download](./01-download/index.md#title).
+"""
+FRENCH = (ENGLISH.replace("link: /01-download/", "link: /fr/01-download/").replace("## Title", "## Titre")
+          .replace("index.md#title", "index.md#titre").replace("A picture", "Une image"))
+DOWNLOAD = """---
+title: Downloads
+description: Downloads.
+---
+
+<!-- Sources: docs/a.md -->
+
+# Downloads
+"""
+LABELS = {"label": "English", "nav": [{"text": "The game", "link": "/"}], "notFound": {"title": "Not found"}}
+
+
+class CheckTranslationTest(unittest.TestCase):
+    """A complete translation passes, each difference with the English site is refused."""
+
+    write = CheckWebsiteTest.write
+    run_check = CheckWebsiteTest.run_check
+
+    def setUp(self):
+        CheckWebsiteTest.setUp(self)
+        self.write("website/src/index.md", ENGLISH)
+        self.write("website/src/01-download/index.md", DOWNLOAD)
+        self.write("website/src/fr/index.md", FRENCH)
+        self.write("website/src/fr/01-download/index.md", DOWNLOAD)
+        self.labels("en", LABELS)
+        self.labels("fr", {**LABELS, "label": "Fran\u00e7ais", "nav": [{"text": "Le jeu", "link": "/fr/"}]})
+
+    def labels(self, lang, labels):
+        self.write(f"website/.vitepress/locales/{lang}.json", json.dumps(labels))
+
+    def assert_refused(self, *expected):
+        code, output = self.run_check()
+        self.assertEqual(1, code, output)
+        for text in expected:
+            self.assertIn(text, output)
+
+    def test_complete_translation(self):
+        """A complete translation passes, with its own anchors and texts."""
+        code, output = self.run_check()
+        self.assertEqual(0, code, output)
+        self.assertIn("translations: fr", output)
+
+    def test_missing_and_extra_pages(self):
+        """A translation has the pages of the English site and no other."""
+        self.write("website/src/fr/02-more.md", DOWNLOAD)
+        (self.root / "website/src/fr/01-download/index.md").unlink()
+        self.assert_refused("no translation website/src/fr/01-download/index.md",
+                            "website/src/fr/02-more.md: no English page")
+
+    def test_differences(self):
+        """Sources, pictures, links, headings and table rows are those of the English page."""
+        self.write("docs/b.md", "b")
+        picture = "<img src=\"/shots/a.png\" alt=\"Une image\">"
+        for page, expected in ((FRENCH.replace("docs/a.md", "docs/b.md"), "Sources line differ"),
+                               (FRENCH.replace(picture, ""), "pictures differ"),
+                               (FRENCH.replace("./01-download/index.md#titre", "./index.md"), "link targets differ"),
+                               (FRENCH.replace("## Titre", "### Titre"), "headings by level differ"),
+                               (FRENCH.replace("| 1 | 2 |\n", ""), "table rows differ")):
+            with self.subTest(expected=expected):
+                self.write("website/src/fr/index.md", page)
+                self.assert_refused("website/src/fr/index.md: " + expected)
+
+    def test_link_prefix(self):
+        """A link of the site keeps the reader in the language."""
+        self.write("website/src/fr/index.md", FRENCH.replace("link: /fr/01-download/", "link: /01-download/"))
+        self.assert_refused("website/src/fr/index.md: link /01-download/ lacks the /fr/ prefix")
+
+    def test_labels(self):
+        """The labels have the keys of English and navigate in the language."""
+        nav = [{"text": "Le jeu", "link": "/"}]
+        for labels, expected in (({"label": "F", "nav": nav}, "no key \"notFound.title\""),
+                                 ({**LABELS, "extra": "x"}, "key \"extra\" is not in en.json"),
+                                 ({**LABELS, "nav": nav}, "nav link / lacks the /fr/ prefix"),
+                                 ({**LABELS, "nav": [{"text": "x", "link": "/fr/none"}]}, "does not resolve")):
+            with self.subTest(expected=expected):
+                self.labels("fr", labels)
+                self.assert_refused("website/.vitepress/locales/fr.json: ", expected)
+        (self.root / "website/.vitepress/locales/fr.json").unlink()
+        self.assert_refused("fr.json: missing")
+
+    def test_private_places_in_translation(self):
+        """The checks of a page apply to every language."""
+        self.write("website/src/fr/index.md", FRENCH + "lion.s\n")
+        self.assert_refused("website/src/fr/index.md", "private source")
+
+
 if __name__ == "__main__":
     unittest.main()

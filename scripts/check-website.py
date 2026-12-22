@@ -11,8 +11,13 @@ Checks (every Markdown page of website/src):
   3. every picture of src/public/shots is used by a page and has its entry in shots/provenance.json, with author,
      source, license and tools, and every entry names a picture;
   4. no page holds a place of the private source of the original (a range of line numbers, a source or program file name,
-     a program offset, a hexadecimal address), nor an external address other than the two repositories.
+     a program offset, a hexadecimal address), nor an external address other than the two repositories;
+  5. each translation (a two-letter folder website/src/<lang>/, English being the root) has the pages of the English site
+     and no other, each with the Sources line, the pictures, the link targets (a link of the site starting with
+     /<lang>/), the number of headings by level and of table rows of its English page; its labels
+     website/.vitepress/locales/<lang>.json have the keys of en.json and "nav" links starting with /<lang>/.
 """
+import collections
 import json
 import os
 import re
@@ -21,6 +26,7 @@ import sys
 PAGES = os.path.join("website", "src")
 PUBLIC = os.path.join(PAGES, "public")
 SHOTS = os.path.join(PUBLIC, "shots")
+LOCALES = os.path.join("website", ".vitepress", "locales")
 PROVENANCE = "provenance.json"
 ENTRY_KEYS = ("author", "source", "license", "tools")
 ALLOWED = ("https://github.com/b3dgs/lionheart-remake", "https://github.com/b3dgs/lionengine")
@@ -34,6 +40,9 @@ FRONT_PATH = re.compile(r"^\s+(?:-\s+)?(src|link):\s*(\S+)\s*$", re.M)
 FRONT_ALT = re.compile(r"^\s+alt:\s*\S", re.M)
 FENCE = re.compile(r"^(```|~~~).*?^\1\s*$", re.M | re.S)
 URL = re.compile(r"(?:[a-z][a-z0-9+.-]*://|mailto:)[^\s)\"'<>`]+", re.I)
+LANGUAGE = re.compile(r"[a-z]{2}")
+HEADING = re.compile(r"^(#{1,6})[ \t]", re.M)
+TABLE_ROW = re.compile(r"^[ \t]*\|", re.M)
 PRIVATE = (
     ("a range of line numbers", re.compile(r"\b\d{4,5}\s*[-\u2013]\s*\d{4,5}\b")),
     ("a source file name", re.compile(r"lion\.s\b", re.I)),
@@ -153,6 +162,107 @@ def check_shots(root, used, errors):
         errors.append(f"{SHOTS}/{PROVENANCE}: {name} names no picture")
 
 
+def shape(path, lang):
+    """Return what a translation keeps of its English page, and the links of the site without the /<lang>/ prefix."""
+    text = read(path)
+    front = FRONT_MATTER.match(text)
+    body = FENCE.sub("", text[front.end():] if front else text)
+    sources = SOURCES.search(text)
+    pictures, links, unprefixed = [], [], []
+    for target, picture, _ in references(text):
+        if picture:
+            pictures.append(target)
+            continue
+        if lang and target.startswith("/") and not target.startswith(("//", "/shots/")):
+            if target.startswith(f"/{lang}/"):
+                target = target[len(lang) + 1:]
+            else:
+                unprefixed.append(target)
+        # An anchor is made from a heading, which is translated.
+        links.append(target.split("#", 1)[0])
+    kept = {
+        "Sources line": [name.strip() for name in sources.group(1).split(",")] if sources else [],
+        "pictures": sorted(pictures),
+        "link targets": sorted(links),
+        "headings by level": sorted(collections.Counter(len(marks) for marks in HEADING.findall(body)).items()),
+        "table rows": len(TABLE_ROW.findall(body)),
+    }
+    return kept, unprefixed
+
+
+def key_values(value, prefix=""):
+    """Return the values of a JSON document by their dotted paths."""
+    if isinstance(value, dict):
+        items = value.items()
+    elif isinstance(value, list):
+        items = enumerate(value)
+    else:
+        return {prefix: value}
+    found = {}
+    for key, item in items:
+        found.update(key_values(item, f"{prefix}.{key}" if prefix else str(key)))
+    return found
+
+
+def read_labels(root, lang, errors):
+    """Return the labels of a language by key, or None with the reason added to errors."""
+    where = f"website/.vitepress/locales/{lang}.json"
+    try:
+        return key_values(json.loads(read(os.path.join(root, LOCALES, lang + ".json"))))
+    except FileNotFoundError:
+        errors.append(f"{where}: missing")
+    except ValueError as error:
+        errors.append(f"{where}: not readable ({error})")
+    return None
+
+
+def check_labels(root, lang, english, errors):
+    """Check the labels of a translation against the English ones."""
+    labels = read_labels(root, lang, errors)
+    if labels is None or english is None:
+        return
+    where = f"website/.vitepress/locales/{lang}.json"
+    for key in sorted(set(english) - set(labels)):
+        errors.append(f"{where}: no key \"{key}\" of en.json")
+    for key in sorted(set(labels) - set(english)):
+        errors.append(f"{where}: key \"{key}\" is not in en.json")
+    for key, value in sorted(labels.items()):
+        if not (key.startswith("nav.") and key.endswith(".link")):
+            continue
+        if not str(value).startswith(f"/{lang}/"):
+            errors.append(f"{where}: nav link {value} lacks the /{lang}/ prefix")
+        elif not resolve(root, os.path.join(root, PAGES, "index.md"), value):
+            errors.append(f"{where}: nav link {value} does not resolve")
+
+
+def check_translations(root, pages, errors):
+    """Check every translation folder against the English pages; pages are paths relative to website/src."""
+    pages_root = os.path.join(root, PAGES)
+    languages = sorted(name for name in os.listdir(pages_root)
+                       if LANGUAGE.fullmatch(name) and os.path.isdir(os.path.join(pages_root, name)))
+    if not languages:
+        return languages
+    english = {page for page in pages if page.split("/")[0] not in languages}
+    labels = read_labels(root, "en", errors)
+    for lang in languages:
+        translated = {page[len(lang) + 1:] for page in pages if page.startswith(lang + "/")}
+        for page in sorted(english - translated):
+            errors.append(f"website/src/{page}: no translation website/src/{lang}/{page}")
+        for page in sorted(translated - english):
+            errors.append(f"website/src/{lang}/{page}: no English page website/src/{page}")
+        for page in sorted(english & translated):
+            where = f"website/src/{lang}/{page}"
+            expected = shape(os.path.join(pages_root, page), "")[0]
+            found, unprefixed = shape(os.path.join(pages_root, lang, page), lang)
+            for target in unprefixed:
+                errors.append(f"{where}: link {target} lacks the /{lang}/ prefix")
+            for what, value in expected.items():
+                if found[what] != value:
+                    errors.append(f"{where}: {what} differ from the English page: {found[what]} instead of {value}")
+        check_labels(root, lang, labels, errors)
+    return languages
+
+
 def main(root):
     root = os.path.abspath(root)
     pages_root = os.path.join(root, PAGES)
@@ -161,20 +271,22 @@ def main(root):
         return 1
     errors = []
     used = set()
-    count = 0
+    pages = []
     for directory, dirnames, files in os.walk(pages_root):
         dirnames[:] = sorted(d for d in dirnames if d != "public" and not d.startswith("."))
         for name in sorted(files):
             if name.endswith(".md"):
-                count += 1
-                check_page(root, os.path.join(directory, name), errors, used)
+                path = os.path.join(directory, name)
+                pages.append(os.path.relpath(path, pages_root).replace(os.sep, "/"))
+                check_page(root, path, errors, used)
+    languages = check_translations(root, pages, errors)
     check_shots(root, used, errors)
     if errors:
         print(f"{len(errors)} problem(s) found:")
         for message in errors:
             print(f"  - {message}")
         return 1
-    print(f"OK: {count} page(s), {len(used)} picture(s).")
+    print(f"OK: {len(pages)} page(s), {len(used)} picture(s), translations: {', '.join(languages) or 'none'}.")
     return 0
 
 

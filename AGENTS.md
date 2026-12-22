@@ -70,7 +70,8 @@ has the label `full-build`, by hand, for a tag, and daily when main changed. mac
 when the workflow is started by hand with the `macos` input: do it now and then, before a release. Require the checks
 `required` and `docs`. Starting [merge-agent-pr.yml](.github/workflows/merge-agent-pr.yml) as a
 repository admin is the approval of an agent pull request: its author cannot approve it. The merge then starts
-the build and the docs check of main itself, since a push of the workflow token starts no workflow.
+the build and the docs check of main itself, since a push of the workflow token starts no workflow. A merge which changes the site
+(website/ or its check) also starts [website.yml](.github/workflows/website.yml), which deploys it.
 
 Before the first push of a pull request that changes more than documentation, commit, run `python3 -I scripts/check-sonar.py`
 after `mvn -B verify`, as lionengine does, and fix what it reports: a SonarCloud analysis of the committed tree on the

@@ -1,0 +1,43 @@
+{
+  "label": "Italiano",
+  "lang": "it-IT",
+  "description": "Un remake del gioco Amiga Lionheart (Thalion, 1993), e come funziona l'originale.",
+  "nav": [
+    { "text": "Il gioco", "link": "/it/" },
+    { "text": "Download", "link": "/it/01-download/" },
+    { "text": "Come creare mod", "link": "/it/03-modding/" },
+    { "text": "L'originale", "link": "/it/04-original/" }
+  ],
+  "footer": "Un remake sotto GNU General Public License 3. Le immagini, i livelli e la musica dell'originale sono opera dei loro autori.",
+  "outline": "In questa pagina",
+  "docFooter": { "prev": "Precedente", "next": "Successiva" },
+  "sidebarMenuLabel": "Menu",
+  "returnToTopLabel": "Torna su",
+  "langMenuLabel": "Lingua",
+  "notFound": {
+    "title": "Pagina non trovata",
+    "quote": "Questo sentiero non porta da nessuna parte.",
+    "linkText": "Torna al gioco",
+    "linkLabel": "vai alla pagina iniziale"
+  },
+  "search": {
+    "translations": {
+      "button": { "buttonText": "Cerca", "buttonAriaLabel": "Cerca" },
+      "modal": {
+        "displayDetails": "Mostra l'elenco dettagliato",
+        "resetButtonTitle": "Cancella la ricerca",
+        "backButtonTitle": "Chiudi la ricerca",
+        "noResultsText": "Nessun risultato per",
+        "footer": {
+          "selectText": "per scegliere",
+          "selectKeyAriaLabel": "invio",
+          "navigateText": "per spostarsi",
+          "navigateUpKeyAriaLabel": "freccia su",
+          "navigateDownKeyAriaLabel": "freccia giù",
+          "closeText": "per chiudere",
+          "closeKeyAriaLabel": "esc"
+        }
+      }
+    }
+  }
+}

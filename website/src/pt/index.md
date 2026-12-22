@@ -1,0 +1,86 @@
+---
+layout: home
+title: O jogo
+description: Lionheart, o jogo de Amiga de 1993, e o seu remake.
+hero:
+  name: Lionheart Remake
+  text: O jogo de Amiga de 1993, feito de novo
+  tagline: Um remake sobre LionEngine 11, para Windows, Linux e Android, com a imagem o mais próxima possível do original.
+  image:
+    src: /shots/original-1-1.png
+    alt: O início da primeira fase, reconstruído a partir dos dados do original
+  actions:
+    - theme: brand
+      text: Descarregamentos
+      link: /pt/01-download/
+    - theme: alt
+      text: Como funciona o original
+      link: /pt/04-original/
+features:
+  - title: A história completa
+    details: 14 fases em 8 mundos, cinco combates contra chefes, a fase secreta, os dois finais, a intro e a extro.
+  - title: Três vistas
+    details: A original 280 x 208, uma vista base de 320 x 240 e uma vista larga até 426 x 240.
+  - title: Aberto a mudanças
+    details: Textos, imagens, sons, níveis, temas e mundos são ficheiros simples em pastas, lidos e verificados pelo editor do jogo.
+---
+
+<!-- Sources: README.md, docs/release-notes.md, docs/requirements.md -->
+
+## O que é o Lionheart
+
+O Lionheart foi feito pela Thalion Software e publicado em 1993 para o Amiga. Os seus autores, tal como o jogo os nomeia
+no final:
+
+| Autor | Parte |
+|---|---|
+| Erwin Kloibhofer | Programação geral |
+| Michael Bittner | Programação adicional, intro, extro, scroller 3D, ideias |
+| Henk Nieborg | Gráficos, animações, ideias |
+| Erik Simon | Conceito, design do jogo, algumas cores |
+| Matthias Steinwachs | Composição, música, efeitos sonoros |
+| Matthias Moerstedt | Correções da rotina de som |
+| Jurie Horneman | Escrita da história, ideias |
+| Dieter Rottermund | Ilustração da capa |
+
+Testes e ajuda: Manfred Trenz, Karsten Koeper, Matthias Rieke, Frans Beumer, Marcel Vloetgraven, Wolfgang Breyha e
+Reinhardt Franz.
+
+## O que é o remake
+
+O remake é escrito pela Byron 3D Games Studio sobre [LionEngine](https://github.com/b3dgs/lionengine) 11, em Java 21,
+sob a GNU General Public License 3. Permite jogar a história completa, e a jogabilidade segue o original. O código está
+no [repositório](https://github.com/b3dgs/lionheart-remake).
+
+<img src="/shots/remake-launcher.png" alt="O menu do lançador do remake: modo de jogo, cenário, nível, começar jogo, opções">
+
+| Nível | O que é |
+|---|---|
+| Beginner | Novo. Mais um coração e mais uma tentativa do que em Normal, golpes duas vezes mais fortes |
+| Normal, Hard, Lionhard | Como no original, com os seus próprios níveis |
+
+| Vista | Tamanho | Nota |
+|---|---|---|
+| Original | 280 x 208, num ecrã de 320 x 240 numa janela | Como no Amiga |
+| 4:3 | 320 x 240 | |
+| Larga | 240 de altura, até 426 de largura | Tão larga como o seu ecrã, depois margens pretas |
+
+Pode jogar em seis línguas: inglês, francês, alemão, espanhol, português e italiano.
+
+<img src="/shots/remake-1-1-side-by-side.png" alt="O início da primeira fase: o original à esquerda, o remake à direita">
+
+## O que é diferente, de propósito
+
+| Mudança | No remake |
+|---|---|
+| Bugs do original | 13 estão corrigidos, 4 são mantidos (os blocos partidos continuam partidos depois de uma morte, ser atingido em guarda devolve o golpe, uma plataforma flutuante afunda-se sem limite, o primeiro chefe termina o seu ataque depois de ser morto) |
+| Recomeço | No checkpoint mais avançado, não no último em que tocou |
+| Imagem do herói | Mostrada de imediato, sem o atraso de dois passos |
+| Cintilação | Nenhuma por predefinição: faz-se a média das duas cores do céu e das duas ondas. Uma opção repõe a original |
+| Explosões e destroços | Os efeitos de um Amiga rápido em todo o lado, e um arco de fogo com o dobro das partes |
+| Extras | Um menu de lançamento, um nível para principiantes, um salto assistido, um modo speedrun e efeitos dinâmicos na intro |
+
+::: tip O que ainda não está feito
+Não há comando no computador, uma história guardada não pode ser retomada depois de sair do jogo, e alguns textos da
+intro e dos créditos estão apenas em inglês.
+:::
