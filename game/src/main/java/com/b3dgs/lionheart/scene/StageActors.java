@@ -92,6 +92,7 @@ final class StageActors
         field.setBoss(false);
         actors.getGround().setRide(ride ? ActorGround.RIDE : Double.NaN);
         setWater(WaterLine.get(actors), stage);
+        actors.getGround().setWater(WaterLine.get(actors)::getLine);
         LevelHeight.get(actors).set(Scale.toMeters(stage.getHeightPixels()));
         start(actors);
     }

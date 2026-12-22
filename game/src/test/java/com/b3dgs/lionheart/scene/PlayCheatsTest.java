@@ -86,6 +86,11 @@ final class PlayCheatsTest
     private static final double FLIGHT_STEP = 0.25;
     /** Precision of a place, meters. */
     private static final double PRECISION = 1.0E-9;
+    /** Vertical offsets of the picture after the switch, pixels, Y down: 11 steps of shake, then still. */
+    private static final int[] SHAKE =
+    {
+        3, -3, -3, 2, 2, -2, -2, 1, 1, -1, -1, 0
+    };
 
     /** The play. */
     private StagePlay play;
@@ -199,7 +204,8 @@ final class PlayCheatsTest
 
     /**
      * Test the switch: on in a pause of a kneeling hero by CTRL held and HELP, the pause ends and the screen shakes 16
-     * steps; the same keys switch it off.
+     * steps, the picture moving vertically in the first 11 by the table of the earthquake (game-loop.md, "Cheat mode",
+     * checked on {@code cheats.mp4}: 3, -3, -3, 2, 2, -2, -2, 1, 1, -1, -1 pixels); the same keys switch it off.
      */
     @Test
     void testSwitch()
@@ -220,9 +226,17 @@ final class PlayCheatsTest
         assertEquals(Earthquake.START_COUNTER - 1,
                      play.getCamera(0).getEarthquake().getCounter(),
                      "the play goes on in the step that ends the pause");
+        final int[] shake = new int[SHAKE.length];
+        shake[0] = play.getCamera(0).getEarthquake().getOffsetY();
         down[Actions.HELP.id()] = false;
         down[Actions.CONTROL.id()] = false;
-        steps(Earthquake.START_COUNTER);
+        for (int i = 1; i < shake.length; i++)
+        {
+            step();
+            shake[i] = play.getCamera(0).getEarthquake().getOffsetY();
+        }
+        assertArrayEquals(SHAKE, shake, "the shake of cheats.mp4, frames 76 to 86, then still");
+        steps(Earthquake.START_COUNTER - shake.length);
         assertEquals(0, play.getCamera(0).getEarthquake().getCounter());
 
         switchCheats();

@@ -45,10 +45,14 @@ import com.b3dgs.lionheart.core.Simulation;
  * are never removed for their distance.
  * 
  * <p>
- * In world 6 ({@link #setFlight(boolean)}) the creation from the level has no vertical limit and the inner window
- * starts at x 0 (objects.md, "Windows": 13083-13087, 24583-24591): a record is created when it touches the creation
- * window at any height and its left side is beyond the right side of the view of the step before, so the enemies of
- * the flight come in from the right, off screen, whatever the height of the hero; none comes from the left.
+ * In world 6 ({@link #setFlight(boolean, double)}) the creation from the level has no vertical limit and the inner
+ * window starts at x 0 (objects.md, "Windows": 13083-13087, 24583-24591): a record is created when it touches the
+ * creation window at any height and its left side is beyond the right side of the view of the step before, so the
+ * enemies of the flight come in from the right, off screen, whatever the height of the hero; none comes from the left.
+ * Its windows of removal take {@code camY = screenY x 85 / 100} for the top of the window of the original
+ * (13083-13087): the window of removal around the view is moved up by {@code screenY - camY} pixels, {@code screenY}
+ * the top of the window of the original of the player ({@link #setWindow(int, double, double)}) from the top of the
+ * map.
  */
 public final class ActorSpawn implements GameSystem
 {
@@ -66,6 +70,10 @@ public final class ActorSpawn implements GameSystem
     public static final double WINDOW_HEIGHT = Scale.toMeters(224.0);
     /** Value of the interpolation: the cameras at the end of the last step. */
     private static final double CURRENT = 1.0;
+    /** Numerator of {@code camY} from {@code screenY} in world 6 (objects.md, "Windows"). */
+    private static final int FLIGHT_CAMERA_NUMERATOR = 85;
+    /** Denominator of {@code camY} from {@code screenY} in world 6. */
+    private static final int FLIGHT_CAMERA_DENOMINATOR = 100;
 
     /** The actors. */
     private final Actors actors;
@@ -83,8 +91,10 @@ public final class ActorSpawn implements GameSystem
     private boolean[] initialized = new boolean[0];
     /** {@code true} when the records may be created inside the views: at the start and at a restart. */
     private boolean inside = true;
-    /** {@code true} for the windows of the creation of world 6. */
+    /** {@code true} for the windows of the creation and of the removal of world 6. */
     private boolean flight;
+    /** Top of the map in world 6, meters, y upwards: the origin of {@code screenY}. */
+    private double mapTop;
     /** Left of the inner window of the original of each player, meters. */
     private double[] windowLeft = new double[0];
     /** Top of the inner window of the original of each player, meters, y upwards. */
@@ -141,14 +151,16 @@ public final class ActorSpawn implements GameSystem
     }
 
     /**
-     * Use the windows of the creation of world 6, or not (objects.md, "Windows"): no vertical limit for the creation
-     * from the level, and an inner window from x 0.
+     * Use the windows of world 6, or not (objects.md, "Windows"): no vertical limit for the creation from the level, an
+     * inner window from x 0, and the windows of removal from {@code camY = screenY x 85 / 100}.
      * 
      * @param flight {@code true} in a stage of the flight.
+     * @param mapTop The top of the map, meters, y upwards: {@code screenY} is counted down from it.
      */
-    public void setFlight(boolean flight)
+    public void setFlight(boolean flight, double mapTop)
     {
         this.flight = flight;
+        this.mapTop = mapTop;
     }
 
     /**
@@ -659,16 +671,36 @@ public final class ActorSpawn implements GameSystem
         for (int i = 0; i < simulation.getCameraCount(); i++)
         {
             final CameraView view = simulation.getCamera(i).getView();
+            final double shift = getFlightShift(i);
             final double left = view.getLeft(CURRENT) - margin;
-            final double bottom = view.getBottom(CURRENT) - margin;
+            final double bottom = view.getBottom(CURRENT) + shift - margin;
             final double right = view.getLeft(CURRENT) + view.getWidth(CURRENT) + margin;
-            final double top = view.getBottom(CURRENT) + view.getHeight(CURRENT) + margin;
+            final double top = view.getBottom(CURRENT) + view.getHeight(CURRENT) + shift + margin;
             far &= transformable.getX() > right
                    || actors.getRight(id) < left
                    || transformable.getY() < bottom
                    || actors.getBottom(id) > top;
         }
         return far;
+    }
+
+    /**
+     * Get the rise of the window of removal of a player in world 6 (objects.md, "Windows": {@code camY = screenY x 85 /
+     * 100}, unsigned): {@code screenY - camY} pixels, {@code screenY} the top of the window of the original of the
+     * player from the top of the map.
+     * 
+     * @param player The index of the player.
+     * @return The rise, meters; 0 out of world 6 or without a window set.
+     */
+    private double getFlightShift(int player)
+    {
+        if (!flight || player >= windowTop.length)
+        {
+            return 0.0;
+        }
+        final int screenY = Math.max(0, (int) Math.round(Scale.toPixels(mapTop - windowTop[player])));
+        final int camY = screenY * FLIGHT_CAMERA_NUMERATOR / FLIGHT_CAMERA_DENOMINATOR;
+        return Scale.toMeters((double) screenY - camY);
     }
 
     /**

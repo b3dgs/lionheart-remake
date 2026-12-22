@@ -134,6 +134,29 @@ final class DroppingClimberTest
     }
 
     /**
+     * Test the scans from a cell boundary: on a ground at 2 meters, its scan of 5 cells starts 48 pixels over its feet,
+     * on the boundary of 5 meters, so in the cell under it ({@code y >> 4}, objects.md, "EnemyGroundCheck"); a shelf
+     * in the cell over it is not seen, and it walks on under it (it climbed onto the shelf, its scan one cell higher).
+     */
+    @Test
+    void testScanFromCellBoundary()
+    {
+        final ActorKind kind = kind();
+        final ActorFixture play = new ActorFixture(kind);
+        play.solid(0.0, -5.0, 40.0, 7.0);
+        play.solid(0.0, 5.0, 40.0, 0.5);
+        play.hero(0, 5.0, 2.0);
+        final long id = create(play, kind, 10.0, 2.0 + BASE, 0, 16, 0, 8, 10);
+        final Transformable transformable = play.getSimulation().getTransformables().get(id);
+        for (int i = 0; i < 20; i++)
+        {
+            play.step(1);
+            assertEquals(2.0 + BASE, transformable.getY(), EPSILON, "on its ground, under the shelf");
+        }
+        assertTrue(Math.abs(transformable.getX() - 10.0) > EPSILON, "it walks");
+    }
+
+    /**
      * Test the hunt: the hero within parameter 2 horizontally and 32 pixels vertically starts it with a jump
      * ({@code vy} = -262,144), it looks at the hero; with both parameters 2 and 3 at 0 it hunts at once.
      */

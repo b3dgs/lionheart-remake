@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.view;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -218,6 +219,39 @@ final class StageCameraTest
         assertEquals(HEIGHT - top - view.getHeight() / 2.0, Scale.toPixels(view.getCamera().getY()), PRECISION);
         assertEquals(0, StageCamera.getOriginX(view));
         assertEquals(0, camera.getOriginY(view));
+    }
+
+    /**
+     * Test the earthquake in a view taller than the picture of the original stopped at the bottom of the map: the
+     * offsets are added to the view already kept inside the map, then kept inside again, as the original adds them
+     * to a camera at its limits (camera-display.md, "Camera, vertical", 2), so the view still shakes upwards: 3,
+     * -3, -3, 2, 2, -2, -2, 1, 1, -1, -1 pixels of the camera (game-loop.md, "Cheat mode", {@code cheats.mp4}) show
+     * as 0, -3, -3, 0, 0, -2, -2, 0, 0, -1, -1 at the bottom; before, the whole shake was lost there.
+     */
+    @Test
+    void testEarthquakeAtBottom()
+    {
+        final StageCamera camera = new StageCamera(WIDTH, HEIGHT);
+        final PlayerView view = new PlayerView(0, ViewMode.BASE.size(1920, 1080));
+        camera.start(500, HEIGHT);
+        step(camera, 650, HEIGHT);
+        camera.place(view, StageCamera.MARGIN_ONE);
+        final int still = view.getPixelTop(1.0);
+        assertEquals(view.getHeight(), still, "the view at the bottom of the map, its top y upwards");
+        camera.startEarthquake();
+        final int[] expected =
+        {
+            0, -3, -3, 0, 0, -2, -2, 0, 0, -1, -1, 0
+        };
+        final int[] shown = new int[expected.length];
+        for (int i = 0; i < shown.length; i++)
+        {
+            step(camera, 650, HEIGHT);
+            camera.place(view, StageCamera.MARGIN_ONE);
+            shown[i] = still - view.getPixelTop(1.0);
+            assertEquals(HEIGHT - StageCamera.BOTTOM, camera.getScreenY(), "the camera of the logic does not move");
+        }
+        assertArrayEquals(expected, shown);
     }
 
     /**

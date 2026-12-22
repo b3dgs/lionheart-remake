@@ -85,7 +85,7 @@ final class Startup
                                                       scenes,
                                                       log,
                                                       players.get(0).getState());
-        final GameLoop loop = LoadSteps.createLoop(platform, config, launch.clock(), log, scenes, render);
+        final GameLoop loop = LoadSteps.createLoop(platform, config, launch.clock(), log, scenes, render, render::step);
         for (int i = 0; i < players.size(); i++)
         {
             players.get(i).getState().setBindings(saves.getOptions().getBindings(i));
