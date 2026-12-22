@@ -24,7 +24,7 @@ import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.core.Scale;
 
 /**

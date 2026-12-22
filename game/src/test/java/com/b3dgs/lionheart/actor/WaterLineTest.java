@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package com.b3dgs.lionheart.actor.ground;
+package com.b3dgs.lionheart.actor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -28,7 +28,6 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.core.Scale;
 
 /**

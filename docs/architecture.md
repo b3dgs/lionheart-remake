@@ -16,7 +16,7 @@ Each module has its own package tree under `com.b3dgs.lionheart`, with a `packag
 
 ## Packages of `game` and what each may call
 
-Besides the engine. A package calls only those of its row; nothing calls `scene`, `debug` or `gallery` (but `convert`, which writes `gallery.Contents`).
+Besides the engine. A package calls only those of its row; nothing but `scene` calls `debug` or `gallery`, and nothing calls `scene` (the modules `convert` and `editor` use `gallery.Contents`).
 
 | Package | Role | May call | Owner |
 |---|---|---|---|
@@ -25,16 +25,16 @@ Besides the engine. A package calls only those of its row; nothing calls `scene`
 | `strings` | Texts in six languages | core | G04, G21 |
 | `sound` | `SoundService`, effects and music | core | G10 |
 | `theme` | Tiles, parallax and colour effects of a world | core | G09 |
-| `actor` | `Actor` trait, `ActorRegistry`, spawn and pickup systems | core | G08 |
-| `actor.<behaviour>` | The types of the table below, one registry each | core, actor, actor.boss; a boss also `actor.part` (the parts it drives) | table below |
+| `actor` | `Actor` trait, `ActorRegistry`, spawn and pickup systems, `ActorUnits` (whole pixels, hero looked at, creation of what an object makes) and the state of the play that several packages read: `WaterLine`, `ShotField`, `LevelHeight`, `HeroLook`, `ShotParams` | core | G08 |
+| `actor.<behaviour>` | The types of the table below, one registry each | core, actor, actor.boss; a boss, `climber` and `scroller` also `actor.part` (the parts they drive) | table below |
 | `actor.catalog` | `ActorCatalog`: every registry, one owner per type | actor.* | G01, G08 |
 | `hero` | Moves of the hero, from the actions of his player | core, input | G06 |
 | `fight` | Strokes, hits given and taken | core, input, hero, actor | G07 |
-| `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world | core, theme, actor, hero (read only) | G01, G09 |
-| `panel` | Energy, lives, points, keys | core, strings, hero | G10 |
+| `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world | core, theme, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) | G01, G09 |
+| `panel` | Energy, lives, points, keys | core, strings, hero, view (`ViewMode`) | G10 |
 | `stage` | Readers of world, stage, story, difficulty; rules of a stage (checkpoints, exits, restart) | all of the above | G01b, G13 |
 | `save` | Options and saves through the engine storage | core, input, strings, view | G01b, G21 |
-| `menu` | Menus and options screens | core, input, strings, sound, save, view | G21 |
+| `menu` | Menus and options screens | core, input, strings, sound, save, view, stage (the readers of the story and its difficulties) | G21 |
 | `cinematic` | Intro, endings, between worlds | core, input, strings, sound, view | G22, G23 |
 | `scene` | `Game`, `Startup`, the scenes; builds a play: world, systems, views, listeners | all | G01, G13, G21 |
 | `debug`, `gallery` | Debug view (G11), plus the F12 screenshots in every build (G24d); gallery of the converted material (G01b, G05). Development builds only, but the screenshots | all, read only | as named |

@@ -24,6 +24,7 @@ import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.HeroLook;
 import com.b3dgs.lionheart.core.Scale;
 
 /**

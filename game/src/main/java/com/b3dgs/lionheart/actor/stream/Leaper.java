@@ -26,7 +26,7 @@ import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
 import com.b3dgs.lionheart.actor.Placed;
-import com.b3dgs.lionheart.actor.shooter.Shot;
+import com.b3dgs.lionheart.actor.ShotParams;
 
 /**
  * Type 64: a fish of 7_1 made by the generators, that swims up, leaps out of the water and shoots
@@ -228,8 +228,8 @@ public final class Leaper implements ActorBehaviour
                          kind,
                          ActorUnits.x(transformable.getX()) + SHOT_X,
                          ActorUnits.y(transformable.getY()) + SHOT_Y,
-                         Placed.LARGE_WINDOW | Shot.DESTRUCTIBLE,
-                         Shot.params(right ? -SHOT_SPEED : SHOT_SPEED, 0, HOMING, LIMIT));
+                         Placed.LARGE_WINDOW | ShotParams.DESTRUCTIBLE,
+                         ShotParams.of(right ? -SHOT_SPEED : SHOT_SPEED, 0, HOMING, LIMIT));
             ActorUnits.sound(actors, id, actor, SHOT_SOUND);
             shots++;
         }

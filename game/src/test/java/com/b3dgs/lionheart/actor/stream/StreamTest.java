@@ -37,9 +37,9 @@ import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.HitCheck;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
-import com.b3dgs.lionheart.actor.shooter.Shot;
-import com.b3dgs.lionheart.actor.shooter.ShotField;
+import com.b3dgs.lionheart.actor.ShotField;
+import com.b3dgs.lionheart.actor.ShotParams;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
 
@@ -289,7 +289,7 @@ final class StreamTest
         assertEquals(5.0 + Scale.toMeters(2 + 3), place.getX(), EPSILON);
         assertEquals(8.0 - Scale.toMeters(17), place.getY(), EPSILON);
         final Placed placed = play.getActors().get(spit).getRecord();
-        assertEquals(0, placed.getFlags() & Shot.DESTRUCTIBLE, "not breakable");
+        assertEquals(0, placed.getFlags() & ShotParams.DESTRUCTIBLE, "not breakable");
         assertEquals(2 << 16, placed.getParam(1) << 16 | placed.getParam(2), "2 pixels to the left");
         play.step(19);
         assertEquals(2, actor.getAnimation().getPart(), "the opening played once, back to the closed part");
@@ -387,7 +387,7 @@ final class StreamTest
         assertEquals(10, step - leapStep, "10 steps after the leap");
         play.getSimulation().getWorld().flush();
         final Placed placed = play.getActors().get(find(play.getActors(), SHOT)).getRecord();
-        assertEquals(Shot.DESTRUCTIBLE, placed.getFlags() & Shot.DESTRUCTIBLE);
+        assertEquals(ShotParams.DESTRUCTIBLE, placed.getFlags() & ShotParams.DESTRUCTIBLE);
         assertEquals(-2, placed.getParam(1), "2 pixels to the right");
         assertEquals(Leaper.HOMING, placed.getParam(5));
         assertEquals(Leaper.LIMIT, placed.getParam(6));

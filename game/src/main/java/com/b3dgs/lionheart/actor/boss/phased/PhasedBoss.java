@@ -26,14 +26,14 @@ import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.HeroLook;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.ShotParams;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.BossRandom;
-import com.b3dgs.lionheart.actor.duel.HeroLook;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.actor.part.PassivePart;
-import com.b3dgs.lionheart.actor.shooter.Shot;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -808,8 +808,8 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
                          kind,
                          x + SHOT_X,
                          y,
-                         Placed.LARGE_WINDOW | Shot.DESTRUCTIBLE,
-                         Shot.params(0, SHOT_SPEED, HOMING, LIMIT));
+                         Placed.LARGE_WINDOW | ShotParams.DESTRUCTIBLE,
+                         ShotParams.of(0, SHOT_SPEED, HOMING, LIMIT));
             actors.sound(id, SOUND_SHOT);
             shots++;
         }

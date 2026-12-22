@@ -19,7 +19,7 @@ package com.b3dgs.lionheart.actor.scroller;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.shooter.ShotField;
+import com.b3dgs.lionheart.actor.ShotField;
 import com.b3dgs.lionheart.core.Scale;
 
 /**

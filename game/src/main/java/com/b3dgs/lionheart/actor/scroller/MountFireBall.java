@@ -23,7 +23,7 @@ import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
-import com.b3dgs.lionheart.actor.shooter.ShotField;
+import com.b3dgs.lionheart.actor.ShotField;
 
 /**
  * Type 86, {@code FireBall}: a fire ball of the dragon of the hero, outside a boss part

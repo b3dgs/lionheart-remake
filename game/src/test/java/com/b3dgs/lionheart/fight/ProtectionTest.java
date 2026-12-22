@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionheart.actor.Actor;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.walker.Eater;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Stock;

@@ -18,7 +18,7 @@ package com.b3dgs.lionheart.actor.boss.phased;
 
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.duel.HeroLook;
+import com.b3dgs.lionheart.actor.HeroLook;
 
 /**
  * The state of the last fight shared by the boss and its objects (docs/reference/specs/bosses.md, "Shared":

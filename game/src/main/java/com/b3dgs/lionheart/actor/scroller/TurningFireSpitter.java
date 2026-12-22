@@ -25,7 +25,7 @@ import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
-import com.b3dgs.lionheart.actor.shooter.Shot;
+import com.b3dgs.lionheart.actor.ShotParams;
 
 /**
  * Type 93, {@code FeuerKotzer2}: a spitter of 6_1 that flies to three places of the screen, turns to the hero and
@@ -324,7 +324,7 @@ public final class TurningFireSpitter implements ActorBehaviour
             final int[] aimed = ActorUnits.aim(ActorUnits.heroX(actors, hero) - x,
                                           ActorUnits.heroY(actors, hero) - AIM_HEIGHT - y,
                                           AIM_SPEED);
-            ActorUnits.launch(actors, kind, x, y, Placed.LARGE_WINDOW, Shot.params(-aimed[0], -aimed[1], 0, 0));
+            ActorUnits.launch(actors, kind, x, y, Placed.LARGE_WINDOW, ShotParams.of(-aimed[0], -aimed[1], 0, 0));
             ActorUnits.sound(actors, id, actor, SHOT_SOUND);
         }
     }

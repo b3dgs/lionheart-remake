@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package com.b3dgs.lionheart.actor.duel;
+package com.b3dgs.lionheart.actor;
 
 /**
  * What the duelist sees of a hero beyond his place (docs/reference/specs/objects-swamp-tower.md, "Type 41: hooded

@@ -23,8 +23,8 @@ import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.LevelHeight;
 import com.b3dgs.lionheart.actor.Placed;
-import com.b3dgs.lionheart.actor.flyer.LevelHeight;
 import com.b3dgs.lionheart.core.Scale;
 
 /**

@@ -304,7 +304,7 @@ five hits, to the boss point), `stage-1-e.json` 2277 (the owner's route under th
 
 What the searches of G15c taught:
 
-- The water waves in the logic since G20 (`actor.ground.WaterLine`): a hero 4 meters under the wave drowns. 1-3 crosses its
+- The water waves in the logic since G20 (`actor.WaterLine`): a hero 4 meters under the wave drowns. 1-3 crosses its
   sinking platforms from x 135 again and waits 223 steps on the ground at x 195 for the phase of the waves of its second
   swamp; 3-3 crosses the pool of x 482 to 540 on the floating rocks (x 494.5, 500.5, 505, 519.5 and 528), as the owner, not
   by its floor, which the high wave drowns.
@@ -445,7 +445,7 @@ its route climbs a ledge and wobbles at an edge once (no expectation forbids the
 water (lava) line 46; the boss part starts in place at the first point 5555 (x 866 to 892, bottom 19) or when the boss is created, hero line 17;
 its secret exit (-8888, without the amulet) leads to 8_1. 8_1: at least 7 chargers (61), the amulet at (287, 45), then back to 4_1.
 
-The water of 7_1 rises (batch G20a): from `mapH x 16 - 48` at speed 50 (`waterClimbSpeed x 536 / 65536`, 0.409 pixel per step) at each start and restart, changed by the 36 markers 62 of its map (`actor.stream.StreamMarker`: a new speed, or a jump of the water when the hero passes above). `actor.ground.WaterLine` holds the line of the step for the heroes, the actors and the view. 7_1 also has 7 stone heads (63), 3 leapers (64) and 4 generators.
+The water of 7_1 rises (batch G20a): from `mapH x 16 - 48` at speed 50 (`waterClimbSpeed x 536 / 65536`, 0.409 pixel per step) at each start and restart, changed by the 36 markers 62 of its map (`actor.stream.StreamMarker`: a new speed, or a jump of the water when the hero passes above). `actor.WaterLine` holds the line of the step for the heroes, the actors and the view. 7_1 also has 7 stone heads (63), 3 leapers (64) and 4 generators.
 
 7_2 (batch G20b) holds actors 0 to 17 of `7_e`, the boss (enemy 0 at 216, 368) and four posts (enemy 12, x 96, 176, 256, 336, y 441). It has no cage; each death restarts the whole fight: statue tiles written again in the map (cells 12 to 15, 17 to 21), lava line back at the bottom of the map, every record back.
 

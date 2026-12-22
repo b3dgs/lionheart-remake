@@ -26,6 +26,8 @@ import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.ShotField;
+import com.b3dgs.lionheart.actor.ShotParams;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
 
@@ -36,14 +38,12 @@ import com.b3dgs.lionheart.core.Simulation;
  * 
  * <p>
  * Parameters, words: 1-2 and 3-4 the stored speeds x and y (longs, 16.16, positive to the left and up), 5 the homing
- * strength (0 for none), 6 the highest speed in hundredths. Low bits of the flags of its record: {@link #DESTRUCTIBLE},
- * {@link #THROUGH_WALLS}, {@link #COUNTED}. A counted shot lowers the count of the nest that made it at its end
- * (requirement B15: each nest counts its own).
+ * strength (0 for none), 6 the highest speed in hundredths. Low bits of the flags of its record:
+ * {@link ShotParams#DESTRUCTIBLE}, {@link #THROUGH_WALLS}, {@link #COUNTED}. A counted shot lowers the count of the
+ * nest that made it at its end (requirement B15: each nest counts its own).
  */
 public final class Shot implements ActorBehaviour
 {
-    /** Bit of the record: a stroke can destroy it. */
-    public static final int DESTRUCTIBLE = 1;
     /** Bit of the record: it goes through walls. */
     public static final int THROUGH_WALLS = 1 << 1;
     /** Bit of the record: it lowers the count of its nest at its end, removed when far from the screen. */
@@ -95,23 +95,6 @@ public final class Shot implements ActorBehaviour
     private Nest owner;
 
     /**
-     * Get the parameters of the record of a shot.
-     * 
-     * @param speedX The stored speed x, 16.16, positive to the left.
-     * @param speedY The stored speed y, 16.16, positive upwards.
-     * @param strength The homing strength, 0 for none.
-     * @param limit The highest speed in hundredths, used only when homing.
-     * @return The parameters, words.
-     */
-    public static int[] params(int speedX, int speedY, int strength, int limit)
-    {
-        return new int[]
-        {
-            speedX >> WORD, speedX & WORD_MASK, speedY >> WORD, speedY & WORD_MASK, strength, limit
-        };
-    }
-
-    /**
      * Get a long of two words of a record.
      * 
      * @param placed The record.
@@ -139,7 +122,7 @@ public final class Shot implements ActorBehaviour
         actor.setBits(Actor.CHECKING
                       | Actor.DAMAGING
                       | Actor.DAMAGING_ONLY
-                      | (placed.hasFlag(DESTRUCTIBLE) ? Actor.HITABLE : 0));
+                      | (placed.hasFlag(ShotParams.DESTRUCTIBLE) ? Actor.HITABLE : 0));
         speedX = getLong(placed, PARAM_X);
         speedY = getLong(placed, PARAM_Y);
         strength = placed.getParam(PARAM_STRENGTH);

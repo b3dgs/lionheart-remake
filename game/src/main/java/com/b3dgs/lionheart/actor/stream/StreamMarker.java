@@ -20,8 +20,8 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
-import com.b3dgs.lionheart.actor.shooter.ShotField;
+import com.b3dgs.lionheart.actor.ShotField;
+import com.b3dgs.lionheart.actor.WaterLine;
 
 /**
  * Type 62: a marker without picture nor contact that changes the stream (docs/reference/specs/objects-castle-flight.md,

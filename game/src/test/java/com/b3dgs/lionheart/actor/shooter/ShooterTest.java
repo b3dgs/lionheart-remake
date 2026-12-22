@@ -35,6 +35,7 @@ import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
+import com.b3dgs.lionheart.actor.ShotParams;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
 
@@ -52,7 +53,6 @@ final class ShooterTest
     private static final String POD = "{\"shotEnemy\": 22, \"shotSound\": 16,"
                                       + " \"shotX\": [-1, 2, 6, 10, 15, 20, 24, 25],"
                                       + " \"shotY\": [13, 14, 15, 16, 16, 15, 14, 13]}";
-
 
     /**
      * Put an actor created by a test in the world at once, as the end of a step does.
@@ -202,7 +202,7 @@ final class ShooterTest
     {
         final ActorKind kind = shot();
         final ActorFixture play = play(Integer.valueOf(19), kind);
-        final long id = flush(play, play.create(kind, 5.0, 8.0, Shot.params(-65_536, 32_768, 0, 0)));
+        final long id = flush(play, play.create(kind, 5.0, 8.0, ShotParams.of(-65_536, 32_768, 0, 0)));
         final Shot shot = play.behaviour(id, Shot.class);
         assertEquals(-65_536, shot.getSpeedX());
         assertEquals(32_768, shot.getSpeedY());
@@ -220,7 +220,7 @@ final class ShooterTest
 
         play.hero(0, -100.0, -100.0);
         play.solid(0.0, 0.0, 40.0, 2.0);
-        final long walled = flush(play, play.create(kind, 5.0, 1.5, Shot.params(0, 0, 0, 0)));
+        final long walled = flush(play, play.create(kind, 5.0, 1.5, ShotParams.of(0, 0, 0, 0)));
         play.step(10);
         assertTrue(play.getSimulation().getWorld().isAlive(walled), "the walls from the 11th step");
         play.step(1);
@@ -234,8 +234,8 @@ final class ShooterTest
                                                     new PlacedArea(5.0, 1.5, 0.0, 0.0),
                                                     0,
                                                     0,
-                                                    Shot.THROUGH_WALLS | Shot.DESTRUCTIBLE,
-                                                    Shot.params(0, 0, 0, 0)),
+                                                    Shot.THROUGH_WALLS | ShotParams.DESTRUCTIBLE,
+                                                    ShotParams.of(0, 0, 0, 0)),
                                          5.0,
                                          1.5,
                                          0,
@@ -256,7 +256,7 @@ final class ShooterTest
         final ActorKind kind = shot();
         final ActorFixture play = play(Integer.valueOf(19), kind);
         play.hero(0, 15.0, 4.0);
-        final long id = flush(play, play.create(kind, 5.0, 8.0, Shot.params(0, 0, 5, 100)));
+        final long id = flush(play, play.create(kind, 5.0, 8.0, ShotParams.of(0, 0, 5, 100)));
         final Shot shot = play.behaviour(id, Shot.class);
         for (int i = 0; i < 20; i++)
         {

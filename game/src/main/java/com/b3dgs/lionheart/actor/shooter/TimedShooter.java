@@ -29,6 +29,7 @@ import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.ShotParams;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -249,8 +250,8 @@ public final class TimedShooter implements ActorBehaviour
                           kind,
                           x,
                           top,
-                          Placed.FORE_ENEMY | Shot.DESTRUCTIBLE,
-                          Shot.params(speedX, speedY, 0, 0));
+                          Placed.FORE_ENEMY | ShotParams.DESTRUCTIBLE,
+                          ShotParams.of(speedX, speedY, 0, 0));
         final int sound = actor.getKind().getInt(SHOT_SOUND, -1);
         if (sound >= 0)
         {

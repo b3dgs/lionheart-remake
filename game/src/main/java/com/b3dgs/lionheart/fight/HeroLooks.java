@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.fight;
 
 import com.b3dgs.lionengine.ecs.TraitStorage;
-import com.b3dgs.lionheart.actor.duel.HeroLook;
+import com.b3dgs.lionheart.actor.HeroLook;
 import com.b3dgs.lionheart.hero.Hero;
 
 /**

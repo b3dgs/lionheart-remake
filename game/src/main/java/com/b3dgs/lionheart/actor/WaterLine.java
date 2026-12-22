@@ -14,9 +14,8 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package com.b3dgs.lionheart.actor.ground;
+package com.b3dgs.lionheart.actor;
 
-import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Sine;
 

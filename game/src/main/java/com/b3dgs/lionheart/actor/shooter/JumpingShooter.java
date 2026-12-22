@@ -28,6 +28,7 @@ import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.ShotParams;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -399,8 +400,8 @@ public final class JumpingShooter implements ActorBehaviour
         final int speed = placed.getParam(PARAM_SHOT_SPEED) * -Shot.HUNDREDTHS;
         final double x = transformable.getX() + Scale.toMeters(right ? SHOT_RIGHT : SHOT_LEFT);
         final double top = transformable.getY() - Scale.toMeters(SHOT_LINE[index]);
-        final int[] params = Shot.params(right ? speed : ~speed, SHOT_RISE[index], 0, 0);
-        ActorUnits.create(actors, kind, x, top, Placed.FORE_ENEMY | Shot.DESTRUCTIBLE, params);
+        final int[] params = ShotParams.of(right ? speed : ~speed, SHOT_RISE[index], 0, 0);
+        ActorUnits.create(actors, kind, x, top, Placed.FORE_ENEMY | ShotParams.DESTRUCTIBLE, params);
         final double recoil = Scale.toMeters(right ? -RECOIL : RECOIL);
         transformable.setPosition(transformable.getX() + recoil, transformable.getY());
         final int sound = actor.getKind().getInt(TimedShooter.SHOT_SOUND, -1);

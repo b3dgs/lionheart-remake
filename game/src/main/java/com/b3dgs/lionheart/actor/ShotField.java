@@ -14,9 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package com.b3dgs.lionheart.actor.shooter;
-
-import com.b3dgs.lionheart.actor.Actors;
+package com.b3dgs.lionheart.actor;
 
 /**
  * What the shots of a play read of their stage (docs/reference/specs/objects-swamp-tower.md, "Type 19: shot", point

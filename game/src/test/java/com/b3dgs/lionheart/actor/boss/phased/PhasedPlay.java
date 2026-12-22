@@ -30,12 +30,12 @@ import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.ActorTypeFile;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.HeroLook;
+import com.b3dgs.lionheart.actor.LevelHeight;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.boss.BossPart;
-import com.b3dgs.lionheart.actor.duel.HeroLook;
-import com.b3dgs.lionheart.actor.flyer.LevelHeight;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
 import com.b3dgs.lionheart.core.Scale;
 
 /**

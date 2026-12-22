@@ -25,11 +25,11 @@ import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.LevelHeight;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.ShotField;
 import com.b3dgs.lionheart.actor.boss.BossPart;
-import com.b3dgs.lionheart.actor.flyer.LevelHeight;
 import com.b3dgs.lionheart.actor.part.PassivePart;
-import com.b3dgs.lionheart.actor.shooter.ShotField;
 import com.b3dgs.lionheart.core.Scale;
 
 /**

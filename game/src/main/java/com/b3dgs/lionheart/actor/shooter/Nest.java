@@ -25,6 +25,7 @@ import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
 import com.b3dgs.lionheart.actor.Placed;
+import com.b3dgs.lionheart.actor.ShotParams;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -48,7 +49,8 @@ public final class Nest implements ActorBehaviour
     /** Name of the value of the type file: the effect of a wasp. */
     public static final String WASP_SOUND = "waspSound";
     /** Flags of the record of a wasp: small window, destructible, through walls, counted. */
-    private static final int WASP_FLAGS = Placed.SMALL_WINDOW | Shot.DESTRUCTIBLE | Shot.THROUGH_WALLS | Shot.COUNTED;
+    private static final int WASP_FLAGS = Placed.SMALL_WINDOW | ShotParams.DESTRUCTIBLE | Shot.THROUGH_WALLS
+                                          | Shot.COUNTED;
     /** Parameter of the homing strength. */
     private static final int PARAM_STRENGTH = 3;
     /** Parameter of the highest speed. */
@@ -116,7 +118,7 @@ public final class Nest implements ActorBehaviour
         final Transformable transformable = actors.getTransformable(id);
         final double x = transformable.getX() + Scale.toMeters(WASP_X);
         final double top = transformable.getY() - Scale.toMeters(WASP_Y);
-        final int[] params = Shot.params(0, 0, placed.getParam(PARAM_STRENGTH), placed.getParam(PARAM_LIMIT));
+        final int[] params = ShotParams.of(0, 0, placed.getParam(PARAM_STRENGTH), placed.getParam(PARAM_LIMIT));
         final long wasp = ActorUnits.create(actors, kind, x, top, Placed.FORE_ENEMY | WASP_FLAGS, params);
         ((Shot) actors.get(wasp).getBehaviour()).setOwner(this);
         final int sound = actor.getKind().getInt(WASP_SOUND, -1);

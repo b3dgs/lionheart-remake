@@ -18,7 +18,7 @@ package com.b3dgs.lionheart.actor.stream;
 
 import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
+import com.b3dgs.lionheart.actor.WaterLine;
 
 /**
  * The line of the water as the actors of the streams read it, in whole pixels.

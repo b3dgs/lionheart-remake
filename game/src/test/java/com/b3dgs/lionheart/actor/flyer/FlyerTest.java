@@ -32,6 +32,7 @@ import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.LevelHeight;
 import com.b3dgs.lionheart.actor.part.PartRegistry;
 import com.b3dgs.lionheart.core.Scale;
 
@@ -50,7 +51,6 @@ final class FlyerTest
     {
         "move 2 2 loop", "move-2 2 2 loop", "jump 1 1 once"
     };
-
 
     /**
      * Put an actor created by a test in the world at once, as the end of a step does.

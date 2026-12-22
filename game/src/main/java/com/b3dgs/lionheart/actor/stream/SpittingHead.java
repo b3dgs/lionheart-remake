@@ -26,7 +26,7 @@ import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HitCheck;
 import com.b3dgs.lionheart.actor.Placed;
-import com.b3dgs.lionheart.actor.shooter.Shot;
+import com.b3dgs.lionheart.actor.ShotParams;
 
 /**
  * Type 63: a stone head of 7_1 that opens its mouth and spits a shot (docs/reference/specs/objects-castle-flight.md,
@@ -165,7 +165,7 @@ public final class SpittingHead implements ActorBehaviour
                          ActorUnits.x(transformable.getX()) + (-speed >> SIXTEENTH) + SHOT_X,
                          ActorUnits.y(transformable.getY()) + SHOT_Y,
                          Placed.LARGE_WINDOW,
-                         Shot.params(-speed << SIXTEENTHS, 0, 0, 0));
+                         ShotParams.of(-speed << SIXTEENTHS, 0, 0, 0));
             ActorUnits.sound(actors, id, actor, SHOT_SOUND);
             shots++;
         }

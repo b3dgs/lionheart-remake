@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.view;
 
 import com.b3dgs.lionengine.RandomSource;
-import com.b3dgs.lionheart.actor.ground.WaterLine;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.core.Sine;
 import com.b3dgs.lionheart.theme.ThemeWater;
 

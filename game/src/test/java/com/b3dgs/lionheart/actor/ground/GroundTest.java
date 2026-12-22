@@ -34,6 +34,7 @@ import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.ActorSheet;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
+import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.part.PartRegistry;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
@@ -48,7 +49,6 @@ final class GroundTest
     private static final double EPSILON = 1.0E-9;
     /** Bits of a spike that hurts. */
     private static final int HURTS = Actor.CHECKING | Actor.DAMAGING;
-
 
     /**
      * Put an actor created by a test in the world at once, as the end of a step does.

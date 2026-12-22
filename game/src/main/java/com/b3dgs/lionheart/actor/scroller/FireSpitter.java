@@ -24,7 +24,7 @@ import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
-import com.b3dgs.lionheart.actor.shooter.Shot;
+import com.b3dgs.lionheart.actor.ShotParams;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Sine;
 
@@ -173,7 +173,7 @@ public final class FireSpitter implements ActorBehaviour
                          ActorUnits.x(transformable.getX()),
                          ActorUnits.y(transformable.getY()) + SHOT_Y + bob,
                          Placed.LARGE_WINDOW,
-                         Shot.params(speed * SIXTEENTH, 0, 0, 0));
+                         ShotParams.of(speed * SIXTEENTH, 0, 0, 0));
             ActorUnits.sound(actors, id, actor, SHOT_SOUND);
         }
     }
