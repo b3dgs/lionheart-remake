@@ -1,0 +1,60 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "candle.frag": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "Fragment shader of the flame of the candle and its light in the hall of the intro; cinematic.effect.CandleCpu is the same arithmetic on the CPU (docs/game.md, Dynamic effects of the cinematics)"
+    },
+    "dust.frag": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "Fragment shader of the dust floating over the floor of the hall of the intro; cinematic.effect.DustCpu is the same arithmetic on the CPU (docs/game.md, Dynamic effects of the cinematics)"
+    },
+    "fall.frag": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "Fragment shader of the dust falling from the gate of the intro as it opens; cinematic.effect.FallCpu is the same arithmetic on the CPU (docs/game.md, Dynamic effects of the cinematics)"
+    },
+    "haze.frag": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "Fragment shader of the low fog on the floor of the hall of the intro; cinematic.effect.HazeCpu is the same arithmetic on the CPU (docs/game.md, Dynamic effects of the cinematics)"
+    },
+    "rays.frag": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "Fragment shader of the rays of the sun over the landscape of the intro; cinematic.effect.RaysCpu is the same arithmetic on the CPU (docs/game.md, Dynamic effects of the cinematics)"
+    },
+    "wind.frag": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "Fragment shader of the wind of the wings of the dragon taking off in the intro; cinematic.effect.WindCpu is the same arithmetic on the CPU (docs/game.md, Dynamic effects of the cinematics)"
+    }
+  }
+}

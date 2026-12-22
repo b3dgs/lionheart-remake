@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.cinematic;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import com.b3dgs.lionengine.StringTable;
@@ -27,10 +28,15 @@ import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.TextAlign;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.FilterParameter;
+import com.b3dgs.lionengine.render.OutputFilter;
+import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
+import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.view.OriginalScreen;
 
 /**
@@ -38,6 +44,12 @@ import com.b3dgs.lionheart.view.OriginalScreen;
  * {@link OriginalScreen#FRAME_TOP} on the first line of a frame of 240 lines, centred in the frame, black around
  * (decision 0003). Each picture is drawn with the index of each pixel ({@link PictureTable#indexOf(int)}) and the
  * colours of the shot, line by line.
+ * 
+ * <p>
+ * The dynamic effects of the remake ({@link Effect}) are drawn by a renderer that has them ({@link EffectFilter}):
+ * each effect runs on the screen drawn so far, and what the shot draws after it goes one layer above. A shot without
+ * effects, or a drawing without such a renderer, is drawn on the layer {@link #LAYER} alone, as the original.
+ * </p>
  */
 public final class CinematicDrawing implements AutoCloseable
 {
@@ -80,6 +92,8 @@ public final class CinematicDrawing implements AutoCloseable
     private final Map<Integer, Integer> flats = new HashMap<>();
     /** The textures of the pictures, by name. */
     private final Map<String, PictureTextures> pictures = new HashMap<>();
+    /** The renderer that draws the effects, {@code null} for none. */
+    private final RenderBackend renderer;
 
     /**
      * Create the drawing.
@@ -91,9 +105,29 @@ public final class CinematicDrawing implements AutoCloseable
      */
     public CinematicDrawing(Resources resources, TextureStore textures, PictureTable table, int frameHeight)
     {
+        this(resources, textures, table, frameHeight, null);
+    }
+
+    /**
+     * Create the drawing, with the renderer of the dynamic effects.
+     * 
+     * @param resources The resources.
+     * @param textures The textures of the renderer.
+     * @param table The pictures.
+     * @param frameHeight The lines of the frame.
+     * @param renderer The renderer that draws the effects of the shots, on which they are registered
+     *            ({@link EffectFilter#register(RenderBackend)}); {@code null} to draw none.
+     */
+    public CinematicDrawing(Resources resources,
+                            TextureStore textures,
+                            PictureTable table,
+                            int frameHeight,
+                            RenderBackend renderer)
+    {
         super();
 
         this.textures = textures;
+        this.renderer = renderer;
         this.table = table;
         lines = frameHeight;
         cache = new ImageCache(resources, textures);
@@ -101,8 +135,6 @@ public final class CinematicDrawing implements AutoCloseable
         final FontLoader fonts = new FontLoader(resources);
         largeFont = fonts.load(group, LARGE);
         smallFont = fonts.load(group, SMALL);
-        largeFont.setLayer(LAYER);
-        smallFont.setLayer(LAYER);
         colors = new int[Palettes.COLORS * lines];
         palette = textures.createLinePalette(Palettes.COLORS, lines, colors);
     }
@@ -157,21 +189,76 @@ public final class CinematicDrawing implements AutoCloseable
                 }
             }
             textures.update(palette);
-            frame.setViewport(new Viewport((frameWidth - WIDTH) / 2, top, WIDTH, bottom - top));
+            final int left = (frameWidth - WIDTH) / 2;
+            frame.setViewport(new Viewport(left, top, WIDTH, bottom - top));
             final int dy = origin - top;
+            final double clock = shot.getStep() * Scale.STEP_SECONDS;
+            int layer = LAYER;
             for (final Item item : shot.getItems())
             {
                 if (item instanceof final Draw draw)
                 {
-                    draw(frame, draw, dy);
+                    draw(frame, draw, dy, layer);
                 }
                 else if (item instanceof final Text text)
                 {
-                    write(frame, text, strings, dy);
+                    write(frame, text, strings, dy, layer);
+                }
+                else if (item instanceof final Effect effect && isDrawn(effect))
+                {
+                    set(effect, left + effect.x(), origin + effect.y(), clock);
+                    frame.effect(layer, effect.filter().getFilter());
+                    layer++;
                 }
             }
             frame.resetViewport();
         }
+    }
+
+    /**
+     * Tell if an effect is drawn: by a renderer that has it, when it has some strength.
+     * 
+     * @param effect The effect.
+     * @return {@code true} if drawn.
+     */
+    private boolean isDrawn(Effect effect)
+    {
+        return renderer != null && effect.strength() > 0.0 && renderer.isSupported(effect.filter().getFilter());
+    }
+
+    /**
+     * Give the renderer the values of an effect.
+     * 
+     * @param effect The effect.
+     * @param x The horizontal place of the effect in the frame.
+     * @param y The vertical place of the effect in the frame.
+     * @param clock The time, seconds.
+     */
+    private void set(Effect effect, double x, double y, double clock)
+    {
+        final OutputFilter filter = effect.filter().getFilter();
+        set(filter, EffectFilter.ORIGIN_X, x);
+        set(filter, EffectFilter.ORIGIN_Y, y);
+        set(filter, EffectFilter.CLOCK, clock);
+        set(filter, EffectFilter.STRENGTH, effect.strength());
+        final List<FilterParameter> extras = effect.filter().getExtras();
+        for (int i = 0; i < extras.size(); i++)
+        {
+            set(filter, extras.get(i), effect.values().get(i).doubleValue());
+        }
+    }
+
+    /**
+     * Give the renderer the value of a parameter of an effect, kept in the range of the parameter.
+     * 
+     * @param filter The effect.
+     * @param parameter The parameter.
+     * @param value The value.
+     */
+    private void set(OutputFilter filter, FilterParameter parameter, double value)
+    {
+        final double kept = Math.clamp(value, parameter.minimum(), parameter.maximum());
+        renderer.setParameter(filter, parameter.name(), (float) kept);
     }
 
     /**
@@ -180,8 +267,9 @@ public final class CinematicDrawing implements AutoCloseable
      * @param frame The frame.
      * @param draw The picture.
      * @param dy The line of the frame of the screen minus that of the viewport.
+     * @param layer The layer.
      */
-    private void draw(CommandBuffer frame, Draw draw, int dy)
+    private void draw(CommandBuffer frame, Draw draw, int dy, int layer)
     {
         if (draw.sw() <= 0 || draw.sh() <= 0 || draw.width() <= 0 || draw.height() <= 0)
         {
@@ -196,7 +284,7 @@ public final class CinematicDrawing implements AutoCloseable
              .pivot(0, 0)
              .position(x, (float) ((double) draw.y() + dy))
              .scale(draw.mirror() ? -scaleX : scaleX, scaleY)
-             .layer(LAYER);
+             .layer(layer);
         if (draw.flat() == Draw.PICTURE)
         {
             frame.raster(picture.getIndexMap(draw.plane()), palette);
@@ -214,14 +302,16 @@ public final class CinematicDrawing implements AutoCloseable
      * @param text The text.
      * @param strings The texts of the player.
      * @param dy The line of the frame of the screen minus that of the viewport.
+     * @param layer The layer.
      */
-    private void write(CommandBuffer frame, Text text, StringTable strings, int dy)
+    private void write(CommandBuffer frame, Text text, StringTable strings, int dy, int layer)
     {
         if (text.key().isEmpty() || !text.literal() && !strings.has(text.key()))
         {
             return;
         }
         final BitmapFont font = text.large() ? largeFont : smallFont;
+        font.setLayer(layer);
         final int alpha = (int) Math.round((double) text.alpha() * OPAQUE);
         final int tint = alpha << ALPHA | text.color() & RGB;
         final String[] rows = (text.literal() ? text.key() : strings.get(text.key())).split("\n");

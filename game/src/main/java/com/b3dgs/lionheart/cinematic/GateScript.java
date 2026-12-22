@@ -24,6 +24,10 @@ package com.b3dgs.lionheart.cinematic;
  * Pictures: the closed gate, then the pictures of the half. Tables: {@code durations} (frames of the closed gate,
  * then of each picture), {@code places} (x of the left half, x of the right half).
  * </p>
+ * 
+ * <p>
+ * Effects of the remake: {@code fall}, over the gate from the frame it moves ({@link SceneEffects}).
+ * </p>
  */
 final class GateScript implements Script
 {
@@ -34,6 +38,8 @@ final class GateScript implements Script
     private final ScriptContext context;
     /** The picture shown: 0 for the closed gate, then 1 + the picture of the half. */
     private int shown;
+    /** The frames since the gate moved, negative before. */
+    private int moved;
 
     /**
      * Create the script.
@@ -50,7 +56,9 @@ final class GateScript implements Script
     @Override
     public void step(int frame)
     {
-        shown = Durations.indexOf(context.scene().table("durations"), frame - context.scene().first());
+        final int[] durations = context.scene().table("durations");
+        shown = Durations.indexOf(durations, frame - context.scene().first());
+        moved = frame - context.scene().first() - durations[0];
     }
 
     @Override
@@ -68,5 +76,6 @@ final class GateScript implements Script
             shot.add(Draw.of(half, frame, left, 0));
             shot.add(Draw.of(half, frame, context.scene().value(PLACES, 1), 0).mirrored());
         }
+        SceneEffects.addFall(shot, context, moved);
     }
 }

@@ -137,6 +137,10 @@ public final class OptionsFile
     private static final Parameter<Boolean> JUMP_WITH_UP =
         SCHEMA.bool("jumpWithUp").description("The stick up jumps, else only the jump button does.")
               .defaultValue(Boolean.TRUE);
+    /** The dynamic effects of the cinematics. */
+    private static final Parameter<Boolean> CINEMATIC_EFFECTS =
+        SCHEMA.bool("cinematicEffects").description("Dynamic effects of the remake in the cinematics.")
+              .defaultValue(Boolean.FALSE);
 
     static
     {
@@ -202,6 +206,7 @@ public final class OptionsFile
         final boolean touchLeft = TOUCH_LEFT.readBoolean(configuration);
         final int touchSize = TOUCH_SIZE.readInt(configuration);
         final boolean jumpWithUp = JUMP_WITH_UP.readBoolean(configuration);
+        final boolean cinematicEffects = CINEMATIC_EFFECTS.readBoolean(configuration);
         configuration.checkAllRead();
         return new Options(view,
                            flicker,
@@ -218,7 +223,8 @@ public final class OptionsFile
                            wholeScaling,
                            touchLeft,
                            touchSize,
-                           jumpWithUp);
+                           jumpWithUp,
+                           cinematicEffects);
     }
 
     /**
@@ -248,6 +254,7 @@ public final class OptionsFile
         writer.name(TOUCH_LEFT.getName()).value(options.touchLeftHanded());
         writer.name(TOUCH_SIZE.getName()).value(options.touchSize());
         writer.name(JUMP_WITH_UP.getName()).value(options.jumpWithUp());
+        writer.name(CINEMATIC_EFFECTS.getName()).value(options.cinematicEffects());
         writer.name(BINDINGS.getName()).beginArray();
         for (final Bindings bindings : options.bindings())
         {

@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.cinematic;
 
+import java.util.Set;
+
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.scene.Game;
 
@@ -50,6 +52,17 @@ final class Intro
     static CinematicPlayer player(long seed)
     {
         return new CinematicPlayer(FILE, PICTURES, seed);
+    }
+
+    /**
+     * Create a player of the intro with the dynamic effects of the remake.
+     * 
+     * @param seed The seed of the random numbers.
+     * @return The player.
+     */
+    static CinematicPlayer effects(long seed)
+    {
+        return new CinematicPlayer(FILE, PICTURES, seed, Set.of(), Credits.NONE, true);
     }
 
     /**

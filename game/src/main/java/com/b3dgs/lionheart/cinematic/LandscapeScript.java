@@ -36,6 +36,10 @@ package com.b3dgs.lionheart.cinematic;
  * colour: white as bright as the script colours above the landscape, or black as dark as they are below it. The
  * remake draws no pass between two steps.
  * </p>
+ * 
+ * <p>
+ * Effects of the remake: {@code rays}, over the landscape and under the texts and the objects ({@link SceneEffects}).
+ * </p>
  */
 final class LandscapeScript implements Script
 {
@@ -219,6 +223,7 @@ final class LandscapeScript implements Script
         if (width > 0)
         {
             shot.add(Draw.of(picture, 0, 0, 0).source(landscape, 0, width, picture.height()));
+            SceneEffects.addRays(shot, context, landscape);
         }
         drawPlane5(shot);
         for (int i = OBJECTS; i <= GATE; i++)

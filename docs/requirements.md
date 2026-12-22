@@ -106,6 +106,7 @@ Modes after the story: training first, then speedrun, battle, versus, co-op, and
 | S5 | Original Sonic Arranger modules, played by `lionengine-audio-codec-sc68` with the replay program, which is in the public repository. Fallback: SC68 files | R31, owner, 2026-12-17 |
 | S6 | Music never cut, effects overlap with the original priorities, softer stereo, the three unused effects played | R32 to R34 |
 | S7 | A continue restarts the stage at once, without loading picture and without load: the stage keeps its state (killed enemies, pickups, used checkpoints, water line, hit points of the boss), crystals 0, lives 2, the music from its start (game-loop.md "Game over and continue"). Partial (G24a): no picture, but the stage is loaded again | Owner, 2026-12-20 |
+| S8 | Option "dynamic effects" in the cinematics, off by default and never on the original display: the light of the sun shimmers on its own lines in the landscape of the intro, a little dust falls from the old gate as it opens, the flame of the candle dances in the hall, where a low fog and dust on the ground show the way made while walking, the wind of the wings blows behind the dragon when it takes off. Each effect has a shader and a CPU version, for every renderer. The option waits for the new menu | Owner, 2026-12-21 |
 
 ## 6 Themes
 

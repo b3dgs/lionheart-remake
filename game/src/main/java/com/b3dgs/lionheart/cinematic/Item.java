@@ -17,9 +17,9 @@
 package com.b3dgs.lionheart.cinematic;
 
 /**
- * What a shot draws: a picture or a text.
+ * What a shot draws: a picture, a text, or an effect on those before it.
  */
-public sealed interface Item permits Draw, Text
+public sealed interface Item permits Draw, Text, Effect
 {
     // A mark: the drawing tells the kinds apart.
 }

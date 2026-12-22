@@ -46,6 +46,8 @@ public final class CinematicPlayer
     private final ScreenColors colors = new ScreenColors();
     /** The credits. */
     private final Credits credits;
+    /** {@code true} to add the dynamic effects of the remake to the shots. */
+    private final boolean effects;
     /** The song started by the last step, {@link CinematicFile#NONE} for none. */
     private int song = CinematicFile.NONE;
     /** The random numbers. */
@@ -90,11 +92,34 @@ public final class CinematicPlayer
      */
     public CinematicPlayer(CinematicFile file, PictureTable pictures, long seed, Set<String> flags, Credits credits)
     {
+        this(file, pictures, seed, flags, credits, false);
+    }
+
+    /**
+     * Create a player at the step before the first, with or without the dynamic effects of the remake. The effects
+     * change no step and no colour of the cinematic: they are added to the shots ({@link Shot#getEffects()}).
+     * 
+     * @param file The timeline.
+     * @param pictures The pictures of its folder.
+     * @param seed The seed of the random numbers.
+     * @param flags The flags of the play, which choose the scenes ({@link Timeline}).
+     * @param credits The credits, {@link Credits#NONE} for none.
+     * @param effects {@code true} to add the dynamic effects of the remake to the shots, {@code false} for the
+     *            pictures of the original alone.
+     */
+    public CinematicPlayer(CinematicFile file,
+                           PictureTable pictures,
+                           long seed,
+                           Set<String> flags,
+                           Credits credits,
+                           boolean effects)
+    {
         super();
 
         this.file = file;
         this.pictures = pictures;
         this.credits = credits;
+        this.effects = effects;
         timeline = new Timeline(file, flags);
         entries = timeline.getEntries();
         random = new RandomSource(seed);
@@ -161,7 +186,13 @@ public final class CinematicPlayer
             {
                 under.clear();
             }
-            script = Scripts.create(new ScriptContext(scene, pictures, this::getPalette, colors, random, credits));
+            script = Scripts.create(new ScriptContext(scene,
+                                                      pictures,
+                                                      this::getPalette,
+                                                      colors,
+                                                      random,
+                                                      credits,
+                                                      effects));
             if (scene.song() != CinematicFile.NONE)
             {
                 song = scene.song();
@@ -251,6 +282,7 @@ public final class CinematicPlayer
      */
     public Shot getShot()
     {
+        shot.setStep(step);
         if (index < 0 || finished)
         {
             shot.clear(0, 0);

@@ -48,6 +48,11 @@ import com.b3dgs.lionheart.view.ViewSize;
  * jump and the attack are the button; a press of the pause, of the back or of the pointer skips too. The scenes start
  * the other songs of the module of the music ({@link CinematicPlayer#takeSong()}).
  * </p>
+ * 
+ * <p>
+ * The dynamic effects of the remake ({@link CinematicEffects}) are asked at the entry: chosen, the shots hold them and
+ * the drawing gives them to the renderer; else the cinematic is the original one.
+ * </p>
  */
 public final class CinematicScene implements Scene
 {
@@ -79,6 +84,8 @@ public final class CinematicScene implements Scene
     private final Supplier<Scene> next;
     /** The cinematic played. */
     private final Program program;
+    /** The dynamic effects. */
+    private final CinematicEffects effects;
     /** The player, created at the entry. */
     private CinematicPlayer player;
     /** The drawing, created at the entry. */
@@ -127,6 +134,30 @@ public final class CinematicScene implements Scene
                           Supplier<Scene> next,
                           Program program)
     {
+        this(services, frame, size, input, switcher, next, program, CinematicEffects.NONE);
+    }
+
+    /**
+     * Create the scene of a cinematic, with the dynamic effects of the remake.
+     * 
+     * @param services The services, those of the menu at the time.
+     * @param frame The frame.
+     * @param size The logical size of the frame.
+     * @param input The input of the first player.
+     * @param switcher Switches to a scene.
+     * @param next Creates the scene after the cinematic.
+     * @param program The cinematic played.
+     * @param effects The dynamic effects, shown if the player chose them when the scene is entered.
+     */
+    public CinematicScene(Supplier<PlayServices> services,
+                          CommandBuffer frame,
+                          ViewSize size,
+                          InputState input,
+                          Consumer<Scene> switcher,
+                          Supplier<Scene> next,
+                          Program program,
+                          CinematicEffects effects)
+    {
         super();
 
         this.services = services;
@@ -136,6 +167,7 @@ public final class CinematicScene implements Scene
         this.switcher = switcher;
         this.next = next;
         this.program = program;
+        this.effects = effects;
     }
 
     /**
@@ -154,7 +186,29 @@ public final class CinematicScene implements Scene
                                                          InputState input,
                                                          Consumer<Scene> switcher)
     {
-        return next -> new CinematicScene(services, frame, size, input, switcher, next);
+        return intro(services, frame, size, input, switcher, CinematicEffects.NONE);
+    }
+
+    /**
+     * Create the factory of the intro for {@link MenuScenes#setIntro(Function)}, with the dynamic effects of the
+     * remake.
+     * 
+     * @param services The services, those of the menu at the time.
+     * @param frame The frame.
+     * @param size The logical size of the frame.
+     * @param input The input of the first player.
+     * @param switcher Switches to a scene.
+     * @param effects The dynamic effects.
+     * @return The factory, given the scene after the intro.
+     */
+    public static Function<Supplier<Scene>, Scene> intro(Supplier<PlayServices> services,
+                                                         CommandBuffer frame,
+                                                         ViewSize size,
+                                                         InputState input,
+                                                         Consumer<Scene> switcher,
+                                                         CinematicEffects effects)
+    {
+        return next -> new CinematicScene(services, frame, size, input, switcher, next, INTRO, effects);
     }
 
     /**
@@ -210,13 +264,36 @@ public final class CinematicScene implements Scene
                                                          InputState input,
                                                          Consumer<Scene> switcher)
     {
+        return extro(menus, frame, size, input, switcher, CinematicEffects.NONE);
+    }
+
+    /**
+     * Create the factory of the extro for {@link MenuScenes#setExtro(Function)}, with the dynamic effects of the
+     * remake: its scenes name none yet.
+     * 
+     * @param menus The scenes of the menu.
+     * @param frame The frame.
+     * @param size The logical size of the frame.
+     * @param input The input of the first player.
+     * @param switcher Switches to a scene.
+     * @param effects The dynamic effects.
+     * @return The factory, given the scene after the extro.
+     */
+    public static Function<Supplier<Scene>, Scene> extro(MenuScenes menus,
+                                                         CommandBuffer frame,
+                                                         ViewSize size,
+                                                         InputState input,
+                                                         Consumer<Scene> switcher,
+                                                         CinematicEffects effects)
+    {
         return next -> new CinematicScene(menus::getServices,
                                           frame,
                                           size,
                                           input,
                                           switcher,
                                           next,
-                                          menus.hasAmulet() ? extroWithAmulet() : extroWithoutAmulet());
+                                          menus.hasAmulet() ? extroWithAmulet() : extroWithoutAmulet(),
+                                          effects);
     }
 
     /**
@@ -254,13 +331,19 @@ public final class CinematicScene implements Scene
     {
         final PlayServices current = services.get();
         final PictureTable pictures = PictureTable.load(current.resources(), program.folder());
+        final boolean shown = effects.isShown();
         player = new CinematicPlayer(CinematicFile.load(current.resources(), program.timeline()),
                                      pictures,
                                      System.nanoTime(),
                                      program.flags(),
                                      program.credits() == null ? Credits.NONE
-                                                               : Credits.load(current.resources(), program.credits()));
-        drawing = new CinematicDrawing(current.resources(), current.textures(), pictures, size.height());
+                                                               : Credits.load(current.resources(), program.credits()),
+                                     shown);
+        drawing = new CinematicDrawing(current.resources(),
+                                       current.textures(),
+                                       pictures,
+                                       size.height(),
+                                       shown ? effects.renderer() : null);
     }
 
     /**
