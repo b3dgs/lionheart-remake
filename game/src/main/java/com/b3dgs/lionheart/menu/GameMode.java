@@ -32,6 +32,8 @@ public enum GameMode
     STORY(Flow.STORY),
     /** The level that teaches each move. */
     TRAINING(Flow.OWN_STAGE),
+    /** A level made from a seed. */
+    RANDOM(Flow.SEED_STAGE),
     /** One stage against the clock. */
     SPEEDRUN(Flow.STAGE),
     /** Fights against the bosses. Not played yet. */
@@ -115,7 +117,7 @@ public enum GameMode
      */
     public boolean isStage()
     {
-        return flow == Flow.STAGE || flow == Flow.OWN_STAGE;
+        return flow == Flow.STAGE || hasOwnStage();
     }
 
     /**
@@ -126,7 +128,17 @@ public enum GameMode
      */
     public boolean hasOwnStage()
     {
-        return flow == Flow.OWN_STAGE;
+        return flow == Flow.OWN_STAGE || hasSeed();
+    }
+
+    /**
+     * Tell if the level of the stage of the mode is made from a seed, which the player chooses.
+     * 
+     * @return {@code true} for a mode with its own stage and a seed.
+     */
+    public boolean hasSeed()
+    {
+        return flow == Flow.SEED_STAGE;
     }
 
     /**
@@ -140,6 +152,8 @@ public enum GameMode
         STAGE,
         /** The stage of the mode itself at once, then the launcher menu. */
         OWN_STAGE,
+        /** The stage of the mode itself at once, its level made from the seed chosen, then the launcher menu. */
+        SEED_STAGE,
         /** Not played yet. */
         NONE
     }

@@ -419,6 +419,35 @@ public final class LauncherModel
     }
 
     /**
+     * Get the seed chosen for the mode whose level is made from one.
+     * 
+     * @return The seed.
+     */
+    public int getSeed()
+    {
+        return getOptions().seed();
+    }
+
+    /**
+     * Change the seed: the next one or the one before, as a ring.
+     * 
+     * @param direction -1 or +1.
+     */
+    public void changeSeed(int direction)
+    {
+        change(options -> options.seed(Math.floorMod(getSeed() + direction, Options.SEEDS)));
+    }
+
+    /**
+     * Take the next seed after the level of the seed was ended, and write the options.
+     */
+    public void nextSeed()
+    {
+        saves.setOptions(getOptions().change().seed((getSeed() + 1) % Options.SEEDS).build());
+        write();
+    }
+
+    /**
      * Get the languages offered.
      * 
      * @return The language of the system, then the languages of the game.

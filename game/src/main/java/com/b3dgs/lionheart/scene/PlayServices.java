@@ -161,6 +161,17 @@ public record PlayServices(Resources resources,
     }
 
     /**
+     * Get the services with other resources, for a stage whose files are made before its play.
+     * 
+     * @param other The resources.
+     * @return The services.
+     */
+    public PlayServices withResources(Resources other)
+    {
+        return new PlayServices(other, textures, strings, audio, quit, touch, development, saves, menus, pointer);
+    }
+
+    /**
      * Get the services with other texts, after a change of the language.
      * 
      * @param other The texts.

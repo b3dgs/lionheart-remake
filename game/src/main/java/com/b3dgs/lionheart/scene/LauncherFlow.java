@@ -26,6 +26,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.menu.LauncherModel;
 import com.b3dgs.lionheart.menu.LauncherScene;
+import com.b3dgs.lionheart.random.RandomStage;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.stage.DifficultyFile;
 
@@ -191,10 +192,29 @@ final class LauncherFlow
         final PlayScene play = new PlayScene(frame,
                                              menus.getSize(),
                                              players,
-                                             menus.prepare(),
+                                             prepare(),
                                              new PlaySetup(start.stage(), null, null),
                                              original);
         return play.alone(start, () -> endStage(play.getResult()));
+    }
+
+    /**
+     * Get the services of the play of a stage mode. When the level of its stage is made from a seed, its files are made
+     * here and read before those of the game: each restart of the stage reads them again, so the level stays the same
+     * until it is left.
+     * 
+     * @return The services.
+     */
+    private PlayServices prepare()
+    {
+        final PlayServices services = menus.prepare();
+        if (!model.getMode().hasSeed())
+        {
+            return services;
+        }
+        return services.withResources(Game.createResources(RandomStage.makeFiles(services.resources(),
+                                                                                 model.getStageFile(),
+                                                                                 model.getSeed())));
     }
 
     /**
@@ -217,12 +237,17 @@ final class LauncherFlow
 
     /**
      * Come back to the launcher menu after the stage of a stage mode, with its time but for a mode with its own stage.
+     * A level made from a seed that was ended gives its place to the one of the next seed.
      * 
      * @param steps The steps played until the end of the stage, {@link PlayScene#NOT_ENDED} after a quit.
      */
     private void endStage(long steps)
     {
         model.setResult(steps < 0 || model.getMode().hasOwnStage() ? LauncherModel.NO_RESULT : steps);
+        if (steps >= 0 && model.getMode().hasSeed())
+        {
+            model.nextSeed();
+        }
         switcher.accept(create());
     }
 }

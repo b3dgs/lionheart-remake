@@ -29,6 +29,7 @@ Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left
 | `story` | text, 1 character at least | `lionheart` | A folder of `stories/` | When a mode starts |
 | `difficulty` | text, 1 character at least | `normal` | A file of `difficulties/`, without extension | When a mode starts |
 | `stage` | text | empty | An id of a stage of the story; empty or unknown is the member `start` of the story | When a stage mode starts |
+| `seed` | whole number | 0 | 0 to 9999 | When the random mode starts |
 | `language` | choice | `system` | `system`, `en`, `fr`, `es`, `de`, `pt`, `it` | At once |
 | `view` | choice | `wide` | `original`, `base`, `wide` | When a mode starts |
 | `filter` | id of the engine | `lionengine:none` | Any id | At once |
@@ -170,17 +171,19 @@ centred. "Link" is an action that opens a panel. "Space" is an empty row that th
 
 | Row | Kind | Key | Values, in order | When |
 |---|---|---|---|---|
-| Game mode | Value | `launcher.mode` | The seven modes below | |
-| Story set | Value | `launcher.story` | The story sets below | Hidden for the training |
+| Game mode | Value | `launcher.mode` | The eight modes below | |
+| Story set | Value | `launcher.story` | The story sets below | Hidden for the training and the random mode |
 | Difficulty | Value | `menu.difficulty` | The member `difficulties` of the story set | |
 | Stage | Value, repeats | `launcher.stage` | The ids of the stages of the story set, in its order | Shown for the speedrun only |
+| Seed | Value, repeats | `launcher.seed` | 0 to 9999, a ring | Shown for the random mode only |
 | | Space | | | |
 | Start game | Action | `menu.start` | | Disabled for a mode that cannot be played |
 | Options | Link | `menu.options` | | |
 | Quit | Action | `menu.quit` | | Absent when the platform cannot quit |
 
 The line under these rows, except the last two, says: "Not available yet" (`launcher.hint.unavailable`) for a mode that cannot be
-played; else, for the speedrun with a result, "Time m:ss.hh" (`launcher.hint.time`); else nothing.
+played; else, for the speedrun with a result, "Time m:ss.hh" (`launcher.hint.time`); else nothing. Under Seed it says "The same number makes the same level"
+(`launcher.hint.seed`). Stage and Seed are the same row of the panel, since no mode has both: it keeps 8 rows, and its large font.
 
 **Options** (`options`), heading `menu.options` "Options":
 
@@ -268,14 +271,15 @@ words apart. Its confirmation waits for a key; left and right do nothing.
 |---|---|---|---|
 | `STORY` | `story` | Story | Yes: introduction, main menu, story |
 | `TRAINING` | `training` | Training | Yes: a stage mode with a stage of its own ([training.md](training.md)) |
+| `RANDOM` | `random` | Random | Yes: a stage mode with a stage of its own, its level made from the seed ([random-levels.md](random-levels.md)) |
 | `SPEEDRUN` | `speedrun` | Speedrun | Yes: a stage mode, one stage at once |
 | `BATTLE` | `battle` | Battle | No, listed only |
 | `VERSUS` | `versus` | Versus | No, listed only |
 | `COOP` | `coop` | Co-op | No, listed only |
 | `NETWORK` | `network` | Network | No, listed only |
 
-The training plays the start of `stories/training/story.json`, a story set that `stories.json` does not list (`GameMode.hasOwnStage`,
-`LauncherModel.getStageFile`). The story set and the stage of the options are kept for the other modes.
+The training and the random mode play the start of `stories/<id>/story.json`, a story set that `stories.json` does not list
+(`GameMode.hasOwnStage`, `LauncherModel.getStageFile`). The story set and the stage of the options are kept for the other modes.
 
 ### Story sets
 
@@ -377,7 +381,7 @@ the keyboard and the mouse only (`desktop.DesktopLaunch`), no gamepad.
 the line under the rows. A disabled row does nothing. Spaces, and disabled rows without text, are skipped.
 
 **Repeat.** Left and right held repeat after 20 steps (`REPEAT_DELAY`), then every 7 (`REPEAT_INTERVAL`), on the rows Stage,
-Music and Sound effects only.
+Seed, Music and Sound effects only.
 
 **Pointer**, the mouse or the first finger:
 
@@ -473,6 +477,9 @@ not. It shows as minutes, seconds on 2 digits, hundredths on 2 digits (`Launcher
 
 **Start, training.** As the speedrun, on its own stage, and back to the launcher menu without time in every case.
 
+**Start, random.** As the training, in the level made from the seed. The exit takes the next seed and writes the options; a quit keeps the
+seed.
+
 **Return to the launcher menu.** A new scene on the same model: first panel, cursor on the first row, fade up.
 
 **Quit of the launcher menu.** The options are written, the screen fades down, then the loop stops.
@@ -544,7 +551,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 
 | Test | What it asserts |
 |---|---|
-| `menu.GameModeTest#testIds`, `#testFlows`, `#testNames` | Ids, unknown id as the story, the three modes played, names in the strings |
+| `menu.GameModeTest#testIds`, `#testFlows`, `#testNames` | Ids, unknown id as the story, the four modes played, names in the strings |
 | `menu.LauncherLayoutTest#testBox`, `#testRules`, `#testBoxOfEachView` | Places of the ornaments and of the lines, box of each view |
 | `menu.LauncherLayoutTest#testFontOfThePlan`, `#testSpaceUnderTheHeading` | Font by number of rows and width, space under the heading and the logo |
 | `menu.LauncherLayoutTest#testColumns`, `#testTextsClearOfTheFrame` | Columns inside the box, texts clear of the ornaments in each view |
@@ -557,6 +564,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `menu.LauncherPanelsTest#testHome`, `#testOptions`, `#testDisplay`, `#testSound`, `#testControls`, `#testKeys` | Rows, values and texts of each panel |
 | `menu.LauncherPanelsTest#testPanelsFitInEveryLanguage` | Large font in the base and wide view, no text over another, in six languages |
 | `menu.LauncherModelTest#testQuit`, `#testUnknownNames` | Options written before the quit; unknown story set, difficulty and stage replaced |
+| `menu.LauncherModelTest#testSeed` | The seed as a ring, kept in the options, the next one written |
 | `menu.LauncherModelTest` (the 9 other tests) | Change of each option, what is told to the game, time of a stage |
 | `menu.LauncherKeysTest#testNames`, `#testBind`, `#testTaken` | Names of the keys, key given, key taken from another action, cheat keys kept |
 | `menu.LauncherStoriesTest#testNames`, `#testEveryStorySet` | Sets of the game, each with its texts and its files |
@@ -567,6 +575,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `scene.LauncherFlowTest#testFirstScene`, `#testStory`, `#testView`, `#testDisplay` | First scene, way of the story, change of the view and of the display |
 | `scene.LauncherFlowTest#testStageMode`, `#testStageQuit`, `#testStageModeNeedsAStage` | Stage played alone, time, quit without time, story refused |
 | `scene.LauncherFlowTest#testTraining`, `menu.LauncherModelTest#testOwnStage` | The stage of the training, the game over, the exit without time; the choices of the other modes kept |
+| `scene.LauncherFlowTest#testRandom`, `#testRandomQuit` | The level of the seed, the same after a game over; the next seed after the exit, the same after a quit |
 | `scene.LauncherFlowTest#testStageCheats` | No time once the cheat mode was on; the pose of the extro leaves for the launcher menu |
 | `scene.LauncherFlowTest#testQuitWrites`, `#testTuneStopped`, `#testSystemCursor` | Options written before the fade of the quit; sound test stopped; system cursor shown |
 | `scene.GameTest#testCinematicEffects` | Start of the game with the real menu, up to the introduction |
@@ -585,6 +594,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | Speedrun: pauses | They count in the time |
 | Speedrun: boss part offered as a stage | It starts from the stage that holds it |
 | Introduction and extro of a custom story set | Those of the original |
+| Random mode: a way to type the seed | None: one by one, held to repeat |
 | Keys of the second player, buttons of a gamepad, `swordLevel` | No row |
 | Key also used by the cheat mode or the screenshot | Accepted without a warning, both actions answer |
 | Back key of Android | Bound to no action, it closes the game |

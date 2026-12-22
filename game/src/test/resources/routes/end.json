@@ -1,0 +1,15 @@
+{
+  "steps": 50,
+  "input": [
+    {
+      "step": 0,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 0,
+      "action": "step",
+      "down": true
+    }
+  ]
+}

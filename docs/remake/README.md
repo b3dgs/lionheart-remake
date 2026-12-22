@@ -21,6 +21,7 @@ reader always knows which game a rule comes from.
 | [underworld.md](underworld.md) | Underworld, the world of the old remake that the original does not have: its stages, its tide, its actors and its boss as the branch `old` has them, the files to convert, the questions for the owner. Written before batch G25: a description, not yet a spec | W3 | none yet |
 | [third-cave.md](third-cave.md) | The third spider cave: the stage 2-3, what each object of the old remake became, the colour shift of the theme, its story set | W4, W2 | `convert.cave`, `theme`, `view` |
 | [training.md](training.md) | The training: the level that teaches each move, the hints of a stage and the names of the buttons in them, the mode | G5 | `stage`, `scene`, `panel`, `menu` |
+| [random-levels.md](random-levels.md) | The random levels: the 27 blocks cut from the swamp, the joiner, the mode and its seed, the proof that each level can be ended | E7 | `random`, `scene`, `menu` |
 | [modes.md](modes.md) | The other modes (speedrun, battle, versus, co-op, network): what the old remake had, what the game has today, the questions for the owner. Written before batch G29: one page of questions, not yet a spec | G5, S9 | none yet |
 | [transition-and-random-levels.md](transition-and-random-levels.md) | The passage between two stages without interruption and the random levels: what exists, the questions for the owner with the default taken, what is built. Written before batch G30: a page of questions, not yet a spec | T5, E7, E4 | none yet |
 

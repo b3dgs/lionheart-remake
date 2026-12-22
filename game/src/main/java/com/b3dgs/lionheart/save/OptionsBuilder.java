@@ -64,6 +64,8 @@ public final class OptionsBuilder
     private String mode;
     /** The stage of the stage modes. */
     private String stage;
+    /** The seed of the levels made from one. */
+    private int seed;
 
     /**
      * Create the builder.
@@ -93,6 +95,7 @@ public final class OptionsBuilder
         cinematicEffects = options.cinematicEffects();
         mode = options.mode();
         stage = options.stage();
+        seed = options.seed();
     }
 
     /**
@@ -301,6 +304,18 @@ public final class OptionsBuilder
     }
 
     /**
+     * Set the seed of the levels made from one.
+     * 
+     * @param seed The seed, from 0 to {@link Options#SEEDS} - 1.
+     * @return This builder.
+     */
+    public OptionsBuilder seed(int seed)
+    {
+        this.seed = seed;
+        return this;
+    }
+
+    /**
      * Set the stage of the stage modes.
      * 
      * @param stage The id of the stage in the story, empty for its first stage.
@@ -338,6 +353,7 @@ public final class OptionsBuilder
                            jumpWithUp,
                            cinematicEffects,
                            mode,
-                           stage);
+                           stage,
+                           seed);
     }
 }

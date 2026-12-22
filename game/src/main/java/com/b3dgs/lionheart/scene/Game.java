@@ -243,6 +243,17 @@ public final class Game
     }
 
     /**
+     * Create the resources of the game behind other files, such as those of a level made before its play.
+     * 
+     * @param first The files read first.
+     * @return The resources.
+     */
+    public static Resources createResources(ResourceProvider first)
+    {
+        return new Resources(first, new ClassPathProvider(Game.class.getClassLoader(), RESOURCES));
+    }
+
+    /**
      * Start the game without sound, on the clock of the system.
      * 
      * @param platform The platform owning the window.

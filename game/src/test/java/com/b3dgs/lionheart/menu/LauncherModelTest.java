@@ -77,9 +77,11 @@ final class LauncherModelTest
         model.changeMode(1);
         model.changeMode(1);
         model.changeMode(1);
+        assertEquals(GameMode.RANDOM, model.getMode());
+        model.changeMode(1);
         assertEquals(GameMode.SPEEDRUN, model.getMode());
         assertEquals("speedrun", fixture.options().mode());
-        assertEquals(4, fixture.pings.size());
+        assertEquals(5, fixture.pings.size());
         assertFalse(fixture.storage.has(Saves.OPTIONS_KEY));
         model.start();
         assertEquals(List.of("start"), fixture.asked);
@@ -185,7 +187,39 @@ final class LauncherModelTest
         assertEquals("custom", model.getStory());
         assertFalse(model.getStories().contains("training"), "not a story set of the menu");
         model.changeMode(1);
+        assertEquals(new ResourceKey("stories/random/story.json"), model.getStoryFile());
+        assertEquals(new ResourceKey("worlds/random/stage.json"), model.getStageFile());
+        assertFalse(model.getStories().contains("random"), "not a story set of the menu");
+        model.changeMode(1);
         assertEquals(new ResourceKey("worlds/custom/levels/dusk/stage.json"), model.getStageFile());
+    }
+
+    /**
+     * Test the seed of the random mode: a ring from 0 to 9999, kept in the options; the next one after a level ended is
+     * written at once, without a sound.
+     * 
+     * @throws IOException If the options written cannot be read.
+     */
+    @Test
+    void testSeed() throws IOException
+    {
+        assertEquals(0, model.getSeed());
+        model.changeSeed(-1);
+        assertEquals(9999, model.getSeed());
+        model.changeSeed(1);
+        model.changeSeed(1);
+        assertEquals(1, model.getSeed());
+        assertEquals(3, fixture.pings.size());
+        assertFalse(fixture.storage.has(Saves.OPTIONS_KEY));
+
+        model.nextSeed();
+        assertEquals(2, model.getSeed());
+        assertEquals(3, fixture.pings.size());
+        final byte[] written = fixture.storage.open(Saves.OPTIONS_KEY).readAllBytes();
+        assertEquals(2, OptionsFile.decode(Saves.OPTIONS_KEY, written).seed());
+        fixture.saves.setOptions(fixture.options().change().seed(Options.SEEDS - 1).build());
+        model.nextSeed();
+        assertEquals(0, model.getSeed(), "a ring");
     }
 
     /**

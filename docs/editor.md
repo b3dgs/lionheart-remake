@@ -8,7 +8,7 @@ from the root (a window with a display, else a command: `validate`, `playtest`, 
 
 | Part | What | Where |
 |---|---|---|
-| Formats | World, stage, theme, actor type, placement, moves, strokes, difficulty, story, options, save, sounds, music, hero frames, gallery lists | `Editor.register` |
+| Formats | World, stage, theme, actor type, placement, moves, strokes, difficulty, story, options, save, sounds, music, hero frames, gallery lists, places of the blocks of the random levels | `Editor.register` |
 | Marks of the cells | `rope`, `climbing`, `damaging`, `deadly`, `destructible`, by bit of `core.Marks`: the tool `Marks` of the level tab paints them | `Editor.MARK_NAMES` |
 | Start levels | The level of the first stage of the story, and the dusk stage: `View > Stage map` starts there | `Editor.startLevel` |
 | Checks of a stage | `validate` and the problems panel read each level a stage file plays, with the links of its exits (exit to nowhere). `StageChecks` lists a level without entry (missing start) and the cells whose pair of tiles was never seen in the original maps of its tileset (unknown pair) | `StageChecks` |
@@ -17,6 +17,7 @@ from the root (a window with a display, else a command: `validate`, `playtest`, 
 | Brush measure | The table and pictures below | `BrushMeasure` |
 | Line tool | A line of ground drawn as a polyline, its ends and its fill written with columns learnt from the maps, and the cut of what has no solution (batch F6) | `LineBrush`, `LineCut`, `LineMeasure` |
 | Dusk stage | A short stage drawn with the brush, its theme from the generator | `DuskStage`, `DuskTheme` |
+| Random blocks | The blocks of the random levels cut from the maps of the swamp (below) | `RandomBlocks`, `RandomBlocksTable`, `RandomBlocksPicture` |
 
 Commands (from the root, after the package):
 
@@ -25,6 +26,8 @@ java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.Br
 java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.StageChecks game/src/main/resources worlds/custom/levels/dusk/stage.json
 java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.ReachCheck game/src/main/resources worlds/custom/levels/dusk/stage.json [levels]
 java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.DuskStage game/src/main/resources
+java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.RandomBlocks game/src/main/resources
+java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.RandomBlocksPicture game/src/main/resources docs/pictures/random/blocks.png
 java -jar editor/target/lionheart-remake-editor.jar playtest game/src/main/resources/playtests/stage-dusk.json game/src/main/resources
 ```
 
@@ -43,6 +46,23 @@ high: no route found from low within 12000 tries, nearest place 12.5, 5.2 in 36 
 No route found is a warning, not a proof. It takes seconds to a minute (measures in docs/levels.md), more for places without route
 (up to 12,000 tries for each start). It is a command: the extension of the editor has no hook for a task that runs apart from
 its window, only drawings and the play from the cursor. Not made for a boss, a duelist who bars the way (2-1), the ride (5-1) or the flight (6-1).
+
+## The blocks of the random levels
+
+`RandomBlocks` (E7) writes `worlds/random/blocks.json` and `places.json` from the table `RandomBlocksTable`: for each block a stage of the
+swamp, a rectangle, the row of the ground on its left and on its right. To add a block, add its line, run the tool, then its route
+([levels.md](levels.md), "The random levels"). The blocks and the joiner are in [remake/random-levels.md](remake/random-levels.md). For each line, in order:
+
+1. The rectangle is cut, cells and marks. A row under the map is sky.
+2. Under a floor of the flat ground whose cells go down to the bottom of the rectangle or of the map (a trunk, a ground that the map ends),
+   the ground of the pattern takes their place.
+3. The creepers that a side of the rectangle cuts are taken away, plain grass at their feet.
+4. Every other group of cells that a side cuts is taken away, but the ground of the entry and of the exit.
+5. The pattern of the flat ground, 11 columns, continues the ground on both sides: the fewest columns whose pairs of tiles beside the cut were
+   seen in the maps (`DuskStage.LEARNT`). A line for which there are none is refused.
+6. The pickups of the rectangle follow: crystals, both potions, extra lives; no sword, no amulet, nothing attached to another object.
+
+`RandomBlocksTest` proves the committed files and that no pair of tiles was never seen, in the blocks, around them and at each seam.
 
 ## The brush, the blocks and the assistant (E2)
 

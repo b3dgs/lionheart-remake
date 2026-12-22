@@ -124,6 +124,16 @@ final class LauncherPanelsTest
         model.setResult(LauncherModel.NO_RESULT);
 
         row(home, "Game mode").change(1);
+        assertEquals("Random", row(home, "Game mode").getValue());
+        assertEquals(List.of("Game mode", "Difficulty", "Seed", "", "Start game", "Options", "Quit"), labels(home));
+        assertEquals("0", row(home, "Seed").getValue());
+        assertTrue(row(home, "Seed").isRepeating());
+        assertEquals("The same number makes the same level", row(home, "Seed").getHint());
+        assertNull(row(home, "Start game").getHint());
+        row(home, "Seed").change(-1);
+        assertEquals("9999", row(home, "Seed").getValue());
+
+        row(home, "Game mode").change(1);
         assertEquals("Speedrun", row(home, "Game mode").getValue());
         assertEquals(List.of("Game mode", "Story set", "Difficulty", "Stage", "", "Start game", "Options", "Quit"),
                      labels(home));
@@ -331,31 +341,38 @@ final class LauncherPanelsTest
                                                              true);
                 translated.changeLanguage(-1);
                 translated.changeLanguage(1);
-                translated.changeMode(2);
-                final LauncherPage page = new LauncherPage(LauncherPanels.first(translated));
-                for (final BiFunction<LauncherModel, LauncherNavigator, LauncherPanel> factory : PANELS)
+                translated.changeSeed(-1);
+                for (final int modes : new int[]
                 {
-                    final LauncherPanel panel = factory.apply(translated, page);
-                    final LauncherPlan plan = screen.plan(panel);
-                    final String name = play.width() + " " + language + " " + panel.heading().get();
-                    if (play.width() >= 320 && !plan.isLarge())
+                    2, 1
+                })
+                {
+                    translated.changeMode(modes);
+                    final LauncherPage page = new LauncherPage(LauncherPanels.first(translated));
+                    for (final BiFunction<LauncherModel, LauncherNavigator, LauncherPanel> factory : PANELS)
                     {
-                        problems.add(name + ": small font");
-                    }
-                    if (panel.getShown().size() > plan.getRows())
-                    {
-                        problems.add(name + ": " + panel.getShown().size() + " rows for " + plan.getRows());
-                    }
-                    for (final LauncherRow row : panel.getShown())
-                    {
-                        final int label = screen.getWidth(row.getLabel(), plan.isLarge());
-                        if (row.hasValue() && plan.getLabelX() + label > plan.getValueX())
+                        final LauncherPanel panel = factory.apply(translated, page);
+                        final LauncherPlan plan = screen.plan(panel);
+                        final String name = play.width() + " " + language + " " + panel.heading().get();
+                        if (play.width() >= 320 && !plan.isLarge())
                         {
-                            problems.add(name + ": text " + row.getLabel());
+                            problems.add(name + ": small font");
                         }
-                        if (row.getValue() != null && screen.getWidth(row.getValue(), plan.isLarge()) > plan.getValueWidth())
+                        if (panel.getShown().size() > plan.getRows())
                         {
-                            problems.add(name + ": value " + row.getValue());
+                            problems.add(name + ": " + panel.getShown().size() + " rows for " + plan.getRows());
+                        }
+                        for (final LauncherRow row : panel.getShown())
+                        {
+                            final int label = screen.getWidth(row.getLabel(), plan.isLarge());
+                            if (row.hasValue() && plan.getLabelX() + label > plan.getValueX())
+                            {
+                                problems.add(name + ": text " + row.getLabel());
+                            }
+                            if (row.getValue() != null && screen.getWidth(row.getValue(), plan.isLarge()) > plan.getValueWidth())
+                            {
+                                problems.add(name + ": value " + row.getValue());
+                            }
                         }
                     }
                 }
