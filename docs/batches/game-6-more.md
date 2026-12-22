@@ -36,6 +36,14 @@ ends with the 13 questions for the owner, each with the choice taken if there is
 levels imported from `old`, as difficulties of the levels of the original.
 Test: no new picture in the resources; each colour of the shift found in the drawn frame.
 
+First half done with the run of the review of G24 (block C1 of [run-integrated-review.md](run-integrated-review.md)): the third cave
+is the stage 2-3 of world 2 and the story set `third-cave` of the launcher menu, specified in
+[remake/third-cave.md](../remake/third-cave.md) with what is left to the owner. Left of G26: the beginner levels. `old` has seven
+(swamp, spidercave1, ancienttown, lava, secret, airship, tower, each a `.lvl` and its picture `stage.png`, on the tile sheets of
+`old`) and the twelve stage files of `stage/story/beginner/`: no table gives their cells as tiles of the original, as
+`cave3-map.tsv` does for the cave, so the batch starts by matching each cell of `stage.png` with the tiles of the stage it comes
+from (requirement E6, import of a level rip in PNG), or by asking the reference repository for such a table.
+
 ## G27: website
 
 As the site of LionEngine v11. Pages: the game, downloads of the last release, how the remake works, how to mod (from `docs/modding.md`), how the original works: colours by line, 2.5D marsh without a picture per
