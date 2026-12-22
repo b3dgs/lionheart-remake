@@ -60,10 +60,12 @@ XML
   echo "setup-session: Maven proxy configured"
 fi
 
-# The pinned engine, installed in the local Maven repository (a no-op when the stamp matches).
+# The pinned engine, installed in the local Maven repository (a no-op when the stamp matches). Maven prints its
+# errors on the standard output: a failed install writes it to the log too.
 if result=$(bash "$root/scripts/install-engine.sh" 2>>"$log"); then
   echo "setup-session: JDK $(jdk_major "$jdk"), $result"
 else
+  echo "$result" >>"$log"
   echo "setup-session: engine install failed, see $log"
   exit 1
 fi
