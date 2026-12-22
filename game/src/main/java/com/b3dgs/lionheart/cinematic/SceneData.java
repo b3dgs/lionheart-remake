@@ -37,6 +37,7 @@ import java.util.Map;
  * @param tables The numbers of the kind, by name.
  * @param when The flag of the play the scene needs ({@link Timeline}), empty for always.
  * @param song The song of the music started with the scene, {@link CinematicFile#NONE} for none.
+ * @param effects The numbers of the dynamic effects of the remake over the scene, by name ({@link SceneEffects}).
  */
 public record SceneData(String name,
                         String kind,
@@ -52,7 +53,8 @@ public record SceneData(String name,
                         List<CinematicFile.Fade> fades,
                         Map<String, int[]> tables,
                         String when,
-                        int song)
+                        int song,
+                        Map<String, int[]> effects)
 {
     /**
      * Check the scene.
@@ -72,6 +74,7 @@ public record SceneData(String name,
      * @param tables The numbers of the kind, by name.
      * @param when The flag of the play the scene needs ({@link Timeline}), empty for always.
      * @param song The song of the music started with the scene, {@link CinematicFile#NONE} for none.
+     * @param effects The numbers of the dynamic effects of the remake over the scene, by name.
      */
     public SceneData
     {
@@ -80,6 +83,19 @@ public record SceneData(String name,
         targets = List.copyOf(targets);
         fades = List.copyOf(fades);
         tables = Map.copyOf(tables);
+        effects = Map.copyOf(effects);
+    }
+
+    /**
+     * Get the numbers of a dynamic effect of the remake over the scene.
+     * 
+     * @param effect The name of the effect.
+     * @return The numbers, a copy; none if the scene has no such effect.
+     */
+    public int[] effect(String effect)
+    {
+        final int[] values = effects.get(effect);
+        return values == null ? new int[0] : values.clone();
     }
 
     /**

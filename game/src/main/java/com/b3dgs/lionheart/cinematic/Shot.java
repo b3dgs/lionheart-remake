@@ -29,11 +29,19 @@ import java.util.List;
  * a split, which the first part of the intro changes at the raster line $9E (specs/cinematics.md 4.1, 14). The
  * screen is black where nothing is drawn.
  * </p>
+ * 
+ * <p>
+ * With the dynamic effects of the remake, a shot also holds effects ({@link Effect}), each applied to what is drawn
+ * before it, and the step of the cinematic, their clock. An effect is shown once: one added again replaces the first.
+ * A picture that covers the whole screen removes the effects before it, which it hides.
+ * </p>
  */
 public final class Shot
 {
     /** Colours above the split: those of the fifth bit plane. */
     public static final int UPPER = 16;
+    /** Width of the screen. */
+    private static final int WIDTH = 320;
 
     /** The colours of every line. */
     private final int[] colors = new int[Palettes.COLORS];
@@ -51,6 +59,8 @@ public final class Shot
     private int[] perLine;
     /** The first colours that {@link #perLine} gives, from 0. */
     private int lineColors;
+    /** The step of the cinematic, from 0. */
+    private int step;
 
     /**
      * Create an empty shot.
@@ -112,12 +122,53 @@ public final class Shot
     }
 
     /**
-     * Add a picture or a text, drawn over those before.
+     * Set the step of the cinematic that the shot shows.
      * 
-     * @param draw The picture or the text.
+     * @param current The step, from 0.
+     */
+    public void setStep(int current)
+    {
+        step = current;
+    }
+
+    /**
+     * Get the step of the cinematic that the shot shows: the clock of its effects, at 50 steps per second.
+     * 
+     * @return The step, from 0.
+     */
+    public int getStep()
+    {
+        return step;
+    }
+
+    /**
+     * Tell if a picture covers the whole screen.
+     * 
+     * @param draw The picture.
+     * @return {@code true} if nothing drawn before it shows.
+     */
+    private boolean covers(Draw draw)
+    {
+        final boolean opaque = !draw.zero() && draw.flat() == Draw.PICTURE && draw.alpha() >= 1.0F;
+        final boolean wide = draw.x() <= 0 && draw.x() + draw.width() >= WIDTH;
+        return opaque && wide && draw.y() <= 0 && draw.y() + draw.height() >= lines;
+    }
+
+    /**
+     * Add a picture or a text, drawn over those before, or an effect on those before.
+     * 
+     * @param draw The picture, the text or the effect.
      */
     public void add(Item draw)
     {
+        if (draw instanceof final Draw picture && covers(picture))
+        {
+            items.removeIf(Effect.class::isInstance);
+        }
+        else if (draw instanceof final Effect effect)
+        {
+            items.removeIf(item -> item instanceof final Effect other && other.filter() == effect.filter());
+        }
         items.add(draw);
     }
 
@@ -194,6 +245,16 @@ public final class Shot
     public List<Text> getTexts()
     {
         return items.stream().filter(Text.class::isInstance).map(Text.class::cast).toList();
+    }
+
+    /**
+     * Get the effects.
+     * 
+     * @return The effects, in the order applied.
+     */
+    public List<Effect> getEffects()
+    {
+        return items.stream().filter(Effect.class::isInstance).map(Effect.class::cast).toList();
     }
 
     /**

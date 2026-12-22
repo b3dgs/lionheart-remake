@@ -49,6 +49,8 @@ public final class LauncherPanels
     private static final String KEYS = "launcher.keys";
     /** Key of what the panel says of a mode the game cannot play yet. */
     private static final String UNAVAILABLE = "launcher.hint.unavailable";
+    /** Key of what the panel says of an option that the original display fixes. */
+    private static final String VIEW_FIXED = "launcher.hint.view-fixed";
     /** The value of the action whose key is waited for. */
     private static final String WAITED = "...";
     /** Prefix of the keys of the texts of the launcher menu. */
@@ -147,7 +149,8 @@ public final class LauncherPanels
 
     /**
      * Create the panel of the display: the view (requirement V1), the output filter (V7), the scaling by whole
-     * multiples, the flicker of the original where the display offers it (V4), the 25 pictures of the flight (V5).
+     * multiples, the flicker of the original where the display offers it (V4), the 25 pictures of the flight (V5),
+     * the dynamic effects of the cinematics (S8), which the original display never shows.
      * 
      * @param model The model.
      * @param navigator The navigator.
@@ -161,7 +164,7 @@ public final class LauncherPanels
         rows.add(row(model, "launcher.view").value(model::getViewText)
                                             .onChange(model::changeView)
                                             .enabledWhen(view)
-                                            .hint(pick(model, view, "launcher.hint.view", "launcher.hint.view-fixed")));
+                                            .hint(pick(model, view, "launcher.hint.view", VIEW_FIXED)));
         rows.add(row(model, "launcher.filter").value(model::getFilterText).onChange(model::changeFilter));
         rows.add(toggle(model, "launcher.scaling", () -> model.getOptions().wholeScaling(), model::toggleScaling));
         final LauncherRow original = toggle(model,
@@ -174,6 +177,12 @@ public final class LauncherPanels
                         "launcher.half-rate",
                         () -> model.getOptions().originalHalfRate(),
                         model::toggleHalfRate));
+        final LauncherRow effects = toggle(model,
+                                           "launcher.cinematic-effects",
+                                           () -> model.getOptions().cinematicEffects(),
+                                           model::toggleCinematicEffects);
+        rows.add(effects.enabledWhen(view)
+                        .hint(pick(model, view, "launcher.hint.cinematic-effects", VIEW_FIXED)));
         rows.add(LauncherRow.space());
         rows.add(done(model, navigator));
         return new LauncherPanel(() -> model.text(DISPLAY), rows);

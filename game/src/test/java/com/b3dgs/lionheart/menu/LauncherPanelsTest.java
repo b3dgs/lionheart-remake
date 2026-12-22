@@ -172,7 +172,14 @@ final class LauncherPanelsTest
     {
         final LauncherPanel panel = LauncherPanels.display(model, new LauncherPage(LauncherPanels.first(model)));
 
-        assertEquals(List.of("View", "Filter", "Whole scaling", "Original flicker", "Flight in 25 pictures", "", "Done"),
+        assertEquals(List.of("View",
+                             "Filter",
+                             "Whole scaling",
+                             "Original flicker",
+                             "Flight in 25 pictures",
+                             "Dynamic effects",
+                             "",
+                             "Done"),
                      labels(panel));
         assertEquals("Wide", row(panel, "View").getValue());
         assertEquals("Applied when the game starts", row(panel, "View").getHint());
@@ -187,6 +194,10 @@ final class LauncherPanelsTest
         assertEquals("Skies and waves flicker as on the Amiga", row(panel, "Original flicker").getHint());
         row(panel, "Flight in 25 pictures").change(1);
         assertTrue(fixture.options().originalHalfRate());
+        assertEquals("Off", row(panel, "Dynamic effects").getValue());
+        row(panel, "Dynamic effects").activate();
+        assertTrue(fixture.options().cinematicEffects());
+        assertEquals("Light, dust and wind in the introduction", row(panel, "Dynamic effects").getHint());
 
         final LauncherFixture plain = new LauncherFixture();
         final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, false, "en"),
@@ -194,6 +205,8 @@ final class LauncherPanelsTest
         final LauncherPanel other = LauncherPanels.display(fixed, new LauncherPage(LauncherPanels.first(fixed)));
         assertFalse(row(other, "View").isEnabled());
         assertEquals("Fixed by the original display", row(other, "View").getHint());
+        assertFalse(row(other, "Dynamic effects").isChoice());
+        assertEquals("Fixed by the original display", row(other, "Dynamic effects").getHint());
         assertFalse(row(other, "Original flicker").isChoice());
         assertEquals("Only on a display of 50 Hz", row(other, "Original flicker").getHint());
     }

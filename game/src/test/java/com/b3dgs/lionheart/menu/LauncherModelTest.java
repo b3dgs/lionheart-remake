@@ -182,14 +182,18 @@ final class LauncherModelTest
 
         model.toggleFlicker();
         model.toggleHalfRate();
+        model.toggleCinematicEffects();
         assertTrue(fixture.options().originalFlicker());
         assertTrue(fixture.options().originalHalfRate());
+        assertTrue(fixture.options().cinematicEffects());
 
         final LauncherFixture plain = new LauncherFixture();
         final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, false, "en"),
                                                 false);
         fixed.changeView(1);
         fixed.toggleFlicker();
+        fixed.toggleCinematicEffects();
+        assertFalse(plain.options().cinematicEffects(), "never on the original display");
         assertEquals(Options.DEFAULT_VIEW, plain.options().view(), "fixed by the display");
         assertFalse(plain.options().originalFlicker(), "not offered");
         assertEquals(List.of(OutputFilter.NONE.id()), fixed.getFilters());

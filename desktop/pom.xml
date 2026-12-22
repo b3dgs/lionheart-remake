@@ -86,6 +86,19 @@
             <version>${sc68.version}</version>
             <classifier>natives-windows-x86</classifier>
         </dependency>
+        <!-- Tests only: the renderer drawing on the GPU, to compare the shaders of the game with their CPU versions. -->
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-platform-lwjgl</artifactId>
+            <version>${lionengine.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-render-opengl</artifactId>
+            <version>${lionengine.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
     <build>
         <finalName>lionheart-remake</finalName>

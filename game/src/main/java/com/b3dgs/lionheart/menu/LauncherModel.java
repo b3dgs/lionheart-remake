@@ -510,6 +510,19 @@ public final class LauncherModel
     }
 
     /**
+     * Switch the dynamic effects of the cinematics (requirement S8), which the original display never shows: nothing
+     * changes there.
+     */
+    public void toggleCinematicEffects()
+    {
+        if (features.view())
+        {
+            final boolean effects = !getOptions().cinematicEffects();
+            change(options -> options.cinematicEffects(effects));
+        }
+    }
+
+    /**
      * Switch the assisted jump (requirement P4).
      */
     public void toggleAssistedJump()
@@ -724,7 +737,7 @@ public final class LauncherModel
      *            offered (requirement V4).
      * @param touch {@code true} if the device has touch controls to set.
      * @param view {@code true} if the player chooses the view, {@code false} when the display fixes it (the original
-     *            display of the desktop launcher).
+     *            display of the desktop launcher, which shows no dynamic effect either).
      * @param language The language of the system.
      */
     public record Features(Predicate<OutputFilter> supported, boolean flicker, boolean touch, boolean view,

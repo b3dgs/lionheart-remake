@@ -45,6 +45,8 @@ import com.b3dgs.lionheart.view.ViewMode;
  * @param touchSize The size of the touch controls, from 0 (small) to {@link #TOUCH_SIZES} - 1 (large).
  * @param jumpWithUp {@code true} if the stick up jumps (one button, the original default), {@code false}
  *            if only the jump button does (two buttons, menu.md, "What the values change in the game").
+ * @param cinematicEffects {@code true} for the dynamic effects of the remake in the cinematics (rays of the sun,
+ *            flame of the candle, dust, wind of the wings), {@code false} for the pictures of the original alone.
  * @param mode The id of the mode of the game chosen in the launcher menu ({@code menu.GameMode}).
  * @param stage The id of the stage a stage mode plays, in the story chosen; empty for the first stage of the story.
  */
@@ -64,6 +66,7 @@ public record Options(ViewMode view,
                       boolean touchLeftHanded,
                       int touchSize,
                       boolean jumpWithUp,
+                      boolean cinematicEffects,
                       String mode,
                       String stage)
 {
@@ -100,6 +103,7 @@ public record Options(ViewMode view,
                                                       false,
                                                       DEFAULT_TOUCH_SIZE,
                                                       true,
+                                                      false,
                                                       DEFAULT_MODE,
                                                       DEFAULT_STAGE);
 
@@ -122,6 +126,7 @@ public record Options(ViewMode view,
      * @param touchLeftHanded The touch controls for the left hand.
      * @param touchSize The size of the touch controls.
      * @param jumpWithUp The stick up jumps.
+     * @param cinematicEffects The dynamic effects of the cinematics.
      * @param mode The id of the mode of the game.
      * @param stage The id of the stage of the stage modes.
      * @throws IllegalArgumentException If the size of the touch controls is out of its range.
@@ -136,7 +141,7 @@ public record Options(ViewMode view,
     }
 
     /**
-     * Keep the values, the story, the scaling, the touch controls and the mode of a first start.
+     * Keep the values, the story, the scaling, the touch controls, the cinematics and the mode of a first start.
      * 
      * @param view The view.
      * @param originalFlicker The flicker of the original.
@@ -176,6 +181,7 @@ public record Options(ViewMode view,
              false,
              DEFAULT_TOUCH_SIZE,
              true,
+             false,
              DEFAULT_MODE,
              DEFAULT_STAGE);
     }

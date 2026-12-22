@@ -66,6 +66,10 @@ final class GameTest
     private static final int FRAMES = 120;
     /** Simulated duration of a frame at 60 frames per second, in nanoseconds. */
     private static final long FRAME_NANOS = 16_666_667L;
+    /** Frames of the intro run to see its landscape lit: six seconds, one frame per step. */
+    private static final int INTRO_FRAMES = 300;
+    /** Simulated duration of a step, in nanoseconds. */
+    private static final long STEP_NANOS = 20_000_000L;
 
     /**
      * Test the constructor.
@@ -220,6 +224,68 @@ final class GameTest
 
         assertTrue(backend.getFrameCount() >= FRAMES - 1, () -> "Frames " + backend.getFrameCount());
         assertTrue(!backend.getLastFrame().isEmpty());
+    }
+
+    /**
+     * Start the game with the dynamic effects of the cinematics chosen in the options, run the intro past the fade in
+     * of its landscape, and count the effects of its last frame.
+     * 
+     * @param original {@code true} for the original display.
+     * @return The number of effects the last frame gave the renderer.
+     * @throws IOException If the options cannot be written.
+     */
+    private static int effects(boolean original) throws IOException
+    {
+        final MemoryProvider storage = new MemoryProvider();
+        try (OutputStream output = storage.openWrite(Saves.OPTIONS_KEY))
+        {
+            output.write("{\"format\": \"lionheart.options\", \"version\": 1, \"cinematicEffects\": true}"
+                                                                                                           .getBytes(StandardCharsets.UTF_8));
+        }
+        final long[] nanos =
+        {
+            0L
+        };
+        final ViewSize frame = Game.frameOriginal();
+        final HeadlessPlatform platform = new HeadlessPlatform(frame.width(),
+                                                               frame.height(),
+                                                               Game.display(),
+                                                               (level, message, error) ->
+                                                               {
+                                                                   // Silent
+                                                               });
+        final RecordingBackend backend = new RecordingBackend();
+        Game.start(platform,
+                   backend,
+                   new Launch(inbox -> List.of(),
+                              inbox -> null,
+                              storage,
+                              false,
+                              null,
+                              () -> nanos[0],
+                              Scale.RATE,
+                              original,
+                              null));
+        for (int i = 0; i < INTRO_FRAMES; i++)
+        {
+            platform.iterate();
+            nanos[0] += STEP_NANOS;
+        }
+        assertFalse(backend.getLastFrame().isEmpty());
+        return backend.getStages(backend.getFrameCount() - 1).size();
+    }
+
+    /**
+     * Test the dynamic effects of the cinematics at the start: chosen in the options, the intro gives the rays of its
+     * landscape to the renderer; never on the original display, which shows the original alone.
+     * 
+     * @throws IOException If the options cannot be written.
+     */
+    @Test
+    void testCinematicEffects() throws IOException
+    {
+        assertEquals(1, effects(false));
+        assertEquals(0, effects(true));
     }
 
     /**

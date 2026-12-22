@@ -1,0 +1,78 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.scene;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.input.Player;
+import com.b3dgs.lionengine.platform.Platform;
+import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.runtime.Scene;
+import com.b3dgs.lionheart.view.ViewSize;
+
+/**
+ * The wiring of the launcher menu at a start: the menu scenes are given the launcher menu ({@link LauncherFlow}) as
+ * their first scene, and what lets it change the display without a new start: the frame of the play of each view on
+ * the platform ({@link Game#frame(Platform, boolean, com.b3dgs.lionheart.save.Options)}), the introduction and the
+ * extro created again for the frame of a new view, and the display request of a new filter or scaling
+ * ({@link Game#display(Platform, com.b3dgs.lionheart.save.Options)}).
+ */
+final class LauncherStart
+{
+    /**
+     * Create the helper, never used.
+     */
+    private LauncherStart()
+    {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * Give the menu scenes the introduction and the extro for the frame of the play, the frame of each view, and the
+     * launcher menu.
+     * 
+     * @param menus The menu scenes.
+     * @param platform The platform owning the window.
+     * @param launch What the launcher gives.
+     * @param frame The frame to draw in.
+     * @param players The players, by index.
+     * @param switcher Switches to a scene at the next frame.
+     * @param effects The dynamic effects of the cinematics.
+     */
+    static void wire(MenuScenes menus,
+                     Platform platform,
+                     Launch launch,
+                     CommandBuffer frame,
+                     List<Player> players,
+                     Consumer<Scene> switcher,
+                     CinematicEffects effects)
+    {
+        final InputState input = players.get(0).getState();
+        final Consumer<ViewSize> cinematics = playSize ->
+        {
+            menus.setIntro(CinematicScene.intro(menus::getServices, frame, playSize, input, switcher, effects));
+            menus.setExtro(CinematicScene.extro(menus, frame, playSize, input, switcher, effects));
+        };
+        cinematics.accept(menus.getSize());
+        menus.setView(options -> Game.frame(platform, launch.original(), options), cinematics);
+        final LauncherFlow launcher = new LauncherFlow(menus, switcher, frame, players, launch.original());
+        launcher.setDisplay(options -> platform.apply(Game.display(platform, options)));
+        menus.setLauncher(launcher::create);
+    }
+}
