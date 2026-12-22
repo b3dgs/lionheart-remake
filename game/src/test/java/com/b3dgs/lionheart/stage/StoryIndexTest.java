@@ -19,7 +19,6 @@ package com.b3dgs.lionheart.stage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -84,7 +83,7 @@ final class StoryIndexTest
         {
             assertEquals(story, StoryIndex.getKey(StoryIndex.getName(story)));
             final StoryFile file = StoryFile.load(RESOURCES, story);
-            assertTrue(file.getStage(file.start()) != null, story.path());
+            assertNotNull(file.getStage(file.start()), story.path());
         }
     }
 
@@ -94,14 +93,15 @@ final class StoryIndexTest
     @Test
     void testRefused()
     {
-        assertThrows(DefinitionException.class,
-                     () -> StoryIndex.read(root("{\"format\": \"lionheart.stories\", \"version\": 1, \"stories\": []}")));
-        assertThrows(DefinitionException.class,
-                     () -> StoryIndex.read(root("{\"format\": \"lionheart.story\", \"version\": 1, \"stories\": [\"a\"]}")));
-        assertThrows(DefinitionException.class,
-                     () -> StoryIndex.read(root("{\"format\": \"lionheart.stories\", \"version\": 1}")));
-        assertThrows(DefinitionException.class,
-                     () -> StoryIndex.read(root("{\"format\": \"lionheart.stories\", \"version\": 1,"
-                                                + " \"stories\": [\"a/story.json\"], \"other\": 1}")));
+        final JsonValue empty = root("{\"format\": \"lionheart.stories\", \"version\": 1, \"stories\": []}");
+        final JsonValue other = root("{\"format\": \"lionheart.story\", \"version\": 1, \"stories\": [\"a\"]}");
+        final JsonValue none = root("{\"format\": \"lionheart.stories\", \"version\": 1}");
+        final JsonValue unknown = root("{\"format\": \"lionheart.stories\", \"version\": 1,"
+                                       + " \"stories\": [\"a/story.json\"], \"other\": 1}");
+
+        assertThrows(DefinitionException.class, () -> StoryIndex.read(empty));
+        assertThrows(DefinitionException.class, () -> StoryIndex.read(other));
+        assertThrows(DefinitionException.class, () -> StoryIndex.read(none));
+        assertThrows(DefinitionException.class, () -> StoryIndex.read(unknown));
     }
 }

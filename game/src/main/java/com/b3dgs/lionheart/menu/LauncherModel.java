@@ -24,13 +24,10 @@ import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 import com.b3dgs.lionengine.StringTable;
-import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionheart.core.Scale;
-import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.OptionsBuilder;
 import com.b3dgs.lionheart.save.Saves;
@@ -47,8 +44,6 @@ import com.b3dgs.lionheart.view.ViewMode;
  */
 public final class LauncherModel
 {
-    /** Levels of a volume, from 0 to this number. */
-    public static final int VOLUME_LEVELS = 10;
     /** Steps of the last stage played alone when none was. */
     public static final long NO_RESULT = -1L;
     /** Prefix of the keys of the texts of the launcher menu. */
@@ -63,10 +58,6 @@ public final class LauncherModel
     private static final String SIZE_KEY = KEY + "size.";
     /** Key of the time of the last stage played alone. */
     private static final String TIME_KEY = KEY + "hint.time";
-    /** Seconds in a minute. */
-    private static final long MINUTE = 60L;
-    /** Hundredths of a second in a second. */
-    private static final long HUNDREDTHS = 100L;
 
     /** The resources of the game. */
     private final Resources resources;
@@ -196,21 +187,6 @@ public final class LauncherModel
     }
 
     /**
-     * Get the value after or before a value in a list, as a ring: the first follows the last.
-     * 
-     * @param <T> The type of the values.
-     * @param values The values.
-     * @param current The value now; a value that is not in the list counts as the first.
-     * @param direction -1 or +1.
-     * @return The value.
-     */
-    private static <T> T next(List<T> values, T current, int direction)
-    {
-        final int index = Math.max(0, values.indexOf(current));
-        return values.get(Math.floorMod(index + direction, values.size()));
-    }
-
-    /**
      * Get the mode chosen.
      * 
      * @return The mode.
@@ -227,7 +203,7 @@ public final class LauncherModel
      */
     public void changeMode(int direction)
     {
-        final GameMode mode = next(List.of(GameMode.values()), getMode(), direction);
+        final GameMode mode = LauncherValues.next(List.of(GameMode.values()), getMode(), direction);
         change(options -> options.mode(mode.getId()));
     }
 
@@ -291,7 +267,7 @@ public final class LauncherModel
      */
     public void changeStory(int direction)
     {
-        final String story = next(stories.getNames(), getStory(), direction);
+        final String story = LauncherValues.next(stories.getNames(), getStory(), direction);
         final List<String> difficulties = stories.getDifficulties(story);
         final String kept = getOptions().difficulty();
         final String difficulty = difficulties.contains(kept) ? kept : difficulties.get(0);
@@ -335,7 +311,7 @@ public final class LauncherModel
      */
     public void changeDifficulty(int direction)
     {
-        final String difficulty = next(getDifficulties(), getOptions().difficulty(), direction);
+        final String difficulty = LauncherValues.next(getDifficulties(), getOptions().difficulty(), direction);
         change(options -> options.difficulty(difficulty));
     }
 
@@ -377,7 +353,7 @@ public final class LauncherModel
      */
     public void changeStage(int direction)
     {
-        final String stage = next(getStages(), getStage(), direction);
+        final String stage = LauncherValues.next(getStages(), getStage(), direction);
         change(options -> options.stage(stage));
     }
 
@@ -412,7 +388,7 @@ public final class LauncherModel
      */
     public void changeLanguage(int direction)
     {
-        final String language = next(getLanguages(), getOptions().language(), direction);
+        final String language = LauncherValues.next(getLanguages(), getOptions().language(), direction);
         change(options -> options.language(language));
         strings = Strings.load(resources, getOptions().getLanguage(features.language()));
         requests.language().accept(strings);
@@ -438,7 +414,7 @@ public final class LauncherModel
     {
         if (features.view())
         {
-            final ViewMode view = next(List.of(ViewMode.values()), getOptions().view(), direction);
+            final ViewMode view = LauncherValues.next(List.of(ViewMode.values()), getOptions().view(), direction);
             change(options -> options.view(view));
         }
     }
@@ -473,7 +449,7 @@ public final class LauncherModel
      */
     public void changeFilter(int direction)
     {
-        final String filter = next(getFilters(), getOptions().filter(), direction);
+        final String filter = LauncherValues.next(getFilters(), getOptions().filter(), direction);
         change(options -> options.filter(filter));
         requests.display().accept(getOptions());
     }
@@ -542,36 +518,13 @@ public final class LauncherModel
     }
 
     /**
-     * Get the level of a volume.
-     * 
-     * @param volume The volume, from 0 to 1.
-     * @return The level, from 0 to {@link #VOLUME_LEVELS}.
-     */
-    public static int getLevel(double volume)
-    {
-        return (int) Math.round(volume * VOLUME_LEVELS);
-    }
-
-    /**
-     * Get a volume one level up or down.
-     * 
-     * @param volume The volume, from 0 to 1.
-     * @param direction -1 or +1.
-     * @return The volume of the level after or before, kept from 0 to 1.
-     */
-    private static double step(double volume, int direction)
-    {
-        return (double) Math.clamp(getLevel(volume) + direction, 0, VOLUME_LEVELS) / VOLUME_LEVELS;
-    }
-
-    /**
      * Change the volume of the music by one level, heard at once.
      * 
      * @param direction -1 or +1.
      */
     public void changeMusic(int direction)
     {
-        final double volume = step(getOptions().musicVolume(), direction);
+        final double volume = LauncherValues.step(getOptions().musicVolume(), direction);
         change(options -> options.musicVolume(volume));
         requests.volumes().accept(getOptions());
     }
@@ -583,7 +536,7 @@ public final class LauncherModel
      */
     public void changeEffects(int direction)
     {
-        final double volume = step(getOptions().effectsVolume(), direction);
+        final double volume = LauncherValues.step(getOptions().effectsVolume(), direction);
         change(options -> options.effectsVolume(volume));
         requests.volumes().accept(getOptions());
     }
@@ -619,45 +572,11 @@ public final class LauncherModel
     }
 
     /**
-     * Get the keys of an action of the first player as the panel shows them.
-     * 
-     * @param action The action.
-     * @return The names of its keys.
-     */
-    public String getKeyText(Action action)
-    {
-        return LauncherKeys.getText(getOptions().getBindings(0), action);
-    }
-
-    /**
-     * Give a key to an action of the first player ({@link LauncherKeys#bind(Bindings, Action, int)}); a button that is
-     * not a key of the keyboard changes nothing. The player has his keys at once.
-     * 
-     * @param action The action.
-     * @param code The code of the button pressed.
-     */
-    public void bind(Action action, int code)
-    {
-        if (LauncherKeys.isKey(code))
-        {
-            setBindings(LauncherKeys.bind(getOptions().getBindings(0), action, code));
-        }
-    }
-
-    /**
-     * Give the first player the keys of a first start.
-     */
-    public void resetKeys()
-    {
-        setBindings(Actions.createDefaultBindings());
-    }
-
-    /**
-     * Keep the bindings of the first player and give them to him.
+     * Keep the bindings of the first player and give them to him at once ({@link LauncherKeys}).
      * 
      * @param first The bindings of the first player.
      */
-    private void setBindings(Bindings first)
+    public void setKeys(Bindings first)
     {
         final List<Bindings> bindings = new ArrayList<>(getOptions().bindings());
         if (bindings.isEmpty())
@@ -689,24 +608,7 @@ public final class LauncherModel
      */
     public String getResultText()
     {
-        return result < 0 ? null : text(TIME_KEY, formatTime(result));
-    }
-
-    /**
-     * Get a time as the player reads it.
-     * 
-     * @param steps The time, steps of the logic.
-     * @return The minutes, the seconds on two digits and the hundredths of a second on two digits.
-     */
-    public static String formatTime(long steps)
-    {
-        final long hundredths = steps * HUNDREDTHS / Scale.RATE;
-        final long seconds = hundredths / HUNDREDTHS;
-        return String.format(Locale.ROOT,
-                             "%d:%02d.%02d",
-                             Long.valueOf(seconds / MINUTE),
-                             Long.valueOf(seconds % MINUTE),
-                             Long.valueOf(hundredths % HUNDREDTHS));
+        return result < 0 ? null : text(TIME_KEY, LauncherValues.formatTime(result));
     }
 
     /**

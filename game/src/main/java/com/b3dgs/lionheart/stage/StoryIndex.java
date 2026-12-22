@@ -42,9 +42,9 @@ import com.b3dgs.lionheart.core.DataFiles;
 public record StoryIndex(List<ResourceKey> stories)
 {
     /** Name of the member of the story files, and of the format after its prefix. */
-    private static final String STORIES = "stories";
+    private static final String MEMBER = "stories";
     /** Name of the format. */
-    public static final String FORMAT = DataFiles.PREFIX + STORIES;
+    public static final String FORMAT = DataFiles.PREFIX + MEMBER;
     /** Newest version of the format. */
     public static final int VERSION = 1;
     /** The key of the file. */
@@ -56,7 +56,7 @@ public record StoryIndex(List<ResourceKey> stories)
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Stories of the game. */
-    private static final Parameter<List<String>> STORIES_MEMBER = SCHEMA.resourceKey(STORIES)
+    private static final Parameter<List<String>> STORIES_MEMBER = SCHEMA.resourceKey(MEMBER)
                                                                         .description(
                                                                             "Story files offered, in order.")
                                                                         .minLength(1)

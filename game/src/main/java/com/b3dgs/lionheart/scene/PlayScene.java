@@ -107,11 +107,9 @@ public final class PlayScene implements Scene
     /** How the stage of a stage mode starts, {@code null} for the start of a stage alone. */
     private StageStart alone;
     /** Told when the stage of a stage mode ends or is quit, {@code null} outside a stage mode. */
-    private Runnable ended;
-    /** The steps played since the scene was entered. */
+    private Runnable told;
+    /** The steps played since the scene was entered, until it is left; {@link #NOT_ENDED} once a stage mode is quit. */
     private long steps;
-    /** The steps played until the stage of a stage mode ended, {@link #NOT_ENDED} until then. */
-    private long result = NOT_ENDED;
 
     /**
      * Create the scene.
@@ -300,27 +298,17 @@ public final class PlayScene implements Scene
             throw new IllegalArgumentException("A stage mode plays a stage alone");
         }
         alone = start;
-        ended = listener;
+        told = listener;
         return this;
     }
 
     /**
-     * Get the time of the stage of a stage mode.
+     * Get the time of the stage of a stage mode, for the listener of its end.
      * 
-     * @return The steps played until the stage ended, the loading pictures left out; {@link #NOT_ENDED} while it is
-     *         played and after a quit.
+     * @return The steps played until the stage ended, the loading pictures left out; {@link #NOT_ENDED} after a quit.
+     *         While the stage is played, the steps played so far.
      */
     public long getResult()
-    {
-        return result;
-    }
-
-    /**
-     * Get the steps played since the scene was entered, the loading pictures left out.
-     * 
-     * @return The steps.
-     */
-    public long getSteps()
     {
         return steps;
     }
@@ -353,7 +341,7 @@ public final class PlayScene implements Scene
         }
         else
         {
-            steps++;
+            steps += leaving ? 0 : 1;
             if (play.step(actions))
             {
                 stage.getDrawing().step();
@@ -474,9 +462,10 @@ public final class PlayScene implements Scene
      */
     private void quit()
     {
-        if (ended != null)
+        if (told != null)
         {
-            leave(ended);
+            steps = NOT_ENDED;
+            leave(told);
         }
         else if (services.menus() != null)
         {
@@ -491,7 +480,7 @@ public final class PlayScene implements Scene
     /**
      * End the stage by an exit or by the victory over its boss: the stock is kept, the link of the story followed (the
      * link of the victory of the boss part after a boss), the progress written, the next stage loaded. A stage alone
-     * starts again; the stage of a stage mode keeps its steps and the scene is left.
+     * starts again; the scene of a stage mode is left, its steps kept.
      * 
      * @param exit The exit taken, {@code null} after a boss.
      */
@@ -532,15 +521,13 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * End a stage played alone: the stage of a stage mode keeps its steps and the scene is left; else the stage
-     * starts again.
+     * End a stage played alone: the scene of a stage mode is left, its steps kept; else the stage starts again.
      */
     private void endAlone()
     {
-        if (ended != null)
+        if (told != null)
         {
-            result = steps;
-            leave(ended);
+            leave(told);
         }
         else
         {

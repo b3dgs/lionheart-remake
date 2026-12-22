@@ -75,8 +75,6 @@ public final class LauncherLayout
     private static final int EDGE_Y = 24;
     /** Column of the side edges from the side of the box, under the corners. */
     private static final int EDGE_X = 11;
-    /** Top of the corners under the top of the box. */
-    private static final int CORNER_Y = 21;
     /** Top of the heading under the top of the box. */
     private static final int HEADING_Y = 50;
     /** Top of the heading in the large font under the top of the box. */
@@ -265,22 +263,9 @@ public final class LauncherLayout
      * @param ornament The ornament.
      * @return The place, pixels of the frame.
      */
-    public int getX(Ornament ornament)
+    public int getX(LauncherOrnament ornament)
     {
-        final int x;
-        if (ornament.side < 0)
-        {
-            x = left;
-        }
-        else if (ornament.side > 0)
-        {
-            x = left + boxWidth - ornament.width;
-        }
-        else
-        {
-            x = left + (boxWidth - ornament.width) / 2;
-        }
-        return x;
+        return ornament.getX(left, boxWidth);
     }
 
     /**
@@ -289,22 +274,9 @@ public final class LauncherLayout
      * @param ornament The ornament.
      * @return The place, pixels of the frame.
      */
-    public int getY(Ornament ornament)
+    public int getY(LauncherOrnament ornament)
     {
-        final int y;
-        if (ornament.level < 0)
-        {
-            y = top + ornament.offset;
-        }
-        else if (ornament.level > 0)
-        {
-            y = top + boxHeight - ornament.offset - ornament.height;
-        }
-        else
-        {
-            y = top + (boxHeight - ornament.height) / 2;
-        }
-        return y;
+        return ornament.getY(top, boxHeight);
     }
 
     /**
@@ -320,14 +292,14 @@ public final class LauncherLayout
         {
             final int right = left + boxWidth;
             final int bottom = top + boxHeight;
-            final int corner = left + Ornament.TOP_LEFT.width;
-            final int crown = getX(Ornament.TOP);
-            final int after = crown + Ornament.TOP.width;
-            final int span = right - Ornament.TOP_LEFT.width - after;
-            final int side = getY(Ornament.LEFT);
-            final int under = side + Ornament.LEFT.height;
-            final int first = top + CORNER_Y + Ornament.TOP_LEFT.height;
-            final int last = bottom - CORNER_Y - Ornament.TOP_LEFT.height;
+            final int corner = left + LauncherOrnament.TOP_LEFT.getWidth();
+            final int crown = getX(LauncherOrnament.TOP);
+            final int after = crown + LauncherOrnament.TOP.getWidth();
+            final int span = right - LauncherOrnament.TOP_LEFT.getWidth() - after;
+            final int side = getY(LauncherOrnament.LEFT);
+            final int under = side + LauncherOrnament.LEFT.getHeight();
+            final int first = getY(LauncherOrnament.TOP_LEFT) + LauncherOrnament.TOP_LEFT.getHeight();
+            final int last = getY(LauncherOrnament.BOTTOM_LEFT);
             rules = List.of(new Rule(corner, top + EDGE_Y, crown - corner, true),
                             new Rule(after, top + EDGE_Y, span, true),
                             new Rule(corner, bottom - EDGE_Y - 2, crown - corner, true),
@@ -443,8 +415,9 @@ public final class LauncherLayout
         final int room = large ? LARGE_VALUE_WIDTH : VALUE_WIDTH;
         final int block = label + GAP[font] + ARROW[font] * 2 + room;
         final int usable = full ? boxWidth - SIDE * 2 : boxWidth;
-        final int balanced = getCenterX() - (block - room / 2) / 2;
-        final int labelX = Math.max(getCenterX() - usable / 2, Math.min(balanced, getCenterX() + usable / 2 - block));
+        final int lowest = getCenterX() - usable / 2;
+        final int highest = Math.max(lowest, getCenterX() + usable / 2 - block);
+        final int labelX = Math.clamp((long) getCenterX() - (block - room / 2) / 2, lowest, highest);
         final LauncherPlan.Columns columns = new LauncherPlan.Columns(getCenterX(),
                                                                       labelX,
                                                                       labelX + label + GAP[font],
@@ -620,107 +593,6 @@ public final class LauncherLayout
          * @return The width, pixels.
          */
         int getWidth(String text, boolean large);
-    }
-
-    /**
-     * An ornament of the box: its pixels in the larger frame picture, which holds each of them as it is drawn, and
-     * its place on the box.
-     */
-    public enum Ornament
-    {
-        /** The corner at the left of the top edge. */
-        TOP_LEFT(16, 21, 95, 48, -1, -1, CORNER_Y),
-        /** The corner at the right of the top edge. */
-        TOP_RIGHT(188, 21, 95, 48, 1, -1, CORNER_Y),
-        /** The corner at the left of the bottom edge. */
-        BOTTOM_LEFT(16, 136, 95, 48, -1, 1, CORNER_Y),
-        /** The corner at the right of the bottom edge. */
-        BOTTOM_RIGHT(188, 136, 95, 48, 1, 1, CORNER_Y),
-        /** The crown in the middle of the top edge. */
-        TOP(112, 0, 75, 41, 0, -1, 0),
-        /** The crown in the middle of the bottom edge. */
-        BOTTOM(112, 159, 75, 41, 0, 1, 0),
-        /** The ornament in the middle of the left edge. */
-        LEFT(0, 77, 24, 51, -1, 0, 0),
-        /** The ornament in the middle of the right edge. */
-        RIGHT(273, 77, 24, 51, 1, 0, 0);
-
-        /** Left of its pixels in the picture. */
-        private final int x;
-        /** Top of its pixels in the picture. */
-        private final int y;
-        /** Width of its pixels. */
-        private final int width;
-        /** Height of its pixels. */
-        private final int height;
-        /** Its side of the box: -1 left, 0 middle, 1 right. */
-        private final int side;
-        /** Its level of the box: -1 top, 0 middle, 1 bottom. */
-        private final int level;
-        /** Its distance from the top or the bottom of the box, pixels. */
-        private final int offset;
-
-        /**
-         * Create an ornament.
-         * 
-         * @param x The left of its pixels in the picture.
-         * @param y The top of its pixels in the picture.
-         * @param width The width of its pixels.
-         * @param height The height of its pixels.
-         * @param side Its side of the box: -1 left, 0 middle, 1 right.
-         * @param level Its level of the box: -1 top, 0 middle, 1 bottom.
-         * @param offset Its distance from the top or the bottom of the box, pixels.
-         */
-        Ornament(int x, int y, int width, int height, int side, int level, int offset)
-        {
-            this.x = x;
-            this.y = y;
-            this.width = width;
-            this.height = height;
-            this.side = side;
-            this.level = level;
-            this.offset = offset;
-        }
-
-        /**
-         * Get the left of its pixels in the picture.
-         * 
-         * @return The column.
-         */
-        public int getPictureX()
-        {
-            return x;
-        }
-
-        /**
-         * Get the top of its pixels in the picture.
-         * 
-         * @return The row.
-         */
-        public int getPictureY()
-        {
-            return y;
-        }
-
-        /**
-         * Get the width of its pixels.
-         * 
-         * @return The width.
-         */
-        public int getWidth()
-        {
-            return width;
-        }
-
-        /**
-         * Get the height of its pixels.
-         * 
-         * @return The height.
-         */
-        public int getHeight()
-        {
-            return height;
-        }
     }
 
     /**

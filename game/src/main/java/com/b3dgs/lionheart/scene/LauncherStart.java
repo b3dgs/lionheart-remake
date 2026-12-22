@@ -29,7 +29,7 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * The wiring of the launcher menu at a start: the menu scenes are given the launcher menu ({@link LauncherFlow}) as
  * their first scene, and what lets it change the display without a new start: the frame of the play of each view on
- * the platform ({@link Game#frame(Platform, boolean, com.b3dgs.lionheart.save.Options)}), the introduction and the
+ * the platform ({@link Game#frame(Platform, com.b3dgs.lionheart.save.Options)}), the introduction and the
  * extro created again for the frame of a new view, and the display request of a new filter or scaling
  * ({@link Game#display(Platform, com.b3dgs.lionheart.save.Options)}).
  */
@@ -70,7 +70,8 @@ final class LauncherStart
             menus.setExtro(CinematicScene.extro(menus, frame, playSize, input, switcher, effects));
         };
         cinematics.accept(menus.getSize());
-        menus.setView(options -> Game.frame(platform, launch.original(), options), cinematics);
+        final ViewSize fixed = Game.frameOriginal();
+        menus.setView(options -> launch.original() ? fixed : Game.frame(platform, options), cinematics);
         final LauncherFlow launcher = new LauncherFlow(menus, switcher, frame, players, launch.original());
         launcher.setDisplay(options -> platform.apply(Game.display(platform, options)));
         menus.setLauncher(launcher::create);

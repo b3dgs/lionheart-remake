@@ -29,7 +29,6 @@ import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.PixelBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
-import com.b3dgs.lionheart.menu.LauncherLayout.Ornament;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -109,7 +108,7 @@ final class LauncherLayoutTest
      */
     private static boolean isDrawn(LauncherLayout layout, PixelBuffer picture, int x, int y)
     {
-        for (final Ornament ornament : Ornament.values())
+        for (final LauncherOrnament ornament : LauncherOrnament.values())
         {
             final int dx = x - layout.getX(ornament);
             final int dy = y - layout.getY(ornament);
@@ -133,7 +132,7 @@ final class LauncherLayoutTest
 
     /**
      * Test the slim frame in the frame of the base view: the box centred, a corner at each end of the top and of the
-     * bottom, a crown in their middle, an ornament in the middle of each side, and the eight lines that join them.
+     * bottom, a crown in their middle, an ornament in the middle of each side.
      */
     @Test
     void testBox()
@@ -149,18 +148,29 @@ final class LauncherLayoutTest
         assertEquals(16, layout.getBoxY());
         assertEquals(320, layout.getCenterX());
 
-        assertEquals(10, layout.getX(Ornament.TOP_LEFT));
-        assertEquals(16 + 21, layout.getY(Ornament.TOP_LEFT));
-        assertEquals(630 - 95, layout.getX(Ornament.TOP_RIGHT));
-        assertEquals(464 - 21 - 48, layout.getY(Ornament.BOTTOM_LEFT));
-        assertEquals(320 - 38, layout.getX(Ornament.TOP));
-        assertEquals(16, layout.getY(Ornament.TOP));
-        assertEquals(464 - 41, layout.getY(Ornament.BOTTOM));
-        assertEquals(10, layout.getX(Ornament.LEFT));
-        assertEquals(630 - 24, layout.getX(Ornament.RIGHT));
-        assertEquals(layout.getY(Ornament.LEFT), layout.getY(Ornament.RIGHT));
+        assertEquals(10, layout.getX(LauncherOrnament.TOP_LEFT));
+        assertEquals(16 + 21, layout.getY(LauncherOrnament.TOP_LEFT));
+        assertEquals(630 - 95, layout.getX(LauncherOrnament.TOP_RIGHT));
+        assertEquals(464 - 21 - 48, layout.getY(LauncherOrnament.BOTTOM_LEFT));
+        assertEquals(320 - 38, layout.getX(LauncherOrnament.TOP));
+        assertEquals(16, layout.getY(LauncherOrnament.TOP));
+        assertEquals(464 - 41, layout.getY(LauncherOrnament.BOTTOM));
+        assertEquals(10, layout.getX(LauncherOrnament.LEFT));
+        assertEquals(630 - 24, layout.getX(LauncherOrnament.RIGHT));
+        assertEquals(layout.getY(LauncherOrnament.LEFT), layout.getY(LauncherOrnament.RIGHT));
 
+    }
+
+    /**
+     * Test the lines of the box in the frame of the base view: two at the top and two at the bottom, from each corner
+     * to the crown, two at each side, from each corner to the ornament of the side.
+     */
+    @Test
+    void testRules()
+    {
+        final LauncherLayout layout = LauncherLayout.of(new ViewSize(640, 480), new ViewSize(320, 240));
         final List<LauncherLayout.Rule> rules = layout.getRules();
+
         assertEquals(8, rules.size());
         assertEquals(new LauncherLayout.Rule(105, 40, 282 - 105, true), rules.get(0));
         assertEquals(282 + 75, rules.get(1).x());
@@ -169,7 +179,7 @@ final class LauncherLayoutTest
         assertFalse(rules.get(4).horizontal());
         assertEquals(21, rules.get(4).x());
         assertEquals(16 + 69, rules.get(4).y(), "from under the corner");
-        assertEquals(layout.getY(Ornament.LEFT), rules.get(4).y() + rules.get(4).length(), "to the side ornament");
+        assertEquals(layout.getY(LauncherOrnament.LEFT), rules.get(4).y() + rules.get(4).length(), "to the side ornament");
         assertEquals(464 - 69, rules.get(5).y() + rules.get(5).length(), "to the bottom corner");
         assertEquals(630 - 13, rules.get(6).x());
     }

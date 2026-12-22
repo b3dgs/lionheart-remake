@@ -221,7 +221,7 @@ final class LauncherPanelsTest
 
         assertEquals(List.of("Music", "Sound effects", "", "Done"), labels(panel));
         assertEquals(10, row(panel, "Music").getBar());
-        assertEquals(LauncherModel.VOLUME_LEVELS, row(panel, "Music").getLevels());
+        assertEquals(LauncherValues.VOLUME_LEVELS, row(panel, "Music").getLevels());
         assertTrue(row(panel, "Music").isRepeating());
         row(panel, "Music").change(-1);
         row(panel, "Sound effects").change(-1);

@@ -47,6 +47,7 @@ import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.menu.GameMode;
 import com.b3dgs.lionheart.menu.LauncherModel;
 import com.b3dgs.lionheart.menu.LauncherScene;
+import com.b3dgs.lionheart.menu.LauncherValues;
 import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.menu.MenuScene;
 import com.b3dgs.lionheart.save.Options;
@@ -203,7 +204,7 @@ final class LauncherFlowTest
         play.enter();
         assertFalse(play.isLoading(), "no loading picture");
         assertNull(play.getRun(), "a stage alone");
-        assertEquals(PlayScene.NOT_ENDED, play.getResult());
+        assertEquals(0L, play.getResult(), "no step played yet");
 
         final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST));
         int steps = 0;
@@ -218,14 +219,14 @@ final class LauncherFlowTest
         assertEquals(1, switched.size(), "the exit of the stage dusk, as its playtest");
         assertTrue(steps < 700, "steps " + steps);
         assertEquals(steps, play.getResult());
-        assertEquals(steps, play.getSteps());
         play.step(inputs);
         assertEquals(1, switched.size(), "left once");
+        assertEquals(steps, play.getResult(), "the time stops at the end of the stage");
         play.exit();
         play.dispose();
 
         assertInstanceOf(LauncherScene.class, switched.get(0));
-        assertEquals("Time " + LauncherModel.formatTime(steps), flow.getModel().getResultText());
+        assertEquals("Time " + LauncherValues.formatTime(steps), flow.getModel().getResultText());
     }
 
     /**
@@ -341,8 +342,8 @@ final class LauncherFlowTest
         assertEquals(List.of("lionengine:bilinear false", "lionengine:bilinear true"), applied);
 
         final HeadlessPlatform platform = new HeadlessPlatform(320, 240, window, new Log().getSink());
-        assertEquals(PLAY, Game.frame(platform, true, options));
-        assertEquals(240, Game.frame(platform, false, options).height());
+        assertEquals(PLAY, Game.frameOriginal());
+        assertEquals(240, Game.frame(platform, options).height());
         final DisplayRequest live = Game.display(platform, options);
         assertEquals(List.of(OutputFilter.CRT), live.filters());
         assertEquals(ScalingPolicy.INTEGER, live.scalingPolicy());

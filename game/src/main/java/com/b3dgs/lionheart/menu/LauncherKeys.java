@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.menu;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.input.Action;
@@ -85,18 +86,44 @@ public final class LauncherKeys
      */
     public static String getText(Bindings bindings, Action action)
     {
-        final StringBuilder text = new StringBuilder();
+        final List<String> names = new ArrayList<>();
         if (bindings.contains(action))
         {
             for (final int code : bindings.getCodes(action))
             {
                 if (isKey(code))
                 {
-                    text.append(text.length() == 0 ? "" : SEPARATOR).append(getName(code));
+                    names.add(getName(code));
                 }
             }
         }
-        return text.length() == 0 ? NONE : text.toString();
+        return names.isEmpty() ? NONE : String.join(SEPARATOR, names);
+    }
+
+    /**
+     * Give a key to an action of the first player of a model, who has it at once; a button that is not a key of the
+     * keyboard changes nothing.
+     * 
+     * @param model The model of the launcher menu.
+     * @param action The action, one of {@link #ACTIONS}.
+     * @param code The code of the button pressed.
+     */
+    public static void give(LauncherModel model, Action action, int code)
+    {
+        if (isKey(code))
+        {
+            model.setKeys(bind(model.getOptions().getBindings(0), action, code));
+        }
+    }
+
+    /**
+     * Give the first player of a model the keys of a first start.
+     * 
+     * @param model The model of the launcher menu.
+     */
+    public static void reset(LauncherModel model)
+    {
+        model.setKeys(Actions.createDefaultBindings());
     }
 
     /**

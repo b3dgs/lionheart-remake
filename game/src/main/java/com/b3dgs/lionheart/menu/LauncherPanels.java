@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.menu;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -198,11 +199,11 @@ public final class LauncherPanels
     public static LauncherPanel sound(LauncherModel model, LauncherNavigator navigator)
     {
         final List<LauncherRow> rows = new ArrayList<>();
-        rows.add(row(model, "launcher.music").bar(() -> LauncherModel.getLevel(model.getOptions().musicVolume()),
-                                                  LauncherModel.VOLUME_LEVELS)
+        rows.add(row(model, "launcher.music").bar(() -> LauncherValues.getLevel(model.getOptions().musicVolume()),
+                                                  LauncherValues.VOLUME_LEVELS)
                                              .onRepeatedChange(model::changeMusic));
-        rows.add(row(model, "launcher.effects").bar(() -> LauncherModel.getLevel(model.getOptions().effectsVolume()),
-                                                    LauncherModel.VOLUME_LEVELS)
+        rows.add(row(model, "launcher.effects").bar(() -> LauncherValues.getLevel(model.getOptions().effectsVolume()),
+                                                    LauncherValues.VOLUME_LEVELS)
                                                .onRepeatedChange(model::changeEffects));
         rows.add(LauncherRow.space());
         rows.add(done(model, navigator));
@@ -264,17 +265,29 @@ public final class LauncherPanels
             final Runnable capture = () ->
             {
                 waited.set(action);
-                navigator.capture(code -> model.bind(action, code));
+                navigator.capture(code -> LauncherKeys.give(model, action, code));
             };
-            rows.add(row(model, KEY_PREFIX + action.name()).value(() -> asked.getAsBoolean() ? WAITED
-                                                                                             : model.getKeyText(action))
+            final Supplier<String> keys = () -> asked.getAsBoolean() ? WAITED : getKeys(model, action);
+            rows.add(row(model, KEY_PREFIX + action.name()).value(keys)
                                                            .onActivate(capture)
                                                            .hint(waiting));
         }
         rows.add(LauncherRow.space());
-        rows.add(row(model, "launcher.keys-reset").onActivate(model::resetKeys));
+        rows.add(row(model, "launcher.keys-reset").onActivate(() -> LauncherKeys.reset(model)));
         rows.add(done(model, navigator));
         return new LauncherPanel(() -> model.text(KEYS), rows);
+    }
+
+    /**
+     * Get the keys of an action of the first player as the panel shows them.
+     * 
+     * @param model The model.
+     * @param action The action.
+     * @return The names of its keys.
+     */
+    private static String getKeys(LauncherModel model, Action action)
+    {
+        return LauncherKeys.getText(model.getOptions().getBindings(0), action);
     }
 
     /**
@@ -333,9 +346,9 @@ public final class LauncherPanels
     private static LauncherRow link(LauncherModel model,
                                     LauncherNavigator navigator,
                                     String key,
-                                    PanelFactory panel)
+                                    BiFunction<LauncherModel, LauncherNavigator, LauncherPanel> panel)
     {
-        return row(model, key).onActivate(() -> navigator.open(() -> panel.create(model, navigator)));
+        return row(model, key).onActivate(() -> navigator.open(() -> panel.apply(model, navigator)));
     }
 
     /**
@@ -359,21 +372,5 @@ public final class LauncherPanels
     public static Function<LauncherNavigator, LauncherPanel> first(LauncherModel model)
     {
         return navigator -> home(model, navigator);
-    }
-
-    /**
-     * Creates a panel.
-     */
-    @FunctionalInterface
-    private interface PanelFactory
-    {
-        /**
-         * Create the panel.
-         * 
-         * @param model The model.
-         * @param navigator The navigator.
-         * @return The panel.
-         */
-        LauncherPanel create(LauncherModel model, LauncherNavigator navigator);
     }
 }

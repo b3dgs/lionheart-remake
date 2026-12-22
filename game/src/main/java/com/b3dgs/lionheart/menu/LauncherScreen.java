@@ -62,9 +62,9 @@ public final class LauncherScreen implements AutoCloseable
     /** Key of the large font, the one of the other menu screens. */
     private static final ResourceKey FONT_LARGE = new ResourceKey("panel/fonts/font-large.fnt");
     /** Key of the frame picture. */
-    private static final ResourceKey FRAME = new ResourceKey("menu/launcher-frame.png");
+    private static final ResourceKey FRAME_KEY = new ResourceKey("menu/launcher-frame.png");
     /** Key of the logo. */
-    private static final ResourceKey LOGO = new ResourceKey("menu/launcher-logo.png");
+    private static final ResourceKey LOGO_KEY = new ResourceKey("menu/launcher-logo.png");
     /** The arrow at the left of a value. */
     private static final String PREVIOUS = "<";
     /** The arrow at the right of a value. */
@@ -109,13 +109,14 @@ public final class LauncherScreen implements AutoCloseable
         group = new SheetGroup(cache);
         glyphs = new FontLoader(resources).load(group, FONT);
         glyphs.setLayer(MenuScreen.LAYER_TEXT);
-        shapes = new Shapes(textures).layer(MenuScreen.LAYER_TEXT);
+        shapes = new Shapes(textures);
+        shapes.layer(MenuScreen.LAYER_TEXT);
         if (layout.isFull())
         {
             large = new FontLoader(resources).load(group, FONT_LARGE);
             large.setLayer(MenuScreen.LAYER_TEXT);
-            frame = new MenuImage(FRAME, cache, textures, layout.getHeight());
-            logo = new MenuImage(LOGO, cache, textures, layout.getHeight());
+            frame = new MenuImage(FRAME_KEY, cache, textures, layout.getHeight());
+            logo = new MenuImage(LOGO_KEY, cache, textures, layout.getHeight());
         }
         else
         {
@@ -225,26 +226,25 @@ public final class LauncherScreen implements AutoCloseable
         {
             final int along = rule.horizontal() ? rule.length() : 1;
             final int across = rule.horizontal() ? 1 : rule.length();
-            shapes.color(OPAQUE | fade.getColor(LINE));
-            shapes.fillRectangle(commands, rule.x(), rule.y(), along, across);
-            shapes.color(OPAQUE | fade.getColor(DARK));
-            shapes.fillRectangle(commands,
-                                 rule.x() + (rule.horizontal() ? 0 : 1),
-                                 rule.y() + (rule.horizontal() ? 1 : 0),
-                                 along,
-                                 across);
+            fill(commands, rule.x(), rule.y(), along, across, fade.getColor(LINE));
+            fill(commands,
+                 rule.x() + (rule.horizontal() ? 0 : 1),
+                 rule.y() + (rule.horizontal() ? 1 : 0),
+                 along,
+                 across,
+                 fade.getColor(DARK));
         }
         shapes.layer(MenuScreen.LAYER_TEXT);
         frame.update(fade);
-        for (final LauncherLayout.Ornament ornament : LauncherLayout.Ornament.values())
+        for (final LauncherOrnament ornament : LauncherOrnament.values())
         {
             frame.draw(commands,
                        new MenuImage.Part(ornament.getPictureX(),
                                           ornament.getPictureY(),
                                           ornament.getWidth(),
                                           ornament.getHeight()),
-                       layout.getX(ornament),
-                       layout.getY(ornament),
+                       (float) layout.getX(ornament),
+                       (float) layout.getY(ornament),
                        1.0F,
                        MenuScreen.LAYER_PICTURE);
         }
@@ -252,11 +252,27 @@ public final class LauncherScreen implements AutoCloseable
         {
             logo.render(commands,
                         fade,
-                        layout.getLogoX(),
-                        layout.getLogoY(),
-                        MenuFrame.FACTOR,
+                        (float) layout.getLogoX(),
+                        (float) layout.getLogoY(),
+                        (float) MenuFrame.FACTOR,
                         MenuScreen.LAYER_PICTURE);
         }
+    }
+
+    /**
+     * Fill a rectangle with a colour.
+     * 
+     * @param commands The frame to draw in.
+     * @param x The left, pixels of the frame.
+     * @param y The top, pixels of the frame.
+     * @param width The width, pixels.
+     * @param height The height, pixels.
+     * @param color The colour as shown, {@code 0xRRGGBB}.
+     */
+    private void fill(CommandBuffer commands, int x, int y, int width, int height, int color)
+    {
+        shapes.color(OPAQUE | color);
+        shapes.fillRectangle(commands, (float) x, (float) y, (float) width, (float) height);
     }
 
     /**
@@ -379,8 +395,7 @@ public final class LauncherScreen implements AutoCloseable
             final int top = y + (plan.getTextLines() - height) / 2 + 1;
             for (int i = 0; i < row.getLevels(); i++)
             {
-                shapes.color(OPAQUE | fade.getColor(i < level ? BLUE : DARK));
-                shapes.fillRectangle(commands, x + i * pitch, top, width, height);
+                fill(commands, x + i * pitch, top, width, height, fade.getColor(i < level ? BLUE : DARK));
             }
             right = x + row.getLevels() * pitch - (pitch - width);
         }
@@ -398,11 +413,10 @@ public final class LauncherScreen implements AutoCloseable
      */
     private void mark(CommandBuffer commands, int x, int y, boolean up, MenuFade fade)
     {
-        shapes.color(OPAQUE | fade.getColor(GOLD));
         for (int line = 0; line < MARK_LINES; line++)
         {
             final int half = (up ? line : MARK_LINES - 1 - line) * 2 + 1;
-            shapes.fillRectangle(commands, x - half, y + line * 2, half * 2, 2);
+            fill(commands, x - half, y + line * 2, half * 2, 2, fade.getColor(GOLD));
         }
     }
 

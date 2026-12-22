@@ -197,21 +197,19 @@ public final class Game
 
     /**
      * Get the logical frame of the play for the view of the options on a running platform, the size the launcher
-     * menu asks for when the player changes the view.
+     * menu asks for when the player changes the view. The original display keeps {@link #frameOriginal()} instead.
      * 
      * @param platform The platform, whose surface is the screen or the window.
-     * @param original {@code true} for the original display, whose frame never changes.
      * @param options The options.
-     * @return The size of {@link #frameOriginal()} on the original display, else of the frame of
-     *         {@link Options#view()} for the surface of the platform, or for the shape of its logical frame while the
-     *         surface is not known.
+     * @return The size of the frame of {@link Options#view()} for the surface of the platform, or for the shape of its
+     *         logical frame while the surface is not known.
      */
-    public static ViewSize frame(Platform platform, boolean original, Options options)
+    public static ViewSize frame(Platform platform, Options options)
     {
         final boolean surface = platform.getSurfaceWidth() > 0 && platform.getSurfaceHeight() > 0;
         final int width = surface ? platform.getSurfaceWidth() : platform.getLogicalWidth();
         final int height = surface ? platform.getSurfaceHeight() : platform.getLogicalHeight();
-        return original ? frameOriginal() : frame(width, height, options);
+        return frame(width, height, options);
     }
 
     /**

@@ -261,7 +261,7 @@ public final class LauncherPlan
     private int getRowAt(double x, double y)
     {
         final double line = Math.floor((y - lines.first()) / lines.pitch());
-        final double reach = Math.max(columns.center() - columns.label(), columns.span() / 2.0) + REACH;
+        final double reach = Math.max((double) columns.center() - columns.label(), columns.span() / 2.0) + REACH;
         final boolean inside = Math.abs(x - columns.center()) < reach && line >= 0 && line < lines.rows();
         return inside ? (int) line : NO_SLOT;
     }

@@ -27,6 +27,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.GamepadButton;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.render.OutputFilter;
@@ -46,6 +47,17 @@ final class LauncherModelTest
     private final LauncherFixture fixture = new LauncherFixture();
     /** The model under test. */
     private final LauncherModel model = fixture.model();
+
+    /**
+     * Get the keys of an action of the first player as the panel shows them.
+     * 
+     * @param action The action.
+     * @return The names of its keys.
+     */
+    private String keys(Action action)
+    {
+        return LauncherKeys.getText(fixture.options().getBindings(0), action);
+    }
 
     /**
      * Test the mode: a ring over every mode, kept in the options; only a mode the game can play starts, the options
@@ -207,13 +219,13 @@ final class LauncherModelTest
     @Test
     void testVolumes()
     {
-        assertEquals(10, LauncherModel.getLevel(fixture.options().musicVolume()));
+        assertEquals(10, LauncherValues.getLevel(fixture.options().musicVolume()));
         model.changeMusic(1);
         assertEquals(1.0, fixture.options().musicVolume());
         model.changeMusic(-1);
         model.changeMusic(-1);
         assertEquals(0.8, fixture.options().musicVolume());
-        assertEquals(8, LauncherModel.getLevel(0.8));
+        assertEquals(8, LauncherValues.getLevel(0.8));
         for (int i = 0; i < 12; i++)
         {
             model.changeEffects(-1);
@@ -252,19 +264,19 @@ final class LauncherModelTest
     @Test
     void testKeys()
     {
-        assertEquals("SPACE", model.getKeyText(Actions.JUMP));
-        model.bind(Actions.JUMP, Key.W);
-        assertEquals("W", model.getKeyText(Actions.JUMP));
+        assertEquals("SPACE", keys(Actions.JUMP));
+        LauncherKeys.give(model, Actions.JUMP, Key.W);
+        assertEquals("W", keys(Actions.JUMP));
         assertEquals(List.of("bindings 1"), fixture.asked);
         assertArrayEquals(new int[]
         {
             GamepadButton.A, Key.W
         }, fixture.options().getBindings(0).getCodes(Actions.JUMP));
 
-        model.bind(Actions.JUMP, GamepadButton.B);
+        LauncherKeys.give(model, Actions.JUMP, GamepadButton.B);
         assertEquals(1, fixture.asked.size());
-        model.resetKeys();
-        assertEquals("SPACE", model.getKeyText(Actions.JUMP));
+        LauncherKeys.reset(model);
+        assertEquals("SPACE", keys(Actions.JUMP));
         assertEquals(2, fixture.asked.size());
     }
 
@@ -279,8 +291,14 @@ final class LauncherModelTest
         assertEquals("Time 1:23.46", model.getResultText());
         model.setResult(LauncherModel.NO_RESULT);
         assertNull(model.getResultText());
-        assertEquals("0:00.00", LauncherModel.formatTime(0L));
-        assertEquals("0:00.98", LauncherModel.formatTime(49L));
-        assertEquals("10:00.02", LauncherModel.formatTime(30001L));
+        assertEquals("0:00.00", LauncherValues.formatTime(0L));
+        assertEquals("0:00.98", LauncherValues.formatTime(49L));
+        assertEquals("10:00.02", LauncherValues.formatTime(30001L));
+        assertEquals("b", LauncherValues.next(List.of("a", "b"), "a", 1));
+        assertEquals("b", LauncherValues.next(List.of("a", "b"), "a", -1));
+        assertEquals("b", LauncherValues.next(List.of("a", "b"), "unknown", 1), "an unknown value counts as the first");
+        assertEquals(1.0, LauncherValues.step(1.0, 1));
+        assertEquals(0.0, LauncherValues.step(0.0, -1));
+        assertEquals(0.5, LauncherValues.step(0.4, 1));
     }
 }
