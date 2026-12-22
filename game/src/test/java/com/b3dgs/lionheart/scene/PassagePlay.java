@@ -18,7 +18,6 @@ package com.b3dgs.lionheart.scene;
 
 import java.awt.Canvas;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -37,16 +36,17 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.FrameSource;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionheart.core.DataFiles;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Progress;
 import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -150,7 +150,7 @@ final class PassagePlay implements AutoCloseable
         final PlayServices services = new PlayServices(counted,
                                                        textures,
                                                        Strings.load(resources, Strings.REFERENCE),
-                                                       null,
+                                                       AudioSetup.createSilent(resources),
                                                        null,
                                                        null,
                                                        false,
@@ -348,7 +348,7 @@ final class PassagePlay implements AutoCloseable
     @Override
     public void close()
     {
-        scene.dispose();
+        scene.exit();
     }
 
     /**
@@ -449,18 +449,6 @@ final class PassagePlay implements AutoCloseable
                 read.add(key.path());
             }
             return resources.open(key);
-        }
-
-        @Override
-        public boolean isWritable()
-        {
-            return false;
-        }
-
-        @Override
-        public OutputStream openWrite(ResourceKey key)
-        {
-            throw new UnsupportedOperationException(key.path());
         }
 
         @Override

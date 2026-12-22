@@ -26,9 +26,9 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.level.TileBlocks;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.tilemap.TileBlock;
-import com.b3dgs.lionengine.tilemap.TileBlocks;
 import com.b3dgs.lionheart.actor.PlacedArea;
 
 /**

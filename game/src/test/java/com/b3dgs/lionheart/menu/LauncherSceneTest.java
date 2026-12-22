@@ -70,7 +70,7 @@ final class LauncherSceneTest
     {
         if (scene != null)
         {
-            scene.dispose();
+            scene.exit();
         }
     }
 
@@ -307,31 +307,21 @@ final class LauncherSceneTest
     }
 
     /**
-     * Test a platform that refuses the frame of the menu at the start, as it does before it knows its screen: the
-     * texts are drawn alone in the frame of the play, the frame is asked again at each step, and the frame and its
-     * ornaments are drawn once it is applied.
+     * Test a platform that refuses the frame of the menu, larger than its screen: the texts are drawn alone in the
+     * frame of the play, and the frame is not asked again.
      */
     @Test
-    void testFrameAskedAgain()
+    void testFrameRefused()
     {
         refused = MENU;
         enter();
 
         assertFalse(scene.getScreen().getLayout().isFull());
         steps(3);
-        assertEquals(4, asked.size(), "at the entry, then at each step");
+        assertEquals(List.of(MENU), asked, "at the entry only");
         assertTrue(draw() > 0);
         assertEquals(0, count(MenuScreen.LAYER_PICTURE), "no ornament in the frame of the play");
         assertEquals(0, count(MenuScreen.LAYER_BACKGROUND));
-
-        refused = null;
-        steps(1);
-        assertTrue(scene.getScreen().getLayout().isFull());
-        steps(5);
-        assertEquals(5, asked.size(), "not asked once applied");
-        draw();
-        assertEquals(9, count(MenuScreen.LAYER_PICTURE), "the eight ornaments and the logo");
-        assertEquals(16, count(MenuScreen.LAYER_BACKGROUND), "the eight lines and their shades");
     }
 
     /**

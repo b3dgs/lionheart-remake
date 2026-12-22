@@ -23,7 +23,7 @@ import com.b3dgs.lionengine.graphics.BitmapFont;
 import com.b3dgs.lionengine.graphics.FontLoader;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
-import com.b3dgs.lionengine.graphics.TextAlign;
+import com.b3dgs.lionengine.graphics.TextStyle;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.ResourceException;
@@ -70,6 +70,8 @@ final class Canvas
     private SheetGroup fontGroup;
     /** The font of the labels, {@code null} if it cannot be read. */
     private BitmapFont font;
+    /** The style of the texts. */
+    private final TextStyle textStyle = new TextStyle().layer(LAYER_TOP);
 
     /**
      * Create the canvas.
@@ -111,7 +113,6 @@ final class Canvas
         {
             fontGroup = new SheetGroup(cache);
             font = new FontLoader(resources).load(fontGroup, FONT_KEY);
-            font.setLayer(LAYER_TOP);
         }
         catch (final ResourceException | DefinitionException exception)
         {
@@ -216,7 +217,7 @@ final class Canvas
             final double width = (double) font.getWidth(text, 1) + 2;
             final double height = (double) font.getLineHeight() + 2;
             fill(left, top, width, height, STRIP, LAYER_TOP - 1);
-            font.draw(frame, text, x, y, TextAlign.LEFT, 1, CommandBuffer.NO_TINT);
+            font.draw(frame, text, x, y, textStyle);
         }
     }
 

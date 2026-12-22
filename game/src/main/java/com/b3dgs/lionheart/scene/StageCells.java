@@ -23,6 +23,7 @@ import java.util.function.Supplier;
 import com.b3dgs.lionengine.physics.Box;
 import com.b3dgs.lionengine.physics.SidedBox;
 import com.b3dgs.lionengine.physics.Slope;
+import com.b3dgs.lionengine.physics.TileShapes;
 import com.b3dgs.lionengine.physics.TileSides;
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionengine.tilemap.TileMarks;
@@ -47,7 +48,7 @@ import com.b3dgs.lionheart.core.Marks;
  * lacks, added to the sides of its tile or of its kept floor (3_3, the walls of the red pit of the start).
  * </p>
  */
-final class StageCells implements Cells
+final class StageCells implements Cells, TileShapes
 {
     /** Pixels of a cell of the original. */
     private static final double CELL = 16.0;
@@ -126,21 +127,12 @@ final class StageCells implements Cells
      */
     void setCollision(CollisionSystem collision)
     {
-        collision.setShapeQuery(this::query);
-        collision.setPlatformQuery(this::queryPlatforms);
-        collision.setSlopeQuery(this::querySlopes);
-        collision.setSideQuery(this::querySides);
+        collision.setTiles(this);
         collision.setMarkQuery(marks);
     }
 
-    /**
-     * Find the solid cells of an area, without the cells without ground.
-     * 
-     * @param area The area.
-     * @param results The boxes found.
-     * @return The count, beyond the buffer when more are found.
-     */
-    int query(Box area, Box[] results)
+    @Override
+    public int query(Box area, Box[] results)
     {
         if (cleared.isEmpty())
         {
@@ -163,14 +155,8 @@ final class StageCells implements Cells
         return kept;
     }
 
-    /**
-     * Find the platform cells of an area, without the cells without ground.
-     * 
-     * @param area The area.
-     * @param results The boxes found.
-     * @return The count, beyond the buffer when more are found.
-     */
-    int queryPlatforms(Box area, Box[] results)
+    @Override
+    public int queryPlatforms(Box area, Box[] results)
     {
         if (cleared.isEmpty())
         {
@@ -193,14 +179,8 @@ final class StageCells implements Cells
         return kept;
     }
 
-    /**
-     * Find the slope cells of an area, without the cells without ground.
-     * 
-     * @param area The area.
-     * @param results The slopes found.
-     * @return The count, beyond the buffer when more are found.
-     */
-    int querySlopes(Box area, Slope[] results)
+    @Override
+    public int querySlopes(Box area, Slope[] results)
     {
         if (cleared.isEmpty() && !floors)
         {
@@ -260,14 +240,8 @@ final class StageCells implements Cells
         return count;
     }
 
-    /**
-     * Find the sided cells of an area, without the cells without ground.
-     * 
-     * @param area The area.
-     * @param results The sided boxes found.
-     * @return The count, beyond the buffer when more are found.
-     */
-    int querySides(Box area, SidedBox[] results)
+    @Override
+    public int querySides(Box area, SidedBox[] results)
     {
         if (cleared.isEmpty() && !floors && !walls)
         {

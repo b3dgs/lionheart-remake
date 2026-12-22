@@ -21,7 +21,7 @@ import java.util.Locale;
 import com.b3dgs.lionengine.graphics.BitmapFont;
 import com.b3dgs.lionengine.graphics.FontLoader;
 import com.b3dgs.lionengine.graphics.SheetGroup;
-import com.b3dgs.lionengine.graphics.TextAlign;
+import com.b3dgs.lionengine.graphics.TextStyle;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.resources.ResourceKey;
@@ -62,6 +62,8 @@ public final class DebugView
 
     /** The font. */
     private final BitmapFont bitmapFont;
+    /** The style of the texts. */
+    private final TextStyle textStyle = new TextStyle().layer(LAYER);
     /** The text, reused. */
     private final StringBuilder text = new StringBuilder();
     /** The actors drawn, grown when needed. */
@@ -79,7 +81,6 @@ public final class DebugView
         super();
 
         bitmapFont = new FontLoader(resources).load(group, FONT);
-        bitmapFont.setLayer(LAYER);
     }
 
     /**
@@ -106,7 +107,7 @@ public final class DebugView
             for (int player = 0; player < simulation.getPlayerCount(); player++)
             {
                 describe(simulation, heroes, fights.get(player), player);
-                bitmapFont.draw(frame, text, (double) viewport.x() + LEFT, y, TextAlign.LEFT, 1, HERO);
+                bitmapFont.draw(frame, text, (double) viewport.x() + LEFT, y, textStyle.tint(HERO));
                 y += bitmapFont.getLineHeight();
             }
             renderActors(frame, actors, view);
@@ -179,7 +180,7 @@ public final class DebugView
                 final double y = viewport.y() + view.getScreenY(place, 1.0) - ABOVE;
                 text.setLength(0);
                 text.append(actor.getHitPoints());
-                bitmapFont.draw(frame, text, x, y, TextAlign.LEFT, 1, ACTOR);
+                bitmapFont.draw(frame, text, x, y, textStyle.tint(ACTOR));
             }
         }
     }

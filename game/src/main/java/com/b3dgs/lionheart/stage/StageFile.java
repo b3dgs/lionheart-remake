@@ -30,6 +30,7 @@ import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.Parameter;
 import com.b3dgs.lionengine.Schema;
 import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
@@ -486,7 +487,7 @@ public record StageFile(ResourceKey theme,
         final ResourceKey key = getLevel(difficulty);
         if (difficulty == null || difficulty.differences() == null)
         {
-            return LevelReader.load(resources, key, null, null);
+            return new LevelLoader(resources).load(key);
         }
         final DifferencesFile differences = DifferencesFile.load(resources, difficulty.differences());
         return LevelReader.read(differences.applyToLevel(resources, key), null, null, new TilesetLoader(resources));

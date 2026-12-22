@@ -35,14 +35,14 @@ import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelArea;
 import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.level.LevelLayer;
-import com.b3dgs.lionengine.level.LevelReader;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.LevelWriter;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.level.Transition;
+import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.file.FileProvider;
 import com.b3dgs.lionheart.core.DataFiles;
 import com.b3dgs.lionheart.core.MemoryFiles;
 
@@ -69,7 +69,7 @@ final class SeamChecksTest
      */
     private static Level load(ResourceKey key)
     {
-        return LevelReader.load(RESOURCES, key, null, null);
+        return new LevelLoader(RESOURCES).load(key);
     }
 
     /**
@@ -136,7 +136,7 @@ final class SeamChecksTest
      */
     private static void check(Resources resources, ResourceKey key)
     {
-        SeamChecks.check(new DataFile(key.path(), DataFiles.read(resources, key), resources, key));
+        SeamChecks.check(new DataFile(key.path(), DataFiles.read(resources, key), resources, key, null));
     }
 
     /**

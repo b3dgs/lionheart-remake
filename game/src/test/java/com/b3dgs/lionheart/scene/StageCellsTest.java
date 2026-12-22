@@ -25,8 +25,8 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.LevelMaps;
-import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.physics.Box;
 import com.b3dgs.lionengine.physics.SidedBox;
 import com.b3dgs.lionengine.physics.Slope;
@@ -90,12 +90,12 @@ final class StageCellsTest
     {
         final Resources resources = DataExamples.resources();
         final StageFile file = StageFile.load(resources, new ResourceKey(stage));
-        final Level level = LevelReader.load(resources, file.level(), null, null);
+        final Level level = new LevelLoader(resources).load(file.level());
         final LevelMaps maps = LevelMaps.create(level,
                                                 new SheetGroup(new ImageCache(resources, new RecordingBackend())),
                                                 resources);
         final TileMap map = maps.getMap("ground");
-        final TileMarks marks = maps.getMarks("ground") == null ? new TileMarks(map) : maps.getMarks("ground");
+        final TileMarks marks = maps.getMarks("ground");
         return new StageCells(map, marks);
     }
 

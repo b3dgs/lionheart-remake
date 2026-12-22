@@ -34,9 +34,9 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LogLevel;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.SaveStore;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 
 /**
  * Test {@link BestTimes}, their file ({@link BestTimesFile}) and how {@link Saves} keeps them.

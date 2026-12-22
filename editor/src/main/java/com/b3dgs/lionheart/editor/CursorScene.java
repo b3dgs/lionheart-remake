@@ -27,6 +27,7 @@ import com.b3dgs.lionengine.runtime.UpdateCallback;
 import com.b3dgs.lionheart.scene.PlayScene;
 import com.b3dgs.lionheart.scene.PlayServices;
 import com.b3dgs.lionheart.scene.PlaySetup;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -102,7 +103,7 @@ final class CursorScene implements UpdateCallback, RenderCallback
             final PlayServices services = new PlayServices(start.resources(),
                                                            renderer.getTextureStore(),
                                                            Strings.load(start.resources(), Strings.REFERENCE),
-                                                           null,
+                                                           AudioSetup.createSilent(start.resources()),
                                                            () -> quit.run(),
                                                            null,
                                                            false);

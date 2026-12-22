@@ -26,10 +26,11 @@ import java.util.Map;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LogLevel;
+import com.b3dgs.lionengine.audio.javasound.JavaSoundBackend;
 import com.b3dgs.lionengine.input.awt.AwtInput;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
+import com.b3dgs.lionengine.resources.FileStorageProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
-import com.b3dgs.lionengine.resources.file.FileStorageProvider;
 import com.b3dgs.lionheart.scene.Launch;
 
 /**
@@ -58,16 +59,18 @@ final class DesktopLaunch
      * @param development {@code true} for a development build.
      * @param original {@code true} for the original display.
      * @param refreshRate The refresh rate of the display, hertz, 0 when it is not known.
+     * @param log The log of the game; it gets a warning when there is no sound line, the game then plays unheard.
      * @return The start.
      */
     static Launch create(AwtPlatform platform,
                          ResourceProvider storage,
                          boolean development,
                          boolean original,
-                         int refreshRate)
+                         int refreshRate,
+                         Log log)
     {
         return new Launch(inbox -> List.of(new AwtInput(platform, inbox)),
-                          Desktop::createAudio,
+                          inbox -> JavaSoundBackend.openOrSilent(inbox, log),
                           storage,
                           development,
                           null,
@@ -75,7 +78,8 @@ final class DesktopLaunch
                           Desktop.getMaxFrameRate(original),
                           original,
                           new FileStorageProvider(getScreenshots(System.getenv(), System.getProperty("user.home"))),
-                          refreshRate);
+                          refreshRate,
+                          log);
     }
 
     /**

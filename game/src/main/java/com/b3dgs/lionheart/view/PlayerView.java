@@ -221,7 +221,7 @@ public final class PlayerView
      */
     public double getScreenY(double y, double alpha)
     {
-        return numbers.getOffsetY(alpha) - y * numbers.getScale(alpha);
+        return numbers.toScreenY(y, alpha);
     }
 
     /**

@@ -35,7 +35,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.TileLayer;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.pickup.PickupRegistry;
 import com.b3dgs.lionheart.core.Scale;

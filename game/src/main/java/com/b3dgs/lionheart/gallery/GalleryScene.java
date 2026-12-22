@@ -445,10 +445,4 @@ public final class GalleryScene implements Scene
             canvas = null;
         }
     }
-
-    @Override
-    public void dispose()
-    {
-        // The pictures and the textures are released on exit.
-    }
 }

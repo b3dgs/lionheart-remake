@@ -27,7 +27,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -102,18 +101,6 @@ final class LevelConverterTest
         public InputStream open(ResourceKey key)
         {
             return new ByteArrayInputStream(served.get(key.path()));
-        }
-
-        @Override
-        public boolean isWritable()
-        {
-            return false;
-        }
-
-        @Override
-        public OutputStream openWrite(ResourceKey key)
-        {
-            throw new UnsupportedOperationException(key.path());
         }
     }
 

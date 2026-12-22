@@ -22,9 +22,8 @@ import android.graphics.Rect;
 import android.media.AudioManager;
 import android.os.Bundle;
 
-import com.b3dgs.lionengine.Inbox;
+import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LoopDriver;
-import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.audio.android.AndroidAudioBackend;
 import com.b3dgs.lionengine.platform.android.AndroidLogSink;
 import com.b3dgs.lionengine.platform.android.AndroidPlatform;
@@ -66,15 +65,17 @@ public final class GameActivity extends Activity
         final ResourceProvider storage = ApplicationStorage.forFilesFolder(this);
         final Options options = Game.readOptions(storage);
         final ViewSize frame = Game.frame(bounds.width(), bounds.height(), options);
+        final Log log = new Log(new AndroidLogSink());
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
         final AndroidPlatform platform = new AndroidPlatform(this,
                                                              frame.width(),
                                                              frame.height(),
                                                              Game.display(options),
-                                                             new AndroidLogSink());
+                                                             log.getSink());
         Game.start(platform,
                    new GlRenderBackend(platform, Game.createResources()),
                    new Launch(inbox -> Devices.create(platform, inbox),
-                              this::createAudio,
+                              inbox -> AndroidAudioBackend.openOrSilent(this, inbox, log),
                               storage,
                               isDevelopment(),
                               TouchLayout.DEFAULT,
@@ -82,26 +83,8 @@ public final class GameActivity extends Activity
                               LoopDriver.UNCAPPED,
                               false,
                               null,
-                              Devices.getRefreshRate(this)));
-    }
-
-    /**
-     * Open the audio track of the device.
-     * 
-     * @param inbox The inbox of the loop, which receives the ends of the voices.
-     * @return The backend, {@code null} without a track: the game plays without sound.
-     */
-    private AudioBackend createAudio(Inbox inbox)
-    {
-        try
-        {
-            setVolumeControlStream(AudioManager.STREAM_MUSIC);
-            return new AndroidAudioBackend(this, inbox);
-        }
-        catch (final IllegalStateException exception)
-        {
-            return null;
-        }
+                              Devices.getRefreshRate(this),
+                              log));
     }
 
     /**

@@ -31,7 +31,7 @@
         </dependency>
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
-            <artifactId>lionengine-resources-file</artifactId>
+            <artifactId>lionengine-resources</artifactId>
         </dependency>
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>

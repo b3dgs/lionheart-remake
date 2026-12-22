@@ -77,7 +77,7 @@ final class Startup
         final ViewSize size = new ViewSize(platform.getLogicalWidth(), platform.getLogicalHeight());
         final CommandBuffer frame = new CommandBuffer(size.width(), size.height(), Game.COMMAND_CAPACITY);
         final SceneManager scenes = new SceneManager();
-        final Log log = new Log(platform.getLogSink());
+        final Log log = launch.log();
         final LoopConfig config = Game.loop(Scale.RATE, launch.maxFrameRate());
         final List<Player> players = Actions.createPlayers(Game.PLAYERS);
         final FrameRender render = FrameRender.create(platform,
@@ -87,7 +87,7 @@ final class Startup
                                                       scenes,
                                                       log,
                                                       players.get(0).getState());
-        final GameLoop loop = LoadSteps.createLoop(platform, config, launch.clock(), log, scenes, render, render::step);
+        final GameLoop loop = LoadSteps.createLoop(config, launch.clock(), log, scenes, render, render::step);
         for (int i = 0; i < players.size(); i++)
         {
             players.get(i).getState().setBindings(saves.getOptions().getBindings(i));
@@ -135,7 +135,7 @@ final class Startup
                                              renderer.getTextureStore(),
                                              log,
                                              () -> scenes.switchTo(menus.start()),
-                                             AudioJukebox.create(audio, resources)));
+                                             new AudioJukebox(audio, resources)));
         }
         else
         {

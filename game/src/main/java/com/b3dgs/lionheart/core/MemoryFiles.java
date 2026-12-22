@@ -18,7 +18,6 @@ package com.b3dgs.lionheart.core;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -87,18 +86,6 @@ public final class MemoryFiles implements ResourceProvider
     {
         final byte[] kept = files.get(key);
         return kept == null ? resources.open(key) : new ByteArrayInputStream(kept);
-    }
-
-    @Override
-    public boolean isWritable()
-    {
-        return false;
-    }
-
-    @Override
-    public OutputStream openWrite(ResourceKey key)
-    {
-        throw new ResourceException(key, ResourceException.Reason.INACCESSIBLE, null);
     }
 
     @Override

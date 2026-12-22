@@ -30,9 +30,9 @@ import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.input.Actions;
@@ -41,6 +41,7 @@ import com.b3dgs.lionheart.menu.LauncherModel;
 import com.b3dgs.lionheart.menu.LauncherScene;
 import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -94,7 +95,7 @@ final class SpeedrunWalk
         final PlayServices services = new PlayServices(RESOURCES,
                                                        new RecordingBackend(),
                                                        Strings.load(RESOURCES, Strings.REFERENCE),
-                                                       null,
+                                                       AudioSetup.createSilent(RESOURCES),
                                                        null,
                                                        null,
                                                        false,
@@ -192,7 +193,6 @@ final class SpeedrunWalk
             menu.update(0.02);
         }
         menu.exit();
-        menu.dispose();
         assertEquals(1, switched.size());
         play = (PlayScene) switched.remove(0);
         play.enter();
@@ -326,6 +326,5 @@ final class SpeedrunWalk
     void close()
     {
         play.exit();
-        play.dispose();
     }
 }

@@ -165,10 +165,7 @@ final class LauncherFlow
      */
     private void applyVolumes(Options options)
     {
-        if (menus.getServices().audio() != null)
-        {
-            menus.getServices().audio().applyVolumes(options.musicVolume(), options.effectsVolume());
-        }
+        menus.getServices().audio().applyVolumes(options.musicVolume(), options.effectsVolume());
     }
 
     /**

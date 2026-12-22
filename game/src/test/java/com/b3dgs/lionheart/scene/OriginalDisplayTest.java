@@ -31,15 +31,16 @@ import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.RenderStage;
 import com.b3dgs.lionengine.render.Viewport;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.panel.LoadingPicture;
 import com.b3dgs.lionheart.panel.PanelView;
 import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.OriginalScreen;
 import com.b3dgs.lionheart.view.PlayerView;
@@ -68,7 +69,7 @@ final class OriginalDisplayTest
     /** Steps of the play before the drawing. */
     private static final int STEPS = 20;
 
-    /** The scene of the test, disposed after it. */
+    /** The scene of the test, left after it. */
     private PlayScene scene;
     /** The input of the player. */
     private final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
@@ -81,7 +82,7 @@ final class OriginalDisplayTest
     {
         if (scene != null)
         {
-            scene.dispose();
+            scene.exit();
         }
     }
 
@@ -96,7 +97,7 @@ final class OriginalDisplayTest
         return new PlayServices(RESOURCES,
                                 new RecordingBackend(),
                                 Strings.load(RESOURCES, Strings.REFERENCE),
-                                null,
+                                AudioSetup.createSilent(RESOURCES),
                                 null,
                                 null,
                                 false,

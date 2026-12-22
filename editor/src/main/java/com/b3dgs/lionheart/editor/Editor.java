@@ -20,9 +20,8 @@ import java.util.List;
 
 import com.b3dgs.lionengine.editor.EditorExtension;
 import com.b3dgs.lionengine.editor.EditorRegistry;
-import com.b3dgs.lionengine.editor.EngineExtension;
+import com.b3dgs.lionengine.editor.LevelData;
 import com.b3dgs.lionengine.editor.swing.SwingLauncher;
-import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.actor.ActorTypeFile;
@@ -107,7 +106,7 @@ public final class Editor implements EditorExtension
      */
     public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
-        SwingLauncher.run(args, new EngineExtension(), new Editor());
+        SwingLauncher.run(args, new Editor());
     }
 
     /**
@@ -121,18 +120,16 @@ public final class Editor implements EditorExtension
     @Override
     public void register(EditorRegistry registry)
     {
-        for (final Action action : Actions.LIST)
-        {
-            registry.addAction(action);
-        }
+        registry.addActions(Actions.LIST);
         registry.addRoot("resources");
         registry.setPixelsPerMeter(Scale.PIXELS_PER_METER);
         registry.setLogicalFrame(ViewMode.BASE.getMinWidth(), ViewMode.BASE.getHeight());
         registry.setPlaytest(new PlayScenePlaytest());
-        registry.getLevelHooks().addDrawing(new PlacementDrawing());
-        registry.getLevelHooks().setPlayFrom(new CursorPlay());
-        registry.setMarkNames(MARK_NAMES);
-        registry.setStartLevels(List.of(startLevel(), DuskStage.LEVEL));
+        final LevelData levels = registry.getLevels();
+        levels.addDrawing(new PlacementDrawing());
+        levels.setPlayFrom(new CursorPlay());
+        levels.setMarkNames(MARK_NAMES);
+        levels.setStartLevels(List.of(startLevel(), DuskStage.LEVEL));
         registry.addFormat(WorldFile.FORMAT, WorldFile.getSchema(), file -> WorldFile.read(file.root()));
         registry.addFormat(StageFile.FORMAT, StageFile.getSchema(), StageChecks::check);
         registry.addFormat(ThemeFile.FORMAT, ThemeFile.getSchema(), file -> ThemeFile.read(file.root()));

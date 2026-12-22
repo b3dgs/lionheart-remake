@@ -36,6 +36,7 @@ import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.cinematic.Effect;
 import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -68,7 +69,7 @@ final class CinematicSceneTest
         final PlayServices services = new PlayServices(RESOURCES,
                                                        new RecordingBackend(),
                                                        Strings.load(RESOURCES, Strings.REFERENCE),
-                                                       null,
+                                                       AudioSetup.createSilent(RESOURCES),
                                                        null,
                                                        null,
                                                        false,
@@ -94,7 +95,7 @@ final class CinematicSceneTest
         final PlayServices services = new PlayServices(RESOURCES,
                                                        renderer,
                                                        Strings.load(RESOURCES, Strings.REFERENCE),
-                                                       null,
+                                                       AudioSetup.createSilent(RESOURCES),
                                                        null,
                                                        null,
                                                        false,
@@ -117,7 +118,6 @@ final class CinematicSceneTest
         intro.render(1.0, 1.0 / 50);
         renderer.present(frame);
         intro.exit();
-        intro.dispose();
         return intro;
     }
 
@@ -146,7 +146,7 @@ final class CinematicSceneTest
         assertFalse(CinematicEffects.NONE.isShown());
         assertFalse(new CinematicEffects(null, () -> true).isShown());
         assertTrue(new CinematicEffects(chosen, () -> true).isShown());
-        assertFalse(new PlayServices(RESOURCES, chosen, null, null, null, null, false, null).cinematicEffects());
+        assertFalse(new PlayServices(RESOURCES, chosen, null, AudioSetup.createSilent(RESOURCES), null, null, false, null).cinematicEffects());
     }
 
     /**
@@ -171,7 +171,6 @@ final class CinematicSceneTest
         intro.update(1.0 / 50);
         assertEquals(1, switched.size());
         intro.exit();
-        intro.dispose();
     }
 
     /**
@@ -201,7 +200,6 @@ final class CinematicSceneTest
         assertEquals(1, switched.size());
         assertSame(next, switched.get(0));
         intro.exit();
-        intro.dispose();
     }
 
     /**
@@ -237,12 +235,6 @@ final class CinematicSceneTest
 
         @Override
         public void exit()
-        {
-            // Nothing
-        }
-
-        @Override
-        public void dispose()
         {
             // Nothing
         }

@@ -50,6 +50,7 @@ import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.panel.Prompt;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StoryFile;
@@ -669,7 +670,7 @@ final class PlayCheatsTest
         final PlayServices services = new PlayServices(RESOURCES,
                                                        new RecordingBackend(),
                                                        Strings.load(RESOURCES, Strings.REFERENCE),
-                                                       null,
+                                                       AudioSetup.createSilent(RESOURCES),
                                                        () -> {},
                                                        null,
                                                        false);
@@ -690,7 +691,7 @@ final class PlayCheatsTest
                      scene.getPlay().getStage().getFile().level());
         assertTrue(scene.getPlay().getCheats().isOn());
         assertFalse(scene.getPlay().isBlack() && scene.getPlay().getCheats().isBlack());
-        scene.dispose();
+        scene.exit();
     }
 
     /**

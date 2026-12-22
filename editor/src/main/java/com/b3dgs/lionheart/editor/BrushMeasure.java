@@ -38,11 +38,11 @@ import com.b3dgs.lionengine.edit.live.LevelEdits;
 import com.b3dgs.lionengine.editor.LevelBrush;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelLayer;
-import com.b3dgs.lionengine.level.LevelReader;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.TileLayer;
+import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.file.FileProvider;
 import com.b3dgs.lionengine.tilemap.TileClasses;
 import com.b3dgs.lionengine.tilemap.TileFillResult;
 import com.b3dgs.lionengine.tilemap.TileMap;
@@ -236,7 +236,7 @@ public final class BrushMeasure
         for (final String key : keys)
         {
             final ResourceKey level = new ResourceKey(key);
-            final Level read = LevelReader.load(resources, level, null, null);
+            final Level read = load(resources, level);
             groups.computeIfAbsent(ground(read).tileset(), tileset -> new ArrayList<>()).add(Map.entry(level, read));
         }
         return groups;
@@ -259,6 +259,20 @@ public final class BrushMeasure
             }
         }
         throw new IllegalArgumentException("No tile layer");
+    }
+
+    /**
+     * Load a level.
+     * 
+     * @param resources The resources.
+     * @param level The key of the level file.
+     * @return The level.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a file cannot be read.
+     * @throws com.b3dgs.lionengine.DefinitionException If the level is refused.
+     */
+    static Level load(Resources resources, ResourceKey level)
+    {
+        return new LevelLoader(resources).load(level);
     }
 
     /**

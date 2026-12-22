@@ -75,10 +75,11 @@ final class PlayWindow implements Runnable
     public void run()
     {
         final ViewSize size = Game.frameOriginal();
+        final Log log = new Log();
         final AwtPlatform platform = new AwtPlatform(size.width(),
                                                      size.height(),
                                                      CursorPlay.request(),
-                                                     new Log().getSink());
+                                                     log.getSink());
         final AwtRenderBackend renderer = new AwtRenderBackend(platform);
         platform.attach(renderer);
         final CommandBuffer frame = new CommandBuffer(size.width(), size.height(), Game.COMMAND_CAPACITY);
@@ -88,7 +89,6 @@ final class PlayWindow implements Runnable
             players.get(i).getState().setBindings(Options.DEFAULT.getBindings(i));
         }
         final CursorScene scene = new CursorScene(start, stage, frame, size, players, renderer);
-        final Log log = new Log(platform.getLogSink());
         final GameLoop loop = new GameLoop(Game.loop(Scale.RATE, Scale.RATE), log, scene, scene);
         scene.bindQuit(loop::stop);
         players.get(0).assign(new AwtInput(platform, loop.getInbox()));

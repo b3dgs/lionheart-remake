@@ -23,7 +23,7 @@ import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.SheetLoader;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
-import com.b3dgs.lionengine.graphics.TextAlign;
+import com.b3dgs.lionengine.graphics.TextStyle;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
@@ -67,6 +67,8 @@ public final class PanelView implements AutoCloseable
     private final Image faceImage;
     /** The font. */
     private final BitmapFont bitmapFont;
+    /** The style of the texts. */
+    private final TextStyle textStyle = new TextStyle().layer(LAYER);
 
     /**
      * Load the sheets, the pictures and the font.
@@ -88,7 +90,6 @@ public final class PanelView implements AutoCloseable
         amuletIcon = cache.load(AMULET_KEY);
         faceImage = cache.load(FACE_KEY);
         bitmapFont = new FontLoader(resources).load(group, FONT_KEY);
-        bitmapFont.setLayer(LAYER);
     }
 
     /**
@@ -130,7 +131,7 @@ public final class PanelView implements AutoCloseable
      */
     private void text(CommandBuffer frame, String text, int color, int x, int y)
     {
-        bitmapFont.draw(frame, text, x, y, TextAlign.LEFT, 1, color);
+        bitmapFont.draw(frame, text, x, y, textStyle.tint(color));
     }
 
     /**
@@ -144,12 +145,7 @@ public final class PanelView implements AutoCloseable
      */
     private static void cell(CommandBuffer frame, SpriteSheet sheet, int index, int x, int y)
     {
-        final Image image = sheet.getImage();
-        frame.add(image.getTexture(),
-                  image.getTextureX() + sheet.getCellX(index),
-                  image.getTextureY() + sheet.getCellY(index),
-                  sheet.getCellWidth(),
-                  sheet.getCellHeight()).pivot(0, 0).position((float) x, (float) y).layer(LAYER);
+        sheet.draw(frame, index).position((float) x, (float) y).layer(LAYER);
     }
 
     /**
@@ -162,10 +158,7 @@ public final class PanelView implements AutoCloseable
      */
     private static void picture(CommandBuffer frame, Image image, int x, int y)
     {
-        frame.add(image.getTexture(), image.getTextureX(), image.getTextureY(), image.getWidth(), image.getHeight())
-             .pivot(0, 0)
-             .position((float) x, (float) y)
-             .layer(LAYER);
+        image.draw(frame).position((float) x, (float) y).layer(LAYER);
     }
 
     @Override

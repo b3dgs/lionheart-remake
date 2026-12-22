@@ -36,6 +36,7 @@ import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.scene.PlayScene;
 import com.b3dgs.lionheart.scene.PlayServices;
 import com.b3dgs.lionheart.scene.PlaySetup;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -83,7 +84,7 @@ final class PlayScenePlaytest implements PlaytestGame
     /** Unit of the counts. */
     private static final String COUNT = "";
     /** The probes. */
-    private static final List<PlaytestProbe> PROBES = createProbes();
+    static final List<PlaytestProbe> PROBES = createProbes();
 
     /**
      * Get the name of the event probe of a pose.
@@ -174,7 +175,7 @@ final class PlayScenePlaytest implements PlaytestGame
         final PlayServices services = new PlayServices(context.resources(),
                                                        context.backend().getTextureStore(),
                                                        Strings.load(context.resources(), Strings.REFERENCE),
-                                                       null,
+                                                       AudioSetup.createSilent(context.resources()),
                                                        null,
                                                        null,
                                                        false);

@@ -44,15 +44,16 @@ import com.b3dgs.lionengine.platform.SystemCursor;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.FrameSource;
 import com.b3dgs.lionengine.render.RenderBackend;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.debug.Screenshots;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.menu.MenuScene;
 import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -180,7 +181,7 @@ final class ScreenshotsTest
         final PlayServices services = new PlayServices(RESOURCES,
                                                        new RecordingBackend(),
                                                        Strings.load(RESOURCES, Strings.REFERENCE),
-                                                       null,
+                                                       AudioSetup.createSilent(RESOURCES),
                                                        null,
                                                        null,
                                                        false,
@@ -210,7 +211,6 @@ final class ScreenshotsTest
         finally
         {
             scene.exit();
-            scene.dispose();
         }
         assertEquals("none", FrameRender.describe(null));
     }
@@ -252,7 +252,7 @@ final class ScreenshotsTest
         final MenuScenes menus = new MenuScenes(new PlayServices(RESOURCES,
                                                                  new RecordingBackend(),
                                                                  Strings.load(RESOURCES, Strings.REFERENCE),
-                                                                 null,
+                                                                 AudioSetup.createSilent(RESOURCES),
                                                                  null,
                                                                  null,
                                                                  false,

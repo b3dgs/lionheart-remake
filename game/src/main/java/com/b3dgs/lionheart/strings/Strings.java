@@ -42,7 +42,7 @@ public final class Strings
                                                  + "abcdefghijklmnopqrstuvwxyz{|}~"
                                                  + "ÀÁÂÃÄÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜßàáâãäçèéêëìíîïñòóôõöùúûüŒœ¡¿«»€’…ºª";
     /** Folder of the strings files in the game resources. */
-    public static final String FOLDER = "strings/";
+    public static final String FOLDER = "strings";
 
     /**
      * Get the key of the strings file of a language.
@@ -52,7 +52,7 @@ public final class Strings
      */
     public static ResourceKey key(String language)
     {
-        return new ResourceKey(FOLDER + language + ".json");
+        return new ResourceKey(FOLDER + "/" + language + ".json");
     }
 
     /**
@@ -66,13 +66,7 @@ public final class Strings
      */
     public static StringTable load(Resources resources, String language)
     {
-        final StringTableLoader loader = new StringTableLoader(resources);
-        final StringTable reference = loader.load(key(REFERENCE));
-        if (REFERENCE.equals(language) || !LANGUAGES.contains(language))
-        {
-            return reference;
-        }
-        return loader.load(key(language)).withFallback(reference);
+        return new StringTableLoader(resources).load(FOLDER, REFERENCE, language);
     }
 
     /**

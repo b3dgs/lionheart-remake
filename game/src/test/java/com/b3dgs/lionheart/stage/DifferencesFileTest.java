@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.edit.Operation;
 import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.resources.ResourceKey;
@@ -82,7 +83,7 @@ final class DifferencesFileTest
         assertEquals("added", level.layers().get(1).name());
         assertTrue(((ObjectLayer) level.layers().get(0)).entries().isEmpty());
 
-        final Level normal = LevelReader.load(RESOURCES, LEVEL, null, null);
+        final Level normal = new LevelLoader(RESOURCES).load(LEVEL);
         assertEquals(10, normal.width());
         assertFalse(((ObjectLayer) normal.layers().get(0)).entries().isEmpty(), "The file is not changed");
     }
@@ -111,7 +112,7 @@ final class DifferencesFileTest
     {
         final DifferencesFile none = new DifferencesFile(List.of(), List.of());
 
-        assertEquals(LevelReader.load(RESOURCES, LEVEL, null, null),
+        assertEquals(new LevelLoader(RESOURCES).load(LEVEL),
                      LevelReader.read(none.applyToLevel(RESOURCES, LEVEL), null, null));
         assertEquals(2, PlacementFile.read(none.applyToPlacement(RESOURCES, PLACEMENT)).records().size());
     }

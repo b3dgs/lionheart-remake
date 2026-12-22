@@ -18,7 +18,9 @@ package com.b3dgs.lionheart.editor;
 
 import java.util.List;
 
+import com.b3dgs.lionengine.editor.PlaytestProbe;
 import com.b3dgs.lionengine.editor.PlaytestRun;
+import com.b3dgs.lionengine.editor.PlaytestValues;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.RenderBackend;
@@ -76,47 +78,43 @@ final class PlaySceneRun implements PlaytestRun
     }
 
     @Override
-    public Object getValue(String probe)
+    public void read(PlaytestValues values)
     {
         final StagePlay play = scene.getPlay();
-        final Object value;
-        if (probe.startsWith(PlayScenePlaytest.SFX))
+        final long steps = play.getSimulation().getStepCount();
+        final Transformable place = play.getPlace(0);
+        values.number(PlayScenePlaytest.STEPS, steps);
+        values.number(PlayScenePlaytest.TIME, Scale.toSeconds(steps));
+        values.number(PlayScenePlaytest.X, Scale.toPixels(place.getX()));
+        values.number(PlayScenePlaytest.FEET, Scale.toPixels(place.getY() - place.getHeight() / 2.0));
+        values.number(PlayScenePlaytest.HIT_POINTS, play.getSimulation().getStock(0).getHitPoints());
+        values.number(PlayScenePlaytest.RESTARTS, play.getRestarts(0));
+        values.number(PlayScenePlaytest.PICKUPS, play.getPickups());
+        values.flag(PlayScenePlaytest.CARRIED, play.isCarried(0));
+        values.text(PlayScenePlaytest.POSE, play.getHeroes().getPose(play.getHeroes().get(play.getHero(0))));
+        for (final PlaytestProbe probe : PlayScenePlaytest.PROBES)
         {
-            value = Boolean.valueOf(play.isHeard(Integer.parseInt(probe.substring(PlayScenePlaytest.SFX.length()))));
+            if (probe.event())
+            {
+                values.flag(probe.name(), hasHappened(play, probe.name()));
+            }
         }
-        else if (probe.startsWith(PlayScenePlaytest.POSE_OF))
-        {
-            value = Boolean.valueOf(poseChanged && probe.equals(PlayScenePlaytest.poseProbe(pose)));
-        }
-        else
-        {
-            value = getHeroValue(play, probe);
-        }
-        return value;
     }
 
     /**
-     * Get the value of a probe of the hero or of the play.
+     * Tell if the event of a probe happened in the last step: an effect asked, or a change to a pose.
      * 
      * @param play The play.
      * @param probe The name of the probe.
-     * @return The value.
+     * @return {@code true} if it happened.
      */
-    private static Object getHeroValue(StagePlay play, String probe)
+    private boolean hasHappened(StagePlay play, String probe)
     {
-        final Transformable place = play.getPlace(0);
-        return switch (probe)
+        if (probe.startsWith(PlayScenePlaytest.SFX))
         {
-            case PlayScenePlaytest.STEPS -> Long.valueOf(play.getSimulation().getStepCount());
-            case PlayScenePlaytest.TIME -> Double.valueOf(Scale.toSeconds(play.getSimulation().getStepCount()));
-            case PlayScenePlaytest.X -> Double.valueOf(Scale.toPixels(place.getX()));
-            case PlayScenePlaytest.FEET -> Double.valueOf(Scale.toPixels(place.getY() - place.getHeight() / 2.0));
-            case PlayScenePlaytest.HIT_POINTS -> Integer.valueOf(play.getSimulation().getStock(0).getHitPoints());
-            case PlayScenePlaytest.RESTARTS -> Integer.valueOf(play.getRestarts(0));
-            case PlayScenePlaytest.PICKUPS -> Integer.valueOf(play.getPickups());
-            case PlayScenePlaytest.CARRIED -> Boolean.valueOf(play.isCarried(0));
-            default -> play.getHeroes().getPose(play.getHeroes().get(play.getHero(0)));
-        };
+            return play.isHeard(Integer.parseInt(probe.substring(PlayScenePlaytest.SFX.length())));
+        }
+        return poseChanged && probe.equals(PlayScenePlaytest.poseProbe(pose));
     }
 
     @Override
@@ -139,6 +137,5 @@ final class PlaySceneRun implements PlaytestRun
     public void close()
     {
         scene.exit();
-        scene.dispose();
     }
 }

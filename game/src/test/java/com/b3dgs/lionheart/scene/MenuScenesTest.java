@@ -30,11 +30,11 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
-import com.b3dgs.lionengine.platform.DisplayMode;
 import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.platform.DisplayMode;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.input.Actions;
@@ -42,6 +42,7 @@ import com.b3dgs.lionheart.menu.MenuScene;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Progress;
 import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -69,7 +70,7 @@ final class MenuScenesTest
         return new PlayServices(RESOURCES,
                                 new RecordingBackend(),
                                 Strings.load(RESOURCES, Strings.REFERENCE),
-                                null,
+                                AudioSetup.createSilent(RESOURCES),
                                 null,
                                 null,
                                 false,
@@ -220,7 +221,6 @@ final class MenuScenesTest
         assertInstanceOf(PlayScene.class, play);
         assertEquals("hard", menus.getModel().getOptions().difficulty());
         assertEquals(Options.DEFAULT_STORY, menus.getModel().getOptions().story());
-        play.dispose();
     }
 
     /**
@@ -241,14 +241,14 @@ final class MenuScenesTest
         assertEquals(LevelProgress.NO_ORDER, start.getRun().getCheckpoint());
         assertTrue(start.isLoading(), "the picture of the first stage");
         assertEquals("1-1", saves.loadProgress("lionheart", "normal").orElseThrow().stage());
-        start.dispose();
+        start.exit();
 
         saves.setProgress("lionheart", "normal", new Progress("3-2", 1, 4, 4, 2, 3, 7, 2, 0L, false));
         saves.write();
         final PlayScene resumed = (PlayScene) menus.play();
         resumed.enter();
         assertEquals("3-2", resumed.getRun().getStage().id());
-        resumed.dispose();
+        resumed.exit();
     }
 
     /**
@@ -284,12 +284,6 @@ final class MenuScenesTest
 
         @Override
         public void exit()
-        {
-            // Nothing
-        }
-
-        @Override
-        public void dispose()
         {
             // Nothing
         }

@@ -25,14 +25,15 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.audio.FadeListener;
 import com.b3dgs.lionengine.audio.PcmBuffer;
 import com.b3dgs.lionengine.audio.PcmStream;
 import com.b3dgs.lionengine.audio.VoiceListener;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.sound.AudioSetup;
 
 /**
  * Test {@link AudioJukebox} over a backend that plays nothing: a sound is played and stopped, a music is refused
@@ -162,12 +163,23 @@ final class AudioJukeboxTest
     };
 
     /**
+     * Create the jukebox over the backend of the test, on a platform that cannot decode the music.
+     * 
+     * @return The jukebox.
+     */
+    private AudioJukebox createJukebox()
+    {
+        final Resources resources = Game.createResources();
+        return new AudioJukebox(new AudioSetup(backend, null, resources), resources);
+    }
+
+    /**
      * Test the sounds: played, stopped by stop and by the next sound.
      */
     @Test
     void testSounds()
     {
-        final AudioJukebox jukebox = new AudioJukebox(new Audio(backend), Game.createResources(), null);
+        final AudioJukebox jukebox = createJukebox();
 
         assertFalse(jukebox.isPlaying(SOUND));
         jukebox.play(SOUND);
@@ -188,7 +200,7 @@ final class AudioJukeboxTest
     @Test
     void testMusic()
     {
-        final AudioJukebox jukebox = new AudioJukebox(new Audio(backend), Game.createResources(), null);
+        final AudioJukebox jukebox = createJukebox();
 
         jukebox.play(MUSIC);
 

@@ -294,11 +294,6 @@ public final class MenuScene implements Scene, MenuNavigator
     public void exit()
     {
         context.resize().apply(context.size());
-    }
-
-    @Override
-    public void dispose()
-    {
         if (screen != null)
         {
             screen.close();

@@ -26,8 +26,8 @@ import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.graphics.ImageDecodingException;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.LevelMaps;
-import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.tilemap.TileMap;
@@ -99,7 +99,7 @@ final class LevelView implements View
         super();
 
         name = key.path();
-        level = LevelReader.load(canvas.resources(), key, null, null);
+        level = new LevelLoader(canvas.resources()).load(key);
         group = new SheetGroup(canvas.cache());
         final LevelMaps created;
         boolean done = false;

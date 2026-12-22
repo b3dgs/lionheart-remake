@@ -30,9 +30,9 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.editor.ObjectSprite;
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.graphics.AnimationLoop;
+import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.file.FileProvider;
 import com.b3dgs.lionheart.actor.ActorSheet;
 
 /**

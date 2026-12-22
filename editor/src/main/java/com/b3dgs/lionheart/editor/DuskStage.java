@@ -36,16 +36,16 @@ import com.b3dgs.lionengine.level.LevelCheckpoint;
 import com.b3dgs.lionengine.level.LevelEntry;
 import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.level.LevelLayer;
-import com.b3dgs.lionengine.level.LevelReader;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.LevelReferences;
 import com.b3dgs.lionengine.level.LevelWriter;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.level.Transition;
 import com.b3dgs.lionengine.physics.TileSides;
+import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.file.FileProvider;
 import com.b3dgs.lionengine.tilemap.TileClasses;
 import com.b3dgs.lionengine.tilemap.TileCollision;
 
@@ -173,7 +173,7 @@ public final class DuskStage
         final List<Level> learnt = new ArrayList<>();
         for (final ResourceKey key : LEARNT)
         {
-            learnt.add(LevelReader.load(resources, key, null, null));
+            learnt.add(new LevelLoader(resources).load(key));
         }
         final int sky = mostFrequent(learnt);
         final int[] tiles = new int[WIDTH * HEIGHT];

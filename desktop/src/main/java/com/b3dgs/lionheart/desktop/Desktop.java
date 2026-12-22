@@ -20,19 +20,15 @@ import java.awt.DisplayMode;
 import java.awt.GraphicsEnvironment;
 import java.util.Arrays;
 
-import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
-import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.LoopDriver;
-import com.b3dgs.lionengine.audio.AudioBackend;
-import com.b3dgs.lionengine.audio.javasound.JavaSoundBackend;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.WindowSize;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
+import com.b3dgs.lionengine.resources.FileStorageProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
-import com.b3dgs.lionengine.resources.file.FileStorageProvider;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
@@ -73,6 +69,7 @@ public final class Desktop
         final boolean original = Arrays.asList(args).contains(ORIGINAL);
         final ResourceProvider storage = FileStorageProvider.forUserData(Saves.GAME_ID);
         final Options options = Game.readOptions(storage);
+        final Log log = new Log();
         final ViewSize frame = original ? Game.frameOriginal()
                                         : Game.frame(mode.getWidth(), mode.getHeight(), options);
         final AwtPlatform platform = new AwtPlatform(frame.width(),
@@ -80,14 +77,15 @@ public final class Desktop
                                                      original ? displayOriginal(mode.getWidth(),
                                                                                      mode.getHeight())
                                                               : Game.display(options),
-                                                     new Log().getSink());
+                                                     log.getSink());
         Game.start(platform,
                    new AwtRenderBackend(platform),
                    DesktopLaunch.create(platform,
                                         storage,
                                         Arrays.asList(args).contains(DEVELOPMENT),
                                         original,
-                                        getRefreshRate(original, mode)));
+                                        getRefreshRate(original, mode),
+                                        log));
     }
 
     /**
@@ -132,30 +130,9 @@ public final class Desktop
                                             (screenHeight - MARGIN_HEIGHT) / frame.height()),
                                   1,
                                   Integer.MAX_VALUE);
-        return new DisplayRequest(ScreenMode.WINDOWED,
-                                  null,
-                                  new WindowSize(frame.width() * scale, frame.height() * scale),
-                                  Game.display().scalingPolicy(),
-                                  Game.display().filters());
-    }
-
-    /**
-     * Open the default sound line.
-     * 
-     * @param inbox The inbox of the loop, which receives the ends of the voices.
-     * @return The backend, {@code null} without a sound line: the game plays without sound.
-     */
-    static AudioBackend createAudio(Inbox inbox)
-    {
-        try
-        {
-            return new JavaSoundBackend(inbox);
-        }
-        catch (final IllegalStateException exception)
-        {
-            new Log().log(LogLevel.INFO, "No sound: " + exception.getMessage());
-            return null;
-        }
+        return Game.display()
+                   .withScreenMode(ScreenMode.WINDOWED)
+                   .withWindowSize(new WindowSize(frame.width() * scale, frame.height() * scale));
     }
 
     /**

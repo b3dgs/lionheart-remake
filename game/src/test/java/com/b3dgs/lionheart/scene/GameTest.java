@@ -33,8 +33,10 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.LoopDriver;
+import com.b3dgs.lionengine.audio.SilentAudioBackend;
 import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
@@ -42,7 +44,7 @@ import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.render.ScalingPolicy;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
@@ -200,20 +202,33 @@ final class GameTest
         {
             0L
         };
+        final Log log = new Log((level, message, error) ->
+        {
+            if (level == LogLevel.WARNING)
+            {
+                warnings.add(message.toString());
+            }
+        });
         final ViewSize frame = Game.frame(SCREEN_WIDTH, SCREEN_HEIGHT);
         final HeadlessPlatform platform = new HeadlessPlatform(frame.width(),
                                                                frame.height(),
                                                                Game.display(),
-                                                               (level, message, error) ->
-                                                               {
-                                                                   if (level == LogLevel.WARNING)
-                                                                   {
-                                                                       warnings.add(message.toString());
-                                                                   }
-                                                               });
+                                                               log.getSink());
         final RecordingBackend backend = new RecordingBackend();
 
-        Game.start(platform, backend, inbox -> List.of(), storage, development, () -> nanos[0]);
+        Game.start(platform,
+                   backend,
+                   new Launch(inbox -> List.of(),
+                              inbox -> new SilentAudioBackend(),
+                              storage,
+                              development,
+                              null,
+                              () -> nanos[0],
+                              LoopDriver.UNCAPPED,
+                              false,
+                              null,
+                              0,
+                              log));
         for (int i = 0; i < FRAMES; i++)
         {
             platform.iterate();
@@ -307,7 +322,7 @@ final class GameTest
         Game.start(platform,
                    backend,
                    new Launch(inbox -> List.of(keys),
-                              inbox -> null,
+                              inbox -> new SilentAudioBackend(),
                               storage,
                               false,
                               null,
@@ -398,7 +413,16 @@ final class GameTest
                                                                });
         final RecordingBackend backend = new RecordingBackend();
 
-        Game.start(platform, backend, inbox -> List.of(), inbox -> null, new MemoryProvider(), false, Scale.RATE, true);
+        Game.start(platform,
+                   backend,
+                   new Launch(inbox -> List.of(),
+                              inbox -> new SilentAudioBackend(),
+                              new MemoryProvider(),
+                              false,
+                              null,
+                              System::nanoTime,
+                              Scale.RATE,
+                              true));
         for (int i = 0; i < FRAMES / 10; i++)
         {
             platform.iterate();

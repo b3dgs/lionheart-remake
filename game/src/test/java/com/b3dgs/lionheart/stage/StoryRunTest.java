@@ -30,7 +30,7 @@ import com.b3dgs.lionengine.composition.LevelProgress;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.level.LevelLayer;
-import com.b3dgs.lionengine.level.LevelReader;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.resources.ClassPathProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
@@ -200,7 +200,7 @@ final class StoryRunTest
                                                  TRIES, 1, 0L);
             for (final StageDifficulty version : file.difficulties())
             {
-                final Level level = LevelReader.load(RESOURCES, file.getLevel(version), null, null);
+                final Level level = new LevelLoader(RESOURCES).load(file.getLevel(version));
                 for (final LevelLayer layer : level.layers())
                 {
                     if (layer instanceof final ObjectLayer objects)

@@ -47,7 +47,7 @@ final class PassageRun implements AutoCloseable
     private final StoryLink link;
     /** The stage played. */
     private final PlayStage stage;
-    /** The sounds of the play, {@code null} for none. */
+    /** The sounds of the play. */
     private final Sounds sounds;
     /** The height of the logical frame. */
     private final int frameHeight;
@@ -64,7 +64,7 @@ final class PassageRun implements AutoCloseable
      * @param services The services of the launcher.
      * @param run The game of the story, {@code null} for a stage alone.
      * @param stage The stage played.
-     * @param sounds The sounds of the play, {@code null} for none.
+     * @param sounds The sounds of the play.
      * @param frameHeight The height of the logical frame.
      * @return The passage, {@code null} if the stage has none.
      */
@@ -85,7 +85,7 @@ final class PassageRun implements AutoCloseable
      * @param run The game of the story.
      * @param link The link to the next stage.
      * @param stage The stage played.
-     * @param sounds The sounds of the play, {@code null} for none.
+     * @param sounds The sounds of the play.
      * @param frameHeight The height of the logical frame.
      */
     private PassageRun(PlayServices services,

@@ -18,12 +18,10 @@ package com.b3dgs.lionheart.reach;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
@@ -77,18 +75,6 @@ final class KeptFiles implements ResourceProvider
     public InputStream open(ResourceKey key)
     {
         return new ByteArrayInputStream(files.computeIfAbsent(key, file -> resources.readBytes(file, LIMIT)));
-    }
-
-    @Override
-    public boolean isWritable()
-    {
-        return false;
-    }
-
-    @Override
-    public OutputStream openWrite(ResourceKey key)
-    {
-        throw new ResourceException(key, ResourceException.Reason.INACCESSIBLE, null);
     }
 
     @Override

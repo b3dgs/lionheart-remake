@@ -102,7 +102,7 @@ final class EmptyWorldAcceptanceTest
                 buffer.add(texture, 0, 0, 1, 1).position((float) x, (float) view.getScreenY(object, a));
                 drawn.add(new double[]
                 {
-                    nanos[0] / NANOS, Scale.interpolate(object.getPreviousX(), object.getX(), a), object.getPreviousX(),
+                    nanos[0] / NANOS, object.getX(a), object.getPreviousX(),
                     object.getX(), x
                 });
             });

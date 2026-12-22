@@ -28,7 +28,6 @@ import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.tilemap.TileMap;
-import com.b3dgs.lionengine.tilemap.TileMarks;
 import com.b3dgs.lionengine.traits.CollisionSystem;
 import com.b3dgs.lionheart.actor.Cells;
 import com.b3dgs.lionheart.actor.PlacementFile;
@@ -140,8 +139,7 @@ public final class StageLevel implements AutoCloseable
         heroStart = getStart(level);
         read.add(maps);
         map = maps.getMap(GROUND);
-        final TileMarks marks = maps.getMarks(GROUND);
-        cells = new StageCells(map, marks == null ? new TileMarks(map) : marks);
+        cells = new StageCells(map, maps.getMarks(GROUND));
         if (collision != null)
         {
             cells.setCollision(collision);

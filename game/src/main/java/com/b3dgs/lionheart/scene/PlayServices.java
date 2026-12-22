@@ -36,7 +36,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  * @param resources The resources of the game.
  * @param textures The texture store of the renderer.
  * @param strings The texts of the player.
- * @param audio The audio of the launcher, {@code null} for none.
+ * @param audio The audio of the launcher, silent when it has no sound line.
  * @param quit Called when the player confirms to quit.
  * @param touch The layout of the touch controls of the first player, {@code null} for none.
  * @param development {@code true} for a development build: the debug view is drawn, the test level is played.
@@ -67,7 +67,7 @@ public record PlayServices(Resources resources,
      * @param resources The resources of the game.
      * @param textures The texture store of the renderer.
      * @param strings The texts of the player.
-     * @param audio The audio of the launcher, {@code null} for none.
+     * @param audio The audio of the launcher.
      * @param quit Called when the player confirms to quit.
      * @param touch The layout of the touch controls of the first player, {@code null} for none.
      * @param development {@code true} for a development build: the debug view is drawn, the test level is played.
@@ -95,7 +95,7 @@ public record PlayServices(Resources resources,
      * @param resources The resources of the game.
      * @param textures The texture store of the renderer.
      * @param strings The texts of the player.
-     * @param audio The audio of the launcher, {@code null} for none.
+     * @param audio The audio of the launcher.
      * @param quit Called when the player confirms to quit.
      * @param touch The layout of the touch controls of the first player, {@code null} for none.
      * @param development {@code true} for a development build: the debug view is drawn, the test level is played.
@@ -121,7 +121,7 @@ public record PlayServices(Resources resources,
      * @param resources The resources of the game.
      * @param textures The texture store of the renderer.
      * @param strings The texts of the player.
-     * @param audio The audio of the launcher, {@code null} for none.
+     * @param audio The audio of the launcher.
      * @param quit Called when the player confirms to quit.
      * @param touch The layout of the touch controls of the first player, {@code null} for none.
      * @param development {@code true} for a development build: the debug view is drawn, the test level is played.
@@ -145,7 +145,7 @@ public record PlayServices(Resources resources,
      * @param resources The resources of the game.
      * @param textures The texture store of the renderer.
      * @param strings The texts of the player.
-     * @param audio The audio of the launcher, {@code null} for none.
+     * @param audio The audio of the launcher.
      * @param quit Called when the player confirms to quit.
      * @param touch The layout of the touch controls of the first player, {@code null} for none.
      * @param development {@code true} for a development build: the debug view is drawn, the test level is played.
@@ -168,7 +168,7 @@ public record PlayServices(Resources resources,
      * @param resources The resources of the game.
      * @param textures The texture store of the renderer.
      * @param strings The texts of the player.
-     * @param audio The audio of the launcher, {@code null} for none.
+     * @param audio The audio of the launcher.
      * @param quit Called when the player confirms to quit.
      * @param saves The options and the saves of the user.
      * @return The services, without menus.

@@ -86,14 +86,8 @@
             </dependency>
             <dependency>
                 <groupId>com.b3dgs.lionengine</groupId>
-                <artifactId>lionengine-resources-file</artifactId>
+                <artifactId>lionengine-resources</artifactId>
                 <version>${lionengine.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.b3dgs.lionengine</groupId>
-                <artifactId>lionengine-resources-memory</artifactId>
-                <version>${lionengine.version}</version>
-                <scope>test</scope>
             </dependency>
             <dependency>
                 <groupId>com.b3dgs.lionengine</groupId>

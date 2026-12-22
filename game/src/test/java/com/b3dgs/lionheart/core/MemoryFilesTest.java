@@ -59,6 +59,6 @@ final class MemoryFilesTest
         assertTrue(kept.exists(other));
         assertEquals("{}", new String(kept.readBytes(other, DataFiles.MAX_BYTES), StandardCharsets.UTF_8));
         assertFalse(files.isWritable());
-        assertThrows(ResourceException.class, () -> files.openWrite(other));
+        assertThrows(IllegalStateException.class, () -> files.openWrite(other));
     }
 }

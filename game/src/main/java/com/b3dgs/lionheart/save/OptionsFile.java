@@ -29,10 +29,8 @@ import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionengine.Parameter;
 import com.b3dgs.lionengine.Schema;
-import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.input.BindingsBuilder;
-import com.b3dgs.lionengine.input.InputCodes;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.DataFiles;
@@ -284,7 +282,7 @@ public final class OptionsFile
         writer.name(BINDINGS.getName()).beginArray();
         for (final Bindings bindings : options.bindings())
         {
-            writeBindings(writer, bindings);
+            bindings.write(writer);
         }
         writer.endArray();
         writer.endObject();
@@ -303,96 +301,24 @@ public final class OptionsFile
      */
     static Bindings readBindings(JsonValue player)
     {
-        final List<Action> present = getPresent(player);
-        if (present.isEmpty() || present.size() == Actions.LIST.size())
+        final Bindings read = Bindings.read(player, Actions.createDefaultBindings());
+        if (isPartial(player) && IntStream.of(read.getCodes(Actions.BACK)).noneMatch(code -> code == Key.BACK))
         {
-            return Bindings.read(player, Actions.LIST);
+            return new BindingsBuilder(read).bind(Actions.BACK, Key.BACK).build();
         }
-        final Bindings read = Bindings.read(player, present);
-        final Bindings defaults = Actions.createDefaultBindings();
-        final BindingsBuilder builder = new BindingsBuilder();
-        for (final Action action : Actions.LIST)
-        {
-            final Bindings source = present.contains(action) ? read : defaults;
-            builder.declare(action);
-            if (source.contains(action))
-            {
-                for (final int code : source.getCodes(action))
-                {
-                    builder.bind(action, code);
-                }
-            }
-            if (action.equals(Actions.BACK) && !isBound(source, action, Key.BACK))
-            {
-                builder.bind(action, Key.BACK);
-            }
-        }
-        return builder.build();
+        return read;
     }
 
     /**
-     * Tell if a code is bound to an action.
+     * Tell if a bindings document lacks an action of the game: it was written before the game had it.
      * 
-     * @param bindings The bindings.
-     * @param action The action.
-     * @param code The code of a button.
-     * @return {@code true} if it is one of the buttons of the action.
+     * @param player The bindings document of the player, valid.
+     * @return {@code true} if an action of {@link Actions#LIST} is missing.
      */
-    private static boolean isBound(Bindings bindings, Action action, int code)
+    private static boolean isPartial(JsonValue player)
     {
-        return bindings.contains(action) && IntStream.of(bindings.getCodes(action)).anyMatch(bound -> bound == code);
-    }
-
-    /**
-     * Get the actions a bindings document holds.
-     * 
-     * @param player The bindings document of the player.
-     * @return The actions of {@link Actions#LIST} it names, none if it has no object of actions.
-     */
-    private static List<Action> getPresent(JsonValue player)
-    {
-        final List<Action> present = new ArrayList<>(Actions.LIST.size());
-        if (player.getKind() == JsonValue.Kind.OBJECT && player.asObject().has(Bindings.ACTIONS)
-            && player.asObject().get(Bindings.ACTIONS).getKind() == JsonValue.Kind.OBJECT)
-        {
-            final JsonObject actions = player.asObject().get(Bindings.ACTIONS).asObject();
-            for (final Action action : Actions.LIST)
-            {
-                if (actions.has(action.name()))
-                {
-                    present.add(action);
-                }
-            }
-        }
-        return present;
-    }
-
-    /**
-     * Write the bindings of a player as a bindings document of the engine.
-     * 
-     * @param writer The writer.
-     * @param bindings The bindings.
-     */
-    private static void writeBindings(JsonWriter writer, Bindings bindings)
-    {
-        writer.beginObject();
-        writer.name(Configuration.FORMAT).value(Bindings.FORMAT);
-        writer.name(Configuration.VERSION).value(Bindings.VERSION);
-        writer.name(Bindings.ACTIONS).beginObject();
-        for (final Action action : Actions.LIST)
-        {
-            writer.name(action.name()).beginArray();
-            if (bindings.contains(action))
-            {
-                for (final int code : bindings.getCodes(action))
-                {
-                    writer.value(InputCodes.getName(code));
-                }
-            }
-            writer.endArray();
-        }
-        writer.endObject();
-        writer.endObject();
+        final JsonObject actions = player.asObject().get(Bindings.ACTIONS).asObject();
+        return Actions.LIST.stream().anyMatch(action -> !actions.has(action.name()));
     }
 
     /**

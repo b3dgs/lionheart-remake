@@ -29,16 +29,17 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.lionengine.editor.EditorRegistry;
+import com.b3dgs.lionengine.editor.EditorLauncher;
+import com.b3dgs.lionengine.editor.LevelData;
 import com.b3dgs.lionengine.editor.LevelPen;
 import com.b3dgs.lionengine.editor.LevelShown;
 import com.b3dgs.lionengine.editor.ObjectSprite;
 import com.b3dgs.lionengine.editor.PlayStart;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.file.FileProvider;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.platform.PlatformRegistry;
 import com.b3dgs.lionheart.scene.Game;
@@ -259,10 +260,9 @@ final class LevelHooksTest
         assertEquals(ScreenMode.WINDOWED, CursorPlay.request().screenMode());
         assertEquals(Game.frameOriginal().width() * CursorPlay.SCALE, CursorPlay.request().windowSize().width());
 
-        final EditorRegistry registry = new EditorRegistry();
-        new Editor().register(registry);
-        assertEquals(1, registry.getLevelHooks().getDrawings().size());
-        assertTrue(registry.getLevelHooks().getDrawings().get(0) instanceof PlacementDrawing);
-        assertTrue(registry.getLevelHooks().getPlayFrom() instanceof CursorPlay);
+        final LevelData levels = EditorLauncher.createRegistry(new Editor()).getLevels();
+        assertEquals(1, levels.getDrawings().size());
+        assertTrue(levels.getDrawings().get(0) instanceof PlacementDrawing);
+        assertTrue(levels.getPlayFrom() instanceof CursorPlay);
     }
 }

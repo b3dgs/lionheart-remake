@@ -604,14 +604,10 @@ public final class MenuScenes
     /**
      * Create the sounds of the menu: the tune effect and the tunes of the sound test.
      * 
-     * @return The sounds, silent when the launcher has no audio (then the sounds cannot be created).
+     * @return The sounds.
      */
     MenuSound sound()
     {
-        if (services.audio() == null || services.audio().getAudio() == null)
-        {
-            return MenuSound.SILENT;
-        }
         return new MenuSound()
         {
             @Override

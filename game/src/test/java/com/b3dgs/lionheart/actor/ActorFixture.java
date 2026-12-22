@@ -29,6 +29,7 @@ import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.graphics.AnimationLoop;
 import com.b3dgs.lionengine.physics.Box;
+import com.b3dgs.lionengine.physics.ShapeQuery;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.traits.Collidable;
 import com.b3dgs.lionengine.traits.Transformable;
@@ -110,7 +111,7 @@ public final class ActorFixture
             simulation.setHero(player, hero);
             heroes[player] = hero;
         }
-        simulation.getCollision().setShapeQuery(this::querySolids);
+        simulation.getCollision().setTiles((ShapeQuery) this::querySolids);
         actors = new Actors(simulation, set, cells);
         simulation.getEvents().addListener(event -> events.add(name(event)));
     }

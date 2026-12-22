@@ -48,8 +48,6 @@ public final class MenuInput
     private static final int DIRECTIONS = 4;
     /** Index of the pointer of the mouse and of the first finger. */
     private static final int POINTER = 0;
-    /** Prefix of the names of the codes of the pointer buttons. */
-    private static final String POINTER_PREFIX = "POINTER_";
 
     /** Steps each direction is held, in the order left, right, up, down. */
     private final int[] held = new int[DIRECTIONS];
@@ -385,6 +383,6 @@ public final class MenuInput
      */
     public boolean isBindable()
     {
-        return code != NO_CODE && !InputCodes.getName(code).startsWith(POINTER_PREFIX);
+        return InputCodes.isKey(code) || InputCodes.isGamepad(code);
     }
 }

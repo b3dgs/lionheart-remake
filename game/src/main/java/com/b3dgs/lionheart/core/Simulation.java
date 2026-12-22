@@ -29,7 +29,6 @@ import com.b3dgs.lionengine.ecs.WorldConfig;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Player;
-import com.b3dgs.lionengine.physics.BroadPhase;
 import com.b3dgs.lionengine.traits.Collidable;
 import com.b3dgs.lionengine.traits.CollisionSystem;
 import com.b3dgs.lionengine.traits.Jumpable;
@@ -119,16 +118,10 @@ public final class Simulation
         movables = world.register(Movable.TYPE);
         collidables = world.register(Collidable.TYPE);
         jumpables = world.register(Jumpable.TYPE);
-        collision = new CollisionSystem(world,
-                                        transformables,
-                                        collidables,
-                                        movables,
-                                        jumpables,
-                                        BroadPhase.DEFAULT_CELL_SIZE,
-                                        new TraitStorage<?>[0]);
-        world.addSystem(new TransformCaptureSystem(world, transformables), TransformCaptureSystem.SLOT);
-        world.addSystem(new MovementSystem(world, transformables, movables), MovementSystem.SLOT);
-        world.addSystem(collision, CollisionSystem.SLOT);
+        collision = new CollisionSystem(world);
+        world.addSystem(new TransformCaptureSystem(world));
+        world.addSystem(new MovementSystem(world));
+        world.addSystem(collision);
     }
 
     /**

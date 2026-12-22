@@ -28,9 +28,9 @@ import com.b3dgs.lionengine.WorkerPool;
 import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.LevelMaps;
 import com.b3dgs.lionengine.level.LevelPreload;
-import com.b3dgs.lionengine.level.LevelRequest;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
@@ -126,7 +126,7 @@ final class PassageLoad implements AutoCloseable
      * @param services The services of the launcher.
      * @param story The story played.
      * @param stage The key of the stage file.
-     * @param sounds The sounds of the play, {@code null} for none.
+     * @param sounds The sounds of the play.
      * @param from The stage played.
      * @param frameHeight The height of the logical frame.
      */
@@ -154,10 +154,7 @@ final class PassageLoad implements AutoCloseable
         read = AsyncLoading.submit(workers, inbox, () ->
         {
             final PassageStage next = new PassageStage(resources, kept, story, stage, origin, drawn, frameHeight);
-            if (sounds != null)
-            {
-                sounds.keep(PlaySetup.getMusic(next.getFile()));
-            }
+            sounds.keep(PlaySetup.getMusic(next.getFile()));
             return next;
         }, next -> next);
     }
@@ -216,7 +213,7 @@ final class PassageLoad implements AutoCloseable
         {
             group = new SheetGroup(cache);
             final ResourceKey key = next.getFile().getLevel(next.getDifficulty());
-            level = LevelPreload.start(new LevelRequest(files, key, null, null), cache, group, workers, inbox);
+            level = LevelPreload.start(new LevelLoader(files), key, cache, group, workers, inbox);
             phase = Phase.LEVEL;
         }
         else

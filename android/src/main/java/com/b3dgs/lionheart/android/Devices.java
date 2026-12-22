@@ -48,7 +48,7 @@ final class Devices
         final AndroidInput input = new AndroidInput(platform, inbox);
         final List<InputDevice> devices = new ArrayList<>();
         devices.add(input);
-        for (int slot = 0; slot < AndroidInput.GAMEPADS; slot++)
+        for (int slot = 0; slot < input.getGamepadCount(); slot++)
         {
             devices.add(input.getGamepad(slot));
         }

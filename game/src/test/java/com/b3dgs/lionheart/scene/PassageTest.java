@@ -45,6 +45,7 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Progress;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.StageCamera;
@@ -500,7 +501,7 @@ final class PassageTest
         final PlayServices services = new PlayServices(resources,
                                                        new RecordingBackend(),
                                                        Strings.load(resources, Strings.REFERENCE),
-                                                       null,
+                                                       AudioSetup.createSilent(resources),
                                                        null,
                                                        null,
                                                        true);
@@ -533,7 +534,7 @@ final class PassageTest
         }
         finally
         {
-            scene.dispose();
+            scene.exit();
         }
     }
 }

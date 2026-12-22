@@ -23,7 +23,7 @@ import com.b3dgs.lionengine.graphics.BitmapFont;
 import com.b3dgs.lionengine.graphics.FontLoader;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
-import com.b3dgs.lionengine.graphics.TextAlign;
+import com.b3dgs.lionengine.graphics.TextStyle;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.ResourceKey;
@@ -76,10 +76,22 @@ public final class MenuScreen implements AutoCloseable
     private final SheetGroup group;
     /** The font. */
     private final BitmapFont glyphs;
+    /** The style of the texts. */
+    private final TextStyle textStyle = createTextStyle();
     /** The frame drawn in. */
     private final MenuFrame place;
     /** The pictures loaded, by name. */
     private final Map<String, MenuImage> images = new HashMap<>();
+
+    /**
+     * Create the style of the texts of a menu, in their layer.
+     * 
+     * @return The style, its tint to set for each text.
+     */
+    static TextStyle createTextStyle()
+    {
+        return new TextStyle().layer(LAYER_TEXT);
+    }
 
     /**
      * Load the font of the frame; the pictures are loaded when first drawn.
@@ -97,7 +109,6 @@ public final class MenuScreen implements AutoCloseable
         cache = new ImageCache(resources, textures);
         group = new SheetGroup(cache);
         glyphs = new FontLoader(resources).load(group, place.full() ? FONT_LARGE : FONT_HALF);
-        glyphs.setLayer(LAYER_TEXT);
     }
 
     /**
@@ -292,9 +303,7 @@ public final class MenuScreen implements AutoCloseable
                     text,
                     place.getTextX(x),
                     place.getTextY(y),
-                    TextAlign.LEFT,
-                    1,
-                    OPAQUE | fade.getColor(color));
+                    textStyle.tint(OPAQUE | fade.getColor(color)));
     }
 
     @Override

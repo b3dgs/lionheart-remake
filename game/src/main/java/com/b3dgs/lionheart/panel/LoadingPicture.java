@@ -25,7 +25,7 @@ import com.b3dgs.lionengine.graphics.FontLoader;
 import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
-import com.b3dgs.lionengine.graphics.TextAlign;
+import com.b3dgs.lionengine.graphics.TextStyle;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.ResourceKey;
@@ -77,6 +77,8 @@ public final class LoadingPicture implements AutoCloseable
     private final SheetGroup group;
     /** The font. */
     private final BitmapFont bitmapFont;
+    /** The style of the texts. */
+    private final TextStyle textStyle = new TextStyle().layer(LAYER + 1);
     /** The story, lines. */
     private final String[] storyLines;
     /** The button. */
@@ -150,7 +152,6 @@ public final class LoadingPicture implements AutoCloseable
         palette = textures.createLinePalette(Math.max(1, colors.length), lines, table);
         group = new SheetGroup(cache);
         bitmapFont = new FontLoader(resources).load(group, FONT);
-        bitmapFont.setLayer(LAYER + 1);
         final String key = STORY + world;
         storyLines = strings.has(key) ? strings.get(key).split("\n") : new String[0];
         pushText = strings.get(PUSH);
@@ -184,17 +185,17 @@ public final class LoadingPicture implements AutoCloseable
              .position((float) left, (float) pictureTop)
              .layer(LAYER)
              .raster(indexMap, palette);
-        final int tint = OPAQUE | fade.getTextColor();
+        textStyle.tint(OPAQUE | fade.getTextColor());
         for (int i = 0; i < storyLines.length; i++)
         {
             final double y = (double) top + STORY_Y + i * STORY_STEP;
             final int x = left + centred(bitmapFont.getWidth(storyLines[i], 1));
-            bitmapFont.draw(frame, storyLines[i], x, y, TextAlign.LEFT, 1, tint);
+            bitmapFont.draw(frame, storyLines[i], x, y, textStyle);
         }
         if (fade.isPushVisible())
         {
             final double x = (double) left + getPushX();
-            bitmapFont.draw(frame, pushText, x, (double) top + PUSH_Y, TextAlign.LEFT, 1, WHITE);
+            bitmapFont.draw(frame, pushText, x, (double) top + PUSH_Y, textStyle.tint(WHITE));
         }
     }
 

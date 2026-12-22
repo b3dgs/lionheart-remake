@@ -51,15 +51,15 @@ public final class AudioEffects implements EffectOutput, AutoCloseable
     /**
      * Create the output.
      * 
-     * @param audio The audio of the launcher.
+     * @param setup The audio of the launcher.
      * @param resources The resources of the game.
      */
-    public AudioEffects(Audio audio, Resources resources)
+    public AudioEffects(AudioSetup setup, Resources resources)
     {
         super();
 
-        this.audio = audio;
-        cache = new ShortSoundCache(resources);
+        audio = setup.getAudio();
+        cache = new ShortSoundCache(resources, setup.getDecoders());
     }
 
     @Override

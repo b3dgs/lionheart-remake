@@ -21,17 +21,19 @@ import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.AudioBackend;
+import com.b3dgs.lionengine.audio.AudioDecoders;
 import com.b3dgs.lionengine.audio.AudioStreamDecoder;
 import com.b3dgs.lionengine.audio.MixerGroup;
-import com.b3dgs.lionengine.audio.codec.sc68.Sc68Decoder;
+import com.b3dgs.lionengine.audio.SilentAudioBackend;
 import com.b3dgs.lionengine.audio.codec.sc68.SonicArrangerDecoder;
 import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
  * The audio of a launcher with what the game plays on it: one {@link Audio} over the backend of the launcher, and the
- * decoder of the modules of music. A launcher without a backend (no sound line) gets a setup with no audio; a platform
- * without the natives of sc68 gets a setup with no music.
+ * decoders of its sounds, those of the modules of music among them. A launcher without a sound line gives a
+ * {@link SilentAudioBackend}: the game plays the same, unheard. A platform without the natives of sc68 gets a setup
+ * with no music.
  */
 public final class AudioSetup
 {
@@ -42,10 +44,15 @@ public final class AudioSetup
      */
     public static final double REPLAY_RATE = 709_379.0 / 14_321.0;
 
-    /** The audio, {@code null} for none. */
+    /** Extension of the modules of music. */
+    public static final String MODULE_EXTENSION = "sa";
+
+    /** The audio. */
     private final Audio audio;
-    /** The decoder of the modules, {@code null} for none. */
-    private final AudioStreamDecoder decoder;
+    /** The decoders of the sounds. */
+    private final AudioDecoders decoders = new AudioDecoders();
+    /** {@code true} if the modules of music can be decoded. */
+    private final boolean music;
     /** The resources of the game. */
     private final Resources resources;
     /** The volume of the music applied, {@code NaN} for none yet. */
@@ -56,18 +63,26 @@ public final class AudioSetup
     /**
      * Create the setup.
      * 
-     * @param backend The backend of the launcher, {@code null} for none.
+     * @param backend The backend of the launcher.
      * @param resources The resources of the game.
      * @param log The log.
      * @return The setup.
      */
     public static AudioSetup create(AudioBackend backend, Resources resources, Log log)
     {
-        if (backend == null)
-        {
-            return new AudioSetup(null, null, resources);
-        }
-        return new AudioSetup(new Audio(backend), createDecoder(resources, log), resources);
+        return new AudioSetup(backend, createDecoder(resources, log), resources);
+    }
+
+    /**
+     * Create the setup of a play without a launcher, such as one of the editor: nothing is heard, and no music is
+     * decoded.
+     * 
+     * @param resources The resources of the game.
+     * @return The setup.
+     */
+    public static AudioSetup createSilent(Resources resources)
+    {
+        return new AudioSetup(new SilentAudioBackend(), null, resources);
     }
 
     /**
@@ -84,10 +99,7 @@ public final class AudioSetup
         {
             final byte[] player = resources.readBytes(MusicTable.load(resources).getPlayer(),
                                                       SonicArrangerDecoder.MAX_PLAYER_BYTES);
-            return new SonicArrangerDecoder(player,
-                                            Sc68Decoder.DEFAULT_SAMPLE_RATE,
-                                            Sc68Decoder.DEFAULT_MAX_FRAMES,
-                                            REPLAY_RATE);
+            return new SonicArrangerDecoder(player, REPLAY_RATE);
         }
         catch (final UnsatisfiedLinkError | ResourceException | DefinitionException
                | IllegalArgumentException exception)
@@ -98,25 +110,29 @@ public final class AudioSetup
     }
 
     /**
-     * Private constructor.
+     * Create the setup with a decoder of the modules of music.
      * 
-     * @param audio The audio.
-     * @param decoder The decoder.
-     * @param resources The resources.
+     * @param backend The backend of the launcher.
+     * @param decoder The decoder of the modules, {@code null} for a platform without it: no music.
+     * @param resources The resources of the game.
      */
-    private AudioSetup(Audio audio, AudioStreamDecoder decoder, Resources resources)
+    public AudioSetup(AudioBackend backend, AudioStreamDecoder decoder, Resources resources)
     {
         super();
 
-        this.audio = audio;
-        this.decoder = decoder;
+        audio = new Audio(backend);
         this.resources = resources;
+        music = decoder != null;
+        if (music)
+        {
+            decoders.set(MODULE_EXTENSION, decoder);
+        }
     }
 
     /**
      * Get the audio.
      * 
-     * @return The audio, {@code null} for none.
+     * @return The audio.
      */
     public Audio getAudio()
     {
@@ -124,42 +140,52 @@ public final class AudioSetup
     }
 
     /**
-     * Get the decoder of the modules of music.
+     * Get the decoders of the sounds, shared by the effects and the music.
      * 
-     * @return The decoder, {@code null} for none.
+     * @return The decoders.
      */
-    public AudioStreamDecoder getDecoder()
+    public AudioDecoders getDecoders()
     {
-        return decoder;
+        return decoders;
+    }
+
+    /**
+     * Tell if the modules of music can be decoded.
+     * 
+     * @return {@code false} on a platform without the natives of sc68: no music is played.
+     */
+    public boolean hasMusic()
+    {
+        return music;
     }
 
     /**
      * Create the sounds of a play.
      * 
-     * @return The sounds, {@code null} without audio: the scene then uses {@link SoundService#SILENT}.
+     * @return The sounds.
      * @throws ResourceException If a data file cannot be read.
      */
     public Sounds createSounds()
     {
-        return audio == null ? null : new Sounds(audio, resources, decoder);
+        return new Sounds(this, resources);
     }
 
     /**
-     * Apply the volumes of the options to the groups of the audio: music and effects. Nothing happens without audio or
-     * when the volumes are those already applied, so it can be called at each frame.
+     * Apply the volumes of the options to the groups of the audio: music and effects. Nothing happens when
+     * the volumes are those already applied, so it can be called at each frame.
      * 
-     * @param music The volume of the music, from 0 to 1.
+     * @param songs The volume of the music, from 0 to 1.
      * @param effects The volume of the effects, from 0 to 1.
      */
-    public void applyVolumes(double music, double effects)
+    public void applyVolumes(double songs, double effects)
     {
-        if (audio == null || Double.compare(music, musicVolume) == 0 && Double.compare(effects, effectsVolume) == 0)
+        if (Double.compare(songs, musicVolume) == 0 && Double.compare(effects, effectsVolume) == 0)
         {
             return;
         }
-        musicVolume = music;
+        musicVolume = songs;
         effectsVolume = effects;
-        audio.getGroup(MixerGroup.MUSIC).setGain(Math.clamp(music, Audio.MIN_GAIN, Audio.MAX_GAIN));
+        audio.getGroup(MixerGroup.MUSIC).setGain(Math.clamp(songs, Audio.MIN_GAIN, Audio.MAX_GAIN));
         audio.getGroup(MixerGroup.EFFECTS).setGain(Math.clamp(effects, Audio.MIN_GAIN, Audio.MAX_GAIN));
     }
 }

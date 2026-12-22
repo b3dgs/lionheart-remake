@@ -26,15 +26,14 @@ import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import com.b3dgs.lionengine.level.LevelReader;
+import com.b3dgs.lionengine.level.TileBlocks;
+import com.b3dgs.lionengine.level.TileBlocksWriter;
 import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.physics.TileSides;
+import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.file.FileProvider;
 import com.b3dgs.lionengine.tilemap.TileBlock;
-import com.b3dgs.lionengine.tilemap.TileBlocks;
-import com.b3dgs.lionengine.tilemap.TileBlocksWriter;
 import com.b3dgs.lionengine.tilemap.TileClasses;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
@@ -136,10 +135,8 @@ public final class RandomBlocks
     private TileLayer getMap(String stage)
     {
         return maps.computeIfAbsent(stage,
-                                    name -> BrushMeasure.ground(LevelReader.load(resources,
-                                                                                 getFile(name, "level.json"),
-                                                                                 null,
-                                                                                 null)));
+                                    name -> BrushMeasure.ground(BrushMeasure.load(resources,
+                                                                                 getFile(name, "level.json"))));
     }
 
     /**

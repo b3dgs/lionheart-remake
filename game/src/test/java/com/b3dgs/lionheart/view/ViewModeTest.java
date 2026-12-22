@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.lionengine.render.FrameScaling;
+import com.b3dgs.lionengine.platform.PresentationGeometry;
 
 /**
  * Test {@link ViewMode} and {@link ViewSize}: the three views of requirements V1 and V2 with their black borders, on
@@ -108,7 +108,7 @@ final class ViewModeTest
      */
     private static void assertBorders(ViewSize frame, int width, int height)
     {
-        final FrameScaling scaling = frame.present(width, height);
+        final PresentationGeometry scaling = frame.present(width, height);
         final String where = frame + " in " + width + " x " + height + ": " + scaling;
 
         assertEquals(scaling.scaleX(), scaling.scaleY(), where);

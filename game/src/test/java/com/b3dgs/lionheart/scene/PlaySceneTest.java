@@ -40,6 +40,7 @@ import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.input.TouchLayout;
 import com.b3dgs.lionheart.input.TouchView;
 import com.b3dgs.lionheart.panel.PanelView;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.StagePicture;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -71,7 +72,7 @@ final class PlaySceneTest
         final PlayServices services = new PlayServices(resources,
                                                        new RecordingBackend(),
                                                        Strings.load(resources, Strings.REFERENCE),
-                                                       null,
+                                                       AudioSetup.createSilent(resources),
                                                        () -> quits++,
                                                        touch,
                                                        development);
@@ -123,8 +124,7 @@ final class PlaySceneTest
         assertTrue(count(frame, DebugView.LAYER) > 0);
         assertNotNull(scene.getTouch());
         scene.exit();
-        scene.dispose();
-        scene.dispose();
+        scene.exit();
     }
 
     /**
@@ -153,7 +153,7 @@ final class PlaySceneTest
         hero.setPushed(PlayDrawing.BLINK * 2);
         assertFalse(PlayDrawing.isHidden(hero, false), "never where the rules say so, flying or not");
         hero.setPushed(0);
-        scene.dispose();
+        scene.exit();
     }
 
     /**
@@ -189,7 +189,7 @@ final class PlaySceneTest
         state.press(Key.CONTROL_LEFT);
         scene.update(Scale.STEP_SECONDS);
         assertEquals(1, quits);
-        scene.dispose();
+        scene.exit();
     }
 
     /**

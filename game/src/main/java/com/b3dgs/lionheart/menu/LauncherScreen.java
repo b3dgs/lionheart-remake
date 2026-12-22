@@ -22,7 +22,7 @@ import com.b3dgs.lionengine.graphics.BitmapFont;
 import com.b3dgs.lionengine.graphics.FontLoader;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
-import com.b3dgs.lionengine.graphics.TextAlign;
+import com.b3dgs.lionengine.graphics.TextStyle;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.Shapes;
 import com.b3dgs.lionengine.render.TextureStore;
@@ -84,6 +84,8 @@ public final class LauncherScreen implements AutoCloseable
     private final BitmapFont glyphs;
     /** The large font, {@code null} in the fallback. */
     private final BitmapFont large;
+    /** The style of the texts. */
+    private final TextStyle textStyle = MenuScreen.createTextStyle();
     /** The shapes of the bars and of the marks. */
     private final Shapes shapes;
     /** The places. */
@@ -108,13 +110,11 @@ public final class LauncherScreen implements AutoCloseable
         final ImageCache cache = new ImageCache(resources, textures);
         group = new SheetGroup(cache);
         glyphs = new FontLoader(resources).load(group, FONT);
-        glyphs.setLayer(MenuScreen.LAYER_TEXT);
         shapes = new Shapes(textures);
         shapes.layer(MenuScreen.LAYER_TEXT);
         if (layout.isFull())
         {
             large = new FontLoader(resources).load(group, FONT_LARGE);
-            large.setLayer(MenuScreen.LAYER_TEXT);
             frame = new MenuImage(FRAME_KEY, cache, textures, layout.getHeight());
             logo = new MenuImage(LOGO_KEY, cache, textures, layout.getHeight());
         }
@@ -432,7 +432,7 @@ public final class LauncherScreen implements AutoCloseable
      */
     private void text(CommandBuffer commands, String text, int x, int y, boolean big, int color)
     {
-        font(big).draw(commands, text, x, y, TextAlign.LEFT, 1, color);
+        font(big).draw(commands, text, x, y, textStyle.tint(color));
     }
 
     @Override

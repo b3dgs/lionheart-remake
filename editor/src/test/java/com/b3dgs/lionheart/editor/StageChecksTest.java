@@ -32,10 +32,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.editor.DataFile;
-import com.b3dgs.lionengine.level.LevelReader;
+import com.b3dgs.lionengine.level.LevelLoader;
+import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.file.FileProvider;
 
 /**
  * Test {@link StageChecks} (requirement E4, "Checks"): missing level, missing start, unknown pairs of tiles.
@@ -67,7 +67,8 @@ final class StageChecksTest
         StageChecks.check(new DataFile(key.path(),
                                        new JsonReader().read(STAGE.formatted(level), key.path()),
                                        resources,
-                                       key));
+                                       key,
+                                       null));
     }
 
     /**
@@ -99,11 +100,9 @@ final class StageChecksTest
     void testStart()
     {
         assertEquals(List.of(DuskStage.LEVEL), StageChecks.levels(RESOURCES, DuskStage.STAGE));
-        assertTrue(StageChecks.hasStart(LevelReader.load(RESOURCES, DuskStage.LEVEL, null, null)));
-        assertFalse(StageChecks.hasStart(LevelReader.load(RESOURCES,
-                                                          new ResourceKey("worlds/test/levels/slopes/level.json"),
-                                                          null,
-                                                          null)));
+        assertTrue(StageChecks.hasStart(new LevelLoader(RESOURCES).load(DuskStage.LEVEL)));
+        final ResourceKey slopes = new ResourceKey("worlds/test/levels/slopes/level.json");
+        assertFalse(StageChecks.hasStart(new LevelLoader(RESOURCES).load(slopes)));
     }
 
     /**

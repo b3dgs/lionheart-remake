@@ -22,10 +22,10 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -33,7 +33,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -53,8 +52,6 @@ import com.b3dgs.lionheart.scene.Game;
  */
 final class StringsTest
 {
-    /** A placeholder: an argument <code>{0}</code> to <code>{9}</code> or the count <code>{n}</code>. */
-    private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{|\\}\\}|\\{([0-9n])\\}");
     /** Prefix of the keys of the texts of the launcher menu. */
     private static final String LAUNCHER = "launcher.";
     /** The keys of the headings of the panels of the launcher menu. */
@@ -103,54 +100,6 @@ final class StringsTest
             forms.add(table.get(key));
         }
         return forms;
-    }
-
-    /**
-     * Get the placeholders of every form of a text.
-     * 
-     * @param table The texts.
-     * @param key The key.
-     * @return The placeholders, without the escaped braces.
-     */
-    private static Set<String> placeholders(StringTable table, String key)
-    {
-        final Set<String> found = new TreeSet<>();
-        for (final String form : forms(table, key))
-        {
-            final Matcher matcher = PLACEHOLDER.matcher(form);
-            while (matcher.find())
-            {
-                if (matcher.group(1) != null)
-                {
-                    found.add(matcher.group());
-                }
-            }
-        }
-        return found;
-    }
-
-    /**
-     * Get the problems of a translation against the reference: keys and placeholders.
-     * 
-     * @param reference The reference texts.
-     * @param table The translated texts.
-     * @return The problems, empty when the translation matches.
-     */
-    private static List<String> compare(StringTable reference, StringTable table)
-    {
-        final List<String> problems = new ArrayList<>();
-        if (!new TreeSet<>(reference.getKeys()).equals(new TreeSet<>(table.getKeys())))
-        {
-            problems.add(table.getLanguage() + " keys " + table.getKeys() + " instead of " + reference.getKeys());
-        }
-        for (final String key : reference.getKeys())
-        {
-            if (table.has(key) && !placeholders(reference, key).equals(placeholders(table, key)))
-            {
-                problems.add(table.getLanguage() + " placeholders of " + key + " " + placeholders(table, key));
-            }
-        }
-        return problems;
     }
 
     /**
@@ -319,22 +268,9 @@ final class StringsTest
             final StringTable table = loadFile(language);
 
             assertEquals(language, table.getLanguage());
-            assertEquals(List.of(), compare(reference, table));
+            assertEquals(List.of(), table.findProblems(reference), language);
+            assertEquals(List.of(), reference.findProblems(table), language);
         }
-    }
-
-    /**
-     * Test that the comparison sees a missing key and a different placeholder.
-     */
-    @Test
-    void testCompareDetectsDifferences()
-    {
-        final StringTable reference = new StringTableBuilder("en").put("a", "Score {0}").put("b", "B").build();
-        final StringTable placeholder = new StringTableBuilder("fr").put("a", "Score {1} {{0}}").put("b", "B").build();
-        final StringTable key = new StringTableBuilder("de").put("a", "Punkte {0}").build();
-
-        assertEquals(1, compare(reference, placeholder).size());
-        assertEquals(1, compare(reference, key).size());
     }
 
     /**
@@ -474,7 +410,9 @@ final class StringsTest
         final String title = Strings.load(resources, Strings.REFERENCE).get(Strings.TITLE);
 
         assertEquals(title, Strings.load(resources, "fr").get(Strings.TITLE));
+        assertEquals("fr", Strings.load(resources, "fr").getLanguage());
         assertEquals(Strings.REFERENCE, Strings.load(resources, "xx").getLanguage());
+        assertEquals(Strings.REFERENCE, Strings.load(resources, "").getLanguage(), "a system without language");
         assertNotEquals("", title);
     }
 }
