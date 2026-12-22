@@ -593,16 +593,6 @@
       "step": 1431,
       "action": "jump",
       "down": true
-    },
-    {
-      "step": 1439,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 1439,
-      "action": "jump",
-      "down": false
     }
   ],
   "expect": [

@@ -457,7 +457,7 @@ are those of the fade of the theme.
 
 ## Music and sounds
 
-| Where | On `old` | In the new remake |
+| Where | On `old` | In the game |
 |---|---|---|
 | Stages 1 and 2 | `music/secret.sc68`, the music of the secret stage | `music/underworld.sa`, song 0. Already converted from `original/music/underworld.mus` |
 | Boss | `music/boss.sc68` | `1-e` song 0, the boss music of worlds 1 and 4: `music` of `u-e` |
@@ -467,8 +467,8 @@ The members are `rules` of the stage files. The song of the stages goes on from 
 
 Sounds of `old`: `MONSTER_SPIDER` an urchin starts to hunt; `MONSTER_HURT` a hit on an actor or a bubble; `BOSS3_HURT` a hit on
 the boss; `projectile_flower` a bubble is made; `MONSTER_LAND` a bubble leaves to the hero; `monster_frog` a turtle of the boss is
-made; explosions 1 to 3 at random; `ITEM_TAKEN`, `ITEM_POTIONLITTLE`, `ITEM_POTIONBIG` the pickups. The batch uses the common
-effects of `sounds/`, chosen by ear: none is new.
+made; explosions 1 to 3 at random; `ITEM_TAKEN`, `ITEM_POTIONLITTLE`, `ITEM_POTIONBIG` the pickups. The game plays the
+effects of the types, all in `sounds/`: none is new. The bubble and the turtles of the boss come with it.
 
 ## Texts
 
@@ -486,7 +486,7 @@ have none.
 
 In the game: `story.world.9` of `strings/<language>.json`, 9 being the number `rules.world` of the stages; `world.9` the title of the world
 and `launcher.story.underworld` the one of the story: "Underworld", "Monde souterrain", "Unterwelt", "Inframundo", "Mondo
-sotterraneo", "Submundo". Only `u-1` has a loading picture.
+sotterraneo" ("Sotterraneo" in the launcher menu, where the first is too wide), "Submundo". Only `u-1` has a loading picture.
 
 **For the review of the owner**, the texts that changed (question 13):
 
@@ -494,7 +494,8 @@ sotterraneo", "Submundo". Only `u-1` has a loading picture.
 |---|---|---|
 | en | Valdyn thought he was leaving the swamps, / but an underworld opened before him. / His journey would be longer than expected... | Mistakes of the old text |
 | es | Valdyn, deseando salir del pantano, / encuentra frente a él un inframundo. / Su viaje será más largo de lo que pensó... | Four lines, three fit |
-| fr | the first two lines, then: Son voyage sera plus long que prévu... | A line of 54 characters, too wide for the picture |
+| fr | the first two lines, then: Son voyage sera plus long que prévu... | A line of 54 characters, shortened |
+| it | Valdyn, pensieroso, lascia le paludi, / ma davanti a sé vede un mondo sotterraneo. / Il viaggio sarà più lungo del previsto... | The three lines were wider than the frame of 320 pixels |
 
 ## Story set
 
@@ -512,6 +513,7 @@ ending of the game. `u-e` loads, with its map, its theme and its tide, but no st
 | `theme.ThemeWaterTest` | The members of the tide and their refusals |
 | `actor.swimmer.TideSwimmerTest` | Tide, way, turn, hop, fall, strokes, no water |
 | `scene.UnderworldStageTest` | Load of the three stages in both levels, tide in play, objects by type, walks of the climbers, exits, bridge, story set, frames at high and low tide |
+| `scene.UnderworldStoryTest` | The end of the story set: the launcher menu, where `third-cave` plays the ending |
 | `scene.UnderworldPlaytestTest` | The playtests `stage-u-1.json` and `stage-u-2.json`, from the start to the exit |
 
 The pictures of the stages at low and high tide are in [pictures/underworld/](../pictures/underworld/README.md).
