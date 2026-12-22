@@ -16,7 +16,7 @@ reader always knows which game a rule comes from.
 
 | Document | Subject | Requirement | Packages |
 |---|---|---|---|
-| [launcher.md](launcher.md) | The menu of the remake shown before the menu of the original: its pages, its input, what each value changes | S2, P4, P5, V4, V5, V7, W2 | `menu`, `save`, `scene` |
+| [launcher.md](launcher.md) | The launcher menu, the first screen: its panels, its input, the modes, the story sets, what each value changes and when | S9 (the options of S2, P4, P5, V1, V4, V5, V7, S8, W2) | `menu`, `save`, `scene`, `stage` |
 | [cinematic-effects.md](cinematic-effects.md) | The dynamic effects of the cinematics: where each one is placed, its numbers, its two versions | S8 | `cinematic`, `cinematic.effect` |
 
 An addition that is one rule of a subsystem of the original stays with the requirement that asks for it and its row of
@@ -28,7 +28,7 @@ An addition that is one rule of a subsystem of the original stays with the requi
 
 The rules of the [specs of the original](../reference/specs/README.md), with these differences:
 
-1. The source is the code of the remake and its data files, cited by class (`menu.LauncherMenu`) or by file and member
+1. The source is the code of the remake and its data files, cited by class (`menu.LauncherPanels`) or by file and member
    (`intro.json`, `effects`). No line number: the code moves.
 2. A spec stands alone: every constant and small table it needs is written in it, with the name of the constant in the code. A
    test (`scene.LauncherFlowTest`) is named where it asserts the rule.

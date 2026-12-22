@@ -3,7 +3,7 @@
 An option of the remake that adds moving light, dust, fog and wind to the scenes of the intro. The pictures, the texts, the
 colours and the timing of the cinematic stay those of the original.
 
-Status: pull request #413, not merged when this was written (2026-12-22).
+Status: pull request #413 (also in #414), not on main when this was written (2026-12-22).
 
 ## Scope
 

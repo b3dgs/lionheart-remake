@@ -38,7 +38,7 @@ The specs give the numbers. Nothing has to be bit-perfect.
 | P4 | Option "assisted jump", off by default | R14 |
 | P5 | Jump with up or with a button, freely assigned | R15 |
 | P6 | The hero shows his new picture at once, without the delay of 2 steps. Kept as a constant to compare when playing step 3 | R16 |
-| P7 | No new move in the original stages. Swimming: pictures and state present, linked to no action | R17, R41 |
+| P7 | No new move in the original stages. Swimming: no state and no pictures for now; the cells of the hero sheets after 124 stay free for it | R17, R41. Owner, 2026-12-18 |
 | P8 | Objects appear just outside of the view in use. No limit of 32 | R18 |
 | P9 | Effects of the fast Amiga everywhere: more explosions, debris and sparks, **and the fire arc with twice as many parts and half the pause** | R19 |
 | P10 | Bosses: phases, pauses, attacks and colours of the specs | Section 3 |

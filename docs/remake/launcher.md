@@ -3,7 +3,7 @@
 The first screen of the remake: the player chooses the mode, the story set and the difficulty, sets every option of the remake,
 then starts. It comes before the introduction and the main menu of the original, which stay as they are.
 
-Status: branch claude/busy-ride-mbz21o, not merged when this was written (2026-12-22).
+Status: pull request #414, not on main when this was written (2026-12-22).
 
 ## Scope
 
