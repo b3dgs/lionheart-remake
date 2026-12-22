@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.save;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -148,7 +149,7 @@ final class BestTimesTest
         })
         {
             final String changed = text.replace(change[0], change[1]);
-            assertFalse(changed.equals(text), change[0]);
+            assertNotEquals(text, changed, change[0]);
             final byte[] bytes = changed.getBytes(StandardCharsets.UTF_8);
             assertThrows(DefinitionException.class, () -> BestTimesFile.decode(Saves.TIMES_KEY, bytes), change[1]);
         }
