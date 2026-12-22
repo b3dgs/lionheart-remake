@@ -279,3 +279,30 @@ Acceptance: the mode starts from the launcher menu, plays a level and comes back
 the replay of their joined route; two builds of a seed are equal byte for byte; no pair of tiles at a seam that the maps of the
 swamp never show (`editor.StageChecks`), or the pairs left are listed; the playtests unchanged.
 
+## C6: a passage without interruption (G30, third step)
+Model: Opus. Effort: high (the load of a stage spread over the steps of a play and the change of stage inside one play: scene, stage, theme, actors and sound meet). Depends on: C5.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/scene/**`, `game/src/test/java/com/b3dgs/lionheart/scene/**`, `game/src/main/java/com/b3dgs/lionheart/stage/**`, `game/src/test/java/com/b3dgs/lionheart/stage/**`, `game/src/main/java/com/b3dgs/lionheart/theme/**`, `game/src/test/java/com/b3dgs/lionheart/theme/**`, `game/src/main/java/com/b3dgs/lionheart/sound/**`, `game/src/main/resources/worlds/custom/**`, `game/src/main/resources/stories/custom/story.json`, `game/src/main/resources/playtests/stage-meet-1.json`, `game/src/test/resources/data/**`, `editor/src/main/java/com/b3dgs/lionheart/editor/MeetStages.java`, `editor/src/main/java/com/b3dgs/lionheart/editor/StageChecks.java`, `editor/src/main/java/com/b3dgs/lionheart/editor/Editor.java`, `editor/src/test/java/**`, `docs/remake/passage.md`, `docs/remake/README.md`, `docs/remake/launcher.md`, `docs/levels.md`, `docs/editor.md`, `docs/architecture.md`, `docs/pictures/passage/**`
+
+- Requirement T5 and batch G30: "Transition: two new stages that meet, the next one loaded during the play (T5). No step over the
+  budget." Today a link `seamless` is read for the three boss parts only (`stage.BossLinks`, `scene.BossSwitch`), which load their
+  map in one step; the end of any other stage closes the play and loads the next one in one step.
+- Defaults taken of [remake/transition-and-random-levels.md](../remake/transition-and-random-levels.md), "Transition": two new
+  short stages of the custom story set on the tiles of the swamp, the second in the dusk theme (1, 6); the links of the original
+  story unchanged, `cut` and `fade` not built (2 to 5); the colours change at once (7); the load starts at the last checkpoint of
+  the first stage (8); a hero faster than the load waits on the last picture, and the log says so (9); the save is written at the
+  crossing, as a next stage without checkpoint (10); a death after the seam restarts at the entry of the second stage (11); no way
+  back (12); the music goes on if both stages name the same song (13); one player (14); the link rules (15). Budget: 20 ms a step
+  on the desktop, the step of 1/50 s.
+- The preload of a whole stage: level, tilesets, theme pictures, actor sheets, placement and music, read and decoded off the step,
+  then given to the renderer in pieces, one a step at most. With `LevelPreload` of the engine where it covers.
+- The change in the same play, in one step: the hero (his place from the seam, speed, pose, hit points, stock), the camera, the
+  random and the time are kept; the actors, the theme, the water, the rules and the music are those of the next stage; what the
+  first stage held is released in pieces.
+- The two stages, written by a tool of the editor module: their edges are the same cells over the width of the widest view, and
+  a check of the editor says where two linked stages differ.
+
+Acceptance: a recorded route crosses the seam; the tiles drawn in the step before and in the step after the change are the same
+pixels where both stages overlap; the place of the hero from the seam, his speed and his pose are equal on both sides; the
+longest step of the passage is measured and under 20 ms on this machine; a death after the seam restarts in the second stage;
+the tests of the whole story and the playtests unchanged.
+
