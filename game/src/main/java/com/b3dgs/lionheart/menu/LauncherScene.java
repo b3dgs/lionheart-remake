@@ -55,10 +55,12 @@ public final class LauncherScene implements Scene
     private Runnable pending;
     /** {@code true} once the scene is left: nothing is drawn any more. */
     private boolean left;
+    /** {@code true} if the pointer was on the frame at the last step of the panel: only then can it be seen to move. */
+    private boolean tracked;
     /** The place of the pointer at the last step, to see it move. */
-    private double lastX = Double.NaN;
+    private double lastX;
     /** The place of the pointer at the last step. */
-    private double lastY = Double.NaN;
+    private double lastY;
 
     /**
      * Create the scene.
@@ -211,22 +213,33 @@ public final class LauncherScene implements Scene
 
     /**
      * Run a step of the panel that is shown, the fade over: the cursor follows the pointer when it moves, then the
-     * panel acts.
+     * panel acts. A pointer that rests on a row when the panel appears, or that comes on the frame, leaves the cursor
+     * where it is: a click still acts on the row under it.
      */
     private void act()
     {
         final LauncherPlan plan = screen.plan(page.getPanel());
-        final boolean moved = Double.compare(input.getPointerX(), lastX) != 0
-                              || Double.compare(input.getPointerY(), lastY) != 0;
-        if (input.isPointerInside() && moved)
+        final boolean inside = input.isPointerInside();
+        if (inside && tracked && isMoved())
         {
             page.settle(plan);
             page.hover(plan, input.getPointerX(), input.getPointerY());
         }
+        tracked = inside;
         lastX = input.getPointerX();
         lastY = input.getPointerY();
         page.update(input, plan);
         page.settle(screen.plan(page.getPanel()));
+    }
+
+    /**
+     * Tell if the pointer moved since the last step of the panel.
+     * 
+     * @return {@code true} if its place changed.
+     */
+    private boolean isMoved()
+    {
+        return Double.compare(input.getPointerX(), lastX) != 0 || Double.compare(input.getPointerY(), lastY) != 0;
     }
 
     @Override

@@ -213,6 +213,35 @@ final class LauncherSceneTest
     }
 
     /**
+     * Test the pointer: resting on a row when the panel appears, it leaves the cursor on the first row; the cursor
+     * follows it once it moves, and a pointer that comes on the frame takes the cursor at its next move only.
+     */
+    @Test
+    void testPointer()
+    {
+        enter();
+        final LauncherPlan plan = scene.getScreen().plan(scene.getPage().getPanel());
+        final double x = plan.getLabelX() + 2.0;
+        state.setPointer(0, x, plan.getRowY(2) + 2.0, true);
+        steps(MenuFade.STEPS + 2);
+        assertEquals(0, scene.getPage().getCursor(), "a pointer at rest does not take the cursor");
+
+        state.setPointer(0, x + 1.0, plan.getRowY(2) + 2.0, true);
+        steps(1);
+        assertEquals(2, scene.getPage().getCursor(), "the cursor follows the pointer that moves");
+
+        state.setPointer(0, x, plan.getRowY(1) + 2.0, false);
+        steps(1);
+        assertEquals(2, scene.getPage().getCursor(), "out of the frame");
+        state.setPointer(0, x, plan.getRowY(1) + 2.0, true);
+        steps(1);
+        assertEquals(2, scene.getPage().getCursor(), "back on the frame, not moved yet");
+        state.setPointer(0, x + 1.0, plan.getRowY(1) + 2.0, true);
+        steps(1);
+        assertEquals(1, scene.getPage().getCursor());
+    }
+
+    /**
      * Test the start of the mode: the options are written, the game is asked to start; the scene left by the game
      * fades down in 15 steps, runs what follows once, then draws nothing and ignores the input.
      */
