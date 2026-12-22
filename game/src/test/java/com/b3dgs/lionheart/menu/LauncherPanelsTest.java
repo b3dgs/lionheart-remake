@@ -205,10 +205,15 @@ final class LauncherPanelsTest
         final LauncherPanel other = LauncherPanels.display(fixed, new LauncherPage(LauncherPanels.first(fixed)));
         assertFalse(row(other, "View").isEnabled());
         assertEquals("Fixed by the original display", row(other, "View").getHint());
-        assertFalse(row(other, "Dynamic effects").isChoice());
+        assertTrue(row(other, "View").isChoice(), "the cursor goes there to read why");
+        assertFalse(row(other, "Dynamic effects").isEnabled());
         assertEquals("Fixed by the original display", row(other, "Dynamic effects").getHint());
-        assertFalse(row(other, "Original flicker").isChoice());
+        assertFalse(row(other, "Dynamic effects").activate());
+        assertFalse(plain.options().cinematicEffects());
+        assertFalse(row(other, "Original flicker").isEnabled());
         assertEquals("Only on a display of 50 Hz", row(other, "Original flicker").getHint());
+        final LauncherPage page = new LauncherPage(navigator -> other);
+        assertEquals("Filter", page.getCursorRow().getLabel(), "the cursor starts on the first row that is enabled");
     }
 
     /**

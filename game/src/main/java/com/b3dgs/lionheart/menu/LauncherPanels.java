@@ -100,7 +100,7 @@ public final class LauncherPanels
         rows.add(link(model, navigator, OPTIONS, LauncherPanels::options));
         if (model.getRequests().quit() != null)
         {
-            rows.add(row(model, "menu.quit").onActivate(model.getRequests().quit()));
+            rows.add(row(model, "menu.quit").onActivate(model::quit));
         }
         return new LauncherPanel(() -> model.text("game.title"), rows, true);
     }

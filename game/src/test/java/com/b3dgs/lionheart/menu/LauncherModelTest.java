@@ -88,6 +88,50 @@ final class LauncherModelTest
     }
 
     /**
+     * Test the quit: the options are written first, so that a choice of the first panel is kept.
+     * 
+     * @throws IOException If the options written cannot be read.
+     */
+    @Test
+    void testQuit() throws IOException
+    {
+        model.changeMode(1);
+        assertFalse(fixture.storage.has(Saves.OPTIONS_KEY));
+        model.quit();
+
+        assertEquals(List.of("quit"), fixture.asked);
+        final byte[] written = fixture.storage.open(Saves.OPTIONS_KEY).readAllBytes();
+        assertEquals("training", OptionsFile.decode(Saves.OPTIONS_KEY, written).mode());
+    }
+
+    /**
+     * Test options that name a story set or a difficulty the game does not have, written by another version or by
+     * hand: the model takes the first story set and its first difficulty, which the story can load; a stage the story
+     * does not have is its first one.
+     */
+    @Test
+    void testUnknownNames()
+    {
+        final LauncherFixture other = new LauncherFixture();
+        other.saves.setOptions(other.options().change().story("gone").difficulty("nightmare").stage("9-9").build());
+        final LauncherModel settled = other.model();
+
+        assertEquals("lionheart", other.options().story());
+        assertEquals(Options.DEFAULT_DIFFICULTY, other.options().difficulty());
+        assertEquals("Normal", settled.getDifficultyText());
+        assertEquals("1-1", settled.getStage());
+        assertTrue(other.pings.isEmpty());
+
+        final LauncherFixture known = new LauncherFixture();
+        known.saves.setOptions(known.options().change().story("custom").difficulty("nightmare").build());
+        final LauncherModel custom = known.model();
+        assertEquals("custom", known.options().story());
+        assertEquals(Options.DEFAULT_DIFFICULTY, known.options().difficulty());
+        assertTrue(custom.getDifficulties().contains(Options.DEFAULT_DIFFICULTY));
+        assertEquals("dusk", custom.getStage());
+    }
+
+    /**
      * Test the story set: a ring over the story sets of the game; the stage of the stage modes goes back to the first
      * of the new story, the difficulty is kept when the story has it.
      */

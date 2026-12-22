@@ -102,6 +102,49 @@ public final class LauncherModel
         this.requests = requests;
         this.sound = sound;
         stories = new LauncherStories(resources);
+        settle();
+    }
+
+    /**
+     * Keep the story set and the difficulty of the options among those of the game: options written by another
+     * version, or by hand, may name a story set or a difficulty that the game does not have, which the story could not
+     * load. The first story set takes the place of the story; the difficulty of a first start, else the first one of
+     * the story, takes the place of the difficulty. The stage of the stage modes is checked when it is read.
+     */
+    private void settle()
+    {
+        final Options options = getOptions();
+        final String story = stories.getName(options.story());
+        final String difficulty = pick(stories.getDifficulties(story), options.difficulty());
+        if (!story.equals(options.story()) || !difficulty.equals(options.difficulty()))
+        {
+            saves.setOptions(options.change().story(story).difficulty(difficulty).build());
+        }
+    }
+
+    /**
+     * Pick a difficulty among those of a story.
+     * 
+     * @param difficulties The names of the difficulties of the story, in the order of the menu.
+     * @param wanted The name wanted.
+     * @return The name wanted when the story has it, else the difficulty of a first start, else the first one.
+     */
+    private static String pick(List<String> difficulties, String wanted)
+    {
+        final String picked;
+        if (difficulties.contains(wanted))
+        {
+            picked = wanted;
+        }
+        else if (difficulties.contains(Options.DEFAULT_DIFFICULTY))
+        {
+            picked = Options.DEFAULT_DIFFICULTY;
+        }
+        else
+        {
+            picked = difficulties.get(0);
+        }
+        return picked;
     }
 
     /**
@@ -220,6 +263,16 @@ public final class LauncherModel
     }
 
     /**
+     * Quit the game, on a platform that can: the options are written first, so that a choice of the first panel is
+     * kept.
+     */
+    public void quit()
+    {
+        write();
+        requests.quit().run();
+    }
+
+    /**
      * Get the story sets of the game.
      * 
      * @return The names of the story sets, their folders in {@code stories/}, in the order of the menu.
@@ -261,16 +314,15 @@ public final class LauncherModel
 
     /**
      * Change the story set: the next one or the one before, as a ring. The difficulty is kept when the story has it,
-     * else its first one is taken; the stage of the stage modes goes back to the first of the story.
+     * else the one of a first start or its first one is taken; the stage of the stage modes goes back to the first of
+     * the story.
      * 
      * @param direction -1 or +1.
      */
     public void changeStory(int direction)
     {
         final String story = LauncherValues.next(stories.getNames(), getStory(), direction);
-        final List<String> difficulties = stories.getDifficulties(story);
-        final String kept = getOptions().difficulty();
-        final String difficulty = difficulties.contains(kept) ? kept : difficulties.get(0);
+        final String difficulty = pick(stories.getDifficulties(story), getOptions().difficulty());
         change(options -> options.story(story).difficulty(difficulty).stage(""));
     }
 

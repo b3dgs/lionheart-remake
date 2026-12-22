@@ -110,6 +110,8 @@ public final class PlayScene implements Scene
     private Runnable told;
     /** The steps played since the scene was entered, until it is left; {@link #NOT_ENDED} once a stage mode is quit. */
     private long steps;
+    /** {@code true} once the cheat mode was on: the stage of a stage mode then ends without a time. */
+    private boolean cheated;
 
     /**
      * Create the scene.
@@ -305,12 +307,13 @@ public final class PlayScene implements Scene
     /**
      * Get the time of the stage of a stage mode, for the listener of its end.
      * 
-     * @return The steps played until the stage ended, the loading pictures left out; {@link #NOT_ENDED} after a quit.
+     * @return The steps played until the stage ended, the loading pictures left out and the pauses counted;
+     *         {@link #NOT_ENDED} after a quit, and once the cheat mode was on (it changes the stage and the hero).
      *         While the stage is played, the steps played so far.
      */
     public long getResult()
     {
-        return steps;
+        return cheated ? NOT_ENDED : steps;
     }
 
     /**
@@ -342,6 +345,7 @@ public final class PlayScene implements Scene
         else
         {
             steps += leaving ? 0 : 1;
+            cheated = cheated || play.getCheats().isOn();
             if (play.step(actions))
             {
                 stage.getDrawing().step();
@@ -441,12 +445,16 @@ public final class PlayScene implements Scene
 
     /**
      * Play the extro after the pose of the key 5 of the cheat mode, with the ending of the amulet held: the menu
-     * shows it, else the play is quit.
+     * shows it, else the play is quit. A stage mode has no extro: its scene is left for the launcher menu.
      */
     private void extro()
     {
         final boolean amulet = play.getStock(0).hasAmulet();
-        if (services.menus() != null)
+        if (told != null)
+        {
+            leave(told);
+        }
+        else if (services.menus() != null)
         {
             final MenuScenes menus = services.menus();
             leave(() -> menus.end(amulet));

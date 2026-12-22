@@ -297,8 +297,33 @@ final class LauncherPageTest
     }
 
     /**
+     * Test a row that is not enabled and has a hint: the cursor starts on the first row that is enabled, goes on the
+     * other to show its hint, where nothing acts; with no row enabled the cursor starts on the first one.
+     */
+    @Test
+    void testDisabledWithHint()
+    {
+        final LauncherRow why = action("x").enabledWhen(() -> false).hint(() -> "Why");
+        final LauncherPage page = new LauncherPage(navigator -> new LauncherPanel(() -> "Heading",
+                                                                                 List.of(why, value("a"))));
+        assertEquals(1, page.getCursor());
+        input.press(false, false, true, false);
+        step(page);
+        assertEquals(0, page.getCursor());
+        assertEquals("Why", page.getCursorRow().getHint());
+        input.act(true, false);
+        step(page);
+        input.press(false, true, false, false);
+        step(page);
+        assertTrue(done.isEmpty());
+
+        final LauncherPage alone = new LauncherPage(navigator -> new LauncherPanel(() -> "Heading", List.of(why)));
+        assertEquals(0, alone.getCursor());
+    }
+
+    /**
      * Test the button waited for: the next key goes to the consumer and nothing else acts; a button of the pointer is
-     * not taken; the back action stops waiting.
+     * not taken and stops waiting, as the back action does.
      */
     @Test
     void testCapture()
@@ -312,13 +337,19 @@ final class LauncherPageTest
         input.press(false, false, false, true);
         step(page);
         assertEquals(0, page.getCursor(), "nothing else acts");
-        input.code(PointerButton.LEFT);
-        step(page);
-        assertTrue(page.isCapturing());
         input.code(Key.A);
         step(page);
         assertFalse(page.isCapturing());
         assertEquals(List.of(Integer.valueOf(Key.A)), codes);
+
+        page.capture(codes::add);
+        final LauncherPlan plan = LAYOUT.plan(page.getPanel(), MEASURE);
+        input.click(plan.getLabelX() + 2.0, plan.getRowY(1) + 2.0).code(PointerButton.LEFT);
+        step(page);
+        assertFalse(page.isCapturing(), "a click or a tap stops waiting: a touch screen has no key to give");
+        assertEquals(1, codes.size(), "a button of the pointer is not taken");
+        assertEquals(0, page.getCursor(), "the click does nothing else");
+        assertTrue(done.isEmpty());
 
         page.capture(codes::add);
         input.act(false, true).code(Key.ESCAPE);

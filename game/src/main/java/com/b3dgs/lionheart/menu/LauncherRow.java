@@ -269,13 +269,14 @@ public final class LauncherRow
     }
 
     /**
-     * Tell if the row can be chosen.
+     * Tell if the row can take the cursor: a row with an action or a change, enabled, or not enabled with a hint that
+     * says why (it then does nothing).
      * 
-     * @return {@code true} if it is enabled and has an action or a change.
+     * @return {@code true} if the cursor can go on it.
      */
     public boolean isChoice()
     {
-        return isEnabled() && (activate != null || change != null);
+        return (activate != null || change != null) && (hint != null || isEnabled());
     }
 
     /**
