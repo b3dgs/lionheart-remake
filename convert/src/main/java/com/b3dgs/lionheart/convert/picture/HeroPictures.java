@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.convert.Provenance;
 import com.b3dgs.lionheart.convert.picture.HeroFrames.Frame;
 
 /**
@@ -152,7 +153,7 @@ public final class HeroPictures
                                               BODY_JSON,
                                               TRAIL_JSON,
                                               FRAMES_JSON,
-                                              STROKES_JSON)));
+                                              STROKES_JSON), Provenance.Origin.ORIGINAL));
     }
 
     /**

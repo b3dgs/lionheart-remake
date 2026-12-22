@@ -18,7 +18,6 @@ package com.b3dgs.lionheart.convert.sound;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -30,6 +29,8 @@ import java.util.stream.Stream;
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.Converter;
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.convert.Provenance;
+import com.b3dgs.lionheart.convert.Tables;
 
 /**
  * The converter {@value #CONVERTER_NAME}: the sound effects and the music modules of the original.
@@ -55,8 +56,6 @@ public final class SoundConverter implements Converter
     public static final String CONVERTER_NAME = "sound";
     /** Clock of the sound chip of the original, in Hertz, divided by the period of a note to get a rate. */
     public static final int PAULA_CLOCK = 3_546_895;
-    /** Name of the tool. */
-    private static final String TOOL = "lionheart-remake-convert";
     /** Name of the member of the format. */
     private static final String FORMAT = "format";
     /** Name of the member of the version. */
@@ -175,11 +174,11 @@ public final class SoundConverter implements Converter
                                       Map<String, List<String>> files) throws IOException
     {
         final Map<String, List<String[]>> modules = new TreeMap<>();
-        for (final String[] row : rows(folder.resolve("effects.tsv")))
+        for (final String[] row : Tables.rows(folder.resolve("effects.tsv")))
         {
             modules.computeIfAbsent(row[0], m -> new ArrayList<>()).add(row);
         }
-        addBossEffects(modules, rows(folder.resolve("instruments.tsv")));
+        addBossEffects(modules, Tables.rows(folder.resolve("instruments.tsv")));
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
         writer.name(FORMAT).value("lionheart.sounds");
@@ -316,7 +315,7 @@ public final class SoundConverter implements Converter
                                      Output output,
                                      Map<String, List<String>> files) throws IOException
     {
-        final List<String[]> rows = rows(songs);
+        final List<String[]> rows = Tables.rows(songs);
         final List<String> modules;
         try (Stream<Path> found = Files.list(folder))
         {
@@ -416,63 +415,35 @@ public final class SoundConverter implements Converter
      */
     private static byte[] provenance(List<String> names)
     {
-        final List<String> sorted = new ArrayList<>(names);
-        sorted.sort(null);
-        final JsonWriter writer = new JsonWriter();
-        writer.beginObject();
-        writer.name(FORMAT).value("game.provenance");
-        writer.name(VERSION).value(1);
-        writer.name("files").beginObject();
-        for (final String name : sorted)
+        final Map<String, Provenance.Origin> files = new TreeMap<>();
+        for (final String name : names)
         {
-            final boolean data = name.endsWith(".json");
-            final boolean added = name.startsWith(NEW_MODULE);
-            writer.name(name).beginObject();
-            final String author;
-            if (data)
-            {
-                author = "Byron 3D Games Studio";
-            }
-            else if (added)
-            {
-                author = "Composed with Claude for the owner of this repository, 2026";
-            }
-            else
-            {
-                author = "Thalion Software GmbH, 1993";
-            }
-            writer.name("author").value(author);
-            writer.name("source").value("generated");
-            writer.name("license").value(data ? "GPL-3.0-or-later" : "LicenseRef-Thalion-Lionheart");
-            writer.name("tools").beginArray().value(TOOL).endArray();
-            writer.name("comment").value(data ? "Converted from original/"
-                                              : "Converted from original/. All rights reserved by their holders,"
-                                                + " published by decision of the repository owner");
-            writer.endObject();
+            files.put(name, origin(name));
         }
-        writer.endObject();
-        writer.endObject();
-        return writer.toBytes();
+        return Provenance.bytes(files);
     }
 
     /**
-     * Read a table of tabulated values, without its header.
+     * Get the origin of a file of the sounds: its data is new, its sounds are of the original or new.
      * 
-     * @param file The file.
-     * @return The rows, split.
-     * @throws IOException If the file cannot be read.
+     * @param name The name of the file.
+     * @return The origin.
      */
-    private static List<String[]> rows(Path file) throws IOException
+    private static Provenance.Origin origin(String name)
     {
-        final List<String[]> rows = new ArrayList<>();
-        final List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
-        for (int i = 1; i < lines.size(); i++)
+        if (name.endsWith(".json"))
         {
-            if (!lines.get(i).isBlank())
-            {
-                rows.add(lines.get(i).split("\t", -1));
-            }
+            return new Provenance.Origin("Byron 3D Games Studio", "GPL-3.0-or-later", "Converted from original/");
         }
-        return rows;
+        final String author;
+        if (name.startsWith(NEW_MODULE))
+        {
+            author = "Composed with Claude for the owner of this repository, 2026";
+        }
+        else
+        {
+            author = Provenance.THALION;
+        }
+        return new Provenance.Origin(author, Provenance.THALION_LICENSE, Provenance.FROM_ORIGINAL);
     }
 }

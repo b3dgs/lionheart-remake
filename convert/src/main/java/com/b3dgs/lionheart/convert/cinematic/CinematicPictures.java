@@ -25,6 +25,7 @@ import java.util.Map;
 
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.convert.Provenance;
 import com.b3dgs.lionheart.convert.picture.IndexedPicture;
 
 /**
@@ -373,26 +374,10 @@ public final class CinematicPictures
      */
     private static byte[] provenance(List<String> names, Folder set)
     {
-        final JsonWriter writer = new JsonWriter();
-        writer.beginObject();
-        writer.name(FORMAT_MEMBER).value("game.provenance");
-        writer.name(VERSION_MEMBER).value(1);
-        writer.name("files").beginObject();
-        for (final String name : names.stream().sorted().toList())
-        {
-            writer.name(name).beginObject();
-            writer.name("author").value("Thalion Software GmbH, 1993");
-            writer.name("source").value("generated");
-            writer.name("license").value("LicenseRef-Thalion-Lionheart");
-            writer.name("tools").beginArray().value("lionheart-remake-convert").endArray();
-            writer.name("comment").value("Converted from original/programs/ for the " + set.folder()
-                                         + ". All rights reserved by their holders, published by decision of the"
-                                         + " repository owner");
-            writer.endObject();
-        }
-        writer.endObject();
-        writer.endObject();
-        return writer.toBytes();
+        final String comment = "Converted from original/programs/ for the " + set.folder()
+                               + ". All rights reserved by their holders, published by decision of the"
+                               + " repository owner";
+        return Provenance.bytes(names, new Provenance.Origin(Provenance.THALION, Provenance.THALION_LICENSE, comment));
     }
 
     /**

@@ -37,7 +37,6 @@ import java.util.stream.Stream;
 
 import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.JsonReader;
-import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.gallery.Contents;
 
@@ -64,8 +63,6 @@ public final class Convert
     public static final int ERROR = 2;
     /** Name of the provenance file of a folder of the resources (scripts/check-assets.py). */
     static final String PROVENANCE = "provenance.json";
-    /** Name of the tool in the provenance of its files. */
-    static final String TOOL = "lionheart-remake-convert";
     /** Arguments that ask for the help. */
     private static final List<String> HELP = List.of("help", "-h", "--help");
     /** Prefix of the temporary folder. */
@@ -379,24 +376,7 @@ public final class Convert
             final String path = Contents.key(converter).path();
             names.add(path.substring(path.lastIndexOf(SLASH) + 1));
         }
-        names.sort(null);
-        final JsonWriter writer = new JsonWriter();
-        writer.beginObject();
-        writer.name("format").value("game.provenance");
-        writer.name("version").value(1);
-        writer.name("files").beginObject();
-        for (final String name : names)
-        {
-            writer.name(name).beginObject();
-            writer.name("author").value("Byron 3D Games Studio");
-            writer.name("source").value("generated");
-            writer.name("license").value("GPL-3.0-or-later");
-            writer.name("tools").beginArray().value(TOOL).endArray();
-            writer.endObject();
-        }
-        writer.endObject();
-        writer.endObject();
-        return writer.toBytes();
+        return Provenance.bytes(names, new Provenance.Origin("Byron 3D Games Studio", "GPL-3.0-or-later", null));
     }
 
     /**

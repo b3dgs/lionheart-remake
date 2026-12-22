@@ -23,6 +23,7 @@ import java.util.List;
 
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.convert.Provenance;
 
 /**
  * The small graphics of the original ({@code original/sprites}) to the folder {@code panel/}: the pictures of the
@@ -111,7 +112,7 @@ public final class PanelPictures
                 names.add(sheet);
             }
         }
-        output.write(FOLDER + SLASH + "provenance.json", Provenance.bytes(names));
+        output.write(FOLDER + SLASH + "provenance.json", Provenance.bytes(names, Provenance.Origin.ORIGINAL));
     }
 
     /**

@@ -18,11 +18,12 @@ package com.b3dgs.lionheart.convert.menu;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
-import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.convert.Provenance;
 import com.b3dgs.lionheart.convert.picture.IndexedPicture;
 
 /**
@@ -245,24 +246,13 @@ public final class MenuPictures
      */
     private static byte[] provenance(Map<String, String> names)
     {
-        final JsonWriter writer = new JsonWriter();
-        writer.beginObject();
-        writer.name("format").value("game.provenance");
-        writer.name("version").value(1);
-        writer.name("files").beginObject();
+        final Map<String, Provenance.Origin> files = new LinkedHashMap<>();
         for (final Map.Entry<String, String> entry : names.entrySet())
         {
-            writer.name(entry.getKey()).beginObject();
-            writer.name("author").value("Thalion Software GmbH, 1993");
-            writer.name("source").value("generated");
-            writer.name("license").value("LicenseRef-Thalion-Lionheart");
-            writer.name("tools").beginArray().value("lionheart-remake-convert").endArray();
-            writer.name("comment").value(entry.getValue());
-            writer.endObject();
+            files.put(entry.getKey(),
+                      new Provenance.Origin(Provenance.THALION, Provenance.THALION_LICENSE, entry.getValue()));
         }
-        writer.endObject();
-        writer.endObject();
-        return writer.toBytes();
+        return Provenance.bytes(files);
     }
 
     /**

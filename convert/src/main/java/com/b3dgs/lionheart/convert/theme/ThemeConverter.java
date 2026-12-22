@@ -17,7 +17,6 @@
 package com.b3dgs.lionheart.convert.theme;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -29,6 +28,8 @@ import java.util.TreeMap;
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.Converter;
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.convert.Provenance;
+import com.b3dgs.lionheart.convert.Tables;
 import com.b3dgs.lionheart.convert.level.Stage;
 
 /**
@@ -65,8 +66,6 @@ public final class ThemeConverter implements Converter
     private static final String THEME = "/theme";
     /** Separator of a path. */
     private static final String SLASH = "/";
-    /** Name of the tool. */
-    private static final String TOOL = "lionheart-remake-convert";
     /** Name of the member of the format. */
     private static final String FORMAT = "format";
     /** Name of the member of the version. */
@@ -124,10 +123,10 @@ public final class ThemeConverter implements Converter
     @Override
     public void convert(Path original, Output output) throws IOException
     {
-        final List<String[]> sky = rows(original.resolve("colors/sky.tsv"));
-        final List<String[]> lists = rows(original.resolve("colors/lists.tsv"));
+        final List<String[]> sky = Tables.rows(original.resolve("colors/sky.tsv"));
+        final List<String[]> lists = Tables.rows(original.resolve("colors/lists.tsv"));
         final Map<String, String[]> palettes = new LinkedHashMap<>();
-        for (final String[] row : rows(original.resolve("stages.tsv")))
+        for (final String[] row : Tables.rows(original.resolve("stages.tsv")))
         {
             palettes.putIfAbsent(row[0], row[PALETTE_COLUMN].split(" "));
         }
@@ -142,7 +141,9 @@ public final class ThemeConverter implements Converter
         copyBackgrounds(original, output, folders);
         for (final Map.Entry<String, List<String>> folder : folders.entrySet())
         {
-            output.write(folder.getKey() + "/provenance.json", provenance(folder.getValue()));
+            final Map<String, Provenance.Origin> files = new LinkedHashMap<>();
+            folder.getValue().forEach(name -> files.put(name, Provenance.Origin.ORIGINAL));
+            output.write(folder.getKey() + "/provenance.json", Provenance.bytes(files));
         }
     }
 
@@ -318,55 +319,5 @@ public final class ThemeConverter implements Converter
             writer.endArray();
         });
         writer.endObject();
-    }
-
-    /**
-     * Write the provenance of a folder.
-     * 
-     * @param names The theme files.
-     * @return The bytes.
-     */
-    private static byte[] provenance(List<String> names)
-    {
-        final JsonWriter writer = new JsonWriter();
-        writer.beginObject();
-        writer.name(FORMAT).value("game.provenance");
-        writer.name(VERSION).value(1);
-        writer.name("files").beginObject();
-        for (final String name : names)
-        {
-            writer.name(name).beginObject();
-            writer.name("author").value("Thalion Software GmbH, 1993");
-            writer.name("source").value("generated");
-            writer.name("license").value("LicenseRef-Thalion-Lionheart");
-            writer.name("tools").beginArray().value(TOOL).endArray();
-            writer.name("comment").value("Converted from original/. All rights reserved by their holders,"
-                                         + " published by decision of the repository owner");
-            writer.endObject();
-        }
-        writer.endObject();
-        writer.endObject();
-        return writer.toBytes();
-    }
-
-    /**
-     * Read a table of tabulated values, without its header.
-     * 
-     * @param file The file.
-     * @return The rows, split.
-     * @throws IOException If the file cannot be read.
-     */
-    private static List<String[]> rows(Path file) throws IOException
-    {
-        final List<String[]> rows = new ArrayList<>();
-        final List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
-        for (int i = 1; i < lines.size(); i++)
-        {
-            if (!lines.get(i).isBlank())
-            {
-                rows.add(lines.get(i).split("\t", -1));
-            }
-        }
-        return rows;
     }
 }
