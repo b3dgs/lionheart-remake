@@ -95,6 +95,30 @@ final class ThemePartsTest
     }
 
     /**
+     * Test the shift of the tints: a colour named changes in every register, at half brightness by its own name, the
+     * others are kept; the colours of the objects alone come after it; a key out of the palette is refused.
+     */
+    @Test
+    void testShift()
+    {
+        final String palette = "\"tints\": {";
+        final ThemeParts same = ThemeExample.load();
+        final ThemeParts parts = ThemeExample.change(palette,
+                                                     palette + "\"shift\": {\"fff\": \"d9e\"}, "
+                                                              + "\"objects\": {\"777\": \"123\"}, ");
+        final int half = ThemeColor.COLORS + 1;
+
+        assertArrayEquals(same.palette(), same.objects());
+        assertEquals(0xDD99EE, parts.palette()[1]);
+        assertEquals(0x777777, parts.palette()[half]);
+        assertEquals(0xDD99EE, parts.objects()[1]);
+        assertEquals(0x112233, parts.objects()[half]);
+        assertEquals("d9e", ThemeColor.name(0xDD99EE));
+        assertThrows(DefinitionException.class,
+                     () -> ThemeExample.change(palette, palette + "\"shift\": {\"abc\": \"000\"}, "));
+    }
+
+    /**
      * Test the layers: the horizon, the plain colour, the bands, their colours and the lines they are written before.
      */
     @Test
