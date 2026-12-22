@@ -14,8 +14,8 @@ Units: cells of the level (16 pixels, one meter), x from the left, y upwards; pi
 
 ## State
 
-The hint of each player is in the play (`scene.TrainingHints`, held by `scene.StagePlay`): at the end of each step, after the
-restarts, the first of the list whose part holds the middle of his hero, else none. It does not change while a prompt is shown.
+The hint of each player is beside the play (`scene.TrainingHints`, held by `scene.PlayStage`): after each step of the play, its
+restarts included, the first of the list whose part holds the middle of his hero, else none. It does not change while a prompt is shown.
 The mode finds its stage in `stories/training/story.json`, a story set of one stage that `stories.json` does not list. Nothing is
 saved but the options of the launcher menu.
 

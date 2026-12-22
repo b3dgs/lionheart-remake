@@ -60,6 +60,8 @@ final class TrainingWalk implements AutoCloseable
 
     /** The play. */
     private final StagePlay play;
+    /** The hints shown. */
+    private final TrainingHints shown;
     /** The actions of the player. */
     private final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST));
     /** The actions held. */
@@ -88,6 +90,7 @@ final class TrainingWalk implements AutoCloseable
                              Actions.createPlayers(1),
                              PlayTouch.split(new ViewSize(320, 240), 1),
                              Strings.load(RESOURCES, Strings.REFERENCE));
+        shown = TrainingHints.of(play);
         play.getSimulation().getEvents().addListener(this::hear);
         meet();
     }
@@ -121,7 +124,7 @@ final class TrainingWalk implements AutoCloseable
      */
     private void meet()
     {
-        final StageHint hint = play.getHint(0);
+        final StageHint hint = getHint();
         final String key = hint == null ? "" : hint.text();
         if (hints.isEmpty() || !hints.get(hints.size() - 1).equals(key))
         {
@@ -137,6 +140,16 @@ final class TrainingWalk implements AutoCloseable
     StagePlay play()
     {
         return play;
+    }
+
+    /**
+     * Get the hint shown to the player.
+     * 
+     * @return The hint, {@code null} for none.
+     */
+    StageHint getHint()
+    {
+        return shown.get(0);
     }
 
     /**
@@ -239,7 +252,10 @@ final class TrainingWalk implements AutoCloseable
                 }
                 held[id] = hold[id];
             }
-            play.step(inputs);
+            if (play.step(inputs))
+            {
+                shown.step();
+            }
             steps++;
             meet();
         }

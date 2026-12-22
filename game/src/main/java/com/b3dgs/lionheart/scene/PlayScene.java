@@ -357,7 +357,7 @@ public final class PlayScene implements Scene
             count();
             if (play.step(actions))
             {
-                stage.getDrawing().step();
+                stage.step();
             }
             if (!stepCheats())
             {

@@ -118,7 +118,7 @@ final class TrainingPlayTest
         {
             final StagePlay play = walk.play();
             final List<StageHint> hints = play.getStage().getFile().hints();
-            assertEquals(hints.get(0), play.getHint(0), "shown at the start, before the first step");
+            assertEquals(hints.get(0), walk.getHint(), "shown at the start, before the first step");
             double end = 0.0;
             for (final StageHint hint : hints)
             {
@@ -146,7 +146,7 @@ final class TrainingPlayTest
     {
         walk.play().place(0, x, 24.0);
         walk.hold().step(1);
-        return walk.play().getHint(0);
+        return walk.getHint();
     }
 
     /**
@@ -238,7 +238,7 @@ final class TrainingPlayTest
             assertTrue(hero.die(walk.play().getPlace(0)));
             walk.hold().until("restarts", () -> walk.play().getRestarts(0) > 0);
             assertEquals(199.5, walk.x(), 1.0);
-            assertEquals("training.fight", walk.step(1).play().getHint(0).text());
+            assertEquals("training.fight", walk.step(1).getHint().text());
             walk.fight().leave();
         }
     }

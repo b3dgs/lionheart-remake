@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.panel;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import com.b3dgs.lionengine.graphics.BitmapFont;
 import com.b3dgs.lionengine.graphics.FontLoader;
@@ -51,6 +52,8 @@ public final class HintView implements AutoCloseable
     public static final int PADDING_Y = 4;
     /** Colour of the band: black, three quarters opaque. */
     private static final int BAND = 0xC0000000;
+    /** What separates two words of a text: a space or the end of a line. */
+    private static final Pattern WORDS = Pattern.compile("[ \\n]");
     /** Key of the font. */
     private static final ResourceKey FONT = new ResourceKey("panel/fonts/font-loading.fnt");
 
@@ -61,7 +64,7 @@ public final class HintView implements AutoCloseable
     /** The textures of the renderer. */
     private final TextureStore textures;
     /** The texture of the band, one pixel. */
-    private final int band;
+    private final int bandTexture;
     /** The text whose lines are kept, {@code null} before the first. */
     private String text;
     /** The width the lines are kept for. */
@@ -85,7 +88,7 @@ public final class HintView implements AutoCloseable
         group = new SheetGroup(cache);
         bitmapFont = new FontLoader(resources).load(group, FONT);
         bitmapFont.setLayer(LAYER + 1);
-        band = textures.create(1, 1, new int[]
+        bandTexture = textures.create(1, 1, new int[]
         {
             BAND
         });
@@ -134,7 +137,7 @@ public final class HintView implements AutoCloseable
     {
         final List<String> cut = new ArrayList<>();
         String line = "";
-        for (final String word : hint.split("\\s"))
+        for (final String word : WORDS.split(hint))
         {
             final String longer = line.isEmpty() ? word : line + ' ' + word;
             if (!line.isEmpty() && bitmapFont.getWidth(longer, 1) > most)
@@ -168,11 +171,14 @@ public final class HintView implements AutoCloseable
         }
         final int height = shown.size() * bitmapFont.getLineHeight();
         final int top = view.y() + view.height() - BOTTOM - PADDING_Y - height;
-        final int left = view.x() + (view.width() - widest) / 2;
-        frame.add(band, 0, 0, 1, 1)
+        final int left = view.x() + (view.width() - widest) / 2 - PADDING_X;
+        final int bandTop = top - PADDING_Y;
+        final int bandWidth = widest + 2 * PADDING_X;
+        final int bandHeight = height + 2 * PADDING_Y;
+        frame.add(bandTexture, 0, 0, 1, 1)
              .pivot(0, 0)
-             .position((float) left - PADDING_X, (float) top - PADDING_Y)
-             .scale(widest + 2.0F * PADDING_X, height + 2.0F * PADDING_Y)
+             .position((float) left, (float) bandTop)
+             .scale((float) bandWidth, (float) bandHeight)
              .layer(LAYER);
         for (int i = 0; i < shown.size(); i++)
         {
@@ -186,7 +192,7 @@ public final class HintView implements AutoCloseable
     @Override
     public void close()
     {
-        textures.release(band);
+        textures.release(bandTexture);
         group.release();
     }
 }

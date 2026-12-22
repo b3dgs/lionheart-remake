@@ -40,8 +40,10 @@ final class PlayStage implements AutoCloseable
     private final StagePlay play;
     /** The drawing. */
     private final PlayDrawing drawing;
-    /** The drawing of the hints of the stage, {@code null} for a stage without hint. */
-    private final TrainingDrawing hints;
+    /** The hints of the stage shown to the players. */
+    private final TrainingHints hints;
+    /** The drawing of the hints, {@code null} for a stage without hint. */
+    private final TrainingDrawing hintDrawing;
 
     /**
      * Load a stage.
@@ -67,7 +69,9 @@ final class PlayStage implements AutoCloseable
             views.get(player).setPictureOptions(services.pictureOptions());
         }
         drawing = new PlayDrawing(play, services.resources(), cache, group, services.textures(), size.height());
-        hints = play.getStage().getFile().hints().isEmpty() ? null : new TrainingDrawing(play, services, cache);
+        hints = TrainingHints.of(play);
+        hintDrawing = play.getStage().getFile().hints().isEmpty() ? null
+                                                                  : new TrainingDrawing(play, hints, services, cache);
     }
 
     /**
@@ -101,6 +105,15 @@ final class PlayStage implements AutoCloseable
     }
 
     /**
+     * Follow a step of the play: the effects of the pictures, then the hint of each player.
+     */
+    void step()
+    {
+        drawing.step();
+        hints.step();
+    }
+
+    /**
      * Draw the stage in the views of the players, then its hints.
      * 
      * @param frame The frame.
@@ -109,18 +122,18 @@ final class PlayStage implements AutoCloseable
     void render(CommandBuffer frame, double alpha)
     {
         drawing.render(frame, alpha);
-        if (hints != null)
+        if (hintDrawing != null)
         {
-            hints.render(frame);
+            hintDrawing.render(frame);
         }
     }
 
     @Override
     public void close()
     {
-        if (hints != null)
+        if (hintDrawing != null)
         {
-            hints.close();
+            hintDrawing.close();
         }
         drawing.close();
         play.close();

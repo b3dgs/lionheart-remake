@@ -145,7 +145,7 @@ final class DrawnStage implements AutoCloseable
         {
             if (stage.getPlay().step(inputs))
             {
-                stage.getDrawing().step();
+                stage.step();
             }
         }
     }

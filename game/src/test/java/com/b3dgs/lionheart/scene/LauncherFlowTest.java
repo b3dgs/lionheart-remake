@@ -160,7 +160,7 @@ final class LauncherFlowTest
         play.enter();
         assertFalse(play.isLoading(), "no loading picture");
         assertNull(play.getRun(), "a stage alone");
-        assertEquals("training.walk", play.getPlay().getHint(0).text());
+        assertEquals("training.walk", TrainingHints.of(play.getPlay()).get(0).text());
         assertEquals(Stock.LIVES_NEW_GAME, play.getPlay().getStock(0).getLives());
 
         final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST));

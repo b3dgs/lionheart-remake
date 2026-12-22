@@ -16,7 +16,6 @@
  */
 package com.b3dgs.lionheart.stage;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.Configuration;
@@ -50,22 +49,22 @@ public record StageHint(double from, double to, String text, List<Action> action
     /** Members of a hint. */
     private static final Schema SCHEMA = new Schema();
     /** Left of the part. */
-    private static final Parameter<Double> FROM = SCHEMA.real("from")
+    private static final Parameter<Double> FROM_MEMBER = SCHEMA.real("from")
                                                         .description("Left of the part of the level, cells.")
                                                         .min(Double.valueOf(0.0))
                                                         .required();
     /** Right of the part. */
-    private static final Parameter<Double> TO = SCHEMA.real("to")
+    private static final Parameter<Double> TO_MEMBER = SCHEMA.real("to")
                                                       .description("Right of the part of the level, cells, excluded.")
                                                       .min(Double.valueOf(0.0))
                                                       .required();
     /** Text. */
-    private static final Parameter<String> TEXT = SCHEMA.text("text")
+    private static final Parameter<String> TEXT_MEMBER = SCHEMA.text("text")
                                                         .description("Key of the text in the strings.")
                                                         .minLength(1)
                                                         .required();
     /** Actions named by the text. */
-    private static final Parameter<List<String>> ACTIONS = SCHEMA.choice("actions",
+    private static final Parameter<List<String>> ACTIONS_MEMBER = SCHEMA.choice("actions",
                                                                          NAMED.stream()
                                                                               .map(Action::name)
                                                                               .toArray(String[]::new))
@@ -105,18 +104,25 @@ public record StageHint(double from, double to, String text, List<Action> action
      */
     static StageHint read(Configuration configuration)
     {
-        final double from = FROM.read(configuration).doubleValue();
-        final double to = TO.read(configuration).doubleValue();
+        final double from = FROM_MEMBER.read(configuration).doubleValue();
+        final double to = TO_MEMBER.read(configuration).doubleValue();
         if (to <= from)
         {
-            throw configuration.createError(TO.getName(), "Not after the left of the hint: " + to);
+            throw configuration.createError(TO_MEMBER.getName(), "Not after the left of the hint: " + to);
         }
-        final List<Action> actions = new ArrayList<>();
-        for (final String name : ACTIONS.read(configuration))
-        {
-            NAMED.stream().filter(action -> action.name().equals(name)).forEach(actions::add);
-        }
-        return new StageHint(from, to, TEXT.read(configuration), actions);
+        final List<Action> actions = ACTIONS_MEMBER.read(configuration).stream().map(StageHint::getAction).toList();
+        return new StageHint(from, to, TEXT_MEMBER.read(configuration), actions);
+    }
+
+    /**
+     * Get an action a text can name.
+     * 
+     * @param name The name of the action, one of the choices of the member.
+     * @return The action.
+     */
+    private static Action getAction(String name)
+    {
+        return NAMED.stream().filter(action -> action.name().equals(name)).findFirst().orElseThrow();
     }
 
     /**

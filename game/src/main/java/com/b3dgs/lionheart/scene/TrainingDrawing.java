@@ -29,6 +29,8 @@ final class TrainingDrawing implements AutoCloseable
 {
     /** The play. */
     private final StagePlay play;
+    /** The hints shown. */
+    private final TrainingHints hints;
     /** The texts. */
     private final TrainingTexts texts;
     /** The drawing of a text. */
@@ -38,14 +40,16 @@ final class TrainingDrawing implements AutoCloseable
      * Create the drawing.
      * 
      * @param play The play.
+     * @param hints The hints shown to the players.
      * @param services The services of the launcher.
      * @param cache The images of the scene.
      */
-    TrainingDrawing(StagePlay play, PlayServices services, ImageCache cache)
+    TrainingDrawing(StagePlay play, TrainingHints hints, PlayServices services, ImageCache cache)
     {
         super();
 
         this.play = play;
+        this.hints = hints;
         texts = TrainingTexts.of(services);
         view = new HintView(cache, services.resources(), services.textures());
     }
@@ -63,7 +67,7 @@ final class TrainingDrawing implements AutoCloseable
         }
         for (int player = 0; player < play.getPlayerCount(); player++)
         {
-            final StageHint hint = play.getHint(player);
+            final StageHint hint = hints.get(player);
             if (hint != null)
             {
                 view.render(frame, texts.get(hint), play.getView(player).getView().getViewport());
