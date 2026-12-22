@@ -29,6 +29,7 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.runtime.SceneManager;
+import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.gallery.AudioJukebox;
 import com.b3dgs.lionheart.gallery.GalleryScene;
@@ -45,7 +46,9 @@ import com.b3dgs.lionheart.view.ViewSize;
  * development build. A development build started with the system property {@value #EXTRO} ({@code amulet} or
  * {@code plain}) shows that ending of the extro first, to check it without playing the story. The time a load of a
  * stage takes is not caught up ({@link LoadSteps}). The key F12 takes a screenshot of the frame drawn
- * ({@code debug.Screenshots}); the system cursor shows over the menus only ({@link FrameRender}).
+ * ({@code debug.Screenshots}); the system cursor shows over the menus only ({@link FrameRender}). The dynamic effects
+ * of the cinematics are registered on the renderer, and shown if the options ask for them, never on the original
+ * display ({@link CinematicEffects}).
  */
 final class Startup
 {
@@ -67,6 +70,7 @@ final class Startup
      */
     static void run(Platform platform, RenderBackend renderer, Launch launch, Saves saves, StringTable strings)
     {
+        EffectFilter.register(renderer);
         platform.attach(renderer);
         final ViewSize size = new ViewSize(platform.getLogicalWidth(), platform.getLogicalHeight());
         final CommandBuffer frame = new CommandBuffer(size.width(), size.height(), Game.COMMAND_CAPACITY);
@@ -110,12 +114,21 @@ final class Startup
                                                 launch.original(),
                                                 renderer::isSupported,
                                                 launch.maxFrameRate());
+        final CinematicEffects effects = new CinematicEffects(renderer,
+                                                              () -> !launch.original()
+                                                                    && menus.getServices().cinematicEffects());
         menus.setIntro(CinematicScene.intro(menus::getServices,
                                             frame,
                                             size,
                                             players.get(0).getState(),
-                                            scenes::switchTo));
-        menus.setExtro(CinematicScene.extro(menus, frame, size, players.get(0).getState(), scenes::switchTo));
+                                            scenes::switchTo,
+                                            effects));
+        menus.setExtro(CinematicScene.extro(menus,
+                                            frame,
+                                            size,
+                                            players.get(0).getState(),
+                                            scenes::switchTo,
+                                            effects));
         if (launch.development() && System.getProperty(EXTRO) != null)
         {
             menus.end(AMULET.equals(System.getProperty(EXTRO)));

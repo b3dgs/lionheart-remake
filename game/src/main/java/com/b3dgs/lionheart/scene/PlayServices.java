@@ -241,6 +241,16 @@ public record PlayServices(Resources resources,
     }
 
     /**
+     * Tell if the player chose the dynamic effects of the remake in the cinematics.
+     * 
+     * @return {@code true} if the player chose them, {@code false} without saves: the pictures of the original alone.
+     */
+    public boolean cinematicEffects()
+    {
+        return saves != null && saves.getOptions().cinematicEffects();
+    }
+
+    /**
      * Create the play scene of the launchers: the test level in a development build, else the story from its saved
      * progress ({@link PlaySetup#ORIGINAL_STORY}).
      * 

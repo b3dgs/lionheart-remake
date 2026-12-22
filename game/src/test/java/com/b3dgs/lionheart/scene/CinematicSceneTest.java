@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 import org.junit.jupiter.api.Test;
 
@@ -32,6 +33,8 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.cinematic.Effect;
+import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -77,6 +80,73 @@ final class CinematicSceneTest
                                                  switched::add)
                                           .apply(() -> next);
         return (CinematicScene) scene;
+    }
+
+    /**
+     * Create the intro with the dynamic effects of the remake on a renderer.
+     * 
+     * @param renderer The renderer, on which the effects are registered.
+     * @param chosen Tells if the player chose the effects.
+     * @return The intro.
+     */
+    private CinematicScene create(RecordingBackend renderer, BooleanSupplier chosen)
+    {
+        final PlayServices services = new PlayServices(RESOURCES,
+                                                       renderer,
+                                                       Strings.load(RESOURCES, Strings.REFERENCE),
+                                                       null,
+                                                       null,
+                                                       null,
+                                                       false,
+                                                       null);
+        final CommandBuffer frame = new CommandBuffer(SIZE.width(), SIZE.height(), 4096);
+        final Scene scene = CinematicScene.intro(() -> services,
+                                                 frame,
+                                                 SIZE,
+                                                 Actions.createPlayers(1).get(0).getState(),
+                                                 switched::add,
+                                                 new CinematicEffects(renderer, chosen))
+                                          .apply(() -> next);
+        final CinematicScene intro = (CinematicScene) scene;
+        intro.enter();
+        for (int i = 0; i < 500; i++)
+        {
+            intro.update(1.0 / 50);
+        }
+        frame.clear();
+        intro.render(1.0, 1.0 / 50);
+        renderer.present(frame);
+        intro.exit();
+        intro.dispose();
+        return intro;
+    }
+
+    /**
+     * Test the dynamic effects of the remake: chosen when the intro is entered, its shots hold them and the frame
+     * gives them to the renderer; not chosen, or without a renderer, the intro is the original one. Without saves the
+     * services choose none.
+     */
+    @Test
+    void testEffects()
+    {
+        final RecordingBackend chosen = new RecordingBackend();
+        EffectFilter.register(chosen);
+        final CinematicScene dynamic = create(chosen, () -> true);
+        assertEquals(List.of(EffectFilter.RAYS),
+                     dynamic.getPlayer().getShot().getEffects().stream().map(Effect::filter).toList());
+        assertEquals(1, chosen.getStages(0).size());
+        assertEquals(EffectFilter.RAYS.getFilter(), chosen.getStages(0).get(0).filter());
+
+        final RecordingBackend refused = new RecordingBackend();
+        EffectFilter.register(refused);
+        final CinematicScene plain = create(refused, () -> false);
+        assertTrue(plain.getPlayer().getShot().getEffects().isEmpty());
+        assertTrue(refused.getStages(0).isEmpty());
+
+        assertFalse(CinematicEffects.NONE.isShown());
+        assertFalse(new CinematicEffects(null, () -> true).isShown());
+        assertTrue(new CinematicEffects(chosen, () -> true).isShown());
+        assertFalse(new PlayServices(RESOURCES, chosen, null, null, null, null, false, null).cinematicEffects());
     }
 
     /**

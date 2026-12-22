@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.save;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -139,6 +140,23 @@ final class OptionsFileTest
         assertThrows(IllegalArgumentException.class, tooLarge::build);
         assertThrows(DefinitionException.class,
                      () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"touchSize\": 7}"));
+    }
+
+    /**
+     * Test the dynamic effects of the cinematics: off at a first start and in a file written before them, written and
+     * read again once chosen.
+     */
+    @Test
+    void testCinematicEffects()
+    {
+        assertFalse(Options.DEFAULT.cinematicEffects());
+        assertFalse(read("{\"format\": \"lionheart.options\", \"version\": 1}").cinematicEffects());
+
+        final Options options = Options.DEFAULT.change().cinematicEffects(true).build();
+        final Options read = OptionsFile.decode(KEY, OptionsFile.write(options));
+        assertTrue(read.cinematicEffects());
+        assertArrayEquals(OptionsFile.write(options), OptionsFile.write(read));
+        assertFalse(read.change().cinematicEffects(false).build().cinematicEffects());
     }
 
     /**

@@ -58,6 +58,8 @@ public final class OptionsBuilder
     private int touchSize;
     /** The stick up jumps. */
     private boolean jumpWithUp;
+    /** The dynamic effects of the cinematics. */
+    private boolean cinematicEffects;
 
     /**
      * Create the builder.
@@ -84,6 +86,7 @@ public final class OptionsBuilder
         touchLeftHanded = options.touchLeftHanded();
         touchSize = options.touchSize();
         jumpWithUp = options.jumpWithUp();
+        cinematicEffects = options.cinematicEffects();
     }
 
     /**
@@ -267,6 +270,19 @@ public final class OptionsBuilder
     }
 
     /**
+     * Set the dynamic effects of the cinematics.
+     * 
+     * @param cinematicEffects {@code true} for the effects of the remake, {@code false} for the pictures of the
+     *            original alone.
+     * @return This builder.
+     */
+    public OptionsBuilder cinematicEffects(boolean cinematicEffects)
+    {
+        this.cinematicEffects = cinematicEffects;
+        return this;
+    }
+
+    /**
      * Build the options.
      * 
      * @return The options.
@@ -289,6 +305,7 @@ public final class OptionsBuilder
                            wholeScaling,
                            touchLeftHanded,
                            touchSize,
-                           jumpWithUp);
+                           jumpWithUp,
+                           cinematicEffects);
     }
 }

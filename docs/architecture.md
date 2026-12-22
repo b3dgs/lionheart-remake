@@ -35,7 +35,8 @@ Besides the engine. A package calls only those of its row; nothing calls `scene`
 | `stage` | Readers of world, stage, story, difficulty; rules of a stage (checkpoints, exits, restart) | all of the above | G01b, G13 |
 | `save` | Options and saves through the engine storage | core, input, strings, view | G01b, G21 |
 | `menu` | Menus and options screens | core, input, strings, sound, save, view | G21 |
-| `cinematic` | Intro, endings, between worlds | core, input, strings, sound, view | G22, G23 |
+| `cinematic` | Intro, endings, between worlds; `SceneEffects` places the dynamic effects of the remake in the shots | core, input, strings, sound, view, cinematic.effect | G22, G23 |
+| `cinematic.effect` | Dynamic effects of the cinematics (requirement S8): `EffectFilter`, a post filter of the engine per effect, its fragment shader and the same arithmetic on the CPU | engine only | Owner request, 2026-12-21 |
 | `scene` | `Game`, `Startup`, the scenes; builds a play: world, systems, views, listeners | all | G01, G13, G21 |
 | `debug`, `gallery` | Debug view (G11), plus the F12 screenshots in every build (G24d); gallery of the converted material (G01b, G05). Development builds only, but the screenshots | all, read only | as named |
 
@@ -93,6 +94,7 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `playtests/` | Editor playtest scripts | G01, G13 |
 | `menu/` | Pictures of the menu screens, from `original/programs/x_x_opt` | `convert.menu` (G21) |
 | `cinematics/intro/`, `cinematics/extro/` | Timelines of the intro and the extro, their pictures and the credits, from `original/programs/x_*_int`, `x_*_ext` | `convert.cinematic` (G22, G23); `intro.json` and `extro.json` by hand |
+| `cinematics/effects/` | Fragment shaders of the dynamic effects of the cinematics, read by a renderer on the GPU from the resources of the game | By hand, each with its CPU version in `cinematic.effect` |
 | `gallery/<converter>.json` | List of the files each converter wrote (`gallery.Contents`) | `convert`, each run |
 
 Converted files are written again, never edited ([0008](decisions/0008-converted-files.md)): each converter writes its whole output, the same bytes

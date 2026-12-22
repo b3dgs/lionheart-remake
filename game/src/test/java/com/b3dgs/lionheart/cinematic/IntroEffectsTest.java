@@ -1,0 +1,360 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.cinematic;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
+
+/**
+ * Test the dynamic effects of the remake over the intro: off, the shots are those of the original; on, the same
+ * pictures with the rays over the landscape, the dust of the gate that opens, the candle, the haze and the dust in
+ * the hall, the wind behind the ride, each as strong as the screen is lit.
+ */
+final class IntroEffectsTest
+{
+    /** Tolerance of a place or a value. */
+    private static final float DELTA = 0.001F;
+
+    /**
+     * Get the index of the last picture of a name in a shot.
+     * 
+     * @param shot The shot.
+     * @param name The name of the picture.
+     * @return The index in the items, -1 for none.
+     */
+    private static int indexOf(Shot shot, String name)
+    {
+        int index = -1;
+        for (int i = 0; i < shot.getItems().size(); i++)
+        {
+            if (shot.getItems().get(i) instanceof final Draw draw && draw.name().equals(name))
+            {
+                index = i;
+            }
+        }
+        return index;
+    }
+
+    /**
+     * Get the effect of a filter in a shot.
+     * 
+     * @param shot The shot.
+     * @param filter The filter.
+     * @return The effect, {@code null} for none.
+     */
+    private static Effect effect(Shot shot, EffectFilter filter)
+    {
+        return shot.getEffects().stream().filter(effect -> effect.filter() == filter).findFirst().orElse(null);
+    }
+
+    /**
+     * Test the intro without the option: no shot holds an effect.
+     */
+    @Test
+    void testNoneWithoutTheOption()
+    {
+        final CinematicPlayer player = Intro.player(1L);
+        while (!player.isFinished())
+        {
+            player.step(false);
+            assertTrue(player.getShot().getEffects().isEmpty(), () -> "Step " + player.getStep());
+        }
+    }
+
+    /**
+     * Test that the effects change nothing of the original: the same pictures and texts in the same order, the same
+     * colours, the same frames, the same end.
+     */
+    @Test
+    void testSamePictures()
+    {
+        final CinematicPlayer plain = Intro.player(1L);
+        final CinematicPlayer dynamic = Intro.effects(1L);
+        int effects = 0;
+        while (!plain.isFinished())
+        {
+            plain.step(false);
+            dynamic.step(false);
+            final Shot shot = dynamic.getShot();
+            final List<Item> pictures = shot.getItems().stream().filter(item -> !(item instanceof Effect)).toList();
+            assertEquals(plain.getShot().getItems(), pictures, () -> "Step " + plain.getStep());
+            assertArrayEquals(plain.getShot().getColors(), shot.getColors());
+            assertEquals(plain.getFrame(), dynamic.getFrame());
+            assertEquals(plain.getStep(), shot.getStep());
+            effects += shot.getEffects().size();
+        }
+        assertTrue(dynamic.isFinished());
+        assertTrue(effects > 0);
+    }
+
+    /**
+     * Test the rays: over the landscape and under its texts and objects, at the place of the sun of the picture, which
+     * scrolls with it, along its rays of 30 degrees; none once the sun left the screen.
+     */
+    @Test
+    void testRays()
+    {
+        final CinematicPlayer player = Intro.effects(1L);
+        Intro.until(player, 500);
+        final Shot still = player.getShot();
+        assertEquals(1, still.getEffects().size());
+        final Effect rays = still.getEffects().get(0);
+        assertEquals(EffectFilter.RAYS, rays.filter());
+        assertEquals(167.0F, rays.x(), DELTA);
+        assertEquals(90.0F, rays.y(), DELTA);
+        assertEquals(1.0F, rays.strength(), DELTA);
+        assertEquals((float) Math.cos(Math.toRadians(30)), rays.value("dirX"), DELTA);
+        assertEquals(-0.5F, rays.value("dirY"), DELTA);
+        assertEquals(125.0F, rays.value("reach"), DELTA);
+        assertEquals(62.0F, rays.value("spread"), DELTA);
+        assertEquals(indexOf(still, "landscape") + 1, still.getItems().indexOf(rays));
+        assertTrue(still.getItems().size() > 2);
+
+        Intro.until(player, 234 + 438 + 200);
+        assertEquals(167.0F - 101.0F, player.getShot().getEffects().get(0).x(), DELTA);
+
+        Intro.until(player, 1400);
+        assertTrue(player.getShot().getEffects().isEmpty());
+    }
+
+    /**
+     * Test the gate: no dust while it is shut; from the frame it moves, dust falls from the middle of its lintel, over
+     * its pictures, for 62 frames, fading over the last 15.
+     */
+    @Test
+    void testFall()
+    {
+        final CinematicPlayer player = Intro.effects(1L);
+        Intro.until(player, 2472 + 60);
+        assertEquals("gate", player.getScene().name());
+        assertTrue(player.getShot().getEffects().isEmpty());
+
+        Intro.until(player, 2472 + 61 + 10);
+        final Shot shot = player.getShot();
+        final Effect fall = effect(shot, EffectFilter.FALL);
+        assertEquals(160.0F, fall.x(), DELTA);
+        assertEquals(12.0F, fall.y(), DELTA);
+        assertEquals(1.0F, fall.strength(), DELTA);
+        assertEquals(10 / 50.0F, fall.value("age"), DELTA);
+        assertEquals(58.0F, fall.value("width"), DELTA);
+        assertEquals(130.0F, fall.value("height"), DELTA);
+        assertEquals(shot.getItems().size() - 1, shot.getItems().indexOf(fall));
+
+        Intro.until(player, 2472 + 61 + 56);
+        assertEquals((62 - 56) / 15.0F, effect(player.getShot(), EffectFilter.FALL).strength(), DELTA);
+        Intro.until(player, 2472 + 61 + 61);
+        assertEquals(1 / 15.0F, effect(player.getShot(), EffectFilter.FALL).strength(), DELTA);
+        Intro.until(player, 2595);
+        assertEquals("zoom", player.getScene().name());
+        assertTrue(player.getShot().getEffects().isEmpty());
+    }
+
+    /**
+     * Test the hall: the candle at the foot of the flame of its picture as the camera shows it, larger as the camera
+     * comes nearer; then the haze on the floor and the dust over it, around the middle of the hall, with the height
+     * of the camera over the floor, travelling with the camera and lit from the flame; all over every picture of the
+     * hall.
+     */
+    @Test
+    void testCandleHazeAndDust()
+    {
+        final CinematicPlayer player = Intro.effects(1L);
+        Intro.until(player, 2900);
+        final float far = effect(player.getShot(), EffectFilter.CANDLE).value("size");
+        final float start = effect(player.getShot(), EffectFilter.DUST).value("travel");
+        assertEquals(130.0F, effect(player.getShot(), EffectFilter.HAZE).value("lightReach"), DELTA);
+
+        Intro.until(player, 3500);
+        final Shot shot = player.getShot();
+        final Draw picture = (Draw) shot.getItems().get(indexOf(shot, "corridor-1"));
+        final Effect candle = effect(shot, EffectFilter.CANDLE);
+        final Effect haze = effect(shot, EffectFilter.HAZE);
+        final Effect dust = effect(shot, EffectFilter.DUST);
+        assertEquals(picture.x() + 12.0F * picture.width() / 32, candle.x(), DELTA);
+        assertEquals(picture.y() + 16.0F * picture.height() / 95, candle.y(), DELTA);
+        assertEquals(16.0F * picture.height() / 95, candle.value("size"), DELTA);
+        assertTrue(candle.value("size") > far * 4);
+        assertEquals(SceneEffects.flicker(player.getStep()), candle.value("flicker"), DELTA);
+        assertEquals(1.0F, candle.strength(), DELTA);
+
+        final CorridorScript corridor = assertInstanceOf(CorridorScript.class, player.getScript());
+        for (final Effect effect : List.of(haze, dust))
+        {
+            assertEquals(160.0F, effect.x(), DELTA);
+            assertEquals(72.0F, effect.y(), DELTA);
+            assertEquals(corridor.getCamera() / 256.0F, effect.value("travel"), DELTA);
+            assertEquals(180.0F, effect.value("ground"), DELTA);
+            assertEquals(candle.x() - 160, effect.value("lightX"), DELTA);
+            assertEquals(candle.y() - 72, effect.value("lightY"), DELTA);
+            assertEquals(Math.max(130.0F, candle.value("size") * 9), effect.value("lightReach"), DELTA);
+            assertEquals(1.0F, effect.strength(), DELTA);
+        }
+        assertEquals(256.0F, haze.value("screen"), DELTA);
+        assertTrue(dust.value("travel") > start);
+        final int count = shot.getItems().size();
+        assertEquals(List.of(candle, haze, dust), shot.getItems().subList(count - 3, count));
+    }
+
+    /**
+     * Test the hall under the scenes drawn over it: the hero walks in before the candle, the haze and the dust; they
+     * fade to black with the hall, and the picture of the next scene, which covers the screen, ends them.
+     */
+    @Test
+    void testHallUnderTheNextScenes()
+    {
+        final CinematicPlayer player = Intro.effects(1L);
+        Intro.until(player, 3600);
+        final Shot walk = player.getShot();
+        assertEquals("back", player.getScene().name());
+        assertEquals(walk.getItems().size() - 1, indexOf(walk, "back"));
+        assertEquals(List.of(EffectFilter.CANDLE, EffectFilter.HAZE, EffectFilter.DUST),
+                     walk.getEffects().stream().map(Effect::filter).toList());
+        assertEquals(1.0F, walk.getEffects().get(0).strength(), DELTA);
+
+        Intro.until(player, 3765);
+        assertEquals("equipment", player.getScene().name());
+        final float fading = player.getShot().getEffects().get(0).strength();
+        assertTrue(fading > 0.0F && fading < 1.0F, () -> "Strength " + fading);
+
+        Intro.until(player, 3782);
+        assertTrue(indexOf(player.getShot(), "dressing") >= 0);
+        assertTrue(player.getShot().getEffects().isEmpty());
+        Intro.until(player, 4300);
+        assertTrue(player.getShot().getEffects().isEmpty());
+    }
+
+    /**
+     * Test the wind: none while the dragon waits; at the first beat of its wings, a gust from under them, behind the
+     * picture of the ride, that rises in 15 percent of its 44 passes then falls; a second one at the second beat, at
+     * 60 percent; none after it.
+     */
+    @Test
+    void testWind()
+    {
+        final CinematicPlayer player = Intro.effects(1L);
+        Intro.until(player, 5344 + 10);
+        assertTrue(player.getShot().getEffects().isEmpty());
+
+        Intro.until(player, 5344 + 1 + 18 + 11);
+        final Shot shot = player.getShot();
+        final Draw ride = (Draw) shot.getItems().get(indexOf(shot, "ride"));
+        final Effect wind = effect(shot, EffectFilter.WIND);
+        assertEquals(1.0F - 11.0F / 44, wind.strength(), DELTA);
+        assertEquals(ride.x() + 70.0F, wind.x(), DELTA);
+        assertEquals(ride.y() + 96.0F, wind.y(), DELTA);
+        assertEquals((float) Math.cos(Math.toRadians(195)), wind.value("dirX"), DELTA);
+        assertEquals((float) -Math.sin(Math.toRadians(195)), wind.value("dirY"), DELTA);
+        assertEquals((float) Math.toRadians(28), wind.value("fan"), DELTA);
+        assertEquals(150.0F, wind.value("reach"), DELTA);
+        assertEquals(shot.getItems().size() - 2, shot.getItems().indexOf(wind));
+
+        Intro.until(player, 5344 + 1 + 18 + 44);
+        assertTrue(player.getShot().getEffects().isEmpty());
+
+        Intro.until(player, 5344 + 1 + 70 + 20);
+        assertEquals(0.6F * (1.0F - 20.0F / 40), effect(player.getShot(), EffectFilter.WIND).strength(), DELTA);
+
+        Intro.until(player, 5344 + 1 + 70 + 40);
+        assertTrue(player.getShot().getEffects().isEmpty());
+    }
+
+    /**
+     * Test a press: the effects fade with the colours of the screen, to nothing.
+     */
+    @Test
+    void testFadeAfterAPress()
+    {
+        final CinematicPlayer player = Intro.effects(1L);
+        Intro.until(player, 500);
+        player.step(true);
+        assertTrue(player.isSkipped());
+        float last = player.getShot().getEffects().get(0).strength();
+        assertEquals(1.0F, last, DELTA);
+        int lower = 0;
+        while (!player.isFinished() && !player.getShot().getEffects().isEmpty())
+        {
+            final float strength = player.getShot().getEffects().get(0).strength();
+            assertTrue(strength <= last);
+            lower += strength < last ? 1 : 0;
+            last = strength;
+            player.step(false);
+        }
+        assertTrue(lower > 5, "Steps " + lower);
+        assertFalse(player.isFinished());
+    }
+
+    /**
+     * Test the light of a flame: between 0 and 1 at every step, moving from a step to the next, the same at the same
+     * step.
+     */
+    @Test
+    void testFlicker()
+    {
+        float lowest = 1.0F;
+        float highest = 0.0F;
+        for (int step = 0; step < 10_000; step++)
+        {
+            final float light = SceneEffects.flicker(step);
+            assertTrue(light >= 0.0F && light <= 1.0F);
+            lowest = Math.min(lowest, light);
+            highest = Math.max(highest, light);
+        }
+        assertTrue(lowest < 0.1F && highest > 0.9F);
+        assertEquals(SceneEffects.flicker(1234), SceneEffects.flicker(1234));
+        assertTrue(Math.abs(SceneEffects.flicker(1235) - SceneEffects.flicker(1234)) > DELTA);
+    }
+
+    /**
+     * Test a shot: an effect added twice is shown once, the last one; a picture over the whole screen removes the
+     * effects before it, another picture keeps them; an effect with other values than its parameters is refused.
+     */
+    @Test
+    void testShot()
+    {
+        final Shot shot = new Shot();
+        shot.clear(76, 144);
+        shot.setStep(7);
+        final Effect first = new Effect(EffectFilter.CANDLE, 1.0F, 2.0F, 1.0F, List.of(8.0F, 0.5F));
+        final Effect second = new Effect(EffectFilter.CANDLE, 3.0F, 4.0F, 1.0F, List.of(9.0F, 0.5F));
+        shot.add(first);
+        shot.add(Draw.of(Intro.PICTURES.get("back"), 0, 10, 10));
+        shot.add(second);
+        assertEquals(List.of(second), shot.getEffects());
+        assertEquals(7, shot.getStep());
+        assertEquals(9.0F, second.value("size"), DELTA);
+
+        shot.add(Draw.of(Intro.PICTURES.get("dressing"), 0, 0, 0));
+        assertTrue(shot.getEffects().isEmpty());
+        assertEquals(2, shot.getItems().size());
+
+        final List<Float> none = List.of();
+        assertEquals("lionheart:candle: 0 values",
+                     assertThrows(IllegalArgumentException.class,
+                                  () -> new Effect(EffectFilter.CANDLE, 0.0F, 0.0F, 1.0F, none)).getMessage());
+        assertThrows(IllegalArgumentException.class, () -> second.value("reach"));
+    }
+}

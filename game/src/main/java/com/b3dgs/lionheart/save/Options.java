@@ -45,6 +45,8 @@ import com.b3dgs.lionheart.view.ViewMode;
  * @param touchSize The size of the touch controls, from 0 (small) to {@link #TOUCH_SIZES} - 1 (large).
  * @param jumpWithUp {@code true} if the stick up jumps (one button, the original default), {@code false}
  *            if only the jump button does (two buttons, menu.md, "What the values change in the game").
+ * @param cinematicEffects {@code true} for the dynamic effects of the remake in the cinematics (rays of the sun,
+ *            flame of the candle, dust, wind of the wings), {@code false} for the pictures of the original alone.
  */
 public record Options(ViewMode view,
                       boolean originalFlicker,
@@ -61,7 +63,8 @@ public record Options(ViewMode view,
                       boolean wholeScaling,
                       boolean touchLeftHanded,
                       int touchSize,
-                      boolean jumpWithUp)
+                      boolean jumpWithUp,
+                      boolean cinematicEffects)
 {
     /** The language of the system, the default. */
     public static final String SYSTEM_LANGUAGE = "system";
@@ -91,7 +94,8 @@ public record Options(ViewMode view,
                                                       false,
                                                       false,
                                                       DEFAULT_TOUCH_SIZE,
-                                                      true);
+                                                      true,
+                                                      false);
 
     /**
      * Keep the values.
@@ -112,6 +116,7 @@ public record Options(ViewMode view,
      * @param touchLeftHanded The touch controls for the left hand.
      * @param touchSize The size of the touch controls.
      * @param jumpWithUp The stick up jumps.
+     * @param cinematicEffects The dynamic effects of the cinematics.
      * @throws IllegalArgumentException If the size of the touch controls is out of its range.
      */
     public Options
@@ -124,7 +129,7 @@ public record Options(ViewMode view,
     }
 
     /**
-     * Keep the values, the story, the scaling and the touch controls of a first start.
+     * Keep the values, the story, the scaling, the touch controls and the cinematics of a first start.
      * 
      * @param view The view.
      * @param originalFlicker The flicker of the original.
@@ -163,7 +168,8 @@ public record Options(ViewMode view,
              false,
              false,
              DEFAULT_TOUCH_SIZE,
-             true);
+             true,
+             false);
     }
 
     /**

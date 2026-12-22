@@ -25,6 +25,11 @@ package com.b3dgs.lionheart.cinematic;
  * pixel of the castle, passes between two rows, left of the view), {@code rows} (picture, change of the speed x, of
  * the speed y, by three; a negative picture ends the flight).
  * </p>
+ * 
+ * <p>
+ * Effects of the remake: {@code wind} and its {@code gusts}, over the castle and behind the ride
+ * ({@link SceneEffects}).
+ * </p>
  */
 final class FlightScript implements Script
 {
@@ -146,6 +151,7 @@ final class FlightScript implements Script
         shot.add(Draw.of(castle, 0, 0, 0).source(view, 0, castle.width() - view, castle.height()));
         if (!ended)
         {
+            SceneEffects.addWind(shot, context, getX() - view, getY(), run);
             shot.add(Draw.of(context.picture(1), picture, getX() - view, getY()));
         }
     }

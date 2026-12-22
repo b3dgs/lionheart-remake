@@ -28,6 +28,10 @@ package com.b3dgs.lionheart.cinematic;
  * after them), {@code lights} (passes with a step of the colours toward the first target). Targets: the palette of
  * the corridor.
  * </p>
+ * 
+ * <p>
+ * Effects of the remake: {@code candle}, {@code haze} and {@code dust}, over the objects ({@link SceneEffects}).
+ * </p>
  */
 final class CorridorScript implements Script
 {
@@ -120,33 +124,62 @@ final class CorridorScript implements Script
         return pass;
     }
 
+    /**
+     * Get the picture of an object as the camera sees it.
+     * 
+     * @param objects The objects.
+     * @param i The index of the object in the objects.
+     * @param camera The camera, in units of the world.
+     * @return The picture, {@code null} when the object is behind the camera or too far to show.
+     */
+    private Draw project(int[] objects, int i, int camera)
+    {
+        final int distance = objects[i + Z] - camera;
+        if (distance < 0)
+        {
+            return null;
+        }
+        final int number = objects[i];
+        final Picture picture = context.picture(number);
+        final int d = distance + SCREEN;
+        final int center = CENTER_X + objects[i + 1] * SCREEN / d;
+        final int height = context.scene().value("heights", number) * SCREEN / d;
+        final int top = CENTER_Y - objects[i + 2] * SCREEN / d - height;
+        final int width = height * picture.width() / picture.height();
+        Draw draw = null;
+        if (width > 0 && height > 0)
+        {
+            draw = Draw.of(picture, 0, center - width / 2, top).size(width, height);
+            if (context.scene().value("transparent", number) != 0)
+            {
+                draw = draw.zeroTransparent();
+            }
+        }
+        return draw;
+    }
+
     @Override
     public void draw(Shot shot)
     {
         final int camera = getCamera();
         final int[] objects = context.scene().table("objects");
+        final int[] flame = context.scene().effect(SceneEffects.CANDLE);
+        Draw candle = null;
         for (int i = 0; i < objects.length; i += OBJECT)
         {
-            final int z = objects[i + Z];
-            if (z - camera >= 0)
+            final Draw draw = project(objects, i, camera);
+            if (draw != null)
             {
-                final int number = objects[i];
-                final Picture picture = context.picture(number);
-                final int d = z - camera + SCREEN;
-                final int center = CENTER_X + objects[i + 1] * SCREEN / d;
-                final int height = context.scene().value("heights", number) * SCREEN / d;
-                final int top = CENTER_Y - objects[i + 2] * SCREEN / d - height;
-                final int width = height * picture.width() / picture.height();
-                Draw draw = Draw.of(picture, 0, center - width / 2, top).size(width, height);
-                if (context.scene().value("transparent", number) != 0)
-                {
-                    draw = draw.zeroTransparent();
-                }
-                if (width > 0 && height > 0)
-                {
-                    shot.add(draw);
-                }
+                shot.add(draw);
+            }
+            if (flame.length > 0 && flame[0] * OBJECT == i)
+            {
+                candle = draw;
             }
         }
+        SceneEffects.addHall(shot, context, candle, new int[]
+        {
+            CENTER_X, CENTER_Y, SCREEN
+        }, camera);
     }
 }

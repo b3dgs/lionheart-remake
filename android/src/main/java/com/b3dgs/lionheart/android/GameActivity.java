@@ -30,7 +30,6 @@ import com.b3dgs.lionengine.platform.android.AndroidLogSink;
 import com.b3dgs.lionengine.platform.android.AndroidPlatform;
 import com.b3dgs.lionengine.render.opengl.GlRenderBackend;
 import com.b3dgs.lionengine.resources.ResourceProvider;
-import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.resources.android.ApplicationStorage;
 import com.b3dgs.lionheart.input.TouchLayout;
 import com.b3dgs.lionheart.save.Options;
@@ -39,8 +38,9 @@ import com.b3dgs.lionheart.scene.Launch;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * Android launcher. The platform installs the GL view and observes the activity lifecycle events. The options and the
- * saves go to the private files folder of the application. A debuggable build started with the boolean extra
+ * Android launcher. The platform installs the GL view and observes the activity lifecycle events. The renderer reads
+ * the shaders of the game from its resources ({@code cinematics/effects/}). The options and the saves go to the
+ * private files folder of the application. A debuggable build started with the boolean extra
  * {@value #DEVELOPMENT} set is a development build, on the gallery (docs/decisions/0009-development-build.md):
  * {@code adb shell am start -n com.b3dgs.lionheart/.android.GameActivity --ez development true}.
  */
@@ -72,7 +72,7 @@ public final class GameActivity extends Activity
                                                              Game.display(options),
                                                              new AndroidLogSink());
         Game.start(platform,
-                   new GlRenderBackend(platform, new Resources()),
+                   new GlRenderBackend(platform, Game.createResources()),
                    new Launch(inbox -> Devices.create(platform, inbox),
                               this::createAudio,
                               storage,
