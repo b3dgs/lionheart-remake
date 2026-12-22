@@ -185,11 +185,11 @@ final class SceneEffects
         {
             final double angle = Math.toRadians(rays[nearest + ANGLE]);
             shot.add(new Effect(EffectFilter.RAYS,
-                                rays[nearest] - scroll,
+                                (double) rays[nearest] - scroll,
                                 rays[nearest + 1],
                                 level,
                                 List.of(Double.valueOf(Math.cos(angle)),
-                                        Double.valueOf((double) -Math.sin(angle)),
+                                        Double.valueOf(-Math.sin(angle)),
                                         Double.valueOf(rays[nearest + REACH]),
                                         Double.valueOf(rays[nearest + SPREAD]))));
         }
@@ -327,11 +327,11 @@ final class SceneEffects
         {
             final double angle = Math.toRadians(wind[ANGLE]);
             shot.add(new Effect(EffectFilter.WIND,
-                                x + wind[0],
-                                y + wind[1],
+                                (double) x + wind[0],
+                                (double) y + wind[1],
                                 strength,
                                 List.of(Double.valueOf(Math.cos(angle)),
-                                        Double.valueOf((double) -Math.sin(angle)),
+                                        Double.valueOf(-Math.sin(angle)),
                                         Double.valueOf(Math.toRadians(wind[REACH])),
                                         Double.valueOf(wind[SPREAD]))));
         }
