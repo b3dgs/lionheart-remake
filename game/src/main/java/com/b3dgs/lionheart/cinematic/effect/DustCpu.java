@@ -50,11 +50,11 @@ final class DustCpu extends CpuEffect
                                                                             EffectFilter.FARTHEST),
                                                         new FilterParameter("lightX",
                                                                             0.0F,
-                                                                            -EffectFilter.FARTHEST,
+                                                                            EffectFilter.OPPOSITE,
                                                                             EffectFilter.FARTHEST),
                                                         new FilterParameter("lightY",
                                                                             0.0F,
-                                                                            -EffectFilter.FARTHEST,
+                                                                            EffectFilter.OPPOSITE,
                                                                             EffectFilter.FARTHEST),
                                                         new FilterParameter("lightReach",
                                                                             1.0F,
@@ -69,68 +69,68 @@ final class DustCpu extends CpuEffect
     /** Sheets of motes. */
     private static final int SHEETS = 6;
     /** Distance of the farthest sheet, in distances of the screen. */
-    private static final float FAR = 7.0F;
+    private static final double FAR = 7.0;
     /** Distance from the farthest sheet to the nearest, in distances of the screen. */
-    private static final float RANGE = 5.4F;
+    private static final double RANGE = 5.4;
     /** Size of a cell of a sheet, pixels at the distance of the screen. */
-    private static final float CELL = 30.0F;
+    private static final double CELL = 30.0;
     /** Height over the floor under which the motes float, pixels at the distance of the screen. */
-    private static final float BAND = 80.0F;
+    private static final double BAND = 80.0;
     /** Shift of the cells of a sheet. */
-    private static final float SHIFT = 7.3F;
+    private static final double SHIFT = 7.3;
     /** Size of the drift, cells. */
-    private static final float DRIFT = 0.15F;
+    private static final double DRIFT = 0.15;
     /** Speed of the drift, radians per second. */
-    private static final float DRIFT_SPEED = 0.31F;
+    private static final double DRIFT_SPEED = 0.31;
     /** Phase of the drift of a sheet. */
-    private static final float DRIFT_PHASE = 1.7F;
+    private static final double DRIFT_PHASE = 1.7;
     /** Place of the first number of a cell, by sheet. */
-    private static final float FIRST = 31.0F;
+    private static final double FIRST = 31.0;
     /** Place of the second number of a cell. */
-    private static final float SECOND = 57.0F;
+    private static final double SECOND = 57.0;
     /** Place of the second number of a cell, by sheet. */
-    private static final float SECOND_SHEET = 13.0F;
+    private static final double SECOND_SHEET = 13.0;
     /** Place of the third number of a cell. */
-    private static final float THIRD = 11.0F;
+    private static final double THIRD = 11.0;
     /** Place of the third number of a cell, by sheet. */
-    private static final float THIRD_SHEET = 5.0F;
+    private static final double THIRD_SHEET = 5.0;
     /** Place of the third number of a cell, vertically. */
-    private static final float THIRD_ROW = 91.0F;
+    private static final double THIRD_ROW = 91.0;
     /** Share of the cells without a mote. */
-    private static final float EMPTY = 0.62F;
+    private static final double EMPTY = 0.62;
     /** Margin of a mote in its cell. */
-    private static final float MARGIN = 0.2F;
+    private static final double MARGIN = 0.2;
     /** Room of a mote in its cell. */
-    private static final float ROOM = 0.6F;
+    private static final double ROOM = 0.6;
     /** Half the size a mote gains from the farthest to the nearest, pixels. */
-    private static final float GROWTH = 0.75F;
+    private static final double GROWTH = 0.75;
     /** Factor of the fade of the farthest motes. */
-    private static final float FADE_IN = 5.0F;
+    private static final double FADE_IN = 5.0;
     /** Factor of the fade of the nearest motes. */
-    private static final float FADE_OUT = 4.0F;
+    private static final double FADE_OUT = 4.0;
     /** Lowest light of a twinkling mote. */
-    private static final float TWINKLE = 0.6F;
+    private static final double TWINKLE = 0.6;
     /** Slowest twinkle. */
-    private static final float TWINKLE_SPEED = 1.5F;
+    private static final double TWINKLE_SPEED = 1.5;
     /** A turn, radians. */
-    private static final float TURN = 6.2832F;
+    private static final double TURN = 6.2832;
     /** Light of a mote away from the light. */
-    private static final float DARK = 0.5F;
+    private static final double DARK = 0.5;
     /** Red of a mote. */
-    private static final float RED = 0.21F;
+    private static final double RED = 0.21;
     /** Green of a mote. */
-    private static final float GREEN = 0.18F;
+    private static final double GREEN = 0.18;
     /** Blue of a mote. */
-    private static final float BLUE = 0.12F;
+    private static final double BLUE = 0.12;
 
     /** The sheet shaded. */
-    private float sheet;
+    private double sheet;
     /** The share of its way the sheet shaded has come, 0 for the farthest. */
-    private float come;
+    private double come;
     /** The distance of the sheet shaded, in distances of the screen. */
-    private float far;
+    private double distance;
     /** The horizontal shift of the cells of the sheet shaded. */
-    private float shift;
+    private double slide;
 
     /**
      * Create the effect.
@@ -147,25 +147,25 @@ final class DustCpu extends CpuEffect
      * @param y The row.
      * @return The light, 0 away from the mote of the cell of the pixel.
      */
-    private float mote(int x, int y)
+    private double mote(int x, int y)
     {
-        final float qx = (x + Shading.HALF - getOriginX()) * far / CELL + shift;
-        final float qy = (y + Shading.HALF - getOriginY()) * far / CELL;
-        final float cellX = (float) Math.floor(qx);
-        final float cellY = (float) Math.floor(qy);
-        final float first = Shading.hash(cellX + sheet * FIRST, cellY);
-        final float second = Shading.hash(cellX + SECOND, cellY + sheet * SECOND_SHEET);
-        final float third = Shading.hash(cellX + THIRD + sheet * THIRD_SHEET, cellY + THIRD_ROW);
-        final float offX = (qx - cellX - (MARGIN + ROOM * first)) * CELL / far;
-        final float offY = (qy - cellY - (MARGIN + ROOM * second)) * CELL / far;
-        final float height = value(1) - (cellY + MARGIN + ROOM * second) * CELL;
-        final boolean floats = third >= EMPTY && height >= 0.0F && height <= BAND;
-        float light = 0.0F;
+        final double qx = (x + Shading.HALF - getOriginX()) * distance / CELL + slide;
+        final double qy = (y + Shading.HALF - getOriginY()) * distance / CELL;
+        final double cellX = Math.floor(qx);
+        final double cellY = Math.floor(qy);
+        final double first = Shading.hash(cellX + sheet * FIRST, cellY);
+        final double second = Shading.hash(cellX + SECOND, cellY + sheet * SECOND_SHEET);
+        final double third = Shading.hash(cellX + THIRD + sheet * THIRD_SHEET, cellY + THIRD_ROW);
+        final double offX = (qx - cellX - (MARGIN + ROOM * first)) * CELL / distance;
+        final double offY = (qy - cellY - (MARGIN + ROOM * second)) * CELL / distance;
+        final double height = value(1) - (cellY + MARGIN + ROOM * second) * CELL;
+        final boolean floats = third >= EMPTY && height >= 0.0 && height <= BAND;
+        double light = 0.0;
         if (floats && Math.max(Math.abs(offX), Math.abs(offY)) <= Shading.HALF + come * GROWTH)
         {
-            final float fade = Math.min(come * FADE_IN, 1.0F) * Math.min((1.0F - come) * FADE_OUT, 1.0F);
-            final double phase = getClock() * (TWINKLE_SPEED + first * 2.0F) + second * TURN;
-            light = fade * (TWINKLE + (1.0F - TWINKLE) * (float) Math.sin(phase));
+            final double fade = Math.min(come * FADE_IN, 1.0) * Math.min((1.0 - come) * FADE_OUT, 1.0);
+            final double phase = getClock() * (TWINKLE_SPEED + first * 2.0) + second * TURN;
+            light = fade * (TWINKLE + (1.0 - TWINKLE) * Math.sin(phase));
         }
         return light;
     }
@@ -177,12 +177,12 @@ final class DustCpu extends CpuEffect
      * @param cellY The row of the cell.
      * @param sums The light of each pixel.
      */
-    private void add(float cellX, float cellY, float[] sums)
+    private void add(int cellX, int cellY, double[] sums)
     {
-        final float first = Shading.hash(cellX + sheet * FIRST, cellY);
-        final float second = Shading.hash(cellX + SECOND, cellY + sheet * SECOND_SHEET);
-        final float centerX = getOriginX() + (cellX + MARGIN + ROOM * first - shift) * CELL / far;
-        final float centerY = getOriginY() + (cellY + MARGIN + ROOM * second) * CELL / far;
+        final double first = Shading.hash(cellX + sheet * FIRST, cellY);
+        final double second = Shading.hash(cellX + SECOND, cellY + sheet * SECOND_SHEET);
+        final double centerX = getOriginX() + (cellX + MARGIN + ROOM * first - slide) * CELL / distance;
+        final double centerY = getOriginY() + (cellY + MARGIN + ROOM * second) * CELL / distance;
         final int left = Math.clamp((long) Math.floor(centerX) - 2, 0, getWidth());
         final int right = Math.clamp((long) Math.floor(centerX) + 2 + 1, 0, getWidth());
         final int top = Math.clamp((long) Math.floor(centerY) - 2, 0, getHeight());
@@ -191,8 +191,8 @@ final class DustCpu extends CpuEffect
         {
             for (int x = left; x < right; x++)
             {
-                if ((float) Math.floor((x + Shading.HALF - getOriginX()) * far / CELL + shift) == cellX
-                    && (float) Math.floor((y + Shading.HALF - getOriginY()) * far / CELL) == cellY)
+                if ((int) Math.floor((x + Shading.HALF - getOriginX()) * distance / CELL + slide) == cellX
+                    && (int) Math.floor((y + Shading.HALF - getOriginY()) * distance / CELL) == cellY)
                 {
                     sums[y * getWidth() + x] += mote(x, y);
                 }
@@ -206,14 +206,14 @@ final class DustCpu extends CpuEffect
      * @param index The sheet, from 0.
      * @param sums The light of each pixel.
      */
-    private void addSheet(int index, float[] sums)
+    private void addSheet(int index, double[] sums)
     {
         sheet = index;
         come = Shading.fract((value(0) + sheet * RANGE / SHEETS) / RANGE);
-        far = FAR - come * RANGE;
-        shift = sheet * SHIFT + (float) Math.sin(getClock() * DRIFT_SPEED + sheet * DRIFT_PHASE) * DRIFT;
-        final int firstX = (int) Math.floor((Shading.HALF - getOriginX()) * far / CELL + shift);
-        final int lastX = (int) Math.floor((getWidth() - Shading.HALF - getOriginX()) * far / CELL + shift);
+        distance = FAR - come * RANGE;
+        slide = sheet * SHIFT + Math.sin(getClock() * DRIFT_SPEED + sheet * DRIFT_PHASE) * DRIFT;
+        final int firstX = (int) Math.floor((Shading.HALF - getOriginX()) * distance / CELL + slide);
+        final int lastX = (int) Math.floor((getWidth() - Shading.HALF - getOriginX()) * distance / CELL + slide);
         final int firstY = (int) Math.floor((value(1) - BAND) / CELL) - 1;
         final int lastY = (int) Math.floor(value(1) / CELL);
         for (int cellY = firstY; cellY <= lastY; cellY++)
@@ -237,10 +237,10 @@ final class DustCpu extends CpuEffect
      * @param dy The pixel from the light, vertically.
      * @return The pixel shaded.
      */
-    private int shade(int pixel, float sum, float dx, float dy)
+    private int shade(int pixel, double sum, double dx, double dy)
     {
-        final float near = Shading.clamp(1.0F - (float) Math.sqrt(dx * dx + dy * dy) / value(LIGHT_REACH));
-        final float light = getStrength() * sum * (DARK + (1.0F - DARK) * near);
+        final double near = Shading.clamp(1.0 - Math.sqrt(dx * dx + dy * dy) / value(LIGHT_REACH));
+        final double light = getStrength() * sum * (DARK + (1.0 - DARK) * near);
         return Shading.pack(Shading.red(pixel) + light * RED,
                             Shading.green(pixel) + light * GREEN,
                             Shading.blue(pixel) + light * BLUE);
@@ -249,20 +249,24 @@ final class DustCpu extends CpuEffect
     @Override
     void shade()
     {
-        final float[] sums = getSums();
+        final double[] sums = getSums();
         for (int i = 0; i < SHEETS; i++)
         {
             addSheet(i, sums);
         }
         final int[] target = getTarget();
-        final float lightX = getOriginX() + value(LIGHT_X) - Shading.HALF;
-        final float lightY = getOriginY() + value(LIGHT_Y) - Shading.HALF;
-        for (int i = 0; i < sums.length; i++)
+        final double lightX = getOriginX() + value(LIGHT_X) - Shading.HALF;
+        final double lightY = getOriginY() + value(LIGHT_Y) - Shading.HALF;
+        for (int y = 0; y < getHeight(); y++)
         {
-            if (sums[i] > 0.0F)
+            for (int x = 0; x < getWidth(); x++)
             {
-                target[i] = shade(target[i], sums[i], i % getWidth() - lightX, i / getWidth() - lightY);
-                sums[i] = 0.0F;
+                final int index = y * getWidth() + x;
+                if (sums[index] > 0.0)
+                {
+                    target[index] = shade(target[index], sums[index], x - lightX, y - lightY);
+                    sums[index] = 0.0;
+                }
             }
         }
     }

@@ -35,43 +35,43 @@ final class CandleCpu extends CpuEffect
     /** The parameters of the effect. */
     static final List<FilterParameter> EXTRAS = List.of(new FilterParameter("size",
                                                                             1.0F,
-                                                                            Shading.HALF,
+                                                                            0.5F,
                                                                             EffectFilter.FARTHEST),
-                                                        new FilterParameter("flicker", Shading.HALF, 0.0F, 1.0F));
+                                                        new FilterParameter("flicker", 0.5F, 0.0F, 1.0F));
     /** Lowest part of the flame moved, under the wick, in heights of the flame. */
-    private static final float BELOW = -0.1F;
+    private static final double BELOW = -0.1;
     /** Highest part of the flame moved, in heights of the flame. */
-    private static final float ABOVE = 1.7F;
+    private static final double ABOVE = 1.7;
     /** Half the width of the flame moved, in heights of the flame. */
-    private static final float ASIDE = 0.9F;
+    private static final double ASIDE = 0.9;
     /** Waves of the sway over the height of the flame. */
-    private static final float SWAY_WAVES = 4.5F;
+    private static final double SWAY_WAVES = 4.5;
     /** Speed of the sway. */
-    private static final float SWAY_SPEED = 11.0F;
+    private static final double SWAY_SPEED = 11.0;
     /** Size of the sway at the tip, in heights of the flame. */
-    private static final float SWAY = 0.2F;
+    private static final double SWAY = 0.2;
     /** Height the flame gains or loses with its flicker. */
-    private static final float STRETCH = 0.2F;
+    private static final double STRETCH = 0.2;
     /** Red over blue that makes a pixel a warm one, as a factor. */
-    private static final float WARM = 3.0F;
+    private static final double WARM = 3.0;
     /** Light every pixel gains or loses with the flicker. */
-    private static final float PULSE = 0.05F;
+    private static final double PULSE = 0.05;
     /** Light a warm pixel gains or loses with the flicker, besides. */
-    private static final float PULSE_WARM = 0.2F;
+    private static final double PULSE_WARM = 0.2;
     /** Radius of the glow, in heights of the flame. */
-    private static final float GLOW_RADIUS = 6.0F;
+    private static final double GLOW_RADIUS = 6.0;
     /** Radius the glow gains or loses with the flicker. */
-    private static final float GLOW_BREATH = 0.12F;
+    private static final double GLOW_BREATH = 0.12;
     /** Glow at rest. */
-    private static final float GLOW = 0.5F;
+    private static final double GLOW = 0.5;
     /** Glow gained or lost with the flicker. */
-    private static final float GLOW_PULSE = 0.15F;
+    private static final double GLOW_PULSE = 0.15;
     /** Levels of the dithered glow. */
-    private static final float GLOW_LEVELS = 12.0F;
+    private static final double GLOW_LEVELS = 12.0;
     /** Green of the glow. */
-    private static final float GLOW_GREEN = 0.6F;
+    private static final double GLOW_GREEN = 0.6;
     /** Blue of the glow. */
-    private static final float GLOW_BLUE = 0.2F;
+    private static final double GLOW_BLUE = 0.2;
     /** Mask of the colour of a pixel: a black pixel out of the glow stays as it is, whatever the flicker. */
     private static final int COLOR = 0xFFFFFF;
 
@@ -92,18 +92,18 @@ final class CandleCpu extends CpuEffect
      * @param pulse The flicker, from -1 to 1.
      * @return The pixel.
      */
-    private int sample(int x, int y, float pulse)
+    private int sample(int x, int y, double pulse)
     {
-        final float size = value(0);
-        final float localX = (x + Shading.HALF - getOriginX()) / size;
-        final float h = (getOriginY() - y - Shading.HALF) / size;
+        final double size = value(0);
+        final double localX = (x + Shading.HALF - getOriginX()) / size;
+        final double h = (getOriginY() - y - Shading.HALF) / size;
         int column = x;
         int row = y;
         if (h > BELOW && h < ABOVE && Math.abs(localX) < ASIDE)
         {
-            final float lift = Math.max(h, 0.0F);
-            final float sx = localX - (float) Math.sin(lift * SWAY_WAVES - getClock() * SWAY_SPEED) * SWAY * lift;
-            final float sy = lift / (1.0F + STRETCH * pulse) + Math.min(h, 0.0F);
+            final double lift = Math.max(h, 0.0);
+            final double sx = localX - Math.sin(lift * SWAY_WAVES - getClock() * SWAY_SPEED) * SWAY * lift;
+            final double sy = lift / (1.0 + STRETCH * pulse) + Math.min(h, 0.0);
             column = Math.clamp((long) Math.floor(getOriginX() + sx * size), 0, getWidth() - 1);
             row = Math.clamp((long) Math.floor(getOriginY() - sy * size), 0, getHeight() - 1);
         }
@@ -118,18 +118,18 @@ final class CandleCpu extends CpuEffect
      * @param pulse The flicker, from -1 to 1.
      * @return The glow, from 0 to 1, of a few levels; 0 out of its reach.
      */
-    private float glow(int x, int y, float pulse)
+    private double glow(int x, int y, double pulse)
     {
-        final float size = value(0);
-        final float dx = x + Shading.HALF - getOriginX();
-        final float dy = y + Shading.HALF - getOriginY() + Shading.HALF * size;
-        final float reach = size * GLOW_RADIUS * (1.0F + GLOW_BREATH * pulse);
-        float level = 0.0F;
+        final double size = value(0);
+        final double dx = x + Shading.HALF - getOriginX();
+        final double dy = y + Shading.HALF - getOriginY() + Shading.HALF * size;
+        final double reach = size * GLOW_RADIUS * (1.0 + GLOW_BREATH * pulse);
+        double level = 0.0;
         if (Math.abs(dx) < reach && Math.abs(dy) < reach)
         {
-            final float near = Math.max(0.0F, 1.0F - (float) Math.sqrt(dx * dx + dy * dy) / reach);
-            final float glow = getStrength() * (GLOW + GLOW_PULSE * pulse) * near * near * near;
-            level = (float) Math.floor(glow * GLOW_LEVELS + Shading.dither(x, y)) / GLOW_LEVELS;
+            final double near = Math.max(0.0, 1.0 - Math.sqrt(dx * dx + dy * dy) / reach);
+            final double glow = getStrength() * (GLOW + GLOW_PULSE * pulse) * near * near * near;
+            level = Math.floor(glow * GLOW_LEVELS + Shading.dither(x, y)) / GLOW_LEVELS;
         }
         return level;
     }
@@ -142,28 +142,28 @@ final class CandleCpu extends CpuEffect
      * @param pulse The flicker, from -1 to 1.
      * @return The pixel lit.
      */
-    private int light(int pixel, float glow, float pulse)
+    private int light(int pixel, double glow, double pulse)
     {
-        final float red = Shading.red(pixel);
-        final float green = Shading.green(pixel);
-        final float blue = Shading.blue(pixel);
-        final float warm = Shading.clamp((red - blue) * WARM);
-        final float light = 1.0F + getStrength() * pulse * (PULSE + PULSE_WARM * warm);
+        final double red = Shading.red(pixel);
+        final double green = Shading.green(pixel);
+        final double blue = Shading.blue(pixel);
+        final double warm = Shading.clamp((red - blue) * WARM);
+        final double light = 1.0 + getStrength() * pulse * (PULSE + PULSE_WARM * warm);
         return Shading.pack(red * light + glow, green * light + glow * GLOW_GREEN, blue * light + glow * GLOW_BLUE);
     }
 
     @Override
     void shade()
     {
-        final float pulse = value(1) * 2.0F - 1.0F;
+        final double pulse = value(1) * 2.0 - 1.0;
         final int[] target = getTarget();
         for (int y = 0; y < getHeight(); y++)
         {
             for (int x = 0; x < getWidth(); x++)
             {
                 final int pixel = sample(x, y, pulse);
-                final float glow = glow(x, y, pulse);
-                final boolean dark = glow <= 0.0F && (pixel & COLOR) == 0;
+                final double glow = glow(x, y, pulse);
+                final boolean dark = glow <= 0.0 && (pixel & COLOR) == 0;
                 target[y * getWidth() + x] = dark ? pixel : light(pixel, glow, pulse);
             }
         }

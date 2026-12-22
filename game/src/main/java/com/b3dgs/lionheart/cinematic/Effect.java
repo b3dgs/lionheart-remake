@@ -31,7 +31,7 @@ import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
  * @param strength The strength, from 0 (nothing) to 1.
  * @param values The values of the parameters of the effect ({@link EffectFilter#getExtras()}), in their order.
  */
-public record Effect(EffectFilter filter, float x, float y, float strength, List<Float> values) implements Item
+public record Effect(EffectFilter filter, double x, double y, double strength, List<Double> values) implements Item
 {
     /**
      * Check the effect.
@@ -59,13 +59,13 @@ public record Effect(EffectFilter filter, float x, float y, float strength, List
      * @return The value.
      * @throws IllegalArgumentException If the effect has no such parameter.
      */
-    public float value(String name)
+    public double value(String name)
     {
         for (int i = 0; i < values.size(); i++)
         {
             if (filter.getExtras().get(i).name().equals(name))
             {
-                return values.get(i).floatValue();
+                return values.get(i).doubleValue();
             }
         }
         throw new IllegalArgumentException(filter + ": no parameter " + name);

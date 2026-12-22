@@ -49,37 +49,37 @@ final class RaysCpu extends CpuEffect
     /** Index of the spread. */
     private static final int SPREAD = 3;
     /** Red over blue that makes a pixel a warm light, as a factor. */
-    private static final float WARM = 3.0F;
+    private static final double WARM = 3.0;
     /** Waves along the rays, over the reach. */
-    private static final float ALONG_WAVES = 9.0F;
+    private static final double ALONG_WAVES = 9.0;
     /** Speed of the waves along the rays. */
-    private static final float ALONG_SPEED = 2.6F;
+    private static final double ALONG_SPEED = 2.6;
     /** Waves across the rays that shift those along them. */
-    private static final float SHIFT_WAVES = 13.0F;
+    private static final double SHIFT_WAVES = 13.0;
     /** Speed of the shift. */
-    private static final float SHIFT_SPEED = 0.9F;
+    private static final double SHIFT_SPEED = 0.9;
     /** Size of the shift. */
-    private static final float SHIFT = 1.7F;
+    private static final double SHIFT = 1.7;
     /** Waves across the rays, over the spread. */
-    private static final float ACROSS_WAVES = 23.0F;
+    private static final double ACROSS_WAVES = 23.0;
     /** Speed of the waves across the rays. */
-    private static final float ACROSS_SPEED = 1.7F;
+    private static final double ACROSS_SPEED = 1.7;
     /** Slant of the waves across the rays. */
-    private static final float ACROSS_SLANT = 5.0F;
+    private static final double ACROSS_SLANT = 5.0;
     /** Share of the waves along the rays in the light. */
-    private static final float ALONG_SHARE = 0.3F;
+    private static final double ALONG_SHARE = 0.3;
     /** Share of the waves across the rays in the light. */
-    private static final float ACROSS_SHARE = 0.2F;
+    private static final double ACROSS_SHARE = 0.2;
     /** Light under which a pixel dims. */
-    private static final float DIM = 0.35F;
+    private static final double DIM = 0.35;
     /** Most light a pixel gains, as a share of its own. */
-    private static final float GAIN = 0.9F;
+    private static final double GAIN = 0.9;
     /** Red added by the light. */
-    private static final float TINT_RED = 0.3F;
+    private static final double TINT_RED = 0.3;
     /** Green added by the light. */
-    private static final float TINT_GREEN = 0.16F;
+    private static final double TINT_GREEN = 0.16;
     /** Blue added by the light. */
-    private static final float TINT_BLUE = 0.04F;
+    private static final double TINT_BLUE = 0.04;
 
     /**
      * Create the effect.
@@ -97,27 +97,27 @@ final class RaysCpu extends CpuEffect
      * @param dy The pixel from the place of the light, vertically.
      * @return The pixel shaded.
      */
-    private int shade(int pixel, float dx, float dy)
+    private int shade(int pixel, double dx, double dy)
     {
-        final float u = (dx * value(0) + dy * value(1)) / value(REACH);
-        final float v = (dy * value(0) - dx * value(1)) / value(SPREAD);
-        final float fall = 1.0F - (u * u + v * v);
-        final float red = Shading.red(pixel);
-        final float blue = Shading.blue(pixel);
-        final float warm = Shading.clamp((red - blue) * WARM);
+        final double u = (dx * value(0) + dy * value(1)) / value(REACH);
+        final double v = (dy * value(0) - dx * value(1)) / value(SPREAD);
+        final double fall = 1.0 - (u * u + v * v);
+        final double red = Shading.red(pixel);
+        final double blue = Shading.blue(pixel);
+        final double warm = Shading.clamp((red - blue) * WARM);
         final int shaded;
-        if (fall > 0.0F && warm > 0.0F)
+        if (fall > 0.0 && warm > 0.0)
         {
-            final float green = Shading.green(pixel);
-            final float shift = (float) Math.sin(v * SHIFT_WAVES + getClock() * SHIFT_SPEED) * SHIFT;
-            final float along = (float) Math.sin(Math.abs(u) * ALONG_WAVES - getClock() * ALONG_SPEED + shift);
-            final float across = (float) Math.sin(v * ACROSS_WAVES - getClock() * ACROSS_SPEED + u * ACROSS_SLANT);
-            final float shimmer = Shading.HALF + ALONG_SHARE * along + ACROSS_SHARE * across;
-            final float gain = getStrength() * fall * warm * (shimmer - DIM) * GAIN;
-            final float more = Math.max(gain, 0.0F);
-            shaded = Shading.pack(red * (1.0F + gain) + more * TINT_RED,
-                                  green * (1.0F + gain) + more * TINT_GREEN,
-                                  blue * (1.0F + gain) + more * TINT_BLUE);
+            final double green = Shading.green(pixel);
+            final double shift = Math.sin(v * SHIFT_WAVES + getClock() * SHIFT_SPEED) * SHIFT;
+            final double along = Math.sin(Math.abs(u) * ALONG_WAVES - getClock() * ALONG_SPEED + shift);
+            final double across = Math.sin(v * ACROSS_WAVES - getClock() * ACROSS_SPEED + u * ACROSS_SLANT);
+            final double shimmer = Shading.HALF + ALONG_SHARE * along + ACROSS_SHARE * across;
+            final double gain = getStrength() * fall * warm * (shimmer - DIM) * GAIN;
+            final double more = Math.max(gain, 0.0);
+            shaded = Shading.pack(red * (1.0 + gain) + more * TINT_RED,
+                                  green * (1.0 + gain) + more * TINT_GREEN,
+                                  blue * (1.0 + gain) + more * TINT_BLUE);
         }
         else
         {
@@ -129,14 +129,14 @@ final class RaysCpu extends CpuEffect
     @Override
     void shade()
     {
-        final float reach = Math.max(value(REACH), value(SPREAD));
+        final double reach = Math.max(value(REACH), value(SPREAD));
         final int left = getLeft(reach);
         final int right = getRight(reach);
         final int[] source = getSource();
         final int[] target = getTarget();
         for (int y = getTop(reach); y < getBottom(reach); y++)
         {
-            final float dy = y + Shading.HALF - getOriginY();
+            final double dy = y + Shading.HALF - getOriginY();
             for (int x = left; x < right; x++)
             {
                 final int index = y * getWidth() + x;

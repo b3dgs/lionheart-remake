@@ -17,15 +17,16 @@
 package com.b3dgs.lionheart.cinematic.effect;
 
 /**
- * The arithmetic of a fragment shader on the CPU: what the CPU version of an effect shares with its shader, in single
- * precision as the shader computes it.
+ * The arithmetic of a fragment shader on the CPU: what the CPU version of an effect shares with its shader. A shader
+ * computes in single precision; here only the numbers of the places are rounded to it ({@link #hash(double, double)}),
+ * the rest gives the same pixels with more digits.
  */
 final class Shading
 {
     /** Highest value of a channel. */
-    static final float BYTE = 255.0F;
+    static final double BYTE = 255.0;
     /** Middle of a pixel, and of a rounding. */
-    static final float HALF = 0.5F;
+    static final double HALF = 0.5;
     /** Opaque alpha. */
     private static final int OPAQUE = 0xFF000000;
     /** Shift of the red channel. */
@@ -34,14 +35,14 @@ final class Shading
     private static final int GREEN = 8;
     /** Mask of a channel. */
     private static final int CHANNEL = 0xFF;
-    /** Scale of the hash. */
-    private static final float HASH_SCALE = 0.1031F;
-    /** Shift of the hash. */
-    private static final float HASH_SHIFT = 33.33F;
+    /** Scale of the hash, in single precision. */
+    private static final double HASH_SCALE = 0.1031F;
+    /** Shift of the hash, in single precision. */
+    private static final double HASH_SHIFT = 33.33F;
     /** Factor of a row in the threshold of the dither of 2 x 2. */
-    private static final float DITHER_ROW = 0.75F;
+    private static final double DITHER_ROW = 0.75;
     /** Share of the threshold of 2 x 2 of the pairs of pixels in the dither of 4 x 4. */
-    private static final float DITHER_COARSE = 0.25F;
+    private static final double DITHER_COARSE = 0.25;
 
     /**
      * Get the fractional part of a value, as {@code fract}.
@@ -49,9 +50,9 @@ final class Shading
      * @param value The value.
      * @return The value minus its floor, from 0 to 1.
      */
-    static float fract(float value)
+    static double fract(double value)
     {
-        return value - (float) Math.floor(value);
+        return value - Math.floor(value);
     }
 
     /**
@@ -60,9 +61,9 @@ final class Shading
      * @param value The value.
      * @return The value, from 0 to 1.
      */
-    static float clamp(float value)
+    static double clamp(double value)
     {
-        return Math.clamp(value, 0.0F, 1.0F);
+        return Math.clamp(value, 0.0, 1.0);
     }
 
     /**
@@ -73,25 +74,40 @@ final class Shading
      * @param share The share of the second, from 0 to 1.
      * @return The blend.
      */
-    static float mix(float first, float second, float share)
+    static double mix(double first, double second, double share)
     {
         return first + (second - first) * share;
     }
 
     /**
-     * Get the number of a place, the same in the shaders ({@code hash}): from 0 to 1, without a sine, so that single
-     * precision gives the same number on every renderer.
+     * Round a value to single precision, as the renderer stores the result of each operation of a shader.
+     * 
+     * @param value The value.
+     * @return The nearest value of single precision.
+     */
+    private static double single(double value)
+    {
+        return (float) value;
+    }
+
+    /**
+     * Get the number of a place, the same in the shaders ({@code hash}): from 0 to 1, without a sine. Each operation
+     * is rounded to single precision, as a shader computes it, so that the same place gives the same number on every
+     * renderer: the last product is large, and its fraction would differ with more digits.
      * 
      * @param x The horizontal place, a whole number.
      * @param y The vertical place, a whole number.
      * @return The number, from 0 to 1.
      */
-    static float hash(float x, float y)
+    static double hash(double x, double y)
     {
-        final float first = fract(x * HASH_SCALE);
-        final float second = fract(y * HASH_SCALE);
-        final float sum = first * (second + HASH_SHIFT) + second * (first + HASH_SHIFT) + first * (first + HASH_SHIFT);
-        return fract((first + sum + second + sum) * (first + sum));
+        final double first = fract(single(single(x) * HASH_SCALE));
+        final double second = fract(single(single(y) * HASH_SCALE));
+        final double over = single(first + HASH_SHIFT);
+        final double sum = single(single(single(first * single(second + HASH_SHIFT)) + single(second * over))
+                                  + single(first * over));
+        final double all = single(single(single(first + sum) + second) + sum);
+        return fract(single(all * single(first + sum)));
     }
 
     /**
@@ -101,11 +117,11 @@ final class Shading
      * @param y The row.
      * @return The threshold, from 0 to 1.
      */
-    private static float dither(float x, float y)
+    private static double bayer(double x, double y)
     {
-        final float column = (float) Math.floor(x);
-        final float row = (float) Math.floor(y);
-        return fract(column / 2.0F + row * row * DITHER_ROW);
+        final double column = Math.floor(x);
+        final double row = Math.floor(y);
+        return fract(column / 2.0 + row * row * DITHER_ROW);
     }
 
     /**
@@ -116,9 +132,9 @@ final class Shading
      * @param y The row of the pixel.
      * @return The threshold, from 0 to 1.
      */
-    static float dither(int x, int y)
+    static double dither(int x, int y)
     {
-        return dither(x * HALF, y * HALF) * DITHER_COARSE + dither((float) x, (float) y);
+        return bayer(x * HALF, y * HALF) * DITHER_COARSE + bayer(x, y);
     }
 
     /**
@@ -127,7 +143,7 @@ final class Shading
      * @param pixel The pixel, 0xAARRGGBB.
      * @return The red, from 0 to 1.
      */
-    static float red(int pixel)
+    static double red(int pixel)
     {
         return (pixel >> RED & CHANNEL) / BYTE;
     }
@@ -138,7 +154,7 @@ final class Shading
      * @param pixel The pixel, 0xAARRGGBB.
      * @return The green, from 0 to 1.
      */
-    static float green(int pixel)
+    static double green(int pixel)
     {
         return (pixel >> GREEN & CHANNEL) / BYTE;
     }
@@ -149,7 +165,7 @@ final class Shading
      * @param pixel The pixel, 0xAARRGGBB.
      * @return The blue, from 0 to 1.
      */
-    static float blue(int pixel)
+    static double blue(int pixel)
     {
         return (pixel & CHANNEL) / BYTE;
     }
@@ -162,7 +178,7 @@ final class Shading
      * @param blue The blue.
      * @return The pixel, 0xAARRGGBB.
      */
-    static int pack(float red, float green, float blue)
+    static int pack(double red, double green, double blue)
     {
         return OPAQUE | toByte(red) << RED | toByte(green) << GREEN | toByte(blue);
     }
@@ -173,7 +189,7 @@ final class Shading
      * @param value The channel, any value.
      * @return The channel, from 0 to 255.
      */
-    private static int toByte(float value)
+    private static int toByte(double value)
     {
         return (int) (clamp(value) * BYTE + HALF);
     }

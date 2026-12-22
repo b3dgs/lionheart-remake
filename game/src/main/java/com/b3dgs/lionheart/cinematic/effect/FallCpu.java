@@ -54,56 +54,56 @@ final class FallCpu extends CpuEffect
     /** Motes. */
     private static final int MOTES = 72;
     /** Place of the first number of a mote. */
-    private static final float FIRST = 1.0F;
+    private static final double FIRST = 1.0;
     /** Place of the second number of a mote. */
-    private static final float SECOND = 2.0F;
+    private static final double SECOND = 2.0;
     /** Place of the third number of a mote. */
-    private static final float THIRD = 3.0F;
+    private static final double THIRD = 3.0;
     /** Place of the fourth number of a mote. */
-    private static final float FOURTH = 4.0F;
+    private static final double FOURTH = 4.0;
     /** Longest delay of a mote, seconds. */
-    private static final float DELAY = 0.6F;
+    private static final double DELAY = 0.6;
     /** Share of the motes that leave the lintel, the others leaving the seam. */
-    private static final float LINTEL = 0.6F;
+    private static final double LINTEL = 0.6;
     /** Width of the seam, pixels. */
-    private static final float SEAM = 6.0F;
+    private static final double SEAM = 6.0;
     /** Share of the height of the seam that motes leave. */
-    private static final float SEAM_HEIGHT = 0.8F;
+    private static final double SEAM_HEIGHT = 0.8;
     /** Speed of the sway, radians per second. */
-    private static final float SWAY_SPEED = 3.0F;
+    private static final double SWAY_SPEED = 3.0;
     /** A turn, radians. */
-    private static final float TURN = 6.2832F;
+    private static final double TURN = 6.2832;
     /** Size the sway gains, pixels per second. */
-    private static final float SWAY = 3.0F;
+    private static final double SWAY = 3.0;
     /** Slowest fall at the start, pixels per second. */
-    private static final float SPEED = 8.0F;
+    private static final double SPEED = 8.0;
     /** Speed the fastest mote has more at the start, pixels per second. */
-    private static final float FASTER = 26.0F;
+    private static final double FASTER = 26.0;
     /** Half the gain of speed of the fall, pixels per second per second. */
-    private static final float GAIN = 30.0F;
+    private static final double GAIN = 30.0;
     /** Shortest life of a mote, seconds. */
-    private static final float LIFE = 1.0F;
+    private static final double LIFE = 1.0;
     /** Life the longest living mote has more, seconds. */
-    private static final float LONGER = 0.9F;
+    private static final double LONGER = 0.9;
     /** Factor of the fade in of a mote. */
-    private static final float FADE_IN = 8.0F;
+    private static final double FADE_IN = 8.0;
     /** Second number over which a mote is of two pixels. */
-    private static final float LARGE = 0.7F;
+    private static final double LARGE = 0.7;
     /** Red of the dust. */
-    private static final float RED = 0.3F;
+    private static final double RED = 0.3;
     /** Green of the dust. */
-    private static final float GREEN = 0.27F;
+    private static final double GREEN = 0.27;
     /** Blue of the dust. */
-    private static final float BLUE = 0.2F;
+    private static final double BLUE = 0.2;
 
     /** The horizontal place of the mote shaded, from the place of the effect. */
-    private float moteX;
+    private double moteX;
     /** The vertical place of the mote shaded, from the place of the effect. */
-    private float moteY;
+    private double moteY;
     /** Half the size of the mote shaded, pixels. */
-    private float size;
+    private double size;
     /** The light of the mote shaded, 0 when it is not shown. */
-    private float light;
+    private double light;
 
     /**
      * Create the effect.
@@ -120,21 +120,21 @@ final class FallCpu extends CpuEffect
      */
     private void place(int index)
     {
-        final float first = Shading.hash(index, FIRST);
-        final float second = Shading.hash(index, SECOND);
-        final float fourth = Shading.hash(index, FOURTH);
-        final float time = value(0) - Shading.hash(index, THIRD) * DELAY;
-        final float lintel = fourth <= LINTEL ? 1.0F : 0.0F;
-        light = 0.0F;
-        if (time > 0.0F)
+        final double first = Shading.hash(index, FIRST);
+        final double second = Shading.hash(index, SECOND);
+        final double fourth = Shading.hash(index, FOURTH);
+        final double time = value(0) - Shading.hash(index, THIRD) * DELAY;
+        final double lintel = fourth <= LINTEL ? 1.0 : 0.0;
+        light = 0.0;
+        if (time > 0.0)
         {
-            final float spread = Shading.mix(SEAM, 2.0F * value(1), lintel);
+            final double spread = Shading.mix(SEAM, 2.0 * value(1), lintel);
             final double sway = Math.sin(time * SWAY_SPEED + first * TURN);
-            moteX = (first - Shading.HALF) * spread + (float) sway * SWAY * time;
-            moteY = (1.0F - lintel) * second * value(2) * SEAM_HEIGHT + time * (SPEED + FASTER * second)
+            moteX = (first - Shading.HALF) * spread + sway * SWAY * time;
+            moteY = (1.0 - lintel) * second * value(2) * SEAM_HEIGHT + time * (SPEED + FASTER * second)
                     + GAIN * time * time;
-            size = Shading.HALF + (second >= LARGE ? Shading.HALF : 0.0F);
-            light = Math.min(time * FADE_IN, 1.0F) * Shading.clamp(1.0F - time / (LIFE + LONGER * fourth));
+            size = Shading.HALF + (second >= LARGE ? Shading.HALF : 0.0);
+            light = Math.min(time * FADE_IN, 1.0) * Shading.clamp(1.0 - time / (LIFE + LONGER * fourth));
         }
     }
 
@@ -143,7 +143,7 @@ final class FallCpu extends CpuEffect
      * 
      * @param sums The light of each pixel.
      */
-    private void add(float[] sums)
+    private void add(double[] sums)
     {
         final int left = Math.clamp((long) Math.floor(getOriginX() + moteX) - 2, 0, getWidth());
         final int right = Math.clamp((long) Math.floor(getOriginX() + moteX) + 2 + 1, 0, getWidth());
@@ -151,10 +151,10 @@ final class FallCpu extends CpuEffect
         final int bottom = Math.clamp((long) Math.floor(getOriginY() + moteY) + 2 + 1, 0, getHeight());
         for (int y = top; y < bottom; y++)
         {
-            final float dy = y + Shading.HALF - getOriginY() - moteY;
+            final double dy = y + Shading.HALF - getOriginY() - moteY;
             for (int x = left; x < right; x++)
             {
-                final float dx = x + Shading.HALF - getOriginX() - moteX;
+                final double dx = x + Shading.HALF - getOriginX() - moteX;
                 if (Math.max(Math.abs(dx), Math.abs(dy)) <= size)
                 {
                     sums[y * getWidth() + x] += light;
@@ -166,11 +166,11 @@ final class FallCpu extends CpuEffect
     @Override
     void shade()
     {
-        final float[] sums = getSums();
+        final double[] sums = getSums();
         for (int i = 0; i < MOTES; i++)
         {
             place(i);
-            if (light > 0.0F)
+            if (light > 0.0)
             {
                 add(sums);
             }
@@ -178,13 +178,13 @@ final class FallCpu extends CpuEffect
         final int[] target = getTarget();
         for (int i = 0; i < sums.length; i++)
         {
-            if (sums[i] > 0.0F)
+            if (sums[i] > 0.0)
             {
-                final float dust = Math.min(sums[i], 1.0F) * getStrength();
+                final double dust = Math.min(sums[i], 1.0) * getStrength();
                 target[i] = Shading.pack(Shading.red(target[i]) + dust * RED,
                                          Shading.green(target[i]) + dust * GREEN,
                                          Shading.blue(target[i]) + dust * BLUE);
-                sums[i] = 0.0F;
+                sums[i] = 0.0;
             }
         }
     }

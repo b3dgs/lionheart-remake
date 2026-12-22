@@ -37,7 +37,7 @@ import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
 final class IntroEffectsTest
 {
     /** Tolerance of a place or a value. */
-    private static final float DELTA = 0.001F;
+    private static final double DELTA = 0.001;
 
     /**
      * Get the index of the last picture of a name in a shot.
@@ -184,8 +184,8 @@ final class IntroEffectsTest
     {
         final CinematicPlayer player = Intro.effects(1L);
         Intro.until(player, 2900);
-        final float far = effect(player.getShot(), EffectFilter.CANDLE).value("size");
-        final float start = effect(player.getShot(), EffectFilter.DUST).value("travel");
+        final double far = effect(player.getShot(), EffectFilter.CANDLE).value("size");
+        final double start = effect(player.getShot(), EffectFilter.DUST).value("travel");
         assertEquals(130.0F, effect(player.getShot(), EffectFilter.HAZE).value("lightReach"), DELTA);
 
         Intro.until(player, 3500);
@@ -237,7 +237,7 @@ final class IntroEffectsTest
 
         Intro.until(player, 3765);
         assertEquals("equipment", player.getScene().name());
-        final float fading = player.getShot().getEffects().get(0).strength();
+        final double fading = player.getShot().getEffects().get(0).strength();
         assertTrue(fading > 0.0F && fading < 1.0F, () -> "Strength " + fading);
 
         Intro.until(player, 3782);
@@ -292,12 +292,12 @@ final class IntroEffectsTest
         Intro.until(player, 500);
         player.step(true);
         assertTrue(player.isSkipped());
-        float last = player.getShot().getEffects().get(0).strength();
+        double last = player.getShot().getEffects().get(0).strength();
         assertEquals(1.0F, last, DELTA);
         int lower = 0;
         while (!player.isFinished() && !player.getShot().getEffects().isEmpty())
         {
-            final float strength = player.getShot().getEffects().get(0).strength();
+            final double strength = player.getShot().getEffects().get(0).strength();
             assertTrue(strength <= last);
             lower += strength < last ? 1 : 0;
             last = strength;
@@ -314,11 +314,11 @@ final class IntroEffectsTest
     @Test
     void testFlicker()
     {
-        float lowest = 1.0F;
-        float highest = 0.0F;
+        double lowest = 1.0F;
+        double highest = 0.0F;
         for (int step = 0; step < 10_000; step++)
         {
-            final float light = SceneEffects.flicker(step);
+            final double light = SceneEffects.flicker(step);
             assertTrue(light >= 0.0F && light <= 1.0F);
             lowest = Math.min(lowest, light);
             highest = Math.max(highest, light);
@@ -338,8 +338,8 @@ final class IntroEffectsTest
         final Shot shot = new Shot();
         shot.clear(76, 144);
         shot.setStep(7);
-        final Effect first = new Effect(EffectFilter.CANDLE, 1.0F, 2.0F, 1.0F, List.of(8.0F, 0.5F));
-        final Effect second = new Effect(EffectFilter.CANDLE, 3.0F, 4.0F, 1.0F, List.of(9.0F, 0.5F));
+        final Effect first = new Effect(EffectFilter.CANDLE, 1.0F, 2.0F, 1.0F, List.of(8.0, 0.5));
+        final Effect second = new Effect(EffectFilter.CANDLE, 3.0F, 4.0F, 1.0F, List.of(9.0, 0.5));
         shot.add(first);
         shot.add(Draw.of(Intro.PICTURES.get("back"), 0, 10, 10));
         shot.add(second);
@@ -351,7 +351,7 @@ final class IntroEffectsTest
         assertTrue(shot.getEffects().isEmpty());
         assertEquals(2, shot.getItems().size());
 
-        final List<Float> none = List.of();
+        final List<Double> none = List.of();
         assertEquals("lionheart:candle: 0 values",
                      assertThrows(IllegalArgumentException.class,
                                   () -> new Effect(EffectFilter.CANDLE, 0.0F, 0.0F, 1.0F, none)).getMessage());

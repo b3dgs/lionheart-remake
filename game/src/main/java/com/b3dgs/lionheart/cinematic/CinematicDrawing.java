@@ -192,7 +192,7 @@ public final class CinematicDrawing implements AutoCloseable
             final int left = (frameWidth - WIDTH) / 2;
             frame.setViewport(new Viewport(left, top, WIDTH, bottom - top));
             final int dy = origin - top;
-            final float clock = (float) (shot.getStep() * Scale.STEP_SECONDS);
+            final double clock = shot.getStep() * Scale.STEP_SECONDS;
             int layer = LAYER;
             for (final Item item : shot.getItems())
             {
@@ -223,7 +223,7 @@ public final class CinematicDrawing implements AutoCloseable
      */
     private boolean isDrawn(Effect effect)
     {
-        return renderer != null && effect.strength() > 0.0F && renderer.isSupported(effect.filter().getFilter());
+        return renderer != null && effect.strength() > 0.0 && renderer.isSupported(effect.filter().getFilter());
     }
 
     /**
@@ -234,7 +234,7 @@ public final class CinematicDrawing implements AutoCloseable
      * @param y The vertical place of the effect in the frame.
      * @param clock The time, seconds.
      */
-    private void set(Effect effect, float x, float y, float clock)
+    private void set(Effect effect, double x, double y, double clock)
     {
         final OutputFilter filter = effect.filter().getFilter();
         set(filter, EffectFilter.ORIGIN_X, x);
@@ -244,7 +244,7 @@ public final class CinematicDrawing implements AutoCloseable
         final List<FilterParameter> extras = effect.filter().getExtras();
         for (int i = 0; i < extras.size(); i++)
         {
-            set(filter, extras.get(i), effect.values().get(i).floatValue());
+            set(filter, extras.get(i), effect.values().get(i).doubleValue());
         }
     }
 
@@ -255,9 +255,10 @@ public final class CinematicDrawing implements AutoCloseable
      * @param parameter The parameter.
      * @param value The value.
      */
-    private void set(OutputFilter filter, FilterParameter parameter, float value)
+    private void set(OutputFilter filter, FilterParameter parameter, double value)
     {
-        renderer.setParameter(filter, parameter.name(), Math.clamp(value, parameter.minimum(), parameter.maximum()));
+        final double kept = Math.clamp(value, parameter.minimum(), parameter.maximum());
+        renderer.setParameter(filter, parameter.name(), (float) kept);
     }
 
     /**

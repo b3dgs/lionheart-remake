@@ -80,25 +80,25 @@ final class SceneEffects
     /** Index of the frames in the fall. */
     private static final int FALL_FRAMES = 4;
     /** Last frames of the fall, over which it fades. */
-    private static final float FALL_FADE = 15.0F;
+    private static final double FALL_FADE = 15.0;
     /** Numbers of the candle. */
     private static final int CANDLE_NUMBERS = 4;
     /** Index of the height of the flame in the candle. */
     private static final int FLAME = 3;
     /** Smallest flame, pixels. */
-    private static final float SMALLEST = 0.5F;
+    private static final double SMALLEST = 0.5;
     /** Reach of the light of the candle on the haze and the dust, in heights of the flame. */
-    private static final float LIGHT = 9.0F;
+    private static final double LIGHT = 9.0;
     /** Shortest reach of the light of the hall on the haze and the dust, pixels. */
-    private static final float HALL_LIGHT = 130.0F;
+    private static final double HALL_LIGHT = 130.0;
     /** Numbers of the wind. */
     private static final int WIND_NUMBERS = 5;
     /** Numbers of a gust. */
     private static final int GUST = 3;
     /** Full strength of a gust, percent. */
-    private static final float FULL = 100.0F;
+    private static final double FULL = 100.0;
     /** Share of a gust in which it rises. */
-    private static final float RISE = 0.15F;
+    private static final double RISE = 0.15;
     /** Width of the screen. */
     private static final int WIDTH = 320;
     /** Bits of a component of a colour. */
@@ -129,7 +129,7 @@ final class SceneEffects
      * @param context The scene.
      * @return The level, from 0 for a black screen to 1 for the picture as lit as its palette, or more.
      */
-    static float level(ScriptContext context)
+    static double level(ScriptContext context)
     {
         final int[] palette = context.picture(0).palette();
         int lit = 0;
@@ -139,7 +139,7 @@ final class SceneEffects
             lit += light(context.colors().get(i));
             full += light(palette[i]);
         }
-        return full == 0 ? 0.0F : Math.min(1.0F, lit / (float) full);
+        return full == 0 ? 0.0 : Math.min(1.0, lit / (double) full);
     }
 
     /**
@@ -148,7 +148,7 @@ final class SceneEffects
      * @param step The step of the cinematic.
      * @return The light, from 0 to 1, 0.5 at rest.
      */
-    static float flicker(int step)
+    static double flicker(int step)
     {
         final double time = step * Scale.STEP_SECONDS;
         double light = REST;
@@ -156,7 +156,7 @@ final class SceneEffects
         {
             light += FLICKER_SHARES[i] * Math.sin(time * FLICKER_SPEEDS[i] + FLICKER_PHASES[i]);
         }
-        return (float) light;
+        return light;
     }
 
     /**
@@ -170,9 +170,9 @@ final class SceneEffects
     static void addRays(Shot shot, ScriptContext context, int scroll)
     {
         final int[] rays = context.scene().effect(RAYS);
-        final float level = level(context);
+        final double level = level(context);
         int nearest = -1;
-        for (int i = 0; context.effects() && level > 0.0F && i + RAY <= rays.length; i += RAY)
+        for (int i = 0; context.effects() && level > 0.0 && i + RAY <= rays.length; i += RAY)
         {
             final int x = rays[i] - scroll;
             final boolean reaches = x + rays[i + REACH] > 0 && x - rays[i + REACH] < WIDTH;
@@ -185,13 +185,13 @@ final class SceneEffects
         {
             final double angle = Math.toRadians(rays[nearest + ANGLE]);
             shot.add(new Effect(EffectFilter.RAYS,
-                                (float) rays[nearest] - scroll,
+                                (double) rays[nearest] - scroll,
                                 rays[nearest + 1],
                                 level,
-                                List.of(Float.valueOf((float) Math.cos(angle)),
-                                        Float.valueOf((float) -Math.sin(angle)),
-                                        Float.valueOf(rays[nearest + REACH]),
-                                        Float.valueOf(rays[nearest + SPREAD]))));
+                                List.of(Double.valueOf(Math.cos(angle)),
+                                        Double.valueOf(-Math.sin(angle)),
+                                        Double.valueOf(rays[nearest + REACH]),
+                                        Double.valueOf(rays[nearest + SPREAD]))));
         }
     }
 
@@ -208,14 +208,14 @@ final class SceneEffects
         final int[] fall = context.scene().effect(FALL);
         if (context.effects() && fall.length == FALL_NUMBERS && frames >= 0 && frames < fall[FALL_FRAMES])
         {
-            final float strength = level(context) * Math.min(1.0F, (fall[FALL_FRAMES] - frames) / FALL_FADE);
+            final double strength = level(context) * Math.min(1.0, (fall[FALL_FRAMES] - frames) / FALL_FADE);
             shot.add(new Effect(EffectFilter.FALL,
                                 fall[0],
                                 fall[1],
                                 strength,
-                                List.of(Float.valueOf((float) (frames * Scale.STEP_SECONDS)),
-                                        Float.valueOf(fall[2]),
-                                        Float.valueOf(fall[REACH]))));
+                                List.of(Double.valueOf(frames * Scale.STEP_SECONDS),
+                                        Double.valueOf(fall[2]),
+                                        Double.valueOf(fall[REACH]))));
         }
     }
 
@@ -232,19 +232,19 @@ final class SceneEffects
      */
     static void addHall(Shot shot, ScriptContext context, Draw candle, int[] hall, int camera)
     {
-        final float level = context.effects() ? level(context) : 0.0F;
+        final double level = context.effects() ? level(context) : 0.0;
         final int[] flame = context.scene().effect(CANDLE);
         final int[] haze = context.scene().effect(HAZE);
         final int[] dust = context.scene().effect(DUST);
-        final float travel = camera / (float) hall[2];
-        float lightX = 0.0F;
-        float lightY = 0.0F;
-        float reach = HALL_LIGHT;
-        if (level > 0.0F && candle != null && flame.length == CANDLE_NUMBERS)
+        final double travel = camera / (double) hall[2];
+        double lightX = 0.0;
+        double lightY = 0.0;
+        double reach = HALL_LIGHT;
+        if (level > 0.0 && candle != null && flame.length == CANDLE_NUMBERS)
         {
-            final float size = Math.max(SMALLEST, flame[FLAME] * candle.height() / (float) candle.sh());
-            final float x = candle.x() + flame[1] * candle.width() / (float) candle.sw();
-            final float y = candle.y() + flame[2] * candle.height() / (float) candle.sh();
+            final double size = Math.max(SMALLEST, flame[FLAME] * candle.height() / (double) candle.sh());
+            final double x = candle.x() + flame[1] * candle.width() / (double) candle.sw();
+            final double y = candle.y() + flame[2] * candle.height() / (double) candle.sh();
             lightX = x - hall[0];
             lightY = y - hall[1];
             reach = Math.max(HALL_LIGHT, size * LIGHT);
@@ -252,32 +252,32 @@ final class SceneEffects
                                 x,
                                 y,
                                 level,
-                                List.of(Float.valueOf(size), Float.valueOf(flicker(shot.getStep())))));
+                                List.of(Double.valueOf(size), Double.valueOf(flicker(shot.getStep())))));
         }
-        if (level > 0.0F && haze.length > 0)
+        if (level > 0.0 && haze.length > 0)
         {
             shot.add(new Effect(EffectFilter.HAZE,
                                 hall[0],
                                 hall[1],
                                 level,
-                                List.of(Float.valueOf(travel),
-                                        Float.valueOf(haze[0]),
-                                        Float.valueOf(hall[2]),
-                                        Float.valueOf(lightX),
-                                        Float.valueOf(lightY),
-                                        Float.valueOf(reach))));
+                                List.of(Double.valueOf(travel),
+                                        Double.valueOf(haze[0]),
+                                        Double.valueOf(hall[2]),
+                                        Double.valueOf(lightX),
+                                        Double.valueOf(lightY),
+                                        Double.valueOf(reach))));
         }
-        if (level > 0.0F && dust.length > 0)
+        if (level > 0.0 && dust.length > 0)
         {
             shot.add(new Effect(EffectFilter.DUST,
                                 hall[0],
                                 hall[1],
                                 level,
-                                List.of(Float.valueOf(travel),
-                                        Float.valueOf(dust[0]),
-                                        Float.valueOf(lightX),
-                                        Float.valueOf(lightY),
-                                        Float.valueOf(reach))));
+                                List.of(Double.valueOf(travel),
+                                        Double.valueOf(dust[0]),
+                                        Double.valueOf(lightX),
+                                        Double.valueOf(lightY),
+                                        Double.valueOf(reach))));
         }
     }
 
@@ -288,17 +288,17 @@ final class SceneEffects
      * @param passes The passes of the gust.
      * @return The strength, from 0 to 1.
      */
-    private static float gust(int pass, int passes)
+    private static double gust(int pass, int passes)
     {
-        final float time = pass / (float) passes;
-        final float strength;
-        if (time < 0.0F || time >= 1.0F)
+        final double time = pass / (double) passes;
+        final double strength;
+        if (time < 0.0 || time >= 1.0)
         {
-            strength = 0.0F;
+            strength = 0.0;
         }
         else
         {
-            strength = Math.min(1.0F, time / RISE) * (1.0F - time);
+            strength = Math.min(1.0, time / RISE) * (1.0 - time);
         }
         return strength;
     }
@@ -317,23 +317,23 @@ final class SceneEffects
     {
         final int[] wind = context.scene().effect(WIND);
         final int[] gusts = context.scene().effect(GUSTS);
-        float strength = 0.0F;
+        double strength = 0.0;
         for (int i = 0; context.effects() && wind.length == WIND_NUMBERS && i + GUST <= gusts.length; i += GUST)
         {
             strength = Math.max(strength, gust(pass - gusts[i], gusts[i + 1]) * gusts[i + 2] / FULL);
         }
         strength *= level(context);
-        if (strength > 0.0F)
+        if (strength > 0.0)
         {
             final double angle = Math.toRadians(wind[ANGLE]);
             shot.add(new Effect(EffectFilter.WIND,
-                                (float) x + wind[0],
-                                (float) y + wind[1],
+                                (double) x + wind[0],
+                                (double) y + wind[1],
                                 strength,
-                                List.of(Float.valueOf((float) Math.cos(angle)),
-                                        Float.valueOf((float) -Math.sin(angle)),
-                                        Float.valueOf((float) Math.toRadians(wind[REACH])),
-                                        Float.valueOf(wind[SPREAD]))));
+                                List.of(Double.valueOf(Math.cos(angle)),
+                                        Double.valueOf(-Math.sin(angle)),
+                                        Double.valueOf(Math.toRadians(wind[REACH])),
+                                        Double.valueOf(wind[SPREAD]))));
         }
     }
 
