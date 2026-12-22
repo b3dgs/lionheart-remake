@@ -434,16 +434,6 @@ final class BossSwitch
     }
 
     /**
-     * Get the kind of the boss.
-     * 
-     * @return The kind, {@code null} before the switch.
-     */
-    ActorKind getBoss()
-    {
-        return boss;
-    }
-
-    /**
      * Tell if the stage ended by the victory over the boss and the pose of the end.
      * 
      * @return {@code true} once ended.

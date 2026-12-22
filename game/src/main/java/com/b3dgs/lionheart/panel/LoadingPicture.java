@@ -17,7 +17,6 @@
 package com.b3dgs.lionheart.panel;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import com.b3dgs.lionengine.StringTable;
@@ -242,16 +241,6 @@ public final class LoadingPicture implements AutoCloseable
     public static int windowTop(int frameHeight, int lineHeight)
     {
         return Math.min((frameHeight - WINDOW_HEIGHT) / 2, frameHeight - PUSH_Y - lineHeight);
-    }
-
-    /**
-     * Get the colours of the picture, in the order of their slots.
-     * 
-     * @return The colours, {@code 0xRRGGBB}.
-     */
-    public int[] getColors()
-    {
-        return Arrays.copyOf(colors, colors.length);
     }
 
     @Override

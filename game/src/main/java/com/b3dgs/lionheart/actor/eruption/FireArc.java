@@ -183,14 +183,4 @@ public final class FireArc implements ActorBehaviour
     {
         return throwing;
     }
-
-    /**
-     * Get the balls left in the series.
-     *
-     * @return The balls.
-     */
-    public int getLeft()
-    {
-        return left;
-    }
 }

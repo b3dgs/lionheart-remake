@@ -105,14 +105,4 @@ public final class LidShooter implements ActorBehaviour
             ActorUnits.sound(actors, id, actor, SHOT_SOUND);
         }
     }
-
-    /**
-     * Get the counter.
-     *
-     * @return The steps before the next shots, below 0 to shoot.
-     */
-    public int getCounter()
-    {
-        return counter;
-    }
 }

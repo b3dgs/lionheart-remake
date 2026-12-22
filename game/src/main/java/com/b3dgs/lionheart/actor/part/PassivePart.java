@@ -75,7 +75,7 @@ public final class PassivePart implements ActorBehaviour
     {
         -1, 0, 1, 2, 3, 4, 5, 5, 4, 3, 2, 1, 0
     };
-    /** Shift of the wobble at the start ({@code var14} = 2). */
+    /** Shift of the wobble ({@code var14} = 2). */
     public static final int WOBBLE_SHIFT = 2;
     /** Advance of the angle of the wobble per step ({@code var15} + 8). */
     public static final int WOBBLE_STEP = 8;
@@ -86,8 +86,6 @@ public final class PassivePart implements ActorBehaviour
     private int marks;
     /** Result of the last advance of the animation ({@code var1}). */
     private int code = ActorAnimation.RUNNING;
-    /** Shift of the wobble ({@code var14}). */
-    private int wobbleShift = WOBBLE_SHIFT;
     /** Angle of the wobble ({@code var15}). */
     private int angle;
     /** Speed given by the owner, meters per step, to the right. */
@@ -124,7 +122,6 @@ public final class PassivePart implements ActorBehaviour
     {
         actor.setBits(0);
         marks = 0;
-        wobbleShift = WOBBLE_SHIFT;
         angle = 0;
         dragonSteps = DRAGON_RATE - 1;
         saddleSteps = 0;
@@ -248,7 +245,7 @@ public final class PassivePart implements ActorBehaviour
             trunkHit = true;
         }
         angle += WOBBLE_STEP;
-        final int wobble = (Sine.get(angle) >> SINE_SHIFT) >> wobbleShift;
+        final int wobble = (Sine.get(angle) >> SINE_SHIFT) >> WOBBLE_SHIFT;
         actor.setMotion(speedX, speedY);
         actor.setOffset(offsetX + Scale.toMeters(wobble), offsetY);
     }
@@ -311,16 +308,6 @@ public final class PassivePart implements ActorBehaviour
     }
 
     /**
-     * Get the marks.
-     * 
-     * @return The marks.
-     */
-    public int getMarks()
-    {
-        return marks;
-    }
-
-    /**
      * Set the speed given by the owner, for the marks 1 and 2.
      * 
      * @param speedX The speed, meters per step, to the right.
@@ -343,16 +330,6 @@ public final class PassivePart implements ActorBehaviour
     {
         this.offsetX = offsetX;
         this.offsetY = offsetY;
-    }
-
-    /**
-     * Set the shift of the wobble of a trunk ({@code var14}).
-     * 
-     * @param shift The shift, 2 at the start.
-     */
-    public void setWobbleShift(int shift)
-    {
-        wobbleShift = shift;
     }
 
     /**

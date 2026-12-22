@@ -268,16 +268,6 @@ public final class WeakPoint implements ActorBehaviour
     }
 
     /**
-     * Get the counter of the retreat.
-     *
-     * @return The counter.
-     */
-    public int getRetreat()
-    {
-        return retreatSteps;
-    }
-
-    /**
      * Tell if the hero on the rope guards it.
      *
      * @return {@code true} if guarded.

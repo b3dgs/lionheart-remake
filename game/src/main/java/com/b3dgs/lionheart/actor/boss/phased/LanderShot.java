@@ -63,21 +63,6 @@ public final class LanderShot implements ActorBehaviour
         super();
     }
 
-    /**
-     * Get the parameters of a shot.
-     *
-     * @param speedX The speed x, 16.16 pixels per step, right positive.
-     * @param speedY The speed y, 16.16 pixels per step, down positive.
-     * @return The parameters.
-     */
-    static int[] params(int speedX, int speedY)
-    {
-        return new int[]
-        {
-            speedX, speedY
-        };
-    }
-
     @Override
     public void init(Actors actors, long id, Actor actor)
     {

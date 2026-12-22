@@ -48,8 +48,6 @@ public final class WaterLevel
     /** Seed of the random source of the wobble, a source of the drawing (game.md, "Rules of the code"). */
     public static final long WOBBLE_SEED = 0x5EE_D0F7_A7E4L;
 
-    /** The water of the theme. */
-    private final ThemeWater water;
     /** The line of the water: of the play, or of its own. */
     private final WaterLine source;
     /** {@code true} if the line is its own: stepped and started by this level. */
@@ -114,7 +112,6 @@ public final class WaterLevel
     {
         super();
 
-        this.water = water;
         this.source = source;
         this.own = own;
         this.wobble = wobble;
@@ -279,15 +276,5 @@ public final class WaterLevel
     public WaterWobble getWobble()
     {
         return wobble;
-    }
-
-    /**
-     * Get the water of the theme.
-     * 
-     * @return The water.
-     */
-    public ThemeWater getWater()
-    {
-        return water;
     }
 }

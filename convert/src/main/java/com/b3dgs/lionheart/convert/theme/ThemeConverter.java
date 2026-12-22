@@ -59,8 +59,6 @@ public final class ThemeConverter implements Converter
 {
     /** Name of the converter. */
     public static final String NAME = "theme";
-    /** Number of lines of a view of the game. */
-    public static final int VIEW_LINES = 240;
     /** Number of entries before the first line in a list of colours. */
     private static final int LIST_OFFSET = 16;
     /** Folder of the themes in a world. */

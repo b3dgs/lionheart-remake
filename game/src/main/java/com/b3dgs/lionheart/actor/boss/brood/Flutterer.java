@@ -197,14 +197,4 @@ public final class Flutterer implements ActorBehaviour
     {
         return stopLeft >= 0;
     }
-
-    /**
-     * Get the vertical speed.
-     * 
-     * @return The speed, pixels per step, downwards.
-     */
-    public double getSpeedY()
-    {
-        return speedY;
-    }
 }

@@ -266,16 +266,6 @@ public final class Leaper implements ActorBehaviour
     }
 
     /**
-     * Tell if it is in the phase "leap".
-     *
-     * @return {@code true} from a leap to the swim.
-     */
-    public boolean isLeaping()
-    {
-        return leaping;
-    }
-
-    /**
      * Tell if it faces right.
      *
      * @return {@code true} if it faces right.

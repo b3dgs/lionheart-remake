@@ -148,26 +148,6 @@ public final class ArcBall implements ActorBehaviour
     }
 
     /**
-     * Get the speed x.
-     *
-     * @return The speed, 16.16, positive to the right.
-     */
-    public int getSpeedX()
-    {
-        return speedX;
-    }
-
-    /**
-     * Get the speed y.
-     *
-     * @return The speed, 16.16, positive down.
-     */
-    public int getSpeedY()
-    {
-        return speedY;
-    }
-
-    /**
      * Tell if it dissolves.
      *
      * @return {@code true} once its life is over.

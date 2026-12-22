@@ -321,16 +321,6 @@ public final class PathPlatform implements ActorBehaviour
         }
     }
 
-    /**
-     * Get the count of the spring.
-     * 
-     * @return The count, 0 to {@link #SPRING_TOP}.
-     */
-    public int getSpring()
-    {
-        return spring;
-    }
-
     @Override
     public int getLayer()
     {

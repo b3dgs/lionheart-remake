@@ -645,16 +645,6 @@ public final class SegmentedBoss implements ActorBehaviour
     }
 
     /**
-     * Get the steps since the mode started.
-     *
-     * @return The steps.
-     */
-    public int getModeSteps()
-    {
-        return modeSteps;
-    }
-
-    /**
      * Get the delay of the mode.
      *
      * @return The delay.

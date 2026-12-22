@@ -26,8 +26,6 @@ public final class Stock
 {
     /** Hearts and hit points at a new game in the normal difficulty (hud-text.md, "State", 1204-1205). */
     public static final int HEARTS_NEW_GAME = 4;
-    /** Hearts and hit points at a new game in the other difficulties (hud-text.md, "State", 1214-1215). */
-    public static final int HEARTS_NEW_GAME_HARD = 3;
     /** Lives at a new game or a continue (hud-text.md, "State", 1221). */
     public static final int LIVES_NEW_GAME = 2;
     /** Level of the sword at a new game (hero-fight.md, "State", 1207). */

@@ -79,14 +79,4 @@ public final class Blast implements ActorBehaviour
             actor.setMotion(ActorUnits.right(ShotField.get(actors).getForceX() - drift), 0.0);
         }
     }
-
-    /**
-     * Get the counter.
-     *
-     * @return The steps before it stops hurting, below 0 when over.
-     */
-    public int getCounter()
-    {
-        return counter;
-    }
 }

@@ -230,16 +230,6 @@ final class LevelView implements View
     }
 
     /**
-     * Get the level.
-     * 
-     * @return The level read.
-     */
-    Level getLevel()
-    {
-        return level;
-    }
-
-    /**
      * Read the places of the objects of a level, from its placement file beside it.
      * 
      * @param canvas The canvas.

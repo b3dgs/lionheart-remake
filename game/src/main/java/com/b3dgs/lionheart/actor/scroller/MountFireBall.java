@@ -139,14 +139,4 @@ public final class MountFireBall implements ActorBehaviour
         }
         return hit;
     }
-
-    /**
-     * Get its number.
-     * 
-     * @return The number, 0 to 2.
-     */
-    public int getNumber()
-    {
-        return number;
-    }
 }

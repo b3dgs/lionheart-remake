@@ -71,14 +71,4 @@ public final class DelayedExplosion implements ActorBehaviour
             actors.erase(id);
         }
     }
-
-    /**
-     * Get the delay left.
-     *
-     * @return The delay, 0 or less once playing.
-     */
-    public int getDelay()
-    {
-        return delay;
-    }
 }

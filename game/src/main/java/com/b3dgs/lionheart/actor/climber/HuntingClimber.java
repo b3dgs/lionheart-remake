@@ -949,26 +949,6 @@ public final class HuntingClimber implements ActorBehaviour
     }
 
     /**
-     * Get the poisons in a row.
-     * 
-     * @return The count.
-     */
-    public int getPoisons()
-    {
-        return poisons;
-    }
-
-    /**
-     * Get the jumps in a row.
-     * 
-     * @return The count.
-     */
-    public int getJumps()
-    {
-        return jumps;
-    }
-
-    /**
      * Tell if the small spider was made.
      * 
      * @return {@code true} if it came.

@@ -118,16 +118,6 @@ public final class BossPart
     }
 
     /**
-     * Get the height of the map.
-     * 
-     * @return The height, pixels.
-     */
-    public int getMapHeight()
-    {
-        return mapHeight;
-    }
-
-    /**
      * Convert a vertical place of the specs to the engine.
      * 
      * @param y The place, pixels downwards from the top of the map.

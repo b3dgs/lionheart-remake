@@ -111,14 +111,4 @@ public final class CatapultStone implements ActorBehaviour
     {
         return free;
     }
-
-    /**
-     * Get the speed y.
-     *
-     * @return The speed, 16.16, down.
-     */
-    public int getSpeedY()
-    {
-        return speedY;
-    }
 }

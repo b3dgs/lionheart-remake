@@ -326,16 +326,6 @@ public final class StageLevel implements AutoCloseable
     }
 
     /**
-     * Get the start of the heroes.
-     * 
-     * @return The feet, m, y upwards.
-     */
-    public double getStartFeet()
-    {
-        return heroStart.y();
-    }
-
-    /**
      * Get the stage file.
      * 
      * @return The stage file.
@@ -363,16 +353,6 @@ public final class StageLevel implements AutoCloseable
     public TileMap getMap()
     {
         return map;
-    }
-
-    /**
-     * Get the marks of the tiles of the collision.
-     * 
-     * @return The marks, {@code null} for none.
-     */
-    public TileMarks getMarks()
-    {
-        return maps.getMarks(GROUND);
     }
 
     /**

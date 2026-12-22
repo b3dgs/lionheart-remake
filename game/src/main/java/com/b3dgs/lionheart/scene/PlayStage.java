@@ -77,16 +77,6 @@ final class PlayStage implements AutoCloseable
     }
 
     /**
-     * Get the pictures of the stage.
-     * 
-     * @return The pictures.
-     */
-    ImageCache getCache()
-    {
-        return cache;
-    }
-
-    /**
      * Get the play.
      * 
      * @return The play.

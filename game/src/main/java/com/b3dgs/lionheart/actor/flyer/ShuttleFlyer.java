@@ -260,14 +260,4 @@ public final class ShuttleFlyer implements ActorBehaviour
     {
         return shell;
     }
-
-    /**
-     * Get the stored speed x.
-     * 
-     * @return The speed, 16.16, positive to the left.
-     */
-    public int getSpeedX()
-    {
-        return line.getSpeedX();
-    }
 }

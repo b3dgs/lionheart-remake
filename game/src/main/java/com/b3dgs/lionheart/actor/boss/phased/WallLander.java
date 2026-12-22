@@ -134,10 +134,6 @@ public final class WallLander implements ActorBehaviour
     private int hitPoints;
     /** Flash counter. */
     private int flashSteps;
-    /** Shots made. */
-    private int shots;
-    /** Jumps made. */
-    private int jumps;
 
     /**
      * Create the behaviour.
@@ -369,7 +365,6 @@ public final class WallLander implements ActorBehaviour
             landed = false;
             speedY = -JUMP_SPEED;
             mode = JUMP;
-            jumps++;
             actor.getAnimation().start(Chunks.STAR, right ? 0 : 1);
         }
         else
@@ -459,7 +454,6 @@ public final class WallLander implements ActorBehaviour
             MapUnits.launch(actors, kind, left, y, Placed.LARGE_WINDOW, speed[0], speed[1]);
             actors.sound(id, SOUND_SHOT);
             high = !high;
-            shots++;
         }
     }
 
@@ -522,26 +516,6 @@ public final class WallLander implements ActorBehaviour
     }
 
     /**
-     * Get the shots made.
-     *
-     * @return The count.
-     */
-    public int getShots()
-    {
-        return shots;
-    }
-
-    /**
-     * Get the jumps made.
-     *
-     * @return The count.
-     */
-    public int getJumps()
-    {
-        return jumps;
-    }
-
-    /**
      * Get the left.
      *
      * @return The left, pixels.
@@ -559,15 +533,5 @@ public final class WallLander implements ActorBehaviour
     public double getY()
     {
         return y;
-    }
-
-    /**
-     * Get the top on the ground.
-     *
-     * @return The top, pixels from the top of the map.
-     */
-    public double getGround()
-    {
-        return ground;
     }
 }

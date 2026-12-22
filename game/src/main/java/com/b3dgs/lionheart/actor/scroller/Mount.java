@@ -440,14 +440,4 @@ public final class Mount implements ActorBehaviour
         final double height = LevelHeight.get(actors).getHeight(actors.getSimulation());
         return ActorUnits.y(actors.getTransformable(id).getY() - height);
     }
-
-    /**
-     * Get its parts.
-     * 
-     * @return The parts, the saddle last; empty before its first step.
-     */
-    public long[] getParts()
-    {
-        return partIds.clone();
-    }
 }

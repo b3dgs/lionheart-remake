@@ -218,16 +218,6 @@ public final class FloatingStone implements ActorBehaviour
     }
 
     /**
-     * Get the speed y.
-     *
-     * @return The speed, 16.16, positive down.
-     */
-    public int getSpeedY()
-    {
-        return speedY;
-    }
-
-    /**
      * Get the sink on the lava.
      *
      * @return The sink, 16 for a pixel.

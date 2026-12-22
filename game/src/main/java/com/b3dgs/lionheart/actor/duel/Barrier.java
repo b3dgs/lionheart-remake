@@ -88,14 +88,4 @@ public final class Barrier implements ActorBehaviour
     {
         return lowering;
     }
-
-    /**
-     * Get the height out of the ground.
-     *
-     * @return The height, pixels.
-     */
-    public int getOut()
-    {
-        return height;
-    }
 }

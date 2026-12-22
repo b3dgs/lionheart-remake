@@ -74,24 +74,4 @@ public final class MagicFire implements ActorBehaviour
         actor.getAnimation().advance();
         actor.setMotion(ScreenUnits.screen(actors, speedX), ActorUnits.down(speedY));
     }
-
-    /**
-     * Get the speed x.
-     *
-     * @return The speed, 16.16, to the right of the screen.
-     */
-    public int getSpeedX()
-    {
-        return speedX;
-    }
-
-    /**
-     * Get the speed y.
-     *
-     * @return The speed, 16.16, down.
-     */
-    public int getSpeedY()
-    {
-        return speedY;
-    }
 }

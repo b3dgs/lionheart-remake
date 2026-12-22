@@ -93,14 +93,4 @@ public final class Grenade implements ActorBehaviour
         }
         actor.setMotion(ActorUnits.right(-ActorUnits.ONE), ActorUnits.down(speed));
     }
-
-    /**
-     * Get the speed.
-     *
-     * @return The speed, 16.16, down.
-     */
-    public int getSpeed()
-    {
-        return speed;
-    }
 }

@@ -223,8 +223,6 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     private boolean hittable;
     /** Its objects are created. */
     private boolean ready;
-    /** The steps spent in the current step of the attack. */
-    private int stepSteps;
     /** Move of this step, y, to know if it arrived. */
     private boolean movedY;
     /** Its colours (P12). */
@@ -288,10 +286,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         final int startY = y;
         final int heroX = Brood.heroX(actors, id, x);
         move(heroX);
-        final int before = getPhase();
         attack(actors, id, actor, heroX, startY);
-        final int after = getPhase();
-        stepSteps = before == after ? stepSteps + 1 : 0;
         final boolean lying = attack == GROUND && step == LIE;
         if (!lying && !isDying())
         {
@@ -826,16 +821,6 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     }
 
     /**
-     * Get the steps spent in the step of the attack.
-     * 
-     * @return The steps, 0 in the step it changed.
-     */
-    public int getStepSteps()
-    {
-        return stepSteps;
-    }
-
-    /**
      * Get the hit points.
      * 
      * @return The hit points, below 0 possible.
@@ -939,16 +924,6 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     public int getPicture()
     {
         return pose.getPicture();
-    }
-
-    /**
-     * Get the picture of the wings shown: they change each second step, except lying.
-     * 
-     * @return 0 or 1.
-     */
-    public int getWings()
-    {
-        return pose.getWings();
     }
 
     @Override
