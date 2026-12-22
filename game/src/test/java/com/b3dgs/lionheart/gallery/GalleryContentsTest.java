@@ -174,6 +174,32 @@ final class GalleryContentsTest
     }
 
     /**
+     * Test that the camera of a level moves in the update only: drawn twice without a step, it stays where it is.
+     */
+    @Test
+    void testLevelCamera()
+    {
+        final Canvas canvas = canvas();
+        final LevelView view = new LevelView(canvas,
+                                             new ResourceKey("worlds/world-1/levels/1-1/level.json"),
+                                             List.of());
+        for (int i = 0; i < 100; i++)
+        {
+            view.update(Scale.STEP_SECONDS);
+        }
+        final double x = view.getCameraX();
+        final double y = view.getCameraY();
+
+        draw(view, canvas);
+        draw(view, canvas);
+
+        assertTrue(x > 0.0);
+        assertEquals(x, view.getCameraX());
+        assertEquals(y, view.getCameraY());
+        view.close();
+    }
+
+    /**
      * Test that every file of a list has a kind, and the number of each.
      */
     @Test

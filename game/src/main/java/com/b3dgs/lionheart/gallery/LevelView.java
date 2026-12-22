@@ -74,12 +74,16 @@ final class LevelView implements View
     private final int pixelWidth;
     /** The height of the level, in pixels. */
     private final int pixelHeight;
+    /** The width of the frame, in pixels. */
+    private final int viewWidth;
+    /** The height of the frame, in pixels. */
+    private final int viewHeight;
     /** The time spent, in seconds. */
     private double time;
     /** The horizontal place of the camera, in pixels from the left. */
     private double cameraX;
     /** The vertical place of the camera, in pixels from the bottom. */
-    private double cameraY = Double.NaN;
+    private double cameraY;
 
     /**
      * Load the level.
@@ -125,6 +129,9 @@ final class LevelView implements View
         places = readPlaces(canvas, key);
         sky = readSky(canvas, key);
         addSprites(canvas, key, sheets);
+        viewWidth = canvas.size().width();
+        viewHeight = canvas.size().height();
+        cameraY = maps.getMaps().isEmpty() ? 0.0 : wantedY();
     }
 
     /**
@@ -264,14 +271,13 @@ final class LevelView implements View
     /**
      * Get the bottom of the camera the objects in view ask for: their mean height, in the middle of the view.
      * 
-     * @param canvas The canvas, for the size of the view.
      * @return The bottom of the camera, in pixels.
      */
-    private double wantedY(Canvas canvas)
+    private double wantedY()
     {
         final TileMap map = maps.getMaps().get(0);
         final double first = cameraX / map.getTileWidth() - MARGIN;
-        final double last = first + (double) canvas.size().width() / map.getTileWidth() + 2 * MARGIN;
+        final double last = first + (double) viewWidth / map.getTileWidth() + 2 * MARGIN;
         double sum = 0.0;
         int count = 0;
         for (int i = 0; i < places[0].length; i++)
@@ -283,9 +289,9 @@ final class LevelView implements View
             }
         }
         final double middle = count == 0 ? map.getHeight() / 2.0 : sum / count;
-        return Math.clamp(middle * map.getTileHeight() - canvas.size().height() * VIEW_BELOW,
+        return Math.clamp(middle * map.getTileHeight() - viewHeight * VIEW_BELOW,
                           0.0,
-                          Math.max(0.0, (double) pixelHeight - canvas.size().height()));
+                          Math.max(0.0, (double) pixelHeight - viewHeight));
     }
 
     @Override
@@ -302,14 +308,15 @@ final class LevelView implements View
         {
             sprite.update(stepSeconds);
         }
+        moveCamera();
     }
 
-    @Override
-    public void render(Canvas canvas)
+    /**
+     * Move the camera by one step: across the level and back, then towards the height the objects in view ask for.
+     */
+    private void moveCamera()
     {
-        final int width = canvas.size().width();
-        final int height = canvas.size().height();
-        final double range = Math.max(0, pixelWidth - width);
+        final double range = Math.max(0, pixelWidth - viewWidth);
         if (range > 0)
         {
             final double cycle = 2.0 * range / SPEED;
@@ -318,20 +325,45 @@ final class LevelView implements View
         }
         if (!maps.getMaps().isEmpty())
         {
-            final double wanted = wantedY(canvas);
-            cameraY = Double.isNaN(cameraY) ? wanted : cameraY + (wanted - cameraY) * EASE;
+            cameraY += (wantedY() - cameraY) * EASE;
         }
+    }
+
+    /**
+     * Get the horizontal place of the camera.
+     * 
+     * @return The place, in pixels from the left.
+     */
+    double getCameraX()
+    {
+        return cameraX;
+    }
+
+    /**
+     * Get the vertical place of the camera.
+     * 
+     * @return The place, in pixels from the bottom.
+     */
+    double getCameraY()
+    {
+        return cameraY;
+    }
+
+    @Override
+    public void render(Canvas canvas)
+    {
         if (sky != null)
         {
             sky.render(canvas);
         }
         for (final TileMap map : maps.getMaps())
         {
-            map.render(canvas.frame(), (int) cameraX, (int) cameraY, width, height);
+            map.render(canvas.frame(), (int) cameraX, (int) cameraY, viewWidth, viewHeight);
         }
         for (int i = 0; i < sprites.size(); i++)
         {
-            sprites.get(i).renderAt(canvas, width * (i + 1.0) / (sprites.size() + 1), (double) height - FLOOR, 1);
+            sprites.get(i)
+                   .renderAt(canvas, viewWidth * (i + 1.0) / (sprites.size() + 1), (double) viewHeight - FLOOR, 1);
         }
     }
 
