@@ -17,25 +17,26 @@
 package com.b3dgs.lionheart.convert.underworld;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * An actor of the old remake as a sheet of the game (docs/remake/underworld.md, "Actors"): the cells of its picture,
- * then the same turned to the left for an actor that looks both ways, and its animations.
+ * then the same turned to the other side for an actor that looks both ways, and its animations.
  * 
  * @param name The name of the sheet, by behaviour.
  * @param picture The picture, under {@code original/underworld}, without extension.
  * @param columns The columns of the picture.
  * @param rows The rows of the picture.
- * @param turned {@code true} to add the cells turned to the left.
+ * @param turned {@code true} to add the cells turned to the other side.
  * @param animations The animations.
  */
 record OldActor(String name, String picture, int columns, int rows, boolean turned, List<Animation> animations)
 {
     /** Name of the animation of an actor that has one. */
     private static final String STAR = "star";
-    /** Name of the move, to the right. */
+    /** Name of the move, to the side of the picture: the right, but for the boss. */
     private static final String MOVE = "move";
-    /** Name of the move to the left. */
+    /** Name of the move to the other side. */
     private static final String MOVE_LEFT = "move-2";
     /** Name of the turn, from the right to the left. */
     private static final String TURN = "turn";
@@ -143,7 +144,32 @@ record OldActor(String name, String picture, int columns, int rows, boolean turn
                                                            2,
                                                            false,
                                                            List.of(Animation.once(STAR, 3, range(0, 7)))));
+    /** The actors of the stage of the boss alone, their numbers after the others: the boss, then its bubbles. */
+    static final List<OldActor> BOSS = List.of(new OldActor("pit-boss",
+                                                            "boss/Boss",
+                                                            5,
+                                                            2,
+                                                            true,
+                                                            List.of(Animation.loop(MOVE, 4, range(0, 9)),
+                                                                    Animation.loop(MOVE_LEFT, 4, range(10, 19)))),
+                                               new OldActor("aimed-bubble",
+                                                            "boss/Bubble",
+                                                            6,
+                                                            2,
+                                                            false,
+                                                            List.of(Animation.once(STAR, 4, range(0, 11)),
+                                                                    Animation.loop(MOVE, 4, swing(9, 11)))));
     // CHECKSTYLE ON: MagicNumber|MultipleStringLiterals
+
+    /**
+     * Get the actors of every stage and those of the stage of the boss.
+     * 
+     * @return The actors, in the order of their numbers in this stage.
+     */
+    static List<OldActor> getWithBoss()
+    {
+        return Stream.concat(ALL.stream(), BOSS.stream()).toList();
+    }
 
     /**
      * Get frames in a row.

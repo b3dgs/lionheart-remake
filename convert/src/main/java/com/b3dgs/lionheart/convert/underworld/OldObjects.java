@@ -25,7 +25,7 @@ import com.b3dgs.lionheart.convert.level.Placement;
 /**
  * The objects of a stage of the old remake as records of the game (docs/remake/underworld.md, "Records"): each object
  * becomes a kind of the game with the parameters that mean the same. The type of each kind is in {@link #TYPES}, in the
- * order of the actors of the stage file ({@link OldActor#ALL}).
+ * order of the actors of the stage file ({@link OldActor#getWithBoss()}).
  * 
  * <p>
  * A picture of the old remake is held by the tile of its place by its top right corner. As in the maps of the original,
@@ -38,6 +38,7 @@ final class OldObjects
     // CHECKSTYLE OFF: MagicNumber
     /** The actor of each kind of object of the old remake. */
     private static final Map<String, Kind> KINDS = Map.of("SeaUrchin", new Kind(0, 1, 1),
+                                                          "Boss", new Kind(13, 2, 5),
                                                           "Turtle", new Kind(1, 2, 2),
                                                           "Fish", new Kind(2, 6, 4),
                                                           "Floater1", new Kind(3, 3, 1),
@@ -47,17 +48,17 @@ final class OldObjects
                                                           "PotionBig", new Kind(8, 1, 2),
                                                           "Life", new Kind(9, 1, 1));
     /** The type of the actors of a stage, by number. */
-    static final List<Integer> TYPES = List.of(27, 102, 102, 22, 22, 0, 5, 38, 39, 40, 10, 11, 11);
+    static final List<Integer> TYPES = List.of(27, 102, 102, 22, 22, 0, 5, 38, 39, 40, 10, 11, 11, 103, 104);
     // CHECKSTYLE ON: MagicNumber
     /** Type of the climber. */
     static final int CLIMBER = 27;
     /** Type of the swimmers. */
     static final int SWIMMER = 102;
-    /** The boss, not converted yet. */
-    private static final String BOSS = "Boss";
+    /** Type of the boss. */
+    static final int BOSS = 103;
     /** Flag of a record removed later. */
     static final int SMALL_WINDOW = 0x4000;
-    /** Flag of a record removed much later: a swimmer goes far from its place with the water. */
+    /** Flag of a record removed much later: a swimmer goes far from its place with the water, the boss stays. */
     static final int LARGE_WINDOW = 0x2000;
     /** Flag of a climber that starts on the ceiling. */
     static final int CEILING = 1;
@@ -136,16 +137,12 @@ final class OldObjects
     }
 
     /**
-     * Add an object. The boss is not converted yet.
+     * Add an object.
      * 
      * @param entity The object of the old remake.
      */
     private void add(OldStage.Entity entity)
     {
-        if (BOSS.equals(entity.kind()))
-        {
-            return;
-        }
         final Kind kind = KINDS.get(entity.kind());
         if (kind == null)
         {
@@ -155,6 +152,7 @@ final class OldObjects
         {
             case CLIMBER -> addClimber(kind, entity);
             case SWIMMER -> addSwimmer(kind, entity);
+            case BOSS -> put(kind, entity, 0, LARGE_WINDOW, 0);
             default -> put(kind, entity, 0, 0, 0);
         }
     }

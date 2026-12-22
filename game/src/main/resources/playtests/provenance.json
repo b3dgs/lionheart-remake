@@ -254,6 +254,15 @@
         "scene.PlaytestSearch"
       ],
       "comment": "Plays u-2 (batch G25) from its start to its exit at 50 steps per second, 320 x 240, normal levels, no restart, three hearts left: a wait of 230 steps on the first ledge, so that the logs are high at the second one, then from log to log over a whole tide, the last ledges at the next high tide and the jump into the opening of the ceiling. The beam of stage-u-1.json from log to log; the expectations written with scene.PlaytestSearch and playtest.keep"
+    },
+    "stage-u-e.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "Plays u-e (batch G25) from its start to the victory over its boss at 50 steps per second, 320 x 240, normal levels, no restart, no heart lost: the hero goes to the edge of the pit while the boss rises, then strikes forward to the left every 20 steps, twenty times, in its first attack; the strokes burst the bubbles that start over the boss. Input of a scripted player of a test that reads the phase of the boss, written as scene.PlaytestSearch writes it"
     }
   }
 }

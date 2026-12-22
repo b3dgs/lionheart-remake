@@ -154,7 +154,7 @@ final class LauncherModelTest
         model.changeStory(1);
         assertEquals("underworld", fixture.options().story());
         assertEquals("Underworld", model.getStoryText());
-        assertEquals(List.of("u-1", "u-2"), model.getStages());
+        assertEquals(List.of("u-1", "u-2", "u-e"), model.getStages());
         model.changeStory(1);
         assertEquals("third-cave", fixture.options().story());
         assertEquals("Third cave", model.getStoryText());

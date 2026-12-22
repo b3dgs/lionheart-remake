@@ -1,0 +1,70 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/underworld/sprites/pit-boss.png",
+  "cellWidth": 32,
+  "cellHeight": 80,
+  "columns": 5,
+  "rows": 4,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "move-2": {
+      "frames": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    }
+  },
+  "comment": "Cells: the pictures of boss/Boss.png of the old remake, then the same turned to the other side. Pivot: top left corner of the cell. Converted from original/underworld, never edited"
+}

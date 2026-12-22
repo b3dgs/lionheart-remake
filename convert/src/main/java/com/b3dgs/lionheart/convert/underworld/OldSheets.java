@@ -36,7 +36,7 @@ final class OldSheets
     static final int LOADING_HEIGHT = 169;
 
     /**
-     * Get the picture of the sheet of an actor: its cells, then the cells turned to the left under them.
+     * Get the picture of the sheet of an actor: its cells, then the cells turned to the other side under them.
      * 
      * @param actor The actor.
      * @param source The picture of the old remake.
@@ -112,7 +112,7 @@ final class OldSheets
         writer.name("comment")
               .value("Cells: the pictures of " + actor.picture()
                      + ".png of the old remake"
-                     + (actor.turned() ? ", then the same turned to the left" : "")
+                     + (actor.turned() ? ", then the same turned to the other side" : "")
                      + ". Pivot: top left corner of the cell. Converted from original/underworld, never edited");
         writer.endObject();
         return writer.toBytes();

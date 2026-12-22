@@ -7,5 +7,23 @@
     "width": 36.0,
     "height": 13.0
   },
-  "objects": []
+  "objects": [
+    {
+      "record": 1,
+      "enemy": 13,
+      "type": 103,
+      "area": [
+        13.0,
+        -5.0,
+        2.0,
+        5.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 8192,
+      "params": [
+        0
+      ]
+    }
+  ]
 }

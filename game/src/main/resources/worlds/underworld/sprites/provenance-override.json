@@ -2,6 +2,16 @@
   "format": "game.provenance",
   "version": 1,
   "files": {
+    "aimed-bubble-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/underworld.md)"
+    },
     "dropping-climber-offsets.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",
@@ -93,6 +103,16 @@
       "comment": "Type, box and values of the actor (docs/remake/underworld.md)"
     },
     "pickup-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/underworld.md)"
+    },
+    "pit-boss-type.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",
       "license": "GPL-3.0-or-later",

@@ -2,6 +2,24 @@
   "format": "game.provenance",
   "version": 1,
   "files": {
+    "aimed-bubble.json": {
+      "author": "Byron 3D Games Studio, old remake of Lionheart. Author of the drawings to be confirmed",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/underworld (old remake, branch old, commit 46c2eeb)"
+    },
+    "aimed-bubble.png": {
+      "author": "Byron 3D Games Studio, old remake of Lionheart. Author of the drawings to be confirmed",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/underworld (old remake, branch old, commit 46c2eeb)"
+    },
     "dropping-climber.json": {
       "author": "Byron 3D Games Studio, old remake of Lionheart. Author of the drawings to be confirmed",
       "source": "generated",
@@ -156,6 +174,24 @@
       "comment": "Converted from original/underworld (old remake, branch old, commit 46c2eeb)"
     },
     "pickup.png": {
+      "author": "Byron 3D Games Studio, old remake of Lionheart. Author of the drawings to be confirmed",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/underworld (old remake, branch old, commit 46c2eeb)"
+    },
+    "pit-boss.json": {
+      "author": "Byron 3D Games Studio, old remake of Lionheart. Author of the drawings to be confirmed",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/underworld (old remake, branch old, commit 46c2eeb)"
+    },
+    "pit-boss.png": {
       "author": "Byron 3D Games Studio, old remake of Lionheart. Author of the drawings to be confirmed",
       "source": "generated",
       "license": "GPL-3.0-or-later",

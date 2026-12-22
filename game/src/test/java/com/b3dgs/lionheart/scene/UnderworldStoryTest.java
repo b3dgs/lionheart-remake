@@ -35,6 +35,9 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Progress;
@@ -54,6 +57,9 @@ final class UnderworldStoryTest
     private static final ViewSize SIZE = new ViewSize(320, 240);
     /** Steps to wait at most. */
     private static final int LIMIT = 1500;
+
+    /** Hit points of the boss. */
+    private static final int BOSS = 200;
 
     /** The scenes switched to. */
     private final List<Scene> switched = new ArrayList<>();
@@ -129,18 +135,32 @@ final class UnderworldStoryTest
     }
 
     /**
-     * Test the end of a story: the hero is put at the exit of its last stage.
+     * Strike the boss of the stage, if it has one, with all its hit points.
+     * 
+     * @param actors The actors of the play.
+     */
+    private static void strikeBoss(Actors actors)
+    {
+        final long boss = BossPart.get(actors).getBoss();
+        if (actors.exists(boss))
+        {
+            actors.get(boss).strike(BOSS, Actor.RIGHT);
+        }
+    }
+
+    /**
+     * Test the end of a story: the hero is put at the exit of its last stage, or on a ledge while its boss is beaten.
      * 
      * @param story The story.
      * @param stage Its last stage.
-     * @param x The place of the exit, tiles.
+     * @param x The place of the hero, tiles.
      * @param feet The feet of the hero there.
      * @param ending {@code true} if the ending of the game plays.
      */
     @ParameterizedTest
     @CsvSource(
     {
-        "underworld, u-2, 122.5, 12.5, false", "third-cave, 2-3, 260, 8, true"
+        "underworld, u-e, 23.5, 7, false", "third-cave, 2-3, 260, 8, true"
     })
     void testEnd(String story, String stage, double x, double feet, boolean ending)
     {
@@ -160,6 +180,7 @@ final class UnderworldStoryTest
             {
                 place.setPosition(x, feet + place.getHeight() / 2.0);
                 place.setPreviousPosition(x, feet + place.getHeight() / 2.0);
+                strikeBoss(scene.getPlay().getActors());
                 step(scene, null);
             }
         }

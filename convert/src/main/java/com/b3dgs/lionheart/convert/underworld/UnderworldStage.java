@@ -69,6 +69,16 @@ record UnderworldStage(String name, String file, String places, String next, Str
                                                                          false));
 
     /**
+     * Tell if the stage is the fight of the boss.
+     * 
+     * @return {@code true} with a victory.
+     */
+    boolean hasBoss()
+    {
+        return victory != NONE;
+    }
+
+    /**
      * Get the folder of a stage.
      * 
      * @param name The name of the stage.

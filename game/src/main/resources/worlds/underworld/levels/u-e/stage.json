@@ -24,7 +24,9 @@
     "9": "worlds/underworld/sprites/pickup-4-type.json",
     "10": "worlds/underworld/sprites/explosion-type.json",
     "11": "worlds/underworld/sprites/explosion-2-type.json",
-    "12": "worlds/underworld/sprites/explosion-3-type.json"
+    "12": "worlds/underworld/sprites/explosion-3-type.json",
+    "13": "worlds/underworld/sprites/pit-boss-type.json",
+    "14": "worlds/underworld/sprites/aimed-bubble-type.json"
   },
   "objects": {
     "explosion-big": "worlds/underworld/sprites/explosion-type.json",

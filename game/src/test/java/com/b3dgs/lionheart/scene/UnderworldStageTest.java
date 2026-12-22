@@ -202,7 +202,7 @@ final class UnderworldStageTest
     {
         assertEquals(Map.of(5, 25, 27, 27, 38, 3, 39, 1, 40, 2, 102, 2), getRecords("u-1"));
         assertEquals(Map.of(5, 8, 22, 25, 27, 3, 38, 1, 102, 5), getRecords("u-2"));
-        assertEquals(Map.of(), getRecords("u-e"));
+        assertEquals(Map.of(103, 1), getRecords("u-e"));
     }
 
     /**
@@ -410,7 +410,7 @@ final class UnderworldStageTest
     }
 
     /**
-     * Test the platform of the bridge that the boss will leave (floater 3 of the old remake): the type 0 without
+     * Test the platform of the bridge that the boss leaves (floater 3 of the old remake): the type 0 without
      * waypoint stays at its place and holds the hero over the pit.
      */
     @Test
@@ -452,7 +452,11 @@ final class UnderworldStageTest
         run.follow(run.chooseLink(new ResourceKey(getFolder("u-2") + "level.json"), id -> getLevel(story, id)));
         assertEquals(getKey("u-2"), run.getStage().stage());
         run.follow(run.chooseLink(new ResourceKey(getFolder("u-e") + "level.json"), id -> getLevel(story, id)));
+        assertEquals(getKey("u-e"), run.getStage().stage());
+        assertFalse(run.isEnded());
+        run.followBossVictory();
         assertTrue(run.isEnded());
+        assertEquals(List.of("u-1", "u-2", "u-e"), story.cheats());
     }
 
     /**

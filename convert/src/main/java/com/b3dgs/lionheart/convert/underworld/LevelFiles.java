@@ -251,9 +251,10 @@ final class LevelFiles
         writer.beginObject().name(LEVELS).value("hard").endObject();
         writer.endArray();
         writer.name("actors").beginObject();
-        for (int i = 0; i < OldActor.ALL.size(); i++)
+        final List<OldActor> actors = stage.hasBoss() ? OldActor.getWithBoss() : OldActor.ALL;
+        for (int i = 0; i < actors.size(); i++)
         {
-            writer.name(Integer.toString(i)).value(getTypeKey(OldActor.ALL.get(i).name()));
+            writer.name(Integer.toString(i)).value(getTypeKey(actors.get(i).name()));
         }
         writer.endObject();
         writer.name(OBJECTS).beginObject();
@@ -269,7 +270,7 @@ final class LevelFiles
         writer.name("world").value(UnderworldConverter.WORLD_NUMBER);
         writer.name("music").value(stage.music());
         writer.name("song").value(0);
-        if (stage.victory() != UnderworldStage.NONE)
+        if (stage.hasBoss())
         {
             writer.name("victoryMusic").value(stage.music());
             writer.name("victorySong").value(stage.victory());

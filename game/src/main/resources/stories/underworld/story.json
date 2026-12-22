@@ -26,9 +26,24 @@
       "stage": "worlds/underworld/levels/u-2/stage.json",
       "links": [
         {
-          "kind": "next"
+          "kind": "next",
+          "to": "u-e"
+        }
+      ]
+    },
+    {
+      "id": "u-e",
+      "stage": "worlds/underworld/levels/u-e/stage.json",
+      "links": [
+        {
+          "kind": "boss-victory"
         }
       ]
     }
+  ],
+  "cheats": [
+    "u-1",
+    "u-2",
+    "u-e"
   ]
 }

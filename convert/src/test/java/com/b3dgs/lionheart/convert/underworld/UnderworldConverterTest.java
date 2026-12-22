@@ -334,7 +334,7 @@ final class UnderworldConverterTest
         "u-1, 43, 0, 27, 87.0 26.0 1.0 1.0, 16385, 6 0 16 10", "u-1, 48, 0, 27, 115.0 20.0 1.0 1.0, 16384, 6 0 16 10",
         "u-2, 1, 4, 22, 8.0 5.0 3.0 1.0, 0, 0", "u-2, 2, 3, 22, 11.0 5.0 3.0 1.0, 0, 0",
         "u-2, 26, 1, 102, 25.0 5.0 2.0 2.0, 8192, 48 -80 20", "u-2, 31, 0, 27, 34.0 7.0 1.0 1.0, 16384, 0 0 1 10",
-        "u-2, 34, 7, 38, 55.0 10.0 1.0 1.0, 0, 0"
+        "u-2, 34, 7, 38, 55.0 10.0 1.0 1.0, 0, 0", "u-e, 1, 13, 103, 13.0 -5.0 2.0 5.0, 8192, 0"
     })
     // CHECKSTYLE OFF: ParameterNumber
     void testRecords(String stage, int number, int enemy, int type, String area, int flags, String params)
@@ -484,6 +484,7 @@ final class UnderworldConverterTest
         assertEquals(9, first.rules().world());
         assertEquals("underworld", first.rules().music());
         final StageFile boss = StageFile.read(read("levels/u-e/stage.json"));
+        assertEquals(15, boss.actors().size(), "the boss and its bubbles here only");
         assertEquals("1-e", boss.rules().music());
         assertEquals(2, boss.rules().victoryMusic().song());
         final WorldFile world = WorldFile.read(read("world.json"));
@@ -492,14 +493,15 @@ final class UnderworldConverterTest
     }
 
     /**
-     * Test the sheets: the cells turned to the left after the others, and the frames inside the picture.
+     * Test the sheets: the cells turned to the other side after the others, and the frames inside the picture.
      * 
      * @param name The sheet.
      */
     @ParameterizedTest
     @ValueSource(strings =
     {
-        "dropping-climber", "tide-swimmer", "tide-swimmer-2", "sinking-platform", "pickup-3", "explosion"
+        "dropping-climber", "tide-swimmer", "tide-swimmer-2", "sinking-platform", "pickup-3", "explosion", "pit-boss",
+        "aimed-bubble"
     })
     void testSheets(String name)
     {
@@ -518,7 +520,7 @@ final class UnderworldConverterTest
     }
 
     /**
-     * Test the cells turned to the left.
+     * Test the cells turned to the other side.
      * 
      * @throws IOException If a file cannot be read.
      */

@@ -53,8 +53,6 @@ public final class UnderworldConverter implements Converter
     private static final String THEME = UnderworldStage.WORLD + "theme/";
     /** The tileset without extension. */
     private static final String TILESET = UnderworldStage.WORLD + "tilesets/" + UnderworldStage.TILESET;
-    /** Pictures of the boss: their colours are registers too, their sheets come with its actors. */
-    private static final List<String> BOSS = List.of("boss/Boss", "boss/Bubble");
     /** Origin of the files made from the old remake. */
     private static final Provenance.Origin OLD = new Provenance.Origin("Byron 3D Games Studio, old remake of Lionheart."
                                                                        + " Author of the drawings to be confirmed",
@@ -104,7 +102,7 @@ public final class UnderworldConverter implements Converter
         files.put(TILESET + PNG, sheet.toPng());
         files.put(TILESET + JSON,
                   groups.write(TILESET + PNG, OldSheets.TILE_COLUMNS, sheet.getHeight() / OldMap.TILE));
-        for (final OldActor actor : OldActor.ALL)
+        for (final OldActor actor : OldActor.getWithBoss())
         {
             final IndexedPicture picture = OldSheets.draw(actor, readPicture(source, actor.picture()));
             final String image = SPRITES + actor.name() + PNG;
@@ -140,13 +138,9 @@ public final class UnderworldConverter implements Converter
     private static int[] readPalette(Path source, IndexedPicture tiles) throws IOException
     {
         final List<IndexedPicture> pictures = new ArrayList<>(List.of(tiles));
-        for (final OldActor actor : OldActor.ALL)
+        for (final OldActor actor : OldActor.getWithBoss())
         {
             pictures.add(readPicture(source, actor.picture()));
-        }
-        for (final String name : BOSS)
-        {
-            pictures.add(readPicture(source, name));
         }
         return OldColours.getPalette(pictures);
     }

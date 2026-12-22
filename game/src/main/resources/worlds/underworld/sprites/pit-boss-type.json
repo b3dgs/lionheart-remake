@@ -1,0 +1,65 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 103,
+  "sheet": "worlds/underworld/sprites/pit-boss.json",
+  "hits": 200,
+  "box": {
+    "x": 4,
+    "y": 16,
+    "width": 24,
+    "height": 64
+  },
+  "baseLine": 80,
+  "values": {
+    "wholeFight": true,
+    "happy": 250,
+    "wait": 300,
+    "rise": 72,
+    "attack": 500,
+    "hidden": 150,
+    "hitSound": 25,
+    "bubbleEnemy": 14,
+    "bubbles": [
+      50,
+      100,
+      150,
+      200
+    ],
+    "nextBubbles": [
+      50,
+      55,
+      60,
+      150,
+      155,
+      160
+    ],
+    "bubbleHeight": 30,
+    "bubbleSound": 24,
+    "swimmerEnemy": 1,
+    "swimmers": [
+      0,
+      50,
+      100
+    ],
+    "swimmerPlaces": [
+      432,
+      112,
+      304
+    ],
+    "swimmerHeight": 144,
+    "swimmerParams": [
+      48,
+      -80,
+      20
+    ],
+    "swimmersAlive": 3,
+    "swimmerSound": 8,
+    "bridgeEnemy": 5,
+    "bridgePlaces": [
+      208,
+      240
+    ],
+    "bridgeHeight": 4
+  }
+}
