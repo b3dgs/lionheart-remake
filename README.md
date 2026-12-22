@@ -13,6 +13,8 @@
 **Website: [b3dgs.github.io/lionheart-remake](https://b3dgs.github.io/lionheart-remake/)** (the game, downloads, how the
 remake works, how to mod and how the original works, in the six languages of the game).
 
+**Presentation: [presentation](presentation/README.md)** (a talk of about 29 minutes on how the remake was made, in English and in French).
+
 A remake of the Amiga game Lionheart (Thalion, 1993) on [LionEngine](https://github.com/b3dgs/lionengine) 11, in Java 21,
 with a desktop (AWT) and an Android launcher. The gameplay follows the original, with a picture as close as possible. The whole
 story is played, from the intro to both endings, in four difficulties (beginner, normal, hard, lionhard). What the owner asked for

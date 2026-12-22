@@ -1,0 +1,285 @@
+/* @theme lionheart */
+/*
+ * Theme of the Lionheart decks (Marp), in the colours of the launcher menu and of the website: black ground, gold
+ * titles, brown lines, blue for what matters. It stands alone: no other theme is imported.
+ * - The "# heading" of a slide is one line, in a band at the top, at the same place on every slide.
+ * - A slide of the class "lead" is a title or closing slide: centered, without the band.
+ * - Pictures are drawn with square pixels. Give them a whole multiple of their size (w:560 for a picture of 280).
+ * Helpers, each a <div>: "cols" two equal columns, "shot" a picture of 560 beside a text, "wide" a picture of 640
+ * beside a text, "full" a picture from edge to edge, "shots" a grid of three pictures per row, "crop" the top of a long
+ * picture, "smooth" a picture made smaller, "note" a small text.
+ */
+
+:root {
+  --gold: #ffee99;
+  --brown: #bb7744;
+  --blue: #88bbee;
+  --text: #f2ece0;
+  --soft: #b9aa94;
+  --panel: #1a130c;
+  --band: 88px;
+}
+
+section {
+  width: 1280px;
+  height: 720px;
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: calc(var(--band) + 28px) 60px 48px;
+  overflow: hidden;
+  background: #000000 linear-gradient(#000000, #140f0a);
+  color: var(--text);
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, 'Liberation Sans', sans-serif;
+  font-size: 32px;
+  line-height: 1.32;
+}
+
+section > * {
+  flex-shrink: 0;
+}
+
+/* The band of the title. */
+section h1 {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--band);
+  margin: 0;
+  padding: 0 60px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  border-bottom: 3px solid var(--brown);
+  background: #0c0906;
+  color: var(--gold);
+  font-family: Georgia, 'Times New Roman', 'Liberation Serif', serif;
+  font-size: 42px;
+  font-weight: normal;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+section h2 {
+  margin: 0 0 12px;
+  color: var(--gold);
+  font-size: 34px;
+  font-weight: normal;
+}
+
+section p {
+  margin: 0 0 14px;
+}
+
+section ul,
+section ol {
+  margin: 0 0 14px;
+  padding-left: 30px;
+}
+
+section li {
+  margin-bottom: 11px;
+}
+
+section li::marker {
+  color: var(--brown);
+}
+
+section strong {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+section a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+section code {
+  color: var(--gold);
+  font-family: 'JetBrains Mono', Consolas, 'Liberation Mono', monospace;
+  font-size: 0.84em;
+}
+
+section pre {
+  margin: 0 0 18px;
+  padding: 18px 22px;
+  border-left: 4px solid var(--brown);
+  background: var(--panel);
+  font-size: 25px;
+  line-height: 1.45;
+}
+
+/* The sentence to remember. */
+section blockquote {
+  margin: 14px 0 18px;
+  padding: 4px 0 4px 20px;
+  border-left: 4px solid var(--gold);
+  color: var(--gold);
+  font-size: 32px;
+}
+
+section blockquote p {
+  margin: 0;
+}
+
+section table {
+  width: 100%;
+  margin: 0 0 16px;
+  border-collapse: collapse;
+  font-size: 29px;
+  line-height: 1.26;
+}
+
+section th,
+section td {
+  padding: 9px 14px;
+  border-bottom: 1px solid #553b22;
+  text-align: left;
+  vertical-align: top;
+}
+
+section th {
+  border-bottom: 2px solid var(--brown);
+  color: var(--gold);
+  font-weight: normal;
+}
+
+section img {
+  display: block;
+  image-rendering: pixelated;
+}
+
+section svg {
+  display: block;
+}
+
+section svg text {
+  fill: var(--text);
+  font-family: inherit;
+}
+
+section footer,
+section::after {
+  position: absolute;
+  bottom: 12px;
+  padding: 0;
+  color: var(--soft);
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+section footer {
+  left: 60px;
+}
+
+section::after {
+  right: 60px;
+  content: attr(data-marpit-pagination);
+}
+
+section .cols,
+section .shot,
+section .wide {
+  display: grid;
+  gap: 40px;
+}
+
+section .cols {
+  grid-template-columns: 1fr 1fr;
+}
+
+section .shot {
+  grid-template-columns: 560px 1fr;
+}
+
+section .wide {
+  grid-template-columns: 640px 1fr;
+}
+
+section .cols p > img,
+section .shot p > img,
+section .wide p > img {
+  margin: 0;
+}
+
+/* 416 high at most: two lines of text fit under it. */
+section .full {
+  height: 416px;
+  margin: 0 -60px 18px;
+  overflow: hidden;
+}
+
+section .full p {
+  margin: 0;
+}
+
+section .shots p {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+section .shots br {
+  display: none;
+}
+
+section .shots img {
+  width: 100%;
+}
+
+/* A picture of a menu, made smaller: its letters stay readable only when it is smoothed. */
+section .smooth img {
+  image-rendering: auto;
+}
+
+section .note {
+  color: var(--soft);
+  font-size: 22px;
+}
+
+/* The top of a long picture, at its own size. */
+section .crop {
+  width: 1136px;
+  height: 352px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+section .crop img {
+  max-width: none;
+}
+
+/* Title and closing slides. */
+section.lead {
+  align-items: center;
+  justify-content: center;
+  padding: 50px 60px;
+  background: #000000 radial-gradient(circle at 50% 30%, rgba(187, 119, 68, 0.42), rgba(0, 0, 0, 0) 62%);
+  text-align: center;
+}
+
+section.lead h1 {
+  position: static;
+  display: block;
+  height: auto;
+  margin: 26px 0 18px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 60px;
+  white-space: normal;
+}
+
+section.lead footer {
+  display: none;
+}
+
+section.lead img {
+  border: 1px solid var(--brown);
+}
+
+section.lead table {
+  width: auto;
+}
