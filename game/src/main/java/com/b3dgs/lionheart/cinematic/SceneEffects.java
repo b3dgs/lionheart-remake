@@ -16,6 +16,10 @@
  */
 package com.b3dgs.lionheart.cinematic;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Iterator;
 import java.util.List;
 
 import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
@@ -31,8 +35,9 @@ import com.b3dgs.lionheart.core.Scale;
  * </p>
  * <ul>
  * <li>{@code rays} (x and y of the light in its picture, angle of its rays in degrees, counter-clockwise from the
- * right, half the length and half the width of the lit oval; by five, the light nearest to the middle of the screen is
- * shown): the light of the sun crossing the clouds shimmers along its rays;</li>
+ * right, half the length and half the width of the lit oval, tone: 0 for a warm light, 100 for the pale grey rays that
+ * cross the clouds; by six, the four lights nearest to the middle of the screen are shown): the light shimmers along
+ * its rays;</li>
  * <li>{@code fall} (x and y of the middle of the lintel of the gate, half its width, height of the seam of the gate
  * under it, frames the dust falls): dust falls from the lintel and the seam of the gate, shut for long, as it
  * opens;</li>
@@ -68,7 +73,11 @@ final class SceneEffects
     /** Gusts of the wind. */
     static final String GUSTS = "gusts";
     /** Numbers of a light of the rays. */
-    private static final int RAY = 5;
+    private static final int RAY = 6;
+    /** Index of the tone in a light. */
+    private static final int TONE = 5;
+    /** Tone of a pale light. */
+    private static final double PALE = 100.0;
     /** Index of the angle in a light, and in the wind. */
     private static final int ANGLE = 2;
     /** Index of the reach in a light, and of the fan in the wind. */
@@ -160,8 +169,22 @@ final class SceneEffects
     }
 
     /**
-     * Add the rays of the light of a scrolled picture that is nearest to the middle of the screen, if one reaches the
-     * screen. Call it after the picture, before what is drawn over it.
+     * Get how far a light of a scrolled picture is from the middle of the screen.
+     * 
+     * @param light The numbers of the light.
+     * @param scroll The column of the picture at the left of the screen.
+     * @return The distance, pixels; more than any screen for a light that does not reach the screen.
+     */
+    private static int away(int[] light, int scroll)
+    {
+        final int x = light[0] - scroll;
+        final boolean reaches = x + light[REACH] > 0 && x - light[REACH] < WIDTH;
+        return reaches ? Math.abs(x - WIDTH / 2) : Integer.MAX_VALUE;
+    }
+
+    /**
+     * Add the rays of the lights of a scrolled picture that reach the screen: those nearest to its middle, as many
+     * as a frame can show ({@link EffectFilter#lights()}). Call it after the picture, before what is drawn over it.
      * 
      * @param shot The shot.
      * @param context The scene.
@@ -170,28 +193,33 @@ final class SceneEffects
     static void addRays(Shot shot, ScriptContext context, int scroll)
     {
         final int[] rays = context.scene().effect(RAYS);
-        final double level = level(context);
-        int nearest = -1;
-        for (int i = 0; context.effects() && level > 0.0 && i + RAY <= rays.length; i += RAY)
+        final double level = context.effects() ? level(context) : 0.0;
+        final List<int[]> lights = new ArrayList<>();
+        for (int i = 0; level > 0.0 && i + RAY <= rays.length; i += RAY)
         {
-            final int x = rays[i] - scroll;
-            final boolean reaches = x + rays[i + REACH] > 0 && x - rays[i + REACH] < WIDTH;
-            if (reaches && (nearest < 0 || Math.abs(x - WIDTH / 2) < Math.abs(rays[nearest] - scroll - WIDTH / 2)))
+            final int[] light = Arrays.copyOfRange(rays, i, i + RAY);
+            if (away(light, scroll) < Integer.MAX_VALUE)
             {
-                nearest = i;
+                lights.add(light);
             }
         }
-        if (nearest >= 0)
+        lights.sort(Comparator.comparingInt(light -> away(light, scroll)));
+        final Iterator<EffectFilter> filters = EffectFilter.lights().iterator();
+        for (final int[] light : lights)
         {
-            final double angle = Math.toRadians(rays[nearest + ANGLE]);
-            shot.add(new Effect(EffectFilter.RAYS,
-                                (double) rays[nearest] - scroll,
-                                rays[nearest + 1],
-                                level,
-                                List.of(Double.valueOf(Math.cos(angle)),
-                                        Double.valueOf(-Math.sin(angle)),
-                                        Double.valueOf(rays[nearest + REACH]),
-                                        Double.valueOf(rays[nearest + SPREAD]))));
+            if (filters.hasNext())
+            {
+                final double angle = Math.toRadians(light[ANGLE]);
+                shot.add(new Effect(filters.next(),
+                                    (double) light[0] - scroll,
+                                    light[1],
+                                    level,
+                                    List.of(Double.valueOf(Math.cos(angle)),
+                                            Double.valueOf(-Math.sin(angle)),
+                                            Double.valueOf(light[REACH]),
+                                            Double.valueOf(light[SPREAD]),
+                                            Double.valueOf(light[TONE] / PALE))));
+            }
         }
     }
 

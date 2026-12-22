@@ -143,13 +143,16 @@ final class EffectFilterTest
     }
 
     /**
-     * Test the effects: six post filters of the game, each with the parameters of every effect then its own, each
+     * Test the effects: nine post filters of the game, four of them the rays, for four lights in a frame, each with the parameters of every effect then its own, each
      * making its own CPU version.
      */
     @Test
     void testEffects()
     {
         assertEquals(List.of("lionheart:rays",
+                             "lionheart:rays-2",
+                             "lionheart:rays-3",
+                             "lionheart:rays-4",
                              "lionheart:fall",
                              "lionheart:candle",
                              "lionheart:haze",
@@ -227,7 +230,7 @@ final class EffectFilterTest
         {
             source[i] = BLACK | i * 2_654_435;
         }
-        assertArrayEquals(source, apply(cpu(EffectFilter.RAYS, 48, 32, 3, 0, 1, 0, 40, 20), source));
+        assertArrayEquals(source, apply(cpu(EffectFilter.RAYS, 48, 32, 3, 0, 1, 0, 40, 20, 0), source));
         assertArrayEquals(source, apply(cpu(EffectFilter.FALL, 48, 4, 3, 0, 0.5F, 30, 50), source));
         assertArrayEquals(source, apply(cpu(EffectFilter.CANDLE, 48, 32, 3, 0, 8, 1), source));
         assertArrayEquals(source, apply(cpu(EffectFilter.HAZE, 48, 10, 3, 0, 0.3F, 60, 80, 0, 0, 60), source));
@@ -244,7 +247,7 @@ final class EffectFilterTest
         final int[] source = frame(WARM);
         source[0] = GREY;
         final int[] target = new int[WIDTH * 2 * HEIGHT * 2];
-        cpu(EffectFilter.RAYS, 48, 32, 3, 1, 1, 0, 40, 20).apply(source, WIDTH, HEIGHT, target, WIDTH * 2, HEIGHT * 2);
+        cpu(EffectFilter.RAYS, 48, 32, 3, 1, 1, 0, 40, 20, 0).apply(source, WIDTH, HEIGHT, target, WIDTH * 2, HEIGHT * 2);
         assertEquals(GREY, target[0]);
         assertEquals(GREY, target[WIDTH * 2 + 1]);
         assertEquals(WARM, target[2]);
@@ -263,8 +266,8 @@ final class EffectFilterTest
         {
             source[y * WIDTH + 50] = GREY;
         }
-        final int[] first = apply(cpu(EffectFilter.RAYS, 48, 32, 1, 1, 1, 0, 30, 12), source);
-        final int[] later = apply(cpu(EffectFilter.RAYS, 48, 32, 2, 1, 1, 0, 30, 12), source);
+        final int[] first = apply(cpu(EffectFilter.RAYS, 48, 32, 1, 1, 1, 0, 30, 12, 0), source);
+        final int[] later = apply(cpu(EffectFilter.RAYS, 48, 32, 2, 1, 1, 0, 30, 12, 0), source);
 
         assertTrue(changed(source, first) > 500);
         assertTrue(changed(first, later) > 250);
@@ -279,6 +282,30 @@ final class EffectFilterTest
             assertEquals(source[10 * WIDTH + x], first[10 * WIDTH + x]);
             assertEquals(source[54 * WIDTH + x], first[54 * WIDTH + x]);
         }
+    }
+
+    /**
+     * Test the pale rays: the grey pixels inside the oval change, the warm ones and the purple ones of the sky do not;
+     * the warm rays leave the grey ones.
+     */
+    @Test
+    void testPaleRays()
+    {
+        final int purple = 0xFF8866AA;
+        final int[] source = frame(GREY);
+        for (int y = 0; y < HEIGHT; y++)
+        {
+            source[y * WIDTH + 50] = WARM;
+            source[y * WIDTH + 44] = purple;
+        }
+        final int[] pale = apply(cpu(EffectFilter.RAYS, 48, 32, 1, 1, 1, 0, 30, 12, 1), source);
+        assertTrue(changed(source, pale) > 500);
+        for (int y = 0; y < HEIGHT; y++)
+        {
+            assertEquals(WARM, pale[y * WIDTH + 50]);
+            assertEquals(purple, pale[y * WIDTH + 44]);
+        }
+        assertArrayEquals(frame(GREY), apply(cpu(EffectFilter.RAYS_2, 48, 32, 1, 1, 1, 0, 30, 12, 0), frame(GREY)));
     }
 
     /**

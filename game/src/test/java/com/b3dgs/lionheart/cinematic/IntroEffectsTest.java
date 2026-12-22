@@ -112,8 +112,9 @@ final class IntroEffectsTest
     }
 
     /**
-     * Test the rays: over the landscape and under its texts and objects, at the place of the sun of the picture, which
-     * scrolls with it, along its rays of 30 degrees; none once the sun left the screen.
+     * Test the rays: over the landscape and under its texts and objects, one effect for each of the four lights
+     * nearest to the middle of the screen, the sun first, warm, along its rays of 30 degrees, then the pale rays of
+     * the clouds; the lights scroll with the picture, and each leaves once it left the screen.
      */
     @Test
     void testRays()
@@ -121,24 +122,30 @@ final class IntroEffectsTest
         final CinematicPlayer player = Intro.effects(1L);
         Intro.until(player, 500);
         final Shot still = player.getShot();
-        assertEquals(1, still.getEffects().size());
+        assertEquals(EffectFilter.lights(), still.getEffects().stream().map(Effect::filter).toList());
         final Effect rays = still.getEffects().get(0);
-        assertEquals(EffectFilter.RAYS, rays.filter());
-        assertEquals(167.0F, rays.x(), DELTA);
-        assertEquals(90.0F, rays.y(), DELTA);
-        assertEquals(1.0F, rays.strength(), DELTA);
-        assertEquals((float) Math.cos(Math.toRadians(30)), rays.value("dirX"), DELTA);
-        assertEquals(-0.5F, rays.value("dirY"), DELTA);
-        assertEquals(125.0F, rays.value("reach"), DELTA);
-        assertEquals(62.0F, rays.value("spread"), DELTA);
+        assertEquals(167.0, rays.x(), DELTA);
+        assertEquals(90.0, rays.y(), DELTA);
+        assertEquals(1.0, rays.strength(), DELTA);
+        assertEquals(Math.cos(Math.toRadians(30)), rays.value("dirX"), DELTA);
+        assertEquals(-0.5, rays.value("dirY"), DELTA);
+        assertEquals(125.0, rays.value("reach"), DELTA);
+        assertEquals(62.0, rays.value("spread"), DELTA);
+        assertEquals(0.0, rays.value("tone"), DELTA);
         assertEquals(indexOf(still, "landscape") + 1, still.getItems().indexOf(rays));
-        assertTrue(still.getItems().size() > 2);
+        assertEquals(List.of(185.0, 232.0, 15.0), still.getEffects().stream().skip(1).map(Effect::x).toList());
+        for (final Effect pale : still.getEffects().subList(1, 4))
+        {
+            assertEquals(1.0, pale.value("tone"), DELTA);
+        }
 
         Intro.until(player, 234 + 438 + 200);
-        assertEquals(167.0F - 101.0F, player.getShot().getEffects().get(0).x(), DELTA);
+        assertTrue(player.getShot().getEffects().stream().anyMatch(effect -> Math.abs(effect.x() - 66.0) < DELTA));
 
-        Intro.until(player, 1400);
-        assertTrue(player.getShot().getEffects().isEmpty());
+        Intro.until(player, 234 + 438 + 1200);
+        final List<Effect> end = player.getShot().getEffects();
+        assertEquals(List.of(772.0 - 601, 614.0 - 601, 910.0 - 601), end.stream().map(Effect::x).toList());
+        assertEquals(0.0, end.get(2).value("tone"), DELTA);
     }
 
     /**

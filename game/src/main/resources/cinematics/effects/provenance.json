@@ -45,7 +45,7 @@
       "tools": [
         "Claude Code"
       ],
-      "comment": "Fragment shader of the rays of the sun over the landscape of the intro; cinematic.effect.RaysCpu is the same arithmetic on the CPU (docs/game.md, Dynamic effects of the cinematics)"
+      "comment": "Fragment shader of the rays of the light over the landscape of the intro, warm for the sun and pale for the rays that cross the clouds; cinematic.effect.RaysCpu is the same arithmetic on the CPU (docs/game.md, Dynamic effects of the cinematics)"
     },
     "wind.frag": {
       "author": "Byron 3D Games Studio",

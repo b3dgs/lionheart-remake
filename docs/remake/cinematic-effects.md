@@ -22,7 +22,7 @@ from the right; the waves of the formulas are in radians, with the clock in seco
 
 | Effect | Scene of `intro.json` | What it shows |
 |---|---|---|
-| `rays` | `landscape` | The light of the sun shimmers along its own rays |
+| `rays` | `landscape` | The lights of the landscape shimmer along their own rays: the sun, the grey rays of the clouds, the glow at its right end |
 | `fall` | `gate` | Dust falls from the lintel and the seam of the gate as it opens |
 | `candle` | `corridor` | The flame dances and glows, the hall follows its flicker |
 | `haze` | `corridor` | A low fog on the floor, which passes under the camera |
@@ -79,7 +79,7 @@ Shared functions (`cinematic.effect.Shading`, and in each shader that needs them
 
 ### rays
 
-`intro.json`, `effects.rays`, five numbers per light; one light:
+`intro.json`, `effects.rays`, six numbers per light; eleven lights, the sun first:
 
 | Number | Value | Meaning |
 |---|---|---|
@@ -87,21 +87,29 @@ Shared functions (`cinematic.effect.Shading`, and in each shader that needs them
 | 3 | 30 | Angle of the rays, degrees: up and to the right |
 | 4 | 125 | `reach`: half the length of the lit oval, pixels |
 | 5 | 62 | `spread`: half its width, pixels |
+| 6 | 0 | Tone: 0 for a warm light, 100 for a pale one (`tone` 0 or 1) |
+
+The other lights (x, y, angle, reach, spread, tone): nine pale ones, the grey rays that cross the clouds, 15 97 90 24 16,
+185 90 -55 46 22, 232 38 -25 60 22, 348 102 -72 40 20, 395 82 -48 40 20, 410 22 -25 40 16, 520 106 -27 72 22, 614 28 -20 80 22,
+772 98 -20 88 22, all of tone 100; and the warm glow at the right end, 910 104 90 26 24 0 (owner, 2026-12-22).
 
 For a pixel at (dx, dy) from the light: u = (dx dirX + dy dirY) / reach, v = (dy dirX - dx dirY) / spread,
-f = 1 - (u u + v v). A pixel with f <= 0, or with `warm` 0, is unchanged. Else:
+f = 1 - (u u + v v). warm = (red - blue) x 3; pale = (green - 0.3) x 3 x (1 - |red - green| x 8), each factor kept from 0 to 1:
+a grey pixel is pale, the purple of the sky is not. lit = warm + (pale - warm) x tone. A pixel with f <= 0, or with `lit` 0, is
+unchanged. Else:
 
 - shift = 1.7 sin(13 v + 0.9 clock); along = sin(9 |u| - 2.6 clock + shift); across = sin(23 v - 1.7 clock + 5 u);
 - shimmer = 0.5 + 0.3 along + 0.2 across, from 0 to 1;
-- gain = strength x f x warm x (shimmer - 0.35) x 0.9: from -0.315 (darker) to 0.585 (brighter);
-- colour = colour x (1 + gain) + max(gain, 0) x (0.3, 0.16, 0.04).
+- gain = strength x f x lit x (shimmer - 0.35) x 0.9: from -0.315 (darker) to 0.585 (brighter);
+- colour = colour x (1 + gain) + max(gain, 0) x tint, the tint (0.3, 0.16, 0.04) for a warm light and (0.14, 0.14, 0.18) for a pale one.
 
 | Constant | Value | Constant | Value |
 |---|---|---|---|
 | `WARM` | 3 | `ACROSS_WAVES`, `ACROSS_SPEED`, `ACROSS_SLANT` | 23, 1.7, 5 |
 | `ALONG_WAVES`, `ALONG_SPEED` | 9, 2.6 | `ALONG_SHARE`, `ACROSS_SHARE` | 0.3, 0.2 |
 | `SHIFT_WAVES`, `SHIFT_SPEED`, `SHIFT` | 13, 0.9, 1.7 | `DIM`, `GAIN` | 0.35, 0.9 |
-| `TINT_RED`, `TINT_GREEN`, `TINT_BLUE` | 0.3, 0.16, 0.04 | | |
+| `TINT_RED`, `TINT_GREEN`, `TINT_BLUE` | 0.3, 0.16, 0.04 | `PALE_RED`, `PALE_GREEN`, `PALE_BLUE` | 0.14, 0.14, 0.18 |
+| `PALE_FLOOR`, `PALE`, `GREY` | 0.3, 3, 8 | | |
 
 ### fall
 
@@ -259,9 +267,10 @@ An effect changes what the shot holds before it. What comes after it is drawn ov
 | `equipment` | The same, until the picture `dressing` covers the screen | To 3777: the hall is black from 3778 |
 | `flight` | Picture `castle`, **wind**, picture `ride` | 5364 to 5406 and 5416 to 5454 |
 
-**Rays.** x = 167 - column of the picture at the left of the screen, y = 90. The column is 0 before pass 438 of the landscape,
-then (pass - 438 + 2) / 2, whole: the light moves by one pixel every two steps, with its picture. Of several lights, the one nearest
-to x 160 is taken, among those with x + reach > 0 and x - reach < 320. dirX = cos 30, dirY = -sin 30.
+**Rays.** For each light, x = its x - column of the picture at the left of the screen, y = its y. The column is 0 before pass 438
+of the landscape, then (pass - 438 + 2) / 2, whole: a light moves by one pixel every two steps, with its picture. Among the lights
+with x + reach > 0 and x - reach < 320, the four nearest to x 160 are shown, the nearest first, each with its own filter
+(`lionheart:rays`, `-2`, `-3`, `-4`) and one layer above the one before. dirX = cos angle, dirY = -sin angle.
 
 **Fall.** `age` = frames since frame 2533, / 50. The strength is the level of the screen x min(1, (62 - frames) / 15).
 
@@ -310,9 +319,9 @@ At each frame drawn, `CinematicPlayer.getShot`, then `CinematicDrawing.render`:
 
 ## The two versions
 
-Each effect is a post filter of the engine (`cinematic.effect.EffectFilter`, a `CustomFilter`), named `lionheart:rays`,
-`lionheart:fall`, `lionheart:candle`, `lionheart:haze`, `lionheart:dust`, `lionheart:wind`. `CommandBuffer.effect` runs it after a
-layer, on the frame drawn so far, at the logical size, before the scaling to the window. `Startup` registers the six on the
+Each effect is a post filter of the engine (`cinematic.effect.EffectFilter`, a `CustomFilter`), named `lionheart:rays` (and `lionheart:rays-2`, `-3`, `-4`, the same
+shader and CPU version with their own values, for four lights in a frame), `lionheart:fall`, `lionheart:candle`, `lionheart:haze`, `lionheart:dust`, `lionheart:wind`. `CommandBuffer.effect` runs it after a
+layer, on the frame drawn so far, at the logical size, before the scaling to the window. `Startup` registers the nine on the
 renderer at every start, with or without the option.
 
 | | On the GPU | On the CPU |
@@ -352,7 +361,7 @@ the shaders by their path.
 - **`--original`.** The choice is false whatever `options.json` says. The effects are registered all the same.
 - **Renderer without the effects.** `CinematicDrawing` asks `isSupported`: an unsupported effect is left out and takes no layer.
 - **Scene without numbers.** No effect. `candle` needs exactly 4 numbers, `fall` and `wind` exactly 5: with another count they
-  are left out, without an error. `rays` is read by 5 and `gusts` by 3, a rest is ignored. `haze` and `dust` read the first number.
+  are left out, without an error. `rays` is read by 6 and `gusts` by 3, a rest is ignored. `haze` and `dust` read the first number.
 - **Candle not drawn.** The haze and the dust are lit from the vanishing point, over 130 pixels. The present corridor always draws
   it.
 - **Candle and pillars.** The candle is applied after all objects, so a nearer picture would not hide its glow. With the present

@@ -115,8 +115,9 @@ final class EffectsDrawingTest
     }
 
     /**
-     * Test the rays in the frame of the original: one effect on the screen of the first part, after the layer of the
-     * landscape, its place and its values given to the renderer; the texts and the objects one layer above.
+     * Test the rays in the frame of the original: one effect for each light on the screen of the first part, each
+     * after its own layer from that of the landscape, its place and its values given to the renderer; the texts and
+     * the objects one layer above the last.
      */
     @Test
     void testEffectAfterItsLayer()
@@ -127,7 +128,10 @@ final class EffectsDrawingTest
         final OutputFilter rays = EffectFilter.RAYS.getFilter();
 
         final List<RecordedStage> stages = renderer.getStages(0);
-        assertEquals(1, stages.size());
+        assertEquals(4, stages.size());
+        assertEquals(EffectFilter.lights().stream().map(EffectFilter::getFilter).toList(),
+                     stages.stream().map(RecordedStage::filter).toList());
+        assertEquals(CinematicDrawing.LAYER + 3, stages.get(3).layer());
         assertEquals(StageKind.EFFECT, stages.get(0).kind());
         assertEquals(rays, stages.get(0).filter());
         assertEquals(CinematicDrawing.LAYER, stages.get(0).layer());
@@ -138,7 +142,7 @@ final class EffectsDrawingTest
         assertTrue(commands.size() >= 2);
         for (final RecordedCommand command : commands.subList(1, commands.size()))
         {
-            assertEquals(CinematicDrawing.LAYER + 1, command.getLayer());
+            assertEquals(CinematicDrawing.LAYER + 4, command.getLayer());
         }
 
         assertEquals(167.0F, renderer.getParameter(rays, "originX"), DELTA);
@@ -147,6 +151,8 @@ final class EffectsDrawingTest
         assertEquals(1.0F, renderer.getParameter(rays, "strength"), DELTA);
         assertEquals(125.0F, renderer.getParameter(rays, "reach"), DELTA);
         assertEquals(62.0F, renderer.getParameter(rays, "spread"), DELTA);
+        assertEquals(185.0F, renderer.getParameter(EffectFilter.RAYS_2.getFilter(), "originX"), DELTA);
+        assertEquals(1.0F, renderer.getParameter(EffectFilter.RAYS_2.getFilter(), "tone"), DELTA);
     }
 
     /**
