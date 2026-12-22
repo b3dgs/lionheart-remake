@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "worlds/world-2/levels/2-1/stage.json",
-  "steps": 1365,
+  "steps": 1366,
   "input": [
     {
       "step": 1,
@@ -600,177 +600,177 @@
       "down": false
     },
     {
-      "step": 923,
+      "step": 905,
       "action": "jump",
       "down": true
     },
     {
-      "step": 931,
+      "step": 937,
       "action": "up",
       "down": true
     },
     {
-      "step": 931,
+      "step": 937,
       "action": "jump",
       "down": false
     },
     {
-      "step": 939,
+      "step": 942,
       "action": "up",
-      "down": false
-    },
-    {
-      "step": 1038,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 1039,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 1040,
-      "action": "right",
       "down": false
     },
     {
       "step": 1041,
       "action": "right",
+      "down": false
+    },
+    {
+      "step": 1042,
+      "action": "right",
       "down": true
     },
     {
-      "step": 1056,
+      "step": 1043,
       "action": "right",
       "down": false
     },
     {
-      "step": 1064,
+      "step": 1044,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1059,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1067,
       "action": "left",
       "down": true
     },
     {
-      "step": 1065,
+      "step": 1068,
       "action": "left",
       "down": false
     },
     {
-      "step": 1100,
+      "step": 1103,
       "action": "right",
       "down": true
     },
     {
-      "step": 1100,
+      "step": 1103,
       "action": "jump",
       "down": true
     },
     {
-      "step": 1107,
+      "step": 1110,
       "action": "jump",
       "down": false
     },
     {
-      "step": 1132,
+      "step": 1135,
       "action": "right",
       "down": false
     },
     {
-      "step": 1132,
+      "step": 1135,
       "action": "down",
       "down": true
     },
     {
-      "step": 1140,
+      "step": 1143,
       "action": "right",
       "down": true
     },
     {
-      "step": 1140,
+      "step": 1143,
       "action": "down",
       "down": false
     },
     {
-      "step": 1148,
+      "step": 1151,
       "action": "left",
       "down": true
     },
     {
-      "step": 1148,
+      "step": 1151,
       "action": "right",
       "down": false
     },
     {
-      "step": 1156,
+      "step": 1159,
       "action": "left",
       "down": false
     },
     {
-      "step": 1156,
+      "step": 1159,
       "action": "down",
       "down": true
     },
     {
-      "step": 1164,
+      "step": 1167,
       "action": "right",
       "down": true
     },
     {
-      "step": 1164,
+      "step": 1167,
       "action": "down",
       "down": false
     },
     {
-      "step": 1164,
+      "step": 1167,
       "action": "attack",
       "down": true
     },
     {
-      "step": 1171,
+      "step": 1174,
       "action": "attack",
       "down": false
     },
     {
-      "step": 1188,
+      "step": 1191,
       "action": "right",
       "down": false
     },
     {
-      "step": 1188,
+      "step": 1191,
       "action": "jump",
       "down": true
     },
     {
-      "step": 1188,
+      "step": 1191,
       "action": "attack",
       "down": true
     },
     {
-      "step": 1195,
+      "step": 1198,
       "action": "jump",
       "down": false
     },
     {
-      "step": 1195,
+      "step": 1198,
       "action": "attack",
       "down": false
     },
     {
-      "step": 1196,
+      "step": 1199,
       "action": "right",
       "down": true
     },
     {
-      "step": 1204,
+      "step": 1207,
       "action": "attack",
       "down": true
     },
     {
-      "step": 1211,
+      "step": 1214,
       "action": "attack",
       "down": false
     },
     {
-      "step": 1276,
+      "step": 1279,
       "action": "right",
       "down": false
     }
@@ -778,8 +778,8 @@
   "expect": [
     {
       "probe": "x",
-      "atLeast": 1885,
-      "by": 1365
+      "atLeast": 1886,
+      "by": 1366
     },
     {
       "probe": "restarts",
@@ -787,88 +787,118 @@
       "always": true
     },
     {
+      "probe": "sfx0",
+      "equals": true,
+      "by": 1366
+    },
+    {
+      "probe": "sfx1",
+      "equals": true,
+      "by": 1366
+    },
+    {
       "probe": "sfx4",
       "equals": true,
-      "by": 1365
+      "by": 1366
     },
     {
       "probe": "sfx6",
       "equals": true,
-      "by": 1365
+      "by": 1366
     },
     {
       "probe": "sfx7",
       "equals": true,
-      "by": 1365
+      "by": 1366
     },
     {
       "probe": "sfx12",
       "equals": true,
-      "by": 1365
+      "by": 1366
     },
     {
       "probe": "sfx13",
       "equals": false,
-      "by": 1365
+      "by": 1366
     },
     {
       "probe": "sfx26",
       "equals": true,
-      "by": 1365
+      "by": 1366
     },
     {
       "probe": "sfx27",
       "equals": true,
-      "by": 1365
+      "by": 1366
+    },
+    {
+      "probe": "becameDie",
+      "equals": true,
+      "by": 1366
     },
     {
       "probe": "becameJump",
       "equals": true,
-      "by": 1365
+      "by": 1366
     },
     {
       "probe": "becameKneel",
       "equals": true,
-      "by": 1365
+      "by": 1366
     },
     {
       "probe": "becameReady",
       "equals": true,
-      "by": 1365
+      "by": 1366
     },
     {
       "probe": "becameRun",
       "equals": true,
-      "by": 1365
+      "by": 1366
     },
     {
       "probe": "becameStand",
       "equals": true,
-      "by": 1365
+      "by": 1366
     },
     {
       "probe": "becameStrokeDownward",
       "equals": true,
-      "by": 1365
+      "by": 1366
+    },
+    {
+      "probe": "becameStrokeForward",
+      "equals": true,
+      "by": 1366
     },
     {
       "probe": "becameStrokeJump",
       "equals": true,
-      "by": 1365
+      "by": 1366
+    },
+    {
+      "probe": "becameStrokeLegSweep",
+      "equals": true,
+      "by": 1366
     },
     {
       "probe": "becameStrokeSpin",
       "equals": true,
-      "by": 1365
+      "by": 1366
+    },
+    {
+      "probe": "becameStrokeUp",
+      "equals": true,
+      "by": 1366
     },
     {
       "probe": "pickups",
       "atLeast": 1,
-      "by": 1365
+      "by": 1366
     }
   ],
   "frames": [
     0,
-    1365
+    1366
   ]
 }

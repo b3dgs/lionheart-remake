@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.actor;
 
 import com.b3dgs.lionengine.ecs.World;
+import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -78,8 +79,21 @@ public final class ActorUnits
     }
 
     /**
-     * Get {@code heroY} of a hero: the line of the position of the hero (the middle of his box); batch R4 of the run
-     * makes it the line of his feet.
+     * Get the line of the reference point of a hero, {@code heroY} in meters (docs/reference/specs/hero.md, "State"):
+     * the bottom of his box, his position being its middle. It is his feet on the ground, his hands when he hangs.
+     * 
+     * @param actors The actors of the play.
+     * @param hero The hero.
+     * @return The line, meters, y upwards.
+     */
+    public static double feet(Actors actors, long hero)
+    {
+        final Transformable place = actors.getSimulation().getTransformables().get(hero);
+        return place.getY() - place.getHeight() / 2.0;
+    }
+
+    /**
+     * Get {@code heroY} of a hero: the line of his feet, on the ground the first line of the ground.
      * 
      * @param actors The actors of the play.
      * @param hero The hero.
@@ -87,7 +101,7 @@ public final class ActorUnits
      */
     public static int heroY(Actors actors, long hero)
     {
-        return y(actors.getSimulation().getTransformables().get(hero).getY());
+        return y(feet(actors, hero));
     }
 
     /**
@@ -104,8 +118,7 @@ public final class ActorUnits
     }
 
     /**
-     * Get {@code heroY} of the hero an object looks at: the line of the position of the hero (the middle of his box);
-     * batch R4 of the run makes it the line of his feet.
+     * Get {@code heroY} of the hero an object looks at: the line of his feet.
      * 
      * @param actors The actors of the play.
      * @param id The object.

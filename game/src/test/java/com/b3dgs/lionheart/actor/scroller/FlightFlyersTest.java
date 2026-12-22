@@ -503,4 +503,67 @@ final class FlightFlyersTest
         final int played = steps;
         assertTrue(played >= 31 && played <= 33, () -> "removed at the end of its animation: " + played);
     }
+
+    /**
+     * Test the distance that lights the drifting mine ("95 FlyingMine", 2: {@code |heroX - x| + |heroY - 22 - y| <=
+     * 70}): the feet of the hero 92 pixels under it light it, 93 do not.
+     */
+    @Test
+    void testDriftingMineLitFromTheFeet()
+    {
+        for (final int under : new int[] { 92, 93 })
+        {
+            final ActorKind kind = ActorFixture.kind(ScrollerRegistry.DRIFTING_MINE,
+                                                     "{\"explosionEnemy\": 18}",
+                                                     "move 1 1 loop",
+                                                     "move-2 1 1 once");
+            final ActorFixture play = play(Integer.valueOf(ScrollerRegistry.DRIFTING_MINE), kind);
+            final long id = place(play, kind, 115, 10.0, 8.0);
+            play.hero(0, 11.0, 8.0 - Scale.toMeters(under));
+            play.step(2);
+            assertEquals(under == 92, play.behaviour(id, DriftingMine.class).isLit(), under + " pixels");
+        }
+    }
+
+    /**
+     * Test the shots of the turning fire spitter ("93 FeuerKotzer2", "Attack"): from (x, y + 24) towards
+     * ({@code heroX}, {@code heroY - 22}), so level for a hero whose feet are 46 pixels under its top.
+     */
+    @Test
+    void testTurningFireSpitterAimsAtTheFeet()
+    {
+        final ActorKind kind = ActorFixture.kind(ScrollerRegistry.TURNING_FIRE_SPITTER,
+                                                 "{\"shotEnemy\": 19, \"shotSound\": 60}",
+                                                 "move 1 1 loop",
+                                                 "move-2 1 1 loop",
+                                                 "turn 5 4 once",
+                                                 "turn-2 5 4 once");
+        final ActorKind shot = ActorFixture.kind(SHOT_ENEMY, null, "move 1 1 loop");
+        final ActorFixture play = play(Integer.valueOf(ScrollerRegistry.TURNING_FIRE_SPITTER),
+                                       kind,
+                                       Integer.valueOf(SHOT_ENEMY),
+                                       shot);
+        Flight.get(play.getActors()).setScreenTop(13.0);
+        final long id = place(play, kind, 150, 12.0, 10.0);
+        final Transformable self = play.getActors().getTransformable(id);
+        int steps = 0;
+        while (play.count(SHOT_ENEMY) == 0 && steps < 1000)
+        {
+            play.hero(0, self.getX() - 5.0, self.getY() - Scale.toMeters(46.0));
+            play.step(1);
+            steps++;
+        }
+        assertEquals(1, play.count(SHOT_ENEMY));
+        for (int i = 0; i < play.getActors().getCount(); i++)
+        {
+            final long other = play.getActors().getOrdered(i);
+            if (play.getActors().get(other).getType() == SHOT_ENEMY)
+            {
+                final Placed record = play.getActors().get(other).getRecord();
+                assertEquals(0, record.getParam(3), "the high word of its speed y");
+                assertEquals(0, record.getParam(4), "level");
+                assertTrue(record.getParam(1) != 0, "to the hero");
+            }
+        }
+    }
 }

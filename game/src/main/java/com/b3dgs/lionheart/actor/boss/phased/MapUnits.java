@@ -140,8 +140,7 @@ final class MapUnits
         {
             return ActorUnits.NO_HERO;
         }
-        final Transformable place = actors.getSimulation().getTransformables().get(hero);
-        return (int) Math.floor(Scale.toPixelsY(place.getY() - place.getHeight() / 2.0, mapHeight(actors)));
+        return (int) Math.floor(Scale.toPixelsY(ActorUnits.feet(actors, hero), mapHeight(actors)));
     }
 
     /**

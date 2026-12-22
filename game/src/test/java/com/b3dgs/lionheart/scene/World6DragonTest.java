@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,8 +34,10 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.boss.BossPart;
+import com.b3dgs.lionheart.actor.boss.weakpoint.WeakPoint;
 import com.b3dgs.lionheart.actor.boss.weakpoint.WeakPointRegistry;
 import com.b3dgs.lionheart.actor.thrower.ThrowerRegistry;
 import com.b3dgs.lionheart.hero.Hero;
@@ -55,6 +58,16 @@ final class World6DragonTest
     private static final Resources RESOURCES = Game.createResources();
     /** Steps of the search of an event, at most. */
     private static final int LIMIT = 2000;
+    /** Column of the screen that shows the deck, pixels. */
+    private static final int SCREEN_X = 24 * 16;
+    /** Column of a hero who hangs from the edge of the deck, m. */
+    private static final double EDGE_X = 35.43;
+    /** Line of the edge of the deck, m from the bottom of the map: 208 pixels from its top. */
+    private static final double EDGE_Y = 14.0;
+    /** Distance from the edge to the middle of a hero whose hands are over it, m. */
+    private static final double EDGE_REACH = 1.0;
+    /** Most steps of the fall to the edge. */
+    private static final int EDGE_STEPS = 40;
 
     /**
      * Create a play.
@@ -184,6 +197,44 @@ final class World6DragonTest
             assertTrue(play.isBossVictory(), "the stage ends");
             final int last = end;
             assertTrue(last >= 200 && last <= 203, () -> "the pose of 200 steps at once: " + last);
+        }
+    }
+
+    /**
+     * Test the guard of the lantern in the stage ("101 Laterne", 1): the hero who hangs from the edge of the deck has
+     * {@code heroY}, his hands, on the line 208, so the lantern plays "warn" and cannot be hit; before he catches the
+     * edge it can.
+     */
+    @Test
+    void testLanternGuardedWhileHanging()
+    {
+        try (StagePlay play = create())
+        {
+            final Actors actors = play.getActors();
+            int steps = 0;
+            while ((play.getCamera(0).getScreenX() < SCREEN_X
+                    || find(actors, WeakPointRegistry.WEAK_POINT) == World.NO_OBJECT)
+                   && steps < LIMIT)
+            {
+                step(play);
+                steps++;
+            }
+            final long lantern = find(actors, WeakPointRegistry.WEAK_POINT);
+            final WeakPoint weak = (WeakPoint) actors.get(lantern).getBehaviour();
+            assertFalse(weak.isGuarded(), "he flies");
+            final Hero hero = play.getHeroes().get(play.getHero(0));
+            play.getPlace(0).setPosition(EDGE_X, EDGE_Y - EDGE_REACH);
+            steps = 0;
+            while (!hero.isHanging() && steps < EDGE_STEPS)
+            {
+                step(play);
+                steps++;
+            }
+            assertTrue(hero.isHanging(), "he catches the edge of the deck");
+            step(play);
+            assertEquals(EDGE_Y, ActorUnits.feet(actors, play.getHero(0)), 0.0, "the line 208 of the map");
+            assertTrue(weak.isGuarded(), "guarded");
+            assertFalse(actors.get(lantern).has(Actor.HITABLE), "it cannot be hit");
         }
     }
 }

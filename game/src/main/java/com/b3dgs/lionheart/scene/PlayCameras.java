@@ -240,7 +240,7 @@ final class PlayCameras implements GameSystem
         }
         final DragonFight fight = DragonFight.get(actors);
         final boolean standing = !hero.isInAir() && hero.getGround() >= 0 && !hero.isFlying();
-        fight.setHero(standing && !hero.isHanging() && !hero.isOnRope(), hero.isOnRope());
+        fight.setHero(standing && !hero.isHanging() && !hero.isOnRope(), hero.isHanging());
         if (fight.isControlled())
         {
             ShotField.get(actors).setForceX(fight.getForceX());

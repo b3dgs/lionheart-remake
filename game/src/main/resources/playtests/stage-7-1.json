@@ -1460,177 +1460,57 @@
       "down": true
     },
     {
-      "step": 1898,
+      "step": 1890,
       "action": "right",
       "down": false
     },
     {
-      "step": 1898,
-      "action": "down",
+      "step": 1890,
+      "action": "jump",
       "down": true
     },
     {
-      "step": 1904,
+      "step": 1938,
       "action": "left",
       "down": true
     },
     {
-      "step": 1904,
-      "action": "down",
+      "step": 1938,
+      "action": "jump",
       "down": false
     },
     {
-      "step": 1910,
+      "step": 1943,
       "action": "left",
       "down": false
     },
     {
-      "step": 1910,
+      "step": 1949,
+      "action": "down",
+      "down": true
+    },
+    {
+      "step": 1955,
       "action": "right",
       "down": true
     },
     {
-      "step": 1916,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 1916,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 1922,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 1922,
-      "action": "down",
-      "down": true
-    },
-    {
-      "step": 1928,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 1928,
+      "step": 1955,
       "action": "down",
       "down": false
     },
     {
-      "step": 1934,
-      "action": "left",
+      "step": 1959,
+      "action": "right",
       "down": false
     },
     {
-      "step": 1940,
+      "step": 1959,
       "action": "down",
       "down": true
     },
     {
-      "step": 1946,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 1946,
-      "action": "down",
-      "down": false
-    },
-    {
-      "step": 1952,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 1952,
-      "action": "down",
-      "down": true
-    },
-    {
-      "step": 1958,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 1958,
-      "action": "down",
-      "down": false
-    },
-    {
-      "step": 1964,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 1964,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 1970,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 1970,
-      "action": "down",
-      "down": true
-    },
-    {
-      "step": 1976,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 1976,
-      "action": "down",
-      "down": false
-    },
-    {
-      "step": 1982,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 1982,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 1988,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 1988,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 1994,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 1994,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2000,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 2000,
-      "action": "down",
-      "down": true
-    },
-    {
-      "step": 2004,
+      "step": 2007,
       "action": "down",
       "down": false
     },
@@ -3223,7 +3103,7 @@
   "expect": [
     {
       "probe": "x",
-      "atLeast": 414,
+      "atLeast": 413,
       "by": 3204
     },
     {

@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.actor.boss.brood;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.boss.BossPart;
@@ -125,8 +126,7 @@ final class Brood
         {
             return otherwise;
         }
-        final Transformable place = actors.getSimulation().getTransformables().get(hero);
-        return y(BossPart.get(actors), place.getY() - place.getHeight() / 2.0);
+        return y(BossPart.get(actors), ActorUnits.feet(actors, hero));
     }
 
     /**

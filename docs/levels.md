@@ -416,6 +416,36 @@ the fight, the hit points of the foe and of the hero, a loss refused (also a hit
 Run of F5 (G24d): 7-2, 18089 steps, the first 432 kept, beam 24, look 24, the 18 options; boss 7 beaten at step 17673, three
 hurts, no restart (the flyer reads its places from the first entry, so the run of D2 no longer held).
 
+Runs of G24 R4: the actors aim at the feet of the hero (`heroY`), 24 pixels lower than before, so 12 of the routes met other
+shots and were repaired; the input is the old one up to the first change.
+
+| Playtest | First change at step | Steps | Hurt at steps |
+|---|---|---|---|
+| `stage-1-2.json` | 5438 | 7335 | 5353, 5909, 6590, 6886 |
+| `stage-1-3.json` | 3721 | 12015 (the switch) | 974, 4541, 10230, 11164, 11437 |
+| `stage-2-1.json` | 905 | 1366 | 928, 1226, 1361 |
+| `stage-2-2.json` | 984 | 4363 | 232, 477, 984, 2539, 4260 |
+| `stage-3-1.json` | 912 | 4706 | 2242 |
+| `stage-3-2.json` | 172 | 5066 | 2131, 2320, 3259 |
+| `stage-3-3.json` | 7334 | 9116 | 5508, 5837, 5995, 8292 |
+| `stage-5-e.json` | 595 | 16060 | 293, 9105, 11487, 13209 |
+| `stage-6-1.json` | 3861 | 22239 (the switch) | never |
+| `stage-6-e.json` | 417 | 2932 | never |
+| `stage-7-1.json` | 1890 | 3204 | 1371, 1552, 2125 |
+| `stage-8-1.json` | 1557 | 4884 | 1724, 1987, 3488, 4139, 4493 |
+
+The search (a tool of the scratchpad on `RouteSearch.Run.fork`, not committed) repaired a route against the trace of the old one
+(the place, the hit points and the pose of each step, recorded with the old aim). It plays the old keys until the hero is lost or
+more than 1 meter off the trace for 3 steps. From there it goes back 0 to 96 steps by 6 (then 400 by 20) and tries, on copies of
+the run, 16 holds of 3 to 48 steps, or a wait of 2 to 128 steps; after each it takes the step of the trace nearest by place, speed,
+pose and air, and plays the old keys from it. The score is the step of the trace reached, less 60 for a heart lost and 8 for a hit
+point more on a duelist or a big spider than in the trace; the best node of a queue goes first. A route takes 1 to 30 repairs, one
+to ten minutes. In the flight of 6-1 the screen scrolls by itself, so the old keys go on at the same step instead of the nearest one.
+6-e: the approach is repaired this way, the hero within 2 meters of the trace; from step 1050 a beam of 20 over 22 holds of 12
+steps with a look ahead of 36 stands on the deck, hits the thrower and gives the first hit to the lantern with the leg sweep
+(step 2026), then falls through the deck onto his dragon and gives the three others from it (steps 2152, 2691 and 2731). 8-1: a
+stroke at the ledge of step 1557 keeps `becameStrokeEdge`, which the repaired route no longer met.
+
 A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view (L7)"): search at the size
 `StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
 

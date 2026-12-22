@@ -208,4 +208,55 @@ final class GrenadeTest
         play.step(1);
         assertEquals(1, play.count(ThrowerRegistry.BLAST), "a blast");
     }
+
+    /**
+     * Test the throw at the feet of the hero ("99 GranatenSchmeissa": {@code heroY - 80 > y} begins it, the grenade gets the
+     * height {@code heroY - 30}): 80 pixels under the thrower it waits, 81 it throws, a grenade that explodes 51 pixels
+     * under it.
+     */
+    @Test
+    void testThrowsAtTheFeet()
+    {
+        for (final int under : new int[] { 80, 81 })
+        {
+            final ActorKind kind = ActorFixture.kind(ThrowerRegistry.GRENADE_THROWER,
+                                                     32,
+                                                     36,
+                                                     0,
+                                                     "{\"grenadeEnemy\": 14}",
+                                                     "move 16 3 once",
+                                                     "jump 5 4 once");
+            final ActorFixture play = play(kind);
+            play.hero(0, 5.0, 8.0 - Scale.toMeters(under));
+            final long id = place(play, kind, 10.0, 8.0);
+            play.getActors().get(id).setHitPoints(100);
+            play.step(GrenadeThrower.COUNTER + GrenadeThrower.THROW + 1);
+            final boolean thrown = play.count(ThrowerRegistry.GRENADE) > 0;
+            assertEquals(under == 81, thrown, under + " pixels");
+            if (thrown)
+            {
+                final int line = (int) Math.round(-Scale.toPixels(8.0)) + under - 30;
+                assertEquals(line, grenadeLine(play), "heroY - 30");
+            }
+        }
+    }
+
+    /**
+     * Get the height received by the grenade of a play, the parameter 1 of its record.
+     *
+     * @param play The play.
+     * @return The line, pixels downwards.
+     */
+    private static int grenadeLine(ActorFixture play)
+    {
+        for (int i = 0; i < play.getActors().getCount(); i++)
+        {
+            final long id = play.getActors().getOrdered(i);
+            if (play.getActors().exists(id) && play.getActors().get(id).getType() == ThrowerRegistry.GRENADE)
+            {
+                return play.getActors().get(id).getRecord().getParam(1);
+            }
+        }
+        throw new IllegalStateException("no grenade");
+    }
 }

@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -168,7 +169,7 @@ public final class WeakPoint implements ActorBehaviour
         boolean now = false;
         if (hero != World.NO_OBJECT)
         {
-            final double feet = actors.getTransformable(hero).getY();
+            final double feet = ActorUnits.feet(actors, hero);
             final int line = (int) Math.floor(BossPart.get(actors).toPixelsY(feet) + EPSILON);
             now = DragonFight.get(actors).isOnRope() && line == HANG_LINE;
         }

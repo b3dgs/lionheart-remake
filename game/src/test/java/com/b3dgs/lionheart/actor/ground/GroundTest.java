@@ -341,4 +341,36 @@ final class GroundTest
         assertEquals(TongueRiser.HIDDEN, alien.getDepth(), "it stays hidden");
         assertEquals(0, actor.getBits() & Actor.DAMAGING);
     }
+
+    /**
+     * Test the height of the hero that makes the alien with a tongue come ("Type 24: alien with a tongue", point 2:
+     * area bottom + 33 {@code >=} heroY): his feet 33 pixels under the bottom of its area do, 34 pixels do not.
+     */
+    @Test
+    void testTongueRiserComesAtTheFeet()
+    {
+        for (final int under : new int[] { 33, 34 })
+        {
+            final ActorKind riser = ActorFixture.kind(GroundRegistry.TONGUE_RISER,
+                                                      48,
+                                                      61,
+                                                      0,
+                                                      null,
+                                                      "move 1 4 once",
+                                                      "move-2 1 4 once",
+                                                      "move-3 4 1 once",
+                                                      "move-4 4 1 once",
+                                                      "star 1 1 once",
+                                                      "star-2 1 1 once");
+            final ActorFixture play = new ActorFixture(1, new ActorSet(Map.of(Integer.valueOf(24), riser), Map.of()));
+            final long id = flush(play, play.getActors()
+                                .create(riser, placedRecord(24, 5.0, 6.0, 3.0, 4.0, 3, 20, 64, 4), 5.0, 6.0, 0, false));
+            play.step(2);
+            play.hero(0, 3.0, 2.0 - Scale.toMeters(under));
+            play.step(1);
+            assertEquals(under == 33 ? TongueRiser.RISING : TongueRiser.HIDDEN,
+                         play.behaviour(id, TongueRiser.class).getDepth(),
+                         under + " pixels");
+        }
+    }
 }

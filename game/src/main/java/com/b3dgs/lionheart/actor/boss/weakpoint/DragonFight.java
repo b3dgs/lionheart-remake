@@ -68,7 +68,7 @@ public final class DragonFight
      *
      * @param grounded {@code true} if he stands on the ground of the map ({@code ground >= 0}), not on an object, not
      *            in the air, not hanging.
-     * @param onRope {@code true} if he hangs on a rope.
+     * @param onRope {@code true} if he hangs on a rope or a ledge ({@code HANGING_ON_ROPE}).
      */
     public void setHero(boolean grounded, boolean onRope)
     {

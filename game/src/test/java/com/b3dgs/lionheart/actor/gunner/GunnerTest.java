@@ -560,4 +560,24 @@ final class GunnerTest
         final long next = place(again, kind, 5.0, 8.0, AreaGuard.HELMSMAN, 210, 64);
         assertEquals(90, again.getActors().get(next).getHitPoints(), "the hit points kept after a death of the hero");
     }
+
+    /**
+     * Test the height of the hero a guard ignores ("76 Killer", "Decision": {@code heroY > y + 75} does nothing): it
+     * attacks a near hero whose feet are 75 pixels under its top, not one pixel lower.
+     */
+    @Test
+    void testGuardIgnoresLowerFeet()
+    {
+        for (final int under : new int[] { 75, 76 })
+        {
+            final ActorKind kind = guard();
+            final ActorFixture play = play(Integer.valueOf(GunnerRegistry.AREA_GUARD), kind);
+            play.hero(0, Scale.toMeters(120.0 + 16.0), 8.0 - Scale.toMeters(under));
+            final long id = place(play, kind, 5.0, 8.0, 0, 90, 64);
+            play.step(51);
+            assertEquals(under == 75 ? AreaGuard.ATTACK : AreaGuard.STAND,
+                         play.behaviour(id, AreaGuard.class).getMode(),
+                         under + " pixels");
+        }
+    }
 }

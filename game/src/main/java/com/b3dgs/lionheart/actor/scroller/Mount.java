@@ -147,11 +147,10 @@ public final class Mount implements ActorBehaviour
         {
             return World.NO_OBJECT;
         }
-        final Transformable place = actors.getSimulation().getTransformables().get(hero);
         return ActorUnits.launch(actors,
                             kind,
                             ActorUnits.heroX(actors, hero),
-                            ActorUnits.y(place.getY() - place.getHeight() / 2.0) - START_Y,
+                            ActorUnits.heroY(actors, hero) - START_Y,
                             Placed.LARGE_WINDOW);
     }
 
@@ -372,9 +371,8 @@ public final class Mount implements ActorBehaviour
         final long hero = actors.findHero(id);
         if (hero != World.NO_OBJECT)
         {
-            final Transformable feet = actors.getTransformable(hero);
             final Transformable self = actors.getTransformable(id);
-            final double y = feet.getY() - feet.getHeight() / 2.0 + Scale.toMeters((double) START_Y - SETTLE_Y);
+            final double y = ActorUnits.feet(actors, hero) + Scale.toMeters((double) START_Y - SETTLE_Y);
             self.setPosition(self.getX(), y);
             self.setPreviousPosition(self.getPreviousX(), y);
         }
