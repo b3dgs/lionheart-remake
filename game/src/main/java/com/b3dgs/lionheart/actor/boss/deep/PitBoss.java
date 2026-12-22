@@ -40,7 +40,7 @@ import com.b3dgs.lionheart.core.Scale;
  * bridge closes the pit, and it explodes after its last flash. What it made stays.
  * 
  * <p>
- * Values of the type file: {@code hits} the hit points; {@value #WAIT}, {@value #ATTACK} and {@value #HIDDEN} the
+ * Values of the type file: {@code hits} the hit points; {@value #WAIT_TIME}, {@value #ATTACK} and {@value #HIDDEN} the
  * steps of these phases; {@value #RISE} the height of its rise, pixels; {@value #HAPPY} the pose of the end, steps;
  * {@value #HIT_SOUND} the effect of a hit; those of {@link PitMaker}. Its place is the one where it is hidden. The
  * part 0 of its chunk {@code move} looks to the left, the part 1 to the right.
@@ -48,7 +48,7 @@ import com.b3dgs.lionheart.core.Scale;
 public final class PitBoss implements ActorBehaviour
 {
     /** Name of the value of the steps of the wait at the start. */
-    public static final String WAIT = "wait";
+    public static final String WAIT_TIME = "wait";
     /** Name of the value of the steps of an attack. */
     public static final String ATTACK = "attack";
     /** Name of the value of the steps hidden after an attack. */
@@ -196,7 +196,7 @@ public final class PitBoss implements ActorBehaviour
             start(Phase.BEATEN);
             actor.setBits(0);
             WaterLine.get(actors).stopTide();
-            maker.close(actors, actor);
+            PitMaker.close(actors, actor);
             part.win(actor.getKind().getInt(HAPPY, 0));
         }
     }
@@ -214,7 +214,7 @@ public final class PitBoss implements ActorBehaviour
         final int rise = kind.getInt(RISE, 0);
         switch (phase)
         {
-            case WAIT -> endAfter(actors, kind.getInt(WAIT, 0), Phase.RISE);
+            case WAIT -> endAfter(actors, kind.getInt(WAIT_TIME, 0), Phase.RISE);
             case RISE ->
             {
                 height = (elapsed + 1) * SPEED;
@@ -223,7 +223,7 @@ public final class PitBoss implements ActorBehaviour
             case ATTACK ->
             {
                 height = rise + Math.sin(Math.toRadians(elapsed * SWAY_TURN)) * SWAY;
-                maker.shoot(actors, id, actor, elapsed, next);
+                PitMaker.shoot(actors, id, actor, elapsed, next);
                 endAfter(actors, kind.getInt(ATTACK, 0), Phase.DOWN);
             }
             case DOWN ->

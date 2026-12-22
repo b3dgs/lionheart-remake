@@ -110,7 +110,7 @@ final class PitMaker
      * @param elapsed The steps since the start of the attack.
      * @param next {@code true} for the attacks of {@value #NEXT_BUBBLES}.
      */
-    void shoot(Actors actors, long id, Actor actor, int elapsed, boolean next)
+    static void shoot(Actors actors, long id, Actor actor, int elapsed, boolean next)
     {
         final ActorKind kind = ActorUnits.getKind(actors, actor, BUBBLE);
         for (final int time : actor.getKind().getInts(next ? NEXT_BUBBLES : BUBBLES))
@@ -181,7 +181,7 @@ final class PitMaker
      * @param actors The actors of the play.
      * @param actor The trait of the boss.
      */
-    void close(Actors actors, Actor actor)
+    static void close(Actors actors, Actor actor)
     {
         final ActorKind boss = actor.getKind();
         final ActorKind kind = ActorUnits.getKind(actors, actor, BRIDGE);
