@@ -35,6 +35,9 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.LoopDriver;
+import com.b3dgs.lionengine.input.InputDevice;
+import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.resources.memory.MemoryProvider;
@@ -43,6 +46,7 @@ import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.menu.MenuScreen;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
@@ -227,8 +231,8 @@ final class GameTest
     }
 
     /**
-     * Start the game with the dynamic effects of the cinematics chosen in the options, run the intro past the fade in
-     * of its landscape, and count the effects of its last frame.
+     * Start the game with the dynamic effects of the cinematics chosen in the options, start the story from the
+     * launcher menu, run the intro past the fade in of its landscape, and count the effects of its last frame.
      * 
      * @param original {@code true} for the original display.
      * @return The number of effects the last frame gave the renderer.
@@ -255,9 +259,10 @@ final class GameTest
                                                                    // Silent
                                                                });
         final RecordingBackend backend = new RecordingBackend();
+        final Keys keys = new Keys();
         Game.start(platform,
                    backend,
-                   new Launch(inbox -> List.of(),
+                   new Launch(inbox -> List.of(keys),
                               inbox -> null,
                               storage,
                               false,
@@ -266,13 +271,48 @@ final class GameTest
                               Scale.RATE,
                               original,
                               null));
-        for (int i = 0; i < INTRO_FRAMES; i++)
+        final Runnable step = () ->
         {
             platform.iterate();
             nanos[0] += STEP_NANOS;
+        };
+        startStory(keys, step);
+        for (int i = 0; i < INTRO_FRAMES; i++)
+        {
+            step.run();
         }
         assertFalse(backend.getLastFrame().isEmpty());
         return backend.getStages(backend.getFrameCount() - 1).size();
+    }
+
+    /**
+     * Start the story from the launcher menu, the first scene: once its fade up is over, the cursor goes down from the
+     * mode to the start, over the story set and the difficulty, and the confirmation starts the introduction after
+     * the fade down.
+     * 
+     * @param keys The keyboard of the player.
+     * @param frame Runs a frame.
+     */
+    private static void startStory(Keys keys, Runnable frame)
+    {
+        for (int i = 0; i < MenuFade.STEPS + 2; i++)
+        {
+            frame.run();
+        }
+        for (final int key : new int[]
+        {
+            Key.DOWN, Key.DOWN, Key.DOWN, Key.SPACE
+        })
+        {
+            keys.state.press(key);
+            frame.run();
+            keys.state.release(key);
+            frame.run();
+        }
+        for (int i = 0; i < MenuFade.STEPS + 2; i++)
+        {
+            frame.run();
+        }
     }
 
     /**
@@ -327,5 +367,58 @@ final class GameTest
                                                   .filter(command -> command.getLayer() == MenuScreen.LAYER_BACKGROUND)
                                                   .toList();
         assertEquals(List.of(), menu);
+    }
+
+    /**
+     * A keyboard whose keys the test presses on the state of the player it is given to.
+     */
+    private static final class Keys implements InputDevice
+    {
+        /** The state of the player, {@code null} until attached. */
+        private InputState state;
+
+        /**
+         * Create the keyboard.
+         */
+        Keys()
+        {
+            super();
+        }
+
+        @Override
+        public void attach(InputState player)
+        {
+            state = player;
+        }
+
+        @Override
+        public void detach()
+        {
+            state = null;
+        }
+
+        @Override
+        public boolean isAttached()
+        {
+            return state != null;
+        }
+
+        @Override
+        public boolean isAttachedTo(InputState player)
+        {
+            return state == player;
+        }
+
+        @Override
+        public int getIndex()
+        {
+            return 0;
+        }
+
+        @Override
+        public boolean isConnected()
+        {
+            return true;
+        }
     }
 }

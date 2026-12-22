@@ -67,7 +67,7 @@ the ride, the orders to the dragon and the cheat flight.
 ## From one scene to the next
 
 The first scene is the launcher menu (`menu.LauncherScene`), in a logical frame twice the frame of the play, as the other menu screens.
-It chooses the mode (`menu.GameMode`), the story set, the difficulty and the options, in panels (`menu.LauncherPanels`). `scene.LauncherFlow` starts the mode:
+It chooses the mode (`menu.GameMode`), the story set, the difficulty and the options, in panels (`menu.LauncherPanels`). `scene.LauncherFlow`, wired at the start by `scene.LauncherStart`, starts the mode:
 
 - story: the introduction, the main menu of the original, the play of the story set, its end; the quit of the main menu comes back to the launcher menu;
 - a stage mode (speedrun): the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu with the time of the stage.
