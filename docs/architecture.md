@@ -42,7 +42,7 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `random` | The random levels: `RandomStage` makes the files of the level of a seed from blocks (`BlockChooser`, `JoinedLevel`), served in memory before those of the game (docs/remake/random-levels.md) | core, actor, stage | G30 |
 | `debug`, `gallery` | Debug view (G11), plus the F12 screenshots in every build (G24d); gallery of the converted material (G01b, G05). Development builds only, but the screenshots | all, read only | as named |
 
-`convert` has `convert` (command line, G01b), `convert.level` (G02), `convert.picture`, `convert.theme`, `convert.sound` (G03), `convert.text` (G04). It may call `game`.
+`convert` has `convert` (command line, G01b), `convert.level` (G02), `convert.picture`, `convert.theme`, `convert.sound` (G03), `convert.text` (G04), `convert.underworld` (G25). It may call `game`.
 A development build ([0009](decisions/0009-development-build.md)): desktop `--development`, Android a debuggable APK with the extra `development`; it starts on the gallery.
 
 ## One step
@@ -174,6 +174,7 @@ package has one batch.
 | `boss.weakpoint` | G19 | 89 NeckHead, 98 HeadBeam, 101 WeakPoint; the fight `DragonFight` |
 | `stream` | G20 | 62 StreamMarker, 63 SpittingHead, 64 Leaper |
 | `boss.phased` | G20 | 77 PhasedBoss, 78 BossFlyer, 79 WallLander, 80 LanderShot, 81 Post, 87 ThrownPlatform, 88 ScatterBall |
+| `swimmer` | G25 | 102 TideSwimmer, a type of the remake alone, after those of the original ([underworld.md](remake/underworld.md)) |
 
 G08 may change the value of every registry (a class name today) into a factory, before the other actor batches start.
 

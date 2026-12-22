@@ -29,6 +29,11 @@ import com.b3dgs.lionengine.JsonValue;
  *           "surface": ["164", "043", "021"], "steps": 4, "wobble": true, "cover": false, "margin": 64}
  * </pre>
  * 
+ * <p>
+ * A water may have a tide instead of the wave ({@link Tide}, docs/remake/underworld.md, "Tide"): its member
+ * {@code tide}, and no {@code shift}. No stage of the original has one.
+ * </p>
+ * 
  * @param line The rest line of the surface, in pixels from the bottom of the map, Y down ({@code waterLine} minus
  *            {@code mapH x 16}: -48, -128 in world 3, -46 in world 4, 0 in 7_2).
  * @param shift The shift of the wave, {@code waterHeight}: the wave goes up to {@code 64 >> shift} pixels.
@@ -43,6 +48,7 @@ import com.b3dgs.lionengine.JsonValue;
  *            surface (world 4): the background disappears there.
  * @param margin The depth under the surface where the hero is lost, in pixels (64, 20 in 7_2,
  *            camera-display.md, "What the hero feels").
+ * @param tide The tide, {@link Tide#NONE} for a water with the wave of the original.
  */
 public record ThemeWater(int line,
                          int shift,
@@ -53,7 +59,8 @@ public record ThemeWater(int line,
                          int steps,
                          boolean wobble,
                          boolean cover,
-                         int margin)
+                         int margin,
+                         Tide tide)
 {
     /** Number of colours of the waves. */
     public static final int SURFACE_COLORS = 3;
@@ -65,6 +72,40 @@ public record ThemeWater(int line,
     private static final int HEX = 16;
     /** Member of the fade. */
     private static final String MEMBER_FADE = "fade";
+    /** Member of the shift of the wave. */
+    private static final String MEMBER_SHIFT = "shift";
+    /** Member of the tide. */
+    private static final String MEMBER_TIDE = "tide";
+
+    // CHECKSTYLE OFF: ParameterNumber
+    /**
+     * Create a water without tide.
+     * 
+     * @param line The rest line of the surface, in pixels from the bottom of the map, Y down.
+     * @param shift The shift of the wave.
+     * @param climb The speed of the rise at each start.
+     * @param color The colour 0 under the surface.
+     * @param fade The fade of the other colours under the surface.
+     * @param surface The colours 1 to 3 of the waves.
+     * @param steps The steps each picture of the waves is shown.
+     * @param wobble {@code true} if the lines under the surface are shifted.
+     * @param cover {@code true} if the background disappears under the surface.
+     * @param margin The depth under the surface where the hero is lost, in pixels.
+     */
+    public ThemeWater(int line,
+                      int shift,
+                      int climb,
+                      int color,
+                      int fade,
+                      int[] surface,
+                      int steps,
+                      boolean wobble,
+                      boolean cover,
+                      int margin)
+    // CHECKSTYLE ON: ParameterNumber
+    {
+        this(line, shift, climb, color, fade, surface, steps, wobble, cover, margin, Tide.NONE);
+    }
 
     /**
      * Read the water.
@@ -90,7 +131,8 @@ public record ThemeWater(int line,
         {
             throw ThemeJson.refuse(object.get(MEMBER_FADE), "A word in hexadecimal is expected");
         }
-        final int shift = ThemeJson.integer(object, "shift");
+        final Tide tide = object.has(MEMBER_TIDE) ? Tide.read(object.get(MEMBER_TIDE)) : Tide.NONE;
+        final int shift = readShift(object, tide);
         final int steps = ThemeJson.integer(object, "steps", DEFAULT_STEPS);
         if (shift < 0 || steps < 1)
         {
@@ -105,7 +147,28 @@ public record ThemeWater(int line,
                               steps,
                               ThemeJson.flag(object, "wobble"),
                               ThemeJson.flag(object, "cover"),
-                              ThemeJson.integer(object, "margin", DEFAULT_MARGIN));
+                              ThemeJson.integer(object, "margin", DEFAULT_MARGIN),
+                              tide);
+    }
+
+    /**
+     * Read the shift of the wave, that a water with a tide has not.
+     * 
+     * @param object The part of the theme file.
+     * @param tide The tide.
+     * @return The shift, 0 with a tide.
+     */
+    private static int readShift(JsonObject object, Tide tide)
+    {
+        if (!tide.isMoving())
+        {
+            return ThemeJson.integer(object, MEMBER_SHIFT);
+        }
+        if (object.has(MEMBER_SHIFT))
+        {
+            throw ThemeJson.refuse(object.get(MEMBER_SHIFT), "A water with a tide has no wave");
+        }
+        return 0;
     }
 
     @Override
@@ -125,7 +188,7 @@ public record ThemeWater(int line,
     {
         return "ThemeWater[line=" + line + ", shift=" + shift + ", climb=" + climb + ", color=" + color + ", fade="
                + fade + ", surface=" + Arrays.toString(surface) + ", steps=" + steps + ", wobble=" + wobble
-               + ", cover=" + cover + ", margin=" + margin + "]";
+               + ", cover=" + cover + ", margin=" + margin + ", tide=" + tide + "]";
     }
 
     /**
@@ -146,7 +209,77 @@ public record ThemeWater(int line,
             Integer.valueOf(steps),
             Boolean.valueOf(wobble),
             Boolean.valueOf(cover),
-            Integer.valueOf(margin)
+            Integer.valueOf(margin),
+            tide
         };
+    }
+
+    /**
+     * A tide: the surface goes up and down around the rest line along a cosine, from its highest place, and may be
+     * raised little by little at each start (docs/remake/underworld.md, "Tide").
+     * 
+     * <pre>
+     * "tide": {"depth": 24, "speed": 0.006, "raise": 128, "raiseSpeed": 0.48}
+     * </pre>
+     * 
+     * @param depth The way of the surface on both sides of the rest line, pixels.
+     * @param speed The advance in the cosine by step, radians.
+     * @param raise The height added to the surface in the end, pixels, 0 by default.
+     * @param raiseSpeed The part of this height added by step, pixels; needed with a raise.
+     */
+    public record Tide(int depth, double speed, int raise, double raiseSpeed)
+    {
+        /** No tide: the wave of the original. */
+        public static final Tide NONE = new Tide(0, 0.0, 0, 0.0);
+        /** Member of the raise. */
+        private static final String MEMBER_RAISE = "raise";
+
+        /**
+         * Read a tide.
+         * 
+         * @param tide The part of the water.
+         * @return The tide.
+         * @throws com.b3dgs.lionengine.DefinitionException If the part is refused.
+         */
+        static Tide read(JsonValue tide)
+        {
+            final JsonObject object = ThemeJson.object(tide);
+            final int depth = ThemeJson.integer(object, "depth");
+            final double speed = number(object, "speed");
+            final int raise = ThemeJson.integer(object, MEMBER_RAISE, 0);
+            final double raiseSpeed = raise == 0 ? 0.0 : number(object, "raiseSpeed");
+            if (depth < 1 || raise < 0)
+            {
+                throw ThemeJson.refuse(object, "The depth must be positive and the raise not negative");
+            }
+            return new Tide(depth, speed, raise, raiseSpeed);
+        }
+
+        /**
+         * Read a positive number.
+         * 
+         * @param object The part of the water.
+         * @param member The name of the member.
+         * @return The number.
+         */
+        private static double number(JsonObject object, String member)
+        {
+            final double number = ThemeJson.member(object, member).asDouble();
+            if (number <= 0.0)
+            {
+                throw ThemeJson.refuse(object.get(member), "A positive number is expected");
+            }
+            return number;
+        }
+
+        /**
+         * Tell if the water has a tide.
+         * 
+         * @return {@code true} with a tide.
+         */
+        public boolean isMoving()
+        {
+            return depth != 0;
+        }
     }
 }

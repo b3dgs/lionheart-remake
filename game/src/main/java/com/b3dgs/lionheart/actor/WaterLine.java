@@ -29,6 +29,12 @@ import com.b3dgs.lionheart.core.Sine;
  * it and never steps it. A line without wave can be set instead ({@link #set(double)}).
  *
  * <p>
+ * A water of the remake may have a tide instead of the wave ({@link #setTide(int, double, int, double)},
+ * docs/remake/underworld.md, "Tide"): the line goes up and down around the rest line along a cosine, from its highest
+ * place, and is raised little by little at each start. The place in the cosine goes on at a restart, as the one of the
+ * wave.
+ *
+ * <p>
  * The lines of the water are in pixels from the top of the map, y downwards, as in the specs; {@link #getLine()} gives
  * meters, y upwards.
  */
@@ -68,6 +74,20 @@ public final class WaterLine
     private int real;
     /** {@code true} when the water is lava ({@code lava}, the stage of the last boss): it hurts, nobody drowns. */
     private boolean lava;
+    /** Way of the tide on both sides of the rest line, pixels, 0 for none: the wave of the original. */
+    private int tideDepth;
+    /** Advance of the tide in its cosine by step, radians. */
+    private double tideSpeed;
+    /** Height that the tide is raised by in the end, pixels. */
+    private int tideRaise;
+    /** Part of this height added by step, pixels. */
+    private double tideRaiseSpeed;
+    /** Place of the tide in its cosine, radians, never reset by a start. */
+    private double tidePlace;
+    /** Height that the tide is raised by now, pixels. */
+    private double tideRaised;
+    /** {@code true} once the tide is stopped, until the next start. */
+    private boolean tideStopped;
 
     /**
      * Get the line of a play.
@@ -139,6 +159,54 @@ public final class WaterLine
     }
 
     /**
+     * Give a tide to the water of the theme, given before, and start it (docs/remake/underworld.md, "Tide"): the wave
+     * of the original does not move the line then.
+     * 
+     * @param depth The way of the line on both sides of the rest line, pixels, 0 for no tide.
+     * @param speed The advance in the cosine by step, radians.
+     * @param raise The height added to the line in the end, pixels.
+     * @param raiseSpeed The part of this height added by step, pixels.
+     */
+    public void setTide(int depth, double speed, int raise, double raiseSpeed)
+    {
+        tideDepth = depth;
+        tideSpeed = speed;
+        tideRaise = raise;
+        tideRaiseSpeed = raiseSpeed;
+        start();
+    }
+
+    /**
+     * Stop the tide where it is, its raise too, until the next start: the end of a fight.
+     */
+    public void stopTide()
+    {
+        tideStopped = true;
+    }
+
+    /**
+     * Move the tide by one step, unless it is stopped: its place in the cosine and its raise.
+     */
+    private void moveTide()
+    {
+        if (!tideStopped)
+        {
+            tidePlace = (tidePlace + tideSpeed) % (2.0 * Math.PI);
+            tideRaised = Math.min(tideRaise, tideRaised + tideRaiseSpeed);
+        }
+    }
+
+    /**
+     * Get the line of the tide.
+     * 
+     * @return The line, pixels from the top of the map.
+     */
+    private int getTideLine()
+    {
+        return (rest >> FRACTION) - (int) Math.round(tideDepth * Math.cos(tidePlace) + tideRaised);
+    }
+
+    /**
      * Start or restart the stage (game-loop.md, "Start and restart", point 7): the rest line and the speed of the rise
      * of the theme; the line of the wave is the rest line until the next step. The place in the sine table goes on.
      */
@@ -148,7 +216,9 @@ public final class WaterLine
         {
             rest = startRest << FRACTION;
             climb = startClimb;
-            real = startRest;
+            tideRaised = 0.0;
+            tideStopped = false;
+            real = tideDepth == 0 ? startRest : getTideLine();
         }
     }
 
@@ -162,8 +232,16 @@ public final class WaterLine
         {
             rest -= climb * CLIMB_BY_SPEED;
             counter = (counter + WAVE_SPEED) % SINE_ENTRIES;
-            final int high = Sine.get(counter) >> HIGH_BYTE;
-            real = (rest >> FRACTION) + (high >> shift);
+            if (tideDepth == 0)
+            {
+                final int high = Sine.get(counter) >> HIGH_BYTE;
+                real = (rest >> FRACTION) + (high >> shift);
+            }
+            else
+            {
+                moveTide();
+                real = getTideLine();
+            }
         }
     }
 
