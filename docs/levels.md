@@ -489,6 +489,25 @@ The water of 7_1 rises (batch G20a): from `mapH x 16 - 48` at speed 50 (`waterCl
 
 7_2 (batch G20b) holds actors 0 to 17 of `7_e`, the boss (enemy 0 at 216, 368) and four posts (enemy 12, x 96, 176, 256, 336, y 441). It has no cage; each death restarts the whole fight: statue tiles written again in the map (cells 12 to 15, 17 to 21), lava line back at the bottom of the map, every record back.
 
+## The whole story
+
+Two tests go through the story by the real scenes (launcher menu, introduction, main menu, play, continue, extro), with the loop, the
+sounds and the saves of a start, no window (`scene.StoryWalk` drives them). They run with the others; alone:
+`mvn -pl game test -Dtest='WholeStory*Test'` (less than a minute).
+
+- `scene.WholeStoryTest` walks it in the four difficulties without playing the stages: the hero is put in the exit of the level played, or
+  before the boss, which is struck until it is beaten. It checks at each stage the order of the original, the loading picture or none, the
+  tiles and the objects of the level of the difficulty, the stock given by the stage before, the save written at the end, the pose and the
+  protection of a victory, then the ending without the amulet. The normal difficulty is walked a second time by the secret exit of 4-1, 8-1
+  and its amulet, the return to 4-1, to the ending with the amulet, a game started from the save alone at three places. Other tests
+  there: the way from the launcher menu, a game over answered YES then NO, "Start game" that forgets the save.
+- `scene.WholeStoryRoutesTest` plays it in the normal difficulty with the recorded routes of the 13 stages and the 3 boss parts, one after the
+  other, the stock carried, the boss way in 4-1; the route of 8-1 is played apart, from the secret exit to the return with the amulet.
+
+A route starts at the first step the game plays, 3 steps after the load, under the black steps. A route of a boss part (1-e, 5-e, 6-e) was
+recorded from the boss point loaded alone: in the play that reaches it the hero is elsewhere at the switch and the route loses him, so the test starts the game again from its save at the boss point
+(in 6-1 the save is one checkpoint before, a fault the test names). A route changed must still end its stage in this chain.
+
 ## Left to the other batches
 
 - The objects are in `placement.json`, not in `level.json`: the engine refuses an object of a registry id that the editor does not know, and the object kinds are
