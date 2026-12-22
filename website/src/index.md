@@ -22,7 +22,7 @@ features:
   - title: Three views
     details: The original 280 x 208, a base view of 320 x 240 and a wide view up to 426 x 240.
   - title: Open to change
-    details: Texts, pictures, sounds, levels and worlds are files in folders. You change them without building.
+    details: Texts, pictures, sounds, levels, themes and worlds are plain files in folders, read and checked by the editor of the game.
 ---
 
 <!-- Sources: README.md, docs/release-notes.md, docs/requirements.md -->
