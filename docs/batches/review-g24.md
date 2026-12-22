@@ -302,7 +302,7 @@ lines (1,231 lines in 37 blocks), no TODO or FIXME.
 
 ## The two features that joined: launcher menu, dynamic effects
 
-Both were written by their own sessions while this review ran, and wait for the owner: the dynamic effects of the intro
+Both were written by their own sessions while this review ran (on main since 2026-12-22): the dynamic effects of the intro
 (requirement S8, pull request #413) and the launcher menu (S9, #414, which contains #413). This run is merged on top of #414, so
 what it reviewed and tested is the game with both. Each has its spec, written from its code and kept apart from the specs of the
 original: [remake/launcher.md](../remake/launcher.md) and [remake/cinematic-effects.md](../remake/cinematic-effects.md).
@@ -370,7 +370,7 @@ Decisions that the review could not take. Each has the choice taken meanwhile.
 | **Wide view of 7-2**: 16 black columns at its left, since the first tile column of its map of 432 pixels is blank (V2) | Shown as it is, and tested so |
 | **Lantern of 6-e**: in the route found again, three of its four hits are struck from the dragon | Kept; to compare with the recording of 6_e |
 | **The effects and the launcher** (#413, #414): the strength of the fog and the dust, the look of the menu, the texts of five languages | Theirs to show; this run only reviewed and specified them |
-| **Merges**: #413, then #414, then this pull request, which contains both | None merged by the sessions |
+| **Merges**: #413, then #414, then this pull request, which contained both | #413 and #414 merged on main on 2026-12-22 on the ask of the owner; main was then merged here without a change of this tree, and this pull request holds the review and what followed |
 
 ## For the reference repository
 
