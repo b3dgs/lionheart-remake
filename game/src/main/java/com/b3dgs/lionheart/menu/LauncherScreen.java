@@ -254,7 +254,7 @@ public final class LauncherScreen implements AutoCloseable
                         fade,
                         (float) layout.getLogoX(),
                         (float) layout.getLogoY(),
-                        (float) MenuFrame.FACTOR,
+                        MenuFrame.FACTOR,
                         MenuScreen.LAYER_PICTURE);
         }
     }
