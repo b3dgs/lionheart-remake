@@ -33,13 +33,15 @@ import com.b3dgs.lionengine.resources.android.ApplicationStorage;
 import com.b3dgs.lionheart.input.TouchLayout;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.scene.GameRun;
 import com.b3dgs.lionheart.scene.Launch;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * Android launcher. The platform installs the GL view and observes the activity lifecycle events. The renderer reads
  * the shaders of the game from its resources ({@code cinematics/effects/}). The options and the saves go to the
- * private files folder of the application. A debuggable build started with the boolean extra
+ * private files folder of the application. The scenes are left and the sound is closed when the activity is destroyed.
+ * A debuggable build started with the boolean extra
  * {@value #DEVELOPMENT} set is a development build, on the gallery (docs/decisions/0009-development-build.md):
  * {@code adb shell am start -n com.b3dgs.lionheart/.android.GameActivity --ez development true}.
  */
@@ -47,6 +49,9 @@ public final class GameActivity extends Activity
 {
     /** Boolean extra of the intent of a development build, read by a debuggable build only. */
     public static final String DEVELOPMENT = "development";
+
+    /** The game, {@code null} until started. */
+    private GameRun game;
 
     /**
      * Create the activity.
@@ -63,28 +68,41 @@ public final class GameActivity extends Activity
 
         final Rect bounds = Devices.getWindowBounds(this);
         final ResourceProvider storage = ApplicationStorage.forFilesFolder(this);
-        final Options options = Game.readOptions(storage);
-        final ViewSize frame = Game.frame(bounds.width(), bounds.height(), options);
         final Log log = new Log(new AndroidLogSink());
+        final Options options = Game.readOptions(storage, log);
+        final ViewSize frame = Game.frame(bounds.width(), bounds.height(), options);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         final AndroidPlatform platform = new AndroidPlatform(this,
                                                              frame.width(),
                                                              frame.height(),
                                                              Game.display(options),
                                                              log.getSink());
-        Game.start(platform,
-                   new GlRenderBackend(platform, Game.createResources()),
-                   new Launch(inbox -> Devices.create(platform, inbox),
-                              inbox -> AndroidAudioBackend.openOrSilent(this, inbox, log),
-                              storage,
-                              isDevelopment(),
-                              TouchLayout.DEFAULT,
-                              System::nanoTime,
-                              LoopDriver.UNCAPPED,
-                              false,
-                              null,
-                              Devices.getRefreshRate(this),
-                              log));
+        final Launch launch = new Launch(inbox -> Devices.create(platform, inbox),
+                                         inbox -> AndroidAudioBackend.openOrSilent(this, inbox, log),
+                                         storage,
+                                         isDevelopment(),
+                                         TouchLayout.DEFAULT,
+                                         System::nanoTime,
+                                         LoopDriver.UNCAPPED,
+                                         false,
+                                         null,
+                                         Devices.getRefreshRate(this),
+                                         log);
+        game = Game.start(platform, new GlRenderBackend(platform, Game.createResources()), launch);
+    }
+
+    /**
+     * Leave the scenes and close the sound; the platform has ended the loop before. The system may destroy the
+     * activity to create it again while the process lives, which starts a new game.
+     */
+    @Override
+    protected void onDestroy()
+    {
+        super.onDestroy();
+        if (game != null)
+        {
+            game.close();
+        }
     }
 
     /**

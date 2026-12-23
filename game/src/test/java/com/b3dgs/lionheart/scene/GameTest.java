@@ -40,6 +40,7 @@ import com.b3dgs.lionengine.audio.SilentAudioBackend;
 import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.platform.DisplayMode;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.render.OutputFilter;
@@ -54,6 +55,7 @@ import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.menu.MenuScreen;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -78,6 +80,11 @@ final class GameTest
     private static final int INTRO_FRAMES = 300;
     /** Simulated duration of a step, in nanoseconds. */
     private static final long STEP_NANOS = 20_000_000L;
+    /** A silent log. */
+    private static final Log SILENT = new Log((level, message, error) ->
+    {
+        // Silent
+    });
 
     /**
      * Test the constructor.
@@ -159,7 +166,7 @@ final class GameTest
             output.write(("{\"format\": \"lionheart.options\", \"version\": 1, " + members + "}")
                                                                                               .getBytes(StandardCharsets.UTF_8));
         }
-        return Game.readOptions(storage);
+        return Game.readOptions(storage, SILENT);
     }
 
     /**
@@ -186,6 +193,17 @@ final class GameTest
     {
         assertEquals("", Game.RESOURCES);
         assertTrue(Game.createResources().exists(Strings.key(Strings.REFERENCE)));
+    }
+
+    /**
+     * Get the warnings of a start on this machine about the music: the tests of this module run without the natives of
+     * the music, which the launchers bring.
+     * 
+     * @return One warning without the natives, none with them.
+     */
+    private static List<String> getMusicWarnings()
+    {
+        return AudioSetup.createDecoder(Game.createResources(), SILENT) == null ? List.of(AudioSetup.NO_MUSIC) : List.of();
     }
 
     /**
@@ -252,7 +270,7 @@ final class GameTest
         assertTrue(backend.getFrameCount() >= FRAMES - 1, () -> "Frames " + backend.getFrameCount());
         assertFalse(backend.getLastFrame().isEmpty());
         assertTrue(storage.list("").isEmpty(), storage.list("").toString());
-        assertTrue(warnings.isEmpty(), warnings.toString());
+        assertEquals(getMusicWarnings(), warnings);
         assertEquals(Options.DEFAULT_VIEW, Game.VIEW);
     }
 
@@ -274,6 +292,8 @@ final class GameTest
         final RecordingBackend backend = run(storage, false, warnings);
 
         assertTrue(backend.getFrameCount() >= FRAMES - 1, () -> "Frames " + backend.getFrameCount());
+        assertTrue(warnings.containsAll(getMusicWarnings()), warnings.toString());
+        warnings.removeAll(getMusicWarnings());
         assertEquals(1, warnings.size(), warnings.toString());
     }
 
@@ -328,7 +348,10 @@ final class GameTest
                               null,
                               () -> nanos[0],
                               Scale.RATE,
-                              original));
+                              original,
+                              null,
+                              DisplayMode.UNKNOWN,
+                              SILENT));
         final Runnable step = () ->
         {
             platform.iterate();
@@ -422,7 +445,10 @@ final class GameTest
                               null,
                               System::nanoTime,
                               Scale.RATE,
-                              true));
+                              true,
+                              null,
+                              Scale.RATE,
+                              SILENT));
         for (int i = 0; i < FRAMES / 10; i++)
         {
             platform.iterate();

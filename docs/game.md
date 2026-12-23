@@ -49,6 +49,7 @@ section "To be defined".
 | The same play at each start: every play starts from the same seed (`Simulation.DEFAULT_SEED`) | Kept: the recorded routes need it |
 | Wide view of 7-2: 16 black columns at its left (V2) | Shown as it is, and tested so (row "Small rules") |
 | Without a sound device, the end of a boss stage waits as long as the jingle it does not play | Kept: the same pace everywhere (row "Victory jingle before the load") |
+| The sound in the background: the music and the effects also pause on the desktop while the window is in the background (minimized), as on Android | Kept: the game itself is paused there |
 | Lantern of 6-e: three of its four hits of the recorded route are struck from the dragon | Kept, to compare with the recording of 6_e |
 | Walls of the original kept in every stage, not in 3_3 only | 3_3 only (row "Walls of the original") |
 | The speedrun, played before the next mode is built (batch G29) | [speedrun.md](remake/speedrun.md), "To be defined" |

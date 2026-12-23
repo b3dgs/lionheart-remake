@@ -47,6 +47,9 @@ public final class AudioSetup
     /** Extension of the modules of music. */
     public static final String MODULE_EXTENSION = "sa";
 
+    /** Warning of a platform that cannot play the music. */
+    public static final String NO_MUSIC = "No music";
+
     /** The audio. */
     private final Audio audio;
     /** The decoders of the sounds. */
@@ -90,7 +93,7 @@ public final class AudioSetup
      * {@link #REPLAY_RATE}.
      * 
      * @param resources The resources of the game.
-     * @param log The log.
+     * @param log The log, warned when there is no music.
      * @return The decoder, {@code null} if the natives of sc68 or the player are not available.
      */
     public static AudioStreamDecoder createDecoder(Resources resources, Log log)
@@ -104,7 +107,7 @@ public final class AudioSetup
         catch (final UnsatisfiedLinkError | ResourceException | DefinitionException
                | IllegalArgumentException exception)
         {
-            log.log(LogLevel.INFO, "No music: " + exception.getMessage());
+            log.log(LogLevel.WARNING, NO_MUSIC, exception);
             return null;
         }
     }

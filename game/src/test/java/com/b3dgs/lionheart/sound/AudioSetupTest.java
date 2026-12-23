@@ -19,14 +19,21 @@ package com.b3dgs.lionheart.sound;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.InboxEvent;
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.lionengine.audio.MixerGroup;
+import com.b3dgs.lionengine.resources.MemoryProvider;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.scene.Game;
 
 /**
@@ -63,6 +70,20 @@ final class AudioSetupTest
             assertEquals(Tracks.introSong(), sounds.getPlaying());
             assertEquals(0, silent.getAudio().getPlayingCount());
         }
+    }
+
+    /**
+     * Test a platform that cannot play the music: the player of the modules cannot be read, there is no decoder, and
+     * the log of the launcher shows a warning at its default level.
+     */
+    @Test
+    void testNoMusic()
+    {
+        final List<String> logged = new ArrayList<>();
+        final Log log = new Log((level, message, error) -> logged.add(level + " " + message + " " + (error != null)));
+
+        assertNull(AudioSetup.createDecoder(new Resources(new MemoryProvider()), log));
+        assertEquals(List.of(LogLevel.WARNING + " " + AudioSetup.NO_MUSIC + " true"), logged);
     }
 
     /**

@@ -22,6 +22,7 @@ import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.editor.PlayStart;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.input.awt.AwtInput;
+import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
@@ -92,7 +93,26 @@ final class PlayWindow implements Runnable
         final GameLoop loop = new GameLoop(Game.loop(Scale.RATE, Scale.RATE), log, scene, scene);
         scene.bindQuit(loop::stop);
         players.get(0).assign(new AwtInput(platform, loop.getInbox()));
-        platform.start(loop, loop.getInbox());
-        scene.exit();
+        play(platform, loop, scene);
+    }
+
+    /**
+     * Play until the loop stops or fails, then leave the scene. The loop ran on the thread of the platform, which has
+     * ended: nothing else uses the textures any more, so the scene is left on this one.
+     * 
+     * @param platform The platform of the window, whose start returns when the loop stops.
+     * @param loop The loop.
+     * @param scene The scene.
+     */
+    static void play(Platform platform, GameLoop loop, CursorScene scene)
+    {
+        try
+        {
+            platform.start(loop, loop.getInbox());
+        }
+        finally
+        {
+            scene.exit();
+        }
     }
 }

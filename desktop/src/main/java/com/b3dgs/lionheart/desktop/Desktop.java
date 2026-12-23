@@ -33,12 +33,15 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.scene.GameRun;
+import com.b3dgs.lionheart.scene.Launch;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * Borderless desktop launcher. Close with the system window shortcut. The options and the saves go to the per-user
- * data folder of the game, the screenshots of F12 to the pictures folder of the user ({@link DesktopLaunch}); the
- * argument {@value #DEVELOPMENT} starts a development build, on the gallery (docs/decisions/0009-development-build.md).
+ * Borderless desktop launcher. Close with the system window shortcut: the scenes are left, then the sound line is
+ * closed. The options and the saves go to the per-user data folder of the game, the screenshots of F12 to the pictures
+ * folder of the user ({@link DesktopLaunch}); the argument {@value #DEVELOPMENT} starts a development build, on the
+ * gallery (docs/decisions/0009-development-build.md).
  */
 public final class Desktop
 {
@@ -68,8 +71,8 @@ public final class Desktop
                                                     .getDisplayMode();
         final boolean original = Arrays.asList(args).contains(ORIGINAL);
         final ResourceProvider storage = FileStorageProvider.forUserData(Saves.GAME_ID);
-        final Options options = Game.readOptions(storage);
         final Log log = new Log();
+        final Options options = Game.readOptions(storage, log);
         final ViewSize frame = original ? Game.frameOriginal()
                                         : Game.frame(mode.getWidth(), mode.getHeight(), options);
         final AwtPlatform platform = new AwtPlatform(frame.width(),
@@ -78,14 +81,16 @@ public final class Desktop
                                                                                      mode.getHeight())
                                                               : Game.display(options),
                                                      log.getSink());
-        Game.start(platform,
-                   new AwtRenderBackend(platform),
-                   DesktopLaunch.create(platform,
-                                        storage,
-                                        Arrays.asList(args).contains(DEVELOPMENT),
-                                        original,
-                                        getRefreshRate(original, mode),
-                                        log));
+        final Launch launch = DesktopLaunch.create(platform,
+                                                   storage,
+                                                   Arrays.asList(args).contains(DEVELOPMENT),
+                                                   original,
+                                                   getRefreshRate(original, mode),
+                                                   log);
+        try (GameRun game = Game.create(platform, new AwtRenderBackend(platform), launch))
+        {
+            game.start();
+        }
     }
 
     /**

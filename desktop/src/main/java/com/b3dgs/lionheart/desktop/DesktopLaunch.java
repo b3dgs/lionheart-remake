@@ -77,7 +77,9 @@ final class DesktopLaunch
                           System::nanoTime,
                           Desktop.getMaxFrameRate(original),
                           original,
-                          new FileStorageProvider(getScreenshots(System.getenv(), System.getProperty("user.home"))),
+                          new FileStorageProvider(getScreenshots(System.getenv(),
+                                                                 System.getProperty("user.home"),
+                                                                 log)),
                           refreshRate,
                           log);
     }
@@ -90,16 +92,17 @@ final class DesktopLaunch
      * 
      * @param environment The environment variables.
      * @param home The home folder of the user.
+     * @param log The log, told of user folders that cannot be read.
      * @return The folder.
      */
-    static File getScreenshots(Map<String, String> environment, String home)
+    static File getScreenshots(Map<String, String> environment, String home, Log log)
     {
         String pictures = environment.get(XDG_PICTURES);
         if (pictures == null || pictures.isBlank())
         {
             final String config = environment.get(XDG_CONFIG);
             final Path folder = config == null || config.isBlank() ? Path.of(home, ".config") : Path.of(config);
-            pictures = readUserDirs(folder.resolve(USER_DIRS), home);
+            pictures = readUserDirs(folder.resolve(USER_DIRS), home, log);
         }
         final File folder = pictures == null || pictures.isBlank() ? new File(home, PICTURES) : new File(pictures);
         return new File(folder, SCREENSHOTS);
@@ -110,9 +113,10 @@ final class DesktopLaunch
      * 
      * @param dirs The file, {@code user-dirs.dirs}.
      * @param home The home folder of the user, for {@code $HOME}.
+     * @param log The log, told of a file that cannot be read.
      * @return The folder, {@code null} if the file or the line is missing.
      */
-    static String readUserDirs(Path dirs, String home)
+    static String readUserDirs(Path dirs, String home, Log log)
     {
         String pictures = null;
         if (Files.isReadable(dirs))
@@ -123,7 +127,7 @@ final class DesktopLaunch
             }
             catch (final IOException exception)
             {
-                new Log().log(LogLevel.INFO, "No user folders: " + exception.getMessage());
+                log.log(LogLevel.WARNING, "No user folders", exception);
             }
         }
         return pictures;

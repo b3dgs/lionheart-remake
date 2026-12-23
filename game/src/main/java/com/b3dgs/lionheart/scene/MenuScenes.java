@@ -648,9 +648,9 @@ public final class MenuScenes
     }
 
     /**
-     * Stop the sounds of the menu before the play: the ping and the tune of the sound test.
+     * Stop the sounds of the menu before the play or at the end of the game: the ping and the tune of the sound test.
      */
-    private void stopSounds()
+    void stopSounds()
     {
         stopTunes();
         if (pings != null)

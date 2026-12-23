@@ -49,6 +49,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
@@ -72,6 +73,11 @@ final class DesktopTest
     private static final int CHANNELS = 3;
     /** Seconds the first scene check waits for the launcher menu, as {@code scripts/check-android.py}. */
     private static final int CHECK_SECONDS = 30;
+    /** A silent log. */
+    private static final Log LOG = new Log((level, message, error) ->
+    {
+        // Silent
+    });
 
     /**
      * Test the constructor.
@@ -292,15 +298,18 @@ final class DesktopTest
     {
         final String root = home.toString();
         assertEquals(new File(new File("/pictures"), DesktopLaunch.SCREENSHOTS),
-                     DesktopLaunch.getScreenshots(Map.of(DesktopLaunch.XDG_PICTURES, "/pictures"), root));
+                     DesktopLaunch.getScreenshots(Map.of(DesktopLaunch.XDG_PICTURES, "/pictures"), root, LOG));
         assertEquals(new File(new File(root, DesktopLaunch.PICTURES), DesktopLaunch.SCREENSHOTS),
-                     DesktopLaunch.getScreenshots(Map.of(), root));
+                     DesktopLaunch.getScreenshots(Map.of(), root, LOG));
         final Path config = Files.createDirectories(home.resolve(".config"));
         Files.writeString(config.resolve(DesktopLaunch.USER_DIRS),
                           "# comment\nXDG_DESKTOP_DIR=\"$HOME/Desktop\"\nXDG_PICTURES_DIR=\"$HOME/Images\"\n",
                           StandardCharsets.UTF_8);
-        assertEquals(new File(new File(root, "Images"), DesktopLaunch.SCREENSHOTS), DesktopLaunch.getScreenshots(Map.of(), root));
+        assertEquals(new File(new File(root, "Images"), DesktopLaunch.SCREENSHOTS),
+                     DesktopLaunch.getScreenshots(Map.of(), root, LOG));
         assertEquals(new File(new File(root, DesktopLaunch.PICTURES), DesktopLaunch.SCREENSHOTS),
-                     DesktopLaunch.getScreenshots(Map.of(DesktopLaunch.XDG_CONFIG, home.resolve("none").toString()), root));
+                     DesktopLaunch.getScreenshots(Map.of(DesktopLaunch.XDG_CONFIG, home.resolve("none").toString()),
+                                                  root,
+                                                  LOG));
     }
 }

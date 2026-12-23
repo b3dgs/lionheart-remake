@@ -164,6 +164,9 @@ public final class PanelView implements AutoCloseable
     @Override
     public void close()
     {
+        crystalIcon.release();
+        amuletIcon.release();
+        faceImage.release();
         group.release();
     }
 }

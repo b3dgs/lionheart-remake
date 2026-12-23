@@ -28,6 +28,7 @@ import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceException;
+import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.core.DataFiles;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.PoseNames;
@@ -146,6 +147,28 @@ final class PlayScenePlaytest implements PlaytestGame
         super();
     }
 
+    /**
+     * Enter a scene, left at once when its entry fails: what it holds is released, no run being there to close it.
+     * 
+     * @param scene The scene.
+     */
+    static void enter(Scene scene)
+    {
+        boolean entered = false;
+        try
+        {
+            scene.enter();
+            entered = true;
+        }
+        finally
+        {
+            if (!entered)
+            {
+                scene.exit();
+            }
+        }
+    }
+
     @Override
     public int getUpdateRate()
     {
@@ -182,7 +205,7 @@ final class PlayScenePlaytest implements PlaytestGame
         final List<Player> players = Actions.createPlayers(Game.PLAYERS);
         final PlaySetup setup = new PlaySetup(context.level(), null, null);
         final PlayScene scene = new PlayScene(frame, size, players, services, setup);
-        scene.enter();
+        enter(scene);
         return new PlaySceneRun(scene, frame, context.backend());
     }
 }

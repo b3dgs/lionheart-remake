@@ -126,7 +126,7 @@ final class CursorScene implements UpdateCallback, RenderCallback
     }
 
     /**
-     * Leave the scene once the play ended, if it was entered.
+     * Leave the scene once the play ended or failed, if its entry was asked, also when that entry failed.
      */
     void exit()
     {

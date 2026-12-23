@@ -435,7 +435,12 @@ confirmation of an action, the opening of a panel and the way back play nothing.
 ## Events
 
 **Start of the game** (`scene.Startup`). The options are read before the window opens: view, filter and scaling are those of the
-file. The first scene is the launcher menu (`MenuScenes.start`).
+file. The filter is tried on the renderer in the first frame, drawn without it: a filter whose shader the driver refuses is
+replaced by none, with a warning in the log (`scene.DisplayFilters`). The first scene is the launcher menu (`MenuScenes.start`).
+The sound is paused while the application is in the background, on the desktop a minimized window.
+
+**End of the game** (`scene.GameRun`). Once the loop has stopped, the scenes are left and the sound is closed: after the window on the
+desktop, in `onDestroy` on Android.
 
 **Start, any mode.** The options are written, the screen fades down in 15 steps. Then, the screen black
 (`LauncherFlow.start`, `MenuScenes.applyView`):
@@ -485,7 +490,7 @@ seed.
 | Story set | The difficulty is kept if the set has it, else it is `normal` if the set has it, else its first one. The stage becomes empty: the start of the set |
 | Language | The texts are loaded again, for this menu, the main menu and the play. `system` is the language of the system, English when the game has no text for it |
 | View | Nothing. The frame changes when a mode starts |
-| Filter, whole scaling | The display request applied, with the new filter and scaling policy (whole multiples, or fit); the window and the screen mode are kept (`Game.display`) |
+| Filter, whole scaling | The display request applied, with the new filter and scaling policy (whole multiples, or fit); the window and the screen mode are kept (`Game.display`, `scene.DisplayFilters`) |
 | Volume | The volumes of the audio |
 | Key | The bindings of the players |
 
@@ -510,6 +515,8 @@ drawing.
 - **Saved difficulty unknown, or that the story set does not have.** `normal`, else the first one of the set, takes its place when
   the model is created.
 - **Saved filter that the renderer does not support.** Its name is shown; the next value is counted from the first of the list.
+- **Filter whose shader the driver refuses.** It is offered, as the refusal is known only when it is tried. Chosen or saved, it keeps its
+  name in the row and in the options, and the picture is shown without filter.
 - **`options.json` refused** (a member out of its range, an unknown member). The backup is read, else every option takes its
   default.
 - **Window closed by the system.** Nothing is written then: the desktop platform tells the background only when the window is
@@ -567,6 +574,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `menu.LauncherSceneTest#testShortTap`, `menu.MenuInputTest#testShortTap` | A tap shorter than a step is a click |
 | `menu.LauncherSceneTest#testFrameRefused`, `#testFrameAskedAgain`, `#testPlayFrameAtTheEnd` | Fallback, then box once the window grows; frame of the play given back |
 | `scene.LauncherFlowTest#testFirstScene`, `#testStory`, `#testView`, `#testDisplay` | First scene, way of the story, change of the view and of the display |
+| `scene.DisplayFiltersTest`, `scene.GameRunTest` | A filter refused by the driver at the start and after a change; the sound in the background, the end of the game |
 | `scene.LauncherFlowTest#testStageMode`, `#testStageQuit`, `#testStageModeNeedsAStage` | Stage played alone, its time told then its best time in the menu, quit without time, story refused |
 | `scene.LauncherFlowTest#testTraining`, `menu.LauncherModelTest#testOwnStage` | The stage of the training, the game over, the exit without time; the choices of the other modes kept |
 | `scene.LauncherFlowTest#testRandom`, `#testRandomQuit` | The level of the seed, the same after a game over; the next seed after the exit, the same after a quit |

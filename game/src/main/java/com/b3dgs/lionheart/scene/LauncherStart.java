@@ -31,7 +31,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  * their first scene, and what lets it change the display without a new start: the frame of the play of each view on
  * the platform ({@link Game#frame(Platform, com.b3dgs.lionheart.save.Options)}), the introduction and the
  * extro created again for the frame of a new view, and the display request of a new filter or scaling
- * ({@link Game#display(Platform, com.b3dgs.lionheart.save.Options)}).
+ * ({@link DisplayFilters}).
  */
 final class LauncherStart
 {
@@ -48,7 +48,7 @@ final class LauncherStart
      * launcher menu.
      * 
      * @param menus The menu scenes.
-     * @param platform The platform owning the window.
+     * @param display The display, whose platform owns the window.
      * @param launch What the launcher gives.
      * @param frame The frame to draw in.
      * @param players The players, by index.
@@ -56,7 +56,7 @@ final class LauncherStart
      * @param effects The dynamic effects of the cinematics.
      */
     static void wire(MenuScenes menus,
-                     Platform platform,
+                     DisplayFilters display,
                      Launch launch,
                      CommandBuffer frame,
                      List<Player> players,
@@ -71,9 +71,9 @@ final class LauncherStart
         };
         cinematics.accept(menus.getSize());
         final ViewSize fixed = Game.frameOriginal();
-        menus.setView(options -> launch.original() ? fixed : Game.frame(platform, options), cinematics);
+        menus.setView(options -> launch.original() ? fixed : Game.frame(display.platform(), options), cinematics);
         final LauncherFlow launcher = new LauncherFlow(menus, switcher, frame, players, launch.original());
-        launcher.setDisplay(options -> platform.apply(Game.display(platform, options)));
+        launcher.setDisplay(display::apply);
         menus.setLauncher(launcher::create);
     }
 }

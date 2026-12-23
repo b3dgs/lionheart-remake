@@ -130,11 +130,12 @@ public final class Game
      * start are in them.
      * 
      * @param storage The writable storage of the launcher.
+     * @param log The log of the game, told of options refused.
      * @return The options, the defaults at a first start.
      */
-    public static Options readOptions(ResourceProvider storage)
+    public static Options readOptions(ResourceProvider storage, Log log)
     {
-        return new Saves(storage, new Log()).loadOptions();
+        return new Saves(storage, log).loadOptions();
     }
 
     /**
@@ -230,14 +231,15 @@ public final class Game
     }
 
     /**
-     * Start the game on the game thread of the calling platform: read the options, choose the language of the texts,
+     * Create the game on the game thread of the calling platform: read the options, choose the language of the texts,
      * then wire the scenes ({@link Startup}).
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
      * @param launch What the launcher gives: devices, audio, storage, build, touch controls, clock and log.
+     * @return The game, to start then to close.
      */
-    public static void start(Platform platform, RenderBackend renderer, Launch launch)
+    public static GameRun create(Platform platform, RenderBackend renderer, Launch launch)
     {
         final Saves saves = new Saves(launch.storage(), launch.log());
         final Options options = saves.loadOptions();
@@ -248,7 +250,23 @@ public final class Game
         {
             window.setTitle(strings.get(Strings.TITLE));
         }
-        Startup.run(platform, renderer, launch, saves, strings);
+        return Startup.create(platform, renderer, launch, saves, strings);
+    }
+
+    /**
+     * Create the game and start it ({@link #create}), on a platform whose start returns at once: Android, or the
+     * headless platform of a test.
+     * 
+     * @param platform The platform owning the window.
+     * @param renderer The renderer to attach and to present frames with.
+     * @param launch What the launcher gives.
+     * @return The game, started, to close once its loop has stopped.
+     */
+    public static GameRun start(Platform platform, RenderBackend renderer, Launch launch)
+    {
+        final GameRun run = create(platform, renderer, launch);
+        run.start();
+        return run;
     }
 
     /**
