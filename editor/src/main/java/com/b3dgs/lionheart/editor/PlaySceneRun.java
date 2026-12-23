@@ -83,7 +83,7 @@ final class PlaySceneRun implements PlaytestRun
         final StagePlay play = scene.getPlay();
         final long steps = play.getSimulation().getStepCount();
         final Transformable place = play.getPlace(0);
-        values.number(PlayScenePlaytest.STEPS, steps);
+        values.number(PlayScenePlaytest.STEPS, (double) steps);
         values.number(PlayScenePlaytest.TIME, Scale.toSeconds(steps));
         values.number(PlayScenePlaytest.X, Scale.toPixels(place.getX()));
         values.number(PlayScenePlaytest.FEET, Scale.toPixels(place.getY() - place.getHeight() / 2.0));
