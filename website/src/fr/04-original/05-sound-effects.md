@@ -1,11 +1,11 @@
 ---
-title: Des effets sonores comme instruments
+title: Les effets sonores comme instruments
 description: Les effets sont des instruments de la musique du niveau, joués sur une voix, avec des priorités.
 ---
 
 <!-- Sources: docs/reference/specs/audio.md, docs/reference/formats/mus.md -->
 
-# Des effets sonores comme instruments
+# Les effets sonores comme instruments
 
 ## Ce que vous entendez
 
@@ -38,17 +38,17 @@ chaque monde.
 | 1 | Coups et sauts des ennemis, certains effets des mondes |
 | 0 | Le reste |
 
-## Les nombres
+## Les chiffres
 
-| Fait | Valeur |
+| Donnée | Valeur |
 |---|---|
 | Lignes de la table des effets | 74 |
-| Fréquence de l'horloge musicale | 49.53 tics par seconde, et non 50 |
-| Durée des échantillons | 40 ms à 1.57 s |
+| Fréquence de l'horloge de la musique | 49,53 ticks par seconde, et non 50 |
+| Durée des samples | 40 ms à 1,57 s |
 | Voix utilisées par les effets | 1 |
 
-Un effet n'a pas d'échantillon : un instrument synthétique, une courte onde arrondie. Il donne des sons proches de
-3,100, 259 ou 518 Hz.
+Un effet n'a pas de sample : c'est un instrument synthétique, une courte onde arrondie. Il donne des sons proches de
+3 100, 259 ou 518 Hz.
 
 ::: tip Dans le remake
 La musique est celle des modules originaux, jouée par leur propre programme de lecture. Les effets gardent les priorités

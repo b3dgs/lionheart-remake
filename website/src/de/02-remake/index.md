@@ -1,6 +1,6 @@
 ---
 title: Wie das Remake funktioniert
-description: Die Module, ein Schritt der Logik, wem was gehört, die Datendateien und die Tests.
+description: Die Module, ein Step der Logik, wem was gehört, die Datendateien und die Tests.
 ---
 
 <!-- Sources: docs/game.md, docs/architecture.md, docs/levels.md, README.md -->
@@ -13,13 +13,13 @@ Diese Seite ist für Sie, wenn Sie Java und Spiele kennen, aber diesen Code nich
 
 | Regel | Warum sie wichtig ist |
 |---|---|
-| Eine Logik mit 50 Schritten pro Sekunde | Alle Positionen, Geschwindigkeiten und Timer leben in der Logik. Das Zeichnen interpoliert nur |
-| Kein Name einer Welt, eines Levels oder eines Gegners im Code | Ein Level nennt sein Theme, seine Objekte und seine Regeln in Daten |
+| Eine einzige Logik mit 50 Steps pro Sekunde | Alle Positionen, Geschwindigkeiten und Timer liegen in der Logik. Das Zeichnen interpoliert nur |
+| Kein Name einer Welt, eines Levels oder eines Gegners im Code | Ein Level benennt sein Theme, seine Objekte und seine Regeln in Daten |
 | Kein globaler Held | Eingaben je Spieler, eine Kamera je Ansicht, ein Zufallsgenerator mit Seed je Welt |
-| Zahlen der Spezifikationen sind Daten oder benannte Konstanten | Sie finden, woher jede stammt |
-| Konvertierte Dateien werden nie von Hand bearbeitet | Ändern Sie den Konverter oder schreiben Sie eine Überschreibung neben die Datei |
+| Zahlen der Specs sind Daten oder benannte Konstanten | So lässt sich nachvollziehen, woher jede stammt |
+| Konvertierte Dateien werden nie von Hand bearbeitet | Ändern Sie den Konverter oder schreiben Sie ein Override neben die Datei |
 
-Ein Tile ist 16 Pixel und 1 Meter. Die Spezifikationen zählen in Pixeln mit y nach unten; die Engine verwendet Meter,
+Ein Tile misst 16 Pixel und 1 Meter. Die Specs rechnen in Pixeln mit y nach unten; die Engine verwendet Meter,
 y nach oben und Sekunden. Eine Klasse, `core.Scale`, macht jede Umrechnung.
 
 ## Die Module
@@ -32,20 +32,20 @@ y nach oben und Sekunden. Eine Klasse, `core.Scale`, macht jede Umrechnung.
 | `editor` | Der Editor der Daten, mit Playtests | Nie |
 | `convert` | Die Konverter von den Originaldateien zu den Ressourcen | Nie |
 
-## Ein Schritt
+## Ein Step
 
-Bei jedem Schritt ruft die Szene die Simulation auf, die Folgendes tut:
+Bei jedem Step ruft die Szene die Simulation auf, die Folgendes tut:
 
 1. Die Eingaben jedes Spielers lesen, von den Geräten oder aus aufgezeichneten Frames in Tests.
-2. Die Position jeder Kamera merken.
+2. Die Position jeder Kamera speichern.
 3. Die Systeme in dieser Reihenfolge ausführen: Held, Akteure, Bewegung, Kollision, Kontakte, Kampf, Pickups, Spawn,
    Levelregeln. Danach die Erzeugungen und Entfernungen anwenden.
-4. Die Ereignisse des Schritts (Sound, Treffer, Pickup, Levelende) an die Listener weitergeben, in der Reihenfolge, in der
+4. Die Ereignisse des Steps (Sound, Treffer, Pickup, Levelende) an die Listener weitergeben, in der Reihenfolge, in der
    sie gemeldet wurden.
 5. Jede Kamera bewegen.
 
-Das Zeichnen läuft mit der Bildrate Ihres Bildschirms. Jede Position wird zwischen ihrem Wert am Anfang und am Ende des
-letzten Schritts gezeichnet. Das Zeichnen ändert nichts.
+Das Zeichnen läuft mit der Bildwiederholrate Ihres Bildschirms. Jede Position wird zwischen ihrem Wert am Anfang und am
+Ende des letzten Steps gezeichnet. Das Zeichnen ändert nichts.
 
 ## Wem was gehört
 
@@ -60,8 +60,8 @@ letzten Schritts gezeichnet. Das Zeichnen ändert nichts.
 ## Datendateien
 
 Jede Datendatei ist striktes JSON, mit `format` und `version` zuerst. Welten, Level, Themes, Akteurtypen,
-Schwierigkeitsstufen und Geschichten sind Dateien. Konverter schreiben für dieselbe Eingabe dieselben Bytes, so kann eine
-Prüfung Ihnen sagen, was abweicht.
+Schwierigkeitsstufen und Geschichten sind Dateien. Konverter schreiben für dieselbe Eingabe dieselben Bytes, so kann
+eine Prüfung Ihnen sagen, was abweicht.
 
 ## Entscheidungen
 
@@ -70,7 +70,7 @@ Prüfung Ihnen sagen, was abweicht.
 | 1 | Einheiten und Maßstab |
 | 2 | Packages, damit viele Arbeiten laufen können, ohne sich eine Datei zu teilen |
 | 3 | Die drei Ansichten und ihre Ränder |
-| 4 | Der Schritt mit 50 pro Sekunde und die Interpolation |
+| 4 | Der Step mit 50 pro Sekunde und die Interpolation |
 | 5 | Die auf die Arbeitspakete aufgeteilten Akteurtypen |
 | 6 | Datenformate |
 | 7 | Optionen und Speicherstände im Benutzerdatenordner |

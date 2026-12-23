@@ -9,20 +9,20 @@ description: Los archivos de un nivel del original y lo que contiene cada uno.
 
 ## Lo que se ve
 
-Una cueva, un pantano o un castillo que se desplaza, con enemigos, un fondo y música.
+Una cueva, un pantano o un castillo con scroll, con enemigos, un fondo y música.
 
 <img src="/shots/original-2-1.png" alt="El comienzo de un nivel de cueva: una fila de rocas sobre una cueva oscura con telarañas">
 
 ## Cómo lo hacía la máquina
 
-Un guion enumera los niveles, con indicadores para cada uno: un segundo fondo, agua, cielo alterno, luna, cabalgata, imagen
+Un script enumera los niveles, con flags para cada uno: un segundo fondo, agua, cielo alterno, luna, cabalgata, imagen
 de carga. Después, cada nivel carga sus archivos.
 
 | Tipo de archivo | Contiene |
 |---|---|
-| `.MAC` | Cabecera: tamaño del mapa, 32 colores, número de planos, qué objetos se usan |
-| `.MAP`, `.HMA` | Las baldosas y el suelo, celda por celda. `.HMA` es el mapa de las dificultades más altas |
-| `.MOB` | Las imágenes de las baldosas |
+| `.MAC` | Cabecera: tamaño del mapa, 32 colores, número de bitplanes, qué objetos se usan |
+| `.MAP`, `.HMA` | Los tiles y el suelo, celda por celda. `.HMA` es el mapa de las dificultades más altas |
+| `.MOB` | Las imágenes de los tiles |
 | `.NMY`, `.GEG`, `.HGE` | Tipos y animaciones de los enemigos, y dónde se coloca cada uno |
 | `.OBJ` | Las imágenes de los objetos. Las no usadas se descartan tras la carga |
 | `.PLF` | Las capas de fondo |
@@ -34,10 +34,10 @@ de carga. Después, cada nivel carga sus archivos.
 
 | Dato | Valor |
 |---|---|
-| Tamaño de una baldosa | 16 x 16 píxeles |
-| Bytes por celda de un mapa | 3 (baldosa e indicadores en dos, suelo en uno) |
-| Mayores anchuras de mapa | 898 baldosas (nivel 4_1), 760 (6_1) |
-| Planos de las baldosas | 3, 4 o 6, según el mundo |
+| Tamaño de un tile | 16 x 16 píxeles |
+| Bytes por celda de un mapa | 3 (tile y flags en dos, suelo en uno) |
+| Mayores anchuras de mapa | 898 tiles (nivel 4_1), 760 (6_1) |
+| Bitplanes de los tiles | 3, 4 o 6, según el mundo |
 | Formas del suelo | Plano, o pendientes de 30, 45 y 60 grados, con paredes y techo |
 
-El mundo 2 usa 6 planos: sus segundos 32 colores son los primeros a la mitad del brillo.
+El mundo 2 usa 6 bitplanes: sus segundos 32 colores son los 32 primeros con la mitad de brillo.

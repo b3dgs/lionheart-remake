@@ -9,7 +9,7 @@ description: Die Dateien eines Levels des Originals und was jede enthält.
 
 ## Was Sie sehen
 
-Eine Höhle, ein Sumpf oder eine Burg, die scrollt, mit Gegnern, einem Hintergrund und Musik.
+Eine Höhle, ein Sumpf oder eine Burg mit Scrolling, dazu Gegner, ein Hintergrund und Musik.
 
 <img src="/shots/original-2-1.png" alt="Der Anfang eines Höhlenlevels: eine Reihe Felsen über einer dunklen Höhle mit Spinnennetzen">
 
@@ -32,7 +32,7 @@ Ladebild. Jedes Level lädt dann seine Dateien.
 
 ## Die Zahlen
 
-| Fakt | Wert |
+| Angabe | Wert |
 |---|---|
 | Größe eines Tiles | 16 x 16 Pixel |
 | Bytes je Zelle einer Karte | 3 (Tile und Flags in zweien, Boden in einem) |
@@ -40,4 +40,4 @@ Ladebild. Jedes Level lädt dann seine Dateien.
 | Bitplanes der Tiles | 3, 4 oder 6, je nach Welt |
 | Bodenformen | Flach oder Schrägen von 30, 45 und 60 Grad, mit Wänden und Decke |
 
-Welt 2 nutzt 6 Bitplanes: ihre zweiten 32 Farben sind die ersten mit halber Helligkeit.
+Welt 2 nutzt 6 Bitplanes: ihre zweiten 32 Farben sind die ersten 32 mit halber Helligkeit.

@@ -15,12 +15,12 @@ Uma caverna, um pântano ou um castelo que faz scroll, com inimigos, um fundo e 
 
 ## Como a máquina o fazia
 
-Um script enumera as fases, com indicadores para cada uma: um segundo fundo, água, céu alternado, lua, cavalgada, imagem
+Um script enumera as fases, com flags para cada uma: um segundo fundo, água, céu alternado, lua, cavalgada, imagem
 de carregamento. Cada fase carrega depois os seus ficheiros.
 
 | Tipo de ficheiro | Contém |
 |---|---|
-| `.MAC` | Cabeçalho: tamanho do mapa, 32 cores, número de planos, que objetos são usados |
+| `.MAC` | Cabeçalho: tamanho do mapa, 32 cores, número de bitplanes, que objetos são usados |
 | `.MAP`, `.HMA` | Os tiles e o chão, célula a célula. `.HMA` é o mapa dos níveis de dificuldade mais altos |
 | `.MOB` | As imagens dos tiles |
 | `.NMY`, `.GEG`, `.HGE` | Os tipos de inimigos e as animações, e onde cada um é colocado |
@@ -32,12 +32,12 @@ de carregamento. Cada fase carrega depois os seus ficheiros.
 
 ## Os números
 
-| Facto | Valor |
+| Dado | Valor |
 |---|---|
 | Tamanho de um tile | 16 x 16 píxeis |
-| Bytes por célula de um mapa | 3 (tile e indicadores em dois, chão em um) |
+| Bytes por célula de um mapa | 3 (tile e flags em dois, chão em um) |
 | Maiores larguras de mapa | 898 tiles (fase 4_1), 760 (6_1) |
-| Planos dos tiles | 3, 4 ou 6, conforme o mundo |
+| Bitplanes dos tiles | 3, 4 ou 6, conforme o mundo |
 | Formas do chão | Plano, ou declives de 30, 45 e 60 graus, com paredes e teto |
 
-O mundo 2 usa 6 planos: as suas segundas 32 cores são as primeiras com metade do brilho.
+O mundo 2 usa 6 bitplanes: as suas segundas 32 cores são as 32 primeiras com metade do brilho.

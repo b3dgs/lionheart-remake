@@ -20,8 +20,8 @@ Es gibt ein flaches Bild des Sumpfes oder der Lava, 640 Pixel breit und 96 Zeile
 wird kein eigenes Bild erzeugt. Der Effekt entsteht dadurch, dass **jede Zeile dieses Bildes um ihren eigenen Betrag**
 gescrollt wird.
 
-1. Aus der Kameraposition wird eine Distanz genommen, und sie beginnt nach 128 wieder von vorn.
-2. Jede Zeile hat einen Faktor. Er reicht von 161 für die fernste Zeile bis 541 für die nächste, in Schritten von 4.
+1. Aus der Kameraposition wird eine Distanz berechnet; sie beginnt nach 128 wieder von vorn.
+2. Jede Zeile hat einen Faktor. Er reicht von 161 für die hinterste Zeile bis 541 für die vorderste, in Schritten von 4.
 3. Die Distanz wird mit dem Faktor der Zeile multipliziert.
 4. Der Copper setzt den Scroll dieser Zeile, bevor sie gezeichnet wird.
 
@@ -29,16 +29,16 @@ Das Ergebnis: Eine Zeile bewegt sich bei jedem Pixel der Kamerabewegung um ihren
 
 | Zeile | Faktor | Bewegte Pixel je Pixel der Karte |
 |---|---|---|
-| Fernste (oben) | 161 | 0.31 |
-| Nächste (unten) | 541 | 1.06 |
+| Hinterste (oben) | 161 | 0,31 |
+| Vorderste (unten) | 541 | 1,06 |
 
-Das Bild wiederholt sich auf jeder Zeile alle Faktor geteilt durch 2 Pixel. Deshalb kann die Distanz ohne sichtbaren
+Das Bild wiederholt sich in jeder Zeile alle „Faktor geteilt durch 2“ Pixel. Deshalb kann die Distanz ohne sichtbaren
 Sprung wieder von vorn beginnen.
 
 ## Warum es funktioniert
 
-Ihr Auge liest verschiedene Geschwindigkeiten als verschiedene Tiefen. Die fernste Zeile bewegt sich etwa ein Drittel so
-schnell wie die nächste. Die Kosten sind ein Scrollwert je Zeile und kein zusätzlicher Speicher für das Bild.
+Ihr Auge deutet verschiedene Geschwindigkeiten als verschiedene Tiefen. Die hinterste Zeile bewegt sich etwa ein Drittel
+so schnell wie die vorderste. Das kostet einen Scrollwert je Zeile und keinen zusätzlichen Speicher für das Bild.
 
 ::: tip Im Remake
 Ansichten mit 240 Zeilen brauchen mehr Sumpf, als das Original gezeichnet hat. Der perspektivische Boden wird mit

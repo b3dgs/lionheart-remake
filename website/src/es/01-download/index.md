@@ -8,29 +8,29 @@ description: Los paquetes del remake, cómo compilarlo desde el código fuente y
 # Descargas
 
 ::: warning La versión 2.0.0 todavía no está publicada
-La versión 2.0.0 es una candidata a versión final. El propietario no la ha publicado. Hasta entonces, la
-[página de versiones](https://github.com/b3dgs/lionheart-remake/releases) contiene las versiones del remake anterior, hasta
-la 1.3.0. Este sitio no ofrece ningún archivo.
+La versión 2.0.0 es una release candidate. El propietario no la ha publicado. Hasta entonces, la
+[página de releases](https://github.com/b3dgs/lionheart-remake/releases) contiene las releases del remake anterior,
+hasta la 1.3.0. Este sitio no ofrece ningún archivo.
 :::
 
 <img src="/shots/remake-title.png" alt="El menú principal del remake, con el logotipo del original">
 
 ## Paquetes
 
-La compilación larga del repositorio crea los paquetes, como artefactos de sus ejecuciones.
+El build largo del repositorio crea los paquetes, como artefactos de sus ejecuciones.
 
 | Paquete | Contenido |
 |---|---|
-| Windows | La aplicación con su propio entorno de ejecución de Java |
-| Linux | La aplicación con su propio entorno de ejecución de Java |
-| Android | Un APK de depuración para pruebas y un paquete de publicación sin firmar (Android 8 y posteriores) |
+| Windows | La aplicación con su propio runtime de Java |
+| Linux | La aplicación con su propio runtime de Java |
+| Android | Un APK de debug para pruebas y un bundle de release sin firmar (Android 8 y posteriores) |
 
-La versión, cuando exista, estará en la [página de versiones](https://github.com/b3dgs/lionheart-remake/releases).
+La release, cuando exista, estará en la [página de releases](https://github.com/b3dgs/lionheart-remake/releases).
 
 ## Compilar desde el código fuente
 
-Necesita un JDK 21 o 25 y Maven 3.9. Ejecute estas órdenes desde el repositorio. La primera instala LionEngine a partir
-de la revisión que fija el repositorio.
+Necesita un JDK 21 o 25 y Maven 3.9. Ejecute estos comandos desde el repositorio. El primero instala LionEngine en la
+revisión fijada por el pin del repositorio.
 
 ```sh
 bash scripts/install-engine.sh
@@ -65,6 +65,6 @@ En Windows, use `android/gradlew.bat`.
 | Volver al menú | Escape | Back | |
 | Captura de pantalla | F12 | | |
 
-Las teclas del primer jugador se configuran en el menú del lanzador (Opciones, Controles, Teclas). Las opciones se guardan
-en `options.json`, en su carpeta de datos de usuario (`~/.local/share/lionheart-remake/` en Linux,
+Las teclas del primer jugador se configuran en el menú del launcher (Opciones, Controles, Teclas). Las opciones se
+guardan en `options.json`, en su carpeta de datos de usuario (`~/.local/share/lionheart-remake/` en Linux,
 `%APPDATA%\lionheart-remake\` en Windows).

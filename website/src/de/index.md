@@ -30,16 +30,16 @@ features:
 ## Was Lionheart ist
 
 Lionheart wurde von Thalion Software entwickelt und 1993 für den Amiga veröffentlicht. Seine Urheber, so wie das Spiel
-sie in seinem Ende nennt:
+sie am Ende nennt:
 
 | Urheber | Beitrag |
 |---|---|
 | Erwin Kloibhofer | Hauptprogrammierung |
 | Michael Bittner | Zusätzliche Programmierung, Intro, Outro, 3D-Scroller, Ideen |
 | Henk Nieborg | Grafik, Animationen, Ideen |
-| Erik Simon | Konzept, Spieldesign, einige Farben |
+| Erik Simon | Konzept, Game Design, einige Farben |
 | Matthias Steinwachs | Komposition, Musik, Soundeffekte |
-| Matthias Moerstedt | Anpassung der Soundroutine |
+| Matthias Moerstedt | Patch der Soundroutine |
 | Jurie Horneman | Geschichte, Ideen |
 | Dieter Rottermund | Coverillustration |
 
@@ -48,11 +48,11 @@ Reinhardt Franz.
 
 ## Was das Remake ist
 
-Das Remake wird von Byron 3D Games Studio auf [LionEngine](https://github.com/b3dgs/lionengine) 11 geschrieben, in Java 21,
-unter der GNU General Public License 3. Es spielt die ganze Geschichte, und das Gameplay folgt dem Original. Der Code
-liegt im [Repository](https://github.com/b3dgs/lionheart-remake).
+Das Remake wird von Byron 3D Games Studio auf [LionEngine](https://github.com/b3dgs/lionengine) 11 geschrieben, in Java
+21, unter der GNU General Public License 3. Sie können die ganze Geschichte spielen, und das Gameplay folgt dem
+Original. Der Code liegt im [Repository](https://github.com/b3dgs/lionheart-remake).
 
-<img src="/shots/remake-launcher.png" alt="Das Startmenü des Remakes: Spielmodus, Szenario, Stufe, Start, Optionen">
+<img src="/shots/remake-launcher.png" alt="Das Launcher-Menü des Remakes: Spielmodus, Szenario, Stufe, Start, Optionen">
 
 | Stufe | Was sie ist |
 |---|---|
@@ -63,7 +63,7 @@ liegt im [Repository](https://github.com/b3dgs/lionheart-remake).
 |---|---|---|
 | Original | 280 x 208, auf einem Bildschirm von 320 x 240 im Fenster | Wie auf dem Amiga |
 | 4:3 | 320 x 240 | |
-| Breit | 240 hoch, bis 426 breit | So breit wie Ihr Bildschirm, dann schwarze Ränder |
+| Breit | 240 hoch, bis 426 breit | So breit wie Ihr Bildschirm, darüber hinaus schwarze Ränder |
 
 Sie können in sechs Sprachen spielen: Englisch, Französisch, Deutsch, Spanisch, Portugiesisch und Italienisch.
 
@@ -73,12 +73,12 @@ Sie können in sechs Sprachen spielen: Englisch, Französisch, Deutsch, Spanisch
 
 | Änderung | Im Remake |
 |---|---|
-| Bugs des Originals | 13 sind behoben, 4 bleiben (zerbrochene Tiles bleiben nach einem Tod zerbrochen, ein Treffer in der Deckung schlägt zurück, eine schwimmende Plattform sinkt ohne Grenze, der erste Boss beendet seinen Angriff, nachdem er getötet wurde) |
-| Neustart | Am weitesten entfernten Checkpoint, nicht am zuletzt berührten |
-| Bild des Helden | Sofort angezeigt, ohne die Verzögerung von zwei Schritten |
-| Flimmern | Standardmäßig keines: die zwei Himmelsfarben und die zwei Wellen werden gemittelt. Eine Option bringt das Original zurück |
+| Bugs des Originals | 13 sind behoben, 4 bleiben (zerbrochene Tiles bleiben nach einem Tod zerbrochen, ein Treffer in der Deckung löst einen Gegenschlag aus, eine schwimmende Plattform sinkt unbegrenzt, der erste Boss beendet seinen Angriff, nachdem er getötet wurde) |
+| Neustart | Am Checkpoint, der am weitesten vorn liegt, nicht am zuletzt berührten |
+| Bild des Helden | Sofort angezeigt, ohne die Verzögerung von zwei Steps |
+| Flimmern | Standardmäßig keines: gezeigt wird der Mittelwert der zwei Himmelsfarben und der zwei Wellenzustände. Eine Option bringt das Original zurück |
 | Explosionen und Trümmer | Überall die Effekte eines schnellen Amiga und ein Feuerbogen mit doppelt so vielen Teilen |
-| Extras | Ein Startmenü, eine Stufe für Anfänger, eine Sprunghilfe, ein Speedrun-Modus und dynamische Effekte im Intro |
+| Extras | Ein Launcher-Menü, eine Stufe für Anfänger, eine Sprunghilfe, ein Speedrun-Modus und dynamische Effekte im Intro |
 
 ::: tip Was noch nicht fertig ist
 Kein Gamepad auf dem Desktop, eine gespeicherte Geschichte lässt sich nach dem Verlassen des Spiels nicht fortsetzen,

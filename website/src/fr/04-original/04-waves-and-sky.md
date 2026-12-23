@@ -9,7 +9,7 @@ description: Ce qui alterne à chaque frame, et pourquoi cela ressemble à plus 
 
 ## Ce que vous voyez
 
-Une eau à travers laquelle vous pouvez voir, avec des vagues. Dans certains niveaux, un ciel avec des nuances que la
+Une eau transparente, avec des vagues. Dans certains niveaux, un ciel avec des nuances que la
 palette ne devrait pas avoir.
 
 <img src="/shots/remake-1-1-side-by-side.png" alt="L'eau au bas du premier niveau : l'original à gauche, le remake à droite">
@@ -22,9 +22,9 @@ les mélange.
 | Élément | Une frame | La frame suivante |
 |---|---|---|
 | Ciel | Première couleur de chaque ligne | Seconde couleur de chaque ligne |
-| Vagues | Sprites de vagues dessinés ; le second playfield est éteint à partir du haut des vagues | Pas de sprites de vagues ; le second playfield revient |
+| Vagues | Sprites de vagues dessinés ; le second playfield est désactivé à partir du haut des vagues | Pas de sprites de vagues ; le second playfield revient |
 
-La moyenne de deux couleurs est une couleur que la machine ne peut pas régler par elle-même. La moyenne de « vague » et
+La moyenne de deux couleurs est une couleur que la machine ne peut pas produire elle-même. La moyenne de « vague » et
 « pas de vague » paraît transparente.
 
 Le ciel alterne dans les niveaux 1_1, 3_1, 4_1, 5_1 et 8_1. Une touche du jeu, I, active ou désactive l'alternance dans
@@ -35,16 +35,16 @@ toujours.
 
 ## Sous la surface
 
-À la surface, le Copper quitte les listes de couleurs. La couleur 0 devient la couleur de l'eau, et les autres couleurs
+À la surface, le copper quitte les listes de couleurs. La couleur 0 devient la couleur de l'eau, et les autres couleurs
 sont modifiées d'une quantité par canal : dans l'eau ordinaire, le rouge baisse de 5, le bleu de 1. Dans le monde 4, le
 rouge monte de 10, le vert et le bleu baissent de 6, et le second playfield disparaît.
 
 Les lignes sous l'eau ondulent aussi : chaque groupe de 8 lignes est décalé vers la droite de 0 à 6 pixels, et les
-valeurs remontent. Le héros est décalé d'un seul bloc. Le monde 4 n'a pas d'ondulation.
+valeurs remontent. Le héros est décalé en un seul bloc. Le monde 4 n'a pas d'ondulation.
 
-## Les nombres
+## Les chiffres
 
-| Fait | Valeur |
+| Donnée | Valeur |
 |---|---|
 | Hauteur de l'image des vagues | 16 lignes |
 | Images de vagues | 7, changées toutes les 4 frames (8 dans le monde 4) |
@@ -52,6 +52,6 @@ valeurs remontent. Le héros est décalé d'un seul bloc. Le monde 4 n'a pas d'o
 | Période de la montée et de la descente | 256 frames |
 
 ::: tip Dans le remake
-Par défaut, les deux variantes sont moyennées, il n'y a donc aucun scintillement quelle que soit la fréquence de
-l'écran. L'option « Scintillement original » rétablit l'alternance.
+Par défaut, le jeu affiche la moyenne des deux variantes, il n'y a donc aucun scintillement quelle que soit la fréquence
+de l'écran. L'option « Scintillement original » rétablit l'alternance.
 :::

@@ -29,17 +29,17 @@ features:
 
 ## Ce qu'est Lionheart
 
-Lionheart a été créé par Thalion Software et publié en 1993 sur Amiga. Voici ses auteurs, tels que le jeu les nomme dans
-sa fin :
+Lionheart a été créé par Thalion Software et publié en 1993 sur Amiga. Voici ses auteurs, tels que le jeu les nomme à la
+fin :
 
 | Auteur | Rôle |
 |---|---|
 | Erwin Kloibhofer | Programmation générale |
 | Michael Bittner | Programmation additionnelle, intro, extro, scroller 3D, idées |
 | Henk Nieborg | Graphismes, animations, idées |
-| Erik Simon | Concept, conception du jeu, quelques couleurs |
+| Erik Simon | Concept, game design, quelques couleurs |
 | Matthias Steinwachs | Composition, musique, effets sonores |
-| Matthias Moerstedt | Adaptation de la routine sonore |
+| Matthias Moerstedt | Patch de la routine sonore |
 | Jurie Horneman | Écriture de l'histoire, idées |
 | Dieter Rottermund | Illustration de couverture |
 
@@ -52,7 +52,7 @@ Le remake est écrit par Byron 3D Games Studio sur [LionEngine](https://github.c
 sous la GNU General Public License 3. Il permet de jouer toute l'histoire, et le gameplay suit l'original. Le code se
 trouve dans le [dépôt](https://github.com/b3dgs/lionheart-remake).
 
-<img src="/shots/remake-launcher.png" alt="Le menu du lanceur du remake : mode de jeu, scénario, difficulté, démarrage, options">
+<img src="/shots/remake-launcher.png" alt="Le menu du launcher du remake : mode de jeu, scénario, difficulté, démarrage, options">
 
 | Difficulté | Ce que c'est |
 |---|---|
@@ -63,7 +63,7 @@ trouve dans le [dépôt](https://github.com/b3dgs/lionheart-remake).
 |---|---|---|
 | Originale | 280 x 208, sur un écran de 320 x 240 dans une fenêtre | Comme sur Amiga |
 | 4:3 | 320 x 240 | |
-| Large | 240 de haut, jusqu'à 426 de large | Aussi large que votre écran, puis des bordures noires |
+| Large | 240 de haut, jusqu'à 426 de large | Aussi large que votre écran, avec des bordures noires au-delà |
 
 Vous pouvez jouer en six langues : anglais, français, allemand, espagnol, portugais et italien.
 
@@ -73,14 +73,14 @@ Vous pouvez jouer en six langues : anglais, français, allemand, espagnol, portu
 
 | Changement | Dans le remake |
 |---|---|
-| Bugs de l'original | 13 sont corrigés, 4 sont conservés (les tuiles cassées le restent après une mort, être touché en garde riposte, une plateforme flottante coule sans limite, le premier boss termine son attaque après avoir été tué) |
-| Redémarrage | Au point de passage le plus avancé, et non au dernier touché |
-| Image du héros | Affichée aussitôt, sans le retard de deux pas |
-| Scintillement | Aucun par défaut : les deux couleurs du ciel et les deux vagues sont moyennées. Une option rétablit l'original |
-| Explosions et débris | Les effets d'un Amiga rapide partout, et un arc de feu avec deux fois plus de morceaux |
-| Extras | Un menu de lanceur, une difficulté débutant, un saut assisté, un mode speedrun et des effets dynamiques dans l'intro |
+| Bugs de l'original | 13 sont corrigés, 4 sont conservés (les tiles cassées le restent après une mort, un coup reçu en garde déclenche une riposte, une plateforme flottante s'enfonce sans limite, le premier boss termine son attaque après avoir été tué) |
+| Redémarrage | Au checkpoint le plus avancé, et non au dernier touché |
+| Image du héros | Affichée aussitôt, sans le retard de deux steps |
+| Scintillement | Aucun par défaut : le jeu affiche la moyenne des deux couleurs du ciel et celle des deux états des vagues. Une option rétablit l'original |
+| Explosions et débris | Les effets d'un Amiga rapide partout, et un arc de feu avec deux fois plus d'éléments |
+| Extras | Un menu de launcher, une difficulté Débutant, un saut assisté, un mode Speedrun et des effets dynamiques dans l'intro |
 
 ::: tip Ce qui n'est pas encore fait
-Pas de manette sur ordinateur, une histoire sauvegardée ne peut pas être reprise après avoir quitté le jeu, et certains
+Pas de manette sur ordinateur, une histoire sauvegardée ne peut pas être reprise une fois le jeu quitté, et certains
 textes de l'intro et des crédits sont uniquement en anglais.
 :::

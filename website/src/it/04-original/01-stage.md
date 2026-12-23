@@ -32,7 +32,7 @@ immagine di caricamento. Ogni livello carica poi i suoi file.
 
 ## I numeri
 
-| Fatto | Valore |
+| Dato | Valore |
 |---|---|
 | Dimensione di una tile | 16 x 16 pixel |
 | Byte per cella di una mappa | 3 (tile e flag in due, terreno in uno) |
@@ -40,4 +40,4 @@ immagine di caricamento. Ogni livello carica poi i suoi file.
 | Bitplane delle tile | 3, 4 o 6, secondo il mondo |
 | Forme del terreno | Piano, o pendii di 30, 45 e 60 gradi, con muri e soffitto |
 
-Il mondo 2 usa 6 bitplane: i suoi secondi 32 colori sono i primi a metà luminosità.
+Il mondo 2 usa 6 bitplane: i suoi secondi 32 colori sono i primi 32 a metà luminosità.

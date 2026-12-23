@@ -10,6 +10,7 @@ why there is a new remake, how it was made, with what worked and what did not, w
 
 English is the reference, and a change is made in both files: the same slides in the same order, the same pictures, the same
 times in the notes. One picture has a version per language: the launcher menu (`home.png`, `home-fr.png`). French is the only other language of this folder (owner, 2026-12-22).
+The technical words kept in English are those of [`website/AGENTS.md`](../website/AGENTS.md), "Words of a translation".
 
 The decks are a summary for an audience, not a contract: [`docs/`](../docs/game.md) wins when they differ. The numbers that
 change are those of 2026-12-22, and the slide says so.

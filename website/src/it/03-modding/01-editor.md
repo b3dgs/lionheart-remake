@@ -21,7 +21,7 @@ Senza una finestra, lo stesso jar esegue comandi: `validate`, `playtest`, `rende
 | Formati | Conosce ogni file di dati del gioco: mondo, livello, tema, tipo di attore, posizionamento e altro |
 | Marcatori delle celle | Dipinge `rope`, `climbing`, `damaging`, `deadly` e `destructible` |
 | Controlli di un livello | Segnala una partenza mancante, un'uscita verso il nulla, coppie di tile mai viste nelle mappe originali |
-| Gioco | Gioca da solo qualsiasi file di livello; uno script termina quando il livello finisce dalla sua uscita |
+| Gioco | Esegue da solo qualsiasi file di livello; uno script termina quando il livello finisce dalla sua uscita |
 | Pennello | Disegna il terreno, con un assistente che impara dalle mappe |
 | Strumento linea | Disegna una linea di terreno come polilinea, con estremità e riempimento appresi dalle mappe |
 | Livello dusk | Un breve livello disegnato con il pennello, con un tema del generatore |

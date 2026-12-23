@@ -9,16 +9,16 @@ description: Die Effekte sind Instrumente der Musik des Levels, auf einer Stimme
 
 ## Was Sie hören
 
-Die Musik hört nie auf, wenn Sie springen, zuschlagen oder getroffen werden. Die Effekte klingen wie ein Teil derselben
+Die Musik setzt nie aus, wenn Sie springen, zuschlagen oder getroffen werden. Die Effekte klingen wie ein Teil derselben
 Welt.
 
 <img src="/shots/original-1-3.png" alt="Ein Level, dessen Musikmodul auch seine Soundeffekte enthält">
 
 ## Wie die Maschine es gemacht hat
 
-Es gibt keine eigene Sounddatei. Ein Effekt ist eine **Note, gespielt mit einem Instrument der Musik des Levels**. Eine
-Tabelle gibt für jeden Effekt das Instrument, die Note, eine Sperrzeit und eine Priorität an. Der Effekt wird auf der
-vierten Stimme des Chips gespielt.
+Es gibt keine separate Sounddatei. Ein Effekt ist eine **Note, gespielt mit einem Instrument der Musik des Levels**.
+Eine Tabelle gibt für jeden Effekt das Instrument, die Note, eine Sperrzeit und eine Priorität an. Der Effekt wird auf
+der vierten Stimme des Chips gespielt.
 
 | Regel | Was passiert |
 |---|---|
@@ -39,17 +39,17 @@ Die ersten 14 Effekte sind allen Welten gemeinsam, aber ihr Instrument hat in de
 
 ## Die Zahlen
 
-| Fakt | Wert |
+| Angabe | Wert |
 |---|---|
 | Zeilen der Effekttabelle | 74 |
-| Takt der Musikuhr | 49.53 Ticks pro Sekunde, nicht 50 |
-| Länge der Samples | 40 ms bis 1.57 s |
+| Takt der Musikuhr | 49,53 Ticks pro Sekunde, nicht 50 |
+| Länge der Samples | 40 ms bis 1,57 s |
 | Von Effekten belegte Stimmen | 1 |
 
-Ein Effekt kommt ohne Samples aus: ein synthetisches Instrument, eine kurze gerundete Welle. Es liefert Töne nahe 3100, 259 oder
-518 Hz.
+Ein Effekt nutzt keine Samples: Er ist ein synthetisches Instrument, eine kurze gerundete Welle. Sie liefert Töne nahe 3100,
+259 oder 518 Hz.
 
 ::: tip Im Remake
-Die Musik sind die Originalmodule, abgespielt von ihrem eigenen Replay-Programm. Die Effekte behalten die ursprünglichen
-Prioritäten.
+Die Musik besteht aus den Originalmodulen, abgespielt von ihrem eigenen Replay-Programm. Die Effekte behalten die
+ursprünglichen Prioritäten.
 :::

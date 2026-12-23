@@ -1,13 +1,13 @@
 ---
 title: O editor
-description: O que o editor de computador do jogo lhe oferece.
+description: O que o editor desktop do jogo lhe oferece.
 ---
 
 <!-- Sources: docs/editor.md -->
 
 # O editor
 
-O editor é o editor de computador do LionEngine com a extensão do jogo. Compile-o e inicie-o a partir da raiz do
+O editor é o editor desktop do LionEngine com a extensão do jogo. Compile-o e inicie-o a partir da raiz do
 repositório:
 
 ```sh
@@ -19,9 +19,9 @@ Sem janela, o mesmo jar executa comandos: `validate`, `playtest`, `render`, `ser
 
 | Parte | O que faz |
 |---|---|
-| Formatos | Conhece todos os ficheiros de dados do jogo: mundo, fase, tema, tipo de ator, placement, e outros |
+| Formatos | Conhece todos os ficheiros de dados do jogo: mundo, fase, tema, tipo de ator, colocação, e outros |
 | Marcas das células | Pinta `rope`, `climbing`, `damaging`, `deadly` e `destructible` |
-| Verificações de uma fase | Assinala um início em falta, uma saída para lado nenhum, pares de tiles nunca vistos nos mapas originais |
+| Verificações de uma fase | Assinala um início em falta, uma saída que não leva a lado nenhum, pares de tiles nunca vistos nos mapas originais |
 | Jogar | Joga qualquer ficheiro de fase isoladamente; um script termina quando a fase termina pela sua saída |
 | Pincel | Desenha o chão, com um assistente que aprende com os mapas |
 | Ferramenta de linha | Desenha uma linha de chão como uma polilinha, com as extremidades e o preenchimento aprendidos dos mapas |

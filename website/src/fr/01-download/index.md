@@ -8,8 +8,8 @@ description: Les paquets du remake, comment le compiler à partir des sources, e
 # Téléchargements
 
 ::: warning La version 2.0.0 n'est pas encore publiée
-La version 2.0.0 est une version candidate. Le propriétaire ne l'a pas publiée. D'ici là, la
-[page des versions](https://github.com/b3dgs/lionheart-remake/releases) contient les versions du remake précédent,
+La version 2.0.0 est une release candidate. Le propriétaire ne l'a pas publiée. D'ici là, la
+[page des releases](https://github.com/b3dgs/lionheart-remake/releases) contient les releases du remake précédent,
 jusqu'à la 1.3.0. Ce site ne propose aucun fichier.
 :::
 
@@ -17,20 +17,20 @@ jusqu'à la 1.3.0. Ce site ne propose aucun fichier.
 
 ## Paquets
 
-La compilation longue du dépôt produit les paquets, sous forme d'artefacts de ses exécutions.
+Le build long du dépôt produit les paquets, sous forme d'artefacts de ses exécutions.
 
 | Paquet | Contenu |
 |---|---|
-| Windows | L'application avec son propre environnement d'exécution Java |
-| Linux | L'application avec son propre environnement d'exécution Java |
-| Android | Un APK de débogage pour les tests, et un bundle de version non signé (Android 8 et plus) |
+| Windows | L'application avec son propre runtime Java |
+| Linux | L'application avec son propre runtime Java |
+| Android | Un APK de debug pour les tests, et un bundle de release non signé (Android 8 et plus) |
 
-La version publiée, quand elle existera, sera sur la [page des versions](https://github.com/b3dgs/lionheart-remake/releases).
+La release, quand elle existera, sera sur la [page des releases](https://github.com/b3dgs/lionheart-remake/releases).
 
 ## Compiler à partir des sources
 
-Il vous faut un JDK 21 ou 25 et Maven 3.9. Lancez ces commandes depuis le dépôt. La première installe LionEngine à
-partir de la révision que le dépôt fixe.
+Il vous faut un JDK 21 ou 25 et Maven 3.9. Lancez ces commandes depuis le dépôt. La première installe LionEngine à la
+révision fixée par le pin du dépôt.
 
 ```sh
 bash scripts/install-engine.sh
@@ -58,13 +58,13 @@ Sous Windows, utilisez `android/gradlew.bat`.
 
 | Action | Clavier | Manette (Android) | Tactile |
 |---|---|---|---|
-| Se déplacer, s'agenouiller, grimper | Flèches | Croix | Pavé à gauche |
+| Se déplacer, s'agenouiller, grimper | Flèches | Croix | Croix à gauche |
 | Saut | Space, ou Up avec l'option « 1 bouton » | A | Bouton |
 | Épée | Left Control | X | Bouton |
 | Pause | P | Start | |
 | Retour au menu | Escape | Back | |
 | Capture d'écran | F12 | | |
 
-Vous réglez les touches du premier joueur dans le menu du lanceur (Options, Commandes, Touches). Les options sont
+Vous réglez les touches du premier joueur dans le menu du launcher (Options, Commandes, Touches). Les options sont
 conservées dans `options.json`, dans votre dossier de données utilisateur (`~/.local/share/lionheart-remake/` sous
 Linux, `%APPDATA%\lionheart-remake\` sous Windows).

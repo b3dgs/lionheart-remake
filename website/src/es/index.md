@@ -29,17 +29,17 @@ features:
 
 ## Qué es Lionheart
 
-Lionheart fue creado por Thalion Software y publicado en 1993 para Amiga. Sus autores, tal como el juego los nombra en su
-final:
+Lionheart fue creado por Thalion Software y publicado en 1993 para Amiga. Sus autores, tal como el juego los nombra en
+su final:
 
 | Autor | Función |
 |---|---|
 | Erwin Kloibhofer | Programación general |
 | Michael Bittner | Programación adicional, introducción, epílogo, scroller 3D, ideas |
 | Henk Nieborg | Gráficos, animaciones, ideas |
-| Erik Simon | Concepto, diseño del juego, algunos colores |
+| Erik Simon | Concepto, game design, algunos colores |
 | Matthias Steinwachs | Composición, música, efectos de sonido |
-| Matthias Moerstedt | Parcheo de la rutina de sonido |
+| Matthias Moerstedt | Patch de la rutina de sonido |
 | Jurie Horneman | Guion, ideas |
 | Dieter Rottermund | Ilustración de la portada |
 
@@ -48,11 +48,11 @@ Reinhardt Franz.
 
 ## Qué es el remake
 
-El remake lo escribe Byron 3D Games Studio sobre [LionEngine](https://github.com/b3dgs/lionengine) 11, en Java 21,
-bajo la GNU General Public License 3. Contiene la historia completa, y la jugabilidad sigue al original. El código está en
-el [repositorio](https://github.com/b3dgs/lionheart-remake).
+El remake está escrito por Byron 3D Games Studio sobre [LionEngine](https://github.com/b3dgs/lionengine) 11, en Java 21,
+bajo la GNU General Public License 3. Permite jugar la historia completa, y la jugabilidad sigue al original. El código
+está en el [repositorio](https://github.com/b3dgs/lionheart-remake).
 
-<img src="/shots/remake-launcher.png" alt="El menú del lanzador del remake: modo de juego, escenario, dificultad, inicio, opciones">
+<img src="/shots/remake-launcher.png" alt="El menú del launcher del remake: modo de juego, escenario, dificultad, inicio, opciones">
 
 | Dificultad | Qué es |
 |---|---|
@@ -62,8 +62,8 @@ el [repositorio](https://github.com/b3dgs/lionheart-remake).
 | Vista | Tamaño | Nota |
 |---|---|---|
 | Original | 280 x 208, sobre una pantalla de 320 x 240 en una ventana | Como en Amiga |
-| Base | 320 x 240 | |
-| Ancha | 240 de alto, hasta 426 de ancho | Tan ancha como su pantalla, después bordes negros |
+| 4:3 | 320 x 240 | |
+| Ancha | 240 de alto, hasta 426 de ancho | Tan ancha como su pantalla, con bordes negros a partir de ahí |
 
 Puede jugar en seis idiomas: inglés, francés, alemán, español, portugués e italiano.
 
@@ -73,14 +73,14 @@ Puede jugar en seis idiomas: inglés, francés, alemán, español, portugués e 
 
 | Cambio | En el remake |
 |---|---|
-| Errores del original | 13 se corrigen, 4 se mantienen (las baldosas rotas siguen rotas tras una muerte, recibir un golpe en guardia devuelve el golpe, una plataforma flotante se hunde sin límite, el primer jefe termina su ataque después de morir) |
-| Reinicio | En el punto de control más lejano, no en el último tocado |
-| Imagen del héroe | Se muestra de inmediato, sin el retraso de dos pasos |
-| Parpadeo | Ninguno por defecto: se promedian los dos colores del cielo y las dos olas. Una opción recupera el original |
-| Explosiones y escombros | Los efectos de un Amiga rápido en todas partes, y un arco de fuego con el doble de partes |
-| Extras | Un menú de lanzador, una dificultad Fácil, un salto asistido, un modo speedrun y efectos dinámicos en la introducción |
+| Bugs del original | 13 se corrigen, 4 se mantienen (los tiles rotos siguen rotos tras una muerte, recibir un golpe en guardia provoca un contraataque, una plataforma flotante se hunde sin límite, el primer jefe termina su ataque después de morir) |
+| Reinicio | En el checkpoint más avanzado, no en el último tocado |
+| Imagen del héroe | Se muestra de inmediato, sin el retraso de dos steps |
+| Parpadeo | Ninguno por defecto: se muestra la media de los dos colores del cielo y la de los dos estados de las olas. Una opción recupera el original |
+| Explosiones y escombros | Los efectos de un Amiga rápido en todas partes, y un arco de fuego con el doble de elementos |
+| Extras | Un menú de launcher, una dificultad Fácil, un salto asistido, un modo Speedrun y efectos dinámicos en la introducción |
 
 ::: tip Lo que aún no está hecho
-No hay mando en la versión de escritorio, una historia guardada no se puede reanudar después de salir del juego, y algunos
-textos de la introducción y de los créditos solo están en inglés.
+No hay mando en la versión de escritorio, una historia guardada no se puede reanudar después de salir del juego, y
+algunos textos de la introducción y de los créditos solo están en inglés.
 :::

@@ -32,9 +32,9 @@ então do seu tema. A colisão vem do tile: nunca a desenha à mão. As marcas (
 1. Copie a pasta da fase dusk, mude-lhe o nome e altere as chaves de `stage.json`.
 2. Abra `level.json` no [editor](./01-editor.md). Desenhe o chão com o pincel, ou coloque blocos recortados dos mapas
    originais. Corrija as células vermelhas à mão. Coloque o início, os checkpoints e a saída.
-3. Crie o tema: copie um do original e execute o gerador sobre ele, depois altere qualquer cor.
+3. Crie o tema: copie um do original e execute o gerador sobre ele, depois altere as cores que quiser.
 4. Escreva um playtest que termine a fase, e execute-o.
-5. Verifique os dados e os recursos.
+5. Verifique os dados e os assets.
 
 ```sh
 java -jar editor/target/lionheart-remake-editor.jar playtest <script> game/src/main/resources
@@ -42,5 +42,5 @@ java -jar editor/target/lionheart-remake-editor.jar validate game/src/main/resou
 python3 -I scripts/check-assets.py --require-editor
 ```
 
-Uma fase jogada isoladamente recomeça no fim. Para a pôr no jogo, uma história nomeia-a em
+Uma fase jogada isoladamente recomeça no fim. Para a pôr no jogo, uma história tem de a nomear em
 `stories/<story>/story.json`.

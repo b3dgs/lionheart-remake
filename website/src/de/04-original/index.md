@@ -16,19 +16,20 @@ Sie wurden nach den Beschreibungen des Originals im Repository geschrieben, die 
 | [Farben je Zeile](./02-colours.md) | Mehr Farben, als die Palette fasst |
 | [Der 2.5D-Sumpf](./03-marsh.md) | Tiefe ohne ein Bild je Zeile |
 | [Wellen und Himmel](./04-waves-and-sky.md) | Ein Frame von zweien |
-| [Soundeffekte](./05-sound-effects.md) | Effekte als Noten der Musik |
-| [Der Flug](./06-flight.md) | Zwei Schritte je Bild |
+| [Soundeffekte](./05-sound-effects.md) | Effekte, gespielt als Noten der Musik |
+| [Der Flug](./06-flight.md) | Zwei Steps je Bild |
 
 ## Verwendete Wörter
 
 | Wort | Bedeutung |
 |---|---|
 | Frame | Ein Durchlauf der Hauptschleife, 1/50 Sekunde (1/25 im Flug) |
-| Schritt | Ein Durchlauf des Helden und der Objekte. Immer 1/50 Sekunde |
+| Step | Eine Ausführung des Helden und der Objekte. Immer 1/50 Sekunde |
 | Playfield | Eine Grafikebene, die die Chips des Amiga eigenständig zeichnen |
 | Copper | Ein kleiner Koprozessor des Amiga, der Einstellungen ändert, während der Bildschirm gezeichnet wird |
 | Bitplane | Ein Bit der Farbnummer eines Pixels. 3 Bitplanes ergeben 8 Farben |
 
 ::: tip Die Bilder
-Die Bilder des Originals auf diesen Seiten sind aus den dekodierten Daten neu aufgebaut, am Anfang eines Levels, ohne Sprites.
+Die Bilder des Originals auf diesen Seiten sind aus den dekodierten Daten neu aufgebaut, am Anfang eines Levels, ohne
+Sprites.
 :::
