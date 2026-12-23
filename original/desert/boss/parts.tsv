@@ -1,0 +1,15 @@
+part	width	height	pictures	point_x	point_y	hurts
+foot-far	48	32	1	26	28	yes
+shin-far	32	32	8	16	16	no
+thigh-far	32	32	5	16	16	no
+hand-far	48	48	8	24	24	yes
+arm-far	48	48	8	24	24	no
+pelvis	48	32	1	24	16	no
+chest	64	48	1	32	24	no
+thigh	32	32	9	16	16	no
+shin	32	32	5	16	16	no
+foot	48	32	1	26	28	yes
+jaw	64	32	1	50	6	no
+skull	96	96	2	48	48	yes
+arm	48	48	16	24	24	no
+hand	48	48	16	24	24	yes

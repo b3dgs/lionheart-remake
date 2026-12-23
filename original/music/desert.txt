@@ -1,0 +1,57 @@
+// "The dry sea", music of the Desert: a reed tune in D on the scale D Eb F# G A Bb C, over a plucked ostinato and a hand drum.
+speed 7
+wave deep 32 1:1 2:.45 3:.25 4:.1
+wave flute 16 1:1 2:.2 3:.15
+wave ping 8 1:1 3:.12
+pulse reed 88 14
+noise wind 14000 .25
+env pluck 1 0:64 3:52 20:30 60:12 110:0
+env bell 1 0:64 2:54 12:36 45:16 100:0
+env breath 1 0:6 8:50 14:64 60:54 127:40
+env slow 1 0:4 40:64 90:56 127:50
+synth bass wave=deep words=32 vol=50 env=pluck
+synth reed wave=reed words=16 vol=30 env=breath vib=12,24,130 fx=1,0,16,1
+synth ney wave=flute words=16 vol=32 env=breath vib=14,20,140
+synth bell wave=ping words=8 vol=24 env=bell vib=0,25,200
+sample strings from=2_x:3 root=G2 vol=34 env=slow
+sample oud from=2_x:5 root=C4 vol=48
+sample dum from=8_x:6 root=D2 vol=50
+sample tek from=2_x:7 root=C4 vol=22
+sample wind noise=wind vol=24
+order intro theme answer caravan high theme end
+
+section intro
+v0 strings : D3 . . . . . . . . . . . . . . .
+v1 oud : wind/C4 . . . . . . . . . . . . . . . | oud/D4 . . . . . A4 . . . D5 . . . . . | wind/C4 . . . . . . . . . . . . . . . | oud/Eb4 . . . . . Bb4 . . . D5 . . . A4 .
+v2 bell : A5 . . . . . . . . . . . D6 . . . | . . . . . . . . A5 . . . . . . . | ney/A4 . . . . . Bb4 A4 G4 . F#4 . . . Eb4 . | D4 . . . . . . . . . . . . . . .
+v3 dum : . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | D2:30 . . . . . . . D2:18 . . . . . . . | D2:34 . . . . . tek/C4:12 . dum/D2:22 . . . tek/C4:14 . tek/C4:10 .
+
+section theme
+v0 bass : D2 . . . . . D2 . A2 . . . D3 . A2 . | D2 . . . . . D2 . A2 . . . D3 . A2 . | Eb2 . . . . . Eb2 . Bb2 . . . Eb3 . Bb2 . | D2 . . . . . D2 . A2 . . . D3 . A2 . | G1 . . . . . G1 . D2 . . . G2 . D2 . | D2 . . . . . D2 . A2 . . . D3 . A2 . | Eb2 . . . . . Eb2 . Bb2 . . . C3 . G2 . | D2 . . . . . D2 . A2 . . . D3 . A2 .
+v1 oud echo=3,40 : D4 . A4 . D5 . A4 . F#4 . A4 . D5 . A4 . | D4 . A4 . D5 . A4 . F#4 . A4 . D5 . A4 . | Eb4 . Bb4 . Eb5 . Bb4 . G4 . Bb4 . Eb5 . Bb4 . | D4 . A4 . D5 . A4 . F#4 . A4 . D5 . A4 . | G4 . D5 . G5 . D5 . Bb4 . D5 . G5 . D5 . | D4 . A4 . D5 . A4 . F#4 . A4 . D5 . A4 . | Eb4 . Bb4 . Eb5 . Bb4 . C4 . G4 . C5 . G4 . | D4 . A4 . D5 . A4 . F#4 . A4 . D5 . A4 .
+v2 reed : D5 . . . . . Eb5 . F#5 . . . Eb5 . D5 . | C5 . . . D5 . . . . . . . A4 . . . | Bb4 . . . . . C5 . D5 . . . Eb5 . D5 . | D5 . . . . . . . . . C5 Bb4 A4 . . . | G5 . . . . . F#5 . G5 . . . A5 . G5 . | F#5 . . . Eb5 . . . D5 . . . . . . . | Eb5 . . . . . D5 . C5 . . . Bb4 . C5 . | D5 . . . . . . . . . . . . . . .
+v3 dum : D2 . tek/C4:16 . . . tek/C4 . dum/D2:40 . . . tek/C4 . . . | dum/D2 . tek/C4:16 . . . tek/C4 . dum/D2:40 . dum/D2:28 . tek/C4 . tek/C4:14 .
+
+section answer
+v0 bass : D2 . . . . . D2 . A2 . . . D3 . A2 . | D2 . . . . . D2 . A2 . . . D3 . A2 . | Eb2 . . . . . Eb2 . Bb2 . . . Eb3 . Bb2 . | D2 . . . . . D2 . A2 . . . D3 . A2 . | C2 . . . . . C2 . G2 . . . C3 . G2 . | D2 . . . . . D2 . A2 . . . D3 . A2 . | Eb2 . . . . . Eb2 . Bb2 . . . Eb3 . Bb2 . | D2 . . . . . D2 . A2 . . . D3 . . .
+v1 oud echo=3,40 : D4 . A4 . D5 . A4 . F#4 . A4 . D5 . A4 . | D4 . A4 . D5 . A4 . F#4 . A4 . D5 . A4 . | Eb4 . Bb4 . Eb5 . Bb4 . G4 . Bb4 . Eb5 . Bb4 . | D4 . A4 . D5 . A4 . F#4 . A4 . D5 . A4 . | C4 . G4 . C5 . G4 . Eb4 . G4 . C5 . G4 . | D4 . A4 . D5 . A4 . F#4 . A4 . D5 . A4 . | Eb4 . Bb4 . Eb5 . Bb4 . G4 . Bb4 . Eb5 . Bb4 . | D4 . A4 . D5 . A4 . F#4 . A4 . D5 . . .
+v2 reed : D5 . . . . . Eb5 . F#5 . . . G5 . A5 . | Bb5 . . . A5 . . . . . G5 . F#5 . . . | G5 . . . . . F#5 . Eb5 . . . D5 . Eb5 . | F#5 . . . . . . . D5 . . . . . . . | C5 . . . Eb5 . . . G5 . . . . . Eb5 . | D5 . . . F#5 . . . A5 . . . . . . . | Bb5 . A5 . G5 . F#5 . Eb5 . D5 . C5 . Eb5 . | D5 . . . . . . . . . . . . . . .
+v3 dum : D2 . tek/C4:16 . . . tek/C4 . dum/D2:40 . . . tek/C4 . . . | dum/D2 . tek/C4:16 . . . tek/C4 . dum/D2:40 . dum/D2:28 . tek/C4 . tek/C4:14 .
+
+section caravan
+v0 strings : G2 . . . . . . . . . . . . . . . | G2 . . . . . . . . . . . . . . . | Eb3 . . . . . . . . . . . . . . . | D3 . . . . . . . . . . . . . . . | C3 . . . . . . . . . . . . . . . | C3 . . . . . . . . . . . . . . . | Eb3 . . . . . . . . . . . . . . . | D3 . . . . . . . . . . . . . . .
+v1 oud echo=2,35 : G4 . . Bb4 . . D5 . G4 . . Bb4 . . D5 . | G4 . . Bb4 . . D5 . G4 . . Bb4 . . D5 . | Eb4 . . G4 . . Bb4 . Eb4 . . G4 . . Bb4 . | D4 . . F#4 . . A4 . D4 . . F#4 . . A4 . | C4 . . Eb4 . . G4 . C4 . . Eb4 . . G4 . | C4 . . Eb4 . . G4 . C4 . . Eb4 . . G4 . | Eb4 . . G4 . . Bb4 . Eb4 . . G4 . . Bb4 . | D4 . . F#4 . . A4 . D4 . . F#4 . . A4 .
+v2 ney : G4 . . . . . . . Bb4 . . . A4 . G4 . | D5 . . . . . . . . . . . C5 . Bb4 . | Bb4 . . . . . G4 . Eb4 . . . . . G4 . | F#4 . . . . . . . A4 . . . . . . . | G4 . . . . . . . C5 . . . Eb5 . D5 . | C5 . . . . . . . . . . . Bb4 . G4 . | Bb4 . . . G4 . . . Eb5 . . . D5 . C5 . | D5 . . . . . . . . . . . . . . .
+v3 dum : D2:36 . . . . . tek/C4:14 . . . . . tek/C4:16 . . .
+
+section high
+v0 bass : D2 . D2 . . . D2 . A2 . D3 . . . A2 . | Eb2 . Eb2 . . . Eb2 . Bb2 . Eb3 . . . Bb2 . | D2 . D2 . . . D2 . A2 . D3 . . . A2 . | C2 . C2 . . . C2 . G2 . C3 . . . G2 . | D2 . D2 . . . D2 . A2 . D3 . . . A2 . | Eb2 . Eb2 . . . Eb2 . Bb2 . Eb3 . . . Bb2 . | G1 . G1 . . . G1 . D2 . G2 . . . D2 . | D2 . D2 . . . D2 . A2 . D3 . . . . .
+v1 oud echo=3,40 : D5 . A4 . D5 . F#5 . D5 . A4 . D5 . F#5 . | Eb5 . Bb4 . Eb5 . G5 . Eb5 . Bb4 . Eb5 . G5 . | D5 . A4 . D5 . F#5 . D5 . A4 . D5 . F#5 . | C5 . G4 . C5 . Eb5 . C5 . G4 . C5 . Eb5 . | D5 . A4 . D5 . F#5 . D5 . A4 . D5 . F#5 . | Eb5 . Bb4 . Eb5 . G5 . Eb5 . Bb4 . Eb5 . G5 . | D5 . Bb4 . D5 . G5 . D5 . Bb4 . D5 . G5 . | D5 . A4 . D5 . F#5 . D5 . A4 . D4 . . .
+v2 reed : A5 . . . Bb5 . A5 . G5 . F#5 . G5 . A5 . | Bb5 . . . . . A5 . G5 . . . Bb5 . . . | A5 . . . G5 . F#5 . Eb5 . D5 . Eb5 . F#5 . | G5 . . . . . . . Eb5 . . . C5 . . . | D5 . F#5 . A5 . F#5 . D5 . F#5 . A5 . . . | Bb5 . G5 . Eb5 . G5 . Bb5 . A5 . G5 . . . | G5 . . . F#5 . Eb5 . D5 . . . C5 . Bb4 . | A4 . . . . . . . D5 . . . . . . .
+v3 dum : D2 . tek/C4:14 . tek/C4 . tek/C4:14 . dum/D2:40 . dum/D2:30 . tek/C4 . tek/C4:14 . | dum/D2 . tek/C4:14 . tek/C4 . dum/D2:26 . dum/D2:40 . tek/C4 . tek/C4:16 tek/C4:12 tek/C4 .
+
+section end
+v0 strings : D3 . . . . . . . . . . . . . . . | Eb3 . . . . . . . . . . . . . . . | D3 . . . . . . . . . . . . . . . | D3 . . . . . . . . . . . . . . .
+v1 oud echo=3,40 : D4 . A4 . D5 . A4 . F#4 . A4 . D5 . A4 . | Eb4 . Bb4 . Eb5 . Bb4 . G4 . Bb4 . Eb5 . Bb4 . | D4 . A4 . D5 . . . F#4 . . . D5 . . . | D4 . . . . . . . A4 . . . . . . .
+v2 reed : D5 . . . . . . . . . . . . . . . | Eb5 . . . . . . . D5 . . . C5 . . . | D5 . . . . . . . . . . . . . . . | :20 . :14 . :9 . :5 . = . . . bell/A5 . . .
+v3 dum : D2:40 . tek/C4:14 . . . tek/C4:16 . dum/D2:30 . . . tek/C4:14 . . . | dum/D2:40 . tek/C4:14 . . . tek/C4:16 . dum/D2:30 . . . tek/C4:14 . . . | dum/D2:30 . . . . . . . dum/D2:20 . . . . . . . | dum/D2:24 . . . . . . . . . . . . . . .

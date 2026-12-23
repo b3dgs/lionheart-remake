@@ -1,0 +1,13 @@
+key	value
+body	moon
+body_offsets	130 100 36
+tiles_0	fda e96 c64 943 623 312
+tiles_1	fc9 e85 b53 833 522 312
+tiles_2	fb8 d74 a43 723 412 202
+tiles_3	e96 b53 832 512 302 201
+clouds	536 425 213
+mountains	fd9 fa6 e75 c55 945 634 423
+plain	e97 c75 846
+waves	e96 b64 843
+quicksand	633
+fade	7233

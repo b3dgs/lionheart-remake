@@ -13,6 +13,8 @@ Decoded from the Amiga game. Never edited: the converters read it, the game neve
 | `sounds/` | Sound effects as `.wav`, `songs.tsv` and tables of the instruments |
 | `music/` | Sonic Arranger modules, and their replay program `replay.bin` |
 | `music/underworld.*` | **Not original**: new module for Underworld, and its score as text |
+| `music/desert.*` | **Not original**: new module for the Desert, and its score as text |
+| `desert/` | **Not original**: the Desert, a new world drawn for the remake. Tiles, pieces, two stages and the place of the boss, three themes, layers, monsters, boss, loading picture: [desert/README.md](desert/README.md), [desert/BOSS.md](desert/BOSS.md). `Desert.java` is the program that drew it, in another repository where it is `tools/Desert.java`: kept as the reference of the rules, not built here. The two videos that the documents name are not here. Batches G37 to G39 |
 | `screenshots/`, `frames/` | Pictures of an emulator, PAL screen with borders: 720 x 568 for the screenshots |
 | `timelines/` | Measured times of the intro and the extro |
 | `unused/` | Elements of the options screen that the game never shows, given by the owner (2026-12-21): a corner, a crown, a side ornament and a small logo (`options.png`), and a larger frame assembled from them (`options_test.png`). The launcher menu of the remake uses them |

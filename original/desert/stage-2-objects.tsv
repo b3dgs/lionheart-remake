@@ -1,0 +1,12 @@
+object	x	y	from	to	next
+start	40	352	-	-	-
+scarab	376	288	312	424	-
+vulture	600	112	-	-	-
+worm	872	144	-	-	-
+scorpion	1016	144	936	1096	-
+scarab	792	368	744	872	-
+scarab	1096	368	1016	1192	-
+checkpoint	1512	304	-	-	-
+vulture	1560	160	-	-	-
+scorpion	1880	368	1832	1960	-
+exit	2024	368	-	-	stage-boss

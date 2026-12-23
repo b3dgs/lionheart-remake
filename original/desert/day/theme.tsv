@@ -1,0 +1,13 @@
+key	value
+body	sun
+body_offsets	130 100 70
+tiles_0	ffe fd9 eb6 b84 853 432
+tiles_1	ffd fd8 ea5 b73 842 422
+tiles_2	fec ec7 d94 a63 742 421
+tiles_3	fda eb6 c84 952 632 311
+clouds	fff bdf 7ad
+mountains	ffd fd9 eb6 c85 964 643 432
+plain	fda eb8 b86
+waves	fda da7 a74
+quicksand	964
+fade	7233

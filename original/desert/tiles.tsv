@@ -1,0 +1,1187 @@
+tile	kind	phase_or_column	row	half	ground
+0	empty				00
+1	flat	0	0		20
+2	flat	1	0		20
+3	flat	2	0		20
+4	flat	3	0		20
+5	flat	4	0		20
+6	flat	5	0		20
+7	flat	6	0		20
+8	flat	7	0		20
+9	flat	8	0		20
+10	flat	9	0		20
+11	flat	10	0		20
+12	flat	11	0		20
+13	flat	0	1		00
+14	flat	1	1		00
+15	flat	2	1		00
+16	flat	3	1		00
+17	flat	4	1		00
+18	flat	5	1		00
+19	flat	6	1		00
+20	flat	7	1		00
+21	flat	8	1		00
+22	flat	9	1		00
+23	flat	10	1		00
+24	flat	11	1		00
+25	flat	0	2		00
+26	flat	1	2		00
+27	flat	2	2		00
+28	flat	3	2		00
+29	flat	4	2		00
+30	flat	5	2		00
+31	flat	6	2		00
+32	flat	7	2		00
+33	flat	8	2		00
+34	flat	9	2		00
+35	flat	10	2		00
+36	flat	11	2		00
+37	flat	0	3		00
+38	flat	1	3		00
+39	flat	2	3		00
+40	flat	3	3		00
+41	flat	4	3		00
+42	flat	5	3		00
+43	flat	6	3		00
+44	flat	7	3		00
+45	flat	8	3		00
+46	flat	9	3		00
+47	flat	10	3		00
+48	flat	11	3		00
+49	flat	0	4		00
+50	flat	1	4		00
+51	flat	2	4		00
+52	flat	3	4		00
+53	flat	4	4		00
+54	flat	5	4		00
+55	flat	6	4		00
+56	flat	7	4		00
+57	flat	8	4		00
+58	flat	9	4		00
+59	flat	10	4		00
+60	flat	11	4		00
+61	flat	0	5		00
+62	flat	1	5		00
+63	flat	2	5		00
+64	flat	3	5		00
+65	flat	4	5		00
+66	flat	5	5		00
+67	flat	6	5		00
+68	flat	7	5		00
+69	flat	8	5		00
+70	flat	9	5		00
+71	flat	10	5		00
+72	flat	11	5		00
+73	flat	0	6		00
+74	flat	1	6		00
+75	flat	2	6		00
+76	flat	3	6		00
+77	flat	4	6		00
+78	flat	5	6		00
+79	flat	6	6		00
+80	flat	7	6		00
+81	flat	8	6		00
+82	flat	9	6		00
+83	flat	10	6		00
+84	flat	11	6		00
+85	flat	0	7		00
+86	flat	1	7		00
+87	flat	2	7		00
+88	flat	3	7		00
+89	flat	4	7		00
+90	flat	5	7		00
+91	flat	6	7		00
+92	flat	7	7		00
+93	flat	8	7		00
+94	flat	9	7		00
+95	flat	10	7		00
+96	flat	11	7		00
+97	fill				00
+98	cliff-left	0	0		20
+99	cliff-left	1	0		20
+100	cliff-left	2	0		20
+101	cliff-left	3	0		20
+102	cliff-left	4	0		20
+103	cliff-left	5	0		20
+104	cliff-left	6	0		20
+105	cliff-left	7	0		20
+106	cliff-left	8	0		20
+107	cliff-left	9	0		20
+108	cliff-left	10	0		20
+109	cliff-left	11	0		20
+110	cliff-left	0	1		08
+111	cliff-left	1	1		08
+112	cliff-left	2	1		08
+113	cliff-left	3	1		08
+114	cliff-left	4	1		08
+115	cliff-left	5	1		08
+116	cliff-left	6	1		08
+117	cliff-left	7	1		08
+118	cliff-left	8	1		08
+119	cliff-left	9	1		08
+120	cliff-left	10	1		08
+121	cliff-left	11	1		08
+122	cliff-left	0	2		08
+123	cliff-left	1	2		08
+124	cliff-left	2	2		08
+125	cliff-left	3	2		08
+126	cliff-left	4	2		08
+127	cliff-left	5	2		08
+128	cliff-left	6	2		08
+129	cliff-left	7	2		08
+130	cliff-left	8	2		08
+131	cliff-left	9	2		08
+132	cliff-left	10	2		08
+133	cliff-left	11	2		08
+134	cliff-left	0	3		08
+135	cliff-left	1	3		08
+136	cliff-left	2	3		08
+137	cliff-left	3	3		08
+138	cliff-left	4	3		08
+139	cliff-left	5	3		08
+140	cliff-left	6	3		08
+141	cliff-left	7	3		08
+142	cliff-left	8	3		08
+143	cliff-left	9	3		08
+144	cliff-left	10	3		08
+145	cliff-left	11	3		08
+146	cliff-left	0	4		08
+147	cliff-left	1	4		08
+148	cliff-left	2	4		08
+149	cliff-left	3	4		08
+150	cliff-left	4	4		08
+151	cliff-left	5	4		08
+152	cliff-left	6	4		08
+153	cliff-left	7	4		08
+154	cliff-left	8	4		08
+155	cliff-left	9	4		08
+156	cliff-left	10	4		08
+157	cliff-left	11	4		08
+158	cliff-left	0	5		08
+159	cliff-left	1	5		08
+160	cliff-left	2	5		08
+161	cliff-left	3	5		08
+162	cliff-left	4	5		08
+163	cliff-left	5	5		08
+164	cliff-left	6	5		08
+165	cliff-left	7	5		08
+166	cliff-left	8	5		08
+167	cliff-left	9	5		08
+168	cliff-left	10	5		08
+169	cliff-left	11	5		08
+170	cliff-left	0	6		08
+171	cliff-left	1	6		08
+172	cliff-left	2	6		08
+173	cliff-left	3	6		08
+174	cliff-left	4	6		08
+175	cliff-left	5	6		08
+176	cliff-left	6	6		08
+177	cliff-left	7	6		08
+178	cliff-left	8	6		08
+179	cliff-left	9	6		08
+180	cliff-left	10	6		08
+181	cliff-left	11	6		08
+182	cliff-left	0	7		08
+183	cliff-left	1	7		08
+184	cliff-left	2	7		08
+185	cliff-left	3	7		08
+186	cliff-left	4	7		08
+187	cliff-left	5	7		08
+188	cliff-left	6	7		08
+189	cliff-left	7	7		08
+190	cliff-left	8	7		08
+191	cliff-left	9	7		08
+192	cliff-left	10	7		08
+193	cliff-left	11	7		08
+194	cliff-right	0	0		20
+195	cliff-right	1	0		20
+196	cliff-right	2	0		20
+197	cliff-right	3	0		20
+198	cliff-right	4	0		20
+199	cliff-right	5	0		20
+200	cliff-right	6	0		20
+201	cliff-right	7	0		20
+202	cliff-right	8	0		20
+203	cliff-right	9	0		20
+204	cliff-right	10	0		20
+205	cliff-right	11	0		20
+206	cliff-right	0	1		04
+207	cliff-right	1	1		04
+208	cliff-right	2	1		04
+209	cliff-right	3	1		04
+210	cliff-right	4	1		04
+211	cliff-right	5	1		04
+212	cliff-right	6	1		04
+213	cliff-right	7	1		04
+214	cliff-right	8	1		04
+215	cliff-right	9	1		04
+216	cliff-right	10	1		04
+217	cliff-right	11	1		04
+218	cliff-right	0	2		04
+219	cliff-right	1	2		04
+220	cliff-right	2	2		04
+221	cliff-right	3	2		04
+222	cliff-right	4	2		04
+223	cliff-right	5	2		04
+224	cliff-right	6	2		04
+225	cliff-right	7	2		04
+226	cliff-right	8	2		04
+227	cliff-right	9	2		04
+228	cliff-right	10	2		04
+229	cliff-right	11	2		04
+230	cliff-right	0	3		04
+231	cliff-right	1	3		04
+232	cliff-right	2	3		04
+233	cliff-right	3	3		04
+234	cliff-right	4	3		04
+235	cliff-right	5	3		04
+236	cliff-right	6	3		04
+237	cliff-right	7	3		04
+238	cliff-right	8	3		04
+239	cliff-right	9	3		04
+240	cliff-right	10	3		04
+241	cliff-right	11	3		04
+242	cliff-right	0	4		04
+243	cliff-right	1	4		04
+244	cliff-right	2	4		04
+245	cliff-right	3	4		04
+246	cliff-right	4	4		04
+247	cliff-right	5	4		04
+248	cliff-right	6	4		04
+249	cliff-right	7	4		04
+250	cliff-right	8	4		04
+251	cliff-right	9	4		04
+252	cliff-right	10	4		04
+253	cliff-right	11	4		04
+254	cliff-right	0	5		04
+255	cliff-right	1	5		04
+256	cliff-right	2	5		04
+257	cliff-right	3	5		04
+258	cliff-right	4	5		04
+259	cliff-right	5	5		04
+260	cliff-right	6	5		04
+261	cliff-right	7	5		04
+262	cliff-right	8	5		04
+263	cliff-right	9	5		04
+264	cliff-right	10	5		04
+265	cliff-right	11	5		04
+266	cliff-right	0	6		04
+267	cliff-right	1	6		04
+268	cliff-right	2	6		04
+269	cliff-right	3	6		04
+270	cliff-right	4	6		04
+271	cliff-right	5	6		04
+272	cliff-right	6	6		04
+273	cliff-right	7	6		04
+274	cliff-right	8	6		04
+275	cliff-right	9	6		04
+276	cliff-right	10	6		04
+277	cliff-right	11	6		04
+278	cliff-right	0	7		04
+279	cliff-right	1	7		04
+280	cliff-right	2	7		04
+281	cliff-right	3	7		04
+282	cliff-right	4	7		04
+283	cliff-right	5	7		04
+284	cliff-right	6	7		04
+285	cliff-right	7	7		04
+286	cliff-right	8	7		04
+287	cliff-right	9	7		04
+288	cliff-right	10	7		04
+289	cliff-right	11	7		04
+290	rise	0	0	0	09
+291	rise	1	0	0	09
+292	rise	2	0	0	09
+293	rise	3	0	0	09
+294	rise	4	0	0	09
+295	rise	5	0	0	09
+296	rise	6	0	0	09
+297	rise	7	0	0	09
+298	rise	8	0	0	09
+299	rise	9	0	0	09
+300	rise	10	0	0	09
+301	rise	11	0	0	09
+302	rise	0	1	0	00
+303	rise	1	1	0	00
+304	rise	2	1	0	00
+305	rise	3	1	0	00
+306	rise	4	1	0	00
+307	rise	5	1	0	00
+308	rise	6	1	0	00
+309	rise	7	1	0	00
+310	rise	8	1	0	00
+311	rise	9	1	0	00
+312	rise	10	1	0	00
+313	rise	11	1	0	00
+314	rise	0	2	0	00
+315	rise	1	2	0	00
+316	rise	2	2	0	00
+317	rise	3	2	0	00
+318	rise	4	2	0	00
+319	rise	5	2	0	00
+320	rise	6	2	0	00
+321	rise	7	2	0	00
+322	rise	8	2	0	00
+323	rise	9	2	0	00
+324	rise	10	2	0	00
+325	rise	11	2	0	00
+326	rise	0	3	0	00
+327	rise	1	3	0	00
+328	rise	2	3	0	00
+329	rise	3	3	0	00
+330	rise	4	3	0	00
+331	rise	5	3	0	00
+332	rise	6	3	0	00
+333	rise	7	3	0	00
+334	rise	8	3	0	00
+335	rise	9	3	0	00
+336	rise	10	3	0	00
+337	rise	11	3	0	00
+338	rise	0	4	0	00
+339	rise	1	4	0	00
+340	rise	2	4	0	00
+341	rise	3	4	0	00
+342	rise	4	4	0	00
+343	rise	5	4	0	00
+344	rise	6	4	0	00
+345	rise	7	4	0	00
+346	rise	8	4	0	00
+347	rise	9	4	0	00
+348	rise	10	4	0	00
+349	rise	11	4	0	00
+350	rise	0	5	0	00
+351	rise	1	5	0	00
+352	rise	2	5	0	00
+353	rise	3	5	0	00
+354	rise	4	5	0	00
+355	rise	5	5	0	00
+356	rise	6	5	0	00
+357	rise	7	5	0	00
+358	rise	8	5	0	00
+359	rise	9	5	0	00
+360	rise	10	5	0	00
+361	rise	11	5	0	00
+362	rise	0	6	0	00
+363	rise	1	6	0	00
+364	rise	2	6	0	00
+365	rise	3	6	0	00
+366	rise	4	6	0	00
+367	rise	5	6	0	00
+368	rise	6	6	0	00
+369	rise	7	6	0	00
+370	rise	8	6	0	00
+371	rise	9	6	0	00
+372	rise	10	6	0	00
+373	rise	11	6	0	00
+374	rise	0	7	0	00
+375	rise	1	7	0	00
+376	rise	2	7	0	00
+377	rise	3	7	0	00
+378	rise	4	7	0	00
+379	rise	5	7	0	00
+380	rise	6	7	0	00
+381	rise	7	7	0	00
+382	rise	8	7	0	00
+383	rise	9	7	0	00
+384	rise	10	7	0	00
+385	rise	11	7	0	00
+386	rise	0	8	0	00
+387	rise	1	8	0	00
+388	rise	2	8	0	00
+389	rise	3	8	0	00
+390	rise	4	8	0	00
+391	rise	5	8	0	00
+392	rise	6	8	0	00
+393	rise	7	8	0	00
+394	rise	8	8	0	00
+395	rise	9	8	0	00
+396	rise	10	8	0	00
+397	rise	11	8	0	00
+398	rise	0	0	1	29
+399	rise	1	0	1	29
+400	rise	2	0	1	29
+401	rise	3	0	1	29
+402	rise	4	0	1	29
+403	rise	5	0	1	29
+404	rise	6	0	1	29
+405	rise	7	0	1	29
+406	rise	8	0	1	29
+407	rise	9	0	1	29
+408	rise	10	0	1	29
+409	rise	11	0	1	29
+410	rise	0	1	1	00
+411	rise	1	1	1	00
+412	rise	2	1	1	00
+413	rise	3	1	1	00
+414	rise	4	1	1	00
+415	rise	5	1	1	00
+416	rise	6	1	1	00
+417	rise	7	1	1	00
+418	rise	8	1	1	00
+419	rise	9	1	1	00
+420	rise	10	1	1	00
+421	rise	11	1	1	00
+422	rise	0	2	1	00
+423	rise	1	2	1	00
+424	rise	2	2	1	00
+425	rise	3	2	1	00
+426	rise	4	2	1	00
+427	rise	5	2	1	00
+428	rise	6	2	1	00
+429	rise	7	2	1	00
+430	rise	8	2	1	00
+431	rise	9	2	1	00
+432	rise	10	2	1	00
+433	rise	11	2	1	00
+434	rise	0	3	1	00
+435	rise	1	3	1	00
+436	rise	2	3	1	00
+437	rise	3	3	1	00
+438	rise	4	3	1	00
+439	rise	5	3	1	00
+440	rise	6	3	1	00
+441	rise	7	3	1	00
+442	rise	8	3	1	00
+443	rise	9	3	1	00
+444	rise	10	3	1	00
+445	rise	11	3	1	00
+446	rise	0	4	1	00
+447	rise	1	4	1	00
+448	rise	2	4	1	00
+449	rise	3	4	1	00
+450	rise	4	4	1	00
+451	rise	5	4	1	00
+452	rise	6	4	1	00
+453	rise	7	4	1	00
+454	rise	8	4	1	00
+455	rise	9	4	1	00
+456	rise	10	4	1	00
+457	rise	11	4	1	00
+458	rise	0	5	1	00
+459	rise	1	5	1	00
+460	rise	2	5	1	00
+461	rise	3	5	1	00
+462	rise	4	5	1	00
+463	rise	5	5	1	00
+464	rise	6	5	1	00
+465	rise	7	5	1	00
+466	rise	8	5	1	00
+467	rise	9	5	1	00
+468	rise	10	5	1	00
+469	rise	11	5	1	00
+470	rise	0	6	1	00
+471	rise	1	6	1	00
+472	rise	2	6	1	00
+473	rise	3	6	1	00
+474	rise	4	6	1	00
+475	rise	5	6	1	00
+476	rise	6	6	1	00
+477	rise	7	6	1	00
+478	rise	8	6	1	00
+479	rise	9	6	1	00
+480	rise	10	6	1	00
+481	rise	11	6	1	00
+482	rise	0	7	1	00
+483	rise	1	7	1	00
+484	rise	2	7	1	00
+485	rise	3	7	1	00
+486	rise	4	7	1	00
+487	rise	5	7	1	00
+488	rise	6	7	1	00
+489	rise	7	7	1	00
+490	rise	8	7	1	00
+491	rise	9	7	1	00
+492	rise	10	7	1	00
+493	rise	11	7	1	00
+494	rise	0	8	1	00
+495	rise	1	8	1	00
+496	rise	2	8	1	00
+497	rise	3	8	1	00
+498	rise	4	8	1	00
+499	rise	5	8	1	00
+500	rise	6	8	1	00
+501	rise	7	8	1	00
+502	rise	8	8	1	00
+503	rise	9	8	1	00
+504	rise	10	8	1	00
+505	rise	11	8	1	00
+506	fall	0	0	0	21
+507	fall	1	0	0	21
+508	fall	2	0	0	21
+509	fall	3	0	0	21
+510	fall	4	0	0	21
+511	fall	5	0	0	21
+512	fall	6	0	0	21
+513	fall	7	0	0	21
+514	fall	8	0	0	21
+515	fall	9	0	0	21
+516	fall	10	0	0	21
+517	fall	11	0	0	21
+518	fall	0	1	0	00
+519	fall	1	1	0	00
+520	fall	2	1	0	00
+521	fall	3	1	0	00
+522	fall	4	1	0	00
+523	fall	5	1	0	00
+524	fall	6	1	0	00
+525	fall	7	1	0	00
+526	fall	8	1	0	00
+527	fall	9	1	0	00
+528	fall	10	1	0	00
+529	fall	11	1	0	00
+530	fall	0	2	0	00
+531	fall	1	2	0	00
+532	fall	2	2	0	00
+533	fall	3	2	0	00
+534	fall	4	2	0	00
+535	fall	5	2	0	00
+536	fall	6	2	0	00
+537	fall	7	2	0	00
+538	fall	8	2	0	00
+539	fall	9	2	0	00
+540	fall	10	2	0	00
+541	fall	11	2	0	00
+542	fall	0	3	0	00
+543	fall	1	3	0	00
+544	fall	2	3	0	00
+545	fall	3	3	0	00
+546	fall	4	3	0	00
+547	fall	5	3	0	00
+548	fall	6	3	0	00
+549	fall	7	3	0	00
+550	fall	8	3	0	00
+551	fall	9	3	0	00
+552	fall	10	3	0	00
+553	fall	11	3	0	00
+554	fall	0	4	0	00
+555	fall	1	4	0	00
+556	fall	2	4	0	00
+557	fall	3	4	0	00
+558	fall	4	4	0	00
+559	fall	5	4	0	00
+560	fall	6	4	0	00
+561	fall	7	4	0	00
+562	fall	8	4	0	00
+563	fall	9	4	0	00
+564	fall	10	4	0	00
+565	fall	11	4	0	00
+566	fall	0	5	0	00
+567	fall	1	5	0	00
+568	fall	2	5	0	00
+569	fall	3	5	0	00
+570	fall	4	5	0	00
+571	fall	5	5	0	00
+572	fall	6	5	0	00
+573	fall	7	5	0	00
+574	fall	8	5	0	00
+575	fall	9	5	0	00
+576	fall	10	5	0	00
+577	fall	11	5	0	00
+578	fall	0	6	0	00
+579	fall	1	6	0	00
+580	fall	2	6	0	00
+581	fall	3	6	0	00
+582	fall	4	6	0	00
+583	fall	5	6	0	00
+584	fall	6	6	0	00
+585	fall	7	6	0	00
+586	fall	8	6	0	00
+587	fall	9	6	0	00
+588	fall	10	6	0	00
+589	fall	11	6	0	00
+590	fall	0	7	0	00
+591	fall	1	7	0	00
+592	fall	2	7	0	00
+593	fall	3	7	0	00
+594	fall	4	7	0	00
+595	fall	5	7	0	00
+596	fall	6	7	0	00
+597	fall	7	7	0	00
+598	fall	8	7	0	00
+599	fall	9	7	0	00
+600	fall	10	7	0	00
+601	fall	11	7	0	00
+602	fall	0	8	0	00
+603	fall	1	8	0	00
+604	fall	2	8	0	00
+605	fall	3	8	0	00
+606	fall	4	8	0	00
+607	fall	5	8	0	00
+608	fall	6	8	0	00
+609	fall	7	8	0	00
+610	fall	8	8	0	00
+611	fall	9	8	0	00
+612	fall	10	8	0	00
+613	fall	11	8	0	00
+614	fall	0	0	1	01
+615	fall	1	0	1	01
+616	fall	2	0	1	01
+617	fall	3	0	1	01
+618	fall	4	0	1	01
+619	fall	5	0	1	01
+620	fall	6	0	1	01
+621	fall	7	0	1	01
+622	fall	8	0	1	01
+623	fall	9	0	1	01
+624	fall	10	0	1	01
+625	fall	11	0	1	01
+626	fall	0	1	1	00
+627	fall	1	1	1	00
+628	fall	2	1	1	00
+629	fall	3	1	1	00
+630	fall	4	1	1	00
+631	fall	5	1	1	00
+632	fall	6	1	1	00
+633	fall	7	1	1	00
+634	fall	8	1	1	00
+635	fall	9	1	1	00
+636	fall	10	1	1	00
+637	fall	11	1	1	00
+638	fall	0	2	1	00
+639	fall	1	2	1	00
+640	fall	2	2	1	00
+641	fall	3	2	1	00
+642	fall	4	2	1	00
+643	fall	5	2	1	00
+644	fall	6	2	1	00
+645	fall	7	2	1	00
+646	fall	8	2	1	00
+647	fall	9	2	1	00
+648	fall	10	2	1	00
+649	fall	11	2	1	00
+650	fall	0	3	1	00
+651	fall	1	3	1	00
+652	fall	2	3	1	00
+653	fall	3	3	1	00
+654	fall	4	3	1	00
+655	fall	5	3	1	00
+656	fall	6	3	1	00
+657	fall	7	3	1	00
+658	fall	8	3	1	00
+659	fall	9	3	1	00
+660	fall	10	3	1	00
+661	fall	11	3	1	00
+662	fall	0	4	1	00
+663	fall	1	4	1	00
+664	fall	2	4	1	00
+665	fall	3	4	1	00
+666	fall	4	4	1	00
+667	fall	5	4	1	00
+668	fall	6	4	1	00
+669	fall	7	4	1	00
+670	fall	8	4	1	00
+671	fall	9	4	1	00
+672	fall	10	4	1	00
+673	fall	11	4	1	00
+674	fall	0	5	1	00
+675	fall	1	5	1	00
+676	fall	2	5	1	00
+677	fall	3	5	1	00
+678	fall	4	5	1	00
+679	fall	5	5	1	00
+680	fall	6	5	1	00
+681	fall	7	5	1	00
+682	fall	8	5	1	00
+683	fall	9	5	1	00
+684	fall	10	5	1	00
+685	fall	11	5	1	00
+686	fall	0	6	1	00
+687	fall	1	6	1	00
+688	fall	2	6	1	00
+689	fall	3	6	1	00
+690	fall	4	6	1	00
+691	fall	5	6	1	00
+692	fall	6	6	1	00
+693	fall	7	6	1	00
+694	fall	8	6	1	00
+695	fall	9	6	1	00
+696	fall	10	6	1	00
+697	fall	11	6	1	00
+698	fall	0	7	1	00
+699	fall	1	7	1	00
+700	fall	2	7	1	00
+701	fall	3	7	1	00
+702	fall	4	7	1	00
+703	fall	5	7	1	00
+704	fall	6	7	1	00
+705	fall	7	7	1	00
+706	fall	8	7	1	00
+707	fall	9	7	1	00
+708	fall	10	7	1	00
+709	fall	11	7	1	00
+710	fall	0	8	1	00
+711	fall	1	8	1	00
+712	fall	2	8	1	00
+713	fall	3	8	1	00
+714	fall	4	8	1	00
+715	fall	5	8	1	00
+716	fall	6	8	1	00
+717	fall	7	8	1	00
+718	fall	8	8	1	00
+719	fall	9	8	1	00
+720	fall	10	8	1	00
+721	fall	11	8	1	00
+722	wall-left				08
+723	wall-right				04
+724	ceiling	0			10
+725	ceiling	1			10
+726	ceiling	2			10
+727	ceiling	3			10
+728	ceiling	4			10
+729	ceiling	5			10
+730	ceiling	6			10
+731	ceiling	7			10
+732	ceiling	8			10
+733	ceiling	9			10
+734	ceiling	10			10
+735	ceiling	11			10
+736	ceiling-left	0			10
+737	ceiling-left	1			10
+738	ceiling-left	2			10
+739	ceiling-left	3			10
+740	ceiling-left	4			10
+741	ceiling-left	5			10
+742	ceiling-left	6			10
+743	ceiling-left	7			10
+744	ceiling-left	8			10
+745	ceiling-left	9			10
+746	ceiling-left	10			10
+747	ceiling-left	11			10
+748	ceiling-right	0			10
+749	ceiling-right	1			10
+750	ceiling-right	2			10
+751	ceiling-right	3			10
+752	ceiling-right	4			10
+753	ceiling-right	5			10
+754	ceiling-right	6			10
+755	ceiling-right	7			10
+756	ceiling-right	8			10
+757	ceiling-right	9			10
+758	ceiling-right	10			10
+759	ceiling-right	11			10
+760	thorn	0	0		420
+761	thorn	1	0		420
+762	thorn	2	0		420
+763	thorn	3	0		420
+764	thorn	4	0		420
+765	thorn	5	0		420
+766	thorn	6	0		420
+767	thorn	7	0		420
+768	thorn	8	0		420
+769	thorn	9	0		420
+770	thorn	10	0		420
+771	thorn	11	0		420
+772	tree	4	0		00
+773	tree	5	0		00
+774	tree	6	0		00
+775	tree	2	1		00
+776	tree	3	1		00
+777	tree	4	1		00
+778	tree	5	1		00
+779	tree	6	1		00
+780	tree	3	2		00
+781	tree	4	2		00
+782	tree	5	2		00
+783	tree	6	2		00
+784	tree	7	2		00
+785	tree	2	3		00
+786	tree	3	3		00
+787	tree	4	3		00
+788	tree	5	3		00
+789	tree	6	3		00
+790	tree	7	3		00
+791	tree	8	3		00
+792	tree	2	4		00
+793	tree	3	4		00
+794	tree	4	4		00
+795	tree	5	4		00
+796	tree	6	4		00
+797	tree	7	4		00
+798	tree	8	4		00
+799	tree	1	5		00
+800	tree	2	5		00
+801	tree	3	5		00
+802	tree	4	5		00
+803	tree	5	5		00
+804	tree	6	5		00
+805	tree	7	5		00
+806	tree	8	5		00
+807	tree	0	6		00
+808	tree	1	6		00
+809	tree	2	6		00
+810	tree	3	6		00
+811	tree	4	6		00
+812	tree	5	6		00
+813	tree	6	6		00
+814	tree	8	6		00
+815	tree	0	7		00
+816	tree	1	7		00
+817	tree	2	7		00
+818	tree	4	7		00
+819	tree	5	7		00
+820	tree	6	7		00
+821	tree	0	8		00
+822	tree	1	8		00
+823	tree	2	8		00
+824	tree	4	8		00
+825	tree	5	8		00
+826	tree	3	9		00
+827	tree	4	9		00
+828	tree	5	9		00
+829	tree	6	9		00
+830	arch	5	0		00
+831	arch	6	0		00
+832	arch	7	0		00
+833	arch	2	1		00
+834	arch	3	1		00
+835	arch	4	1		00
+836	arch	5	1		00
+837	arch	6	1		00
+838	arch	7	1		00
+839	arch	8	1		00
+840	arch	9	1		00
+841	arch	2	2		00
+842	arch	3	2		00
+843	arch	4	2		00
+844	arch	5	2		00
+845	arch	6	2		00
+846	arch	7	2		00
+847	arch	8	2		00
+848	arch	9	2		00
+849	arch	1	3		00
+850	arch	2	3		00
+851	arch	3	3		00
+852	arch	4	3		00
+853	arch	5	3		00
+854	arch	7	3		00
+855	arch	8	3		00
+856	arch	9	3		00
+857	arch	10	3		00
+858	arch	1	4		00
+859	arch	2	4		00
+860	arch	3	4		00
+861	arch	4	4		00
+862	arch	7	4		00
+863	arch	8	4		00
+864	arch	9	4		00
+865	arch	10	4		00
+866	arch	1	5		00
+867	arch	2	5		00
+868	arch	3	5		00
+869	arch	4	5		00
+870	arch	7	5		00
+871	arch	8	5		00
+872	arch	9	5		00
+873	arch	10	5		00
+874	arch	1	6		00
+875	arch	2	6		00
+876	arch	3	6		00
+877	arch	4	6		00
+878	arch	7	6		00
+879	arch	8	6		00
+880	arch	9	6		00
+881	arch	10	6		00
+882	arch	11	6		00
+883	arch	0	7		00
+884	arch	1	7		00
+885	arch	2	7		00
+886	arch	3	7		00
+887	arch	4	7		00
+888	arch	5	7		00
+889	arch	6	7		00
+890	arch	7	7		00
+891	arch	8	7		00
+892	arch	9	7		00
+893	arch	10	7		00
+894	arch	11	7		00
+895	hoodoo	1	0		00
+896	hoodoo	2	0		00
+897	hoodoo	1	1		00
+898	hoodoo	2	1		00
+899	hoodoo	3	1		00
+900	hoodoo	1	2		00
+901	hoodoo	2	2		00
+902	hoodoo	3	2		00
+903	hoodoo	1	3		00
+904	hoodoo	2	3		00
+905	hoodoo	3	3		00
+906	hoodoo	1	4		00
+907	hoodoo	2	4		00
+908	hoodoo	1	5		00
+909	hoodoo	2	5		00
+910	hoodoo	1	6		00
+911	hoodoo	2	6		00
+912	hoodoo	1	7		00
+913	hoodoo	2	7		00
+914	hoodoo	3	7		00
+915	hoodoo	0	8		00
+916	hoodoo	1	8		00
+917	hoodoo	2	8		00
+918	hoodoo	3	8		00
+919	hoodoo	0	9		00
+920	hoodoo	1	9		00
+921	hoodoo	2	9		00
+922	hoodoo	3	9		00
+923	spire	3	0		00
+924	spire	4	0		00
+925	spire	3	1		00
+926	spire	4	1		00
+927	spire	3	2		00
+928	spire	4	2		00
+929	spire	3	3		00
+930	spire	4	3		00
+931	spire	2	4		00
+932	spire	3	4		00
+933	spire	4	4		00
+934	spire	5	4		00
+935	spire	0	5		00
+936	spire	1	5		00
+937	spire	2	5		00
+938	spire	3	5		00
+939	spire	4	5		00
+940	spire	5	5		00
+941	spire	6	5		00
+942	spire	1	6		00
+943	spire	2	6		00
+944	spire	3	6		00
+945	spire	4	6		00
+946	spire	5	6		00
+947	spire	6	6		00
+948	spire-small	1	0		00
+949	spire-small	2	0		00
+950	spire-small	1	1		00
+951	spire-small	2	1		00
+952	spire-small	1	2		00
+953	spire-small	2	2		00
+954	spire-small	0	3		00
+955	spire-small	1	3		00
+956	spire-small	2	3		00
+957	spire-small	3	3		00
+958	mound	1	0		00
+959	mound	2	0		00
+960	mound	1	1		00
+961	mound	2	1		00
+962	mound	0	2		00
+963	mound	1	2		00
+964	mound	2	2		00
+965	mound-small	0	0		00
+966	mound-small	1	0		00
+967	mound-small	0	1		00
+968	mound-small	1	1		00
+969	vine-a	3	0		00
+970	vine-a	2	1		00
+971	vine-a	3	1		00
+972	vine-a	2	2		00
+973	vine-a	3	2		00
+974	vine-a	0	3		00
+975	vine-a	1	3		00
+976	vine-a	2	3		00
+977	vine-a	3	3		00
+978	vine-a	0	4		00
+979	vine-a	1	4		00
+980	vine-a	2	4		00
+981	vine-b	1	0		00
+982	vine-b	1	1		00
+983	vine-b	2	1		00
+984	vine-b	0	2		00
+985	vine-b	1	2		00
+986	vine-b	2	2		00
+987	vine-b	1	3		00
+988	vine-b	2	3		00
+989	vine-b	3	3		00
+990	vine-c	2	0		00
+991	vine-c	3	0		00
+992	vine-c	4	0		00
+993	vine-c	2	1		00
+994	vine-c	3	1		00
+995	vine-c	4	1		00
+996	vine-c	2	2		00
+997	vine-c	3	2		00
+998	vine-c	1	3		00
+999	vine-c	2	3		00
+1000	vine-c	3	3		00
+1001	vine-c	0	4		00
+1002	vine-c	1	4		00
+1003	vine-c	2	4		00
+1004	vine-c	3	4		00
+1005	vine-c	0	5		00
+1006	vine-c	1	5		00
+1007	vine-c	2	5		00
+1008	vine-c	0	6		00
+1009	vine-c	1	6		00
+1010	vine-c	2	6		00
+1011	vine-d	0	0		00
+1012	vine-d	0	1		00
+1013	vine-d	1	1		00
+1014	vine-d	0	2		00
+1015	vine-d	1	2		00
+1016	vine-d	1	3		00
+1017	vine-d	1	4		00
+1018	vine-d	2	4		00
+1019	vine-d	1	5		00
+1020	vine-d	2	5		00
+1021	vine-d	3	5		00
+1022	cactus	1	0		00
+1023	cactus	2	0		00
+1024	cactus	0	1		00
+1025	cactus	1	1		00
+1026	cactus	2	1		00
+1027	cactus	3	1		00
+1028	cactus	0	2		00
+1029	cactus	1	2		00
+1030	cactus	2	2		00
+1031	cactus	3	2		00
+1032	cactus	0	3		00
+1033	cactus	1	3		00
+1034	cactus	2	3		00
+1035	cactus	3	3		00
+1036	cactus	1	4		00
+1037	cactus	2	4		00
+1038	cactus-big	0	0		00
+1039	cactus-big	1	0		00
+1040	cactus-big	2	0		00
+1041	cactus-big	3	0		00
+1042	cactus-big	0	1		00
+1043	cactus-big	1	1		00
+1044	cactus-big	2	1		00
+1045	cactus-big	3	1		00
+1046	cactus-big	0	2		00
+1047	cactus-big	1	2		00
+1048	cactus-big	2	2		00
+1049	cactus-big	3	2		00
+1050	cactus-big	0	3		00
+1051	cactus-big	1	3		00
+1052	cactus-big	2	3		00
+1053	cactus-big	1	4		00
+1054	cactus-big	2	4		00
+1055	bones	2	0		00
+1056	bones	3	0		00
+1057	bones	2	1		00
+1058	bones	3	1		00
+1059	bones	5	1		00
+1060	bones	6	1		00
+1061	bones	7	1		00
+1062	bones	8	1		00
+1063	bones	9	1		00
+1064	bones	1	2		00
+1065	bones	2	2		00
+1066	bones	3	2		00
+1067	bones	4	2		00
+1068	bones	5	2		00
+1069	bones	6	2		00
+1070	bones	7	2		00
+1071	bones	8	2		00
+1072	bones	9	2		00
+1073	bones	10	2		00
+1074	bones	0	3		00
+1075	bones	1	3		00
+1076	bones	2	3		00
+1077	bones	3	3		00
+1078	bones	4	3		00
+1079	bones	5	3		00
+1080	bones	6	3		00
+1081	bones	7	3		00
+1082	bones	8	3		00
+1083	bones	9	3		00
+1084	rocks-a	1	0		00
+1085	rocks-a	2	0		00
+1086	rocks-a	0	1		00
+1087	rocks-a	1	1		00
+1088	rocks-a	2	1		00
+1089	rocks-a	3	1		00
+1090	rocks-b	0	0		00
+1091	rocks-b	1	0		00
+1092	grass-a	0	0		00
+1093	grass-a	1	0		00
+1094	grass-a	2	0		00
+1095	grass-b	0	0		00
+1096	grass-b	1	0		00
+1097	grass-b	2	0		00
+1098	grass-c	0	0		00
+1099	grass-c	1	0		00
+1100	grass-c	0	1		00
+1101	grass-c	1	1		00
+1102	grass-c	2	1		00
+1103	thorns	0	0		00
+1104	thorns	1	0		00
+1105	thorns	2	0		00
+1106	thorns	0	1		00
+1107	thorns	1	1		00
+1108	thorns	2	1		00
+1109	ruins	1	0		00
+1110	ruins	2	0		00
+1111	ruins	0	1		00
+1112	ruins	1	1		00
+1113	ruins	2	1		00
+1114	ruins	3	1		00
+1115	ruins	1	2		00
+1116	ruins	2	2		00
+1117	ruins	5	2		00
+1118	ruins	6	2		00
+1119	ruins	1	3		00
+1120	ruins	2	3		00
+1121	ruins	3	3		00
+1122	ruins	4	3		00
+1123	ruins	5	3		00
+1124	ruins	6	3		00
+1125	ruins	1	4		00
+1126	ruins	2	4		00
+1127	ruins	3	4		00
+1128	ruins	4	4		00
+1129	ruins	5	4		00
+1130	ruins	6	4		00
+1131	ruins	1	5		00
+1132	ruins	2	5		00
+1133	ruins	3	5		00
+1134	ruins	4	5		00
+1135	ruins	5	5		00
+1136	ruins	6	5		00
+1137	ruins	7	5		00
+1138	ruins	0	6		00
+1139	ruins	1	6		00
+1140	ruins	2	6		00
+1141	ruins	3	6		00
+1142	ruins	4	6		00
+1143	ruins	5	6		00
+1144	ruins	6	6		00
+1145	ruins	7	6		00
+1146	ruins	8	6		00
+1147	stone-2	0	0		20
+1148	stone-2	1	0		20
+1149	stone-2	0	1		00
+1150	stone-2	1	1		00
+1151	stone-2	0	2		00
+1152	stone-3	0	0		20
+1153	stone-3	1	0		20
+1154	stone-3	2	0		20
+1155	stone-3	0	1		00
+1156	stone-3	1	1		00
+1157	stone-3	2	1		00
+1158	stone-3	0	2		00
+1159	stone-3	1	2		00
+1160	stone-4	0	0		20
+1161	stone-4	1	0		20
+1162	stone-4	2	0		20
+1163	stone-4	3	0		20
+1164	stone-4	0	1		00
+1165	stone-4	1	1		00
+1166	stone-4	2	1		00
+1167	stone-4	3	1		00
+1168	stone-4	1	2		00
+1169	stone-4	2	2		00
+1170	stone-6	0	0		20
+1171	stone-6	1	0		20
+1172	stone-6	2	0		20
+1173	stone-6	3	0		20
+1174	stone-6	4	0		20
+1175	stone-6	5	0		20
+1176	stone-6	0	1		00
+1177	stone-6	1	1		00
+1178	stone-6	2	1		00
+1179	stone-6	3	1		00
+1180	stone-6	4	1		00
+1181	stone-6	5	1		00
+1182	stone-6	0	2		00
+1183	stone-6	2	2		00
+1184	stone-6	3	2		00
+1185	stone-6	4	2		00

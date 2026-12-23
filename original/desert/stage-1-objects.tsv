@@ -1,0 +1,11 @@
+object	x	y	from	to	next
+start	40	224	-	-	-
+scarab	232	224	200	280	-
+scorpion	416	192	376	456	-
+vulture	592	112	-	-	-
+checkpoint	728	224	-	-	-
+worm	808	224	-	-	-
+scarab	1064	176	1000	1144	-
+vulture	1304	96	-	-	-
+scorpion	1464	224	1400	1560	-
+exit	1768	224	-	-	stage-2

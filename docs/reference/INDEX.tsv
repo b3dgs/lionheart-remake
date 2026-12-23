@@ -589,16 +589,40 @@ reference/specs/objects.md	## Not established	632	7	131
 requirements.md	# Requirements of the remake	1	7	81
 requirements.md	## 1 Rules for everything	8	13	346
 requirements.md	## 2 Accepted when	21	10	125
-requirements.md	## 3 Game	31	18	381
+requirements.md	## 3 Game	31	18	428
 requirements.md	### Bugs of the original	49	26	476
 requirements.md	## 4 Picture	75	23	510
-requirements.md	## 5 Screens and sound	98	12	316
-requirements.md	## 6 Themes	110	25	395
-requirements.md	## 7 Editor	135	28	519
-requirements.md	### Collision from the tile	163	15	393
-requirements.md	## 8 Worlds	178	9	203
-requirements.md	### Pictures and sounds used	187	5	98
-requirements.md	## 9 Delivery	192	10	147
-requirements.md	## 10 Order of work	202	17	257
-requirements.md	### Engine batches	219	16	241
-requirements.md	## 11 Left open	235	7	70
+requirements.md	## 5 Screens and sound	98	14	654
+requirements.md	## 6 Themes	112	25	395
+requirements.md	## 7 Editor	137	28	519
+requirements.md	### Collision from the tile	165	15	393
+requirements.md	## 8 Worlds	180	10	332
+requirements.md	### Pictures and sounds used	190	6	133
+requirements.md	## 9 Delivery	196	10	147
+requirements.md	## 10 Order of work	206	17	249
+requirements.md	### Engine batches	223	16	255
+requirements.md	## 11 Left open	239	8	154
+original/desert/BOSS.md	# Boss of the Desert: the giant of bones	1	12	188
+original/desert/BOSS.md	## Which kind of boss	13	25	439
+original/desert/BOSS.md	## Parts	38	36	428
+original/desert/BOSS.md	## Numbers	74	17	288
+original/desert/BOSS.md	## Each frame	91	24	527
+original/desert/BOSS.md	## Boxes	115	11	104
+original/desert/BOSS.md	## The place	126	11	205
+original/desert/BOSS.md	## What the game already has	137	10	162
+original/desert/BOSS.md	## Music and sounds	147	27	481
+original/desert/BOSS.md	## Decided by the owner, 2026-12-22	174	7	109
+original/desert/BOSS.md	## Left open	181	3	14
+original/desert/README.md	# Desert, a new world	1	18	227
+original/desert/README.md	## What was taken from the two worlds	19	14	274
+original/desert/README.md	## Three themes, one set of pictures	33	38	698
+original/desert/README.md	## Shared pictures	71	23	456
+original/desert/README.md	## Layers	94	33	548
+original/desert/README.md	## The tile set	127	37	669
+original/desert/README.md	## Building a stage	164	24	450
+original/desert/README.md	## Monsters	188	13	206
+original/desert/README.md	### Objects of the stages	201	16	225
+original/desert/README.md	## Rules checked by `verify`	217	19	402
+original/desert/README.md	## Different from the game, on purpose	236	8	106
+original/desert/README.md	## Review of 2026-12-22	244	19	424
+original/desert/README.md	## Known weak points	263	9	155

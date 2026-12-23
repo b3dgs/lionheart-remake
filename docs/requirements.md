@@ -182,14 +182,16 @@ The 97 to 100 % of the review counted the ground only, not these marks.
 | Id | Requirement | From |
 |---|---|---|
 | W1 | A world is a folder. Code only for a new behaviour | Section 9 |
-| W2 | A story is a level set: original story, Underworld, third spider cave | R40, R43 |
+| W2 | A story is a level set: original story, Underworld, third spider cave, Desert | R40, R43 |
 | W4 | Third spider cave: tiles and objects of world 2 with a colour shift, so they are the same objects. No picture is copied from the old remake. The shift is one new colour for each colour, measured in [cave3-colors.tsv](reference/formats/cave3-colors.tsv) and [cave3-sprites.tsv](reference/formats/cave3-sprites.tsv), the level in [cave3-map.tsv](reference/formats/cave3-map.tsv) | Owner, 2026-12-17 |
 | W3 | Underworld added without changing the code of the other worlds. Its own music, new: `original/music/underworld.mus`. Fallback: the music of the secret stage | R42, owner, 2026-12-17 |
+| W5 | Desert: a new world drawn for the remake, added as Underworld without changing the code of the other worlds. Two stages and the place of its boss, three themes (dusk, day, dawn) over one set of pictures, quicksand, four monsters, the giant of bones. Its own music, new: `original/music/desert.mus`; the boss has the music of the other bosses and only sounds of the game. A story set of its own: no place in the original story yet. Pictures, levels and rules: `original/desert/` | Owner, 2026-12-22 |
 
 ### Pictures and sounds used
 
 Only what is decoded from the original. From the old remake, as a fallback and **noted in a list in the public repository**, what the original does not have:
 Underworld, the places of the objects of the third cave, beginner levels, translations, swimming pictures, letters with accents if the original font lacks them, SC68 files if the modules cannot be played.
+New, made for the remake and noted in the same list: the music of Underworld, and the Desert with its pictures, its levels and its music.
 
 ## 9 Delivery
 
@@ -241,3 +243,4 @@ In this order, because the game can start after batch 5 and the editor is needed
 | Replay program of the music: taken from a music file of the old remake (6,530 bytes) | Settled: the v11 decoder plays the modules with it (S5) |
 | How the hero swims | Underworld works without it; kept for a future feature (docs/game.md) |
 | Quality of the brush | Tried in step 6, judged by the owner: the line tool followed ([editor.md](editor.md)) |
+| Desert: theme of each stage, sword at the start of its story set, licence of its pictures and music, numbers of the monsters and of the boss, music never listened to | Batches G37 to G39, then the play of the owner |

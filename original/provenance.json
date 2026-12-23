@@ -37,6 +37,20 @@
       "tools": "git show"
     },
     {
+      "files": "original/music/desert.mus, original/music/desert.txt",
+      "author": "Composed with Claude for the owner of this repository, 2026. Strings, plucked notes, drums: Thalion Software GmbH, 1993",
+      "source": "New music. Samples of the modules 2_x and 8_x",
+      "license": "Samples: all rights reserved by their holders. Published by decision of the repository owner",
+      "tools": "Score compiler of the owner"
+    },
+    {
+      "files": "original/desert/**",
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java. The hero and the panel in the preview pictures: Thalion Software GmbH, 1993",
+      "source": "New world. No picture of the original is in the tiles, the scenery, the layers, the monsters nor the boss",
+      "license": "To be confirmed by the repository owner. The hero and the panel of the previews: all rights reserved by their holders",
+      "tools": "Desert.java, in the repository of the owner"
+    },
+    {
       "files": "original/unused/**",
       "author": "Thalion Software GmbH, 1993",
       "source": "Elements of the options screen of Lionheart for Amiga that the game does not use, given by the owner of this repository; options_test.png is the larger frame assembled from them",
