@@ -60,9 +60,9 @@ public final class PlayerView
     /** The reader of the camera at a part of the last step, sampled at each read ({@link #at(double)}). */
     private final CameraView numbers = new CameraView();
     /** The reader of the camera at the start of the last step. */
-    private final CameraView start = new CameraView();
+    private final CameraView stepStart = new CameraView();
     /** The reader of the camera at the end of the last step. */
-    private final CameraView end = new CameraView();
+    private final CameraView stepEnd = new CameraView();
     /** {@code true} while a frame is drawn: the camera does not move, the two readers are sampled once. */
     private boolean drawing;
     /** The options of the pictures of the view (requirements V4 and V5), the default until set. */
@@ -109,8 +109,8 @@ public final class PlayerView
      */
     public void beginFrame()
     {
-        start.sample(camera, START);
-        end.sample(camera, END);
+        stepStart.sample(camera, START);
+        stepEnd.sample(camera, END);
         drawing = true;
     }
 
@@ -131,9 +131,9 @@ public final class PlayerView
     {
         if (!drawing)
         {
-            start.sample(camera, START);
+            stepStart.sample(camera, START);
         }
-        return start;
+        return stepStart;
     }
 
     /**
@@ -145,9 +145,9 @@ public final class PlayerView
     {
         if (!drawing)
         {
-            end.sample(camera, END);
+            stepEnd.sample(camera, END);
         }
-        return end;
+        return stepEnd;
     }
 
     /**

@@ -92,14 +92,7 @@ final class Startup
                                                       log,
                                                       players.get(0).getState());
         final GameLoop loop = LoadSteps.createLoop(config, launch.clock(), log, scenes, render, render::step);
-        for (int i = 0; i < players.size(); i++)
-        {
-            players.get(i).getState().setBindings(saves.getOptions().getBindings(i));
-        }
-        for (final InputDevice device : launch.devices().apply(loop.getInbox()))
-        {
-            players.get(0).assign(device);
-        }
+        bind(players, saves, launch.devices().apply(loop.getInbox()));
         platform.addLifecycleListener(saves);
         final Resources resources = Game.createResources();
         final AudioBackend backend = launch.audio().apply(loop.getInbox());
@@ -154,6 +147,25 @@ final class Startup
             scenes.switchTo(menus.start());
         }
         return GameRun.of(platform, loop, scenes, menus::stopSounds, backend);
+    }
+
+    /**
+     * Give each player the bindings of the options, and the first player the devices of the launcher.
+     *
+     * @param players The players of the game.
+     * @param saves The options, read.
+     * @param devices The input devices of the launcher.
+     */
+    private static void bind(List<Player> players, Saves saves, List<InputDevice> devices)
+    {
+        for (int i = 0; i < players.size(); i++)
+        {
+            players.get(i).getState().setBindings(saves.getOptions().getBindings(i));
+        }
+        for (final InputDevice device : devices)
+        {
+            players.get(0).assign(device);
+        }
     }
 
     /**

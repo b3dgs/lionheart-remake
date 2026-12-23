@@ -69,7 +69,7 @@ final class DisplayFiltersTest
         final GameLoop loop = new GameLoop(Game.loop(Scale.RATE, LoopDriver.UNCAPPED), () -> 0L, log, step ->
         {
             // Nothing moves
-        }, (alpha, delta) -> assertEquals(true, isShown(platform), "a filter not tried is never shown"));
+        }, (alpha, delta) -> assertTrue(isShown(platform), "a filter not tried is never shown"));
         final DisplayFilters display = DisplayFilters.start(platform, renderer, log, loop.getInbox());
         platform.start(loop, loop.getInbox());
         return display;

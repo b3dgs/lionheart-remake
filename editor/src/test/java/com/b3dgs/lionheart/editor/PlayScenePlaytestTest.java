@@ -42,9 +42,8 @@ final class PlayScenePlaytestTest
         final IllegalStateException failure = new IllegalStateException("refused");
         final List<String> calls = new ArrayList<>();
 
-        assertSame(failure,
-                   assertThrows(IllegalStateException.class,
-                                () -> PlayScenePlaytest.enter(new Recorded(calls, failure))));
+        final Recorded refused = new Recorded(calls, failure);
+        assertSame(failure, assertThrows(IllegalStateException.class, () -> PlayScenePlaytest.enter(refused)));
         assertEquals(List.of("enter", "exit"), calls);
 
         calls.clear();
