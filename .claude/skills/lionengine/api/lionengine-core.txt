@@ -15,8 +15,14 @@ final class Alternatives
   int getCount()
   String getAlternative(int index)
   List<Parameter<?>> getMembers(int index)
+final class Angles
+  static double sin(double degrees)
+  static double cos(double degrees)
+  static double normalize(double degrees)
 interface AsyncCompletion<R, T>
   T complete(R result)
+interface AsyncDiscard<R>
+  void discard(R result)
 interface AsyncHandle<T>
   AsyncState getState()
   double getProgress()
@@ -25,12 +31,25 @@ interface AsyncHandle<T>
   boolean cancel()
 final class AsyncLoading
   static <R, T> AsyncHandle<T> submit(WorkerPool workers, Inbox inbox, AsyncWork<R> work, AsyncCompletion<R, T> completion)
+  static <R, T> AsyncHandle<T> submit(WorkerPool workers, Inbox inbox, AsyncWork<R> work, AsyncCompletion<R, T> completion, AsyncDiscard<R> discard)
   static <T> AsyncHandle<T> ready(T value)
   static <T> AsyncHandle<T> failed(RuntimeException failure)
 enum AsyncState
   PENDING, READY, FAILED, CANCELLED
 interface AsyncWork<R>
   R execute()
+final class Checks
+  static <T> T notNull(T value, String name)
+  static double finite(double value, String name)
+  static void finite(double first, double second, String name)
+  static int positive(int value, String name)
+  static void positive(int width, int height, String name)
+  static double positive(double value, String name)
+  static int notNegative(int value, String name)
+  static double notNegative(double value, String name)
+  static double unit(double value, String name)
+interface Clock
+  long nanoTime()
 final class Configuration
   static final String COMMENT
   static final String FORMAT
@@ -71,6 +90,8 @@ enum Easing
 final class EighthTurn
   static double sin(double radians)
   static double cos(double radians)
+final class FormatHeader
+  int read(Configuration file)
 interface Inbox
   boolean post(InboxEvent event)
   void deliverAll()
@@ -99,11 +120,13 @@ final class JsonReader
   JsonReader()
   JsonReader(int maxDocumentSize, int maxDepth, int maxStringLength)
   int getMaxDocumentSize()
-  int getMaxDepth()
-  int getMaxStringLength()
   JsonValue read(byte[] utf8, String source)
   JsonValue read(CharSequence text, String source)
 abstract class JsonValue
+  static JsonValue of(long value)
+  static JsonValue of(double value)
+  static JsonValue of(boolean value)
+  static JsonValue of(String value)
   abstract Kind getKind()
   final String getSource()
   final int getLine()
@@ -120,6 +143,7 @@ abstract class JsonValue
   enum Kind
     OBJECT, ARRAY, STRING, LONG, DOUBLE, BOOLEAN, NULL
 final class JsonWriter
+  static JsonWriter compact()
   JsonWriter()
   JsonWriter beginObject()
   JsonWriter endObject()
@@ -130,9 +154,13 @@ final class JsonWriter
   JsonWriter value(double value)
   JsonWriter value(boolean value)
   JsonWriter value(String value)
+  JsonWriter value(JsonValue value)
   JsonWriter nullValue()
   byte[] toBytes()
   void reset()
+final class ListenerArrays
+  static <T> T[] add(T[] listeners, T listener, String name)
+  static <T> T[] remove(T[] listeners, T listener, String name)
 final class LoadGroup
   LoadGroup()
   void add(AsyncHandle<?> handle)
@@ -154,6 +182,7 @@ final class Log
   void log(LogLevel level, String message, long value)
   void log(LogLevel level, String message, long first, long second)
   void log(LogLevel level, String message, double value)
+  void log(LogLevel level, String message, CharSequence value)
   void log(LogLevel level, String message, Throwable error)
 enum LogLevel
   ERROR, WARNING, INFO, DEBUG
@@ -162,6 +191,7 @@ interface LogSink
 interface LoopControl
   void pause()
   void resume()
+  void dropLag()
   void stop()
   void setTimeScale(double scale)
 interface LoopDriver extends LoopControl
@@ -175,6 +205,8 @@ final class Parameter<T>
   long readLong(Configuration configuration)
   double readDouble(Configuration configuration)
   boolean readBoolean(Configuration configuration)
+  T readOr(Configuration configuration, T fallback, Log log)
+  void write(JsonWriter writer, T value)
   boolean isPresent(Configuration configuration)
   String getName()
   Type getType()
@@ -240,7 +272,9 @@ final class RandomSource
   void reseed(long seed)
   long nextLong()
   int nextInt(int bound)
+  int nextInt(int min, int max)
   double nextDouble()
+  double nextDouble(double min, double max)
   boolean nextBoolean()
 final class Registry<T>
   static final String ENGINE_NAMESPACE
@@ -249,11 +283,16 @@ final class Registry<T>
   void register(String id, Schema schema, RegistryFactory<? extends T> factory)
   Schema getSchema(String id)
   List<String> getIds()
+  boolean has(String id)
   T create(String id, Configuration configuration)
 interface RegistryFactory<T>
   T create(Configuration configuration)
+final class RegistryIds
+  static boolean isValid(String id)
+  static boolean isValidName(String name)
 final class Schema
   Schema()
+  FormatHeader header(String format, int maxVersion)
   ParameterBuilder<Integer> integer(String name)
   ParameterBuilder<Long> longInteger(String name)
   ParameterBuilder<Double> real(String name)
@@ -273,6 +312,8 @@ final class Schema
   int getCount()
   Parameter<?> get(int index)
   void close()
+final class Sorts
+  static void sort(long[] values, int count)
 interface StateHandler<S extends Enum<S>, C>
   default void enter(StateTrack<S> track, C context)
   default S update(StateTrack<S> track, C context, double stepSeconds)
@@ -314,7 +355,7 @@ final class StringTable
   StringBuilder appendPlural(StringBuilder target, String key, long count, CharSequence... arguments)
   StringBuilder append(StringBuilder target, String key)
   StringBuilder appendPlural(StringBuilder target, String key, long count)
-  List<String> findMissing(StringTable reference)
+  List<String> findProblems(StringTable reference)
 final class StringTableBuilder
   StringTableBuilder(String language)
   StringTableBuilder(String language, PluralRule rule)
@@ -327,7 +368,8 @@ final class ThreadConfinement
   void check()
 final class Timer
   Timer()
-  void start(double periodSeconds, boolean repeating)
+  void start(double seconds)
+  void startRepeating(double periodSeconds)
   int update(double seconds)
   void stop()
   double getRemaining()
