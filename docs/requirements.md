@@ -105,7 +105,7 @@ Modes after the story: training first, then speedrun, battle, versus, co-op, and
 | S4 | English, French, German, Spanish, Portuguese, Italian. A language is one file. A test checks that each text is complete and **fits its place** | R30 |
 | S5 | Original Sonic Arranger modules, played by `lionengine-audio-codec-sc68` with the replay program, which is in the public repository. Fallback: SC68 files | R31, owner, 2026-12-17 |
 | S6 | Music never cut, effects overlap with the original priorities, softer stereo, the three unused effects played | R32 to R34 |
-| S7 | A continue restarts the stage at once, without loading picture and without load: the stage keeps its state (killed enemies, pickups, used checkpoints, water line, hit points of the boss), crystals 0, lives 2, the music from its start (game-loop.md "Game over and continue"). Done (G24 R6): the question is shown over the play, which goes on unchanged after a YES. Open: the restart is the start of the stage and every checkpoint counts again (docs/game.md, "Continue") | Owner, 2026-12-20 |
+| S7 | A continue restarts the stage at once, without loading picture and without load: the stage keeps its state (killed enemies, pickups, used checkpoints, water line, hit points of the boss), crystals 0, lives 2, the music from its start (game-loop.md "Game over and continue"). Done: the question is shown over the play, which goes on unchanged after a YES. Open: the restart is the start of the stage and every checkpoint counts again (docs/game.md, "Continue") | Owner, 2026-12-20 |
 | S8 | Option "dynamic effects" in the cinematics, off by default and never on the original display: the light of the sun shimmers on its own lines in the landscape of the intro, a little dust falls from the old gate as it opens, the flame of the candle dances in the hall, where a low fog and dust on the ground show the way made while walking, the wind of the wings blows behind the dragon when it takes off. Each effect has a shader and a CPU version, for every renderer. The option is a row of the launcher menu (S9) | Owner, 2026-12-21 |
 | S9 | A launcher menu is the first screen: the mode of the game (story; speedrun and the modes to come), the story set (the original, custom ones), the difficulty, and every option of the remake (language, view, filter, scaling, flicker, 25 pictures, dynamic effects, volumes, joystick, assisted jump, keys, touch controls), in panels that a new option extends. In the frame of the menu in high resolution, with the unused elements of the options screen (`original/unused`) and their colours. The story goes on to the introduction; another mode plays its stage at once, without introduction, menu nor loading picture, and comes back to this menu when it ends | Owner, 2026-12-21 |
 
@@ -203,7 +203,7 @@ The pages on the original are written from the specs and formats, never with an 
 
 ## 10 Order of work
 
-The batches, with their model, effort and what can run at the same time, are in `docs/batches/` of `lionheart-remake`, prepared in `export/`.
+The batches, with their model, effort and what can run at the same time, are in [batches/](batches/README.md).
 
 | Step | Result | Place |
 |---|---|---|
@@ -222,7 +222,7 @@ The batches, with their model, effort and what can run at the same time, are in 
 
 In this order, because the game can start after batch 5 and the editor is needed later. Each follows the rules of LionEngine: a feature page that you validate, then the code.
 
-| | Batch (all done, [batches/engine.md](batches/engine.md)) | In v11 before it, 2026-12-17 |
+| | Batch (all done: the pinned engine has them) | In v11 before it, 2026-12-17 |
 |---|---|---|
 | 1 | Tile collision: 60 degrees, walls and ceilings by side | Floors up to 45 degrees only, steeper ones are excluded by its feature page |
 | 2 | Ropes and climbing edges | Missing |
@@ -238,6 +238,6 @@ In this order, because the game can start after batch 5 and the editor is needed
 
 | Point | When |
 |---|---|
-| Replay program of the music: taken from a music file of the old remake (6,530 bytes) | Settled by G03: the v11 decoder plays the modules with it (S5) |
-| How the hero swims | Underworld works without it (G25); kept for a future feature (docs/game.md) |
-| Quality of the brush | Tried in step 6 (G14), judged by the owner: the line tool followed ([editor.md](editor.md)) |
+| Replay program of the music: taken from a music file of the old remake (6,530 bytes) | Settled: the v11 decoder plays the modules with it (S5) |
+| How the hero swims | Underworld works without it; kept for a future feature (docs/game.md) |
+| Quality of the brush | Tried in step 6, judged by the owner: the line tool followed ([editor.md](editor.md)) |

@@ -1,8 +1,8 @@
-# Objects drawn with their frame in the editor (G14b)
+# Objects drawn with their frame in the editor
 
 The level view of the editor window (`java -jar editor/target/lionheart-remake-editor.jar game/src/main/resources`), toggle `Game` on,
 grid off, the file tree and the problems hidden, at 1280 x 800 under xvfb, cut to the view (720 x 650). Before: origin/main at the
-engine `f8918944`; after: G14b at the engine `2b631cee`, the same place of each level.
+engine `f8918944`; after: at the engine `2b631cee`, the same place of each level.
 
 | File | What to look at |
 |---|---|

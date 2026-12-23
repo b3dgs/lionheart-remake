@@ -9,7 +9,7 @@ The old remake lives on the branch `old`; it is never a reference for the code.
 2. [docs/reference/README.md](docs/reference/README.md): what the original does. Read it before any spec, never a whole spec.
 3. [docs/remake/README.md](docs/remake/README.md): what the remake adds where the original does nothing, kept apart from the
    specs of the original. A change of a screen or an effect of the remake changes its document in the same pull request.
-4. [docs/batches/README.md](docs/batches/README.md): what to do now, one batch file per session.
+4. [docs/batches/README.md](docs/batches/README.md): what is still to do, one batch per session.
 5. [README.md](README.md) for the build.
 
 Keep code, identifiers, comments, commits and documentation in English. Follow the

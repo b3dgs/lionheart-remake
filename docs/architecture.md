@@ -1,6 +1,6 @@
 # Architecture
 
-How the code of the remake is organised. Every batch reads this page; [game.md](game.md) has the rules of the code, [decisions/](decisions/0001-units-and-scale.md) the reasons.
+How the code of the remake is organised. Every session reads this page; [game.md](game.md) has the rules of the code, [decisions/](decisions/0001-units-and-scale.md) the reasons.
 
 ## Modules
 
@@ -18,31 +18,31 @@ Each module has its own package tree under `com.b3dgs.lionheart`, with a `packag
 
 Besides the engine. A package calls only those of its row; nothing but `scene` calls `debug`, `gallery` or `random`, and nothing but `reach` calls `scene` (outside of `game`, the launchers use `scene`, the module `convert` `gallery.Contents`, the module `editor` `gallery`, `scene`, `reach` and `random`).
 
-| Package | Role | May call | Owner |
-|---|---|---|---|
-| `core` | `Simulation` (the one world of a play, its cameras), `Scale`, `Slots`, `Events`, `Marks` (of the cells), `CollisionLayers`, `DataFiles` | engine only | G01, then the lead |
-| `input` | Actions and default bindings | engine only | G01, G11 |
-| `strings` | Texts in six languages | core | G04, G21 |
-| `sound` | `SoundService`, effects and music | core | G10 |
-| `theme` | Tiles, parallax and colour effects of a world | core | G09 |
-| `actor` | `Actor` trait, `ActorRegistry`, spawn and pickup systems, `ActorUnits` (whole pixels, hero looked at, creation of what an object makes) and the state of the play that several packages read: `WaterLine`, `ShotField`, `LevelHeight`, `HeroLook`, `ShotParams` | core | G08 |
-| `actor.<behaviour>` | The types of the table below, one registry each | core, actor, actor.boss; a boss, `climber` and `scroller` also `actor.part` (the parts they drive) | table below |
-| `actor.catalog` | `ActorCatalog`: every registry, one owner per type | actor.* | G01, G08 |
-| `hero` | Moves of the hero, from the actions of his player | core, input | G06 |
-| `fight` | Strokes, hits given and taken | core, input, hero, actor | G07 |
-| `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world | core, theme, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) | G01, G09 |
-| `panel` | Energy, lives, points, keys | core, strings, hero, view (`ViewMode`) | G10 |
-| `stage` | Readers of world, stage, story, difficulty; rules of a stage (checkpoints, exits, restart) | all of the above | G01b, G13 |
-| `save` | Options and saves through the engine storage | core, input, strings, view | G01b, G21 |
-| `menu` | Menus and options screens of the original; the launcher menu, the first scene of the game (`GameMode`, `Launcher*`) | core, input, strings, sound, stage (readers), save, view | G21, launcher menu |
-| `cinematic` | Intro, endings, between worlds; `SceneEffects` places the dynamic effects of the remake in the shots | core, input, strings, sound, view, cinematic.effect | G22, G23 |
-| `cinematic.effect` | Dynamic effects of the cinematics (requirement S8): `EffectFilter`, a post filter of the engine per effect, its fragment shader and the same arithmetic on the CPU | engine only | Owner request, 2026-12-21 |
-| `scene` | `Game`, `Startup`, the scenes and the way from one to the next (`MenuScenes`, `LauncherFlow`); builds a play: world, systems, views, listeners | all | G01, G13, G21 |
-| `reach` | The tool "can this place be reached": `Reach` searches a route (`Route`) with the real hero to a `Goal` within a `Budget`, headless, or plays one again (docs/levels.md, "Can this place be reached"). Never created during a play | core, input, actor, hero, fight, stage, strings, view, scene | G30 |
-| `random` | The random levels: `RandomStage` makes the files of the level of a seed from blocks (`BlockChooser`, `JoinedLevel`), served in memory before those of the game (docs/remake/random-levels.md) | core, actor, stage | G30 |
-| `debug`, `gallery` | Debug view (G11), plus the F12 screenshots in every build (G24d); gallery of the converted material (G01b, G05). Development builds only, but the screenshots | all, read only | as named |
+| Package | Role | May call |
+|---|---|---|
+| `core` | `Simulation` (the one world of a play, its cameras), `Scale`, `Slots`, `Events`, `Marks` (of the cells), `CollisionLayers`, `DataFiles`, `Stock` (hearts, lives, sword, crystals of a player), `Sine` (the one table of the sine, on `StrictMath`: the same on a desktop and on Android) | engine only |
+| `input` | Actions and default bindings | engine only |
+| `strings` | Texts in six languages; `StringsTest` checks the keys, the placeholders, the characters of the font of each key and its width (72 pixels for `hud.*`, 250 for the menus, 320 for the stories) | core |
+| `sound` | `SoundService`, effects and music | core |
+| `theme` | Tiles, parallax and colour effects of a world | core |
+| `actor` | `Actor` trait, `ActorRegistry`, spawn and pickup systems, `ActorUnits` (whole pixels, hero looked at, creation of what an object makes) and the state of the play that several packages read: `WaterLine`, `ShotField`, `LevelHeight`, `HeroLook`, `ShotParams` | core |
+| `actor.<behaviour>` | The types of the table below, one registry each | core, actor, actor.boss; a boss, `climber` and `scroller` also `actor.part` (the parts they drive) |
+| `actor.catalog` | `ActorCatalog`: every registry, one owner per type | actor.* |
+| `hero` | Moves of the hero, from the actions of his player | core, input |
+| `fight` | Strokes, hits given and taken | core, input, hero, actor |
+| `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world | core, theme, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) |
+| `panel` | Energy, lives, points, keys | core, strings, hero, view (`ViewMode`) |
+| `stage` | Readers of world, stage, story, difficulty; rules of a stage (checkpoints, exits, restart) | all of the above |
+| `save` | Options and saves through the engine storage | core, input, strings, view |
+| `menu` | Menus and options screens of the original; the launcher menu, the first scene of the game (`GameMode`, `Launcher*`) | core, input, strings, sound, stage (readers), save, view |
+| `cinematic` | Intro, endings, between worlds; `SceneEffects` places the dynamic effects of the remake in the shots | core, input, strings, sound, view, cinematic.effect |
+| `cinematic.effect` | Dynamic effects of the cinematics (requirement S8): `EffectFilter`, a post filter of the engine per effect, its fragment shader and the same arithmetic on the CPU | engine only |
+| `scene` | `Game`, `Startup`, the scenes and the way from one to the next (`MenuScenes`, `LauncherFlow`); builds a play: world, systems, views, listeners | all |
+| `reach` | The tool "can this place be reached": `Reach` searches a route (`Route`) with the real hero to a `Goal` within a `Budget`, headless, or plays one again (docs/levels.md, "Can this place be reached"). Never created during a play | core, input, actor, hero, fight, stage, strings, view, scene |
+| `random` | The random levels: `RandomStage` makes the files of the level of a seed from blocks (`BlockChooser`, `JoinedLevel`), served in memory before those of the game (docs/remake/random-levels.md) | core, actor, stage |
+| `debug`, `gallery` | Debug view, plus the F12 screenshots in every build; gallery of the converted material. Development builds only, but the screenshots | all, read only |
 
-`convert` has `convert` (command line, G01b), `convert.level` (G02), `convert.picture`, `convert.theme`, `convert.sound` (G03), `convert.text` (G04), `convert.menu` (G21), `convert.cinematic` (G22, G23), `convert.cave` (G26), `convert.underworld` (G25). It may call `game`.
+`convert` has `convert` (command line; `Converters` lists every converter), `convert.level`, `convert.picture`, `convert.theme`, `convert.sound`, `convert.text`, `convert.menu`, `convert.cinematic`, `convert.cave`, `convert.underworld`. It may call `game`.
 A development build ([0009](decisions/0009-development-build.md)): desktop `--development`, Android a debuggable APK with the extra `development`; it starts on the gallery.
 
 ## One step
@@ -66,13 +66,30 @@ and the music of the stage, steps them after the simulation and plays the songs 
 mode, which the play scene reads through `StagePlay.getCheats()`. In `hero`, `HeroSteed` (`Hero.getSteed()`) holds the mount of
 the ride, the orders to the dragon and the cheat flight.
 
+## How a play is built
+
+`scene.StagePlay` builds it in this order, since each part reads the ones before: `StageLevel` (the level, its collision, the placement
+of the difficulty), `Simulation`, `Heroes.load`, `StageActors.create` (the actors of the stage, `ShotField`, `WaterLine`, `LevelHeight`),
+`Fights.load`, the rules (`PassageRules` over `stage.StageProgress`), `BossSwitch`, then a hero, a camera and a panel per player, and the
+systems of the scene: the water at `WATER_SLOT`, before the heroes, the rules at `Slots.STAGE`, the cameras at `CAMERA_SLOT`. `scene.PlayStage` holds the play with its drawing (`PlayDrawing`), its hints and its passage to the next stage.
+
+- **Actors.** `ActorCatalog.getFactory` gives the behaviour of a type; `ActorSpawn` creates an object when its area comes near the view of
+  any player and removes it farther away, without a limit of number. An actor is a type file `<sheet>-type.json`, its values read by its behaviour.
+- **Death.** `Fights.isRestartWanted(player)`, then `StagePlay.restart`: the hero is placed at the farthest checkpoint, the actors restart,
+  nothing is loaded again. Lives below 0 are the game over.
+- **Boss.** `BossSwitch` starts the boss part in the same play when its point is reached: in the map of the stage (1-3, 4-1) or in a map of its
+  own that replaces it (5-1 to 5-e, 6-1 to 6-e: `StageLevel.switchMap`, `Actors.setSet`). `stage.BossLinks` reads it from the `seamless` links of the story.
+- **Drawing.** `view.StageCamera` steps, then places the view; `view.StagePicture` draws the stage by its colour lists, with a hook
+  (`PictureHook`) for the actors and the heroes between its layers; `panel.PanelView` comes last, then the touch controls and the debug view.
+- **Sound.** `sound.AudioSetup` is made once at the start. `sound.Sounds` listens to the events of the play and steps after the simulation.
+
 ## From one scene to the next
 
 The first scene is the launcher menu (`menu.LauncherScene`), in a logical frame twice the frame of the play, as the other menu screens.
 It chooses the mode (`menu.GameMode`), the story set, the difficulty and the options, in panels (`menu.LauncherPanels`). `scene.LauncherFlow`, wired at the start by `scene.LauncherStart`, starts the mode:
 
 - story: the introduction, the main menu of the original, the play of the story set, its end; the quit of the main menu comes back to the launcher menu;
-- a stage mode (speedrun): the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu, after the time of the run ([speedrun](remake/speedrun.md)); the
+- the speedrun: the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu, after the time of the run ([speedrun](remake/speedrun.md)); the
   training and the random mode play a stage of their own. The random mode gives the play the files of its level, made from the seed (`PlayServices.withResources`).
 
 To offer an option, add a row to its panel in `menu.LauncherPanels` and its change to `menu.LauncherModel`; a new subject is a new panel and its row in the panel of the options;
@@ -92,24 +109,25 @@ a new mode is a constant of `menu.GameMode` and its start in `scene.LauncherFlow
 
 ## Resources and data files
 
-All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` per folder. `<world>` and `<stage>` are named by G02.
+All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` per folder. `<world>` and `<stage>` are named in [levels.md](levels.md).
 
 | Path | Holds | Written by |
 |---|---|---|
-| `strings/` | Texts, six languages | G04, G21 |
-| `worlds/<world>/world.json` | World file (`stage`) | G02 |
-| `worlds/<world>/levels/<stage>/stage.json`, its map | Stage file (`stage`) | G02 |
-| `worlds/<world>/tilesets/` | Tile sheets and collisions | G02 |
-| `worlds/<world>/theme/` | Theme file and pictures (`theme`) | G03, G09 |
-| `worlds/<world>/sprites/` | Sheets `<class>.png` and `.json` (G03), an actor type file `<actor>-type.json` beside them (`actor`) | G03, actor batches |
-| `worlds/random/` | The blocks of the random levels, their places, the stage that names the level made from them | `editor.RandomBlocks` (G30); `stage.json` by hand |
-| `worlds/test/` | Test stages of the hero | G06 |
-| `hero/`, `panel/`, `sounds/`, `music/` | Hero, panel, effects, music | G03 |
-| `stories/<story>/story.json`, `difficulties/<difficulty>.json` | Story and difficulty files (`stage`) | G13 |
+| `strings/` | Texts, six languages, one file each | By hand; `convert.text` checks them against the original |
+| `worlds/<world>/world.json` | World file (`stage`) | `convert.level` |
+| `worlds/<world>/levels/<stage>/stage.json`, its map | Stage file (`stage`) | `convert.level` |
+| `worlds/<world>/tilesets/` | Tile sheets and collisions | `convert.level` |
+| `worlds/<world>/theme/` | Theme file and pictures (`theme`) | `convert.theme` |
+| `worlds/<world>/sprites/` | Sheets `<class>.png` and `.json`, an actor type file `<actor>-type.json` beside them (`actor`) | `convert.picture`; the type files by hand, listed in `provenance-override.json` |
+| `worlds/random/` | The blocks of the random levels, their places, the stage that names the level made from them | `editor.RandomBlocks`; `stage.json` by hand |
+| `worlds/test/` | Test stages of the hero | By hand |
+| `hero/`, `panel/` | Hero (sheet, trail, `moves.json`, `strokes.json`, `frames.json`), panel and its fonts | `convert.picture`; `moves.json` by hand |
+| `sounds/<module>/`, `music/` | Effects of each module as samples, listed in `sounds.json`; the Sonic Arranger modules `<name>.sa`, played by the original replay program `replay.bin` (`SonicArrangerDecoder`), listed in `music.json` | `convert.sound`; the sound of the menu by `convert.menu` |
+| `stories/<story>/story.json`, `difficulties/<difficulty>.json` | Story and difficulty files (`stage`) | By hand |
 | `stories/stories.json` | The story sets the launcher menu offers, in its order: a new story set is a folder of `stories/` and a line here | By hand |
-| `playtests/` | Editor playtest scripts | G01, G13 |
-| `menu/` | Pictures of the menu screens, from `original/programs/x_x_opt`; `launcher-frame.png` and `launcher-logo.png` of the launcher menu, from `original/unused` | `convert.menu` (G21) |
-| `cinematics/intro/`, `cinematics/extro/` | Timelines of the intro and the extro, their pictures and the credits, from `original/programs/x_*_int`, `x_*_ext` | `convert.cinematic` (G22, G23); `intro.json` and `extro.json` by hand |
+| `playtests/` | Editor playtest scripts | The searches of [levels.md](levels.md), "Finding a playtest" |
+| `menu/` | Pictures of the menu screens, from `original/programs/x_x_opt`; `launcher-frame.png` and `launcher-logo.png` of the launcher menu, from `original/unused` | `convert.menu` |
+| `cinematics/intro/`, `cinematics/extro/` | Timelines of the intro and the extro, their pictures and the credits, from `original/programs/x_*_int`, `x_*_ext` | `convert.cinematic`; `intro.json` and `extro.json` by hand |
 | `cinematics/effects/` | Fragment shaders of the dynamic effects of the cinematics, read by a renderer on the GPU from the resources of the game | By hand, each with its CPU version in `cinematic.effect` |
 | `gallery/<converter>.json` | List of the files each converter wrote (`gallery.Contents`) | `convert`, each run |
 
@@ -151,48 +169,34 @@ Examples under `game/src/test/resources/`. The editor registers every format but
 
 ## Actors
 
-Each type is the column `tactic` of `original/enemies.tsv`. `ActorCatalogTest` checks that every type is in one registry and that each
-package has one batch.
+Each type is the column `tactic` of `original/enemies.tsv`; a number after 101 is a type of the remake alone. `ActorCatalogTest` checks
+that every type is in one registry.
 
-| Package `actor.` | Batch | Types and classes |
-|---|---|---|
-| `platform` | G08 | 0 PathPlatform, 2 FreezablePlatform |
-| `walker` | G08 | 3 HoleJumper, 4 BlockCrawler, 7 SlopeWalker, 8 Eater |
-| `pickup` | G08 | 5, 38, 39, 40, 54, 60 Pickup |
-| `effect` | G08 | 10, 11 Explosion, 16 Debris |
-| `device` | G08 | 6 Target, 12 Checkpoint, 13 Generator, 14 BreakableTiles, 15 BreakablePart |
-| `shooter` | G12 | 18 TimedShooter, 19 Shot, 20 Nest, 21 JumpingShooter |
-| `flyer` | G12 | 23 StraightFlyer, 26 ShuttleFlyer |
-| `ground` | G12 | 17 Spike, 22 SinkingPlatform, 24 TongueRiser |
-| `part` | G12 | 25 PassivePart |
-| `boss` | G15 | Shared part of the bosses, no type |
-| `boss.brood` | G15 | 45 BroodBoss, 46 Egg, 47 Hatchling, 51 Flutterer, 52 FollowingBox, 53 RisingExplosion |
-| `climber` | G16 | 27 DroppingClimber, 28 HuntingClimber |
-| `launcher` | G17 | 29 BallLauncher, 30 BouncingBall, 31 LidShooter, 32 ArcShot, 33 WallCannon, 43 HidingThrower, 44 ThrownStone |
-| `chain` | G17 | 34 RotatingChain, 35, 37 ChainLink, 36 SwingingPlatform |
-| `duel` | G17 | 41 Duelist, 42 Barrier |
-| `eruption` | G18 | 48 Fountain, 49 FountainPiece, 50 FountainStone, 56 FireArc, 57 ArcBall |
-| `drifter` | G18 | 55 BurningPlatform, 59 FloatingStone, 61 Charger |
-| `boss.segmented` | G18 | 58 SegmentedBoss |
-| `thrower` | G19 | 66 Catapult, 67 CatapultStone, 68 BarrelThrower, 69 Barrel, 70 Blast, 99 GrenadeThrower, 100 Grenade |
-| `gunner` | G19 | 65 TurretHead, 71 Laser, 72, 73 LaserFlash, 74 LaserDust, 75 DivingFlyer, 76 AreaGuard |
-| `scroller` | G19 | 82 Mount, 83 AimingFlyer, 84 CirclingShooter, 85 DroppedBall, 86 MountFireBall, 90 WaveFlyer, 91 MagicCaster, 92 FireSpitter, 93 TurningFireSpitter, 94 CrossingFlyer, 95 DriftingMine, 96 DelayedExplosion, 97 MagicFire; helpers `Flight`, `FlightFactories`, `FlashHits` |
-| `boss.weakpoint` | G19 | 89 NeckHead, 98 HeadBeam, 101 WeakPoint; the fight `DragonFight` |
-| `stream` | G20 | 62 StreamMarker, 63 SpittingHead, 64 Leaper |
-| `boss.phased` | G20 | 77 PhasedBoss, 78 BossFlyer, 79 WallLander, 80 LanderShot, 81 Post, 87 ThrownPlatform, 88 ScatterBall |
-| `swimmer` | G25 | 102 TideSwimmer, a type of the remake alone, after those of the original ([underworld.md](remake/underworld.md)) |
-| `boss.deep` | G25 | 103 PitBoss, 104 AimedBubble, types of the remake alone ([underworld.md](remake/underworld.md), "Boss"); what the boss makes, `PitMaker` |
-
-G08 may change the value of every registry (a class name today) into a factory, before the other actor batches start.
-
-## Later batches
-
-| Batch | Packages | Resources |
-|---|---|---|
-| G01b | `save`, `stage` (readers), `gallery`, module `convert` | `game/src/test/resources/data/` |
-| G02, G03, G04 | `convert.level`; `convert.picture`, `convert.theme`, `convert.sound`; `convert.text` | `worlds/*/levels`, `tilesets`; `theme`, `sprites`, `hero`, `panel`, `sounds`, `music`; `strings` |
-| G06, G07, G08 | `hero`; `fight`; `actor` and its G08 rows | `worlds/test/`; none; `worlds/*/sprites` of their types |
-| G09, G10, G11 | `theme`, `view`; `sound`, `panel`; `input`, `debug` | none of the converted files |
-| G12, G15 to G20 | Their rows of the actor table | The actor type files of their types |
-| G13 | `stage` (rules), `scene` (play) | `stories/`, `playtests/` |
-| G21, G22, G23 | `menu`, `save`, `strings`, `convert.menu`; `cinematic`, `convert.cinematic` | `strings/`, `menu/`; `cinematics/` |
+| Package `actor.` | Types and classes |
+|---|---|
+| `platform` | 0 PathPlatform, 2 FreezablePlatform |
+| `walker` | 3 HoleJumper, 4 BlockCrawler, 7 SlopeWalker, 8 Eater |
+| `pickup` | 5, 38, 39, 40, 54, 60 Pickup |
+| `effect` | 10, 11 Explosion, 16 Debris |
+| `device` | 6 Target, 12 Checkpoint, 13 Generator, 14 BreakableTiles, 15 BreakablePart |
+| `shooter` | 18 TimedShooter, 19 Shot, 20 Nest, 21 JumpingShooter |
+| `flyer` | 23 StraightFlyer, 26 ShuttleFlyer |
+| `ground` | 17 Spike, 22 SinkingPlatform, 24 TongueRiser |
+| `part` | 25 PassivePart |
+| `boss` | Shared part of the bosses, no type |
+| `boss.brood` | 45 BroodBoss, 46 Egg, 47 Hatchling, 51 Flutterer, 52 FollowingBox, 53 RisingExplosion |
+| `climber` | 27 DroppingClimber, 28 HuntingClimber |
+| `launcher` | 29 BallLauncher, 30 BouncingBall, 31 LidShooter, 32 ArcShot, 33 WallCannon, 43 HidingThrower, 44 ThrownStone |
+| `chain` | 34 RotatingChain, 35, 37 ChainLink, 36 SwingingPlatform |
+| `duel` | 41 Duelist, 42 Barrier |
+| `eruption` | 48 Fountain, 49 FountainPiece, 50 FountainStone, 56 FireArc, 57 ArcBall |
+| `drifter` | 55 BurningPlatform, 59 FloatingStone, 61 Charger |
+| `boss.segmented` | 58 SegmentedBoss |
+| `thrower` | 66 Catapult, 67 CatapultStone, 68 BarrelThrower, 69 Barrel, 70 Blast, 99 GrenadeThrower, 100 Grenade |
+| `gunner` | 65 TurretHead, 71 Laser, 72, 73 LaserFlash, 74 LaserDust, 75 DivingFlyer, 76 AreaGuard |
+| `scroller` | 82 Mount, 83 AimingFlyer, 84 CirclingShooter, 85 DroppedBall, 86 MountFireBall, 90 WaveFlyer, 91 MagicCaster, 92 FireSpitter, 93 TurningFireSpitter, 94 CrossingFlyer, 95 DriftingMine, 96 DelayedExplosion, 97 MagicFire; helpers `Flight`, `FlightFactories`, `FlashHits` |
+| `boss.weakpoint` | 89 NeckHead, 98 HeadBeam, 101 WeakPoint; the fight `DragonFight` |
+| `stream` | 62 StreamMarker, 63 SpittingHead, 64 Leaper |
+| `boss.phased` | 77 PhasedBoss, 78 BossFlyer, 79 WallLander, 80 LanderShot, 81 Post, 87 ThrownPlatform, 88 ScatterBall |
+| `swimmer` | 102 TideSwimmer, a type of the remake alone, after those of the original ([underworld.md](remake/underworld.md)) |
+| `boss.deep` | 103 PitBoss, 104 AimedBubble, types of the remake alone ([underworld.md](remake/underworld.md), "Boss"); what the boss makes, `PitMaker` |

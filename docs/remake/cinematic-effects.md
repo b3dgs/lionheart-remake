@@ -3,8 +3,6 @@
 An option of the remake that adds moving light, dust, fog and wind to the scenes of the intro. The pictures, the texts, the
 colours and the timing of the cinematic stay those of the original.
 
-Status: on main since 2026-12-22 (pull request #413).
-
 ## Scope
 
 Covered: requirement S8 ([requirements.md](../requirements.md)): the option, the six effects, their places in the intro, their

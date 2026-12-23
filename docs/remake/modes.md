@@ -1,8 +1,8 @@
 # Other modes: what exists, what to decide
 
-Status: page of questions written before batch G29 (2026-12-22). Owner, 2026-12-22: the default of each of the 28 questions is
-taken. One batch per mode, each played by the owner before the next. The speedrun is built (block C9 of
-[run-integrated-review.md](../batches/run-integrated-review.md)): [speedrun.md](speedrun.md).
+Status: page of questions for batch G29 of [game-6-more.md](../batches/game-6-more.md). Owner, 2026-12-22: the default of each of
+the 28 questions is taken. One session per mode, each played by the owner before the next. The speedrun is built:
+[speedrun.md](speedrun.md).
 
 ## What the old remake had
 
@@ -39,7 +39,7 @@ mode: a stroke hurts another player and pushes him away.
 | | | Views side by side (`PlayTouch.split`), each a half of the frame: 213 pixels of 426, 160 of 320 |
 | Network | Listed only | Steps of 1/50 s, seeded random, inputs given by player or recorded (`Simulation.step`). No dependency yet |
 
-Places written for one player (review of G24, rule 3, counts eight; these are the ones found again):
+Places written for one player:
 - The story: `Game.PLAYERS` is 1; at a stage end the stock of one player goes to all (after a boss, the first player's).
 - One game over stops all. One exit ends the stage for all. The farthest checkpoint is shared. Any player pauses or quits.
 - A restart of one player creates the actors alive again for all, and in some stages the killed ones too.
@@ -58,7 +58,7 @@ Places written for one player (review of G24, rule 3, counts eight; these are th
 7. Do friendly strokes hurt? `old`: yes, everywhere. Default: in versus only.
 8. How do we tell the heroes apart? Default: a colour of clothes for each, as `old` (blue, green, ochre, red).
 ### Speedrun
-Answered by the owner on 2026-12-22 (the four defaults) and built: [speedrun.md](speedrun.md).
+Built with the four defaults: [speedrun.md](speedrun.md).
 
 9. The stages of the story, the 4 empty maps of `old`, or both? Default: the story now, the 4 maps later as a story set.
 10. After a death? `old`: out. Today: back at the checkpoint, time running. Default: as today.

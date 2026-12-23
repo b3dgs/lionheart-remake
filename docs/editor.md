@@ -4,7 +4,7 @@ The editor is the desktop editor of LionEngine with the extension of the game (`
 Build it with `mvn -q -DskipTests package`, then run `java -jar editor/target/lionheart-remake-editor.jar game/src/main/resources`
 from the root (a window with a display, else a command: `validate`, `playtest`, `render`, `serve`, `help`...).
 
-## What the extension gives (batch G14)
+## What the extension gives
 
 | Part | What | Where |
 |---|---|---|
@@ -15,7 +15,7 @@ from the root (a window with a display, else a command: `validate`, `playtest`, 
 | Check of the routes | `ReachCheck` lists each checkpoint and each exit of a stage with the steps of a route of the real hero, or no route found (below) | `ReachCheck`, `StageRoutes` |
 | Play | The playtest hook plays any stage file alone; a script ends when the stage ends by its exit | `PlayScenePlaytest` |
 | Brush measure | The table and pictures below | `BrushMeasure` |
-| Line tool | A line of ground drawn as a polyline, its ends and its fill written with columns learnt from the maps, and the cut of what has no solution (batch F6) | `LineBrush`, `LineCut`, `LineMeasure` |
+| Line tool | A line of ground drawn as a polyline, its ends and its fill written with columns learnt from the maps, and the cut of what has no solution | `LineBrush`, `LineCut`, `LineMeasure` |
 | Dusk stage | A short stage drawn with the brush, its theme from the generator | `DuskStage`, `DuskTheme` |
 | Stages that meet | The two stages of the passage without interruption, and the check of their edges (below) | `MeetStages`, `SeamChecks` |
 | Random blocks | The blocks of the random levels cut from the maps of the swamp (below) | `RandomBlocks`, `RandomBlocksTable`, `RandomBlocksPicture` |
@@ -67,14 +67,13 @@ swamp, a rectangle, the row of the ground on its left and on its right. To add a
 
 ## The brush, the blocks and the assistant (E2)
 
-The three levels of E2 are tools of the engine window (level tab of a `lionengine.level` file, engine revision 03771d01):
+The three levels of E2 are tools of the engine window (level tab of a `lionengine.level` file):
 
 - `Block`: blocks of cells and marks cut from a level, kept in a `lionengine.blocks` file, put with one click.
 - `Brush`: the palette lists the classes of the tileset (`empty`, `empty, sides 100` for a floor, the slopes with their two heights,
   the marks); a drag paints a class, the release fills the painted cells with tiles whose pairs were seen in every level of the project
   with that tileset. The cells where nothing fits are reported in red and listed under the palette.
-- Assistant (tiles offered by their neighbours, best first, red pair, "accept" teaches it): in the engine window since 03771d01
-  (engine #1387, ADR-0447 of the engine): below the brush palette, the tiles seen next to the cell under the pointer, `Put`,
+- Assistant (tiles offered by their neighbours, best first, red pair, "accept" teaches it): in the engine window, below the brush palette, the tiles seen next to the cell under the pointer, `Put`,
   `Accept` and the toggle `Unseen pairs`; headless, `LevelBrush.suggest`, `isSeen`, `getUnseen` and `accept`. Nothing to register.
 
 The classes of a tileset are its collisions: in Lionheart only the floors, slopes, ropes and marked cells collide, so one class,
@@ -110,7 +109,7 @@ right, the area in yellow, the cells without a solution in red) are written by t
 What the pictures show: the floors and slopes come back in their place and the cells next to the kept ones fit well; inside the area
 the `empty` class lets the brush put a ground picture in the air or the sky inside the ground, since both are `empty` for the collision.
 
-## The line tool (batch F6)
+## The line tool
 
 How the stages are made, as the converted maps show it: a line of ground is a run of surface cells, floors and slopes
 without marks, the only cells that collide. Under each one the values go down to a fill, a value whose pairs with itself
@@ -127,7 +126,7 @@ cell, two surface cells); it has no slope of one row per cell without the rope m
 | `LineBrush` | Draws a line: a left end, a column per column of the line, a right end, then the fill down to the bottom of the area. It chooses exactly (dynamic programming along the chain) the columns with the fewest unseen pairs, the sky of the set taken around the line, a seeded draw among the best weighted by their counts. The cells come out as `LevelEdits.Cell`, as from `LevelBrush.paint` |
 | `LineCut` | The cut, below |
 | `LineMeasure` | The table and pictures below |
-| `LineEdges` | The joins judged by the pixels of the edges (batch F9, next section) |
+| `LineEdges` | The joins judged by the pixels of the edges (next section) |
 
 The cut explores every line at once, by length: the columns that can be at the last place of the lines of the same kinds
 form a set; a line fails when the set of its next kind is empty, or when it could end there (on a whole cell) and no
@@ -186,7 +185,7 @@ of the level tab next to `Brush`. The game would keep the measure.
 TO BE DEFINED: the cut by the last join of the shortest failing line (another order keeps other joins), the limits of a
 column (4 cells above, 12 under), the sky taken around the line by the choice.
 
-## The joins judged by the edges (batch F9)
+## The joins judged by the edges
 
 Idea 7, asked by the owner: a pair of values side by side (or one over the other) fits when it was seen in the maps,
 or when the pixels of its touching edges agree. `LineEdges` reads the tiles from the picture of the tileset the line
@@ -201,11 +200,11 @@ seen joins, each pair counted as many times as the maps hold it (`LineEdges.QUAN
 do not fit, a cell is reported when one of its four pairs does not fit, and the cut removes a join of kinds only when no
 column pair of that join fits by seen or by edges (the proof is unchanged: every line it allows is drawn with every
 pair fitting). `LineDrawn.isJoinedByEdges` tells a drawn cell whose pairs all fit, one of them by its edges only.
-Both judges stay: `LineMeasure.Joins.SEEN` (the set as learnt, batch F6) and `Joins.EDGES`, the default
+Both judges stay: `LineMeasure.Joins.SEEN` (the set as learnt) and `Joins.EDGES`, the default
 (`Joins.DEFAULT`) since it keeps the gentle slopes of the swamp.
 
-The measure, same seeds as F6 (100 random lines per tileset, seed 1993), the most frequent fill, judged by the edges;
-the F6 table above is the same measure judged by the pairs seen only. The command of the F6 measure prints both tables,
+The measure, same seeds as that of the line tool (100 random lines per tileset, seed 1993), the most frequent fill, judged by the edges;
+the table of the line tool above is the same measure judged by the pairs seen only. Its command prints both tables,
 then the joins of kinds kept and the choice of the threshold below, and writes the pictures of both. "Pairs by edges only": the pairs of the values
 seen in the maps that were never seen and that the edges accept (the pairs seen in brackets). "Cells by edges only": the
 drawn cells of the new lines after the cut joined by edges only.
@@ -235,7 +234,7 @@ columns, `2:1` two rows per column):
   the transparent sky.
 - 8-1 keeps its gentle slopes too (11 of 27, its steep 1:1 slopes cut); 5-e keeps all of its 11 joins, its side
   threshold being 1 (more than 4 % of its seen joins are at the largest distance, so every pair is accepted);
-  3-1 and 7-2 keep floor > floor; 4-1 keeps nothing (no column of its fill beside the sky, as in F6).
+  3-1 and 7-2 keep floor > floor; 4-1 keeps nothing (no column of its fill beside the sky, as with the pairs seen).
 - Solved before the cut: the swamp from 83.9 % to 97.8 % of the drawn cells, 3-1 from 56.3 to 85.6 %, 4-1 from 66.4
   to 78.3 %, 5-e from 82.4 to 100 %, 7-2 from 0 to 100 %, 8-1 from 70.3 to 99.5 %.
 
@@ -258,7 +257,7 @@ random pairs accepted); a prediction of the next pixel from the two last ones (g
 did not separate the seen pairs from random ones better (explored, not kept).
 
 The pictures `swamp-line-edges-1.png` (sky fill) and `swamp-line-edges-2.png` (inside fill): on the left the line of
-the F6 pictures (a floor, a gentle slope up, a steep slope up, a gentle slope down, a steep slope down) drawn before the
+the pictures of the line tool (a floor, a gentle slope up, a steep slope up, a gentle slope down, a steep slope down) drawn before the
 cut, judged by the edges; on the right `LineMeasure.PICTURE_EDGES` (the same line with gentle slopes only: a floor, two
 gentle slopes up, two down) drawn with what the cut of the edges keeps (before the cut for the inside fill, which still
 keeps nothing). The cells joined by edges only are framed in yellow, the cells reported in red. Running the measure twice
@@ -293,7 +292,7 @@ a story file.
 
 ## Objects drawn with their frame
 
-G14b, engine `LevelPen.sprite` (b3dgs/lionengine#1397): the level tab of the editor, toggle `Game` on, seen under xvfb at 1280 x 800,
+The level tab of the editor, toggle `Game` on, seen under xvfb at 1280 x 800,
 the level view only (the file tree and the problems hidden, the panels beside the view pushed aside). Before: the data of the records
 only; after: the default frame of each actor type under its data. The pictures are in
 [pictures/editor-frames](pictures/editor-frames/README.md).
@@ -308,10 +307,10 @@ only; after: the default frame of each actor type under its data. The pictures a
 
 | What (E4) | State |
 |---|---|
-| Objects placed from a list with their picture; drawing of what a type does (path, reach, generator) | Drawing partial (`editor.PlacementDrawing`, toggle `Game` of the level tab): for the stage file beside the level shown (or in the folder above, for the level of a difficulty), each record of its placement file is drawn with the default frame of its actor type under its data (`editor.ActorFrame`, G14b: the first frame of `idle`, else of the first of `stand`, `move`, `walk`, `fly` the sheet has, else the cell 0 of the sheet through the first animation that shows it; its pivot at the start; never mirrored, as the game draws no actor mirrored and a record has no facing; a type without type file or sheet keeps the data only; pictures below, "Objects drawn with their frame"), its creation area (grey), its start, the top left of the area, with the name of its actor type file or its record number (yellow), a line to its attached record (cyan), and the path of a linear platform, type 0 (green). The reach of a shooter and the area of a generator are TO BE DEFINED per type, with their parameters. Placing objects from a list: not done, with the move of the placements into the level |
+| Objects placed from a list with their picture; drawing of what a type does (path, reach, generator) | Drawing partial (`editor.PlacementDrawing`, toggle `Game` of the level tab): for the stage file beside the level shown (or in the folder above, for the level of a difficulty), each record of its placement file is drawn with the default frame of its actor type under its data (`editor.ActorFrame`: the first frame of `idle`, else of the first of `stand`, `move`, `walk`, `fly` the sheet has, else the cell 0 of the sheet through the first animation that shows it; its pivot at the start; never mirrored, as the game draws no actor mirrored and a record has no facing; a type without type file or sheet keeps the data only; pictures below, "Objects drawn with their frame"), its creation area (grey), its start, the top left of the area, with the name of its actor type file or its record number (yellow), a line to its attached record (cyan), and the path of a linear platform, type 0 (green). The reach of a shooter and the area of a generator are TO BE DEFINED per type, with their parameters. Placing objects from a list: not done, with the move of the placements into the level |
 | Play from the cursor | Done (`editor.CursorPlay`, `Game > Play from cursor`, F5 in the level tab): the stage beside the level, as edited, alone in a window of the original frame three times, 50 frames per second, the keys of the default options, without sound, the hero of the first player at the cell under the pointer (the middle of its bottom); a death restarts at the farthest checkpoint or the start of the stage. Closing the window goes back to the editor. A level without a stage beside it is refused under the view |
 | Checks: object without ground | TO BE DEFINED with the move of the placements into the level |
-| Stage map | Done by L11: drawn from the exits of the levels, which the converter writes from the story file (L11): the map follows the story (1-1 exits to 2-1, the secret exit of 4-1 to 8-1) |
+| Stage map | Drawn from the exits of the levels, which the converter writes from the story file: the map follows the story (1-1 exits to 2-1, the secret exit of 4-1 to 8-1) |
 | Brush palette | Done in the engine (b3dgs/lionengine#1390): the palettes keep one width whatever the tool, and a wider palette scrolls |
 
 ## Ideas to go further, not coded
@@ -324,6 +323,6 @@ only; after: the default frame of each actor type under its data. The pictures a
 5. Blocks first, brush at the joins: the measure shows the brush is good when the cells around are original, and poor in open sky.
 6. The assistant of E2 in the engine window, so that "accept" teaches a pair and the red cells can be fixed by hand (done: "The brush,
    the blocks and the assistant").
-7. For the line tool: pairs judged by the pixels of their touching edges as well as seen (done, batch F9: the gentle
+7. For the line tool: pairs judged by the pixels of their touching edges as well as seen (done: the gentle
    slopes of the swamp fit, not the steep ones); a column split into a band under the line and a body, chained apart;
    slopes put as blocks cut from the maps; a cut that keeps a join after a least run of floor.

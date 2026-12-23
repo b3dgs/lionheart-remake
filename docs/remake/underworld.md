@@ -1,7 +1,6 @@
 # Underworld
 
-Status: spec of the world, its tide, its swimmers and its boss, built by batch G25 (blocks C7 and C8 of
-[run-integrated-review.md](../batches/run-integrated-review.md)). Owner, 2026-12-22: the default of each of the 13 questions is
+Status: spec of the world, its tide, its swimmers and its boss. Owner, 2026-12-22: the default of each of the 13 questions is
 taken ([Decisions](#decisions)).
 
 Sources: the branch `old` at `46c2eeb`, its files copied in `original/underworld/`. Paths of `old` are under
@@ -568,7 +567,7 @@ The pictures of the stages at low and high tide are in [pictures/underworld/](..
 
 ## Decisions
 
-Asked before the batch; owner, 2026-12-22: the default of each one.
+Owner, 2026-12-22: the default of each one.
 
 1. The tide needs optional members in the shared water code, and the story needs one entry in the shared menu. Is this accepted
    under W3, since no other world uses them? **Default: yes.**

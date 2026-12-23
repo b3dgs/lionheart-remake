@@ -3,22 +3,22 @@
 ## 2.0.0, release candidate
 
 The remake written again from nothing on LionEngine 11 (the previous remake, up to 1.3.0, stays on the branch `old`). The release is
-the decision of the owner, after playing the whole game ([review of G24](batches/review-g24.md)).
+the decision of the owner, after playing the whole game ([game.md](game.md), "Waiting for the owner").
 
 ### What is in it
 
 - The whole story of the original: 14 stages in 8 worlds with their five boss fights, the secret stage and its amulet, both
   endings, the intro and the extro on their music points, the menu, the options, the continue and the game over of the original.
-- A launcher menu before them (pull request #414): the mode (story, training, random levels, or a stage alone against the
+- A launcher menu before them: the mode (story, training, random levels, or a stage alone against the
   clock), the story set, the difficulty and every option of the remake: language, view, filter, original flicker, 25 pictures in the flight, dynamic effects
-  of the intro (#413), volumes, joystick, assisted jump, keys, touch controls.
+  of the intro, volumes, joystick, assisted jump, keys, touch controls.
 - More to play than the original story: a training level that teaches each move, levels made from a number, a best time by stage and
   difficulty in the speedrun, and three story sets: Underworld (a world of the previous remake), the third spider cave, and a sample
   set whose last two stages follow each other without interruption ([what the remake adds](remake/README.md)).
 - Four difficulties: Normal, Hard and Lionhard as the original, with their own levels, and Beginner (one more heart and one more
   try than Normal, strokes twice as strong).
 - A continue goes on in the stage as it was. The progress is saved at each stage and each checkpoint, but no screen resumes it
-  yet once the game was left: Start game starts a new game (a decision for the owner, review of G24).
+  yet once the game was left: Start game starts a new game (a decision for the owner).
 - The picture of the original line by line (colours, layers, water, moon), in three views: 320 x 240, as wide as the screen up to
   426 x 240, and the original 280 x 208 on its screen of 320 x 240 (`--original`, 50 pictures per second in a window).
 - The music of the original modules played by their own replay program, the effects with the priorities of the original.
@@ -66,4 +66,4 @@ checkpoint, the new picture of the hero shown at once, no flicker by default, th
 - The sword level is not shown in the panel (option without effect), the effects do not overlap, and the texts of the intro, of
   the credits and of the info page of the options are in English only.
 - The debug view of the development build shows the state of the hero and the hit points only.
-- The open points for the owner are in [game.md](game.md), "Open points", and in the review of G24, "For the owner".
+- The decisions that wait for the owner are in [game.md](game.md), "Waiting for the owner", the smaller ones in its "Open points".

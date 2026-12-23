@@ -3,8 +3,6 @@
 The first screen of the remake: the player chooses the mode, the story set and the difficulty, sets every option of the remake,
 then starts. It comes before the introduction and the main menu of the original, which stay as they are.
 
-Status: on main since 2026-12-22 (pull request #414).
-
 ## Scope
 
 Covered: requirement S9 ([requirements.md](../requirements.md)): the scene (`menu.LauncherScene`), its panels, its drawing, its

@@ -1,10 +1,10 @@
 # Transition without interruption and random levels: what exists, what to decide
 
-Status: page of questions written before batch G30 (2026-12-22). Owner, 2026-12-22: the default of each question is taken
-(blocks C4 to C6 of [run-integrated-review.md](../batches/run-integrated-review.md)); what is built is written under
-"Built so far", at the end.
+Status: page of questions, all answered: owner, 2026-12-22, the default of each question is taken. Everything is built but the
+fade and the cut of a link (questions 3 and 4 of the transition): "Built so far", at the end.
 
-The tables "What exists" give the state before that batch.
+The tables "What exists" and the lists "What the batch must add" give the state before it was built; the specs of what the game does
+are [passage.md](passage.md) and [random-levels.md](random-levels.md).
 
 ## Transition
 ### What exists
@@ -52,8 +52,8 @@ The exit of each names its own level. None was drawn to meet another.
 | Blocks of the game | No file, no code. The training copied blocks of tiles of 1-1 and 1-2 (python3) | its `provenance.json` |
 | Brush | New swamp stage: 21 % of the cells without solution. Drew `dusk` (59 such cells) | `BrushMeasure`, `DuskStage` |
 | Line of ground | Floors and gentle slopes of the swamp with proven joins, no steep slope | `LineBrush`, `LineMeasure` |
-| Checks | No start, exit to nowhere, pair never seen; a route to each checkpoint and exit (block C4) | `editor.StageChecks`, `editor.ReachCheck` |
-| Reach tool | Real hero, headless: a route from a place at rest to a place, a checkpoint or the exit (block C4) | `reach.Reach` |
+| Checks | No start, exit to nowhere, pair never seen; a route to each checkpoint and exit | `editor.StageChecks`, `editor.ReachCheck` |
+| Reach tool | Real hero, headless: a route from a place at rest to a place, a checkpoint or the exit | `reach.Reach` |
 | Route search | Real hero, beam over held keys, 14 options, goals by hand. A test class only | `scene.RouteSearch` |
 | Playtest search | Real hero, segments of 12 steps, 12 options, beam 6, aims at checkpoints and exit | `scene.PlaytestSearch` |
 | Launcher | A mode with its own stage exists. Sets come from `stories.json` only | `menu.GameMode`, `stage.StoryIndex` |
@@ -91,7 +91,7 @@ Full speed takes 15 steps. From a slope of 60 degrees the height is 29.5. `hero/
   emulator, no step longer than the longest of a play without a load.
 - **Test of the transition.** Play across the seam, time each step, compare picture, place and speed of the hero on both sides.
 - **Proof by search.** Computed before the tool, with a copy of a run at 20 ms: 80 s per level, 22 hours for 1,000 seeds.
-  Measured since (block C4, 4 cores): a new play or a copy 4 to 7 ms; every checkpoint and the exit of `dusk` in 2.1 s, of
+  Measured with the tool (4 cores): a new play or a copy 4 to 7 ms; every checkpoint and the exit of `dusk` in 2.1 s, of
   `training` in 12.4 s, of 1-1 in 33.7 s (docs/levels.md, "Can this place be reached"). A whole search per seed stays too long.
 - **Proof by blocks (proposed).** The search finds one route per block, from standing at its entry to standing at its exit.
   The route of a level is these routes joined; the real hero replays it for each seed. Moving enemies break it: question 6.
@@ -107,12 +107,12 @@ Full speed takes 15 steps. From a slope of 60 degrees the height is 29.5. `hero/
 
 ## Built so far
 
-| Block | What | Where |
-|---|---|---|
-| C4 | The tool "can this place be reached": a search and a replay with the real hero, headless, the same answer for the same input; a route ends at rest on its goal, so that routes are joined. The check of the editor on it, started by hand | `reach.Reach`, `editor.ReachCheck`; docs/levels.md, "Can this place be reached"; docs/editor.md, "The check of the routes" |
-| C5 | The random levels: 27 blocks cut from the maps of the swamp by a tool, the joiner of a seed, the mode Random and its seed row, the levels of the seeds 0 to 999 ended by the real hero with the routes of their blocks | [random-levels.md](random-levels.md); `random`, `editor.RandomBlocks`; docs/random-levels-seeds.tsv |
-| C6 | The passage without interruption: the next stage read by workers from the last checkpoint, given to the renderer one piece a step, and put in place of the first in one step of the same play; the stages `meet-1` and `meet-2` of the custom story set; the check of the edges of two stages that meet | [passage.md](passage.md); `scene.Passage*`, `editor.MeetStages`, `editor.SeamChecks` |
+| What | Where |
+|---|---|
+| The tool "can this place be reached": a search and a replay with the real hero, headless, the same answer for the same input; a route ends at rest on its goal, so that routes are joined. The check of the editor on it, started by hand | `reach.Reach`, `editor.ReachCheck`; docs/levels.md, "Can this place be reached"; docs/editor.md, "The check of the routes" |
+| The random levels: 27 blocks cut from the maps of the swamp by a tool, the joiner of a seed, the mode Random and its seed row, the levels of the seeds 0 to 999 ended by the real hero with the routes of their blocks | [random-levels.md](random-levels.md); `random`, `editor.RandomBlocks`; docs/random-levels-seeds.tsv |
+| The passage without interruption: the next stage read by workers from the last checkpoint, given to the renderer one piece a step, and put in place of the first in one step of the same play; the stages `meet-1` and `meet-2` of the custom story set; the check of the edges of two stages that meet | [passage.md](passage.md); `scene.Passage*`, `editor.MeetStages`, `editor.SeamChecks` |
 
-Limits of C4: it walks, jumps, climbs and strikes but beats no enemy that bars the way (two of the four places of 2-1 get no route),
+Limits of the reach tool: it walks, jumps, climbs and strikes but beats no enemy that bars the way (two of the four places of 2-1 get no route),
 and it is not made for a boss, the ride or the flight. `PlaytestSearch` and `RouteSearch` stay apart: their routes depend on
 their own segments and scores.
