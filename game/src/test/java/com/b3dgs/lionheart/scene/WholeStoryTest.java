@@ -53,7 +53,7 @@ import com.b3dgs.lionheart.stage.StageFile;
 
 /**
  * Walk the whole story through the scenes of the game, from the launcher menu to both endings, in the four
- * difficulties (docs/batches/game-5-screens.md, G24; docs/reference/specs/game-loop.md, "Order of the stages"): the
+ * difficulties (docs/reference/specs/game-loop.md, "Order of the stages"): the
  * stages are not played, the hero is put in the exit of each level, or before each boss, which is struck until it is
  * beaten. The walk checks what goes from a stage to the next: their order, the loading pictures, the level of the
  * difficulty, the stock, the save. {@link WholeStoryRoutesTest} plays the same way with the recorded routes.
