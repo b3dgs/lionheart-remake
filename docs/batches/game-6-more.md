@@ -105,7 +105,8 @@ Owner, 2026-12-22: every default is taken.
 
 Requirement G8. The debug view of the development build shows the state of the hero and the hit points only (`debug.DebugView`).
 Add the layers, the collision of the tiles, the boxes of the hero and of the actors, the start, the checkpoints and the exits, and
-what `lionengine-debug` draws (skill areas: debug drawing of the tile collision and of markers), with an action that switches it.
+what `lionengine-debug` draws (skill task "Draw over the game what the collision sees of a tile map": `WorldDrawing`, `TileCollisionDrawing`,
+`LevelMarkersDrawing`, `CollisionBoxes`), with an action that switches it.
 `lionengine-debug` becomes a dependency of `game` and of the Android build, or the reason why not is written.
 
 ## G32: themes
@@ -115,8 +116,8 @@ accepted and read by nothing, the tints are one palette of 32 registers, only a 
 constants of `editor.DuskTheme`. To do: a tint by group (background, foreground, enemies), the ambience (particles; the music stays
 a rule of the stage unless the owner moves it), the sky filled between two stops, the themes day, dawn and cold, the choices of the
 generator (hour, warm or cold, contrast, "Amiga" limits checked: 4,096 colours, one change per line) as inputs of the editor, and
-the fade between two themes, during a stage or between two (`ThemeFade` of the engine reads the format of the engine: see first
-whether the theme of the game can be given to it).
+the fade between two themes, during a stage or between two (`ThemeFade` of the engine, module `lionengine-scenery`, takes the
+`Theme` of the engine: see first whether the theme of the game can be given to it).
 
 ## G33: routes of the hard levels
 
@@ -132,7 +133,8 @@ The desktop launcher reads the keyboard and the mouse only: `lionengine-input-sd
 desktop") is not a dependency, while the default bindings already name the buttons. Wire it in `desktop`, with its natives in the
 packages of Windows and Linux, a start that goes on without it when the library cannot be loaded (`SdlGamepads.openOrNone`, which
 logs it), and the buttons in the keys panel of the launcher menu. The owner tries it with a pad: the cloud has none. The safe area
-of the touch controls needs the insets of the screen from the engine: an engine change request first.
+of the touch controls: the engine keeps the surface clear of the display cutout on Android but gives the game no insets; if the
+controls must also avoid the gesture areas of the system, an engine change request first.
 
 ## G35: sound of the remake, sword level
 
@@ -150,7 +152,7 @@ One session, in this order, each with its tests:
 - The hero on the `HangSystem` of the engine (docs/game.md, "Hang of the engine").
 - `fight.Fights` names four actor types: shared facts in `actor` instead.
 - The origin of the 222 constants that name a file only or nothing (the cinematic scripts first).
-- What R9 of the review left in the files of the pull requests #413 and #414, once they are merged: 17 members that nothing
+- What R9 of the review left in the files of the pull requests #413 and #414 (on main since 2026-12-22): 17 members that nothing
   references (`menu`, `save`, `cinematic`, `scene.Game`), 20 comments that cite a private place of the source of the original, the
   generator of the original written twice (`actor.boss.BossRandom`, `cinematic.ProgramRandom`) and the colour of 12 bits widened in
   five classes (`cinematic.Palettes`, `theme.ThemeColor`, `menu.MenuFade`, `view.BossColours`, `panel.LoadingFade`).

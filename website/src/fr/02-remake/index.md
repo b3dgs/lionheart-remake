@@ -27,7 +27,7 @@ mètres, y vers le haut, et des secondes. Une seule classe, `core.Scale`, fait t
 | Module | Contient | Livré |
 |---|---|---|
 | `game` | Toute la logique, le dessin et les ressources, indépendants de la plateforme | Dans les deux lanceurs |
-| `desktop` | Le lanceur AWT : fenêtre, touches et manettes | Oui |
+| `desktop` | Le lanceur AWT : fenêtre, clavier et souris | Oui |
 | `android` | La compilation Gradle de `game` avec son activité | Oui |
 | `editor` | L'éditeur des données, avec les playtests | Jamais |
 | `convert` | Les convertisseurs des fichiers originaux vers les ressources | Jamais |

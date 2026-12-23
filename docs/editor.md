@@ -2,14 +2,14 @@
 
 The editor is the desktop editor of LionEngine with the extension of the game (`editor` module, requirement E1).
 Build it with `mvn -q -DskipTests package`, then run `java -jar editor/target/lionheart-remake-editor.jar game/src/main/resources`
-from the root (a window with a display, else a command: `validate`, `playtest`, `render`, `serve`, `help`).
+from the root (a window with a display, else a command: `validate`, `playtest`, `render`, `serve`, `help`...).
 
 ## What the extension gives (batch G14)
 
 | Part | What | Where |
 |---|---|---|
-| Formats | World, stage, theme, actor type, placement, moves, strokes, difficulty, story, options, save, best times, sounds, music, hero frames, gallery lists, places of the blocks of the random levels | `Editor.register` |
-| Marks of the cells | `rope`, `climbing`, `damaging`, `deadly`, `destructible`, by bit of `core.Marks`: the tool `Marks` of the level tab paints them | `Editor.MARK_NAMES` |
+| Formats | World, stage, theme, actor type, placement, differences of a hard level, moves, strokes, difficulty, story, list of the story sets, options, save, best times, sounds, music, hero frames, gallery lists, places of the blocks of the random levels, the three formats of the cinematics | `Editor.register` |
+| Marks of the cells | `rope`, `climbing`, `damaging`, `deadly`, `destructible`, then the floors and the walls of the original kept ([levels.md](levels.md)), by bit of `core.Marks`: the tool `Marks` of the level tab paints them | `Editor.MARK_NAMES` |
 | Start levels | The level of the first stage of the story, and the dusk stage: `View > Stage map` starts there | `Editor.startLevel` |
 | Checks of a stage | `validate` and the problems panel read each level a stage file plays, with the links of its exits (exit to nowhere). `StageChecks` lists a level without entry (missing start) and the cells whose pair of tiles was never seen in the original maps of its tileset (unknown pair) | `StageChecks` |
 | Check of the routes | `ReachCheck` lists each checkpoint and each exit of a stage with the steps of a route of the real hero, or no route found (below) | `ReachCheck`, `StageRoutes` |
@@ -17,6 +17,7 @@ from the root (a window with a display, else a command: `validate`, `playtest`, 
 | Brush measure | The table and pictures below | `BrushMeasure` |
 | Line tool | A line of ground drawn as a polyline, its ends and its fill written with columns learnt from the maps, and the cut of what has no solution (batch F6) | `LineBrush`, `LineCut`, `LineMeasure` |
 | Dusk stage | A short stage drawn with the brush, its theme from the generator | `DuskStage`, `DuskTheme` |
+| Stages that meet | The two stages of the passage without interruption, and the check of their edges (below) | `MeetStages`, `SeamChecks` |
 | Random blocks | The blocks of the random levels cut from the maps of the swamp (below) | `RandomBlocks`, `RandomBlocksTable`, `RandomBlocksPicture` |
 
 Commands (from the root, after the package):
@@ -311,7 +312,7 @@ only; after: the default frame of each actor type under its data. The pictures a
 | Play from the cursor | Done (`editor.CursorPlay`, `Game > Play from cursor`, F5 in the level tab): the stage beside the level, as edited, alone in a window of the original frame three times, 50 frames per second, the keys of the default options, without sound, the hero of the first player at the cell under the pointer (the middle of its bottom); a death restarts at the farthest checkpoint or the start of the stage. Closing the window goes back to the editor. A level without a stage beside it is refused under the view |
 | Checks: object without ground | TO BE DEFINED with the move of the placements into the level |
 | Stage map | Done by L11: drawn from the exits of the levels, which the converter writes from the story file (L11): the map follows the story (1-1 exits to 2-1, the secret exit of 4-1 to 8-1) |
-| Brush palette | At a window 1280 pixels wide, choosing `Brush` widens the palette over the level view (the view is hidden); seen under xvfb |
+| Brush palette | Done in the engine (b3dgs/lionengine#1390): the palettes keep one width whatever the tool, and a wider palette scrolls |
 
 ## Ideas to go further, not coded
 
@@ -321,7 +322,8 @@ only; after: the default frame of each actor type under its data. The pictures a
 3. Patterns of 2 x 2 or 3 x 3 cells, as the overlapping model of wave function collapse: a slope keeps its grass, a root its trunk.
 4. A larger search: more undo before a cell is reported, or a fill that starts from the most constrained cell.
 5. Blocks first, brush at the joins: the measure shows the brush is good when the cells around are original, and poor in open sky.
-6. The assistant of E2 in the engine window, so that "accept" teaches a pair and the red cells can be fixed by hand.
+6. The assistant of E2 in the engine window, so that "accept" teaches a pair and the red cells can be fixed by hand (done: "The brush,
+   the blocks and the assistant").
 7. For the line tool: pairs judged by the pixels of their touching edges as well as seen (done, batch F9: the gentle
    slopes of the swamp fit, not the steep ones); a column split into a band under the line and a body, chained apart;
    slopes put as blocks cut from the maps; a cut that keeps a join after a least run of floor.

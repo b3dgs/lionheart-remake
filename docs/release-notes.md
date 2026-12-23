@@ -9,9 +9,12 @@ the decision of the owner, after playing the whole game ([review of G24](batches
 
 - The whole story of the original: 14 stages in 8 worlds with their five boss fights, the secret stage and its amulet, both
   endings, the intro and the extro on their music points, the menu, the options, the continue and the game over of the original.
-- A launcher menu before them (pull request #414): the mode (story, or a stage alone against the clock), the story set, the
-  difficulty and every option of the remake: language, view, filter, original flicker, 25 pictures in the flight, dynamic effects
+- A launcher menu before them (pull request #414): the mode (story, training, random levels, or a stage alone against the
+  clock), the story set, the difficulty and every option of the remake: language, view, filter, original flicker, 25 pictures in the flight, dynamic effects
   of the intro (#413), volumes, joystick, assisted jump, keys, touch controls.
+- More to play than the original story: a training level that teaches each move, levels made from a number, a best time by stage and
+  difficulty in the speedrun, and three story sets: Underworld (a world of the previous remake), the third spider cave, and a sample
+  set whose last two stages follow each other without interruption ([what the remake adds](remake/README.md)).
 - Four difficulties: Normal, Hard and Lionhard as the original, with their own levels, and Beginner (one more heart and one more
   try than Normal, strokes twice as strong).
 - A continue goes on in the stage as it was. The progress is saved at each stage and each checkpoint, but no screen resumes it

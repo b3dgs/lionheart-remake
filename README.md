@@ -65,7 +65,7 @@ Central's snapshot repository and the install step becomes optional.
 | [.claude/skills/lionengine](.claude/skills/lionengine/SKILL.md) | LionEngine agent pack of the pinned revision: what a coding agent reads to use the engine API |
 
 Checkstyle runs in every build with the [b3dgs-buildtools](https://github.com/b3dgs/b3dgs-buildtools)
-rules and license header: in the Maven `validate` phase for `game` and `desktop`,
+rules and license header: in the Maven `validate` phase for every module,
 and before the Gradle build for `android`. A violation fails the build.
 
 [.mcp.json](.mcp.json) starts the editor agent server (`serve`), which needs the editor jar built first.

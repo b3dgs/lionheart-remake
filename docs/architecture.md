@@ -7,7 +7,7 @@ How the code of the remake is organised. Every batch reads this page; [game.md](
 | Module | Holds | Shipped |
 |---|---|---|
 | `game` | All the logic and drawing, platform-free, and all the resources | In both launchers |
-| `desktop` | AWT launcher: window, keys and pads, `FileStorageProvider.forUserData("lionheart-remake")` | Yes |
+| `desktop` | AWT launcher: window, keyboard and mouse, `FileStorageProvider.forUserData("lionheart-remake")` | Yes |
 | `android` | Gradle build of the sources of `game` with its activity, `ApplicationStorage.forFilesFolder(context)` | Yes |
 | `editor` | Editor of the data of `game`, with the playtest hook | Never |
 | `convert` | Converters from `original/` to the resources of `game`, `java -jar convert/target/lionheart-remake-convert.jar <converter...\|all> [--check]` | Never |
@@ -16,7 +16,7 @@ Each module has its own package tree under `com.b3dgs.lionheart`, with a `packag
 
 ## Packages of `game` and what each may call
 
-Besides the engine. A package calls only those of its row; nothing but `scene` calls `debug`, `gallery` or `random`, and nothing but `reach` calls `scene` (the modules `convert` and `editor` use `gallery.Contents`).
+Besides the engine. A package calls only those of its row; nothing but `scene` calls `debug`, `gallery` or `random`, and nothing but `reach` calls `scene` (outside of `game`, the launchers use `scene`, the module `convert` `gallery.Contents`, the module `editor` `gallery`, `scene`, `reach` and `random`).
 
 | Package | Role | May call | Owner |
 |---|---|---|---|
@@ -42,7 +42,7 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `random` | The random levels: `RandomStage` makes the files of the level of a seed from blocks (`BlockChooser`, `JoinedLevel`), served in memory before those of the game (docs/remake/random-levels.md) | core, actor, stage | G30 |
 | `debug`, `gallery` | Debug view (G11), plus the F12 screenshots in every build (G24d); gallery of the converted material (G01b, G05). Development builds only, but the screenshots | all, read only | as named |
 
-`convert` has `convert` (command line, G01b), `convert.level` (G02), `convert.picture`, `convert.theme`, `convert.sound` (G03), `convert.text` (G04), `convert.underworld` (G25). It may call `game`.
+`convert` has `convert` (command line, G01b), `convert.level` (G02), `convert.picture`, `convert.theme`, `convert.sound` (G03), `convert.text` (G04), `convert.menu` (G21), `convert.cinematic` (G22, G23), `convert.cave` (G26), `convert.underworld` (G25). It may call `game`.
 A development build ([0009](decisions/0009-development-build.md)): desktop `--development`, Android a debuggable APK with the extra `development`; it starts on the gallery.
 
 ## One step
@@ -130,7 +130,12 @@ Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `
 | `worlds/<world>/levels/<stage>/placement.json` | `lionheart.placement` 1 | `actor.PlacementFile` | `PlacementFileTest` |
 | `worlds/<world>/levels/<stage>/hard.json` | `lionheart.differences` 1 | `stage.DifferencesFile` | `data/differences.json` |
 | `worlds/random/places.json` | `lionheart.blocks` 1 | `random.PlacesFile` | `PlacesFileTest`; `blocks.json` beside it is a `lionengine.blocks` of the engine |
+| `worlds/<world>/sprites/<sheet>-offsets.json` | `lionheart.offsets` 1 | `actor.ActorSheet` | Beside the sheets of `game/src/main/resources/worlds/` |
 | `hero/moves.json` | `lionheart.hero-moves` 1 | `hero.MovesFile` | `data/hero-moves.json` |
+| `hero/strokes.json` | `lionheart.hero-strokes` 1 | `fight.StrokesFile` | The file itself |
+| `hero/frames.json` | `lionheart.hero-frames` 1 | `view.HeroFrames` | The file itself |
+| `sounds/sounds.json` | `lionheart.sounds` 1 | `sound.SoundBank` | The file itself |
+| `music/music.json` | `lionheart.music` 1 | `sound.MusicTable` | The file itself |
 | `difficulties/<difficulty>.json` | `lionheart.difficulty` 1 | `stage.DifficultyFile` | `data/difficulty.json` |
 | `stories/<story>/story.json` | `lionheart.story` 1 | `stage.StoryFile` | `data/story.json` |
 | `stories/stories.json` | `lionheart.stories` 1 | `stage.StoryIndex` | `data/stories.json` |
@@ -142,7 +147,7 @@ Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `
 | `cinematics/<program>/pictures.json` | `lionheart.cinematic-pictures` 1 | `cinematic.PictureTable` | `cinematics/intro/pictures.json` |
 | `cinematics/extro/credits.json` | `lionheart.cinematic-credits` 1 | `cinematic.Credits` | `cinematics/extro/credits.json` |
 
-Examples under `game/src/test/resources/`. The editor registers every format, so `validate` checks them.
+Examples under `game/src/test/resources/`. The editor registers every format but `lionheart.offsets`, so `validate` checks them.
 
 ## Actors
 

@@ -41,7 +41,7 @@ stage and difficulty). The other records keep their numbers, so attachments, che
 
 Kept, though packed the same way (doubtful): 1-e record 2, 2-2 normal records 100 to 104, 6-e records 1 to 4, and in 4-1 the
 generator and its ball (normal records 32 and 33). The hard records of a stage without a level of its own are written in
-`hard.json`, which a story does not apply yet. `convert.level.StorageRecordsTest` checks the table on `original/entities.tsv`,
+`hard.json`, applied when the stage is loaded in hard or lionhard ("Hard levels"). `convert.level.StorageRecordsTest` checks the table on `original/entities.tsv`,
 `scene.StorageRecordsPlayTest` loads every stage in both difficulties.
 
 Tilesets: `1-1` (stages 1_1, 1_2, 1_3), `1-e`, `2-1` (2_1, 2_2), `3-1` (3_1 to 3_3), `4-1`, `5-1`, `5-e`, `6-1`, `6-e`, `7-1`, `7-2`, `8-1`.
@@ -81,7 +81,7 @@ Meters from the bottom left of the map, y up, through `core.Scale`. A cell of th
 
 The special parameters 5555 and 7777 (start of a boss part) stay in the placement file with the others: a checkpoint of the level file holds only the place.
 The limits of the camera are `camera` of the placement file: area `x, y, width, height`. 1_e starts at 571 (9136 pixels, game-loop.md). The ride (5_1) keeps its 20 rows; the shift to 103 rows is a rule of the stage.
-Border of the level: the first and last column of the original are walls that keep the hero in the map. The converter writes no cell for them; the game puts the walls at the sides of the level.
+Border of the level: the first and last column of the original are walls that keep the hero in the map. The converter keeps them as marks where the tile lacks the wall (`core.Marks.WALL_LEFT`, `WALL_RIGHT`); it does the same inside the map for 3_3 only.
 
 ### Order of the checkpoints
 
@@ -580,9 +580,8 @@ recorded from the boss point loaded alone: in the play that reaches it the hero 
 
 ## Left to the other batches
 
-- The objects are in `placement.json`, not in `level.json`: the engine refuses an object of a registry id that the editor does not know, and the object kinds are
-  registered by the actor batches (G08 and after). They will then move into the layer `objects`.
-- The editor reads the keys of the files from `registry.addRoot("resources")`, to add to `Editor.register`, with the names of the marks.
+- The objects are in `placement.json`, not in `level.json`: the engine refuses an object of a registry id that the editor does not know. The plan of their
+  move into the layer `objects`, not done, is in [game.md](game.md), "Objects of a level".
 
 ## Floors and slopes kept as marks
 

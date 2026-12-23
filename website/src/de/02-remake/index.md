@@ -27,7 +27,7 @@ y nach oben und Sekunden. Eine Klasse, `core.Scale`, macht jede Umrechnung.
 | Modul | Enthält | Ausgeliefert |
 |---|---|---|
 | `game` | Die ganze Logik, das Zeichnen und die Ressourcen, plattformunabhängig | In beiden Launchern |
-| `desktop` | Der AWT-Launcher: Fenster, Tasten und Gamepads | Ja |
+| `desktop` | Der AWT-Launcher: Fenster, Tastatur und Maus | Ja |
 | `android` | Der Gradle-Build von `game` mit seiner Activity | Ja |
 | `editor` | Der Editor der Daten, mit Playtests | Nie |
 | `convert` | Die Konverter von den Originaldateien zu den Ressourcen | Nie |

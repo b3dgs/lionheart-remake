@@ -12,8 +12,9 @@ juego viene una regla.
 
 ## El menú del lanzador
 
-Es la primera pantalla. En ella se eligen el modo (historia, o un nivel suelto contra el reloj), el escenario, la
-dificultad y todas las opciones del remake. El menú principal del original aparece después de la introducción, como antes.
+Es la primera pantalla. En ella se eligen el modo (historia, entrenamiento, un nivel aleatorio o un nivel suelto
+contra el reloj), el escenario, la dificultad y todas las opciones del remake. El menú principal del original aparece
+después de la introducción, como antes.
 
 <img src="/shots/remake-launcher.png" alt="El menú del lanzador: modo de juego, escenario, dificultad">
 

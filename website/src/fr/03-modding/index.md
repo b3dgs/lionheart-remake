@@ -7,8 +7,8 @@ description: Les fichiers d'un niveau et les étapes pour en créer un.
 
 # Comment modder
 
-Un niveau est un simple dossier de fichiers de données. Le jeu le lit et l'éditeur le vérifie. Pas de code, pas de
-compilation.
+Un niveau est un simple dossier de fichiers de données. Le jeu le lit et l'éditeur le vérifie. Pas de code :
+recompilez le jeu pour jouer avec vos fichiers.
 
 Le dossier `worlds/custom/levels/dusk/` sous `game/src/main/resources/` est un exemple complet. Partez de lui.
 

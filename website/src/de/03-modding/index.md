@@ -7,7 +7,8 @@ description: Die Dateien eines Levels und die Schritte, um eines zu bauen.
 
 # Modding
 
-Ein Level ist ein einfacher Ordner mit Datendateien. Das Spiel liest ihn und der Editor prüft ihn. Kein Code, kein Build.
+Ein Level ist ein einfacher Ordner mit Datendateien. Das Spiel liest ihn und der Editor prüft ihn. Kein Code:
+Bauen Sie das Spiel neu, um Ihre Dateien zu spielen.
 
 Der Ordner `worlds/custom/levels/dusk/` unter `game/src/main/resources/` ist ein vollständiges Beispiel. Beginnen Sie damit.
 

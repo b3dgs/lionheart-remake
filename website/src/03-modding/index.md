@@ -7,7 +7,8 @@ description: The files of a stage and the steps to make one.
 
 # How to mod
 
-A stage is a plain folder of data files. The game reads it and the editor checks it. No code, no build.
+A stage is a plain folder of data files. The game reads it and the editor checks it. No code:
+build the game again to play your files.
 
 The folder `worlds/custom/levels/dusk/` under `game/src/main/resources/` is a complete example. Start from it.
 

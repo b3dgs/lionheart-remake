@@ -12,8 +12,8 @@ jogo vem uma regra.
 
 ## O menu do lançador
 
-É o primeiro ecrã. Escolhe o modo (história, ou uma fase isolada contra o relógio), o cenário, o nível e todas as opções
-do remake. O menu principal do original aparece depois da introdução, como antes.
+É o primeiro ecrã. Escolhe o modo (história, treino, uma fase aleatória, ou uma fase isolada contra o relógio), o
+cenário, o nível e todas as opções do remake. O menu principal do original aparece depois da introdução, como antes.
 
 <img src="/shots/remake-launcher.png" alt="O menu do lançador: modo de jogo, cenário, nível">
 

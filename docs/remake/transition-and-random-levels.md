@@ -4,6 +4,8 @@ Status: page of questions written before batch G30 (2026-12-22). Owner, 2026-12-
 (blocks C4 to C6 of [run-integrated-review.md](../batches/run-integrated-review.md)); what is built is written under
 "Built so far", at the end.
 
+The tables "What exists" give the state before that batch.
+
 ## Transition
 ### What exists
 | Piece | State | Where |

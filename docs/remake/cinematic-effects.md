@@ -3,7 +3,7 @@
 An option of the remake that adds moving light, dust, fog and wind to the scenes of the intro. The pictures, the texts, the
 colours and the timing of the cinematic stay those of the original.
 
-Status: pull request #413 (also in #414), not on main when this was written (2026-12-22).
+Status: on main since 2026-12-22 (pull request #413).
 
 ## Scope
 
@@ -31,7 +31,8 @@ from the right; the waves of the formulas are in radians, with the clock in seco
 
 ## State
 
-**The option.** `cinematicEffects` in `options.json`, a boolean, `false` by default (`save.Options`, `save.OptionsFile`). A file
+**The option.** `cinematicEffects` in `options.json`, a boolean, `false` by default (`save.Options`, `save.OptionsFile`), changed by the
+row "Dynamic effects" of the display panel of the launcher menu ([launcher.md](launcher.md)). A file
 without it reads as `false`. `scene.PlayServices.cinematicEffects` gives it, `false` without saves. `scene.CinematicEffects.isShown`
 is true when there is a renderer and the choice is true; the choice of `scene.Startup` is "not the original display, and the
 option". It is read once, when the scene of a cinematic is entered (`scene.CinematicScene.enter`): a change shows at the next
@@ -411,7 +412,6 @@ the frame (the comparison uses the whole one), the effects on an Android device.
 
 | Point | Choice taken meanwhile |
 |---|---|
-| Row of the option in the new menu | None: the option is changed in `options.json` only |
 | Strengths, speeds and colours | Constants, written in each shader and in its CPU class |
 | Effects in the extro | None |
 | Smoother motion between steps | 50 changes per second, as the pictures |

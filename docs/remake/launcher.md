@@ -3,7 +3,7 @@
 The first screen of the remake: the player chooses the mode, the story set and the difficulty, sets every option of the remake,
 then starts. It comes before the introduction and the main menu of the original, which stay as they are.
 
-Status: pull request #414, not on main when this was written (2026-12-22).
+Status: on main since 2026-12-22 (pull request #414).
 
 ## Scope
 
@@ -588,7 +588,6 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | Random mode: a way to type the seed | None: one by one, held to repeat |
 | Keys of the second player, buttons of a gamepad, `swordLevel` | No row |
 | Key also used by the cheat mode or the screenshot | Accepted without a warning, both actions answer |
-| Back key of Android | Bound to no action, it closes the game |
 | Touch controls by pixels | Three sizes and a hand only |
 | Default view | Wide (`Options.DEFAULT_VIEW`) |
 | Modes battle, versus, co-op, network | Listed, cannot be started |
