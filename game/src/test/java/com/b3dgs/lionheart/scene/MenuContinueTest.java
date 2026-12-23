@@ -34,12 +34,13 @@ import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.sound.AudioSetup;
 
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.menu.MenuFade;
@@ -85,7 +86,7 @@ final class MenuContinueTest
     {
         if (scene != null)
         {
-            scene.dispose();
+            scene.exit();
         }
     }
 
@@ -115,7 +116,7 @@ final class MenuContinueTest
         final PlayServices base = new PlayServices(RESOURCES,
                                                    new RecordingBackend(),
                                                    Strings.load(RESOURCES, Strings.REFERENCE),
-                                                   null,
+                                                   AudioSetup.createSilent(RESOURCES),
                                                    null,
                                                    null,
                                                    false,

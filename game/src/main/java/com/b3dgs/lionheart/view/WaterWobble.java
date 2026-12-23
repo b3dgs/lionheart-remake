@@ -19,8 +19,8 @@ package com.b3dgs.lionheart.view;
 import java.util.Arrays;
 
 import com.b3dgs.lionengine.RandomSource;
-import com.b3dgs.lionengine.graphics.LineScroll;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.scenery.LineScroll;
 
 /**
  * The wobble of the lines under the surface of the water (docs/reference/formats/copper.md, "Water", "Wobble";

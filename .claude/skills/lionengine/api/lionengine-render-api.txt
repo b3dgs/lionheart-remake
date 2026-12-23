@@ -5,10 +5,6 @@ package com.b3dgs.lionengine.render
 
 enum BlendMode
   NORMAL, ADDITIVE, MULTIPLY
-interface ColorCapability
-  boolean isSupported(ColorEffect effect)
-enum ColorEffect
-  TINT, ALPHA
 final class CommandBuffer
   static final int NO_TINT
   static final int NO_NORMAL_MAP
@@ -16,7 +12,10 @@ final class CommandBuffer
   CommandBuffer(int logicalWidth, int logicalHeight, int capacity)
   void clear()
   void resize(int logicalWidth, int logicalHeight)
-  GuardBand getGuardBand()
+  int getLogicalWidth()
+  int getLogicalHeight()
+  void setGuard(int columns)
+  int getGuard()
   void setViewport(Viewport viewport)
   void resetViewport()
   CommandBuffer add(int texture, int x, int y, int width, int height)
@@ -40,39 +39,18 @@ final class CommandBuffer
   void readStage(int rank, RenderStage target)
   int size()
   int getCapacity()
-  int getEntry(int rank)
-  int getTexture(int entry)
-  int getSourceX(int entry)
-  int getSourceY(int entry)
-  int getSourceWidth(int entry)
-  int getSourceHeight(int entry)
-  float getX(int entry)
-  float getY(int entry)
-  float getScaleX(int entry)
-  float getScaleY(int entry)
-  float getRotation(int entry)
-  float getPivotX(int entry)
-  float getPivotY(int entry)
-  int getTint(int entry)
-  float getAlpha(int entry)
-  int getLayer(int entry)
-  BlendMode getBlend(int entry)
-  int getNormalMap(int entry)
-  int getViewportX(int entry)
-  int getViewportY(int entry)
-  int getViewportWidth(int entry)
-  int getViewportHeight(int entry)
+  void readEntry(int entry, RenderCommand target)
   void read(int rank, RenderCommand target)
 interface CpuFilter
   void apply(int[] source, int sourceWidth, int sourceHeight, int[] target, int targetWidth, int targetHeight)
   default void setParameter(String name, float value)
 interface CustomFilter
   OutputFilter getFilter()
-  ResourceKey getFragmentShader()
+  default ResourceKey getFragmentShader()
   default ResourceKey getVertexShader()
   default List<FilterParameter> getParameters()
   default List<FilterPass> getPasses()
-  CpuFilter getCpuFilter()
+  default CpuFilter getCpuFilter()
 enum FilterKind
   SCALING, POST
 record FilterParameter(String name, float defaultValue, float minimum, float maximum)
@@ -84,9 +62,16 @@ record FilterParameter(String name, float defaultValue, float minimum, float max
   static List<FilterParameter> standard(OutputFilter filter)
   boolean accepts(float value)
 record FilterPass(Format format, ResourceKey shader, ResourceKey vertexShader, PassScale scale, boolean linear, int frameCountModulo, String alias)
+  static FilterPass engine(ResourceKey shader, PassScale scale)
   static List<FilterPass> check(CustomFilter filter)
   enum Format
     ENGINE, LIBRETRO
+final class FilterRegistry
+  FilterRegistry()
+  FilterValues check(CustomFilter filter)
+  void add(CustomFilter filter, FilterValues parameters)
+  boolean isRegistered(OutputFilter filter)
+  FilterValues getValues(OutputFilter filter)
 final class FilterValues
   static final FilterValues NONE
   FilterValues(List<FilterParameter> parameters)
@@ -96,13 +81,8 @@ final class FilterValues
   float getValue(String name)
   void setValue(String name, float value)
   String toString()
-record FrameScaling(ScalingPolicy policy, int x, int y, int width, int height, double scaleX, double scaleY)
-  static FrameScaling of(ScalingPolicy policy, int logicalWidth, int logicalHeight, int surfaceWidth, int surfaceHeight)
 enum FrameSource
   LOGICAL, SURFACE
-final class GuardBand
-  void setColumns(int columns)
-  int getColumns()
 final class Hqx implements CpuFilter
   static final int PATTERNS
   static final int EDGE_STATES
@@ -123,6 +103,11 @@ final class LineTable
   int getSourceRow(int line)
   int getStart(int line)
   int getStep(int line)
+final class LitEntries
+  LitEntries()
+  void read(CommandBuffer commands)
+  boolean isEmpty()
+  boolean contains(RenderCommand entry)
 record OutputFilter(String id, FilterKind kind)
   static final OutputFilter NONE
   static final OutputFilter BILINEAR
@@ -145,10 +130,11 @@ final class RasterResources
   static final int MAX_COLORS
   static void checkIndexMap(int x, int y, int width, int height, int colors, byte[] slots)
   static void checkLinePalette(int colors, int lines, int[] rgb)
-interface RenderBackend extends ColorCapability
+interface RenderBackend
   TextureStore getTextureStore()
   boolean isSupported(OutputFilter filter)
   void register(CustomFilter filter)
+  boolean prepare(OutputFilter filter)
   List<FilterParameter> getParameters(OutputFilter filter)
   void setParameter(OutputFilter filter, String name, float value)
   float getParameter(OutputFilter filter, String name)
@@ -183,6 +169,10 @@ final class RenderCommand
   int getViewportY()
   int getViewportWidth()
   int getViewportHeight()
+  int getClipLeft(int targetWidth)
+  int getClipTop(int targetHeight)
+  int getClipRight(int targetWidth)
+  int getClipBottom(int targetHeight)
   float getViewportZoom()
 final class RenderStage
   RenderStage()
@@ -202,6 +192,10 @@ final class RenderStage
   int getViewportY()
   int getViewportWidth()
   int getViewportHeight()
+  int getClipLeft(int targetWidth)
+  int getClipTop(int targetHeight)
+  int getClipRight(int targetWidth)
+  int getClipBottom(int targetHeight)
   float getViewportZoom()
 enum ScalingPolicy
   FIT, INTEGER, STRETCH
@@ -218,7 +212,7 @@ final class Shapes implements AutoCloseable
   BlendMode getBlend()
   int getTexture()
   void line(CommandBuffer commands, float x1, float y1, float x2, float y2)
-  void fillRectangle(CommandBuffer commands, float x, float y, float rectangleWidth, float rectangleHeight)
+  CommandBuffer fillRectangle(CommandBuffer commands, float x, float y, float rectangleWidth, float rectangleHeight)
   void rectangle(CommandBuffer commands, float x, float y, float rectangleWidth, float rectangleHeight)
   void fillCircle(CommandBuffer commands, float x, float y, float radius)
   void circle(CommandBuffer commands, float x, float y, float radius)

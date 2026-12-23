@@ -27,6 +27,7 @@ import com.b3dgs.lionengine.InboxEvent;
 import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.scene.Game;
 
 /**
@@ -41,14 +42,25 @@ final class AudioEffectsTest
     private static final double FAR = 500.0;
 
     /**
+     * Create the effects over a backend.
+     * 
+     * @param backend The backend.
+     * @return The effects.
+     */
+    private static AudioEffects create(FakeAudioBackend backend)
+    {
+        final Resources resources = Game.createResources();
+        return new AudioEffects(new AudioSetup(backend, null, resources), resources);
+    }
+
+    /**
      * Test an effect far from the origin: heard at full gain, centered, and the next one cuts it.
      */
     @Test
     void testFullGainAnywhere()
     {
         final FakeAudioBackend backend = new FakeAudioBackend(new NoInbox());
-        final Audio audio = new Audio(backend);
-        try (AudioEffects effects = new AudioEffects(audio, Game.createResources()))
+        try (AudioEffects effects = create(backend))
         {
             effects.play(EFFECT, 0, FAR, FAR);
             assertEquals(1, backend.getPlayingCount());
@@ -70,7 +82,7 @@ final class AudioEffectsTest
     void testPitch()
     {
         final FakeAudioBackend backend = new FakeAudioBackend(new NoInbox());
-        try (AudioEffects effects = new AudioEffects(new Audio(backend), Game.createResources()))
+        try (AudioEffects effects = create(backend))
         {
             effects.play(EFFECT, -2, 0.0, 0.0);
             assertEquals(Math.pow(2.0, -2.0 / 12.0), backend.getPitch(firstPlaying(backend)), 1.0E-9);

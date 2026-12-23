@@ -67,8 +67,6 @@ public final class ActorSpawn implements GameSystem
     public static final double WINDOW_WIDTH = Scale.toMeters(336.0);
     /** Height of the inner window of the original from {@code screenY}, 224 pixels (objects.md, "Windows"). */
     public static final double WINDOW_HEIGHT = Scale.toMeters(224.0);
-    /** Value of the interpolation: the cameras at the end of the last step. */
-    private static final double CURRENT = 1.0;
     /** Numerator of {@code camY} from {@code screenY} in world 6 (objects.md, "Windows"). */
     private static final int FLIGHT_CAMERA_NUMERATOR = 85;
     /** Denominator of {@code camY} from {@code screenY} in world 6. */
@@ -358,11 +356,11 @@ public final class ActorSpawn implements GameSystem
         }
         for (int i = 0; i < count; i++)
         {
-            final CameraView view = simulation.getCamera(i).getView();
-            innerLeft[i] = view.getLeft(CURRENT);
-            innerBottom[i] = view.getBottom(CURRENT);
-            innerRight[i] = view.getLeft(CURRENT) + view.getWidth(CURRENT);
-            innerTop[i] = view.getBottom(CURRENT) + view.getHeight(CURRENT);
+            final CameraView view = simulation.getView(i);
+            innerLeft[i] = view.getLeft();
+            innerBottom[i] = view.getBottom();
+            innerRight[i] = view.getLeft() + view.getWidth();
+            innerTop[i] = view.getBottom() + view.getHeight();
         }
         innerCount = count;
     }
@@ -570,11 +568,11 @@ public final class ActorSpawn implements GameSystem
         boolean touches = false;
         for (int i = 0; i < simulation.getCameraCount(); i++)
         {
-            final CameraView view = simulation.getCamera(i).getView();
-            final double left = view.getLeft(CURRENT);
-            final double bottom = view.getBottom(CURRENT);
-            final double right = left + view.getWidth(CURRENT);
-            final double top = bottom + view.getHeight(CURRENT);
+            final CameraView view = simulation.getView(i);
+            final double left = view.getLeft();
+            final double bottom = view.getBottom();
+            final double right = left + view.getWidth();
+            final double top = bottom + view.getHeight();
             touches |= touchesSides(placed, left, right, margin, false)
                        && (flight && level || touchesHeight(placed, bottom, top, margin));
         }
@@ -615,12 +613,12 @@ public final class ActorSpawn implements GameSystem
         boolean in = false;
         for (int i = 0; i < simulation.getCameraCount(); i++)
         {
-            final CameraView view = simulation.getCamera(i).getView();
-            final double left = view.getLeft(CURRENT);
-            final double bottom = view.getBottom(CURRENT);
-            in |= x < left + view.getWidth(CURRENT)
+            final CameraView view = simulation.getView(i);
+            final double left = view.getLeft();
+            final double bottom = view.getBottom();
+            in |= x < left + view.getWidth()
                   && x + width > left
-                  && y < bottom + view.getHeight(CURRENT)
+                  && y < bottom + view.getHeight()
                   && y + height > bottom;
         }
         return in;
@@ -664,12 +662,12 @@ public final class ActorSpawn implements GameSystem
         boolean far = true;
         for (int i = 0; i < simulation.getCameraCount(); i++)
         {
-            final CameraView view = simulation.getCamera(i).getView();
+            final CameraView view = simulation.getView(i);
             final double shift = getFlightShift(i);
-            final double left = view.getLeft(CURRENT) - margin;
-            final double bottom = view.getBottom(CURRENT) + shift - margin;
-            final double right = view.getLeft(CURRENT) + view.getWidth(CURRENT) + margin;
-            final double top = view.getBottom(CURRENT) + view.getHeight(CURRENT) + shift + margin;
+            final double left = view.getLeft() - margin;
+            final double bottom = view.getBottom() + shift - margin;
+            final double right = view.getLeft() + view.getWidth() + margin;
+            final double top = view.getBottom() + view.getHeight() + shift + margin;
             far &= transformable.getX() > right
                    || actors.getRight(id) < left
                    || transformable.getY() < bottom

@@ -24,9 +24,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 
+import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.file.FileProvider;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.reach.Budget;
 import com.b3dgs.lionheart.scene.StageStart;

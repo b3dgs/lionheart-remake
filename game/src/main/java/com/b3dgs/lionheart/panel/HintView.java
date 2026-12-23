@@ -24,7 +24,7 @@ import com.b3dgs.lionengine.graphics.BitmapFont;
 import com.b3dgs.lionengine.graphics.FontLoader;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
-import com.b3dgs.lionengine.graphics.TextAlign;
+import com.b3dgs.lionengine.graphics.TextStyle;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.render.Viewport;
@@ -61,6 +61,8 @@ public final class HintView implements AutoCloseable
     private final SheetGroup group;
     /** The font. */
     private final BitmapFont bitmapFont;
+    /** The style of the texts. */
+    private final TextStyle textStyle = new TextStyle().layer(LAYER + 1).tint(PanelView.WHITE);
     /** The textures of the renderer. */
     private final TextureStore textures;
     /** The texture of the band, one pixel. */
@@ -87,7 +89,6 @@ public final class HintView implements AutoCloseable
         this.textures = textures;
         group = new SheetGroup(cache);
         bitmapFont = new FontLoader(resources).load(group, FONT);
-        bitmapFont.setLayer(LAYER + 1);
         bandTexture = textures.create(1, 1, new int[]
         {
             BAND
@@ -210,8 +211,7 @@ public final class HintView implements AutoCloseable
         {
             final String line = shown.get(i);
             final int x = view.x() + (view.width() - bitmapFont.getWidth(line, 1)) / 2;
-            bitmapFont.draw(frame, line, x, (double) top + i * bitmapFont.getLineHeight(), TextAlign.LEFT, 1,
-                            PanelView.WHITE);
+            bitmapFont.draw(frame, line, x, (double) top + i * bitmapFont.getLineHeight(), textStyle);
         }
     }
 

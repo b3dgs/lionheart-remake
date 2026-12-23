@@ -16,7 +16,7 @@
  */
 package com.b3dgs.lionheart.view;
 
-import com.b3dgs.lionengine.composition.ViewFrame;
+import com.b3dgs.lionengine.composition.view.ViewFrame;
 import com.b3dgs.lionengine.render.CommandBuffer;
 
 /**

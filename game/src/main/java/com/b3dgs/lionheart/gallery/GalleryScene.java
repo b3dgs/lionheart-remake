@@ -95,28 +95,6 @@ public final class GalleryScene implements Scene
     private View view;
 
     /**
-     * Create the gallery, without sound.
-     * 
-     * @param frame The frame to draw in.
-     * @param size The logical size of the frame.
-     * @param input The inputs of the player who drives it.
-     * @param resources The resources of the game, with the lists of the converters.
-     * @param textures The textures of the renderer.
-     * @param log The log.
-     * @param leave Called when the player leaves the gallery.
-     */
-    public GalleryScene(CommandBuffer frame,
-                        ViewSize size,
-                        InputState input,
-                        Resources resources,
-                        TextureStore textures,
-                        Log log,
-                        Runnable leave)
-    {
-        this(frame, size, input, resources, textures, log, leave, Jukebox.SILENT);
-    }
-
-    /**
      * Create the gallery.
      * 
      * @param frame The frame to draw in.
@@ -444,11 +422,5 @@ public final class GalleryScene implements Scene
             canvas.close();
             canvas = null;
         }
-    }
-
-    @Override
-    public void dispose()
-    {
-        // The pictures and the textures are released on exit.
     }
 }

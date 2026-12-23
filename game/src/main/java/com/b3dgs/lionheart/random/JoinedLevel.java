@@ -152,12 +152,12 @@ public final class JoinedLevel
      */
     public byte[] writeLevel(ResourceKey key)
     {
-        return LevelWriter.write(new Level(width,
-                                           height,
-                                           CELL,
-                                           List.of(createGround(), LevelPoints.create(seams, key)),
-                                           new JsonReader().read("{}", key.path()).asObject(),
-                                           LevelReferences.NONE));
+        return new LevelWriter().write(new Level(width,
+                                                 height,
+                                                 CELL,
+                                                 List.of(createGround(), LevelPoints.create(seams, key)),
+                                                 new JsonReader().read("{}", key.path()).asObject(),
+                                                 LevelReferences.NONE));
     }
 
     /**

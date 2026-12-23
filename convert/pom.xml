@@ -24,8 +24,28 @@
         </dependency>
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-resources</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-level</artifactId>
+        </dependency>
+        <!-- Imported by the tests alone, but needed by the classes of the game the converters use. -->
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-graphics</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-audio-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-audio-codec-sc68</artifactId>
-            <version>${lionengine.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>

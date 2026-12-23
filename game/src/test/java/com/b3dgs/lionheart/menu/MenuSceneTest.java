@@ -32,9 +32,10 @@ import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.core.FrameEntries;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Saves;
@@ -72,7 +73,7 @@ final class MenuSceneTest
     {
         if (scene != null)
         {
-            scene.dispose();
+            scene.exit();
         }
     }
 
@@ -100,7 +101,7 @@ final class MenuSceneTest
                              Strings.load(RESOURCES, Strings.REFERENCE),
                              new MenuModel.Features(filter -> true, true, false, 1),
                              new MenuModel.Actions(() -> asked.add("start"), null, () -> asked.add("quit"), null, null),
-                             MenuSound.SILENT);
+                             new SilentMenuSound());
     }
 
     /**
@@ -147,15 +148,7 @@ final class MenuSceneTest
      */
     private int count(int layer)
     {
-        int count = 0;
-        for (int i = 0; i < frame.size(); i++)
-        {
-            if (frame.getLayer(frame.getEntry(i)) == layer)
-            {
-                count++;
-            }
-        }
-        return count;
+        return FrameEntries.ofLayer(frame, layer).size();
     }
 
     /**

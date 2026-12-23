@@ -1,7 +1,7 @@
 # Underworld at low and high tide
 
 Frames of the stages of [underworld.md](../../remake/underworld.md), 320 x 240, normal levels, written by the renderer of the desktop
-without a window by `scene.UnderworldStageTest#testFrames` (batch G25, 2026-12-22). The hero is held at the place, the steps are
+without a window by `scene.UnderworldStageTest#testFrames`. The hero is held at the place, the steps are
 those since the start of the stage.
 
 | Stage | High tide | Low tide |
@@ -13,7 +13,7 @@ those since the start of the stage.
 | `u-2`, the last ledge under the exit | | [u-2-exit.png](u-2-exit.png), 242 steps |
 | `u-e`, the arena, hero at 27.5, 7 | [u-e-high.png](u-e-high.png), 1047 steps | [u-e-low.png](u-e-low.png), 524 steps |
 
-The boss, by `scene.UnderworldBossFramesTest` (block C8):
+The boss, by `scene.UnderworldBossFramesTest`:
 
 | Picture | What it shows |
 |---|---|

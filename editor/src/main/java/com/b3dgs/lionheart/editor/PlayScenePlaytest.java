@@ -28,6 +28,7 @@ import com.b3dgs.lionengine.editor.PlaytestRun;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceException;
+import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.core.DataFiles;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.PoseNames;
@@ -36,6 +37,7 @@ import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.scene.PlayScene;
 import com.b3dgs.lionheart.scene.PlayServices;
 import com.b3dgs.lionheart.scene.PlaySetup;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -83,7 +85,7 @@ final class PlayScenePlaytest implements PlaytestGame
     /** Unit of the counts. */
     private static final String COUNT = "";
     /** The probes. */
-    private static final List<PlaytestProbe> PROBES = createProbes();
+    static final List<PlaytestProbe> PROBES = createProbes();
 
     /**
      * Get the name of the event probe of a pose.
@@ -145,6 +147,28 @@ final class PlayScenePlaytest implements PlaytestGame
         super();
     }
 
+    /**
+     * Enter a scene, left at once when its entry fails: what it holds is released, no run being there to close it.
+     * 
+     * @param scene The scene.
+     */
+    static void enter(Scene scene)
+    {
+        boolean entered = false;
+        try
+        {
+            scene.enter();
+            entered = true;
+        }
+        finally
+        {
+            if (!entered)
+            {
+                scene.exit();
+            }
+        }
+    }
+
     @Override
     public int getUpdateRate()
     {
@@ -174,14 +198,14 @@ final class PlayScenePlaytest implements PlaytestGame
         final PlayServices services = new PlayServices(context.resources(),
                                                        context.backend().getTextureStore(),
                                                        Strings.load(context.resources(), Strings.REFERENCE),
-                                                       null,
+                                                       AudioSetup.createSilent(context.resources()),
                                                        null,
                                                        null,
                                                        false);
         final List<Player> players = Actions.createPlayers(Game.PLAYERS);
         final PlaySetup setup = new PlaySetup(context.level(), null, null);
         final PlayScene scene = new PlayScene(frame, size, players, services, setup);
-        scene.enter();
+        enter(scene);
         return new PlaySceneRun(scene, frame, context.backend());
     }
 }

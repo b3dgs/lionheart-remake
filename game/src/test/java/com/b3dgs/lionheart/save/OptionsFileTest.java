@@ -28,10 +28,13 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.DefinitionException;
+import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.edit.JsonValues;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.input.BindingsBuilder;
+import com.b3dgs.lionengine.input.GamepadButton;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.input.Actions;
@@ -90,9 +93,11 @@ final class OptionsFileTest
                                             0.5,
                                             0.25,
                                             List.of(Actions.createDefaultBindings(),
-                                                    new BindingsBuilder().bind(Actions.JUMP, Key.UP)
-                                                                         .bind(Actions.ATTACK, Key.A)
-                                                                         .build()));
+                                                    new BindingsBuilder(Actions.createDefaultBindings())
+                                                            .clear(Actions.LEFT)
+                                                            .clear(Actions.JUMP)
+                                                            .bind(Actions.JUMP, Key.UP)
+                                                            .build()));
 
         final byte[] bytes = OptionsFile.write(options);
         final Options read = OptionsFile.decode(KEY, bytes);
@@ -232,6 +237,51 @@ final class OptionsFileTest
         }
         final Options again = OptionsFile.decode(KEY, OptionsFile.write(options));
         assertArrayEquals(OptionsFile.write(options), OptionsFile.write(again), "written with every action");
+    }
+
+    /**
+     * Test that a file of a player saved with every action is read: the names of the codes in the order of the file,
+     * an action without key kept so, the back action too, and written again as it was.
+     */
+    @Test
+    void testBindingsOfEveryAction()
+    {
+        final StringBuilder actions = new StringBuilder();
+        for (final Action action : Actions.LIST)
+        {
+            final String codes = switch (action.name())
+            {
+                case "jump" -> "\"GAMEPAD_A\", \"KEY_W\"";
+                case "back" -> "\"KEY_ESCAPE\"";
+                case "step" -> "\"POINTER_LEFT\"";
+                default -> "";
+            };
+            actions.append(actions.isEmpty() ? "" : ", ").append('"').append(action.name()).append("\": [").append(codes)
+                   .append(']');
+        }
+        final Options options = read("{\"format\": \"lionheart.options\", \"version\": 1, \"bindings\": [{"
+                                     + "\"format\": \"lionengine.bindings\", \"version\": 1, \"actions\": {"
+                                     + actions
+                                     + "}}]}");
+
+        final Bindings bindings = options.getBindings(0);
+        assertArrayEquals(new int[]
+        {
+            GamepadButton.A, Key.W
+        }, bindings.getCodes(Actions.JUMP));
+        assertArrayEquals(new int[]
+        {
+            Key.ESCAPE
+        }, bindings.getCodes(Actions.BACK), "as the player saved it");
+        assertEquals(0, bindings.getCodes(Actions.HELP).length, "without key, not the default one");
+        final JsonObject written = new JsonReader().read(OptionsFile.write(options), KEY.path())
+                                                   .asObject()
+                                                   .get("bindings")
+                                                   .asArray()
+                                                   .get(0)
+                                                   .asObject();
+        assertEquals("lionengine.bindings", written.get("format").asString());
+        assertTrue(JsonValues.same(new JsonReader().read("{" + actions + "}", KEY.path()), written.get("actions")));
     }
 
     /**

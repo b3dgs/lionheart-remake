@@ -14,7 +14,9 @@ Raise the effort for one reason that the block states (a subtle lifecycle, a con
 
 ## One orchestrator, one branch, one pull request
 
-One session orchestrates a run: it plans the batches from [the run template](templates/orchestration-run.md), starts each as a subagent, merges their commits on one branch, pushes it and opens one pull request, as the orchestrator line of the run file says. The subagents of a run never push and never open pull requests: the subagent header of the run file, at the top of each subagent prompt, says so. Record the run in [docs/batches](batches/README.md).
+One session orchestrates a run: it plans the batches from [the run template](templates/orchestration-run.md), starts each as a subagent, merges their commits on one branch, pushes it and opens one pull request, as the orchestrator line of the run file says. The subagents of a run never push and never open pull requests: the subagent header of the run file, at the top of each subagent prompt, says so. The run file is in [docs/batches](batches/README.md) while the run goes on.
+
+The documents say what is true now; git and the merged pull requests keep the history. So the pull request of a run brings [architecture.md](architecture.md), [game.md](game.md) and the pages concerned to the present state, removes from the batch file the batches it did (the file when none is left) with their rows of [batches/README.md](batches/README.md), and removes its own run file in its last commit, once what the next sessions need is in those documents.
 
 ## Parallel batches
 

@@ -32,8 +32,8 @@ import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelEntry;
 import com.b3dgs.lionengine.level.LevelLayer;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.LevelMaps;
-import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.platform.awt.AwtSurface;
@@ -129,9 +129,9 @@ final class PictureRig implements AutoCloseable
         platform.attach(backend);
         cache = new ImageCache(resources, backend.getTextureStore());
         group = new SheetGroup(cache);
-        final Level level = LevelReader.load(resources, file.level(), null, null);
+        final Level level = new LevelLoader(resources).load(file.level());
         maps = LevelMaps.create(level, group, resources);
-        final TileMap map = maps.getMaps().get(0);
+        final TileMap map = maps.getLayers().getMaps().get(0);
         final ThemeParts parts = change.apply(ThemeParts.load(resources, file.theme()));
         final int[] registers = PictureSetup.getTileRegisters(resources, tileset(level));
         view = new PlayerView(0, size);
@@ -284,7 +284,7 @@ final class PictureRig implements AutoCloseable
      */
     TileMap getMap()
     {
-        return maps.getMaps().get(0);
+        return maps.getLayers().getMaps().get(0);
     }
 
     /**
@@ -331,7 +331,7 @@ final class PictureRig implements AutoCloseable
     public void close()
     {
         picture.close();
-        maps.close();
+        maps.getLayers().close();
         group.release();
     }
 }

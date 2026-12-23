@@ -129,7 +129,8 @@ public final class Levels
         layers.add(new ObjectLayer(OBJECTS, List.<LevelObject>of(), List.<LevelShape>of(), entries, checkpoints,
                                    found));
         final JsonObject properties = new JsonReader().read("{}", "properties").asObject();
-        level = LevelWriter.write(new Level(map.width(), map.height(), 1.0, layers, properties, LevelReferences.NONE));
+        final Level written = new Level(map.width(), map.height(), 1.0, layers, properties, LevelReferences.NONE);
+        level = new LevelWriter().write(written);
         placement = placement(stage, map, objects, types);
     }
 

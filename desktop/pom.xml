@@ -23,6 +23,18 @@
         </dependency>
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-platform-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-platform-awt</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-render-awt</artifactId>
         </dependency>
         <dependency>
@@ -31,7 +43,7 @@
         </dependency>
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
-            <artifactId>lionengine-resources-file</artifactId>
+            <artifactId>lionengine-resources</artifactId>
         </dependency>
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
@@ -85,6 +97,24 @@
             <artifactId>sc68</artifactId>
             <version>${sc68.version}</version>
             <classifier>natives-windows-x86</classifier>
+        </dependency>
+        <!-- Imported by the tests alone, but part of the launcher through the game: a test scope here would take them
+             out of the package. -->
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-runtime</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-render-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-audio-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-audio-codec-sc68</artifactId>
         </dependency>
         <!-- Tests only: the renderer drawing on the GPU, to compare the shaders of the game with their CPU twins. -->
         <dependency>

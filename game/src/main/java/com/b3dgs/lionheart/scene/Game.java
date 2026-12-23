@@ -16,18 +16,12 @@
  */
 package com.b3dgs.lionheart.scene;
 
-import java.util.List;
 import java.util.Locale;
-import java.util.function.Function;
 
-import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.StringTable;
-import com.b3dgs.lionengine.audio.AudioBackend;
-import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.platform.DisplayRequest;
-import com.b3dgs.lionengine.platform.EffectiveResult;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.WindowAppearance;
@@ -37,7 +31,6 @@ import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionengine.resources.ClassPathProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.runtime.Clock;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.save.Options;
@@ -51,8 +44,8 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * The application, shared by the launchers: each launcher owns its window, its renderer, its devices and the storage
  * of the player, creates the platform at the size of {@link #frame(int, int)} and calls
- * {@link #start(Platform, RenderBackend, Function, Function, ResourceProvider, boolean)}. The game never names a
- * platform: the launcher gives the storage ({@code FileStorageProvider.forUserData(Saves.GAME_ID)} on the desktop,
+ * {@link #start(Platform, RenderBackend, Launch)}. The game never names a platform: the launcher gives the storage
+ * ({@code FileStorageProvider.forUserData(Saves.GAME_ID)} on the desktop,
  * {@code ApplicationStorage.forFilesFolder(context)} on Android) and tells a development build
  * (docs/decisions/0009-development-build.md).
  */
@@ -79,11 +72,9 @@ public final class Game
      */
     public static DisplayRequest display()
     {
-        return new DisplayRequest(ScreenMode.FULL_WINDOW,
-                                  null,
-                                  null,
-                                  ViewSize.SCALING,
-                                  Filters.request(Filters.DEFAULT));
+        return DisplayRequest.of(ScreenMode.FULL_WINDOW)
+                             .withScalingPolicy(ViewSize.SCALING)
+                             .withFilters(Filters.request(Filters.DEFAULT));
     }
 
     /**
@@ -94,6 +85,21 @@ public final class Game
      */
     public static DisplayRequest display(Options options)
     {
+        return display(display(), options);
+    }
+
+    /**
+     * Create the display request of the options over a request already given: its screen mode, its display mode and
+     * its window are kept, the filter and the scaling policy are those of the options. The launcher menu applies it
+     * after a change, whatever the launcher asked at the start (the whole display, or the window of the original
+     * display).
+     * 
+     * @param current The request given.
+     * @param options The options.
+     * @return The request.
+     */
+    public static DisplayRequest display(DisplayRequest current, Options options)
+    {
         OutputFilter chosen = Filters.DEFAULT;
         for (final OutputFilter filter : Filters.offered(any -> true))
         {
@@ -102,37 +108,13 @@ public final class Game
                 chosen = filter;
             }
         }
-        return new DisplayRequest(ScreenMode.FULL_WINDOW,
-                                  null,
-                                  null,
-                                  options.wholeScaling() ? ScalingPolicy.INTEGER : ViewSize.SCALING,
-                                  Filters.request(chosen));
+        return current.withScalingPolicy(options.wholeScaling() ? ScalingPolicy.INTEGER : ViewSize.SCALING)
+                      .withFilters(Filters.request(chosen));
     }
 
     /**
-     * Create the display request of the options over a request already applied: its screen mode, its display mode and
-     * its window are kept, the filter and the scaling policy are those of the options. The launcher menu applies it
-     * after a change, whatever the launcher asked at the start (the whole display, or the window of the original
-     * display).
-     * 
-     * @param current The request applied.
-     * @param options The options.
-     * @return The request.
-     */
-    public static DisplayRequest display(DisplayRequest current, Options options)
-    {
-        final DisplayRequest chosen = display(options);
-        return new DisplayRequest(current.screenMode(),
-                                  current.displayMode(),
-                                  current.windowSize(),
-                                  chosen.scalingPolicy(),
-                                  chosen.filters());
-    }
-
-    /**
-     * Create the display request of the options on a running platform: the request it applied with the filter and
-     * the scaling policy of the options ({@link #display(DisplayRequest, Options)}), or the request of a start when it
-     * applied none yet.
+     * Create the display request of the options on a running platform: the last request given to it with the filter
+     * and the scaling policy of the options ({@link #display(DisplayRequest, Options)}).
      * 
      * @param platform The platform.
      * @param options The options.
@@ -140,8 +122,7 @@ public final class Game
      */
     public static DisplayRequest display(Platform platform, Options options)
     {
-        final EffectiveResult result = platform.getEffectiveResult();
-        return result == null ? display(options) : display(result.requested(), options);
+        return display(platform.getDisplayRequest(), options);
     }
 
     /**
@@ -149,11 +130,12 @@ public final class Game
      * start are in them.
      * 
      * @param storage The writable storage of the launcher.
+     * @param log The log of the game, told of options refused.
      * @return The options, the defaults at a first start.
      */
-    public static Options readOptions(ResourceProvider storage)
+    public static Options readOptions(ResourceProvider storage, Log log)
     {
-        return new Saves(storage, new Log()).loadOptions();
+        return new Saves(storage, log).loadOptions();
     }
 
     /**
@@ -224,12 +206,7 @@ public final class Game
      */
     public static LoopConfig loop(int rate, int maxFrameRate)
     {
-        return new LoopConfig(rate,
-                              LoopConfig.DEFAULT_LAG_CAP_SECONDS,
-                              LoopConfig.DEFAULT_TIME_SCALE,
-                              LoopConfig.DEFAULT_SNAP_TOLERANCE_SECONDS,
-                              LoopConfig.DEFAULT_INBOX_CAPACITY,
-                              maxFrameRate);
+        return LoopConfig.DEFAULT.withUpdateRate(rate).withMaxFrameRate(maxFrameRate);
     }
 
     /**
@@ -254,162 +231,17 @@ public final class Game
     }
 
     /**
-     * Start the game without sound, on the clock of the system.
-     * 
-     * @param platform The platform owning the window.
-     * @param renderer The renderer to attach and to present frames with.
-     * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
-     * @param storage The writable storage of the options and the saves of the player.
-     * @param development {@code true} for a development build: the game starts on the gallery.
-     */
-    public static void start(Platform platform,
-                             RenderBackend renderer,
-                             Function<Inbox, List<InputDevice>> devices,
-                             ResourceProvider storage,
-                             boolean development)
-    {
-        final Launch launch = new Launch(devices,
-                                         inbox -> null,
-                                         storage,
-                                         development,
-                                         null,
-                                         System::nanoTime,
-                                         LoopDriver.UNCAPPED);
-        start(platform, renderer, launch);
-    }
-
-    /**
-     * Start the game on the clock of the system.
-     * 
-     * @param platform The platform owning the window.
-     * @param renderer The renderer to attach and to present frames with.
-     * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
-     * @param audio Creates the audio backend of the launcher over the inbox of the loop, returns {@code null} for none
-     *            (no line, no sound).
-     * @param storage The writable storage of the options and the saves of the player.
-     * @param development {@code true} for a development build: the game starts on the gallery.
-     */
-    public static void start(Platform platform,
-                             RenderBackend renderer,
-                             Function<Inbox, List<InputDevice>> devices,
-                             Function<Inbox, AudioBackend> audio,
-                             ResourceProvider storage,
-                             boolean development)
-    {
-        final Launch launch = new Launch(devices,
-                                         audio,
-                                         storage,
-                                         development,
-                                         null,
-                                         System::nanoTime,
-                                         LoopDriver.UNCAPPED);
-        start(platform, renderer, launch);
-    }
-
-    /**
-     * Start the game without sound, on a clock.
-     * 
-     * @param platform The platform owning the window.
-     * @param renderer The renderer to attach and to present frames with.
-     * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
-     * @param storage The writable storage of the options and the saves of the player.
-     * @param development {@code true} for a development build: the game starts on the gallery.
-     * @param clock The clock of the loop.
-     */
-    public static void start(Platform platform,
-                             RenderBackend renderer,
-                             Function<Inbox, List<InputDevice>> devices,
-                             ResourceProvider storage,
-                             boolean development,
-                             Clock clock)
-    {
-        final Launch launch = new Launch(devices,
-                                         inbox -> null,
-                                         storage,
-                                         development,
-                                         null,
-                                         clock,
-                                         LoopDriver.UNCAPPED);
-        start(platform, renderer, launch);
-    }
-
-    /**
-     * Start the game on the clock of the system.
-     * 
-     * @param platform The platform owning the window.
-     * @param renderer The renderer to attach and to present frames with.
-     * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
-     * @param audio Creates the audio backend of the launcher over the inbox of the loop, {@code null} result for none.
-     * @param storage The writable storage of the options and the saves of the player.
-     * @param development {@code true} for a development build: the game starts on the gallery.
-     * @param clock The clock of the loop.
-     */
-    public static void start(Platform platform,
-                             RenderBackend renderer,
-                             Function<Inbox, List<InputDevice>> devices,
-                             Function<Inbox, AudioBackend> audio,
-                             ResourceProvider storage,
-                             boolean development,
-                             Clock clock)
-    {
-        final Launch launch = new Launch(devices,
-                                         audio,
-                                         storage,
-                                         development,
-                                         null,
-                                         clock,
-                                         LoopDriver.UNCAPPED);
-        start(platform, renderer, launch);
-    }
-
-    /**
-     * Start the game on the clock of the system, its frames capped (engine ADR-0448), in the original display or in
-     * the view of the frame.
-     * 
-     * @param platform The platform owning the window.
-     * @param renderer The renderer to attach and to present frames with.
-     * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
-     * @param audio Creates the audio backend of the launcher over the inbox of the loop, {@code null} result for none.
-     * @param storage The writable storage of the options and the saves of the player.
-     * @param development {@code true} for a development build: the game starts on the gallery.
-     * @param maxFrameRate The highest frames per second the platform presents, {@link LoopDriver#UNCAPPED} for the
-     *            refresh rate of the display, {@link Scale#RATE} for one frame per update step (the original display).
-     * @param original {@code true} for the original display: the play draws its picture of 280 x 208 at the place of
-     *            the Amiga in the frame ({@link OriginalScreen}), the platform window of the size of
-     *            {@link #frameOriginal()}.
-     */
-    public static void start(Platform platform,
-                             RenderBackend renderer,
-                             Function<Inbox, List<InputDevice>> devices,
-                             Function<Inbox, AudioBackend> audio,
-                             ResourceProvider storage,
-                             boolean development,
-                             int maxFrameRate,
-                             boolean original)
-    {
-        final Launch launch = new Launch(devices,
-                                         audio,
-                                         storage,
-                                         development,
-                                         null,
-                                         System::nanoTime,
-                                         maxFrameRate,
-                                         original);
-        start(platform, renderer, launch);
-    }
-
-    /**
-     * Start the game on the game thread of the calling platform: read the options, choose the language of the texts,
+     * Create the game on the game thread of the calling platform: read the options, choose the language of the texts,
      * then wire the scenes ({@link Startup}).
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
-     * @param launch What the launcher gives: devices, audio, storage, build, touch controls and clock.
+     * @param launch What the launcher gives: devices, audio, storage, build, touch controls, clock and log.
+     * @return The game, to start then to close.
      */
-    public static void start(Platform platform, RenderBackend renderer, Launch launch)
+    public static GameRun create(Platform platform, RenderBackend renderer, Launch launch)
     {
-        final Log log = new Log(platform.getLogSink());
-        final Saves saves = new Saves(launch.storage(), log);
+        final Saves saves = new Saves(launch.storage(), launch.log());
         final Options options = saves.loadOptions();
         final StringTable strings = Strings.load(createResources(),
                                                  options.getLanguage(Locale.getDefault().getLanguage()));
@@ -418,7 +250,23 @@ public final class Game
         {
             window.setTitle(strings.get(Strings.TITLE));
         }
-        Startup.run(platform, renderer, launch, saves, strings);
+        return Startup.create(platform, renderer, launch, saves, strings);
+    }
+
+    /**
+     * Create the game and start it ({@link #create}), on a platform whose start returns at once: Android, or the
+     * headless platform of a test.
+     * 
+     * @param platform The platform owning the window.
+     * @param renderer The renderer to attach and to present frames with.
+     * @param launch What the launcher gives.
+     * @return The game, started, to close once its loop has stopped.
+     */
+    public static GameRun start(Platform platform, RenderBackend renderer, Launch launch)
+    {
+        final GameRun run = create(platform, renderer, launch);
+        run.start();
+        return run;
     }
 
     /**

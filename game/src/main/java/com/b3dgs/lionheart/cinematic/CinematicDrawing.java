@@ -26,7 +26,7 @@ import com.b3dgs.lionengine.graphics.BitmapFont;
 import com.b3dgs.lionengine.graphics.FontLoader;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
-import com.b3dgs.lionengine.graphics.TextAlign;
+import com.b3dgs.lionengine.graphics.TextStyle;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.FilterParameter;
 import com.b3dgs.lionengine.render.OutputFilter;
@@ -82,6 +82,8 @@ public final class CinematicDrawing implements AutoCloseable
     private final BitmapFont largeFont;
     /** The small font. */
     private final BitmapFont smallFont;
+    /** The style of the texts. */
+    private final TextStyle textStyle = new TextStyle();
     /** The lines of the frame. */
     private final int lines;
     /** The colours of each line. */
@@ -311,13 +313,12 @@ public final class CinematicDrawing implements AutoCloseable
             return;
         }
         final BitmapFont font = text.large() ? largeFont : smallFont;
-        font.setLayer(layer);
         final int alpha = (int) Math.round((double) text.alpha() * OPAQUE);
-        final int tint = alpha << ALPHA | text.color() & RGB;
+        textStyle.layer(layer).tint(alpha << ALPHA | text.color() & RGB);
         final String[] rows = (text.literal() ? text.key() : strings.get(text.key())).split("\n");
         for (int i = 0; i < rows.length; i++)
         {
-            font.draw(frame, rows[i], text.x(), (double) text.y() + i * text.line() + dy, TextAlign.LEFT, 1, tint);
+            font.draw(frame, rows[i], text.x(), (double) text.y() + i * text.line() + dy, textStyle);
         }
     }
 

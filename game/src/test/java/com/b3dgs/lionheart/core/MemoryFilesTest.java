@@ -26,7 +26,6 @@ import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 
@@ -59,6 +58,6 @@ final class MemoryFilesTest
         assertTrue(kept.exists(other));
         assertEquals("{}", new String(kept.readBytes(other, DataFiles.MAX_BYTES), StandardCharsets.UTF_8));
         assertFalse(files.isWritable());
-        assertThrows(ResourceException.class, () -> files.openWrite(other));
+        assertThrows(IllegalStateException.class, () -> files.openWrite(other));
     }
 }

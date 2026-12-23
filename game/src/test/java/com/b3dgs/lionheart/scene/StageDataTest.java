@@ -33,16 +33,16 @@ import java.util.function.Function;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ClassPathProvider;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.actor.Actors;

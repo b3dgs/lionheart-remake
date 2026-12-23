@@ -23,7 +23,7 @@ import java.util.List;
 
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelEntry;
-import com.b3dgs.lionengine.level.LevelReader;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.LevelWriter;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
@@ -77,7 +77,7 @@ final class GroundStage
                 }
             }
         }
-        final Level model = LevelReader.load(DataExamples.resources(), MODEL, null, null);
+        final Level model = new LevelLoader(DataExamples.resources()).load(MODEL);
         final TileLayer ground = new TileLayer(StageLevel.GROUND,
                                                TILESET,
                                                width,
@@ -98,7 +98,7 @@ final class GroundStage
                                       model.properties(),
                                       model.references());
         final StreamProvider memory = new StreamProvider();
-        register(memory, LEVEL, LevelWriter.write(level));
+        register(memory, LEVEL, new LevelWriter().write(level));
         register(memory, STAGE, ("""
             {
               "format": "lionheart.stage",

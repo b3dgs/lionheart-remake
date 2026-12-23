@@ -18,7 +18,7 @@ package com.b3dgs.lionheart.scene;
 
 import java.util.List;
 
-import com.b3dgs.lionengine.composition.LevelOffset;
+import com.b3dgs.lionengine.composition.level.LevelOffset;
 import com.b3dgs.lionengine.ecs.GameSystem;
 import com.b3dgs.lionengine.level.LevelMaps;
 import com.b3dgs.lionengine.traits.Transformable;

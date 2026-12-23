@@ -21,7 +21,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.ecs.GameSystem;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.level.Level;

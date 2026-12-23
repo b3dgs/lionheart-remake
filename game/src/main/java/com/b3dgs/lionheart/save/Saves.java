@@ -33,7 +33,7 @@ import com.b3dgs.lionengine.resources.SaveStore;
 /**
  * The options, the progress and the best times of the player in the storage of the launcher, through the save
  * store of the engine: each file written whole, its former content kept as a backup that is read when the file is
- * refused.
+ * refused. A content refused when it was read does not replace the backup at the next write.
  * 
  * <p>
  * Reading never stops the game: a missing file gives the defaults (no options, no progress, no time); a broken file,

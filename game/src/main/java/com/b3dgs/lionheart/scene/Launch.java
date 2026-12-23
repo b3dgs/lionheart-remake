@@ -19,12 +19,13 @@ package com.b3dgs.lionheart.scene;
 import java.util.List;
 import java.util.function.Function;
 
+import com.b3dgs.lionengine.Clock;
 import com.b3dgs.lionengine.Inbox;
+import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.platform.DisplayMode;
 import com.b3dgs.lionengine.resources.ResourceProvider;
-import com.b3dgs.lionengine.runtime.Clock;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.TouchLayout;
 
@@ -32,7 +33,8 @@ import com.b3dgs.lionheart.input.TouchLayout;
  * What a launcher gives the game at its start, besides its platform and its renderer.
  * 
  * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
- * @param audio Creates the audio backend of the launcher over the inbox of the loop, {@code null} result for none.
+ * @param audio Creates the audio backend of the launcher over the inbox of the loop, a
+ *            {@link com.b3dgs.lionengine.audio.SilentAudioBackend} without a sound line.
  * @param storage The writable storage of the options and the saves of the player.
  * @param development {@code true} for a development build: the game starts on the gallery, the play shows the debug
  *            view.
@@ -49,6 +51,7 @@ import com.b3dgs.lionheart.input.TouchLayout;
  * @param refreshRate The refresh rate of the display, hertz: that of the screen, {@link Scale#RATE} on the original
  *            display, {@link DisplayMode#UNKNOWN} when the launcher does not know it. The option "original flicker" is
  *            offered at 50 or a multiple of it only (requirement V4).
+ * @param log The log of the game, over the sink of the launcher.
  */
 public record Launch(Function<Inbox, List<InputDevice>> devices,
                      Function<Inbox, AudioBackend> audio,
@@ -59,53 +62,8 @@ public record Launch(Function<Inbox, List<InputDevice>> devices,
                      int maxFrameRate,
                      boolean original,
                      ResourceProvider screenshots,
-                     int refreshRate)
+                     int refreshRate,
+                     Log log)
 {
-    /**
-     * Create the start of a launcher without a folder of screenshots.
-     * 
-     * @param devices Creates the input devices of the launcher over the inbox of the loop.
-     * @param audio Creates the audio backend of the launcher over the inbox of the loop, {@code null} result for none.
-     * @param storage The writable storage of the options and the saves of the player.
-     * @param development {@code true} for a development build.
-     * @param touch The layout of the touch controls of the first player, {@code null} without a touch screen.
-     * @param clock The clock of the loop.
-     * @param maxFrameRate The highest number of frames per second the platform presents.
-     * @param original {@code true} for the original display (requirement V1).
-     */
-    public Launch(Function<Inbox, List<InputDevice>> devices,
-                  Function<Inbox, AudioBackend> audio,
-                  ResourceProvider storage,
-                  boolean development,
-                  TouchLayout touch,
-                  Clock clock,
-                  int maxFrameRate,
-                  boolean original)
-    {
-        this(devices, audio, storage, development, touch, clock, maxFrameRate, original, null,
-             original ? Scale.RATE : DisplayMode.UNKNOWN);
-    }
-
-    /**
-     * Create the start of a launcher in the view of its frame, not the original display.
-     * 
-     * @param devices Creates the input devices of the launcher over the inbox of the loop.
-     * @param audio Creates the audio backend of the launcher over the inbox of the loop, {@code null} result for none.
-     * @param storage The writable storage of the options and the saves of the player.
-     * @param development {@code true} for a development build.
-     * @param touch The layout of the touch controls of the first player, {@code null} without a touch screen.
-     * @param clock The clock of the loop.
-     * @param maxFrameRate The highest number of frames per second the platform presents, {@code LoopDriver.UNCAPPED} to
-     *            present at the refresh rate of the display with the drawing interpolated between steps.
-     */
-    public Launch(Function<Inbox, List<InputDevice>> devices,
-                  Function<Inbox, AudioBackend> audio,
-                  ResourceProvider storage,
-                  boolean development,
-                  TouchLayout touch,
-                  Clock clock,
-                  int maxFrameRate)
-    {
-        this(devices, audio, storage, development, touch, clock, maxFrameRate, false, null, DisplayMode.UNKNOWN);
-    }
+    // Values only
 }

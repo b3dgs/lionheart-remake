@@ -88,7 +88,7 @@ public final class PlayScene implements Scene
     private PlayStage stage;
     /** The play of the stage, {@code null} until entered. */
     private StagePlay play;
-    /** The sounds, {@code null} for none. */
+    /** The sounds, {@code null} outside the scene. */
     private Sounds sounds;
     /** The touch controls, {@code null} for none. */
     private PlayTouch touch;
@@ -257,7 +257,7 @@ public final class PlayScene implements Scene
     /**
      * Get the sounds of the play.
      * 
-     * @return The sounds, {@code null} without audio.
+     * @return The sounds, {@code null} outside the scene.
      */
     Sounds getSounds()
     {
@@ -902,7 +902,7 @@ public final class PlayScene implements Scene
     @Override
     public void enter()
     {
-        sounds = services.audio() == null ? null : services.audio().createSounds();
+        sounds = services.audio().createSounds();
         if (services.touch() != null)
         {
             touch = new PlayTouch(services.touch(), size, services.textures());
@@ -1001,11 +1001,6 @@ public final class PlayScene implements Scene
     public void exit()
     {
         silence();
-    }
-
-    @Override
-    public void dispose()
-    {
         if (sounds != null)
         {
             sounds.close();

@@ -20,8 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import com.b3dgs.lionengine.composition.ViewFrame;
-import com.b3dgs.lionengine.composition.ViewRenderer;
+import com.b3dgs.lionengine.composition.view.ViewFrame;
+import com.b3dgs.lionengine.composition.view.ViewRenderer;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -263,7 +263,12 @@ final class PlayDrawing implements AutoCloseable
             waters.add(water);
         }
         final PictureHook hook = createHook(view, picture, water);
-        renderers.add((buffer, frame) -> picture.render(buffer, frame, hook));
+        renderers.add((buffer, frame) ->
+        {
+            view.beginFrame();
+            picture.render(buffer, frame, hook);
+            view.endFrame();
+        });
         layouts.add(PanelLayout.of(Game.VIEW, view.getWidth()));
     }
 
@@ -580,7 +585,7 @@ final class PlayDrawing implements AutoCloseable
         {
             return;
         }
-        frame.getGuardBand().setColumns(GUARD);
+        frame.setGuard(GUARD);
         for (int player = 0; player < pictures.size(); player++)
         {
             final PlayerView view = play.getView(player);

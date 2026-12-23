@@ -1,6 +1,6 @@
 # Template: orchestration run
 
-The file of one run, stored in [docs/batches](../batches/README.md) and checked with `python3 -I scripts/dispatch-check.py <file>`. It holds the orchestrator line, the subagent header, one block per batch ([batch template](batch.md)) and the final pass. The orchestrator puts the subagent header at the top of every subagent prompt; the header does not apply to the orchestrating session, which follows the orchestrator line.
+The file of one run, stored in [docs/batches](../batches/README.md) while the run goes on, and checked with `python3 -I scripts/dispatch-check.py <file>`. It holds the orchestrator line, the subagent header, one block per batch ([batch template](batch.md)) and the final pass. The orchestrator puts the subagent header at the top of every subagent prompt; the header does not apply to the orchestrating session, which follows the orchestrator line.
 
 ## Run file
 
@@ -37,4 +37,7 @@ Acceptance: <result>.
 - [ ] `mvn -B verify`, `python3 -I scripts/check-docs.py` and the checks of the changed areas pass.
 - [ ] Each case across systems has one owning block ([batch template](batch.md)), each changed stage its playtest expectations of
       effects and poses, each display change its screenshots of every scene in every display mode.
+- [ ] The documents in the present state: what the next sessions need is in `docs/architecture.md`, `docs/game.md` or the page of its
+      subject, without the name of a batch nor a date; each gap and each remark of the owner not done is in the batch that owns it or
+      in `docs/game.md`; the batches done are out of the batch file and of its table; the last commit removes this run file.
 - [ ] One pull request against `main`, with a report per batch; CI green.

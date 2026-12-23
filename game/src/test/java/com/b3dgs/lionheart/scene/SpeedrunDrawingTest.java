@@ -20,13 +20,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.RenderCommand;
 import com.b3dgs.lionengine.render.Viewport;
+import com.b3dgs.lionheart.core.FrameEntries;
 import com.b3dgs.lionheart.menu.GameMode;
 import com.b3dgs.lionheart.menu.LauncherValues;
 import com.b3dgs.lionheart.panel.ClockView;
@@ -54,22 +55,14 @@ final class SpeedrunDrawingTest
      * 
      * @param walk The game.
      * @param layer The layer.
-     * @return The indices of the entries, in the order they were added.
+     * @return The entries, in the order they were added.
      */
-    private static List<Integer> draw(SpeedrunWalk walk, int layer)
+    private static List<RenderCommand> draw(SpeedrunWalk walk, int layer)
     {
         final CommandBuffer frame = walk.getFrame();
         frame.clear();
         walk.getPlay().render(1.0, 0.0);
-        final List<Integer> entries = new ArrayList<>();
-        for (int i = 0; i < frame.size(); i++)
-        {
-            if (frame.getLayer(i) == layer)
-            {
-                entries.add(Integer.valueOf(i));
-            }
-        }
-        return entries;
+        return FrameEntries.ofLayer(frame, layer);
     }
 
     /**
@@ -80,7 +73,6 @@ final class SpeedrunDrawingTest
      */
     private static void assertClock(SpeedrunWalk walk)
     {
-        final CommandBuffer frame = walk.getFrame();
         final Viewport view = walk.getPlay().getPlay().getView(0).getView().getViewport();
         final PanelLayout layout = PanelLayout.of(Game.VIEW, view.width());
         final String message = view.width() + " x " + view.height();
@@ -88,22 +80,22 @@ final class SpeedrunDrawingTest
         for (int step = 0; step < 120; step++)
         {
             walk.step();
-            final List<Integer> bands = draw(walk, ClockView.LAYER);
+            final List<RenderCommand> bands = draw(walk, ClockView.LAYER);
             assertEquals(1, bands.size(), message);
-            final int band = bands.get(0).intValue();
-            assertTrue(left < 0.0F || left == frame.getX(band), message);
-            left = frame.getX(band);
+            final RenderCommand band = bands.get(0);
+            assertTrue(left < 0.0F || left == band.getX(), message);
+            left = band.getX();
             assertEquals(LETTERS, draw(walk, ClockView.LAYER + 1).size(), message);
         }
-        final int band = draw(walk, ClockView.LAYER).get(0).intValue();
-        final float right = left + frame.getScaleX(band);
+        final RenderCommand band = draw(walk, ClockView.LAYER).get(0);
+        final float right = left + band.getScaleX();
         assertEquals(view.x() + view.width() / 2.0F, (left + right) / 2.0F, 0.5F, message);
         assertTrue(left >= view.x() + PanelLayout.CRYSTAL_TENS_X + DIGITS * PanelLayout.DIGIT_WIDTH, message);
         assertTrue(right <= view.x() + layout.getAmuletX(), message);
-        assertEquals(view.y() + PanelLayout.TOP, frame.getY(band), message);
-        for (final Integer entry : draw(walk, ClockView.LAYER + 1))
+        assertEquals(view.y() + PanelLayout.TOP, band.getY(), message);
+        for (final RenderCommand entry : draw(walk, ClockView.LAYER + 1))
         {
-            final float x = frame.getX(entry.intValue());
+            final float x = entry.getX();
             assertTrue(x > left && x < right, message);
         }
     }
@@ -170,12 +162,11 @@ final class SpeedrunDrawingTest
             final SpeedrunWalk walk = new SpeedrunWalk(size, false);
             walk.start(GameMode.SPEEDRUN, "custom", "dusk", "normal");
             walk.replay("dusk", step -> true);
-            final List<Integer> bands = draw(walk, ClockView.LAYER);
+            final List<RenderCommand> bands = draw(walk, ClockView.LAYER);
             assertEquals(2, bands.size(), "the clock and the end");
-            final CommandBuffer frame = walk.getFrame();
-            final int end = bands.get(1).intValue();
-            assertTrue(frame.getX(end) >= 0.0F && frame.getX(end) + frame.getScaleX(end) <= size.width());
-            assertEquals(size.height() / 2.0F, frame.getY(end) + frame.getScaleY(end) / 2.0F, 1.0F);
+            final RenderCommand end = bands.get(1);
+            assertTrue(end.getX() >= 0.0F && end.getX() + end.getScaleX() <= size.width());
+            assertEquals(size.height() / 2.0F, end.getY() + end.getScaleY() / 2.0F, 1.0F);
             walk.leave();
         }
     }

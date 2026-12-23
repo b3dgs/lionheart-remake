@@ -20,10 +20,9 @@ import java.util.function.DoubleSupplier;
 
 import com.b3dgs.lionengine.physics.Box;
 import com.b3dgs.lionengine.physics.ShapeQuery;
-import com.b3dgs.lionengine.physics.SideQuery;
 import com.b3dgs.lionengine.physics.SidedBox;
 import com.b3dgs.lionengine.physics.Slope;
-import com.b3dgs.lionengine.physics.SlopeQuery;
+import com.b3dgs.lionengine.physics.TileShapes;
 import com.b3dgs.lionengine.physics.TileSides;
 import com.b3dgs.lionengine.traits.CollisionSystem;
 import com.b3dgs.lionengine.traits.GroundContact;
@@ -306,12 +305,11 @@ public final class ActorGround
      */
     private int getSlope(double x, double y)
     {
-        final SlopeQuery query = collision.getSlopeQuery();
         int code = FLAT;
-        if (query != null)
+        if (collision.getTiles() instanceof final TileShapes tiles)
         {
             area.set(x, y, POINT, POINT);
-            final int count = Math.min(RESULTS, query.query(area, slopes));
+            final int count = Math.min(RESULTS, tiles.querySlopes(area, slopes));
             for (int i = 0; i < count; i++)
             {
                 final Slope slope = slopes[i];
@@ -387,16 +385,15 @@ public final class ActorGround
     {
         area.set(x, y, POINT, POINT);
         boolean wall = false;
-        final SideQuery sided = collision.getSideQuery();
-        if (sided != null)
+        final ShapeQuery shapes = collision.getTiles();
+        if (shapes instanceof final TileShapes tiles)
         {
-            final int count = Math.min(RESULTS, sided.query(area, sides));
+            final int count = Math.min(RESULTS, tiles.querySides(area, sides));
             for (int i = 0; i < count; i++)
             {
                 wall |= sides[i].has(side);
             }
         }
-        final ShapeQuery shapes = collision.getShapeQuery();
         if (shapes != null)
         {
             wall |= shapes.query(area, boxes) > 0;

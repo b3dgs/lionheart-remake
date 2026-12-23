@@ -27,9 +27,9 @@ import java.nio.file.Files;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.level.Level;
-import com.b3dgs.lionengine.level.LevelReader;
+import com.b3dgs.lionengine.level.LevelLoader;
+import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.file.FileProvider;
 
 /**
  * Test {@link DuskStage} and {@link DuskTheme}: the files of the short stage are the ones they make.
@@ -55,7 +55,7 @@ final class DuskStageTest
 
         assertEquals(REPORTED, made.reported());
         assertArrayEquals(Files.readAllBytes(new File(DATA, DuskStage.LEVEL.path()).toPath()), made.bytes());
-        final Level level = LevelReader.load(RESOURCES, DuskStage.LEVEL, null, null);
+        final Level level = new LevelLoader(RESOURCES).load(DuskStage.LEVEL);
         assertEquals(DuskStage.WIDTH, level.width());
         assertEquals(DuskStage.HEIGHT, level.height());
         assertTrue(StageChecks.hasStart(level));

@@ -18,11 +18,12 @@ package com.b3dgs.lionheart.core;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelWriter;
 import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.ResourceProvider;
@@ -76,6 +77,17 @@ public final class MemoryFiles implements ResourceProvider
         files.put(key, bytes);
     }
 
+    /**
+     * Keep a level in the place of its file.
+     * 
+     * @param key The key of the file.
+     * @param level The level.
+     */
+    public void keep(ResourceKey key, Level level)
+    {
+        keep(key, new LevelWriter().write(level));
+    }
+
     @Override
     public boolean has(ResourceKey key)
     {
@@ -87,18 +99,6 @@ public final class MemoryFiles implements ResourceProvider
     {
         final byte[] kept = files.get(key);
         return kept == null ? resources.open(key) : new ByteArrayInputStream(kept);
-    }
-
-    @Override
-    public boolean isWritable()
-    {
-        return false;
-    }
-
-    @Override
-    public OutputStream openWrite(ResourceKey key)
-    {
-        throw new ResourceException(key, ResourceException.Reason.INACCESSIBLE, null);
     }
 
     @Override

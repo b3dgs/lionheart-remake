@@ -24,7 +24,6 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.InboxEvent;
-import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.lionheart.scene.Game;
 
@@ -54,7 +53,7 @@ final class MenuPingTest
     void testPlayed()
     {
         final FakeAudioBackend backend = new FakeAudioBackend(new NoInbox());
-        try (Sounds sounds = new Sounds(new Audio(backend), Game.createResources(), null))
+        try (Sounds sounds = new AudioSetup(backend, null, Game.createResources()).createSounds())
         {
             sounds.getEffects().play(Tracks.MENU_PING, 0.0, 0.0);
             sounds.step();

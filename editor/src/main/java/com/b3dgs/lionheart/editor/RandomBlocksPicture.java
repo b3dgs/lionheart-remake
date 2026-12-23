@@ -29,9 +29,9 @@ import java.util.Objects;
 
 import javax.imageio.ImageIO;
 
+import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.file.FileProvider;
 import com.b3dgs.lionengine.tilemap.TileBlock;
 import com.b3dgs.lionengine.tilemap.TileClasses;
 import com.b3dgs.lionheart.random.BlockPickup;

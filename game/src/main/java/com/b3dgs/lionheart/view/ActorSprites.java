@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.b3dgs.lionengine.composition.ViewFrame;
+import com.b3dgs.lionengine.composition.view.ViewFrame;
 import com.b3dgs.lionengine.graphics.ColorMapping;
 import com.b3dgs.lionengine.graphics.ColorTransform;
 import com.b3dgs.lionengine.graphics.Image;
@@ -774,15 +774,15 @@ public final class ActorSprites implements AutoCloseable
         }
         else if (rows > 0)
         {
-            final Image image = shown.getImage();
-            commands.add(image.getTexture(),
-                         image.getTextureX() + sheet.getCellX(cell),
-                         image.getTextureY() + sheet.getCellY(cell),
-                         sheet.getCellWidth(cell),
-                         rows)
-                    .pivot(0.0F, 0.0F)
-                    .position((float) left, (float) top)
-                    .layer(layer);
+            final Image origin = sheet.getImage();
+            shown.getImage()
+                 .draw(commands,
+                       sheet.getCellX(cell) - origin.getTextureX(),
+                       sheet.getCellY(cell) - origin.getTextureY(),
+                       sheet.getCellWidth(cell),
+                       rows)
+                 .position((float) left, (float) top)
+                 .layer(layer);
         }
     }
 

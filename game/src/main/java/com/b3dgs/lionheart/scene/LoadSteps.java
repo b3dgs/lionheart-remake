@@ -16,10 +16,9 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import com.b3dgs.lionengine.Clock;
 import com.b3dgs.lionengine.Log;
-import com.b3dgs.lionengine.platform.LifecycleListener;
-import com.b3dgs.lionengine.platform.Platform;
-import com.b3dgs.lionengine.runtime.Clock;
+import com.b3dgs.lionengine.LoopControl;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.runtime.RenderCallback;
@@ -28,14 +27,12 @@ import com.b3dgs.lionengine.runtime.UpdateCallback;
 
 /**
  * The update and the rendering of the scenes that do not catch up the time a load of a stage took: after a step or
- * a rendering that loaded a stage (a scene of the play entered or a stage changed), the loop is paused and resumed
- * at once, so its next frame drops the time elapsed (engine {@link GameLoop#resume()}: no catch-up). Without it,
- * the steps of the loading picture that the load delayed run all at once, up to the lag cap of a quarter second
- * (12 steps of the 30 of its fade in, hud-text.md "FadePictureIn"), and the picture seems to fade in too fast. The
- * original loads without counting the time either. Nothing is dropped while the platform is in the background: its
- * own pause is kept.
+ * a rendering that loaded a stage (a scene of the play entered or a stage changed), the time elapsed is dropped at
+ * the next frame of the loop ({@link LoopControl#dropLag()}). Without it, the steps of the loading picture that the
+ * load delayed run all at once, up to the lag cap of a quarter second (12 steps of the 30 of its fade in, hud-text.md
+ * "FadePictureIn"), and the picture seems to fade in too fast. The original loads without counting the time either.
  */
-final class LoadSteps implements UpdateCallback, RenderCallback, LifecycleListener
+final class LoadSteps implements UpdateCallback, RenderCallback
 {
     /** The scenes. */
     private final SceneManager scenes;
@@ -44,9 +41,7 @@ final class LoadSteps implements UpdateCallback, RenderCallback, LifecycleListen
     /** Called after each step of the scenes. */
     private final Runnable stepped;
     /** The loop, {@code null} until set. */
-    private GameLoop loop;
-    /** {@code true} while the platform is in the foreground. */
-    private boolean foreground = true;
+    private LoopControl loop;
 
     /**
      * Create the update and the rendering.
@@ -79,9 +74,8 @@ final class LoadSteps implements UpdateCallback, RenderCallback, LifecycleListen
     }
 
     /**
-     * Create the loop of the scenes, which does not catch up the loads, and follow the foreground of the platform.
+     * Create the loop of the scenes, which does not catch up the loads.
      * 
-     * @param platform The platform, which tells its foreground.
      * @param config The configuration of the loop.
      * @param clock The clock of the loop.
      * @param log The log.
@@ -90,8 +84,7 @@ final class LoadSteps implements UpdateCallback, RenderCallback, LifecycleListen
      * @param stepped Called after each step of the scenes.
      * @return The loop.
      */
-    static GameLoop createLoop(Platform platform,
-                               LoopConfig config,
+    static GameLoop createLoop(LoopConfig config,
                                Clock clock,
                                Log log,
                                SceneManager scenes,
@@ -101,7 +94,6 @@ final class LoadSteps implements UpdateCallback, RenderCallback, LifecycleListen
         final LoadSteps steps = new LoadSteps(scenes, render, stepped);
         final GameLoop loop = new GameLoop(config, clock, log, steps, steps);
         steps.setLoop(loop);
-        platform.addLifecycleListener(steps);
         return loop;
     }
 
@@ -110,7 +102,7 @@ final class LoadSteps implements UpdateCallback, RenderCallback, LifecycleListen
      * 
      * @param loop The loop.
      */
-    void setLoop(GameLoop loop)
+    void setLoop(LoopControl loop)
     {
         this.loop = loop;
     }
@@ -120,10 +112,9 @@ final class LoadSteps implements UpdateCallback, RenderCallback, LifecycleListen
      */
     private void dropLoad()
     {
-        if (scenes.getActive() instanceof final PlayScene play && play.takeLoaded() && foreground && loop != null)
+        if (scenes.getActive() instanceof final PlayScene play && play.takeLoaded() && loop != null)
         {
-            loop.pause();
-            loop.resume();
+            loop.dropLag();
         }
     }
 
@@ -140,11 +131,5 @@ final class LoadSteps implements UpdateCallback, RenderCallback, LifecycleListen
     {
         render.render(alpha, unscaledDeltaSeconds);
         dropLoad();
-    }
-
-    @Override
-    public void onForegroundChanged(boolean foreground)
-    {
-        this.foreground = foreground;
     }
 }

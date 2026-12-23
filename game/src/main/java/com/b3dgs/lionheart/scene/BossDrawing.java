@@ -179,7 +179,7 @@ final class BossDrawing implements AutoCloseable
         final String levels = play.getStage().getDifficulty().levels();
         final Level level = file.loadLevel(resources, file.getDifficultyOrFirst(levels));
         maps = LevelMaps.create(level, group, resources);
-        bank = maps.getMap(StageLevel.GROUND);
+        bank = maps.getLayers().getMap(StageLevel.GROUND);
     }
 
     /**
@@ -212,7 +212,7 @@ final class BossDrawing implements AutoCloseable
         sprites.clear();
         if (maps != null)
         {
-            maps.close();
+            maps.getLayers().close();
             maps = null;
             bank = null;
         }

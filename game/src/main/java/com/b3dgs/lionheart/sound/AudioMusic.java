@@ -17,8 +17,6 @@
 package com.b3dgs.lionheart.sound;
 
 import com.b3dgs.lionengine.audio.Audio;
-import com.b3dgs.lionengine.audio.AudioBackend;
-import com.b3dgs.lionengine.audio.AudioStreamDecoder;
 import com.b3dgs.lionengine.audio.LongSound;
 import com.b3dgs.lionengine.audio.LongSoundLoader;
 import com.b3dgs.lionengine.resources.ResourceKey;
@@ -30,9 +28,6 @@ import com.b3dgs.lionheart.core.MemoryFiles;
  */
 public final class AudioMusic implements MusicOutput, AutoCloseable
 {
-    /** Extension of the modules. */
-    private static final String EXTENSION = "sa";
-
     /** The audio. */
     private final Audio audio;
     /** The loader of the long sounds. */
@@ -43,28 +38,21 @@ public final class AudioMusic implements MusicOutput, AutoCloseable
     private final boolean decodable;
     /** The music that plays, {@code null} if none. */
     private LongSound music;
-    /** The voice of the music. */
-    private int voice = AudioBackend.NO_VOICE;
 
     /**
      * Create the output.
      * 
-     * @param audio The audio of the launcher.
+     * @param setup The audio of the launcher, without music on a platform that cannot decode the modules.
      * @param resources The resources of the game.
-     * @param decoder The decoder of the modules, {@code null} for a platform without it: no music.
      */
-    public AudioMusic(Audio audio, Resources resources, AudioStreamDecoder decoder)
+    public AudioMusic(AudioSetup setup, Resources resources)
     {
         super();
 
-        this.audio = audio;
+        audio = setup.getAudio();
         files = new MemoryFiles(resources);
-        loader = new LongSoundLoader(new Resources(files));
-        decodable = decoder != null;
-        if (decodable)
-        {
-            loader.setDecoder(EXTENSION, decoder);
-        }
+        loader = new LongSoundLoader(new Resources(files), setup.getDecoders());
+        decodable = setup.hasMusic();
     }
 
     /**
@@ -91,17 +79,12 @@ public final class AudioMusic implements MusicOutput, AutoCloseable
         music = loader.stream(file, track);
         music.setLooping(true);
         music.prepare();
-        voice = audio.play(music);
+        audio.play(music);
     }
 
     @Override
     public void stop()
     {
-        if (voice != AudioBackend.NO_VOICE)
-        {
-            audio.stop(voice);
-            voice = AudioBackend.NO_VOICE;
-        }
         if (music != null)
         {
             music.release();

@@ -18,7 +18,6 @@ package com.b3dgs.lionheart.gallery;
 
 import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.AudioBackend;
-import com.b3dgs.lionengine.audio.AudioStreamDecoder;
 import com.b3dgs.lionengine.audio.LongSound;
 import com.b3dgs.lionengine.audio.LongSoundLoader;
 import com.b3dgs.lionengine.audio.ShortSound;
@@ -29,14 +28,11 @@ import com.b3dgs.lionheart.sound.AudioSetup;
 
 /**
  * The jukebox over the audio of the engine: the sounds ({@code wav}) are short sounds, the music ({@code sa}) a long
- * sound streamed by the decoder the launcher gives, which needs the natives of its platform. One file plays at a
+ * sound streamed by the decoder of the modules, which needs the natives of the platform. One file plays at a
  * time.
  */
 public final class AudioJukebox implements Jukebox
 {
-    /** Extension of the music. */
-    private static final String MUSIC_EXTENSION = "sa";
-
     /** The audio. */
     private final Audio audio;
     /** The short sounds. */
@@ -47,7 +43,7 @@ public final class AudioJukebox implements Jukebox
     private final boolean music;
     /** The file that plays, {@code null} if none. */
     private ResourceKey playing;
-    /** The voice of the file that plays. */
+    /** The voice of the short sound that plays. */
     private int voice = AudioBackend.NO_VOICE;
     /** The short sound that plays, {@code null} if none. */
     private ShortSound sound;
@@ -57,52 +53,29 @@ public final class AudioJukebox implements Jukebox
     /**
      * Create the jukebox.
      * 
-     * @param audio The audio of the launcher.
+     * @param setup The audio of the launcher; the music is not played on a platform that cannot decode the modules.
      * @param resources The resources of the game.
-     * @param decoder The decoder of the music modules, {@code null} for a platform without it: the music is then not
-     *            played.
      */
-    public AudioJukebox(Audio audio, Resources resources, AudioStreamDecoder decoder)
+    public AudioJukebox(AudioSetup setup, Resources resources)
     {
         super();
 
-        this.audio = audio;
-        sounds = new ShortSoundCache(resources);
-        loader = new LongSoundLoader(resources);
-        music = decoder != null;
-        if (music)
-        {
-            loader.setDecoder(MUSIC_EXTENSION, decoder);
-        }
-    }
-
-    /**
-     * Create the jukebox of a launcher.
-     * 
-     * @param setup The audio of the launcher.
-     * @param resources The resources of the game.
-     * @return The jukebox, {@link Jukebox#SILENT} without audio.
-     */
-    public static Jukebox create(AudioSetup setup, Resources resources)
-    {
-        if (setup.getAudio() == null)
-        {
-            return Jukebox.SILENT;
-        }
-        return new AudioJukebox(setup.getAudio(), resources, setup.getDecoder());
+        audio = setup.getAudio();
+        sounds = new ShortSoundCache(resources, setup.getDecoders());
+        loader = new LongSoundLoader(resources, setup.getDecoders());
+        music = setup.hasMusic();
     }
 
     @Override
     public void play(ResourceKey file)
     {
         stop();
-        if (MUSIC_EXTENSION.equals(file.getExtension()))
+        if (AudioSetup.MODULE_EXTENSION.equals(file.getExtension()))
         {
             if (music)
             {
                 longSound = loader.stream(file);
-                longSound.prepare();
-                voice = audio.play(longSound);
+                audio.play(longSound);
                 playing = file;
             }
         }
@@ -138,6 +111,8 @@ public final class AudioJukebox implements Jukebox
     @Override
     public boolean isPlaying(ResourceKey file)
     {
-        return file.equals(playing) && voice != AudioBackend.NO_VOICE && audio.isPlaying(voice);
+        final boolean heard = longSound == null ? voice != AudioBackend.NO_VOICE && audio.isPlaying(voice)
+                                                : longSound.isPlaying();
+        return file.equals(playing) && heard;
     }
 }

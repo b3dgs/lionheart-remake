@@ -19,7 +19,7 @@ package com.b3dgs.lionheart.view;
 import java.util.Arrays;
 import java.util.List;
 
-import com.b3dgs.lionengine.composition.ViewFrame;
+import com.b3dgs.lionengine.composition.view.ViewFrame;
 import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.PixelBuffer;

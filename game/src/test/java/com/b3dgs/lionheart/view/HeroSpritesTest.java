@@ -30,6 +30,7 @@ import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.core.FrameEntries;
 import com.b3dgs.lionheart.scene.Game;
 
 /**
@@ -95,13 +96,13 @@ final class HeroSpritesTest
         {
             sprites.render(commands, 100.0, 120.0, 11, true, 1, HeroSprites.NO_TRAIL, StagePicture.LAYER_HERO);
             assertEquals(1, commands.size());
-            assertEquals(StagePicture.LAYER_HERO, commands.getLayer(commands.getEntry(0)));
-            assertEquals(1.0F, commands.getScaleX(commands.getEntry(0)));
+            assertEquals(StagePicture.LAYER_HERO, FrameEntries.drawn(commands).get(0).getLayer());
+            assertEquals(1.0F, FrameEntries.drawn(commands).get(0).getScaleX());
 
             commands.clear();
             sprites.render(commands, 100.0, 120.0, SHIFTED, false, 4, SHIFTED, StagePicture.LAYER_HERO);
             assertEquals(2, commands.size());
-            assertEquals(-1.0F, commands.getScaleX(commands.getEntry(0)));
+            assertEquals(-1.0F, FrameEntries.drawn(commands).get(0).getScaleX());
 
             commands.clear();
             sprites.render(commands, 100.0, 120.0, -1, true, 1, HeroSprites.NO_TRAIL, StagePicture.LAYER_HERO);

@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.editor;
 
 import com.b3dgs.lionengine.editor.LevelBrush;
-import com.b3dgs.lionengine.level.LevelReader;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
@@ -48,7 +48,7 @@ final class RandomBlocksPattern
         {
             for (final ResourceKey map : DuskStage.LEARNT)
             {
-                brush.learn(LevelReader.load(resources, map, null, null));
+                brush.learn(new LevelLoader(resources).load(map));
             }
             return brush.getAdjacency(DuskStage.TILESET);
         }

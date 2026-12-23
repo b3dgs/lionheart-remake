@@ -18,7 +18,6 @@ package com.b3dgs.lionheart.scene;
 
 import java.awt.Canvas;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -37,16 +36,17 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.FrameSource;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionheart.core.DataFiles;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Progress;
 import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -82,6 +82,8 @@ final class PassagePlay implements AutoCloseable
     private final AwtRenderBackend backend;
     /** The saves. */
     private final Saves saves;
+    /** The name of the difficulty. */
+    private final String difficulty;
     /** The size of the frame. */
     private final ViewSize size;
     /** The frame. */
@@ -119,7 +121,19 @@ final class PassagePlay implements AutoCloseable
      */
     PassagePlay(ViewSize size, Resources resources)
     {
-        this(size, resources, null);
+        this(size, resources, NORMAL);
+    }
+
+    /**
+     * Enter the stage {@code meet-1} at its start, with other resources, in a difficulty.
+     * 
+     * @param size The size of the view.
+     * @param resources The resources of the game.
+     * @param difficulty The name of the difficulty.
+     */
+    PassagePlay(ViewSize size, Resources resources, String difficulty)
+    {
+        this(size, resources, null, difficulty);
     }
 
     /**
@@ -130,6 +144,19 @@ final class PassagePlay implements AutoCloseable
      * @param pool The workers, {@code null} for those run by the test.
      */
     PassagePlay(ViewSize size, Resources resources, WorkerPool pool)
+    {
+        this(size, resources, pool, NORMAL);
+    }
+
+    /**
+     * Enter the stage {@code meet-1} at its start, with other resources and workers, in a difficulty.
+     * 
+     * @param size The size of the view.
+     * @param resources The resources of the game.
+     * @param pool The workers, {@code null} for those run by the test.
+     * @param difficulty The name of the difficulty.
+     */
+    private PassagePlay(ViewSize size, Resources resources, WorkerPool pool, String difficulty)
     {
         super();
 
@@ -143,14 +170,15 @@ final class PassagePlay implements AutoCloseable
         platform.attach(backend);
         textures = new Textures(backend.getTextureStore());
         saves = new Saves(new MemoryProvider(), log);
-        saves.setProgress(CUSTOM, NORMAL, new Progress("meet-1", -1, 4, 4, 3, 2, 0, Stock.SWORD_NEW_GAME, 0L, false));
+        this.difficulty = difficulty;
+        saves.setProgress(CUSTOM, difficulty, new Progress("meet-1", -1, 4, 4, 3, 2, 0, Stock.SWORD_NEW_GAME, 0L, false));
         saves.write();
         final Resources counted = new Resources(files);
         events = DataFiles.read(resources, ROUTE).asObject().get("input").asArray();
         final PlayServices services = new PlayServices(counted,
                                                        textures,
                                                        Strings.load(resources, Strings.REFERENCE),
-                                                       null,
+                                                       AudioSetup.createSilent(resources),
                                                        null,
                                                        null,
                                                        false,
@@ -160,7 +188,7 @@ final class PassagePlay implements AutoCloseable
                               size,
                               Actions.createPlayers(1),
                               services,
-                              new PlaySetup(null, STORY, new ResourceKey("difficulties/normal.json")));
+                              new PlaySetup(null, STORY, new ResourceKey("difficulties/" + difficulty + ".json")));
         scene.enter();
     }
 
@@ -231,7 +259,7 @@ final class PassagePlay implements AutoCloseable
      */
     Progress getProgress()
     {
-        return saves.loadProgress(CUSTOM, NORMAL).orElseThrow();
+        return saves.loadProgress(CUSTOM, difficulty).orElseThrow();
     }
 
     /**
@@ -348,7 +376,7 @@ final class PassagePlay implements AutoCloseable
     @Override
     public void close()
     {
-        scene.dispose();
+        scene.exit();
     }
 
     /**
@@ -449,18 +477,6 @@ final class PassagePlay implements AutoCloseable
                 read.add(key.path());
             }
             return resources.open(key);
-        }
-
-        @Override
-        public boolean isWritable()
-        {
-            return false;
-        }
-
-        @Override
-        public OutputStream openWrite(ResourceKey key)
-        {
-            throw new UnsupportedOperationException(key.path());
         }
 
         @Override

@@ -65,9 +65,7 @@ public final class LauncherKeys
      */
     public static boolean isKey(int code)
     {
-        return code != Key.BACK
-               && InputCodes.isCode(code)
-               && InputCodes.getName(code).startsWith(InputCodes.KEY_PREFIX);
+        return code != Key.BACK && InputCodes.isKey(code);
     }
 
     /**
@@ -78,7 +76,7 @@ public final class LauncherKeys
      */
     public static String getName(int code)
     {
-        return InputCodes.getName(code).substring(InputCodes.KEY_PREFIX.length()).replace('_', ' ');
+        return InputCodes.getShortName(code).replace('_', ' ');
     }
 
     /**
@@ -146,42 +144,21 @@ public final class LauncherKeys
         {
             throw new IllegalArgumentException("Not a key: " + key);
         }
-        final BindingsBuilder builder = new BindingsBuilder();
-        for (final Action other : Actions.LIST)
-        {
-            builder.declare(other);
-            if (bindings.contains(other))
-            {
-                copy(builder, bindings, other, other.equals(action), key);
-            }
-            if (other.equals(action))
-            {
-                builder.bind(other, key);
-            }
-        }
-        return builder.build();
-    }
-
-    /**
-     * Copy the buttons of an action.
-     * 
-     * @param builder The bindings built.
-     * @param bindings The bindings copied.
-     * @param action The action.
-     * @param changed {@code true} for the action that takes the key: its keys are left out.
-     * @param key The code of the key given: left out of the other actions offered.
-     */
-    private static void copy(BindingsBuilder builder, Bindings bindings, Action action, boolean changed, int key)
-    {
-        final boolean offered = ACTIONS.contains(action);
+        final BindingsBuilder builder = new BindingsBuilder(bindings);
         for (final int code : bindings.getCodes(action))
         {
-            final boolean replaced = changed && isKey(code);
-            final boolean taken = offered && code == key;
-            if (!replaced && !taken)
+            if (isKey(code))
             {
-                builder.bind(action, code);
+                builder.unbind(action, code);
             }
         }
+        for (final Action other : bindings.getActions(key))
+        {
+            if (ACTIONS.contains(other))
+            {
+                builder.unbind(other, key);
+            }
+        }
+        return builder.bind(action, key).build();
     }
 }

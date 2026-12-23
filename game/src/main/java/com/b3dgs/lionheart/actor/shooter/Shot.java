@@ -232,14 +232,14 @@ public final class Shot implements ActorBehaviour
         boolean far = true;
         for (int i = 0; i < simulation.getCameraCount(); i++)
         {
-            final CameraView view = simulation.getCamera(i).getView();
-            final double left = view.getLeft(1.0);
-            final double bottom = view.getBottom(1.0);
+            final CameraView view = simulation.getView(i);
+            final double left = view.getLeft();
+            final double bottom = view.getBottom();
             final double x = transformable.getX();
             final double y = transformable.getY();
             far &= x < left - margin
-                   || x > left + view.getWidth(1.0) + extra + margin
-                   || y > bottom + view.getHeight(1.0) + margin
+                   || x > left + view.getWidth() + extra + margin
+                   || y > bottom + view.getHeight() + margin
                    || y < bottom - extra - margin;
         }
         return far;

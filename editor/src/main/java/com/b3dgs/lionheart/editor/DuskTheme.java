@@ -27,9 +27,9 @@ import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.JsonWriter;
+import com.b3dgs.lionengine.editor.ThemeGenerator;
 import com.b3dgs.lionengine.graphics.PixelBuffer;
 import com.b3dgs.lionengine.graphics.RasterPalette;
-import com.b3dgs.lionengine.graphics.ThemeGenerator;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 

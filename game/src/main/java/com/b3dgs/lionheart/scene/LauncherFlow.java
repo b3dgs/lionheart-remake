@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
-import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.runtime.Scene;
@@ -165,10 +165,7 @@ final class LauncherFlow
      */
     private void applyVolumes(Options options)
     {
-        if (menus.getServices().audio() != null)
-        {
-            menus.getServices().audio().applyVolumes(options.musicVolume(), options.effectsVolume());
-        }
+        menus.getServices().audio().applyVolumes(options.musicVolume(), options.effectsVolume());
     }
 
     /**

@@ -20,9 +20,8 @@ import java.util.List;
 
 import com.b3dgs.lionengine.editor.EditorExtension;
 import com.b3dgs.lionengine.editor.EditorRegistry;
-import com.b3dgs.lionengine.editor.EngineExtension;
+import com.b3dgs.lionengine.editor.LevelData;
 import com.b3dgs.lionengine.editor.swing.SwingLauncher;
-import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.actor.ActorTypeFile;
@@ -63,8 +62,8 @@ import com.b3dgs.lionheart.view.ViewMode;
  * the stage map (the start of the story, and the stage made with the brush, played alone); a stage file is checked
  * with the levels it plays ({@link StageChecks}). Register here what the game adds: its trait factories and formats.
  * The brush of the editor is measured by {@link BrushMeasure}; {@link DuskStage} made a short stage with it. The data
- * of the game is at the root of the class path ({@link Game#RESOURCES} is empty), so the data folder given to a
- * command, {@code game/src/main/resources}, is the root of the keys and no root is added.
+ * of the game is at the root of the class path ({@link Game#RESOURCES} is empty), so the root of the keys added here is
+ * the folder {@code resources} itself: {@code game/src/main/resources}, given to a command or found in a project.
  */
 public final class Editor implements EditorExtension
 {
@@ -107,7 +106,7 @@ public final class Editor implements EditorExtension
      */
     public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
-        SwingLauncher.run(args, new EngineExtension(), new Editor());
+        SwingLauncher.run(args, new Editor());
     }
 
     /**
@@ -121,18 +120,16 @@ public final class Editor implements EditorExtension
     @Override
     public void register(EditorRegistry registry)
     {
-        for (final Action action : Actions.LIST)
-        {
-            registry.addAction(action);
-        }
+        registry.addActions(Actions.LIST);
         registry.addRoot("resources");
         registry.setPixelsPerMeter(Scale.PIXELS_PER_METER);
         registry.setLogicalFrame(ViewMode.BASE.getMinWidth(), ViewMode.BASE.getHeight());
         registry.setPlaytest(new PlayScenePlaytest());
-        registry.getLevelHooks().addDrawing(new PlacementDrawing());
-        registry.getLevelHooks().setPlayFrom(new CursorPlay());
-        registry.setMarkNames(MARK_NAMES);
-        registry.setStartLevels(List.of(startLevel(), DuskStage.LEVEL));
+        final LevelData levels = registry.getLevels();
+        levels.addDrawing(new PlacementDrawing());
+        levels.setPlayFrom(new CursorPlay());
+        levels.setMarkNames(MARK_NAMES);
+        levels.setStartLevels(List.of(startLevel(), DuskStage.LEVEL));
         registry.addFormat(WorldFile.FORMAT, WorldFile.getSchema(), file -> WorldFile.read(file.root()));
         registry.addFormat(StageFile.FORMAT, StageFile.getSchema(), StageChecks::check);
         registry.addFormat(ThemeFile.FORMAT, ThemeFile.getSchema(), file -> ThemeFile.read(file.root()));

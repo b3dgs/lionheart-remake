@@ -27,8 +27,8 @@ import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.LevelMaps;
-import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
@@ -130,17 +130,14 @@ final class FightStage
 
         final Resources resources = DataExamples.resources();
         final StageFile file = StageFile.load(resources, new ResourceKey(STAGE + "stage.json"));
-        final Level level = LevelReader.load(resources, file.level(), null, null);
+        final Level level = new LevelLoader(resources).load(file.level());
         maps = LevelMaps.create(level, new SheetGroup(new ImageCache(resources, new RecordingBackend())), resources);
-        final TileMap map = maps.getMap("ground");
-        final TileMarks marks = maps.getMarks("ground") == null ? new TileMarks(map) : maps.getMarks("ground");
+        final TileMap map = maps.getLayers().getMap("ground");
+        final TileMarks marks = maps.getMarks("ground");
         final int players = places.length / 2;
         simulation = new Simulation(SEED, Actions.createPlayers(players));
         final CollisionSystem collision = simulation.getCollision();
-        collision.setShapeQuery(map);
-        collision.setPlatformQuery(map::queryPlatforms);
-        collision.setSlopeQuery(map::querySlopes);
-        collision.setSideQuery(map::querySides);
+        collision.setTiles(map);
         collision.setMarkQuery(marks);
         heroes = Heroes.load(simulation, resources);
         final ActorCatalog catalog = new ActorCatalog();
@@ -441,6 +438,6 @@ final class FightStage
      */
     void close()
     {
-        maps.close();
+        maps.getLayers().close();
     }
 }

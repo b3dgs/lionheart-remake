@@ -115,7 +115,7 @@ final class PlayStage implements AutoCloseable
      * 
      * @param services The services of the launcher.
      * @param run The game of the story, {@code null} for a stage alone.
-     * @param sounds The sounds of the play, {@code null} for none.
+     * @param sounds The sounds of the play.
      * @param frameHeight The height of the logical frame.
      */
     void startPassage(PlayServices services, StoryRun run, Sounds sounds, int frameHeight)
@@ -186,7 +186,7 @@ final class PlayStage implements AutoCloseable
         releases.addAll(drawing.change(next.getPicture()));
         for (final LevelMaps closed : maps)
         {
-            releases.add(closed::close);
+            releases.add(closed.getLayers()::close);
         }
         // Each picture is held on its own, so that the group leaves in one step and its pictures one by one.
         for (final ResourceKey sheet : left)

@@ -16,7 +16,7 @@
  */
 package com.b3dgs.lionheart.view;
 
-import com.b3dgs.lionengine.render.FrameScaling;
+import com.b3dgs.lionengine.platform.PresentationGeometry;
 import com.b3dgs.lionengine.render.ScalingPolicy;
 
 /**
@@ -55,8 +55,8 @@ public record ViewSize(int width, int height)
      * @param surfaceHeight The height of the window, in device pixels.
      * @return The place and the scale of the frame in the window.
      */
-    public FrameScaling present(int surfaceWidth, int surfaceHeight)
+    public PresentationGeometry present(int surfaceWidth, int surfaceHeight)
     {
-        return FrameScaling.of(SCALING, width, height, surfaceWidth, surfaceHeight);
+        return PresentationGeometry.of(SCALING, width, height, surfaceWidth, surfaceHeight);
     }
 }

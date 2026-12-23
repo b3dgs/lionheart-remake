@@ -12,8 +12,9 @@ aus welchem Spiel eine Regel stammt.
 
 ## Das Startmenü
 
-Es ist der erste Bildschirm. Sie wählen den Modus (Geschichte oder ein einzelnes Level gegen die Uhr), das Szenario, die
-Stufe und jede Option des Remakes. Das Hauptmenü des Originals kommt nach der Einleitung, wie zuvor.
+Es ist der erste Bildschirm. Sie wählen den Modus (Geschichte, Training, ein zufälliges Level oder ein einzelnes Level
+gegen die Uhr), das Szenario, die Stufe und jede Option des Remakes. Das Hauptmenü des Originals kommt nach der
+Einleitung, wie zuvor.
 
 <img src="/shots/remake-launcher.png" alt="Das Startmenü: Spielmodus, Szenario, Stufe">
 

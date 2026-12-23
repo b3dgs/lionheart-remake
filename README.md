@@ -18,7 +18,7 @@ remake works, how to mod and how the original works, in the six languages of the
 A remake of the Amiga game Lionheart (Thalion, 1993) on [LionEngine](https://github.com/b3dgs/lionengine) 11, in Java 21,
 with a desktop (AWT) and an Android launcher. The gameplay follows the original, with a picture as close as possible. The whole
 story is played, from the intro to both endings, in four difficulties (beginner, normal, hard, lionhard). What the owner asked for
-is in [docs/requirements.md](docs/requirements.md), how the game is made in [docs/game.md](docs/game.md) and, batch by batch, in
+is in [docs/requirements.md](docs/requirements.md), how the game is made in [docs/game.md](docs/game.md), and what is still to do in
 [docs/batches](docs/batches/README.md); the notes of the release candidate are in [docs/release-notes.md](docs/release-notes.md).
 
 The previous remake is kept on the branch [`old`](https://github.com/b3dgs/lionheart-remake/tree/old); its releases, up to `v1.3.0`,
@@ -65,7 +65,7 @@ Central's snapshot repository and the install step becomes optional.
 | [.claude/skills/lionengine](.claude/skills/lionengine/SKILL.md) | LionEngine agent pack of the pinned revision: what a coding agent reads to use the engine API |
 
 Checkstyle runs in every build with the [b3dgs-buildtools](https://github.com/b3dgs/b3dgs-buildtools)
-rules and license header: in the Maven `validate` phase for `game` and `desktop`,
+rules and license header: in the Maven `validate` phase for every module,
 and before the Gradle build for `android`. A violation fails the build.
 
 [.mcp.json](.mcp.json) starts the editor agent server (`serve`), which needs the editor jar built first.
@@ -93,9 +93,9 @@ build compares every file with the engine it installs.
 Install Android SDK Platform 37.2, Build Tools 36.0.0 and platform-tools.
 Set ANDROID_HOME or use android/local.properties. Connect an API 26+ device
 or emulator. The engine's Java modules come from the local Maven repository
-as above. Its Android platform frontend is a source module of the engine's
-Gradle build, so the checkout made by `scripts/install-engine.sh` is needed as well. Only the frontend Java and
-icon resources are imported. The game has no network or storage permissions.
+as above. Its four Android frontends (`platform-android`, `resources-android`, `audio-android` and
+`input-android`) are source modules of the engine's Gradle build, so the checkout made by
+`scripts/install-engine.sh` is needed as well. Only their Java and icon resources are imported. The game has no network or storage permissions.
 
 ```sh
 ./android/gradlew -p android assembleDebug lintDebug

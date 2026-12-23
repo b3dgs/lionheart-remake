@@ -29,7 +29,7 @@ import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelArea;
 import com.b3dgs.lionengine.level.LevelCheckpoint;
-import com.b3dgs.lionengine.level.LevelReader;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.resources.ResourceKey;
@@ -68,7 +68,7 @@ final class JoinedLevelTest
     /** The files of the level, before those of the game. */
     private final Resources files = new Resources(STAGE.makeFiles(joined), BlockRoutes.files());
     /** The level read. */
-    private final Level level = LevelReader.load(files, LEVEL, null, null);
+    private final Level level = new LevelLoader(files).load(LEVEL);
 
     /**
      * Test the seams: the start on the last column of the first piece, then the ground of each block over the one of the

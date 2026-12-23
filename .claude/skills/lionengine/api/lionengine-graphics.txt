@@ -5,6 +5,7 @@ package com.b3dgs.lionengine.graphics
 
 final class AnimatedSprite
   AnimatedSprite(Sprite sprite)
+  AnimatedSprite(SpriteSheet sheet)
   Sprite getSprite()
   void play(Animation animation)
   void replace(Animation animation)
@@ -16,11 +17,6 @@ final class AnimatedSprite
   Animation getAnimation()
   int getFrameIndex()
   double getFrameTime()
-  Image getNormalMap()
-  void setNormalMap(Image normalMap)
-  IndexMap getIndexMap()
-  LinePalette getLinePalette()
-  void setRaster(IndexMap indexMap, LinePalette linePalette)
   void render(CommandBuffer commands)
   void render(CommandBuffer commands, double x, double y)
 final class Animation
@@ -30,6 +26,9 @@ final class Animation
   int getFrame(int index)
   double getFrameDuration(int index)
   AnimationLoop getLoop()
+  double getDuration()
+  int getFrameAt(double seconds)
+  int getFrameAtProgress(double progress)
   boolean equals(Object object)
   int hashCode()
   String toString()
@@ -61,31 +60,19 @@ final class Animator
   double getFrameTime()
 enum AnimatorState
   STOPPED, PLAYING, PAUSED, FINISHED
+final class Argb
+  static final int ALPHA_SHIFT
+  static final int OPAQUE
+  static int multiply(int first, int second)
+  static String toText(int argb)
+  static String toRgbText(int rgb)
+  static String toArgbText(int argb)
+  static boolean isColor(String text)
+  static int parse(String text)
 final class AsepriteLoader
   AsepriteLoader(Resources resources)
   AsepriteLoader(Resources resources, JsonReader reader)
   SpriteSheet load(SheetGroup group, ResourceKey key)
-final class Background implements AutoCloseable
-  Background(BackgroundDefinition definition, ImageCache cache)
-  void advance(double seconds)
-  void render(CommandBuffer commands, double scrollX, double scrollY, int width, int height)
-  void checkDefinition(BackgroundDefinition next)
-  void setDefinition(BackgroundDefinition next)
-  BackgroundDefinition getDefinition()
-  ParallaxLayer getParallax(String name)
-  PerspectiveLayer getPerspective(String name)
-  boolean isClosed()
-  void close()
-final class BackgroundDefinition
-  int getHorizon()
-  int getParallaxCount()
-  int getPerspectiveCount()
-final class BackgroundLoader
-  static final String FORMAT
-  static final int VERSION
-  static Schema getSchema()
-  static BackgroundDefinition load(Resources resources, ResourceKey key)
-  static BackgroundDefinition load(Resources resources, ResourceKey key, JsonReader reader)
 final class BitmapFont
   static final int NO_GLYPH
   BitmapFont(SpriteSheet sheet, String characters, int advance)
@@ -94,9 +81,7 @@ final class BitmapFont
   int getLineHeight()
   int getGlyph(char character)
   int getWidth(CharSequence text, int scale)
-  int getLayer()
-  void setLayer(int layer)
-  void draw(CommandBuffer commands, CharSequence text, double x, double y, TextAlign align, int scale, int tint)
+  void draw(CommandBuffer commands, CharSequence text, double x, double y, TextStyle style)
 final class ColorMapping
   static final ColorMapping NONE
   ColorMapping with(int key, int target)
@@ -132,53 +117,12 @@ final class ColorTransform
   int getTint()
   double getAlpha()
   boolean isIdentity()
-  ColorTransform getFramePart(ColorCapability capability)
-  ColorTransform getBakedPart(ColorCapability capability)
+  ColorTransform getFramePart()
+  ColorTransform getBakedPart()
   int apply(int argb)
   boolean equals(Object object)
   int hashCode()
   String toString()
-final class DepthLayer
-  static final double DEFAULT_MINIMUM_SIZE
-  static final double DEFAULT_ANCHOR_X
-  static final double DEFAULT_ANCHOR_Y
-  DepthLayer(Projection projection, int capacity)
-  Projection getProjection()
-  int add(Sprite sprite, double x, double y, double z)
-  void remove(int handle)
-  void clear()
-  int size()
-  int getCapacity()
-  void setPosition(int handle, double x, double y, double z)
-  double getX(int handle)
-  double getY(int handle)
-  double getZ(int handle)
-  void setSprite(int handle, Sprite sprite)
-  Sprite getSprite(int handle)
-  void setScale(int handle, double x, double y)
-  double getScaleX(int handle)
-  double getScaleY(int handle)
-  void setAnchor(int handle, double x, double y)
-  double getAnchorX(int handle)
-  double getAnchorY(int handle)
-  void setTint(int handle, int argb)
-  int getTint(int handle)
-  void setAlpha(int handle, double alpha)
-  double getAlpha(int handle)
-  void setVisible(int handle, boolean visible)
-  boolean isVisible(int handle)
-  void setLayer(int layer)
-  int getLayer()
-  void setMinimumSize(double pixels)
-  double getMinimumSize()
-  void setScaleStep(double step)
-  double getScaleStep()
-  void setDepthCue(double start, double end, int tint, double alpha)
-  void clearDepthCue()
-  void render(CommandBuffer commands)
-  int getDrawn()
-enum FlashCurve
-  LINEAR, EASE_IN, EASE_OUT
 final class FontLoader
   FontLoader(Resources resources)
   BitmapFont load(SheetGroup group, ResourceKey key)
@@ -215,6 +159,8 @@ final class Image
   int getTexture()
   int getTextureX()
   int getTextureY()
+  CommandBuffer draw(CommandBuffer commands)
+  CommandBuffer draw(CommandBuffer commands, int x, int y, int width, int height)
   void prepare()
   boolean isReleased()
   void release()
@@ -287,36 +233,6 @@ final class LineProgram
   void fill(int fromLine, int toLine, int row)
   void set(int line, int row)
   int getRow(int line)
-final class LineScroll
-  LineScroll(int lines)
-  int getLineCount()
-  void clear()
-  void setCameraY(int cameraY)
-  int getCameraY()
-  void set(int line, int offset)
-  void fill(int fromLine, int toLine, int offset)
-  void wave(int fromLine, int toLine, double amplitude, double wavelength, double phase, int linesPerStep)
-  void steps(int fromLine, int toLine, int stripHeight, int strips, int amplitude, int step)
-  void setRow(int line, int row)
-  void rows(int fromLine, int toLine, int sourceLine, int step)
-  void mirror(int fromLine, int toLine, int axisLine)
-  void render(CommandBuffer commands, int layer)
-  int getOffset(int line)
-  int getRow(int line)
-  boolean isMapped()
-final class ParallaxLayer
-  ParallaxLayer(Image image)
-  void setFactor(double x, double y)
-  void setOffset(double x, double y)
-  void setDrift(double x, double y)
-  void setRepeat(boolean x, boolean y)
-  void setLayer(int layer)
-  int getLayer()
-  void setDepth(double distance)
-  double getDepth()
-  void advance(double seconds)
-  void render(CommandBuffer commands, double scrollX, double scrollY, int width, int height)
-  void render(CommandBuffer commands, Projection projection)
 enum ParticleArea
   POINT, RECTANGLE, CIRCLE
 final class ParticleDefinition
@@ -387,7 +303,7 @@ final class ParticleEmitter implements AutoCloseable
   void burst(int particles)
   void update(double seconds)
   void clear()
-  void render(CommandBuffer commands, double scale, double offsetX, double offsetY, double alpha)
+  void render(CommandBuffer commands, double scale, double offsetX, double offsetY, double factor)
   void close()
 enum ParticleFrames
   RANDOM, LIFE
@@ -395,30 +311,12 @@ final class ParticleLoader
   static final String FORMAT
   static final int VERSION
   static Schema getSchema()
-  static ParticleDefinition load(Resources resources, ResourceKey key)
-  static ParticleDefinition load(Resources resources, ResourceKey key, JsonReader reader)
+  ParticleLoader(Resources resources)
+  ParticleLoader(Resources resources, JsonReader reader)
+  ParticleDefinition load(ResourceKey key)
 record ParticleRange(double min, double max)
   static ParticleRange of(double value)
   double draw(RandomSource random)
-final class PerspectiveLayer
-  enum Orientation
-    FLOOR, CEILING
-  PerspectiveLayer(Image image)
-  void setScale(double top, double bottom)
-  void setScale(double top, double bottom, double scrollX)
-  void setFactor(double near, double y)
-  void setFactor(double near, double y, double scrollX)
-  void setOffset(double x, double y)
-  void setDrift(double pixelsPerSecond)
-  void advance(double seconds)
-  void setVanishingX(double x)
-  void setOrientation(Orientation orientation)
-  void setWidth(int pixels)
-  void setLayer(int layer)
-  void render(CommandBuffer commands, double scrollX, double scrollY, int width, int height)
-  double getRowScale(int row)
-  int getRowStart(int row)
-  int getRowStep(int row)
 final class PixelBuffer
   PixelBuffer(int width, int height)
   int getWidth()
@@ -451,16 +349,27 @@ final class RasterPalette
   int hashCode()
   String toString()
 final class RasterPaletteLoader
-  static RasterPalette load(Resources resources, ResourceKey key)
+  RasterPaletteLoader(Resources resources)
+  RasterPalette load(ResourceKey key)
 final class ScreenFlash implements AutoCloseable
   ScreenFlash(TextureStore textures)
-  void start(int rgb, double seconds, double fromOpacity, double toOpacity, FlashCurve flashCurve)
+  void flash(int rgb, double seconds, double peak)
+  void fade(int rgb, double seconds, double fromOpacity, double toOpacity)
+  void start(int rgb, double seconds, double fromOpacity, double toOpacity, Easing easing)
   void clear()
   void update(double seconds)
   boolean isActive()
   double getOpacity()
   void render(CommandBuffer commands, int width, int height, int layer)
   void close()
+final class SheetDefinition implements SheetContent
+  ResourceKey getImage()
+  SheetGrid getGrid()
+  double getPivotX()
+  double getPivotY()
+  Map<String, Animation> getAnimations()
+  Map<String, ColorMapping> getTemplates()
+  void check(int width, int height)
 record SheetFrame(int x, int y, int width, int height, int offsetX, int offsetY)
   SheetFrame(int x, int y, int width, int height)
 record SheetFrames(int frameWidth, int frameHeight, List<SheetFrame> frames)
@@ -478,6 +387,7 @@ final class SheetGroup
   boolean has(ResourceKey id)
   int size()
   SheetGroup acquire()
+  SheetGroup createEmpty()
   boolean isReleased()
   void release()
 final class SheetLoader
@@ -486,6 +396,7 @@ final class SheetLoader
   static Schema getSchema()
   SheetLoader(Resources resources)
   SheetLoader(Resources resources, JsonReader reader)
+  SheetDefinition read(ResourceKey key)
   SpriteSheet load(SheetGroup group, ResourceKey key)
   Map<String, Animation> loadAnimations(SpriteSheet sheet, ResourceKey key)
 final class Sprite
@@ -548,6 +459,8 @@ final class SpriteSheet
   int getCellHeight(int index)
   int getCellOffsetX(int index)
   int getCellOffsetY(int index)
+  CommandBuffer draw(CommandBuffer commands, int cell)
+  CommandBuffer draw(CommandBuffer commands, int cell, Image variant)
 enum TextAlign
   LEFT, CENTER, RIGHT
 final class TextBox
@@ -558,81 +471,22 @@ final class TextBox
   void setSpacing(int spacing)
   void setScale(int scale)
   void setTint(int tint)
+  void setLayer(int layer)
   void measure(CharSequence text, int start)
   void draw(CommandBuffer commands, CharSequence text, int start, double x, double y)
   int getLineCount()
   int getTextWidth()
   int getTextHeight()
   int getEnd()
-final class Theme implements AutoCloseable
-  static final int SKY_LAYER
-  Theme(ThemeDefinition definition, ImageCache cache, TextureStore textures, int lines)
-  void advance(double seconds)
-  void render(CommandBuffer commands, double scrollX, double scrollY, int width, int height)
-  void apply(LineProgram program, int cameraY)
-  ColorTransform getTint(String group)
-  LinePalette getLinePalette()
-  Water getWater()
-  Background getBackground()
-  double getTime()
-  ThemeDefinition getDefinition()
-  int getLineCount()
-  boolean isClosed()
-  void close()
-final class ThemeDefinition
-  int getColorDepth()
-  int getSteps()
-  ResourceKey getBackgroundKey()
-  ResourceKey getWaterKey()
-  ResourceKey getPaletteKey()
-final class ThemeFade implements AutoCloseable
-  ThemeFade(Theme first, Theme second)
-  void start(double seconds)
-  void advance(double seconds)
-  void follow(double from, double to, double position)
-  void render(CommandBuffer commands, double scrollX, double scrollY, int width, int height)
-  void apply(LineProgram program, int cameraY)
-  ColorTransform getTint(String group)
-  LinePalette getLinePalette()
-  Water getWater()
-  double getTime()
-  double getWeight()
-  int getStep()
-  int getSteps()
-  boolean isRunning()
-  boolean isClosed()
-  void close()
-final class ThemeGenerator
-  static final double DEFAULT_CONTRAST
-  static final int MAX_SHIFT_PERCENT
-  ThemeGenerator(int skyTop, int skyHorizon, int light, int shade)
-  ThemeGenerator(int skyTop, int skyHorizon, int light, int shade, double contrast, int colorDepth)
-  byte[] generate(ResourceKey palette, RasterPalette sources, int skyLines, int levelLines)
-final class ThemeLoader
-  static final String FORMAT
-  static final int VERSION
-  static Schema getSchema()
-  static ThemeDefinition load(Resources resources, ResourceKey key)
-  static ThemeDefinition load(Resources resources, ResourceKey key, JsonReader reader)
+final class TextStyle
+  TextStyle()
+  TextStyle align(TextAlign value)
+  TextStyle scale(int value)
+  TextStyle tint(int argb)
+  TextStyle layer(int value)
+  TextAlign getAlign()
+  int getScale()
+  int getTint()
+  int getLayer()
 enum VerticalAlign
   TOP, MIDDLE, BOTTOM
-final class Water implements AutoCloseable
-  Water(WaterDefinition definition, int lines)
-  void resolve(int cameraLine, double time)
-  void apply(LineProgram program, int deepRow, int firstRow, int count)
-  void render(CommandBuffer commands, Image white, int width)
-  int getSurface()
-  int getWaterLine()
-  int getShift(int line)
-  void setDefinition(WaterDefinition next)
-  WaterDefinition getDefinition()
-  boolean isClosed()
-  void close()
-final class WaterDefinition
-  int getLine()
-final class WaterLoader
-  static final String FORMAT
-  static final int VERSION
-  static Schema getSchema()
-  static WaterDefinition load(Resources resources, ResourceKey key)
-  static WaterDefinition load(Resources resources, ResourceKey key, JsonReader reader)

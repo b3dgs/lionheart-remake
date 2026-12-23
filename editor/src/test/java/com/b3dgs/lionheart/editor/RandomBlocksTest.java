@@ -28,11 +28,12 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.lionengine.level.LevelReader;
+import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.TileLayer;
+import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.file.FileProvider;
 import com.b3dgs.lionengine.tilemap.TileAdjacency;
 import com.b3dgs.lionengine.tilemap.TileBlock;
 import com.b3dgs.lionengine.tilemap.TileClasses;
@@ -136,7 +137,7 @@ final class RandomBlocksTest
         final ResourceKey key = new ResourceKey("worlds/random/level.json");
         final Resources files = new Resources(STAGE.makeFiles(new JoinedLevel(BLOCKS, BLOCKS.getNames())),
                                               new FileProvider(DATA));
-        final TileLayer ground = BrushMeasure.ground(LevelReader.load(files, key, null, null));
+        final TileLayer ground = BrushMeasure.ground(new LevelLoader(files).load(key));
         final List<String> unseen = new ArrayList<>();
         for (int ty = 0; ty < ground.height() - 1; ty++)
         {
@@ -164,11 +165,8 @@ final class RandomBlocksTest
     @Test
     void testFlatSides()
     {
-        final RandomBlocksPattern pattern = new RandomBlocksPattern(BrushMeasure.ground(LevelReader.load(RESOURCES,
-                                                                                                         DuskStage.LEARNT.get(0),
-                                                                                                         null,
-                                                                                                         null)),
-                                                                    SEEN);
+        final Level learnt = new LevelLoader(RESOURCES).load(DuskStage.LEARNT.get(0));
+        final RandomBlocksPattern pattern = new RandomBlocksPattern(BrushMeasure.ground(learnt), SEEN);
         final RandomBlocksGrid cells = pattern.getGrid();
         final List<Integer> floors = new ArrayList<>();
         for (int x = 0; x < cells.getWidth(); x++)

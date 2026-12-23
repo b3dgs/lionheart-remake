@@ -7,7 +7,8 @@ description: Los archivos de un nivel y los pasos para crear uno.
 
 # Cómo hacer mods
 
-Un nivel es una simple carpeta de archivos de datos. El juego la lee y el editor la comprueba. Sin código ni compilación.
+Un nivel es una simple carpeta de archivos de datos. El juego la lee y el editor la comprueba. Sin código:
+compile el juego de nuevo para jugar con sus archivos.
 
 La carpeta `worlds/custom/levels/dusk/` dentro de `game/src/main/resources/` es un ejemplo completo. Empiece por ella.
 

@@ -23,13 +23,13 @@ import java.util.stream.Stream;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.camera.Camera;
+import com.b3dgs.lionengine.camera.CameraView;
 import com.b3dgs.lionengine.ecs.TraitStorage;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.ecs.WorldConfig;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Player;
-import com.b3dgs.lionengine.physics.BroadPhase;
 import com.b3dgs.lionengine.traits.Collidable;
 import com.b3dgs.lionengine.traits.CollisionSystem;
 import com.b3dgs.lionengine.traits.Jumpable;
@@ -67,6 +67,8 @@ public final class Simulation
 {
     /** Seed of a play that names none. */
     public static final long DEFAULT_SEED = WorldConfig.DEFAULT_RANDOM_SEED;
+    /** The part of a step that gives the current state of a camera. */
+    private static final double CURRENT = 1.0;
 
     /** The world of the engine. */
     private final World world;
@@ -84,6 +86,8 @@ public final class Simulation
     private final List<Player> players;
     /** The cameras of the views. */
     private final List<Camera> cameras = new ArrayList<>();
+    /** The area shown by each camera, sampled when it is asked ({@link #getView(int)}). */
+    private final List<CameraView> views = new ArrayList<>();
     /** The object of the hero of each player, by index, {@link World#NO_OBJECT} for none. */
     private final long[] heroes;
     /** The stock of each player, by index. */
@@ -119,16 +123,10 @@ public final class Simulation
         movables = world.register(Movable.TYPE);
         collidables = world.register(Collidable.TYPE);
         jumpables = world.register(Jumpable.TYPE);
-        collision = new CollisionSystem(world,
-                                        transformables,
-                                        collidables,
-                                        movables,
-                                        jumpables,
-                                        BroadPhase.DEFAULT_CELL_SIZE,
-                                        new TraitStorage<?>[0]);
-        world.addSystem(new TransformCaptureSystem(world, transformables), TransformCaptureSystem.SLOT);
-        world.addSystem(new MovementSystem(world, transformables, movables), MovementSystem.SLOT);
-        world.addSystem(collision, CollisionSystem.SLOT);
+        collision = new CollisionSystem(world);
+        world.addSystem(new TransformCaptureSystem(world));
+        world.addSystem(new MovementSystem(world));
+        world.addSystem(collision);
     }
 
     /**
@@ -139,6 +137,7 @@ public final class Simulation
     public void addCamera(Camera camera)
     {
         cameras.add(camera);
+        views.add(new CameraView());
     }
 
     /**
@@ -219,6 +218,21 @@ public final class Simulation
     public Camera getCamera(int index)
     {
         return cameras.get(index);
+    }
+
+    /**
+     * Get what a camera shows in its current state, without the part of a step of the drawing: the actors are created
+     * and removed around it.
+     * 
+     * @param index The index of the camera, from 0 to {@link #getCameraCount()} excluded.
+     * @return The view, read at once: the same object is sampled again by the next call for this camera.
+     * @throws IndexOutOfBoundsException If there is no camera of this index.
+     */
+    public CameraView getView(int index)
+    {
+        final CameraView view = views.get(index);
+        view.sample(cameras.get(index), CURRENT);
+        return view;
     }
 
     /**

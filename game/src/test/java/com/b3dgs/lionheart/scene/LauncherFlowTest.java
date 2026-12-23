@@ -42,8 +42,8 @@ import com.b3dgs.lionengine.platform.WindowSize;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.render.ScalingPolicy;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
@@ -92,8 +92,8 @@ final class LauncherFlowTest
     {
         // Silent
     }));
-    /** The audio of the game, {@code null} for none. */
-    private AudioSetup audio;
+    /** The audio of the game, heard by nobody until a test sets it. */
+    private AudioSetup audio = AudioSetup.createSilent(RESOURCES);
     /** The menu scenes. */
     private MenuScenes menus;
     /** The flow under test. */
@@ -147,7 +147,6 @@ final class LauncherFlowTest
         }
         assertTrue(scene.isLeft());
         scene.exit();
-        scene.dispose();
         assertEquals(1, switched.size());
         return switched.remove(0);
     }
@@ -187,7 +186,6 @@ final class LauncherFlowTest
             play.step(inputs);
         }
         play.exit();
-        play.dispose();
         assertEquals(1, switched.size(), "the exit");
         assertInstanceOf(LauncherScene.class, switched.get(0));
         assertFalse(files.has(Saves.TIMES_KEY), "no time");
@@ -233,7 +231,6 @@ final class LauncherFlowTest
             play.step(inputs);
         }
         play.exit();
-        play.dispose();
         assertEquals(1, switched.size(), "the exit");
         assertInstanceOf(LauncherScene.class, switched.get(0));
         assertFalse(files.has(Saves.TIMES_KEY), "no time");
@@ -261,7 +258,6 @@ final class LauncherFlowTest
         inputs.get(0).clear();
         play.step(inputs);
         play.exit();
-        play.dispose();
         assertInstanceOf(LauncherScene.class, switched.get(0));
         assertEquals(5, flow.getModel().getSeed().get());
     }
@@ -305,7 +301,7 @@ final class LauncherFlowTest
         }
         assertEquals(1, switched.size());
         assertInstanceOf(LauncherScene.class, switched.remove(0), "the quit of the main menu");
-        title.dispose();
+        title.exit();
 
         final Scene intro = new CinematicScene(menus::getServices, frame, PLAY, players.get(0).getState(), switched::add,
                                                menus::title);
@@ -353,7 +349,6 @@ final class LauncherFlowTest
         assertEquals(1, switched.size(), "left once");
         assertEquals(steps, play.getResult(), "the time stops at the end of the stage");
         play.exit();
-        play.dispose();
 
         assertInstanceOf(LauncherScene.class, switched.get(0));
         assertEquals("Best time " + LauncherValues.formatTime(steps), flow.getModel().getBestText());
@@ -380,7 +375,6 @@ final class LauncherFlowTest
         inputs.get(0).clear();
         play.step(inputs);
         play.exit();
-        play.dispose();
 
         assertEquals(1, switched.size());
         assertInstanceOf(LauncherScene.class, switched.get(0));
@@ -421,7 +415,6 @@ final class LauncherFlowTest
             steps++;
         }
         play.exit();
-        play.dispose();
 
         assertEquals(1, switched.size(), "the pose of the cheat mode ends the stage");
         assertInstanceOf(LauncherScene.class, switched.get(0));
@@ -445,7 +438,7 @@ final class LauncherFlowTest
         final PlayServices services = new PlayServices(RESOURCES,
                                                        new RecordingBackend(),
                                                        Strings.load(RESOURCES, Strings.REFERENCE),
-                                                       null,
+                                                       AudioSetup.createSilent(RESOURCES),
                                                        () -> quits.add("quit"),
                                                        null,
                                                        false,
@@ -474,7 +467,7 @@ final class LauncherFlowTest
             scene.update(0.02);
         }
         assertEquals(List.of("quit"), quits);
-        scene.dispose();
+        scene.exit();
     }
 
     /**
@@ -614,8 +607,16 @@ final class LauncherFlowTest
         assertEquals(PLAY, Game.frameOriginal());
         assertEquals(240, Game.frame(platform, options).height());
         final DisplayRequest live = Game.display(platform, options);
+        assertEquals(ScreenMode.WINDOWED, live.screenMode());
+        assertEquals(new WindowSize(960, 720), live.windowSize());
         assertEquals(List.of(OutputFilter.CRT), live.filters());
         assertEquals(ScalingPolicy.INTEGER, live.scalingPolicy());
+
+        platform.apply(window.withWindowSize(new WindowSize(640, 480)));
+        final DisplayRequest pending = Game.display(platform, options);
+        assertEquals(ScreenMode.WINDOWED, pending.screenMode());
+        assertEquals(new WindowSize(640, 480), pending.windowSize(), "the last request given, not applied yet");
+        assertEquals(List.of(OutputFilter.CRT), pending.filters());
     }
 
     /**

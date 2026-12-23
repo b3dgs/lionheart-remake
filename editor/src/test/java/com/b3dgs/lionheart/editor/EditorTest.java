@@ -33,8 +33,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.b3dgs.lionengine.editor.EditorLauncher;
-import com.b3dgs.lionengine.editor.EditorRegistry;
-import com.b3dgs.lionengine.editor.EngineExtension;
+import com.b3dgs.lionengine.editor.LevelData;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.scene.Game;
@@ -71,7 +70,7 @@ final class EditorTest
         final int code;
         try (PrintStream stream = new PrintStream(out, true, StandardCharsets.UTF_8))
         {
-            code = EditorLauncher.launch(args, stream, stream, new EngineExtension(), new Editor());
+            code = EditorLauncher.launch(args, stream, stream, new Editor());
         }
         return new String[]
         {
@@ -100,7 +99,6 @@ final class EditorTest
                                          new ByteArrayInputStream(requests.getBytes(StandardCharsets.UTF_8)),
                                          outStream,
                                          errStream,
-                                         new EngineExtension(),
                                          new Editor());
         }
         return new String[]
@@ -290,9 +288,7 @@ final class EditorTest
     @Test
     void testRegister()
     {
-        final EditorRegistry registry = new EditorRegistry();
-        new EngineExtension().register(registry);
-        new Editor().register(registry);
+        final LevelData levels = EditorLauncher.createRegistry(new Editor()).getLevels();
 
         assertEquals(List.of("rope",
                              "climbing",
@@ -306,14 +302,14 @@ final class EditorTest
                              "floor-half",
                              "wall-left",
                              "wall-right"),
-                     registry.getMarkNames());
-        assertEquals(Marks.FLOOR, 1 << registry.getMarkNames().indexOf("floor"));
-        assertEquals(Marks.FLOOR_HALF, 1 << registry.getMarkNames().indexOf("floor-half"));
-        assertEquals(Marks.WALL_RIGHT, 1 << registry.getMarkNames().indexOf("wall-right"));
-        assertEquals(Marks.DAMAGING, 1 << registry.getMarkNames().indexOf("damaging"));
-        assertEquals(Marks.DESTRUCTIBLE, 1 << registry.getMarkNames().indexOf("destructible"));
+                     levels.getMarkNames());
+        assertEquals(Marks.FLOOR, 1 << levels.getMarkNames().indexOf("floor"));
+        assertEquals(Marks.FLOOR_HALF, 1 << levels.getMarkNames().indexOf("floor-half"));
+        assertEquals(Marks.WALL_RIGHT, 1 << levels.getMarkNames().indexOf("wall-right"));
+        assertEquals(Marks.DAMAGING, 1 << levels.getMarkNames().indexOf("damaging"));
+        assertEquals(Marks.DESTRUCTIBLE, 1 << levels.getMarkNames().indexOf("destructible"));
         assertEquals(List.of(new ResourceKey("worlds/world-1/levels/1-1/level.json"), DuskStage.LEVEL),
-                     registry.getStartLevels());
+                     levels.getStartLevels());
     }
 
     /**

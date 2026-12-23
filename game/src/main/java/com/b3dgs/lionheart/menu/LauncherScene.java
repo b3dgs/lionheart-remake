@@ -24,11 +24,10 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * The launcher menu, the first scene of the game: the player chooses what is played and sets the options, in panels
  * ({@link LauncherPanels}), then starts. As the other scenes of the menu, it asks for a logical frame twice the frame
- * of the play when it starts ({@link MenuFrame#doubled}), and again at each step while the platform refuses it, draws
- * for the size applied ({@link LauncherLayout}), reads
- * the actions of the first player once per step ({@link MenuInput}) and ignores them during a fade; the screen fades
- * up at the start and down before the scene is left ({@link #leave(Runnable)}), in {@value MenuFade#STEPS} steps. A
- * panel opens another one at once, without a fade.
+ * of the play when it starts ({@link MenuFrame#doubled}), and at each step while the platform refuses it, draws for the
+ * size applied ({@link LauncherLayout}), reads the actions of the first player once per step ({@link MenuInput}) and
+ * ignores them during a fade; the screen fades up at the start and down before the scene is left
+ * ({@link #leave(Runnable)}), in {@value MenuFade#STEPS} steps. A panel opens another one at once, without a fade.
  * 
  * <p>
  * When it ends, the scene gives back the frame of the play as it is then: the view chosen in the options may have
@@ -171,9 +170,9 @@ public final class LauncherScene implements Scene
     }
 
     /**
-     * Ask again for the frame of the menu in high resolution while the platform refuses it: the launcher menu is the
-     * first scene, entered before the platform knows the size of its screen or window, which may also grow later.
-     * Once the size is applied, the screen is drawn for it.
+     * Ask again for the frame of the menu in high resolution while the platform refuses it: the window may grow, or
+     * the surface of a phone turn, while the menu is shown. A refusal changes nothing and costs nothing. Once the size
+     * is applied, the screen is drawn for it.
      */
     private void askFrame()
     {
@@ -255,11 +254,6 @@ public final class LauncherScene implements Scene
     public void exit()
     {
         context.resize().apply(play.get());
-    }
-
-    @Override
-    public void dispose()
-    {
         if (screen != null)
         {
             screen.close();

@@ -33,9 +33,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -82,7 +83,7 @@ final class OptionsPictureTest
             final PlayServices base = new PlayServices(services.resources(),
                                                        services.textures(),
                                                        services.strings(),
-                                                       null,
+                                                       AudioSetup.createSilent(services.resources()),
                                                        null,
                                                        null,
                                                        false,

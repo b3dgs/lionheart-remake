@@ -25,23 +25,23 @@ import java.util.List;
 import java.util.logging.Logger;
 
 import com.b3dgs.lionengine.JsonReader;
-import com.b3dgs.lionengine.edit.live.LevelEdits;
+import com.b3dgs.lionengine.edit.level.LevelEdits;
 import com.b3dgs.lionengine.editor.LevelBrush;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelArea;
 import com.b3dgs.lionengine.level.LevelCheckpoint;
 import com.b3dgs.lionengine.level.LevelEntry;
 import com.b3dgs.lionengine.level.LevelExit;
-import com.b3dgs.lionengine.level.LevelReader;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.LevelReferences;
 import com.b3dgs.lionengine.level.LevelWriter;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.level.Transition;
 import com.b3dgs.lionengine.physics.TileSides;
+import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.file.FileProvider;
 import com.b3dgs.lionengine.tilemap.TileClasses;
 import com.b3dgs.lionengine.tilemap.TileCollision;
 
@@ -264,10 +264,11 @@ public final class MeetStages
         final int first = OFFSET + OVERLAP;
         final int second = WIDTH - OFFSET;
         final List<Made> files = new ArrayList<>();
-        files.add(new Made(FIRST + LEVEL, LevelWriter.write(first(cut(ground.tiles(), 0, first)))));
+        final LevelWriter writer = new LevelWriter();
+        files.add(new Made(FIRST + LEVEL, writer.write(first(cut(ground.tiles(), 0, first)))));
         files.add(text(FIRST + STAGE, STAGE_FILE.formatted(DuskStage.BASE_THEME.path(), FIRST, "pickup-2")));
         files.add(text(FIRST + PLACEMENT, place(first, FIRST_OBJECTS)));
-        files.add(new Made(SECOND + LEVEL, LevelWriter.write(second(cut(ground.tiles(), OFFSET, second)))));
+        files.add(new Made(SECOND + LEVEL, writer.write(second(cut(ground.tiles(), OFFSET, second)))));
         files.add(text(SECOND + STAGE, STAGE_FILE.formatted(DuskStage.THEME.path(), SECOND, "pickup")));
         files.add(text(SECOND + PLACEMENT, place(second, SECOND_OBJECTS)));
         return new Result(files, ground.reported());
@@ -322,7 +323,7 @@ public final class MeetStages
         final List<Level> learnt = new ArrayList<>();
         for (final ResourceKey key : DuskStage.LEARNT)
         {
-            learnt.add(LevelReader.load(resources, key, null, null));
+            learnt.add(new LevelLoader(resources).load(key));
         }
         final int[] tiles = new int[WIDTH * HEIGHT];
         Arrays.fill(tiles, TileClasses.tileOf(DuskStage.mostFrequent(learnt)));

@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.RandomSource;
-import com.b3dgs.lionengine.graphics.LineScroll;
+import com.b3dgs.lionengine.scenery.LineScroll;
 import com.b3dgs.lionheart.theme.ThemeExample;
 import com.b3dgs.lionheart.theme.ThemeWater;
 

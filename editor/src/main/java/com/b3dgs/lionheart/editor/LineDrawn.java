@@ -19,7 +19,7 @@ package com.b3dgs.lionheart.editor;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.b3dgs.lionengine.edit.live.LevelEdits;
+import com.b3dgs.lionengine.edit.level.LevelEdits;
 import com.b3dgs.lionengine.tilemap.TileClasses;
 import com.b3dgs.lionengine.tilemap.TileMap;
 

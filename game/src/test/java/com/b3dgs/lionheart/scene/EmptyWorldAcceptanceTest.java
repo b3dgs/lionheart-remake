@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LoopDriver;
+import com.b3dgs.lionengine.camera.CameraView;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
@@ -102,7 +103,7 @@ final class EmptyWorldAcceptanceTest
                 buffer.add(texture, 0, 0, 1, 1).position((float) x, (float) view.getScreenY(object, a));
                 drawn.add(new double[]
                 {
-                    nanos[0] / NANOS, Scale.interpolate(object.getPreviousX(), object.getX(), a), object.getPreviousX(),
+                    nanos[0] / NANOS, object.getX(a), object.getPreviousX(),
                     object.getX(), x
                 });
             });
@@ -117,7 +118,9 @@ final class EmptyWorldAcceptanceTest
 
         assertEquals(RUN_SECONDS * Scale.RATE, simulation.getStepCount());
         assertEquals(RUN_SECONDS * pictures + 1, backend.getFrameCount());
-        final double offset = view.getCamera().getView().getOffsetX(0.0);
+        final CameraView start = new CameraView();
+        start.sample(view.getCamera(), 0.0);
+        final double offset = start.getOffsetX();
         for (int i = 0; i < drawn.size(); i++)
         {
             final double[] picture = drawn.get(i);

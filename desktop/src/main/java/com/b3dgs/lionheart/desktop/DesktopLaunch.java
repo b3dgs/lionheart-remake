@@ -26,10 +26,11 @@ import java.util.Map;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LogLevel;
+import com.b3dgs.lionengine.audio.javasound.JavaSoundBackend;
 import com.b3dgs.lionengine.input.awt.AwtInput;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
+import com.b3dgs.lionengine.resources.FileStorageProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
-import com.b3dgs.lionengine.resources.file.FileStorageProvider;
 import com.b3dgs.lionheart.scene.Launch;
 
 /**
@@ -58,24 +59,29 @@ final class DesktopLaunch
      * @param development {@code true} for a development build.
      * @param original {@code true} for the original display.
      * @param refreshRate The refresh rate of the display, hertz, 0 when it is not known.
+     * @param log The log of the game; it gets a warning when there is no sound line, the game then plays unheard.
      * @return The start.
      */
     static Launch create(AwtPlatform platform,
                          ResourceProvider storage,
                          boolean development,
                          boolean original,
-                         int refreshRate)
+                         int refreshRate,
+                         Log log)
     {
         return new Launch(inbox -> List.of(new AwtInput(platform, inbox)),
-                          Desktop::createAudio,
+                          inbox -> JavaSoundBackend.openOrSilent(inbox, log),
                           storage,
                           development,
                           null,
                           System::nanoTime,
                           Desktop.getMaxFrameRate(original),
                           original,
-                          new FileStorageProvider(getScreenshots(System.getenv(), System.getProperty("user.home"))),
-                          refreshRate);
+                          new FileStorageProvider(getScreenshots(System.getenv(),
+                                                                 System.getProperty("user.home"),
+                                                                 log)),
+                          refreshRate,
+                          log);
     }
 
     /**
@@ -86,16 +92,17 @@ final class DesktopLaunch
      * 
      * @param environment The environment variables.
      * @param home The home folder of the user.
+     * @param log The log, told of user folders that cannot be read.
      * @return The folder.
      */
-    static File getScreenshots(Map<String, String> environment, String home)
+    static File getScreenshots(Map<String, String> environment, String home, Log log)
     {
         String pictures = environment.get(XDG_PICTURES);
         if (pictures == null || pictures.isBlank())
         {
             final String config = environment.get(XDG_CONFIG);
             final Path folder = config == null || config.isBlank() ? Path.of(home, ".config") : Path.of(config);
-            pictures = readUserDirs(folder.resolve(USER_DIRS), home);
+            pictures = readUserDirs(folder.resolve(USER_DIRS), home, log);
         }
         final File folder = pictures == null || pictures.isBlank() ? new File(home, PICTURES) : new File(pictures);
         return new File(folder, SCREENSHOTS);
@@ -106,9 +113,10 @@ final class DesktopLaunch
      * 
      * @param dirs The file, {@code user-dirs.dirs}.
      * @param home The home folder of the user, for {@code $HOME}.
+     * @param log The log, told of a file that cannot be read.
      * @return The folder, {@code null} if the file or the line is missing.
      */
-    static String readUserDirs(Path dirs, String home)
+    static String readUserDirs(Path dirs, String home, Log log)
     {
         String pictures = null;
         if (Files.isReadable(dirs))
@@ -119,7 +127,7 @@ final class DesktopLaunch
             }
             catch (final IOException exception)
             {
-                new Log().log(LogLevel.INFO, "No user folders: " + exception.getMessage());
+                log.log(LogLevel.WARNING, "No user folders", exception);
             }
         }
         return pictures;

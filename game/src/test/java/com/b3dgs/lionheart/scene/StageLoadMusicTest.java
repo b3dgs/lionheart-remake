@@ -36,8 +36,8 @@ import com.b3dgs.lionengine.level.LevelArea;
 import com.b3dgs.lionengine.level.LevelLayer;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;
@@ -80,7 +80,6 @@ final class StageLoadMusicTest
         if (scene != null)
         {
             scene.exit();
-            scene.dispose();
         }
     }
 

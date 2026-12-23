@@ -1,160 +1,127 @@
-# G25 to G36: after the story
+# G26 to G36: after the story
 
-Independent batches, one session each. The owner chooses the order. G31 to G36 are the gaps that the review of G24 found and did
-not fix ([review-g24.md](review-g24.md)).
+What is still to do, one session per batch; the owner chooses the order ([README.md](README.md)). The names of the engine below are those of
+the lionengine skill: read it before any call.
 
-| Batch | Subject | Model, effort | Depends on | Can run with |
+| Batch | Subject | Model, effort | Waits for | Can run with |
 |---|---|---|---|---|
-| G25 | Underworld | Opus, high | G24 | G27, G28 |
-| G26 | Third cave, beginner levels | Sonnet, medium | G24 | G25, G28 |
-| G27 | Website | Sonnet, medium | G24 | all |
-| G28 | Training | Sonnet, medium | G24 | G25, G27 |
-| G29 | Other modes, then the network | Opus, high | G24 | G27 |
-| G30 | Transition without interruption, random levels | Opus, high | G14, E9 | G27 |
-| G31 | Debug view of the development build | Opus, high | G24 | all |
-| G32 | Themes: tints, ambience, day, dawn, cold, generator, fade | Opus, high | G24 | G27 |
-| G33 | Routes of the hard levels | Opus, high | G24 | G27 |
-| G34 | Gamepad on the desktop, safe area of the touch controls | Opus, high | G24 | G27 |
-| G35 | Sound of the remake, sword level in the panel | Opus, high | G24, the decisions of the owner | G27 |
-| G36 | Leftovers of the code review | Sonnet, medium. Opus, high for the colours and the hang | G24 | G27 |
+| G26 | Beginner levels | Sonnet, medium. Opus, high for the match of the cells | | G31 |
+| G29 | Battle, versus, co-op, network | Opus, high | The owner plays each mode before the next | G31 |
+| G31 | Debug view of the development build | Opus, high | | all |
+| G32 | Themes: tints, ambience, day, dawn, cold, generator, fade | Opus, high | | G31 |
+| G33 | Routes of the hard levels | Opus, high | | G31 |
+| G34 | Gamepad on the desktop, safe area of the touch controls | Opus, high | | G31 |
+| G35 | Sound of the remake, sword level in the panel | Opus, high | The decisions of the owner | G31 |
+| G36 | Leftovers of the code | Sonnet, medium. Opus, high for the colours and the hang | | G31 |
 
-## G25: Underworld
+## G26: beginner levels
 
-Proof that a world is a folder: no change of the code of the other worlds. Converter of the old resources: pictures, levels, places. New behaviours only for its actors and its boss: there is no spec, so
-read the old sources of this world in `old` for the rules of its actors, as a description and not as code to port, and ask the owner what is unclear, in one round.
-Its own story. Music: `original/music/underworld.mus`, song 0, a new module made for this stage, 129 s, loops from its start.
-It goes through the same converter and player as the others. It holds no sound effect: the world uses the common ones. If it cannot be played, the music of the
-secret stage, and tell the owner. Swimming stays linked to no action. Files taken: list of `docs/reference/README.md`.
+The difficulty beginner plays the normal levels (`"levels": "normal"` of `difficulties/beginner.json`). To do: the beginner levels of the
+old remake, imported as levels of this difficulty for the stages of the original. The branch `old` has seven (swamp, spidercave1,
+ancienttown, lava, secret, airship, tower, each a `.lvl` and its picture `stage.png` in `level/*/beginner/`, on the tile sheets of `old`) and the
+twelve stage files of `stage/story/beginner/`. No table gives their cells as tiles of the original, as `cave3-map.tsv` does for the third
+cave: the batch starts by matching each cell of `stage.png` with the tiles of the stage it comes from (requirement E6, import of a
+level rip in PNG), or by asking the reference repository for such a table ([game.md](../game.md), "For the reference repository").
 
-First step done with the review of G24: [remake/underworld.md](../remake/underworld.md) describes the world as `old` has it (three
-stages with a tide, sea urchins, turtles, fish, logs, the boss and its bubbles, the format of its levels, the files to convert) and
-ends with the 13 questions for the owner, each with the choice taken if there is no answer. The batch starts from the answers.
+A stage names its difficulties and their levels ([levels.md](../levels.md), "Hard levels"). The format of a `.lvl` is in
+[remake/underworld.md](../remake/underworld.md), "Format of a `.lvl`", with its reader in `convert.underworld`. The small maps of Underworld
+(`original/underworld/`) are its beginner levels: same batch.
 
-Owner, 2026-12-22: every default is taken. Two blocks of the run of the review of G24: C7 (the world, its tide, its swimmers, the
-story set) and C8 (the boss).
-
-## G26: third cave, beginner levels
-
-`docs/reference/README.md`, "Third spider cave". Level from `cave3-map.tsv`, the theme is a colour shift of world 2 at loading: one picture of the tiles and of each object, never a second one. Beginner
-levels imported from `old`, as difficulties of the levels of the original.
-Test: no new picture in the resources; each colour of the shift found in the drawn frame.
-
-First half done with the run of the review of G24 (block C1 of [run-integrated-review.md](run-integrated-review.md)): the third cave
-is the stage 2-3 of world 2 and the story set `third-cave` of the launcher menu, specified in
-[remake/third-cave.md](../remake/third-cave.md) with what is left to the owner. Left of G26: the beginner levels. `old` has seven
-(swamp, spidercave1, ancienttown, lava, secret, airship, tower, each a `.lvl` and its picture `stage.png`, on the tile sheets of
-`old`) and the twelve stage files of `stage/story/beginner/`: no table gives their cells as tiles of the original, as
-`cave3-map.tsv` does for the cave, so the batch starts by matching each cell of `stage.png` with the tiles of the stage it comes
-from (requirement E6, import of a level rip in PNG), or by asking the reference repository for such a table.
-
-## G27: website
-
-As the site of LionEngine v11. Pages: the game, downloads of the last release, how the remake works, how to mod (from `docs/modding.md`), how the original works: colours by line, 2.5D marsh without a picture per
-line, waves one frame out of two, sound effects as instruments, double speed of the flight. From the specs and formats, with pictures of `original/screens/`. No line of the original source, no address.
-Publication on request of the owner.
-
-Done with the run of the review of G24 (block C2 of [run-integrated-review.md](run-integrated-review.md)): `website/`, a VitePress site as
-the one of the engine, 13 pages in English, built by the workflow `website.yml` when started by hand, as an artifact only. Its
-rules are in `website/AGENTS.md`; `scripts/check-website.py` refuses a page with a place of the private source of the original or
-an address other than the repository of the game and of the engine. Left to the owner: the publication, a logo and icons, a
-translation (a folder `src/<language>/`).
-
-Owner, 2026-12-22: "build website and update README to point to it", "add all game language to the website" (blocks W1 to W6 of
-the same run). The workflow checks and builds the site on a pull request that changes it and deploys it to GitHub Pages from main
-(a push, a manual start, a merge by `merge-agent-pr.yml`); its address is https://b3dgs.github.io/lionheart-remake/, named by the
-README. The site is in the six languages of the game (`src/fr`, `de`, `es`, `it`, `pt`, the labels in `locales/`), the languages
-read from the folders, and the check refuses a translation that differs from the English pages in pages, pictures, links or
-structure. The five translations are machine translations with the words of the game's own texts: to be read by a speaker.
-Left to the owner: the Pages source "GitHub Actions" in the settings of the repository, `lionheart.b3dgs.com` (today the site of
-the old remake, on another server), a logo and icons.
-
-## G28: training
-
-A level that teaches each move, with texts in six languages and the buttons the player chose. Ends with a fight.
-
-Done with the run of the review of G24 (block C3 of [run-integrated-review.md](run-integrated-review.md)): the mode Training of the
-launcher menu plays `worlds/training/levels/training` (256 x 34 cells on the tiles of the swamp: walk, kneel, jump, hole, ledge,
-slopes, rope, four dummies for the strokes, crystals, a fight, the exit), with hints named in its `stage.json` and drawn over the
-play. Spec and what is left to the owner: [remake/training.md](../remake/training.md).
+Test: no new picture in the resources; each imported stage loads, its objects are created, a route or a walk ends it; the four
+difficulties of `scene.WholeStoryTest` still pass.
 
 ## G29: other modes
 
-One batch per mode, in this order, each played before the next: speedrun, battle, versus, co-op on one screen then split, network with `lionengine-multiplayer`. First a page of 1 page with the questions
-for the owner, read the modes of the README of `old`. The review of G24 lists the places written for one player
-([review-g24.md](review-g24.md), "Rules of the code", rule 3: one flight and one dragon fight for all, the stock of the story, the
-game over and the restart of all): the rule of several players is one of the questions.
+One session per mode, in this order, each played by the owner before the next: battle, versus, co-op on one screen then split, network
+with `lionengine-multiplayer`. The speedrun is built ([remake/speedrun.md](../remake/speedrun.md)); the owner plays it before the battle.
 
-The page of questions is written: [remake/modes.md](../remake/modes.md), 28 questions with the choice taken if there is no answer. The
-README of `old` names no mode: its facts come from the menu texts, the stages and the rules of `old`.
+[remake/modes.md](../remake/modes.md) has what the old remake had, what the game has today, the places of the code written for one player,
+and the questions, whose defaults are taken (owner, 2026-12-22). The modes are listed in `menu.GameMode` and cannot be started; a mode
+starts in `scene.LauncherFlow`. Each mode built gets its own page in `docs/remake/`.
 
-Owner, 2026-12-22: every default is taken. The speedrun is block C9 of the run of the review of G24; the owner plays it before
-the battle.
-
-## G30: transition and random levels
-
-Transition: two new stages that meet, the next one loaded during the play (T5). No step over the budget.
-Random levels: blocks with known entries and exits, joined, then checked with the real jumps of the hero by the same tool as the checks of the editor. 1,000 seeds, all can be finished. Time of each in the report.
-
-The page of questions is written: [remake/transition-and-random-levels.md](../remake/transition-and-random-levels.md), 25 questions with
-a default each, what exists for both halves (the engine loads a level over the steps and changes it in one play, the game uses
-neither; no blocks file, no tool "can this place be reached" outside the tests) and the cost of a proof. The run of the review of
-G24 goes on with the defaults in three blocks (C4: the reach tool and the check of the editor; C5: random levels; C6: transition).
-Owner, 2026-12-22: every default is taken.
+- Battle: one player, one arena and its waves. No rule of several players.
+- Versus: two players, so two devices (batch G34), colours, strokes that hurt a hero (`fight.FightRules` tests the actors only).
+- Co-op: the places written for one player are corrected first: the stock of the story, one game over and one restart for all, the
+  screen of the first player read by the actors of the ride and the flight, one `Flight` and one `DragonFight` for all, the dragon
+  that follows the nearest hero and not its rider.
+- Network: last.
 
 ## G31: debug view
 
-Requirement G8. The debug view of the development build shows the state of the hero and the hit points only (`debug.DebugView`).
-Add the layers, the collision of the tiles, the boxes of the hero and of the actors, the start, the checkpoints and the exits, and
-what `lionengine-debug` draws (skill areas: debug drawing of the tile collision and of markers), with an action that switches it.
+Requirement G8. The debug view of the development build shows the state of the hero and the hit points only (`debug.DebugView`), always on.
+Add the layers, the collision of the tiles, the boxes of the hero and of the actors, the start, the checkpoints and the exits, with
+what `lionengine-debug` draws (skill task "Draw over the game what the collision sees of a tile map and what a level holds": `WorldDrawing`,
+`TileCollisionDrawing`, `LevelMarkersDrawing`; `CollisionBoxes` of the task of the debug overlay), and an action that switches each family.
 `lionengine-debug` becomes a dependency of `game` and of the Android build, or the reason why not is written.
 
 ## G32: themes
 
-Requirements T1 to T4 (T5 is G30). Today a theme is one file with sky, gradation, layers, ground, water and light; `ambience` is
-accepted and read by nothing, the tints are one palette of 32 registers, only a dusk theme exists and its generator choices are
-constants of `editor.DuskTheme`. To do: a tint by group (background, foreground, enemies), the ambience (particles; the music stays
-a rule of the stage unless the owner moves it), the sky filled between two stops, the themes day, dawn and cold, the choices of the
-generator (hour, warm or cold, contrast, "Amiga" limits checked: 4,096 colours, one change per line) as inputs of the editor, and
-the fade between two themes, during a stage or between two (`ThemeFade` of the engine reads the format of the engine: see first
-whether the theme of the game can be given to it).
+Requirements T1 to T4, and the cut and the fade of a link (T5: a link `seamless` is done, `cut` and `fade` are read by no code). Today a
+theme is one file with sky, gradation, layers, ground, water and light, and only the dusk theme was added. To do:
+
+- A tint by group (background, foreground, enemies): the tints are one palette of 32 registers.
+- The ambience: the member `ambience` is accepted and read by nothing (particles; the music stays a rule of the stage unless the owner
+  moves it).
+- The sky filled between two stops: a stop keeps its colour to the next one today, only the generator writes many stops.
+- What "Part of a theme" of the requirements asks and the file does not hold: a speed of a layer on y (`ThemeScroll` is horizontal), the
+  2.5D ground given by its far speed, its near speed and its stretch (it is a list of one period per line), the period of the wave (fixed
+  in the code), another light than the moon (`panel/moon.png`).
+- The themes day, dawn and cold. The mountains of the theme `dusk` are drawn as outlines: to correct first.
+- The choices of the generator (hour, warm or cold, contrast) as inputs of the editor: those of the dusk are constants of
+  `editor.DuskTheme`. "Amiga" limits checked: 4,096 colours, one change per line.
+- The fade between two themes, during a stage or between two: `ThemeFade` of the engine (module `lionengine-scenery`) takes a `Theme` of the
+  engine, made from a file `lionengine.theme`: see first whether the theme of the game can be given to it. The passage without
+  interruption then slides its colours over 2 seconds ([remake/transition-and-random-levels.md](../remake/transition-and-random-levels.md),
+  question 7) and a link `fade` or `cut` shows what its questions 3 and 4 say.
 
 ## G33: routes of the hard levels
 
-Section 2 of the requirements, "Enemies, bosses". The hard levels are loaded and played 200 steps by `scene.HardLevelsTest`; no
-route plays one to its end. One playtest per hard level, found with the tools of docs/levels.md, "Finding a playtest": the five
-levels of their own (1-1, 2-1, 2-2, 3-1, 3-2), then the six made of differences (1-2, 1-3, 3-3, 4-1, 7-1, 8-1), each with the
-effects and poses it meets. The order of their checkpoints by first touch (docs/game.md, "Order of the checkpoints": the hard levels
-keep x then y until then). A whole story in hard chained from them, as `scene.WholeStoryRoutesTest` does in normal.
+Requirements section 2, "Enemies, bosses". The hard levels are loaded and played 200 steps by `scene.HardLevelsTest`, and
+`scene.WholeStoryTest` walks the story in hard and lionhard without playing the stages; no route plays one to its end. One playtest per
+hard level, found with the tools of [levels.md](../levels.md), "Finding a playtest": the five levels of their own (1-1, 2-1, 2-2, 3-1, 3-2),
+then the six made of differences (1-2, 1-3, 3-3, 4-1, 7-1, 8-1), each with the effects and poses it meets. The order of their checkpoints
+by first touch (game.md, "Order of the checkpoints": the levels of their own keep x then y until then, since the converter does not tell
+`Levels` the difficulty it builds). A whole story in hard chained from them, as `scene.WholeStoryRoutesTest` does in normal.
 
 ## G34: gamepad on the desktop, safe area
 
-The desktop launcher reads the keyboard and the mouse only: `lionengine-input-sdl` (`SdlGamepads`, skill task "Play with gamepads on
-desktop") is not a dependency, while the default bindings already name the buttons. Wire it in `desktop`, with its natives in the
-packages of Windows and Linux, a start that goes on without it when the library cannot be loaded, and the buttons in the keys panel
-of the launcher menu. The owner tries it with a pad: the cloud has none. The safe area of the touch controls needs the insets of
-the screen from the engine: an engine change request first.
+The desktop launcher reads the keyboard and the mouse only, while the default bindings already name the buttons and Android plays with a
+gamepad. Wire the gamepads in `desktop` (module `lionengine-input-sdl`, `SdlGamepads`, skill task "Play with gamepads on desktop"), with the
+natives in the packages of Windows and Linux and a start that goes on without them when SDL cannot start (`SdlGamepads.openOrNone`, which logs
+it), unless the desktop launcher of the engine gives them already (`context.getGamepads()`). The buttons in the keys panel of the launcher
+menu, and the keys of the second player. The owner tries it with a pad: the cloud has none. The safe area of the touch controls: the engine
+keeps the surface clear of the display cutout on Android but gives the game no insets; if the controls must also avoid the gesture
+areas of the system, an engine change request first. The pad and the buttons have three sizes and a hand in the menu, no size in pixels.
 
 ## G35: sound of the remake, sword level
 
-After the decisions of the owner (review of G24, "For the owner"). S6 asks that the effects overlap with the priorities of the
-original, a softer stereo and the three unused effects; the code plays one centred voice as the original does (docs/game.md,
-"Sounds of the remake"). S1 asks for an option that shows the sword level in the panel: `swordLevel` is saved and read by nothing,
-its look is not defined.
+After the decisions of the owner ([game.md](../game.md), "Waiting for the owner").
 
-## G36: leftovers of the code review
+- S6 asks that the effects overlap with the priorities of the original, a softer stereo and the three unused effects. The code plays one
+  centred voice as the original does (game.md, "Sounds of the remake"; `sound.AudioEffects` stops the running effect, and
+  `AudioEffectsTest#testFullGainAnywhere` asserts one voice). Twelve effects with a sample are never asked: 9, 10, 20, 23, 24, 32, 33, 42,
+  44, 47, 54 and 57; which three S6 means is a question for the reference repository. Underworld plays the effect 24 for a bubble.
+- S1 asks for an option that shows the sword level in the panel: `swordLevel` is saved and read by nothing, no row of the launcher menu sets
+  it, and its look is not defined.
+
+## G36: leftovers of the code
 
 One session, in this order, each with its tests:
 
-- Colours of the bosses (P10): the flash of the scenery when the lantern of the metal dragon is hit (`DragonFight.isFlashColors`
-  is computed and never drawn), the palette 6 of boss 7.
-- The hero on the `HangSystem` of the engine (docs/game.md, "Hang of the engine").
-- `fight.Fights` names four actor types: shared facts in `actor` instead.
-- The origin of the 222 constants that name a file only or nothing (the cinematic scripts first).
-- What R9 of the review left in the files of the pull requests #413 and #414, once they are merged: 17 members that nothing
-  references (`menu`, `save`, `cinematic`, `scene.Game`), 20 comments that cite a private place of the source of the original, the
-  generator of the original written twice (`actor.boss.BossRandom`, `cinematic.ProgramRandom`) and the colour of 12 bits widened in
-  five classes (`cinematic.Palettes`, `theme.ThemeColor`, `menu.MenuFade`, `view.BossColours`, `panel.LoadingFade`).
-- The long files: `PhasedBoss`, `HeroSystem`, `BroodBoss`, `HeroContacts`, `Actors`, `StagePlay`, `PlayScene`, `ActorSpawn`,
-  `PlayCheats` by the splits of the review.
-- Mods without a build (G7), once the owner has decided: a data folder beside the application read before the resources of the
+- Colours of the bosses (P10): the flash of the scenery when the lantern of the metal dragon is hit (`DragonFight.isFlashColors` is
+  computed and never drawn; its palette is in game.md, "World 6 and the metal dragon"), the palette 6 of boss 7 (its last points keep the
+  palette 5).
+- The hero on the `HangSystem` of the engine (game.md, "Hang of the engine").
+- `fight.Fights` names four actor types (`PhasedBoss`, `SwingingPlatform`, `Duelist`, `Eater`): shared facts in `actor` instead.
+- `panel.PanelView` leaks three images at each load of a stage.
+- The members that nothing references (`cinematic.LandscapeScript.getUpper`, `scene.PassageRun.getWaited`; search the others), and those that only
+  a test reads where the test can do without.
+- About 20 comments that cite a private place of the source of the original (an address of a program, as in `cinematic.FortressScript`, `CastleScript`,
+  `Explosions`, `ProgramRandom`): the spec and its section instead.
+- The generator of the original written twice (`actor.boss.BossRandom`, `cinematic.ProgramRandom`) and the colour of 12 bits widened in five
+  classes (`cinematic.Palettes`, `theme.ThemeColor`, `menu.MenuFade`, `view.BossColours`, `panel.LoadingFade`).
+- The origin of about 220 constants that name a file only or nothing (the cinematic scripts first; rule 4 of game.md).
+- The long files, over 900 lines: `PhasedBoss`, `StagePicture` (ground, layers), `PlayScene`, `HeroSystem`, `BossSwitch` (cage, victory, creation),
+  `HuntingClimber` (head and ball), `BroodBoss`, `HeroContacts`, `FightRules` (hits taken, strokes); then `Actors`, `StagePlay`, `ActorSpawn`, `PlayCheats`.
+- Mods without a build (G7), once the owner has decided: a data folder beside the application, read before the resources of the
   package.

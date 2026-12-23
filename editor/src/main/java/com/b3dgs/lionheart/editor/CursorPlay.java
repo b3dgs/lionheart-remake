@@ -55,11 +55,9 @@ final class CursorPlay implements PlayFrom
     static DisplayRequest request()
     {
         final ViewSize frame = Game.frameOriginal();
-        return new DisplayRequest(ScreenMode.WINDOWED,
-                                  null,
-                                  new WindowSize(frame.width() * SCALE, frame.height() * SCALE),
-                                  Game.display().scalingPolicy(),
-                                  Game.display().filters());
+        return Game.display()
+                   .withScreenMode(ScreenMode.WINDOWED)
+                   .withWindowSize(new WindowSize(frame.width() * SCALE, frame.height() * SCALE));
     }
 
     /**

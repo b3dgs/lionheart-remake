@@ -33,6 +33,7 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -62,7 +63,7 @@ final class ExtroSceneTest
         final PlayServices services = new PlayServices(RESOURCES,
                                                        new RecordingBackend(),
                                                        Strings.load(RESOURCES, Strings.REFERENCE),
-                                                       null,
+                                                       AudioSetup.createSilent(RESOURCES),
                                                        null,
                                                        null,
                                                        false,
@@ -93,7 +94,6 @@ final class ExtroSceneTest
                         .stream()
                         .anyMatch(entry -> "amulet".equals(entry.scene().name())));
         extro.exit();
-        extro.dispose();
     }
 
     /**
@@ -127,6 +127,5 @@ final class ExtroSceneTest
         }
         assertEquals(1, switched.size());
         extro.exit();
-        extro.dispose();
     }
 }

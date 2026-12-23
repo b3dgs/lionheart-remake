@@ -153,11 +153,9 @@ final class EffectsParityTest
     @EnabledIfSystemProperty(named = "shaderTest", matches = "true")
     void testShadersAndCpuVersions()
     {
-        final DisplayRequest display = new DisplayRequest(ScreenMode.WINDOWED,
-                                                          null,
-                                                          new WindowSize(WIDTH * 2, HEIGHT * 2),
-                                                          Game.display().scalingPolicy(),
-                                                          Game.display().filters());
+        final DisplayRequest display = Game.display()
+                                           .withScreenMode(ScreenMode.WINDOWED)
+                                           .withWindowSize(new WindowSize(WIDTH * 2, HEIGHT * 2));
         final LwjglPlatform platform = new LwjglPlatform(WIDTH, HEIGHT, display, new Log().getSink());
         final GlRenderBackend renderer = new GlRenderBackend(platform, Game.createResources());
         EffectFilter.register(renderer);

@@ -20,6 +20,8 @@ import java.util.List;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
+import com.b3dgs.lionengine.audio.AudioBackend;
+import com.b3dgs.lionengine.composition.BackgroundAudioPause;
 import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.platform.Platform;
@@ -41,15 +43,16 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * The wiring of a start: the frame of the logical size, switched for the menu in high resolution ({@link FrameSwitch}),
  * the scenes, the loop at {@link Scale#RATE} that updates them and presents each frame, the players with the bindings
- * of the options and their devices, the saves written when the application goes to the background, the launcher menu
- * ({@link MenuScenes#start()}) that starts the mode chosen, or the gallery then the launcher menu in a development
- * build. The launcher menu changes the view, the filter and the scaling of the display without a new start
- * ({@link LauncherStart}). A development build started with the system
- * property {@value #EXTRO} ({@code amulet} or {@code plain}) shows that ending of the extro first, to check it without
- * playing the story. The time a load of a stage takes is not caught up ({@link LoadSteps}). The key F12 takes a
- * screenshot of the frame drawn ({@code debug.Screenshots}); the system cursor shows over the menus only
- * ({@link FrameRender}). The dynamic effects of the cinematics are registered on the renderer, and shown if the
- * options ask for them, never on the original display ({@link CinematicEffects}).
+ * of the options and their devices, the saves written and the sound paused when the application goes to the
+ * background, the launcher menu ({@link MenuScenes#start()}) that starts the mode chosen, or the gallery then the
+ * launcher menu in a development build. The launcher menu changes the view, the filter and the scaling of the display
+ * without a new start ({@link LauncherStart}); a filter is tried on the renderer before it is shown
+ * ({@link DisplayFilters}). A development build started with the system property {@value #EXTRO} ({@code amulet} or
+ * {@code plain}) shows that ending of the extro first, to check it without playing the story. The time a load of a
+ * stage takes is not caught up ({@link LoadSteps}). The key F12 takes a screenshot of the frame drawn
+ * ({@code debug.Screenshots}); the system cursor shows over the menus only ({@link FrameRender}). The dynamic effects
+ * of the cinematics are registered on the renderer, and shown if the options ask for them, never on the original
+ * display ({@link CinematicEffects}).
  */
 final class Startup
 {
@@ -59,25 +62,26 @@ final class Startup
     private static final String AMULET = "amulet";
 
     /**
-     * Wire the game and start the platform: the players with the bindings of the options, the devices of the launcher
-     * to the first player, the audio at every start, then the launcher menu, or the gallery then the launcher menu in
-     * a development build. The introduction and the extro are given to the {@link MenuScenes} here, before the first
-     * scene, and again when the frame of the play changes with the view.
+     * Wire the game on the platform, not started: the players with the bindings of the options, the devices of the
+     * launcher to the first player, the audio at every start, then the launcher menu, or the gallery then the launcher
+     * menu in a development build. The introduction and the extro are given to the {@link MenuScenes} here, before the
+     * first scene, and again when the frame of the play changes with the view.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
      * @param launch What the launcher gives.
      * @param saves The options, read, and the saves of the player.
      * @param strings The texts of the player.
+     * @return The game, to start then to close.
      */
-    static void run(Platform platform, RenderBackend renderer, Launch launch, Saves saves, StringTable strings)
+    static GameRun create(Platform platform, RenderBackend renderer, Launch launch, Saves saves, StringTable strings)
     {
         EffectFilter.register(renderer);
         platform.attach(renderer);
         final ViewSize size = new ViewSize(platform.getLogicalWidth(), platform.getLogicalHeight());
         final CommandBuffer frame = new CommandBuffer(size.width(), size.height(), Game.COMMAND_CAPACITY);
         final SceneManager scenes = new SceneManager();
-        final Log log = new Log(platform.getLogSink());
+        final Log log = launch.log();
         final LoopConfig config = Game.loop(Scale.RATE, launch.maxFrameRate());
         final List<Player> players = Actions.createPlayers(Game.PLAYERS);
         final FrameRender render = FrameRender.create(platform,
@@ -87,18 +91,13 @@ final class Startup
                                                       scenes,
                                                       log,
                                                       players.get(0).getState());
-        final GameLoop loop = LoadSteps.createLoop(platform, config, launch.clock(), log, scenes, render, render::step);
-        for (int i = 0; i < players.size(); i++)
-        {
-            players.get(i).getState().setBindings(saves.getOptions().getBindings(i));
-        }
-        for (final InputDevice device : launch.devices().apply(loop.getInbox()))
-        {
-            players.get(0).assign(device);
-        }
+        final GameLoop loop = LoadSteps.createLoop(config, launch.clock(), log, scenes, render, render::step);
+        bind(players, saves, launch.devices().apply(loop.getInbox()));
         platform.addLifecycleListener(saves);
         final Resources resources = Game.createResources();
-        final AudioSetup audio = AudioSetup.create(launch.audio().apply(loop.getInbox()), resources, log);
+        final AudioBackend backend = launch.audio().apply(loop.getInbox());
+        final AudioSetup audio = AudioSetup.create(backend, resources, log);
+        BackgroundAudioPause.attach(platform, audio.getAudio());
         audio.applyVolumes(saves.getOptions().musicVolume(), saves.getOptions().effectsVolume());
         final PlayServices services = PlayServices.of(launch,
                                                        resources,
@@ -121,7 +120,13 @@ final class Startup
         final CinematicEffects effects = new CinematicEffects(renderer,
                                                               () -> !launch.original()
                                                                     && menus.getServices().cinematicEffects());
-        LauncherStart.wire(menus, platform, launch, frame, players, scenes::switchTo, effects);
+        LauncherStart.wire(menus,
+                           DisplayFilters.start(platform, renderer, log, loop.getInbox()),
+                           launch,
+                           frame,
+                           players,
+                           scenes::switchTo,
+                           effects);
         if (launch.development() && System.getProperty(EXTRO) != null)
         {
             menus.end(AMULET.equals(System.getProperty(EXTRO)));
@@ -135,13 +140,32 @@ final class Startup
                                              renderer.getTextureStore(),
                                              log,
                                              () -> scenes.switchTo(menus.start()),
-                                             AudioJukebox.create(audio, resources)));
+                                             new AudioJukebox(audio, resources)));
         }
         else
         {
             scenes.switchTo(menus.start());
         }
-        platform.start(loop, loop.getInbox());
+        return GameRun.of(platform, loop, scenes, menus::stopSounds, backend);
+    }
+
+    /**
+     * Give each player the bindings of the options, and the first player the devices of the launcher.
+     *
+     * @param players The players of the game.
+     * @param saves The options, read.
+     * @param devices The input devices of the launcher.
+     */
+    private static void bind(List<Player> players, Saves saves, List<InputDevice> devices)
+    {
+        for (int i = 0; i < players.size(); i++)
+        {
+            players.get(i).getState().setBindings(saves.getOptions().getBindings(i));
+        }
+        for (final InputDevice device : devices)
+        {
+            players.get(0).assign(device);
+        }
     }
 
     /**

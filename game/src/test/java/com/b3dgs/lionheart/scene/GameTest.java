@@ -33,16 +33,19 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.LoopDriver;
+import com.b3dgs.lionengine.audio.SilentAudioBackend;
 import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.platform.DisplayMode;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.render.ScalingPolicy;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
@@ -52,6 +55,7 @@ import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.menu.MenuScreen;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -76,6 +80,11 @@ final class GameTest
     private static final int INTRO_FRAMES = 300;
     /** Simulated duration of a step, in nanoseconds. */
     private static final long STEP_NANOS = 20_000_000L;
+    /** A silent log. */
+    private static final Log SILENT = new Log((level, message, error) ->
+    {
+        // Silent
+    });
 
     /**
      * Test the constructor.
@@ -157,7 +166,7 @@ final class GameTest
             output.write(("{\"format\": \"lionheart.options\", \"version\": 1, " + members + "}")
                                                                                               .getBytes(StandardCharsets.UTF_8));
         }
-        return Game.readOptions(storage);
+        return Game.readOptions(storage, SILENT);
     }
 
     /**
@@ -187,6 +196,17 @@ final class GameTest
     }
 
     /**
+     * Get the warnings of a start on this machine about the music: the tests of this module run without the natives of
+     * the music, which the launchers bring.
+     * 
+     * @return One warning without the natives, none with them.
+     */
+    private static List<String> getMusicWarnings()
+    {
+        return AudioSetup.createDecoder(Game.createResources(), SILENT) == null ? List.of(AudioSetup.NO_MUSIC) : List.of();
+    }
+
+    /**
      * Run the game on a headless platform for {@link #FRAMES} frames.
      * 
      * @param storage The storage of the player.
@@ -200,20 +220,33 @@ final class GameTest
         {
             0L
         };
+        final Log log = new Log((level, message, error) ->
+        {
+            if (level == LogLevel.WARNING)
+            {
+                warnings.add(message.toString());
+            }
+        });
         final ViewSize frame = Game.frame(SCREEN_WIDTH, SCREEN_HEIGHT);
         final HeadlessPlatform platform = new HeadlessPlatform(frame.width(),
                                                                frame.height(),
                                                                Game.display(),
-                                                               (level, message, error) ->
-                                                               {
-                                                                   if (level == LogLevel.WARNING)
-                                                                   {
-                                                                       warnings.add(message.toString());
-                                                                   }
-                                                               });
+                                                               log.getSink());
         final RecordingBackend backend = new RecordingBackend();
 
-        Game.start(platform, backend, inbox -> List.of(), storage, development, () -> nanos[0]);
+        Game.start(platform,
+                   backend,
+                   new Launch(inbox -> List.of(),
+                              inbox -> new SilentAudioBackend(),
+                              storage,
+                              development,
+                              null,
+                              () -> nanos[0],
+                              LoopDriver.UNCAPPED,
+                              false,
+                              null,
+                              0,
+                              log));
         for (int i = 0; i < FRAMES; i++)
         {
             platform.iterate();
@@ -237,7 +270,7 @@ final class GameTest
         assertTrue(backend.getFrameCount() >= FRAMES - 1, () -> "Frames " + backend.getFrameCount());
         assertFalse(backend.getLastFrame().isEmpty());
         assertTrue(storage.list("").isEmpty(), storage.list("").toString());
-        assertTrue(warnings.isEmpty(), warnings.toString());
+        assertEquals(getMusicWarnings(), warnings);
         assertEquals(Options.DEFAULT_VIEW, Game.VIEW);
     }
 
@@ -259,6 +292,8 @@ final class GameTest
         final RecordingBackend backend = run(storage, false, warnings);
 
         assertTrue(backend.getFrameCount() >= FRAMES - 1, () -> "Frames " + backend.getFrameCount());
+        assertTrue(warnings.containsAll(getMusicWarnings()), warnings.toString());
+        warnings.removeAll(getMusicWarnings());
         assertEquals(1, warnings.size(), warnings.toString());
     }
 
@@ -307,13 +342,16 @@ final class GameTest
         Game.start(platform,
                    backend,
                    new Launch(inbox -> List.of(keys),
-                              inbox -> null,
+                              inbox -> new SilentAudioBackend(),
                               storage,
                               false,
                               null,
                               () -> nanos[0],
                               Scale.RATE,
-                              original));
+                              original,
+                              null,
+                              DisplayMode.UNKNOWN,
+                              SILENT));
         final Runnable step = () ->
         {
             platform.iterate();
@@ -398,7 +436,19 @@ final class GameTest
                                                                });
         final RecordingBackend backend = new RecordingBackend();
 
-        Game.start(platform, backend, inbox -> List.of(), inbox -> null, new MemoryProvider(), false, Scale.RATE, true);
+        Game.start(platform,
+                   backend,
+                   new Launch(inbox -> List.of(),
+                              inbox -> new SilentAudioBackend(),
+                              new MemoryProvider(),
+                              false,
+                              null,
+                              System::nanoTime,
+                              Scale.RATE,
+                              true,
+                              null,
+                              Scale.RATE,
+                              SILENT));
         for (int i = 0; i < FRAMES / 10; i++)
         {
             platform.iterate();

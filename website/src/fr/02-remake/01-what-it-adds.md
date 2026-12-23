@@ -12,8 +12,9 @@ vous sachiez toujours de quel jeu vient une règle.
 
 ## Le menu du lanceur
 
-C'est le premier écran. Vous y choisissez le mode (Histoire, ou un niveau seul contre la montre), le scénario, la
-difficulté et toutes les options du remake. Le menu principal de l'original vient après l'introduction, comme avant.
+C'est le premier écran. Vous y choisissez le mode (histoire, entraînement, un niveau aléatoire, ou un niveau seul
+contre la montre), le scénario, la difficulté et toutes les options du remake. Le menu principal de l'original vient
+après l'introduction, comme avant.
 
 <img src="/shots/remake-launcher.png" alt="Le menu du lanceur : mode de jeu, scénario, difficulté">
 

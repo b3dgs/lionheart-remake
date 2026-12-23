@@ -23,8 +23,8 @@ import java.util.Locale;
 import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.JsonObject;
-import com.b3dgs.lionengine.composition.LevelChange;
-import com.b3dgs.lionengine.composition.LevelOffset;
+import com.b3dgs.lionengine.composition.level.LevelChange;
+import com.b3dgs.lionengine.composition.level.LevelOffset;
 import com.b3dgs.lionengine.editor.DataFile;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelExit;
@@ -52,10 +52,10 @@ public final class SeamChecks
 {
     /**
      * Fewest common columns before the seam of two stages that meet: at the seam the widest view, 426 pixels, starts
-     * 211 pixels before the middle of the hero at most, and 8 guard columns are drawn before it.
+     * 211 pixels before the middle of the hero at most, and 6 guard columns are drawn before it.
      */
     public static final int SEAM_LEFT = 14;
-    /** Fewest common columns from the seam on: the view ends 247 pixels after the hero at most, and 8 guard columns. */
+    /** Fewest common columns from the seam on: the view ends 247 pixels after the hero at most, and 6 guard columns. */
     public static final int SEAM_RIGHT = 16;
     /** The first cell that differs, its column and row in the first level, then in the second one. */
     private static final String CELL = "Cell %d %d differs from %d %d";

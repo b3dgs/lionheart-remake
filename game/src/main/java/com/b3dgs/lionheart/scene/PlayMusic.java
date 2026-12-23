@@ -36,7 +36,7 @@ final class PlayMusic
     private final Events events;
     /** The music of the stage, then of its boss part. */
     private Track music;
-    /** The sounds, {@code null} for none. */
+    /** The sounds, {@code null} until set. */
     private Sounds sounds;
     /** The steps of the jingle left to its first end, 0 for none. */
     private int jingle;
@@ -70,16 +70,13 @@ final class PlayMusic
     /**
      * Set the sounds of the play and start the music of the stage.
      * 
-     * @param sounds The sounds, {@code null} for none.
+     * @param sounds The sounds.
      */
     void setSounds(Sounds sounds)
     {
         this.sounds = sounds;
-        if (sounds != null)
-        {
-            events.addListener(sounds.getEffects());
-            sounds.play(music);
-        }
+        events.addListener(sounds.getEffects());
+        sounds.play(music);
     }
 
     /**

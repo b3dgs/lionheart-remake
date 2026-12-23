@@ -18,8 +18,8 @@ package com.b3dgs.lionheart.actor.boss.deep;
 
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.physics.Box;
-import com.b3dgs.lionengine.physics.SideQuery;
 import com.b3dgs.lionengine.physics.SidedBox;
+import com.b3dgs.lionengine.physics.TileShapes;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
@@ -182,11 +182,10 @@ public final class AimedBubble implements ActorBehaviour
         final double y = (actors.getTop(id) + actors.getBottom(id)) / 2.0;
         final ActorGround ground = actors.getGround();
         boolean inside = ground.find(x, y, 1) && ground.getHeight() >= y;
-        final SideQuery query = actors.getSimulation().getCollision().getSideQuery();
-        if (!inside && query != null)
+        if (!inside && actors.getSimulation().getCollision().getTiles() instanceof final TileShapes tiles)
         {
             area.set(x, y, POINT, POINT);
-            inside = query.query(area, sides) > 0;
+            inside = tiles.querySides(area, sides) > 0;
         }
         final boolean bursts = inside && free;
         free |= !inside;

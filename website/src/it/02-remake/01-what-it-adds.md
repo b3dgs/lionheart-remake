@@ -12,8 +12,9 @@ da quale gioco viene una regola.
 
 ## Il menu del launcher
 
-È la prima schermata. Scegli la modalità (storia, oppure un livello da solo contro il tempo), lo scenario, la difficoltà
-e ogni opzione del remake. Il menu principale dell'originale arriva dopo l'introduzione, come prima.
+È la prima schermata. Scegli la modalità (storia, allenamento, un livello casuale, oppure un livello da solo contro il
+tempo), lo scenario, la difficoltà e ogni opzione del remake. Il menu principale dell'originale arriva dopo
+l'introduzione, come prima.
 
 <img src="/shots/remake-launcher.png" alt="Il menu del launcher: modalità, scenario, difficoltà">
 

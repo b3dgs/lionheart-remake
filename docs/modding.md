@@ -1,7 +1,8 @@
 # Making a stage
 
 A stage of the remake is a plain folder of data files (requirement E5), read by the game and checked by the editor
-([editor.md](editor.md)). `worlds/custom/levels/dusk/` under `game/src/main/resources/` is a complete example, made in batch G14.
+([editor.md](editor.md)). It needs no code. The game reads the files of its package only, so build it again to play a new or
+changed file (requirement G7 asks for more: [game.md](game.md), "Waiting for the owner"). `worlds/custom/levels/dusk/` under `game/src/main/resources/` is a complete example.
 
 ## The files
 

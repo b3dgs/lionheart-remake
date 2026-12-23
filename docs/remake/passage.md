@@ -47,7 +47,7 @@ stage ends as any other.
 | `PassageWall.HALF` | 4 pixels | From the middle of the hero to the left of his body, kept in front of the wall |
 
 The common columns come from the widest view, 426 pixels: at the seam it starts at most 211 pixels before the middle of the hero and ends
-at most 247 after it, and 8 guard columns are drawn on each side.
+at most 247 after it, and 6 guard columns are drawn on each side (`PlayDrawing.GUARD`).
 
 ### The two stages
 

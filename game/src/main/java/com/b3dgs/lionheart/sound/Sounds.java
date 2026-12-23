@@ -16,8 +16,6 @@
  */
 package com.b3dgs.lionheart.sound;
 
-import com.b3dgs.lionengine.audio.Audio;
-import com.b3dgs.lionengine.audio.AudioStreamDecoder;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
@@ -47,17 +45,16 @@ public final class Sounds implements AutoCloseable
     /**
      * Read the data files and create the sounds.
      * 
-     * @param audio The audio of the launcher.
+     * @param setup The audio of the launcher.
      * @param resources The resources of the game.
-     * @param decoder The decoder of the modules of music, {@code null} for none: no music.
      * @throws com.b3dgs.lionengine.resources.ResourceException If a data file cannot be read.
      */
-    public Sounds(Audio audio, Resources resources, AudioStreamDecoder decoder)
+    public Sounds(AudioSetup setup, Resources resources)
     {
         super();
 
-        effectsOutput = new AudioEffects(audio, resources);
-        musicOutput = new AudioMusic(audio, resources, decoder);
+        effectsOutput = new AudioEffects(setup, resources);
+        musicOutput = new AudioMusic(setup, resources);
         effects = new EffectService(SoundBank.load(resources), effectsOutput);
         table = MusicTable.load(resources);
         music = new MusicService(table, musicOutput);

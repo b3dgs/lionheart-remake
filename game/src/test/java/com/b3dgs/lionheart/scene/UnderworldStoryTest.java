@@ -30,7 +30,7 @@ import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
@@ -42,6 +42,7 @@ import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Progress;
 import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -99,7 +100,7 @@ final class UnderworldStoryTest
         final PlayServices base = new PlayServices(RESOURCES,
                                                    new RecordingBackend(),
                                                    Strings.load(RESOURCES, Strings.REFERENCE),
-                                                   null,
+                                                   AudioSetup.createSilent(RESOURCES),
                                                    null,
                                                    null,
                                                    false,
@@ -186,7 +187,7 @@ final class UnderworldStoryTest
         }
         finally
         {
-            scene.dispose();
+            scene.exit();
         }
         assertEquals(1, switched.size());
         assertSame(ending ? extro : launcher, switched.get(0));
@@ -225,12 +226,6 @@ final class UnderworldStoryTest
 
         @Override
         public void exit()
-        {
-            // Nothing
-        }
-
-        @Override
-        public void dispose()
         {
             // Nothing
         }

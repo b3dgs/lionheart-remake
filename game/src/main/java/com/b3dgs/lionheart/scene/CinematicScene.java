@@ -32,7 +32,6 @@ import com.b3dgs.lionheart.cinematic.CinematicPlayer;
 import com.b3dgs.lionheart.cinematic.Credits;
 import com.b3dgs.lionheart.cinematic.PictureTable;
 import com.b3dgs.lionheart.input.Actions;
-import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.sound.Tracks;
@@ -90,7 +89,7 @@ public final class CinematicScene implements Scene
     private CinematicPlayer player;
     /** The drawing, created at the entry. */
     private CinematicDrawing drawing;
-    /** The music playing, {@code null} for none. */
+    /** The music playing, {@code null} before it starts. */
     private Sounds sounds;
     /** {@code true} once the next scene is asked. */
     private boolean left;
@@ -346,27 +345,15 @@ public final class CinematicScene implements Scene
                                        shown ? effects.renderer() : null);
     }
 
-    /**
-     * Play the music of the program, if the audio has sounds.
-     */
-    private void playMusic()
-    {
-        if (sounds != null)
-        {
-            sounds.play(program.track());
-        }
-    }
-
     @Override
     public void update(double stepSeconds)
     {
         input.advance();
         player.step(isPressed());
-        if (player.getStep() == player.getMusicStep() && services.get().audio() != null)
+        if (player.getStep() == player.getMusicStep())
         {
-            final AudioSetup audio = services.get().audio();
-            sounds = audio.createSounds();
-            playMusic();
+            sounds = services.get().audio().createSounds();
+            sounds.play(program.track());
         }
         final int song = player.takeSong();
         if (song != CinematicFile.NONE && sounds != null)
@@ -394,11 +381,6 @@ public final class CinematicScene implements Scene
             sounds.close();
             sounds = null;
         }
-    }
-
-    @Override
-    public void dispose()
-    {
         if (drawing != null)
         {
             drawing.close();

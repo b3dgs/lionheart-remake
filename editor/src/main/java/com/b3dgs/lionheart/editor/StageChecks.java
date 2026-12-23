@@ -33,13 +33,10 @@ import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.editor.DataFile;
 import com.b3dgs.lionengine.editor.LevelBrush;
 import com.b3dgs.lionengine.level.Level;
-import com.b3dgs.lionengine.level.LevelLayer;
-import com.b3dgs.lionengine.level.LevelReader;
-import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
+import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.file.FileProvider;
 import com.b3dgs.lionengine.tilemap.TileAdjacency;
 import com.b3dgs.lionheart.stage.StageDifficulty;
 import com.b3dgs.lionheart.stage.StageFile;
@@ -123,7 +120,7 @@ public final class StageChecks
             out.println(NO_LEVEL + level.path());
             return;
         }
-        if (!hasStart(LevelReader.load(resources, level, null, null)))
+        if (!hasStart(BrushMeasure.load(resources, level)))
         {
             out.println(NO_START + level.path());
         }
@@ -149,7 +146,7 @@ public final class StageChecks
             final ResourceKey key = stage.getLevel(difficulty);
             if (file.resources().exists(key))
             {
-                LevelReader.load(file.resources(), key, null, null);
+                BrushMeasure.load(file.resources(), key);
             }
         }
     }
@@ -184,14 +181,7 @@ public final class StageChecks
      */
     public static boolean hasStart(Level level)
     {
-        for (final LevelLayer layer : level.layers())
-        {
-            if (layer instanceof final ObjectLayer objects && !objects.entries().isEmpty())
-            {
-                return true;
-            }
-        }
-        return false;
+        return !level.getEntries().isEmpty();
     }
 
     /**
@@ -206,7 +196,7 @@ public final class StageChecks
      */
     public static List<int[]> unknownPairs(Resources resources, File data, ResourceKey key) throws IOException
     {
-        final Level level = LevelReader.load(resources, key, null, null);
+        final Level level = BrushMeasure.load(resources, key);
         final TileLayer layer = BrushMeasure.ground(level);
         final String stage = BrushMeasure.stageOf(key);
         final List<int[]> cells = new ArrayList<>();
@@ -261,7 +251,7 @@ public final class StageChecks
         {
             if (!stage.equals(BrushMeasure.stageOf(other)))
             {
-                final Level read = LevelReader.load(resources, other, null, null);
+                final Level read = BrushMeasure.load(resources, other);
                 if (BrushMeasure.ground(read).tileset().equals(layer.tileset()))
                 {
                     brush.learn(read);

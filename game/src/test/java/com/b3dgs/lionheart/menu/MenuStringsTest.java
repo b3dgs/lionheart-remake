@@ -33,8 +33,8 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.strings.Strings;
@@ -112,7 +112,7 @@ final class MenuStringsTest
                                               strings,
                                               new MenuModel.Features(filter -> true, true, true, 1),
                                               new MenuModel.Actions(() -> { }, () -> { }, () -> { }, null, null),
-                                              MenuSound.SILENT);
+                                              new SilentMenuSound());
         final MenuNavigator navigator = new MenuNavigator()
         {
             @Override

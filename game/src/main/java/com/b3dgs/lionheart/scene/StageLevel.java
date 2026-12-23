@@ -28,7 +28,6 @@ import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.tilemap.TileMap;
-import com.b3dgs.lionengine.tilemap.TileMarks;
 import com.b3dgs.lionengine.traits.CollisionSystem;
 import com.b3dgs.lionheart.actor.Cells;
 import com.b3dgs.lionheart.actor.PlacementFile;
@@ -139,9 +138,8 @@ public final class StageLevel implements AutoCloseable
     {
         heroStart = getStart(level);
         read.add(maps);
-        map = maps.getMap(GROUND);
-        final TileMarks marks = maps.getMarks(GROUND);
-        cells = new StageCells(map, marks == null ? new TileMarks(map) : marks);
+        map = maps.getLayers().getMap(GROUND);
+        cells = new StageCells(map, maps.getMarks(GROUND));
         if (collision != null)
         {
             cells.setCollision(collision);
@@ -394,7 +392,7 @@ public final class StageLevel implements AutoCloseable
     List<TileMap> getMaps()
     {
         final List<TileMap> maps = new ArrayList<>();
-        read.forEach(made -> maps.addAll(made.getMaps()));
+        read.forEach(made -> maps.addAll(made.getLayers().getMaps()));
         return maps;
     }
 
@@ -433,7 +431,7 @@ public final class StageLevel implements AutoCloseable
     {
         for (final LevelMaps closed : read)
         {
-            closed.close();
+            closed.getLayers().close();
         }
         read.clear();
     }

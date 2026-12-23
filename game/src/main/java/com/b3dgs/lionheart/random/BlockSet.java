@@ -19,12 +19,12 @@ package com.b3dgs.lionheart.random;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.b3dgs.lionengine.level.TileBlocks;
+import com.b3dgs.lionengine.level.TileBlocksLoader;
 import com.b3dgs.lionengine.physics.TileSides;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.tilemap.TileBlock;
-import com.b3dgs.lionengine.tilemap.TileBlocks;
-import com.b3dgs.lionengine.tilemap.TileBlocksLoader;
 import com.b3dgs.lionheart.stage.StageFile;
 
 /**
@@ -149,7 +149,7 @@ public final class BlockSet
      */
     public TileBlock getBlock(String name)
     {
-        return blocks.get(name);
+        return blocks.find(name);
     }
 
     /**

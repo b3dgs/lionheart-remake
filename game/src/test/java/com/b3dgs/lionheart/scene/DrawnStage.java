@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.function.UnaryOperator;
 
 import com.b3dgs.lionengine.Log;
-import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.graphics.PixelBuffer;
 import com.b3dgs.lionengine.graphics.PngEncoder;
 import com.b3dgs.lionengine.input.ActionFrame;
@@ -37,6 +37,7 @@ import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -93,7 +94,7 @@ final class DrawnStage implements AutoCloseable
         final PlayServices services = new PlayServices(Game.createResources(),
                                                        backend.getTextureStore(),
                                                        Strings.load(Game.createResources(), Strings.REFERENCE),
-                                                       null,
+                                                       AudioSetup.createSilent(Game.createResources()),
                                                        null,
                                                        null,
                                                        false);

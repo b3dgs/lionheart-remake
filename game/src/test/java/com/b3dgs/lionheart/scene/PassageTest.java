@@ -28,11 +28,12 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.graphics.FrameComparison;
 import com.b3dgs.lionengine.graphics.FrameDifference;
 import com.b3dgs.lionengine.graphics.PixelBuffer;
 import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
@@ -40,11 +41,13 @@ import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionengine.traits.Movable;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.WaterLine;
+import com.b3dgs.lionheart.core.DataFiles;
 import com.b3dgs.lionheart.core.MemoryFiles;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Progress;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.StageCamera;
@@ -69,6 +72,10 @@ final class PassageTest
     private static final int RELEASE = 100;
     /** Most steps of a death and its restart. */
     private static final int DEATH = 1000;
+    /** The folder of the second stage. */
+    private static final String NEXT = "worlds/custom/levels/meet-2/";
+    /** The tile of the hard version of the second stage. */
+    private static final int HARD_TILE = 226;
     /** Precision of the places. */
     private static final double EPSILON = 1.0E-9;
 
@@ -378,6 +385,82 @@ final class PassageTest
     }
 
     /**
+     * Give a stage file other versions of its level.
+     * 
+     * @param files The files.
+     * @param stage The key of the stage file.
+     * @param versions The versions, as the member {@code difficulties} of the file.
+     */
+    private static void setVersions(MemoryFiles files, ResourceKey stage, String versions)
+    {
+        final String text = new String(files.keep(stage), StandardCharsets.UTF_8);
+        final int start = text.indexOf('[', text.indexOf("\"difficulties\""));
+        final String changed = text.substring(0, start) + versions + text.substring(text.indexOf(']', start) + 1);
+        files.keep(stage, changed.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Give the two stages a hard version: the level of the first one is the same, one tile of the second one is another
+     * one, far from the seam.
+     * 
+     * @param row The first row of the ground of the hard version, the bottom of the level.
+     * @return The resources of the game with these versions.
+     */
+    private static Resources harder(String row)
+    {
+        final MemoryFiles files = new MemoryFiles(Game.createResources());
+        setVersions(files,
+                    new ResourceKey("worlds/custom/levels/meet-1/stage.json"),
+                    "[{\"levels\": \"normal\"}, {\"levels\": \"hard\"}]");
+        setVersions(files, new ResourceKey(NEXT + "stage.json"), """
+                [{"levels": "normal"}, {"levels": "hard", "differences": "%shard.json"}]""".formatted(NEXT));
+        final String differences = """
+                {"format": "lionheart.differences", "version": 1,
+                 "level": [{"op": "replace", "path": "/layers/0/rows/0", "value": "%s"}],
+                 "placement": []}""".formatted(row);
+        files.keep(new ResourceKey(NEXT + "hard.json"), differences.getBytes(StandardCharsets.UTF_8));
+        return new Resources(files);
+    }
+
+    /**
+     * Test the passage to a stage whose hard version is made of differences: the level kept by the load, which the maps
+     * are made from, is the one with the differences, not the file of the normal version.
+     */
+    @Test
+    void testHardVersion()
+    {
+        final Resources game = Game.createResources();
+        final ResourceKey level = new ResourceKey(NEXT + "level.json");
+        final String[] row = DataFiles.read(game, level)
+                                      .asObject()
+                                      .get("layers")
+                                      .asArray()
+                                      .get(0)
+                                      .asObject()
+                                      .get("rows")
+                                      .asArray()
+                                      .get(0)
+                                      .asString()
+                                      .split(" ");
+        final int last = row.length - 1;
+        final int normal = Integer.parseInt(row[last]);
+        final int hard = normal == HARD_TILE ? HARD_TILE + 1 : HARD_TILE;
+        row[last] = String.valueOf(hard);
+        try (PassagePlay test = new PassagePlay(PassagePlay.WIDE, harder(String.join(" ", row)), "hard"))
+        {
+            test.cross(ROUTE);
+
+            assertTrue(test.isCrossed());
+            assertEquals(1, test.getScene().getLoads(), "by the passage, not by a load");
+            assertTrue(test.getLogged().isEmpty(), () -> test.getLogged().toString());
+            final StageLevel stage = test.getPlay().getStage();
+            assertEquals("hard", stage.getDifficulty().levels());
+            assertEquals(hard, ((TileLayer) stage.getLevel().layers().get(0)).getTile(last, 0), "the level read");
+            assertEquals(hard, stage.getCells().getTile(last, 0), "the map made from the file kept");
+        }
+    }
+
+    /**
      * Test a death after the seam: the hero restarts at the entry of the second stage, on the seam, and the stage goes
      * on to its exit, the end of the story set.
      */
@@ -500,7 +583,7 @@ final class PassageTest
         final PlayServices services = new PlayServices(resources,
                                                        new RecordingBackend(),
                                                        Strings.load(resources, Strings.REFERENCE),
-                                                       null,
+                                                       AudioSetup.createSilent(resources),
                                                        null,
                                                        null,
                                                        true);
@@ -533,7 +616,7 @@ final class PassageTest
         }
         finally
         {
-            scene.dispose();
+            scene.exit();
         }
     }
 }

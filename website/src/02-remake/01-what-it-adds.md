@@ -12,8 +12,9 @@ know which game a rule comes from.
 
 ## The launcher menu
 
-It is the first screen. You choose the mode (story, or a stage alone against the clock), the story set, the difficulty,
-and every option of the remake. The main menu of the original comes after the introduction, as before.
+It is the first screen. You choose the mode (story, training, a random level, or a stage alone against the clock), the
+story set, the difficulty, and every option of the remake. The main menu of the original comes after the introduction,
+as before.
 
 <img src="/shots/remake-launcher.png" alt="The launcher menu: game mode, story set, difficulty">
 

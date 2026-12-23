@@ -29,17 +29,20 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.RenderCommand;
 import com.b3dgs.lionengine.render.RenderStage;
 import com.b3dgs.lionengine.render.Viewport;
+import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.resources.memory.MemoryProvider;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.core.FrameEntries;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.panel.LoadingPicture;
 import com.b3dgs.lionheart.panel.PanelView;
 import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.OriginalScreen;
 import com.b3dgs.lionheart.view.PlayerView;
@@ -68,7 +71,7 @@ final class OriginalDisplayTest
     /** Steps of the play before the drawing. */
     private static final int STEPS = 20;
 
-    /** The scene of the test, disposed after it. */
+    /** The scene of the test, left after it. */
     private PlayScene scene;
     /** The input of the player. */
     private final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
@@ -81,7 +84,7 @@ final class OriginalDisplayTest
     {
         if (scene != null)
         {
-            scene.dispose();
+            scene.exit();
         }
     }
 
@@ -96,7 +99,7 @@ final class OriginalDisplayTest
         return new PlayServices(RESOURCES,
                                 new RecordingBackend(),
                                 Strings.load(RESOURCES, Strings.REFERENCE),
-                                null,
+                                AudioSetup.createSilent(RESOURCES),
                                 null,
                                 null,
                                 false,
@@ -146,24 +149,24 @@ final class OriginalDisplayTest
     /**
      * Get the part of an entry that can be seen: its rectangle cut by its viewport.
      * 
-     * @param frame The frame.
      * @param entry The entry.
+     * @param guard The columns of the guard band of the frame, which the viewport of the entry starts after.
      * @return The left, top, right and bottom, empty when the right is not past the left.
      */
-    private static double[] seen(CommandBuffer frame, int entry)
+    private static double[] seen(RenderCommand entry, int guard)
     {
-        final double x = frame.getX(entry) - frame.getPivotX(entry) * frame.getSourceWidth(entry);
-        final double y = frame.getY(entry) - frame.getPivotY(entry) * frame.getSourceHeight(entry);
-        final double width = Math.abs(frame.getSourceWidth(entry) * (double) frame.getScaleX(entry));
-        final double height = Math.abs(frame.getSourceHeight(entry) * (double) frame.getScaleY(entry));
-        final int clipX = frame.getViewportX(entry);
-        final int clipY = frame.getViewportY(entry);
+        final double x = entry.getX() - entry.getPivotX() * entry.getSourceWidth();
+        final double y = entry.getY() - entry.getPivotY() * entry.getSourceHeight();
+        final double width = Math.abs(entry.getSourceWidth() * (double) entry.getScaleX());
+        final double height = Math.abs(entry.getSourceHeight() * (double) entry.getScaleY());
+        final int clipX = entry.getViewportX() - guard;
+        final int clipY = entry.getViewportY();
         return new double[]
         {
             Math.max(x, clipX),
             Math.max(y, clipY),
-            Math.min(x + width, clipX + (double) frame.getViewportWidth(entry)),
-            Math.min(y + height, clipY + (double) frame.getViewportHeight(entry))
+            Math.min(x + width, clipX + (double) entry.getViewportWidth()),
+            Math.min(y + height, clipY + (double) entry.getViewportHeight())
         };
     }
 
@@ -184,17 +187,14 @@ final class OriginalDisplayTest
         int tiles = 0;
         int hero = 0;
         int panel = 0;
-        for (int i = 0; i < frame.size(); i++)
+        for (final RenderCommand entry : FrameEntries.drawn(frame))
         {
-            final int entry = frame.getEntry(i);
-            final double[] seen = seen(frame, entry);
+            final double[] seen = seen(entry, frame.getGuard());
             if (seen[2] > seen[0] && seen[3] > seen[1])
             {
-                final int rank = i;
-                assertTrue(inside(seen, picture),
-                           () -> "Command " + rank + " of the layer " + frame.getLayer(entry) + " outside");
+                assertTrue(inside(seen, picture), () -> "Command of the layer " + entry.getLayer() + " outside");
             }
-            final int layer = frame.getLayer(entry);
+            final int layer = entry.getLayer();
             if (layer == PlayDrawing.LAYER_MASK)
             {
                 final int x = (int) seen[0];
@@ -214,7 +214,7 @@ final class OriginalDisplayTest
         assertTrue(panel > 0);
         final RenderStage stage = new RenderStage();
         // The stages give their viewport in columns of the target, the guard band of the frame on its left.
-        final int band = frame.getGuardBand().getColumns();
+        final int band = frame.getGuard();
         for (int i = 0; i < frame.getStageCount(); i++)
         {
             frame.readStage(i, stage);
@@ -289,24 +289,17 @@ final class OriginalDisplayTest
 
         scene.render(1.0, Scale.STEP_SECONDS);
 
-        int pictures = 0;
-        for (int i = 0; i < frame.size(); i++)
-        {
-            final int entry = frame.getEntry(i);
-            if (frame.getLayer(entry) == LoadingPicture.LAYER)
-            {
-                pictures++;
-                assertEquals(0.0F, frame.getX(entry));
-                assertEquals(LoadingPicture.WINDOW_WIDTH, frame.getSourceWidth(entry));
-                assertTrue(frame.getY(entry) >= 0.0F);
-                assertTrue(frame.getY(entry) + frame.getSourceHeight(entry) <= SIZE.height());
-                assertEquals(0, frame.getViewportX(entry));
-                assertEquals(0, frame.getViewportY(entry));
-                assertEquals(SIZE.width(), frame.getViewportWidth(entry));
-                assertEquals(SIZE.height(), frame.getViewportHeight(entry));
-            }
-        }
-        assertEquals(1, pictures);
+        final List<RenderCommand> pictures = FrameEntries.ofLayer(frame, LoadingPicture.LAYER);
+        assertEquals(1, pictures.size());
+        final RenderCommand entry = pictures.get(0);
+        assertEquals(0.0F, entry.getX());
+        assertEquals(LoadingPicture.WINDOW_WIDTH, entry.getSourceWidth());
+        assertTrue(entry.getY() >= 0.0F);
+        assertTrue(entry.getY() + entry.getSourceHeight() <= SIZE.height());
+        assertEquals(frame.getGuard(), entry.getViewportX());
+        assertEquals(0, entry.getViewportY());
+        assertEquals(SIZE.width(), entry.getViewportWidth());
+        assertEquals(SIZE.height(), entry.getViewportHeight());
 
         int steps = 0;
         while ((scene.isLoading() || scene.getPlay().isBlack()) && steps < LOADING)

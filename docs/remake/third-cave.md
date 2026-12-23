@@ -95,7 +95,7 @@ None of its own.
 
 ## Events
 
-The set `third-cave` (`stories/third-cave/story.json`) is the second of `stories/stories.json`. It has one stage and the four difficulties
+The set `third-cave` (`stories/third-cave/story.json`) is the third of `stories/stories.json`, after `underworld`. It has one stage and the four difficulties
 of the original story. At the exit the story ends as the set `custom` does: the ending of the game plays, then the menu comes back, and
 the next game of the set starts at 2-3. A stage mode plays the stage alone.
 
@@ -127,6 +127,6 @@ As the other stages.
 | Points of the spiders: the old small one has 1 | Those of world 2: 10 and 70 |
 | Hard version: the old remake has one level | The same level |
 | The old stage leads to the third stage of its story | The set has this stage only |
-| Place of the set in the launcher menu | After the original story, before `custom` |
+| Place of the set in the launcher menu | After the original story and `underworld`, before `custom` |
 | Colours that no table gives, the hit flash among them | Those of 2-2 |
 | Playtest of the stage | None: no route was searched, the way to the exit was not played from start to end |

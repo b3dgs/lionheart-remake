@@ -22,15 +22,15 @@ import com.b3dgs.lionengine.ecs.TraitStorage;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.physics.Box;
 import com.b3dgs.lionengine.physics.Slope;
-import com.b3dgs.lionengine.physics.SlopeQuery;
+import com.b3dgs.lionengine.physics.TileShapes;
 import com.b3dgs.lionengine.traits.Collidable;
 import com.b3dgs.lionengine.traits.CollisionSystem;
 import com.b3dgs.lionengine.traits.GroundContact;
 import com.b3dgs.lionengine.traits.GroundProbe;
 import com.b3dgs.lionengine.traits.Movable;
+import com.b3dgs.lionengine.traits.MoverSide;
 import com.b3dgs.lionengine.traits.SolidContactListener;
 import com.b3dgs.lionengine.traits.TileContactListener;
-import com.b3dgs.lionengine.traits.TileSide;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.core.Scale;
@@ -176,32 +176,32 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     }
 
     @Override
-    public void onTileContact(long object, TileSide side, Box shape)
+    public void onTileContact(long object, MoverSide side, Box shape)
     {
         if (heroes.has(object))
         {
             final Hero hero = heroes.get(object);
             final boolean map = !control.isNoGround();
-            hero.step.ceiling |= map && side == TileSide.CEILING;
-            hero.step.wall |= map && (side == TileSide.LEFT || side == TileSide.RIGHT);
-            hero.step.floor |= map && side == TileSide.FLOOR;
+            hero.step.ceiling |= map && side == MoverSide.CEILING;
+            hero.step.wall |= map && (side == MoverSide.LEFT || side == MoverSide.RIGHT);
+            hero.step.floor |= map && side == MoverSide.FLOOR;
         }
     }
 
     @Override
-    public void onSolidContact(long object, long solid, TileSide side)
+    public void onSolidContact(long object, long solid, MoverSide side)
     {
         if (heroes.has(object))
         {
             final Hero hero = heroes.get(object);
-            if (side == TileSide.FLOOR)
+            if (side == MoverSide.FLOOR)
             {
                 hero.step.platform = solid;
             }
             else
             {
-                hero.step.wall |= side == TileSide.LEFT || side == TileSide.RIGHT;
-                hero.step.ceiling |= side == TileSide.CEILING;
+                hero.step.wall |= side == MoverSide.LEFT || side == MoverSide.RIGHT;
+                hero.step.ceiling |= side == MoverSide.CEILING;
             }
         }
     }
@@ -877,12 +877,11 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
      */
     private int slope(double x, double y)
     {
-        final SlopeQuery slopeQuery = collision.getSlopeQuery();
         int found = 0;
-        if (slopeQuery != null)
+        if (collision.getTiles() instanceof final TileShapes tiles)
         {
             area.set(x - EPSILON, y - SLOPE_NEAR, 2.0 * EPSILON, 2.0 * SLOPE_NEAR);
-            final int count = Math.min(slopes.length, slopeQuery.query(area, slopes));
+            final int count = Math.min(slopes.length, tiles.querySlopes(area, slopes));
             for (int i = 0; i < count && found == 0; i++)
             {
                 found = typeAt(slopes[i], x, y);

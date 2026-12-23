@@ -130,12 +130,12 @@ final class LevelFiles
                                                                 entries,
                                                                 checkpoints,
                                                                 exits));
-        return LevelWriter.write(new Level(map.width(),
-                                           map.height(),
-                                           1.0,
-                                           layers,
-                                           new JsonReader().read("{}", "properties").asObject(),
-                                           LevelReferences.NONE));
+        return new LevelWriter().write(new Level(map.width(),
+                                                 map.height(),
+                                                 1.0,
+                                                 layers,
+                                                 new JsonReader().read("{}", "properties").asObject(),
+                                                 LevelReferences.NONE));
     }
 
     /**

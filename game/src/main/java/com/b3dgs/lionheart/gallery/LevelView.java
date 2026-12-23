@@ -26,8 +26,8 @@ import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.graphics.ImageDecodingException;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.LevelMaps;
-import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.tilemap.TileMap;
@@ -99,7 +99,7 @@ final class LevelView implements View
         super();
 
         name = key.path();
-        level = LevelReader.load(canvas.resources(), key, null, null);
+        level = new LevelLoader(canvas.resources()).load(key);
         group = new SheetGroup(canvas.cache());
         final LevelMaps created;
         boolean done = false;
@@ -118,7 +118,7 @@ final class LevelView implements View
         maps = created;
         int width = 0;
         int height = 0;
-        for (final TileMap map : maps.getMaps())
+        for (final TileMap map : maps.getLayers().getMaps())
         {
             map.setLayer(Canvas.LAYER_TILES);
             width = Math.max(width, map.getWidth() * map.getTileWidth());
@@ -131,7 +131,7 @@ final class LevelView implements View
         addSprites(canvas, key, sheets);
         viewWidth = canvas.size().width();
         viewHeight = canvas.size().height();
-        cameraY = maps.getMaps().isEmpty() ? 0.0 : wantedY();
+        cameraY = maps.getLayers().getMaps().isEmpty() ? 0.0 : wantedY();
     }
 
     /**
@@ -213,7 +213,7 @@ final class LevelView implements View
      */
     int getLayers()
     {
-        return maps.getMaps().size();
+        return maps.getLayers().getMaps().size();
     }
 
     /**
@@ -275,7 +275,7 @@ final class LevelView implements View
      */
     private double wantedY()
     {
-        final TileMap map = maps.getMaps().get(0);
+        final TileMap map = maps.getLayers().getMaps().get(0);
         final double first = cameraX / map.getTileWidth() - MARGIN;
         final double last = first + (double) viewWidth / map.getTileWidth() + 2 * MARGIN;
         double sum = 0.0;
@@ -323,7 +323,7 @@ final class LevelView implements View
             final double phase = time % cycle;
             cameraX = (phase < cycle / 2.0 ? phase : cycle - phase) * SPEED;
         }
-        if (!maps.getMaps().isEmpty())
+        if (!maps.getLayers().getMaps().isEmpty())
         {
             cameraY += (wantedY() - cameraY) * EASE;
         }
@@ -356,7 +356,7 @@ final class LevelView implements View
         {
             sky.render(canvas);
         }
-        for (final TileMap map : maps.getMaps())
+        for (final TileMap map : maps.getLayers().getMaps())
         {
             map.render(canvas.frame(), (int) cameraX, (int) cameraY, viewWidth, viewHeight);
         }
@@ -374,7 +374,7 @@ final class LevelView implements View
         {
             sprite.close();
         }
-        maps.close();
+        maps.getLayers().close();
         group.release();
     }
 }

@@ -18,7 +18,7 @@ package com.b3dgs.lionheart.stage;
 
 import java.util.function.Function;
 
-import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.Stock;
 
