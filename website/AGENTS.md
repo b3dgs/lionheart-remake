@@ -33,6 +33,27 @@ A translation is added as a folder and a file, and nothing to list: the language
 
 English is the root: a change of an English page changes its translations in the same pull request.
 
+### Words of a translation
+
+Prefer the English word for a true technical term and for the vocabulary of game development, and translate the rest as
+ordinary prose. The same list holds for the [talk](../presentation/README.md).
+
+- **English in every language**: step (one run of the game loop), frame, tile, tileset, tilemap, sprite, playfield, copper,
+  blitter, bitplane, scroll and scrolling (as nouns), checkpoint, pickup, spawn, seed, timer, tick, sample, flag, launcher,
+  asset, override, listener, headless, playtest, script, activity, runtime, debug, build, release, release candidate,
+  package (of Java), bundle, pin, commit, merge, issue, pull request, shader, spec, agent pack, patch, game design, and
+  every name of an API, a class, a file or a key of the keyboard.
+- **Translated**: stage, map, picture, colour, line, cell, layer (Italian keeps "layer", since "livello" is the stage),
+  camera, view, difficulty, screen refresh, instrument, voice, repository, revision, batch, package to download.
+  An ordinary step (of a tutorial, of a scale) is translated too: "les étapes", "par pas de 4".
+- **Gender and plural**, one choice per language: French "un step", "une frame", "une tile", "un build", "une release",
+  "une seed"; Spanish "el step", "el frame", "el tile", "el build", "la release"; German "der Step", "der Frame", "das
+  Tile", "der Build", "das Release"; Italian "lo step", "il frame", "la tile", "la build", "la release", without a plural
+  "s"; Portuguese "o step", "a frame", "o tile", "o build", "a release".
+- **Address and region**: French "vous", Spanish "usted" (Spain), German "Sie", Italian "tu", Portuguese of Portugal.
+- **Numbers** follow the language: a decimal comma, and no comma between the thousands (3,100 is written "3 100" in
+  French, "3100" in the others). A version number and "2.5D" outside French stay as they are.
+
 ## A page
 
 - Front-matter: `title` and `description`. Then a comment `<!-- Sources: file, file -->` with the repository documents

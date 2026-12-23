@@ -10,7 +10,8 @@ description: Die Dateien eines Levels und die Schritte, um eines zu bauen.
 Ein Level ist ein einfacher Ordner mit Datendateien. Das Spiel liest ihn und der Editor prüft ihn. Kein Code:
 Bauen Sie das Spiel neu, um Ihre Dateien zu spielen.
 
-Der Ordner `worlds/custom/levels/dusk/` unter `game/src/main/resources/` ist ein vollständiges Beispiel. Beginnen Sie damit.
+Der Ordner `worlds/custom/levels/dusk/` unter `game/src/main/resources/` ist ein vollständiges Beispiel. Beginnen Sie
+damit.
 
 ## Die Dateien eines Levels
 
@@ -25,16 +26,16 @@ Der Ordner `worlds/custom/levels/dusk/` unter `game/src/main/resources/` ist ein
 
 Ein Level benennt sein Tileset per Schlüssel, so kann ein neues Level die Tiles einer Originalwelt verwenden. Die Farben
 kommen dann aus Ihrem Theme. Die Kollision kommt aus dem Tile: Sie zeichnen sie nie von Hand. Markierungen (`rope`,
-`climbing`, `damaging`, `deadly`, `destructible`) werden über eine Zelle gemalt, wo sie abweichen muss.
+`climbing`, `damaging`, `deadly`, `destructible`) werden über eine Zelle gemalt, wo diese abweichen soll.
 
 ## Die Schritte
 
 1. Kopieren Sie den Ordner des Dusk-Levels, benennen Sie ihn um und ändern Sie die Schlüssel in `stage.json`.
-2. Öffnen Sie `level.json` im [Editor](./01-editor.md). Zeichnen Sie den Boden mit dem Pinsel oder setzen Sie Blöcke ein,
-   die aus den Originalkarten ausgeschnitten sind. Korrigieren Sie die roten Zellen von Hand. Platzieren Sie den Start,
-   die Checkpoints und den Ausgang.
+2. Öffnen Sie `level.json` im [Editor](./01-editor.md). Zeichnen Sie den Boden mit dem Pinsel oder setzen Sie Blöcke
+   ein, die aus den Originalkarten ausgeschnitten sind. Korrigieren Sie die roten Zellen von Hand. Platzieren Sie den
+   Start, die Checkpoints und den Ausgang.
 3. Erstellen Sie das Theme: Kopieren Sie eines des Originals und lassen Sie den Generator darauf laufen, dann ändern Sie
-   eine beliebige Farbe.
+   die Farben, die Sie möchten.
 4. Schreiben Sie einen Playtest, der das Level beendet, und führen Sie ihn aus.
 5. Prüfen Sie die Daten und die Assets.
 
@@ -44,5 +45,5 @@ java -jar editor/target/lionheart-remake-editor.jar validate game/src/main/resou
 python3 -I scripts/check-assets.py --require-editor
 ```
 
-Ein einzeln gespieltes Level beginnt an seinem Ende von vorn. Um es ins Spiel zu bringen, nennt eine Geschichte es in
-`stories/<story>/story.json`.
+Ein einzeln gespieltes Level beginnt an seinem Ende von vorn. Um es ins Spiel zu bringen, muss eine Geschichte es
+nennen, in `stories/<story>/story.json`.

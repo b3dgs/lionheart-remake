@@ -7,7 +7,7 @@ description: Il menu del launcher e gli effetti dinamici dell'intro, dove l'orig
 
 # Che cosa aggiunge il remake
 
-Alcune cose non esistono nell'originale. Sono descritte a parte rispetto alla descrizione dell'originale, così sai sempre
+Alcune cose non esistono nell'originale. Sono descritte a parte rispetto all'originale, così sai sempre
 da quale gioco viene una regola.
 
 ## Il menu del launcher
@@ -20,8 +20,8 @@ l'introduzione, come prima.
 
 ## Effetti dinamici nell'intro
 
-Un'opzione, disattivata in modo predefinito, aggiunge all'intro luce in movimento, polvere, nebbia e vento. Le immagini, i
-testi, i colori e i tempi restano quelli dell'originale. Lo schermo originale non li mostra mai.
+Un'opzione, disattivata in modo predefinito, aggiunge all'intro luce in movimento, polvere, nebbia e vento. Le immagini,
+i testi, i colori e i tempi restano quelli dell'originale. La visualizzazione originale non li mostra mai.
 
 | Effetto | Che cosa vedi |
 |---|---|
@@ -34,5 +34,5 @@ testi, i colori e i tempi restano quelli dell'originale. Lo schermo originale no
 
 ## Una terza grotta dei ragni
 
-Un livello del remake precedente, `2-3`, si gioca con le tile e gli oggetti del mondo 2 in altri colori. È uno scenario a
-sé nel menu del launcher.
+Un livello del remake precedente, `2-3`, si gioca con le tile e gli oggetti del mondo 2 in altri colori. È uno scenario
+a sé nel menu del launcher.

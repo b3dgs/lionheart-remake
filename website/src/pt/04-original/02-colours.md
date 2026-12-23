@@ -1,6 +1,6 @@
 ---
 title: Cores por linha
-description: O céu, o degradê do primeiro plano e a lua, uma mudança de cor por linha.
+description: O céu, o gradiente do primeiro plano e a lua, uma mudança de cor por linha.
 ---
 
 <!-- Sources: docs/reference/formats/colors.md, docs/reference/formats/copper.md, docs/reference/specs/camera-display.md -->
@@ -24,24 +24,24 @@ O copper espera por cada linha do ecrã e depois escreve novas cores nos registo
 | `.FOR` | Cores 1 a 6 (tiles e objetos) | A linha do mapa |
 | `.BCK` | Cores 9 a 15 (segundo playfield) | A linha do fundo |
 
-O truque é que **uma entrada altera apenas uma cor**. Uma lista percorre as cores, uma por linha. Um registo mantém o seu
-valor até que outra entrada o altere, por isso duas linhas vizinhas podem diferir apenas numa cor. Isso dá um degradê
-suave com muito pouco trabalho.
+O truque é que **uma entrada altera apenas uma cor**. Uma lista percorre as cores, uma por linha. Um registo mantém o
+seu valor até que outra entrada o altere, por isso duas linhas vizinhas podem diferir apenas numa cor. Isso dá um
+gradiente suave com muito pouco trabalho.
 
-Como `.FOR` é indexada pela linha do mapa, o degradê pertence ao local: acompanha a câmara por si só. Os tiles, os
+Como `.FOR` é indexada pela linha do mapa, o gradiente pertence ao local: acompanha a câmara por si só. Os tiles, os
 inimigos e os objetos partilham estas cores, por isso um inimigo que salta muda de cor. O herói é feito de sprites de
-hardware com outras cores, por isso nunca é afetado pelo degradê.
+hardware com outras cores, por isso nunca é afetado pelo gradiente.
 
 ## A lua vai buscar as cores ao céu
 
 A lua é feita de dois sprites. Em cada linha, as suas três cores são lidas um pouco mais abaixo na lista do céu. Assim,
-parece o céu com o degradê deslocado para baixo: esbate-se no céu que a rodeia.
+parece o céu com o gradiente deslocado para baixo: esbate-se no céu que a rodeia.
 
 <img src="/shots/original-1-1.png" alt="A primeira fase: nuvens e montanhas sob um céu que se esbate de roxo para rosa">
 
 ## Os números
 
-| Facto | Valor |
+| Dado | Valor |
 |---|---|
 | Linhas do ecrã | 208 (192 no mundo 2) |
 | Cor de um registo | 12 bits, 4 por canal |

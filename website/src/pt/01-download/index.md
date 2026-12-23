@@ -1,22 +1,23 @@
 ---
-title: Descarregamentos
+title: Downloads
 description: Os pacotes do remake, como compilá-lo a partir do código-fonte, e os controlos.
 ---
 
 <!-- Sources: docs/release-notes.md, README.md -->
 
-# Descarregamentos
+# Downloads
 
 ::: warning A versão 2.0.0 ainda não foi publicada
-A versão 2.0.0 é uma candidata a lançamento. O proprietário ainda não a publicou. Até lá, a [página de releases](https://github.com/b3dgs/lionheart-remake/releases)
-contém as versões do remake anterior, até à 1.3.0. Este site não disponibiliza nenhum ficheiro.
+A versão 2.0.0 é uma release candidate. O proprietário ainda não a publicou. Até lá, a
+[página de releases](https://github.com/b3dgs/lionheart-remake/releases) contém as releases do remake anterior, até à
+1.3.0. Este site não disponibiliza nenhum ficheiro.
 :::
 
 <img src="/shots/remake-title.png" alt="O menu principal do remake, com o logótipo do original">
 
 ## Pacotes
 
-A compilação longa do repositório cria os pacotes, como artefactos das suas execuções.
+O build longo do repositório cria os pacotes, como artefactos das suas execuções.
 
 | Pacote | Conteúdo |
 |---|---|
@@ -29,7 +30,7 @@ A release, quando existir, estará na [página de releases](https://github.com/b
 ## Compilar a partir do código-fonte
 
 Precisa de um JDK 21 ou 25 e do Maven 3.9. Execute estes comandos a partir do repositório. O primeiro instala o
-LionEngine a partir da revisão que o repositório fixa.
+LionEngine na revisão fixada pelo pin do repositório.
 
 ```sh
 bash scripts/install-engine.sh
@@ -57,13 +58,13 @@ No Windows, use `android/gradlew.bat`.
 
 | Ação | Teclado | Comando (Android) | Ecrã tátil |
 |---|---|---|---|
-| Mover, ajoelhar, trepar | Setas | Cruzeta | Cruzeta à esquerda |
+| Mover-se, ajoelhar-se, trepar | Setas | Cruzeta | Cruzeta à esquerda |
 | Salto | Space, ou Up com a opção "1 botão" | A | Botão |
-| Golpe | Left Control | X | Botão |
+| Espada | Left Control | X | Botão |
 | Pausa | P | Start | |
 | Voltar ao menu | Escape | Back | |
 | Captura de ecrã | F12 | | |
 
-Define as teclas do primeiro jogador no menu do lançador (Opções, Controles, Teclas). As opções são guardadas em
+Define as teclas do primeiro jogador no menu do launcher (Opções, Controles, Teclas). As opções são guardadas em
 `options.json` na sua pasta de dados de utilizador (`~/.local/share/lionheart-remake/` no Linux,
 `%APPDATA%\lionheart-remake\` no Windows).

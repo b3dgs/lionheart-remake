@@ -32,11 +32,11 @@ Je vais vous montrer comment chacun des deux a été fait, et ce qui s'est mal p
 | Auteur | Rôle |
 |---|---|
 | Erwin Kloibhofer | Programmation générale |
-| Michael Bittner | Autre programmation, intro, extro, scroller 3D |
+| Michael Bittner | Programmation additionnelle, intro, extro, scroller 3D |
 | Henk Nieborg | Graphismes, animations |
 | Erik Simon | Concept, game design, quelques couleurs |
 | Matthias Steinwachs | Musique, effets sonores |
-| Matthias Moerstedt | Adaptation de la routine sonore |
+| Matthias Moerstedt | Patch de la routine sonore |
 | Jurie Horneman | Écriture de l'histoire |
 | Dieter Rottermund | Illustration de couverture |
 
@@ -44,7 +44,7 @@ Je vais vous montrer comment chacun des deux a été fait, et ce qui s'est mal p
 [0:25 - 1 min]
 Lionheart a été créé par Thalion Software et publié en 1993 sur Amiga. Vous jouez Valdyn, qui traverse un marais, une grotte aux araignées,
 une tour, un volcan, puis chevauche, vole sur un dragon, et finit dans une citadelle volante.
-Voici les gens qui l'ont fait, tels que le jeu les nomme dans sa fin. Deux noms pour la programmation, un pour l'essentiel
+Voici les gens qui l'ont fait, tels que le jeu les nomme à la fin. Deux noms pour la programmation, un pour l'essentiel
 des graphismes, un pour la musique. La fin remercie aussi sept personnes pour les tests et l'aide.
 Gardez ce tableau en tête pendant toute la présentation. Chaque image, chaque niveau, chaque son, chaque musique dont je vais vous parler
 est leur travail. Ce que nous avons refait, c'est le programme, et ce programme suit les règles qu'ils ont choisies.
@@ -67,7 +67,7 @@ Le remake montre ces noms lui aussi : cinq dans l'intro, et tous dans le géné
 Il y a quatre parties. D'abord, environ six minutes sur l'original : la machine, et cinq astuces que j'aime bien.
 Puis un court passage sur le premier remake, et sur la raison de tout recommencer.
 La partie la plus longue est la méthode : comment on passe d'un vieux jeu à un nouveau programme qui se joue pareil, et comment on sait que c'est le cas.
-Je vous montrerai aussi deux fautes sérieuses que nous avons trouvées tard, parce qu'elles nous ont plus appris que le reste.
+Je vous montrerai aussi deux erreurs sérieuses que nous avons trouvées tard, parce qu'elles nous ont appris plus que le reste.
 Et à la fin, ce que le remake ajoute, et ce qui manque.
 -->
 
@@ -80,7 +80,7 @@ Et à la fin, ce que le remake ajoute, et ce qui manque.
 | Ce qui aide le programme | Ce que le jeu en fait |
 |---|---|
 | **Le copper**, un petit coprocesseur | Change des réglages pendant que l'écran se dessine |
-| **Le blitter**, un copieur de graphismes | Dessine les tuiles, les ennemis et les objets |
+| **Le blitter**, un copieur de graphismes | Dessine les tiles, les ennemis et les objets |
 | **Les sprites**, posés sur l'image | Le héros, les vagues, la lune, les cœurs |
 | **Quatre voix sonores** | La musique, et les effets à l'intérieur |
 
@@ -106,7 +106,7 @@ Les trois prochaines astuces viennent du copper.
 <svg width="560" height="416" viewBox="0 0 560 416">
 <g font-size="25">
 <rect x="0" y="0" width="560" height="72" fill="#1c2c3e" stroke="#88bbee"/><text x="20" y="45">Le héros et le panneau : des sprites</text>
-<rect x="0" y="86" width="560" height="72" fill="#332619" stroke="#bb7744"/><text x="20" y="131">Tuiles, ennemis, objets : 1re couche</text>
+<rect x="0" y="86" width="560" height="72" fill="#332619" stroke="#bb7744"/><text x="20" y="131">Tiles, ennemis, objets : 1re couche</text>
 <rect x="0" y="172" width="560" height="72" fill="#332619" stroke="#bb7744"/><text x="20" y="217">Nuages, montagnes, marais : 2e couche</text>
 <rect x="0" y="258" width="560" height="72" fill="#1c2c3e" stroke="#88bbee"/><text x="20" y="303">La lune : deux sprites</text>
 <rect x="0" y="344" width="560" height="72" fill="#3b1c30" stroke="#ffee99"/><text x="20" y="389">Le ciel : une seule couleur, la numéro 0</text>
@@ -117,7 +117,7 @@ Les trois prochaines astuces viennent du copper.
 <!--
 [2:50 - 50 s]
 Voici le premier niveau, et ce qui le compose, de l'avant vers l'arrière.
-Devant, le héros et le panneau avec les cœurs : ce sont des sprites. Puis une première couche, avec les tuiles, les ennemis et les objets.
+Devant, le héros et le panneau avec les cœurs : ce sont des sprites. Puis une première couche, avec les tiles, les ennemis et les objets.
 Puis une seconde, avec les nuages, les montagnes et le marais. La lune est faite de deux sprites, derrière les deux couches.
 Et tout au fond, le ciel. Regardez-le : il passe du violet au rose. Et pourtant, pour la machine, c'est une seule couleur, la numéro zéro,
 celle que l'on voit là où rien n'est dessiné. Nous allons voir comment dans deux diapos.
@@ -133,7 +133,7 @@ celle que l'on voit là où rien n'est dessiné. Nous allons voir comment dans d
 
 <div>
 
-- Une **carte** de tuiles de 16 x 16 pixels
+- Une **carte** de tiles de 16 x 16 pixels
 - Le **sol**, case par case : plat, ou en pente de 30, 45 et 60 degrés
 - Les **objets**, et la place de chacun
 - Les couches de l'arrière-plan
@@ -145,8 +145,8 @@ celle que l'on voit là où rien n'est dessiné. Nous allons voir comment dans d
 
 <!--
 [3:40 - 40 s]
-Un niveau est un petit ensemble de fichiers. Une carte de tuiles, seize pixels sur seize, trois octets par case. La plus longue carte fait
-presque neuf cents tuiles de large. Le sol, avec trois sortes de pentes. Les ennemis et les objets, avec leur place. L'arrière-plan.
+Un niveau est un petit ensemble de fichiers. Une carte de tiles, seize pixels sur seize, trois octets par case. La plus longue carte fait
+presque neuf cents tiles de large. Le sol, avec trois sortes de pentes. Les ennemis et les objets, avec leur place. L'arrière-plan.
 Et deux choses moins habituelles : des listes de couleurs, et une musique qui contient aussi les effets sonores.
 Les difficultés les plus hautes ont leurs propres cartes. Retenez bien ce point, il reviendra plus tard.
 -->
@@ -162,9 +162,9 @@ Les difficultés les plus hautes ont leurs propres cartes. Retenez bien ce point
 <div>
 
 - Le copper attend une ligne, puis écrit **une nouvelle couleur**
-- Trois listes : le ciel, les tuiles, l'arrière-plan
+- Trois listes : le ciel, les tiles, l'arrière-plan
 - Une entrée change **une seule couleur**
-- La liste des tuiles suit la carte : la teinte appartient au lieu
+- La liste des tiles suit la carte : la teinte appartient au lieu
 
 > Le héros est fait de sprites : il garde ses couleurs.
 
@@ -175,10 +175,10 @@ Les difficultés les plus hautes ont leurs propres cartes. Retenez bien ce point
 [4:20 - 1 min]
 Le ciel, donc. Le copper attend une ligne de l'écran, écrit une nouvelle valeur dans la couleur numéro zéro, attend la ligne suivante, et ainsi de suite.
 Une seule couleur pour la machine, un dégradé complet pour votre œil.
-Le jeu fait la même chose avec les tuiles et avec l'arrière-plan, à partir de deux autres listes. Et voici ce qui est malin : une entrée de la liste
+Le jeu fait la même chose avec les tiles et avec l'arrière-plan, à partir de deux autres listes. Et voici ce qui est malin : une entrée de la liste
 ne change qu'une seule couleur. La liste fait le tour des couleurs, une par ligne, et une couleur reste en place tant que rien ne la change. Deux lignes
 voisines sont donc presque pareilles, et le dégradé est doux, pour très peu de travail.
-La liste des tuiles suit la ligne de la carte, pas celle de l'écran. La pierre change de ton quand vous montez dans la tour, où que soit la caméra.
+La liste des tiles suit la ligne de la carte, pas celle de l'écran. La pierre change de ton quand vous montez dans la tour, où que soit la caméra.
 Un ennemi qui saute change de couleur. Le héros, non : il est fait de sprites, avec d'autres couleurs.
 -->
 
@@ -208,9 +208,9 @@ Une image de 640 pixels de large et 96 lignes de haut. **Chaque ligne défile à
 [5:20 - 50 s]
 La deuxième astuce, c'est le sol : ici de la lave, un marais dans le premier monde. Quand vous marchez, il bouge comme un vrai plan qui va jusqu'à l'horizon.
 On pourrait croire qu'il y a une image par position, ou une sorte de 3D. Il n'y a ni l'une ni l'autre.
-Il y a une seule image plate, haute de quatre-vingt-seize lignes. Pour chaque ligne, le copper règle le défilement. La plus lointaine avance d'un tiers
-de pixel quand la carte avance d'un pixel. La plus proche, d'un peu plus d'un pixel. Entre les deux, la vitesse augmente toujours du même pas.
-Cela coûte un nombre par ligne, et aucune mémoire de plus pour l'image.
+Il y a une seule image plate, haute de quatre-vingt-seize lignes. Pour chaque ligne, le copper règle le scroll. La plus lointaine avance d'un tiers
+de pixel quand la carte avance d'un pixel. La plus proche, d'un peu plus d'un pixel. Entre les deux, la vitesse augmente toujours de la même valeur.
+Cela coûte un nombre par ligne, et aucune mémoire supplémentaire pour l'image.
 -->
 
 ---
@@ -273,11 +273,11 @@ La musique ne s'arrête jamais, et les effets sonnent comme s'ils faisaient part
 
 ---
 
-# Astuce 5 : deux pas pour une image
+# Astuce 5 : deux steps pour une image
 
 ![w:1128 Le vol sur le dragon : l'original à gauche, le remake à droite](../website/src/public/shots/remake-6-1-side-by-side.png)
 
-**25 images** par seconde, mais **50 pas** de jeu. À gauche, l'original.
+**25 images** par seconde, mais **50 steps** de jeu. À gauche, l'original.
 
 <!--
 [7:40 - 30 s]
@@ -292,7 +292,7 @@ Vous voyez vingt-cinq images par seconde, mais les vitesses et les durées ne ch
 
 # Un premier remake : 2021 à 2023
 
-| Version | Date | Notes de version |
+| Version | Date | Notes de release |
 |---|---|---|
 | 1.0.0 | 30/06/2021 | « Original game 99.9% cloned » |
 | 1.1.0 | 03/10/2021 | 13 corrections |
@@ -305,10 +305,10 @@ Une chaîne « un peu trop courte », le délai et la hauteur d'un geyser, la 
 
 <!--
 [8:10 - 1 min]
-Il existait déjà un remake. Sa première version est sortie en juin 2021, et sa note de version dit : jeu original cloné à quatre-vingt-dix-neuf virgule neuf pour cent.
-Les trois versions suivantes listent soixante-six corrections. Certaines sont des bugs ordinaires. Mais regardez celles qui sont à l'écran :
+Il existait déjà un remake. Sa première version est sortie en juin 2021, et sa note de release dit : jeu original cloné à quatre-vingt-dix-neuf virgule neuf pour cent.
+Les trois releases suivantes listent soixante-six corrections. Certaines sont des bugs ordinaires. Mais regardez celles qui sont à l'écran :
 une chaîne un peu trop courte, un délai, une hauteur, une force trop faible. Ce sont des nombres de l'original qui n'étaient pas justes,
-corrigés un par un, version après version.
+corrigés un par un, release après release.
 Ce remake fonctionne, et il a beaucoup ajouté. Le point faible est ailleurs : son dépôt ne contient aucun document avec les nombres de l'original.
 Quand une longueur ou un délai est corrigé, rien d'écrit ne dit donc si la nouvelle valeur est la bonne.
 Et sans cela, on ne peut pas répondre à la question toute simple : qu'est-ce qui est vraiment pareil ?
@@ -345,9 +345,9 @@ Et sans cela, on ne peut pas répondre à la question toute simple : qu'est-ce 
 
 <!--
 [9:10 - 1 min 15]
-Le 17 décembre 2026, le projet est donc reparti d'un projet vide, avec une décision : la référence est le jeu original, et lui seul.
+Le 17 décembre 2026, tout est donc reparti d'un projet vide, avec une décision : la référence est le jeu original, et lui seul.
 L'ancien remake reste sur sa branche, et son code n'est jamais une référence.
-Nous n'en prenons que ce que l'original n'a pas, comme les traductions, et ce qui a été pris est noté dans une liste.
+Nous n'en prenons que ce que l'original n'a pas, comme les traductions, et ce qui a été repris est noté dans une liste.
 Ce dessin résume toute la méthode. Il y a deux chemins. En haut, le comportement : l'original est analysé, les règles sont écrites
 avec des mots et des nombres, et le code et les tests s'écrivent à partir de ces mots. En bas, la matière : les fichiers décodés de l'original passent par
 des convertisseurs, qui écrivent des fichiers simples que le jeu sait lire.
@@ -378,12 +378,12 @@ personne ne l'a demandé. Le jeu que je vous montre a été écrit entre ce jour
 
 | « Haut » maintenu | Point le plus haut |
 |---|---|
-| 1 pas | 20,3 pixels |
-| 5 pas | 38,4 pixels |
-| 12 pas | 60,8 pixels |
-| 23 pas, ou plus | 70,3 pixels |
+| 1 step | 20,3 pixels |
+| 5 steps | 38,4 pixels |
+| 12 steps | 60,8 pixels |
+| 23 steps, ou plus | 70,3 pixels |
 
-Un pas dure 1/50 de seconde.
+Un step dure 1/50 de seconde.
 
 </div>
 </div>
@@ -392,8 +392,8 @@ Un pas dure 1/50 de seconde.
 [10:25 - 1 min 05]
 Première étape de la méthode : avant tout code, écrire ce que fait l'original. Il y a quatorze documents sur le comportement : le héros, ses combats,
 les collisions, la caméra, les boss, le son, l'intro. D'autres décrivent les formats de fichiers.
-On y trouve des règles, des nombres, l'ordre des choses, et les cas limites. En voici un petit morceau : le saut. Vous maintenez haut pendant un pas, le héros
-monte de vingt pixels. Vous le maintenez vingt-trois pas ou plus, il monte de soixante-dix, et jamais davantage. Avec un tableau comme celui-là,
+On y trouve des règles, des nombres, l'ordre des choses, et les cas limites. En voici un petit morceau : le saut. Vous maintenez haut pendant un step, le héros
+monte de vingt pixels. Vous le maintenez vingt-trois steps ou plus, il monte de soixante-dix, et jamais davantage. Avec un tableau comme celui-là,
 plus besoin de sentir si le saut est bon. On peut le vérifier.
 Deux règles d'écriture comptent. Les bugs de l'original sont décrits tels quels ; ce que nous en faisons se décide ailleurs.
 Et quand l'analyse n'a pas trouvé la réponse, le document dit « non établi ». C'est précieux : le lecteur sait qu'il doit choisir, et qu'il doit le dire.
@@ -448,7 +448,7 @@ java -jar convert/target/lionheart-remake-convert.jar all --check
 ```
 
 - Un fichier modifié à la main **fait échouer le build**
-- Un fichier faux ? On corrige le convertisseur, ou on écrit une surcharge à côté
+- Un fichier faux ? On corrige le convertisseur, ou on écrit un override à côté
 
 > Une correction faite une fois vaut pour tous les niveaux.
 
@@ -457,7 +457,7 @@ java -jar convert/target/lionheart-remake-convert.jar all --check
 Deuxième chemin : la matière. Le remake ne lit pas les fichiers de l'Amiga. Des convertisseurs les lisent et écrivent des fichiers simples : niveaux, images,
 listes de couleurs, sons, textes. Le 22 décembre, cela faisait environ onze cents fichiers, et chaque nouveau monde en ajoute.
 Une règle tient le tout : un fichier converti ne se modifie jamais à la main. Le convertisseur écrit toujours les mêmes octets, alors le build convertit de nouveau
-et compare. Si quelqu'un déplace une seule tuile à la main, le build échoue.
+et compare. Si quelqu'un déplace une seule tile à la main, le build échoue.
 Cela paraît strict, mais pensez à l'inverse. Vous corrigez un fichier à la main, deux jours plus tard quelqu'un relance le convertisseur pour une autre raison,
 et votre correction disparaît, en silence. Ici, si quelque chose doit être différent, c'est écrit dans un fichier séparé, juste à côté, et tout le monde le voit.
 -->
@@ -467,22 +467,22 @@ et votre correction disparaît, en silence. Ici, si quelque chose doit être dif
 # Le moteur : LionEngine 11
 
 - Le remake est construit sur **une révision précise** du moteur
-- Elle vient avec un **pack pour agents** : tâches, exemples, signatures de cette révision
+- Elle vient avec un **agent pack** : tâches, exemples, signatures de cette révision
 - Ce qui manque va **d'abord dans le moteur**, jamais caché dans le jeu
 
 | Demandé par le jeu | Maintenant dans le moteur |
 |---|---|
-| Dessiner les objets dans l'éditeur de niveaux | Oui, ticket #1397 |
-| Un menu plus fin que la partie | Oui, ticket #1399 |
-| La musique au rythme de l'Amiga | Oui, ticket #1401 |
+| Dessiner les objets dans l'éditeur de niveaux | Oui, issue #1397 |
+| Un menu plus fin que la partie | Oui, issue #1399 |
+| La musique au rythme de l'Amiga | Oui, issue #1401 |
 
 <!--
 [13:10 - 1 min]
 Le remake tourne sur LionEngine, version 11, un moteur Java pour les jeux 2D. Les deux projets vivent côte à côte, il faut donc une règle pour la frontière entre eux.
-Le jeu désigne une révision précise du moteur, et il en change volontairement, jamais par surprise. Avec chaque révision vient ce que nous appelons le pack pour agents :
+Le jeu désigne une révision précise du moteur, et il en change volontairement, jamais par surprise. Avec chaque révision vient ce que nous appelons l'agent pack :
 la liste des tâches, les exemples et les signatures. Si quelque chose n'y est pas, cela n'existe pas, et personne n'a à deviner.
-Et quand le jeu a besoin de quelque chose que le moteur n'a pas, il ne le contourne pas. Il ouvre un ticket, avec de quoi reproduire. Par exemple, la musique de l'original
-ne tourne pas à cinquante tics par seconde, mais à quarante-neuf et demi. Le moteur ne savait pas jouer à un tel rythme. Maintenant il sait, et le prochain jeu en profite.
+Et quand le jeu a besoin de quelque chose que le moteur n'a pas, il ne le contourne pas. Il ouvre une issue, avec de quoi reproduire le problème. Par exemple, la musique de l'original
+ne tourne pas à cinquante ticks par seconde, mais à quarante-neuf et demi. Le moteur ne savait pas jouer à un tel rythme. Maintenant il sait, et le prochain jeu en profite.
 -->
 
 ---
@@ -491,22 +491,22 @@ ne tourne pas à cinquante tics par seconde, mais à quarante-neuf et demi. Le m
 
 | Règle | Pourquoi |
 |---|---|
-| 50 pas par seconde pour le jeu, n'importe quelle fréquence pour le dessin | Le rythme de 1993, fluide sur un écran moderne |
+| 50 steps par seconde pour le jeu, n'importe quelle fréquence pour le dessin | Le rythme de 1993, fluide sur un écran moderne |
 | Aucun nom de monde dans le code | **Un monde est un dossier** |
 | Pas de héros global | Plusieurs joueurs, plus tard |
-| Le hasard vient d'une graine | Mêmes entrées, même partie |
+| Le hasard vient d'une seed | Mêmes entrées, même partie |
 | Une seule classe convertit les unités | Des pixels là-bas, des mètres ici |
 
 > La quatrième rend tout le reste testable.
 
 <!--
 [14:10 - 1 min 05]
-Le code a peu de règles, mais elles sont strictes. Le jeu avance de cinquante pas par seconde, comme en 1993. Le dessin tourne à la fréquence de votre écran et ne fait que
-remplir entre deux pas. Le rythme est donc celui de l'Amiga, et c'est fluide à cent quarante-quatre hertz.
+Le code a peu de règles, mais elles sont strictes. Le jeu avance de cinquante steps par seconde, comme en 1993. Le dessin tourne à la fréquence de votre écran et ne fait que
+remplir entre deux steps. Le rythme est donc celui de l'Amiga, et c'est fluide à cent quarante-quatre hertz.
 Aucun nom de monde dans le code. Un monde est un dossier de fichiers : son aspect, ses ennemis, ses règles à lui. Pour ajouter un monde, on ajoute un dossier.
 Soyons honnêtes : la revue a encore trouvé huit endroits où le code demandait « est-ce le monde six ? ». Ils ont disparu.
 Pas de héros global, parce que nous voulons un jour plusieurs joueurs.
-Et le hasard vient d'une graine. Cela ressemble à un détail, et cela porte tout le reste : avec les mêmes entrées, vous obtenez exactement la même partie, à chaque fois,
+Et le hasard vient d'une seed. Cela ressemble à un détail, et cela porte tout le reste : avec les mêmes entrées, vous obtenez exactement la même partie, à chaque fois,
 sur chaque machine. Une partie peut donc être enregistrée, et devenir un test.
 -->
 
@@ -516,19 +516,19 @@ sur chaque machine. Une partie peut donc être enregistrée, et devenir un test.
 
 | Dans l'original | Dans le remake | Son test |
 |---|---|---|
-| « Haut » maintenu 12 pas : 60,8 pixels | Pareil | Saute, mesure |
+| « Haut » maintenu 12 steps : 60,8 pixels | Pareil | Saute, mesure |
 | 100 cristaux perdus quand on a déjà 8 cœurs | Une vie de plus | Ramasse le dernier cristal |
-| Le sol qui blesse touche 16 pixels trop tôt | 4 au plus | Tombe dessus |
+| Le sol dangereux blesse 16 pixels trop tôt | 4 au plus | Tombe dessus |
 
 - **Plus de 1 300 tests** le 22 décembre 2026, 93 % du code couvert
 - Bugs de l'original : **13 corrigés, 4 gardés**, chacun par une décision
 
 <!--
 [15:15 - 45 s]
-Les tests, maintenant. Chaque règle a le sien, qui tourne sans fenêtre, avec les nombres des documents. Le test maintient haut pendant douze pas et mesure la hauteur.
+Les tests, maintenant. Chaque règle a le sien, qui tourne sans fenêtre, avec les nombres des documents. Le test maintient haut pendant douze steps et mesure la hauteur.
 Il y en a plus de mille trois cents.
 Les bugs de l'original ont leur propre tableau. Treize sont corrigés, comme les cent cristaux que vous perdiez quand vous aviez déjà huit cœurs. Quatre sont gardés, parce qu'ils
-font partie du jeu : une tuile cassée reste cassée quand vous mourez, par exemple. Chacun a été une décision, et elle est écrite.
+font partie du jeu : une tile cassée reste cassée quand vous mourez, par exemple. Chacun a été une décision, et elle est écrite.
 -->
 
 ---
@@ -541,7 +541,7 @@ font partie du jeu : une tuile cassée reste cassée quand vous mourez, par exe
 
 <div>
 
-- Tenir des touches **12 pas**, regarder, garder les meilleurs essais, continuer
+- Tenir des touches **12 steps**, regarder, garder les meilleurs essais, continuer
 - Une vie perdue arrête un essai
 - Là où elle échoue : guidée par **un enregistrement de l'original**, joué sur émulateur
 - Le parcours est gardé, et **rejoué à chaque build**
@@ -553,8 +553,8 @@ font partie du jeu : une tuile cassée reste cassée quand vous mourez, par exe
 <!--
 [16:00 - 1 min 25]
 Mais mille petits tests ne vous disent pas qu'un niveau peut être terminé. Pour cela, il faut que quelqu'un le joue. Nous avons donc écrit une recherche qui joue.
-Elle commence au début du niveau, avec le vrai héros, les vrais ennemis, sans fenêtre. Elle essaie douze façons de tenir les touches, pendant douze pas, environ un quart
-de seconde. Elle garde les meilleurs essais, ceux qui se rapprochent du prochain point de passage, et elle repart de là. Un essai qui perd une vie est jeté.
+Elle commence au début du niveau, avec le vrai héros, les vrais ennemis, sans fenêtre. Elle essaie douze façons de tenir les touches, pendant douze steps, environ un quart
+de seconde. Elle garde les meilleurs essais, ceux qui se rapprochent du prochain checkpoint, et elle repart de là. Un essai qui perd une vie est jeté.
 Seule, elle va loin, puis elle se bloque : elle ne comprend pas qu'il faut attendre une plateforme, ou accepter de perdre un cœur. Alors je me suis enregistré en train de jouer
 à l'original dans un émulateur, et la recherche s'est servie de mon parcours comme guide. Le boss que vous voyez ici est battu par un parcours de ce genre.
 Le résultat est une liste de touches. Le build la rejoue à chaque fois : dix-sept parcours, pour les quatorze niveaux et trois parties de boss. Si quelqu'un change le saut d'un pixel,
@@ -570,7 +570,7 @@ l'un d'eux tombe dans un trou, et nous le savons le jour même.
 | **La marche** | Chaque écran dans l'ordre. Le héros est posé à la sortie, chaque boss est frappé jusqu'à sa chute | Les quatre |
 | **La partie** | Les parcours enregistrés, l'un après l'autre, avec les vies et les cœurs qui suivent | Normale |
 
-- La partie : **127 078 pas, 42 minutes** de jeu, aucune vie perdue, en **moins d'une minute**
+- La partie : **127 078 steps, 42 minutes** de jeu, aucune vie perdue, en **moins d'une minute**
 - Le niveau secret et les deux fins sont compris
 
 <!--
@@ -593,13 +593,12 @@ Regardez la dernière colonne. Les niveaux difficiles sont traversés, mais pas 
 </div>
 
 - **12 débuts de niveau** : au plus 0,5 % des pixels peuvent différer, c'est testé
-- **52 images** de l'intro comparées, sur les mêmes points de la musique
+- **52 frames** de l'intro comparées, sur les mêmes points de la musique
 
 <!--
 [18:15 - 50 s]
 Et l'image ? À gauche l'original, à droite le remake, au même moment de l'introduction. Si vous ne voyez pas de différence, tant mieux : c'est le but.
-Pour douze niveaux, un test dessine le premier écran et le compare, pixel par pixel, avec l'écran reconstruit à partir des données de l'original. Il accepte un demi pour cent
-de différence. Pour l'introduction, cinquante-deux images ont été comparées, et les scènes changent sur les mêmes points de la musique. Les ennemis ne se comparent pas ainsi :
+Pour douze niveaux, un test dessine le premier écran et le compare, pixel par pixel, avec l'écran reconstruit à partir des données de l'original. Il accepte un demi pour cent de différence. Pour l'introduction, cinquante-deux frames ont été comparées, et les scènes changent sur les mêmes points de la musique. Les ennemis ne se comparent pas ainsi :
 pour eux, nous avons pris les nombres des documents, les enregistrements, et nos yeux.
 -->
 
@@ -660,14 +659,14 @@ comme « à définir ». Je lis cette liste, et je décide.
 </div>
 </div>
 
-> Aucun agent ne fusionne. Je lance la fusion moi-même.
+> Aucun agent ne merge. Je lance le merge moi-même.
 
 <!--
 [20:20 - 40 s]
 Chaque changement passe par la même porte. Un build court, sur un seul système : ça compile, le style est vérifié, tous les tests tournent, les fichiers convertis
 sont comparés, et une analyse regarde la qualité. Un build long ajoute Windows, une vraie fenêtre, un émulateur Android, et fabrique les paquets. Il tourne
 une fois par jour quand quelque chose a changé, ou quand un changement touche aux plateformes.
-Puis une personne lance la fusion. Ce n'est jamais automatique.
+Puis une personne lance le merge. Ce n'est jamais automatique.
 -->
 
 ---
@@ -738,12 +737,12 @@ Le remake a le temps, alors l'eau reste, comme vous le voyez ici. C'est une diff
 Quand tous les niveaux étaient là, et tous les builds au vert, nous nous sommes arrêtés et nous avons relu tout le jeu. C'est ce que nous appelons la revue intégrée.
 Pour chaque chose demandée, une seule question : montrez-moi le code, et montrez-moi le test. Une phrase dans nos propres documents ne comptait pas comme preuve.
 Voici le résultat, avant les corrections. Quatre-vingt-un points, quarante et un faits. La moitié des points n'étaient donc pas complètement faits, ou pas prouvés, dans un projet où
-tout était au vert. Certains étaient prévus pour plus tard, mais d'autres étaient de vraies fautes. Je vais vous en montrer deux.
+tout était au vert. Certains étaient prévus pour plus tard, mais d'autres étaient de vraies erreurs. Je vais vous en montrer deux.
 -->
 
 ---
 
-# Faute 1 : les niveaux difficiles n'étaient pas joués
+# Erreur 1 : les niveaux difficiles n'étaient pas joués
 
 | Ce qui existait | État |
 |---|---|
@@ -769,7 +768,7 @@ Chaque lot avait fait sa part. L'espace entre les deux n'appartenait à personne
 
 ---
 
-# Faute 2 : tous visaient 24 pixels trop haut
+# Erreur 2 : tous visaient 24 pixels trop haut
 
 <div class="cols">
 <svg width="560" height="410" viewBox="0 0 560 410">
@@ -806,13 +805,13 @@ n'arrivaient plus au bout, et il a fallu les chercher de nouveau. C'était bon s
 
 ---
 
-# Ce que ces fautes ont en commun
+# Ce que ces erreurs ont en commun
 
 | Écrit et testé, mais... | Dans le jeu |
 |---|---|
 | Les étincelles du laser | Rien ne les créait |
 | « Plus aucun mal après une victoire » | La lave et l'eau tuaient encore |
-| Les points de passage du vol | 8 sur 15 ne comptaient pas |
+| Les checkpoints du vol | 8 sur 15 ne comptaient pas |
 | « Continuer garde le niveau » | Le niveau était rechargé |
 
 > Une pièce qui passe son test ne fait pas encore partie du jeu.
@@ -822,8 +821,8 @@ n'arrivaient plus au bout, et il a fallu les chercher de nouveau. C'était bon s
 <!--
 [25:00 - 50 s]
 Il y en avait d'autres. Les étincelles du laser étaient écrites, testées, et rien dans le jeu ne les créait. Après une victoire sur un boss, le héros est protégé ; mais seulement
-contre les ennemis : il pouvait encore mourir dans la lave. Pendant le vol, huit points de passage sur quinze ne comptaient jamais.
-C'est toujours la même faute. Une pièce est juste, son test est juste, et la pièce n'est pas branchée, ou pas comme le vrai jeu s'en sert.
+contre les ennemis : il pouvait encore mourir dans la lave. Pendant le vol, huit checkpoints sur quinze ne comptaient jamais.
+C'est toujours la même erreur. Une pièce est juste, son test est juste, et la pièce n'est pas branchée, ou pas comme le vrai jeu s'en sert.
 Si vous ne gardez qu'une chose de cette présentation : les agents, et les gens, savent très bien finir la pièce qu'on leur donne. Il faut que quelqu'un soit responsable de l'ensemble.
 Testez à partir du menu, et demandez des preuves.
 -->
@@ -838,7 +837,7 @@ Testez à partir du menu, et demandez des preuves.
 <div>
 
 - **Trois vues** : Originale, 4:3 et Large
-- Un menu de lancement, **six langues**
+- Un menu de launcher, **six langues**
 - La difficulté Débutant, un saut assisté
 - Un niveau d'Entraînement, un mode Speedrun
 - Lumière, poussière et vent dans l'intro, en option
@@ -846,7 +845,7 @@ Testez à partir du menu, et demandez des preuves.
 </div>
 <div class="smooth">
 
-![w:560 Le menu de lancement](../docs/pictures/launcher/home-fr.png)
+![w:560 Le menu du launcher](../docs/pictures/launcher/home-fr.png)
 
 </div>
 </div>
@@ -855,7 +854,7 @@ Chaque ajout a son document, **à part des règles de l'original**.
 
 <!--
 [25:50 - 45 s]
-Dernière partie : ce que le remake ajoute, là où l'original ne fait rien. Vous pouvez jouer à la taille de l'Amiga, 280 pixels sur 208, ou aussi large que votre écran. Il y a un menu de lancement avec toutes les options,
+Dernière partie : ce que le remake ajoute, là où l'original ne fait rien. Vous pouvez jouer à la taille de l'Amiga, 280 pixels sur 208, ou aussi large que votre écran. Il y a un menu de launcher avec toutes les options,
 en six langues. Il y a une difficulté Débutant, un niveau d'Entraînement, et un mode contre la montre.
 L'introduction peut avoir de la lumière, de la poussière et du vent. C'est désactivé par défaut.
 Tout cela est décrit à part des règles de l'original. Vous savez donc toujours de quel jeu vient une règle, de celui de 1993 ou du nôtre.
@@ -894,7 +893,7 @@ mettez les parcours bout à bout, et le vrai héros traverse le niveau. Nous l'a
 
 - Un éditeur pour les niveaux et les thèmes ; l'image est **un nouveau niveau** fait avec lui
 - Son pinceau apprend le sol dans les cartes : tout est rempli sur une carte connue, **17 à 27 % de cases vides** sur une nouvelle
-- Un site : le jeu, comment le modifier, comment marche l'original
+- Un site : le jeu, comment le modder, comment fonctionne l'original
 
 </div>
 </div>
@@ -916,15 +915,15 @@ Et il y a un site, en six langues, qui raconte les astuces de l'original avec pl
 | La manette sur ordinateur | Marche seulement sur Android |
 | Une histoire sauvegardée | Écrite, mais aucun écran ne la reprend |
 | Underworld, un monde du premier remake | Construit, trois niveaux et son boss ; pas encore joué par une personne |
-| Plusieurs joueurs, réseau | Questions tranchées, pas construit |
+| Plusieurs joueurs, réseau | Questions tranchées, rien de construit |
 
-La version 2.0.0 est une **version candidate** : la sortie attend qu'une personne la joue en entier.
+La version 2.0.0 est une **release candidate** : la release attend qu'une personne la joue en entier.
 
 <!--
 [27:50 - 35 s]
 Que manque-t-il ? Les niveaux difficiles n'ont pas de parcours enregistré. Il n'y a pas de manette sur ordinateur. La progression est sauvegardée, mais aucun écran ne permet de la reprendre.
-Un monde du premier remake est construit, avec son boss, mais personne n'y a encore joué ; les modes à plusieurs joueurs sont décrits et pas construits.
-C'est une version candidate. Tous les builds sont au vert, et vous savez maintenant ce que cela vaut. La sortie attend donc que j'aie joué tout le jeu.
+Un monde du premier remake est construit, avec son boss, mais personne n'y a encore joué ; les modes à plusieurs joueurs sont décrits, mais pas construits.
+C'est une release candidate. Tous les builds sont au vert, et vous savez maintenant ce que cela vaut. La release attend donc que j'aie joué tout le jeu.
 -->
 
 ---

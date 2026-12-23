@@ -41,7 +41,7 @@ sembra il cielo con la sfumatura spostata verso il basso: si fonde con il cielo 
 
 ## I numeri
 
-| Fatto | Valore |
+| Dato | Valore |
 |---|---|
 | Righe dello schermo | 208 (192 nel mondo 2) |
 | Colore di un registro | 12 bit, 4 per canale |

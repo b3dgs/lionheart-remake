@@ -24,7 +24,7 @@ Ohne Fenster führt dasselbe jar Befehle aus: `validate`, `playtest`, `render`, 
 | Prüfungen eines Levels | Meldet einen fehlenden Start, einen Ausgang ins Nirgendwo, Tile-Paare, die nie in den Originalkarten vorkommen |
 | Spielen | Spielt jede Level-Datei einzeln; ein Skript endet, wenn das Level durch seinen Ausgang endet |
 | Pinsel | Zeichnet Boden, mit einem Assistenten, der aus den Karten lernt |
-| Linienwerkzeug | Zeichnet eine Bodenlinie als Linienzug, seine Enden und Füllung aus den Karten gelernt |
+| Linienwerkzeug | Zeichnet eine Bodenlinie als Polylinie, mit Enden und Füllung, die aus den Karten gelernt sind |
 | Dusk-Level | Ein kurzes, mit dem Pinsel gezeichnetes Level, mit einem Theme aus dem Generator |
 
 Zurück zu [Modding](./index.md).

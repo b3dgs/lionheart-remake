@@ -23,17 +23,17 @@ La cartella `worlds/custom/levels/dusk/` sotto `game/src/main/resources/` è un 
 | `playtests/<name>.json` | `lionengine.playtest` | Input registrato dalla partenza all'uscita, con ciò che ci si aspetta |
 | `provenance.json` | `game.provenance` | Autore, fonte, licenza e strumenti di ogni file della cartella |
 
-Un livello indica il suo tileset con una chiave, quindi un nuovo livello può usare le tile di un mondo originale. I colori
-vengono allora dal tuo tema. La collisione viene dalla tile: non la disegni mai a mano. I marcatori (`rope`, `climbing`,
-`damaging`, `deadly`, `destructible`) si dipingono sopra una cella dove deve essere diversa.
+Un livello indica il suo tileset con una chiave, quindi un nuovo livello può usare le tile di un mondo originale. I
+colori vengono allora dal tuo tema. La collisione viene dalla tile: non la disegni mai a mano. I marcatori (`rope`,
+`climbing`, `damaging`, `deadly`, `destructible`) si dipingono sopra una cella dove deve essere diversa.
 
 ## I passi
 
 1. Copia la cartella del livello dusk, rinominala e cambia le chiavi di `stage.json`.
-2. Apri `level.json` nell'[editor](./01-editor.md). Disegna il terreno con il pennello, oppure posa blocchi ritagliati dalle
-   mappe originali. Correggi a mano le celle rosse. Posiziona la partenza, i checkpoint e l'uscita.
+2. Apri `level.json` nell'[editor](./01-editor.md). Disegna il terreno con il pennello, oppure inserisci blocchi
+   ritagliati dalle mappe originali. Correggi a mano le celle rosse. Posiziona la partenza, i checkpoint e l'uscita.
 3. Crea il tema: copiane uno dell'originale ed esegui su di esso il generatore, poi cambia il colore che vuoi.
-4. Scrivi un playtest che termina il livello, ed eseguilo.
+4. Scrivi un playtest che termini il livello, ed eseguilo.
 5. Controlla i dati e gli asset.
 
 ```sh
@@ -42,5 +42,5 @@ java -jar editor/target/lionheart-remake-editor.jar validate game/src/main/resou
 python3 -I scripts/check-assets.py --require-editor
 ```
 
-Un livello giocato da solo ricomincia quando finisce. Per inserirlo nel gioco, una storia lo indica in
+Un livello giocato da solo ricomincia quando finisce. Per inserirlo nel gioco, una storia deve indicarlo in
 `stories/<story>/story.json`.

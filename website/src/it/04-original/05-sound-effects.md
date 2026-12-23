@@ -16,8 +16,8 @@ La musica non si ferma mai quando salti, colpisci o vieni colpito. Gli effetti s
 ## Come faceva la macchina
 
 Non esiste un file sonoro separato. Un effetto è una **nota suonata con uno strumento della musica del livello**. Una
-tabella indica, per ogni effetto, lo strumento, la nota, un tempo di blocco e una priorità. L'effetto viene suonato sulla
-quarta voce del chip.
+tabella indica, per ogni effetto, lo strumento, la nota, un tempo di blocco e una priorità. L'effetto viene suonato
+sulla quarta voce del chip.
 
 | Regola | Che cosa succede |
 |---|---|
@@ -38,17 +38,17 @@ I primi 14 effetti sono comuni a tutti i mondi, ma il loro strumento ha un altro
 
 ## I numeri
 
-| Fatto | Valore |
+| Dato | Valore |
 |---|---|
 | Righe della tabella degli effetti | 74 |
-| Frequenza del clock musicale | 49.53 tick al secondo, non 50 |
-| Durata dei campioni | Da 40 ms a 1.57 s |
+| Frequenza del clock musicale | 49,53 tick al secondo, non 50 |
+| Durata dei sample | Da 40 ms a 1,57 s |
 | Voci usate dagli effetti | 1 |
 
-Un effetto non ha un campione: uno strumento sintetico, un'onda corta e arrotondata. Produce toni vicini a 3,100, 259 o
+Un effetto non ha un sample: è uno strumento sintetico, un'onda corta e arrotondata. Produce toni vicini a 3100, 259 o
 518 Hz.
 
 ::: tip Nel remake
-La musica sono i moduli originali, suonati dal loro stesso programma di riproduzione. Gli effetti mantengono le priorità
-originali.
+La musica è quella dei moduli originali, riprodotta dal loro stesso programma di riproduzione. Gli effetti mantengono le
+priorità originali.
 :::

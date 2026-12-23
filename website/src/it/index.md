@@ -48,22 +48,22 @@ Reinhardt Franz.
 
 ## Che cos'è il remake
 
-Il remake è scritto da Byron 3D Games Studio su [LionEngine](https://github.com/b3dgs/lionengine) 11, in Java 21,
-sotto la GNU General Public License 3. Permette di giocare la storia completa, e il gameplay segue l'originale. Il codice è nel
+Il remake è scritto da Byron 3D Games Studio su [LionEngine](https://github.com/b3dgs/lionengine) 11, in Java 21, sotto
+la GNU General Public License 3. Permette di giocare tutta la storia, e il gameplay segue l'originale. Il codice è nel
 [repository](https://github.com/b3dgs/lionheart-remake).
 
 <img src="/shots/remake-launcher.png" alt="Il menu del launcher del remake: modalità, scenario, difficoltà, start, opzioni">
 
 | Difficoltà | Che cos'è |
 |---|---|
-| Principiante | Nuova. Un cuore in più e un tentativo in più di Normale, colpi due volte più forti |
+| Principiante | Nuova. Un cuore in più e un tentativo in più rispetto a Normale, colpi due volte più forti |
 | Normale, Hard, Lionhard | Come nell'originale, con i loro livelli |
 
 | Vista | Dimensione | Nota |
 |---|---|---|
 | Originale | 280 x 208, su uno schermo di 320 x 240 in finestra | Come su Amiga |
-| Base | 320 x 240 | |
-| Larga | Alta 240, larga fino a 426 | Larga quanto il tuo schermo, poi bordi neri |
+| 4:3 | 320 x 240 | |
+| Larga | Alta 240, larga fino a 426 | Larga quanto il tuo schermo, con bordi neri oltre quel limite |
 
 Puoi giocare in sei lingue: inglese, francese, tedesco, spagnolo, portoghese e italiano.
 
@@ -73,14 +73,14 @@ Puoi giocare in sei lingue: inglese, francese, tedesco, spagnolo, portoghese e i
 
 | Modifica | Nel remake |
 |---|---|
-| Bug dell'originale | 13 sono corretti, 4 sono mantenuti (le tile rotte restano rotte dopo una morte, essere colpiti in parata fa partire il contrattacco, una piattaforma galleggiante affonda senza limite, il primo boss conclude il suo attacco dopo essere stato ucciso) |
-| Ripartenza | Dal checkpoint più lontano, non dall'ultimo toccato |
-| Immagine dell'eroe | Mostrata subito, senza il ritardo di due passi |
-| Sfarfallio | Assente in modo predefinito: i due colori del cielo e le due onde sono mediati. Un'opzione ripristina l'originale |
-| Esplosioni e detriti | Gli effetti di un Amiga veloce ovunque, e un arco di fuoco con il doppio delle parti |
-| Extra | Un menu del launcher, una difficoltà per principianti, un salto assistito, una modalità speedrun ed effetti dinamici nell'intro |
+| Bug dell'originale | 13 sono corretti, 4 sono mantenuti (le tile rotte restano rotte dopo una morte, un colpo ricevuto in parata fa partire un contrattacco, una piattaforma galleggiante affonda senza limite, il primo boss conclude il suo attacco dopo essere stato ucciso) |
+| Ripartenza | Dal checkpoint più avanzato, non dall'ultimo toccato |
+| Immagine dell'eroe | Mostrata subito, senza il ritardo di due step |
+| Sfarfallio | Assente in modo predefinito: si mostra la media dei due colori del cielo e quella dei due stati delle onde. Un'opzione ripristina l'originale |
+| Esplosioni e detriti | Gli effetti di un Amiga veloce ovunque, e un arco di fuoco con il doppio degli elementi |
+| Extra | Un menu di launcher, una difficoltà Principiante, un salto assistito, una modalità Speedrun ed effetti dinamici nell'intro |
 
 ::: tip Che cosa non è ancora fatto
-Nessun gamepad su desktop, una storia salvata non si può riprendere dopo aver lasciato il gioco, e alcuni testi dell'intro
-e dei crediti sono solo in inglese.
+Nessun gamepad su desktop, una storia salvata non si può riprendere dopo essere usciti dal gioco, e alcuni testi
+dell'intro e dei titoli di coda sono solo in inglese.
 :::

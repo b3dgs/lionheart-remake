@@ -9,10 +9,10 @@ description: Der Himmel, der Farbverlauf des Vordergrunds und der Mond, ein Farb
 
 ## Was Sie sehen
 
-Ein Himmel, der von Violett zu Rosa verläuft. Steinmauern, die beim Klettern ihren Ton ändern. Weit mehr Farben, als 8
-oder 16 hergeben sollten.
+Ein Himmel, der von Violett zu Rosa verläuft. Steinmauern, die beim Hinaufklettern ihren Farbton ändern. Weit mehr
+Farben, als 8 oder 16 hergeben sollten.
 
-<img src="/shots/original-3-2.png" alt="Eine Burg mit einem Totenkopf-Tor unter einem Himmel, der von Gelb zu Rosa verblasst">
+<img src="/shots/original-3-2.png" alt="Eine Burg mit einem Totenkopf-Tor unter einem Himmel, der von Gelb in Rosa übergeht">
 
 ## Wie die Maschine es gemacht hat
 
@@ -37,16 +37,16 @@ Hardware-Sprites mit anderen Farben, er wird deshalb nie vom Verlauf erfasst.
 Der Mond besteht aus zwei Sprites. In jeder Zeile werden seine drei Farben ein Stück weiter unten in der Himmelsliste
 gelesen. So sieht er aus wie der Himmel mit nach unten verschobenem Verlauf: Er geht in den Himmel ringsum über.
 
-<img src="/shots/original-1-1.png" alt="Das erste Level: Wolken und Berge unter einem Himmel, der von Violett zu Rosa verblasst">
+<img src="/shots/original-1-1.png" alt="Das erste Level: Wolken und Berge unter einem Himmel, der von Violett in Rosa übergeht">
 
 ## Die Zahlen
 
-| Fakt | Wert |
+| Angabe | Wert |
 |---|---|
 | Zeilen der Anzeige | 208 (192 in Welt 2) |
 | Farbe eines Registers | 12 Bit, 4 je Kanal |
 | Einträge von `.BCK` | 352 (528 im Ritt) |
-| Einträge, die vor der ersten Zeile laufen | 32 von `.FOR` und 32 von `.BCK` |
+| Vor der ersten Zeile ausgeführte Einträge | 32 von `.FOR` und 32 von `.BCK` |
 | Level ohne jede Liste | Welt 2: ihre Tiles haben eine feste Palette |
 
 ::: tip Im Remake

@@ -4,7 +4,7 @@
   "description": "Um remake do jogo de Amiga Lionheart (Thalion, 1993), e como funciona o original.",
   "nav": [
     { "text": "O jogo", "link": "/pt/" },
-    { "text": "Descarregamentos", "link": "/pt/01-download/" },
+    { "text": "Downloads", "link": "/pt/01-download/" },
     { "text": "Como fazer mods", "link": "/pt/03-modding/" },
     { "text": "O original", "link": "/pt/04-original/" }
   ],

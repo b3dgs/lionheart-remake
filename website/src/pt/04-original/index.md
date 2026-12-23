@@ -16,19 +16,20 @@ escritas a partir das descrições do original que estão no repositório, as qu
 | [Cores por linha](./02-colours.md) | Mais cores do que a paleta contém |
 | [O pântano em 2.5D](./03-marsh.md) | Profundidade sem uma imagem por linha |
 | [Ondas e céu](./04-waves-and-sky.md) | Uma frame em cada duas |
-| [Efeitos sonoros](./05-sound-effects.md) | Efeitos como notas da música |
-| [O voo](./06-flight.md) | Dois passos por imagem |
+| [Efeitos sonoros](./05-sound-effects.md) | Efeitos tocados como notas da música |
+| [O voo](./06-flight.md) | Dois steps por imagem |
 
 ## Palavras usadas
 
 | Palavra | Significado |
 |---|---|
 | Frame | Uma passagem do ciclo principal, 1/50 de segundo (1/25 no voo) |
-| Passo | Uma execução do herói e dos objetos. Sempre 1/50 de segundo |
+| Step | Uma execução do herói e dos objetos. Sempre 1/50 de segundo |
 | Playfield | Uma camada de gráficos que os chips do Amiga desenham por si mesmos |
 | Copper | Um pequeno coprocessador do Amiga que muda definições enquanto o ecrã é desenhado |
-| Plano | Um bit do número de cor de um píxel. 3 planos dão 8 cores |
+| Bitplane | Um bit do número de cor de um píxel. 3 bitplanes dão 8 cores |
 
 ::: tip As imagens
-As imagens do original nestas páginas são reconstruídas a partir dos dados descodificados, no início de uma fase, sem sprites.
+As imagens do original nestas páginas são reconstruídas a partir dos dados descodificados, no início de uma fase, sem
+sprites.
 :::

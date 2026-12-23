@@ -38,16 +38,17 @@ cada mundo.
 
 ## Os números
 
-| Facto | Valor |
+| Dado | Valor |
 |---|---|
 | Linhas da tabela de efeitos | 74 |
-| Frequência do relógio da música | 49.53 ticks por segundo, não 50 |
-| Duração dos samples | 40 ms a 1.57 s |
+| Frequência do relógio da música | 49,53 ticks por segundo, não 50 |
+| Duração dos samples | 40 ms a 1,57 s |
 | Vozes usadas pelos efeitos | 1 |
 
-Um efeito não tem sample: um instrumento sintético, uma onda curta e arredondada. Dá tons perto de 3,100, 259 ou 518 Hz.
+Um efeito não tem sample: é um instrumento sintético, uma onda curta e arredondada. Dá tons perto de 3100, 259 ou 518
+Hz.
 
 ::: tip No remake
-A música são os módulos originais, tocados pelo seu próprio programa de reprodução. Os efeitos mantêm as prioridades
+A música é a dos módulos originais, tocada pelo seu próprio programa de reprodução. Os efeitos mantêm as prioridades
 originais.
 :::
