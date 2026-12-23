@@ -201,6 +201,12 @@ not hang and `speedX` is 0, the picture becomes 11 (standing). With ground under
 Then, if neither `WACKELN`, `FORCE_WACKELN` nor `HANGING_ON_ROPE` is set: set `WACKELN`, `wackCount = 5`, `wackFrame = 0`. The
 animation is in [hero.md](hero.md).
 
+**On an object the same test runs** (28666-28675): when the object is taken, the two feet are those of `ScanEnemies`, each one
+the highest walkable object under its column that passes the four conditions above, or none (28462-28487). The map does not
+count for a foot here, even with ground at the same height next to the object. Two objects side by side, one under each foot,
+are "both feet". The line compared with `heroY` for the right foot alone is the line of the object. Flags of the map (rope,
+damaging, deadly) are not read in this case.
+
 ### Damaging and deadly ground
 
 After the search (26700-26727):

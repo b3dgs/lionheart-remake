@@ -403,6 +403,18 @@ Hit (19684-19703): only the downward stroke of a jump counts (fight type 24). Ot
 again ([hero-fight.md](hero-fight.md)). With a strength of 15 x sword level, 269 points need 18, 9, 6 or 5 hits for levels 1 to 4.
 In Lionhard the strength is halved, rounded down: 39, 18, 13 or 9 hits.
 
+**When the fight type is read.** The demon reads it one step after the hit test, as every object reads its mark "hit" and the
+strength ([collisions.md](collisions.md), "Each frame"). In the step n of the hero: the landing clears the type (26859), then the
+box computed in the step n - 1 is tested (28370-28401), then the stroke goes on and can change the type (27339-27378). In the
+step n + 1 the objects move first: the demon finds its mark and the type left by the step n (19684-19687). So:
+
+- a jump stroke whose box touched the demon counts **if the hero turned it into the downward stroke in that same step n** (down
+  and fire while he falls). The change sets the counter to 6 at most, which is inside the hitting steps 2 to 7 of the downward
+  stroke (27358-27363, 27605), so the strength is computed again: the hit takes 15 x sword, not 10. The hero does not bounce,
+  since the test of the step n still saw the jump stroke (28403);
+- a downward stroke whose box touched it in the step where he lands does not count: the type is already 0;
+- after a bounce the type stays the downward stroke (the counter is cleared, not the type), so the hit counts.
+
 | State | Work | Exit |
 |---|---|---|
 | 6 stand up | Eight parts (enemies 1 to 8) are created. 48 frames | 11 |
@@ -494,6 +506,11 @@ At once: state 12, `happyRequest` 400, `loadAfterHappy` -1 (the extro), song 3, 
 
 If the hero is dying while boss 1 is in its death, stage 6 is loaded when the death counter of the hero is 2. The fight is won,
 the life is lost (15712-15718).
+
+Boss 1 between its fatal hit and its death: each hit copies the hit points, negative ones too (15745-15747), and nothing writes
+0 there. A death of the hero in that time therefore gives the boss its 59 points back, unless they are exactly 0. A stroke takes
+10 or 15 x sword, so 59 never ends at 0 in Normal and Hard; in Lionhard the halved strengths (5 and 7 with the first sword) can.
+Keeping them at 0 after such a death is not what the game does.
 
 ## Edge cases
 

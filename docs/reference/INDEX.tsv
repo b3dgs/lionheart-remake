@@ -118,19 +118,19 @@ reference/specs/bosses.md	### Boss 1	208	62	1038
 reference/specs/bosses.md	### Objects of boss 1	270	19	636
 reference/specs/bosses.md	### Boss 4	289	41	806
 reference/specs/bosses.md	### Boss 7: before the demon	330	66	1299
-reference/specs/bosses.md	### Boss 7: the demon	396	40	838
-reference/specs/bosses.md	### Metal dragon and airship	436	14	200
-reference/specs/bosses.md	## Events	450	2	2
-reference/specs/bosses.md	### Death of boss 1	452	14	253
-reference/specs/bosses.md	### Death of boss 4	466	16	272
-reference/specs/bosses.md	### Death of boss 7	482	5	53
-reference/specs/bosses.md	### The hero dies	487	11	170
-reference/specs/bosses.md	## Edge cases	498	17	341
-reference/specs/bosses.md	### The statue in colours 3, 4, 5	515	11	252
-reference/specs/bosses.md	## Hardware	526	9	137
-reference/specs/bosses.md	## Display between steps	535	13	194
-reference/specs/bosses.md	## Not established	548	9	241
-reference/specs/bosses.md	## Checked on the recording of boss 7	557	13	202
+reference/specs/bosses.md	### Boss 7: the demon	396	52	1128
+reference/specs/bosses.md	### Metal dragon and airship	448	14	200
+reference/specs/bosses.md	## Events	462	2	2
+reference/specs/bosses.md	### Death of boss 1	464	14	253
+reference/specs/bosses.md	### Death of boss 4	478	16	272
+reference/specs/bosses.md	### Death of boss 7	494	5	53
+reference/specs/bosses.md	### The hero dies	499	16	283
+reference/specs/bosses.md	## Edge cases	515	17	341
+reference/specs/bosses.md	### The statue in colours 3, 4, 5	532	11	252
+reference/specs/bosses.md	## Hardware	543	9	137
+reference/specs/bosses.md	## Display between steps	552	13	194
+reference/specs/bosses.md	## Not established	565	9	241
+reference/specs/bosses.md	## Checked on the recording of boss 7	574	13	202
 reference/specs/camera-display.md	# Camera and display	1	5	39
 reference/specs/camera-display.md	## Scope	6	12	191
 reference/specs/camera-display.md	## State	18	32	597
@@ -208,19 +208,19 @@ reference/specs/collisions.md	## Constants and tables	40	13	136
 reference/specs/collisions.md	### Height of the ground	53	21	249
 reference/specs/collisions.md	## Each frame	74	16	235
 reference/specs/collisions.md	### Walls, ceiling, ropes	90	37	525
-reference/specs/collisions.md	### Ground	127	77	1065
-reference/specs/collisions.md	### Damaging and deadly ground	204	13	169
-reference/specs/collisions.md	### On the surface	217	20	325
-reference/specs/collisions.md	### Contacts with the objects	237	51	586
-reference/specs/collisions.md	### Hits given	288	12	145
-reference/specs/collisions.md	### Fire balls of the flight	300	8	142
-reference/specs/collisions.md	## Events	308	2	2
-reference/specs/collisions.md	### Cells that can be destroyed	310	7	124
-reference/specs/collisions.md	### Carrying	317	10	158
-reference/specs/collisions.md	## Edge cases	327	24	545
-reference/specs/collisions.md	## Hardware	351	4	33
-reference/specs/collisions.md	## Display between steps	355	7	94
-reference/specs/collisions.md	## Not established	362	7	128
+reference/specs/collisions.md	### Ground	127	83	1202
+reference/specs/collisions.md	### Damaging and deadly ground	210	13	169
+reference/specs/collisions.md	### On the surface	223	20	325
+reference/specs/collisions.md	### Contacts with the objects	243	51	586
+reference/specs/collisions.md	### Hits given	294	12	145
+reference/specs/collisions.md	### Fire balls of the flight	306	8	142
+reference/specs/collisions.md	## Events	314	2	2
+reference/specs/collisions.md	### Cells that can be destroyed	316	7	124
+reference/specs/collisions.md	### Carrying	323	10	158
+reference/specs/collisions.md	## Edge cases	333	24	545
+reference/specs/collisions.md	## Hardware	357	4	33
+reference/specs/collisions.md	## Display between steps	361	7	94
+reference/specs/collisions.md	## Not established	368	7	128
 reference/specs/game-loop.md	# Game loop, stages, lives	1	4	33
 reference/specs/game-loop.md	## Scope	5	18	241
 reference/specs/game-loop.md	## State	23	34	751
@@ -243,15 +243,15 @@ reference/specs/game-loop.md	### Boss sets	388	13	227
 reference/specs/game-loop.md	### Death	401	29	356
 reference/specs/game-loop.md	### The 43 black frames of a lost life	430	27	390
 reference/specs/game-loop.md	### End of a stage	457	16	239
-reference/specs/game-loop.md	### Game over and continue	473	15	231
-reference/specs/game-loop.md	### Pause	488	11	139
-reference/specs/game-loop.md	### Quit	499	5	60
-reference/specs/game-loop.md	### Keys	504	23	281
-reference/specs/game-loop.md	### Cheat mode	527	29	498
-reference/specs/game-loop.md	## Edge cases	556	28	681
-reference/specs/game-loop.md	## Hardware	584	12	321
-reference/specs/game-loop.md	## Display between steps	596	10	130
-reference/specs/game-loop.md	## Not established	606	7	160
+reference/specs/game-loop.md	### Game over and continue	473	17	283
+reference/specs/game-loop.md	### Pause	490	11	139
+reference/specs/game-loop.md	### Quit	501	5	60
+reference/specs/game-loop.md	### Keys	506	23	281
+reference/specs/game-loop.md	### Cheat mode	529	29	498
+reference/specs/game-loop.md	## Edge cases	558	28	681
+reference/specs/game-loop.md	## Hardware	586	12	321
+reference/specs/game-loop.md	## Display between steps	598	10	130
+reference/specs/game-loop.md	## Not established	608	7	160
 reference/specs/hero-fight.md	# Hero: attacks, damage, death	1	5	42
 reference/specs/hero-fight.md	## Scope	6	13	210
 reference/specs/hero-fight.md	## State	19	23	494
@@ -289,7 +289,7 @@ reference/specs/hero.md	# Hero: states, joystick, moves	1	2	8
 reference/specs/hero.md	## Scope	3	17	262
 reference/specs/hero.md	## State	20	2	2
 reference/specs/hero.md	### Bits of `state` (33441-33459)	22	16	189
-reference/specs/hero.md	### Variables	38	38	763
+reference/specs/hero.md	### Variables	38	38	821
 reference/specs/hero.md	## Constants and tables	76	2	6
 reference/specs/hero.md	### Speeds by ground type (27450-27468)	78	19	267
 reference/specs/hero.md	### Accelerations, in 1/65536 of a pixel per step	97	15	157
@@ -418,24 +418,24 @@ reference/specs/objects-castle-flight.md	### 89 DracheHead, the metal dragon	515
 reference/specs/objects-castle-flight.md	### 98 DracheBeam	552	8	96
 reference/specs/objects-castle-flight.md	### 99 GranatenSchmeissa	560	15	216
 reference/specs/objects-castle-flight.md	### 100 Granate	575	7	70
-reference/specs/objects-castle-flight.md	### 101 Laterne	582	59	1051
-reference/specs/objects-castle-flight.md	### 86 FireBall	641	15	174
-reference/specs/objects-castle-flight.md	### 83 ReitFlugi1	656	17	205
-reference/specs/objects-castle-flight.md	### 84 ReitFlugi2	673	15	248
-reference/specs/objects-castle-flight.md	### 85 DragonBall	688	8	102
-reference/specs/objects-castle-flight.md	### 90 FlyShadow	696	6	90
-reference/specs/objects-castle-flight.md	### 91 ShadowBoss	702	28	289
-reference/specs/objects-castle-flight.md	### 92 FeuerKotzer1	730	13	161
-reference/specs/objects-castle-flight.md	### 93 FeuerKotzer2	743	22	314
-reference/specs/objects-castle-flight.md	### 94 QuerDurch	765	13	165
-reference/specs/objects-castle-flight.md	### 95 FlyingMine	778	19	201
-reference/specs/objects-castle-flight.md	### 97 MagicFire	797	5	44
-reference/specs/objects-castle-flight.md	### 96 BadExplo	802	7	84
-reference/specs/objects-castle-flight.md	## Events	809	12	177
-reference/specs/objects-castle-flight.md	## Edge cases	821	19	568
-reference/specs/objects-castle-flight.md	## Hardware	840	8	113
-reference/specs/objects-castle-flight.md	## Display between steps	848	9	159
-reference/specs/objects-castle-flight.md	## Not established	857	9	163
+reference/specs/objects-castle-flight.md	### 101 Laterne	582	66	1226
+reference/specs/objects-castle-flight.md	### 86 FireBall	648	15	174
+reference/specs/objects-castle-flight.md	### 83 ReitFlugi1	663	17	205
+reference/specs/objects-castle-flight.md	### 84 ReitFlugi2	680	15	248
+reference/specs/objects-castle-flight.md	### 85 DragonBall	695	8	102
+reference/specs/objects-castle-flight.md	### 90 FlyShadow	703	6	90
+reference/specs/objects-castle-flight.md	### 91 ShadowBoss	709	28	289
+reference/specs/objects-castle-flight.md	### 92 FeuerKotzer1	737	13	161
+reference/specs/objects-castle-flight.md	### 93 FeuerKotzer2	750	22	314
+reference/specs/objects-castle-flight.md	### 94 QuerDurch	772	13	165
+reference/specs/objects-castle-flight.md	### 95 FlyingMine	785	19	201
+reference/specs/objects-castle-flight.md	### 97 MagicFire	804	5	44
+reference/specs/objects-castle-flight.md	### 96 BadExplo	809	7	84
+reference/specs/objects-castle-flight.md	## Events	816	12	177
+reference/specs/objects-castle-flight.md	## Edge cases	828	19	568
+reference/specs/objects-castle-flight.md	## Hardware	847	8	113
+reference/specs/objects-castle-flight.md	## Display between steps	855	9	159
+reference/specs/objects-castle-flight.md	## Not established	864	9	163
 reference/specs/objects-common.md	# Common objects: platforms, pickups, walkers, explosions, generators	1	5	49
 reference/specs/objects-common.md	## Scope	6	33	665
 reference/specs/objects-common.md	## State	39	28	425
@@ -592,7 +592,7 @@ requirements.md	## 2 Accepted when	21	10	125
 requirements.md	## 3 Game	31	18	428
 requirements.md	### Bugs of the original	49	26	476
 requirements.md	## 4 Picture	75	23	510
-requirements.md	## 5 Screens and sound	98	14	654
+requirements.md	## 5 Screens and sound	98	14	691
 requirements.md	## 6 Themes	112	25	395
 requirements.md	## 7 Editor	137	28	519
 requirements.md	### Collision from the tile	165	15	393

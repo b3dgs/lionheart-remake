@@ -8,7 +8,7 @@ Decoded from the Amiga game. Never edited: the converters read it, the game neve
 | `stages.tsv`, `entities.tsv`, `enemies.tsv`, `objects.tsv`, `animations.tsv` | Stages, placed objects, types of each world, pictures and animations |
 | `tiles/`, `objects/`, `hero/`, `sprites/`, `pictures/` | Pictures. `objects/5_x` has the colours of the airship, `objects/5_x-as-5_1` those of the ride, same for `2_x`: `object-colors.tsv` and `docs/reference/formats/obj.md` |
 | `backgrounds/`, `colors/`, `tables/` | Parallax layers, colour lists line by line, tables of the 2.5D ground |
-| `screens/` | First screen of 12 stages, built line by line from all this. Good to check a theme |
+| `screens/` | First screen of 12 stages, built line by line from all this. Good to check a theme. None for 5_1, 7_2, 1_e, 5_e and 6_e: see `screenshots/stage10_start.png`, `stage13_start.png` and `frames/stage5_boss_00400.png`, `stage10_boss_00060.png`, `stage11_boss_00400.png` |
 | `programs/` | Pictures and texts of the intro, the extro and the menu |
 | `sounds/` | Sound effects as `.wav`, `songs.tsv` and tables of the instruments |
 | `music/` | Sonic Arranger modules, and their replay program `replay.bin` |

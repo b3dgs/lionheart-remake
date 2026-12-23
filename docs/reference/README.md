@@ -31,13 +31,29 @@ Paths are under `assets/src/main/resources/com/b3dgs/lionheart/`.
 
 | What | Files | Batch |
 |---|---|---|
-| Underworld | `{boss,effect,entity,raster}/underworld/`, `level/underworld/`, `text/*/underworld.txt`, `stage/story/veteran/` for the places of the objects | G25 |
+| Underworld | `{boss,effect,entity,raster}/underworld/`, `level/underworld/`, `sprite/pic7.png`, `text/*/underworld.txt`, `stage/story/veteran/` and `beginner/` for the places of the objects: copied to `original/underworld/`, listed in `original/provenance.json` | G25 |
 | Beginner levels | `level/*/beginner/`, `stage/story/beginner/` | G26 |
 | Third cave | Places of the objects only: `stage/story/veteran/stage2.xml`. Level and colours are in `formats/cave3-*.tsv` | G26 |
 | Translations | `text/{en,fr,de,es,pt,it}/` | G04 |
-| Swimming pictures | `hero/valdyn/Valdyn.png`, animations in `hero/valdyn/Valdyn.xml` | G03 |
-| Letters with accents | `sprite/font*`, only if the original font lacks them | G04 |
 | Music, only if the modules cannot be played | `music/*.sc68` | G03 |
+
+Not taken, though planned at first: swimming pictures (the old remake has none) and letters with accents (the converter draws them).
+
+## Answers to the questions of the game
+
+Questions of [game.md](../game.md), "For the reference repository", answered on 2026-12-23. The rule is in the section named.
+
+| Question | Answer | Where |
+|---|---|---|
+| `heroY` | The line of the feet in every spec; the line of the rope, at his hands, while he hangs | hero.md, "State" |
+| First screen of 5-1, 7-2, 1-e, 5-e, 6-e | Not built: the tool leaves out the ride and the stages whose files are those of a boss part (7-2 is `7_e`). Emulator pictures instead, with hero, objects and panel: `original/screenshots/stage10_start.png` (5-1), `stage13_start.png` (7-2), `original/frames/stage5_boss_00400.png` (1-e), `stage10_boss_00060.png` (5-e), `stage11_boss_00400.png` (6-e) | `original/README.md` |
+| Lantern of 6-e from the saddle | Nothing forbids it: any stroke whose box meets it counts, the one of the saddle too. Only the hanging hero is refused. Not seen in a recording | objects-castle-flight.md, "101 Laterne" |
+| Boss 1, death of the hero after the fatal hit | The boss comes back with 59 points, unless its points were exactly 0. They are not kept at 0 | bosses.md, "The hero dies" |
+| Boss 7, when the fight type is read | One step after the hit test. A jump stroke turned into the downward stroke in the step of the hit counts, and takes 15 x sword, not 10 | bosses.md, "Boss 7: the demon" |
+| After a YES at the continue | Confirmed: start of the stage, the passed checkpoints gone, the others still there | game-loop.md, "Game over and continue" |
+| Balance at the edge of an object | Yes, the same test, with the feet tested against the objects only: ground of the map beside it does not count for a foot | collisions.md, "Ground", Balance |
+| The three effects of S6 | 9, 23 and 57 | requirements.md, S6 |
+| Table of the beginner levels | Not made yet | |
 
 ## Third spider cave
 

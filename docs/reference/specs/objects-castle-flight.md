@@ -603,6 +603,13 @@ when the hero dies. It counts hits: the strength does not matter.
 
 Flash colours, entries 0 to 15 (22382-22383): `000 cff 7ee 5cc 5aa 388 066 da0 b60 930 164 5ff 0df 09c 610 420`.
 
+**From where it can be hit.** The lantern tests nothing but its mark "hit" (22347): any stroke whose box meets its box counts,
+from the deck, in the air, during the fall of a retreat (the hit test still runs with `noGround`, 28254-28255) and from the
+saddle. The stroke of the saddle is the type 11, with the box `heroX` + 16 to + 46, `heroY` - 65 to - 35, always to the right
+([hero-fight.md](hero-fight.md)). Only the hanging hero at line 208 is refused. Whether the saddle can come close enough is
+a matter of places: the limits of the dragon near the boss are in "82 Flugdrache", point 2. Not seen in a recording: in
+`media/videos/stage11_boss.avi` the hits come from the deck and from the fall.
+
 **Phases of the fight**
 
 | Phase | Condition | Boss | Transition |

@@ -483,7 +483,9 @@ By an exit point: no pose. The frame is finished and the next one loads.
 3. Yes (1152-1221): crystals 0, lives 2, start position searched again (not in the boss parts), music from its beginning (song 1
    in 7_2), then a **restart without load**. Nothing of the stage is reset: killed enemies, taken pickups, used checkpoints,
    water line and hit points of the boss stay as they were. As a used checkpoint does not come back, a death after a continue
-   leads to the start of the stage, or to a checkpoint not used before.
+   leads to the start of the stage, or to a checkpoint not used before. So after a YES the hero stands at the start record of
+   the stage (1170, `SearchStartPoint`), the checkpoints he passed are gone for the rest of the stage, and those he has not
+   touched yet still work.
 
 ### Pause
 

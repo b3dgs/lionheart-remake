@@ -41,7 +41,7 @@ Positions and speeds are longs in 16.16.
 
 | Name | Size, unit | Meaning | Set at the start of a life (3395-3422) |
 |---|---|---|---|
-| `heroX`, `heroY` | long, pixels | Reference point. The body is the columns `heroX` + 12 to + 19. On the ground, `heroY` is the first line of the ground | Below |
+| `heroX`, `heroY` | long, pixels | Reference point. The body is the columns `heroX` + 12 to + 19. On the ground, `heroY` is the first line of the ground. **In every spec, `heroY` is the line of his feet**; while he hangs on a rope or an edge it is the line of the rope, where his hands are: his box then ends 52 lines lower (`ON_ROPE`, [collisions.md](collisions.md), box of the hero) | Below |
 | `speedX` | long, pixels per step | Positive to the right | 0 |
 | `speedY` | long, pixels per step | Positive **upwards**: it is subtracted from `heroY` | 0 |
 | `jump_power` | long, pixels per step | Negative: a jump is allowed. 0: not. Positive: boost left in this jump | Kept |
