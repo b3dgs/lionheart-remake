@@ -50,8 +50,9 @@ import com.b3dgs.lionheart.core.Scale;
  * <li>the demon: {@value #UP} stands up with its 8 parts (48 steps), {@value #WALK} walks 96 pixels, {@value #LEAP}
  * jumps 107.5 pixels and keeps its upper body, {@value #PLATFORMS} throws platforms and homing shots, or
  * {@value #BALLS} 17 balls, {@value #FALL} falls and shakes the ground, and again;</li>
- * <li>{@value #DEAD}: beaten by the downward stroke of a jump ({@value #DOWNWARD}) only, its 269 points gone, it
- * explodes with its parts, the pose of the end lasts {@value #HAPPY_STEPS} steps, and the story ends.</li>
+ * <li>{@value #DEAD}: beaten by the downward stroke of a jump ({@value #DOWNWARD}) only, its type and strength read one
+ * step after the hit test, its 269 points gone, it explodes with its parts, the pose of the end lasts
+ * {@value #HAPPY_STEPS} steps, and the story ends.</li>
  * </ul>
  * The animation advances one step each 4 until the demon, then at each step. The figure stands up from the throne
  * ({@code warn}, its sixth part), walks to the front ({@code atck}, the man walking), changes shape ({@code gelo}),
@@ -588,7 +589,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
             flashSteps = FLASH;
             actor.setFlashSteps(flashSteps);
             actor.clear(Actor.DAMAGING | Actor.HITABLE);
-            hitPoints -= actor.getContacts().getStrength();
+            hitPoints -= getStrength(actors, id, actor);
             actor.setHitPoints(Math.max(1, hitPoints));
             paletteIndex = (HIT_POINTS - hitPoints) / PALETTE_POINTS + 1;
             dead = hitPoints <= 0;
@@ -598,6 +599,23 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
             }
         }
         return dead;
+    }
+
+    /**
+     * Get the strength of a hit, read with the fight type one step after the hit test (bosses.md, "Boss 7: the demon",
+     * "When the fight type is read"): the strength of the last hitting step of the hero, so that a jump stroke turned
+     * into the downward stroke in the step of the hit takes 15 x sword, not 10.
+     *
+     * @param actors The actors of the play.
+     * @param id The object.
+     * @param actor Its trait.
+     * @return The strength, the one given with the hit when the look of the play does not know it.
+     */
+    private static int getStrength(Actors actors, long id, Actor actor)
+    {
+        final long hero = actors.findHero(id);
+        final int read = hero != World.NO_OBJECT ? PhasedFight.get(actors).getLook().getStrength(hero) : 0;
+        return read > 0 ? read : actor.getContacts().getStrength();
     }
 
     /**

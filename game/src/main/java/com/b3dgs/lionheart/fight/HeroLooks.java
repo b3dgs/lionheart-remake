@@ -67,6 +67,17 @@ final class HeroLooks implements HeroLook
     }
 
     @Override
+    public int getStrength(long hero)
+    {
+        if (!heroes.has(hero))
+        {
+            return 0;
+        }
+        final int player = heroes.get(hero).getPlayer();
+        return player >= 0 && player < fighters.length ? fighters[player].getStrength() : 0;
+    }
+
+    @Override
     public boolean isPushed(long hero)
     {
         return heroes.has(hero) && heroes.get(hero).getPushed() > 0;

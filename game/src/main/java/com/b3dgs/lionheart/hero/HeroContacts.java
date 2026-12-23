@@ -24,6 +24,7 @@ import com.b3dgs.lionengine.physics.Box;
 import com.b3dgs.lionengine.physics.Slope;
 import com.b3dgs.lionengine.physics.TileShapes;
 import com.b3dgs.lionengine.traits.Collidable;
+import com.b3dgs.lionengine.traits.CollisionRole;
 import com.b3dgs.lionengine.traits.CollisionSystem;
 import com.b3dgs.lionengine.traits.GroundContact;
 import com.b3dgs.lionengine.traits.GroundProbe;
@@ -74,6 +75,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     private static final double GRADIENT_60 = 1.5;
     /** Distance of a slope to the line found, m. */
     private static final double SLOPE_NEAR = Scale.toMeters(1.0);
+    /** Margin of the old feet over the old top of an object, m (collisions.md, {@code ScanEnemies}: one pixel). */
+    private static final double OBJECT_MARGIN = Scale.toMeters(1.0);
     /** Distance under which two heights are the same, m. */
     private static final double EPSILON = 1.0E-6;
     /** Slopes read around a point. */
@@ -588,10 +591,11 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     }
 
     /**
-     * Balance on an object (collisions.md, "Objects" and "Balance"): the object is searched at the columns of both
-     * feet ({@code ScanEnemies}), so a foot beyond the side of its box has no ground and he wobbles at its edge as at
-     * the edge of the map. A foot over a ground of the map at the same height as the object stands too. Taking the
-     * object clears {@code FORCE_WACKELN} (rule 3 of the choice).
+     * Balance on an object (collisions.md, "Ground", "Objects" and "Balance"): each foot is searched among the
+     * walkable objects at its column ({@code ScanEnemies}), so a foot beyond the side of the box has no ground and he
+     * wobbles at its edge as at the edge of the map. The map does not count for a foot here, even with ground at the
+     * same height beside the object; two objects side by side, one under each foot, are both feet. Taking the object
+     * clears {@code FORCE_WACKELN} (rule 3 of the choice).
      * 
      * @param hero The hero.
      * @param x The middle of the body, m.
@@ -602,13 +606,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         hero.onRope = false;
         if (collidables.has(hero.step.platform) && transformables.has(hero.step.platform))
         {
-            final Collidable box = collidables.get(hero.step.platform);
-            final double middle = transformables.get(hero.step.platform).getX() + box.getOffsetX();
-            final double half = box.getWidth() / 2.0;
-            final boolean left = isOnObject(x - FEET_DISTANCE / 2.0, middle, half)
-                                 || isOnMap(GroundContact.LEFT, bottom);
-            final boolean right = isOnObject(x + FEET_DISTANCE / 2.0, middle, half)
-                                  || isOnMap(GroundContact.RIGHT, bottom);
+            final boolean left = isFootOnObject(hero, x - FEET_DISTANCE / 2.0, bottom);
+            final boolean right = isFootOnObject(hero, x + FEET_DISTANCE / 2.0, bottom);
             feet = chooseFeet(left, right, 0.0);
             if (feet != GroundContact.NONE)
             {
@@ -618,34 +617,64 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     }
 
     /**
-     * Tell whether a column of a foot is over a box, its sides included (collisions.md: {@code x1 <= column <= x2}).
+     * Tell whether a foot stands on a walkable object: the one that carries him, or another walkable object whose
+     * column holds the foot, whose top is not under the feet and whose old top was not above his old feet
+     * (collisions.md, "Objects", {@code ScanEnemies}).
      * 
+     * @param hero The hero.
      * @param column The column of the foot, m.
-     * @param middle The middle of the box, m.
-     * @param half The half width of the box, m.
-     * @return {@code true} if over it.
+     * @param bottom The feet, m.
+     * @return {@code true} if the foot has an object under it.
      */
-    private static boolean isOnObject(double column, double middle, double half)
+    private boolean isFootOnObject(Hero hero, double column, double bottom)
     {
-        return Math.abs(column - middle) <= half + EPSILON;
+        boolean found = isOnObject(column, hero.step.platform);
+        final Query objects = collision.getQuery();
+        for (int i = 0; i < objects.getCount() && !found; i++)
+        {
+            final long id = objects.getId(i);
+            if (id != hero.step.platform && isWalkable(id) && isOnObject(column, id))
+            {
+                final Collidable box = collidables.get(id);
+                final Transformable place = transformables.get(id);
+                final double top = place.getY() + box.getOffsetY() + box.getHeight() / 2.0;
+                final double oldTop = place.getPreviousY() + box.getOffsetY() + box.getHeight() / 2.0;
+                found = top >= bottom - EPSILON && hero.step.startFeet + OBJECT_MARGIN >= oldTop - EPSILON;
+            }
+        }
+        return found;
     }
 
     /**
-     * Tell whether the map has a ground at the feet under a foot, as found by the last search; never without ground.
+     * Tell whether an object is a walkable object for the heroes: a platform box, not a trigger, on a layer of the
+     * heroes.
      * 
-     * @param foot The foot.
-     * @param bottom The feet, m.
-     * @return {@code true} if a ground of the map is at the height of the feet.
+     * @param id The object.
+     * @return {@code true} if a hero can stand on it.
      */
-    private boolean isOnMap(int foot, double bottom)
+    private boolean isWalkable(long id)
     {
-        if (control.isNoGround())
+        if (!collidables.has(id) || !transformables.has(id))
         {
             return false;
         }
-        return contact.isFound(foot)
-               && (contact.getMarks(foot) & Marks.ROPE) == 0
-               && Math.abs(contact.getHeight(foot) - bottom) <= EPSILON;
+        final Collidable box = collidables.get(id);
+        return box.getRole() == CollisionRole.PLATFORM && !box.isTrigger() && (box.getLayer() & Heroes.MASK) != 0;
+    }
+
+    /**
+     * Tell whether a column of a foot is over the box of an object, its sides included (collisions.md:
+     * {@code x1 <= column <= x2}).
+     * 
+     * @param column The column of the foot, m.
+     * @param id The object.
+     * @return {@code true} if over it.
+     */
+    private boolean isOnObject(double column, long id)
+    {
+        final Collidable box = collidables.get(id);
+        final double middle = transformables.get(id).getX() + box.getOffsetX();
+        return Math.abs(column - middle) <= box.getWidth() / 2.0 + EPSILON;
     }
 
     /**

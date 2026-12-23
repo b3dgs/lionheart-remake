@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Canvas;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -33,6 +34,7 @@ import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.PixelBuffer;
+import com.b3dgs.lionengine.graphics.PngDecoder;
 import com.b3dgs.lionengine.graphics.PngEncoder;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.ActionFrame;
@@ -76,6 +78,27 @@ final class World7BossFramesTest
     private static final int ORIGINAL_HEIGHT = 208;
     /** Capacity of the buffer of the frame. */
     private static final int CAPACITY = 8192;
+    /** Screenshot of the start of 7_2 on an emulator, PAL with borders, two pixels by pixel of the view. */
+    private static final Path SCREENSHOT = Path.of("..", "original", "screenshots", "stage13_start.png");
+    /** Column of the view in the screenshot, in pixels of the view. */
+    private static final int SCREENSHOT_X = 49;
+    /** Line of the view in the screenshot, in pixels of the view. */
+    private static final int SCREENSHOT_Y = 21;
+    /** Lines of the panel at the top of the view, left out: the crystals and the lives of the recording differ. */
+    private static final int PANEL_LINES = 17;
+    /** Box of the post left of the hero, left out: it rises out of the ground, the screenshot is from another step. */
+    private static final int[] POST =
+    {
+        60, 96, 100, 144
+    };
+    /** Colour of the register 11 of 7_2 on the screenshot, RGB. */
+    private static final int SCREENSHOT_RED = 0x110000;
+    /** Colour of the register 11 of 7_2 in the stage file and the remake ({@code 300}), RGB. */
+    private static final int STAGE_RED = 0x330000;
+    /** Most share of the other pixels that differ from the screenshot. */
+    private static final double MOST_DIFFERENT = 0.001;
+    /** Mask of the colour of a pixel. */
+    private static final int RGB = 0xFFFFFF;
 
     /**
      * Share of the black pixels of a frame.
@@ -233,6 +256,56 @@ final class World7BossFramesTest
         final int[] pixels = draw(mode, state, after, 120);
         write(pixels, mode.size(ORIGINAL_WIDTH, ORIGINAL_HEIGHT), name);
         assertTrue(black(pixels) < MOST_BLACK, () -> name + " black " + black(pixels));
+    }
+
+    /**
+     * Tell whether a pixel of the view is left out of the comparison with the screenshot.
+     *
+     * @param x The column.
+     * @param y The line.
+     * @return {@code true} in the panel and the box of the post.
+     */
+    private static boolean isLeftOut(int x, int y)
+    {
+        return y < PANEL_LINES || x >= POST[0] && y >= POST[1] && x < POST[2] && y < POST[3];
+    }
+
+    /**
+     * Test the start of 7-2 against the screenshot of the emulator {@code original/screenshots/stage13_start.png}, pixel
+     * by pixel, the camera and the hero at the same place: the panel and the rising post left out, at most 0.1 % of the
+     * other pixels differ. The register 11 is {@code 300} in the stage file and the remake, {@code 100} on the
+     * screenshot (docs/game.md, "Open points", "Colour 11 of 7-2"): those pixels are left out too.
+     *
+     * @throws IOException If the screenshot cannot be read.
+     */
+    @Test
+    void testScreenshot() throws IOException
+    {
+        final PixelBuffer screenshot;
+        try (InputStream input = Files.newInputStream(SCREENSHOT))
+        {
+            screenshot = new PngDecoder().decode(input);
+        }
+        final int[] pixels = draw(ViewMode.ORIGINAL, PhasedFight.NONE, START_STEPS, 120);
+        int compared = 0;
+        int different = 0;
+        for (int y = 0; y < ORIGINAL_HEIGHT; y++)
+        {
+            for (int x = 0; x < ORIGINAL_WIDTH; x++)
+            {
+                if (!isLeftOut(x, y))
+                {
+                    final int original = screenshot.getPixel(2 * (SCREENSHOT_X + x), 2 * (SCREENSHOT_Y + y)) & RGB;
+                    final int remake = pixels[y * ORIGINAL_WIDTH + x] & RGB;
+                    final boolean red = original == SCREENSHOT_RED && remake == STAGE_RED;
+                    compared += red ? 0 : 1;
+                    different += !red && original != remake ? 1 : 0;
+                }
+            }
+        }
+        final int count = different;
+        final int all = compared;
+        assertTrue(count <= MOST_DIFFERENT * all, () -> count + " of " + all + " pixels differ");
     }
 
     /**

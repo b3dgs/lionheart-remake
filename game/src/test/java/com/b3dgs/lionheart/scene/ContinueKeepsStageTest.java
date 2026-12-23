@@ -361,7 +361,8 @@ final class ContinueKeepsStageTest
 
     /**
      * Test a YES in 1-1: the same play without a load, the enemy dead and the crystal taken, the stock and the restart
-     * of a continue, the music from its start, the frame of the play and the touch controls back.
+     * of a continue at the start of the stage, the music from its start, the frame of the play and the touch controls
+     * back; the checkpoint passed before stays used, the next one still works (game-loop.md, "Game over and continue").
      */
     @Test
     void testYesKeepsStage()
@@ -414,6 +415,15 @@ final class ContinueKeepsStageTest
             frame();
         }
         assertTrue(isGone(CRYSTAL), "still taken");
+
+        play.place(0, 79.5, 14.0);
+        for (int i = 0; i < 10; i++)
+        {
+            frame();
+        }
+        assertEquals(LevelProgress.NO_ORDER, play.getProgress().getOrder(), "the passed checkpoint stays used");
+        play.place(0, 147.5, 7.0);
+        until(() -> play.getProgress().getOrder() == 1);
     }
 
     /**

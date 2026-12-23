@@ -25,6 +25,7 @@ import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.ecs.GameSystem;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelArea;
 import com.b3dgs.lionengine.level.LevelCheckpoint;
 import com.b3dgs.lionengine.level.LevelEntry;
 import com.b3dgs.lionengine.level.LevelExit;
@@ -79,6 +80,8 @@ public final class StageProgress implements GameSystem
     private final List<LevelCheckpoint> checkpoints = new ArrayList<>();
     /** The orders of the checkpoints of the level. */
     private final Set<Integer> orders = new HashSet<>();
+    /** The orders of the checkpoints used: met once, they never count again in this play of the stage. */
+    private final Set<Integer> used = new HashSet<>();
     /** The body of the heroes. */
     private final HeroBody body;
     /** The box of a hero, by its middle. */
@@ -208,7 +211,9 @@ public final class StageProgress implements GameSystem
 
     /**
      * Set the farthest checkpoint, at the start of a stage from a save or after a continue. An order the level does not
-     * have is the start of the stage (a save of another version of the level).
+     * have is the start of the stage (a save of another version of the level). The checkpoints used stay used: after a
+     * continue the heroes restart at the start, and only the checkpoints not met yet still count (game-loop.md, "Game
+     * over and continue").
      * 
      * @param order The order of the checkpoint in the level file, {@link LevelProgress#NO_ORDER} for the start.
      */
@@ -296,22 +301,40 @@ public final class StageProgress implements GameSystem
     }
 
     /**
-     * Get the farthest checkpoint whose column a hero reached.
+     * Get the farthest checkpoint not used yet that a hero meets in this step, and use every checkpoint he meets: with
+     * his box, or with his column alone when the column reaches them (game-loop.md, "Start position and checkpoints",
+     * "Game over and continue": a used checkpoint never comes back, even after a continue).
      * 
      * @param x The x of the hero, m.
      * @return The order, {@link LevelProgress#NO_ORDER} for none.
      */
-    private int getPassed(double x)
+    private int take(double x)
     {
-        int passed = LevelProgress.NO_ORDER;
+        int taken = LevelProgress.NO_ORDER;
         for (final LevelCheckpoint checkpoint : checkpoints)
         {
-            if (x >= checkpoint.area().x())
+            final LevelArea area = checkpoint.area();
+            final boolean met = column ? x >= area.x() : overlaps(area);
+            if (met && used.add(Integer.valueOf(checkpoint.order())))
             {
-                passed = Math.max(passed, checkpoint.order());
+                taken = Math.max(taken, checkpoint.order());
             }
         }
-        return passed;
+        return taken;
+    }
+
+    /**
+     * Tell whether the box of a hero overlaps an area, strictly, as the engine does.
+     * 
+     * @param area The area, its corner the lowest x and y.
+     * @return {@code true} if they overlap.
+     */
+    private boolean overlaps(LevelArea area)
+    {
+        return box.getMinX() < area.x() + area.width()
+               && box.getMaxX() > area.x()
+               && box.getMinY() < area.y() + area.height()
+               && box.getMaxY() > area.y();
     }
 
     /**
@@ -326,14 +349,11 @@ public final class StageProgress implements GameSystem
         final int before = progress.getOrder();
         progress.update(box);
         final LevelExit met = progress.getExit();
-        if (column)
+        final int order = Math.max(before, take(simulation.getTransformables().get(id).getX()));
+        progress.setOrder(order);
+        if (order > before)
         {
-            final double x = simulation.getTransformables().get(id).getX();
-            progress.setOrder(Math.max(before, getPassed(x)));
-        }
-        if (progress.getOrder() > before)
-        {
-            simulation.getEvents().checkpoint(player, progress.getOrder());
+            simulation.getEvents().checkpoint(player, order);
         }
         if (met != null && !atAmulet)
         {

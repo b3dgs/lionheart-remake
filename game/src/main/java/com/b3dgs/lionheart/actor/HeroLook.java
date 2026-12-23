@@ -65,6 +65,18 @@ public interface HeroLook
     int getFightType(long hero);
 
     /**
+     * Get the strength of the last hitting step of a hero ({@code currHitStrength}), as the objects read it in the step
+     * after the hit test (collisions.md, "Each frame"; bosses.md, "Boss 7: the demon").
+     *
+     * @param hero The hero.
+     * @return The strength, 0 when the look does not know it: the object then takes the one given with the hit.
+     */
+    default int getStrength(long hero)
+    {
+        return 0;
+    }
+
+    /**
      * Tell if a hero flickers after a hurt ({@code pushed}).
      *
      * @param hero The hero.

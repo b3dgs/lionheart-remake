@@ -76,6 +76,8 @@ final class PhasedPlay
     private final ActorFixture fixture;
     /** The fightType given by the look of the heroes. */
     private int fightType;
+    /** The strength of the last hitting step given by the look of the heroes, 0 for the one given with the hit. */
+    private int strength;
 
     /**
      * Make a kind with its hit points.
@@ -191,6 +193,12 @@ final class PhasedPlay
             }
 
             @Override
+            public int getStrength(long hero)
+            {
+                return strength;
+            }
+
+            @Override
             public boolean isPushed(long hero)
             {
                 return false;
@@ -237,6 +245,16 @@ final class PhasedPlay
     void setFightType(int fightType)
     {
         this.fightType = fightType;
+    }
+
+    /**
+     * Set the strength of the last hitting step of the heroes, 0 for the one given with the hit.
+     *
+     * @param strength The strength ({@code currHitStrength}).
+     */
+    void setStrength(int strength)
+    {
+        this.strength = strength;
     }
 
     /**
