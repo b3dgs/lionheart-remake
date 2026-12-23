@@ -162,12 +162,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-build
-      # Resolves the plugins and dependencies of the game too, so that the Maven cache this job saves has them: the
-      # scanner of the profile sonar included, skipped here (the desktop job runs it), so that the analysis downloads
-      # nothing from Maven Central, which can refuse a download (429).
-      - run: mvn -B -ntp -q -DskipTests -Psonar -Dsonar.skip=true verify
+      - id: setup
+        uses: ./.github/actions/setup-build
+      # Resolves the plugins and dependencies of the game too, so that the Maven cache saved below has them and the
+      # other jobs download nothing from Maven Central, which can refuse a download (429):
+      # - the scanner of the profile sonar, skipped here (the desktop job runs it);
+      # - the JUnit provider and launcher of Surefire, which it resolves only when it runs a module with test classes,
+      #   never with -DskipTests. No test has the tag "no-test": Surefire starts, and runs none (the desktop job does).
+      - run: mvn -B -ntp -q -Dgroups=no-test -Psonar -Dsonar.skip=true verify
         shell: bash
+      # The complete cache of the key that setup-build restores in every job, with the same paths.
+      - if: steps.setup.outputs.maven-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/com/b3dgs/lionengine
+          key: ${{ steps.setup.outputs.maven-key }}
   desktop:
     # Short: Linux, JDK 21, headless tests. Long: every system and JDK, with the screen test on Linux. On Linux with
     # JDK 21, in both builds, the SonarCloud analysis when the token is available (not for pull requests from forks nor
@@ -198,6 +209,9 @@ jobs:
           python3 -I scripts/test_dispatch_check.py
           python3 -I scripts/test_check_assets.py
           python3 -I scripts/test_check_apk.py
+          # With Pillow, without -I: pip may install it in the user folder, which -I leaves out.
+          python3 -m pip install --only-binary :all: --require-hashes -r .github/check-android-requirements.txt
+          python3 scripts/test_check_android.py
           python3 -I scripts/test_check_sonar.py
           python3 -I scripts/test_package_desktop.py
           python3 -I scripts/test_rename_project.py
