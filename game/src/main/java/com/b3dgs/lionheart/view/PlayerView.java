@@ -18,7 +18,7 @@ package com.b3dgs.lionheart.view;
 
 import com.b3dgs.lionengine.camera.Camera;
 import com.b3dgs.lionengine.camera.CameraView;
-import com.b3dgs.lionengine.composition.View;
+import com.b3dgs.lionengine.composition.view.View;
 import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;

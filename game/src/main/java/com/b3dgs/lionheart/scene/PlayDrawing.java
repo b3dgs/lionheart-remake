@@ -20,8 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import com.b3dgs.lionengine.composition.ViewFrame;
-import com.b3dgs.lionengine.composition.ViewRenderer;
+import com.b3dgs.lionengine.composition.view.ViewFrame;
+import com.b3dgs.lionengine.composition.view.ViewRenderer;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.render.CommandBuffer;
