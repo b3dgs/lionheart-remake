@@ -82,6 +82,8 @@ final class PassagePlay implements AutoCloseable
     private final AwtRenderBackend backend;
     /** The saves. */
     private final Saves saves;
+    /** The name of the difficulty. */
+    private final String difficulty;
     /** The size of the frame. */
     private final ViewSize size;
     /** The frame. */
@@ -119,7 +121,19 @@ final class PassagePlay implements AutoCloseable
      */
     PassagePlay(ViewSize size, Resources resources)
     {
-        this(size, resources, null);
+        this(size, resources, NORMAL);
+    }
+
+    /**
+     * Enter the stage {@code meet-1} at its start, with other resources, in a difficulty.
+     * 
+     * @param size The size of the view.
+     * @param resources The resources of the game.
+     * @param difficulty The name of the difficulty.
+     */
+    PassagePlay(ViewSize size, Resources resources, String difficulty)
+    {
+        this(size, resources, null, difficulty);
     }
 
     /**
@@ -130,6 +144,19 @@ final class PassagePlay implements AutoCloseable
      * @param pool The workers, {@code null} for those run by the test.
      */
     PassagePlay(ViewSize size, Resources resources, WorkerPool pool)
+    {
+        this(size, resources, pool, NORMAL);
+    }
+
+    /**
+     * Enter the stage {@code meet-1} at its start, with other resources and workers, in a difficulty.
+     * 
+     * @param size The size of the view.
+     * @param resources The resources of the game.
+     * @param pool The workers, {@code null} for those run by the test.
+     * @param difficulty The name of the difficulty.
+     */
+    private PassagePlay(ViewSize size, Resources resources, WorkerPool pool, String difficulty)
     {
         super();
 
@@ -143,7 +170,8 @@ final class PassagePlay implements AutoCloseable
         platform.attach(backend);
         textures = new Textures(backend.getTextureStore());
         saves = new Saves(new MemoryProvider(), log);
-        saves.setProgress(CUSTOM, NORMAL, new Progress("meet-1", -1, 4, 4, 3, 2, 0, Stock.SWORD_NEW_GAME, 0L, false));
+        this.difficulty = difficulty;
+        saves.setProgress(CUSTOM, difficulty, new Progress("meet-1", -1, 4, 4, 3, 2, 0, Stock.SWORD_NEW_GAME, 0L, false));
         saves.write();
         final Resources counted = new Resources(files);
         events = DataFiles.read(resources, ROUTE).asObject().get("input").asArray();
@@ -160,7 +188,7 @@ final class PassagePlay implements AutoCloseable
                               size,
                               Actions.createPlayers(1),
                               services,
-                              new PlaySetup(null, STORY, new ResourceKey("difficulties/normal.json")));
+                              new PlaySetup(null, STORY, new ResourceKey("difficulties/" + difficulty + ".json")));
         scene.enter();
     }
 
@@ -231,7 +259,7 @@ final class PassagePlay implements AutoCloseable
      */
     Progress getProgress()
     {
-        return saves.loadProgress(CUSTOM, NORMAL).orElseThrow();
+        return saves.loadProgress(CUSTOM, difficulty).orElseThrow();
     }
 
     /**

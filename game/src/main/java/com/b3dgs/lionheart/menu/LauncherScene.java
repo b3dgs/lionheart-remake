@@ -24,10 +24,10 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * The launcher menu, the first scene of the game: the player chooses what is played and sets the options, in panels
  * ({@link LauncherPanels}), then starts. As the other scenes of the menu, it asks for a logical frame twice the frame
- * of the play when it starts ({@link MenuFrame#doubled}), draws for the size applied ({@link LauncherLayout}), reads
- * the actions of the first player once per step ({@link MenuInput}) and ignores them during a fade; the screen fades
- * up at the start and down before the scene is left ({@link #leave(Runnable)}), in {@value MenuFade#STEPS} steps. A
- * panel opens another one at once, without a fade.
+ * of the play when it starts ({@link MenuFrame#doubled}), and at each step while the platform refuses it, draws for the
+ * size applied ({@link LauncherLayout}), reads the actions of the first player once per step ({@link MenuInput}) and
+ * ignores them during a fade; the screen fades up at the start and down before the scene is left
+ * ({@link #leave(Runnable)}), in {@value MenuFade#STEPS} steps. A panel opens another one at once, without a fade.
  * 
  * <p>
  * When it ends, the scene gives back the frame of the play as it is then: the view chosen in the options may have
@@ -169,9 +169,29 @@ public final class LauncherScene implements Scene
         fade.fadeUp();
     }
 
+    /**
+     * Ask again for the frame of the menu in high resolution while the platform refuses it: the window may grow, or
+     * the surface of a phone turn, while the menu is shown. A refusal changes nothing and costs nothing. Once the size
+     * is applied, the screen is drawn for it.
+     */
+    private void askFrame()
+    {
+        final ViewSize applied = context.resize().apply(MenuFrame.doubled(context.size()));
+        final LauncherLayout layout = LauncherLayout.of(applied, context.size());
+        if (layout.isFull())
+        {
+            screen.close();
+            screen = new LauncherScreen(context.resources(), context.textures(), layout);
+        }
+    }
+
     @Override
     public void update(double stepSeconds)
     {
+        if (!left && !screen.getLayout().isFull())
+        {
+            askFrame();
+        }
         context.input().advance();
         input.read(context.input());
         fade.step();

@@ -26,6 +26,7 @@ import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.InboxEvent;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.audio.FakeAudioBackend;
+import com.b3dgs.lionengine.audio.SilentAudioBackend;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.core.Events;
 import com.b3dgs.lionheart.core.Scale;
@@ -35,7 +36,7 @@ import com.b3dgs.lionheart.sound.Track;
 
 /**
  * Test the jingle of a victory counted by {@link PlayMusic} until its first end, awaited by the end of the stage
- * (owner, 2026-12-21: the load of the next stage cut its last seconds).
+ * (owner, 2026-12-21: the load of the next stage cut its last seconds), heard or not.
  */
 final class PlayMusicTest
 {
@@ -82,6 +83,31 @@ final class PlayMusicTest
             music.step(new Track("1-e", 2), stage);
             music.stop();
             assertFalse(music.isJinglePlaying());
+        }
+    }
+
+    /**
+     * Test the jingle on a launcher without a sound line, which gives a silent backend: nothing is heard, and the end
+     * of the stage waits as many steps as with one, so that the play keeps the same pace everywhere.
+     */
+    @Test
+    void testJingleWithoutSoundLine()
+    {
+        final Track stage = new Track("1-e", 0);
+        final PlayMusic music = new PlayMusic(new Events(), stage);
+        final AudioSetup setup = AudioSetup.create(new SilentAudioBackend(), RESOURCES, LOG);
+        try (Sounds sounds = setup.createSounds())
+        {
+            music.setSounds(sounds);
+            music.step(new Track("1-e", 2), stage);
+            assertEquals(0, setup.getAudio().getPlayingCount(), "nothing is heard");
+            int steps = 0;
+            while (music.isJinglePlaying())
+            {
+                music.awaitJingle();
+                steps++;
+            }
+            assertEquals(291, steps, "as with a sound line");
         }
     }
 

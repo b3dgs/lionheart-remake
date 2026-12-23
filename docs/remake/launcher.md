@@ -355,7 +355,7 @@ first row when rows are hidden above, 2 lines over the end of the last place whe
 
 **Line under the rows.** The text of the row of the cursor, centred, always in the small font.
 
-**Fallback.** When the platform applies less than twice the frame of the play, the texts are drawn alone, in the small font: no
+**Fallback.** While the platform applies less than twice the frame of the play, the texts are drawn alone, in the small font: no
 box, no ornament, no logo; the first panel shows its heading. The block is 190 lines high and at most 320 wide, centred: heading,
 first row 18 lower, 13 rows (`FALLBACK_ROWS`) of 12 lines, then the line under them, 176 under the heading.
 
@@ -418,10 +418,12 @@ confirmation of an action, the opening of a panel and the way back play nothing.
 
 `LauncherScene.update`:
 
-1. Read the input.
-2. Move the fade by one step.
-3. If the scene is leaving and the screen is black, run what follows, once. Nothing is drawn after it.
-4. Else, if the fade is over, run the panel:
+1. While the frame is the fallback, ask again for twice the frame of the play. Once it is applied, the drawing is made again for
+   it, with the box.
+2. Read the input.
+3. Move the fade by one step.
+4. If the scene is leaving and the screen is black, run what follows, once. Nothing is drawn after it.
+5. Else, if the fade is over, run the panel:
    1. Place the rows of the panel shown.
    2. If the pointer moved while it was on the frame, put the cursor on its row.
    3. If the row of the cursor is hidden or cannot take it any more, put the cursor on the row a panel opens on ("State"); bring
@@ -493,7 +495,8 @@ drawing.
 ## Edge cases
 
 - **Frame refused.** The screen or the window is smaller than the frame of the menu, and the platform refuses it. The fallback is
-  shown; the frame is asked again the next time the menu is entered.
+  shown, and the frame is asked again at each step: the window may grow, or a phone turn, while the menu is shown. The panel and
+  the cursor stay as they are when it is applied.
 - **Original display** (`--original`). The frame of the play is always 320 x 240, the one of the menu 640 x 480. View and Dynamic
   effects are disabled, their values still shown; the display panel opens with its cursor on Filter. The option `view` is kept in
   the file, and has no effect.
@@ -562,7 +565,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `menu.LauncherSceneTest#testEnter`, `#testLeave` | Frame asked, fades of 15 steps, what follows run once |
 | `menu.LauncherSceneTest#testInput`, `#testPointer` | Input ignored in a fade, options written at the way back; pointer at rest |
 | `menu.LauncherSceneTest#testShortTap`, `menu.MenuInputTest#testShortTap` | A tap shorter than a step is a click |
-| `menu.LauncherSceneTest#testFrameRefused`, `#testPlayFrameAtTheEnd` | Fallback; frame of the play given back |
+| `menu.LauncherSceneTest#testFrameRefused`, `#testFrameAskedAgain`, `#testPlayFrameAtTheEnd` | Fallback, then box once the window grows; frame of the play given back |
 | `scene.LauncherFlowTest#testFirstScene`, `#testStory`, `#testView`, `#testDisplay` | First scene, way of the story, change of the view and of the display |
 | `scene.LauncherFlowTest#testStageMode`, `#testStageQuit`, `#testStageModeNeedsAStage` | Stage played alone, its time told then its best time in the menu, quit without time, story refused |
 | `scene.LauncherFlowTest#testTraining`, `menu.LauncherModelTest#testOwnStage` | The stage of the training, the game over, the exit without time; the choices of the other modes kept |

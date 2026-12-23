@@ -301,7 +301,7 @@ final class LauncherSceneTest
 
     /**
      * Test a platform that refuses the frame of the menu, larger than its screen: the texts are drawn alone in the
-     * frame of the play, and the frame is not asked again.
+     * frame of the play, and the frame is asked again at each step.
      */
     @Test
     void testFrameRefused()
@@ -311,10 +311,36 @@ final class LauncherSceneTest
 
         assertFalse(scene.getScreen().getLayout().isFull());
         steps(3);
-        assertEquals(List.of(MENU), asked, "at the entry only");
+        assertEquals(List.of(MENU, MENU, MENU, MENU), asked, "at the entry, then at each step");
+        assertFalse(scene.getScreen().getLayout().isFull());
         assertTrue(draw() > 0);
         assertEquals(0, count(MenuScreen.LAYER_PICTURE), "no ornament in the frame of the play");
         assertEquals(0, count(MenuScreen.LAYER_BACKGROUND));
+    }
+
+    /**
+     * Test a window that grows while the menu is shown: the frame refused until then is applied, the menu is drawn in
+     * full at the panel and the cursor it had, and the frame is not asked any more.
+     */
+    @Test
+    void testFrameAskedAgain()
+    {
+        refused = MENU;
+        enter();
+        steps(MenuFade.STEPS);
+        press(Key.DOWN);
+        assertFalse(scene.getScreen().getLayout().isFull());
+        final int before = asked.size();
+
+        refused = null;
+        steps(1);
+        assertTrue(scene.getScreen().getLayout().isFull());
+        assertEquals(1, scene.getPage().getCursor(), "the cursor stays");
+        steps(5);
+        assertEquals(before + 1, asked.size(), "not asked once applied");
+        draw();
+        assertEquals(9, count(MenuScreen.LAYER_PICTURE), "the eight ornaments and the logo");
+        assertEquals(16, count(MenuScreen.LAYER_BACKGROUND), "the eight lines and their shades");
     }
 
     /**

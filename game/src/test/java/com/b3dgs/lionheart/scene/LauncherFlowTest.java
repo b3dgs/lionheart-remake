@@ -607,8 +607,16 @@ final class LauncherFlowTest
         assertEquals(PLAY, Game.frameOriginal());
         assertEquals(240, Game.frame(platform, options).height());
         final DisplayRequest live = Game.display(platform, options);
+        assertEquals(ScreenMode.WINDOWED, live.screenMode());
+        assertEquals(new WindowSize(960, 720), live.windowSize());
         assertEquals(List.of(OutputFilter.CRT), live.filters());
         assertEquals(ScalingPolicy.INTEGER, live.scalingPolicy());
+
+        platform.apply(window.withWindowSize(new WindowSize(640, 480)));
+        final DisplayRequest pending = Game.display(platform, options);
+        assertEquals(ScreenMode.WINDOWED, pending.screenMode());
+        assertEquals(new WindowSize(640, 480), pending.windowSize(), "the last request given, not applied yet");
+        assertEquals(List.of(OutputFilter.CRT), pending.filters());
     }
 
     /**
