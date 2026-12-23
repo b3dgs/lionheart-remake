@@ -32,6 +32,7 @@ import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.core.FrameEntries;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.scene.Game;
@@ -145,15 +146,7 @@ final class LauncherSceneTest
      */
     private int count(int layer)
     {
-        int count = 0;
-        for (int rank = 0; rank < frame.size(); rank++)
-        {
-            if (frame.getLayer(frame.getEntry(rank)) == layer)
-            {
-                count++;
-            }
-        }
-        return count;
+        return FrameEntries.ofLayer(frame, layer).size();
     }
 
     /**

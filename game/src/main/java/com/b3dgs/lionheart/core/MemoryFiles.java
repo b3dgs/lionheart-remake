@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionengine.level.LevelWriter;
 import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.ResourceProvider;
@@ -73,6 +75,17 @@ public final class MemoryFiles implements ResourceProvider
     public void keep(ResourceKey key, byte[] bytes)
     {
         files.put(key, bytes);
+    }
+
+    /**
+     * Keep a level in the place of its file.
+     * 
+     * @param key The key of the file.
+     * @param level The level.
+     */
+    public void keep(ResourceKey key, Level level)
+    {
+        keep(key, new LevelWriter().write(level));
     }
 
     @Override

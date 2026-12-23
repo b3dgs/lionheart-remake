@@ -130,9 +130,9 @@ keep x then y until then). A whole story in hard chained from them, as `scene.Wh
 
 The desktop launcher reads the keyboard and the mouse only: `lionengine-input-sdl` (`SdlGamepads`, skill task "Play with gamepads on
 desktop") is not a dependency, while the default bindings already name the buttons. Wire it in `desktop`, with its natives in the
-packages of Windows and Linux, a start that goes on without it when the library cannot be loaded, and the buttons in the keys panel
-of the launcher menu. The owner tries it with a pad: the cloud has none. The safe area of the touch controls needs the insets of
-the screen from the engine: an engine change request first.
+packages of Windows and Linux, a start that goes on without it when the library cannot be loaded (`SdlGamepads.openOrNone`, which
+logs it), and the buttons in the keys panel of the launcher menu. The owner tries it with a pad: the cloud has none. The safe area
+of the touch controls needs the insets of the screen from the engine: an engine change request first.
 
 ## G35: sound of the remake, sword level
 

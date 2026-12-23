@@ -21,7 +21,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
 
-import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.level.LevelCheckpoint;
 import com.b3dgs.lionengine.level.LevelEntry;
 import com.b3dgs.lionengine.level.LevelExit;

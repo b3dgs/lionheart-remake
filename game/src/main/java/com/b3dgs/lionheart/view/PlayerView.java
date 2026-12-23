@@ -46,6 +46,10 @@ public final class PlayerView
     public static final int HERO_Y = 152;
     /** Error of a place converted from meters, pixels: a place a little under a whole pixel is on it. */
     private static final double EDGE = 1.0E-6;
+    /** The part of a step at its start. */
+    private static final double START = 0.0;
+    /** The part of a step at its end. */
+    private static final double END = 1.0;
 
     /** Index of the player of the view. */
     private final int player;
@@ -53,8 +57,8 @@ public final class PlayerView
     private final Camera camera;
     /** The view of the engine: the camera and its part of the frame. */
     private final View view;
-    /** The numbers of the camera read at each frame. */
-    private final CameraView numbers;
+    /** The reader of the camera, sampled at each read ({@link #at(double)}). */
+    private final CameraView numbers = new CameraView();
     /** The options of the pictures of the view (requirements V4 and V5), the default until set. */
     private PictureOptions pictureOptions = PictureOptions.DEFAULT;
     /** Columns of the picture drawn left of the view, in the guard band: 0 for none. */
@@ -90,7 +94,19 @@ public final class PlayerView
         this.player = player;
         camera = new Camera(viewport.width(), viewport.height(), Scale.toMeters(viewport.width()));
         view = new View(camera, viewport);
-        numbers = camera.getView();
+    }
+
+    /**
+     * Read the camera at a part of the last step. The places of the original are made of whole pixels of the start and
+     * of the end of the step, so a frame reads both, not its own part of the step only.
+     * 
+     * @param alpha The part of a step elapsed since the last step: 0 for its start, 1 for its end.
+     * @return The reader, sampled there until the next call.
+     */
+    private CameraView at(double alpha)
+    {
+        numbers.sample(camera, alpha);
+        return numbers;
     }
 
     /**
@@ -127,9 +143,11 @@ public final class PlayerView
      */
     public double getScreenX(Transformable transformable, double alpha)
     {
-        final double previous = getColumn(transformable.getPreviousX() * numbers.getScale(0.0));
-        final double current = getColumn(transformable.getX() * numbers.getScale(1.0));
-        return Scale.interpolate(previous + numbers.getOffsetX(0.0), current + numbers.getOffsetX(1.0), alpha);
+        final CameraView start = at(START);
+        final double previous = getColumn(transformable.getPreviousX() * start.getScale()) + start.getOffsetX();
+        final CameraView end = at(END);
+        final double current = getColumn(transformable.getX() * end.getScale()) + end.getOffsetX();
+        return Scale.interpolate(previous, current, alpha);
     }
 
     /**
@@ -169,7 +187,7 @@ public final class PlayerView
      */
     public double getColumnX(int previousColumn, int column, double alpha)
     {
-        return Scale.interpolate(previousColumn + numbers.getOffsetX(0.0), column + numbers.getOffsetX(1.0), alpha);
+        return Scale.interpolate(previousColumn + at(START).getOffsetX(), column + at(END).getOffsetX(), alpha);
     }
 
     /**
@@ -183,7 +201,7 @@ public final class PlayerView
      */
     public double getLineY(int previousLine, int line, double alpha)
     {
-        return Scale.interpolate(numbers.getOffsetY(0.0) - previousLine, numbers.getOffsetY(1.0) - line, alpha);
+        return Scale.interpolate(at(START).getOffsetY() - previousLine, at(END).getOffsetY() - line, alpha);
     }
 
     /**
@@ -196,7 +214,7 @@ public final class PlayerView
      */
     public int getPixelLeft(double alpha)
     {
-        return (int) -Math.round(numbers.getOffsetX(alpha));
+        return (int) -Math.round(at(alpha).getOffsetX());
     }
 
     /**
@@ -208,7 +226,7 @@ public final class PlayerView
      */
     public int getPixelTop(double alpha)
     {
-        return (int) Math.round(numbers.getOffsetY(alpha));
+        return (int) Math.round(at(alpha).getOffsetY());
     }
 
     /**
@@ -221,7 +239,7 @@ public final class PlayerView
      */
     public double getScreenY(double y, double alpha)
     {
-        return numbers.toScreenY(y, alpha);
+        return at(alpha).toScreenY(y);
     }
 
     /**
@@ -235,9 +253,11 @@ public final class PlayerView
      */
     public double getScreenY(Transformable transformable, double alpha)
     {
-        final double previous = getLine(transformable.getPreviousY() * numbers.getScale(0.0));
-        final double current = getLine(transformable.getY() * numbers.getScale(1.0));
-        return Scale.interpolate(numbers.getOffsetY(0.0) - previous, numbers.getOffsetY(1.0) - current, alpha);
+        final CameraView start = at(START);
+        final double previous = start.getOffsetY() - getLine(transformable.getPreviousY() * start.getScale());
+        final CameraView end = at(END);
+        final double current = end.getOffsetY() - getLine(transformable.getY() * end.getScale());
+        return Scale.interpolate(previous, current, alpha);
     }
 
     /**
@@ -251,8 +271,9 @@ public final class PlayerView
     {
         final double left = camera.getX() + x;
         final double bottom = camera.getY() + y;
-        camera.setPosition(numbers.getLeft(0.0) + numbers.getWidth(0.0) / 2.0 + x,
-                           numbers.getBottom(0.0) + numbers.getHeight(0.0) / 2.0 + y);
+        final CameraView start = at(START);
+        camera.setPosition(start.getLeft() + start.getWidth() / 2.0 + x,
+                           start.getBottom() + start.getHeight() / 2.0 + y);
         camera.capture();
         camera.setPosition(left, bottom);
     }

@@ -132,7 +132,7 @@ final class FightStage
         final StageFile file = StageFile.load(resources, new ResourceKey(STAGE + "stage.json"));
         final Level level = new LevelLoader(resources).load(file.level());
         maps = LevelMaps.create(level, new SheetGroup(new ImageCache(resources, new RecordingBackend())), resources);
-        final TileMap map = maps.getMap("ground");
+        final TileMap map = maps.getLayers().getMap("ground");
         final TileMarks marks = maps.getMarks("ground");
         final int players = places.length / 2;
         simulation = new Simulation(SEED, Actions.createPlayers(players));
@@ -438,6 +438,6 @@ final class FightStage
      */
     void close()
     {
-        maps.close();
+        maps.getLayers().close();
     }
 }

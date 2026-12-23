@@ -30,7 +30,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
-import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.platform.DisplayMode;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.MemoryProvider;

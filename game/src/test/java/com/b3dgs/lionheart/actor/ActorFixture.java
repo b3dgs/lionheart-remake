@@ -25,6 +25,7 @@ import java.util.Map;
 import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.camera.Camera;
+import com.b3dgs.lionengine.camera.CameraView;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.graphics.Animation;
 import com.b3dgs.lionengine.graphics.AnimationLoop;
@@ -304,9 +305,8 @@ public final class ActorFixture
     {
         final Camera camera = simulation.getCamera(player);
         camera.setPosition(0.0, 0.0);
-        final double x = camera.getView().getLeft(1.0);
-        final double y = camera.getView().getBottom(1.0);
-        camera.setPosition(left - x, bottom - y);
+        final CameraView view = simulation.getView(player);
+        camera.setPosition(left - view.getLeft(), bottom - view.getBottom());
     }
 
     /**

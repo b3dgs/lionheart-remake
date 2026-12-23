@@ -95,7 +95,7 @@ final class TestStage
                                               new ResourceKey("worlds/test/levels/" + stage + "/stage.json"));
         final Level level = new LevelLoader(resources).load(file.level());
         maps = LevelMaps.create(level, new SheetGroup(new ImageCache(resources, new RecordingBackend())), resources);
-        final TileMap map = maps.getMap("ground");
+        final TileMap map = maps.getLayers().getMap("ground");
         final TileMarks marks = maps.getMarks("ground");
         simulation = new Simulation(SEED, Actions.createPlayers(1));
         final CollisionSystem collision = simulation.getCollision();
@@ -270,6 +270,6 @@ final class TestStage
      */
     void close()
     {
-        maps.close();
+        maps.getLayers().close();
     }
 }

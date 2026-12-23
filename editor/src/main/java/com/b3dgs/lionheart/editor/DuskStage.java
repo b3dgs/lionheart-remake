@@ -28,7 +28,7 @@ import java.util.Objects;
 import java.util.logging.Logger;
 
 import com.b3dgs.lionengine.JsonReader;
-import com.b3dgs.lionengine.edit.live.LevelEdits;
+import com.b3dgs.lionengine.edit.level.LevelEdits;
 import com.b3dgs.lionengine.editor.LevelBrush;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelArea;
@@ -189,7 +189,7 @@ public final class DuskStage
             {
                 done[cell.ty() * WIDTH + cell.tx()] = cell.tile();
             }
-            return new Made(LevelWriter.write(levelOf(done)), painted.result().getReported());
+            return new Made(new LevelWriter().write(levelOf(done)), painted.result().getReported());
         }
     }
 

@@ -70,7 +70,7 @@ public final class LevelHeight
         if (Double.isNaN(read))
         {
             final Camera camera = simulation.getCameraCount() > 0 ? simulation.getCamera(0) : null;
-            read = camera != null && camera.hasBounds() ? camera.getBoundsMaxY() : 0.0;
+            read = camera != null && camera.getBounds().isSet() ? camera.getBounds().getMaxY() : 0.0;
         }
         return read;
     }

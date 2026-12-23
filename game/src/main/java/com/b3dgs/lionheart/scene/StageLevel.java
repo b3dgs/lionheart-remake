@@ -138,7 +138,7 @@ public final class StageLevel implements AutoCloseable
     {
         heroStart = getStart(level);
         read.add(maps);
-        map = maps.getMap(GROUND);
+        map = maps.getLayers().getMap(GROUND);
         cells = new StageCells(map, maps.getMarks(GROUND));
         if (collision != null)
         {
@@ -392,7 +392,7 @@ public final class StageLevel implements AutoCloseable
     List<TileMap> getMaps()
     {
         final List<TileMap> maps = new ArrayList<>();
-        read.forEach(made -> maps.addAll(made.getMaps()));
+        read.forEach(made -> maps.addAll(made.getLayers().getMaps()));
         return maps;
     }
 
@@ -431,7 +431,7 @@ public final class StageLevel implements AutoCloseable
     {
         for (final LevelMaps closed : read)
         {
-            closed.close();
+            closed.getLayers().close();
         }
         read.clear();
     }

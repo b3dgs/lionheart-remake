@@ -98,7 +98,7 @@ final class GroundStage
                                       model.properties(),
                                       model.references());
         final StreamProvider memory = new StreamProvider();
-        register(memory, LEVEL, LevelWriter.write(level));
+        register(memory, LEVEL, new LevelWriter().write(level));
         register(memory, STAGE, ("""
             {
               "format": "lionheart.stage",

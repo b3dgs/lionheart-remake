@@ -94,7 +94,7 @@ final class StageCellsTest
         final LevelMaps maps = LevelMaps.create(level,
                                                 new SheetGroup(new ImageCache(resources, new RecordingBackend())),
                                                 resources);
-        final TileMap map = maps.getMap("ground");
+        final TileMap map = maps.getLayers().getMap("ground");
         final TileMarks marks = maps.getMarks("ground");
         return new StageCells(map, marks);
     }

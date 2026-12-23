@@ -33,6 +33,7 @@ import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.core.FrameEntries;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.debug.DebugView;
 import com.b3dgs.lionheart.hero.Hero;
@@ -90,15 +91,7 @@ final class PlaySceneTest
      */
     private static int count(CommandBuffer frame, int layer)
     {
-        int count = 0;
-        for (int i = 0; i < frame.size(); i++)
-        {
-            if (frame.getLayer(frame.getEntry(i)) == layer)
-            {
-                count++;
-            }
-        }
-        return count;
+        return FrameEntries.ofLayer(frame, layer).size();
     }
 
     /**

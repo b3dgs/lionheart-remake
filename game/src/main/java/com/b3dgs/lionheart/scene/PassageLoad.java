@@ -237,7 +237,7 @@ final class PassageLoad implements AutoCloseable
             final PassageStage next = read.get();
             setup = new PictureSetup(next.getParts(),
                                      next.getFolder(),
-                                     level.getMaps().getMap(StageLevel.GROUND),
+                                     level.getMaps().getLayers().getMap(StageLevel.GROUND),
                                      next.getRegisters(),
                                      next.getFile().rules().heroLine());
             actors = new ActorSprites(files,
@@ -471,7 +471,7 @@ final class PassageLoad implements AutoCloseable
         {
             if (level.getState() == AsyncState.READY)
             {
-                level.getMaps().close();
+                level.getMaps().getLayers().close();
             }
             else
             {

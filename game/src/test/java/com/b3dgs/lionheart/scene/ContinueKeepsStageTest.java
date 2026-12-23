@@ -34,7 +34,7 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.audio.FakeAudioBackend;
-import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;

@@ -580,7 +580,7 @@ final class PlayDrawing implements AutoCloseable
         {
             return;
         }
-        frame.getGuardBand().setColumns(GUARD);
+        frame.setGuard(GUARD);
         for (int player = 0; player < pictures.size(); player++)
         {
             final PlayerView view = play.getView(player);

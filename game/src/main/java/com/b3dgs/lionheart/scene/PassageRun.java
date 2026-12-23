@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.scene;
 
 import com.b3dgs.lionengine.LogLevel;
-import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.level.LevelCheckpoint;
 import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.level.LevelLayer;

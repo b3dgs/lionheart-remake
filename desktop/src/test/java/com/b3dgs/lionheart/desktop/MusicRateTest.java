@@ -26,8 +26,8 @@ import java.io.InputStream;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.audio.DecoderSettings;
 import com.b3dgs.lionengine.audio.PcmSource;
-import com.b3dgs.lionengine.audio.codec.sc68.Sc68Decoder;
 import com.b3dgs.lionengine.audio.codec.sc68.SonicArrangerDecoder;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.cinematic.Timeline;
@@ -46,7 +46,7 @@ import com.b3dgs.lionheart.sound.Tracks;
 final class MusicRateTest
 {
     /** Frames per second of the decoded music. */
-    private static final int RATE = Sc68Decoder.DEFAULT_SAMPLE_RATE;
+    private static final int RATE = DecoderSettings.DEFAULT_SAMPLE_RATE;
     /** Ticks of a pattern of the intro: speed 6, 16 rows. */
     private static final int PATTERN_TICKS = 96;
     /** First second analysed, in the middle of the intro. */

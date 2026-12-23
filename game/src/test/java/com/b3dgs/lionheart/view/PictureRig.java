@@ -131,7 +131,7 @@ final class PictureRig implements AutoCloseable
         group = new SheetGroup(cache);
         final Level level = new LevelLoader(resources).load(file.level());
         maps = LevelMaps.create(level, group, resources);
-        final TileMap map = maps.getMaps().get(0);
+        final TileMap map = maps.getLayers().getMaps().get(0);
         final ThemeParts parts = change.apply(ThemeParts.load(resources, file.theme()));
         final int[] registers = PictureSetup.getTileRegisters(resources, tileset(level));
         view = new PlayerView(0, size);
@@ -284,7 +284,7 @@ final class PictureRig implements AutoCloseable
      */
     TileMap getMap()
     {
-        return maps.getMaps().get(0);
+        return maps.getLayers().getMaps().get(0);
     }
 
     /**
@@ -331,7 +331,7 @@ final class PictureRig implements AutoCloseable
     public void close()
     {
         picture.close();
-        maps.close();
+        maps.getLayers().close();
         group.release();
     }
 }

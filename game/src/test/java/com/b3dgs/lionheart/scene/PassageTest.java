@@ -28,7 +28,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.graphics.FrameComparison;
 import com.b3dgs.lionengine.graphics.FrameDifference;
 import com.b3dgs.lionengine.graphics.PixelBuffer;

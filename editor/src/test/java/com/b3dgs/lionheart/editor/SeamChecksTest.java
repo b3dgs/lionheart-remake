@@ -36,7 +36,6 @@ import com.b3dgs.lionengine.level.LevelArea;
 import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.level.LevelLayer;
 import com.b3dgs.lionengine.level.LevelLoader;
-import com.b3dgs.lionengine.level.LevelWriter;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.level.Transition;
@@ -164,7 +163,7 @@ final class SeamChecksTest
         assertNull(SeamChecks.compareEdges(load(FIRST), apart, SECOND), "out of the common columns");
 
         final MemoryFiles files = new MemoryFiles(RESOURCES);
-        files.keep(SECOND, LevelWriter.write(changed));
+        files.keep(SECOND, changed);
         final Resources resources = new Resources(files);
         final DefinitionException refused = assertThrows(DefinitionException.class, () -> check(resources, STORY));
         assertTrue(refused.getMessage().contains("normal: Cell 85 3 differs from 5 3"), refused.getMessage());

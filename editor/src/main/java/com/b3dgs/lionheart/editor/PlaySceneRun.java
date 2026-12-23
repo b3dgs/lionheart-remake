@@ -94,9 +94,10 @@ final class PlaySceneRun implements PlaytestRun
         values.text(PlayScenePlaytest.POSE, play.getHeroes().getPose(play.getHeroes().get(play.getHero(0))));
         for (final PlaytestProbe probe : PlayScenePlaytest.PROBES)
         {
-            if (probe.event())
+            // An event not written did not happen, from the first state on.
+            if (probe.event() && hasHappened(play, probe.name()))
             {
-                values.flag(probe.name(), hasHappened(play, probe.name()));
+                values.flag(probe.name(), true);
             }
         }
     }

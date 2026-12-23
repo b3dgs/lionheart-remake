@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.function.UnaryOperator;
 
 import com.b3dgs.lionengine.Log;
-import com.b3dgs.lionengine.composition.LevelProgress;
+import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.graphics.PixelBuffer;
 import com.b3dgs.lionengine.graphics.PngEncoder;
 import com.b3dgs.lionengine.input.ActionFrame;

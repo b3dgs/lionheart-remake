@@ -24,14 +24,13 @@ import java.util.List;
 import java.util.Map;
 
 import com.b3dgs.lionengine.JsonReader;
-import com.b3dgs.lionengine.composition.LevelChange;
-import com.b3dgs.lionengine.composition.LevelOffset;
+import com.b3dgs.lionengine.composition.level.LevelChange;
+import com.b3dgs.lionengine.composition.level.LevelOffset;
 import com.b3dgs.lionengine.graphics.PixelBuffer;
 import com.b3dgs.lionengine.graphics.PngDecoder;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.level.LevelLayer;
-import com.b3dgs.lionengine.level.LevelWriter;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.resources.ResourceException;
@@ -115,7 +114,7 @@ final class PassageStage
         level = file.loadLevel(resources, difficulty);
         if (difficulty.differences() != null)
         {
-            files.keep(file.getLevel(difficulty), LevelWriter.write(level));
+            files.keep(file.getLevel(difficulty), level);
         }
         objects = file.loadPlacement(resources, difficulty);
         final ActorCatalog catalog = new ActorCatalog();

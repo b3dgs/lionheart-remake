@@ -19,13 +19,13 @@ package com.b3dgs.lionheart.scene;
 import java.util.List;
 import java.util.function.Function;
 
+import com.b3dgs.lionengine.Clock;
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.platform.DisplayMode;
 import com.b3dgs.lionengine.resources.ResourceProvider;
-import com.b3dgs.lionengine.runtime.Clock;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.TouchLayout;
 

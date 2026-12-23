@@ -30,6 +30,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.camera.Camera;
+import com.b3dgs.lionengine.camera.CameraView;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Key;
@@ -212,8 +213,9 @@ final class SimulationTest
         assertEquals(List.of("hero", "actors", "stage", "event STAGE_END"), order);
         assertEquals(0, simulation.getEvents().getCount());
         assertEquals(1.0, camera.getX(), PRECISION);
-        final double scale = camera.getView().getScale(0.0);
-        assertEquals(scale, camera.getView().getOffsetX(0.0) - camera.getView().getOffsetX(1.0), PRECISION);
+        final CameraView start = new CameraView();
+        start.sample(camera, 0.0);
+        assertEquals(start.getScale(), start.getOffsetX() - simulation.getView(0).getOffsetX(), PRECISION);
     }
 
     /**

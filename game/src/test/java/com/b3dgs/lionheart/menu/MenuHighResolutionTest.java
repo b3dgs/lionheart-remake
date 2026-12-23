@@ -31,9 +31,11 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.RenderCommand;
 import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.core.FrameEntries;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Saves;
@@ -159,20 +161,14 @@ final class MenuHighResolutionTest
      * @param width The width of the picture, its pixels.
      * @return The entry.
      */
-    private int entry(int layer, int width)
+    private RenderCommand entry(int layer, int width)
     {
-        int found = -1;
-        for (int i = 0; i < frame.size(); i++)
-        {
-            final int entry = frame.getEntry(i);
-            if (frame.getLayer(entry) == layer && frame.getSourceWidth(entry) == width)
-            {
-                assertEquals(-1, found, "One entry in layer " + layer);
-                found = entry;
-            }
-        }
-        assertTrue(found >= 0, "An entry in layer " + layer);
-        return found;
+        final List<RenderCommand> found = FrameEntries.ofLayer(frame, layer)
+                                                      .stream()
+                                                      .filter(entry -> entry.getSourceWidth() == width)
+                                                      .toList();
+        assertEquals(1, found.size(), "One entry in layer " + layer);
+        return found.get(0);
     }
 
     /**
@@ -186,11 +182,11 @@ final class MenuHighResolutionTest
      */
     private void assertPicture(int layer, int width, double x, double y, double scale)
     {
-        final int entry = entry(layer, width);
-        assertEquals(x, frame.getX(entry), EPSILON);
-        assertEquals(y, frame.getY(entry), EPSILON);
-        assertEquals(scale, frame.getScaleX(entry), EPSILON);
-        assertEquals(scale, frame.getScaleY(entry), EPSILON);
+        final RenderCommand entry = entry(layer, width);
+        assertEquals(x, entry.getX(), EPSILON);
+        assertEquals(y, entry.getY(), EPSILON);
+        assertEquals(scale, entry.getScaleX(), EPSILON);
+        assertEquals(scale, entry.getScaleY(), EPSILON);
     }
 
     /**
@@ -201,13 +197,12 @@ final class MenuHighResolutionTest
     private SortedSet<Integer> textTops()
     {
         final SortedSet<Integer> tops = new TreeSet<>();
-        for (int i = 0; i < frame.size(); i++)
+        for (final RenderCommand entry : FrameEntries.ofLayer(frame, MenuScreen.LAYER_TEXT))
         {
-            final int entry = frame.getEntry(i);
-            if (frame.getLayer(entry) == MenuScreen.LAYER_TEXT && frame.getSourceHeight(entry) == GLYPH_LINES)
+            if (entry.getSourceHeight() == GLYPH_LINES)
             {
-                assertEquals(1.0, frame.getScaleX(entry), EPSILON);
-                tops.add(Integer.valueOf(Math.round(frame.getY(entry))));
+                assertEquals(1.0, entry.getScaleX(), EPSILON);
+                tops.add(Integer.valueOf(Math.round(entry.getY())));
             }
         }
         return tops;
@@ -223,14 +218,10 @@ final class MenuHighResolutionTest
     private int textLeft(int top, int from)
     {
         int left = Integer.MAX_VALUE;
-        for (int i = 0; i < frame.size(); i++)
+        for (final RenderCommand entry : FrameEntries.ofLayer(frame, MenuScreen.LAYER_TEXT))
         {
-            final int entry = frame.getEntry(i);
-            final int x = Math.round(frame.getX(entry));
-            if (frame.getLayer(entry) == MenuScreen.LAYER_TEXT
-                && frame.getSourceHeight(entry) == GLYPH_LINES
-                && Math.round(frame.getY(entry)) == top
-                && x >= from)
+            final int x = Math.round(entry.getX());
+            if (entry.getSourceHeight() == GLYPH_LINES && Math.round(entry.getY()) == top && x >= from)
             {
                 left = Math.min(left, x);
             }

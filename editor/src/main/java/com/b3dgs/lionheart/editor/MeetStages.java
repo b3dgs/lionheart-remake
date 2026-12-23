@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.logging.Logger;
 
 import com.b3dgs.lionengine.JsonReader;
-import com.b3dgs.lionengine.edit.live.LevelEdits;
+import com.b3dgs.lionengine.edit.level.LevelEdits;
 import com.b3dgs.lionengine.editor.LevelBrush;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelArea;
@@ -264,10 +264,11 @@ public final class MeetStages
         final int first = OFFSET + OVERLAP;
         final int second = WIDTH - OFFSET;
         final List<Made> files = new ArrayList<>();
-        files.add(new Made(FIRST + LEVEL, LevelWriter.write(first(cut(ground.tiles(), 0, first)))));
+        final LevelWriter writer = new LevelWriter();
+        files.add(new Made(FIRST + LEVEL, writer.write(first(cut(ground.tiles(), 0, first)))));
         files.add(text(FIRST + STAGE, STAGE_FILE.formatted(DuskStage.BASE_THEME.path(), FIRST, "pickup-2")));
         files.add(text(FIRST + PLACEMENT, place(first, FIRST_OBJECTS)));
-        files.add(new Made(SECOND + LEVEL, LevelWriter.write(second(cut(ground.tiles(), OFFSET, second)))));
+        files.add(new Made(SECOND + LEVEL, writer.write(second(cut(ground.tiles(), OFFSET, second)))));
         files.add(text(SECOND + STAGE, STAGE_FILE.formatted(DuskStage.THEME.path(), SECOND, "pickup")));
         files.add(text(SECOND + PLACEMENT, place(second, SECOND_OBJECTS)));
         return new Result(files, ground.reported());
