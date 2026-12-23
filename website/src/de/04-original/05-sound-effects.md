@@ -46,7 +46,7 @@ Die ersten 14 Effekte sind allen Welten gemeinsam, aber ihr Instrument hat in de
 | Länge der Samples | 40 ms bis 1,57 s |
 | Von Effekten belegte Stimmen | 1 |
 
-Ein Effekt hat kein Sample: Er ist ein synthetisches Instrument, eine kurze gerundete Welle. Sie liefert Töne nahe 3100,
+Ein Effekt nutzt keine Samples: Er ist ein synthetisches Instrument, eine kurze gerundete Welle. Sie liefert Töne nahe 3100,
 259 oder 518 Hz.
 
 ::: tip Im Remake
