@@ -402,7 +402,7 @@ final class StrokePlayTest
         double feet = DROP_LOW;
         while (hit < 0 && feet <= DROP_HIGH)
         {
-            feet++;
+            feet += 1.0;
             final FightStage probe = new FightStage(FightStage.FLAT_X, FightStage.FLOOR);
             hit = fallingJumpStroke(probe, feet, -1);
             probe.close();

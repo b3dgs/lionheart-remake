@@ -614,7 +614,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     private static int getStrength(Actors actors, long id, Actor actor)
     {
         final long hero = actors.findHero(id);
-        final int read = hero != World.NO_OBJECT ? PhasedFight.get(actors).getLook().getStrength(hero) : 0;
+        final int read = hero == World.NO_OBJECT ? 0 : PhasedFight.get(actors).getLook().getStrength(hero);
         return read > 0 ? read : actor.getContacts().getStrength();
     }
 
