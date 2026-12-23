@@ -103,7 +103,7 @@ public final class PlayerView
     }
 
     /**
-     * Sample the camera at both ends of the last step, once for all the places of a frame: the places of the original
+     * Read the camera at both ends of the last step, once for all the places of a frame: the places of the original
      * are made of whole pixels of the start and of the end of the step, so a frame reads both, not its own part of the
      * step only. The camera must not move until {@link #endFrame()}.
      */
