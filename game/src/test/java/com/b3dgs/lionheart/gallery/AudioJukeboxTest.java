@@ -206,8 +206,9 @@ final class AudioJukeboxTest
 
         assertFalse(jukebox.isPlaying(MUSIC));
         assertTrue(voices.isEmpty());
-        Jukebox.SILENT.play(SOUND);
-        Jukebox.SILENT.stop();
-        assertFalse(Jukebox.SILENT.isPlaying(SOUND));
+        final Jukebox silent = new SilentJukebox();
+        silent.play(SOUND);
+        silent.stop();
+        assertFalse(silent.isPlaying(SOUND));
     }
 }

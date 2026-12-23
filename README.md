@@ -93,9 +93,9 @@ build compares every file with the engine it installs.
 Install Android SDK Platform 37.2, Build Tools 36.0.0 and platform-tools.
 Set ANDROID_HOME or use android/local.properties. Connect an API 26+ device
 or emulator. The engine's Java modules come from the local Maven repository
-as above. Its Android platform frontend is a source module of the engine's
-Gradle build, so the checkout made by `scripts/install-engine.sh` is needed as well. Only the frontend Java and
-icon resources are imported. The game has no network or storage permissions.
+as above. Its four Android frontends (`platform-android`, `resources-android`, `audio-android` and
+`input-android`) are source modules of the engine's Gradle build, so the checkout made by
+`scripts/install-engine.sh` is needed as well. Only their Java and icon resources are imported. The game has no network or storage permissions.
 
 ```sh
 ./android/gradlew -p android assembleDebug lintDebug

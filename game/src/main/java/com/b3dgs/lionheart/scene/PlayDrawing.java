@@ -263,7 +263,12 @@ final class PlayDrawing implements AutoCloseable
             waters.add(water);
         }
         final PictureHook hook = createHook(view, picture, water);
-        renderers.add((buffer, frame) -> picture.render(buffer, frame, hook));
+        renderers.add((buffer, frame) ->
+        {
+            view.beginFrame();
+            picture.render(buffer, frame, hook);
+            view.endFrame();
+        });
         layouts.add(PanelLayout.of(Game.VIEW, view.getWidth()));
     }
 

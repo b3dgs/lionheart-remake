@@ -249,7 +249,8 @@ public final class OptionsFile
     }
 
     /**
-     * Write the options as the bytes of the file.
+     * Write the options as the bytes of the file. The bindings of a player list the actions they declare; an action
+     * they do not declare is not kept, and has its default keys when the file is read.
      * 
      * @param options The options.
      * @return The bytes of the file.

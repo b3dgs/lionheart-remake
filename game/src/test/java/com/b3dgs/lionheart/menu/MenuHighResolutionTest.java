@@ -134,7 +134,7 @@ final class MenuHighResolutionTest
                              {
                                  // Quit
                              }, null, null),
-                             MenuSound.SILENT);
+                             new SilentMenuSound());
     }
 
     /**

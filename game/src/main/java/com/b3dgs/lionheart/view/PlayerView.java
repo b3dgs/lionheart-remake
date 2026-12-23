@@ -57,8 +57,14 @@ public final class PlayerView
     private final Camera camera;
     /** The view of the engine: the camera and its part of the frame. */
     private final View view;
-    /** The reader of the camera, sampled at each read ({@link #at(double)}). */
+    /** The reader of the camera at a part of the last step, sampled at each read ({@link #at(double)}). */
     private final CameraView numbers = new CameraView();
+    /** The reader of the camera at the start of the last step. */
+    private final CameraView start = new CameraView();
+    /** The reader of the camera at the end of the last step. */
+    private final CameraView end = new CameraView();
+    /** {@code true} while a frame is drawn: the camera does not move, the two readers are sampled once. */
+    private boolean drawing;
     /** The options of the pictures of the view (requirements V4 and V5), the default until set. */
     private PictureOptions pictureOptions = PictureOptions.DEFAULT;
     /** Columns of the picture drawn left of the view, in the guard band: 0 for none. */
@@ -97,8 +103,55 @@ public final class PlayerView
     }
 
     /**
-     * Read the camera at a part of the last step. The places of the original are made of whole pixels of the start and
-     * of the end of the step, so a frame reads both, not its own part of the step only.
+     * Sample the camera at both ends of the last step, once for all the places of a frame: the places of the original
+     * are made of whole pixels of the start and of the end of the step, so a frame reads both, not its own part of the
+     * step only. The camera must not move until {@link #endFrame()}.
+     */
+    public void beginFrame()
+    {
+        start.sample(camera, START);
+        end.sample(camera, END);
+        drawing = true;
+    }
+
+    /**
+     * End the drawing of a frame: the camera may move, each place is read from it as it is then.
+     */
+    public void endFrame()
+    {
+        drawing = false;
+    }
+
+    /**
+     * Read the camera at the start of the last step.
+     * 
+     * @return The reader, the one of the frame while it is drawn.
+     */
+    private CameraView atStart()
+    {
+        if (!drawing)
+        {
+            start.sample(camera, START);
+        }
+        return start;
+    }
+
+    /**
+     * Read the camera at the end of the last step.
+     * 
+     * @return The reader, the one of the frame while it is drawn.
+     */
+    private CameraView atEnd()
+    {
+        if (!drawing)
+        {
+            end.sample(camera, END);
+        }
+        return end;
+    }
+
+    /**
+     * Read the camera at a part of the last step.
      * 
      * @param alpha The part of a step elapsed since the last step: 0 for its start, 1 for its end.
      * @return The reader, sampled there until the next call.
@@ -143,10 +196,10 @@ public final class PlayerView
      */
     public double getScreenX(Transformable transformable, double alpha)
     {
-        final CameraView start = at(START);
-        final double previous = getColumn(transformable.getPreviousX() * start.getScale()) + start.getOffsetX();
-        final CameraView end = at(END);
-        final double current = getColumn(transformable.getX() * end.getScale()) + end.getOffsetX();
+        final CameraView from = atStart();
+        final double previous = getColumn(transformable.getPreviousX() * from.getScale()) + from.getOffsetX();
+        final CameraView to = atEnd();
+        final double current = getColumn(transformable.getX() * to.getScale()) + to.getOffsetX();
         return Scale.interpolate(previous, current, alpha);
     }
 
@@ -187,7 +240,7 @@ public final class PlayerView
      */
     public double getColumnX(int previousColumn, int column, double alpha)
     {
-        return Scale.interpolate(previousColumn + at(START).getOffsetX(), column + at(END).getOffsetX(), alpha);
+        return Scale.interpolate(previousColumn + atStart().getOffsetX(), column + atEnd().getOffsetX(), alpha);
     }
 
     /**
@@ -201,7 +254,7 @@ public final class PlayerView
      */
     public double getLineY(int previousLine, int line, double alpha)
     {
-        return Scale.interpolate(at(START).getOffsetY() - previousLine, at(END).getOffsetY() - line, alpha);
+        return Scale.interpolate(atStart().getOffsetY() - previousLine, atEnd().getOffsetY() - line, alpha);
     }
 
     /**
@@ -253,10 +306,10 @@ public final class PlayerView
      */
     public double getScreenY(Transformable transformable, double alpha)
     {
-        final CameraView start = at(START);
-        final double previous = start.getOffsetY() - getLine(transformable.getPreviousY() * start.getScale());
-        final CameraView end = at(END);
-        final double current = end.getOffsetY() - getLine(transformable.getY() * end.getScale());
+        final CameraView from = atStart();
+        final double previous = from.getOffsetY() - getLine(transformable.getPreviousY() * from.getScale());
+        final CameraView to = atEnd();
+        final double current = to.getOffsetY() - getLine(transformable.getY() * to.getScale());
         return Scale.interpolate(previous, current, alpha);
     }
 
@@ -271,9 +324,9 @@ public final class PlayerView
     {
         final double left = camera.getX() + x;
         final double bottom = camera.getY() + y;
-        final CameraView start = at(START);
-        camera.setPosition(start.getLeft() + start.getWidth() / 2.0 + x,
-                           start.getBottom() + start.getHeight() / 2.0 + y);
+        final CameraView from = atStart();
+        camera.setPosition(from.getLeft() + from.getWidth() / 2.0 + x,
+                           from.getBottom() + from.getHeight() / 2.0 + y);
         camera.capture();
         camera.setPosition(left, bottom);
     }

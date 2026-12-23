@@ -19,33 +19,12 @@ package com.b3dgs.lionheart.gallery;
 import com.b3dgs.lionengine.resources.ResourceKey;
 
 /**
- * What plays the sounds and the music of the gallery. The launcher owns the audio (a backend per platform, and the
- * decoder of the music, which needs natives), so it gives the gallery a jukebox, or none: {@link #SILENT}.
+ * What plays the sounds and the music of the gallery. The launcher owns the audio (a backend per platform, silent
+ * without a sound line, and the decoder of the music, which needs natives), so the start gives the gallery its jukebox
+ * ({@link AudioJukebox}).
  */
 public interface Jukebox
 {
-    /** A jukebox that plays nothing. */
-    Jukebox SILENT = new Jukebox()
-    {
-        @Override
-        public void play(ResourceKey file)
-        {
-            // Nothing to play.
-        }
-
-        @Override
-        public void stop()
-        {
-            // Nothing is playing.
-        }
-
-        @Override
-        public boolean isPlaying(ResourceKey file)
-        {
-            return false;
-        }
-    };
-
     /**
      * Play a file, the one that plays stopped first.
      * 

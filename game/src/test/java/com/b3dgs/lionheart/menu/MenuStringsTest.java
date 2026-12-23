@@ -112,7 +112,7 @@ final class MenuStringsTest
                                               strings,
                                               new MenuModel.Features(filter -> true, true, true, 1),
                                               new MenuModel.Actions(() -> { }, () -> { }, () -> { }, null, null),
-                                              MenuSound.SILENT);
+                                              new SilentMenuSound());
         final MenuNavigator navigator = new MenuNavigator()
         {
             @Override

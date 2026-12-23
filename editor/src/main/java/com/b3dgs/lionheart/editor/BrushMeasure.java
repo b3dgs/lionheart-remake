@@ -262,7 +262,8 @@ public final class BrushMeasure
     }
 
     /**
-     * Load a level.
+     * Load a level, for this class and for {@link StageChecks}, which already creates as many kinds of objects as the
+     * style check allows; the other tools call the loader of the engine themselves.
      * 
      * @param resources The resources.
      * @param level The key of the level file.

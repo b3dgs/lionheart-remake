@@ -62,8 +62,8 @@ import com.b3dgs.lionheart.view.ViewMode;
  * the stage map (the start of the story, and the stage made with the brush, played alone); a stage file is checked
  * with the levels it plays ({@link StageChecks}). Register here what the game adds: its trait factories and formats.
  * The brush of the editor is measured by {@link BrushMeasure}; {@link DuskStage} made a short stage with it. The data
- * of the game is at the root of the class path ({@link Game#RESOURCES} is empty), so the data folder given to a
- * command, {@code game/src/main/resources}, is the root of the keys and no root is added.
+ * of the game is at the root of the class path ({@link Game#RESOURCES} is empty), so the root of the keys added here is
+ * the folder {@code resources} itself: {@code game/src/main/resources}, given to a command or found in a project.
  */
 public final class Editor implements EditorExtension
 {

@@ -25,17 +25,10 @@ import com.b3dgs.lionheart.core.EventKind;
  * The service that plays the sound effects. The logic never plays a sound: a system posts a
  * {@link EventKind#SOUND} event, and the service, a listener of the events of the
  * {@link com.b3dgs.lionheart.core.Simulation}, plays it after the systems of the step. {@link EffectService} plays
- * them over the audio of the engine, with the priorities of the original; {@link #SILENT} serves the tests and a game
- * without a sound device.
+ * them over the audio of the engine, with the priorities of the original, unheard without a sound device.
  */
 public interface SoundService extends Consumer<Event>
 {
-    /** A service that plays nothing. */
-    SoundService SILENT = (effect, x, y) ->
-    {
-        // Nothing to play.
-    };
-
     /**
      * Play an effect.
      * 

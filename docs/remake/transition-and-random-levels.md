@@ -20,7 +20,8 @@ are [passage.md](passage.md) and [random-levels.md](random-levels.md).
 | Engine, load | E9, in the pin: files decoded on workers, then one texture or tile map per step | `LevelPreload` |
 | Engine, change | One step, the new level at an offset where exit and entry meet, old maps closed one per step | `LevelChange` |
 
-The game uses neither `LevelPreload` nor `LevelChange`. They do not cover theme pictures, actor sheets, placement and music.
+The game used neither `LevelPreload` nor `LevelChange` then (now `scene.PassageLoad` and `scene.PassageStage` do). They do not cover
+theme pictures, actor sheets, placement and music.
 `LevelChange` keeps the world and builds engine objects; the game makes a new world per stage, its actors from a placement.
 New stages today: `dusk` (80 x 24 cells) and `training` (256 x 34), both on the tiles of 1-1; `2-3` (264 x 64), tiles of 2-1.
 The exit of each names its own level. None was drawn to meet another.

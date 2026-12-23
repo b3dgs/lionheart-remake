@@ -76,7 +76,7 @@ public final class LauncherKeys
      */
     public static String getName(int code)
     {
-        return InputCodes.getName(code).substring(InputCodes.KEY_PREFIX.length()).replace('_', ' ');
+        return InputCodes.getShortName(code).replace('_', ' ');
     }
 
     /**

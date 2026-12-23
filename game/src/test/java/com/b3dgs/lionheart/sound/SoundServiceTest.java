@@ -35,6 +35,11 @@ final class SoundServiceTest
 {
     /** Sound of an object hit with points left (objects-swamp-tower.md, "Standard reaction to a hit"). */
     private static final int HIT_SOUND = 7;
+    /** A service that plays nothing. */
+    private static final SoundService SILENT = (effect, x, y) ->
+    {
+        // Nothing to play.
+    };
 
     /**
      * Test that the service plays the sound events of a step, and only them.
@@ -45,7 +50,7 @@ final class SoundServiceTest
         final Simulation simulation = new Simulation(Simulation.DEFAULT_SEED, Actions.createPlayers(1));
         final List<String> played = new ArrayList<>();
         simulation.getEvents().addListener((SoundService) (effect, x, y) -> played.add(effect + " " + x + " " + y));
-        simulation.getEvents().addListener(SoundService.SILENT);
+        simulation.getEvents().addListener(SILENT);
         simulation.getWorld().addSystem(step ->
         {
             simulation.getEvents().hit(1L, 2L, 1);

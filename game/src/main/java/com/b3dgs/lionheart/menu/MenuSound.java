@@ -21,22 +21,6 @@ package com.b3dgs.lionheart.menu;
  */
 public interface MenuSound
 {
-    /** No sound. */
-    MenuSound SILENT = new MenuSound()
-    {
-        @Override
-        public void ping()
-        {
-            // Nothing to play.
-        }
-
-        @Override
-        public void tune(int number)
-        {
-            // Nothing to play.
-        }
-    };
-
     /**
      * Play the tune effect of the menu, after a move of the cursor or a change of value.
      */

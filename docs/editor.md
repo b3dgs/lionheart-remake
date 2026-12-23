@@ -46,7 +46,7 @@ high: no route found from low within 12000 tries, nearest place 12.5, 5.2 in 36 
 
 No route found is a warning, not a proof. It takes seconds to a minute (measures in docs/levels.md), more for places without route
 (up to 12,000 tries for each start). It is a command: the extension of the editor has no hook for a task that runs apart from
-its window, only drawings and the play from the cursor. Not made for a boss, a duelist who bars the way (2-1), the ride (5-1) or the flight (6-1).
+its window. Not made for a boss, a duelist who bars the way (2-1), the ride (5-1) or the flight (6-1).
 
 ## The blocks of the random levels
 

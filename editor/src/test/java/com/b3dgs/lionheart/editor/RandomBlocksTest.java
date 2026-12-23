@@ -165,7 +165,7 @@ final class RandomBlocksTest
     @Test
     void testFlatSides()
     {
-        final Level learnt = BrushMeasure.load(RESOURCES, DuskStage.LEARNT.get(0));
+        final Level learnt = new LevelLoader(RESOURCES).load(DuskStage.LEARNT.get(0));
         final RandomBlocksPattern pattern = new RandomBlocksPattern(BrushMeasure.ground(learnt), SEEN);
         final RandomBlocksGrid cells = pattern.getGrid();
         final List<Integer> floors = new ArrayList<>();

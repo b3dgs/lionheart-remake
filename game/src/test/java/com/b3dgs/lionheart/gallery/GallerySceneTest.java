@@ -140,7 +140,8 @@ final class GallerySceneTest
                                                             warnings.add(message.toString());
                                                         }
                                                     }),
-                                                    () -> left++);
+                                                    () -> left++,
+                                                    new SilentJukebox());
 
         scene.enter();
 
@@ -192,7 +193,8 @@ final class GallerySceneTest
                                                     new Resources(provider),
                                                     backend,
                                                     new Log((level, message, error) -> warnings.add("")),
-                                                    () -> left++);
+                                                    () -> left++,
+                                                    new SilentJukebox());
         scene.enter();
         tap(scene, Key.RIGHT);
         frame.clear();
