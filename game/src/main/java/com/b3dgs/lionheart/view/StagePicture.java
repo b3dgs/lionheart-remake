@@ -700,18 +700,18 @@ public final class StagePicture implements AutoCloseable
 
     /**
      * Get the row of a picture aligned on the bottom of its lines shown on their first line: the bottom of the
-     * picture on the last line. When the lines are more than the rows of the picture (the stars of 4-1, from the top
-     * of a taller view to the horizon at its highest), the picture starts on the first line instead, the lines below
-     * it left to the sky: the stars never leave the top of the view, as in the original, where the horizon goes down
-     * to the height of the picture at most.
+     * picture always on the last line (owner: a sky is anchored on its bottom, so that the view is the one of the
+     * original at the bottom of the map, where the play mostly is). When the lines are more than the rows of the
+     * picture (the stars of 4-1 with the horizon at its highest in a taller view), the row is negative: the lines above
+     * the picture show the colour of the sky behind it.
      * 
      * @param height The rows of the picture.
      * @param lines The lines from the first line of the layer to the line after its last one.
-     * @return The row of the picture on the first line, from 0.
+     * @return The row of the picture on the first line, negative above its top.
      */
     public static int getBottomRow(int height, int lines)
     {
-        return Math.max(0, height - lines);
+        return height - lines;
     }
 
     /**
