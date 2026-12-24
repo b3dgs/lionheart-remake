@@ -24,7 +24,6 @@ import java.util.function.Supplier;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.lionengine.render.Shapes;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.cinematic.CinematicDrawing;
@@ -52,10 +51,6 @@ import com.b3dgs.lionheart.view.ViewSize;
  * <p>
  * The dynamic effects of the remake ({@link CinematicEffects}) are asked at the entry: chosen, the shots hold them and
  * the drawing gives them to the renderer; else the cinematic is the original one.
- * </p>
- * 
- * <p>
- * The fades of the screen are the black of {@link CinematicPlayer#getScreen()}, drawn last over the whole frame.
  * </p>
  * 
  * <p>
@@ -101,8 +96,6 @@ public final class CinematicScene implements Scene
     private CinematicPlayer player;
     /** The drawing, created at the entry. */
     private CinematicDrawing drawing;
-    /** The shapes of the black of the fades of the screen, {@code null} before the entry. */
-    private Shapes shapes;
     /** The music playing, {@code null} before it starts. */
     private Sounds sounds;
     /** {@code true} once the next scene is asked. */
@@ -365,7 +358,6 @@ public final class CinematicScene implements Scene
                                        pictures,
                                        size.height(),
                                        shown ? effects.renderer() : null);
-        shapes = new Shapes(current.textures());
     }
 
     @Override
@@ -394,7 +386,6 @@ public final class CinematicScene implements Scene
     public void render(double alpha, double unscaledDeltaSeconds)
     {
         drawing.render(frame, player.getShot(), services.get().strings(), size.width());
-        player.getScreen().render(frame, shapes);
     }
 
     @Override
@@ -409,11 +400,6 @@ public final class CinematicScene implements Scene
         {
             drawing.close();
             drawing = null;
-        }
-        if (shapes != null)
-        {
-            shapes.close();
-            shapes = null;
         }
     }
 

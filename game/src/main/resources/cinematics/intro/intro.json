@@ -138,10 +138,7 @@
           "fades": [
             {"at": 3750, "to": "black", "every": 2, "steps": 15, "count": 16},
             {"at": 3782, "to": "black", "every": 1, "steps": 1},
-            {"at": 3782, "to": "dressing", "every": 1, "steps": 1}
-          ],
-          "screen": [
-            {"at": 3782, "fade": "in", "every": 2, "steps": 15}
+            {"at": 3782, "to": "dressing", "every": 2, "steps": 15}
           ],
           "tables": {
             "layers": [
@@ -157,11 +154,8 @@
           "over": true,
           "pictures": ["roar"],
           "fades": [
-            {"at": 4257, "to": "roar", "every": 1, "steps": 1}
-          ],
-          "screen": [
-            {"at": 4227, "fade": "out", "every": 2, "steps": 15},
-            {"at": 4257, "fade": "in", "every": 3, "steps": 11}
+            {"at": 4227, "to": "black", "every": 2, "steps": 15},
+            {"at": 4257, "to": "roar", "every": 3, "steps": 11}
           ],
           "tables": {"layers": [0, 0, 0, 0, 4257]}
         },
@@ -183,10 +177,8 @@
             {"at": 4424, "to": "white", "every": 1, "steps": 1, "first": 1, "count": 31},
             {"at": 4426, "to": "lightning", "every": 1, "steps": 1},
             {"at": 4429, "to": "lightning-base", "every": 3, "steps": 9},
-            {"at": 4453, "to": "roar", "every": 3, "steps": 6}
-          ],
-          "screen": [
-            {"at": 4506, "fade": "out", "every": 3, "steps": 11}
+            {"at": 4453, "to": "roar", "every": 3, "steps": 6},
+            {"at": 4506, "to": "black", "every": 3, "steps": 11}
           ]
         }
       ]
@@ -206,10 +198,8 @@
           "skip": [4985, 5341],
           "pictures": ["castle", "castle-hero", "doorway", "dragon-wing", "dragon-head"],
           "fades": [
-            {"at": 4897, "to": "castle", "every": 1, "steps": 1}
-          ],
-          "screen": [
-            {"at": 4897, "fade": "in", "every": 3, "steps": 13}
+            {"at": 4897, "to": "black", "every": 1, "steps": 1},
+            {"at": 4897, "to": "castle", "every": 3, "steps": 13}
           ],
           "tables": {
             "walk": [4984, 416, 20, 3712, 81, -48],
@@ -235,8 +225,8 @@
           "first": 5341,
           "skip": [5341, 5549],
           "pictures": ["castle", "ride"],
-          "screen": [
-            {"at": 5649, "fade": "out", "every": 3, "steps": 13}
+          "fades": [
+            {"at": 5649, "to": "black", "every": 3, "steps": 13}
           ],
           "tables": {
             "flight": [5344, 2784, 160, 5, 80],
@@ -268,11 +258,9 @@
           "pictures": ["story"],
           "texts": ["story.intro.1", "story.intro.2", "story.intro.3", "story.intro.4"],
           "fades": [
-            {"at": 5885, "to": "story", "every": 1, "steps": 1}
-          ],
-          "screen": [
-            {"at": 5885, "fade": "in", "every": 3, "steps": 13},
-            {"at": 10200, "fade": "out", "every": 3, "steps": 13}
+            {"at": 5885, "to": "black", "every": 1, "steps": 1},
+            {"at": 5885, "to": "story", "every": 3, "steps": 13},
+            {"at": 10200, "to": "black", "every": 3, "steps": 13}
           ],
           "tables": {
             "pages": [0, 0, 0, 100, 5885, 1, 48, 20, 120, 6679, 2, 96, 40, 140, 7939, 3, 144, 60, 160, 9198],

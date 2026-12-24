@@ -40,8 +40,6 @@ import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
-import com.b3dgs.lionheart.view.FadeCover;
-import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -215,7 +213,7 @@ final class CinematicSceneTest
     }
 
     /**
-     * Test one press in the scroll of the landscape: the screen fades to black, then the next scene.
+     * Test one press in the scroll of the landscape: the colours fade to black, then the next scene.
      */
     @Test
     void testSkip()
@@ -241,54 +239,6 @@ final class CinematicSceneTest
         assertEquals(1, switched.size());
         assertSame(next, switched.get(0));
         intro.exit();
-    }
-
-    /**
-     * Test the black of the fade of the screen in each view: after a press, 7 levels of 2 frames, the last entry of
-     * the frame is the black over the whole frame at 7 / 15.
-     */
-    @Test
-    void testBlackOverTheFrame()
-    {
-        for (final ViewMode mode : ViewMode.values())
-        {
-            final ViewSize size = mode.size(1920, 1080);
-            final PlayServices services = new PlayServices(RESOURCES,
-                                                           new RecordingBackend(),
-                                                           Strings.load(RESOURCES, Strings.REFERENCE),
-                                                           AudioSetup.createSilent(RESOURCES),
-                                                           null,
-                                                           null,
-                                                           false,
-                                                           null);
-            final InputState input = Actions.createPlayers(1).get(0).getState();
-            final CommandBuffer frame = new CommandBuffer(size.width(), size.height(), 4096);
-            final CinematicScene intro = (CinematicScene) CinematicScene.intro(() -> services,
-                                                                               frame,
-                                                                               size,
-                                                                               input,
-                                                                               switched::add)
-                                                                        .apply(() -> next);
-            intro.enter();
-            for (int i = 0; i < 400; i++)
-            {
-                intro.update(1.0 / 50);
-            }
-            frame.clear();
-            intro.render(1.0, 1.0 / 50);
-            FadeCover.assertNoBlack(frame);
-            input.press(Key.SPACE);
-            intro.update(1.0 / 50);
-            input.release(Key.SPACE);
-            for (int i = 0; i < 7 * 2; i++)
-            {
-                intro.update(1.0 / 50);
-            }
-            frame.clear();
-            intro.render(1.0, 1.0 / 50);
-            FadeCover.assertBlackLast(frame, 7.0 / 15);
-            intro.exit();
-        }
     }
 
     /**

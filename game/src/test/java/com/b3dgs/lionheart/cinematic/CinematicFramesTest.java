@@ -39,7 +39,6 @@ import com.b3dgs.lionengine.graphics.PngEncoder;
 import com.b3dgs.lionengine.platform.awt.AwtSurface;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.FrameSource;
-import com.b3dgs.lionengine.render.Shapes;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionheart.scene.Game;
@@ -162,9 +161,7 @@ final class CinematicFramesTest
     }
 
     /**
-     * Test each recorded frame of the intro against the remake: as much of the screen lit, within 20 percent. In a fade
-     * of the screen the remake may be more lit: the black over the frame darkens every colour by the same share, where
-     * the original lowers each component by one level per step, so its dim colours are black sooner.
+     * Test each recorded frame of the intro against the remake: as much of the screen lit, within 20 percent.
      * 
      * @throws IOException If a frame cannot be read or written.
      */
@@ -184,8 +181,7 @@ final class CinematicFramesTest
         try (CinematicDrawing drawing = new CinematicDrawing(Intro.RESOURCES,
                                                              backend.getTextureStore(),
                                                              Intro.PICTURES,
-                                                             HEIGHT);
-             Shapes shapes = new Shapes(backend.getTextureStore()))
+                                                             HEIGHT))
         {
             for (final Path file : files)
             {
@@ -194,16 +190,13 @@ final class CinematicFramesTest
                 Intro.until(player, frame);
                 final CommandBuffer commands = new CommandBuffer(WIDTH, HEIGHT, CAPACITY);
                 drawing.render(commands, player.getShot(), strings, WIDTH);
-                player.getScreen().render(commands, shapes);
                 backend.present(commands);
                 final int[] remake = new int[WIDTH * HEIGHT];
                 backend.capture(FrameSource.LOGICAL, remake);
                 final int[] original = original(file);
                 write(original, remake, name.replace('_', '-'));
-                final double difference = lit(original) - lit(remake);
-                final boolean fading = player.getScreen().isRunning();
-                if ((fading ? difference : Math.abs(difference)) > LIT_TOLERANCE
-                    && !SHIFTED.contains(Integer.valueOf(frame)))
+                final double difference = Math.abs(lit(original) - lit(remake));
+                if (difference > LIT_TOLERANCE && !SHIFTED.contains(Integer.valueOf(frame)))
                 {
                     problems.add(name + " lit " + lit(original) + " remake " + lit(remake));
                 }

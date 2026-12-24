@@ -23,15 +23,13 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.runtime.Scene;
-import com.b3dgs.lionheart.view.ScreenFade;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * A scene of the menu: a page, then the pages it opens, each shown by a fade down, a change in the dark and a fade up
- * of {@value ScreenFade#LEVELS} fields (menu.md, "Display and palettes"), the black of a {@link ScreenFade} over the
- * page. The scene reads the actions of the first player ({@link MenuInput}) once per step, at
- * {@link com.b3dgs.lionheart.core.Scale#RATE} steps per second, the 50 fields of the original, and ignores them during
- * a fade. It ends by a choice that fades the screen down, then runs what the
+ * of {@value MenuFade#STEPS} fields (menu.md, "Display and palettes"). The scene reads the actions of the first player
+ * ({@link MenuInput}) once per step, at {@link com.b3dgs.lionheart.core.Scale#RATE} steps per second, the 50 fields
+ * of the original, and ignores them during a fade. It ends by a choice that fades the screen down, then runs what the
  * choice asked: the scene starts nothing itself, a {@link Runnable} of the game does ({@link #leave(Runnable)}).
  * 
  * <p>
@@ -56,7 +54,7 @@ public final class MenuScene implements Scene, MenuNavigator
     /** What the player did. */
     private final MenuInput input = new MenuInput();
     /** The fade. */
-    private final ScreenFade fade = new ScreenFade();
+    private final MenuFade fade = new MenuFade();
     /** Creates the page shown now. */
     private Supplier<MenuPage> current;
     /** The drawing, {@code null} outside the scene. */
@@ -150,7 +148,7 @@ public final class MenuScene implements Scene, MenuNavigator
      * 
      * @return The fade of the screen.
      */
-    public ScreenFade getFade()
+    public MenuFade getFade()
     {
         return fade;
     }
@@ -235,14 +233,14 @@ public final class MenuScene implements Scene, MenuNavigator
         fade.step();
         if (pending != null)
         {
-            if (fade.getState() == ScreenFade.State.BLACK)
+            if (fade.getState() == MenuFade.State.BLACK)
             {
                 final Runnable action = pending;
                 pending = null;
                 action.run();
             }
         }
-        else if (page != null && fade.getState() == ScreenFade.State.SHOWN)
+        else if (page != null && fade.getState() == MenuFade.State.SHOWN)
         {
             act();
         }

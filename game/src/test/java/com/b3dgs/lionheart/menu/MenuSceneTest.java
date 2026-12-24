@@ -41,8 +41,6 @@ import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.strings.Strings;
-import com.b3dgs.lionheart.view.FadeCover;
-import com.b3dgs.lionheart.view.ScreenFade;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -156,41 +154,16 @@ final class MenuSceneTest
     /**
      * Test the first page: black, a fade up of 15 fields, then shown with the frame, the logo and the texts.
      */
-    /**
-     * The fade is the black of {@link ScreenFade} drawn last over the doubled frame: 8 / 15 after 7 fields of the fade
-     * up, none once shown, 7 / 15 after 7 fields of the fade down.
-     */
-    @Test
-    void testBlackOverTheFrame()
-    {
-        title();
-        run(7);
-        frame.clear();
-        scene.render(0.0, 0.0);
-        FadeCover.assertBlackLast(frame, 8.0 / ScreenFade.LEVELS);
-
-        run(ScreenFade.LEVELS);
-        frame.clear();
-        scene.render(0.0, 0.0);
-        FadeCover.assertNoBlack(frame);
-
-        scene.leave(() -> asked.add("left"));
-        run(7);
-        frame.clear();
-        scene.render(0.0, 0.0);
-        FadeCover.assertBlackLast(frame, 7.0 / ScreenFade.LEVELS);
-    }
-
     @Test
     void testFadeUp()
     {
         title();
 
-        assertEquals(ScreenFade.State.UP, scene.getFade().getState());
-        run(ScreenFade.LEVELS - 1);
-        assertEquals(ScreenFade.State.UP, scene.getFade().getState());
+        assertEquals(MenuFade.State.UP, scene.getFade().getState());
+        run(MenuFade.STEPS - 1);
+        assertEquals(MenuFade.State.UP, scene.getFade().getState());
         run(1);
-        assertEquals(ScreenFade.State.SHOWN, scene.getFade().getState());
+        assertEquals(MenuFade.State.SHOWN, scene.getFade().getState());
         frame.clear();
         scene.render(1.0, Scale.STEP_SECONDS);
         assertEquals(1, count(MenuScreen.LAYER_BACKGROUND));
@@ -207,25 +180,25 @@ final class MenuSceneTest
     {
         title();
         tap(Key.SPACE);
-        assertEquals(ScreenFade.State.UP, scene.getFade().getState());
-        run(ScreenFade.LEVELS);
+        assertEquals(MenuFade.State.UP, scene.getFade().getState());
+        run(MenuFade.STEPS);
 
         state.press(Key.SPACE);
         run(1);
         state.release(Key.SPACE);
-        assertEquals(ScreenFade.State.DOWN, scene.getFade().getState());
+        assertEquals(MenuFade.State.DOWN, scene.getFade().getState());
         tap(Key.DOWN);
-        run(ScreenFade.LEVELS);
+        run(MenuFade.STEPS);
         assertNotNull(scene.getPage());
         assertEquals("OPTIONS", scene.getPage().getHeading());
-        assertEquals(ScreenFade.State.UP, scene.getFade().getState());
-        run(ScreenFade.LEVELS);
-        assertEquals(ScreenFade.State.SHOWN, scene.getFade().getState());
+        assertEquals(MenuFade.State.UP, scene.getFade().getState());
+        run(MenuFade.STEPS);
+        assertEquals(MenuFade.State.SHOWN, scene.getFade().getState());
         assertEquals(0, scene.getPage().getCursor());
 
         tap(Key.ESCAPE);
-        run(ScreenFade.LEVELS + ScreenFade.LEVELS);
-        assertEquals(ScreenFade.State.SHOWN, scene.getFade().getState());
+        run(MenuFade.STEPS + MenuFade.STEPS);
+        assertEquals(MenuFade.State.SHOWN, scene.getFade().getState());
         assertNull(scene.getPage().getHeading());
         assertEquals(1, scene.getPage().getCursor());
     }
@@ -237,14 +210,14 @@ final class MenuSceneTest
     void testLeave()
     {
         title();
-        run(ScreenFade.LEVELS);
+        run(MenuFade.STEPS);
 
         tap(Key.UP);
         tap(Key.SPACE);
         assertEquals(List.of("start"), asked);
         asked.clear();
         scene.leave(() -> asked.add("left"));
-        run(ScreenFade.LEVELS - 2);
+        run(MenuFade.STEPS - 2);
         assertEquals(List.of(), asked);
         scene.leave(() -> asked.add("never"));
         run(5);
@@ -262,7 +235,7 @@ final class MenuSceneTest
     void testPointer()
     {
         title();
-        run(ScreenFade.LEVELS);
+        run(MenuFade.STEPS);
 
         final double y = new MenuFrame(SIZE.width(), SIZE.height(), false).getTop() + 130 / 2 + 5;
         state.setPointer(0, SIZE.width() / 2.0, y, true);
@@ -271,7 +244,7 @@ final class MenuSceneTest
         state.press(PointerButton.LEFT);
         run(1);
         state.release(PointerButton.LEFT);
-        run(ScreenFade.LEVELS);
+        run(MenuFade.STEPS);
         assertEquals(List.of("start"), asked);
     }
 
@@ -284,7 +257,7 @@ final class MenuSceneTest
         model = model();
         scene = new MenuScene(context(), navigator -> MenuPages.gameOver(model)).withExit(() -> asked.add("menu"));
         scene.enter();
-        run(ScreenFade.LEVELS);
+        run(MenuFade.STEPS);
         frame.clear();
         scene.render(1.0, Scale.STEP_SECONDS);
         assertEquals(1, count(MenuScreen.LAYER_BACKGROUND));
@@ -293,7 +266,7 @@ final class MenuSceneTest
 
         tap(Key.CONTROL_LEFT);
         assertEquals(List.of(), asked);
-        run(ScreenFade.LEVELS);
+        run(MenuFade.STEPS);
         assertEquals(List.of("menu"), asked);
     }
 
@@ -308,7 +281,7 @@ final class MenuSceneTest
         final List<Boolean> answers = new ArrayList<>();
         scene = MenuScene.continueScene(context(), model, 3, answers::add);
         scene.enter();
-        run(ScreenFade.LEVELS);
+        run(MenuFade.STEPS);
         frame.clear();
         scene.render(1.0, Scale.STEP_SECONDS);
         assertEquals(1, count(MenuScreen.LAYER_PICTURE));
@@ -319,7 +292,7 @@ final class MenuSceneTest
         state.release(Key.SPACE);
         run(Continue.PICTURE_FIELDS * 3 + Continue.HOLD_FIELDS - 1);
         assertEquals(List.of(), answers);
-        run(ScreenFade.LEVELS + 1);
+        run(MenuFade.STEPS + 1);
         assertEquals(List.of(Boolean.TRUE), answers);
     }
 
@@ -333,11 +306,11 @@ final class MenuSceneTest
         final List<Boolean> answers = new ArrayList<>();
         scene = MenuScene.continueScene(context(), model, 1, answers::add);
         scene.enter();
-        run(ScreenFade.LEVELS + 1052 - 1);
+        run(MenuFade.STEPS + 1052 - 1);
         assertEquals(List.of(), answers);
         run(1);
         assertTrue(answers.isEmpty());
-        run(Continue.PICTURE_FIELDS * 5 + Continue.HOLD_FIELDS + ScreenFade.LEVELS + 1);
+        run(Continue.PICTURE_FIELDS * 5 + Continue.HOLD_FIELDS + MenuFade.STEPS + 1);
         assertEquals(List.of(Boolean.FALSE), answers);
     }
 
@@ -351,12 +324,12 @@ final class MenuSceneTest
         final List<Boolean> answers = new ArrayList<>();
         scene = MenuScene.continueScene(context(), model, 2, answers::add);
         scene.enter();
-        run(ScreenFade.LEVELS);
+        run(MenuFade.STEPS);
 
         tap(Key.RIGHT);
         assertEquals(1, scene.getPage().getCursor());
         tap(Key.SPACE);
-        run(Continue.PICTURE_FIELDS * 5 + Continue.HOLD_FIELDS + ScreenFade.LEVELS);
+        run(Continue.PICTURE_FIELDS * 5 + Continue.HOLD_FIELDS + MenuFade.STEPS);
         assertEquals(List.of(Boolean.FALSE), answers);
     }
 }

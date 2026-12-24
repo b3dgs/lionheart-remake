@@ -27,8 +27,8 @@ import java.util.List;
  * 
  * <p>
  * Pictures: the sky, the fortress (and its ruin), the smoke, the explosion, then the dragon at its 12 sizes. Tables:
- * {@code sky} (colour of each line, 12 bits, shown at once: the screen fades in and out by the black over it,
- * {@code screen} of the timeline), {@code approach} (first frame, passes of the same frames, those
+ * {@code sky} (colour of each line, 12 bits), {@code fade} (first frame, frames between two steps, steps of the colours
+ * of the lines toward the sky, then toward black), {@code approach} (first frame, passes of the same frames, those
  * frames), {@code late} (frames of each later pass of the approach), {@code fall} (runs of passes and their frames),
  * {@code random} (seed), {@code offsets} (dx, dy of each picture of the dragon, {@code dragonOffsets 00692}).
  * </p>
@@ -95,7 +95,7 @@ final class FortressScript implements Script
     /** Offsets of the dragon. */
     private final int[] offsets;
     /** The colours of the lines. */
-    private final int[] sky;
+    private final LineColors sky;
     /** The explosions. */
     private final Explosions explosions;
     /** The random numbers. */
@@ -147,7 +147,7 @@ final class FortressScript implements Script
             start += durations[i];
         }
         offsets = scene.table("offsets");
-        sky = scene.table("sky");
+        sky = new LineColors(scene.table("sky"), scene.table("fade"));
         random = new ProgramRandom(scene.value("random", 0));
         explosions = new Explosions(random);
         // The setup draws the fortress before the fade in: the sky and the fortress fade in together, frames 10 to 57
@@ -158,6 +158,7 @@ final class FortressScript implements Script
     @Override
     public void step(int frame)
     {
+        sky.step(frame);
         while (next < starts.length && starts[next] <= frame)
         {
             drawn.clear();
@@ -260,7 +261,7 @@ final class FortressScript implements Script
     @Override
     public void draw(Shot shot)
     {
-        shot.setLines(sky, 1);
+        shot.setLines(sky.get(), 1);
         shot.add(Draw.of(context.picture(0), 0, 0, 0));
         for (final Draw draw : drawn)
         {

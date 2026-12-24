@@ -98,6 +98,9 @@ final class LandscapeScript implements Script
     /** Bits of a component. */
     private static final int NIBBLE = 4;
 
+    /** The colours 16 to 31 in black, the target of the fade of a skip. */
+    private static final int[] DARK = new int[Shot.UPPER];
+
     /** The scene. */
     private final ScriptContext context;
     /** The script: pass, draw word, target. */
@@ -170,6 +173,16 @@ final class LandscapeScript implements Script
             Palettes.step(upper, target, 0, Shot.UPPER);
             left--;
         }
+    }
+
+    /**
+     * Fade the colours above the split with the screen: the copper list is among the 48 colours of the abort
+     * (specs/cinematics.md 4.8), so the sky and the texts drawn from them go to black too.
+     */
+    @Override
+    public void fadeOut()
+    {
+        Palettes.step(upper, DARK, 0, Shot.UPPER);
     }
 
     /**

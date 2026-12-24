@@ -34,7 +34,6 @@ import java.util.Map;
  * @param texts The keys of the strings, empty for none.
  * @param targets The palettes the scene fades to itself.
  * @param fades The steps of the palette, in order.
- * @param screen The fades of the whole screen to black and back, in order.
  * @param tables The numbers of the kind, by name.
  * @param when The flag of the play the scene needs ({@link Timeline}), empty for always.
  * @param song The song of the music started with the scene, {@link CinematicFile#NONE} for none.
@@ -52,7 +51,6 @@ public record SceneData(String name,
                         List<String> texts,
                         List<String> targets,
                         List<CinematicFile.Fade> fades,
-                        List<CinematicFile.Cover> screen,
                         Map<String, int[]> tables,
                         String when,
                         int song,
@@ -73,7 +71,6 @@ public record SceneData(String name,
      * @param texts The keys of the strings, empty for none.
      * @param targets The palettes the scene fades to itself.
      * @param fades The steps of the palette, in order.
-     * @param screen The fades of the whole screen to black and back, in order.
      * @param tables The numbers of the kind, by name.
      * @param when The flag of the play the scene needs ({@link Timeline}), empty for always.
      * @param song The song of the music started with the scene, {@link CinematicFile#NONE} for none.
@@ -85,7 +82,6 @@ public record SceneData(String name,
         texts = List.copyOf(texts);
         targets = List.copyOf(targets);
         fades = List.copyOf(fades);
-        screen = List.copyOf(screen);
         tables = Map.copyOf(tables);
         effects = Map.copyOf(effects);
     }

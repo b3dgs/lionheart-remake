@@ -360,9 +360,8 @@ first row when rows are hidden above, 2 lines over the end of the last place whe
 box, no ornament, no logo; the first panel shows its heading. The block is 190 lines high and at most 320 wide, centred: heading,
 first row 18 lower, 13 rows (`FALLBACK_ROWS`) of 12 lines, then the line under them, 176 under the heading.
 
-**Fade.** `view.ScreenFade`, 15 steps (`LEVELS`) of one field: the panel is drawn at its colours and a black over the whole frame,
-drawn last, goes from opaque to clear, or back, by 1/15 per step ([screen-fade.md](screen-fade.md)). The scene fades up when it
-starts and down when it is left. A panel opens and closes without a fade.
+**Fade.** `menu.MenuFade`, 15 steps (`STEPS`): the components of the colours, 4 bits each, go up from 0 to their value, or down to
+0, by 1 per step. The scene fades up when it starts and down when it is left. A panel opens and closes without a fade.
 
 ## Input
 
@@ -572,7 +571,6 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `menu.LauncherKeysTest#testNames`, `#testBind`, `#testTaken` | Names of the keys, key given, key taken from another action, cheat keys kept |
 | `menu.LauncherStoriesTest#testNames`, `#testEveryStorySet` | Sets of the game, each with its texts and its files |
 | `menu.LauncherSceneTest#testEnter`, `#testLeave` | Frame asked, fades of 15 steps, what follows run once |
-| `menu.LauncherSceneTest#testBlackOverTheFrame` | The fade is the black drawn last over the doubled frame |
 | `menu.LauncherSceneTest#testInput`, `#testPointer` | Input ignored in a fade, options written at the way back; pointer at rest |
 | `menu.LauncherSceneTest#testShortTap`, `menu.MenuInputTest#testShortTap` | A tap shorter than a step is a click |
 | `menu.LauncherSceneTest#testFrameRefused`, `#testFrameAskedAgain`, `#testPlayFrameAtTheEnd` | Fallback, then box once the window grows; frame of the play given back |
