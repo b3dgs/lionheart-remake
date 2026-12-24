@@ -144,10 +144,10 @@ Columns and lines a larger view shows around the picture of the original, the he
   `OptionsPictureTest`, `FlickerCoverageTest`, `LauncherFlowTest.testView`.
 - **The original mode keeps every timing of the original** (owner, 2026-12-24): the view of the original, given by the option
   "Original game" (and the original display), is the original mode: nothing changes there but the frame of 320 x 240 of the other scenes (pictures and texts at
-  their places, uncropped). The loading picture waits for the button and the intro shows its 168 black steps before the
-  music (`MenuScenes.isOriginalMode`); in the base and wide views the loading picture goes on as soon as the stage is loaded
-  and the intro starts at the step of its music (docs/game.md, "Loading window" and "Intro"). Tests:
-  `StoryPlayTest.testLoadingWaitsInTheOriginalView` and `testLoadingLeavesWhenReady`, `OriginalViewFramesTest.testScenes`,
+  their places, uncropped). The intro shows its 168 black steps before the music (`MenuScenes.isOriginalMode`); in the base and
+  wide views it starts at the step of its music (docs/game.md, "Intro"). The loading picture waits for the button in every
+  view, as the original (docs/game.md, "Loading window"). Tests: `StoryPlayTest.testLoadingWaitsInTheOriginalView` and
+  `testLoadingWaitsInTheBaseView`, `OriginalViewFramesTest.testScenes`,
   `CinematicSceneTest.testStartsAtOnce`.
 
 ## To be defined by the owner

@@ -21,8 +21,7 @@ package com.b3dgs.lionheart.panel;
  * (50 per second). The picture fades in in 30 steps, one level of 15 every 2 steps (each colour component goes up by 1
  * per level, at most to its value), then the text fades in in 30 steps; the picture waits for the button while "Push
  * button" blinks (21 steps visible, 21 hidden, starting visible); then the text fades out in 30 steps and the picture
- * in 30 steps (each component goes down by 1 per level, at least to 0). The remake leaves the wait as soon as the
- * stage is loaded, without the button ({@link #leave()}, owner 2026-12-24).
+ * in 30 steps (each component goes down by 1 per level, at least to 0).
  */
 public final class LoadingFade
 {
@@ -111,16 +110,6 @@ public final class LoadingFade
                 // Over.
             }
         }
-    }
-
-    /**
-     * Leave the wait at once, without a step: the text fades out from the next step. Nothing happens in another phase.
-     * The remake calls it as soon as the stage is loaded, so neither the wait nor "Push button" is ever shown (owner
-     * 2026-12-24, docs/game.md, "Loading window").
-     */
-    public void leave()
-    {
-        release(phase == Phase.WAIT);
     }
 
     /**
