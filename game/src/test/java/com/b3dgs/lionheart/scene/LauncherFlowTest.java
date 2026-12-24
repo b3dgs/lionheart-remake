@@ -550,8 +550,9 @@ final class LauncherFlowTest
         {
             false
         };
-        menus.setView(options -> refused[0] ? new ViewSize(4000, 3000) : options.view().size(1280, 720), resized::add);
-        saves.setOptions(saves.getOptions().change().view(ViewMode.ORIGINAL).build());
+        menus.setView(options -> refused[0] ? new ViewSize(4000, 3000) : options.playedView().size(1280, 720),
+                      resized::add);
+        saves.setOptions(saves.getOptions().change().originalGame(true).build());
         assertEquals(PLAY, menus.getSize());
 
         start();

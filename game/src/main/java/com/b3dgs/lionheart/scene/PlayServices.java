@@ -318,9 +318,10 @@ public record PlayServices(Resources resources,
     }
 
     /**
-     * Get the options of the pictures that the player chose (requirements V4 and V5): the flicker of the original and
-     * the 25 pictures per second. The default ones without saves. A saved flicker is applied only where the menus offer
-     * it: on a display of 50 hertz or a multiple of it, never when the rate is not known or without menus.
+     * Get the options of the pictures of the option "Original game" (requirements V4 and V5,
+     * {@link MenuScenes#isOriginalGame()}): with it the 25 pictures per second of the flight, and the flicker of the
+     * original on a display of 50 hertz or a multiple of it, never when the rate is not known or without menus; without
+     * it the mean of the alternating elements and the rate of the screen. The default ones without saves.
      * 
      * @return The options of the pictures.
      */
@@ -330,9 +331,9 @@ public record PlayServices(Resources resources,
         {
             return PictureOptions.DEFAULT;
         }
-        final boolean flicker = menus != null && menus.getFeatures().flicker();
-        return PictureOptions.of(flicker && saves.getOptions().originalFlicker(),
-                                 saves.getOptions().originalHalfRate());
+        final boolean original = menus == null ? saves.getOptions().originalGame() : menus.isOriginalGame();
+        final boolean flicker = original && menus != null && menus.getFeatures().flicker();
+        return PictureOptions.of(flicker, original);
     }
 
     /**
@@ -357,13 +358,14 @@ public record PlayServices(Resources resources,
     }
 
     /**
-     * Tell if the player chose the dynamic effects of the remake in the cinematics.
+     * Tell if the player chose the dynamic effects of the remake in the cinematics, out of the option "Original game".
      * 
-     * @return {@code true} if the player chose them, {@code false} without saves: the pictures of the original alone.
+     * @return {@code true} if the player chose them without the original game, {@code false} with it or without saves:
+     *         the pictures of the original alone.
      */
     public boolean cinematicEffects()
     {
-        return saves != null && saves.getOptions().cinematicEffects();
+        return saves != null && saves.getOptions().showsCinematicEffects();
     }
 
     /**

@@ -69,7 +69,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  */
 public final class MenuScenes
 {
-    /** The refresh rate whose multiples show the flicker of the original as it was (requirement V4). */
+    /** The refresh rate whose multiples show the flicker of the original game as it was (requirement V4). */
     private static final int FLICKER_RATE = 50;
 
     /** Switches to a scene at the next frame. */
@@ -301,6 +301,18 @@ public final class MenuScenes
     public boolean isOriginalMode()
     {
         return original || isOriginalView(size);
+    }
+
+    /**
+     * Tell if the game is the original game: the option "Original game" of the options, or the original display, which
+     * forces it (docs/remake/views.md, "Decisions"). The flicker of the original (requirement V4) and the 25 pictures
+     * of the flight (V5) follow it; the rules of the original follow the view it gives ({@link #isOriginalMode()}).
+     * 
+     * @return {@code true} for the original game.
+     */
+    public boolean isOriginalGame()
+    {
+        return original || services.saves().getOptions().originalGame();
     }
 
     /**

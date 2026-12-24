@@ -80,7 +80,7 @@ final class LauncherFixture
      */
     LauncherModel model()
     {
-        return model(new LauncherModel.Features(filter -> true, true, true, true, "fr"), true);
+        return model(new LauncherModel.Features(filter -> true, true, true, "fr"), true);
     }
 
     /**

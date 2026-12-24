@@ -139,7 +139,6 @@ final class LauncherFlow
     {
         final PlayServices services = menus.getServices();
         final LauncherModel.Features features = new LauncherModel.Features(menus.getFeatures().supported(),
-                                                                           menus.getFeatures().flicker(),
                                                                            menus.getFeatures().touch(),
                                                                            !original,
                                                                            Locale.getDefault().getLanguage());

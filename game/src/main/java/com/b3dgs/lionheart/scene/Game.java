@@ -169,12 +169,13 @@ public final class Game
      * @param screenWidth The width of the screen, in device pixels.
      * @param screenHeight The height of the screen, in device pixels.
      * @param options The saved options.
-     * @return The size of the frame of {@link Options#view()}.
+     * @return The size of the frame of {@link Options#playedView()}: the view of the original with the option
+     *         "Original game", else the view chosen.
      * @throws IllegalArgumentException If a size is not positive.
      */
     public static ViewSize frame(int screenWidth, int screenHeight, Options options)
     {
-        return options.view().size(screenWidth, screenHeight);
+        return options.playedView().size(screenWidth, screenHeight);
     }
 
     /**
@@ -183,8 +184,8 @@ public final class Game
      * 
      * @param platform The platform, whose surface is the screen or the window.
      * @param options The options.
-     * @return The size of the frame of {@link Options#view()} for the surface of the platform, or for the shape of its
-     *         logical frame while the surface is not known.
+     * @return The size of the frame of {@link Options#playedView()} for the surface of the platform, or for the shape
+     *         of its logical frame while the surface is not known.
      */
     public static ViewSize frame(Platform platform, Options options)
     {

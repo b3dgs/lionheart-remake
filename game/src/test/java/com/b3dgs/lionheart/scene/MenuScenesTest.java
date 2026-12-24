@@ -130,25 +130,58 @@ final class MenuScenesTest
     }
 
     /**
-     * Test the flicker of the original, offered on a display of 50 hertz or a multiple of it only (requirement V4), never
-     * when the rate is not known, and a flicker saved applied only where it is offered.
+     * Test the flicker of the option "Original game" (requirement V4): on a display of 50 hertz or a multiple of it
+     * only, never when the rate is not known; with the 25 pictures of the flight (V5) at any rate. Without the option,
+     * neither at any rate.
      */
     @Test
     void testFlicker()
     {
         final Saves saves = saves();
-        saves.setOptions(saves.getOptions().change().originalFlicker(true).build());
-        for (final int rate : new int[]
+        for (final boolean original : new boolean[]
         {
-            50, 100, 60, 144, DisplayMode.UNKNOWN
+            true, false
         })
         {
-            final MenuScenes menus = create(saves, rate);
-            final boolean offered = rate == 50 || rate == 100;
-            assertEquals(offered, menus.getFeatures().flicker(), "Rate " + rate);
-            assertEquals(offered, menus.getServices().pictureOptions().flicker(), "Rate " + rate);
+            saves.setOptions(saves.getOptions().change().originalGame(original).build());
+            for (final int rate : new int[]
+            {
+                50, 100, 60, 144, DisplayMode.UNKNOWN
+            })
+            {
+                final MenuScenes menus = create(saves, rate);
+                final boolean offered = rate == 50 || rate == 100;
+                assertEquals(offered, menus.getFeatures().flicker(), "Rate " + rate);
+                assertEquals(original, menus.isOriginalGame(), "Rate " + rate);
+                assertEquals(original && offered, menus.getServices().pictureOptions().flicker(), "Rate " + rate);
+                assertEquals(original, menus.getServices().pictureOptions().halfRate(), "Rate " + rate);
+            }
         }
+        saves.setOptions(saves.getOptions().change().originalGame(true).build());
         assertFalse(services(saves).pictureOptions().flicker(), "no menus: the rate is not known");
+        assertTrue(services(saves).pictureOptions().halfRate(), "no menus: the 25 pictures of the option");
+    }
+
+    /**
+     * Test the original display: it forces the option "Original game", which the options do not hold.
+     */
+    @Test
+    void testOriginalDisplay()
+    {
+        final Saves saves = saves();
+        final MenuScenes menus = new MenuScenes(services(saves),
+                                                switched::add,
+                                                new CommandBuffer(SIZE.width(), SIZE.height(), 1024),
+                                                SIZE,
+                                                Actions.createPlayers(1),
+                                                true,
+                                                filter -> true,
+                                                50);
+        assertFalse(saves.getOptions().originalGame());
+        assertTrue(menus.isOriginalGame());
+        assertTrue(menus.getServices().pictureOptions().flicker());
+        assertTrue(menus.getServices().pictureOptions().halfRate());
+        assertFalse(menus.getServices().cinematicEffects());
     }
 
     /**

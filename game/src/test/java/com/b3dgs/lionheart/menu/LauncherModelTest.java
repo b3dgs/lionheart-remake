@@ -290,9 +290,9 @@ final class LauncherModelTest
     {
         assertEquals("Wide", model.getViewText());
         model.changeView(1);
-        assertEquals(ViewMode.ORIGINAL, fixture.options().view());
-        assertEquals("Original", model.getViewText());
+        assertEquals(ViewMode.BASE, fixture.options().view(), "Base and Wide only, as a ring");
         model.changeView(-1);
+        assertEquals(ViewMode.WIDE, fixture.options().view());
         model.changeView(-1);
         assertEquals(ViewMode.BASE, fixture.options().view());
 
@@ -304,25 +304,53 @@ final class LauncherModelTest
         model.toggleScaling();
         assertEquals(List.of("display lionengine:crt false", "display lionengine:crt true"), fixture.asked);
 
-        model.toggleFlicker();
-        model.toggleHalfRate();
         model.toggleCinematicEffects();
-        assertTrue(fixture.options().originalFlicker());
-        assertTrue(fixture.options().originalHalfRate());
         assertTrue(fixture.options().cinematicEffects());
+        assertTrue(model.isCinematicEffectsShown());
 
         final LauncherFixture plain = new LauncherFixture();
-        final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, false, "en"),
-                                                false);
+        final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, "en"), false);
         fixed.changeView(1);
-        fixed.toggleFlicker();
+        fixed.toggleOriginalGame();
         fixed.toggleCinematicEffects();
         assertFalse(plain.options().cinematicEffects(), "never on the original display");
         assertEquals(Options.DEFAULT_VIEW, plain.options().view(), "fixed by the display");
-        assertFalse(plain.options().originalFlicker(), "not offered");
+        assertFalse(plain.options().originalGame(), "not written");
+        assertTrue(fixed.isOriginalGame(), "forced by the original display");
+        assertEquals("Original", fixed.getViewText());
         assertEquals(List.of(OutputFilter.NONE.id()), fixed.getFilters());
         assertNull(fixed.getRequests().quit());
         assertTrue(plain.pings.isEmpty());
+    }
+
+    /**
+     * Test the option "Original game": on, the view of the original shown and the view and the dynamic effects of the
+     * cinematics set, the view chosen kept for the way back; off, the view chosen again.
+     */
+    @Test
+    void testOriginalGame()
+    {
+        final LauncherModel model = fixture.model();
+        model.toggleCinematicEffects();
+        assertFalse(model.isOriginalGame());
+        assertTrue(model.isViewChosen());
+
+        model.toggleOriginalGame();
+        assertTrue(fixture.options().originalGame());
+        assertTrue(model.isOriginalGame());
+        assertFalse(model.isViewChosen(), "set by the original game");
+        assertEquals(ViewMode.ORIGINAL, fixture.options().playedView());
+        assertEquals("Original", model.getViewText());
+        assertFalse(model.isCinematicEffectsShown(), "none in the original game");
+        model.changeView(1);
+        model.toggleCinematicEffects();
+        assertEquals(Options.DEFAULT_VIEW, fixture.options().view(), "set by the original game");
+        assertTrue(fixture.options().cinematicEffects(), "kept for the way back");
+
+        model.toggleOriginalGame();
+        assertFalse(fixture.options().originalGame());
+        assertEquals(Options.DEFAULT_VIEW, fixture.options().playedView(), "the view chosen again");
+        assertTrue(model.isCinematicEffectsShown());
     }
 
     /**

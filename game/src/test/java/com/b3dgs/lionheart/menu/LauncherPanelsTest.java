@@ -222,15 +222,10 @@ final class LauncherPanelsTest
     {
         final LauncherPanel panel = LauncherPanels.display(model, new LauncherPage(LauncherPanels.first(model)));
 
-        assertEquals(List.of("View",
-                             "Filter",
-                             "Whole scaling",
-                             "Original flicker",
-                             "Flight in 25 pictures",
-                             "Dynamic effects",
-                             "",
-                             "Done"),
+        assertEquals(List.of("Original game", "View", "Filter", "Whole scaling", "Dynamic effects", "", "Done"),
                      labels(panel));
+        assertEquals("Off", row(panel, "Original game").getValue());
+        assertEquals("The whole game as on the Amiga", row(panel, "Original game").getHint());
         assertEquals("Wide", row(panel, "View").getValue());
         assertEquals("Applied when the game starts", row(panel, "View").getHint());
         row(panel, "Filter").change(1);
@@ -239,29 +234,41 @@ final class LauncherPanelsTest
         row(panel, "Whole scaling").activate();
         assertEquals("On", row(panel, "Whole scaling").getValue());
         assertEquals("Whole pixels only, with borders", row(panel, "Whole scaling").getHint());
-        row(panel, "Original flicker").change(-1);
-        assertTrue(fixture.options().originalFlicker());
-        assertEquals("Skies and waves flicker as on the Amiga", row(panel, "Original flicker").getHint());
-        row(panel, "Flight in 25 pictures").change(1);
-        assertTrue(fixture.options().originalHalfRate());
         assertEquals("Off", row(panel, "Dynamic effects").getValue());
         row(panel, "Dynamic effects").activate();
         assertTrue(fixture.options().cinematicEffects());
         assertEquals("Light, dust and wind in the introduction", row(panel, "Dynamic effects").getHint());
 
+        row(panel, "Original game").change(-1);
+        assertTrue(fixture.options().originalGame());
+        assertEquals("On", row(panel, "Original game").getValue());
+        assertEquals("Original", row(panel, "View").getValue());
+        assertFalse(row(panel, "View").isEnabled());
+        assertEquals("Set by Original game", row(panel, "View").getHint());
+        assertEquals("Off", row(panel, "Dynamic effects").getValue(), "none in the original game");
+        assertFalse(row(panel, "Dynamic effects").isEnabled());
+        assertEquals("Set by Original game", row(panel, "Dynamic effects").getHint());
+        assertTrue(row(panel, "Filter").isEnabled(), "the filter stays free");
+        row(panel, "Original game").activate();
+        assertFalse(fixture.options().originalGame());
+        assertEquals("Wide", row(panel, "View").getValue());
+        assertEquals("On", row(panel, "Dynamic effects").getValue());
+
         final LauncherFixture plain = new LauncherFixture();
-        final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, false, "en"),
-                                                true);
+        final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, "en"), true);
         final LauncherPanel other = LauncherPanels.display(fixed, new LauncherPage(LauncherPanels.first(fixed)));
+        assertFalse(row(other, "Original game").isEnabled());
+        assertEquals("On", row(other, "Original game").getValue(), "forced by the original display");
+        assertEquals("Fixed by the original display", row(other, "Original game").getHint());
+        assertFalse(row(other, "Original game").activate());
         assertFalse(row(other, "View").isEnabled());
+        assertEquals("Original", row(other, "View").getValue());
         assertEquals("Fixed by the original display", row(other, "View").getHint());
         assertTrue(row(other, "View").isChoice(), "the cursor goes there to read why");
         assertFalse(row(other, "Dynamic effects").isEnabled());
         assertEquals("Fixed by the original display", row(other, "Dynamic effects").getHint());
         assertFalse(row(other, "Dynamic effects").activate());
         assertFalse(plain.options().cinematicEffects());
-        assertFalse(row(other, "Original flicker").isEnabled());
-        assertEquals("Only on a display of 50 Hz", row(other, "Original flicker").getHint());
         final LauncherPage page = new LauncherPage(navigator -> other);
         assertEquals("Filter", page.getCursorRow().getLabel(), "the cursor starts on the first row that is enabled");
     }
@@ -308,7 +315,6 @@ final class LauncherPanelsTest
         assertEquals("Left hand", row(panel, "Touch pad").getValue());
 
         final LauncherModel desktop = new LauncherFixture().model(new LauncherModel.Features(filter -> true,
-                                                                                             true,
                                                                                              false,
                                                                                              true,
                                                                                              "en"),
@@ -364,7 +370,6 @@ final class LauncherPanelsTest
             {
                 final LauncherFixture other = new LauncherFixture();
                 final LauncherModel translated = other.model(new LauncherModel.Features(filter -> true,
-                                                                                        true,
                                                                                         true,
                                                                                         true,
                                                                                         language),

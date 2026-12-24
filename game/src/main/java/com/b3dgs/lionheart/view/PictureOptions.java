@@ -19,12 +19,14 @@ package com.b3dgs.lionheart.view;
 /**
  * The options of the picture of a stage (requirements V4, V5 and V7, and "What 240 lines ask for").
  * 
- * @param flicker {@code true} for the option "original flicker": the two colours of the sky and the waves shown one
- *            step out of two, as the original. {@code false} by default: their mean, without flicker.
+ * @param flicker {@code true} for the flicker of the option "Original game" on a display of 50 Hz or a multiple of
+ *            it: every element that the original shows one step out of two (the two colours of the sky and its light,
+ *            the waves and the second playfield under them) shown so. {@code false} by default: their mean, without
+ *            flicker.
  * @param groundContinued {@code true} to continue the 2.5D ground below its 96 lines of the original with the same
  *            progression, the default; {@code false} to stop it there, as the original.
- * @param halfRate {@code true} for the option "original 25 pictures": 6_1 and 6_e show only the state after the
- *            second step of each picture of the original (objects-castle-flight.md, "Display between steps").
+ * @param halfRate {@code true} for the 25 pictures of the option "Original game": 6_1 and 6_e show only the state
+ *            after the second step of each picture of the original (objects-castle-flight.md, "Display between steps").
  *            {@code false} by default: drawn at the rate of the screen, between two steps.
  */
 public record PictureOptions(boolean flicker, boolean groundContinued, boolean halfRate)
@@ -35,7 +37,8 @@ public record PictureOptions(boolean flicker, boolean groundContinued, boolean h
     public static final PictureOptions ORIGINAL = new PictureOptions(true, false, true);
 
     /**
-     * Get the options of the player: the flicker and the half rate he chose, the ground continued as by default.
+     * Get the options of the player: the flicker and the half rate of the option "Original game", the ground continued
+     * as by default.
      * 
      * @param flicker {@code true} for the flicker of the original (requirement V4).
      * @param halfRate {@code true} for 25 pictures per second in the flight (requirement V5).
@@ -48,7 +51,7 @@ public record PictureOptions(boolean flicker, boolean groundContinued, boolean h
 
     /**
      * Get the part of a step drawn (requirement V5). In a stage of the flight, where a picture of the original has two
-     * steps, the option "original 25 pictures" shows the state after the second step of each picture, without
+     * steps, the option "Original game" shows the state after the second step of each picture, without
      * drawing in between: after the first step (an odd count) the state before it, after the second the state after
      * it. Else the part given by the loop.
      * 
