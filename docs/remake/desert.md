@@ -203,6 +203,7 @@ the one he has before the lava (BOSS.md, "Decided by the owner"). The save is `s
 | No effect in `d-1` and `d-2`: the module `desert` has none and the effects follow the module of the music | As in Underworld. An optional rule naming the module of the effects of a stage would give them those of `1-x` or `4-x` |
 | The top of the sun, line 26 of the drawing of a view of 240 lines, given as the line of the picture of the original | 26 |
 | The monsters of the files of objects | Not placed before G38 |
+| Pairs of tiles of the stages that the catalogue does not hold (`editor.StageChecks`, which learns a tileset of the remake from its `brush/catalogue.json`): 94 cells in `d-1`, 124 in `d-2`, 21 in `d-e` | Kept: the stages are those of `original/desert/`, a warning of the editor, never a refusal; every place is passed (`ReachCheck`) |
 
 ## Decisions
 
