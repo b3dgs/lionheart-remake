@@ -22,6 +22,7 @@ import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.Sprite;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.boss.weakpoint.HeadBeam;
 
 /**
@@ -76,46 +77,49 @@ final class WideBeam
     }
 
     /**
-     * Draw the slices of the beam around its picture to cover a view.
+     * Draw the slices of the beam around its picture to cover the view, if the actor is the beam: nothing for another
+     * actor.
      *
      * @param commands The buffer of the view.
-     * @param shown The sprite of the sheet of the beam, its picture or its silhouette.
-     * @param sheet The sheet of the beam.
+     * @param behaviour The behaviour of the actor drawn.
+     * @param view The view of the player.
+     * @param shown The sprite of the sheet of the actor, its picture or its silhouette.
+     * @param sheet The sheet of the actor.
      * @param cell The cell shown.
      * @param layer The layer of the commands.
-     * @param left The left of the picture, pixels from the left of the drawing.
-     * @param top The top of the picture, pixels from the top of the drawing.
-     * @param reach The columns from its left to its end at the head.
-     * @param viewLeft The left of the view, pixels from the left of the drawing.
-     * @param viewRight The right of the view, exclusive, pixels from the left of the drawing.
+     * @param left The left of its picture, pixels from the left of the drawing.
+     * @param top The top of its picture, pixels from the top of the drawing.
      * @param map The index map of the picture, {@link CommandBuffer#NO_RASTER} to draw it as it is.
      * @param palette The line palette of the tiles of the view, used with the map.
      */
     static void render(CommandBuffer commands,
+                       ActorBehaviour behaviour,
+                       PlayerView view,
                        Sprite shown,
                        SpriteSheet sheet,
                        int cell,
                        int layer,
                        long left,
                        long top,
-                       int reach,
-                       long viewLeft,
-                       long viewRight,
                        int map,
                        int palette)
     {
-        if (sheet.getCellWidth(cell) != WIDTH)
+        if (!(behaviour instanceof final HeadBeam beam) || sheet.getCellWidth(cell) != WIDTH)
         {
             return;
         }
-        final long[] slices = getSlices(left, reach, viewLeft, viewRight);
+        final long viewLeft = view.getGuardLeft();
+        final long[] slices = getSlices(left, beam.getReach(), viewLeft, viewLeft + view.getWidth());
         final Image origin = sheet.getImage();
         final int x = sheet.getCellX(cell) - origin.getTextureX() + FROM;
         final int y = sheet.getCellY(cell) - origin.getTextureY();
         final int height = sheet.getCellHeight(cell);
+        final Image image = shown.getImage();
         for (int i = 0; i < slices.length; i += 2)
         {
-            shown.getImage().draw(commands, x, y, (int) slices[i + 1], height).position((float) slices[i], (float) top).layer(layer);
+            image.draw(commands, x, y, (int) slices[i + 1], height)
+                 .position((float) slices[i], (float) top)
+                 .layer(layer);
             if (map != CommandBuffer.NO_RASTER)
             {
                 commands.raster(map, palette);

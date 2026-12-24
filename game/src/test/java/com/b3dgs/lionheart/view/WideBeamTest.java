@@ -31,6 +31,10 @@ import com.b3dgs.lionengine.render.RenderCommand;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.boss.weakpoint.HeadBeam;
 import com.b3dgs.lionheart.scene.Game;
 
 /**
@@ -113,8 +117,9 @@ final class WideBeamTest
     }
 
     /**
-     * Test the drawing in the wide view of 426 with the sheet of the game: the picture and two slices of the middle of
-     * the same cell cover the 426 columns.
+     * Test the drawing in the wide view of 426 with the sheet of the game: a beam that has not stepped yet (its head
+     * next to its picture) gets one slice of the middle of the same cell at its left, to the left of the view; another
+     * actor gets none.
      */
     @Test
     void testDrawn()
@@ -130,18 +135,34 @@ final class WideBeamTest
         sprite.render(commands, 70.0, 100.0);
         final RenderCommand picture = new RenderCommand();
         commands.readEntry(0, picture);
-        WideBeam.render(commands, sprite, sheet, cell, 1, 70L, 100L, FAR, 0L, 426L, CommandBuffer.NO_RASTER, 0);
-        assertEquals(3, commands.size());
+        final PlayerView view = new PlayerView(0, new ViewSize(426, 240));
+        WideBeam.render(commands, new HeadBeam(), view, sprite, sheet, cell, 1, 70L, 100L, CommandBuffer.NO_RASTER, 0);
+        assertEquals(2, commands.size());
         final RenderCommand command = new RenderCommand();
         commands.readEntry(1, command);
         assertEquals(70.0F - WideBeam.SLICE, command.getX(), "left of the picture");
+        assertTrue(command.getX() <= 0.0F, "to the left edge");
         assertEquals(100.0F, command.getY());
         assertEquals(WideBeam.SLICE, command.getSourceWidth());
         assertEquals(sheet.getCellHeight(cell), command.getSourceHeight());
         assertEquals(picture.getSourceX() + WideBeam.FROM, command.getSourceX(), "the middle of the same cell");
         assertEquals(picture.getSourceY(), command.getSourceY());
-        commands.readEntry(2, command);
-        assertEquals(70.0F + WideBeam.WIDTH, command.getX(), "right of the picture");
-        assertTrue(command.getX() + command.getSourceWidth() >= 426.0F, "to the right edge");
+
+        final ActorBehaviour other = new ActorBehaviour()
+        {
+            @Override
+            public void init(Actors actors, long id, Actor actor)
+            {
+                // Another actor
+            }
+
+            @Override
+            public void step(Actors actors, long id, Actor actor)
+            {
+                // Another actor
+            }
+        };
+        WideBeam.render(commands, other, view, sprite, sheet, cell, 1, 70L, 100L, CommandBuffer.NO_RASTER, 0);
+        assertEquals(2, commands.size(), "nothing for another actor");
     }
 }

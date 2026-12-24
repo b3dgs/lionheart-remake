@@ -30,10 +30,12 @@ import com.b3dgs.lionheart.core.Scale;
  * steps. Its x is the smaller, unsigned, of (head x - {@value #BACK}) and ({@code screenX} + {@value #SCREEN}): a head
  * left of x 290 gives {@code screenX} + 16; its y is the one of the head, both from the point 0 of the neck
  * ({@link DragonFight#getHeadX()}). It hurts from its {@value #HURT_FIRST}th to its {@value #HURT_LAST}st step.
+ *
  * <p>
  * Its {@link #getReach() reach} tells the drawing of a view wider than the original how far right of its left the beam
  * may be drawn: to the head, 2 columns left of it, so a picture of {@value #WIDTH} placed at {@code screenX + 16}
  * reaches the right edge of a wider view while the head is beyond it. Its box stays the one of its picture.
+ * </p>
  */
 public final class HeadBeam implements ActorBehaviour
 {
