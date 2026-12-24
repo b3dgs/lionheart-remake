@@ -362,7 +362,8 @@ final class ContinueKeepsStageTest
     /**
      * Test a YES in 1-1: the same play without a load, the enemy dead and the crystal taken, the stock and the restart
      * of a continue at the start of the stage, the music from its start, the frame of the play and the touch controls
-     * back; the checkpoint passed before stays used, the next one still works (game-loop.md, "Game over and continue").
+     * back, the play going on at once, without the wait of the original; the checkpoint passed before stays used, the
+     * next one still works (game-loop.md, "Game over and continue").
      */
     @Test
     void testYesKeepsStage()
@@ -393,12 +394,11 @@ final class ContinueKeepsStageTest
 
         assertEquals(1, play.getRestarts(0));
         assertFalse(play.isGameOver());
-        assertTrue(play.isBlack(), "the black steps of a restart");
+        assertFalse(play.isBlack(), "no black steps after a continue (owner, 2026-12-24)");
         assertEquals(LevelProgress.NO_ORDER, play.getProgress().getOrder(), "from the start of the stage");
         assertEquals(play.getProgress().getRestartX() + Scale.toMeters(StageLevel.HERO_MIDDLE),
                      play.getPlace(0).getX(),
                      1.0E-9);
-        until(() -> !play.isBlack());
         final long before = play.getSimulation().getStepCount();
         frame();
         assertEquals(before + 1, play.getSimulation().getStepCount());

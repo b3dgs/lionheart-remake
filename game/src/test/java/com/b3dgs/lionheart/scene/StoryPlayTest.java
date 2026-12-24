@@ -440,8 +440,9 @@ final class StoryPlayTest
     }
 
     /**
-     * Test the waits of the original: 3 steps without the game after a load, 29 after a death, then 10 steps of the
-     * game drawn black (game-loop.md, "The 43 black frames of a lost life").
+     * Test the waits of the original after a load: 3 steps without the game, then 10 steps of the game drawn black
+     * (game-loop.md, "The 43 black frames of a lost life"); after a death none (owner, 2026-12-24): the hero is back in
+     * play, not drawn black, at the step after the end of his death, and the game steps from there.
      */
     @Test
     void testWaits()
@@ -456,11 +457,12 @@ final class StoryPlayTest
         assertFalse(play.isBlack());
         assertEquals(StagePlay.BLACK_STEPS, play.getSimulation().getStepCount());
         die();
+        assertEquals(1, play.getRestarts(0));
+        assertFalse(play.isBlack(), "no black after the death");
         final long restart = play.getSimulation().getStepCount();
-        step(StagePlay.RESTART_WAIT);
-        assertEquals(restart, play.getSimulation().getStepCount());
-        step(StagePlay.BLACK_STEPS);
-        assertFalse(play.isBlack());
+        step(1);
+        assertEquals(restart + 1, play.getSimulation().getStepCount(), "no wait after the death");
+        assertFalse(play.getHeroes().get(play.getHero(0)).isDying(), "the hero back in play");
     }
 
     /**

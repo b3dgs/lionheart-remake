@@ -61,9 +61,11 @@ import com.b3dgs.lionheart.view.StageCamera;
  * </p>
  * 
  * <p>
- * With the waits of {@link StageStart#waits()} the steps after a load and a death are those of the original
- * (game-loop.md, "The 43 black frames of a lost life"): {@value #LOAD_WAIT} steps after a load and
- * {@value #RESTART_WAIT} after a death without the game, then {@value #BLACK_STEPS} steps of the game drawn black.
+ * With the waits of {@link StageStart#waits()} the steps after a load are those of the original (game-loop.md, "The
+ * 43 black frames of a lost life"): {@value #LOAD_WAIT} steps without the game, then {@value #BLACK_STEPS} steps of the
+ * game drawn black. A restart after a death or a continue has no wait (owner, 2026-12-24, a departure from the
+ * original, which waits 29 steps then draws 10 black): the hero is back in play at the step after the end of his
+ * death; the restart snaps the cameras, so its first frame needs no black.
  * </p>
  */
 public final class StagePlay implements AutoCloseable
@@ -83,8 +85,6 @@ public final class StagePlay implements AutoCloseable
     public static final int WATER_SLOT = Slots.HERO - 100;
     /** Steps without the game after a load: the three waits for a video frame. */
     public static final int LOAD_WAIT = 3;
-    /** Steps without the game after a death: the three waits and the fixed wait of 26 video frames. */
-    public static final int RESTART_WAIT = 29;
     /** Steps of the game drawn black after a wait ({@code screenLock} = 10). */
     public static final int BLACK_STEPS = 10;
     /** Separator of the counts of an error. */
@@ -446,7 +446,8 @@ public final class StagePlay implements AutoCloseable
      * created again, the killed ones stay dead, but on the ride before its boss part, in a stage whose water rises and
      * in a stage whose whole fight starts again ({@link BossSwitch#isWholeFight()}) all come back (game-loop.md, "Start
      * and restart", point 8: world 7; bosses.md, "The hero dies"), the water starts again at its rest line,
-     * and the scrolling is forced again. The music goes on. In the map of a boss part
+     * and the scrolling is forced again. The music goes on. No wait nor black follows (the class comment). In the map
+     * of a boss part
      * the restart is at the start of its level (requirement B3: the original goes on to the far end of the airship).
      * 
      * @param player The index of the player.
@@ -474,11 +475,6 @@ public final class StagePlay implements AutoCloseable
         createMount(player);
         panels.get(player).refresh();
         restarts[player]++;
-        if (waits)
-        {
-            wait = RESTART_WAIT;
-            black = BLACK_STEPS;
-        }
     }
 
     /**
