@@ -20,7 +20,7 @@ features:
   - title: La storia completa
     details: 14 livelli in 8 mondi, cinque scontri con i boss, il livello segreto, entrambi i finali, l'intro e l'extro.
   - title: Tre viste
-    details: L'originale 280 x 208, una vista base di 320 x 240 e una vista larga fino a 426 x 240.
+    details: Una vista base di 320 x 240 o una larga fino a 426 x 240, e l'originale 280 x 208 con l'opzione "Gioco originale".
   - title: Aperto alle modifiche
     details: Testi, immagini, suoni, livelli, temi e mondi sono semplici file in cartelle, letti e controllati dall'editor del gioco.
 ---
@@ -61,9 +61,13 @@ la GNU General Public License 3. Permette di giocare tutta la storia, e il gamep
 
 | Vista | Dimensione | Nota |
 |---|---|---|
-| Originale | 280 x 208, su uno schermo di 320 x 240 in finestra | Come su Amiga |
+| Originale | 280 x 208, su uno schermo di 320 x 240 in finestra | Con l'opzione "Gioco originale": il gioco come su Amiga |
 | 4:3 | 320 x 240 | |
 | Larga | Alta 240, larga fino a 426 | Larga quanto il tuo schermo, con bordi neri oltre quel limite |
+
+L'opzione "Gioco originale" fa del remake il gioco originale in tutto: la sua vista, le sue regole e i suoi tempi, lo
+sfarfallio del cielo e delle onde su uno schermo a 50 Hz, il volo a 25 immagini al secondo e nessun effetto dinamico
+nell'intro. Senza di essa scegli 4:3 o Larga.
 
 Puoi giocare in sei lingue: inglese, francese, tedesco, spagnolo, portoghese e italiano.
 
@@ -76,9 +80,9 @@ Puoi giocare in sei lingue: inglese, francese, tedesco, spagnolo, portoghese e i
 | Bug dell'originale | 13 sono corretti, 4 sono mantenuti (le tile rotte restano rotte dopo una morte, un colpo ricevuto in parata fa partire un contrattacco, una piattaforma galleggiante affonda senza limite, il primo boss conclude il suo attacco dopo essere stato ucciso) |
 | Ripartenza | Dal checkpoint più avanzato, non dall'ultimo toccato |
 | Immagine dell'eroe | Mostrata subito, senza il ritardo di due step |
-| Sfarfallio | Assente in modo predefinito: si mostra la media dei due colori del cielo e quella dei due stati delle onde. Un'opzione ripristina l'originale |
+| Sfarfallio | Assente in modo predefinito: si mostra la media di tutto ciò che si alterna, i colori del cielo e le onde dell'acqua e della lava. L'opzione "Gioco originale" ripristina l'originale su uno schermo a 50 Hz |
 | Esplosioni e detriti | Gli effetti di un Amiga veloce ovunque, e un arco di fuoco con il doppio degli elementi |
-| Extra | Un menu di launcher, una difficoltà Principiante, un salto assistito, una modalità Speedrun ed effetti dinamici nell'intro |
+| Extra | Un menu di launcher, l'opzione "Gioco originale", una difficoltà Principiante, un salto assistito, una modalità Speedrun ed effetti dinamici nell'intro |
 
 ::: tip Che cosa non è ancora fatto
 Nessun gamepad su desktop, una storia salvata non si può riprendere dopo essere usciti dal gioco, e alcuni testi

@@ -50,6 +50,8 @@ valores viajam para cima. O herói é deslocado como um só bloco. O mundo 4 nã
 | Período da subida e descida | 256 frames |
 
 ::: tip No remake
-Por predefinição, mostra-se a média das duas variantes, por isso não há cintilação em nenhuma frequência de ecrã. A
-opção "Cintilação original" repõe a alternância.
+Por predefinição, mostra-se a média de tudo o que alterna: as cores do céu, a luz feita delas, as ondas da água e da
+lava, e o segundo playfield por baixo delas. Por isso não há cintilação em nenhuma frequência de ecrã. A opção "Jogo
+original" repõe a alternância num ecrã de 50 Hz ou de um múltiplo; noutra frequência fica a média. A tecla I continua a
+ligar ou parar a alternância do céu.
 :::

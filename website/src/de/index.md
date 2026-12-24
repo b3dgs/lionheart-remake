@@ -20,7 +20,7 @@ features:
   - title: Die ganze Geschichte
     details: 14 Level in 8 Welten, fünf Bosskämpfe, das geheime Level, beide Enden, Intro und Outro.
   - title: Drei Ansichten
-    details: Das Original mit 280 x 208, eine 4:3-Ansicht mit 320 x 240 und eine breite Ansicht bis 426 x 240.
+    details: Eine 4:3-Ansicht mit 320 x 240 oder eine breite bis 426 x 240, und das Original mit 280 x 208 mit der Option „Originalspiel“.
   - title: Offen für Änderungen
     details: Texte, Bilder, Sounds, Level, Themes und Welten sind einfache Dateien in Ordnern, gelesen und geprüft vom Editor des Spiels.
 ---
@@ -61,9 +61,13 @@ Original. Der Code liegt im [Repository](https://github.com/b3dgs/lionheart-rema
 
 | Ansicht | Größe | Hinweis |
 |---|---|---|
-| Original | 280 x 208, auf einem Bildschirm von 320 x 240 im Fenster | Wie auf dem Amiga |
+| Original | 280 x 208, auf einem Bildschirm von 320 x 240 im Fenster | Mit der Option „Originalspiel“: das Spiel wie auf dem Amiga |
 | 4:3 | 320 x 240 | |
 | Breit | 240 hoch, bis 426 breit | So breit wie Ihr Bildschirm, darüber hinaus schwarze Ränder |
+
+Die Option „Originalspiel“ macht das Remake in allem zum Originalspiel: seine Ansicht, seine Regeln und Zeiten, das
+Flimmern von Himmel und Wellen auf einem Bildschirm mit 50 Hz, der Flug mit 25 Bildern pro Sekunde und keine dynamischen
+Effekte im Intro. Ohne sie wählen Sie 4:3 oder Breit.
 
 Sie können in sechs Sprachen spielen: Englisch, Französisch, Deutsch, Spanisch, Portugiesisch und Italienisch.
 
@@ -76,9 +80,9 @@ Sie können in sechs Sprachen spielen: Englisch, Französisch, Deutsch, Spanisch
 | Bugs des Originals | 13 sind behoben, 4 bleiben (zerbrochene Tiles bleiben nach einem Tod zerbrochen, ein Treffer in der Deckung löst einen Gegenschlag aus, eine schwimmende Plattform sinkt unbegrenzt, der erste Boss beendet seinen Angriff, nachdem er getötet wurde) |
 | Neustart | Am Checkpoint, der am weitesten vorn liegt, nicht am zuletzt berührten |
 | Bild des Helden | Sofort angezeigt, ohne die Verzögerung von zwei Steps |
-| Flimmern | Standardmäßig keines: gezeigt wird der Mittelwert der zwei Himmelsfarben und der zwei Wellenzustände. Eine Option bringt das Original zurück |
+| Flimmern | Standardmäßig keines: alles, was sich abwechselt, die Himmelsfarben und die Wellen von Wasser und Lava, wird gemittelt. Die Option „Originalspiel“ bringt das Original auf einem Bildschirm mit 50 Hz zurück |
 | Explosionen und Trümmer | Überall die Effekte eines schnellen Amiga und ein Feuerbogen mit doppelt so vielen Teilen |
-| Extras | Ein Launcher-Menü, eine Stufe für Anfänger, eine Sprunghilfe, ein Speedrun-Modus und dynamische Effekte im Intro |
+| Extras | Ein Launcher-Menü, die Option „Originalspiel“, eine Stufe für Anfänger, eine Sprunghilfe, ein Speedrun-Modus und dynamische Effekte im Intro |
 
 ::: tip Was noch nicht fertig ist
 Kein Gamepad auf dem Desktop, eine gespeicherte Geschichte lässt sich nach dem Verlassen des Spiels nicht fortsetzen,

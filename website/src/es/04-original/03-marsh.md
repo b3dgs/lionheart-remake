@@ -43,5 +43,5 @@ imagen.
 
 ::: tip En el remake
 Las vistas de 240 líneas necesitan más pantano del que dibujaba el original. El suelo en perspectiva continúa con la
-misma progresión.
+misma progresión. Con la opción «Juego original», la vista conserva las 208 líneas del original.
 :::

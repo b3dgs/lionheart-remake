@@ -16,12 +16,17 @@ da quale gioco viene una regola.
 tempo), lo scenario, la difficoltà e ogni opzione del remake. Il menu principale dell'originale arriva dopo
 l'introduzione, come prima.
 
+La sua prima opzione è "Gioco originale": attiva, il remake si gioca come l'originale in tutto, con la sua vista di 280
+x 208, le sue regole e i suoi tempi, il suo sfarfallio su uno schermo a 50 Hz e il suo volo a 25 immagini al secondo.
+Disattiva, scegli la vista 4:3 o larga, e si mostra la media di ciò che si alterna.
+
 <img src="/shots/remake-launcher.png" alt="Il menu del launcher: modalità, scenario, difficoltà">
 
 ## Effetti dinamici nell'intro
 
 Un'opzione, disattivata in modo predefinito, aggiunge all'intro luce in movimento, polvere, nebbia e vento. Le immagini,
-i testi, i colori e i tempi restano quelli dell'originale. La visualizzazione originale non li mostra mai.
+i testi, i colori e i tempi restano quelli dell'originale. L'opzione "Gioco originale" e la visualizzazione originale
+non li mostrano mai.
 
 | Effetto | Che cosa vedi |
 |---|---|

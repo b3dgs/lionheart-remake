@@ -42,5 +42,5 @@ um terço da velocidade da mais próxima. O custo é um valor de scroll por linh
 
 ::: tip No remake
 As vistas de 240 linhas precisam de mais pântano do que o original desenhava. O chão em perspetiva continua com a mesma
-progressão.
+progressão. Com a opção "Jogo original", a vista mantém as 208 linhas do original.
 :::

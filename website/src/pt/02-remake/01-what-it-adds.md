@@ -15,12 +15,16 @@ jogo vem uma regra.
 É o primeiro ecrã. Escolhe o modo (história, treino, uma fase aleatória, ou uma fase isolada contra o relógio), o
 cenário, o nível e todas as opções do remake. O menu principal do original aparece depois da introdução, como antes.
 
+A sua primeira opção é "Jogo original": ligada, o remake joga-se como o original em tudo, com a sua vista de 280 x 208,
+as suas regras e os seus tempos, a sua cintilação num ecrã de 50 Hz e o seu voo a 25 imagens por segundo. Desligada,
+escolhe a vista 4:3 ou larga, e mostra-se a média do que alterna.
+
 <img src="/shots/remake-launcher.png" alt="O menu do launcher: modo de jogo, cenário, nível">
 
 ## Efeitos dinâmicos na intro
 
 Uma opção, desligada por predefinição, acrescenta à intro luz em movimento, pó, nevoeiro e vento. As imagens, os textos,
-as cores e os tempos continuam a ser os do original. A apresentação original nunca os mostra.
+as cores e os tempos continuam a ser os do original. A opção "Jogo original" e a apresentação original nunca os mostram.
 
 | Efeito | O que vê |
 |---|---|

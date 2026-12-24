@@ -39,7 +39,7 @@ java -jar desktop/target/lionheart-remake.jar
 ```
 
 Añada `--original` para obtener la pantalla original: 320 x 240 en una ventana, el juego en 280 x 208, 50 imágenes por
-segundo.
+segundo. Impone la opción «Juego original».
 
 ### Android
 

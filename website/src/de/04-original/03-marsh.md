@@ -42,5 +42,5 @@ so schnell wie die vorderste. Das kostet einen Scrollwert je Zeile und keinen zu
 
 ::: tip Im Remake
 Ansichten mit 240 Zeilen brauchen mehr Sumpf, als das Original gezeichnet hat. Der perspektivische Boden wird mit
-derselben Progression fortgesetzt.
+derselben Progression fortgesetzt. Mit der Option „Originalspiel“ behält die Ansicht die 208 Zeilen des Originals.
 :::

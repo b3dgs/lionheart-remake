@@ -43,5 +43,5 @@ supplémentaire pour l'image.
 
 ::: tip Dans le remake
 Les vues de 240 lignes ont besoin de plus de marais que l'original n'en dessinait. Le sol en perspective continue avec
-la même progression.
+la même progression. Avec l'option « Jeu original », la vue garde les 208 lignes de l'original.
 :::

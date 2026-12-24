@@ -51,6 +51,8 @@ die Werte wandern nach oben. Der Held wird als ein Block verschoben. In Welt 4 s
 | Periode des Steigens und Fallens | 256 Frames |
 
 ::: tip Im Remake
-Standardmäßig wird der Mittelwert beider Varianten gezeigt, so gibt es bei keiner Bildwiederholrate ein Flimmern. Die
-Option „Original-Flimmern“ bringt den Wechsel zurück.
+Standardmäßig wird alles gemittelt, was sich abwechselt: die Himmelsfarben, das Licht aus ihnen, die Wellen von Wasser
+und Lava und das zweite Playfield darunter. So gibt es bei keiner Bildwiederholrate ein Flimmern. Die Option
+„Originalspiel“ bringt den Wechsel auf einem Bildschirm mit 50 Hz oder einem Vielfachen davon zurück; bei einer anderen
+Rate bleibt der Mittelwert. Die Taste I schaltet den Wechsel des Himmels weiterhin ein oder aus.
 :::

@@ -35,5 +35,6 @@ Cuando la pantalla está en negro, se omite la espera del segundo refresco.
 <img src="/shots/original-6-1.png" alt="El cielo al comienzo del vuelo, con nubes">
 
 ::: tip En el remake
-El vuelo se dibuja a la frecuencia de su pantalla. La opción «Vuelo en 25 imágenes» recupera la frecuencia antigua.
+El vuelo se dibuja a la frecuencia de su pantalla. La opción «Juego original» recupera la frecuencia antigua de 25
+imágenes por segundo.
 :::

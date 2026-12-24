@@ -50,6 +50,8 @@ risalgono verso l'alto. L'eroe è spostato come un unico blocco. Il mondo 4 non 
 | Periodo della salita e discesa | 256 frame |
 
 ::: tip Nel remake
-In modo predefinito, si mostra la media delle due varianti, quindi non c'è sfarfallio a nessuna frequenza dello schermo.
-L'opzione "Sfarfallio originale" ripristina l'alternanza.
+In modo predefinito, si mostra la media di tutto ciò che si alterna: i colori del cielo, la luce fatta di essi, le onde
+dell'acqua e della lava, e il secondo playfield sotto di esse. Quindi non c'è sfarfallio a nessuna frequenza dello
+schermo. L'opzione "Gioco originale" ripristina l'alternanza su uno schermo a 50 Hz o a un suo multiplo; a un'altra
+frequenza resta la media. Il tasto I continua ad attivare o fermare l'alternanza del cielo.
 :::

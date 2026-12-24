@@ -34,5 +34,6 @@ Quand l'écran est noir, l'attente du second rafraîchissement est sautée.
 <img src="/shots/original-6-1.png" alt="Le ciel au début du vol, avec des nuages">
 
 ::: tip Dans le remake
-Le vol est dessiné à la fréquence de votre écran. L'option « Vol en 25 images » rétablit l'ancienne fréquence.
+Le vol est dessiné à la fréquence de votre écran. L'option « Jeu original » rétablit l'ancienne fréquence de 25 images
+par seconde.
 :::

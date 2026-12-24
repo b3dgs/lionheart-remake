@@ -20,7 +20,7 @@ features:
   - title: Toute l'histoire
     details: 14 niveaux dans 8 mondes, cinq combats de boss, le niveau secret, les deux fins, l'intro et l'extro.
   - title: Trois vues
-    details: L'originale en 280 x 208, une vue de base en 320 x 240 et une vue large jusqu'à 426 x 240.
+    details: Une vue de base en 320 x 240 ou large jusqu'à 426 x 240, et l'originale en 280 x 208 avec l'option « Jeu original ».
   - title: Ouvert aux changements
     details: Textes, images, sons, niveaux, thèmes et mondes sont de simples fichiers dans des dossiers, lus et vérifiés par l'éditeur du jeu.
 ---
@@ -61,9 +61,13 @@ trouve dans le [dépôt](https://github.com/b3dgs/lionheart-remake).
 
 | Vue | Taille | Remarque |
 |---|---|---|
-| Originale | 280 x 208, sur un écran de 320 x 240 dans une fenêtre | Comme sur Amiga |
+| Originale | 280 x 208, sur un écran de 320 x 240 dans une fenêtre | Avec l'option « Jeu original » : le jeu comme sur Amiga |
 | 4:3 | 320 x 240 | |
 | Large | 240 de haut, jusqu'à 426 de large | Aussi large que votre écran, avec des bordures noires au-delà |
+
+L'option « Jeu original » fait du remake le jeu original en tout : sa vue, ses règles et ses temps, le scintillement du
+ciel et des vagues sur un écran à 50 Hz, le vol en 25 images par seconde, et aucun effet dynamique dans l'intro. Sans
+elle, vous choisissez 4:3 ou Large.
 
 Vous pouvez jouer en six langues : anglais, français, allemand, espagnol, portugais et italien.
 
@@ -76,9 +80,9 @@ Vous pouvez jouer en six langues : anglais, français, allemand, espagnol, portu
 | Bugs de l'original | 13 sont corrigés, 4 sont conservés (les tiles cassées le restent après une mort, un coup reçu en garde déclenche une riposte, une plateforme flottante s'enfonce sans limite, le premier boss termine son attaque après avoir été tué) |
 | Redémarrage | Au checkpoint le plus avancé, et non au dernier touché |
 | Image du héros | Affichée aussitôt, sans le retard de deux steps |
-| Scintillement | Aucun par défaut : le jeu affiche la moyenne des deux couleurs du ciel et celle des deux états des vagues. Une option rétablit l'original |
+| Scintillement | Aucun par défaut : tout ce qui alterne, les couleurs du ciel et les vagues de l'eau et de la lave, est affiché en moyenne. L'option « Jeu original » rétablit l'original sur un écran à 50 Hz |
 | Explosions et débris | Les effets d'un Amiga rapide partout, et un arc de feu avec deux fois plus d'éléments |
-| Extras | Un menu de launcher, une difficulté Débutant, un saut assisté, un mode Speedrun et des effets dynamiques dans l'intro |
+| Extras | Un menu de launcher, l'option « Jeu original », une difficulté Débutant, un saut assisté, un mode Speedrun et des effets dynamiques dans l'intro |
 
 ::: tip Ce qui n'est pas encore fait
 Pas de manette sur ordinateur, une histoire sauvegardée ne peut pas être reprise une fois le jeu quitté, et certains
