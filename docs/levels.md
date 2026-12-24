@@ -434,7 +434,9 @@ stroke the old fight hits with) scored by its hit points. 6-1 was searched again
 window, so its old flight was hurt everywhere; a beam of holds of 12 steps over the moves without jump nor stroke, a look ahead
 of 48 steps in which a hurt counts, toward the boss point, flies it in 40 minutes without a hurt. In 6-e the old keys hold
 while the hero is kept on the old place step by step (L and R changed where the edges of the view drawn hold him elsewhere),
-until the grenade thrower, which follows the window, hits him on the deck.
+until the grenade thrower, which follows the window, hits him on the deck. The swings of 5-e were pumped again by a rule (kneel while the platform
+swings away from its middle), and its helmsman beaten by a rule played step by step (stand under the guard, strike while it is
+low, spin at a diving flyer nearer than 4 m).
 
 ## Can this place be reached
 
