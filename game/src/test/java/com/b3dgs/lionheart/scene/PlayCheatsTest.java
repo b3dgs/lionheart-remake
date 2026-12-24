@@ -20,6 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -37,6 +39,9 @@ import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
+import com.b3dgs.lionengine.level.LevelExit;
+import com.b3dgs.lionengine.level.LevelLayer;
+import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
@@ -487,6 +492,51 @@ final class PlayCheatsTest
         assertFalse(play.getCheats().isFlying(0));
         assertTrue(play.getCheats().isOn());
         assertTrue(play.getStock(0).getCrystals() > crystals, "the pickup in the cheat mode without the flight");
+    }
+
+    /**
+     * Test that a hero flying by the mouse does not end the stage in its exit (owner, 2026-12-24: as the other
+     * contacts, the places of the level are off while flying); once the flight ended there, he ends it.
+     */
+    @Test
+    void testFlightMeetsNoExit()
+    {
+        create();
+        switchCheats();
+        tap(Actions.CONTROL);
+        assertTrue(play.getCheats().isFlying(0));
+        final LevelExit exit = findExit();
+        final double x = exit.area().x() + exit.area().width() / 2.0;
+        final double y = exit.area().y() + Scale.toMeters(1.0);
+        final Transformable place = play.getPlace(0);
+        place.setPosition(x, y);
+        place.setPreviousPosition(x, y);
+        steps(LAND);
+        assertNull(play.getProgress().getExit(), "no exit while flying");
+
+        down[Actions.CONTROL.id()] = true;
+        step();
+        down[Actions.CONTROL.id()] = false;
+        assertFalse(play.getCheats().isFlying(0));
+        step();
+        assertNotNull(play.getProgress().getExit(), "the exit once the flight ended");
+    }
+
+    /**
+     * Find the first exit of the level played.
+     *
+     * @return The exit.
+     */
+    private LevelExit findExit()
+    {
+        for (final LevelLayer layer : play.getStage().getLevel().layers())
+        {
+            if (layer instanceof final ObjectLayer objects && !objects.exits().isEmpty())
+            {
+                return objects.exits().get(0);
+            }
+        }
+        throw new AssertionError("No exit");
     }
 
     /**

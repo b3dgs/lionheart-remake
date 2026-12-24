@@ -56,7 +56,8 @@ import com.b3dgs.lionheart.hero.Heroes;
  * place of the object, at any height (objects-common.md, "Type 12: revive point", "Conditions", 1).</li>
  * <li>An exit ends the stage once: {@code Events.stageEnd} with the index of the exit in the level file, then
  * {@link #getExit()}. A hero who dies, drowns or is eaten meets neither: he dies and restarts (requirement B1, the
- * edge case "Dying at the exit" of the original is fixed).</li>
+ * edge case "Dying at the exit" of the original is fixed). A hero flying by the mouse of the cheat mode meets neither
+ * (owner): the exit is met once he lands on it.</li>
  * </ul>
  */
 public final class StageProgress implements GameSystem
@@ -290,14 +291,15 @@ public final class StageProgress implements GameSystem
     }
 
     /**
-     * Tell if a hero meets the places of the level: alive, not dying, not eaten or drowning.
+     * Tell if a hero meets the places of the level: alive, not dying, not eaten or drowning, and not flying by the
+     * mouse of the cheat mode, which meets no object either (owner).
      * 
      * @param hero The hero.
      * @return {@code true} if he meets them.
      */
     private static boolean isActive(Hero hero)
     {
-        return !hero.isDying() && !hero.isEaten() && !hero.isReallyDead();
+        return !hero.isDying() && !hero.isEaten() && !hero.isReallyDead() && !hero.getSteed().isCheatFlight();
     }
 
     /**
