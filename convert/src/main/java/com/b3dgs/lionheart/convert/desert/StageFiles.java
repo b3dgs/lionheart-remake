@@ -182,24 +182,8 @@ final class StageFiles
             switch (object[OBJECT_KIND])
             {
                 case "start" -> entries.add(new LevelEntry(Levels.START, tx - ENTRY_X, ty + ENTRY_Y));
-                case "checkpoint" ->
-                {
-                    final int order = checkpoints.size();
-                    checkpoints.add(new LevelCheckpoint("checkpoint-" + (order + 1),
-                                                        getArea(tx - CHECKPOINT / 2.0,
-                                                                CHECKPOINT,
-                                                                ty,
-                                                                CHECKPOINT,
-                                                                mapWidth),
-                                                        tx - ENTRY_X,
-                                                        ty + ENTRY_Y,
-                                                        order));
-                }
-                case EXIT_KIND -> exits.add(new LevelExit(EXIT_KIND,
-                                                       getArea(tx - EXIT, 2.0 * EXIT, ty, EXIT, mapWidth),
-                                                       new ResourceKey(getLevelKey(stage.next())),
-                                                       Levels.START,
-                                                       Transition.FADE));
+                case "checkpoint" -> checkpoints.add(getCheckpoint(checkpoints.size(), tx, ty, mapWidth));
+                case EXIT_KIND -> exits.add(getExit(stage, tx, ty, mapWidth));
                 default ->
                 {
                     // An actor: batches G38 and G39
@@ -219,6 +203,42 @@ final class StageFiles
                                                  layers,
                                                  new JsonReader().read("{}", "properties").asObject(),
                                                  LevelReferences.NONE));
+    }
+
+    /**
+     * Get a checkpoint: its area around its place, its restart at the entry of the same place.
+     * 
+     * @param order The order of the checkpoint.
+     * @param tx The middle of the place.
+     * @param ty The feet of the place.
+     * @param mapWidth The width of the map.
+     * @return The checkpoint.
+     */
+    private static LevelCheckpoint getCheckpoint(int order, double tx, double ty, double mapWidth)
+    {
+        return new LevelCheckpoint("checkpoint-" + (order + 1),
+                                   getArea(tx - CHECKPOINT / 2.0, CHECKPOINT, ty, CHECKPOINT, mapWidth),
+                                   tx - ENTRY_X,
+                                   ty + ENTRY_Y,
+                                   order);
+    }
+
+    /**
+     * Get the exit of a stage: its area around its place, to the start of the next stage.
+     * 
+     * @param stage The stage.
+     * @param tx The middle of the place.
+     * @param ty The feet of the place.
+     * @param mapWidth The width of the map.
+     * @return The exit.
+     */
+    private static LevelExit getExit(DesertStage stage, double tx, double ty, double mapWidth)
+    {
+        return new LevelExit(EXIT_KIND,
+                             getArea(tx - EXIT, 2.0 * EXIT, ty, EXIT, mapWidth),
+                             new ResourceKey(getLevelKey(stage.next())),
+                             Levels.START,
+                             Transition.FADE);
     }
 
     /**

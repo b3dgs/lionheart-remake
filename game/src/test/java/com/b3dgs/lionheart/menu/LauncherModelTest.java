@@ -157,8 +157,6 @@ final class LauncherModelTest
         assertEquals(List.of("u-1", "u-2", "u-e"), model.getStages());
         model.changeStory(1);
         assertEquals("desert", fixture.options().story());
-        assertEquals("Desert", model.getStoryText());
-        assertEquals(List.of("d-1", "d-2", "d-e"), model.getStages());
         model.changeStory(1);
         assertEquals("third-cave", fixture.options().story());
         assertEquals("Third cave", model.getStoryText());

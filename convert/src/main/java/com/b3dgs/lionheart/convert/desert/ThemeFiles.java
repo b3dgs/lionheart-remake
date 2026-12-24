@@ -50,8 +50,6 @@ final class ThemeFiles
     private static final int BLACK = 7;
     /** First colour register of the objects. */
     private static final int OBJECTS = 16;
-    /** First colour register of the hero, whose colours are those of the stages of the original. */
-    private static final int HERO = 29;
     /** The colours of the registers of the objects, from {@link #OBJECTS}, as in the stages of the original. */
     private static final String[] OBJECT_COLORS = "000 fff fff fff fff fff fff fff fff fff fff fff fff 420 753 641"
                                                   .split(" ");
@@ -468,9 +466,11 @@ final class ThemeFiles
         writeScroll(writer, 2, PLAIN_WRAP, PLAIN_ORIGIN);
         writer.name(DIVISOR).value(PLAIN_DIVISOR);
         writer.name("periods").beginArray();
+        int period = PLAIN_FIRST;
         for (int n = 0; n < PLAIN_LINES; n++)
         {
-            writer.value(PLAIN_FIRST + PLAIN_STEP * n);
+            writer.value(period);
+            period += PLAIN_STEP;
         }
         writer.endArray();
         writer.endObject();

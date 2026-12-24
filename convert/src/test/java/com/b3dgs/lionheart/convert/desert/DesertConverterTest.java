@@ -18,7 +18,6 @@ package com.b3dgs.lionheart.convert.desert;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -398,7 +397,6 @@ final class DesertConverterTest
         assertEquals(0, first.rules().song());
         assertEquals("desert", StageFile.read(read("levels/d-2/stage.json")).rules().music());
         assertTrue(files.containsKey(WORLD + "theme/loading.png"));
-        assertFalse(read("brush/blocks.json").get("blocks").asArray().size() == 0);
         assertEquals(25, read("brush/blocks.json").get("blocks").asArray().size());
     }
 

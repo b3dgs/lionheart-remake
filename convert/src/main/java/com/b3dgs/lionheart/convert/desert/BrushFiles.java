@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.convert.desert;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.JsonWriter;
@@ -40,7 +41,9 @@ final class BrushFiles
     /** Column of the tiles of a piece. */
     private static final int TILES = 4;
     /** Separator of the rows of a piece. */
-    private static final String ROWS = "\\|";
+    private static final Pattern ROWS = Pattern.compile("\\|");
+    /** Separator of the cells of a row. */
+    private static final Pattern CELLS = Pattern.compile(" +");
     /** An empty cell of a row. */
     private static final String EMPTY = ".";
 
@@ -64,7 +67,7 @@ final class BrushFiles
             writer.beginObject();
             writer.name("name").value(piece[KIND] + "-" + piece[NAME]);
             writer.name("rows").beginArray();
-            final String[] rows = piece[TILES].split(ROWS);
+            final String[] rows = ROWS.split(piece[TILES]);
             for (int i = rows.length - 1; i >= 0; i--)
             {
                 writer.value(getRow(rows[i]));
@@ -86,7 +89,7 @@ final class BrushFiles
     private static String getRow(String row)
     {
         final StringBuilder builder = new StringBuilder();
-        for (final String cell : row.trim().split(" +"))
+        for (final String cell : CELLS.split(row.trim()))
         {
             if (!builder.isEmpty())
             {
