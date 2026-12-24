@@ -92,6 +92,15 @@
       ],
       "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
     },
+    "desert.sa": {
+      "author": "Composed with Claude for the owner of this repository, 2026. Strings, plucked notes, drums: Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
     "extro.sa": {
       "author": "Thalion Software GmbH, 1993",
       "source": "generated",
