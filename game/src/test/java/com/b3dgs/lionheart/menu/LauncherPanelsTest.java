@@ -354,9 +354,9 @@ final class LauncherPanelsTest
     }
 
     /**
-     * Test the place of the panels in every language, with the fonts of the game: in the frames of the base and of
-     * the wide view every panel is drawn in the large font, all its rows shown; in each view the text of every row
-     * ends before the values and every value is inside its room.
+     * Test the place of the panels in every language, with the fonts of the game, the option "Original game" off and
+     * on: in the frames of the base and of the wide view every panel is drawn in the large font, all its rows shown; in
+     * each view the text of every row ends before the values and every value is inside its room.
      */
     @Test
     void testPanelsFitInEveryLanguage()
@@ -379,10 +379,14 @@ final class LauncherPanelsTest
                 translated.getSeed().change(-1);
                 for (final int modes : new int[]
                 {
-                    2, 1
+                    2, 1, 0
                 })
                 {
                     translated.changeMode(modes);
+                    if (modes == 0)
+                    {
+                        translated.toggleOriginalGame();
+                    }
                     final LauncherPage page = new LauncherPage(LauncherPanels.first(translated));
                     for (final BiFunction<LauncherModel, LauncherNavigator, LauncherPanel> factory : PANELS)
                     {

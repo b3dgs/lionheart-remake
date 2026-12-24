@@ -154,7 +154,7 @@ The two last members are optional members of the water of any theme (`theme.Them
 pictures of the game, `panel/waves.png`; without `bubbles` it has none. Every water of the original and of Underworld has neither,
 so it is drawn as before, pixel for pixel. The waves of the Desert are drawn as those of the game: 7 pictures of 32 x 16 fixed to
 the map, their top 8 lines above the surface, a new picture every 8 steps, in the three colours `waves` of the theme (`surface`),
-half seen through without the option "original flicker", one step in two with it.
+half seen through without the flicker of the option "Original game", one step in two with it.
 
 ### Bubbles
 

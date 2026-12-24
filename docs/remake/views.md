@@ -70,7 +70,7 @@ Columns and lines a larger view shows around the picture of the original, the he
 | Touch controls | Placed in the frame of the view | DONE | `scene.PlayTouch.split`; `TouchControlsTest` | |
 | Debug view | Drawn in the viewport of each view: the state of each hero below the panel, broken between words into lines that fit the view (one line of it was 40 columns too wide for 320 and cut at the right edge, and crossed the middle with two players), the hit points of the actors kept inside the view | DONE | `debug.DebugView`; `PlaySceneTest.testDebugInEachView` (original, base and wide views, one and two players) | |
 | Screens of the original | Compared at 280 x 208, and the picture of the original found inside the base and wide views | DONE | `StageScreensTest`, `ScreenshotsTest`, `StageViewsTest.testViews` | |
-| Options "original flicker" and "25 pictures" | Independent of the view | DONE | `view.PictureOptions`; `PictureOptionsTest` | |
+| Flicker of the original and 25 pictures of the flight | Part of the option "Original game", no options of their own. [Decision](#decisions) | DONE | `view.PictureOptions`, `scene.PlayServices.pictureOptions`; `PictureOptionsTest`, `MenuScenesTest.testFlicker`, `FlickerCoverageTest` | |
 
 ## Gameplay
 
@@ -100,8 +100,20 @@ Columns and lines a larger view shows around the picture of the original, the he
   game over, the continue and the loading pictures use a frame of 320 x 240, as the original display did; only the play is
   280 x 208. The window changes its scale between the play and the other scenes (rows "Intro, extro, menus of the original, game
   over, continue in the original view" and "Loading pictures").
-- **The original mode keeps every timing of the original** (owner, 2026-12-24): the view of the original (and the original
-  display) is the original mode: nothing changes there but the frame of 320 x 240 of the other scenes (pictures and texts at
+- **The option "Original game"** (owner, 2026-12-24): one row of the launcher menu, first of the display panel, and one boolean
+  `originalGame` of `options.json` (no code for older option files). On, the remake is the original game in every aspect: it
+  plays the view of the original (play of 280 x 208, the other scenes at 320 x 240), so every rule keyed on the original mode
+  applies (the logic, the waits, the fades, the camera), plus the flicker of the original on a display of 50 Hz or a multiple of
+  it (requirement V4, `scene.Launch.refreshRate`; else averaged) over every element that alternates in every world (the sky of
+  two colours and its light, the waves of the water and of the lava in front of the scene, the second playfield off under them;
+  the key I keeps starting and stopping the sky), the flight of 6_1 and 6_e at 25 pictures a second (V5) and no dynamic effect in
+  the cinematics. Off, the view is Base or Wide: the view row lists only those two, and shows Original, disabled, "Set by
+  Original game", while the option is on. The original display (`--original`) forces it on. The options "Original flicker"
+  and "25 pictures of the flight" are gone. Tests: `LauncherModelTest.testOriginalGame`, `LauncherPanelsTest.testDisplay`,
+  `OptionsFileTest.testOriginalGame`, `MenuScenesTest.testFlicker`, `MenuScenesTest.testOriginalDisplay`,
+  `OptionsPictureTest`, `FlickerCoverageTest`, `LauncherFlowTest.testView`.
+- **The original mode keeps every timing of the original** (owner, 2026-12-24): the view of the original, given by the option
+  "Original game" (and the original display), is the original mode: nothing changes there but the frame of 320 x 240 of the other scenes (pictures and texts at
   their places, uncropped). The loading picture waits for the button and the intro shows its 168 black steps before the
   music (`MenuScenes.isOriginalMode`); in the base and wide views the loading picture goes on as soon as the stage is loaded
   and the intro starts at the step of its music (docs/game.md, "Loading window" and "Intro"). Tests:

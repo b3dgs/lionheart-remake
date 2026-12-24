@@ -128,8 +128,8 @@ final class GameTest
     }
 
     /**
-     * Test the options saved by the player at the start: the frame has the size of their view, and the display request
-     * their filter and their scaling.
+     * Test the options saved by the player at the start: the frame has the size of their view, the one of the original
+     * with the option "Original game", and the display request their filter and their scaling.
      * 
      * @throws IOException If the options cannot be written.
      */
@@ -142,7 +142,7 @@ final class GameTest
         assertEquals(ScalingPolicy.INTEGER, Game.display(base).scalingPolicy());
         assertEquals(ScreenMode.FULL_WINDOW, Game.display(base).screenMode());
 
-        final Options original = readOptions("\"view\": \"original\", \"filter\": \"lionengine:none\"");
+        final Options original = readOptions("\"view\": \"base\", \"originalGame\": true, \"filter\": \"lionengine:none\"");
         assertEquals(new ViewSize(280, 208), Game.frame(SCREEN_WIDTH, SCREEN_HEIGHT, original));
         assertEquals(List.of(), Game.display(original).filters());
         assertEquals(ViewSize.SCALING, Game.display(original).scalingPolicy());

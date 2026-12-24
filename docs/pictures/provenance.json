@@ -1,0 +1,15 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "lionheart-title.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "game/src/main/resources/cinematics/intro/title.png",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "The title of the intro, a copy of the converted picture of original/programs/ for the top of README.md. All rights reserved by their holders, published by decision of the repository owner"
+    }
+  }
+}
