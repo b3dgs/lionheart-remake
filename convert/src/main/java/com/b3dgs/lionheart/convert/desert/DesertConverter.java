@@ -36,7 +36,8 @@ import com.b3dgs.lionheart.theme.ThemeColor;
  * The converter {@value #NAME}: the world Desert drawn for the remake (requirement W5, docs/remake/desert.md), from
  * {@code original/desert} to {@code worlds/desert}: the world file, the tileset, three stages with their level,
  * placement and stage file, the nine themes (each stage in each of the three themes) and their pictures, the picture
- * of the loading, and the blocks and the catalogue of the editor. The actors are written by batches G38 and G39.
+ * of the loading, the blocks and the catalogue of the editor, the records of the monsters and their sheets
+ * ({@link MonsterFiles}); the type files of the actors are made by hand. The boss is written by batch G39.
  */
 // CHECKSTYLE OFF: ClassDataAbstractionCoupling|ClassFanOutComplexity
 public final class DesertConverter implements Converter
@@ -99,6 +100,8 @@ public final class DesertConverter implements Converter
 
     /** The files written, by path. */
     private final Map<String, byte[]> files = new TreeMap<>();
+    /** The files made from the pictures of the original game, by path. */
+    private final List<String> fromGame = new ArrayList<>();
 
     /**
      * Create the converter.
@@ -169,14 +172,14 @@ public final class DesertConverter implements Converter
                                                                       CellGrid.HEXADECIMAL),
                                                         table);
             final String folder = DesertStage.getFolder(stage.name());
-            files.put(folder + "level.json",
-                      StageFiles.writeLevel(stage,
-                                            layer,
-                                            Tables.rows(source.resolve(stage.file() + "-objects" + TSV))));
-            files.put(folder + "placement.json", StageFiles.writePlacement(layer));
+            final List<String[]> objects = Tables.rows(source.resolve(stage.file() + "-objects" + TSV));
+            files.put(folder + "level.json", StageFiles.writeLevel(stage, layer, objects));
+            files.put(folder + "placement.json", StageFiles.writePlacement(layer, objects));
             files.put(folder + "stage.json", StageFiles.writeStage(stage));
         }
         convertThemes(source);
+        fromGame.clear();
+        fromGame.addAll(MonsterFiles.write(original, tiles.getPalette(), files));
         final ThemeColours drawn = ThemeColours.read(source, DesertStage.THEMES.get(1));
         final String[] colours = new String[TILE_COLORS];
         for (int i = 0; i < colours.length; i++)
@@ -280,17 +283,18 @@ public final class DesertConverter implements Converter
      */
     private void write(Output output) throws IOException
     {
-        final Map<String, List<String>> folders = new TreeMap<>();
+        final Map<String, Map<String, Provenance.Origin>> folders = new TreeMap<>();
         for (final Map.Entry<String, byte[]> file : files.entrySet())
         {
             final int slash = file.getKey().lastIndexOf('/') + 1;
-            folders.computeIfAbsent(file.getKey().substring(0, slash), key -> new ArrayList<>())
-                   .add(file.getKey().substring(slash));
+            final Provenance.Origin origin = fromGame.contains(file.getKey()) ? Provenance.Origin.ORIGINAL : DRAWN;
+            folders.computeIfAbsent(file.getKey().substring(0, slash), key -> new TreeMap<>())
+                   .put(file.getKey().substring(slash), origin);
             output.write(file.getKey(), file.getValue());
         }
-        for (final Map.Entry<String, List<String>> folder : folders.entrySet())
+        for (final Map.Entry<String, Map<String, Provenance.Origin>> folder : folders.entrySet())
         {
-            output.write(folder.getKey() + "provenance.json", Provenance.bytes(folder.getValue(), DRAWN));
+            output.write(folder.getKey() + "provenance.json", Provenance.bytes(folder.getValue()));
         }
     }
 }

@@ -201,3 +201,4 @@ that every type is in one registry.
 | `boss.phased` | 77 PhasedBoss, 78 BossFlyer, 79 WallLander, 80 LanderShot, 81 Post, 87 ThrownPlatform, 88 ScatterBall |
 | `swimmer` | 102 TideSwimmer, a type of the remake alone, after those of the original ([underworld.md](remake/underworld.md)) |
 | `boss.deep` | 103 PitBoss, 104 AimedBubble, types of the remake alone ([underworld.md](remake/underworld.md), "Boss"); what the boss makes, `PitMaker` |
+| `ambush` | 105 Striker, 106 Lurker, 107 WaveDiver, types of the remake alone ([desert.md](remake/desert.md), "Actors") |

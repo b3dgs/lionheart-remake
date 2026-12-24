@@ -26,6 +26,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -33,6 +34,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.graphics.ImageCache;
@@ -45,7 +47,11 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.actor.ActorGround;
+import com.b3dgs.lionheart.actor.ActorTypeFile;
+import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacementFile;
+import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.stage.DifficultyFile;
@@ -78,6 +84,16 @@ final class DesertStageTest
     private static final String LEVELS = "worlds/desert/levels/";
     /** Name of a level file. */
     private static final String LEVEL = "level.json";
+    /** Name of the placement files. */
+    private static final String PLACEMENT = "placement.json";
+    /** Type of the scarab. */
+    private static final int SCARAB = 3;
+    /** Type of the scorpion. */
+    private static final int SCORPION = 105;
+    /** Type of the worm. */
+    private static final int WORM = 106;
+    /** Type of the vulture. */
+    private static final int VULTURE = 107;
     /** Name of the first stage. */
     private static final String FIRST = "d-1";
     /** Width of the original view. */
@@ -172,21 +188,33 @@ final class DesertStageTest
     }
 
     /**
-     * Test the objects of each stage by kind: one entry, the checkpoints and the exit of {@code original/desert}, no
-     * actor before batches G38 and G39.
+     * Test the objects of each stage: its size, one entry, its checkpoints and exits, and the records of its monsters
+     * by kind (the boss of d-e is batch G39).
      * 
      * @param stage The stage.
      * @param width The width of the map, tiles.
      * @param height The height of the map, tiles.
      * @param checkpoints The number of checkpoints.
      * @param exits The number of exits.
+     * @param scarabs The records of scarabs, type 3.
+     * @param scorpions The records of scorpions, type 105.
+     * @param worms The records of worms, type 106.
+     * @param vultures The records of vultures, type 107.
      */
     @ParameterizedTest
     @CsvSource(
     {
-        "d-1, 112, 20, 1, 1", "d-2, 128, 28, 1, 1", "d-e, 36, 16, 0, 0"
+        "d-1, 112, 20, 1, 1, 2, 2, 1, 2", "d-2, 128, 28, 1, 1, 3, 2, 1, 2", "d-e, 36, 16, 0, 0, 0, 0, 0, 0"
     })
-    void testObjects(String stage, int width, int height, int checkpoints, int exits)
+    void testObjects(String stage,
+                     int width,
+                     int height,
+                     int checkpoints,
+                     int exits,
+                     int scarabs,
+                     int scorpions,
+                     int worms,
+                     int vultures)
     {
         final Level level = new LevelLoader(RESOURCES).load(new ResourceKey(getFolder(stage) + LEVEL));
         assertEquals(width, level.width());
@@ -194,9 +222,73 @@ final class DesertStageTest
         assertEquals(1, level.getEntries().size());
         assertEquals(checkpoints, level.getCheckpoints().size());
         assertEquals(exits, level.getExits().size());
-        assertTrue(PlacementFile.load(RESOURCES, new ResourceKey(getFolder(stage) + "placement.json"))
-                                .records()
-                                .isEmpty());
+        final List<Integer> types = new ArrayList<>();
+        PlacementFile.load(RESOURCES, new ResourceKey(getFolder(stage) + PLACEMENT))
+                     .records()
+                     .forEach(placed -> types.add(Integer.valueOf(placed.getType())));
+        assertEquals(scarabs, Collections.frequency(types, Integer.valueOf(SCARAB)));
+        assertEquals(scorpions, Collections.frequency(types, Integer.valueOf(SCORPION)));
+        assertEquals(worms, Collections.frequency(types, Integer.valueOf(WORM)));
+        assertEquals(vultures, Collections.frequency(types, Integer.valueOf(VULTURE)));
+        assertEquals(scarabs + scorpions + worms + vultures, types.size());
+    }
+
+    /**
+     * Test the walks of the monsters (docs/remake/desert.md, "Actors"): under the middle of a scarab, a scorpion and
+     * a worm, at each pixel of its walk, flat ground at the height of its feet that does not hurt, so that it never
+     * walks into the thorns or the quicksand; a vulture dives no deeper than the line of the quicksand.
+     * 
+     * @param stage The stage.
+     */
+    @ParameterizedTest
+    @ValueSource(strings =
+    {
+        FIRST, "d-2"
+    })
+    void testWalks(String stage)
+    {
+        try (StagePlay play = create(stage, StageStart.NORMAL))
+        {
+            step(play, 1);
+            final ActorGround ground = play.getActors().getGround();
+            for (final Placed placed : PlacementFile.load(RESOURCES, new ResourceKey(getFolder(stage) + PLACEMENT))
+                                                    .records())
+            {
+                final ActorTypeFile file = play.getActors().getSet().getEnemy(placed.getEnemy()).getFile();
+                final double feet = placed.getTop() - file.baseLine();
+                final int left = (int) Math.round(Scale.toPixels(placed.getX()));
+                final int[] walk = switch (placed.getType())
+                {
+                    case SCARAB -> new int[]
+                    {
+                        left + 24, placed.getParam(2) * 16 + 24
+                    };
+                    case SCORPION -> new int[]
+                    {
+                        placed.getParam(2), placed.getParam(3)
+                    };
+                    case WORM -> new int[]
+                    {
+                        left + 40, left + 40
+                    };
+                    default -> null;
+                };
+                if (walk == null)
+                {
+                    final double lowest = placed.getTop() - file.baseLine() - Scale.toMeters(placed.getParam(3));
+                    assertTrue(lowest > ground.getWater(), stage + " " + placed);
+                    continue;
+                }
+                for (int x = walk[0]; x <= walk[1]; x++)
+                {
+                    final String where = stage + " " + placed.getType() + " at " + x;
+                    assertTrue(ground.find(Scale.toMeters(x), feet + Scale.toMeters(16.0), 3), where);
+                    assertEquals(feet, ground.getHeight(), 1.0E-6, where);
+                    assertEquals(ActorGround.FLAT, ground.getValue(), where);
+                    assertFalse(ground.isHurting(), where);
+                }
+            }
+        }
     }
 
     /**

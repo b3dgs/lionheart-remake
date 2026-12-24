@@ -1,0 +1,76 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "hole-jumper-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Actors\")"
+    },
+    "striker-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Actors\")"
+    },
+    "passive-part-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Actors\")"
+    },
+    "lurker-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Actors\")"
+    },
+    "wave-diver-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Actors\")"
+    },
+    "explosion-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Actors\")"
+    },
+    "explosion-2-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Actors\")"
+    }
+  }
+}

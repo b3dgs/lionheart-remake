@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 106,
+  "sheet": "worlds/desert/sprites/lurker.json",
+  "box": {
+    "x": 22,
+    "y": 8,
+    "width": 36,
+    "height": 68
+  },
+  "baseLine": 76
+}

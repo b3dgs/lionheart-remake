@@ -272,7 +272,7 @@
         "Claude Code",
         "scene.PlaytestSearch"
       ],
-      "comment": "Plays d-1 (batch G37) from its start to its exit at 50 steps per second, 320 x 240, normal levels: 822 steps, no restart. Written by scene.PlaytestSearch, seed 1, budget 4000, with playtest.heart=30"
+      "comment": "Plays d-1 (batches G37, G38) from its start to its exit at 50 steps per second, 320 x 240, normal levels: 1244 steps, no restart, a hit given to each of the four monsters, hit by the scarab, the scorpion and the worm. Written by scene.PlaytestSearch, seed 1, budget 2400, with playtest.heart=30, playtest.options=15, playtest.meet=hit3,hit105,hit106,hit107,hurtBy3,hurtBy105|hurtBy25"
     },
     "stage-d-2.json": {
       "author": "Byron 3D Games Studio",
@@ -282,7 +282,7 @@
         "Claude Code",
         "scene.PlaytestSearch"
       ],
-      "comment": "Plays d-2 (batch G37) from its start to its exit at 50 steps per second, 320 x 240, normal levels: 1142 steps, no restart. Written by scene.PlaytestSearch, seed 1, budget 5000, with playtest.heart=30"
+      "comment": "Plays d-2 (batches G37, G38) from its start to its exit at 50 steps per second, 320 x 240, normal levels: 1284 steps, no restart, a hit given to each of the four monsters, hit by the worm and the vulture. Written by scene.PlaytestSearch, seed 1, budget 3000, with playtest.heart=30, playtest.options=15, playtest.waypoints=54,19 (the worm), playtest.meet=hit3,hit105,hit106,hit107,hurtBy106,hurtBy107"
     }
   }
 }

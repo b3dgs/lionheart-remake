@@ -1,0 +1,14 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 3,
+  "sheet": "worlds/desert/sprites/hole-jumper.json",
+  "hits": 1,
+  "box": {
+    "x": 4,
+    "y": 8,
+    "width": 40,
+    "height": 19
+  },
+  "baseLine": 27
+}

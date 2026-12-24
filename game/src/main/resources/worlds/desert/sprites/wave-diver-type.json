@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 107,
+  "sheet": "worlds/desert/sprites/wave-diver.json",
+  "box": {
+    "x": 18,
+    "y": 26,
+    "width": 60,
+    "height": 32
+  },
+  "baseLine": 40
+}

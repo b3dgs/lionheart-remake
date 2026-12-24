@@ -1,0 +1,114 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "explosion-2.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "explosion-2.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "explosion.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "explosion.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "hole-jumper.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "hole-jumper.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "lurker.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "lurker.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "striker.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "striker.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "wave-diver.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "wave-diver.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    }
+  }
+}

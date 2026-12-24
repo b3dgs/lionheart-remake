@@ -1,0 +1,17 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 105,
+  "sheet": "worlds/desert/sprites/striker.json",
+  "box": {
+    "x": 12,
+    "y": 22,
+    "width": 72,
+    "height": 40
+  },
+  "baseLine": 62,
+  "values": {
+    "stingEnemy": 2,
+    "stingPicture": 3
+  }
+}

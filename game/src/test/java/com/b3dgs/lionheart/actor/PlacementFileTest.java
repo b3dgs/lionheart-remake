@@ -97,9 +97,9 @@ final class PlacementFileTest
     private static final int LEVELS = 32;
     /**
      * Number of records of the converted levels, without the storage records of the converter, those of the third cave,
-     * of the training, of meet-1 and of meet-2, and of the Underworld.
+     * of the training, of meet-1 and of meet-2, of the Underworld and of the Desert.
      */
-    private static final int RECORDS = 2904 + 123 + 9 + 4 + 4 + 103;
+    private static final int RECORDS = 2904 + 123 + 9 + 4 + 4 + 103 + 15;
 
     /**
      * Test the example: meters y upwards, the delay in steps, the flags and the parameters.

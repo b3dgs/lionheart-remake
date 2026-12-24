@@ -26,7 +26,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -74,7 +76,9 @@ import com.b3dgs.lionheart.view.ViewSize;
  * {@code playtest.gravity}, {@code true} to close, for the walking distance, the walls, the tiles under the water line and those
  * neither above a ground nor in the reach of a jump, {@code playtest.jump} tiles aside and up ({@code 4,5});
  * {@code playtest.heart}, the cost of a heart lost (300, a straight tile costing 10);
- * {@code playtest.kill}, the score of an explosion heard, an enemy beaten (0); {@code playtest.beam}, the width of the beam (6 by default), {@code playtest.bossBeam} while the
+ * {@code playtest.kill}, the score of an explosion heard, an enemy beaten (0); {@code playtest.meet}, the hits of
+ * {@link HitProbes} to meet before the exit, as {@code hit3,hurtBy105|hurtBy25} (each one scored, the exit refused
+ * before all are met); {@code playtest.beam}, the width of the beam (6 by default), {@code playtest.bossBeam} while the
  * boss can be hit (24); {@code playtest.options}, the options to use (the first 12 of {@link #OPTIONS} by default,
  * all in a boss part); {@code playtest.waypoints}, the tiles
  * to pass in order before the exit, as {@code x,y;x,y} (Y up), instead of the checkpoints; {@code playtest.extend},
@@ -136,6 +140,8 @@ public final class PlaytestSearch
     private static final double RESTART = 1e6;
     /** Effect of an explosion (an enemy beaten). */
     private static final int SOUND_EXPLOSION = 12;
+    /** Score of a hit to meet ({@code playtest.meet}). */
+    private static final double MEET = 3000.0;
     /** Cost of a heart lost by default. */
     private static final double HEART = 300.0;
     /** Cost of a loss of life. */
@@ -191,6 +197,8 @@ public final class PlaytestSearch
     private final double heart;
     /** The score of an explosion heard (an enemy beaten). */
     private final double kill;
+    /** The probes of the hits to meet before the exit, each a choice of probes split by {@code |}. */
+    private final String[] meet;
     /** The width of the beam. */
     private final int beam;
     /** The width of the beam while the boss can be hit. */
@@ -241,6 +249,8 @@ public final class PlaytestSearch
         beam = Integer.getInteger("playtest.beam", BEAM).intValue();
         heart = Double.parseDouble(System.getProperty("playtest.heart", String.valueOf(HEART)));
         kill = Double.parseDouble(System.getProperty("playtest.kill", "0"));
+        final String meets = System.getProperty("playtest.meet", "");
+        meet = meets.isEmpty() ? new String[0] : meets.split(",");
         bossBeam = Integer.getInteger("playtest.bossBeam", BOSS_BEAM).intValue();
         waypoints = parseWaypoints(System.getProperty("playtest.waypoints", ""));
         final String[] reach = System.getProperty("playtest.reach", REACH_X + "," + REACH_Y).split(",");
@@ -543,7 +553,8 @@ public final class PlaytestSearch
                + "\",\n  \"steps\": " + steps + ",\n  \"input\": [\n" + events + "\n  ],\n  \"expect\": [\n"
                + "    {\n      \"probe\": \"x\",\n      \"atLeast\": " + reached + ",\n      \"by\": " + steps
                + "\n    },\n    {\n      \"probe\": \"restarts\",\n      \"equals\": 0,\n      \"always\": true\n"
-               + "    }" + track.route.write(steps) + "\n  ],\n  \"frames\": [\n    0,\n    " + steps + "\n  ]\n}\n";
+               + "    }" + track.route.write(steps) + "\n  ],\n  \"frames\": [\n    0,\n    "
+               + steps + "\n  ]\n}\n";
     }
 
     /**
@@ -733,6 +744,8 @@ public final class PlaytestSearch
         private boolean fight;
         /** The probes met, {@code null} to skip them. */
         private Route route;
+        /** The probes of the hits met. */
+        private final Set<String> met = new TreeSet<>();
 
         /**
          * Create the track.
@@ -810,6 +823,7 @@ public final class PlaytestSearch
     private StagePlay run(int[] segs, boolean stopOnFail, Track track)
     {
         final StagePlay play = create();
+        HitProbes.listen(play, track.met::add);
         final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
         boolean[] before = new boolean[Actions.LIST.size()];
         for (int s = -1; s < segs.length; s++)
@@ -932,7 +946,7 @@ public final class PlaytestSearch
         final Track track = new Track();
         try (StagePlay play = run(segs, true, track))
         {
-            final boolean ended = done(play) && track.failSeg < 0;
+            final boolean ended = done(play) && track.failSeg < 0 && getMet(track) == meet.length;
             final int at = track.failSeg >= 0 ? track.failSeg : track.bestSeg;
             final double value = track.fight ? BOSS + track.hits * BOSS_HIT + at : track.bestX * 1000 + at;
             return new Result(segs, ended, at, ended ? ENDED - segs.length : value);
@@ -1075,6 +1089,29 @@ public final class PlaytestSearch
     }
 
     /**
+     * Count the hits to meet that a replay met.
+     * 
+     * @param track What the replay saw.
+     * @return The count, at most the length of {@code playtest.meet}.
+     */
+    private int getMet(Track track)
+    {
+        int met = 0;
+        for (final String choice : meet)
+        {
+            for (final String probe : choice.split("\\|"))
+            {
+                if (track.met.contains(probe))
+                {
+                    met++;
+                    break;
+                }
+            }
+        }
+        return met;
+    }
+
+    /**
      * Evaluate segments by a replay: the distance to the next target, or the x of the hero without an exit, or the
      * hits on the boss in a boss part.
      * 
@@ -1096,7 +1133,8 @@ public final class PlaytestSearch
             final double losses = RESTART * (restarts + (secret ? 1 : 0))
                                   + (hero.isDying() || hero.isEaten() ? LOSS : 0.0)
                                   + heart * (play.getStock(0).getHearts() - play.getStock(0).getHitPoints());
-            final boolean ended = done(play) && restarts == 0 && !secret;
+            final int met = getMet(track);
+            final boolean ended = done(play) && restarts == 0 && !secret && met == meet.length;
             final boolean fight = isBossFight(play);
             final boolean wide = fight && window(play);
             final double near = fight ? BOSS_NEAR * near(play, place) : 0.0;
@@ -1115,7 +1153,8 @@ public final class PlaytestSearch
             }
             else if (dists.length == 0)
             {
-                score = x * COST_STRAIGHT - losses - ahead + kill * track.explosions;
+                score = x * COST_STRAIGHT - losses - ahead + kill * track.explosions + MEET * met
+                        - (done(play) && !ended ? LOSS : 0.0);
             }
             else
             {
@@ -1124,7 +1163,8 @@ public final class PlaytestSearch
                 final int next = waypoints.length > 0 ? track.waypoint : reached + 1;
                 final int target = Math.min(dists.length - 1, next);
                 final int d = distance(dists[target], px, py) - FAR * target;
-                score = -d - losses - ahead + kill * track.explosions;
+                score = -d - losses - ahead + kill * track.explosions + MEET * met
+                        - (done(play) && !ended ? LOSS : 0.0);
             }
             return new Node(segs, score, cx, cy, wide);
         }

@@ -416,4 +416,133 @@ final class DesertConverterTest
             assertArrayEquals(file.getValue(), again.get(file.getKey()), file.getKey());
         }
     }
+
+    /**
+     * Test the records of the monsters of each stage against its file of objects: the object of the set, the type, the
+     * top left corner of the picture from the middle and the ground of the file, the ends of the walks; the set of the
+     * stage files.
+     * 
+     * @param stage The stage.
+     * @param file The name of its files in {@code original/desert}.
+     * @param height The height of its map, cells.
+     * @throws IOException If a file cannot be read.
+     */
+    @ParameterizedTest
+    @CsvSource(
+    {
+        "d-1, stage-1, 20", "d-2, stage-2, 28", "d-e, stage-boss, 16"
+    })
+    void testRecords(String stage, String file, int height) throws IOException
+    {
+        final JsonArray records = read("levels/" + stage + "/placement.json").get("objects").asArray();
+        final List<String[]> monsters = new ArrayList<>();
+        for (final String[] row : Tables.rows(SOURCE.resolve(file + "-objects.tsv")))
+        {
+            if (List.of("scarab", "scorpion", "worm", "vulture").contains(row[0]))
+            {
+                monsters.add(row);
+            }
+        }
+        assertEquals(monsters.size(), records.size());
+        final Map<String, int[]> kinds = Map.of("scarab",
+                                                new int[]
+                                                {
+                                                    0, 3, 24, 27
+                                                },
+                                                "scorpion",
+                                                new int[]
+                                                {
+                                                    1, 105, 48, 62
+                                                },
+                                                "worm",
+                                                new int[]
+                                                {
+                                                    3, 106, 40, 76
+                                                },
+                                                "vulture",
+                                                new int[]
+                                                {
+                                                    4, 107, 48, 40
+                                                });
+        for (int i = 0; i < records.size(); i++)
+        {
+            final JsonObject record = records.get(i).asObject();
+            final String[] row = monsters.get(i);
+            final int[] kind = kinds.get(row[0]);
+            assertEquals(i + 1, record.get("record").asInt());
+            assertEquals(kind[0], record.get("enemy").asInt());
+            assertEquals(kind[1], record.get("type").asInt());
+            final JsonArray area = record.get("area").asArray();
+            final JsonArray params = record.get("params").asArray();
+            final boolean scarab = "scarab".equals(row[0]);
+            final int middle = Integer.parseInt(scarab ? row[3] : row[1]);
+            assertEquals(middle - kind[2], area.get(0).asDouble() * CELL, 1.0E-9, row[0]);
+            assertEquals(Integer.parseInt(row[2]) - kind[3], (height - area.get(1).asDouble() - 1.0) * CELL, 1.0E-9);
+            if (scarab)
+            {
+                assertEquals((Integer.parseInt(row[4]) - kind[2]) / CELL, params.get(1).asInt());
+                assertEquals(0, (Integer.parseInt(row[4]) - kind[2]) % CELL);
+                assertEquals(0, (middle - kind[2]) % CELL);
+            }
+            else if ("scorpion".equals(row[0]))
+            {
+                assertEquals(Integer.parseInt(row[3]), params.get(1).asInt());
+                assertEquals(Integer.parseInt(row[4]), params.get(2).asInt());
+            }
+        }
+        final JsonObject actors = read("levels/" + stage + "/stage.json").get("actors").asObject();
+        assertEquals(WORLD + "sprites/striker-type.json", actors.get("1").asString());
+        assertEquals(WORLD + "sprites/explosion-2-type.json",
+                     read("levels/" + stage + "/stage.json").get("objects").asObject().get("explosion-small").asString());
+    }
+
+    /**
+     * Test the sheets of the monsters: each strip looking left, then the same pictures turned to the right, in the
+     * colours of the tiles; the explosions of world 1 with their colour numbers, from the original game.
+     * 
+     * @throws IOException If a file cannot be read.
+     */
+    @Test
+    void testSheets() throws IOException
+    {
+        final Path folder = Files.createTempDirectory("desert-sheets");
+        final Path png = folder.resolve("striker.png");
+        Files.write(png, files.get(WORLD + "sprites/striker.png"));
+        final IndexedPicture sheet = IndexedPicture.read(png);
+        final IndexedPicture strike = IndexedPicture.read(SOURCE.resolve("monsters/scorpion-strike.png"));
+        assertEquals(8 * 96, sheet.getWidth());
+        assertEquals(4 * 64, sheet.getHeight());
+        for (int y = 0; y < 64; y++)
+        {
+            for (int x = 0; x < strike.getWidth(); x++)
+            {
+                assertEquals(strike.get(x, y), sheet.get(x, 2 * 64 + y));
+                assertEquals(strike.get(x, y), sheet.get(x / 96 * 96 + 95 - x % 96, 3 * 64 + y));
+            }
+        }
+        final JsonObject animations = read("sprites/striker.json").get("animations").asObject();
+        assertEquals(3 * 8, animations.get("atck").asObject().get("frames").asArray().get(0).asInt());
+        assertEquals(2 * 8, animations.get("atck-2").asObject().get("frames").asArray().get(0).asInt());
+        final JsonArray sink = read("sprites/lurker.json").get("animations").asObject().get("sink").asObject()
+                                                                       .get("frames").asArray();
+        assertEquals(8 + 5, sink.get(0).asInt());
+        assertEquals(8, sink.get(5).asInt());
+        final Path explosion = folder.resolve("explosion.png");
+        Files.write(explosion, files.get(WORLD + "sprites/explosion.png"));
+        final IndexedPicture big = IndexedPicture.read(explosion);
+        final IndexedPicture source = IndexedPicture.read(ORIGINAL.resolve("objects/1_x/29.png"));
+        assertEquals(4 * 32, big.getWidth());
+        for (int y = 0; y < 32; y++)
+        {
+            for (int x = 0; x < 32; x++)
+            {
+                final int expected = source.isTransparent(33 + x, y) ? 0 : source.get(33 + x, y);
+                assertEquals(expected, big.get(32 + x, y));
+            }
+        }
+        final JsonObject provenance = read("sprites/provenance.json").get("files").asObject();
+        assertEquals("LicenseRef-Thalion-Lionheart",
+                     provenance.get("explosion.png").asObject().get("license").asString());
+        assertEquals("GPL-3.0-or-later", provenance.get("striker.png").asObject().get("license").asString());
+    }
 }

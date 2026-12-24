@@ -89,7 +89,18 @@ final class StageFiles
     private static final String MUSIC = "music";
 
     /**
-     * Get the key of the level of a stage.
+     * Get the key of a type file of the sprites of the Desert.
+     * 
+     * @param name The name of the sheet of the type.
+     * @return The key.
+     */
+    static String getTypeKey(String name)
+    {
+        return MonsterFiles.SPRITES + name + "-type" + JSON;
+    }
+
+    /**
+     * Get the key of the level file of a stage.
      * 
      * @param stage The name of the stage.
      * @return The key.
@@ -261,12 +272,14 @@ final class StageFiles
     }
 
     /**
-     * Write the placement file, without object: the actors are placed by batches G38 and G39.
+     * Write the placement file: a record for each monster of the file of objects ({@link ActorRecords}); the boss
+     * is placed by batch G39.
      * 
      * @param tiles The tile layer.
+     * @param objects The rows of the file of objects, without its header.
      * @return The bytes.
      */
-    static byte[] writePlacement(TileLayer tiles)
+    static byte[] writePlacement(TileLayer tiles, List<String[]> objects)
     {
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
@@ -279,6 +292,7 @@ final class StageFiles
         writer.name("height").value((double) tiles.height());
         writer.endObject();
         writer.name(OBJECTS).beginArray();
+        ActorRecords.write(writer, ActorRecords.read(objects), tiles.height());
         writer.endArray();
         writer.endObject();
         return writer.toBytes();
@@ -302,6 +316,16 @@ final class StageFiles
         writer.beginObject().name(LEVELS).value("normal").endObject();
         writer.beginObject().name(LEVELS).value("hard").endObject();
         writer.endArray();
+        writer.name("actors").beginObject();
+        for (int i = 0; i < ActorRecords.ENEMIES.size(); i++)
+        {
+            writer.name(String.valueOf(i)).value(getTypeKey(ActorRecords.ENEMIES.get(i)));
+        }
+        writer.endObject();
+        writer.name(OBJECTS).beginObject();
+        writer.name("explosion-big").value(getTypeKey(ActorRecords.ENEMIES.get(ActorRecords.EXPLOSION_BIG)));
+        writer.name("explosion-small").value(getTypeKey(ActorRecords.ENEMIES.get(ActorRecords.EXPLOSION_SMALL)));
+        writer.endObject();
         writer.name("rules").beginObject();
         if (stage.loading())
         {

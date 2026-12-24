@@ -1,0 +1,62 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/desert/sprites/wave-diver.png",
+  "cellWidth": 96,
+  "cellHeight": 80,
+  "columns": 8,
+  "rows": 2,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "move": {
+      "frames": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameDuration": 0.1,
+      "frameDurations": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "loop": "loop"
+    },
+    "move-2": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameDuration": 0.1,
+      "frameDurations": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "loop": "loop"
+    }
+  },
+  "comment": "Cells: each strip original/desert/monsters/vulture-<animation>.png looking left, then the same turned to the right. Pivot: top left corner of the cell. Converted from original/desert, never edited"
+}

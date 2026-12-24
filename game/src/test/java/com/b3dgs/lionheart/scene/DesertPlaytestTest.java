@@ -20,8 +20,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -51,6 +55,15 @@ final class DesertPlaytestTest
     private static final String BY = "by";
     /** Name of the member of the value of an expectation. */
     private static final String EQUALS = "equals";
+    /** Type of the scorpion. */
+    private static final int SCORPION = 105;
+    /** Type of its sting. */
+    private static final int STING = 25;
+    /** Types of the four monsters: scarab, scorpion, worm, vulture. */
+    private static final int[] KINDS =
+    {
+        3, SCORPION, 106, 107
+    };
 
     /**
      * Test that the script of a stage ends it and meets its expectations.
@@ -82,6 +95,42 @@ final class DesertPlaytestTest
             assertEquals(0, play.getProgress().getExitPlayer());
             assertTrue(play.getSimulation().getStepCount() <= steps);
             assertExpectations(script, run.getSeen());
+        }
+    }
+
+    /**
+     * Test that the two playtests meet each of the four monsters: each playtest gives a hit to each, and together they
+     * take a hit from each (the scorpion by its body or its sting). One playtest cannot take the four: the hero has 4
+     * hearts and no potion in the Desert.
+     */
+    @Test
+    void testMeetsEachKind()
+    {
+        final Set<String> taken = new TreeSet<>();
+        for (final String stage : List.of("d-1", "d-2"))
+        {
+            final ResourceKey key = new ResourceKey("playtests/stage-" + stage + ".json");
+            final JsonObject script = new JsonReader().read(RESOURCES.readBytes(key, MAX_SCRIPT), key.path()).asObject();
+            try (RouteSearch.Run run = new RouteSearch.Run(RouteSearch.create(new ResourceKey(script.get("level")
+                                                                                                    .asString()),
+                                                                              SIZE)))
+            {
+                for (final RouteSearch.Hold hold : RouteSearch.read(script))
+                {
+                    run.play(hold);
+                }
+                final Map<String, Integer> seen = run.getHits();
+                for (final int type : KINDS)
+                {
+                    assertTrue(seen.containsKey(HitProbes.HIT + type), stage + " " + type);
+                }
+                seen.keySet().stream().filter(probe -> probe.startsWith(HitProbes.HURT)).forEach(taken::add);
+            }
+        }
+        for (final int type : KINDS)
+        {
+            assertTrue(taken.contains(HitProbes.HURT + type) || type == SCORPION && taken.contains(HitProbes.HURT + STING),
+                       taken + " " + type);
         }
     }
 

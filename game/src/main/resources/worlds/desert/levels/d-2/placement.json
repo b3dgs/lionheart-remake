@@ -7,5 +7,161 @@
     "width": 128.0,
     "height": 28.0
   },
-  "objects": []
+  "objects": [
+    {
+      "record": 1,
+      "enemy": 0,
+      "type": 3,
+      "area": [
+        18.0,
+        10.6875,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        100,
+        25
+      ]
+    },
+    {
+      "record": 2,
+      "enemy": 4,
+      "type": 107,
+      "area": [
+        34.5,
+        22.5,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        96,
+        16,
+        128,
+        1
+      ]
+    },
+    {
+      "record": 3,
+      "enemy": 3,
+      "type": 106,
+      "area": [
+        52.0,
+        22.75,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        128,
+        150,
+        30
+      ]
+    },
+    {
+      "record": 4,
+      "enemy": 1,
+      "type": 105,
+      "area": [
+        60.5,
+        21.875,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        50,
+        936,
+        1096,
+        48,
+        15
+      ]
+    },
+    {
+      "record": 5,
+      "enemy": 0,
+      "type": 3,
+      "area": [
+        45.0,
+        5.6875,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        100,
+        53
+      ]
+    },
+    {
+      "record": 6,
+      "enemy": 0,
+      "type": 3,
+      "area": [
+        62.0,
+        5.6875,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        100,
+        73
+      ]
+    },
+    {
+      "record": 7,
+      "enemy": 4,
+      "type": 107,
+      "area": [
+        94.5,
+        19.5,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        96,
+        16,
+        128,
+        1
+      ]
+    },
+    {
+      "record": 8,
+      "enemy": 1,
+      "type": 105,
+      "area": [
+        114.5,
+        7.875,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        50,
+        1832,
+        1960,
+        48,
+        15
+      ]
+    }
+  ]
 }

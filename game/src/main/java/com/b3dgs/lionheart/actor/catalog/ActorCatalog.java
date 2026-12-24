@@ -25,6 +25,7 @@ import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
+import com.b3dgs.lionheart.actor.ambush.AmbushRegistry;
 import com.b3dgs.lionheart.actor.boss.brood.BroodRegistry;
 import com.b3dgs.lionheart.actor.boss.deep.DeepRegistry;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedRegistry;
@@ -90,7 +91,8 @@ public final class ActorCatalog
                        new StreamRegistry(),
                        new PhasedRegistry(),
                        new SwimmerRegistry(),
-                       new DeepRegistry());
+                       new DeepRegistry(),
+                       new AmbushRegistry());
     }
 
     /** The registry of each type. */

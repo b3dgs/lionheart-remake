@@ -1,7 +1,7 @@
 # Desert
 
-Status: spec of the world, its tiles, its stages, its themes, its quicksand, its music and its story set (batch G37). The four
-monsters are batch G38, the giant of bones batch G39: their sections say what is decided so far. Owner, 2026-12-24: the answers of
+Status: spec of the world, its tiles, its stages, its themes, its quicksand, its music and its story set (batch G37), its four
+monsters (batch G38). The giant of bones is batch G39: its section says what is decided so far. Owner, 2026-12-24: the answers of
 [Decisions](#decisions).
 
 Sources: `original/desert/`, drawn for the remake by `original/desert/Desert.java` (another repository; not built here and not
@@ -41,8 +41,8 @@ its feet minus the body of the hero (56 pixels); its restart is the entry of the
 its middle, cut at the edge of the map, from 1.5 to 2 m over the feet: the body of a hero standing there meets it. The exits of
 `d-1` and `d-2` are 24 pixels from the right end of the map, so their area is 3.5 m wide.
 
-The monsters of the files of objects (`scarab`, `scorpion`, `worm`, `vulture`, `boss`) are not in `placement.json` yet: batches G38
-and G39 place them. Until then the placement files hold no object.
+The monsters of the files of objects (`scarab`, `scorpion`, `worm`, `vulture`) are the records of `placement.json`, in the order of
+the file ([Actors](#actors)): 7 in `d-1`, 8 in `d-2`. The `boss` of `d-e` is batch G39: until then its placement file holds no object.
 
 ## Files
 
@@ -55,8 +55,8 @@ The converter `desert` reads `original/desert/` and writes `worlds/desert/`, the
 | `tiles.tsv` | `tilesets/desert.json`: the collision of each tile from its column `ground` ([Collision of the tiles](#collision-of-the-tiles)) |
 | `stage-1.tsv`, `stage-2.tsv`, `stage-boss.tsv` | Tile layer `ground` of `levels/d-1`, `d-2`, `d-e`: the tile 0 is an empty cell (`.`) |
 | `stage-*-ground.tsv` | Nothing: the test compares the collision of each cell with it. The cells of the first and of the last column add the walls `04` and `08` to the ground of their tile: marks `WALL_RIGHT` and `WALL_LEFT` of the layer, as the ends of the maps of the original |
-| `stage-*-objects.tsv` | Entry, checkpoint and exit of `level.json`; an empty `placement.json` |
-| (the table of the converter) | `stage.json`: theme, level, the difficulties `normal` and `hard` on the same level, rules ([Music and sounds](#music-and-sounds)) |
+| `stage-*-objects.tsv` | Entry, checkpoint and exit of `level.json`; the records of the monsters in `placement.json` ([Actors](#actors)) |
+| (the table of the converter) | `stage.json`: theme, level, the difficulties `normal` and `hard` on the same level, rules ([Music and sounds](#music-and-sounds)), the set of actors and the two explosions ([Actors](#actors)) |
 | `pieces.tsv` | `brush/blocks.json` (`lionengine.blocks`): the 25 pieces, named `<kind>-<piece>` (`scenery-tree`, `stone-stone-2`), the tile 0 of a piece an empty cell |
 | `catalogue.tsv`, `catalogue-ground.tsv` | `brush/catalogue.json`, a level of 135 x 58 cells with every tile beside its neighbours, for the brush of the editor, which learns the pairs of tiles of every level of its tileset ([editor.md](../editor.md), "The brush, the blocks and the assistant") |
 | `dawn/`, `day/`, `dusk/`: `lists.tsv`, `sky.tsv`, `theme.tsv` | `theme/<stage>-<theme>.json`, nine files ([Themes](#themes)) |
@@ -64,12 +64,15 @@ The converter `desert` reads `original/desert/` and writes `worlds/desert/`, the
 | `layers/sun.png`, `layers/moon.png` | `theme/sun.png`, `theme/moon.png`, the same pictures |
 | (the colours of `tiles.png`) | `theme/desert.json`: the registers the tileset was drawn with (`view.PictureSetup`), the colours of the day at the middle of a map; register 0 is the first colour of the sky of the day, so that no tile pixel takes it |
 | `loading.png`, 232 x 168, 31 colours after the black | `theme/loading.png`, 320 x 169, in the middle on black, as the one of Underworld |
-| `monsters/`, `boss/` | Batches G38 and G39 |
+| `monsters/<monster>-<animation>.png` | `sprites/hole-jumper`, `striker`, `lurker`, `wave-diver` (`.png` and `.json`): each strip looking left in a row, then the same pictures turned to look right in the next row, the colour numbers kept (1 to 6 the colours of the tiles, 7 the black), so that the monsters take the colours of the theme as the tiles ([Actors](#actors)) |
+| `../objects/1_x/29.png`, `28.png` (the explosions of world 1) | `sprites/explosion`, `explosion-2`: 12 pictures of 32 x 32 and 7 of 16 x 16, 4 steps each, played once, the colour number of each pixel kept, in the colours of the tiles. Licence `LicenseRef-Thalion-Lionheart`, pictures of the original |
+| `boss/` | Batch G39 |
 | `pieces/*.png`, `catalogue.png`, `themes.png`, `<theme>/*.png`, `boss/moves.png`, `layers/waves.png`, `layers/bubble.png` | Nothing: pictures to look at and to compare with ([To be defined](#to-be-defined) for the waves and the bubbles) |
 
 Provenance of every file: author "Drawn with Claude for the owner of this repository, 2026, by the program
 original/desert/Desert.java", licence `GPL-3.0-or-later`, the licence of the code of the remake, by decision of the owner
-([Decisions](#decisions)).
+([Decisions](#decisions)); the two explosions are those of the original. The type files `sprites/*-type.json` are written by hand
+(`sprites/provenance-override.json`).
 
 ### Collision of the tiles
 
@@ -146,7 +149,46 @@ the water, his picture sinks, the restart. The waves are the pictures of the gam
 
 ## Actors
 
-Batch G38: the scorpion, the worm, the scarab and the vulture of the README, "Monsters", placed as `stage-*-objects.tsv` says.
+Batch G38: the scorpion, the worm, the scarab and the vulture of the README, "Monsters", placed as `stage-*-objects.tsv` says. The
+scarab is a type of the original that fits its rule; the three others are types of the remake alone, package `actor.ambush`, after
+the types of Underworld. A number marked "(default)" was chosen by nobody: it is the one of the nearest monster of world 1, to tune
+after the play of the owner.
+
+The set of actors of the three stages (`stage.json`, `actors`): 0 `hole-jumper-type.json`, 1 `striker-type.json`, 2
+`passive-part-type.json` (the sting), 3 `lurker-type.json`, 4 `wave-diver-type.json`, 5 `explosion-type.json`, 6
+`explosion-2-type.json`; the roles `explosion-big` and `explosion-small` of `objects` name the last two. A record has the top left
+corner of the picture: the middle of the file minus half the width, the line of the ground minus the line of the feet in the picture.
+
+| Monster | Type, sheet | Box (x, y, width, height, pixels of the picture) | Line of the feet | Parameters of the record |
+|---|---|---|---|---|
+| Scarab | 3 `HoleJumper`, `hole-jumper` | 4, 8, 40, 19 | 27 | speed 100 (default: the quickest scarab of world 1), the other end of its walk in cells |
+| Scorpion | 105 `Striker`, `striker` | 12, 22, 72, 40 | 62 | speed 50 (default: the slope walker, type 7), `from`, `to`, reach 48 pixels, 15 hit points (default: type 7) |
+| Worm | 106 `Lurker`, `lurker` | 22, 8, 36, 68 | 76 | distance 128 pixels, 150 steps swaying and as many resting, 30 hit points (default: the tongue riser, type 24, for the three) |
+| Vulture | 107 `WaveDiver`, `wave-diver` | 18, 26, 60, 32 | 40, the line of its flight | half width 96 pixels, speed 16 (default: the shuttle flyer, type 26), depth 128 pixels, 1 hit point (default: the straight flyer, type 23) |
+
+- **Scarab**: the walker of world 1 (type 3), one hit point, as there. Its record starts at `from` and its parameter 2 is the cell
+  of `to`, each end the middle minus 24 pixels: the walks of the file are on whole cells. It walks to and fro and turns at the ends;
+  its walks have no hole, so it never jumps.
+- **Scorpion** (`Striker`): walks between the middles `from` and `to`, left first, 100 being 1 pixel a step as the walkers of the
+  original. When the middle of the hero is ahead of it, within the reach of its front, and his feet within 32 pixels of its own, it
+  stops and plays `strike` once (6 pictures of 6 steps), then walks on. Its sting is an actor of the set (`stingEnemy`, type 25, no
+  picture of its own) at its tail, which hurts and can be hit only during the picture `stingPicture` 3, the fourth of the README.
+  Its body hurts the hero who touches it.
+- **Worm** (`Lurker`): hidden in the sand, nothing drawn, it cannot hurt nor be hit. When the middle of the hero is within the
+  distance of its middle and his feet within 48 pixels of the sand, it plays `rise` toward him, sways (`move`, 8 pictures of 8 steps, again and again) for the steps of its record,
+  plays `rise` reversed and rests as many steps before it can rise again. It hurts and can be hit only while it sways.
+- **Vulture** (`WaveDiver`): flies to and fro along its line, the half width on each side, and up and down in a wave of 16 pixels
+  every 128 steps; 16 is 1 pixel a step. When the hero is under it, his middle within 48 pixels of its middle and at most the depth
+  below its line, it dives at him at twice its speed, then climbs back to its wave. A hit makes it fall.
+- **Hits**: a monster has no picture of hurt or death: it flashes as every actor of the game (10 steps), then the big explosion of
+  world 1. No monster is pushed by a stroke, so none leaves its walk; the walks of `d-1` and `d-2` are on flat ground that does not
+  hurt, never on the thorns or the quicksand, and a vulture dives no lower than the quicksand. The hero has the third sword at the start of the story set (30 a stroke,
+  [Story set](#story-set)): one stroke kills each monster. With the first sword (10 a stroke, a stage played alone) the scorpion
+  takes 2 strokes and the worm 3.
+- **Strokes**: the scarab is too low for the strokes that start above the knees (the spin, the stroke up, the jump stroke); the
+  scorpion too low for the stroke up, and its sting hurts the hero who jumps at its front; the vulture flies over the leg sweep.
+- **Sounds**: those of every actor (the hit, the explosion), none of their own. In `d-1` and `d-2` no effect is heard
+  ([Music and sounds](#music-and-sounds)).
 
 ## Boss
 
@@ -189,10 +231,12 @@ the one he has before the lava (BOSS.md, "Decided by the owner"). The save is `s
 
 | Test | Rule |
 |---|---|
-| `convert.desert.DesertConverterTest` | Each tile against `tiles.tsv` (collision and marks); each cell of the three stages against its `-ground.tsv`, the walls of both ends as marks; for each stage in each of the three themes, the two colours of the sky at each entry and the colour of every tile pixel of every column of the map against the list `FOR` at its line; the stage files; same bytes |
+| `convert.desert.DesertConverterTest` | Each tile against `tiles.tsv` (collision and marks); each cell of the three stages against its `-ground.tsv`, the walls of both ends as marks; for each stage in each of the three themes, the two colours of the sky at each entry and the colour of every tile pixel of every column of the map against the list `FOR` at its line; the stage files; the records of the monsters against the files of objects; the sheets of the monsters and of the explosions, their licences; same bytes |
 | `convert.sound.SoundConverterTest#testDesertSong` | The song of the module in `music.json`, its length at the rate of the game, 108.5 s decoded |
-| `scene.DesertStageTest` | Load and start of the three stages in both levels, objects by kind, exits, the quicksand that drowns, the nine themes, the story set and its sword, the frames of the start of `d-1` in the three themes and the three views |
-| `scene.DesertPlaytestTest` | The playtests `stage-d-1.json` and `stage-d-2.json`, from the start to the exit |
+| `scene.DesertStageTest` | Load and start of the three stages in both levels, objects and monsters by kind, the walks of the monsters on flat ground that does not hurt, exits, the quicksand that drowns, the nine themes, the story set and its sword, the frames of the start of `d-1` in the three themes and the three views |
+| `scene.DesertPlaytestTest` | The playtests `stage-d-1.json` and `stage-d-2.json`, from the start to the exit; each gives a hit to each monster, and together they take a hit from each (the hero has 4 hearts: `d-1` from the scarab, the scorpion and the worm, `d-2` from the worm and the vulture) |
+| `scene.DesertMonstersTest` | In the play of `d-1`: the hero hurt by each monster, each monster hit by the strokes that reach it, and not by the others |
+| `actor.ambush.StrikerTest`, `LurkerTest`, `WaveDiverTest` | The rules of the three types: the walk and its ends, the strike in front and its sting, none behind; hidden, the rise, the sway, the sink and the rest; the waves, the dive and its limits, the fall; the hits |
 
 ## To be defined
 
@@ -202,7 +246,6 @@ the one he has before the lava (BOSS.md, "Decided by the owner"). The save is `s
 | Effect 9, "hero sinks in the water", which the README gives for the sinking: the water of the game plays the sound 13 (hero.md, "4. Water and lava") | The sound 13 of the water, the same rule for every water |
 | No effect in `d-1` and `d-2`: the module `desert` has none and the effects follow the module of the music | As in Underworld. An optional rule naming the module of the effects of a stage would give them those of `1-x` or `4-x` |
 | The top of the sun, line 26 of the drawing of a view of 240 lines, given as the line of the picture of the original | 26 |
-| The monsters of the files of objects | Not placed before G38 |
 | Pairs of tiles of the stages that the catalogue does not hold (`editor.StageChecks`, which learns a tileset of the remake from its `brush/catalogue.json`): 94 cells in `d-1`, 124 in `d-2`, 21 in `d-e` | Kept: the stages are those of `original/desert/`, a warning of the editor, never a refusal; every place is passed (`ReachCheck`) |
 
 ## Decisions
