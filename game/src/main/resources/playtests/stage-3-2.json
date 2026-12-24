@@ -2,7 +2,7 @@
   "format": "lionengine.playtest",
   "version": 1,
   "level": "worlds/world-3/levels/3-2/stage.json",
-  "steps": 5066,
+  "steps": 6095,
   "input": [
     {
       "step": 8,
@@ -60,829 +60,1099 @@
       "down": false
     },
     {
-      "step": 172,
+      "step": 72,
       "action": "right",
       "down": false
     },
     {
-      "step": 174,
+      "step": 72,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 84,
       "action": "right",
       "down": true
     },
     {
-      "step": 243,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 251,
+      "step": 84,
       "action": "jump",
       "down": false
     },
     {
-      "step": 275,
+      "step": 108,
       "action": "right",
       "down": false
     },
     {
-      "step": 275,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 283,
+      "step": 120,
       "action": "right",
       "down": true
     },
     {
-      "step": 283,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 443,
+      "step": 120,
       "action": "jump",
       "down": true
     },
     {
-      "step": 451,
-      "action": "jump",
+      "step": 132,
+      "action": "right",
       "down": false
     },
     {
-      "step": 483,
-      "action": "jump",
+      "step": 132,
+      "action": "up",
       "down": true
     },
     {
-      "step": 491,
+      "step": 132,
       "action": "jump",
       "down": false
     },
     {
-      "step": 507,
+      "step": 144,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 156,
       "action": "left",
       "down": true
     },
     {
-      "step": 507,
-      "action": "right",
-      "down": false
+      "step": 156,
+      "action": "jump",
+      "down": true
     },
     {
-      "step": 515,
+      "step": 168,
       "action": "left",
       "down": false
     },
     {
-      "step": 515,
-      "action": "down",
+      "step": 168,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 180,
+      "action": "jump",
       "down": true
     },
     {
-      "step": 515,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 523,
+      "step": 192,
       "action": "right",
       "down": true
     },
     {
-      "step": 523,
-      "action": "down",
-      "down": false
-    },
-    {
-      "step": 523,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 555,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 555,
-      "action": "down",
-      "down": true
-    },
-    {
-      "step": 555,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 563,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 563,
-      "action": "down",
-      "down": false
-    },
-    {
-      "step": 563,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 568,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 635,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 662,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 670,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 670,
+      "step": 192,
       "action": "jump",
       "down": false
     },
     {
-      "step": 678,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 710,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 718,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 742,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 750,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 766,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 774,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 774,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 782,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 782,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 782,
-      "action": "down",
-      "down": true
-    },
-    {
-      "step": 782,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 790,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 790,
-      "action": "down",
-      "down": false
-    },
-    {
-      "step": 790,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 798,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 806,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 814,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 814,
-      "action": "down",
-      "down": true
-    },
-    {
-      "step": 814,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 822,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 823,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 830,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 830,
-      "action": "down",
-      "down": false
-    },
-    {
-      "step": 830,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 845,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 851,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 869,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 875,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 875,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 881,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 881,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 881,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 887,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 899,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 911,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 917,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 917,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 923,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 923,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 929,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 947,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 947,
-      "action": "down",
-      "down": true
-    },
-    {
-      "step": 953,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 953,
-      "action": "down",
-      "down": false
-    },
-    {
-      "step": 977,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 977,
-      "action": "down",
-      "down": true
-    },
-    {
-      "step": 983,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 983,
-      "action": "down",
-      "down": false
-    },
-    {
-      "step": 995,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 995,
-      "action": "down",
-      "down": true
-    },
-    {
-      "step": 1001,
-      "action": "down",
-      "down": false
-    },
-    {
-      "step": 1013,
+      "step": 204,
       "action": "left",
       "down": true
     },
     {
-      "step": 1019,
+      "step": 204,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 204,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 216,
       "action": "left",
       "down": false
     },
     {
-      "step": 1019,
+      "step": 216,
       "action": "right",
       "down": true
     },
     {
-      "step": 1025,
+      "step": 216,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 216,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 228,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 240,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 252,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 264,
       "action": "right",
       "down": false
     },
     {
-      "step": 1031,
+      "step": 288,
       "action": "right",
       "down": true
     },
     {
-      "step": 1037,
+      "step": 288,
       "action": "jump",
       "down": true
     },
     {
-      "step": 1043,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 1049,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 1055,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 1061,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 1067,
+      "step": 300,
       "action": "up",
       "down": true
     },
     {
-      "step": 1067,
+      "step": 300,
       "action": "jump",
       "down": false
     },
     {
-      "step": 1073,
+      "step": 312,
       "action": "up",
       "down": false
     },
     {
-      "step": 1073,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 1079,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 1097,
+      "step": 396,
       "action": "jump",
       "down": true
     },
     {
-      "step": 1103,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 1103,
+      "step": 404,
       "action": "jump",
       "down": false
     },
     {
-      "step": 1109,
+      "step": 428,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 428,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 436,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 436,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 596,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 604,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 636,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 644,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 660,
       "action": "left",
       "down": true
     },
     {
-      "step": 1109,
+      "step": 660,
       "action": "right",
       "down": false
     },
     {
-      "step": 1109,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 1109,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 1115,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 1115,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 1121,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 1127,
+      "step": 668,
       "action": "left",
       "down": false
     },
     {
-      "step": 1133,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 1139,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 1139,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 1145,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 1151,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 1163,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 1169,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 1169,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 1175,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 1187,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 1187,
+      "step": 668,
       "action": "down",
       "down": true
     },
     {
-      "step": 1187,
+      "step": 668,
       "action": "attack",
       "down": true
     },
     {
-      "step": 1193,
+      "step": 676,
       "action": "right",
       "down": true
     },
     {
-      "step": 1193,
+      "step": 676,
       "action": "down",
       "down": false
     },
     {
-      "step": 1193,
+      "step": 676,
       "action": "attack",
       "down": false
     },
     {
-      "step": 1217,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 1223,
-      "action": "jump",
+      "step": 708,
+      "action": "right",
       "down": false
     },
     {
-      "step": 1241,
-      "action": "jump",
+      "step": 708,
+      "action": "down",
       "down": true
     },
     {
-      "step": 1247,
-      "action": "jump",
+      "step": 708,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 716,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 716,
+      "action": "down",
       "down": false
     },
     {
-      "step": 1265,
+      "step": 716,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 721,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 764,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 788,
       "action": "jump",
       "down": true
     },
     {
-      "step": 1271,
+      "step": 800,
       "action": "up",
       "down": true
     },
     {
-      "step": 1271,
+      "step": 800,
       "action": "jump",
       "down": false
     },
     {
-      "step": 1277,
+      "step": 812,
       "action": "up",
       "down": false
     },
     {
-      "step": 1339,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 1347,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 1371,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 1379,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 1403,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 1419,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 1419,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 1427,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 1521,
+      "step": 824,
       "action": "left",
       "down": true
     },
     {
-      "step": 1521,
+      "step": 824,
       "action": "right",
       "down": false
     },
     {
-      "step": 1529,
+      "step": 836,
       "action": "left",
       "down": false
     },
     {
-      "step": 1529,
-      "action": "down",
-      "down": true
-    },
-    {
-      "step": 1537,
+      "step": 836,
       "action": "right",
       "down": true
     },
     {
-      "step": 1537,
-      "action": "down",
-      "down": false
+      "step": 884,
+      "action": "left",
+      "down": true
     },
     {
-      "step": 1658,
+      "step": 884,
       "action": "right",
       "down": false
     },
     {
-      "step": 1666,
-      "action": "down",
-      "down": true
-    },
-    {
-      "step": 1682,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 1682,
-      "action": "down",
-      "down": false
-    },
-    {
-      "step": 1862,
+      "step": 884,
       "action": "jump",
       "down": true
     },
     {
-      "step": 1870,
+      "step": 896,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 896,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 896,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 896,
       "action": "jump",
       "down": false
+    },
+    {
+      "step": 908,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 908,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 944,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 944,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 956,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 968,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 980,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 980,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 992,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 992,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 992,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 1004,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1016,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 1016,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1028,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 1040,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1052,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1076,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1088,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1100,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1112,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1112,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1124,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1124,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 1124,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1136,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 1148,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1160,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 1160,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1172,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 1184,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1196,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1208,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1220,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1220,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 1220,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1232,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 1244,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1244,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1256,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1304,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 1304,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 1316,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 1316,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1316,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1316,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 1328,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1328,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1340,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1376,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1388,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 1388,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 1400,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 1400,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1400,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 1412,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1412,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 1424,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1424,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 1425,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 1436,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1436,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 1448,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1448,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1460,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1472,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1484,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1508,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1520,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 1520,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1520,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 1520,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1532,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 1544,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 1544,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1544,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1556,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 1556,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1556,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1568,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 1568,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1568,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1580,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1580,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1592,
+      "action": "down",
+      "down": true
+    },
+    {
+      "step": 1604,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 1604,
+      "action": "down",
+      "down": false
+    },
+    {
+      "step": 1604,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1616,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 1616,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1616,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 1616,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1628,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 1628,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1628,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 1640,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 1640,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1640,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1652,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 1652,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1664,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1664,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 1664,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1676,
+      "action": "down",
+      "down": true
+    },
+    {
+      "step": 1676,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1688,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1688,
+      "action": "down",
+      "down": false
+    },
+    {
+      "step": 1688,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1700,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1700,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 1712,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1712,
+      "action": "down",
+      "down": true
+    },
+    {
+      "step": 1712,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 1713,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 1724,
+      "action": "down",
+      "down": false
+    },
+    {
+      "step": 1724,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 1736,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1760,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1772,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1772,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 1772,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1784,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 1784,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 1796,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 1796,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1796,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1808,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1808,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1820,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1832,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1844,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1844,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1856,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1868,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1868,
+      "action": "jump",
+      "down": true
     },
     {
       "step": 1880,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 1888,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 1904,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 1904,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 1904,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 1912,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 1912,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 1912,
       "action": "up",
       "down": true
     },
     {
-      "step": 1912,
+      "step": 1880,
       "action": "jump",
       "down": false
     },
     {
-      "step": 1920,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 1920,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 1928,
+      "step": 1892,
       "action": "left",
       "down": true
     },
     {
-      "step": 1928,
-      "action": "right",
+      "step": 1892,
+      "action": "up",
       "down": false
+    },
+    {
+      "step": 1892,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1904,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 1904,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1904,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1916,
+      "action": "jump",
+      "down": true
     },
     {
       "step": 1928,
@@ -890,1128 +1160,918 @@
       "down": false
     },
     {
-      "step": 1936,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 1944,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 1944,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 1952,
+      "step": 1976,
       "action": "left",
-      "down": false
-    },
-    {
-      "step": 1952,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 1952,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 1960,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 1968,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 1968,
-      "action": "jump",
       "down": true
     },
     {
       "step": 1976,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 1976,
-      "action": "jump",
+      "action": "right",
       "down": false
     },
     {
-      "step": 1984,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 1984,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 1992,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 2000,
+      "step": 1988,
       "action": "left",
       "down": false
     },
     {
-      "step": 2000,
+      "step": 1988,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1994,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1998,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2034,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 2042,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 2066,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 2082,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2082,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 2090,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2184,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 2184,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2192,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 2192,
       "action": "down",
       "down": true
     },
     {
-      "step": 2000,
-      "action": "attack",
+      "step": 2200,
+      "action": "right",
       "down": true
     },
     {
-      "step": 2008,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 2008,
+      "step": 2200,
       "action": "down",
       "down": false
     },
     {
-      "step": 2008,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 2016,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 2020,
-      "action": "left",
+      "step": 2501,
+      "action": "jump",
       "down": true
     },
     {
-      "step": 2026,
-      "action": "left",
+      "step": 2509,
+      "action": "jump",
       "down": false
     },
     {
-      "step": 2026,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2032,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 2032,
+      "step": 2519,
       "action": "right",
       "down": false
     },
     {
-      "step": 2032,
-      "action": "jump",
+      "step": 2527,
+      "action": "right",
       "down": true
     },
     {
-      "step": 2038,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 2038,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 2038,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 2044,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 2044,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 2050,
+      "step": 2543,
       "action": "left",
       "down": true
     },
     {
-      "step": 2050,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 2050,
-      "action": "jump",
+      "step": 2543,
+      "action": "right",
       "down": false
     },
     {
-      "step": 2056,
+      "step": 2543,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 2551,
       "action": "left",
       "down": false
     },
     {
-      "step": 2056,
+      "step": 2551,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2551,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 2551,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 2559,
       "action": "up",
       "down": false
     },
     {
-      "step": 2056,
+      "step": 2559,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 2567,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 2567,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2567,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 2575,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 2583,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 2583,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 2591,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 2591,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 2591,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 2599,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 2607,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 2607,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 2615,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 2615,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 2616,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 2645,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 2645,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2651,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 2651,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2651,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 2657,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 2657,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 2657,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 2663,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 2663,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 2669,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 2669,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 2669,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 2675,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 2675,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 2675,
       "action": "down",
       "down": true
     },
     {
-      "step": 2056,
+      "step": 2675,
       "action": "attack",
       "down": true
     },
     {
-      "step": 2062,
+      "step": 2681,
       "action": "right",
       "down": true
     },
     {
-      "step": 2062,
+      "step": 2681,
       "action": "down",
       "down": false
     },
     {
-      "step": 2062,
+      "step": 2681,
       "action": "attack",
       "down": false
     },
     {
-      "step": 2068,
+      "step": 2682,
       "action": "jump",
       "down": true
     },
     {
-      "step": 2074,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 2074,
-      "action": "right",
+      "step": 2706,
+      "action": "jump",
       "down": false
     },
     {
-      "step": 2074,
+      "step": 2716,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 2722,
       "action": "up",
       "down": true
     },
     {
-      "step": 2074,
+      "step": 2722,
       "action": "jump",
       "down": false
     },
     {
-      "step": 2080,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 2080,
+      "step": 2725,
       "action": "up",
       "down": false
     },
     {
-      "step": 2092,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2098,
+      "step": 2757,
       "action": "jump",
       "down": true
     },
     {
-      "step": 2104,
+      "step": 2763,
       "action": "up",
       "down": true
     },
     {
-      "step": 2104,
+      "step": 2763,
       "action": "jump",
       "down": false
     },
     {
-      "step": 2110,
+      "step": 2769,
       "action": "up",
       "down": false
     },
     {
-      "step": 2128,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 2134,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 2134,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 2137,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 2169,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 2175,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 2175,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 2181,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 2199,
+      "step": 2787,
       "action": "right",
-      "down": false
-    },
-    {
-      "step": 2280,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 2291,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 2323,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 2323,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 2324,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 2324,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 2324,
-      "action": "down",
-      "down": true
-    },
-    {
-      "step": 2324,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 2328,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 2328,
-      "action": "down",
-      "down": false
-    },
-    {
-      "step": 2328,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 2332,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 2332,
-      "action": "down",
-      "down": true
-    },
-    {
-      "step": 2332,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 2336,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 2336,
-      "action": "down",
-      "down": false
-    },
-    {
-      "step": 2336,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 2344,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 2344,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2352,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 2352,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 2364,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 2364,
-      "action": "down",
-      "down": true
-    },
-    {
-      "step": 2364,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 2368,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 2368,
-      "action": "down",
-      "down": false
-    },
-    {
-      "step": 2368,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 2376,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 2380,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 2384,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 2384,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2384,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 2388,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 2392,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 2392,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 2396,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 2396,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2400,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 2404,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 2408,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 2412,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2420,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 2420,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 2424,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 2424,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2425,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 2433,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2449,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 2457,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 2465,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 2465,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2473,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 2481,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 2545,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 2553,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 2601,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 2601,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 2609,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2609,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 2609,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 2617,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 2660,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 2668,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 2668,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 2676,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 2676,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2676,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 2708,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 2708,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 2715,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 2715,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 2724,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 2724,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 2724,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 2731,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 2732,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 2732,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2740,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 2740,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 2747,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 2764,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2772,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 2779,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 2804,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 2811,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 2828,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 2836,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 2836,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 2843,
-      "action": "attack",
       "down": false
     },
     {
       "step": 2844,
       "action": "left",
-      "down": false
+      "down": true
     },
     {
       "step": 2844,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2884,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 2921,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2921,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 2929,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 2961,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 2981,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 3037,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 3045,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 3045,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 3053,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 3061,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 3061,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 3077,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 3085,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 3101,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 3101,
       "action": "attack",
       "down": true
     },
     {
-      "step": 3109,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 3109,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 3141,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 3141,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 3149,
+      "step": 2850,
       "action": "left",
       "down": false
     },
     {
-      "step": 3149,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 3181,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 3189,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 3189,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 3197,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 3197,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 3205,
+      "step": 2850,
       "action": "attack",
       "down": false
     },
     {
-      "step": 3213,
+      "step": 2920,
       "action": "jump",
       "down": true
     },
     {
-      "step": 3221,
+      "step": 2931,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 2952,
       "action": "jump",
       "down": false
     },
     {
-      "step": 3245,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 3269,
-      "action": "right",
+      "step": 2952,
+      "action": "attack",
       "down": true
     },
     {
-      "step": 3270,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 3278,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 3278,
-      "action": "jump",
+      "step": 3000,
+      "action": "attack",
       "down": false
     },
     {
-      "step": 3286,
-      "action": "up",
+      "step": 3007,
+      "action": "left",
       "down": false
     },
     {
-      "step": 3302,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 3302,
+      "step": 3007,
       "action": "down",
       "down": true
     },
     {
-      "step": 3302,
+      "step": 3007,
       "action": "attack",
       "down": true
     },
     {
-      "step": 3310,
-      "action": "right",
+      "step": 3011,
+      "action": "left",
       "down": true
     },
     {
-      "step": 3310,
+      "step": 3011,
       "action": "down",
       "down": false
     },
     {
-      "step": 3310,
+      "step": 3011,
       "action": "attack",
       "down": false
     },
     {
-      "step": 3318,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 3326,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 3334,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 3334,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 3334,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 3342,
+      "step": 3019,
       "action": "left",
       "down": false
     },
     {
-      "step": 3342,
+      "step": 3023,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 3027,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 3027,
       "action": "right",
       "down": true
     },
     {
-      "step": 3342,
+      "step": 3027,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3031,
       "action": "jump",
       "down": false
     },
     {
-      "step": 3342,
+      "step": 3035,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 3035,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3039,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 3039,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3043,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3047,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3051,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3055,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3063,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 3063,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3067,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 3067,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3068,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3076,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3092,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3100,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 3108,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 3108,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3116,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3124,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3188,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3196,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3244,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3244,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3252,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3252,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 3252,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3260,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 3303,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3311,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 3311,
       "action": "attack",
       "down": true
     },
     {
-      "step": 3350,
+      "step": 3319,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 3319,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3319,
       "action": "attack",
       "down": false
     },
     {
-      "step": 3396,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 3424,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 3425,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 3425,
+      "step": 3351,
       "action": "jump",
       "down": true
     },
     {
-      "step": 3433,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 3433,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 3433,
+      "step": 3351,
       "action": "attack",
       "down": true
     },
     {
-      "step": 3441,
+      "step": 3358,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3358,
       "action": "attack",
       "down": false
     },
     {
-      "step": 3489,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 3489,
+      "step": 3360,
       "action": "jump",
       "down": true
     },
     {
-      "step": 3497,
+      "step": 3372,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 3372,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3374,
       "action": "jump",
       "down": false
     },
     {
-      "step": 3497,
+      "step": 3375,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 3375,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3383,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3383,
       "action": "attack",
       "down": true
     },
     {
-      "step": 3505,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 3505,
+      "step": 3390,
       "action": "attack",
       "down": false
     },
     {
-      "step": 3623,
-      "action": "jump",
-      "down": true
-    },
-    {
-      "step": 3663,
-      "action": "jump",
-      "down": false
-    },
-    {
-      "step": 3667,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 3740,
+      "step": 3407,
       "action": "right",
       "down": true
     },
     {
-      "step": 3757,
+      "step": 3415,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 3422,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 3447,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 3454,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 3471,
       "action": "right",
+      "down": false
+    },
+    {
+      "step": 3479,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 3479,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 3486,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 3487,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 3487,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3527,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3564,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3564,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3572,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3604,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3624,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3672,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3680,
+      "action": "down",
+      "down": true
+    },
+    {
+      "step": 3688,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3688,
+      "action": "down",
+      "down": false
+    },
+    {
+      "step": 3696,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3704,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3712,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 3712,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3720,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 3720,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3728,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3736,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3736,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3744,
+      "action": "down",
+      "down": true
+    },
+    {
+      "step": 3744,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 3752,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3752,
+      "action": "down",
+      "down": false
+    },
+    {
+      "step": 3752,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 3768,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 3768,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3776,
+      "action": "left",
       "down": false
     },
     {
@@ -2020,652 +2080,1142 @@
       "down": true
     },
     {
-      "step": 3827,
+      "step": 3800,
       "action": "right",
       "down": false
     },
     {
-      "step": 3877,
+      "step": 3812,
       "action": "right",
       "down": true
     },
     {
-      "step": 3897,
+      "step": 3836,
       "action": "right",
       "down": false
     },
     {
-      "step": 3936,
+      "step": 3848,
       "action": "right",
       "down": true
     },
     {
-      "step": 3936,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 3948,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 3960,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 3972,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 3984,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 3996,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 4020,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 4044,
+      "step": 3860,
       "action": "right",
       "down": false
     },
     {
-      "step": 4056,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 4068,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 4080,
+      "step": 3872,
       "action": "right",
       "down": true
     },
     {
-      "step": 4092,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 4104,
-      "action": "up",
+      "step": 3872,
+      "action": "jump",
       "down": true
     },
     {
-      "step": 4116,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 4128,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 4152,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 4164,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 4176,
+      "step": 3884,
       "action": "left",
       "down": true
     },
     {
-      "step": 4176,
+      "step": 3884,
       "action": "right",
       "down": false
     },
     {
-      "step": 4176,
-      "action": "up",
+      "step": 3884,
+      "action": "jump",
       "down": false
     },
     {
-      "step": 4188,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 4224,
+      "step": 3896,
       "action": "left",
       "down": false
     },
     {
-      "step": 4224,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 4236,
+      "step": 3896,
       "action": "right",
       "down": true
     },
     {
-      "step": 4236,
-      "action": "up",
+      "step": 3944,
+      "action": "jump",
       "down": true
     },
     {
-      "step": 4248,
+      "step": 3956,
       "action": "right",
       "down": false
     },
     {
-      "step": 4260,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 4272,
+      "step": 3956,
       "action": "up",
       "down": true
     },
     {
-      "step": 4284,
+      "step": 3956,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 3968,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 3980,
       "action": "right",
       "down": true
     },
     {
-      "step": 4284,
-      "action": "up",
+      "step": 3980,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 3992,
+      "action": "jump",
       "down": false
     },
     {
-      "step": 4284,
+      "step": 4004,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 4016,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 4040,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 4052,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 4052,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 4064,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 4064,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 4076,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 4076,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 4088,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 4100,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 4100,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 4112,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 4112,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 4124,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 4136,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 4148,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 4160,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 4160,
       "action": "attack",
       "down": true
     },
     {
-      "step": 4296,
-      "action": "right",
+      "step": 4172,
+      "action": "left",
       "down": false
     },
     {
-      "step": 4296,
-      "action": "up",
+      "step": 4172,
+      "action": "right",
       "down": true
     },
     {
-      "step": 4296,
+      "step": 4172,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 4172,
       "action": "attack",
       "down": false
     },
     {
-      "step": 4308,
-      "action": "up",
+      "step": 4184,
+      "action": "jump",
       "down": false
     },
     {
-      "step": 4320,
-      "action": "left",
+      "step": 4184,
+      "action": "attack",
       "down": true
     },
     {
-      "step": 4320,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 4332,
-      "action": "left",
+      "step": 4196,
+      "action": "attack",
       "down": false
     },
     {
-      "step": 4332,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 4332,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 4344,
+      "step": 4220,
       "action": "right",
       "down": false
     },
     {
-      "step": 4344,
-      "action": "up",
+      "step": 4232,
+      "action": "right",
       "down": true
     },
     {
-      "step": 4356,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 4368,
-      "action": "up",
+      "step": 4232,
+      "action": "attack",
       "down": true
     },
     {
-      "step": 4380,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 4392,
-      "action": "up",
+      "step": 4244,
+      "action": "left",
       "down": true
     },
     {
-      "step": 4404,
-      "action": "up",
+      "step": 4244,
+      "action": "right",
       "down": false
     },
     {
-      "step": 4416,
-      "action": "up",
+      "step": 4244,
+      "action": "jump",
       "down": true
     },
     {
-      "step": 4428,
-      "action": "up",
+      "step": 4244,
+      "action": "attack",
       "down": false
+    },
+    {
+      "step": 4256,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 4256,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 4268,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 4280,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 4280,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 4292,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 4292,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 4328,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 4340,
+      "action": "down",
+      "down": true
+    },
+    {
+      "step": 4352,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 4352,
+      "action": "down",
+      "down": false
+    },
+    {
+      "step": 4352,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 4364,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 4376,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 4388,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 4388,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 4388,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 4400,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 4412,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 4424,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 4436,
+      "action": "jump",
+      "down": true
     },
     {
       "step": 4440,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 4452,
-      "action": "up",
+      "action": "jump",
       "down": false
     },
     {
       "step": 4464,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 4465,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 4465,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 4473,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 4473,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 4473,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 4481,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 4529,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 4529,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 4537,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 4537,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 4545,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 4545,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 4663,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 4703,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 4707,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 4780,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 4797,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 4830,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 4855,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 4905,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 4925,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 4964,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 4964,
       "action": "up",
       "down": true
     },
     {
-      "step": 4476,
+      "step": 4976,
       "action": "up",
       "down": false
     },
     {
-      "step": 4488,
+      "step": 4988,
       "action": "up",
       "down": true
     },
     {
-      "step": 4500,
+      "step": 5000,
       "action": "up",
       "down": false
     },
     {
-      "step": 4512,
+      "step": 5012,
       "action": "up",
       "down": true
     },
     {
-      "step": 4536,
+      "step": 5024,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5048,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5072,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 5084,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5096,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5108,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 5120,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5132,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5144,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5156,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5180,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5192,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5204,
       "action": "left",
       "down": true
     },
     {
-      "step": 4548,
+      "step": 5204,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 5204,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5216,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5252,
       "action": "left",
       "down": false
     },
     {
-      "step": 4548,
+      "step": 5252,
       "action": "up",
       "down": false
     },
     {
-      "step": 4560,
+      "step": 5264,
       "action": "right",
       "down": true
     },
     {
-      "step": 4560,
+      "step": 5264,
       "action": "up",
       "down": true
     },
     {
-      "step": 4572,
+      "step": 5276,
       "action": "right",
       "down": false
     },
     {
-      "step": 4572,
+      "step": 5288,
       "action": "up",
       "down": false
     },
     {
-      "step": 4584,
+      "step": 5300,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5312,
       "action": "right",
       "down": true
     },
     {
-      "step": 4584,
+      "step": 5312,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5312,
       "action": "attack",
       "down": true
     },
     {
-      "step": 4596,
+      "step": 5324,
       "action": "right",
       "down": false
     },
     {
-      "step": 4596,
+      "step": 5324,
       "action": "up",
       "down": true
     },
     {
-      "step": 4596,
+      "step": 5324,
       "action": "attack",
       "down": false
     },
     {
-      "step": 4608,
+      "step": 5336,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5348,
       "action": "left",
       "down": true
     },
     {
-      "step": 4620,
+      "step": 5348,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5360,
       "action": "left",
       "down": false
     },
     {
-      "step": 4620,
+      "step": 5360,
       "action": "right",
       "down": true
     },
     {
-      "step": 4620,
+      "step": 5360,
       "action": "up",
       "down": false
     },
     {
-      "step": 4632,
+      "step": 5372,
       "action": "right",
       "down": false
     },
     {
-      "step": 4632,
+      "step": 5372,
       "action": "up",
       "down": true
     },
     {
-      "step": 4644,
+      "step": 5384,
       "action": "up",
       "down": false
     },
     {
-      "step": 4668,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 4680,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 4692,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 4704,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 4704,
+      "step": 5396,
       "action": "up",
       "down": true
     },
     {
-      "step": 4704,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 4716,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 4728,
+      "step": 5408,
       "action": "up",
       "down": false
     },
     {
-      "step": 4740,
+      "step": 5420,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5432,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5444,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5456,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5468,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5480,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5492,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5504,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5516,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5528,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5540,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5564,
       "action": "left",
       "down": true
     },
     {
-      "step": 4740,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 4752,
+      "step": 5576,
       "action": "left",
       "down": false
     },
     {
-      "step": 4752,
+      "step": 5576,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5588,
       "action": "right",
       "down": true
     },
     {
-      "step": 4752,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 4764,
-      "action": "attack",
-      "down": true
-    },
-    {
-      "step": 4776,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 4788,
+      "step": 5588,
       "action": "up",
       "down": true
     },
     {
-      "step": 4800,
+      "step": 5600,
       "action": "right",
       "down": false
     },
     {
-      "step": 4800,
+      "step": 5600,
       "action": "up",
       "down": false
     },
     {
-      "step": 4812,
+      "step": 5612,
       "action": "right",
       "down": true
     },
     {
-      "step": 4812,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 4824,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 4824,
+      "step": 5612,
       "action": "attack",
       "down": true
     },
     {
-      "step": 4836,
+      "step": 5624,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 5624,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5624,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 5636,
       "action": "left",
       "down": true
     },
     {
-      "step": 4836,
-      "action": "right",
-      "down": false
-    },
-    {
-      "step": 4836,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 4836,
-      "action": "attack",
-      "down": false
-    },
-    {
-      "step": 4848,
+      "step": 5648,
       "action": "left",
       "down": false
     },
     {
-      "step": 4848,
+      "step": 5648,
       "action": "right",
       "down": true
     },
     {
-      "step": 4848,
+      "step": 5648,
       "action": "up",
       "down": false
     },
     {
-      "step": 4860,
+      "step": 5660,
       "action": "right",
       "down": false
     },
     {
-      "step": 4860,
+      "step": 5660,
       "action": "up",
       "down": true
     },
     {
-      "step": 4872,
+      "step": 5672,
       "action": "up",
       "down": false
     },
     {
-      "step": 4872,
+      "step": 5696,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5708,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5720,
       "action": "attack",
       "down": true
     },
     {
-      "step": 4884,
+      "step": 5732,
       "action": "right",
       "down": true
     },
     {
-      "step": 4884,
+      "step": 5732,
       "action": "up",
       "down": true
     },
     {
-      "step": 4884,
+      "step": 5732,
       "action": "attack",
       "down": false
     },
     {
-      "step": 4896,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 4908,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 4920,
-      "action": "up",
-      "down": false
-    },
-    {
-      "step": 4932,
-      "action": "up",
-      "down": true
-    },
-    {
-      "step": 4944,
+      "step": 5744,
       "action": "right",
       "down": false
     },
     {
-      "step": 4944,
+      "step": 5756,
       "action": "up",
       "down": false
     },
     {
-      "step": 4956,
+      "step": 5768,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 5768,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5780,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 5780,
       "action": "right",
       "down": true
     },
     {
-      "step": 4968,
+      "step": 5780,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5792,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 5804,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 5816,
       "action": "up",
       "down": true
     },
     {
-      "step": 4980,
+      "step": 5828,
       "action": "right",
       "down": false
     },
     {
-      "step": 4980,
+      "step": 5828,
       "action": "up",
       "down": false
     },
     {
-      "step": 5004,
+      "step": 5840,
       "action": "right",
       "down": true
     },
     {
-      "step": 5004,
+      "step": 5840,
       "action": "up",
       "down": true
     },
     {
-      "step": 5028,
+      "step": 5850,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 5850,
       "action": "up",
       "down": false
     },
     {
-      "step": 5040,
+      "step": 5850,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 5853,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 5853,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 5853,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 5865,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 5865,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 5865,
       "action": "up",
       "down": true
     },
     {
-      "step": 5052,
+      "step": 5865,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 5877,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 5877,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 5877,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5889,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 5889,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5901,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5901,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 5913,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 5913,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5913,
+      "action": "attack",
+      "down": false
+    },
+    {
+      "step": 5925,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5937,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5949,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5961,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 5973,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 5973,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 5985,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 5997,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 6009,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 6009,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 6033,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 6033,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 6057,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 6069,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 6081,
       "action": "up",
       "down": false
     }
@@ -2674,7 +3224,7 @@
     {
       "probe": "x",
       "atLeast": 7022,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "restarts",
@@ -2684,146 +3234,151 @@
     {
       "probe": "sfx0",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "sfx1",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "sfx2",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "sfx4",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "sfx6",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "sfx7",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "sfx12",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "sfx13",
       "equals": false,
-      "by": 5066
+      "by": 6095
+    },
+    {
+      "probe": "sfx28",
+      "equals": true,
+      "by": 6095
     },
     {
       "probe": "sfx29",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "sfx30",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "sfx34",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "sfx36",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "sfx37",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "sfx38",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "becameDie",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "becameJump",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "becameKneel",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "becameReady",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "becameRun",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "becameStand",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "becameStrokeDownward",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "becameStrokeForward",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "becameStrokeJump",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "becameStrokeSpin",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "becameStrokeUp",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "becameTotter",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "carried",
       "equals": true,
-      "by": 5066
+      "by": 6095
     },
     {
       "probe": "pickups",
       "atLeast": 1,
-      "by": 5066
+      "by": 6095
     }
   ],
   "frames": [
     0,
-    5066
+    6095
   ]
 }
