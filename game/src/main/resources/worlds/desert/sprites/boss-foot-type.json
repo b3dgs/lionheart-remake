@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 25,
+  "sheet": "worlds/desert/sprites/boss-foot.json",
+  "box": {
+    "x": 8,
+    "y": 20,
+    "width": 32,
+    "height": 12
+  },
+  "baseLine": 0
+}

@@ -197,7 +197,7 @@ final class StageFiles
                 case EXIT_KIND -> exits.add(getExit(stage, tx, ty, mapWidth));
                 default ->
                 {
-                    // An actor: batches G38 and G39
+                    // An actor: ActorRecords
                 }
             }
         }
@@ -272,8 +272,8 @@ final class StageFiles
     }
 
     /**
-     * Write the placement file: a record for each monster of the file of objects ({@link ActorRecords}); the boss
-     * is placed by batch G39.
+     * Write the placement file: a record for each monster of the file of objects and for the boss
+     * ({@link ActorRecords}).
      * 
      * @param tiles The tile layer.
      * @param objects The rows of the file of objects, without its header.
@@ -299,12 +299,14 @@ final class StageFiles
     }
 
     /**
-     * Write the stage file: the same level for every difficulty.
+     * Write the stage file: the same level for every difficulty; the stage of the boss has the head, the parts and the
+     * thrown bone after the actors of the other stages ({@link #getBossEnemies(List)}).
      * 
      * @param stage The stage.
+     * @param bossParts The parts of the boss, the head first ({@link BossFiles#getParts(java.nio.file.Path)}).
      * @return The bytes.
      */
-    static byte[] writeStage(DesertStage stage)
+    static byte[] writeStage(DesertStage stage, List<String> bossParts)
     {
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
@@ -316,12 +318,7 @@ final class StageFiles
         writer.beginObject().name(LEVELS).value("normal").endObject();
         writer.beginObject().name(LEVELS).value("hard").endObject();
         writer.endArray();
-        writer.name("actors").beginObject();
-        for (int i = 0; i < ActorRecords.ENEMIES.size(); i++)
-        {
-            writer.name(String.valueOf(i)).value(getTypeKey(ActorRecords.ENEMIES.get(i)));
-        }
-        writer.endObject();
+        writeActors(writer, stage, bossParts);
         writer.name(OBJECTS).beginObject();
         writer.name("explosion-big").value(getTypeKey(ActorRecords.ENEMIES.get(ActorRecords.EXPLOSION_BIG)));
         writer.name("explosion-small").value(getTypeKey(ActorRecords.ENEMIES.get(ActorRecords.EXPLOSION_SMALL)));
@@ -342,6 +339,51 @@ final class StageFiles
         writer.endObject();
         writer.endObject();
         return writer.toBytes();
+    }
+
+    /**
+     * Write the set of actors of a stage file: the actors of every stage, then those of the boss in its stage.
+     * 
+     * @param writer The writer of the stage file.
+     * @param stage The stage.
+     * @param bossParts The parts of the boss, the head first.
+     */
+    private static void writeActors(JsonWriter writer, DesertStage stage, List<String> bossParts)
+    {
+        writer.name("actors").beginObject();
+        for (int i = 0; i < ActorRecords.ENEMIES.size(); i++)
+        {
+            writer.name(String.valueOf(i)).value(getTypeKey(ActorRecords.ENEMIES.get(i)));
+        }
+        if (stage.hasBoss())
+        {
+            final List<String> boss = getBossEnemies(bossParts);
+            for (int i = 0; i < boss.size(); i++)
+            {
+                writer.name(String.valueOf(ActorRecords.ENEMIES.size() + i)).value(getTypeKey(boss.get(i)));
+            }
+        }
+        writer.endObject();
+    }
+
+    /**
+     * Get the sheets of the types of the boss, in the order of their enemy index after {@link ActorRecords#ENEMIES}:
+     * the head ({@value ActorRecords#BOSS_SHEET}), each part ({@value BossFiles#PREFIX}{@code <part>}), then the thrown
+     * bone ({@value BossFiles#SHOT}).
+     * 
+     * @param bossParts The parts of the boss, the head first.
+     * @return The names of the sheets of the types.
+     */
+    static List<String> getBossEnemies(List<String> bossParts)
+    {
+        final List<String> enemies = new ArrayList<>();
+        enemies.add(ActorRecords.BOSS_SHEET);
+        for (int i = 1; i < bossParts.size(); i++)
+        {
+            enemies.add(BossFiles.PREFIX + bossParts.get(i));
+        }
+        enemies.add(BossFiles.SHOT);
+        return enemies;
     }
 
     /**

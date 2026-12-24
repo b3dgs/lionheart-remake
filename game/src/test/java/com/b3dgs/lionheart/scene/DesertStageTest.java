@@ -94,6 +94,8 @@ final class DesertStageTest
     private static final int WORM = 106;
     /** Type of the vulture. */
     private static final int VULTURE = 107;
+    /** Type of the boss. */
+    private static final int BOSS = 108;
     /** Name of the first stage. */
     private static final String FIRST = "d-1";
     /** Width of the original view. */
@@ -199,7 +201,7 @@ final class DesertStageTest
 
     /**
      * Test the objects of each stage: its size, one entry, its checkpoints and exits, and the records of its monsters
-     * by kind (the boss of d-e is batch G39).
+     * by kind, and the boss of d-e (type 108).
      * 
      * @param stage The stage.
      * @param width The width of the map, tiles.
@@ -240,7 +242,9 @@ final class DesertStageTest
         assertEquals(scorpions, Collections.frequency(types, Integer.valueOf(SCORPION)));
         assertEquals(worms, Collections.frequency(types, Integer.valueOf(WORM)));
         assertEquals(vultures, Collections.frequency(types, Integer.valueOf(VULTURE)));
-        assertEquals(scarabs + scorpions + worms + vultures, types.size());
+        final int bosses = "d-e".equals(stage) ? 1 : 0;
+        assertEquals(bosses, Collections.frequency(types, Integer.valueOf(BOSS)));
+        assertEquals(scarabs + scorpions + worms + vultures + bosses, types.size());
     }
 
     /**

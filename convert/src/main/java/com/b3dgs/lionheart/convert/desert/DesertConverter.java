@@ -184,7 +184,7 @@ public final class DesertConverter implements Converter
             final List<String[]> objects = Tables.rows(source.resolve(stage.file() + "-objects" + TSV));
             files.put(folder + "level.json", StageFiles.writeLevel(stage, layer, objects));
             files.put(folder + "placement.json", StageFiles.writePlacement(layer, objects));
-            files.put(folder + "stage.json", StageFiles.writeStage(stage));
+            files.put(folder + "stage.json", StageFiles.writeStage(stage, BossFiles.getParts(original)));
         }
         convertThemes(source);
         files.put(ThemeFiles.WAVES,
@@ -193,6 +193,7 @@ public final class DesertConverter implements Converter
                   recolour(IndexedPicture.read(source.resolve(LAYERS + "bubble" + PNG)), WAVE_COLOURS).toPng());
         fromGame.clear();
         fromGame.addAll(MonsterFiles.write(original, tiles.getPalette(), files));
+        BossFiles.write(original, files);
         final ThemeColours drawn = ThemeColours.read(source, DesertStage.THEMES.get(1));
         final String[] colours = new String[TILE_COLORS];
         for (int i = 0; i < colours.length; i++)

@@ -82,8 +82,15 @@ final class ActorRecords
     static final Monster WORM = new Monster("worm", 3, 106, 80, 80, 76);
     /** The vulture: flies in waves and dives, type 107. */
     static final Monster VULTURE = new Monster("vulture", 4, 107, 96, 80, 40);
+    /** Sheet of the type of the boss, its head. */
+    static final String BOSS_SHEET = "crumbling-boss";
+    /**
+     * The boss: its record is the middle of its feet on the ground line (docs/remake/desert.md, "Boss"), type 108,
+     * the first object after those of the other stages.
+     */
+    static final Monster BOSS = new Monster("boss", 7, 108, 0, 0, 0);
     /** The monsters. */
-    static final List<Monster> MONSTERS = List.of(SCARAB, SCORPION, WORM, VULTURE);
+    static final List<Monster> MONSTERS = List.of(SCARAB, SCORPION, WORM, VULTURE, BOSS);
 
     /**
      * Get the records of the monsters of a file of objects, in its order.
@@ -146,6 +153,10 @@ final class ActorRecords
             {
                 WORM_DISTANCE, WORM_STEPS, WORM_HITS
             };
+        }
+        else if (monster == BOSS)
+        {
+            params = new int[0];
         }
         else
         {

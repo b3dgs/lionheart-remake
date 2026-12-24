@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 25,
+  "sheet": "worlds/desert/sprites/boss-jaw.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 64,
+    "height": 32
+  },
+  "baseLine": 0
+}

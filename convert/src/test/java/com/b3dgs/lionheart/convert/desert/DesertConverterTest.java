@@ -495,7 +495,7 @@ final class DesertConverterTest
         final List<String[]> monsters = new ArrayList<>();
         for (final String[] row : Tables.rows(SOURCE.resolve(file + "-objects.tsv")))
         {
-            if (List.of("scarab", "scorpion", "worm", "vulture").contains(row[0]))
+            if (List.of("scarab", "scorpion", "worm", "vulture", "boss").contains(row[0]))
             {
                 monsters.add(row);
             }
@@ -520,6 +520,11 @@ final class DesertConverterTest
                                                 new int[]
                                                 {
                                                     4, 107, 48, 40
+                                                },
+                                                "boss",
+                                                new int[]
+                                                {
+                                                    7, 108, 0, 0
                                                 });
         for (int i = 0; i < records.size(); i++)
         {
@@ -601,5 +606,120 @@ final class DesertConverterTest
         assertEquals("LicenseRef-Thalion-Lionheart",
                      provenance.get("explosion.png").asObject().get("license").asString());
         assertEquals("GPL-3.0-or-later", provenance.get("striker.png").asObject().get("license").asString());
+    }
+
+    /**
+     * Test the sheets of the boss (docs/remake/desert.md, "Boss"): each part its pictures looking left, then turned to
+     * the right; each move of {@code animations.tsv} an animation of the pictures and an offset of the corner of each
+     * frame, part 1 as the table, part 0 mirrored ({@code -x - width}); the death a picture each 2 steps, the stand
+     * and the walk again and again; the box of the skull following it, shifted 2 pixels looking right so that it is
+     * mirrored; the box of each claw, 24 wide, 20 pixels from the point of its hand on the claws; the set of the stage
+     * of the boss and the values of the type file of its head.
+     * 
+     * @throws IOException If a file cannot be read.
+     */
+    @Test
+    void testBossSheets() throws IOException
+    {
+        final Path folder = Files.createTempDirectory("desert-boss");
+        final Map<String, String[]> parts = new HashMap<>();
+        for (final String[] row : Tables.rows(SOURCE.resolve("boss/parts.tsv")))
+        {
+            parts.put(row[0], row);
+        }
+        assertEquals(14, parts.size());
+        int rows = 0;
+        for (final String[] row : Tables.rows(SOURCE.resolve("boss/animations.tsv")))
+        {
+            final String[] part = parts.get(row[0]);
+            final int width = Integer.parseInt(part[1]);
+            final int count = Integer.parseInt(part[3]);
+            final JsonObject animations = read("sprites/boss-" + row[0] + ".json").get("animations").asObject();
+            final JsonObject offsets = read("sprites/boss-" + row[0] + "-offsets.json").get("animations").asObject();
+            final String[] pictures = row[2].split(" ");
+            final String[] places = row[3].split(" ");
+            final JsonArray left = animations.get(row[1] + "-2").asObject().get("frames").asArray();
+            final JsonArray right = animations.get(row[1]).asObject().get("frames").asArray();
+            final JsonArray leftPlaces = offsets.get(row[1] + "-2").asObject().get("offsets").asArray();
+            final JsonArray rightPlaces = offsets.get(row[1]).asObject().get("offsets").asArray();
+            assertEquals(pictures.length, left.size());
+            for (int i = 0; i < pictures.length; i++)
+            {
+                final String[] place = places[i].split(",");
+                assertEquals(Integer.parseInt(pictures[i]), left.get(i).asInt());
+                assertEquals(count + Integer.parseInt(pictures[i]), right.get(i).asInt());
+                assertEquals(Integer.parseInt(place[0]), leftPlaces.get(i).asArray().get(0).asInt());
+                assertEquals(Integer.parseInt(place[1]), leftPlaces.get(i).asArray().get(1).asInt());
+                assertEquals(-Integer.parseInt(place[0]) - width, rightPlaces.get(i).asArray().get(0).asInt());
+                assertEquals(Integer.parseInt(place[1]), rightPlaces.get(i).asArray().get(1).asInt());
+            }
+            final double duration = "die".equals(row[1]) ? 0.04 : 0.02;
+            assertEquals(duration, animations.get(row[1]).asObject().get("frameDuration").asDouble(), 1.0E-9);
+            final boolean loop = "stand".equals(row[1]) || "walk".equals(row[1]);
+            assertEquals(loop ? "loop" : "once", animations.get(row[1]).asObject().get("loop").asString());
+            if ("skull".equals(row[0]))
+            {
+                final JsonObject head = read("sprites/boss-head-offsets.json").get("animations").asObject();
+                final JsonArray shifted = head.get(row[1]).asObject().get("offsets").asArray();
+                assertEquals(rightPlaces.get(0).asArray().get(0).asInt() + 2, shifted.get(0).asArray().get(0).asInt());
+            }
+            rows++;
+        }
+        assertEquals(14 * 8, rows);
+        final Path png = folder.resolve("hand.png");
+        Files.write(png, files.get(WORLD + "sprites/boss-hand.png"));
+        final IndexedPicture sheet = IndexedPicture.read(png);
+        final IndexedPicture hand = IndexedPicture.read(SOURCE.resolve("boss/hand.png"));
+        assertEquals(2 * 48, sheet.getHeight());
+        for (int y = 0; y < 48; y++)
+        {
+            for (int x = 0; x < hand.getWidth(); x++)
+            {
+                assertEquals(hand.get(x, y), sheet.get(x, y));
+                assertEquals(hand.get(x, y), sheet.get(x / 48 * 48 + 47 - x % 48, 48 + y));
+            }
+        }
+        final BossFiles.Part part = new BossFiles.Part("hand", 48, 48, 16, 24, 24, hand);
+        final int[][] tips = BossFiles.getTips(part);
+        for (int p = 0; p < tips.length; p++)
+        {
+            assertEquals(20.0, Math.hypot(tips[p][0] - 24.0, tips[p][1] - 24.0), 1.0);
+            int claws = 0;
+            for (int y = tips[p][1] - 12; y < tips[p][1] + 12; y++)
+            {
+                for (int x = tips[p][0] - 12; x < tips[p][0] + 12; x++)
+                {
+                    if (x >= 0 && x < 48 && y >= 0 && y < 48 && !hand.isTransparent(p * 48 + x, y))
+                    {
+                        claws++;
+                    }
+                }
+            }
+            assertTrue(claws > 60, "the box is on the claws of picture " + p);
+        }
+        final JsonObject claw = read("sprites/boss-claw-offsets.json").get("animations").asObject();
+        final JsonArray standLeft = claw.get("stand-2").asObject().get("offsets").asArray();
+        assertEquals(20, standLeft.size());
+        final JsonObject actors = read("levels/d-e/stage.json").get("actors").asObject();
+        assertEquals(25, actors.size());
+        assertEquals(WORLD + "sprites/crumbling-boss-type.json", actors.get("7").asString());
+        assertEquals(WORLD + "sprites/boss-foot-far-type.json", actors.get("8").asString());
+        assertEquals(WORLD + "sprites/boss-skull-type.json", actors.get("19").asString());
+        assertEquals(WORLD + "sprites/boss-claw-type.json", actors.get("23").asString());
+        assertEquals(WORLD + "sprites/lobbed-shot-type.json", actors.get("24").asString());
+        assertEquals(7, read("levels/d-1/stage.json").get("actors").asObject().size());
+        final JsonObject values = READER.read(Files.readAllBytes(Path.of("..",
+                                                                         "game/src/main/resources",
+                                                                         WORLD,
+                                                                         "sprites/crumbling-boss-type.json")),
+                                              "head")
+                                        .asObject()
+                                        .get("values")
+                                        .asObject();
+        assertEquals(8, values.get("parts").asArray().get(0).asInt());
+        assertEquals(23, values.get("parts").asArray().get(1).asInt());
+        assertEquals(24, values.get("shotEnemy").asInt());
+        final JsonObject provenance = read("sprites/provenance.json").get("files").asObject();
+        assertEquals("GPL-3.0-or-later", provenance.get("boss-skull.png").asObject().get("license").asString());
     }
 }
