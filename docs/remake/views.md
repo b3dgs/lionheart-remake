@@ -69,7 +69,7 @@ Columns and lines a larger view shows around the picture of the original, the he
 | Edges of the map beyond the picture of the original | See Gameplay, "Left, top and right clamp of the view" (the blank column of 1-3, 2-1, 7-2) | OPEN | | |
 | Map narrower than the wide view: 7-2 (432) | 16 black columns at the left of the view of 426 (its first tile column is blank) | OPEN | `WideStagesTest` (7-2, 16) | Owner: yes, already asked (accept, fill the column, or a narrower view in this stage) |
 | Touch controls | Placed in the frame of the view | DONE | `scene.PlayTouch.split`; `TouchControlsTest` | |
-| Debug view | Drawn in the viewport of each view | DECIDED BUT NOT VERIFIED | `debug.DebugView`; `PlaySceneTest` draws it in one size only | A frame of the debug view at 426 x 240 in `PlaySceneTest`. Owner: no. Small |
+| Debug view | Drawn in the viewport of each view: the state of each hero below the panel, broken between words into lines that fit the view (one line of it was 40 columns too wide for 320 and cut at the right edge, and crossed the middle with two players), the hit points of the actors kept inside the view | DONE | `debug.DebugView`; `PlaySceneTest.testDebugInEachView` (original, base and wide views, one and two players) | |
 | Screens of the original | Compared at 280 x 208, and the picture of the original found inside the base and wide views | DONE | `StageScreensTest`, `ScreenshotsTest`, `StageViewsTest.testViews` | |
 | Options "original flicker" and "25 pictures" | Independent of the view | DONE | `view.PictureOptions`; `PictureOptionsTest` | |
 
