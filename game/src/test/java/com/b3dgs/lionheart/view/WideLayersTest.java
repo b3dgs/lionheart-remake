@@ -40,7 +40,7 @@ import com.b3dgs.lionheart.theme.ThemeParts;
 
 /**
  * Test the layers of the backgrounds in the views taller and wider than the original: the pictures repeated by whole
- * periods of their scroll, the stars of 4-1 from the top of the view.
+ * periods of their scroll, the stars of 4-1 anchored on the horizon.
  */
 final class WideLayersTest
 {
@@ -117,14 +117,15 @@ final class WideLayersTest
     }
 
     /**
-     * A picture aligned on the bottom starts on the first line of its layer when the layer is taller than it.
+     * A picture aligned on the bottom keeps its bottom on the last line of its layer, also when the layer is taller
+     * than it: the lines above it are left to the sky.
      */
     @Test
     void testBottomRow()
     {
         assertEquals(61, StagePicture.getBottomRow(STARS_ROWS, 67), "from the top of the view at the bottom of 4-1");
         assertEquals(0, StagePicture.getBottomRow(STARS_ROWS, STARS_ROWS), "the horizon at its highest, original");
-        assertEquals(0, StagePicture.getBottomRow(STARS_ROWS, 151), "the horizon at its highest, taller view");
+        assertEquals(-23, StagePicture.getBottomRow(STARS_ROWS, 151), "the horizon at its highest, taller view");
     }
 
     /**
@@ -228,9 +229,9 @@ final class WideLayersTest
     }
 
     /**
-     * In the taller views, the stars of 4-1 start on the first line of the view: at the bottom of the map their rows
-     * go on above the line 0 of the original, and with the horizon at its highest they start on the top line, the sky
-     * below them, instead of leaving lines of the sky above them.
+     * In the taller views, the stars of 4-1 are anchored on the horizon: at the bottom of the map their rows go on above
+     * the line 0 of the original up to the top line of the view, and with the horizon at its highest their bottom stays
+     * on the horizon, the lines above the picture left to the colour of the sky (owner).
      *
      * @param mode The view.
      * @throws IOException If the picture cannot be read.
@@ -240,7 +241,7 @@ final class WideLayersTest
     {
         "BASE", "WIDE"
     })
-    void testLavaStarsFromTop(ViewMode mode) throws IOException
+    void testLavaStarsOnHorizon(ViewMode mode) throws IOException
     {
         try (PictureRig rig = lava(mode, 0, FAR_AWAY))
         {
@@ -264,13 +265,15 @@ final class WideLayersTest
                                                .list()
                                                .get(STARS);
             final int origin = layer.scroll().origin() - copper.getShiftX();
+            final int above = span - STARS_ROWS;
             int shown = 0;
             for (int line = 0; line < span; line++)
             {
                 for (int column = 0; column < width; column++)
                 {
-                    final boolean star = line < STARS_ROWS
-                                         && stars.getPixel(Math.floorMod(origin + column, stars.getWidth()), line)
+                    final boolean star = line >= above
+                                         && stars.getPixel(Math.floorMod(origin + column, stars.getWidth()),
+                                                           line - above)
                                             >>> ALPHA != 0;
                     final int pixel = pixels[line * width + column] & RGB;
                     if (star)
@@ -287,9 +290,10 @@ final class WideLayersTest
             assertTrue(count > 0, "the stars are drawn");
             for (int column = 0; column < width; column++)
             {
-                if (stars.getPixel(Math.floorMod(origin + column, stars.getWidth()), 0) >>> ALPHA != 0)
+                if (stars.getPixel(Math.floorMod(origin + column, stars.getWidth()), STARS_ROWS - 1) >>> ALPHA != 0)
                 {
-                    assertTrue((pixels[column] & RGB) != copper.getSky(0), "A star on the top line");
+                    assertTrue((pixels[(span - 1) * width + column] & RGB) != copper.getSky(span - 1),
+                               "A star of the last row on the line above the horizon");
                 }
             }
         }
