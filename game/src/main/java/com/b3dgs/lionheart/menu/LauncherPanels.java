@@ -283,7 +283,7 @@ public final class LauncherPanels
         final BooleanSupplier left = () -> model.getOptions().touchLeftHanded();
         final List<LauncherRow> rows = new ArrayList<>();
         rows.add(row(model, "menu.joystick").value(pick(model, up, "menu.joystick-1", "menu.joystick-2"))
-                                            .onChange(direction -> model.toggleJoystick())
+                                            .onChange(direction -> model.getControls().toggleJoystick())
                                             .hint(pick(model,
                                                        up,
                                                        "launcher.hint.joystick-1",
@@ -291,12 +291,12 @@ public final class LauncherPanels
         rows.add(toggle(model,
                         "launcher.assisted-jump",
                         () -> model.getOptions().assistedJump(),
-                        model::toggleAssistedJump));
-        rows.add(row(model, "launcher.touch-size").value(model::getTouchSizeText)
-                                                  .onChange(model::changeTouchSize)
+                        model.getControls()::toggleAssistedJump));
+        rows.add(row(model, "launcher.touch-size").value(model.getControls()::getTouchSizeText)
+                                                  .onChange(model.getControls()::changeTouchSize)
                                                   .shownWhen(touch));
         rows.add(row(model, "launcher.touch-side").value(pick(model, left, "launcher.side.left", "launcher.side.right"))
-                                                  .onChange(direction -> model.toggleTouchSide())
+                                                  .onChange(direction -> model.getControls().toggleTouchSide())
                                                   .shownWhen(touch));
         rows.add(LauncherRow.space());
         rows.add(link(model, navigator, KEYS, LauncherPanels::keys));

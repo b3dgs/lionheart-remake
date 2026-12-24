@@ -20,7 +20,6 @@ import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorKind;
-import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
@@ -210,13 +209,12 @@ public final class CrumblingBoss implements ActorBehaviour
     }
 
     /**
-     * Get the reach of its pictures around its record, so that it is created as soon as they may be seen.
+     * Get the reach of its pictures around its record, so that it is created as soon as they may be seen: the same for
+     * every record, whatever the kinds of the stage.
      *
-     * @param placed The record.
-     * @param set The kinds of the stage.
      * @return The reach, meters.
      */
-    public static double getReach(Placed placed, ActorSet set)
+    public static double getReach()
     {
         return Scale.toMeters(REACH);
     }
@@ -276,12 +274,12 @@ public final class CrumblingBoss implements ActorBehaviour
         {
             heroX = Scale.toPixels(actors.getTransformable(hero).getX());
         }
-        final double lastX = x;
         flashSteps = Math.max(0, flashSteps - 1);
         if (actor.getContacts().isGotHit() && flashSteps == 0 && isOpen())
         {
             takeHit(actors, id, actor, actor.getContacts().getStrength());
         }
+        final double lastX = x;
         move(actors, id, actor);
         if (mode == DIE && frame >= DEATH_LENGTH - 1)
         {
@@ -688,24 +686,13 @@ public final class CrumblingBoss implements ActorBehaviour
      */
     int getPicture()
     {
-        final int picture;
-        if (mode == RISE)
+        return switch (mode)
         {
-            picture = 0;
-        }
-        else if (mode == FALL)
-        {
-            picture = Math.min(frame, FALL_PICTURES - 1);
-        }
-        else if (mode == DIE)
-        {
-            picture = frame / DEATH_RATE;
-        }
-        else
-        {
-            picture = frame;
-        }
-        return picture;
+            case RISE -> 0;
+            case FALL -> Math.min(frame, FALL_PICTURES - 1);
+            case DIE -> frame / DEATH_RATE;
+            default -> frame;
+        };
     }
 
     /**

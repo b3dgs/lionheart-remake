@@ -91,9 +91,9 @@ final class StageParallaxTest
         final ThemeParts parts = ThemeExample.load();
         final StageCamera camera = new StageCamera(WIDTH, HEIGHT);
         final PlayerView view = wide();
-        final int locked = StageCamera.getShiftX(view) - StageCamera.MARGIN_TWO;
+        final int locked = ViewShift.getX(view) - StageCamera.MARGIN_TWO;
         final int left = compute(camera, view, parts, 0, MIDDLE_Y).getLayersX();
-        for (int x = 1; x < StageCamera.getShiftX(view); x++)
+        for (int x = 1; x < ViewShift.getX(view); x++)
         {
             final Copper copper = compute(camera, view, parts, x, MIDDLE_Y);
             assertEquals(StageCamera.MARGIN_TWO, view.getPixelLeft(1.0), "the first column the original shows");

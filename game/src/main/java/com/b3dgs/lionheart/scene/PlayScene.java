@@ -78,8 +78,6 @@ public final class PlayScene implements Scene
     private final CommandBuffer frame;
     /** The size of the frame. */
     private final ViewSize size;
-    /** The size of the frame of the loading pictures: 320 x 240 in the view of the original, else the frame. */
-    private final ViewSize loadingSize;
     /** The players. */
     private final List<Player> players;
     /** The services of the launcher. */
@@ -106,8 +104,6 @@ public final class PlayScene implements Scene
     private PlayLoading loading;
     /** {@code true} for the original display. */
     private final boolean original;
-    /** {@code true} in the original mode, every wait of the original kept ({@link MenuScenes#isOriginalMode()}). */
-    private final boolean originalTimings;
     /** The loads of a stage since the scene was entered. */
     private final PlayLoads loads = PlayLoads.create();
     /** {@code true} once the scene asked another one of the menu. */
@@ -172,17 +168,36 @@ public final class PlayScene implements Scene
         }
         this.frame = frame;
         this.size = size;
-        loadingSize = MenuScenes.getSceneSize(size);
         this.players = List.copyOf(players);
         this.services = services;
         this.setup = setup;
         this.original = original;
-        originalTimings = original || MenuScenes.isOriginalView(size);
         views = original ? splitOriginal(players.size()) : PlayTouch.split(size, players.size());
         for (int player = 0; player < players.size(); player++)
         {
             inputs.add(new ActionFrame(Actions.LIST));
         }
+    }
+
+    /**
+     * Get the size of the frame of the loading pictures, from the size of the frame.
+     * 
+     * @return 320 x 240 in the view of the original, else the frame.
+     */
+    private ViewSize getLoadingSize()
+    {
+        return MenuScenes.getSceneSize(size);
+    }
+
+    /**
+     * Tell if the scene plays in the original mode, every wait of the original kept
+     * ({@link MenuScenes#isOriginalMode()}): the original display or the view of the original.
+     * 
+     * @return {@code true} in the original mode.
+     */
+    private boolean isOriginalTimings()
+    {
+        return original || MenuScenes.isOriginalView(size);
     }
 
     /**
@@ -476,7 +491,7 @@ public final class PlayScene implements Scene
         {
             loadPending();
         }
-        if (pending == null && !originalTimings)
+        if (pending == null && !isOriginalTimings())
         {
             loading.leave();
         }
@@ -820,7 +835,7 @@ public final class PlayScene implements Scene
         }
         closePlay();
         loads.start();
-        loading = game != null ? PlayLoading.create(services, start, loadingSize) : null;
+        loading = game != null ? PlayLoading.create(services, start, getLoadingSize()) : null;
         if (loading != null)
         {
             pending = new PendingLoad(start, game);
@@ -1022,7 +1037,7 @@ public final class PlayScene implements Scene
     {
         if (loading != null)
         {
-            resizeFrame(loadingSize);
+            resizeFrame(getLoadingSize());
             loading.render(frame);
         }
         else if (!covered)

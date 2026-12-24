@@ -62,7 +62,6 @@ import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
-import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**

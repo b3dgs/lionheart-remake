@@ -307,7 +307,7 @@ the one he has before the lava (BOSS.md, "Decided by the owner"). The save is `s
 | `scene.DesertBossTest` | In the play of `d-e`: the whole fight from the first step, the music and the effects of `1-e`, 360 hit points with the third sword; the strokes that reach the skull, standing (the jump, the downward stroke) and bent after the slam (also the spin and the stroke up), never the forward stroke nor the leg sweep; the hero hurt by the skull, a foot, a claw, a bone; the pit that drowns |
 | `scene.DesertBossFramesTest` | A frame of each move, drawn again without the pictures of the boss: it changes only around the boss; written with `-Dlionheart.frames=<folder>`, to compare with `original/desert/boss/moves.png` |
 | `scene.DesertBossPlaytestTest` | The playtest `stage-d-e.json`: the boss beaten, the story set ended, no restart |
-| `convert.desert.DesertConverterTest#testBossSheets` | The sheets of the parts, their animations of each mode and their offsets, the boxes, the bone |
+| `convert.desert.DesertConverterTest#testBossSheets`, `#testBossClaws`, `#testBossStage` | The sheets of the parts, their animations of each mode and their offsets, the boxes, the bone |
 | `actor.ambush.StrikerTest`, `LurkerTest`, `WaveDiverTest` | The rules of the three types: the walk and its ends, the strike in front and its sting, none behind; hidden, the rise, the sway, the sink and the rest; the waves, the dive and its limits, the fall; the hits |
 
 ## To be defined

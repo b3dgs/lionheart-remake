@@ -556,16 +556,16 @@ final class DesertConverterTest
                                                 });
         for (int i = 0; i < records.size(); i++)
         {
-            final JsonObject record = records.get(i).asObject();
+            final JsonObject placed = records.get(i).asObject();
             final String[] row = monsters.get(i);
             final int[] kind = kinds.get(row[0]);
-            assertEquals(i + 1, record.get("record").asInt());
-            assertEquals(kind[0], record.get("enemy").asInt());
-            assertEquals(kind[1], record.get("type").asInt());
-            final JsonArray area = record.get("area").asArray();
-            final JsonArray params = record.get("params").asArray();
+            assertEquals(i + 1, placed.get("record").asInt());
+            assertEquals(kind[0], placed.get("enemy").asInt());
+            assertEquals(kind[1], placed.get("type").asInt());
+            final JsonArray area = placed.get("area").asArray();
+            final JsonArray params = placed.get("params").asArray();
             final boolean scarab = "scarab".equals(row[0]);
-            final int middle = Integer.parseInt(scarab ? row[3] : row[1]);
+            final int middle = Integer.parseInt(row[scarab ? 3 : 1]);
             assertEquals(middle - kind[2], area.get(0).asDouble() * CELL, 1.0E-9, row[0]);
             assertEquals(Integer.parseInt(row[2]) - kind[3], (height - area.get(1).asDouble() - 1.0) * CELL, 1.0E-9);
             if (scarab)
@@ -641,15 +641,13 @@ final class DesertConverterTest
      * the right; each move of {@code animations.tsv} an animation of the pictures and an offset of the corner of each
      * frame, part 1 as the table, part 0 mirrored ({@code -x - width}); the death a picture each 2 steps, the stand
      * and the walk again and again; the box of the skull following it, shifted 2 pixels looking right so that it is
-     * mirrored; the box of each claw, 24 wide, 20 pixels from the point of its hand on the claws; the set of the stage
-     * of the boss and the values of the type file of its head.
+     * mirrored.
      * 
      * @throws IOException If a file cannot be read.
      */
     @Test
     void testBossSheets() throws IOException
     {
-        final Path folder = Files.createTempDirectory("desert-boss");
         final Map<String, String[]> parts = new HashMap<>();
         for (final String[] row : Tables.rows(SOURCE.resolve("boss/parts.tsv")))
         {
@@ -694,6 +692,18 @@ final class DesertConverterTest
             rows++;
         }
         assertEquals(14 * 8, rows);
+    }
+
+    /**
+     * Test the claws of the boss (docs/remake/desert.md, "Boss"): the sheet of the hand, its pictures looking left then
+     * mirrored; the box of each claw, 24 wide, 20 pixels from the point of its hand on the claws.
+     * 
+     * @throws IOException If a file cannot be read.
+     */
+    @Test
+    void testBossClaws() throws IOException
+    {
+        final Path folder = Files.createTempDirectory("desert-boss");
         final Path png = folder.resolve("hand.png");
         Files.write(png, files.get(WORLD + "sprites/boss-hand.png"));
         final IndexedPicture sheet = IndexedPicture.read(png);
@@ -728,6 +738,17 @@ final class DesertConverterTest
         final JsonObject claw = read("sprites/boss-claw-offsets.json").get("animations").asObject();
         final JsonArray standLeft = claw.get("stand-2").asObject().get("offsets").asArray();
         assertEquals(20, standLeft.size());
+    }
+
+    /**
+     * Test the stage of the boss (docs/remake/desert.md, "Boss"): the set of the stage of the boss, the values of the
+     * type file of its head and the provenance of its pictures.
+     * 
+     * @throws IOException If a file cannot be read.
+     */
+    @Test
+    void testBossStage() throws IOException
+    {
         final JsonObject actors = read("levels/d-e/stage.json").get("actors").asObject();
         assertEquals(25, actors.size());
         assertEquals(WORLD + "sprites/crumbling-boss-type.json", actors.get("7").asString());

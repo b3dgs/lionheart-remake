@@ -656,7 +656,6 @@ public final class ActorSprites implements AutoCloseable
                             shown,
                             group.get(key),
                             cell,
-                            shownLayer,
                             left,
                             top,
                             map,

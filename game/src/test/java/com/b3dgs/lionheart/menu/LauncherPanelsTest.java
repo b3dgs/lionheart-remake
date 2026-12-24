@@ -238,6 +238,17 @@ final class LauncherPanelsTest
         row(panel, "Dynamic effects").activate();
         assertTrue(fixture.options().cinematicEffects());
         assertEquals("Light, dust and wind in the introduction", row(panel, "Dynamic effects").getHint());
+    }
+
+    /**
+     * Test the display in the original game: the view and the dynamic effects set by the option, the filter free, the
+     * choices back when the option is off.
+     */
+    @Test
+    void testDisplayOriginalGame()
+    {
+        final LauncherPanel panel = LauncherPanels.display(model, new LauncherPage(LauncherPanels.first(model)));
+        row(panel, "Dynamic effects").activate();
 
         row(panel, "Original game").change(-1);
         assertTrue(fixture.options().originalGame());
@@ -253,7 +264,15 @@ final class LauncherPanelsTest
         assertFalse(fixture.options().originalGame());
         assertEquals("Wide", row(panel, "View").getValue());
         assertEquals("On", row(panel, "Dynamic effects").getValue());
+    }
 
+    /**
+     * Test the display on the original display: the option "Original game" forced, the view and the dynamic effects
+     * fixed, the cursor on the first row that is enabled.
+     */
+    @Test
+    void testDisplayFixed()
+    {
         final LauncherFixture plain = new LauncherFixture();
         final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, "en"), true);
         final LauncherPanel other = LauncherPanels.display(fixed, new LauncherPage(LauncherPanels.first(fixed)));

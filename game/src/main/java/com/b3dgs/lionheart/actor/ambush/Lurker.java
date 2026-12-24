@@ -23,7 +23,6 @@ import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.HitCheck;
-import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -98,48 +97,74 @@ public final class Lurker implements ActorBehaviour
         {
             return;
         }
-        final ActorAnimation animation = actor.getAnimation();
-        final int code = animation.advance();
-        final Placed placed = actor.getRecord();
+        final int code = actor.getAnimation().advance();
         switch (phase)
         {
             case HIDDEN -> watch(actors, id, actor);
-            case RISING ->
-            {
-                if (code == ActorAnimation.END)
-                {
-                    phase = SWAYING;
-                    counter = placed.getParam(PARAM_STEPS);
-                    actor.setBits(OUT);
-                    animation.start(SWAY, getPart());
-                }
-            }
-            case SWAYING ->
-            {
-                counter--;
-                if (counter <= 0)
-                {
-                    phase = SINKING;
-                    actor.setBits(0);
-                    animation.start(SINK, getPart());
-                }
-            }
-            case SINKING ->
-            {
-                if (code == ActorAnimation.END)
-                {
-                    hide(actor, RESTING);
-                    counter = placed.getParam(PARAM_STEPS);
-                }
-            }
-            default ->
-            {
-                counter--;
-                if (counter <= 0)
-                {
-                    phase = HIDDEN;
-                }
-            }
+            case RISING -> rise(actor, code);
+            case SWAYING -> sway(actor);
+            case SINKING -> sink(actor, code);
+            default -> rest();
+        }
+    }
+
+    /**
+     * Sway out of the ground when the rise ends, for the steps of the record.
+     *
+     * @param actor The trait.
+     * @param code The code of the step of the animation.
+     */
+    private void rise(Actor actor, int code)
+    {
+        if (code == ActorAnimation.END)
+        {
+            phase = SWAYING;
+            counter = actor.getRecord().getParam(PARAM_STEPS);
+            actor.setBits(OUT);
+            actor.getAnimation().start(SWAY, getPart());
+        }
+    }
+
+    /**
+     * Sink when the steps of the sway are over.
+     *
+     * @param actor The trait.
+     */
+    private void sway(Actor actor)
+    {
+        counter--;
+        if (counter <= 0)
+        {
+            phase = SINKING;
+            actor.setBits(0);
+            actor.getAnimation().start(SINK, getPart());
+        }
+    }
+
+    /**
+     * Rest in the ground when the sink ends, for the steps of the record.
+     *
+     * @param actor The trait.
+     * @param code The code of the step of the animation.
+     */
+    private void sink(Actor actor, int code)
+    {
+        if (code == ActorAnimation.END)
+        {
+            hide(actor, RESTING);
+            counter = actor.getRecord().getParam(PARAM_STEPS);
+        }
+    }
+
+    /**
+     * Watch again when the steps of the rest are over.
+     */
+    private void rest()
+    {
+        counter--;
+        if (counter <= 0)
+        {
+            phase = HIDDEN;
         }
     }
 

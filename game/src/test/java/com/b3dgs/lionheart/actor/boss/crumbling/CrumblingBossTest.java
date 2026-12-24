@@ -22,13 +22,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.boss.BossPart;
@@ -505,7 +505,7 @@ final class CrumblingBossTest
     void testFeetOnTheTable(int kept)
     {
         final BonePlay play = new BonePlay(3, kept);
-        final Random random = new Random(kept);
+        final RandomSource random = new RandomSource(kept);
         double hero = 150.0;
         double speed = 0.0;
         double least = Double.POSITIVE_INFINITY;

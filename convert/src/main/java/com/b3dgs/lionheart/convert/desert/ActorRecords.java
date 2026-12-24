@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.convert.desert;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import com.b3dgs.lionengine.JsonWriter;
@@ -179,15 +180,15 @@ final class ActorRecords
     static void write(JsonWriter writer, List<Record> records, int height)
     {
         int number = 1;
-        for (final Record record : records)
+        for (final Record placed : records)
         {
             writer.beginObject();
             writer.name("record").value(number);
-            writer.name("enemy").value(record.monster().enemy());
-            writer.name("type").value(record.monster().type());
+            writer.name("enemy").value(placed.monster().enemy());
+            writer.name("type").value(placed.monster().type());
             writer.name("area").beginArray();
-            writer.value(Scale.toMeters(record.left()));
-            writer.value(height - Scale.toMeters(record.top()) - 1.0);
+            writer.value(Scale.toMeters(placed.left()));
+            writer.value(height - Scale.toMeters(placed.top()) - 1.0);
             writer.value(1.0);
             writer.value(1.0);
             writer.endArray();
@@ -195,7 +196,7 @@ final class ActorRecords
             writer.name("delay").value(0.0);
             writer.name("flags").value(0);
             writer.name("params").beginArray();
-            for (final int param : record.params())
+            for (final int param : placed.params())
             {
                 writer.value(param);
             }
@@ -237,5 +238,49 @@ final class ActorRecords
      */
     record Record(Monster monster, int left, int top, int[] params)
     {
+        /** The factor of the hash code. */
+        private static final int HASH_PRIME = 31;
+
+        /**
+         * Compare the content of the parameters as well.
+         *
+         * @param other The other object.
+         * @return {@code true} if the same record.
+         */
+        @Override
+        public boolean equals(Object other)
+        {
+            return other instanceof final Record record
+                   && monster.equals(record.monster)
+                   && left == record.left
+                   && top == record.top
+                   && Arrays.equals(params, record.params);
+        }
+
+        /**
+         * Hash the content of the parameters as well.
+         *
+         * @return The hash code.
+         */
+        @Override
+        public int hashCode()
+        {
+            int hash = monster.hashCode();
+            hash = HASH_PRIME * hash + left;
+            hash = HASH_PRIME * hash + top;
+            return HASH_PRIME * hash + Arrays.hashCode(params);
+        }
+
+        /**
+         * Describe the record with the content of its parameters.
+         *
+         * @return The description.
+         */
+        @Override
+        public String toString()
+        {
+            return "Record[monster=" + monster + ", left=" + left + ", top=" + top + ", params="
+                   + Arrays.toString(params) + "]";
+        }
     }
 }

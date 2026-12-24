@@ -18,9 +18,10 @@ package com.b3dgs.lionheart.convert.desert;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 import com.b3dgs.lionengine.JsonWriter;
@@ -110,7 +111,7 @@ public final class DesertConverter implements Converter
     /** The files written, by path. */
     private final Map<String, byte[]> files = new TreeMap<>();
     /** The files made from the pictures of the original game, by path. */
-    private final List<String> fromGame = new ArrayList<>();
+    private final Set<String> fromGame = new HashSet<>();
 
     /**
      * Create the converter.

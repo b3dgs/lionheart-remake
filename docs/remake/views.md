@@ -59,7 +59,7 @@ Package: `view` (`ViewMode`, `ViewSize`, `PlayerView`, `StageCamera`, `StagePict
 | `StageCamera.WINDOW` | 426 x 240 | The window of the logic of the base and the wide views (Decisions, 1) |
 
 Columns and lines a larger view shows around the picture of the original, the hero at his anchor, from
-`StageCamera.getShiftX/Y` (`floor(150 x width / 280) - 150`, `floor(heroCenter x 240 / 208) - heroCenter`, `heroCenter` 152):
+`ViewShift.getX/Y` (`floor(150 x width / 280) - 150`, `floor(heroCenter x 240 / 208) - heroCenter`, `heroCenter` 152):
 
 | View | Left | Right | Above | Below |
 |---|---|---|---|---|
@@ -107,7 +107,7 @@ Columns and lines a larger view shows around the picture of the original, the he
 | Point | What the larger views change | State | Where (class, test) | Fix proposed |
 |---|---|---|---|---|
 | Camera of the logic | `screenX`, `screenY`, the dead zone, the vertical window, the forced scrolling, the flight and the limits are in the numbers of the original whatever the view; the view is placed from them | DONE | `view.StageCamera.step`; `StageCameraTest` (`testLimits`, `testDeadZone`, `testVertical`, `testForced`, `testFlightFree`, `testFlightVertical`) | |
-| Anchor of the hero (V3) | 150 of 280 and the hero line of 208 become the same proportion of the view | DONE | `PlayerView.getAnchorX/Y`, `StageCamera.getShiftX/Y`, `place`; `PlayerViewTest.testProportions`, `StageCameraTest.testOrigin` | |
+| Anchor of the hero (V3) | 150 of 280 and the hero line of 208 become the same proportion of the view | DONE | `PlayerView.getAnchorX/Y`, `ViewShift.getX/Y`, `place`; `PlayerViewTest.testProportions`, `StageCameraTest.testOrigin` | |
 | Start of a stage | The same `screenX`, `screenY` in every view (measured on every stage); the view kept inside the map | DONE | `StageCamera.startAtHero`; frames of the start of every stage at 280, 320 and 426 drawn | |
 | Left, top and right clamp of the view | A larger view starts at the column of the margin and the line 16 at the earliest and ends at the last column of the original at the latest (Decisions, 4): the blank first columns of 1-3, 2-1, 1-e, 5-e, 6-e and d-e are no longer shown. A map too small keeps the clamp inside the map (7-2 in the wide view). The window of the logic is clamped alike; the view of the original is unchanged | DONE | `StageCamera.place`, `getLow`, `getHigh`, `getTopLow`; `StageCameraTest.testClamp`, `testWindowHoldsTheViews`, `testWindowOfANarrowMap`, `StageClampTest` (1-3, 2-1) | |
 | Boss arenas | A wider view starts at the left limit plus the margin, never left of the arena | DONE | `StageCamera.place`, `setLeftLimit`; `StageCameraTest.testLeftLimit` | |
@@ -140,7 +140,7 @@ Columns and lines a larger view shows around the picture of the original, the he
   the cinematics. Off, the view is Base or Wide: the view row lists only those two, and shows Original, disabled, "Set by
   Original game", while the option is on. The original display (`--original`) forces it on. The options "Original flicker"
   and "25 pictures of the flight" are gone. Tests: `LauncherModelTest.testOriginalGame`, `LauncherPanelsTest.testDisplay`,
-  `OptionsFileTest.testOriginalGame`, `MenuScenesTest.testFlicker`, `MenuScenesTest.testOriginalDisplay`,
+  `LauncherPanelsTest.testDisplayOriginalGame`, `LauncherPanelsTest.testDisplayFixed`, `OptionsFileTest.testOriginalGame`, `MenuScenesTest.testFlicker`, `MenuScenesTest.testOriginalDisplay`,
   `OptionsPictureTest`, `FlickerCoverageTest`, `LauncherFlowTest.testView`.
 - **The original mode keeps every timing of the original** (owner, 2026-12-24): the view of the original, given by the option
   "Original game" (and the original display), is the original mode: nothing changes there but the frame of 320 x 240 of the other scenes (pictures and texts at

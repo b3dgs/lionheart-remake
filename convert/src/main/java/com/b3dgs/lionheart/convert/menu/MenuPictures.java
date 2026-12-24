@@ -259,8 +259,6 @@ public final class MenuPictures
      */
     private static List<Integer> group(IndexedPicture picture, boolean[] seen, int first)
     {
-        final int width = picture.getWidth();
-        final int height = picture.getHeight();
         final List<Integer> group = new ArrayList<>();
         final Deque<Integer> pending = new ArrayDeque<>();
         seen[first] = true;
@@ -269,21 +267,36 @@ public final class MenuPictures
         {
             final int at = pending.pop().intValue();
             group.add(Integer.valueOf(at));
-            for (int dy = -1; dy <= 1; dy++)
+            pushNeighbours(picture, seen, at, pending);
+        }
+        return group;
+    }
+
+    /**
+     * Push the neighbours of a pixel, by sides and corners, that have the colours of the frame and are in no group yet.
+     * 
+     * @param picture The picture.
+     * @param seen The pixels already in a group, completed.
+     * @param at The index of the pixel, {@code x + y * width}.
+     * @param pending The pixels to visit, completed.
+     */
+    private static void pushNeighbours(IndexedPicture picture, boolean[] seen, int at, Deque<Integer> pending)
+    {
+        final int width = picture.getWidth();
+        final int height = picture.getHeight();
+        for (int dy = -1; dy <= 1; dy++)
+        {
+            for (int dx = -1; dx <= 1; dx++)
             {
-                for (int dx = -1; dx <= 1; dx++)
+                final int x = at % width + dx;
+                final int y = at / width + dy;
+                if (isInside(x, y, width, height) && !seen[x + y * width] && isFrameColor(picture.get(x, y)))
                 {
-                    final int x = at % width + dx;
-                    final int y = at / width + dy;
-                    if (isInside(x, y, width, height) && !seen[x + y * width] && isFrameColor(picture.get(x, y)))
-                    {
-                        seen[x + y * width] = true;
-                        pending.push(Integer.valueOf(x + y * width));
-                    }
+                    seen[x + y * width] = true;
+                    pending.push(Integer.valueOf(x + y * width));
                 }
             }
         }
-        return group;
     }
 
     /**

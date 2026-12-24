@@ -69,8 +69,8 @@ final class SurfaceBubblesTest
             final double left = Scale.toPixels(bubbles.getLeft(i));
             assertTrue(left >= i * 37.0 && left < (i + 1) * 37.0, i + ": " + left);
         }
-        assertThrows(IllegalArgumentException.class,
-                     () -> new SurfaceBubbles(BUBBLES, 0, WIDTH, new RandomSource(1L)));
+        final RandomSource random = new RandomSource(1L);
+        assertThrows(IllegalArgumentException.class, () -> new SurfaceBubbles(BUBBLES, 0, WIDTH, random));
     }
 
     /**

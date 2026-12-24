@@ -330,27 +330,27 @@ final class LauncherModelTest
     @Test
     void testOriginalGame()
     {
-        final LauncherModel model = fixture.model();
-        model.toggleCinematicEffects();
-        assertFalse(model.isOriginalGame());
-        assertTrue(model.isViewChosen());
+        final LauncherModel played = fixture.model();
+        played.toggleCinematicEffects();
+        assertFalse(played.isOriginalGame());
+        assertTrue(played.isViewChosen());
 
-        model.toggleOriginalGame();
+        played.toggleOriginalGame();
         assertTrue(fixture.options().originalGame());
-        assertTrue(model.isOriginalGame());
-        assertFalse(model.isViewChosen(), "set by the original game");
+        assertTrue(played.isOriginalGame());
+        assertFalse(played.isViewChosen(), "set by the original game");
         assertEquals(ViewMode.ORIGINAL, fixture.options().playedView());
-        assertEquals("Original", model.getViewText());
-        assertFalse(model.isCinematicEffectsShown(), "none in the original game");
-        model.changeView(1);
-        model.toggleCinematicEffects();
+        assertEquals("Original", played.getViewText());
+        assertFalse(played.isCinematicEffectsShown(), "none in the original game");
+        played.changeView(1);
+        played.toggleCinematicEffects();
         assertEquals(Options.DEFAULT_VIEW, fixture.options().view(), "set by the original game");
         assertTrue(fixture.options().cinematicEffects(), "kept for the way back");
 
-        model.toggleOriginalGame();
+        played.toggleOriginalGame();
         assertFalse(fixture.options().originalGame());
         assertEquals(Options.DEFAULT_VIEW, fixture.options().playedView(), "the view chosen again");
-        assertTrue(model.isCinematicEffectsShown());
+        assertTrue(played.isCinematicEffectsShown());
     }
 
     /**
@@ -381,19 +381,19 @@ final class LauncherModelTest
     @Test
     void testControls()
     {
-        model.toggleJoystick();
-        model.toggleAssistedJump();
-        model.toggleTouchSide();
+        model.getControls().toggleJoystick();
+        model.getControls().toggleAssistedJump();
+        model.getControls().toggleTouchSide();
         assertFalse(fixture.options().jumpWithUp());
         assertTrue(fixture.options().assistedJump());
         assertTrue(fixture.options().touchLeftHanded());
 
-        assertEquals("Medium", model.getTouchSizeText());
-        model.changeTouchSize(1);
-        assertEquals("Large", model.getTouchSizeText());
-        model.changeTouchSize(1);
+        assertEquals("Medium", model.getControls().getTouchSizeText());
+        model.getControls().changeTouchSize(1);
+        assertEquals("Large", model.getControls().getTouchSizeText());
+        model.getControls().changeTouchSize(1);
         assertEquals(0, fixture.options().touchSize());
-        model.changeTouchSize(-1);
+        model.getControls().changeTouchSize(-1);
         assertEquals(Options.TOUCH_SIZES - 1, fixture.options().touchSize());
     }
 

@@ -21,10 +21,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
-import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.camera.Camera;
 import com.b3dgs.lionengine.camera.CameraView;
 import com.b3dgs.lionheart.core.Scale;
@@ -268,8 +268,8 @@ final class StageCameraTest
     {
         final StageCamera camera = new StageCamera(WIDTH, HEIGHT);
         final PlayerView view = new PlayerView(0, ViewMode.BASE.size(1920, 1080));
-        final int shiftX = StageCamera.getShiftX(view);
-        final int shiftY = StageCamera.getShiftY(view, StageCamera.HERO_CENTER);
+        final int shiftX = ViewShift.getX(view);
+        final int shiftY = ViewShift.getY(view, StageCamera.HERO_CENTER);
         assertEquals(21, shiftX);
         assertEquals(23, shiftY);
 
@@ -293,15 +293,15 @@ final class StageCameraTest
     @Test
     void testClimbOffset()
     {
-        assertEquals(0, StageCamera.getClimbOffset(false, false, false, 0), "standing");
-        assertEquals(0, StageCamera.getClimbOffset(false, true, false, 55), "on a rope");
-        assertEquals(52, StageCamera.getClimbOffset(false, false, true, 0), "hanging");
-        assertEquals(52, StageCamera.getClimbOffset(true, false, true, -1), "climbing up, before the first step");
-        assertEquals(52, StageCamera.getClimbOffset(true, false, true, 0), "climbing up, start");
-        assertEquals(27, StageCamera.getClimbOffset(true, false, true, 25));
-        assertEquals(0, StageCamera.getClimbOffset(true, false, true, 55), "climbing up, end");
-        assertEquals(1, StageCamera.getClimbOffset(true, true, false, 51), "climbing down, start");
-        assertEquals(52, StageCamera.getClimbOffset(true, true, false, 0), "climbing down, end");
+        assertEquals(0, ClimbOffset.get(false, false, false, 0), "standing");
+        assertEquals(0, ClimbOffset.get(false, true, false, 55), "on a rope");
+        assertEquals(52, ClimbOffset.get(false, false, true, 0), "hanging");
+        assertEquals(52, ClimbOffset.get(true, false, true, -1), "climbing up, before the first step");
+        assertEquals(52, ClimbOffset.get(true, false, true, 0), "climbing up, start");
+        assertEquals(27, ClimbOffset.get(true, false, true, 25));
+        assertEquals(0, ClimbOffset.get(true, false, true, 55), "climbing up, end");
+        assertEquals(1, ClimbOffset.get(true, true, false, 51), "climbing down, start");
+        assertEquals(52, ClimbOffset.get(true, true, false, 0), "climbing down, end");
     }
 
     /**
@@ -315,11 +315,11 @@ final class StageCameraTest
         camera.start(0, 300);
         camera.step(StageCamera.DEAD_LEFT * ONE, 300 + StageCamera.HERO_CENTER, false, 0, false);
         assertEquals(300, camera.getScreenY());
-        final int hands = 300 + StageCamera.HERO_CENTER - StageCamera.CLIMB_OFFSET;
+        final int hands = 300 + StageCamera.HERO_CENTER - ClimbOffset.FULL;
         camera.step(StageCamera.DEAD_LEFT * ONE,
                     hands,
                     false,
-                    StageCamera.getClimbOffset(false, false, true, 0),
+                    ClimbOffset.get(false, false, true, 0),
                     false);
         assertEquals(300, camera.getScreenY(), "the view does not move");
     }
@@ -462,7 +462,7 @@ final class StageCameraTest
     @Test
     void testWindowHoldsTheViews()
     {
-        final Random random = new Random(7L);
+        final RandomSource random = new RandomSource(7L);
         final List<PlayerView> views = List.of(new PlayerView(0, ViewMode.ORIGINAL.size(1280, 720)),
                                                new PlayerView(0, ViewMode.BASE.size(1280, 720)),
                                                new PlayerView(0, ViewMode.WIDE.size(1600, 1000)),
@@ -537,7 +537,7 @@ final class StageCameraTest
     {
         final PlayerView original = new PlayerView(0, ViewMode.ORIGINAL.size(1280, 720));
         final PlayerView wide = new PlayerView(0, ViewMode.WIDE.size(1280, 720));
-        final int shift = StageCamera.getShiftX(wide);
+        final int shift = ViewShift.getX(wide);
         final int ahead = wide.getWidth() - PlayerView.ORIGINAL_WIDTH - shift;
         assertEquals(78, shift);
         assertEquals(68, ahead);

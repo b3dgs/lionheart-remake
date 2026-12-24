@@ -317,13 +317,13 @@ final class LauncherLayoutTest
         final PixelBuffer logo = cache.load(new ResourceKey("menu/launcher-title.png")).copyToBuffer();
         assertEquals(title.getWidth(), logo.getWidth());
         assertEquals(title.getHeight(), logo.getHeight());
-        assertEquals(logo.getWidth(), LauncherLayout.LOGO_WIDTH);
-        assertEquals(logo.getHeight(), LauncherLayout.LOGO_HEIGHT);
+        assertEquals(LauncherLayout.LOGO_WIDTH, logo.getWidth());
+        assertEquals(LauncherLayout.LOGO_HEIGHT, logo.getHeight());
         for (final ViewSize play : VIEWS)
         {
             final ViewSize frame = MenuFrame.doubled(play);
             final LauncherLayout layout = LauncherLayout.of(frame, play);
-            assertEquals(MenuFrame.of(frame, play).getHighScale(), LauncherLayout.LOGO_SCALE, 0.0, "scale " + play);
+            assertEquals(LauncherLayout.LOGO_SCALE, MenuFrame.of(frame, play).getHighScale(), 0.0, "scale " + play);
             assertEquals(layout.getCenterX() - LauncherLayout.LOGO_WIDTH / 2, layout.getLogoX(), "centred " + play);
             assertTrue(layout.getLogoY() > layout.getBoxY(), "in the box " + play);
         }

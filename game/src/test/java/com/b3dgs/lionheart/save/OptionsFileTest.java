@@ -137,7 +137,8 @@ final class OptionsFileTest
         assertEquals(ViewMode.ORIGINAL, read.playedView());
         assertFalse(read.change().cinematicEffects(true).build().showsCinematicEffects(), "none in the original game");
         assertTrue(read.change().originalGame(false).cinematicEffects(true).build().showsCinematicEffects());
-        assertThrows(IllegalArgumentException.class, () -> Options.DEFAULT.change().view(ViewMode.ORIGINAL).build());
+        final OptionsBuilder originalView = Options.DEFAULT.change().view(ViewMode.ORIGINAL);
+        assertThrows(IllegalArgumentException.class, originalView::build);
         final byte[] refused = "{\"format\": \"lionheart.options\", \"version\": 1, \"view\": \"original\"}"
                                                                                                    .getBytes(StandardCharsets.UTF_8);
         assertThrows(DefinitionException.class, () -> OptionsFile.decode(KEY, refused));

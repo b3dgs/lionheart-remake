@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.convert.desert;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -324,7 +325,8 @@ final class MonsterFiles
             writer.name("frames").beginArray();
             for (final int frame : animation.frames())
             {
-                writer.value(animation.row() * columns + frame);
+                final int index = animation.row() * columns + frame;
+                writer.value(index);
             }
             writer.endArray();
             writer.name("frameDuration").value(Scale.toSeconds(animation.steps()));
@@ -373,5 +375,51 @@ final class MonsterFiles
      */
     private record Animation(String name, int row, int[] frames, int steps, String loop)
     {
+        /** The factor of the hash code. */
+        private static final int HASH_PRIME = 31;
+
+        /**
+         * Compare the content of the pictures as well.
+         *
+         * @param other The other object.
+         * @return {@code true} if the same animation.
+         */
+        @Override
+        public boolean equals(Object other)
+        {
+            return other instanceof final Animation animation
+                   && name.equals(animation.name)
+                   && row == animation.row
+                   && Arrays.equals(frames, animation.frames)
+                   && steps == animation.steps
+                   && loop.equals(animation.loop);
+        }
+
+        /**
+         * Hash the content of the pictures as well.
+         *
+         * @return The hash code.
+         */
+        @Override
+        public int hashCode()
+        {
+            int hash = name.hashCode();
+            hash = HASH_PRIME * hash + row;
+            hash = HASH_PRIME * hash + Arrays.hashCode(frames);
+            hash = HASH_PRIME * hash + steps;
+            return HASH_PRIME * hash + loop.hashCode();
+        }
+
+        /**
+         * Describe the animation with the content of its pictures.
+         *
+         * @return The description.
+         */
+        @Override
+        public String toString()
+        {
+            return "Animation[name=" + name + ", row=" + row + ", frames=" + Arrays.toString(frames) + ", steps="
+                   + steps + ", loop=" + loop + "]";
+        }
     }
 }

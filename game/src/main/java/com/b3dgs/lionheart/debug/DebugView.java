@@ -153,7 +153,7 @@ public final class DebugView
             }
             start = end + 1;
         }
-        if (line.length() > 0)
+        if (!line.isEmpty())
         {
             bitmapFont.draw(frame, line, x, y, textStyle.tint(HERO));
             y += bitmapFont.getLineHeight();

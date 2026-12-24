@@ -33,7 +33,6 @@ import com.b3dgs.lionheart.theme.ThemeBand;
 import com.b3dgs.lionheart.theme.ThemeGround;
 import com.b3dgs.lionheart.theme.ThemeLayer;
 import com.b3dgs.lionheart.theme.ThemeLight;
-import com.b3dgs.lionheart.theme.ThemeParts;
 import com.b3dgs.lionheart.theme.ThemePlace;
 import com.b3dgs.lionheart.theme.ThemeWater;
 
@@ -119,8 +118,6 @@ public final class StagePicture implements AutoCloseable
 
     /** What the picture is drawn from. */
     private final PictureSetup setup;
-    /** The theme. */
-    private final ThemeParts parts;
     /** The view. */
     private final PlayerView view;
     /** The options. */
@@ -251,7 +248,6 @@ public final class StagePicture implements AutoCloseable
         super();
 
         this.setup = setup;
-        parts = setup.parts();
         this.view = view;
         this.camera = camera;
         this.options = options;
@@ -259,14 +255,14 @@ public final class StagePicture implements AutoCloseable
         this.given = given;
         final TileMap map = setup.map();
         mapHeight = map.getHeight() * map.getTileHeight();
-        copper = new Copper(parts,
+        copper = new Copper(setup.parts(),
                             map.getWidth() * map.getTileWidth(),
                             mapHeight,
                             view.getWidth(),
                             view.getHeight(),
                             setup.heroLine());
-        counters = new LayerCounters(parts.layers());
-        alternation = new SkyAlternation(parts.sky().interlace());
+        counters = new LayerCounters(setup.parts().layers());
+        alternation = new SkyAlternation(setup.parts().sky().interlace());
         water = createWater(line, view.getHeight(), frameHeight);
 
         skyTable = given.getSkyTable();
@@ -279,11 +275,11 @@ public final class StagePicture implements AutoCloseable
         tiles = given.getTiles();
         layerPictures = given.getLayers();
         ground = given.getGround();
-        light = parts.light() == null ? null
-                                      : new Paletted(given.getLight(), given.getLightPalette(), given.getLightTable());
+        final boolean lit = setup.parts().light() != null;
+        light = lit ? new Paletted(given.getLight(), given.getLightPalette(), given.getLightTable()) : null;
         waves = water == null ? null : new Paletted(given.getWaves(), given.getWavesPalette(), new int[0]);
         bubblePictures = water == null ? null : given.getBubbles();
-        bubbles = SurfaceBubbles.create(parts.water(), bubblePictures, map.getWidth() * map.getTileWidth());
+        bubbles = SurfaceBubbles.create(setup.parts().water(), bubblePictures, map.getWidth() * map.getTileWidth());
     }
 
     /**
@@ -337,17 +333,17 @@ public final class StagePicture implements AutoCloseable
     private WaterLevel createWater(WaterLine line, int lines, int frameHeight)
     {
         final WaterLevel level;
-        if (parts.water() == null)
+        if (setup.parts().water() == null)
         {
             level = null;
         }
         else if (line == null)
         {
-            level = new WaterLevel(parts.water(), mapHeight, lines, frameHeight);
+            level = new WaterLevel(setup.parts().water(), mapHeight, lines, frameHeight);
         }
         else
         {
-            level = new WaterLevel(parts.water(), line, lines, frameHeight);
+            level = new WaterLevel(setup.parts().water(), line, lines, frameHeight);
         }
         return level;
     }
@@ -499,7 +495,7 @@ public final class StagePicture implements AutoCloseable
         {
             return;
         }
-        final ThemeLight source = parts.light();
+        final ThemeLight source = setup.parts().light();
         final int line = source.line() + copper.getShiftY();
         final int colors = source.sources().length;
         final int entry = Copper.SKY_LINE - copper.getHorizon();
@@ -511,8 +507,10 @@ public final class StagePicture implements AutoCloseable
             {
                 for (int k = 0; k < colors; k++)
                 {
-                    light.table()[row * colors + k] = parts.sky().color(entry + source.offsets()[k] + j,
-                                                                     alternation.getShown(options.flicker()));
+                    light.table()[row * colors + k] = setup.parts()
+                                                           .sky()
+                                                           .color(entry + source.offsets()[k] + j,
+                                                                  alternation.getShown(options.flicker()));
                 }
             }
         }
@@ -545,11 +543,11 @@ public final class StagePicture implements AutoCloseable
      */
     private void renderLayers(CommandBuffer commands, int backgroundEnd)
     {
-        if (parts.layers() == null)
+        if (setup.parts().layers() == null)
         {
             return;
         }
-        final List<ThemeLayer> list = parts.layers().list();
+        final List<ThemeLayer> list = setup.parts().layers().list();
         final int shiftY = copper.getShiftY();
         for (int i = 0; i < list.size(); i++)
         {
@@ -613,12 +611,12 @@ public final class StagePicture implements AutoCloseable
      */
     public void renderMount(CommandBuffer commands, int heroColumn, int mount, int offset)
     {
-        if (parts.layers() == null)
+        if (setup.parts().layers() == null)
         {
             return;
         }
         final int lower = MOUNT_LOWER - offset;
-        final List<ThemeLayer> list = parts.layers().list();
+        final List<ThemeLayer> list = setup.parts().layers().list();
         for (int i = 0; i < list.size(); i++)
         {
             final ThemeLayer layer = list.get(i);
@@ -644,9 +642,9 @@ public final class StagePicture implements AutoCloseable
     public boolean hasMount()
     {
         boolean found = false;
-        if (parts.layers() != null)
+        if (setup.parts().layers() != null)
         {
-            for (final ThemeLayer layer : parts.layers().list())
+            for (final ThemeLayer layer : setup.parts().layers().list())
             {
                 found |= layer.playfield() == 0 && layer.frames() > 0;
             }
@@ -680,7 +678,7 @@ public final class StagePicture implements AutoCloseable
      */
     private void renderLayer(CommandBuffer commands, int index, int first, int last, int depth)
     {
-        final ThemeLayer layer = parts.layers().list().get(index);
+        final ThemeLayer layer = setup.parts().layers().list().get(index);
         final IndexedPicture image = layerPictures[index];
         final int shiftY = copper.getShiftY();
         final int x = layer.scroll().position(copper.getLayersX()) + layer.scroll().origin();
@@ -750,7 +748,7 @@ public final class StagePicture implements AutoCloseable
      */
     private void renderBands(CommandBuffer commands, int index, int end, int depth)
     {
-        final ThemeLayer layer = parts.layers().list().get(index);
+        final ThemeLayer layer = setup.parts().layers().list().get(index);
         final IndexedPicture image = layerPictures[index];
         int bottom = copper.getEnd(index) + copper.getShiftY();
         for (int j = 0; j < layer.bands().size(); j++)
@@ -787,8 +785,8 @@ public final class StagePicture implements AutoCloseable
         {
             return;
         }
-        final ThemeGround theme = parts.ground();
-        final int index = parts.layers() == null ? 0 : parts.layers().list().size();
+        final ThemeGround theme = setup.parts().ground();
+        final int index = setup.parts().layers() == null ? 0 : setup.parts().layers().list().size();
         final int first = copper.getFirst(index) + copper.getShiftY();
         final int last = options.groundContinued() ? end : Math.min(end, copper.getEnd(index) + copper.getShiftY());
         final int d = theme.scroll().position(copper.getLayersX());
@@ -1036,7 +1034,7 @@ public final class StagePicture implements AutoCloseable
         {
             return;
         }
-        final int picture = water.getCounter() / WaterLevel.WAVE_SPEED / parts.water().steps() % WAVE_PICTURES;
+        final int picture = water.getCounter() / WaterLevel.WAVE_SPEED / setup.parts().water().steps() % WAVE_PICTURES;
         final float alpha = options.flicker() ? 1.0F : MEAN;
         for (int x = -Math.floorMod(left, WAVE_WIDTH); x < view.getDrawnWidth(); x += WAVE_WIDTH)
         {

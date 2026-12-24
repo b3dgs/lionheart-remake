@@ -248,16 +248,33 @@ public final class Levels
             final int row = ty * width;
             if (tiles[row] == 0)
             {
-                for (int tx = 1; tx < Math.min(width, FILL_COLUMNS) && tiles[row] == 0; tx++)
-                {
-                    final int tile = tiles[row + tx];
-                    if (tilesets.getGround(tile) == 0 && tilesets.getMarks(tile) == 0)
-                    {
-                        tiles[row] = tile;
-                    }
-                }
+                tiles[row] = fillingTile(tiles, row, width, tilesets);
             }
         }
+    }
+
+    /**
+     * Get the tile that draws the blank first cell of a row: the first of the next columns without a collision of its
+     * own.
+     * 
+     * @param tiles The tiles, rows from the bottom.
+     * @param row The index of the first cell of the row.
+     * @param width The width of the map, tiles.
+     * @param tilesets The usual collision.
+     * @return The tile, {@code 0} for none.
+     */
+    private static int fillingTile(int[] tiles, int row, int width, Tilesets tilesets)
+    {
+        int filling = 0;
+        for (int tx = 1; tx < Math.min(width, FILL_COLUMNS) && filling == 0; tx++)
+        {
+            final int tile = tiles[row + tx];
+            if (tilesets.getGround(tile) == 0 && tilesets.getMarks(tile) == 0)
+            {
+                filling = tile;
+            }
+        }
+        return filling;
     }
 
     /**

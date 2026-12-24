@@ -55,8 +55,6 @@ public final class LauncherModel
     private static final String VIEW_KEY = KEY + "view.";
     /** Prefix of the key of the name of a filter. */
     private static final String FILTER_KEY = KEY + "filter.";
-    /** Prefix of the key of the name of a size of the touch controls. */
-    private static final String SIZE_KEY = KEY + "size.";
     /** Key of what the menu says of the best time of a stage. */
     private static final String BEST_KEY = "speedrun.best";
     /** Key of what the menu says of a stage without a best time. */
@@ -76,6 +74,8 @@ public final class LauncherModel
     private final LauncherStories stories;
     /** The seed of the mode whose level is made from one. */
     private final LauncherSeed seed;
+    /** The controls of the players. */
+    private final LauncherControls controls;
     /** The texts, in the language of the options. */
     private StringTable strings;
 
@@ -106,6 +106,7 @@ public final class LauncherModel
         this.sound = sound;
         stories = new LauncherStories(resources);
         seed = new LauncherSeed(saves, sound);
+        controls = new LauncherControls(this);
         settle();
     }
 
@@ -141,7 +142,7 @@ public final class LauncherModel
      * 
      * @param change Sets what changes.
      */
-    private void change(UnaryOperator<OptionsBuilder> change)
+    void change(UnaryOperator<OptionsBuilder> change)
     {
         saves.setOptions(change.apply(getOptions().change()).build());
         sound.ping();
@@ -406,6 +407,16 @@ public final class LauncherModel
     }
 
     /**
+     * Get the controls of the players: the joystick, the assisted jump, the touch controls and the keys.
+     * 
+     * @return The controls, to read and to change.
+     */
+    public LauncherControls getControls()
+    {
+        return controls;
+    }
+
+    /**
      * Get the languages offered.
      * 
      * @return The language of the system, then the languages of the game.
@@ -573,25 +584,6 @@ public final class LauncherModel
     }
 
     /**
-     * Switch the assisted jump (requirement P4).
-     */
-    public void toggleAssistedJump()
-    {
-        final boolean assisted = !getOptions().assistedJump();
-        change(options -> options.assistedJump(assisted));
-    }
-
-    /**
-     * Switch the joystick, one or two buttons (menu.md, "What the values change in the game"): the stick up jumps, or
-     * only the jump button does.
-     */
-    public void toggleJoystick()
-    {
-        final boolean up = !getOptions().jumpWithUp();
-        change(options -> options.jumpWithUp(up));
-    }
-
-    /**
      * Change the volume of the music by one level, heard at once.
      * 
      * @param direction -1 or +1.
@@ -613,56 +605,6 @@ public final class LauncherModel
         final double volume = LauncherValues.step(getOptions().effectsVolume(), direction);
         change(options -> options.effectsVolume(volume));
         requests.volumes().accept(getOptions());
-    }
-
-    /**
-     * Get the name of the size of the touch controls as the player reads it.
-     * 
-     * @return The text.
-     */
-    public String getTouchSizeText()
-    {
-        return text(SIZE_KEY + getOptions().touchSize());
-    }
-
-    /**
-     * Change the size of the touch controls: the next one or the one before, as a ring.
-     * 
-     * @param direction -1 or +1.
-     */
-    public void changeTouchSize(int direction)
-    {
-        final int size = Math.floorMod(getOptions().touchSize() + direction, Options.TOUCH_SIZES);
-        change(options -> options.touchSize(size));
-    }
-
-    /**
-     * Switch the hand of the touch controls.
-     */
-    public void toggleTouchSide()
-    {
-        final boolean left = !getOptions().touchLeftHanded();
-        change(options -> options.touchLeftHanded(left));
-    }
-
-    /**
-     * Keep the bindings of the first player and give them to him at once ({@link LauncherKeys}).
-     * 
-     * @param first The bindings of the first player.
-     */
-    public void setKeys(Bindings first)
-    {
-        final List<Bindings> bindings = new ArrayList<>(getOptions().bindings());
-        if (bindings.isEmpty())
-        {
-            bindings.add(first);
-        }
-        else
-        {
-            bindings.set(0, first);
-        }
-        change(options -> options.bindings(bindings));
-        requests.bindings().accept(getOptions().bindings());
     }
 
     /**

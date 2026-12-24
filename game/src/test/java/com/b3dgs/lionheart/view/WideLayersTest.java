@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.view;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -292,8 +293,9 @@ final class WideLayersTest
             {
                 if (stars.getPixel(Math.floorMod(origin + column, stars.getWidth()), STARS_ROWS - 1) >>> ALPHA != 0)
                 {
-                    assertTrue((pixels[(span - 1) * width + column] & RGB) != copper.getSky(span - 1),
-                               "A star of the last row on the line above the horizon");
+                    assertNotEquals(copper.getSky(span - 1),
+                                    pixels[(span - 1) * width + column] & RGB,
+                                    "A star of the last row on the line above the horizon");
                 }
             }
         }

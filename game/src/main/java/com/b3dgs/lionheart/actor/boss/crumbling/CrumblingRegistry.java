@@ -39,7 +39,8 @@ public final class CrumblingRegistry implements ActorRegistry
     static
     {
         final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
-        factories.put(Integer.valueOf(CRUMBLING_BOSS), ActorFactory.of(CrumblingBoss::new, CrumblingBoss::getReach));
+        factories.put(Integer.valueOf(CRUMBLING_BOSS),
+                      ActorFactory.of(CrumblingBoss::new, (placed, set) -> CrumblingBoss.getReach()));
         factories.put(Integer.valueOf(LOBBED_SHOT), ActorFactory.of(LobbedShot::new));
         FACTORIES = Collections.unmodifiableNavigableMap(factories);
     }

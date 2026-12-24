@@ -132,11 +132,12 @@ final class WideBeamTest
         final CommandBuffer commands = new CommandBuffer(426, 240, 16);
         final int cell = 3;
         sprite.setFrame(cell);
+        sprite.setLayer(1);
         sprite.render(commands, 70.0, 100.0);
         final RenderCommand picture = new RenderCommand();
         commands.readEntry(0, picture);
         final PlayerView view = new PlayerView(0, new ViewSize(426, 240));
-        WideBeam.render(commands, new HeadBeam(), view, sprite, sheet, cell, 1, 70L, 100L, CommandBuffer.NO_RASTER, 0);
+        WideBeam.render(commands, new HeadBeam(), view, sprite, sheet, cell, 70L, 100L, CommandBuffer.NO_RASTER, 0);
         assertEquals(2, commands.size());
         final RenderCommand command = new RenderCommand();
         commands.readEntry(1, command);
@@ -162,7 +163,7 @@ final class WideBeamTest
                 // Another actor
             }
         };
-        WideBeam.render(commands, other, view, sprite, sheet, cell, 1, 70L, 100L, CommandBuffer.NO_RASTER, 0);
+        WideBeam.render(commands, other, view, sprite, sheet, cell, 70L, 100L, CommandBuffer.NO_RASTER, 0);
         assertEquals(2, commands.size(), "nothing for another actor");
     }
 }

@@ -18,7 +18,6 @@ package com.b3dgs.lionheart.view;
 
 import com.b3dgs.lionengine.camera.Camera;
 import com.b3dgs.lionheart.core.Scale;
-import com.b3dgs.lionheart.hero.Hero;
 
 /**
  * The camera of a player, by the rules of the original (docs/reference/specs/camera-display.md,
@@ -34,7 +33,7 @@ import com.b3dgs.lionheart.hero.Hero;
  * view (requirement V3), and kept inside what the original can show: from the column {@code leftLimit + margin} and
  * the line {@value #TOP}, to the last column the original shows ({@code mapWidth - RIGHT + margin + 280}) and the last
  * line of the map; a map too small for a view keeps it inside the map only. The {@code climbOffset} of a hero who hangs
- * or climbs is given by {@link #getClimbOffset(Hero)}; {@code yWindow} by the trembling platforms.
+ * or climbs is given by {@link ClimbOffset}; {@code yWindow} by the trembling platforms.
  * </p>
  * 
  * <p>
@@ -95,11 +94,6 @@ public final class StageCamera
     public static final int FORCED_LEFT = 20;
     /** Farthest place of the hero from the left of the camera while the scrolling is forced. */
     public static final int FORCED_RIGHT = 230;
-    /**
-     * Full {@code climbOffset} of a hero who hangs (camera-display.md, "Constants and tables": 52, 44 in world 6, whose
-     * rules are not done here).
-     */
-    public static final int CLIMB_OFFSET = 52;
     /** Wanted {@code heroY - screenY} on the ride (game-loop.md, "Load of a stage", point 5: 144). */
     public static final int RIDE_CENTER = 144;
     /** Forced speed of the ride, 16.16 pixels by step (camera-display.md, "The three cameras": 3 in 5_1). */
@@ -212,99 +206,6 @@ public final class StageCamera
         realScreenX -= columns << FRACTION;
         screenY -= lines;
         leftLimit = 0;
-    }
-
-    /**
-     * Get the shift of a view from the view of the original, so that the hero keeps his proportion of its width
-     * (requirement V3).
-     * 
-     * @param view The view.
-     * @return The columns added left of the column of the original, 0 in the view of the original.
-     */
-    public static int getShiftX(PlayerView view)
-    {
-        return getShiftX(view.getWidth());
-    }
-
-    /**
-     * Get the shift of a view of a width from the view of the original, as {@link #getShiftX(PlayerView)}.
-     * 
-     * @param width The width of the view, pixels.
-     * @return The columns added left of the column of the original, 0 in the view of the original.
-     */
-    public static int getShiftX(int width)
-    {
-        return (int) Math.floor(PlayerView.getAnchorX(width)) - PlayerView.HERO_X;
-    }
-
-    /**
-     * Get the shift of a view from the view of the original, so that the hero keeps his proportion of its height.
-     * 
-     * @param view The view.
-     * @param heroCenter The wanted {@code heroY - screenY}.
-     * @return The lines added above the line of the original, 0 in the view of the original.
-     */
-    public static int getShiftY(PlayerView view, int heroCenter)
-    {
-        return getShiftY(view.getHeight(), heroCenter);
-    }
-
-    /**
-     * Get the shift of a view of a height from the view of the original, as {@link #getShiftY(PlayerView, int)}.
-     * 
-     * @param height The height of the view, pixels.
-     * @param heroCenter The wanted {@code heroY - screenY}.
-     * @return The lines added above the line of the original, 0 in the view of the original.
-     */
-    public static int getShiftY(int height, int heroCenter)
-    {
-        return (int) Math.floor(PlayerView.getAnchorY(height, heroCenter)) - heroCenter;
-    }
-
-    /**
-     * Get the vertical shift of the camera for a hero who hangs or climbs ({@code climbOffset}, camera-display.md,
-     * "Camera, vertical", 3; hero.md, "Climb"): {@code heroY} is his hands when he hangs, and the shift keeps his feet
-     * where they were, so catching a rope or a ledge does not move the view. Climbing down from a rope (CLIMB and
-     * ONROPE) or up (CLIMB and HANG): {@code F - min(climbCount, F)}; hanging: {@code F}; else 0.
-     * 
-     * <p>
-     * The counter is taken from 0: the original reads it after the first step of the climb up, at 0 (hero.md,
-     * "Climb": the shift is 52 at its start).
-     * </p>
-     * 
-     * @param hero The hero.
-     * @return The shift, in pixels, 0 to {@value #CLIMB_OFFSET}.
-     */
-    public static int getClimbOffset(Hero hero)
-    {
-        return getClimbOffset(hero.isClimbing(), hero.isOnRope(), hero.isHanging(), hero.getClimbCount());
-    }
-
-    /**
-     * Get the vertical shift of the camera for the state of a hero, as {@link #getClimbOffset(Hero)}.
-     * 
-     * @param climbing {@code true} if he climbs up or down (CLIMB).
-     * @param onRope {@code true} if he stands on a rope (ONROPE).
-     * @param hanging {@code true} if he hangs, climbing up included (HANG).
-     * @param climbCount The progress of the climb ({@code climbCount}).
-     * @return The shift, in pixels, 0 to {@value #CLIMB_OFFSET}.
-     */
-    public static int getClimbOffset(boolean climbing, boolean onRope, boolean hanging, int climbCount)
-    {
-        final int offset;
-        if (climbing && (onRope || hanging))
-        {
-            offset = CLIMB_OFFSET - Math.clamp(climbCount, 0, CLIMB_OFFSET);
-        }
-        else if (hanging)
-        {
-            offset = CLIMB_OFFSET;
-        }
-        else
-        {
-            offset = 0;
-        }
-        return offset;
     }
 
     /**
@@ -671,7 +572,7 @@ public final class StageCamera
         final int mapRight = Math.max(mapLow, mapWidth - width);
         final int mapBottom = Math.max(0, mapHeight - height);
         final int stillLeft = getStillLeft(width, margin);
-        final int stillTop = Math.clamp((long) screenY + TOP - getShiftY(height, heroCenter),
+        final int stillTop = Math.clamp((long) screenY + TOP - ViewShift.getY(height, heroCenter),
                                         getTopLow(height),
                                         getTopHigh(height));
         final int left = Math.clamp((long) stillLeft + earthquake.getOffsetX(), mapLow, mapRight);
@@ -707,7 +608,7 @@ public final class StageCamera
 
     /**
      * Get where the picture of the original lies in a view: its columns left of it, the shift of the view
-     * ({@link #getShiftX(PlayerView)}, at most {@value #FLIGHT_SHIFT} in the flight). The move that keeps the view
+     * ({@link ViewShift#getX(PlayerView)}, at most {@value #FLIGHT_SHIFT} in the flight). The move that keeps the view
      * inside the map is not added: the layers are placed from the view as it is shown, so a view stopped at a side of
      * the map stops its layers too, whatever the camera of the logic does behind it.
      * 
@@ -721,11 +622,11 @@ public final class StageCamera
 
     /**
      * Get the shift of a view from the view of the original for this camera: the one that keeps the proportion of the
-     * hero ({@link #getShiftX(PlayerView)}), except in the flight, where it is {@value #FLIGHT_SHIFT} (docs/game.md,
-     * "World 6 and the boss maps"). The flight starts at the left of the map and scrolls by itself, and no view starts
-     * left of the picture of the original there: with a shift the view stood still until the camera of the logic had
-     * moved by it (2 columns in a picture, the owner saw it in 7_1); the columns added go to the right, ahead of the
-     * flight.
+     * hero ({@link ViewShift#getX(PlayerView)}), except in the flight, where it is {@value #FLIGHT_SHIFT}
+     * (docs/game.md, "World 6 and the boss maps"). The flight starts at the left of the map and scrolls by itself, and
+     * no view starts left of the picture of the original there: with a shift the view stood still until the camera of
+     * the logic had moved by it (2 columns in a picture, the owner saw it in 7_1); the columns added go to the right,
+     * ahead of the flight.
      * 
      * @param view The view.
      * @return The columns added left of the column of the original, 0 in the view of the original.
@@ -744,7 +645,7 @@ public final class StageCamera
      */
     private int getViewShiftX(int width)
     {
-        final int shift = getShiftX(width);
+        final int shift = ViewShift.getX(width);
         return flight ? Math.min(shift, FLIGHT_SHIFT) : shift;
     }
 
@@ -846,7 +747,7 @@ public final class StageCamera
 
     /**
      * Get where the picture of the original lies in a view: its lines above it, the shift of the view
-     * ({@link #getShiftY(PlayerView, int)}), without the move that keeps the view inside the map, as
+     * ({@link ViewShift#getY(PlayerView, int)}), without the move that keeps the view inside the map, as
      * {@link #getOriginX(PlayerView)}.
      * 
      * @param view The view.
@@ -854,7 +755,7 @@ public final class StageCamera
      */
     public int getOriginY(PlayerView view)
     {
-        return getShiftY(view, heroCenter);
+        return ViewShift.getY(view, heroCenter);
     }
 
     /**

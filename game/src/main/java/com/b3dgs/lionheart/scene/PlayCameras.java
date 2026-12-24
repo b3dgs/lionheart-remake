@@ -29,6 +29,7 @@ import com.b3dgs.lionheart.actor.scroller.Flight;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.HeroSteed;
+import com.b3dgs.lionheart.view.ClimbOffset;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.StageCamera;
 
@@ -204,7 +205,7 @@ final class PlayCameras implements GameSystem
 
     /**
      * Move the cameras after the stage rules and place the view of each player: with the {@code climbOffset} of his
-     * hero ({@link StageCamera#getClimbOffset(Hero)}) and the vertical window set by the trembling platforms under him
+     * hero ({@link ClimbOffset#get(Hero)}) and the vertical window set by the trembling platforms under him
      * ({@link Actors#isWindow(int)}). On the ride the hero on the ground forces the scrolling while he sits on the
      * mount, and keeps it in the air (hero.md, "19. Picture", case 2); the forced scrolling carries him
      * (camera-display.md, "Camera, horizontal", A.4 and A.5); the actors read the left of the screen of the first
@@ -240,7 +241,7 @@ final class PlayCameras implements GameSystem
             final int carried = camera.step(heroX,
                                             getHeroY(place),
                                             Math.abs(hero.getSpeedX()) <= 0.0,
-                                            StageCamera.getClimbOffset(hero),
+                                            ClimbOffset.get(hero),
                                             actors.isWindow(player));
             if (carried != heroX)
             {
@@ -282,9 +283,10 @@ final class PlayCameras implements GameSystem
         if (!play.getView(0).isOriginal())
         {
             final int left = cameras.get(0).getWindowLeft(stage.getMargin());
+            final int right = left + StageCamera.WINDOW.width();
             actors.getGround()
                   .setWindow(Scale.toMeters(left),
-                             Scale.toMeters(left + StageCamera.WINDOW.width()),
+                             Scale.toMeters(right),
                              Scale.toMeters(stage.getMargin()));
         }
     }

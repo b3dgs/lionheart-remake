@@ -93,7 +93,7 @@ It chooses the mode (`menu.GameMode`), the story set, the difficulty and the opt
 - the speedrun: the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu, after the time of the run ([speedrun](remake/speedrun.md)); the
   training and the random mode play a stage of their own. The random mode gives the play the files of its level, made from the seed (`PlayServices.withResources`).
 
-To offer an option, add a row to its panel in `menu.LauncherPanels` and its change to `menu.LauncherModel`; a new subject is a new panel and its row in the panel of the options;
+To offer an option, add a row to its panel in `menu.LauncherPanels` and its change to `menu.LauncherModel` (a control of the players to `menu.LauncherControls`); a new subject is a new panel and its row in the panel of the options;
 a new mode is a constant of `menu.GameMode` and its start in `scene.LauncherFlow`. The screen places the rows itself, in its large font while the box holds them, else in its small one, and scrolls them.
 
 ## Who owns what

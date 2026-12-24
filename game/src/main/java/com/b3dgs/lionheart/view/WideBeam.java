@@ -62,16 +62,18 @@ final class WideBeam
         for (long end = left; end > viewLeft; end -= SLICE)
         {
             slices = Arrays.copyOf(slices, count + 2);
-            slices[count++] = end - SLICE;
-            slices[count++] = SLICE;
+            slices[count] = end - SLICE;
+            slices[count + 1] = SLICE;
+            count += 2;
         }
         final long head = left + Math.max(reach, WIDTH);
         final long limit = Math.min(head, viewRight);
         for (long start = left + WIDTH; start < limit; start += SLICE)
         {
             slices = Arrays.copyOf(slices, count + 2);
-            slices[count++] = start;
-            slices[count++] = Math.min(SLICE, head - start);
+            slices[count] = start;
+            slices[count + 1] = Math.min(SLICE, head - start);
+            count += 2;
         }
         return slices;
     }
@@ -83,10 +85,9 @@ final class WideBeam
      * @param commands The buffer of the view.
      * @param behaviour The behaviour of the actor drawn.
      * @param view The view of the player.
-     * @param shown The sprite of the sheet of the actor, its picture or its silhouette.
+     * @param shown The sprite of the sheet of the actor, its picture or its silhouette, in the layer of the commands.
      * @param sheet The sheet of the actor.
      * @param cell The cell shown.
-     * @param layer The layer of the commands.
      * @param left The left of its picture, pixels from the left of the drawing.
      * @param top The top of its picture, pixels from the top of the drawing.
      * @param map The index map of the picture, {@link CommandBuffer#NO_RASTER} to draw it as it is.
@@ -98,7 +99,6 @@ final class WideBeam
                        Sprite shown,
                        SpriteSheet sheet,
                        int cell,
-                       int layer,
                        long left,
                        long top,
                        int map,
@@ -119,7 +119,7 @@ final class WideBeam
         {
             image.draw(commands, x, y, (int) slices[i + 1], height)
                  .position((float) slices[i], (float) top)
-                 .layer(layer);
+                 .layer(shown.getLayer());
             if (map != CommandBuffer.NO_RASTER)
             {
                 commands.raster(map, palette);

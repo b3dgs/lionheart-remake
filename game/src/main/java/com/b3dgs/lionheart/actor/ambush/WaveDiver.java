@@ -75,7 +75,7 @@ public final class WaveDiver implements ActorBehaviour
     /** The phase. */
     private int phase;
     /** Steps of the wave. */
-    private int wave;
+    private int waveStep;
     /** Speed, meters per step. */
     private double speed;
     /** Middle of the record, meters. */
@@ -137,7 +137,7 @@ public final class WaveDiver implements ActorBehaviour
             return;
         }
         actor.getAnimation().advance();
-        wave = (wave + 1) % PERIOD;
+        waveStep = (waveStep + 1) % PERIOD;
         final Transformable transformable = actors.getTransformable(id);
         final boolean before = right;
         if (phase == DIVING)
@@ -233,8 +233,8 @@ public final class WaveDiver implements ActorBehaviour
         {
             right = true;
         }
-        final double dy = line + getWave(wave) - transformable.getY();
-        final double up = Math.max(-speed, Math.min(speed, dy));
+        final double dy = line + getWave(waveStep) - transformable.getY();
+        final double up = Math.clamp(dy, -speed, speed);
         if (phase == CLIMBING && Math.abs(dy - up) < EPSILON)
         {
             phase = FLYING;

@@ -226,9 +226,11 @@ final class BossFiles
             double farY = 0.0;
             for (int i = 0; i < hand.width() * hand.height(); i++)
             {
-                final double x = i % hand.width() + 0.5 - hand.pointX();
-                final double y = i / hand.width() + 0.5 - hand.pointY();
-                if (!hand.picture().isTransparent(p * hand.width() + i % hand.width(), i / hand.width())
+                final int column = i % hand.width();
+                final int row = i / hand.width();
+                final double x = column + 0.5 - hand.pointX();
+                final double y = row + 0.5 - hand.pointY();
+                if (!hand.picture().isTransparent(p * hand.width() + column, row)
                     && x * x + y * y > farX * farX + farY * farY)
                 {
                     farX = x;
@@ -239,9 +241,11 @@ final class BossFiles
             double sumY = 0.0;
             for (int i = 0; i < hand.width() * hand.height(); i++)
             {
-                final double x = i % hand.width() + 0.5 - hand.pointX();
-                final double y = i / hand.width() + 0.5 - hand.pointY();
-                if (!hand.picture().isTransparent(p * hand.width() + i % hand.width(), i / hand.width())
+                final int column = i % hand.width();
+                final int row = i / hand.width();
+                final double x = column + 0.5 - hand.pointX();
+                final double y = row + 0.5 - hand.pointY();
+                if (!hand.picture().isTransparent(p * hand.width() + column, row)
                     && Math.hypot(x, y) > CLAW_NEAR
                     && x * farX + y * farY < 0.0)
                 {
