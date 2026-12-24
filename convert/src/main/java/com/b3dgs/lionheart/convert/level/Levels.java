@@ -221,6 +221,17 @@ public final class Levels
     }
 
     /**
+     * Tell if a stage draws its blank first column with the tiles of the next columns ({@link #FILLED_FIRST_COLUMN}).
+     * 
+     * @param stage The id of the stage.
+     * @return {@code true} if its first column is filled.
+     */
+    static boolean fillsFirstColumn(String stage)
+    {
+        return FILLED_FIRST_COLUMN.contains(stage);
+    }
+
+    /**
      * Draw the blank cells of the first column with the tile of the same row in the second column, or in the third when
      * that tile has a collision of its own, so that the collision of the column stays the one of its blank tiles (its
      * marks are computed before, from the blank tile): a drawing only.
