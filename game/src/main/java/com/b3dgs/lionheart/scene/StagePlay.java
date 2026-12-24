@@ -62,8 +62,9 @@ import com.b3dgs.lionheart.view.StageCamera;
  * 
  * <p>
  * With the waits of {@link StageStart#waits()} the steps after a load and a death are those of the original
- * (game-loop.md, "The 43 black frames of a lost life"): {@value #LOAD_WAIT} steps after a load and
- * {@value #RESTART_WAIT} after a death without the game, then {@value #BLACK_STEPS} steps of the game drawn black.
+ * (game-loop.md, "The 43 black frames of a lost life"): {@value #RESTART_WAIT} steps after a death without the game,
+ * none after a load ({@value #LOAD_WAIT}, owner 2026-12-24, where the original waited 3), then {@value #BLACK_STEPS}
+ * steps of the game drawn black.
  * </p>
  */
 public final class StagePlay implements AutoCloseable
@@ -81,8 +82,11 @@ public final class StagePlay implements AutoCloseable
      * (camera-display.md, "Order", 7 and 8).
      */
     public static final int WATER_SLOT = Slots.HERO - 100;
-    /** Steps without the game after a load: the three waits for a video frame. */
-    public static final int LOAD_WAIT = 3;
+    /**
+     * Steps without the game after a load: none, the remake holds nothing after a load (owner 2026-12-24), where the
+     * original waited for three video frames.
+     */
+    public static final int LOAD_WAIT = 0;
     /** Steps without the game after a death: the three waits and the fixed wait of 26 video frames. */
     public static final int RESTART_WAIT = 29;
     /** Steps of the game drawn black after a wait ({@code screenLock} = 10). */

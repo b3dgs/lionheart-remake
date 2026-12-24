@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -565,8 +566,8 @@ final class StoryPlayTest
 
     /**
      * Test the order of the loading picture (game-loop.md, "Load of a stage", step 3.2, owner 2026-12-21): the picture
-     * and its text fade in, 30 steps each, before the stage is loaded; the stage is loaded at the first step of the wait
-     * for the button, so "Push button" shows only once the stage is there.
+     * and its text fade in, 30 steps each, before the stage is loaded; the stage is loaded at the end of the fade in of
+     * the text.
      */
     @Test
     void testStoryLoadsAfterPicture()
@@ -587,6 +588,42 @@ final class StoryPlayTest
         assertEquals(1, scene.getLoads());
         passLoading();
         assertEquals(4, scene.getPlay().getStock(0).getHearts());
+    }
+
+    /**
+     * Test that the loading picture holds nothing (owner 2026-12-24, docs/game.md, "Loading window"): without any
+     * button, the picture and its text fade in, the stage loads, the text and the picture fade out at once, 4 fades of
+     * 30 steps in all; "Push button" never shows; the play then needs no step without the game.
+     */
+    @Test
+    void testLoadingLeavesWhenReady()
+    {
+        createScene(saves(new MemoryProvider()));
+        assertTrue(scene.isLoading());
+        input();
+        int steps = 0;
+        while (scene.isLoading() && steps < LOADING)
+        {
+            scene.step(inputs);
+            steps++;
+        }
+        assertEquals(LoadingFade.FADE_STEPS * 4, steps, "the fades alone");
+        assertEquals(1, scene.getLoads());
+        assertEquals(0, StagePlay.LOAD_WAIT, "no step without the game after a load");
+        scene.step(inputs);
+        assertEquals(1L, scene.getPlay().getSimulation().getStepCount(), "the game plays from the first step");
+
+        final LoadingFade fade = new LoadingFade();
+        for (int i = 0; i < LoadingFade.FADE_STEPS * 2; i++)
+        {
+            fade.step();
+        }
+        assertSame(LoadingFade.Phase.WAIT, fade.getPhase());
+        fade.leave();
+        assertSame(LoadingFade.Phase.TEXT_OUT, fade.getPhase(), "left without a step");
+        assertFalse(fade.isPushVisible());
+        fade.leave();
+        assertSame(LoadingFade.Phase.TEXT_OUT, fade.getPhase(), "only the wait is left");
     }
 
     /**

@@ -378,7 +378,7 @@ public final class PlayScene implements Scene
         }
         if (loading != null)
         {
-            stepLoading(actions.get(0));
+            stepLoading();
         }
         else if (isRunEnded())
         {
@@ -460,17 +460,20 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Run a step of the loading picture: the stage loaded once the picture is shown, the music of the stage started
-     * once the picture is gone.
-     * 
-     * @param input The actions of the first player.
+     * Run a step of the loading picture: the stage loaded once the picture is shown, the picture left as soon as the
+     * stage is loaded, without a wait for the button (owner 2026-12-24), the music of the stage started once the
+     * picture is gone.
      */
-    private void stepLoading(ActionFrame input)
+    private void stepLoading()
     {
-        final boolean done = loading.step(input);
+        final boolean done = loading.step();
         if (pending != null && loading.isLoadTime())
         {
             loadPending();
+        }
+        if (pending == null)
+        {
+            loading.leave();
         }
         if (done)
         {
