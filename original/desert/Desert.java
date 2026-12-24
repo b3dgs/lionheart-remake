@@ -329,7 +329,8 @@ public final class Desert
         {
             inLoading.add(loading.getRGB(i % loading.getWidth(), i / loading.getWidth()));
         }
-        limit(errors, "loading picture", inLoading.size(), 31);
+        inLoading.remove(0xff000000);
+        limit(errors, "loading picture, colours after the black", inLoading.size(), 31);
         // The fight of the video ends, and the ends of the table change nothing in it
         final Fight shown2 = new Fight(scene.boss, 400);
         double knows = 150;
@@ -2835,6 +2836,526 @@ public final class Desert
         return new Layout("catalogue", cols, row + DEPTH + 2, lands, stamps, new int[][] {{thorns, 4, row}});
     }
 
+    /**
+     * Picture for the loading of the world, 320x169 as those of the six worlds of the game: their golden frame, and in its opening a
+     * painting of its own, not a view of the game. The hero from behind on a rock, the sun going down behind an arch, the ribs of a giant
+     * in the sand. The frame is what is the same and not black in the six pictures; the opening is what it encloses.
+     */
+    static final class Loading
+    {
+        static final int[] SKY = {0x213, 0x424, 0x736, 0xb45, 0xe73, 0xfa4, 0xfd8};
+        static final int[] EARTH = {0x201, 0x412, 0x723, 0xa43, 0xc64, 0xe96, 0xfc9};
+        static final int[] CLOTH = {0x224, 0x335, 0x557, 0x889};
+        /** Opening of the frame, given by the owner on 2026-12-24: for each line from 38 on, its runs of columns, counted from 83. */
+        static final String[] OPENING = {
+            "61-61 90-90",
+            "60-63 69-69 82-82 88-91",
+            "60-62 68-70 80-83 89-91",
+            "60-62 66-69 81-85 89-91",
+            "61-63 65-68 82-86 88-90",
+            "53-53 62-68 82-89 96-99",
+            "50-53 63-69 81-88 95-101",
+            "50-54 64-70 75-75 80-88 93-101",
+            "37-39 50-55 59-60 65-89 91-101 112-114",
+            "34-40 49-56 58-62 64-102 111-117",
+            "32-41 46-46 48-103 105-105 110-119",
+            "31-120",
+            "30-121",
+            "29-122",
+            "27-124",
+            "25-126",
+            "26-125",
+            "25-126",
+            "23-128",
+            "22-129",
+            "20-131",
+            "18-133",
+            "16-135",
+            "15-136",
+            "12-139",
+            "11-140",
+            "10-141",
+            "9-142",
+            "9-143",
+            "9-142",
+            "8-143",
+            "7-144",
+            "7-144",
+            "6-145",
+            "6-145",
+            "5-146",
+            "5-146",
+            "4-147",
+            "4-147",
+            "3-148",
+            "3-148",
+            "2-149",
+            "2-149",
+            "2-149",
+            "1-150",
+            "1-150",
+            "1-150",
+            "1-150",
+            "1-150",
+            "1-150",
+            "1-150",
+            "1-150",
+            "1-150",
+            "1-150",
+            "1-150",
+            "0-151",
+            "0-151",
+            "1-150",
+            "1-150",
+            "1-150",
+            "1-150",
+            "1-150",
+            "1-150",
+            "1-150",
+            "1-150",
+            "0-151",
+            "0-151",
+            "0-151",
+            "0-151",
+            "0-151",
+            "1-150",
+            "1-150",
+            "2-149",
+            "3-148",
+            "4-147",
+            "5-146",
+            "6-145",
+            "7-144",
+            "8-143",
+            "9-142",
+            "10-141",
+            "11-139",
+            "12-138",
+            "13-137",
+            "14-136",
+            "15-135",
+            "17-134",
+            "18-133",
+            "20-131",
+            "21-130",
+            "23-128",
+            "24-127",
+            "27-126",
+            "29-125",
+            "30-124",
+            "32-119",
+            "34-117",
+            "38-113",
+            "41-66 71-74 78-80 85-110",
+            "43-65 73-73 78-78 86-108",
+            "47-65 86-104",
+            "51-64 87-99",
+            "56-63 88-95",
+            "62-63 88-89",
+        };
+        /**
+         * The hero from behind, as he stands in the picture of world 1 (decoded/assets/pictures/1_x.png, at 149, 85): each letter is one of
+         * its colours there, a dot is not him. His colours are given again for this light in {@link #hero}.
+         */
+        static final String[] HERO = {
+            ".......0000................",
+            "......078790...............",
+            ".....07888790..............",
+            "....098887870..............",
+            "....077878771..............",
+            "...0989877790..............",
+            "...098978797000............",
+            "...37778987B3530...........",
+            "..358978789C03530..........",
+            ".0C0979797AC1DC0...........",
+            ".0DDD79797ADACD1...........",
+            ".1FFC9A799DFCCFCA..........",
+            ".18DCCA9ACF8CA8F1..........",
+            ".0FC0CCACDFDC1DFA..........",
+            ".CDC1CDCDDCCA1CCC..........",
+            "173010DCDFDCA1AFDA.........",
+            "177310DCF8DA12ADC7.........",
+            "17531ACCFDCA1B1577A........",
+            "155A13333533A.A357A........",
+            "0531.3505F53...13351.......",
+            "3331.A50553AC...35531......",
+            "570.1CA3A31CCA...355.......",
+            "551..DCAAACCCA....171......",
+            ".....DDCACCDDA.....1I1.....",
+            ".....DFCACDFDA......1I1....",
+            ".....D8DACD8FA.......171...",
+            ".....DFD1ACFFA........171..",
+            "....ADFD11CFDA.........151.",
+            "....ACDCA1CFDA..........151",
+            "...ACCD0BA0DCA...........1.",
+            "...175C1..1CA7.............",
+            "...17751..1575.............",
+            "...1333....353.............",
+            "...1753....135.............",
+            "....351....175.............",
+            "....331....133.............",
+            "....7531....753............",
+            "....753.....7553...........",
+        };
+
+        static int W;
+        static int H;
+        static int hz;
+        static double su;
+        static double sv;
+
+        static int rgb(int c)
+        {
+            return 0xff000000 | (c >> 8 & 15) * 17 << 16 | (c >> 4 & 15) * 17 << 8 | (c & 15) * 17;
+        }
+
+        static int pick(int[] ramp, double s, int u, int v)
+        {
+            s = Math.max(0, Math.min(ramp.length - 1, s));
+            int i = (int) Math.floor(s);
+            final double f = s - i;
+            if (i < ramp.length - 1 && (f > 0.68 || f > 0.34 && (u + v & 1) == 0))
+            {
+                i++;
+            }
+            return ramp[i];
+        }
+
+        static double hash(int a, int b)
+        {
+            int n = a * 374761393 + b * 668265263;
+            n = (n ^ n >>> 13) * 1274126177;
+            return ((n ^ n >>> 16) & 0xffff) / 65535.0;
+        }
+
+        static boolean arch(double u, double v)
+        {
+            final double base = hz + 10;
+            final double top = hz - 33;
+            if (v > base || v < top)
+            {
+                return false;
+            }
+            final double dx = u - su + 2 * Math.sin(v * 0.21);
+            final double down = (v - top) / (base - top);
+            final double half = 25 + 7 * down + 1.3 * Math.sin(v * 0.75);
+            final boolean outer = Math.abs(dx) < half && v >= top + 24 * Math.pow(Math.abs(dx) / 33, 3) + 1.2 * Math.sin(u * 0.5);
+            final double ix = (u - su - 2) / (13 + 2.5 * down);
+            final double iy = (v - base) / 27.0;
+            return outer && ix * ix + iy * iy >= 1;
+        }
+        static double far(double u)
+        {
+            final double[][] mesas = {{8, 14, 9}, {34, 9, 13}, {58, 16, 7}, {150, 18, 10}, {128, 6, 14}, {84, 7, 5}};
+            double h = 2 + Math.sin(u * 0.11) + 0.5 * Math.sin(u * 0.37);
+            for (double[] m : mesas)
+            {
+                h = Math.max(h, m[2] * Math.max(0, Math.min(1, (m[1] - Math.abs(u - m[0])) / 2.5)) + Math.sin(u * 0.9) * 0.4);
+            }
+            return h;
+        }
+
+        static double ledge(double u)
+        {
+            return H - 17 - 9 * Math.exp(-Math.pow((u - 84) / 36, 2)) + 1.5 * Math.sin(u * 0.21) + (u > 96 ? (u - 96) * 0.22 : 0);
+        }
+
+        /** Left side of the hero in the opening, and the line of his feet. */
+        static final int HU = 75;
+
+        static int feet()
+        {
+            return (int) Math.round(ledge(HU + 10)) + 1;
+        }
+
+        /** Foot of rib k in the sand: column and line. */
+        static double[] rib(int k)
+        {
+            return new double[] {14 + k * 7.5, hz + 13 + k * 0.8};
+        }
+
+        /**
+         * The sun is low and in front of us, so a shadow comes towards us along the line that leaves the point of the horizon under the sun
+         * and passes by the foot of what makes it. The arch and the hero are higher on the picture than the sun: their shadows have no end.
+         * Returns 2 in the shadow of the arch, 1 in the one of the hero or of a rib, else 0.
+         */
+        static int shadow(double u, double v)
+        {
+            if (v <= hz)
+            {
+                return 0;
+            }
+            final double base = hz + 10;
+            if (v >= base && arch(su + (u - su) * (base - hz) / (v - hz), base - 1))
+            {
+                return 2;
+            }
+            final double feet = feet();
+            final double from = su + (u - su) * (feet - hz) / (v - hz);
+            if (v >= feet - 1 && from >= HU + 4 && from <= HU + 14)
+            {
+                return 1;
+            }
+            for (int k = 0; k < 5; k++)
+            {
+                final double[] rib = rib(k);
+                final double at = su + (u - su) * (rib[1] - hz) / (v - hz);
+                if (v >= rib[1] && v < rib[1] + 16 - 2 * k && at >= rib[0] - 0.5 && at <= rib[0] + 2.5)
+                {
+                    return 1;
+                }
+            }
+            return 0;
+        }
+
+        static BufferedImage picture() throws IOException
+        {
+            final List<BufferedImage> worlds = new ArrayList<>();
+            for (String world : List.of("1", "3", "4", "5", "6", "7"))
+            {
+                worlds.add(ImageIO.read(Path.of("decoded/assets/pictures", world + "_x.png").toFile()));
+            }
+            final int w = worlds.get(0).getWidth();
+            final int h = worlds.get(0).getHeight();
+            // Frame: the same in the six and not black. Opening: what the frame encloses around the middle
+            final boolean[] frame = new boolean[w * h];
+            for (int i = 0; i < frame.length; i++)
+            {
+                final int c = worlds.get(0).getRGB(i % w, i / w);
+                frame[i] = (c & 0xffffff) != 0;
+                for (BufferedImage world : worlds)
+                {
+                    frame[i] &= world.getRGB(i % w, i / w) == c;
+                }
+            }
+            final boolean[] open = new boolean[w * h];
+            int x0 = w;
+            int x1 = -1;
+            final int y0 = 38;
+            final int y1 = y0 + OPENING.length - 1;
+            for (int row = 0; row < OPENING.length; row++)
+            {
+                for (String run : OPENING[row].split(" "))
+                {
+                    final int from = 83 + Integer.parseInt(run.substring(0, run.indexOf('-')));
+                    final int to = 83 + Integer.parseInt(run.substring(run.indexOf('-') + 1));
+                    Arrays.fill(open, (y0 + row) * w + from, (y0 + row) * w + to + 1, true);
+                    x0 = Math.min(x0, from);
+                    x1 = Math.max(x1, to);
+                }
+            }
+            W = x1 - x0 + 1;
+            H = y1 - y0 + 1;
+            hz = H * 54 / 100;
+            su = W * 0.66;
+            sv = hz - 9;
+            final int[] scene = new int[W * H];
+            for (int v = 0; v < H; v++)
+            {
+                for (int u = 0; u < W; u++)
+                {
+                    scene[v * W + u] = paint(u, v);
+                }
+            }
+            // Ribs of a giant, half in the sand
+            for (int k = 0; k < 5; k++)
+            {
+                final double bx = rib(k)[0];
+                final double gv = rib(k)[1];
+                final double top = 21 - k * 2.2;
+                for (double t = 0; t <= 1; t += 0.01)
+                {
+                    final double x = (1 - t) * (1 - t) * bx + 2 * t * (1 - t) * (bx - 5) + t * t * (bx + 11);
+                    final double y = (1 - t) * (1 - t) * gv + 2 * t * (1 - t) * (gv - top - 4) + t * t * (gv - top + 3);
+                    final int u = (int) Math.round(x);
+                    final int v = (int) Math.round(y);
+                    put(scene, u, v, EARTH[2]);
+                    put(scene, u + 1, v, EARTH[4]);
+                    put(scene, u + 2, v, t > 0.2 ? EARTH[6] : EARTH[5]);
+                }
+            }
+            // Two vultures
+            for (int[] bird : new int[][] {{38, 14}, {52, 9}})
+            {
+                for (int d = -3; d <= 3; d++)
+                {
+                    put(scene, bird[0] + d, bird[1] - Math.abs(d) / 2 + (Math.abs(d) == 3 ? 1 : 0), SKY[0]);
+                }
+            }
+            // The hero, from behind, and his shadow towards us
+            final int hu = HU;
+            final int feet = feet();
+            for (int r = 0; r < HERO.length; r++)
+            {
+                for (int c = 0; c < HERO[r].length(); c++)
+                {
+                    if (HERO[r].charAt(c) != '.')
+                    {
+                        // On the edge: the next pixel to the right, or the one after his outline, is no longer him
+                        final String line = HERO[r] + "..";
+                        final boolean edge = line.charAt(c + 1) == '.' || "01".indexOf(line.charAt(c + 1)) >= 0 && line.charAt(c + 2) == '.';
+                        put(scene, hu + c, feet - HERO.length + r, hero(HERO[r].charAt(c), r, edge));
+                    }
+                }
+            }            // Colour 0 is black, as the screen around the picture; then the colours in the order they come
+            final List<Integer> used = new ArrayList<>();
+            used.add(0xff000000);
+            final byte[] data = new byte[w * h];
+            for (int i = 0; i < open.length; i++)
+            {
+                // Around the opening: the colour that at least four of the six pictures have there, else black
+                int c = 0xff000000;
+                if (open[i])
+                {
+                    c = rgb(scene[(i / w - y0) * W + i % w - x0]);
+                }
+                else
+                {
+                    final int px = i % w;
+                    final int py = i / w;
+                    for (BufferedImage world : worlds)
+                    {
+                        final int colour = world.getRGB(px, py);
+                        if (worlds.stream().filter(other -> other.getRGB(px, py) == colour).count() >= 4)
+                        {
+                            c = colour | 0xff000000;
+                        }
+                    }
+                }
+                if (!used.contains(c))
+                {
+                    used.add(c);
+                }
+                data[i] = (byte) used.indexOf(c);
+            }
+            final byte[] r = new byte[32];
+            final byte[] g = new byte[32];
+            final byte[] b = new byte[32];
+            for (int i = 0; i < Math.min(32, used.size()); i++)
+            {
+                r[i] = (byte) (used.get(i) >> 16);
+                g[i] = (byte) (used.get(i) >> 8);
+                b[i] = (byte) (int) used.get(i);
+            }
+            final BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_BYTE_INDEXED, new IndexColorModel(8, 32, r, g, b));
+            out.getRaster().setDataElements(0, 0, w, h, data);
+            return out;
+        }
+        /**
+         * Colour here of a colour of the hero in the picture of world 1. He faces the sun, so his back is in his own shadow: the same
+         * shades, each one step darker than in the open light, and the light only on the edge that the sun reaches, to his right.
+         */
+        static int hero(char colour, int row, boolean edge)
+        {
+            final boolean hair = row <= (colour == '7' ? 14 : 12);
+            if (edge && "789".indexOf(colour) >= 0 && hair)
+            {
+                return SKY[5];
+            }
+            if (edge && "FDC8".indexOf(colour) >= 0)
+            {
+                return EARTH[5];
+            }
+            if (edge && "357".indexOf(colour) >= 0)
+            {
+                return CLOTH[3];
+            }
+            return switch (colour)
+            {
+                case '8' -> hair ? EARTH[4] : EARTH[3];
+                case '7' -> hair ? EARTH[3] : CLOTH[2];
+                case '9', 'D' -> EARTH[2];
+                case 'F' -> EARTH[3];
+                case 'C', '2' -> EARTH[1];
+                case '5' -> CLOTH[1];
+                case '3' -> CLOTH[0];
+                case 'I' -> CLOTH[3];
+                default -> EARTH[0];
+            };
+        }
+        static void put(int[] scene, int u, int v, int colour)
+        {
+            if (u >= 0 && u < W && v >= 0 && v < H)
+            {
+                scene[v * W + u] = colour;
+            }
+        }
+
+        static int paint(int u, int v)
+        {
+            final double ds = Math.hypot(u - su, (v - sv) * 1.05);
+            // Foreground rock, against the light
+            final double edge = ledge(u);
+            if (v >= edge)
+            {
+                final double d = v - edge;
+                double s = d < 1.2 ? 3.2 : 0.9 - d * 0.05 + 0.9 * (hash(u / 2, v / 2) - 0.5) + 0.6 * Math.sin(u * 0.45 + v * 0.8);
+                if (d >= 1.2 && d < 3)
+                {
+                    s += 0.8;
+                }
+                // The top of the rock takes the light that comes through the arch, but for the shadows
+                final int dark = shadow(u, v);
+                s += dark == 0 ? 0.6 + 2.2 * Math.exp(-d / 7) : dark == 1 ? -0.4 : 0;
+                return pick(EARTH, s, u, v);
+            }
+            if (arch(u, v))
+            {
+                // Lit where the next pixel towards the sun is free
+                final double dx = (su - u) / Math.max(1, ds);
+                final double dy = (sv - v) / Math.max(1, ds);
+                final boolean rim = !arch(u + 1.6 * dx, v + 1.6 * dy);
+                final boolean rim2 = !arch(u + 3.2 * dx, v + 3.2 * dy);
+                double s = 1.3 + 0.7 * Math.sin(v * 0.8 + 0.8 * Math.sin(u * 0.22)) + 0.5 * (hash(u, v / 2) - 0.5);
+                s += rim ? 3.6 : rim2 ? 1.6 : 0;
+                return pick(EARTH, s, u, v);
+            }
+            if (v < hz)
+            {
+                if (ds < 13)
+                {
+                    return SKY[6];
+                }
+                final double mesa = far(u);
+                if (v >= hz - mesa)
+                {
+                    // Far table mountains, in the haze
+                    final double s = 1.7 + 1.6 * Math.exp(-Math.abs(u - su) / 40) + (v == (int) Math.ceil(hz - mesa) ? 0.9 : 0)
+                                     + 0.25 * Math.sin(v * 1.3);
+                    return pick(SKY, s, u, v);
+                }
+                final double t = (double) v / hz;
+                double s = 0.2 + 3.2 * Math.pow(t, 1.5) + 2.6 * Math.exp(-ds / 26);
+                s += 0.55 * Math.sin(v * 0.55 - u * 0.035 + 1.8 * Math.sin(u * 0.045 + v * 0.02)) * (0.4 + t);
+                return pick(SKY, Math.min(s, 5.4), u, v);
+            }
+            // Sand, with the light of the sun coming over it and the lines of the wind
+            final double p = (double) (v - hz) / (H - hz);
+            double s = 4.3 - 2.3 * p;
+            s += 2.2 * Math.exp(-Math.pow((u - su) / (5 + 34 * p), 2)) * (1 - 0.5 * p);
+            s += (0.35 + 0.5 * p) * Math.sin(26 * Math.log(1.5 + (v - hz)) + 0.07 * u + 1.6 * Math.sin(u * 0.05 + p * 3));
+            for (double[] dune : new double[][] {{7, 3.5, 0.045, 0.6}, {17, 5, 0.032, 2.4}, {30, 7, 0.024, 4.4}})
+            {
+                final double crest = hz + dune[0] + dune[1] * Math.sin(u * dune[2] + dune[3]);
+                final double d = v - crest;
+                if (d >= 0 && d < dune[1] * 1.2)
+                {
+                    s -= 1.5 * (1 - d / (dune[1] * 1.2));
+                }
+                else if (d < 0 && d > -1.5)
+                {
+                    s += 1.1;
+                }
+            }
+            final int dark = shadow(u, v);
+            if (dark > 0)
+            {
+                s = Math.min(s, 4.2) - (dark == 2 ? 1.5 : 1.9);
+            }
+            return pick(EARTH, Math.max(1, s), u, v);
+        }
+    }
+
     /** The stages and all that goes with them. */
     static final class Scene
     {
@@ -3248,93 +3769,10 @@ public final class Desert
             return image;
         }
 
-        /**
-         * Picture for the loading of the world: the arch of the first stage at dusk, 232x168 in 31 colours, the size and the count of the one
-         * lionheart-remake has for Underworld. The colours are cut in boxes at the median of their widest component; a box gives its mean.
-         */
-        BufferedImage loading()
+        /** Picture for the loading of the world. */
+        BufferedImage loading() throws IOException
         {
-            final int w = 232;
-            final int h = 168;
-            final BufferedImage seen = view(first, new Lists(DUSK, first.h), 668, first.h - VIEW_H, w, VIEW_H, 120, List.of());
-            final int[] pixels = new int[w * h];
-            for (int i = 0; i < pixels.length; i++)
-            {
-                final int c = seen.getRGB(i % w, i / w);
-                pixels[i] = (c >> 20 & 15) << 8 | (c >> 12 & 15) << 4 | c >> 4 & 15;
-            }
-            final List<int[]> boxes = new ArrayList<>();
-            boxes.add(pixels.clone());
-            while (boxes.size() < 31)
-            {
-                int best = -1;
-                int shift = 0;
-                long most = 0;
-                for (int i = 0; i < boxes.size(); i++)
-                {
-                    for (int s = 0; s <= 8; s += 4)
-                    {
-                        final int at = s;
-                        final int range = Arrays.stream(boxes.get(i)).map(c -> c >> at & 15).max().getAsInt()
-                                          - Arrays.stream(boxes.get(i)).map(c -> c >> at & 15).min().getAsInt();
-                        final long score = range * 1_000_000L + boxes.get(i).length;
-                        if (range > 0 && score > most)
-                        {
-                            most = score;
-                            best = i;
-                            shift = s;
-                        }
-                    }
-                }
-                if (best < 0)
-                {
-                    break;
-                }
-                final int at = shift;
-                final int[] box = Arrays.stream(boxes.get(best)).map(c -> (c >> at & 15) << 12 | c).sorted().map(c -> c & 0xfff).toArray();
-                int cut = box.length / 2;
-                while (cut > 0 && (box[cut - 1] >> at & 15) == (box[cut] >> at & 15))
-                {
-                    cut--;
-                }
-                if (cut == 0)
-                {
-                    cut = box.length / 2;
-                    while ((box[cut - 1] >> at & 15) == (box[cut] >> at & 15))
-                    {
-                        cut++;
-                    }
-                }
-                boxes.set(best, Arrays.copyOfRange(box, 0, cut));
-                boxes.add(Arrays.copyOfRange(box, cut, box.length));
-            }
-            // Colour 0 stays black, as the screen around the picture
-            final byte[] r = new byte[32];
-            final byte[] g = new byte[32];
-            final byte[] b = new byte[32];
-            final int[] number = new int[4096];
-            for (int i = 0; i < boxes.size(); i++)
-            {
-                final int[] box = boxes.get(i);
-                final int c = screen((int) Math.round(Arrays.stream(box).map(v -> v >> 8 & 15).average().getAsDouble()) << 8
-                                     | (int) Math.round(Arrays.stream(box).map(v -> v >> 4 & 15).average().getAsDouble()) << 4
-                                     | (int) Math.round(Arrays.stream(box).map(v -> v & 15).average().getAsDouble()));
-                r[i + 1] = (byte) (c >> 16);
-                g[i + 1] = (byte) (c >> 8);
-                b[i + 1] = (byte) c;
-                for (int v : box)
-                {
-                    number[v] = i + 1;
-                }
-            }
-            final byte[] data = new byte[w * h];
-            for (int i = 0; i < data.length; i++)
-            {
-                data[i] = (byte) number[pixels[i]];
-            }
-            final BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_BYTE_INDEXED, new IndexColorModel(8, 32, r, g, b));
-            out.getRaster().setDataElements(0, 0, w, h, data);
-            return out;
+            return Loading.picture();
         }
 
         /** The hero of the video knows the fight: he keeps away from the hand and changes side after each fall. Where he is after this step. */

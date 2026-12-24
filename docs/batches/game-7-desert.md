@@ -59,7 +59,7 @@ Files you may edit: `convert/**`, `game/src/main/java/**` (an optional member on
 | `stage-*-objects.tsv` | Entry, checkpoints and exits of `level.json`, `placement.json` (README, "Objects of the stages") |
 | `pieces.tsv`, `catalogue.tsv` | Blocks of the editor and the pairs of tiles of its brush, so that a new stage of this world is drawn there (README, "Building a stage") |
 | `dusk/`, `day/`, `dawn/`: `lists.tsv`, `sky.tsv`, `theme.tsv`; `layers/*.png` | `theme/<stage>-<theme>.json` and its pictures: nine files, a list `FOR` per stage and theme. `stage.json` names one, the editor can name another |
-| `loading.png` | `theme/loading.png`, in the middle on black as the one of Underworld |
+| `loading.png` | `theme/loading.png`, 320 x 169 with the frame of the six worlds of the original: copied as it is |
 | `monsters/`, `boss/` | `sprites/`: G38, G39 |
 | `pieces/*.png`, `catalogue.png`, `themes.png`, `<theme>/*.png`, `boss/moves.png` | Nothing: pictures to look at and to compare with |
 
