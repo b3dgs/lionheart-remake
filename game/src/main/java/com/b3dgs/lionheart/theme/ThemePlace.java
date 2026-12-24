@@ -35,12 +35,13 @@ import com.b3dgs.lionengine.JsonValue;
  * @param offset The lines from the anchor to the first line.
  * @param lines The number of lines, 0 for none given: to the end anchor or the bottom of the view.
  * @param end The anchor of the line after the last one, {@code null} for none.
- * @param bottom {@code true} if the bottom of the picture is on the last line ({@code align} {@code bottom}).
+ * @param bottom {@code true} if the bottom of the picture is on the last line ({@code align} {@code bottom}), its top
+ *            on the first line when the lines are more than its rows.
  * @param up {@code true} if the bands are stacked upward from the first line ({@code stack} {@code up}).
  */
 public record ThemePlace(String anchor, int offset, int lines, String end, boolean bottom, boolean up)
 {
-    /** Anchor of the line 0. */
+    /** Anchor of the top line of the view: the line 0 of the original, above it in a taller view. */
     public static final String TOP = "top";
     /** Anchor of the horizon. */
     public static final String HORIZON = "horizon";

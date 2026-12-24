@@ -369,7 +369,9 @@ public final class Copper
     }
 
     /**
-     * Get the line of an anchor.
+     * Get the line of an anchor. The anchor {@link ThemePlace#TOP} is the first line of the view: the line 0 of the
+     * original in its view, {@code -shiftY} in a taller one, so that a layer from the top fills the lines above the
+     * picture of the original too.
      * 
      * @param anchor The anchor ({@link ThemePlace}).
      * @return The line of the original.
@@ -379,6 +381,7 @@ public final class Copper
         final int h = mapHeight - cameraY;
         return switch (anchor)
         {
+            case ThemePlace.TOP -> -shiftY;
             case ThemePlace.HORIZON -> horizon;
             case ThemePlace.RIDE_U -> horizon + RIDE_U;
             case ThemePlace.RIDE_H -> h;

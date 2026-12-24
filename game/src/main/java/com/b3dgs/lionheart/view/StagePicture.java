@@ -687,7 +687,7 @@ public final class StagePicture implements AutoCloseable
         final int rowFirst;
         if (layer.place().bottom())
         {
-            rowFirst = image.height() - (copper.getEnd(index) + shiftY - first);
+            rowFirst = getBottomRow(image.height(), copper.getEnd(index) + shiftY - first);
         }
         else
         {
@@ -697,8 +697,47 @@ public final class StagePicture implements AutoCloseable
         final int stop = Math.min(last, first - rowFirst + image.height());
         if (stop > start)
         {
-            renderRows(commands, image, x, rowFirst + start - first, start, stop - start, depth);
+            renderRows(commands,
+                       image,
+                       x,
+                       getLayerRepeat(image.width(), layer.scroll().wrap()),
+                       rowFirst + start - first,
+                       start,
+                       stop - start,
+                       depth);
         }
+    }
+
+    /**
+     * Get the columns after which the picture of a layer repeats across the view: the largest multiple of the wrap of
+     * its scroll that the picture holds, or its width without wrap. The original only reads the columns from the
+     * scroll ({@code 0} to {@code wrap - 1}, plus the origin) to the 280th after it: a picture wider than that but not
+     * a multiple of its wrap (the mountains of 4-1: 576 for a wrap of 256) is repeated by whole periods, so that a
+     * wider view shows no seam.
+     * 
+     * @param width The width of the picture.
+     * @param wrap The wrap of the scroll of the layer, 0 for none.
+     * @return The columns of the repetition, from 1 to the width.
+     */
+    public static int getLayerRepeat(int width, int wrap)
+    {
+        return wrap > 0 && wrap <= width ? width - width % wrap : width;
+    }
+
+    /**
+     * Get the row of a picture aligned on the bottom of its lines shown on their first line: the bottom of the
+     * picture on the last line. When the lines are more than the rows of the picture (the stars of 4-1, from the top
+     * of a taller view to the horizon at its highest), the picture starts on the first line instead, the lines below
+     * it left to the sky: the stars never leave the top of the view, as in the original, where the horizon goes down
+     * to the height of the picture at most.
+     * 
+     * @param height The rows of the picture.
+     * @param lines The lines from the first line of the layer to the line after its last one.
+     * @return The row of the picture on the first line, from 0.
+     */
+    public static int getBottomRow(int height, int lines)
+    {
+        return Math.max(0, height - lines);
     }
 
     /**
@@ -794,11 +833,12 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
-     * Draw rows of a picture across the view, repeated by its width.
+     * Draw rows of a picture across the view, repeated by whole periods of its scroll.
      * 
      * @param commands The buffer.
      * @param image The picture.
      * @param x The column of the picture at the column 0 of the picture of the original.
+     * @param repeat The columns after which the picture repeats ({@link #getLayerRepeat(int, int)}).
      * @param row The first row of the picture.
      * @param line The first line of the view.
      * @param rows The number of rows.
@@ -807,16 +847,16 @@ public final class StagePicture implements AutoCloseable
     private void renderRows(CommandBuffer commands,
                             IndexedPicture image,
                             int x,
+                            int repeat,
                             int row,
                             int line,
                             int rows,
                             int depth)
     {
-        final int width = image.width();
         renderWrapped(commands,
                       image,
-                      Math.floorMod(x - getDrawnShiftX(), width),
-                      width,
+                      Math.floorMod(x - getDrawnShiftX(), repeat),
+                      repeat,
                       row,
                       line,
                       rows,
