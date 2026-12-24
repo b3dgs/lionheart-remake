@@ -73,8 +73,8 @@ final class PlaytestViewsTest
      */
     static Stream<Arguments> playtests()
     {
-        return Stream.of(Arguments.of("stage-1-1.json", "5a5f91bdfedefb4a"),
-                         Arguments.of("stage-1-1-pickups.json", "cf0bd29b8601f033"),
+        return Stream.of(Arguments.of("stage-1-1.json", "45cfa876bb6e7162"),
+                         Arguments.of("stage-1-1-pickups.json", "8c6937da1121586e"),
                          Arguments.of("stage-1-2.json", "466758752c696b66"),
                          Arguments.of("stage-1-3.json", "b64850f88f3412ea"),
                          Arguments.of("stage-1-e.json", "66c706943dee3e06"),
@@ -84,21 +84,21 @@ final class PlaytestViewsTest
                          Arguments.of("stage-3-2.json", "f965f4c207f373fe"),
                          Arguments.of("stage-3-3.json", "af38f4bc3d7b0adf"),
                          Arguments.of("stage-4-1.json", "a0066467cd28597a"),
-                         Arguments.of("stage-5-1.json", "cb4b933b8aeede3"),
+                         Arguments.of("stage-5-1.json", "503dc8c15fcf4f72"),
                          Arguments.of("stage-5-e.json", "733a90f3d8f76648"),
                          Arguments.of("stage-6-1.json", "201e3dd2d8dd3593"),
                          Arguments.of("stage-6-e.json", "aaadd8de8d5546a"),
                          Arguments.of("stage-7-1.json", "d32163f8e7fd4e3e"),
                          Arguments.of("stage-7-2.json", "8a0f6de83ac4019f"),
                          Arguments.of("stage-8-1.json", "577624c28c791ddc"),
-                         Arguments.of("stage-d-1.json", "7b648b4e2269cf29"),
-                         Arguments.of("stage-d-2.json", "f9c479112973280e"),
+                         Arguments.of("stage-d-1.json", "935f47b61dfc5ed9"),
+                         Arguments.of("stage-d-2.json", "31c333e27a1f4288"),
                          Arguments.of("stage-d-e.json", "57af26879cc279ff"),
                          Arguments.of("stage-dusk.json", "52f0b0d03ade0120"),
                          Arguments.of("stage-meet-1.json", "7b1bd55d844de2cc"),
                          Arguments.of("stage-training.json", "d4da53b46f29530e"),
-                         Arguments.of("stage-u-1.json", "5150334c9ca714e1"),
-                         Arguments.of("stage-u-2.json", "2f5dc4bcc96f766f"),
+                         Arguments.of("stage-u-1.json", "554b3c9c2a97e044"),
+                         Arguments.of("stage-u-2.json", "cf1fe3ecf9381acd"),
                          Arguments.of("stage-u-e.json", "7d0dd190ecc8d11f"));
     }
 

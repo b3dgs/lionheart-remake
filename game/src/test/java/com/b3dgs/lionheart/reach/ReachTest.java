@@ -235,13 +235,14 @@ final class ReachTest
         final Place to = new Place(190.5, 9.0);
         final Route beside = new Route(List.of(Hold.of(48, Actions.RIGHT),
                                                Hold.of(6, Actions.RIGHT, Actions.JUMP),
-                                               Hold.of(1, Actions.RIGHT),
-                                               Hold.of(41, Actions.RIGHT, Actions.JUMP),
-                                               Hold.of(6, Actions.LEFT),
-                                               Hold.of(48, Actions.RIGHT, Actions.JUMP),
+                                               Hold.of(18, Actions.RIGHT),
+                                               Hold.of(24, Actions.JUMP),
+                                               Hold.of(12, Actions.RIGHT),
+                                               Hold.of(42, Actions.RIGHT, Actions.JUMP),
                                                Hold.of(12, Actions.DOWN, Actions.ATTACK),
-                                               Hold.of(48, Actions.RIGHT, Actions.JUMP),
-                                               Hold.of(18, Actions.LEFT),
+                                               Hold.of(36, Actions.RIGHT, Actions.JUMP),
+                                               Hold.of(24, Actions.RIGHT),
+                                               Hold.of(6, Actions.RIGHT, Actions.ATTACK),
                                                Hold.of(30, Actions.RIGHT)));
         final Route route = new Settle(() -> plays.open(from), Goal.stand(to, 0.0)).end(beside);
 

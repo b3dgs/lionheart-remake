@@ -409,8 +409,19 @@ steps with a look ahead of 36 stands on the deck, hits the thrower and gives the
 (step 2026), then falls through the deck onto his dragon and gives the three others from it (steps 2152, 2691 and 2731). 8-1: a
 stroke at the ledge of step 1557 keeps `becameStrokeEdge`, which the repaired route did not meet.
 
-A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view"): search at the size
-`StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
+A playtest plays alike in the base and the wide views, which share the window of the logic of 426 x 240, but in the forced
+scrolling (5-1, 5-e, 6-1, 6-e), which holds the hero by the edges of the view drawn (docs/game.md, "Playtests and the size of the
+view"): search at the size `StagePlaytestTest` plays, 320 x 240. The view of the original mode plays otherwise, as before the
+window; `PlaytestViewsTest` checks it against the hashes of the traces measured with the code before the window (commit
+0102680): after a playtest changes, measure its hash again with that code and write it in the test.
+
+The playtests repaired for the window of the logic (2026-12-24) followed the trace of their old play at 320 x 240, recorded with
+the code before the window (the place, the feet and the hit points of each step), with a tool not committed, on
+`RouteSearch.Run.fork`: it plays the old keys until the hero is lost, hurt where the trace is not (twice, then the hurt is
+accepted), or more than 1 meter off the trace for 3 steps; then, from copies of the run kept every 6 steps for the last 100 steps
+and every 24 steps for 420, it tries 14 key sets for 3 to 48 steps and waits of 2 to 128, takes the nearest step of the trace and
+plays the old keys from it for 240 steps; the score is the step of the trace reached, less 60 for each hit point lost against it.
+A route took 5 to 30 repairs and one to ten minutes; with the forced scrolling the old keys go on at the same step.
 
 ## Can this place be reached
 

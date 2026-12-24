@@ -19,7 +19,7 @@
         "Claude Opus 5.5",
         "a beam search toward goals on the headless play (batch G15c, scene.RouteSearch)"
       ],
-      "comment": "Plays the stage 1-1 in its normal levels from its start to its exit at 50 steps per second (batch G15c, 320 x 240, replacing the run of G13 and F3), the straight route of the owner recording, with no detour: scene.RouteSearch segment by segment toward goals placed on that route, no hurt allowed; 2800 steps against about 2716 in the recording; never hurt, no pickup; meets strokes (jump, downward, on the rope), a hit, an explosion, a landing, carried by a platform, a slide, the swing and the catch of the rope, the warning of a platform"
+      "comment": "Plays the stage 1-1 in its normal levels from its start to its exit at 50 steps per second (batch G15c, 320 x 240, replacing the run of G13 and F3), the straight route of the owner recording, with no detour: scene.RouteSearch segment by segment toward goals placed on that route, no hurt allowed; 2800 steps against about 2716 in the recording; never hurt, no pickup; meets strokes (jump, downward, on the rope), a hit, an explosion, a landing, carried by a platform, a slide, the swing and the catch of the rope, the warning of a platform Repaired on 2026-12-24 for the window of the logic of the base and the wide views (docs/remake/views.md, \"Decisions\"): it follows the trace of its old play at 320 x 240 where it still holds, repaired around the enemies created earlier (docs/levels.md, \"Finding a playtest\")."
     },
     "stage-1-1-pickups.json": {
       "author": "Byron 3D Games Studio",
@@ -29,7 +29,7 @@
         "Claude Opus 5.5",
         "a beam search on the headless play (batch H7)"
       ],
-      "comment": "Plays the stage 1-1 in its normal levels from its start to its exit at 50 steps per second (batch H7, 320 x 240): the first 58 segments of stage-1-1.json to the trunk under the island, then a beam search toward the island (the ledges of the trunk, then the crystals at 58 to 60, 24 to 26) that takes the small potion and the four crystals, then scene.PlaytestSearch (seed 1) extended it to the exit, taking the big potion on the way"
+      "comment": "Plays the stage 1-1 in its normal levels from its start to its exit at 50 steps per second (batch H7, 320 x 240): the first 58 segments of stage-1-1.json to the trunk under the island, then a beam search toward the island (the ledges of the trunk, then the crystals at 58 to 60, 24 to 26) that takes the small potion and the four crystals, then scene.PlaytestSearch (seed 1) extended it to the exit, taking the big potion on the way Repaired on 2026-12-24 for the window of the logic of the base and the wide views (docs/remake/views.md, \"Decisions\"): it follows the trace of its old play at 320 x 240 where it still holds, repaired around the enemies created earlier (docs/levels.md, \"Finding a playtest\")."
     },
     "stage-dusk.json": {
       "author": "Byron 3D Games Studio",
@@ -177,9 +177,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Code",
-        "a beam search on the headless play (batch G18c)"
+        "a beam search on the headless play (batch G18c)",
+        "Claude Opus 5.5"
       ],
-      "comment": "Plays the ride of the stage 5-1 in its normal levels from its entry start at 50 steps per second (batch G18c, 320 x 240), with no restart and never hurt: on the mount carried by the forced scrolling of 3 pixels per step, the flyers of the types 83 and 84 and their balls jumped over or struck in the air, a stroke 10 on the mount from step 2700, a jump at the boss point 7777 at x 536 m that touches its upper checkpoint 23 first, and the switch in place to the airship on the landing at step 2794. scene.PlaytestSearch, seed 1, with playtest.options 18, heart 3000 and beam 12 (2768 steps to the switch), then the stroke on the mount and the last jump added by hand and the expectations written again with playtest.keep"
+      "comment": "Plays the ride of the stage 5-1 in its normal levels from its entry start at 50 steps per second (batch G18c, 320 x 240), with no restart and never hurt: on the mount carried by the forced scrolling of 3 pixels per step, the flyers of the types 83 and 84 and their balls jumped over or struck in the air, a stroke 10 on the mount from step 2700, a jump at the boss point 7777 at x 536 m that touches its upper checkpoint 23 first, and the switch in place to the airship on the landing at step 2794. scene.PlaytestSearch, seed 1, with playtest.options 18, heart 3000 and beam 12 (2768 steps to the switch), then the stroke on the mount and the last jump added by hand and the expectations written again with playtest.keep Repaired on 2026-12-24 for the window of the logic of the base and the wide views (docs/remake/views.md, \"Decisions\"): it follows the trace of its old play at 320 x 240 where it still holds, repaired around the enemies created earlier (docs/levels.md, \"Finding a playtest\")."
     },
     "stage-5-e.json": {
       "author": "Byron 3D Games Studio",
@@ -241,9 +242,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Code",
-        "scene.PlaytestSearch"
+        "scene.PlaytestSearch",
+        "Claude Opus 5.5"
       ],
-      "comment": "Plays u-1 (batch G25) from its start to its exit at 50 steps per second, 320 x 240, normal levels: 2243 steps, three hearts left, no restart. The valley is crossed at low tide without a wait. A beam of 2 to 4 over short macros (a wait, a run, a jump or a stroke, then a run) from one place of the floor to the next, every 4 to 8 tiles, scored by the hearts and the steps, written in the scratchpad; the expectations written with scene.PlaytestSearch and playtest.keep"
+      "comment": "Plays u-1 (batch G25) from its start to its exit at 50 steps per second, 320 x 240, normal levels: 2243 steps, three hearts left, no restart. The valley is crossed at low tide without a wait. A beam of 2 to 4 over short macros (a wait, a run, a jump or a stroke, then a run) from one place of the floor to the next, every 4 to 8 tiles, scored by the hearts and the steps, written in the scratchpad; the expectations written with scene.PlaytestSearch and playtest.keep Repaired on 2026-12-24 for the window of the logic of the base and the wide views (docs/remake/views.md, \"Decisions\"): it follows the trace of its old play at 320 x 240 where it still holds, repaired around the enemies created earlier (docs/levels.md, \"Finding a playtest\")."
     },
     "stage-u-2.json": {
       "author": "Byron 3D Games Studio",
@@ -251,9 +253,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Code",
-        "scene.PlaytestSearch"
+        "scene.PlaytestSearch",
+        "Claude Opus 5.5"
       ],
-      "comment": "Plays u-2 (batch G25) from its start to its exit at 50 steps per second, 320 x 240, normal levels, no restart, three hearts left: a wait of 230 steps on the first ledge, so that the logs are high at the second one, then from log to log over a whole tide, the last ledges at the next high tide and the jump into the opening of the ceiling. The beam of stage-u-1.json from log to log; the expectations written with scene.PlaytestSearch and playtest.keep"
+      "comment": "Plays u-2 (batch G25) from its start to its exit at 50 steps per second, 320 x 240, normal levels, no restart, three hearts left: a wait of 230 steps on the first ledge, so that the logs are high at the second one, then from log to log over a whole tide, the last ledges at the next high tide and the jump into the opening of the ceiling. The beam of stage-u-1.json from log to log; the expectations written with scene.PlaytestSearch and playtest.keep Repaired on 2026-12-24 for the window of the logic of the base and the wide views (docs/remake/views.md, \"Decisions\"): it follows the trace of its old play at 320 x 240 where it still holds, repaired around the enemies created earlier (docs/levels.md, \"Finding a playtest\")."
     },
     "stage-u-e.json": {
       "author": "Byron 3D Games Studio",
@@ -270,9 +273,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Code",
-        "scene.PlaytestSearch"
+        "scene.PlaytestSearch",
+        "Claude Opus 5.5"
       ],
-      "comment": "Plays d-1 (batches G37, G38) from its start to its exit at 50 steps per second, 320 x 240, normal levels: 1244 steps, no restart, a hit given to each of the four monsters, hit by the scarab, the scorpion and the worm. Written by scene.PlaytestSearch, seed 1, budget 2400, with playtest.heart=30, playtest.options=15, playtest.meet=hit3,hit105,hit106,hit107,hurtBy3,hurtBy105|hurtBy25"
+      "comment": "Plays d-1 (batches G37, G38) from its start to its exit at 50 steps per second, 320 x 240, normal levels: 1244 steps, no restart, a hit given to each of the four monsters, hit by the scarab, the scorpion and the worm. Written by scene.PlaytestSearch, seed 1, budget 2400, with playtest.heart=30, playtest.options=15, playtest.meet=hit3,hit105,hit106,hit107,hurtBy3,hurtBy105|hurtBy25 Repaired on 2026-12-24 for the window of the logic of the base and the wide views (docs/remake/views.md, \"Decisions\"): it follows the trace of its old play at 320 x 240 where it still holds, repaired around the enemies created earlier (docs/levels.md, \"Finding a playtest\")."
     },
     "stage-d-2.json": {
       "author": "Byron 3D Games Studio",
@@ -280,9 +284,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Code",
-        "scene.PlaytestSearch"
+        "scene.PlaytestSearch",
+        "Claude Opus 5.5"
       ],
-      "comment": "Plays d-2 (batches G37, G38) from its start to its exit at 50 steps per second, 320 x 240, normal levels: 1284 steps, no restart, a hit given to each of the four monsters, hit by the worm and the vulture. Written by scene.PlaytestSearch, seed 1, budget 3000, with playtest.heart=30, playtest.options=15, playtest.waypoints=54,19 (the worm), playtest.meet=hit3,hit105,hit106,hit107,hurtBy106,hurtBy107"
+      "comment": "Plays d-2 (batches G37, G38) from its start to its exit at 50 steps per second, 320 x 240, normal levels: 1284 steps, no restart, a hit given to each of the four monsters, hit by the worm and the vulture. Written by scene.PlaytestSearch, seed 1, budget 3000, with playtest.heart=30, playtest.options=15, playtest.waypoints=54,19 (the worm), playtest.meet=hit3,hit105,hit106,hit107,hurtBy106,hurtBy107 Repaired on 2026-12-24 for the window of the logic of the base and the wide views (docs/remake/views.md, \"Decisions\"): it follows the trace of its old play at 320 x 240 where it still holds, repaired around the enemies created earlier (docs/levels.md, \"Finding a playtest\")."
     },
     "stage-d-e.json": {
       "author": "Byron 3D Games Studio",
