@@ -1,8 +1,7 @@
 # Desert
 
-Status: spec of the world, its tiles, its stages, its themes, its quicksand, its music and its story set (batch G37), its four
-monsters (batch G38), the giant of bones (batch G39). Owner, 2026-12-24: the answers of
-[Decisions](#decisions).
+Status: built and tested, not played: the world, its tiles, its stages, its themes, its quicksand with its waves and bubbles, its
+music, its story set, its four monsters and the giant of bones. Owner, 2026-12-24: the answers of [Decisions](#decisions).
 
 Sources: `original/desert/`, drawn for the remake by `original/desert/Desert.java` (another repository; not built here and not
 ported). Its two documents hold the pictures and the rules the drawing follows: [README.md](../../original/desert/README.md) (tiles,
@@ -179,7 +178,7 @@ The bubbles are drawn opaque at every step, after the waves, in their three colo
 
 ## Actors
 
-Batch G38: the scorpion, the worm, the scarab and the vulture of the README, "Monsters", placed as `stage-*-objects.tsv` says. The
+The scorpion, the worm, the scarab and the vulture of the README, "Monsters", placed as `stage-*-objects.tsv` says. The
 scarab is a type of the original that fits its rule; the three others are types of the remake alone, package `actor.ambush`, after
 the types of Underworld. A number marked "(default)" was chosen by nobody: it is the one of the nearest monster of world 1, to tune
 after the play of the owner.
@@ -222,7 +221,7 @@ corner of the picture: the middle of the file minus half the width, the line of 
 
 ## Boss
 
-Batch G39: the giant of bones of [BOSS.md](../../original/desert/BOSS.md), in `d-e`, package `actor.boss.crumbling`, types of the
+The giant of bones of [BOSS.md](../../original/desert/BOSS.md), in `d-e`, package `actor.boss.crumbling`, types of the
 remake alone. Every number of BOSS.md, "Numbers", "Each frame" and "Boxes", is kept; its fight is a port of `Fight.step` of
 `Desert.java`, frame for frame: the reference fight of BOSS.md ends after 1,672 steps in the game as there.
 
@@ -313,6 +312,10 @@ the one he has before the lava (BOSS.md, "Decided by the owner"). The save is `s
 
 ## To be defined
 
+Nothing of this world was played before it was built: the owner plays the three stages, each in the three themes, and the fight.
+Never heard nor played: the music of the stages, the sounds of the boss, the speeds and the hits of the monsters, the hit points and
+the boxes of the boss.
+
 | Point | Choice taken |
 |---|---|
 | Effect 9, "hero sinks in the water", which the README gives for the sinking: the water of the game plays the sound 13 (hero.md, "4. Water and lava") | The sound 13 of the water, the same rule for every water |
@@ -322,7 +325,7 @@ the one he has before the lava (BOSS.md, "Decided by the owner"). The save is `s
 
 ## Decisions
 
-Owner, 2026-12-24, the four questions of the batches ([game-7-desert.md](../batches/game-7-desert.md)), the default of each one:
+Owner, 2026-12-24, the four questions asked before the world was built, the default of each one:
 
 1. Theme of each stage: **`d-1` dawn, `d-2` day, `d-e` dusk**, one day of walk.
 2. Sword of the hero at the start of the story set: **3**, the one he has before the lava.

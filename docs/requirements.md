@@ -243,4 +243,4 @@ In this order, because the game can start after batch 5 and the editor is needed
 | Replay program of the music: taken from a music file of the old remake (6,530 bytes) | Settled: the v11 decoder plays the modules with it (S5) |
 | How the hero swims | Underworld works without it; kept for a future feature (docs/game.md) |
 | Quality of the brush | Tried in step 6, judged by the owner: the line tool followed ([editor.md](editor.md)) |
-| Desert: theme of each stage, sword at the start of its story set, licence of its pictures and music, numbers of the monsters and of the boss, music never listened to | Batches G37 to G39, then the play of the owner |
+| Desert: theme of each stage, sword at the start of its story set, licence of its pictures and music, numbers of the monsters and of the boss, music never listened to | The four choices settled by the owner ([remake/desert.md](remake/desert.md), "Decisions"); the numbers and the music wait for the play of the owner |
