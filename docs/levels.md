@@ -386,7 +386,8 @@ phase; the fight is searched by `RouteSearch` scored by the hit points of the he
 steps without hits. 7-1, board the turning platform of 21, 69 at about step 1620. 7-2, refuse a hit on the flyer before its scream (`sfx64`) and
 on the demon before its first homing shot (`sfx70`), else these sounds are never heard; beam 24, look 24, the 18 options.
 
-The steps where the hero is hurt, in the routes that were repaired last:
+The steps where the hero is hurt, in the routes repaired before the window of the logic (the routes repaired for it, 2026-12-24, are hurt
+more often; their provenance says so):
 
 | Playtest | Hurt at steps | Playtest | Hurt at steps |
 |---|---|---|---|
