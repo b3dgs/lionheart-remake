@@ -224,7 +224,7 @@ view of the original (play of 280 x 208, the menus, the cinematics and the loadi
 or a multiple of it (requirement V4: every element that alternates, averaged at another rate), the flight of 6_1 and 6_e at 25
 pictures a second (V5), and no dynamic effect in the cinematics. Off, the view chosen (Base or Wide), the mean of the alternating
 elements, the flight at the rate of the screen. The view chosen and the dynamic effects are kept while it is on, and come back when
-it is switched off. The filter and the whole scaling stay free: they are how the screen shows the picture, not the game. The
+it is switched off. The filter and the whole scaling stay free (owner: as in an emulator): they are how the screen shows the picture, not the game. The
 original display (`--original`) forces it on without writing it.
 
 The cursor goes on a disabled row that has such a text, so that it is read; the row does nothing.
