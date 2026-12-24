@@ -286,11 +286,13 @@ public final class CrumblingBoss implements ActorBehaviour
             parts.explode(actors, actor.getKind());
             actors.erase(id);
             BossPart.get(actors).win(actor.getKind().getInt(HAPPY, HAPPY_STEPS));
-            return;
         }
-        actor.setFlashSteps(flashSteps);
-        actor.setMotion(Scale.toMeters(x - lastX), 0.0);
-        parts.place(actors, id, actor, this);
+        else
+        {
+            actor.setFlashSteps(flashSteps);
+            actor.setMotion(Scale.toMeters(x - lastX), 0.0);
+            parts.place(actors, id, actor, this);
+        }
     }
 
     /**

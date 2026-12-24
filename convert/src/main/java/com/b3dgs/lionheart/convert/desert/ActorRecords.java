@@ -250,11 +250,11 @@ final class ActorRecords
         @Override
         public boolean equals(Object other)
         {
-            return other instanceof final Record record
-                   && monster.equals(record.monster)
-                   && left == record.left
-                   && top == record.top
-                   && Arrays.equals(params, record.params);
+            return other instanceof final Record that
+                   && monster.equals(that.monster)
+                   && left == that.left
+                   && top == that.top
+                   && Arrays.equals(params, that.params);
         }
 
         /**

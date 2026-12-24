@@ -180,27 +180,6 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Get the size of the frame of the loading pictures, from the size of the frame.
-     * 
-     * @return 320 x 240 in the view of the original, else the frame.
-     */
-    private ViewSize getLoadingSize()
-    {
-        return MenuScenes.getSceneSize(size);
-    }
-
-    /**
-     * Tell if the scene plays in the original mode, every wait of the original kept
-     * ({@link MenuScenes#isOriginalMode()}): the original display or the view of the original.
-     * 
-     * @return {@code true} in the original mode.
-     */
-    private boolean isOriginalTimings()
-    {
-        return original || MenuScenes.isOriginalView(size);
-    }
-
-    /**
      * Create the views of the original display, at the place of a stage with two playfields until a stage is loaded.
      * 
      * @param players The number of players.
@@ -491,7 +470,7 @@ public final class PlayScene implements Scene
         {
             loadPending();
         }
-        if (pending == null && !isOriginalTimings())
+        if (pending == null && !original && !MenuScenes.isOriginalView(size))
         {
             loading.leave();
         }
@@ -835,7 +814,7 @@ public final class PlayScene implements Scene
         }
         closePlay();
         loads.start();
-        loading = game != null ? PlayLoading.create(services, start, getLoadingSize()) : null;
+        loading = game != null ? PlayLoading.create(services, start, MenuScenes.getSceneSize(size)) : null;
         if (loading != null)
         {
             pending = new PendingLoad(start, game);
@@ -1037,7 +1016,7 @@ public final class PlayScene implements Scene
     {
         if (loading != null)
         {
-            resizeFrame(getLoadingSize());
+            resizeFrame(MenuScenes.getSceneSize(size));
             loading.render(frame);
         }
         else if (!covered)
