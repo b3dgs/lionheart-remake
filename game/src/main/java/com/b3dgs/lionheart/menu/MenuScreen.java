@@ -25,19 +25,21 @@ import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.TextStyle;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.Shapes;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.menu.MenuPage.Look;
+import com.b3dgs.lionheart.view.ScreenFade;
 
 /**
  * The drawing of a page of the menu: the frame, the crown or the logo, the hero of the continue, the texts, in the
- * colours of the original palettes (menu.md, "Display and palettes") through the {@link MenuFade}. The bitmap of the
- * original is centred in the frame ({@link MenuFrame}). In the frame of the menu in high resolution it is drawn at its
- * own pixels: the frame and the crown doubled as the original does, every pixel twice across and every line twice, the
- * logo as it is, the hero at 2 x 2 per sprite pixel, the texts in the large font of 22 lines. In the fallback it is
- * drawn at half its size, the texts in the font of 11 lines of the loading pictures, which has the glyphs of the large
- * font at half their size, accents included.
+ * colours of the original palettes (menu.md, "Display and palettes"), under the black of the {@link ScreenFade}. The
+ * bitmap of the original is centred in the frame ({@link MenuFrame}). In the frame of the menu in high resolution it is
+ * drawn at its own pixels: the frame and the crown doubled as the original does, every pixel twice across and every
+ * line twice, the logo as it is, the hero at 2 x 2 per sprite pixel, the texts in the large font of 22 lines. In the
+ * fallback it is drawn at half its size, the texts in the font of 11 lines of the loading pictures, which has the
+ * glyphs of the large font at half their size, accents included.
  */
 public final class MenuScreen implements AutoCloseable
 {
@@ -82,6 +84,8 @@ public final class MenuScreen implements AutoCloseable
     private final MenuFrame place;
     /** The pictures loaded, by name. */
     private final Map<String, MenuImage> images = new HashMap<>();
+    /** The shapes of the black of the fade. */
+    private final Shapes shapes;
 
     /**
      * Create the style of the texts of a menu, in their layer.
@@ -109,6 +113,7 @@ public final class MenuScreen implements AutoCloseable
         cache = new ImageCache(resources, textures);
         group = new SheetGroup(cache);
         glyphs = new FontLoader(resources).load(group, place.full() ? FONT_LARGE : FONT_HALF);
+        shapes = new Shapes(textures);
     }
 
     /**
@@ -171,8 +176,7 @@ public final class MenuScreen implements AutoCloseable
         return images.computeIfAbsent(name,
                                       key -> new MenuImage(new ResourceKey(FOLDER + key + PNG),
                                                            cache,
-                                                           textures,
-                                                           place.height()));
+                                                           textures));
     }
 
     /**
@@ -180,18 +184,17 @@ public final class MenuScreen implements AutoCloseable
      * 
      * @param frame The frame to draw in.
      * @param page The page.
-     * @param fade The fade of the screen.
+     * @param fade The fade of the screen, whose black is drawn over the page.
      * @param hero The picture of the hero to draw, from 0 to 6, {@code -1} for none.
      */
-    public void render(CommandBuffer frame, MenuPage page, MenuFade fade, int hero)
+    public void render(CommandBuffer frame, MenuPage page, ScreenFade fade, int hero)
     {
-        if (fade.getState() == MenuFade.State.BLACK)
+        if (fade.getState() == ScreenFade.State.BLACK)
         {
             return;
         }
         final boolean title = page.getLook() == Look.TITLE;
         picture(frame,
-                fade,
                 title ? "background-title" : "background",
                 MenuLayout.BACKGROUND_X,
                 MenuLayout.BACKGROUND_Y,
@@ -199,7 +202,6 @@ public final class MenuScreen implements AutoCloseable
         if (title)
         {
             image("title").render(frame,
-                                  fade,
                                   place.getPictureX(MenuLayout.TITLE_X),
                                   place.getPictureY(MenuLayout.TITLE_Y),
                                   place.getHighScale(),
@@ -207,28 +209,28 @@ public final class MenuScreen implements AutoCloseable
         }
         else
         {
-            picture(frame, fade, "emblem", MenuLayout.EMBLEM_X, MenuLayout.EMBLEM_Y, LAYER_PICTURE);
+            picture(frame, "emblem", MenuLayout.EMBLEM_X, MenuLayout.EMBLEM_Y, LAYER_PICTURE);
         }
         if (hero >= 0)
         {
-            picture(frame, fade, "hero-" + hero, MenuLayout.HERO_X, MenuLayout.HERO_Y, LAYER_PICTURE + 1);
+            picture(frame, "hero-" + hero, MenuLayout.HERO_X, MenuLayout.HERO_Y, LAYER_PICTURE + 1);
         }
-        renderTexts(frame, page, fade);
+        renderTexts(frame, page);
+        fade.render(frame, shapes);
     }
 
     /**
      * Draw a picture of the low resolution: the frame, the crown or the hero.
      * 
      * @param frame The frame to draw in.
-     * @param fade The fade of the screen.
      * @param name The name of the picture.
      * @param x The horizontal place, bitmap pixels.
      * @param y The vertical place, bitmap pixels.
      * @param layer The layer.
      */
-    private void picture(CommandBuffer frame, MenuFade fade, String name, int x, int y, int layer)
+    private void picture(CommandBuffer frame, String name, int x, int y, int layer)
     {
-        image(name).render(frame, fade, place.getPictureX(x), place.getPictureY(y), place.getLowScale(), layer);
+        image(name).render(frame, place.getPictureX(x), place.getPictureY(y), place.getLowScale(), layer);
     }
 
     /**
@@ -236,18 +238,17 @@ public final class MenuScreen implements AutoCloseable
      * 
      * @param frame The frame to draw in.
      * @param page The page.
-     * @param fade The fade of the screen.
      */
-    private void renderTexts(CommandBuffer frame, MenuPage page, MenuFade fade)
+    private void renderTexts(CommandBuffer frame, MenuPage page)
     {
         final String heading = page.getHeading();
         if (heading != null)
         {
-            centered(frame, heading, MenuLayout.HEADING_Y, WHITE, fade);
+            centered(frame, heading, MenuLayout.HEADING_Y, WHITE);
         }
         for (final MenuPage.Text text : page.getTexts())
         {
-            centered(frame, text.text().get(), text.y(), getColor(text.color()), fade);
+            centered(frame, text.text().get(), text.y(), getColor(text.color()));
         }
         for (int i = 0; i < page.getRows().size(); i++)
         {
@@ -256,19 +257,19 @@ public final class MenuScreen implements AutoCloseable
             final String value = row.getValue();
             if (row.getX() != MenuRow.CENTERED)
             {
-                text(frame, row.getLabel(), row.getX(), row.getY(), color, fade);
+                text(frame, row.getLabel(), row.getX(), row.getY(), color);
             }
             else if (value == null)
             {
-                centered(frame, row.getLabel(), row.getY(), color, fade);
+                centered(frame, row.getLabel(), row.getY(), color);
             }
             else
             {
-                text(frame, row.getLabel(), page.getLabelX(), row.getY(), color, fade);
+                text(frame, row.getLabel(), page.getLabelX(), row.getY(), color);
             }
             if (value != null)
             {
-                text(frame, value, page.getValueX(), row.getY(), BLUE, fade);
+                text(frame, value, page.getValueX(), row.getY(), BLUE);
             }
         }
     }
@@ -280,11 +281,10 @@ public final class MenuScreen implements AutoCloseable
      * @param text The text.
      * @param y The vertical place, bitmap pixels.
      * @param color The colour, {@code 0xRRGGBB}.
-     * @param fade The fade of the screen.
      */
-    private void centered(CommandBuffer frame, String text, int y, int color, MenuFade fade)
+    private void centered(CommandBuffer frame, String text, int y, int color)
     {
-        text(frame, text, getCenteredX(text), y, color, fade);
+        text(frame, text, getCenteredX(text), y, color);
     }
 
     /**
@@ -295,15 +295,14 @@ public final class MenuScreen implements AutoCloseable
      * @param x The horizontal place, bitmap pixels.
      * @param y The vertical place, bitmap pixels.
      * @param color The colour, {@code 0xRRGGBB}.
-     * @param fade The fade of the screen.
      */
-    private void text(CommandBuffer frame, String text, int x, int y, int color, MenuFade fade)
+    private void text(CommandBuffer frame, String text, int x, int y, int color)
     {
         glyphs.draw(frame,
                     text,
                     place.getTextX(x),
                     place.getTextY(y),
-                    textStyle.tint(OPAQUE | fade.getColor(color)));
+                    textStyle.tint(OPAQUE | color));
     }
 
     @Override
@@ -314,6 +313,7 @@ public final class MenuScreen implements AutoCloseable
             image.close();
         }
         images.clear();
+        shapes.close();
         group.release();
     }
 }

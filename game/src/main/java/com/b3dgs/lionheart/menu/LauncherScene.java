@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.menu;
 import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.runtime.Scene;
+import com.b3dgs.lionheart.view.ScreenFade;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -27,7 +28,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  * of the play when it starts ({@link MenuFrame#doubled}), and at each step while the platform refuses it, draws for the
  * size applied ({@link LauncherLayout}), reads the actions of the first player once per step ({@link MenuInput}) and
  * ignores them during a fade; the screen fades up at the start and down before the scene is left
- * ({@link #leave(Runnable)}), in {@value MenuFade#STEPS} steps. A panel opens another one at once, without a fade.
+ * ({@link #leave(Runnable)}), in {@value ScreenFade#LEVELS} steps. A panel opens another one at once, without a fade.
  * 
  * <p>
  * When it ends, the scene gives back the frame of the play as it is then: the view chosen in the options may have
@@ -45,7 +46,7 @@ public final class LauncherScene implements Scene
     /** What the player did. */
     private final MenuInput input = new MenuInput();
     /** The fade. */
-    private final MenuFade fade = new MenuFade();
+    private final ScreenFade fade = new ScreenFade();
     /** The panel shown and its cursor, {@code null} outside the scene. */
     private LauncherPage page;
     /** The drawing, {@code null} outside the scene. */
@@ -123,7 +124,7 @@ public final class LauncherScene implements Scene
      * 
      * @return The fade of the screen.
      */
-    public MenuFade getFade()
+    public ScreenFade getFade()
     {
         return fade;
     }
@@ -197,14 +198,14 @@ public final class LauncherScene implements Scene
         fade.step();
         if (pending != null)
         {
-            if (fade.getState() == MenuFade.State.BLACK)
+            if (fade.getState() == ScreenFade.State.BLACK)
             {
                 final Runnable action = pending;
                 pending = null;
                 action.run();
             }
         }
-        else if (!left && fade.getState() == MenuFade.State.SHOWN)
+        else if (!left && fade.getState() == ScreenFade.State.SHOWN)
         {
             act();
         }

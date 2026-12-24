@@ -39,10 +39,10 @@ import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.menu.GameMode;
 import com.b3dgs.lionheart.menu.LauncherModel;
 import com.b3dgs.lionheart.menu.LauncherScene;
-import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.ScreenFade;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -183,12 +183,12 @@ final class SpeedrunWalk
         switched.clear();
         final LauncherScene menu = flow.create();
         menu.enter();
-        for (int i = 0; i < MenuFade.STEPS; i++)
+        for (int i = 0; i < ScreenFade.LEVELS; i++)
         {
             menu.update(0.02);
         }
         getModel().start();
-        for (int i = 0; i < MenuFade.STEPS; i++)
+        for (int i = 0; i < ScreenFade.LEVELS; i++)
         {
             menu.update(0.02);
         }

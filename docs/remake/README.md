@@ -18,6 +18,7 @@ reader always knows which game a rule comes from.
 |---|---|---|---|
 | [launcher.md](launcher.md) | The launcher menu, the first screen: its panels, its input, the modes, the story sets, what each value changes and when | S9 (the options of S2, P4, P5, V1, V4, V5, V7, S8, W2) | `menu`, `save`, `scene`, `stage` |
 | [cinematic-effects.md](cinematic-effects.md) | The dynamic effects of the cinematics: where each one is placed, its numbers, its two versions | S8 | `cinematic`, `cinematic.effect` |
+| [screen-fade.md](screen-fade.md) | The fade of the screen of the menus and the cinematics: one black over the frame, its opacity by level, the fades of the timelines | S3, S9 | `view`, `menu`, `cinematic`, `scene` |
 | [underworld.md](underworld.md) | Underworld, the world of the old remake that the original does not have: its stages, its tide, what each actor became, its swimmers, its colours, its boss, its story set | W3, W2 | `convert.underworld`, `actor.swimmer`, `actor.boss.deep`, `actor`, `theme` |
 | [desert.md](desert.md) | The Desert, the world drawn for the remake: its tiles and their collision, its stages, its three themes over one set of pictures, its quicksand, its music, its story set and the sword of its start | W5, W2 | `convert.desert`, `convert.sound`, `stage`, `theme` |
 | [third-cave.md](third-cave.md) | The third spider cave: the stage 2-3, what each object of the old remake became, the colour shift of the theme, its story set | W4, W2 | `convert.cave`, `theme`, `view` |

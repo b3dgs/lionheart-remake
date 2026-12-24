@@ -28,7 +28,14 @@
             "sky", "fortress", "smoke", "explosion", "flight-0", "flight-1", "flight-2", "flight-3", "flight-4",
             "flight-5", "flight-6", "flight-7", "flight-8", "flight-9", "flight-10", "flight-11"
           ],
-          "fades": [{"at": 13, "to": "sky", "every": 3, "steps": 15}, {"at": 990, "to": "black", "every": 3, "steps": 15}],
+          "fades": [
+            {"at": 13, "to": "sky", "every": 1, "steps": 1}
+          ],
+          "screen": [
+            {"at": 0, "fade": "out", "every": 1, "steps": 1},
+            {"at": 13, "fade": "in", "every": 3, "steps": 15},
+            {"at": 990, "fade": "out", "every": 3, "steps": 15}
+          ],
           "tables": {
             "sky": [
               1088, 1088, 1088, 1088, 1088, 1088, 1088, 1088, 1088, 1088, 1088, 1088, 1088, 1088, 1088, 1088, 1088,
@@ -44,7 +51,6 @@
               2119, 2119, 2119, 2374, 2374, 2374, 2374, 2373, 2629, 2629, 2629, 2628, 2884, 2884, 2884, 2883, 2883,
               3139, 3139, 3138, 3138, 3394, 3394, 3393, 3393, 3393, 3649, 3648, 3648, 3648
             ],
-            "fade": [13, 3, 15, 990, 3, 15],
             "approach": [58, 119, 4],
             "late": [
               5, 3, 4, 4, 5, 4, 4, 3, 5, 4, 4, 4, 4, 4, 4, 4, 5, 4, 4, 3, 5, 5, 4, 5, 6, 5, 4, 5, 5, 6, 5, 4, 6, 7, 6,
@@ -72,9 +78,12 @@
           "skip": [1193, 2077],
           "pictures": ["plain", "dragon", "hero"],
           "fades": [
-            {"at": 1194, "to": "dragon", "every": 4, "steps": 16, "first": 8, "count": 8},
-            {"at": 1194, "to": "hero", "every": 4, "steps": 16, "first": 16, "count": 16},
-            {"at": 1694, "to": "black", "every": 4, "steps": 16}
+            {"at": 1194, "to": "dragon", "every": 1, "steps": 1, "first": 8, "count": 8},
+            {"at": 1194, "to": "hero", "every": 1, "steps": 1, "first": 16, "count": 16}
+          ],
+          "screen": [
+            {"at": 1194, "fade": "in", "every": 4, "steps": 16},
+            {"at": 1694, "fade": "out", "every": 4, "steps": 16}
           ],
           "tables": {
             "passes": [1193, 562],
@@ -82,8 +91,7 @@
             "steps": [128, 256],
             "dragon": [96, 50, 4],
             "hero": [173, 74, 4],
-            "bounce": [7, 6, 5, 4, 4, 3, 2, 0, 2, 3, 4, 5, 6],
-            "fade": [1194, 4, 16, 1694, 4, 16]
+            "bounce": [7, 6, 5, 4, 4, 3, 2, 0, 2, 3, 4, 5, 6]
           }
         }
       ]
@@ -103,7 +111,13 @@
           "skip": [2077, 99999],
           "pictures": ["story"],
           "texts": ["story.ending.1", "story.ending.2", "story.ending.3"],
-          "fades": [{"at": 2077, "to": "story", "every": 1, "steps": 1}, {"at": 4267, "to": "black", "every": 3, "steps": 15}],
+          "fades": [
+            {"at": 2077, "to": "story", "every": 1, "steps": 1}
+          ],
+          "screen": [
+            {"at": 2077, "fade": "in", "every": 1, "steps": 1},
+            {"at": 4267, "fade": "out", "every": 3, "steps": 15}
+          ],
           "tables": {"pages": [0, 0, 0, 128, 2077, 1, 160, 14, 128, 2834, 2, 80, 28, 128, 3590], "text": [0, 12, 1]}
         },
         {
@@ -114,7 +128,12 @@
           "skip": [4312, 99999],
           "pictures": ["hall", "glow"],
           "texts": ["story.ending.4"],
-          "fades": [{"at": 4312, "to": "hall", "every": 3, "steps": 15}],
+          "fades": [
+            {"at": 4312, "to": "hall", "every": 1, "steps": 1}
+          ],
+          "screen": [
+            {"at": 4312, "fade": "in", "every": 3, "steps": 15}
+          ],
           "tables": {"layers": [0, 0, 0, 0, 4312, -1], "texts": [0, 35, 34, 4460, -1], "text": [12, 1]}
         },
         {
@@ -125,7 +144,12 @@
           "skip": [4312, 99999],
           "pictures": ["hall", "glow"],
           "texts": ["story.ending.4"],
-          "fades": [{"at": 4312, "to": "hall", "every": 3, "steps": 15}],
+          "fades": [
+            {"at": 4312, "to": "hall", "every": 1, "steps": 1}
+          ],
+          "screen": [
+            {"at": 4312, "fade": "in", "every": 3, "steps": 15}
+          ],
           "tables": {"layers": [0, 0, 0, 0, 4312, -1, 1, 0, 112, 160, 4312, -1], "texts": [0, 35, 34, 4460, -1], "text": [12, 1]}
         },
         {
@@ -150,8 +174,7 @@
           "pictures": ["hall", "glow", "hall-dark", "story", "ilene", "sparkle", "magic", "eyes", "reunion"],
           "texts": ["story.ending.4", "story.ending.5", "story.ending.6", "story.ending.7"],
           "fades": [
-            {"at": 6983, "to": "black", "every": 3, "steps": 15},
-            {"at": 7034, "to": "ilene", "every": 3, "steps": 15},
+            {"at": 7034, "to": "ilene", "every": 1, "steps": 1},
             {"at": 7179, "to": "magic", "every": 3, "steps": 15},
             {"at": 7693, "to": "flash", "every": 3, "steps": 2},
             {"at": 7699, "to": "magic", "every": 3, "steps": 3},
@@ -165,8 +188,13 @@
             {"at": 7755, "to": "magic", "every": 3, "steps": 3},
             {"at": 7763, "to": "flash", "every": 3, "steps": 3},
             {"at": 7821, "to": "eyes", "every": 3, "steps": 15},
-            {"at": 8112, "to": "black", "every": 3, "steps": 15},
-            {"at": 8157, "to": "reunion", "every": 3, "steps": 14}
+            {"at": 8157, "to": "reunion", "every": 1, "steps": 1}
+          ],
+          "screen": [
+            {"at": 6983, "fade": "out", "every": 3, "steps": 15},
+            {"at": 7034, "fade": "in", "every": 3, "steps": 15},
+            {"at": 8112, "fade": "out", "every": 3, "steps": 15},
+            {"at": 8157, "fade": "in", "every": 3, "steps": 14}
           ],
           "tables": {
             "layers": [

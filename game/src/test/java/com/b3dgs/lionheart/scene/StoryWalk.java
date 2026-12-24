@@ -63,7 +63,6 @@ import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.menu.LauncherScene;
-import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.menu.MenuScene;
 import com.b3dgs.lionheart.save.Progress;
 import com.b3dgs.lionheart.save.Saves;
@@ -71,6 +70,7 @@ import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StoryRun;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.ScreenFade;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -421,7 +421,7 @@ final class StoryWalk implements AutoCloseable
     {
         scenes.switchTo(menus.start());
         until(() -> scenes.getActive() instanceof final LauncherScene launcher
-                    && launcher.getFade().getState() == MenuFade.State.SHOWN,
+                    && launcher.getFade().getState() == ScreenFade.State.SHOWN,
               "the launcher menu");
         return (LauncherScene) scenes.getActive();
     }
@@ -433,7 +433,7 @@ final class StoryWalk implements AutoCloseable
     {
         until(() -> scenes.getActive() instanceof final MenuScene menu
                     && menu.getPage() != null
-                    && menu.getFade().getState() == MenuFade.State.SHOWN,
+                    && menu.getFade().getState() == ScreenFade.State.SHOWN,
               "a menu");
     }
 

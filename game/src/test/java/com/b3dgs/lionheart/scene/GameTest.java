@@ -51,12 +51,12 @@ import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.core.Scale;
-import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.menu.MenuScreen;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.ScreenFade;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -376,7 +376,7 @@ final class GameTest
      */
     private static void startStory(Keys keys, Runnable frame)
     {
-        for (int i = 0; i < MenuFade.STEPS + 2; i++)
+        for (int i = 0; i < ScreenFade.LEVELS + 2; i++)
         {
             frame.run();
         }
@@ -390,7 +390,7 @@ final class GameTest
             keys.state.release(key);
             frame.run();
         }
-        for (int i = 0; i < MenuFade.STEPS + 2; i++)
+        for (int i = 0; i < ScreenFade.LEVELS + 2; i++)
         {
             frame.run();
         }

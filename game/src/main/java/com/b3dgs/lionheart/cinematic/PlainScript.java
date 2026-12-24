@@ -25,8 +25,9 @@ package com.b3dgs.lionheart.cinematic;
  * Pictures: the plain (colours of each line), the dragon, the hero. Tables: {@code passes} (frame of pass 1, passes),
  * {@code zones} (lines, speed of the first line, change of speed per line; clouds, horizon, ground), {@code steps}
  * (passes of a cycle of the clouds and of the horizon), {@code dragon} and {@code hero} (x, y, passes of a picture),
- * {@code bounce} (rows of the hero for each picture of the dragon, {@code heroBounce 001D6}), {@code fade} (first
- * frame, frames between two steps, steps of the colours of the lines toward the plain, then toward black).
+ * {@code bounce} (rows of the hero for each picture of the dragon, {@code heroBounce 001D6}). The colours of the
+ * lines are those of the plain at once: the screen fades in and out by the black over it ({@code screen} of the
+ * timeline).
  * </p>
  */
 final class PlainScript implements Script
@@ -57,7 +58,7 @@ final class PlainScript implements Script
     /** The zones. */
     private final int[] zones;
     /** The colours of the lines. */
-    private final LineColors colors;
+    private final int[] colors;
     /** The pass shown, from 1, 0 before the first. */
     private int pass;
 
@@ -72,13 +73,12 @@ final class PlainScript implements Script
 
         this.context = context;
         zones = context.scene().table("zones");
-        colors = new LineColors(context.picture(0).lines(), context.scene().table("fade"));
+        colors = context.picture(0).lines();
     }
 
     @Override
     public void step(int frame)
     {
-        colors.step(frame);
         final int last = context.scene().value(PASSES, 1);
         pass = Math.clamp((long) frame - context.scene().value(PASSES, 0) + 1, 0, Math.max(0, last));
     }
@@ -113,7 +113,7 @@ final class PlainScript implements Script
         {
             return;
         }
-        shot.setLines(colors.get(), context.picture(0).palette().length);
+        shot.setLines(colors, context.picture(0).palette().length);
         final Picture plain = context.picture(0);
         int line = 0;
         for (int zone = 0; zone < zones.length / ZONE; zone++)

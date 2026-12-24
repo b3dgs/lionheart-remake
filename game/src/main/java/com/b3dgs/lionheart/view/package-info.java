@@ -15,7 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The views V1 to V3 with their black borders, a camera per view, and the drawing of a stage. It reads the state to
- * draw it and changes nothing; it calls core, theme, actor, hero and the engine.
+ * The views V1 to V3 with their black borders, a camera per view, the drawing of a stage, and the fade of the whole
+ * frame to black of the menus and the cinematics. It reads the state to draw it and changes nothing; it calls core,
+ * theme, actor, hero and the engine.
  */
 package com.b3dgs.lionheart.view;
