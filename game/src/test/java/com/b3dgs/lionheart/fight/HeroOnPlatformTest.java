@@ -72,8 +72,23 @@ final class HeroOnPlatformTest
      */
     private static long add(FightStage stage, String type, int kind, int... params)
     {
-        final long id = stage.addActor(type,
-                                       Placed.at(kind, Scale.toMeters(LEFT), Scale.toMeters(TOP), 0, params));
+        return add(stage, LEFT, TOP, type, kind, params);
+    }
+
+    /**
+     * Create an object at a place and let it live one step.
+     * 
+     * @param stage The stage.
+     * @param left The left of its record, pixels.
+     * @param top The top of its record, pixels, y upwards.
+     * @param type The type file.
+     * @param kind The type of its behaviour.
+     * @param params The parameters of its record.
+     * @return The object.
+     */
+    private static long add(FightStage stage, double left, double top, String type, int kind, int... params)
+    {
+        final long id = stage.addActor(type, Placed.at(kind, Scale.toMeters(left), Scale.toMeters(top), 0, params));
         stage.step(1);
         return id;
     }
@@ -203,5 +218,56 @@ final class HeroOnPlatformTest
         }
         assertTrue(shifted > 0, "shifted before the turn");
         assertTrue(fell, "falls when it turns");
+    }
+
+    /**
+     * Test the wobble at the edge of an object whose top is the floor of the map beside it: the feet are tested against
+     * the objects only, the ground of the map beside the object does not count for a foot (collisions.md, "Ground",
+     * "On an object the same test runs").
+     */
+    @Test
+    void testMapBesideObjectIsNoFoot()
+    {
+        final FightStage probe = new FightStage(FightStage.FLAT_X, FightStage.FLOOR);
+        final long first = add(probe, FightStage.FLAT_X, TOP, PATH, PlatformRegistry.PATH_PLATFORM, 0, 0, 0, -1);
+        final double lift = Scale.toPixels(probe.actors().getTop(first)) - TOP;
+        probe.close();
+
+        final FightStage stage = new FightStage(FightStage.FLAT_X, FightStage.FLOOR);
+        final long id = add(stage,
+                            FightStage.FLAT_X,
+                            FightStage.FLOOR - lift,
+                            PATH,
+                            PlatformRegistry.PATH_PLATFORM,
+                            0,
+                            0,
+                            0,
+                            -1);
+        assertEquals(FightStage.FLOOR, Scale.toPixels(stage.actors().getTop(id)), EPSILON, "flush with the floor");
+        final double right = Scale.toPixels(stage.actors().getRight(id));
+        final Hero hero = settle(stage, id, right + FOOT - 1.0);
+        assertTrue(hero.isWobbling(), "the floor beside the object is no ground for the right foot");
+        assertTrue(hero.isRight(), "looks at the ground on the right");
+    }
+
+    /**
+     * Test two objects side by side, one under each foot: both feet stand, he does not wobble (collisions.md, "Ground",
+     * "On an object the same test runs").
+     */
+    @Test
+    void testObjectsSideBySide()
+    {
+        final FightStage stage = new FightStage(FightStage.FLAT_X, FightStage.FLOOR);
+        final long first = add(stage, PATH, PlatformRegistry.PATH_PLATFORM, 0, 0, 0, -1);
+        final double width = Scale.toPixels(stage.actors().getRight(first) - stage.actors().getLeft(first));
+        final long second = add(stage, LEFT + width, TOP, PATH, PlatformRegistry.PATH_PLATFORM, 0, 0, 0, -1);
+        final double seam = Scale.toPixels(stage.actors().getRight(first));
+        assertEquals(seam, Scale.toPixels(stage.actors().getLeft(second)), EPSILON, "side by side");
+        assertEquals(stage.actors().getTop(first), stage.actors().getTop(second), EPSILON, "same top");
+
+        Hero hero = settle(stage, first, seam);
+        assertFalse(hero.isWobbling(), "one object under each foot");
+        hero = settle(stage, first, seam + FOOT + 1.0);
+        assertFalse(hero.isWobbling(), "both feet on the second object");
     }
 }

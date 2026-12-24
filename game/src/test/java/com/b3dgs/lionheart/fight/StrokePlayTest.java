@@ -26,6 +26,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.HeroLook;
+import com.b3dgs.lionheart.actor.boss.phased.PhasedBoss;
+import com.b3dgs.lionheart.actor.boss.phased.PhasedFight;
 import com.b3dgs.lionheart.actor.device.Target;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
@@ -47,6 +50,10 @@ final class StrokePlayTest
     private static final double ROPE_X = 89 * 16.0;
     /** Bottom of the zone of the rope stroke under the rope, pixels ("Hit zones": 32). */
     private static final double ROPE_ZONE_BOTTOM = 32.0;
+    /** Lowest feet of the drop searched for a falling jump stroke on the dummy, pixels. */
+    private static final double DROP_LOW = 60.0;
+    /** Highest feet of the drop searched for a falling jump stroke on the dummy, pixels. */
+    private static final double DROP_HIGH = 200.0;
     /** Feet over the dummy, pixels: its top is at 96. */
     private static final double HIGH = 140.0;
 
@@ -350,5 +357,68 @@ final class StrokePlayTest
     private static int count(List<FightStage.Seen> events, EventKind kind)
     {
         return (int) events.stream().filter(e -> e.kind() == kind).count();
+    }
+
+    /**
+     * Play a falling jump stroke beside the dummy, fire held, and turn it into the downward stroke at a step.
+     * 
+     * @param stage The stage.
+     * @param feet The feet at the drop, pixels.
+     * @param down The step at which down is pressed, -1 for never.
+     * @return The first step with a hit while he falls, -1 for none in 60 steps.
+     */
+    private static int fallingJumpStroke(FightStage stage, double feet, int down)
+    {
+        stage.addDummy();
+        stage.drop(NEAR_DUMMY, feet).step(1);
+        stage.hold(Actions.ATTACK, true);
+        stage.takeEvents();
+        for (int step = 0; step < 60; step++)
+        {
+            if (step == down)
+            {
+                stage.hold(Actions.DOWN, true);
+            }
+            stage.step(1);
+            if (count(stage.takeEvents(), EventKind.HIT) > 0)
+            {
+                return stage.hero().isInAir() ? step : -1;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * A jump stroke whose zone meets the dummy, turned into the downward stroke in the step of the hit (bosses.md, "Boss
+     * 7: the demon", "When the fight type is read"): the test of that step still sees the jump stroke, so the hero does
+     * not bounce; then the downward stroke starts inside its hitting steps, so the strength the objects read in the next
+     * step, with the fight type, is the one of the downward stroke, 15 with the first sword, not the 10 of the jump
+     * stroke.
+     */
+    @Test
+    void testJumpTurnedDownward()
+    {
+        int hit = -1;
+        double feet = DROP_LOW;
+        while (hit < 0 && feet <= DROP_HIGH)
+        {
+            feet += 1.0;
+            final FightStage probe = new FightStage(FightStage.FLAT_X, FightStage.FLOOR);
+            hit = fallingJumpStroke(probe, feet, -1);
+            probe.close();
+        }
+        assertTrue(hit >= 0, "a falling jump stroke meets the dummy");
+
+        final FightStage stage = new FightStage(FightStage.FLAT_X, FightStage.FLOOR);
+        assertEquals(hit, fallingJumpStroke(stage, feet, hit), "the same hit");
+        final Fighter fighter = stage.fighter();
+        assertEquals(Strokes.DOWNWARD, fighter.getType(), "turned into the downward stroke");
+        assertTrue(stage.hero().getSpeedY() < 0.0, "no bounce: still falling");
+        assertFalse(fighter.isDisabled());
+        final HeroLook look = PhasedFight.get(stage.actors()).getLook();
+        final long hero = stage.simulation().getHero(0);
+        assertEquals(PhasedBoss.DOWNWARD, look.getFightType(hero));
+        assertEquals(15, look.getStrength(hero), "15 x sword, read in the next step");
+        stage.close();
     }
 }

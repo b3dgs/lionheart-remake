@@ -334,6 +334,11 @@
       ]
     },
     {
+      "module": "desert",
+      "file": "desert.sa",
+      "songs": []
+    },
+    {
       "module": "extro",
       "file": "extro.sa",
       "songs": []

@@ -739,4 +739,26 @@ final class PhasedBossTest
         play.until(PhasedBoss.SHAPE, 300);
         play.until(PhasedBoss.UP, 400);
     }
+
+    /**
+     * Test that the strength of a hit is read with the fight type, one step after the hit test (bosses.md, "Boss 7: the
+     * demon", "When the fight type is read"): a jump stroke of 10 turned into the downward stroke in the step of the hit
+     * takes the strength of the downward stroke, 15 with the first sword.
+     */
+    @Test
+    void testStrengthReadAfterHit()
+    {
+        final PhasedPlay play = new PhasedPlay();
+        final long id = play.place(PhasedPlay.BOSS, BOSS_X, BOSS_Y);
+        final PhasedBoss boss = play.getFixture().behaviour(id, PhasedBoss.class);
+        final Actor actor = play.getActors().get(id);
+        standUp(play);
+        play.until(PhasedBoss.WALK, 100);
+        play.setFightType(PhasedBoss.DOWNWARD);
+        play.setStrength(15);
+        actor.strike(10, Actor.RIGHT);
+        play.step(1);
+        assertEquals(269 - 15, boss.getHitPoints(), "15 x sword, not the 10 of the jump stroke");
+        assertEquals(1, boss.getHits());
+    }
 }

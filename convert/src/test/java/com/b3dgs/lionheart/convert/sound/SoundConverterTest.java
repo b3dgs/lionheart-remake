@@ -140,7 +140,7 @@ final class SoundConverterTest
         {
             modules = files.filter(f -> f.toString().endsWith(".sa")).sorted().toList();
         }
-        assertEquals(13, modules.size());
+        assertEquals(14, modules.size());
         for (final Path module : modules)
         {
             assertTrue(isNotSilent(new SonicArrangerDecoder(player), Files.readAllBytes(module)), module.toString());

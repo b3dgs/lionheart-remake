@@ -321,6 +321,7 @@ public final class StagePlay implements AutoCloseable
     {
         cheats.stepped();
         simulation.step(Scale.STEP_SECONDS, inputs);
+        cheats.moved(this);
         music.step(boss);
         black = Math.max(0, black - 1);
         stepRestarts();
@@ -482,9 +483,10 @@ public final class StagePlay implements AutoCloseable
 
     /**
      * Go on after a game over, once the stock of each player is given its new tries: each player whose death is over
-     * restarts at the start of the stage, the checkpoints count again, the music starts again (game-loop.md, "Game over
-     * and continue"). Nothing else of the stage is reset. In a boss part the restart stays the one of the boss part
-     * (game-loop.md, "Start position and checkpoints": the start is not searched again there).
+     * restarts at the start of the stage, the checkpoints he passed stay used and the others still count, the music
+     * starts again (game-loop.md, "Game over and continue"). Nothing else of the stage is reset. In a boss part the
+     * restart stays the one of the boss part (game-loop.md, "Start position and checkpoints": the start is not
+     * searched again there).
      */
     public void continueGame()
     {

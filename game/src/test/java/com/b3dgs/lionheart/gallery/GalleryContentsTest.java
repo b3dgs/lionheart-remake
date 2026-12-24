@@ -214,7 +214,7 @@ final class GalleryContentsTest
 
         assertEquals(LEVELS, counts.get(Kind.LEVEL));
         assertEquals(THEMES, counts.get(Kind.THEME));
-        assertEquals(13, counts.get(Kind.MUSIC), "One module per stage or boss");
+        assertEquals(14, counts.get(Kind.MUSIC), "One module per stage or boss, and the desert");
         assertTrue(counts.get(Kind.SOUND) > 100);
         assertTrue(counts.get(Kind.SPRITE) > 250);
         assertTrue(counts.get(Kind.PICTURE) > 250);

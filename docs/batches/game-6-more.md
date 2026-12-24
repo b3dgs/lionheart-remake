@@ -99,8 +99,10 @@ After the decisions of the owner ([game.md](../game.md), "Waiting for the owner"
 
 - S6 asks that the effects overlap with the priorities of the original, a softer stereo and the three unused effects. The code plays one
   centred voice as the original does (game.md, "Sounds of the remake"; `sound.AudioEffects` stops the running effect, and
-  `AudioEffectsTest#testFullGainAnywhere` asserts one voice). Twelve effects with a sample are never asked: 9, 10, 20, 23, 24, 32, 33, 42,
-  44, 47, 54 and 57; which three S6 means is a question for the reference repository. Underworld plays the effect 24 for a bubble.
+  `AudioEffectsTest#testFullGainAnywhere` asserts one voice). The three unused effects of S6 are 9, played when the hero sinks in the water,
+  23 when the metal dragon spits its beam, and 57 when the dragon of the hero spits (requirements.md, S6; audio.md, table of the effects):
+  each one asked at that event, with a headless test of the event and its effect. The other effects with a sample that are never asked
+  (10, 20, 24, 32, 33, 42, 44, 47, 54) stay silent; Underworld plays the effect 24 for a bubble.
 - S1 asks for an option that shows the sword level in the panel: `swordLevel` is saved and read by nothing, no row of the launcher menu sets
   it, and its look is not defined.
 

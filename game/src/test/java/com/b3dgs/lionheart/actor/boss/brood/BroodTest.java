@@ -433,9 +433,8 @@ final class BroodTest
     }
 
     /**
-     * Test the death of the hero between the last hit and the death of the boss (P1, P12): 59 hit points and strokes of 10
-     * leave a negative count, kept as 0, not as none; the boss comes back beaten, not with its 59 hit points, and dies at
-     * the end of its next ground attack.
+     * Test the death of the hero between the fatal hit and the death of the boss (bosses.md, "The hero dies"): a stroke of
+     * 10 on 9 hit points leaves -1, kept as it is, which reads as none kept: the boss comes back with its 59 points.
      */
     @Test
     void testBeatenThenHeroDies()
@@ -451,6 +450,32 @@ final class BroodTest
         assertEquals(-1, boss.getHitPoints());
         assertFalse(boss.isDying());
         assertFalse(part.isVictory());
+        assertEquals(-1, part.getKept(), "the negative count is kept");
+
+        play.getActors().erase(id);
+        play.step(1);
+        final long next = boss(play, HERO_X + 70, 942);
+        final BroodBoss again = play.behaviour(next, BroodBoss.class);
+        assertEquals(BroodBoss.HIT_POINTS, again.getHitPoints(), "59 points again");
+    }
+
+    /**
+     * Test the death of the hero after a fatal hit that left exactly 0 hit points (bosses.md, "The hero dies"): the boss
+     * comes back with 0 and dies at the end of its first ground attack.
+     */
+    @Test
+    void testBeatenAtZeroThenHeroDies()
+    {
+        final ActorFixture play = play(BOSS_VALUES);
+        final long id = boss(play, HERO_X + 50, 940);
+        final BroodBoss boss = play.behaviour(id, BroodBoss.class);
+        boss.begin(BroodBoss.EGGS, 10);
+        play.step(2);
+        play.getActors().get(id).strike(10, Actor.LEFT);
+        play.step(2);
+        final BossPart part = BossPart.get(play.getActors());
+        assertEquals(0, boss.getHitPoints());
+        assertFalse(boss.isDying());
         assertEquals(0, part.getKept());
 
         play.getActors().erase(id);

@@ -29,6 +29,7 @@ import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedBoss;
@@ -56,6 +57,14 @@ final class World7PlaytestTest
     private static final double PRECISION = 0.5;
     /** Meters the water of 7_1 rises at least on the route: the hero climbs ahead of it. */
     private static final double WATER_RISE = 100.0;
+    /**
+     * Hits of the route on the demon: 269 points at 15 a hit with the first sword, the jump strokes turned into the
+     * downward stroke in the step of the hit included (bosses.md, "Boss 7: the demon", "When the fight type is read");
+     * the boss is gone in the step of the last one.
+     */
+    private static final int DEMON_HITS = 18;
+    /** Strength of the downward stroke with the first sword. */
+    private static final int DOWNWARD_STRENGTH = 15;
     /** The level of the exit of 7_1. */
     private static final ResourceKey LEVEL_7_2 = new ResourceKey("worlds/world-7/levels/7-2/level.json");
 
@@ -135,6 +144,8 @@ final class World7PlaytestTest
             final PhasedFight fight = PhasedFight.get(play.getActors());
             int lava = 0;
             int state = PhasedBoss.SLEEP;
+            int hits = 0;
+            int points = PhasedBoss.HIT_POINTS;
             int before = 0;
             for (final RouteSearch.Hold hold : RouteSearch.read(script))
             {
@@ -145,6 +156,13 @@ final class World7PlaytestTest
                     before = keys;
                     lava = Math.max(lava, fight.getLava());
                     state = Math.max(state, fight.getState());
+                    final PhasedBoss demon = findDemon(play.getActors());
+                    if (demon != null && demon.getHits() > hits)
+                    {
+                        hits = demon.getHits();
+                        points = demon.getHitPoints();
+                        assertEquals(PhasedBoss.HIT_POINTS - DOWNWARD_STRENGTH * hits, points, "hit " + hits);
+                    }
                 }
             }
             assertTrue(play.isEnded(), () -> "state " + fight.getState());
@@ -155,10 +173,32 @@ final class World7PlaytestTest
             assertNull(play.getExit());
             assertEquals(PhasedBoss.DEAD, state);
             assertEquals(PhasedBoss.LAVA_TOP, lava, "the lava raised to its top");
+            assertEquals(DEMON_HITS - 1, hits, "the hits before the last one, which kills");
+            assertTrue(points <= DOWNWARD_STRENGTH, "the last hit kills");
             assertTrue(run.getStep() <= steps);
             World1PlaytestTest.assertExpectations(script, run.getSeen());
             assertSeen(run, List.of("sfx64", "sfx65", "sfx66", "sfx67", "sfx68", "sfx69", "sfx70", "becameStrokeDownward", "becameHappy"));
         }
+    }
+
+    /**
+     * Find boss 7.
+     *
+     * @param actors The actors of the play.
+     * @return The boss, {@code null} if it is not alive.
+     */
+    private static PhasedBoss findDemon(Actors actors)
+    {
+        PhasedBoss demon = null;
+        for (int i = 0; i < actors.getCount() && demon == null; i++)
+        {
+            final long id = actors.getOrdered(i);
+            if (actors.exists(id) && actors.get(id).getBehaviour() instanceof final PhasedBoss boss)
+            {
+                demon = boss;
+            }
+        }
+        return demon;
     }
 
     /**

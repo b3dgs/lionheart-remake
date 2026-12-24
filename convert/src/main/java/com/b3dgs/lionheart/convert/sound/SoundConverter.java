@@ -118,6 +118,8 @@ public final class SoundConverter implements Converter
     private static final String ORIGINAL_EXTENSION = ".mus";
     /** Name of the new module, not of the original. */
     private static final String NEW_MODULE = "underworld";
+    /** Name of the new module of the desert, with samples of the original ({@code original/provenance.json}). */
+    private static final String DESERT_MODULE = "desert";
 
     /**
      * Create the converter.
@@ -439,6 +441,11 @@ public final class SoundConverter implements Converter
         if (name.startsWith(NEW_MODULE))
         {
             author = "Composed with Claude for the owner of this repository, 2026";
+        }
+        else if (name.startsWith(DESERT_MODULE))
+        {
+            author = "Composed with Claude for the owner of this repository, 2026. Strings, plucked notes, drums: "
+                     + Provenance.THALION;
         }
         else
         {
