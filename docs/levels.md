@@ -424,6 +424,18 @@ and every 24 steps for 420, it tries 14 key sets for 3 to 48 steps and waits of 
 plays the old keys from it for 240 steps; the score is the step of the trace reached, less 60 for each hit point lost against it.
 A route took 5 to 30 repairs and one to ten minutes; with the forced scrolling the old keys go on at the same step.
 
+Where that tool stops (a swing or a fire arc in another phase, a duelist or a big spider, a stone to push again), the second round
+of the same day started it again from a prefix past the place, found by a beam over holds of 12 steps toward points of the old
+trace every 15 to 40 steps (radius 1.2 m, no hurt allowed, a look ahead of 24 to 60 steps; the longer look ahead for the swings
+of 3-2), or by the old keys of the place spliced at a step where the hero stands where the old one stood. The fights: the duelist
+of 3-3 and the big spider of 2-1 by a beam scored by their hit points (a kill goal left of the spider, which attacks only then);
+boss 4 of 4-1 by the old keys up to the big potion of the arena, then beams of holds of 8 steps with the up stroke (`RJA`, the
+stroke the old fight hits with) scored by its hit points. 6-1 was searched again whole: the objects tied to the screen follow the
+window, so its old flight was hurt everywhere; a beam of holds of 12 steps over the moves without jump nor stroke, a look ahead
+of 48 steps in which a hurt counts, toward the boss point, flies it in 40 minutes without a hurt. In 6-e the old keys hold
+while the hero is kept on the old place step by step (L and R changed where the edges of the view drawn hold him elsewhere),
+until the grenade thrower, which follows the window, hits him on the deck.
+
 ## Can this place be reached
 
 The package `reach` of the main code of `game` answers it with the real hero (requirements E4 and E7), headless, for the checks of
