@@ -63,7 +63,7 @@ final class StageParallaxTest
         final Copper copper = new Copper(parts, WIDTH, HEIGHT, view.getWidth(), view.getHeight(), Copper.HERO_LINE);
         copper.compute(view.getPixelLeft(1.0),
                        HEIGHT - view.getPixelTop(1.0),
-                       StageCamera.getOriginX(view),
+                       camera.getOriginX(view),
                        camera.getOriginY(view),
                        SkyColor.FIRST,
                        new LayerCounters(parts.layers()),

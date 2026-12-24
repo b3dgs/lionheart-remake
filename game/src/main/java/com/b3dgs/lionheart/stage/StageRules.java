@@ -38,7 +38,8 @@ import com.b3dgs.lionheart.view.Copper;
  *            and 6 and the boss of 4-1, copper.md).
  * @param water The line of the water, pixels above the bottom of the map ({@code InitWater}: 48, 128 in world 3, 46
  *            in 4_1, 0 for the lava of 7_2), {@link #NO_WATER} for a stage without water.
- * @param blink {@code true} if a pushed hero blinks (requirement V6), {@code false} in 6_1 and 6_e.
+ * @param blink {@code true} if a pushed hero blinks (requirement V6), {@code false} in 6_1 and 6_e, where only a hero
+ *            hit on his dragon blinks.
  * @param bossMusic The song of the boss that fights in the map of this stage, from its start; {@code null} if the music
  *            of the stage goes on. A boss part with a stage file of its own names its {@code music} instead.
  * @param victoryMusic The jingle of the defeat of the boss, {@code null} if the music goes on (audio.md, "Which music

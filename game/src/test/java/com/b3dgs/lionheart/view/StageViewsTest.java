@@ -108,7 +108,7 @@ final class StageViewsTest
         final int y = rig.getCamera().getScreenY() + StageCamera.TOP - copper.getTop();
         final int width = copper.getWidth();
         final boolean inside = x >= 0 && x + PlayerView.ORIGINAL_WIDTH <= width;
-        final boolean kept = x != StageCamera.getOriginX(rig.getView()) || y != rig.getCamera().getOriginY(rig.getView());
+        final boolean kept = x != rig.getCamera().getOriginX(rig.getView()) || y != rig.getCamera().getOriginY(rig.getView());
         if (!inside || kept || y < 0 || y + PlayerView.ORIGINAL_HEIGHT > copper.getHeight())
         {
             return -1.0;

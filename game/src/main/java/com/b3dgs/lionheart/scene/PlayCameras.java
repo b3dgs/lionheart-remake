@@ -28,6 +28,7 @@ import com.b3dgs.lionheart.actor.scroller.Flight;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.HeroSteed;
+import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.StageCamera;
 
 /**
@@ -223,11 +224,35 @@ final class PlayCameras implements GameSystem
         if (ride || flight)
         {
             actors.getGround().setScreenX(Scale.toMeters(cameras.get(0).getScreenX()));
+            actors.getGround().setViewRight(getViewRight(stage));
         }
         if (flight)
         {
             Flight.get(actors).setScreenTop(Scale.toMetersY(cameras.get(0).getScreenY(), stage.getHeightPixels()));
         }
+    }
+
+    /**
+     * Get the right of the view of the first player where it is wider than the picture of the original: the fire
+     * balls of the dragon live until they leave it (owner, 2026-12-24: they vanished before the edge of the wide view,
+     * at the distance of the original).
+     * 
+     * @param stage The stage played.
+     * @return The column after the right of the view, m, 0 in the view of the original.
+     */
+    private double getViewRight(StageLevel stage)
+    {
+        final PlayerView view = play.getView(0);
+        final double right;
+        if (view.getWidth() > PlayerView.ORIGINAL_WIDTH)
+        {
+            right = Scale.toMeters(cameras.get(0).getViewRight(view, stage.getMargin()));
+        }
+        else
+        {
+            right = 0.0;
+        }
+        return right;
     }
 
     /**

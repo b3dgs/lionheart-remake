@@ -81,7 +81,7 @@ Modes after the story: training first, then speedrun, battle, versus, co-op, and
 | V3 | In the taller views the feet of the hero stay at the same proportion of the height, and 150 of 280 becomes the same proportion of the width **(default)** | R3 |
 | V4 | No flicker by default: mean of the two sky colours and of the two waves. Option "original flicker", only offered at 50 Hz or a multiple of it | R20 |
 | V5 | 6_1 and 6_e drawn at the rate of the screen. Option "original 25 pictures" | R22 |
-| V6 | Hit hero blinks and enemies flash, by steps and not by pictures of the screen. In world 6 (6_1 and 6_e) the hit hero does not blink at all, as in the recording `play/6_1.mp4`: he is only invincible for the same 135 steps | R21. Owner, 2026-12-21 |
+| V6 | Hit hero blinks and enemies flash, by steps and not by pictures of the screen. In world 6 (6_1 and 6_e) the hit hero does not blink on the deck of 6_e, as in the recording `play/6_1.mp4`: he is only invincible for the same 135 steps. Hit on his dragon he blinks, by pictures of the flight (a departure from the recording) | R21. Owner, 2026-12-21; the dragon, owner, 2026-12-24 |
 | V7 | Filters of the engine offered, off by default. Accidents of the Amiga display not reproduced. World 2 without gradation | R23 to R25 |
 | V8 | Under water each line of a sprite, the hero included, moves with the wobble of its own group of 8 lines, as the tiles. The original moves the hero as a whole by the group of his feet (camera-display.md "Edge cases") | Owner, 2026-12-19 |
 | V9 | The original view (`--original`) shows the play in 280 x 208 at its place on a screen of 320 x 240, in a window; the other screens use the whole 320 x 240 | Owner, 2026-12-19 |

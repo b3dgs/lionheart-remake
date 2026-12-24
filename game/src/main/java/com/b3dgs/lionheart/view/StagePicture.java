@@ -392,7 +392,7 @@ public final class StagePicture implements AutoCloseable
         final int top = mapHeight - view.getPixelTop(frame.getAlpha());
         copper.compute(left,
                        top,
-                       StageCamera.getOriginX(view),
+                       camera.getOriginX(view),
                        camera.getOriginY(view),
                        alternation.getShown(options.flicker()),
                        counters,

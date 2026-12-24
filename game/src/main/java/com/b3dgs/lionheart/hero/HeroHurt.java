@@ -26,6 +26,8 @@ final class HeroHurt
     int pushed;
     /** No control and no change of direction. */
     boolean pushedFlag;
+    /** The last hit came while he flew on his dragon: he blinks whatever the rule of the stage (owner, 2026-12-24). */
+    boolean flying;
     /** Steps since he drowned, 0: not drowned. */
     int eaten;
     /** Steps of the death left, 0: alive ({@code dead} of hero-fight.md, "State"). */
@@ -55,6 +57,7 @@ final class HeroHurt
     {
         pushed = 0;
         pushedFlag = false;
+        flying = false;
         eaten = 0;
         dead = 0;
         freeze = false;

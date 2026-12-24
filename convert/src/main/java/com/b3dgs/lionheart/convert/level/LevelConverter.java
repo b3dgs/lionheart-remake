@@ -105,7 +105,7 @@ public final class LevelConverter implements Converter
     private static final int HERO_LINE_HIGH = 17;
     /** The worlds whose hero starts at {@link #HERO_LINE_HIGH}. */
     private static final Set<Integer> HERO_LINE_WORLDS = Set.of(Integer.valueOf(2), Integer.valueOf(6));
-    /** The worlds where a pushed hero never blinks (requirement V6): 6-1 and 6-e. */
+    /** The worlds where a pushed hero does not blink off his dragon (requirement V6): 6-1 and 6-e. */
     private static final Set<Integer> NO_BLINK_WORLDS = Set.of(Integer.valueOf(6));
 
     /** The files to write, by path. */

@@ -115,6 +115,8 @@ public final class ActorGround
     private double rideLine = Double.NaN;
     /** The left of the screen of the first player, m. */
     private double screenX;
+    /** The right of the view of the first player where it is wider than the picture of the original, m, else 0. */
+    private double viewRight;
     /** The line of the water with its wave ({@code realWaterLine}), m, y upwards, {@link Double#NaN} for none. */
     private DoubleSupplier water = () -> Double.NaN;
 
@@ -261,6 +263,28 @@ public final class ActorGround
     public double getScreenX()
     {
         return screenX;
+    }
+
+    /**
+     * Set the right of the view of the first player, after the cameras moved: the column after its right in the map
+     * where the view is wider than the picture of the original, 0 in the view of the original, whose objects keep the
+     * rules of the original.
+     *
+     * @param viewRight The column after the right of the view, m, 0 in the view of the original.
+     */
+    public void setViewRight(double viewRight)
+    {
+        this.viewRight = viewRight;
+    }
+
+    /**
+     * Get the right of the view of the first player where it is wider than the picture of the original.
+     *
+     * @return The column after the right of the view, m, 0 in the view of the original or until set.
+     */
+    public double getViewRight()
+    {
+        return viewRight;
     }
 
     /**

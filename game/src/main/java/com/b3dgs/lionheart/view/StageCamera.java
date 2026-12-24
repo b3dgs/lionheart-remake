@@ -109,6 +109,8 @@ public final class StageCamera
     private static final int FLIGHT_PLACE = 40;
     /** Part of the camera added to the place of the hero in the camera of the flight (B: {@code old x 100 / 250}). */
     private static final int FLIGHT_PART = 250;
+    /** Most shift of a view from the view of the original in the flight, columns: the one of the base view of 320. */
+    private static final int FLIGHT_SHIFT = 21;
     /** Part of the vertical camera of the flight ({@code x 85 / 100}). */
     private static final int FLIGHT_VERTICAL = 85;
     /** Hundred. */
@@ -578,10 +580,10 @@ public final class StageCamera
     {
         final int width = view.getWidth();
         final int height = view.getHeight();
-        final int low = leftLimit > 0 ? leftLimit + margin : 0;
+        final int low = getLow(margin);
         final int right = Math.max(low, mapWidth - width);
         final int bottom = Math.max(0, mapHeight - height);
-        final int stillLeft = Math.clamp((long) screenX + margin - getShiftX(view), low, right);
+        final int stillLeft = getStillLeft(view, margin);
         final int stillTop = Math.clamp((long) screenY + TOP - getShiftY(view, heroCenter), 0, bottom);
         final int left = Math.clamp((long) stillLeft + earthquake.getOffsetX(), low, right);
         final int top = Math.clamp((long) stillTop + earthquake.getOffsetY(), 0, bottom);
@@ -604,17 +606,76 @@ public final class StageCamera
     }
 
     /**
+     * Get the column of the map after the right of a view in this step, without the earthquake: where an object
+     * leaves the frame of a view wider than the picture of the original.
+     * 
+     * @param view The view of the player.
+     * @param margin The columns of the map left of the picture of the original: {@value #MARGIN_TWO} with two
+     *            playfields, {@value #MARGIN_ONE} with one.
+     * @return The column after the right of the view, pixels of the map.
+     */
+    public int getViewRight(PlayerView view, int margin)
+    {
+        return getStillLeft(view, margin) + view.getWidth();
+    }
+
+    /**
      * Get where the picture of the original lies in a view: its columns left of it, the shift of the view
-     * ({@link #getShiftX(PlayerView)}). The move that keeps the view inside the map is not added: the layers are
-     * placed from the view as it is shown, so a view stopped at a side of the map stops its layers too, whatever
-     * the camera of the logic does behind it.
+     * ({@link #getShiftX(PlayerView)}, at most {@value #FLIGHT_SHIFT} in the flight). The move that keeps the view
+     * inside the map is not added: the layers are placed from the view as it is shown, so a view stopped at a side of
+     * the map stops its layers too, whatever the camera of the logic does behind it.
      * 
      * @param view The view.
      * @return The column of the view of the column 0 of the picture of the original.
      */
-    public static int getOriginX(PlayerView view)
+    public int getOriginX(PlayerView view)
     {
-        return getShiftX(view);
+        return getViewShiftX(view);
+    }
+
+    /**
+     * Get the shift of a view from the view of the original for this camera: the one that keeps the proportion of the
+     * hero ({@link #getShiftX(PlayerView)}), except in the flight, where it is at most {@value #FLIGHT_SHIFT}, the
+     * shift of the base view of 320 columns (docs/game.md, "World 6 and the boss maps"). The flight starts at the left
+     * of the map, {@value #MARGIN_ONE} columns left of the picture of the original, and scrolls by itself: the shift of
+     * the proportion of a wider view asked for columns left of the map, so the view stood still there until the camera
+     * of the logic had moved by the shift less the margin (78 - 20 columns, 116 steps in the wide view of 426); the
+     * columns added go to the right, ahead of the flight. The base view keeps its shift and the column it lacks: it
+     * stands still for the first column (2 steps), as before, and the route of 6_1 recorded in it stays the same.
+     * 
+     * @param view The view.
+     * @return The columns added left of the column of the original, 0 in the view of the original.
+     */
+    private int getViewShiftX(PlayerView view)
+    {
+        final int shift = getShiftX(view);
+        return flight ? Math.min(shift, FLIGHT_SHIFT) : shift;
+    }
+
+    /**
+     * Get the lowest left of a view: the left of the map, or with a left limit the column where the picture of the
+     * original starts at that limit.
+     * 
+     * @param margin The columns of the map left of the picture of the original.
+     * @return The lowest left, pixels of the map.
+     */
+    private int getLow(int margin)
+    {
+        return leftLimit > 0 ? leftLimit + margin : 0;
+    }
+
+    /**
+     * Get the left of a view in this step, kept inside the map, without the earthquake.
+     * 
+     * @param view The view.
+     * @param margin The columns of the map left of the picture of the original.
+     * @return The left, pixels of the map.
+     */
+    private int getStillLeft(PlayerView view, int margin)
+    {
+        final int low = getLow(margin);
+        final int right = Math.max(low, mapWidth - view.getWidth());
+        return Math.clamp((long) screenX + margin - getViewShiftX(view), low, right);
     }
 
     /**
