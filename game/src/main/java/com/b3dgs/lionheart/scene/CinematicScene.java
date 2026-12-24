@@ -60,7 +60,9 @@ import com.b3dgs.lionheart.view.ViewSize;
  * 
  * <p>
  * At the entry the scene asks for the logical frame it was created for ({@link MenuScenes#getSceneSize(ViewSize)}): 320
- * x 240 in the view of the original, whose play is 280 x 208.
+ * x 240 in the view of the original, whose play is 280 x 208. Out of the original mode
+ * ({@link MenuScenes#isOriginalMode()}) the black steps before the music are run at the entry
+ * ({@link CinematicPlayer#skipLeadIn()}); the original mode shows them, as the original.
  * </p>
  */
 public final class CinematicScene implements Scene
@@ -354,6 +356,10 @@ public final class CinematicScene implements Scene
                                      program.credits() == null ? Credits.NONE
                                                                : Credits.load(current.resources(), program.credits()),
                                      shown);
+        if (current.menus() == null || !current.menus().isOriginalMode())
+        {
+            player.skipLeadIn();
+        }
         drawing = new CinematicDrawing(current.resources(),
                                        current.textures(),
                                        pictures,

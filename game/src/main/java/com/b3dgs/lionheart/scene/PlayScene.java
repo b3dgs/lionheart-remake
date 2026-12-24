@@ -106,6 +106,8 @@ public final class PlayScene implements Scene
     private PlayLoading loading;
     /** {@code true} for the original display. */
     private final boolean original;
+    /** {@code true} in the original mode, every wait of the original kept ({@link MenuScenes#isOriginalMode()}). */
+    private final boolean originalTimings;
     /** The loads of a stage since the scene was entered. */
     private final PlayLoads loads = PlayLoads.create();
     /** {@code true} once the scene asked another one of the menu. */
@@ -175,6 +177,7 @@ public final class PlayScene implements Scene
         this.services = services;
         this.setup = setup;
         this.original = original;
+        originalTimings = original || MenuScenes.isOriginalView(size);
         views = original ? splitOriginal(players.size()) : PlayTouch.split(size, players.size());
         for (int player = 0; player < players.size(); player++)
         {
@@ -378,7 +381,7 @@ public final class PlayScene implements Scene
         }
         if (loading != null)
         {
-            stepLoading();
+            stepLoading(actions.get(0));
         }
         else if (isRunEnded())
         {
@@ -460,18 +463,20 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Run a step of the loading picture: the stage loaded once the picture is shown, the picture left as soon as the
-     * stage is loaded, without a wait for the button (owner 2026-12-24), the music of the stage started once the
-     * picture is gone.
+     * Run a step of the loading picture: the stage loaded once the picture is shown, then the button awaited in the
+     * original mode, else the picture left as soon as the stage is loaded (owner 2026-12-24), the music of the stage
+     * started once the picture is gone.
+     * 
+     * @param input The actions of the first player.
      */
-    private void stepLoading()
+    private void stepLoading(ActionFrame input)
     {
-        final boolean done = loading.step();
+        final boolean done = loading.step(input);
         if (pending != null && loading.isLoadTime())
         {
             loadPending();
         }
-        if (pending == null)
+        if (pending == null && !originalTimings)
         {
             loading.leave();
         }

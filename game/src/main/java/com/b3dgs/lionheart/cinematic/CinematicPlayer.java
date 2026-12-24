@@ -350,6 +350,25 @@ public final class CinematicPlayer
     }
 
     /**
+     * Run at once the steps before the step of the music, which show nothing: the setup of the intro, 168 black steps
+     * while the original drew its text pages (specs/cinematics.md 4.1, "Setup (0-170)"). Out of the original mode the
+     * remake does not hold the screen black for them (owner 2026-12-24, docs/game.md, "Intro"): the next step is the
+     * one of the music. A cinematic whose music starts at its first step, as the extro, keeps all its steps.
+     * 
+     * @return The steps run.
+     */
+    public int skipLeadIn()
+    {
+        int count = 0;
+        while (step + 1 < getMusicStep() && !finished)
+        {
+            step(false);
+            count++;
+        }
+        return count;
+    }
+
+    /**
      * Get the step where the music starts.
      * 
      * @return The step.

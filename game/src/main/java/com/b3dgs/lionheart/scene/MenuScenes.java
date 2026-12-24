@@ -280,6 +280,30 @@ public final class MenuScenes
     }
 
     /**
+     * Tell if a frame of the play is the one of the view of the original, 280 x 208: the original mode, which keeps
+     * every timing and wait of the original (owner 2026-12-24, docs/remake/views.md, "Decisions").
+     * 
+     * @param play The logical size of the frame of the play.
+     * @return {@code true} for the view of the original.
+     */
+    public static boolean isOriginalView(ViewSize play)
+    {
+        return play.width() == OriginalScreen.PICTURE_WIDTH && play.height() == OriginalScreen.PICTURE_HEIGHT;
+    }
+
+    /**
+     * Tell if the game runs in the original mode, with every timing and wait of the original: the view of the original
+     * or the original display (owner 2026-12-24); else the remake removes the forced waits of the loading pictures and
+     * of the start of the intro.
+     * 
+     * @return {@code true} in the original mode.
+     */
+    public boolean isOriginalMode()
+    {
+        return original || isOriginalView(size);
+    }
+
+    /**
      * Get the logical size of the frame of the scenes other than the play, for the frame of the play applied.
      * 
      * @return The size ({@link #getSceneSize(ViewSize)}).

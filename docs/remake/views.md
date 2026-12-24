@@ -101,6 +101,13 @@ Columns and lines a larger view shows around the picture of the original, the he
   game over, the continue and the loading pictures use a frame of 320 x 240, as the original display did; only the play is
   280 x 208. The window changes its scale between the play and the other scenes (rows "Intro, extro, menus of the original, game
   over, continue in the original view" and "Loading pictures").
+- **The original mode keeps every timing of the original** (owner, 2026-12-24): the view of the original (and the original
+  display) is the original mode: nothing changes there but the frame of 320 x 240 of the other scenes (pictures and texts at
+  their places, uncropped). The loading picture waits for the button and the intro shows its 168 black steps before the
+  music (`MenuScenes.isOriginalMode`); in the base and wide views the loading picture goes on as soon as the stage is loaded
+  and the intro starts at the step of its music (docs/game.md, "Loading window" and "Intro"). Tests:
+  `StoryPlayTest.testLoadingWaitsInTheOriginalView` and `testLoadingLeavesWhenReady`, `OriginalViewFramesTest.testScenes`,
+  `CinematicSceneTest.testStartsAtOnce`.
 
 ## To be defined by the owner
 

@@ -49,7 +49,6 @@ import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.OriginalScreen;
-import com.b3dgs.lionheart.view.ScreenFade;
 import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -57,7 +56,8 @@ import com.b3dgs.lionheart.view.ViewSize;
  * Test the frames of the view of the original (owner 2026-12-24, docs/remake/views.md, "Decisions"), with the loop, the
  * scenes and the switch of the frame size of a start: the play has its 280 x 208, every other scene the 320 x 240 of
  * the original display: the menus (doubled, 640 x 480), the intro and the extro, the loading picture, the continue
- * shown over the play, which gets its frame back after a YES, and the game over after a NO.
+ * shown over the play, which gets its frame back after a YES, and the game over after a NO. The original mode keeps
+ * every wait of the original: the black steps of the intro, the button of the loading picture.
  */
 final class OriginalViewFramesTest
 {
@@ -73,6 +73,8 @@ final class OriginalViewFramesTest
     private static final double NANOS = 1.0E9;
     /** Most frames of a wait. */
     private static final int LIMIT = 2000;
+    /** Frames given to the fade up of a page of the menu, more than it lasts. */
+    private static final int FADE_FRAMES = 100;
 
     /** The scenes. */
     private final SceneManager scenes = new SceneManager();
@@ -251,15 +253,15 @@ final class OriginalViewFramesTest
     }
 
     /**
-     * Wait for the question of the continue, then answer it with the keys: YES is the choice of the cursor at the
-     * start.
+     * Wait for the question of the continue and the end of its fade up, then answer it with the keys: YES is the
+     * choice of the cursor at the start.
      * 
      * @param yes {@code true} for YES, {@code false} to move the cursor to NO first.
      */
     private void answer(boolean yes)
     {
         until(() -> scenes.getActive() instanceof final MenuScene menu && menu.getPage() != null);
-        while (scenes.getActive() instanceof final MenuScene menu && menu.getFade().getState() != ScreenFade.State.SHOWN)
+        for (int i = 0; i < FADE_FRAMES; i++)
         {
             frame();
         }
@@ -304,8 +306,10 @@ final class OriginalViewFramesTest
         assertEquals(PLAY, logical(), "the frame of the creation");
         scenes.switchTo(menus.story());
         frame();
-        assertInstanceOf(CinematicScene.class, scenes.getActive());
+        final CinematicScene intro = assertInstanceOf(CinematicScene.class, scenes.getActive());
         assertEquals(SCENES, logical(), "the intro in 320 x 240");
+        assertTrue(menus.isOriginalMode());
+        assertEquals(0, intro.getPlayer().getStep(), "the original mode keeps the black steps before the music");
         scenes.switchTo(menus.title());
         frame();
         assertEquals(MENU, logical(), "the main menu in 640 x 480");

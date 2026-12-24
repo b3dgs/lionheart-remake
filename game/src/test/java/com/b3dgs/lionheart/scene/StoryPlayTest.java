@@ -70,6 +70,7 @@ import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.StoryRun;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -138,6 +139,18 @@ final class StoryPlayTest
      */
     private PlayScene createScene(Saves saves)
     {
+        return createScene(saves, SIZE);
+    }
+
+    /**
+     * Create the scene of the story in a frame, entered.
+     * 
+     * @param saves The saves.
+     * @param size The frame of the play.
+     * @return The scene.
+     */
+    private PlayScene createScene(Saves saves, ViewSize size)
+    {
         final PlayServices services = new PlayServices(RESOURCES,
                                                        new RecordingBackend(),
                                                        Strings.load(RESOURCES, Strings.REFERENCE),
@@ -146,8 +159,8 @@ final class StoryPlayTest
                                                        null,
                                                        false,
                                                        saves);
-        scene = (PlayScene) services.createPlay(new CommandBuffer(SIZE.width(), SIZE.height(), 1024),
-                                                SIZE,
+        scene = (PlayScene) services.createPlay(new CommandBuffer(size.width(), size.height(), 1024),
+                                                size,
                                                 Actions.createPlayers(1));
         scene.enter();
         return scene;
@@ -591,9 +604,9 @@ final class StoryPlayTest
     }
 
     /**
-     * Test that the loading picture holds nothing (owner 2026-12-24, docs/game.md, "Loading window"): without any
-     * button, the picture and its text fade in, the stage loads, the text and the picture fade out at once, 4 fades of
-     * 30 steps in all; "Push button" never shows; the play then needs no step without the game.
+     * Test that the loading picture holds nothing out of the original mode (owner 2026-12-24, docs/game.md, "Loading
+     * window"): in the base view, without any button, the picture and its text fade in, the stage loads, the text and
+     * the picture fade out at once, 4 fades of 30 steps in all; "Push button" never shows.
      */
     @Test
     void testLoadingLeavesWhenReady()
@@ -609,9 +622,6 @@ final class StoryPlayTest
         }
         assertEquals(LoadingFade.FADE_STEPS * 4, steps, "the fades alone");
         assertEquals(1, scene.getLoads());
-        assertEquals(0, StagePlay.LOAD_WAIT, "no step without the game after a load");
-        scene.step(inputs);
-        assertEquals(1L, scene.getPlay().getSimulation().getStepCount(), "the game plays from the first step");
 
         final LoadingFade fade = new LoadingFade();
         for (int i = 0; i < LoadingFade.FADE_STEPS * 2; i++)
@@ -624,6 +634,40 @@ final class StoryPlayTest
         assertFalse(fade.isPushVisible());
         fade.leave();
         assertSame(LoadingFade.Phase.TEXT_OUT, fade.getPhase(), "only the wait is left");
+    }
+
+    /**
+     * Test the original mode (owner 2026-12-24): in the view of the original the loading picture waits for the button
+     * as the original, whatever the time, then {@value StagePlay#LOAD_WAIT} steps without the game follow the load.
+     */
+    @Test
+    void testLoadingWaitsInTheOriginalView()
+    {
+        createScene(saves(new MemoryProvider()), ViewMode.ORIGINAL.size(1920, 1080));
+        input();
+        for (int i = 0; i < LoadingFade.FADE_STEPS * 6; i++)
+        {
+            scene.step(inputs);
+        }
+        assertTrue(scene.isLoading(), "the button awaited");
+        assertEquals(1, scene.getLoads());
+        input(Actions.ATTACK);
+        scene.step(inputs);
+        input();
+        int steps = 1;
+        while (scene.isLoading() && steps < LOADING)
+        {
+            scene.step(inputs);
+            steps++;
+        }
+        assertEquals(LoadingFade.FADE_STEPS * 2 + 1, steps, "the step of the button, then the fades out");
+        for (int i = 0; i < StagePlay.LOAD_WAIT; i++)
+        {
+            scene.step(inputs);
+        }
+        assertEquals(0L, scene.getPlay().getSimulation().getStepCount(), "the steps without the game");
+        scene.step(inputs);
+        assertEquals(1L, scene.getPlay().getSimulation().getStepCount());
     }
 
     /**

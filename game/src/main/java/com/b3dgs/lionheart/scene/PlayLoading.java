@@ -17,12 +17,14 @@
 package com.b3dgs.lionheart.scene;
 
 import com.b3dgs.lionengine.graphics.ImageCache;
+import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelEntry;
 import com.b3dgs.lionengine.level.LevelLayer;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.panel.LoadingFade;
 import com.b3dgs.lionheart.panel.LoadingPicture;
 import com.b3dgs.lionheart.stage.StageFile;
@@ -136,19 +138,27 @@ final class PlayLoading implements AutoCloseable
     }
 
     /**
-     * Run a step of the fades.
+     * Run a step: the fades, the button while it waits (the original mode).
      * 
+     * @param input The actions of the first player.
      * @return {@code true} once the picture has faded out.
      */
-    boolean step()
+    boolean step(ActionFrame input)
     {
-        fade.step();
+        if (input.wasPressed(Actions.ATTACK) || input.wasPressed(Actions.JUMP))
+        {
+            fade.stepPressed();
+        }
+        else
+        {
+            fade.step();
+        }
         return fade.isDone();
     }
 
     /**
-     * Go on as soon as the stage is loaded: the text fades out from the next step, without the wait for the button of
-     * the original (owner 2026-12-24, docs/game.md, "Loading window").
+     * Go on as soon as the stage is loaded, out of the original mode: the text fades out from the next step, without
+     * the wait for the button of the original (owner 2026-12-24, docs/game.md, "Loading window").
      */
     void leave()
     {
