@@ -78,9 +78,8 @@ Columns and lines a larger view shows around the picture of the original, the he
 | Prompts, pause, speedrun clock, training hints | Placed by the width of the view | DONE | `PanelTest.testPrompts`, `PlayPauseTest`, `SpeedrunDrawingTest`, `TrainingTextsTest` (280, 320 and 426 wide) | |
 | Launcher menu | A box of at most 620 x 448 in the doubled frame | DONE | `menu.LauncherLayout`; `LauncherPanelsTest`, `LauncherLayoutTest` | |
 | Intro, extro, menus of the original in the base and wide views | The screen of 320 is centred, black at its sides in a wider frame | DONE | [cinematic-effects.md](cinematic-effects.md), "On the frame"; `ExtroSceneTest` | |
-| Intro, extro, menus of the original, game over, continue in the original view | After the launcher, every scene gets the frame of the view (`scene.MenuScenes.applyView`): in the original view 280 x 208 (560 x 416 doubled), so the pictures of 320 x 240 lose 20 columns at each side (cinematic left = (280 - 320) / 2) and the menus their edges. Seen in the code, not drawn: no test draws these scenes at 280 x 208 | OPEN | `MenuScenes.applyView`, `scene.FrameSwitch` | Give these scenes the frame of 320 x 240 in the original view, as the original display does (`OriginalScreen.FRAME`), and the play its 280 x 208; `FrameSwitch` already switches the frame between scenes. Owner: yes (the window changes its scale between the play and the menus). Small |
-| Loading pictures | The window of 320 x 240 is centred; in the original view it is cropped and the story text (lines 190 to 240) is cut | OPEN | `panel.LoadingPicture`; game.md, "Loading window" | Same frame of 320 x 240 as the row above. Owner: yes, already asked |
-| Fades of the menus and the cinematics | One black over the whole frame, whatever its size | DONE | `view.ScreenFade`; `ScreenFadeTest`, `ExtroSceneTest.testBlackOverTheFrame`; [screen-fade.md](screen-fade.md) | |
+| Intro, extro, menus of the original, game over, continue in the original view | Every scene other than the play gets the frame of 320 x 240 of the original display (`MenuScenes.getSceneSize`, `OriginalScreen.FRAME`), the menus twice it (640 x 480), the play its 280 x 208: each scene asks for its frame when it starts (menus, cinematics) and the play before it draws (`PlayScene.resizeFrame`), so it gets its frame back after the continue shown over it; a screen smaller than 640 x 480 gives the menus 320 x 240 (`MenuFrame.ask`). [Decision](#decisions) | DONE | `scene.MenuScenes`, `scene.FrameSwitch`, `scene.PlayScene`, `scene.CinematicScene`, `menu.MenuFrame`; `OriginalViewFramesTest` (intro, main menu, game over, continue then the play, extro, a small screen), `LauncherFlowTest.testView` | |
+| Loading pictures | The window of 320 x 240 is centred; in the original view the loading picture gets the frame of 320 x 240, whole with its story text (lines 190 to 240), and the play its 280 x 208 once the picture is left. [Decision](#decisions) | DONE | `panel.LoadingPicture`, `scene.PlayScene`; game.md, "Loading window"; `OriginalViewFramesTest.testContinueYes` | |
 | Skies above the picture of the original | Anchored on their bottom (owner): the bottom of the map is drawn as in the original, the lines above show the colour behind; a list that ends on black repeats the colour before it in the taller views (owner) | DONE | `StagePicture.getBottomRow`, `theme.ThemeSky.colorWithoutEnd`, `Copper.computeSky`; `WideLayersTest.testBottomRow`, `ThemeSkyTest`, `StageViewsTest.testSkyAboveClouds` | |
 | Layers across a wider view | They repeat by whole periods of their wrap, without the seam of a picture wider than 280 (the mountains of 4-1) | DONE | `StagePicture.getLayerRepeat`; `WideLayersTest.testLayerRepeat`, `testPicturesRepeatByWrap`, `testLavaMountains` | |
 | Layers anchored on the top (stars of 4-1) | The anchor `top` is the first line of the view | DONE | `Copper.anchor`; `WideLayersTest.testLavaStarsOnHorizon` | |
@@ -95,13 +94,13 @@ Columns and lines a larger view shows around the picture of the original, the he
 | Actors at the edges of the view | Created 16 pixels outside the window of the logic, removed 64 outside: no actor appears or vanishes inside the base or the wide view; the view of the original keeps its own view as its window | DONE | `actor.ActorSpawn`, `core.Simulation.getWindow`; `ActorSpawnTest.testLogicWindow`, `PlaytestViewsTest.testLargerViews` (no record created or removed in the frame) | |
 | Objects tied to the screen of the original (world 6) | `AimingFlyer`, `MagicFire`, `CrossingFlyer` and `GrenadeThrower` count from the edges of the window of the logic in the base and the wide views (Decisions, 3), from `screenX` in the view of the original | DONE | `actor.ActorGround.getScreenLeft/Right`, `scroller.ScreenUnits`, `CrossingFlyer`, `thrower.GrenadeThrower`; `FlightFlyersTest.testWindowEdges`, `GrenadeTest.testHits` | |
 | Fire balls of the dragon in 7-1, the hero on the dragon | The balls live to the right edge of the window of the logic in the base and the wide views, to `screenX + 280` in the view of the original; the hurt hero blinks on the dragon | DONE | `actor.scroller.MountFireBall`; `World6ViewsTest.testFireBallsToEdge` | |
-| Beam of the metal dragon (6-e) | Its picture of 288 starts at `screenX + 16` at most, so it ends 64 columns before the right edge of a view of 426 and starts 74 inside its left: the original's beam crosses the whole picture. Seen in the code, not drawn | OPEN | `actor.boss.weakpoint.HeadBeam` | Draw the beam across the view (its middle repeated to both edges), its box unchanged. Owner: no. Small |
+| Beam of the metal dragon (6-e) | Its picture of 288 starts at `screenX + 16` at most, so alone it would end 64 columns before the right edge of a view of 426 and start 74 inside its left: the original's beam crosses the whole picture. In a wider view the drawing repeats the middle of the picture (slices of 256 columns from its column 16, the pattern repeating every 16) left of it to the left edge of the view, and right of it to the right edge or to the head (2 columns left of it, `HeadBeam.getReach`); the view of the original gets no slice, its picture already covers it; the box stays the 288 x 11 of the picture | DONE | `view.WideBeam`, `actor.boss.weakpoint.HeadBeam`; `WideBeamTest` (280, 320, 384, 426 wide, a drawing with the sheet of the game), `MetalDragonTest.testBeamReach` (reach, box) | |
 | Edges of the map beyond the picture of the original | See Gameplay, "Left, top and right clamp of the view" | DONE | | |
 | Map narrower than the wide view: 7-2 (432) | Its blank first tile column is drawn with the tiles of the next columns, its collision kept (Decisions, 5); one cell stays blank, its neighbours having a floor | DONE | `convert.level.Levels` (`FILLED_FIRST_COLUMN`); `WideStagesTest` (7-2, 0 black columns) | |
 | Touch controls | Placed in the frame of the view | DONE | `scene.PlayTouch.split`; `TouchControlsTest` | |
-| Debug view | Drawn in the viewport of each view | DECIDED BUT NOT VERIFIED | `debug.DebugView`; `PlaySceneTest` draws it in one size only | A frame of the debug view at 426 x 240 in `PlaySceneTest`. Owner: no. Small |
+| Debug view | Drawn in the viewport of each view: the state of each hero below the panel, broken between words into lines that fit the view (one line of it was 40 columns too wide for 320 and cut at the right edge, and crossed the middle with two players), the hit points of the actors kept inside the view | DONE | `debug.DebugView`; `PlaySceneTest.testDebugInEachView` (original, base and wide views, one and two players) | |
 | Screens of the original | Compared at 280 x 208, and the picture of the original found inside the base and wide views | DONE | `StageScreensTest`, `ScreenshotsTest`, `StageViewsTest.testViews` | |
-| Options "original flicker" and "25 pictures" | Independent of the view | DONE | `view.PictureOptions`; `PictureOptionsTest` | |
+| Flicker of the original and 25 pictures of the flight | Part of the option "Original game", no options of their own. [Decision](#decisions) | DONE | `view.PictureOptions`, `scene.PlayServices.pictureOptions`; `PictureOptionsTest`, `MenuScenesTest.testFlicker`, `FlickerCoverageTest` | |
 
 ## Gameplay
 
@@ -125,12 +124,36 @@ Columns and lines a larger view shows around the picture of the original, the he
 | Wall of the passage | Closes once the hero is the width of the window of the logic past the seam (the width of the view in the view of the original), so that it is never seen closing | DONE | `scene.PassageWall`; `PassageTest` | |
 | Proof that a random level can be ended | Searched in the view of 320 x 240, so with the window of the logic of the base and the wide views | DONE | `reach.Reach.VIEW`; `ReachTest` | |
 
+## Decisions
+
+- **Scenes other than the play in the original view** (owner, 2026-12-24): the intro, the extro, the menus of the original, the
+  game over, the continue and the loading pictures use a frame of 320 x 240, as the original display did; only the play is
+  280 x 208. The window changes its scale between the play and the other scenes (rows "Intro, extro, menus of the original, game
+  over, continue in the original view" and "Loading pictures").
+- **The option "Original game"** (owner, 2026-12-24): one row of the launcher menu, first of the display panel, and one boolean
+  `originalGame` of `options.json` (no code for older option files). On, the remake is the original game in every aspect: it
+  plays the view of the original (play of 280 x 208, the other scenes at 320 x 240), so every rule keyed on the original mode
+  applies (the logic, the waits, the fades, the camera), plus the flicker of the original on a display of 50 Hz or a multiple of
+  it (requirement V4, `scene.Launch.refreshRate`; else averaged) over every element that alternates in every world (the sky of
+  two colours and its light, the waves of the water and of the lava in front of the scene, the second playfield off under them;
+  the key I keeps starting and stopping the sky), the flight of 6_1 and 6_e at 25 pictures a second (V5) and no dynamic effect in
+  the cinematics. Off, the view is Base or Wide: the view row lists only those two, and shows Original, disabled, "Set by
+  Original game", while the option is on. The original display (`--original`) forces it on. The options "Original flicker"
+  and "25 pictures of the flight" are gone. Tests: `LauncherModelTest.testOriginalGame`, `LauncherPanelsTest.testDisplay`,
+  `OptionsFileTest.testOriginalGame`, `MenuScenesTest.testFlicker`, `MenuScenesTest.testOriginalDisplay`,
+  `OptionsPictureTest`, `FlickerCoverageTest`, `LauncherFlowTest.testView`.
+- **The original mode keeps every timing of the original** (owner, 2026-12-24): the view of the original, given by the option
+  "Original game" (and the original display), is the original mode: nothing changes there but the frame of 320 x 240 of the other scenes (pictures and texts at
+  their places, uncropped). The loading picture waits for the button and the intro shows its 168 black steps before the
+  music (`MenuScenes.isOriginalMode`); in the base and wide views the loading picture goes on as soon as the stage is loaded
+  and the intro starts at the step of its music (docs/game.md, "Loading window" and "Intro"). Tests:
+  `StoryPlayTest.testLoadingWaitsInTheOriginalView` and `testLoadingLeavesWhenReady`, `OriginalViewFramesTest.testScenes`,
+  `CinematicSceneTest.testStartsAtOnce`.
+
 ## To be defined by the owner
 
-1. **Scenes other than the play in the original view**: a frame of 320 x 240 (intro, extro, menus, loading pictures) as the
-   original display does, or the 280 x 208 cropped as today. Proposed: 320 x 240.
-2. **The view of the original mode and the windows of the original**: it creates and removes the actors by its own view plus
+1. **The view of the original mode and the windows of the original**: it creates and removes the actors by its own view plus
    16 and 64, not by the windows of objects.md ("Windows"), kept so that nothing of the original mode changes (Decisions).
    Proposed: kept.
-3. Already asked in [game.md](../game.md): the panel in the wide views, the loading window, the wobble groups of a taller view,
+2. Already asked in [game.md](../game.md): the panel in the wide views, the loading window, the wobble groups of a taller view,
    the safe area of the touch controls, the 32 lines under the picture of the original display.

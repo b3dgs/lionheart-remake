@@ -43,12 +43,12 @@ import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.sound.AudioSetup;
 
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.menu.MenuScene;
 import com.b3dgs.lionheart.save.Progress;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.stage.StoryRun;
 import com.b3dgs.lionheart.strings.Strings;
-import com.b3dgs.lionheart.view.ScreenFade;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -185,7 +185,7 @@ final class MenuContinueTest
         final MenuScene menu = (MenuScene) switched.get(0);
         final int count = switched.size() + popped;
         menu.enter();
-        for (int i = 0; i < ScreenFade.LEVELS; i++)
+        for (int i = 0; i < MenuFade.STEPS; i++)
         {
             menu.update(Scale.STEP_SECONDS);
         }

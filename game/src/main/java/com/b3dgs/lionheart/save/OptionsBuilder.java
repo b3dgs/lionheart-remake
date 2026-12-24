@@ -28,10 +28,8 @@ public final class OptionsBuilder
 {
     /** The view. */
     private ViewMode view;
-    /** The flicker of the original. */
-    private boolean originalFlicker;
-    /** The half rate of the original. */
-    private boolean originalHalfRate;
+    /** The option "Original game". */
+    private boolean originalGame;
     /** The output filter. */
     private String filter;
     /** The sword level. */
@@ -77,8 +75,7 @@ public final class OptionsBuilder
         super();
 
         view = options.view();
-        originalFlicker = options.originalFlicker();
-        originalHalfRate = options.originalHalfRate();
+        originalGame = options.originalGame();
         filter = options.filter();
         swordLevel = options.swordLevel();
         assistedJump = options.assistedJump();
@@ -99,9 +96,9 @@ public final class OptionsBuilder
     }
 
     /**
-     * Set the view.
+     * Set the view chosen.
      * 
-     * @param view The view.
+     * @param view The view, {@link ViewMode#BASE} or {@link ViewMode#WIDE}.
      * @return This builder.
      */
     public OptionsBuilder view(ViewMode view)
@@ -111,26 +108,14 @@ public final class OptionsBuilder
     }
 
     /**
-     * Set the flicker of the original.
+     * Set the option "Original game".
      * 
-     * @param originalFlicker The flicker.
+     * @param originalGame {@code true} for the original game.
      * @return This builder.
      */
-    public OptionsBuilder originalFlicker(boolean originalFlicker)
+    public OptionsBuilder originalGame(boolean originalGame)
     {
-        this.originalFlicker = originalFlicker;
-        return this;
-    }
-
-    /**
-     * Set the 25 pictures per second.
-     * 
-     * @param originalHalfRate The half rate.
-     * @return This builder.
-     */
-    public OptionsBuilder originalHalfRate(boolean originalHalfRate)
-    {
-        this.originalHalfRate = originalHalfRate;
+        this.originalGame = originalGame;
         return this;
     }
 
@@ -336,8 +321,7 @@ public final class OptionsBuilder
     public Options build()
     {
         return new Options(view,
-                           originalFlicker,
-                           originalHalfRate,
+                           originalGame,
                            filter,
                            swordLevel,
                            assistedJump,

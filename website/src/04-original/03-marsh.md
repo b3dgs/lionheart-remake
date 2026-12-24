@@ -41,4 +41,5 @@ cost is one scroll value per line, and no extra memory for the picture.
 
 ::: tip In the remake
 Views of 240 lines need more marsh than the original drew. The perspective floor continues with the same progression.
+With the option "Original game" the view keeps the 208 lines of the original.
 :::

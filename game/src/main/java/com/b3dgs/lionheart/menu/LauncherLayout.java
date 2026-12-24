@@ -26,7 +26,8 @@ import com.b3dgs.lionheart.view.ViewSize;
  * edges are thin lines between the ornaments of the larger frame picture, drawn at their own pixels: a corner at each
  * end of the top and of the bottom, a crown in their middle, an ornament in the middle of each side. The texts go
  * inside: a heading, the rows, and a line in the small font for what the panel says of the row of the cursor. The
- * first panel shows the logo, doubled, in place of its heading, and fewer rows under it.
+ * first panel shows the logo of the main menu, at its own pixels as the main menu draws it in this frame, in place of
+ * its heading, and fewer rows under it.
  * 
  * <p>
  * The rows of a panel are drawn in the large font of the other menu screens, 22 lines high, when the box holds them:
@@ -65,10 +66,12 @@ public final class LauncherLayout
     public static final int HEADING_WIDTH = 150;
     /** Widest text under the rows, pixels. */
     public static final int HINT_WIDTH = 300;
-    /** Width of the logo as drawn, doubled, pixels. */
-    public static final int LOGO_WIDTH = 262;
-    /** Height of the logo as drawn, doubled, pixels. */
-    public static final int LOGO_HEIGHT = 90;
+    /** Scale of the logo: its own pixels, as the main menu draws its logo in the frame in high resolution. */
+    public static final float LOGO_SCALE = 1.0F;
+    /** Width of the logo as drawn, pixels. */
+    public static final int LOGO_WIDTH = 192;
+    /** Height of the logo as drawn, pixels. */
+    public static final int LOGO_HEIGHT = 66;
     /** Room kept between the box and the frame, pixels. */
     private static final int MARGIN = 6;
     /** Line of the top edge under the top of the box, where the crown and the corners meet it. */

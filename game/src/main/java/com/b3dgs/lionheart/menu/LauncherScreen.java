@@ -28,19 +28,18 @@ import com.b3dgs.lionengine.render.Shapes;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionheart.view.ScreenFade;
 
 /**
  * The drawing of the launcher menu: a slim frame made of the ornaments of the larger frame picture, at their own
- * pixels, joined by thin lines ({@link LauncherLayout}), the logo of the first panel, doubled as the pictures of the
- * other menu screens, and the texts of the panel: its rows in the large font of the other menu screens when the box
- * holds them, else in the small font of the loading pictures ({@link LauncherPlan}), what it says of the row of the
- * cursor in the small font. Everything is in the colours of the palette of the frame picture, under the black of the
- * {@link ScreenFade}: the lines in its gold with their shade in its dark brown, the heading in its light gold, the row
- * of the cursor in white, the other rows in grey, the values in light blue, what the panel says of a row in its brown,
- * a row that cannot be chosen in its dark brown. A value that left and right change shows an arrow at each side on the
- * row of the cursor; a volume is a bar. A small mark above or below the rows tells that some are hidden. In the
- * fallback, the frame of the play, the texts are drawn alone, in the small font.
+ * pixels, joined by thin lines ({@link LauncherLayout}), the logo of the main menu on the first panel, at its own
+ * pixels as the main menu draws it in the frame in high resolution, and the texts of the panel: its rows in the large
+ * font of the other menu screens when the box holds them, else in the small font of the loading pictures
+ * ({@link LauncherPlan}), what it says of the row of the cursor in the small font. Everything is in the colours of the
+ * palette of the frame picture, through the {@link MenuFade}: the lines in its gold with their shade in its dark brown,
+ * the heading in its light gold, the row of the cursor in white, the other rows in grey, the values in light blue, what
+ * the panel says of a row in its brown, a row that cannot be chosen in its dark brown. A value that left and right
+ * change shows an arrow at each side on the row of the cursor; a volume is a bar. A small mark above or below the rows
+ * tells that some are hidden. In the fallback, the frame of the play, the texts are drawn alone, in the small font.
  */
 public final class LauncherScreen implements AutoCloseable
 {
@@ -64,8 +63,8 @@ public final class LauncherScreen implements AutoCloseable
     private static final ResourceKey FONT_LARGE = new ResourceKey("panel/fonts/font-large.fnt");
     /** Key of the frame picture. */
     private static final ResourceKey FRAME_KEY = new ResourceKey("menu/launcher-frame.png");
-    /** Key of the logo. */
-    private static final ResourceKey LOGO_KEY = new ResourceKey("menu/launcher-logo.png");
+    /** Key of the logo: the one of the main menu, alone ({@code menu/title.png} without the frame around it). */
+    private static final ResourceKey LOGO_KEY = new ResourceKey("menu/launcher-title.png");
     /** The arrow at the left of a value. */
     private static final String PREVIOUS = "<";
     /** The arrow at the right of a value. */
@@ -116,8 +115,8 @@ public final class LauncherScreen implements AutoCloseable
         if (layout.isFull())
         {
             large = new FontLoader(resources).load(group, FONT_LARGE);
-            frame = new MenuImage(FRAME_KEY, cache, textures);
-            logo = new MenuImage(LOGO_KEY, cache, textures);
+            frame = new MenuImage(FRAME_KEY, cache, textures, layout.getHeight());
+            logo = new MenuImage(LOGO_KEY, cache, textures, layout.getHeight());
         }
         else
         {
@@ -176,17 +175,17 @@ public final class LauncherScreen implements AutoCloseable
      * 
      * @param commands The frame to draw in.
      * @param page The panel shown and its cursor.
-     * @param fade The fade of the screen, whose black is drawn over the panel.
+     * @param fade The fade of the screen.
      */
-    public void render(CommandBuffer commands, LauncherPage page, ScreenFade fade)
+    public void render(CommandBuffer commands, LauncherPage page, MenuFade fade)
     {
-        if (fade.getState() != ScreenFade.State.BLACK)
+        if (fade.getState() != MenuFade.State.BLACK)
         {
             final LauncherPanel panel = page.getPanel();
             final LauncherPlan plan = plan(panel);
             if (frame != null)
             {
-                renderPictures(commands, panel);
+                renderPictures(commands, panel, fade);
             }
             if (!layout.hasLogo(panel))
             {
@@ -196,9 +195,9 @@ public final class LauncherScreen implements AutoCloseable
                      plan.getCenterX() - getWidth(heading, plan.isLarge()) / 2,
                      plan.getHeadingY(),
                      plan.isLarge(),
-                     OPAQUE | GOLD);
+                     OPAQUE | fade.getColor(GOLD));
             }
-            renderRows(commands, page, plan);
+            renderRows(commands, page, plan, fade);
             final LauncherRow cursor = page.getCursorRow();
             final String hint = cursor == null ? null : cursor.getHint();
             if (hint != null)
@@ -208,9 +207,8 @@ public final class LauncherScreen implements AutoCloseable
                      layout.getCenterX() - getWidth(hint, false) / 2,
                      layout.getHintY(),
                      false,
-                     OPAQUE | BROWN);
+                     OPAQUE | fade.getColor(BROWN));
             }
-            fade.render(commands, shapes);
         }
     }
 
@@ -219,23 +217,25 @@ public final class LauncherScreen implements AutoCloseable
      * 
      * @param commands The frame to draw in.
      * @param panel The panel shown.
+     * @param fade The fade of the screen.
      */
-    private void renderPictures(CommandBuffer commands, LauncherPanel panel)
+    private void renderPictures(CommandBuffer commands, LauncherPanel panel, MenuFade fade)
     {
         shapes.layer(MenuScreen.LAYER_BACKGROUND);
         for (final LauncherLayout.Rule rule : layout.getRules())
         {
             final int along = rule.horizontal() ? rule.length() : 1;
             final int across = rule.horizontal() ? 1 : rule.length();
-            fill(commands, rule.x(), rule.y(), along, across, LINE);
+            fill(commands, rule.x(), rule.y(), along, across, fade.getColor(LINE));
             fill(commands,
                  rule.x() + (rule.horizontal() ? 0 : 1),
                  rule.y() + (rule.horizontal() ? 1 : 0),
                  along,
                  across,
-                 DARK);
+                 fade.getColor(DARK));
         }
         shapes.layer(MenuScreen.LAYER_TEXT);
+        frame.update(fade);
         for (final LauncherOrnament ornament : LauncherOrnament.values())
         {
             frame.draw(commands,
@@ -251,9 +251,10 @@ public final class LauncherScreen implements AutoCloseable
         if (layout.hasLogo(panel))
         {
             logo.render(commands,
+                        fade,
                         (float) layout.getLogoX(),
                         (float) layout.getLogoY(),
-                        MenuFrame.FACTOR,
+                        LauncherLayout.LOGO_SCALE,
                         MenuScreen.LAYER_PICTURE);
         }
     }
@@ -280,23 +281,24 @@ public final class LauncherScreen implements AutoCloseable
      * @param commands The frame to draw in.
      * @param page The panel shown and its cursor.
      * @param plan The places of the rows.
+     * @param fade The fade of the screen.
      */
-    private void renderRows(CommandBuffer commands, LauncherPage page, LauncherPlan plan)
+    private void renderRows(CommandBuffer commands, LauncherPage page, LauncherPlan plan, MenuFade fade)
     {
         final List<LauncherRow> rows = page.getPanel().getShown();
         final int first = page.getScroll();
         for (int slot = 0; slot < plan.getRows() && first + slot < rows.size(); slot++)
         {
             final LauncherRow row = rows.get(first + slot);
-            renderRow(commands, row, plan, slot, row == page.getCursorRow());
+            renderRow(commands, row, plan, slot, row == page.getCursorRow() ? fade : null, fade);
         }
         if (first > 0)
         {
-            mark(commands, plan.getCenterX(), plan.getAboveY(), true);
+            mark(commands, plan.getCenterX(), plan.getAboveY(), true, fade);
         }
         if (first + plan.getRows() < rows.size())
         {
-            mark(commands, plan.getCenterX(), plan.getBelowY(), false);
+            mark(commands, plan.getCenterX(), plan.getBelowY(), false, fade);
         }
     }
 
@@ -307,25 +309,27 @@ public final class LauncherScreen implements AutoCloseable
      * @param row The row.
      * @param plan The places of the rows.
      * @param slot The place of the row among those shown.
-     * @param cursor {@code true} for the row of the cursor.
+     * @param cursor The fade of the screen for the row of the cursor, {@code null} for another row.
+     * @param fade The fade of the screen.
      */
     private void renderRow(CommandBuffer commands,
                            LauncherRow row,
                            LauncherPlan plan,
                            int slot,
-                           boolean cursor)
+                           MenuFade cursor,
+                           MenuFade fade)
     {
         final boolean big = plan.isLarge();
         final int y = plan.getRowY(slot);
-        final int color = OPAQUE | getColor(row, cursor);
+        final int color = OPAQUE | fade.getColor(getColor(row, cursor != null));
         final String label = row.getLabel();
         if (row.hasValue())
         {
             text(commands, label, plan.getLabelX(), y, big, color);
-            final int right = renderValue(commands, row, plan, y);
-            if (cursor && row.hasChange() && row.isEnabled())
+            final int right = renderValue(commands, row, plan, y, fade);
+            if (cursor != null && row.hasChange() && row.isEnabled())
             {
-                final int white = OPAQUE | WHITE;
+                final int white = OPAQUE | cursor.getColor(WHITE);
                 text(commands, PREVIOUS, plan.getValueX(), y, big, white);
                 text(commands, NEXT, right + plan.getArrowGap(), y, big, white);
             }
@@ -368,9 +372,10 @@ public final class LauncherScreen implements AutoCloseable
      * @param row The row.
      * @param plan The places of the rows.
      * @param y The top of the row, pixels of the frame.
+     * @param fade The fade of the screen.
      * @return The right end of the value, pixels of the frame.
      */
-    private int renderValue(CommandBuffer commands, LauncherRow row, LauncherPlan plan, int y)
+    private int renderValue(CommandBuffer commands, LauncherRow row, LauncherPlan plan, int y, MenuFade fade)
     {
         final int x = plan.getValueTextX();
         final int level = row.getBar();
@@ -378,7 +383,7 @@ public final class LauncherScreen implements AutoCloseable
         if (level == LauncherRow.NO_BAR)
         {
             final String value = row.getValue();
-            final int color = OPAQUE | (row.isEnabled() ? BLUE : DARK);
+            final int color = OPAQUE | fade.getColor(row.isEnabled() ? BLUE : DARK);
             text(commands, value, x, y, plan.isLarge(), color);
             right = x + getWidth(value, plan.isLarge());
         }
@@ -390,7 +395,7 @@ public final class LauncherScreen implements AutoCloseable
             final int top = y + (plan.getTextLines() - height) / 2 + 1;
             for (int i = 0; i < row.getLevels(); i++)
             {
-                fill(commands, x + i * pitch, top, width, height, i < level ? BLUE : DARK);
+                fill(commands, x + i * pitch, top, width, height, fade.getColor(i < level ? BLUE : DARK));
             }
             right = x + row.getLevels() * pitch - (pitch - width);
         }
@@ -404,13 +409,14 @@ public final class LauncherScreen implements AutoCloseable
      * @param x The middle of the mark, pixels of the frame.
      * @param y The top of the mark, pixels of the frame.
      * @param up {@code true} for the rows hidden above, {@code false} below.
+     * @param fade The fade of the screen.
      */
-    private void mark(CommandBuffer commands, int x, int y, boolean up)
+    private void mark(CommandBuffer commands, int x, int y, boolean up, MenuFade fade)
     {
         for (int line = 0; line < MARK_LINES; line++)
         {
             final int half = (up ? line : MARK_LINES - 1 - line) * 2 + 1;
-            fill(commands, x - half, y + line * 2, half * 2, 2, GOLD);
+            fill(commands, x - half, y + line * 2, half * 2, 2, fade.getColor(GOLD));
         }
     }
 

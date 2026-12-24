@@ -138,7 +138,7 @@ final class PlayLoading implements AutoCloseable
     }
 
     /**
-     * Run a step: the fades, the button while it waits.
+     * Run a step: the fades, the button while it waits (the original mode).
      * 
      * @param input The actions of the first player.
      * @return {@code true} once the picture has faded out.
@@ -157,8 +157,17 @@ final class PlayLoading implements AutoCloseable
     }
 
     /**
-     * Tell if the picture and its text are in and the button is awaited: the time to load the files of the stage,
-     * before "Push button" shows (game-loop.md, "Load of a stage", step 3.2).
+     * Go on as soon as the stage is loaded, out of the original mode: the text fades out from the next step, without
+     * the wait for the button of the original (owner 2026-12-24, docs/game.md, "Loading window").
+     */
+    void leave()
+    {
+        fade.leave();
+    }
+
+    /**
+     * Tell if the picture and its text are in: the time to load the files of the stage (game-loop.md, "Load of a
+     * stage", step 3.2).
      * 
      * @return {@code true} from the end of the fade in of the text.
      */
@@ -168,14 +177,13 @@ final class PlayLoading implements AutoCloseable
     }
 
     /**
-     * Draw the picture.
+     * Draw the picture, centred in the frame at its logical size.
      * 
      * @param frame The frame.
-     * @param size The size of the frame.
      */
-    void render(CommandBuffer frame, ViewSize size)
+    void render(CommandBuffer frame)
     {
-        picture.render(frame, fade, size.width(), size.height());
+        picture.render(frame, fade, frame.getLogicalWidth(), frame.getLogicalHeight());
     }
 
     @Override

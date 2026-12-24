@@ -26,11 +26,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.RenderCommand;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.core.FrameEntries;
@@ -44,6 +47,7 @@ import com.b3dgs.lionheart.panel.PanelView;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.StagePicture;
+import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -69,6 +73,25 @@ final class PlaySceneTest
      */
     private PlayScene create(List<Player> players, TouchLayout touch, boolean development, CommandBuffer frame)
     {
+        return create(players, touch, development, frame, SIZE);
+    }
+
+    /**
+     * Create a scene in a frame of a size, entered.
+     * 
+     * @param players The players.
+     * @param touch The touch layout, {@code null} for none.
+     * @param development {@code true} for a development build.
+     * @param frame The frame.
+     * @param size The size of the frame.
+     * @return The scene.
+     */
+    private PlayScene create(List<Player> players,
+                             TouchLayout touch,
+                             boolean development,
+                             CommandBuffer frame,
+                             ViewSize size)
+    {
         final Resources resources = Game.createResources();
         final PlayServices services = new PlayServices(resources,
                                                        new RecordingBackend(),
@@ -77,7 +100,7 @@ final class PlaySceneTest
                                                        () -> quits++,
                                                        touch,
                                                        development);
-        final PlayScene scene = new PlayScene(frame, SIZE, players, services, PlaySetup.TEST);
+        final PlayScene scene = new PlayScene(frame, size, players, services, PlaySetup.TEST);
         scene.enter();
         return scene;
     }
@@ -193,5 +216,39 @@ final class PlaySceneTest
     {
         final CommandBuffer frame = new CommandBuffer(SIZE.width(), SIZE.height(), Game.COMMAND_CAPACITY);
         assertThrows(IllegalArgumentException.class, () -> create(List.of(), null, false, frame));
+    }
+
+    /**
+     * Test the debug view in each view, the original (280 x 208), the base (320 x 240) and a wide one (426 x 240), with
+     * one and two players: each text inside the view of its player, below the panel, none cut by an edge.
+     * 
+     * @param mode The view.
+     */
+    @ParameterizedTest
+    @EnumSource(ViewMode.class)
+    void testDebugInEachView(ViewMode mode)
+    {
+        final ViewSize size = mode.size(1920, 1080);
+        for (int players = 1; players <= 2; players++)
+        {
+            final CommandBuffer frame = new CommandBuffer(size.width(), size.height(), Game.COMMAND_CAPACITY);
+            final PlayScene scene = create(Actions.createPlayers(players), null, true, frame, size);
+            for (int i = 0; i < 10; i++)
+            {
+                scene.update(Scale.STEP_SECONDS);
+            }
+            scene.render(1.0, Scale.STEP_SECONDS);
+            final List<RenderCommand> texts = FrameEntries.ofLayer(frame, DebugView.LAYER);
+            assertTrue(texts.size() > players, "the lines of each hero");
+            for (final RenderCommand text : texts)
+            {
+                final String where = mode + " " + players + " at " + text.getX() + ", " + text.getY();
+                final int width = size.width() / players;
+                final int left = (int) text.getX() / width * width;
+                assertTrue(text.getX() >= left && text.getX() + text.getSourceWidth() <= left + width, where);
+                assertTrue(text.getY() >= 0.0F && text.getY() + text.getSourceHeight() <= size.height(), where);
+            }
+            scene.exit();
+        }
     }
 }

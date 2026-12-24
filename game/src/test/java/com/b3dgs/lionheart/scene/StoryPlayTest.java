@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -69,6 +70,7 @@ import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.StoryRun;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -149,6 +151,18 @@ final class StoryPlayTest
      */
     private PlayScene createScene(Saves saves)
     {
+        return createScene(saves, SIZE);
+    }
+
+    /**
+     * Create the scene of the story in a frame, entered.
+     * 
+     * @param saves The saves.
+     * @param size The frame of the play.
+     * @return The scene.
+     */
+    private PlayScene createScene(Saves saves, ViewSize size)
+    {
         final PlayServices services = new PlayServices(RESOURCES,
                                                        new RecordingBackend(),
                                                        Strings.load(RESOURCES, Strings.REFERENCE),
@@ -157,8 +171,8 @@ final class StoryPlayTest
                                                        null,
                                                        false,
                                                        saves);
-        scene = (PlayScene) services.createPlay(new CommandBuffer(SIZE.width(), SIZE.height(), 1024),
-                                                SIZE,
+        scene = (PlayScene) services.createPlay(new CommandBuffer(size.width(), size.height(), 1024),
+                                                size,
                                                 Actions.createPlayers(1));
         scene.enter();
         return scene;
@@ -579,8 +593,8 @@ final class StoryPlayTest
 
     /**
      * Test the order of the loading picture (game-loop.md, "Load of a stage", step 3.2, owner 2026-12-21): the picture
-     * and its text fade in, 30 steps each, before the stage is loaded; the stage is loaded at the first step of the wait
-     * for the button, so "Push button" shows only once the stage is there.
+     * and its text fade in, 30 steps each, before the stage is loaded; the stage is loaded at the end of the fade in of
+     * the text.
      */
     @Test
     void testStoryLoadsAfterPicture()
@@ -601,6 +615,73 @@ final class StoryPlayTest
         assertEquals(1, scene.getLoads());
         passLoading();
         assertEquals(4, scene.getPlay().getStock(0).getHearts());
+    }
+
+    /**
+     * Test that the loading picture holds nothing out of the original mode (owner 2026-12-24, docs/game.md, "Loading
+     * window"): in the base view, without any button, the picture and its text fade in, the stage loads, the text and
+     * the picture fade out at once, 4 fades of 30 steps in all; "Push button" never shows.
+     */
+    @Test
+    void testLoadingLeavesWhenReady()
+    {
+        createScene(saves(new MemoryProvider()));
+        assertTrue(scene.isLoading());
+        input();
+        int steps = 0;
+        while (scene.isLoading() && steps < LOADING)
+        {
+            scene.step(inputs);
+            steps++;
+        }
+        assertEquals(LoadingFade.FADE_STEPS * 4, steps, "the fades alone");
+        assertEquals(1, scene.getLoads());
+
+        final LoadingFade fade = new LoadingFade();
+        for (int i = 0; i < LoadingFade.FADE_STEPS * 2; i++)
+        {
+            fade.step();
+        }
+        assertSame(LoadingFade.Phase.WAIT, fade.getPhase());
+        fade.leave();
+        assertSame(LoadingFade.Phase.TEXT_OUT, fade.getPhase(), "left without a step");
+        assertFalse(fade.isPushVisible());
+        fade.leave();
+        assertSame(LoadingFade.Phase.TEXT_OUT, fade.getPhase(), "only the wait is left");
+    }
+
+    /**
+     * Test the original mode (owner 2026-12-24): in the view of the original the loading picture waits for the button
+     * as the original, whatever the time, then {@value StagePlay#LOAD_WAIT} steps without the game follow the load.
+     */
+    @Test
+    void testLoadingWaitsInTheOriginalView()
+    {
+        createScene(saves(new MemoryProvider()), ViewMode.ORIGINAL.size(1920, 1080));
+        input();
+        for (int i = 0; i < LoadingFade.FADE_STEPS * 6; i++)
+        {
+            scene.step(inputs);
+        }
+        assertTrue(scene.isLoading(), "the button awaited");
+        assertEquals(1, scene.getLoads());
+        input(Actions.ATTACK);
+        scene.step(inputs);
+        input();
+        int steps = 1;
+        while (scene.isLoading() && steps < LOADING)
+        {
+            scene.step(inputs);
+            steps++;
+        }
+        assertEquals(LoadingFade.FADE_STEPS * 2 + 1, steps, "the step of the button, then the fades out");
+        for (int i = 0; i < StagePlay.LOAD_WAIT; i++)
+        {
+            scene.step(inputs);
+        }
+        assertEquals(0L, scene.getPlay().getSimulation().getStepCount(), "the steps without the game");
+        scene.step(inputs);
+        assertEquals(1L, scene.getPlay().getSimulation().getStepCount());
     }
 
     /**

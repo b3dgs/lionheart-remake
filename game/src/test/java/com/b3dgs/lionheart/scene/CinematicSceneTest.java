@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
@@ -34,12 +35,11 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.cinematic.Effect;
+import com.b3dgs.lionheart.cinematic.Shot;
 import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
-import com.b3dgs.lionheart.view.FadeCover;
-import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -48,6 +48,8 @@ import com.b3dgs.lionheart.view.ViewSize;
  */
 final class CinematicSceneTest
 {
+    /** Steps of the intro before its first picture, at most. */
+    private static final int FIRST_PICTURE = 10;
     /** The resources. */
     private static final Resources RESOURCES = Game.createResources();
     /** The size of the frame. */
@@ -168,7 +170,7 @@ final class CinematicSceneTest
             steps++;
         }
         assertEquals(List.of(next), switched);
-        assertEquals(intro.getPlayer().getTimeline().getEnd() + 1, steps);
+        assertEquals(intro.getPlayer().getTimeline().getEnd() + 1 - intro.getPlayer().getMusicStep(), steps);
         assertFalse(intro.getPlayer().isSkipped());
         intro.update(1.0 / 50);
         assertEquals(1, switched.size());
@@ -176,7 +178,42 @@ final class CinematicSceneTest
     }
 
     /**
-     * Test one press in the scroll of the landscape: the screen fades to black, then the next scene.
+     * Test the start of the intro (owner 2026-12-24): the 168 black steps of its setup are run at the entry, so the
+     * music starts at the first step and the first picture shows within {@value #FIRST_PICTURE} steps, where the
+     * original showed 171 black steps.
+     */
+    @Test
+    void testStartsAtOnce()
+    {
+        final InputState input = Actions.createPlayers(1).get(0).getState();
+        final CinematicScene intro = create(input);
+        intro.enter();
+        assertEquals(intro.getPlayer().getMusicStep() - 1, intro.getPlayer().getStep(), "the setup run at the entry");
+        intro.update(1.0 / 50);
+        assertEquals(intro.getPlayer().getMusicStep(), intro.getPlayer().getStep(), "the music at the first step");
+        int steps = 1;
+        while (!isShown(intro.getPlayer().getShot()) && steps < MOST_STEPS)
+        {
+            intro.update(1.0 / 50);
+            steps++;
+        }
+        assertTrue(steps <= FIRST_PICTURE, "first picture after " + steps + " steps");
+        intro.exit();
+    }
+
+    /**
+     * Tell if a shot shows a picture: a picture drawn and a colour that is not black.
+     * 
+     * @param shot The shot.
+     * @return {@code true} if something shows.
+     */
+    private static boolean isShown(Shot shot)
+    {
+        return !shot.getDraws().isEmpty() && Arrays.stream(shot.getColors()).anyMatch(color -> (color & 0xFFFFFF) != 0);
+    }
+
+    /**
+     * Test one press in the scroll of the landscape: the colours fade to black, then the next scene.
      */
     @Test
     void testSkip()
@@ -202,54 +239,6 @@ final class CinematicSceneTest
         assertEquals(1, switched.size());
         assertSame(next, switched.get(0));
         intro.exit();
-    }
-
-    /**
-     * Test the black of the fade of the screen in each view: after a press, 7 levels of 2 frames, the last entry of
-     * the frame is the black over the whole frame at 7 / 15.
-     */
-    @Test
-    void testBlackOverTheFrame()
-    {
-        for (final ViewMode mode : ViewMode.values())
-        {
-            final ViewSize size = mode.size(1920, 1080);
-            final PlayServices services = new PlayServices(RESOURCES,
-                                                           new RecordingBackend(),
-                                                           Strings.load(RESOURCES, Strings.REFERENCE),
-                                                           AudioSetup.createSilent(RESOURCES),
-                                                           null,
-                                                           null,
-                                                           false,
-                                                           null);
-            final InputState input = Actions.createPlayers(1).get(0).getState();
-            final CommandBuffer frame = new CommandBuffer(size.width(), size.height(), 4096);
-            final CinematicScene intro = (CinematicScene) CinematicScene.intro(() -> services,
-                                                                               frame,
-                                                                               size,
-                                                                               input,
-                                                                               switched::add)
-                                                                        .apply(() -> next);
-            intro.enter();
-            for (int i = 0; i < 400; i++)
-            {
-                intro.update(1.0 / 50);
-            }
-            frame.clear();
-            intro.render(1.0, 1.0 / 50);
-            FadeCover.assertNoBlack(frame);
-            input.press(Key.SPACE);
-            intro.update(1.0 / 50);
-            input.release(Key.SPACE);
-            for (int i = 0; i < 7 * 2; i++)
-            {
-                intro.update(1.0 / 50);
-            }
-            frame.clear();
-            intro.render(1.0, 1.0 / 50);
-            FadeCover.assertBlackLast(frame, 7.0 / 15);
-            intro.exit();
-        }
     }
 
     /**

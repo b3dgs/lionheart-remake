@@ -16,12 +16,16 @@ It is the first screen. You choose the mode (story, training, a random level, or
 story set, the difficulty, and every option of the remake. The main menu of the original comes after the introduction,
 as before.
 
+Its first option is "Original game": on, the remake plays as the original in every way, with its view of 280 x 208, its
+rules and timings, its flicker on a screen of 50 Hz and its flight at 25 pictures per second. Off, you choose the base
+or the wide view, and what takes turns is averaged.
+
 <img src="/shots/remake-launcher.png" alt="The launcher menu: game mode, story set, difficulty">
 
 ## Dynamic effects in the intro
 
 An option, off by default, adds moving light, dust, fog and wind to the intro. The pictures, texts, colours and timing
-stay those of the original. The original display never shows them.
+stay those of the original. The option "Original game" and the original display never show them.
 
 | Effect | What you see |
 |---|---|

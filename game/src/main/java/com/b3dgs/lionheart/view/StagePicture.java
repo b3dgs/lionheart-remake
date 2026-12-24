@@ -110,7 +110,7 @@ public final class StagePicture implements AutoCloseable
      * counted from the camera of the original, {@value StageCamera#TOP} lines above the first line of the picture.
      */
     public static final int WAVE_TOP = 8;
-    /** Opacity of what the original shows one step out of two, without the option "original flicker" (V4). */
+    /** Opacity of what the original shows one step out of two, without the flicker of the original game (V4). */
     private static final float MEAN = 0.5F;
     /** Mask of the colour of a pixel. */
     static final int RGB = 0xFFFFFF;
@@ -409,7 +409,7 @@ public final class StagePicture implements AutoCloseable
                 .raster(sky.indexMap(), skyPalette);
         renderLight(commands, frameLine);
         final boolean waveStep = water != null && (!options.flicker() || water.isWaveStep());
-        final int wavesLine = water == null ? height : water.getLine() + WAVE_TOP - top;
+        final int wavesLine = getWavesLine(frame.getAlpha());
         final int backgroundEnd = waveStep && options.flicker() ? Math.clamp(wavesLine, 0, height) : height;
         renderLayers(commands, backgroundEnd);
         renderGround(commands, backgroundEnd);
@@ -1003,9 +1003,9 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
-     * Show the second playfield at half opacity from the top of the waves down, without the option "original flicker"
-     * (camera-display.md, "Alternating effects": the mean of the step with the playfield and of the step without it):
-     * the colour 0 of each line, the sky, drawn over it at half opacity, behind the tiles.
+     * Show the second playfield at half opacity from the top of the waves down, without the flicker of the original
+     * game (camera-display.md, "Alternating effects": the mean of the step with the playfield and of the step without
+     * it): the colour 0 of each line, the sky, drawn over it at half opacity, behind the tiles.
      * 
      * @param commands The buffer.
      * @param line The line of the view of the top of the waves.
@@ -1097,6 +1097,22 @@ public final class StagePicture implements AutoCloseable
     public LayerCounters getCounters()
     {
         return counters;
+    }
+
+    /**
+     * Get the line of the view of the top of the waves, {@value #WAVE_TOP} lines from the wave line of the map: from it
+     * down the waves and the second playfield alternate (camera-display.md, "Alternating effects").
+     * 
+     * @param alpha The part of the step drawn, from 0 to 1.
+     * @return The line of the view, the height of the view without water.
+     */
+    public int getWavesLine(double alpha)
+    {
+        if (water == null)
+        {
+            return view.getHeight();
+        }
+        return water.getLine() + WAVE_TOP - (mapHeight - view.getPixelTop(alpha));
     }
 
     /**

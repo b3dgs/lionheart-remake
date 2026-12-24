@@ -53,6 +53,7 @@ import com.b3dgs.lionheart.actor.boss.brood.BroodBoss;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.input.TouchLayout;
+import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.menu.MenuScene;
 import com.b3dgs.lionheart.save.Progress;
 import com.b3dgs.lionheart.save.Saves;
@@ -60,7 +61,6 @@ import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.StoryRun;
 import com.b3dgs.lionheart.strings.Strings;
-import com.b3dgs.lionheart.view.ScreenFade;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -272,7 +272,7 @@ final class ContinueKeepsStageTest
     {
         until(() -> ((MenuScene) scenes.getActive()).getPage() != null);
         while (scenes.getActive() instanceof final MenuScene menu
-               && menu.getFade().getState() != ScreenFade.State.SHOWN)
+               && menu.getFade().getState() != MenuFade.State.SHOWN)
         {
             frame();
         }

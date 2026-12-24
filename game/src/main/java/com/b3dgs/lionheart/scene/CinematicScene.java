@@ -24,7 +24,6 @@ import java.util.function.Supplier;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.lionengine.render.Shapes;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.cinematic.CinematicDrawing;
@@ -55,7 +54,10 @@ import com.b3dgs.lionheart.view.ViewSize;
  * </p>
  * 
  * <p>
- * The fades of the screen are the black of {@link CinematicPlayer#getScreen()}, drawn last over the whole frame.
+ * At the entry the scene asks for the logical frame it was created for ({@link MenuScenes#getSceneSize(ViewSize)}): 320
+ * x 240 in the view of the original, whose play is 280 x 208. Out of the original mode
+ * ({@link MenuScenes#isOriginalMode()}) the black steps before the music are run at the entry
+ * ({@link CinematicPlayer#skipLeadIn()}); the original mode shows them, as the original.
  * </p>
  */
 public final class CinematicScene implements Scene
@@ -94,8 +96,6 @@ public final class CinematicScene implements Scene
     private CinematicPlayer player;
     /** The drawing, created at the entry. */
     private CinematicDrawing drawing;
-    /** The shapes of the black of the fades of the screen, {@code null} before the entry. */
-    private Shapes shapes;
     /** The music playing, {@code null} before it starts. */
     private Sounds sounds;
     /** {@code true} once the next scene is asked. */
@@ -336,6 +336,10 @@ public final class CinematicScene implements Scene
     public void enter()
     {
         final PlayServices current = services.get();
+        if (current.menus() != null)
+        {
+            current.menus().resizeFrame(size);
+        }
         final PictureTable pictures = PictureTable.load(current.resources(), program.folder());
         final boolean shown = effects.isShown();
         player = new CinematicPlayer(CinematicFile.load(current.resources(), program.timeline()),
@@ -345,12 +349,15 @@ public final class CinematicScene implements Scene
                                      program.credits() == null ? Credits.NONE
                                                                : Credits.load(current.resources(), program.credits()),
                                      shown);
+        if (current.menus() == null || !current.menus().isOriginalMode())
+        {
+            player.skipLeadIn();
+        }
         drawing = new CinematicDrawing(current.resources(),
                                        current.textures(),
                                        pictures,
                                        size.height(),
                                        shown ? effects.renderer() : null);
-        shapes = new Shapes(current.textures());
     }
 
     @Override
@@ -379,7 +386,6 @@ public final class CinematicScene implements Scene
     public void render(double alpha, double unscaledDeltaSeconds)
     {
         drawing.render(frame, player.getShot(), services.get().strings(), size.width());
-        player.getScreen().render(frame, shapes);
     }
 
     @Override
@@ -394,11 +400,6 @@ public final class CinematicScene implements Scene
         {
             drawing.close();
             drawing = null;
-        }
-        if (shapes != null)
-        {
-            shapes.close();
-            shapes = null;
         }
     }
 

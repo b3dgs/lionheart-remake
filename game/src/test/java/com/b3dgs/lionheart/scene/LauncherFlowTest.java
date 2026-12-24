@@ -53,6 +53,7 @@ import com.b3dgs.lionheart.menu.GameMode;
 import com.b3dgs.lionheart.menu.LauncherModel;
 import com.b3dgs.lionheart.menu.LauncherScene;
 import com.b3dgs.lionheart.menu.LauncherValues;
+import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.menu.MenuScene;
 import com.b3dgs.lionheart.random.JoinedLevel;
 import com.b3dgs.lionheart.random.RandomStage;
@@ -61,7 +62,6 @@ import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
-import com.b3dgs.lionheart.view.ScreenFade;
 import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -135,13 +135,13 @@ final class LauncherFlowTest
     {
         final LauncherScene scene = (LauncherScene) menus.start();
         scene.enter();
-        for (int i = 0; i < ScreenFade.LEVELS; i++)
+        for (int i = 0; i < MenuFade.STEPS; i++)
         {
             scene.update(0.02);
         }
         flow.getModel().start();
         assertTrue(switched.isEmpty(), "the screen fades down first");
-        for (int i = 0; i < ScreenFade.LEVELS; i++)
+        for (int i = 0; i < MenuFade.STEPS; i++)
         {
             scene.update(0.02);
         }
@@ -295,7 +295,7 @@ final class LauncherFlowTest
         assertEquals("Quit", menus.getModel().text("menu.quit"));
         title.enter();
         menus.getModel().getActions().quit().run();
-        for (int i = 0; i < ScreenFade.LEVELS * 2; i++)
+        for (int i = 0; i < MenuFade.STEPS * 2; i++)
         {
             title.update(0.02);
         }
@@ -452,7 +452,7 @@ final class LauncherFlowTest
         menus.setLauncher(flow::create);
         final LauncherScene scene = (LauncherScene) menus.start();
         scene.enter();
-        for (int i = 0; i < ScreenFade.LEVELS; i++)
+        for (int i = 0; i < MenuFade.STEPS; i++)
         {
             scene.update(0.02);
         }
@@ -462,7 +462,7 @@ final class LauncherFlowTest
         flow.getModel().quit();
         assertTrue(storage.has(Saves.OPTIONS_KEY), "written before the fade down");
         assertTrue(quits.isEmpty());
-        for (int i = 0; i < ScreenFade.LEVELS; i++)
+        for (int i = 0; i < MenuFade.STEPS; i++)
         {
             scene.update(0.02);
         }
@@ -538,8 +538,8 @@ final class LauncherFlowTest
 
     /**
      * Test the view chosen in the launcher menu: the frame of the play takes its size before the mode starts, the
-     * scenes created for a size are given again, and the scene that follows is created for it; a size that the
-     * platform refuses changes nothing.
+     * scenes created for a size are given again, and the scene that follows gets the frame of the scenes for it (320 x
+     * 240 for the view of the original); a size that the platform refuses changes nothing.
      */
     @Test
     void testView()
@@ -550,14 +550,17 @@ final class LauncherFlowTest
         {
             false
         };
-        menus.setView(options -> refused[0] ? new ViewSize(4000, 3000) : options.view().size(1280, 720), resized::add);
-        saves.setOptions(saves.getOptions().change().view(ViewMode.ORIGINAL).build());
+        menus.setView(options -> refused[0] ? new ViewSize(4000, 3000) : options.playedView().size(1280, 720),
+                      resized::add);
+        saves.setOptions(saves.getOptions().change().originalGame(true).build());
         assertEquals(PLAY, menus.getSize());
 
         start();
         assertEquals(new ViewSize(280, 208), menus.getSize());
         assertEquals(List.of(new ViewSize(280, 208)), resized);
-        assertEquals(new ViewSize(280, 208), sizes.get(sizes.size() - 1), "the frame given to the scene that follows");
+        assertEquals(new ViewSize(320, 240),
+                     sizes.get(sizes.size() - 1),
+                     "the frame of the scenes given to the scene that follows: 320 x 240 in the view of the original");
 
         start();
         assertEquals(1, resized.size(), "the same view: nothing changes");

@@ -402,6 +402,34 @@ final class DesertConverterTest
     }
 
     /**
+     * Test the loading picture: copied as it is, with its golden frame, at the size of the loading pictures.
+     *
+     * @param folder The folder of the picture written.
+     * @throws IOException If the picture cannot be written or read.
+     */
+    @Test
+    void testLoading(@TempDir Path folder) throws IOException
+    {
+        final IndexedPicture source = IndexedPicture.read(SOURCE.resolve("loading.png"));
+        final Path file = folder.resolve("loading.png");
+        Files.write(file, files.get(WORLD + "theme/loading.png"));
+        final IndexedPicture converted = IndexedPicture.read(file);
+        assertEquals(320, converted.getWidth());
+        assertEquals(169, converted.getHeight());
+        for (int y = 0; y < source.getHeight(); y++)
+        {
+            for (int x = 0; x < source.getWidth(); x++)
+            {
+                assertEquals(source.get(x, y), converted.get(x, y), x + ", " + y);
+            }
+        }
+        for (int i = 0; i < source.getPalette().length; i++)
+        {
+            assertEquals(source.getPalette()[i], converted.getPalette()[i], "colour " + i);
+        }
+    }
+
+    /**
      * Test the waves and the bubbles of the quicksand: the pictures of {@code layers/} pixel by pixel, the index of each
      * pixel kept, in the colours of the converted {@code panel/waves.png}; the water of each theme names them and keeps
      * the colours of the surface of its theme.

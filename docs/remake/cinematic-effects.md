@@ -292,16 +292,17 @@ the flight has ended (its rows are read) there is no wind.
 
 **On the frame.** The screen of the cinematic is 320 wide, centred: left = (width of the frame - 320) / 2. Its first line is
 (height - 240) / 2 + top of the part - 48: 28 for the first part (144 lines), 8 for the second (208 lines) in a frame of 240
-lines. The place of an effect is given to the renderer with these two added, and the effect runs inside that screen only.
+lines. The place of an effect is given to the renderer with these two added, and the effect runs inside that screen only. The
+frame of the cinematics is the frame of the play, or 320 x 240 in the original view, whose play is 280 x 208 (owner
+2026-12-24, [views.md](views.md), "Decisions"): the screen of 320 x 240 is then whole.
 
 ## Each step
 
 At each step, `CinematicPlayer.step`:
 
 1. The step advances by one. The scenes due start.
-2. The fades of the scene change the colours and start the fades of the screen, then the script of the scene steps: pass of the
-   landscape, of the corridor (with its steps of light) or of the flight, frames of the gate. The black of the fades of the screen
-   is drawn over the frame after the effects ([screen-fade.md](screen-fade.md)): the effects keep their strength under it.
+2. The fades of the scene change the colours, then the script of the scene steps: pass of the landscape, of the corridor (with
+   its steps of light) or of the flight, frames of the gate.
 
 At each frame drawn, `CinematicPlayer.getShot`, then `CinematicDrawing.render`:
 
@@ -349,10 +350,9 @@ the shaders by their path.
 | Start of a scene | The effects follow its script. In the hall they come with the fifteen steps of light of the corridor, frames 2712 to 2768 |
 | Scene drawn over another (`back`, `equipment`) | The effects of the scene under it stay, under the new pictures |
 | Scene not drawn over (`zoom` after `gate`) | The effects of the scene before end at once |
-| Step of the palette | The level falls or rises with the colours, by up to 16 levels per component |
-| Fade of the screen | The level stays; the black over the frame darkens the effects with the pictures |
+| Fade | The level falls or rises with the colours, by up to 16 levels per component |
 | Picture over the whole screen | Opaque, all its colours, from x <= 0 to 320 and over every line: it ends the effects under it |
-| Press that skips | The script stops: scroll, camera, pass of the flight and `age` keep their last value. The clock goes on, so rays, flame, fog and streaks still move, at their level, while the black over the frame rises. The motes of the gate stay in the air and go to black there |
+| Press that skips | The script stops: scroll, camera, pass of the flight and `age` keep their last value. The clock goes on, so rays, flame, fog and streaks still move while the level goes to 0. The motes of the gate stay in the air and fade there |
 | End of the cinematic | The shot is empty |
 
 ## Edge cases
@@ -393,7 +393,7 @@ as the pictures of the cinematic. Several frames drawn in the same step show the
 | `#testCandleHazeAndDust` | Places and values from the projection of the corridor, order, over every object |
 | `#testHallUnderTheNextScenes` | The hero over the effects, the fade, the end under `dressing` |
 | `#testWind` | Strengths of both gusts, place on the ride, behind it, none between and after |
-| `#testFadeAfterAPress` | After a press the strength stays while the black over the frame rises to full |
+| `#testFadeAfterAPress` | After a press the strength never rises and falls to nothing |
 | `#testFlicker` | From 0 to 1 over 10000 steps, the same at the same step |
 | `#testShot` | One effect of a kind, the picture that covers, the count of values |
 | `cinematic.EffectsDrawingTest#testEffectAfterItsLayer`, `#testSeveralEffects` | Layers 70 to 73, the part of the frame, the values given to the renderer |

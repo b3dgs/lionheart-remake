@@ -16,12 +16,17 @@ C'est le premier écran. Vous y choisissez le mode (histoire, entraînement, un 
 contre la montre), le scénario, la difficulté et toutes les options du remake. Le menu principal de l'original vient
 après l'introduction, comme avant.
 
+Sa première option est « Jeu original » : activée, le remake se joue comme l'original en tout, avec sa vue de 280 x 208,
+ses règles et ses temps, son scintillement sur un écran à 50 Hz et son vol en 25 images par seconde. Désactivée, vous
+choisissez la vue 4:3 ou large, et ce qui alterne est affiché en moyenne.
+
 <img src="/shots/remake-launcher.png" alt="Le menu du launcher : mode de jeu, scénario, difficulté">
 
 ## Effets dynamiques dans l'intro
 
 Une option, désactivée par défaut, ajoute à l'intro de la lumière animée, de la poussière, du brouillard et du vent. Les
-images, les textes, les couleurs et le rythme restent ceux de l'original. L'affichage original ne les montre jamais.
+images, les textes, les couleurs et le rythme restent ceux de l'original. L'option « Jeu original » et l'affichage
+original ne les montrent jamais.
 
 | Effet | Ce que vous voyez |
 |---|---|

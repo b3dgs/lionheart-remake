@@ -249,22 +249,24 @@ public final class DesertConverter implements Converter
     }
 
     /**
-     * Draw the loading picture in the middle of a black picture of the size of the loading pictures.
+     * Check the loading picture, copied as it is: it holds the golden frame of the loading pictures of the game, at
+     * their size.
      * 
-     * @param source The picture, its colour 0 black.
+     * @param source The picture.
      * @return The picture.
+     * @throws IllegalArgumentException If it is not of the size of the loading pictures.
      */
     private static IndexedPicture drawLoading(IndexedPicture source)
     {
-        final IndexedPicture picture = new IndexedPicture(LOADING_WIDTH, LOADING_HEIGHT, source.getPalette(), -1);
-        picture.copy(source,
-                     0,
-                     0,
-                     source.getWidth(),
-                     source.getHeight(),
-                     (LOADING_WIDTH - source.getWidth()) / 2,
-                     (LOADING_HEIGHT - source.getHeight()) / 2);
-        return picture;
+        if (source.getWidth() != LOADING_WIDTH || source.getHeight() != LOADING_HEIGHT)
+        {
+            throw new IllegalArgumentException(String.format("Loading picture of %d x %d expected: %d x %d",
+                                                             LOADING_WIDTH,
+                                                             LOADING_HEIGHT,
+                                                             source.getWidth(),
+                                                             source.getHeight()));
+        }
+        return source;
     }
 
     /**

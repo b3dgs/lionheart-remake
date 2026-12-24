@@ -26,11 +26,12 @@ import com.b3dgs.lionheart.view.ViewMode;
 /**
  * The options of the player, written in {@code options.json} ({@link OptionsFile}).
  * 
- * @param view The view (requirement V1).
- * @param originalFlicker {@code true} for the flicker of the original skies and waves (requirement V4), {@code false}
- *            for the mean of the two colours.
- * @param originalHalfRate {@code true} to draw 6_1 and 6_e at 25 pictures per second (requirement V5), {@code false} at
- *            the rate of the screen.
+ * @param view The view the player chose, {@link ViewMode#BASE} or {@link ViewMode#WIDE} (requirement V1): the one
+ *            played when {@code originalGame} is off.
+ * @param originalGame {@code true} for the option "Original game" (docs/remake/views.md, "Decisions"): the view of the
+ *            original ({@link ViewMode#ORIGINAL}) and every rule of the original mode, the flicker of the original on
+ *            a display of 50 Hz or a multiple of it (requirement V4), the flight of 6_1 and 6_e at 25 pictures per
+ *            second (V5), no dynamic effect in the cinematics; {@code false} for the remake in the view chosen.
  * @param filter The id of the output filter of the engine (requirement V7), {@code lionengine:none} for none.
  * @param swordLevel {@code true} to show the sword level in the panel (requirement S1).
  * @param assistedJump {@code true} for the assisted jump (requirement P4).
@@ -52,8 +53,7 @@ import com.b3dgs.lionheart.view.ViewMode;
  * @param seed The seed of the level of the mode that makes it from one, from 0 to {@link #SEEDS} - 1.
  */
 public record Options(ViewMode view,
-                      boolean originalFlicker,
-                      boolean originalHalfRate,
+                      boolean originalGame,
                       String filter,
                       boolean swordLevel,
                       boolean assistedJump,
@@ -88,11 +88,12 @@ public record Options(ViewMode view,
     public static final int TOUCH_SIZES = 3;
     /** The size of the touch controls of a first start, the medium one. */
     public static final int DEFAULT_TOUCH_SIZE = 1;
+    /** The views the player chooses, in their order: the view of the original is the option "Original game". */
+    public static final List<ViewMode> VIEWS = List.of(ViewMode.BASE, ViewMode.WIDE);
     /** The view until the player chooses one: TO BE DEFINED by the owner (docs/game.md, "Open points"). */
     public static final ViewMode DEFAULT_VIEW = ViewMode.WIDE;
     /** The options of a first start: every option of the original off, full volumes, the default bindings. */
     public static final Options DEFAULT = new Options(DEFAULT_VIEW,
-                                                      false,
                                                       false,
                                                       OutputFilter.NONE.id(),
                                                       false,
@@ -116,8 +117,7 @@ public record Options(ViewMode view,
      * Keep the values.
      * 
      * @param view The view.
-     * @param originalFlicker The flicker of the original.
-     * @param originalHalfRate The 25 pictures per second of 6_1 and 6_e.
+     * @param originalGame The option "Original game".
      * @param filter The id of the output filter.
      * @param swordLevel The sword level shown.
      * @param assistedJump The assisted jump.
@@ -135,10 +135,15 @@ public record Options(ViewMode view,
      * @param mode The id of the mode of the game.
      * @param stage The id of the stage of the stage modes.
      * @param seed The seed of the levels made from one.
-     * @throws IllegalArgumentException If the size of the touch controls or the seed is out of its range.
+     * @throws IllegalArgumentException If the view is the one of the original, which only the option "Original game"
+     *             gives, or if the size of the touch controls or the seed is out of its range.
      */
     public Options
     {
+        if (view == ViewMode.ORIGINAL)
+        {
+            throw new IllegalArgumentException("The view of the original is the option Original game");
+        }
         if (touchSize < 0 || touchSize >= TOUCH_SIZES)
         {
             throw new IllegalArgumentException("Touch size " + touchSize);
@@ -154,8 +159,7 @@ public record Options(ViewMode view,
      * Keep the values, the story, the scaling, the touch controls, the cinematics and the mode of a first start.
      * 
      * @param view The view.
-     * @param originalFlicker The flicker of the original.
-     * @param originalHalfRate The 25 pictures per second of 6_1 and 6_e.
+     * @param originalGame The option "Original game".
      * @param filter The id of the output filter.
      * @param swordLevel The sword level shown.
      * @param assistedJump The assisted jump.
@@ -165,8 +169,7 @@ public record Options(ViewMode view,
      * @param bindings The bindings of each player.
      */
     public Options(ViewMode view,
-                   boolean originalFlicker,
-                   boolean originalHalfRate,
+                   boolean originalGame,
                    String filter,
                    boolean swordLevel,
                    boolean assistedJump,
@@ -176,8 +179,7 @@ public record Options(ViewMode view,
                    List<Bindings> bindings)
     {
         this(view,
-             originalFlicker,
-             originalHalfRate,
+             originalGame,
              filter,
              swordLevel,
              assistedJump,
@@ -195,6 +197,26 @@ public record Options(ViewMode view,
              DEFAULT_MODE,
              DEFAULT_STAGE,
              0);
+    }
+
+    /**
+     * Get the view played: the one of the original with the option "Original game", else the one chosen.
+     * 
+     * @return The view, {@link ViewMode#ORIGINAL} with the option "Original game", else {@link #view()}.
+     */
+    public ViewMode playedView()
+    {
+        return originalGame ? ViewMode.ORIGINAL : view;
+    }
+
+    /**
+     * Tell if the dynamic effects of the remake are shown in the cinematics: chosen, and never in the original game.
+     * 
+     * @return {@code true} if {@link #cinematicEffects()} is on and {@link #originalGame()} off.
+     */
+    public boolean showsCinematicEffects()
+    {
+        return cinematicEffects && !originalGame;
     }
 
     /**

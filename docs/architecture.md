@@ -30,7 +30,7 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `actor.catalog` | `ActorCatalog`: every registry, one owner per type | actor.* |
 | `hero` | Moves of the hero, from the actions of his player | core, input |
 | `fight` | Strokes, hits given and taken | core, input, hero, actor |
-| `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world, `ScreenFade` (the black over the frame of the fades of the menus and the cinematics) | core, theme, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) |
+| `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world | core, theme, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) |
 | `panel` | Energy, lives, points, keys | core, strings, hero, view (`ViewMode`) |
 | `stage` | Readers of world, stage, story, difficulty; rules of a stage (checkpoints, exits, restart) | all of the above |
 | `save` | Options and saves through the engine storage | core, input, strings, view |
@@ -127,7 +127,7 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `stories/<story>/story.json`, `difficulties/<difficulty>.json` | Story and difficulty files (`stage`) | By hand |
 | `stories/stories.json` | The story sets the launcher menu offers, in its order: a new story set is a folder of `stories/` and a line here | By hand |
 | `playtests/` | Editor playtest scripts | The searches of [levels.md](levels.md), "Finding a playtest" |
-| `menu/` | Pictures of the menu screens, from `original/programs/x_x_opt`; `launcher-frame.png` and `launcher-logo.png` of the launcher menu, from `original/unused` | `convert.menu` |
+| `menu/` | Pictures of the menu screens, from `original/programs/x_x_opt`, with `launcher-title.png`, the logo of the main menu alone for the launcher menu; `launcher-frame.png` of the launcher menu, from `original/unused` | `convert.menu` |
 | `cinematics/intro/`, `cinematics/extro/` | Timelines of the intro and the extro, their pictures and the credits, from `original/programs/x_*_int`, `x_*_ext` | `convert.cinematic`; `intro.json` and `extro.json` by hand |
 | `cinematics/effects/` | Fragment shaders of the dynamic effects of the cinematics, read by a renderer on the GPU from the resources of the game | By hand, each with its CPU version in `cinematic.effect` |
 | `gallery/<converter>.json` | List of the files each converter wrote (`gallery.Contents`) | `convert`, each run |

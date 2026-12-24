@@ -45,6 +45,25 @@ public record MenuFrame(int width, int height, boolean full)
     }
 
     /**
+     * Ask for the frame of the menu in high resolution ({@link #doubled(ViewSize)}), else, refused, for the frame of
+     * the scenes itself when the current one is smaller: the frame of the play of 280 x 208 left by the play in the
+     * view of the original, whose scenes have 320 x 240 (docs/remake/views.md, "Decisions").
+     * 
+     * @param resize The switch of the logical frame.
+     * @param scenes The frame of the scenes.
+     * @return The size applied.
+     */
+    public static ViewSize ask(FrameResize resize, ViewSize scenes)
+    {
+        final ViewSize applied = resize.apply(doubled(scenes));
+        if (applied.width() < scenes.width() || applied.height() < scenes.height())
+        {
+            return resize.apply(scenes);
+        }
+        return applied;
+    }
+
+    /**
      * Get the frame of the menu from the size the platform applied.
      * 
      * @param applied The size applied.

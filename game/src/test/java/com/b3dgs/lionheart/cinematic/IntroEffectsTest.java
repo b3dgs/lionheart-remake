@@ -28,7 +28,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
-import com.b3dgs.lionheart.view.ScreenFade;
 
 /**
  * Test the dynamic effects of the remake over the intro: off, the shots are those of the original; on, the same
@@ -291,8 +290,7 @@ final class IntroEffectsTest
     }
 
     /**
-     * Test a press: the effects keep their strength and go to black with the rest of the screen, under the black over
-     * the frame, which rises to full.
+     * Test a press: the effects fade with the colours of the screen, to nothing.
      */
     @Test
     void testFadeAfterAPress()
@@ -301,21 +299,18 @@ final class IntroEffectsTest
         Intro.until(player, 500);
         player.step(true);
         assertTrue(player.isSkipped());
-        double cover = player.getScreen().getOpacity();
-        assertEquals(0.0, cover, DELTA);
-        int higher = 0;
-        while (!player.getScreen().getState().equals(ScreenFade.State.BLACK))
+        double last = player.getShot().getEffects().get(0).strength();
+        assertEquals(1.0F, last, DELTA);
+        int lower = 0;
+        while (!player.isFinished() && !player.getShot().getEffects().isEmpty())
         {
+            final double strength = player.getShot().getEffects().get(0).strength();
+            assertTrue(strength <= last);
+            lower += strength < last ? 1 : 0;
+            last = strength;
             player.step(false);
-            final Shot shot = player.getShot();
-            assertEquals(1.0F, shot.getEffects().get(0).strength(), DELTA);
-            final double opacity = player.getScreen().getOpacity();
-            assertTrue(opacity >= cover);
-            higher += opacity > cover ? 1 : 0;
-            cover = opacity;
         }
-        assertEquals(15, higher);
-        assertEquals(1.0, cover, DELTA);
+        assertTrue(lower > 5, "Steps " + lower);
         assertFalse(player.isFinished());
     }
 

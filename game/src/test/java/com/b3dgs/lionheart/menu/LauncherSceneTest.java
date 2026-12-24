@@ -36,8 +36,6 @@ import com.b3dgs.lionheart.core.FrameEntries;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.scene.Game;
-import com.b3dgs.lionheart.view.FadeCover;
-import com.b3dgs.lionheart.view.ScreenFade;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -155,29 +153,6 @@ final class LauncherSceneTest
      * Test the start: the frame of the menu in high resolution is asked, the screen fades up in 15 steps, and the
      * first panel is drawn with the ornaments of the frame, its lines and the logo.
      */
-    /**
-     * The fade is the black of {@link ScreenFade} drawn last over the doubled frame: 8 / 15 after 7 fields of the fade
-     * up, none once shown, 7 / 15 after 7 fields of the fade down.
-     */
-    @Test
-    void testBlackOverTheFrame()
-    {
-        enter();
-        steps(7);
-        draw();
-        FadeCover.assertBlackLast(frame, 8.0 / ScreenFade.LEVELS);
-        assertEquals(MENU.width(), frame.getLogicalWidth());
-
-        steps(ScreenFade.LEVELS);
-        draw();
-        FadeCover.assertNoBlack(frame);
-
-        scene.leave(asked::clear);
-        steps(7);
-        draw();
-        FadeCover.assertBlackLast(frame, 7.0 / ScreenFade.LEVELS);
-    }
-
     @Test
     void testEnter()
     {
@@ -185,11 +160,11 @@ final class LauncherSceneTest
 
         assertEquals(List.of(MENU), asked);
         assertTrue(scene.getScreen().getLayout().isFull());
-        assertEquals(ScreenFade.State.UP, scene.getFade().getState());
+        assertEquals(MenuFade.State.UP, scene.getFade().getState());
         assertNotNull(scene.getModel());
         assertTrue(scene.getPage().getPanel().logo());
-        steps(ScreenFade.LEVELS);
-        assertEquals(ScreenFade.State.SHOWN, scene.getFade().getState());
+        steps(MenuFade.STEPS);
+        assertEquals(MenuFade.State.SHOWN, scene.getFade().getState());
         assertEquals(List.of(MENU), asked, "applied: not asked again");
         final int entries = draw();
         assertTrue(entries > 8 + 16 + 1, "8 ornaments, 8 lines of 2 pixels, the logo, the texts: " + entries);
@@ -207,7 +182,7 @@ final class LauncherSceneTest
         enter();
         press(Key.DOWN);
         assertEquals(0, scene.getPage().getCursor(), "ignored during the fade");
-        steps(ScreenFade.LEVELS);
+        steps(MenuFade.STEPS);
 
         press(Key.RIGHT);
         assertEquals("training", fixture.options().mode());
@@ -244,7 +219,7 @@ final class LauncherSceneTest
         final LauncherPlan plan = scene.getScreen().plan(scene.getPage().getPanel());
         final double x = plan.getLabelX() + 2.0;
         state.setPointer(0, x, plan.getRowY(2) + 2.0, true);
-        steps(ScreenFade.LEVELS + 2);
+        steps(MenuFade.STEPS + 2);
         assertEquals(0, scene.getPage().getCursor(), "a pointer at rest does not take the cursor");
 
         state.setPointer(0, x + 1.0, plan.getRowY(2) + 2.0, true);
@@ -270,7 +245,7 @@ final class LauncherSceneTest
     void testShortTap()
     {
         enter();
-        steps(ScreenFade.LEVELS + 1);
+        steps(MenuFade.STEPS + 1);
         final LauncherPlan plan = scene.getScreen().plan(scene.getPage().getPanel());
         final List<LauncherRow> rows = scene.getPage().getPanel().getShown();
         int options = 0;
@@ -297,7 +272,7 @@ final class LauncherSceneTest
     void testLeave()
     {
         enter();
-        steps(ScreenFade.LEVELS);
+        steps(MenuFade.STEPS);
         for (int i = 0; i < 3; i++)
         {
             press(Key.DOWN);
@@ -309,11 +284,11 @@ final class LauncherSceneTest
         final List<String> followed = new ArrayList<>();
         scene.leave(() -> followed.add("next"));
         scene.leave(() -> followed.add("again"));
-        assertEquals(ScreenFade.State.DOWN, scene.getFade().getState());
+        assertEquals(MenuFade.State.DOWN, scene.getFade().getState());
         press(Key.DOWN);
         assertEquals("Start game", scene.getPage().getCursorRow().getLabel(), "ignored during the fade");
         assertTrue(followed.isEmpty());
-        steps(ScreenFade.LEVELS);
+        steps(MenuFade.STEPS);
         assertEquals(List.of("next"), followed);
         assertTrue(scene.isLeft());
         assertEquals(0, draw());
@@ -352,7 +327,7 @@ final class LauncherSceneTest
     {
         refused = MENU;
         enter();
-        steps(ScreenFade.LEVELS);
+        steps(MenuFade.STEPS);
         press(Key.DOWN);
         assertFalse(scene.getScreen().getLayout().isFull());
         final int before = asked.size();

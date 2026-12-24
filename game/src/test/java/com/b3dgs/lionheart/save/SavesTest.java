@@ -55,7 +55,6 @@ final class SavesTest
     /** Options other than the defaults. */
     private static final Options CHANGED = new Options(ViewMode.BASE,
                                                        true,
-                                                       false,
                                                        "lionengine:none",
                                                        false,
                                                        true,

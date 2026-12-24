@@ -28,8 +28,6 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.lionheart.view.ScreenFade;
-
 /**
  * Test the player of the intro: the scenes in order on their steps, the fades of the palette, the skip by one press
  * (requirement S3, specs/cinematics.md 1.1, 4.8, 12).
@@ -73,7 +71,7 @@ final class CinematicPlayerTest
         assertEquals(timeline.getEntries().stream().map(entry -> Integer.valueOf(entry.start())).toList(), starts);
         assertEquals(timeline.getEnd(), player.getStep());
         assertFalse(player.isSkipped());
-        assertEquals(ScreenFade.State.BLACK, player.getScreen().getState());
+        assertArrayEquals(new int[Palettes.COLORS], player.getColors().get());
     }
 
     /**
@@ -116,7 +114,7 @@ final class CinematicPlayerTest
 
     /**
      * Test a press in the scroll of the first part: 15 steps of 2 frames to black, then the end (specs/cinematics.md
-     * 4.8), with the parts after it skipped. The black over the frame rises, the colours stay.
+     * 4.8), with the parts after it skipped.
      */
     @Test
     void testSkipFirstPart()
@@ -131,14 +129,12 @@ final class CinematicPlayerTest
             player.step(true);
         }
         assertEquals(pressed + 15 * 2 + 1, player.getStep());
-        assertEquals(ScreenFade.State.BLACK, player.getScreen().getState());
-        assertNotEquals(0, player.getColors().get(1));
+        assertArrayEquals(new int[Palettes.COLORS], player.getColors().get());
     }
 
     /**
-     * Test a press while a text of the scroll is shown (owner, 2026-12-21): the text and the sky go to black with the
-     * rest, under the black over the whole frame, whose level rises at the first frame of each step of 2 frames, from
-     * the second frame after the press (specs/cinematics.md 4.8); the text and the colours stay as they are under it.
+     * Test a press while a text of the scroll is shown (owner, 2026-12-21): the copper list fades with the screen, so the
+     * text and the sky go to black with the rest (specs/cinematics.md 4.8, 48 colours with the copper list).
      */
     @Test
     void testSkipFadesTexts()
@@ -147,44 +143,23 @@ final class CinematicPlayerTest
         Intro.until(player, 300);
         final Text shown = player.getShot().getTexts().get(0);
         assertTrue(shown.alpha() > 0.0F);
-        assertEquals(0.0, player.getScreen().getOpacity(), 0.0);
         player.step(true);
         assertTrue(player.isSkipped());
-        for (int time = 1; time <= 15 * 2; time++)
+        float last = shown.alpha();
+        for (int i = 0; i < 15 * 2; i++)
         {
             player.step(false);
             final Shot shot = player.getShot();
-            assertEquals(time / 2 / 15.0, player.getScreen().getOpacity(), 1E-9, () -> String.valueOf(shot.getStep()));
-            assertFalse(shot.getTexts().isEmpty());
+            final float alpha = shot.getTexts().isEmpty() ? 0.0F : shot.getTexts().get(0).alpha();
+            assertTrue(alpha <= last, () -> String.valueOf(alpha));
+            last = alpha;
         }
-        assertEquals(ScreenFade.State.BLACK, player.getScreen().getState());
-        player.step(false);
-        assertTrue(player.isFinished());
-    }
-
-    /**
-     * Test the fades of the screen of the timeline: the castle fades in from black in 13 levels of 3 frames from
-     * 4897, its colours set at once; the flight fades out in 13 levels of 3 frames from 5649.
-     */
-    @Test
-    void testScreenFades()
-    {
-        final CinematicPlayer player = Intro.player(1L);
-        Intro.until(player, 4600);
-        assertEquals(ScreenFade.State.BLACK, player.getScreen().getState());
-        Intro.until(player, 4897);
-        assertEquals(1.0 - 1.0 / 13, player.getScreen().getOpacity(), 1E-9);
-        assertArrayEquals(Arrays.copyOf(Intro.palette("castle"), 16), colors(player, 16));
-        Intro.until(player, 4897 + 6 * 3);
-        assertEquals(1.0 - 7.0 / 13, player.getScreen().getOpacity(), 1E-9);
-        Intro.until(player, 4897 + 12 * 3);
-        assertEquals(ScreenFade.State.SHOWN, player.getScreen().getState());
-        Intro.until(player, 5648);
-        assertEquals(0.0, player.getScreen().getOpacity(), 0.0);
-        Intro.until(player, 5649);
-        assertEquals(1.0 / 13, player.getScreen().getOpacity(), 1E-9);
-        Intro.until(player, 5649 + 12 * 3);
-        assertEquals(ScreenFade.State.BLACK, player.getScreen().getState());
+        final Shot shot = player.getShot();
+        assertTrue(shot.getTexts().isEmpty());
+        for (int index = Shot.UPPER; index < Shot.UPPER * 2; index++)
+        {
+            assertEquals(0, shot.getColor(0, index));
+        }
     }
 
     /**
@@ -208,7 +183,7 @@ final class CinematicPlayerTest
                 player.step(false);
             }
             assertEquals(pressed + 13 * 3 + 1, player.getStep());
-            assertEquals(ScreenFade.State.BLACK, player.getScreen().getState());
+            assertArrayEquals(new int[Palettes.COLORS], player.getColors().get());
         }
     }
 
@@ -250,9 +225,7 @@ final class CinematicPlayerTest
         assertEquals(0xFFF, white[31]);
         Intro.until(player, 4414);
         assertArrayEquals(Intro.FILE.getPalette("lightning"), player.getColors().get());
-        Intro.until(player, 4535);
-        assertEquals(ScreenFade.State.DOWN, player.getScreen().getState());
         Intro.until(player, 4536);
-        assertEquals(ScreenFade.State.BLACK, player.getScreen().getState());
+        assertArrayEquals(new int[Palettes.COLORS], player.getColors().get());
     }
 }

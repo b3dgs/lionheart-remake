@@ -77,6 +77,8 @@ final class PictureRig implements AutoCloseable
     private final PlayerView view;
     /** The camera. */
     private final StageCamera camera;
+    /** The columns of the map left of the picture of the original, for the camera. */
+    private final int margin;
     /** The picture. */
     private final StagePicture picture;
     /** The buffer of the frame. */
@@ -139,7 +141,8 @@ final class PictureRig implements AutoCloseable
         final LevelEntry start = start(level);
         camera.startAtHero((int) Math.round(Scale.toPixels(start.x())),
                            (int) Math.round(Scale.toPixels(map.getHeight() - start.y())));
-        camera.snap(view, parts.hasTwoPlayfields() ? StageCamera.MARGIN_TWO : StageCamera.MARGIN_ONE);
+        margin = parts.hasTwoPlayfields() ? StageCamera.MARGIN_TWO : StageCamera.MARGIN_ONE;
+        camera.snap(view, margin);
         picture = new StagePicture(new PictureSetup(parts, world + "/theme/", map, registers, heroLine),
                                    view,
                                    camera,
@@ -208,6 +211,18 @@ final class PictureRig implements AutoCloseable
             }
         }
         throw new IllegalStateException("No start");
+    }
+
+    /**
+     * Move the camera to a hero at another place, at once.
+     * 
+     * @param heroX The horizontal place of the hero, in pixels.
+     * @param heroY The vertical place of the hero, in pixels from the top of the map.
+     */
+    void lookAt(int heroX, int heroY)
+    {
+        camera.startAtHero(heroX, heroY);
+        camera.snap(view, margin);
     }
 
     /**

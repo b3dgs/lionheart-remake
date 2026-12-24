@@ -50,6 +50,8 @@ viajan hacia arriba. El héroe se desplaza en un solo bloque. El mundo 4 no tien
 | Periodo de la subida y bajada | 256 frames |
 
 ::: tip En el remake
-Por defecto, se muestra la media de las dos variantes, así que no hay parpadeo con ninguna frecuencia de pantalla. La
-opción «Parpadeo original» recupera la alternancia.
+Por defecto, se muestra la media de todo lo que alterna: los colores del cielo, la luz hecha de ellos, las olas del agua
+y de la lava, y el segundo playfield bajo ellas. Así que no hay parpadeo con ninguna frecuencia de pantalla. La opción
+«Juego original» recupera la alternancia en una pantalla de 50 Hz o un múltiplo; con otra frecuencia se mantiene la
+media. La tecla I sigue activando o deteniendo la alternancia del cielo.
 :::
