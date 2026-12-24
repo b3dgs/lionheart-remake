@@ -153,7 +153,9 @@ public final class DebugView
             }
             start = end + 1;
         }
-        if (!line.isEmpty())
+        // CharSequence.isEmpty needs the API 35 of Android, which the minimum 26 has not
+        final int rest = line.length();
+        if (rest > 0)
         {
             bitmapFont.draw(frame, line, x, y, textStyle.tint(HERO));
             y += bitmapFont.getLineHeight();
