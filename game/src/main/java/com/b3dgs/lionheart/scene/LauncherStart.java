@@ -66,8 +66,9 @@ final class LauncherStart
         final InputState input = players.get(0).getState();
         final Consumer<ViewSize> cinematics = playSize ->
         {
-            menus.setIntro(CinematicScene.intro(menus::getServices, frame, playSize, input, switcher, effects));
-            menus.setExtro(CinematicScene.extro(menus, frame, playSize, input, switcher, effects));
+            final ViewSize size = MenuScenes.getSceneSize(playSize);
+            menus.setIntro(CinematicScene.intro(menus::getServices, frame, size, input, switcher, effects));
+            menus.setExtro(CinematicScene.extro(menus, frame, size, input, switcher, effects));
         };
         cinematics.accept(menus.getSize());
         final ViewSize fixed = Game.frameOriginal();

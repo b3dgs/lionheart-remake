@@ -126,7 +126,7 @@ final class LauncherFlow
      */
     LauncherScene create()
     {
-        scene = new LauncherScene(menus.createContext(), getModel(), menus::getSize);
+        scene = new LauncherScene(menus.createContext(), getModel(), menus::getSceneSize);
         return scene;
     }
 

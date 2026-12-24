@@ -292,7 +292,9 @@ the flight has ended (its rows are read) there is no wind.
 
 **On the frame.** The screen of the cinematic is 320 wide, centred: left = (width of the frame - 320) / 2. Its first line is
 (height - 240) / 2 + top of the part - 48: 28 for the first part (144 lines), 8 for the second (208 lines) in a frame of 240
-lines. The place of an effect is given to the renderer with these two added, and the effect runs inside that screen only.
+lines. The place of an effect is given to the renderer with these two added, and the effect runs inside that screen only. The
+frame of the cinematics is the frame of the play, or 320 x 240 in the original view, whose play is 280 x 208 (owner
+2026-12-24, [views.md](views.md), "Decisions"): the screen of 320 x 240 is then whole.
 
 ## Each step
 

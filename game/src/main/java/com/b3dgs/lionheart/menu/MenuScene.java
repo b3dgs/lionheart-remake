@@ -222,7 +222,7 @@ public final class MenuScene implements Scene, MenuNavigator
     @Override
     public void enter()
     {
-        final ViewSize applied = context.resize().apply(MenuFrame.doubled(context.size()));
+        final ViewSize applied = MenuFrame.ask(context.resize(), context.size());
         screen = new MenuScreen(context.resources(), context.textures(), MenuFrame.of(applied, context.size()));
         show(() -> first.apply(this));
     }

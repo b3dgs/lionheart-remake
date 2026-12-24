@@ -538,8 +538,8 @@ final class LauncherFlowTest
 
     /**
      * Test the view chosen in the launcher menu: the frame of the play takes its size before the mode starts, the
-     * scenes created for a size are given again, and the scene that follows is created for it; a size that the
-     * platform refuses changes nothing.
+     * scenes created for a size are given again, and the scene that follows gets the frame of the scenes for it (320 x
+     * 240 for the view of the original); a size that the platform refuses changes nothing.
      */
     @Test
     void testView()
@@ -557,7 +557,9 @@ final class LauncherFlowTest
         start();
         assertEquals(new ViewSize(280, 208), menus.getSize());
         assertEquals(List.of(new ViewSize(280, 208)), resized);
-        assertEquals(new ViewSize(280, 208), sizes.get(sizes.size() - 1), "the frame given to the scene that follows");
+        assertEquals(new ViewSize(320, 240),
+                     sizes.get(sizes.size() - 1),
+                     "the frame of the scenes given to the scene that follows: 320 x 240 in the view of the original");
 
         start();
         assertEquals(1, resized.size(), "the same view: nothing changes");

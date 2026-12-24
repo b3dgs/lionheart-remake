@@ -57,6 +57,11 @@ import com.b3dgs.lionheart.view.ViewSize;
  * <p>
  * The fades of the screen are the black of {@link CinematicPlayer#getScreen()}, drawn last over the whole frame.
  * </p>
+ * 
+ * <p>
+ * At the entry the scene asks for the logical frame it was created for ({@link MenuScenes#getSceneSize(ViewSize)}): 320
+ * x 240 in the view of the original, whose play is 280 x 208.
+ * </p>
  */
 public final class CinematicScene implements Scene
 {
@@ -336,6 +341,10 @@ public final class CinematicScene implements Scene
     public void enter()
     {
         final PlayServices current = services.get();
+        if (current.menus() != null)
+        {
+            current.menus().resizeFrame(size);
+        }
         final PictureTable pictures = PictureTable.load(current.resources(), program.folder());
         final boolean shown = effects.isShown();
         player = new CinematicPlayer(CinematicFile.load(current.resources(), program.timeline()),

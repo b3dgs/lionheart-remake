@@ -168,14 +168,13 @@ final class PlayLoading implements AutoCloseable
     }
 
     /**
-     * Draw the picture.
+     * Draw the picture, centred in the frame at its logical size.
      * 
      * @param frame The frame.
-     * @param size The size of the frame.
      */
-    void render(CommandBuffer frame, ViewSize size)
+    void render(CommandBuffer frame)
     {
-        picture.render(frame, fade, size.width(), size.height());
+        picture.render(frame, fade, frame.getLogicalWidth(), frame.getLogicalHeight());
     }
 
     @Override

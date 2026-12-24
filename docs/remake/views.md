@@ -48,8 +48,8 @@ Columns and lines a larger view shows around the picture of the original, the he
 | Prompts, pause, speedrun clock, training hints | Placed by the width of the view | DONE | `PanelTest.testPrompts`, `PlayPauseTest`, `SpeedrunDrawingTest`, `TrainingTextsTest` (280, 320 and 426 wide) | |
 | Launcher menu | A box of at most 620 x 448 in the doubled frame | DONE | `menu.LauncherLayout`; `LauncherPanelsTest`, `LauncherLayoutTest` | |
 | Intro, extro, menus of the original in the base and wide views | The screen of 320 is centred, black at its sides in a wider frame | DONE | [cinematic-effects.md](cinematic-effects.md), "On the frame"; `ExtroSceneTest` | |
-| Intro, extro, menus of the original, game over, continue in the original view | After the launcher, every scene gets the frame of the view (`scene.MenuScenes.applyView`): in the original view 280 x 208 (560 x 416 doubled), so the pictures of 320 x 240 lose 20 columns at each side (cinematic left = (280 - 320) / 2) and the menus their edges. Seen in the code, not drawn: no test draws these scenes at 280 x 208 | OPEN | `MenuScenes.applyView`, `scene.FrameSwitch` | Give these scenes the frame of 320 x 240 in the original view, as the original display does (`OriginalScreen.FRAME`), and the play its 280 x 208; `FrameSwitch` already switches the frame between scenes. Owner: yes (the window changes its scale between the play and the menus). Small |
-| Loading pictures | The window of 320 x 240 is centred; in the original view it is cropped and the story text (lines 190 to 240) is cut | OPEN | `panel.LoadingPicture`; game.md, "Loading window" | Same frame of 320 x 240 as the row above. Owner: yes, already asked |
+| Intro, extro, menus of the original, game over, continue in the original view | Every scene other than the play gets the frame of 320 x 240 of the original display (`MenuScenes.getSceneSize`, `OriginalScreen.FRAME`), the menus twice it (640 x 480), the play its 280 x 208: each scene asks for its frame when it starts (menus, cinematics) and the play before it draws (`PlayScene.resizeFrame`), so it gets its frame back after the continue shown over it; a screen smaller than 640 x 480 gives the menus 320 x 240 (`MenuFrame.ask`). [Decision](#decisions) | DONE | `scene.MenuScenes`, `scene.FrameSwitch`, `scene.PlayScene`, `scene.CinematicScene`, `menu.MenuFrame`; `OriginalViewFramesTest` (intro, main menu, game over, continue then the play, extro, a small screen), `LauncherFlowTest.testView` | |
+| Loading pictures | The window of 320 x 240 is centred; in the original view the loading picture gets the frame of 320 x 240, whole with its story text (lines 190 to 240), and the play its 280 x 208 once the picture is left. [Decision](#decisions) | DONE | `panel.LoadingPicture`, `scene.PlayScene`; game.md, "Loading window"; `OriginalViewFramesTest.testContinueYes` | |
 | Fades of the menus and the cinematics | One black over the whole frame, whatever its size | DONE | `view.ScreenFade`; `ScreenFadeTest`, `ExtroSceneTest.testBlackOverTheFrame`; [screen-fade.md](screen-fade.md) | |
 | Skies above the picture of the original | Anchored on their bottom (owner): the bottom of the map is drawn as in the original, the lines above show the colour behind; a list that ends on black repeats the colour before it in the taller views (owner) | DONE | `StagePicture.getBottomRow`, `theme.ThemeSky.colorWithoutEnd`, `Copper.computeSky`; `WideLayersTest.testBottomRow`, `ThemeSkyTest`, `StageViewsTest.testSkyAboveClouds` | |
 | Layers across a wider view | They repeat by whole periods of their wrap, without the seam of a picture wider than 280 (the mountains of 4-1) | DONE | `StagePicture.getLayerRepeat`; `WideLayersTest.testLayerRepeat`, `testPicturesRepeatByWrap`, `testLavaMountains` | |
@@ -95,6 +95,13 @@ Columns and lines a larger view shows around the picture of the original, the he
 | Wall of the passage | Closes once the hero is a view width past the seam, so that it is never seen closing: later in a wider view | DONE | `scene.PassageWall`; `PassageTest` | Follows the row "Actors created" if the owner wants one play in every view |
 | Proof that a random level can be ended | Searched in the view of 320 x 240 | DONE | `reach.Reach.VIEW`; `ReachTest` | Follows the row "Actors created" |
 
+## Decisions
+
+- **Scenes other than the play in the original view** (owner, 2026-12-24): the intro, the extro, the menus of the original, the
+  game over, the continue and the loading pictures use a frame of 320 x 240, as the original display did; only the play is
+  280 x 208. The window changes its scale between the play and the other scenes (rows "Intro, extro, menus of the original, game
+  over, continue in the original view" and "Loading pictures").
+
 ## To be defined by the owner
 
 1. **One play in every view** (Gameplay, "Actors created and removed by the view", with the shots and the sounds): (a) a fixed
@@ -105,8 +112,7 @@ Columns and lines a larger view shows around the picture of the original, the he
    of the view. Proposed: the wall of the original, if 1 is (a).
 3. **Objects tied to the screen of the original in world 6** and the fire balls of 7-1: limits by the edges of the view, or the
    play unchanged and the drawing cut. Proposed: as decided for 7-1, by the same rule.
-4. **Scenes other than the play in the original view**: a frame of 320 x 240 (intro, extro, menus, loading pictures) as the
-   original display does, or the 280 x 208 cropped as today. Proposed: 320 x 240.
+4. **Scenes other than the play in the original view**: decided, see [Decisions](#decisions).
 5. Already asked in [game.md](../game.md): the 16 black columns of 7-2 in the wide view, the panel in the wide views, the loading
    window, the wobble groups of a taller view, the safe area of the touch controls, the 32 lines under the picture of the original
    display.

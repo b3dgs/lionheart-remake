@@ -41,6 +41,7 @@ import com.b3dgs.lionheart.menu.TouchSizes;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.sound.Tracks;
+import com.b3dgs.lionheart.view.OriginalScreen;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -58,10 +59,12 @@ import com.b3dgs.lionheart.view.ViewSize;
  * </p>
  * 
  * <p>
- * The scenes of the menu ask for a logical frame twice the frame of the play when they start and give it back when
- * they end ({@link FrameResize}): the play, the loading pictures and the cinematics keep the size they were created
- * for. The frame of the play is the one of the view of the options: when the player changes the view in the launcher
- * menu, the frame takes its new size before the mode starts ({@link #applyView()}).
+ * The scenes of the menu ask for a logical frame twice the frame of the scenes when they start and give it back when
+ * they end ({@link FrameResize}); the cinematics ask for the frame of the scenes, the play for its own frame or the
+ * one of the scenes while its loading picture is shown. The frame of the scenes is the frame of the play, or 320 x 240
+ * in the view of the original ({@link #getSceneSize(ViewSize)}). The frame of the play is the one of the view of the
+ * options: when the player changes the view in the launcher menu, the frame takes its new size before the mode starts
+ * ({@link #applyView()}).
  * </p>
  */
 public final class MenuScenes
@@ -258,6 +261,44 @@ public final class MenuScenes
     public ViewSize getSize()
     {
         return size;
+    }
+
+    /**
+     * Get the logical size of the frame of the scenes other than the play for a frame of the play: the menus, the
+     * game over, the continue, the cinematics and the loading pictures get the frame of 320 x 240 of the original
+     * display ({@link OriginalScreen#FRAME}) when the play is smaller, the view of the original of 280 x 208, as the
+     * Amiga showed them on its whole screen while only the play was 280 x 208 (owner 2026-12-24, docs/remake/views.md,
+     * "Decisions"); the frame of the play otherwise.
+     * 
+     * @param play The logical size of the frame of the play.
+     * @return The size of the frame of the other scenes.
+     */
+    public static ViewSize getSceneSize(ViewSize play)
+    {
+        final ViewSize screen = OriginalScreen.FRAME;
+        return play.width() < screen.width() || play.height() < screen.height() ? screen : play;
+    }
+
+    /**
+     * Get the logical size of the frame of the scenes other than the play, for the frame of the play applied.
+     * 
+     * @return The size ({@link #getSceneSize(ViewSize)}).
+     */
+    public ViewSize getSceneSize()
+    {
+        return getSceneSize(size);
+    }
+
+    /**
+     * Ask for a logical size of the frame, between two frames: each scene asks for its own when it starts, the play for
+     * the frame of the play or of its loading picture before it draws.
+     * 
+     * @param wanted The size asked for.
+     * @return The size applied: the size asked for, or the current one when the platform refuses it.
+     */
+    ViewSize resizeFrame(ViewSize wanted)
+    {
+        return resize.apply(wanted);
     }
 
     /**
@@ -594,7 +635,7 @@ public final class MenuScenes
     MenuContext createContext()
     {
         return new MenuContext(frame,
-                               size,
+                               getSceneSize(),
                                players.get(0).getState(),
                                services.resources(),
                                services.textures(),

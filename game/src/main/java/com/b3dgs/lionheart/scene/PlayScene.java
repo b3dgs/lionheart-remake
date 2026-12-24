@@ -60,6 +60,12 @@ import com.b3dgs.lionheart.view.ViewSize;
  * A stage whose link leads without interruption to a stage it meets is not ended by its exit: the next stage, loaded
  * during the play, goes on in the same play ({@link PassageRun}, docs/remake/passage.md).
  * </p>
+ * 
+ * <p>
+ * Before it draws, the scene asks for the logical frame of what it draws: the frame of the play, or the one of the
+ * other scenes while a loading picture is shown ({@link MenuScenes#getSceneSize(ViewSize)}, 320 x 240 in the view of
+ * the original, owner 2026-12-24); so the play gets its frame back after the continue shown over it.
+ * </p>
  */
 // CHECKSTYLE OFF: ClassFanOutComplexity
 public final class PlayScene implements Scene
@@ -72,6 +78,8 @@ public final class PlayScene implements Scene
     private final CommandBuffer frame;
     /** The size of the frame. */
     private final ViewSize size;
+    /** The size of the frame of the loading pictures: 320 x 240 in the view of the original, else the frame. */
+    private final ViewSize loadingSize;
     /** The players. */
     private final List<Player> players;
     /** The services of the launcher. */
@@ -162,6 +170,7 @@ public final class PlayScene implements Scene
         }
         this.frame = frame;
         this.size = size;
+        loadingSize = MenuScenes.getSceneSize(size);
         this.players = List.copyOf(players);
         this.services = services;
         this.setup = setup;
@@ -803,7 +812,7 @@ public final class PlayScene implements Scene
         }
         closePlay();
         loads.start();
-        loading = game != null ? PlayLoading.create(services, start, size) : null;
+        loading = game != null ? PlayLoading.create(services, start, loadingSize) : null;
         if (loading != null)
         {
             pending = new PendingLoad(start, game);
@@ -899,9 +908,26 @@ public final class PlayScene implements Scene
         }
     }
 
+    /**
+     * Ask for the logical size of the frame drawn, before the frame is written: the frame of the play, or the one of
+     * the loading pictures, given back after a scene shown over the play (the continue) or before it. The frame keeps
+     * its size when the platform refuses it or there are no scenes of the menu to switch it.
+     * 
+     * @param wanted The size asked for.
+     */
+    private void resizeFrame(ViewSize wanted)
+    {
+        final MenuScenes menus = services.menus();
+        if (menus != null)
+        {
+            menus.resizeFrame(wanted);
+        }
+    }
+
     @Override
     public void enter()
     {
+        resizeFrame(size);
         sounds = services.audio().createSounds();
         if (services.touch() != null)
         {
@@ -988,10 +1014,12 @@ public final class PlayScene implements Scene
     {
         if (loading != null)
         {
-            loading.render(frame, size);
+            resizeFrame(loadingSize);
+            loading.render(frame);
         }
         else if (!covered)
         {
+            resizeFrame(size);
             // Nothing moves between two steps once the run is ended.
             renderPlay(isRunEnded() ? 1.0 : alpha);
         }

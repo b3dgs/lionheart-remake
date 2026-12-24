@@ -78,13 +78,13 @@ The file takes them at the next write.
 
 ### Frame and box
 
-The frame asked is twice the frame of the play (`MenuFrame.FACTOR` = 2). The box is centred in it, 6 pixels at least from its
+The frame asked is twice the frame of the scenes (`MenuFrame.FACTOR` = 2): the frame of the play, or 320 x 240 in the original view
+(`MenuScenes.getSceneSize`, owner 2026-12-24). The box is centred in it, 6 pixels at least from its
 sides (`MARGIN`), 620 x 448 at most (`BOX_WIDTH`, `BOX_HEIGHT`), its size rounded down to an even number.
 
-| View | Frame of the play | Frame of the menu | Box: left, top, width, height |
+| View | Frame of the scenes | Frame of the menu | Box: left, top, width, height |
 |---|---|---|---|
-| Original | 280 x 208 | 560 x 416 | 6, 6, 548, 404 |
-| Base, and the original display (`--original`) | 320 x 240 | 640 x 480 | 10, 16, 620, 448 |
+| Base, the original display (`--original`) and the original view (play of 280 x 208) | 320 x 240 | 640 x 480 | 10, 16, 620, 448 |
 | Wide on a screen of 16:9 | 426 x 240 | 852 x 480 | 116, 16, 620, 448 |
 
 The wide view is 320 to 426 wide, in the shape of the screen (`view.ViewMode`); the box is the same at any of these widths.
