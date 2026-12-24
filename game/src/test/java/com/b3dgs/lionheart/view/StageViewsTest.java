@@ -58,7 +58,7 @@ final class StageViewsTest
     /** The stages. */
     private static final String[] STAGES =
     {
-        "1-1", "1-2", "1-3", "2-1", "2-2", "3-1", "3-2", "3-3", "4-1", "6-1", "7-1", "8-1"
+        "1-1", "1-2", "1-3", "2-1", "2-2", "2-3", "3-1", "3-2", "3-3", "4-1", "6-1", "7-1", "8-1", "d-1", "d-2"
     };
     /** Highest share of the picture of the original that may differ inside a larger view. */
     private static final double LIMIT = 0.005;
