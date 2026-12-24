@@ -283,6 +283,16 @@
         "scene.PlaytestSearch"
       ],
       "comment": "Plays d-2 (batches G37, G38) from its start to its exit at 50 steps per second, 320 x 240, normal levels: 1284 steps, no restart, a hit given to each of the four monsters, hit by the worm and the vulture. Written by scene.PlaytestSearch, seed 1, budget 3000, with playtest.heart=30, playtest.options=15, playtest.waypoints=54,19 (the worm), playtest.meet=hit3,hit105,hit106,hit107,hurtBy106,hurtBy107"
+    },
+    "stage-d-e.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "scene.PlaytestSearch"
+      ],
+      "comment": "Plays d-e (batch G39) from its start to the end of the celebration of the victory over the giant of bones at 50 steps per second, 320 x 240, normal levels, the first sword (120 hit points): 1527 steps, no restart, the skull struck by the jump stroke and the stroke up. Written by scene.PlaytestSearch, seed 1, budget 5000, all the options (a stage that fights its boss in the whole stage)"
     }
   }
 }

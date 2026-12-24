@@ -1,7 +1,7 @@
 # Desert
 
 Status: spec of the world, its tiles, its stages, its themes, its quicksand, its music and its story set (batch G37), its four
-monsters (batch G38). The giant of bones is batch G39: its section says what is decided so far. Owner, 2026-12-24: the answers of
+monsters (batch G38), the giant of bones (batch G39). Owner, 2026-12-24: the answers of
 [Decisions](#decisions).
 
 Sources: `original/desert/`, drawn for the remake by `original/desert/Desert.java` (another repository; not built here and not
@@ -43,7 +43,7 @@ its middle, cut at the edge of the map, from 1.5 to 2 m over the feet: the body 
 `d-1` and `d-2` are 24 pixels from the right end of the map, so their area is 3.5 m wide.
 
 The monsters of the files of objects (`scarab`, `scorpion`, `worm`, `vulture`) are the records of `placement.json`, in the order of
-the file ([Actors](#actors)): 7 in `d-1`, 8 in `d-2`. The `boss` of `d-e` is batch G39: until then its placement file holds no object.
+the file ([Actors](#actors)): 7 in `d-1`, 8 in `d-2`. The placement file of `d-e` holds the record of the `boss` alone ([Boss](#boss)).
 
 ## Files
 
@@ -68,7 +68,7 @@ The converter `desert` reads `original/desert/` and writes `worlds/desert/`, the
 | `loading.png`, 232 x 168, 31 colours after the black | `theme/loading.png`, 320 x 169, in the middle on black, as the one of Underworld |
 | `monsters/<monster>-<animation>.png` | `sprites/hole-jumper`, `striker`, `lurker`, `wave-diver` (`.png` and `.json`): each strip looking left in a row, then the same pictures turned to look right in the next row, the colour numbers kept (1 to 6 the colours of the tiles, 7 the black), so that the monsters take the colours of the theme as the tiles ([Actors](#actors)) |
 | `../objects/1_x/29.png`, `28.png` (the explosions of world 1) | `sprites/explosion`, `explosion-2`: 12 pictures of 32 x 32 and 7 of 16 x 16, 4 steps each, played once, the colour number of each pixel kept, in the colours of the tiles. Licence `LicenseRef-Thalion-Lionheart`, pictures of the original |
-| `boss/` | Batch G39 |
+| `boss/parts.tsv`, `boss/animations.tsv`, `boss/sheet.png`, `boss/bone.png` | The sheets `sprites/boss-<part>.png` and their offsets, the sheets of the boxes, `lobbed-shot.png` ([Boss](#boss)) |
 | `pieces/*.png`, `catalogue.png`, `themes.png`, `<theme>/*.png`, `boss/moves.png` | Nothing: pictures to look at and to compare with |
 
 Provenance of every file: author "Drawn with Claude for the owner of this repository, 2026, by the program
@@ -222,8 +222,44 @@ corner of the picture: the middle of the file minus half the width, the line of 
 
 ## Boss
 
-Batch G39: the giant of bones of [BOSS.md](../../original/desert/BOSS.md), in `d-e`. The stage file of `d-e` already names the music
-of the bosses of worlds 1 and 4 ([Music and sounds](#music-and-sounds)) and its link `boss-victory` ends the story set.
+Batch G39: the giant of bones of [BOSS.md](../../original/desert/BOSS.md), in `d-e`, package `actor.boss.crumbling`, types of the
+remake alone. Every number of BOSS.md, "Numbers", "Each frame" and "Boxes", is kept; its fight is a port of `Fight.step` of
+`Desert.java`, frame for frame: the reference fight of BOSS.md ends after 1,672 steps in the game as there.
+
+- **Record**: `boss` of `stage-boss-objects.tsv`, enemy 7, type 108 `CrumblingBoss`, sheet `crumbling-boss` (`boss-head.json`), its
+  middle at 400 pixels. The head reaches 160 pixels out of the view (`ActorFactory.of` with a reach), so that it is created at the
+  start of the stage, and it carries `CHAIN`: it is never removed.
+- **Set of `d-e`** (`stage.json`, `actors` 7 to 24, written by the converter): 7 the head, 8 to 21 the fourteen parts in the order
+  of `parts.tsv` (`foot-far`, `shin-far`, `thigh-far`, `hand-far`, `arm-far`, `pelvis`, `chest`, `thigh`, `shin`, `foot`, `jaw`,
+  `skull`, `arm`, `hand`), 22 and 23 the boxes of the claws (`claw-far`, `claw`), 24 the thrown bone (type 109 `LobbedShot`).
+- **Parts**: actors of type 25 (`PassivePart`), created by the head at its first step, mark `NECK`, placed at the point of the head;
+  the head gives each the picture of its mode and of its frame, its offset, its bits, its flash and its cut. Each sheet holds an
+  animation per mode, `<mode>` looking right (the pictures mirrored) and `<mode>-2` looking left, with the offsets of
+  `animations.tsv` in `<sheet>-offsets.json`; the head shows the same animations in its own sheet, transparent, which carries the
+  box of the skull.
+- **Boxes**: the skull, 34 left to 32 right of its point, 24 above to 22 below (the box 14, 24, 66, 46 of a picture of 96 whose
+  point is at 48, 48); a claw, a square of 24 around the tip, the point of the hand plus 20 pixels toward the middle of the bone
+  (the opaque pixels more than 12 pixels from the point); a foot, the lower 12 lines of its picture, 32 wide; the bone, 16 x 16 in
+  the middle of its picture.
+- **Values** of `crumbling-boss-type.json`: `wholeFight` true, `happy` 200, `parts` [8, 23], `boxParts` [22, 23] (erased at the
+  death, never drawn), `hurtingParts` [8, 17, 22, 23] (the feet and the claws), `risingParts` [18, 19] (the jaw and the skull
+  drawn during the rise), `shotEnemy` 24, `swordHits` 120, `walkEnds` [128, 448] (the middle of its walk, pixels).
+- **Hit points**: 120 a level of the sword of the hero at the creation of the boss: 360 with the third sword of the story set, 120
+  with the first one of a stage played alone. It falls to pieces at two thirds and at one third, and dies at 0.
+- **Whole fight**: the stage switches to the fight at its first step, without a cage nor a music of its own (`BossSwitch`,
+  `wholeFight`): the music of the stage goes on. After a death of the hero the whole stage and the fight start again, the hit
+  points of the boss kept (`BossPart.keep`), its third derived from them. Victory: song 2 of `1-e` and 200 steps of celebration,
+  then the link `boss-victory` ends the story set.
+- **Effects**, all of the module `1-e`: rise 22, assemble 8, step 2 (frames 0 and 15 of the walk), slam 10 with the earthquake of
+  16 at frame 26, throw 24, hit 46, fall and death 21, explosion 12.
+
+| Decision | Choice taken |
+|---|---|
+| Does the assemble hurt? BOSS.md gives the skull a box in every mode but the fall and the death | Yes: the skull, the feet and the claws hurt in every mode but the fall and the death, the rise and the assemble included; the skull can be hit only in the stand, the walk, the slam, the spit and the hurt |
+| The cut of the pictures at the ground line | In the rise and in the death only, as boss 4 |
+| The tip of the claws, "plus 20 pixels in the direction of the bone" | Toward the middle of the opaque pixels more than 12 pixels from the point of the hand, written once by the converter in the offsets of the boxes |
+| The hit points after a death of the hero | Kept, as the other bosses, the third taken from them |
+| The bone | Thrown from the mouth (40 pixels before and 72 above the feet), its speed the distance to the hero over 32, from 1 to 4 pixels a step, up at 1.75 pixels a step, gravity 0.25; it explodes on the ground (the small explosion) |
 
 ## Music and sounds
 
@@ -268,6 +304,11 @@ the one he has before the lava (BOSS.md, "Decided by the owner"). The save is `s
 | `view.SurfaceBubblesTest` | The rule of the bubbles: the places of the map, each bubble inside its place; a period, its 8 pictures of 7 steps from its start, then none, the column drawn again at each period; the same bubbles from the same seed |
 | `scene.DesertPlaytestTest` | The playtests `stage-d-1.json` and `stage-d-2.json`, from the start to the exit; each gives a hit to each monster, and together they take a hit from each (the hero has 4 hearts: `d-1` from the scarab, the scorpion and the worm, `d-2` from the worm and the vulture) |
 | `scene.DesertMonstersTest` | In the play of `d-1`: the hero hurt by each monster, each monster hit by the strokes that reach it, and not by the others |
+| `actor.boss.crumbling.CrumblingBossTest` | Each row of BOSS.md, "Each frame": the rise, the assemble, the walk and its ends, the slam, the spit and its bones, the hurt, the fall at each third, the death; the hit points of each sword, the hit points kept; the boxes of the skull, the claws and the feet; the feet between 98 and 478 for 20,000 steps in each third with a hero who runs anywhere; the reference fight, 1,672 steps |
+| `scene.DesertBossTest` | In the play of `d-e`: the whole fight from the first step, the music and the effects of `1-e`, 360 hit points with the third sword; the strokes that reach the skull, standing (the jump, the downward stroke) and bent after the slam (also the spin and the stroke up), never the forward stroke nor the leg sweep; the hero hurt by the skull, a foot, a claw, a bone; the pit that drowns |
+| `scene.DesertBossFramesTest` | A frame of each move, drawn again without the pictures of the boss: it changes only around the boss; written with `-Dlionheart.frames=<folder>`, to compare with `original/desert/boss/moves.png` |
+| `scene.DesertBossPlaytestTest` | The playtest `stage-d-e.json`: the boss beaten, the story set ended, no restart |
+| `convert.desert.DesertConverterTest#testBossSheets` | The sheets of the parts, their animations of each mode and their offsets, the boxes, the bone |
 | `actor.ambush.StrikerTest`, `LurkerTest`, `WaveDiverTest` | The rules of the three types: the walk and its ends, the strike in front and its sting, none behind; hidden, the rise, the sway, the sink and the rest; the waves, the dive and its limits, the fall; the hits |
 
 ## To be defined

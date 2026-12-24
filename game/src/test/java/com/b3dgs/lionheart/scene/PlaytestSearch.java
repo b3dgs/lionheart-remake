@@ -87,7 +87,8 @@ import com.b3dgs.lionheart.view.ViewSize;
  * distances in x and y from the middle of the hero that pass a waypoint ({@code 2,4} tiles). A stage that hosts a boss
  * part ends at the switch to it; a boss part is played from its boss point, scored by the hits on the boss, with the
  * strokes added to the options, until its victory. A stage that switches to its boss part in place, in its own map
- * (4_1, {@link BossSwitch#isInPlace()}), goes on after the switch, scored as a boss part from then on; its exits are
+ * (4_1, {@link BossSwitch#isInPlace()}), or fights its boss in the whole stage ({@link BossSwitch#isWholeFight()}, with
+ * all the options), goes on after the switch, scored as a boss part from then on; its exits are
  * secret (-8888): taking one counts as a loss, never as the end.
  * </p>
  */
@@ -389,8 +390,10 @@ public final class PlaytestSearch
             final ResourceKey part = play.getBossSwitch().getBossPart();
             boss = stage.equals(part);
             host = part != null && !boss;
-            inPlace = play.getBossSwitch().isInPlace();
-            final int count = Integer.getInteger("playtest.options", boss ? OPTIONS.length : BASE_OPTIONS).intValue();
+            final boolean whole = play.getBossSwitch().isWholeFight();
+            inPlace = play.getBossSwitch().isInPlace() || whole;
+            final int all = boss || whole ? OPTIONS.length : BASE_OPTIONS;
+            final int count = Integer.getInteger("playtest.options", all).intValue();
             if (count != BASE_OPTIONS)
             {
                 order = shuffle(seed, Math.min(OPTIONS.length, count));

@@ -50,8 +50,8 @@ final class CrumblingBossTest
     private static final int RUN = 20_000;
 
     /**
-     * Get the place of the hero who knows the fight, after this step ({@code rehearsed} of original/desert/Desert.java):
-     * he keeps away from the hand and changes side after each fall.
+     * Get the place of the hero who knows the fight, after this step ({@code rehearsed} of
+     * original/desert/Desert.java): he keeps away from the hand and changes side after each fall.
      *
      * @param play The play.
      * @param hero His middle, pixels.
