@@ -368,7 +368,8 @@ final class LevelConverterTest
     }
 
     /**
-     * Test the sizes of {@code stages.tsv}, every tile of every cell, and the marks of every cell, in both versions.
+     * Test the sizes of {@code stages.tsv}, every tile of every cell (the blank first column of 7_2 drawn with the next
+     * tiles), and the marks of every cell, in both versions.
      * 
      * @throws IOException If a file cannot be read.
      */
@@ -398,7 +399,17 @@ final class LevelConverterTest
                     for (int tx = 0; tx < map.width(); tx++)
                     {
                         final int from = map.index(tx, map.height() - 1 - ty);
-                        assertEquals(map.tiles()[from], layer.getTile(tx, ty), stage.id() + " " + tx + "," + ty);
+                        final int tile = layer.getTile(tx, ty);
+                        if (tx == 0 && map.tiles()[from] == 0 && Levels.fillsFirstColumn(stage.id()))
+                        {
+                            assertTrue(tile == 0 || tile == map.tiles()[map.index(1, map.height() - 1 - ty)]
+                                       || tile == map.tiles()[map.index(2, map.height() - 1 - ty)],
+                                       stage.id() + " filled " + ty);
+                        }
+                        else
+                        {
+                            assertEquals(map.tiles()[from], tile, stage.id() + " " + tx + "," + ty);
+                        }
                         final int marks = layer.hasMarks() ? layer.getMarks(tx, ty) : 0;
                         assertEquals(map.flags()[from],
                                      marks & ~(Marks.FLOOR_ALL | Marks.WALLS) | tileset.marks(map.tiles()[from]),

@@ -35,6 +35,6 @@ Wenn der Bildschirm schwarz ist, wird das Warten auf die zweite Aktualisierung �
 <img src="/shots/original-6-1.png" alt="Der Himmel am Anfang des Flugs, mit Wolken">
 
 ::: tip Im Remake
-Der Flug wird mit der Bildwiederholrate Ihres Bildschirms gezeichnet. Die Option „Flug mit 25 Bildern“ bringt die alte
-Rate zurück.
+Der Flug wird mit der Bildwiederholrate Ihres Bildschirms gezeichnet. Die Option „Originalspiel“ bringt die alte Rate
+von 25 Bildern pro Sekunde zurück.
 :::

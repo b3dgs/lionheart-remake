@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.convert.sound;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
@@ -25,15 +26,20 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.b3dgs.lionengine.JsonArray;
+import com.b3dgs.lionengine.JsonObject;
+import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.audio.PcmSource;
 import com.b3dgs.lionengine.audio.codec.sc68.SonicArrangerDecoder;
 import com.b3dgs.lionheart.convert.Output;
+import com.b3dgs.lionheart.sound.AudioSetup;
 
 /**
  * Test {@link SoundConverter}: the effects with their priority and length, the music modules, each decoded during 20
@@ -47,6 +53,14 @@ final class SoundConverterTest
     private static final int FRAMES = 2048;
     /** Seconds decoded of each module. */
     private static final int SECONDS = 20;
+    /** Length of one play of the song of the Desert, seconds, after which it starts again. */
+    private static final double DESERT_LENGTH = 108.5;
+    /** Tolerance of a length, seconds. */
+    private static final double LENGTH_TOLERANCE = 0.2;
+    /** Windows of loudness per second. */
+    private static final int WINDOWS = 10;
+    /** Most windows decoded: three minutes. */
+    private static final int MOST_WINDOWS = 1800;
 
     /**
      * Test the effects of 1_x: priority, rate of the period, length of the sample, and the synthetic effect rendered.
@@ -144,6 +158,99 @@ final class SoundConverterTest
         for (final Path module : modules)
         {
             assertTrue(isNotSilent(new SonicArrangerDecoder(player), Files.readAllBytes(module)), module.toString());
+        }
+    }
+
+    /**
+     * Test the song of the Desert (docs/remake/desert.md, "Music"): the song 0 of its module, read from its own table,
+     * loops from its first position; decoded with the replay program at the rate of the game, it sounds for 108.5
+     * seconds, then ends, and the music of the engine starts it again.
+     * 
+     * @param folder The output folder.
+     * @throws IOException If a file cannot be read or written.
+     */
+    @Test
+    void testDesertSong(@TempDir Path folder) throws IOException
+    {
+        new SoundConverter().convert(ORIGINAL, new Output(folder));
+        final JsonArray modules = new JsonReader().read(Files.readString(folder.resolve("music/music.json"),
+                                                                        StandardCharsets.UTF_8),
+                                                        "music.json")
+                                                  .asObject()
+                                                  .get("modules")
+                                                  .asArray();
+        JsonObject song = null;
+        for (int i = 0; i < modules.size(); i++)
+        {
+            final JsonObject module = modules.get(i).asObject();
+            if ("desert".equals(module.get("module").asString()))
+            {
+                assertEquals(1, module.get("songs").asArray().size());
+                song = module.get("songs").asArray().get(0).asObject();
+            }
+        }
+        assertNotNull(song);
+        assertEquals(List.of(0, 7, 16, 0, 47, 0, 50, 1),
+                     List.of(song.get("song").asInt(),
+                             song.get("speed").asInt(),
+                             song.get("rows").asInt(),
+                             song.get("first").asInt(),
+                             song.get("last").asInt(),
+                             song.get("loop").asInt(),
+                             song.get("tempo").asInt(),
+                             song.get("track").asInt()));
+        final double ticks = 7.0 * 16.0 * (47 + 1);
+        assertEquals(DESERT_LENGTH, ticks / AudioSetup.REPLAY_RATE, LENGTH_TOLERANCE);
+        final SonicArrangerDecoder decoder = new SonicArrangerDecoder(Files.readAllBytes(folder.resolve("music/replay.bin")),
+                                                                      AudioSetup.REPLAY_RATE);
+        final List<Double> loudness = new ArrayList<>();
+        final int rate;
+        try (PcmSource source = decoder.open(new ByteArrayInputStream(Files.readAllBytes(folder.resolve("music/desert.sa"))),
+                                             1))
+        {
+            rate = source.getFormat().sampleRate();
+            loudness(source, rate / WINDOWS, loudness);
+        }
+        assertEquals(DESERT_LENGTH, (double) loudness.size() / WINDOWS, LENGTH_TOLERANCE);
+        int silent = 0;
+        for (final Double value : loudness)
+        {
+            silent += value.doubleValue() == 0.0 ? 1 : 0;
+        }
+        assertTrue(silent < loudness.size() / 10, silent + " silent windows of " + loudness.size());
+    }
+
+    /**
+     * Decode a source to its end into the mean of the absolute values of its samples, window by window.
+     * 
+     * @param source The source.
+     * @param window The frames of a window.
+     * @param values The mean of each whole window, completed.
+     * @throws IOException If the source cannot be read.
+     */
+    private static void loudness(PcmSource source, int window, List<Double> values) throws IOException
+    {
+        final int channels = source.getFormat().channels();
+        final short[] buffer = new short[window * channels];
+        boolean ended = false;
+        while (!ended && values.size() < MOST_WINDOWS)
+        {
+            int done = 0;
+            while (!ended && done < window)
+            {
+                final int read = source.read(buffer, done * channels, window - done);
+                ended = read <= 0;
+                done += Math.max(0, read);
+            }
+            if (done == window)
+            {
+                double sum = 0.0;
+                for (final short sample : buffer)
+                {
+                    sum += Math.abs(sample);
+                }
+                values.add(Double.valueOf(sum / buffer.length));
+            }
         }
     }
 

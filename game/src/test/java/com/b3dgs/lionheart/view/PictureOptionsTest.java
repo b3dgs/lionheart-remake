@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test the options of the picture: the option "original 25 pictures" of 6_1 and 6_e (requirement V5).
+ * Test the options of the picture: the 25 pictures of 6_1 and 6_e in the original game (requirement V5).
  */
 final class PictureOptionsTest
 {

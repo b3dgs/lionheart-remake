@@ -141,7 +141,8 @@ final class GrenadeTest
 
     /**
      * Test the hits of the thrower: effect 7, a flash of 20 pictures without hit, it falls at 0 without contact, and
-     * comes back with all its hit points once right of the screen ({@code screenX + 304 <= x}).
+     * comes back with all its hit points once right of the screen ({@code screenX + 304 <= x}), the screen at the
+     * right of the window of the logic (docs/remake/views.md, "Decisions", 3).
      */
     @Test
     void testHits()
@@ -177,8 +178,20 @@ final class GrenadeTest
         assertEquals(0, actor.getBits(), "no contact");
         assertEquals("jump", actor.getAnimation().getChunk());
         play.getActors().getGround().setScreenX(Scale.toMeters(160.0 - 304.0));
+        play.getActors()
+            .getGround()
+            .setWindow(Scale.toMeters(160.0 - 304.0 + 20.0 - 78.0),
+                       Scale.toMeters(160.0 - 304.0 + 20.0 - 78.0 + 426.0),
+                       Scale.toMeters(20.0));
         play.step(1);
-        assertFalse(thrower.isFalling(), "right of the screen: it comes back");
+        assertTrue(thrower.isFalling(), "inside the window of the logic, 68 columns right of the original");
+        play.getActors()
+            .getGround()
+            .setWindow(Scale.toMeters(160.0 - 304.0 - 68.0 + 20.0 - 78.0),
+                       Scale.toMeters(160.0 - 304.0 - 68.0 + 20.0 - 78.0 + 426.0),
+                       Scale.toMeters(20.0));
+        play.step(1);
+        assertFalse(thrower.isFalling(), "right of the window: it comes back");
         assertEquals(Actor.CHECKING | Actor.HITABLE | Actor.DAMAGING, actor.getBits());
     }
 

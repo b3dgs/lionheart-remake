@@ -50,6 +50,8 @@ upward. The hero is shifted as one block. World 4 has no wobble.
 | Period of the rise and fall | 256 frames |
 
 ::: tip In the remake
-By default, both variants are averaged, so there is no flicker at any screen rate. The option "original flicker" brings
-the alternation back.
+By default, everything that takes turns is averaged: the sky colours, the light made of them, the waves of the water and
+of the lava, and the second playfield under them. So there is no flicker at any screen rate. The option "Original game"
+brings the alternation back on a screen of 50 Hz or a multiple of it; at another rate it stays averaged. The key I still
+turns the alternation of the sky on or off.
 :::

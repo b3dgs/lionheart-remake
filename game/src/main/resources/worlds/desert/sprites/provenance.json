@@ -1,0 +1,573 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "boss-arm-far-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-arm-far.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-arm-far.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-arm-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-arm.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-arm.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-box.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-chest-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-chest.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-chest.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-claw-far-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-claw-far.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-claw-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-claw.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-foot-far-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-foot-far.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-foot-far.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-foot-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-foot.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-foot.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-hand-far-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-hand-far.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-hand-far.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-hand-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-hand.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-hand.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-head-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-head.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-jaw-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-jaw.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-jaw.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-pelvis-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-pelvis.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-pelvis.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-shin-far-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-shin-far.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-shin-far.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-shin-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-shin.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-shin.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-skull-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-skull.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-skull.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-thigh-far-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-thigh-far.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-thigh-far.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-thigh-offsets.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-thigh.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "boss-thigh.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "explosion-2.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "explosion-2.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "explosion.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "explosion.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "hole-jumper.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "hole-jumper.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "lobbed-shot.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "lobbed-shot.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "lurker.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "lurker.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "striker.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "striker.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "wave-diver.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "wave-diver.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    }
+  }
+}

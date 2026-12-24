@@ -20,7 +20,7 @@ features:
   - title: A história completa
     details: 14 fases em 8 mundos, cinco combates contra chefes, a fase secreta, os dois finais, a intro e a extro.
   - title: Três vistas
-    details: A original 280 x 208, uma vista base de 320 x 240 e uma vista larga até 426 x 240.
+    details: Uma vista base de 320 x 240 ou uma larga até 426 x 240, e a original 280 x 208 com a opção "Jogo original".
   - title: Aberto a mudanças
     details: Textos, imagens, sons, fases, temas e mundos são ficheiros simples em pastas, lidos e verificados pelo editor do jogo.
 ---
@@ -61,9 +61,13 @@ no [repositório](https://github.com/b3dgs/lionheart-remake).
 
 | Vista | Tamanho | Nota |
 |---|---|---|
-| Original | 280 x 208, num ecrã de 320 x 240 numa janela | Como no Amiga |
+| Original | 280 x 208, num ecrã de 320 x 240 numa janela | Com a opção "Jogo original": o jogo como no Amiga |
 | 4:3 | 320 x 240 | |
 | Larga | 240 de altura, até 426 de largura | Tão larga como o seu ecrã, com margens pretas a partir daí |
+
+A opção "Jogo original" faz do remake o jogo original em tudo: a sua vista, as suas regras e os seus tempos, a
+cintilação do céu e das ondas num ecrã de 50 Hz, o voo a 25 imagens por segundo e nenhum efeito dinâmico na intro. Sem
+ela, escolhe 4:3 ou Larga.
 
 Pode jogar em seis línguas: inglês, francês, alemão, espanhol, português e italiano.
 
@@ -76,9 +80,9 @@ Pode jogar em seis línguas: inglês, francês, alemão, espanhol, português e 
 | Bugs do original | 13 estão corrigidos, 4 são mantidos (os tiles partidos continuam partidos depois de uma morte, um golpe recebido em guarda provoca um contra-ataque, uma plataforma flutuante afunda-se sem limite, o primeiro chefe termina o seu ataque depois de ser morto) |
 | Recomeço | No checkpoint mais avançado, não no último em que tocou |
 | Imagem do herói | Mostrada de imediato, sem o atraso de dois steps |
-| Cintilação | Nenhuma por predefinição: mostra-se a média das duas cores do céu e a dos dois estados das ondas. Uma opção repõe o original |
+| Cintilação | Nenhuma por predefinição: mostra-se a média de tudo o que alterna, as cores do céu e as ondas da água e da lava. A opção "Jogo original" repõe o original num ecrã de 50 Hz |
 | Explosões e destroços | Os efeitos de um Amiga rápido em todo o lado, e um arco de fogo com o dobro dos elementos |
-| Extras | Um menu de launcher, um nível Beginner, um salto assistido, um modo Speedrun e efeitos dinâmicos na intro |
+| Extras | Um menu de launcher, a opção "Jogo original", um nível Beginner, um salto assistido, um modo Speedrun e efeitos dinâmicos na intro |
 
 ::: tip O que ainda não está feito
 Não há comando no computador, uma história guardada não pode ser retomada depois de sair do jogo, e alguns textos da

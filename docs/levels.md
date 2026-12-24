@@ -386,7 +386,8 @@ phase; the fight is searched by `RouteSearch` scored by the hit points of the he
 steps without hits. 7-1, board the turning platform of 21, 69 at about step 1620. 7-2, refuse a hit on the flyer before its scream (`sfx64`) and
 on the demon before its first homing shot (`sfx70`), else these sounds are never heard; beam 24, look 24, the 18 options.
 
-The steps where the hero is hurt, in the routes that were repaired last:
+The steps where the hero is hurt, in the routes repaired before the window of the logic (the routes repaired for it, 2026-12-24, are hurt
+more often; their provenance says so):
 
 | Playtest | Hurt at steps | Playtest | Hurt at steps |
 |---|---|---|---|
@@ -409,8 +410,33 @@ steps with a look ahead of 36 stands on the deck, hits the thrower and gives the
 (step 2026), then falls through the deck onto his dragon and gives the three others from it (steps 2152, 2691 and 2731). 8-1: a
 stroke at the ledge of step 1557 keeps `becameStrokeEdge`, which the repaired route did not meet.
 
-A playtest depends on the size of the view (docs/game.md, "Playtests and the size of the view"): search at the size
-`StagePlaytestTest` plays, 320 x 240, and search again when that size changes.
+A playtest plays alike in the base and the wide views, which share the window of the logic of 426 x 240, but in the forced
+scrolling (5-1, 5-e, 6-1, 6-e), which holds the hero by the edges of the view drawn (docs/game.md, "Playtests and the size of the
+view"): search at the size `StagePlaytestTest` plays, 320 x 240. The view of the original mode plays otherwise, as before the
+window; `PlaytestViewsTest` checks it against the hashes of the traces measured with the code before the window (commit
+0102680): after a playtest changes, measure its hash again with that code and write it in the test.
+
+The playtests repaired for the window of the logic (2026-12-24) followed the trace of their old play at 320 x 240, recorded with
+the code before the window (the place, the feet and the hit points of each step), with a tool not committed, on
+`RouteSearch.Run.fork`: it plays the old keys until the hero is lost, hurt where the trace is not (twice, then the hurt is
+accepted), or more than 1 meter off the trace for 3 steps; then, from copies of the run kept every 6 steps for the last 100 steps
+and every 24 steps for 420, it tries 14 key sets for 3 to 48 steps and waits of 2 to 128, takes the nearest step of the trace and
+plays the old keys from it for 240 steps; the score is the step of the trace reached, less 60 for each hit point lost against it.
+A route took 5 to 30 repairs and one to ten minutes; with the forced scrolling the old keys go on at the same step.
+
+Where that tool stops (a swing or a fire arc in another phase, a duelist or a big spider, a stone to push again), the second round
+of the same day started it again from a prefix past the place, found by a beam over holds of 12 steps toward points of the old
+trace every 15 to 40 steps (radius 1.2 m, no hurt allowed, a look ahead of 24 to 60 steps; the longer look ahead for the swings
+of 3-2), or by the old keys of the place spliced at a step where the hero stands where the old one stood. The fights: the duelist
+of 3-3 and the big spider of 2-1 by a beam scored by their hit points (a kill goal left of the spider, which attacks only then);
+boss 4 of 4-1 by the old keys up to the big potion of the arena, then beams of holds of 8 steps with the up stroke (`RJA`, the
+stroke the old fight hits with) scored by its hit points. 6-1 was searched again whole: the objects tied to the screen follow the
+window, so its old flight was hurt everywhere; a beam of holds of 12 steps over the moves without jump nor stroke, a look ahead
+of 48 steps in which a hurt counts, toward the boss point, flies it in 40 minutes without a hurt. In 6-e the old keys hold
+while the hero is kept on the old place step by step (L and R changed where the edges of the view drawn hold him elsewhere),
+until the grenade thrower, which follows the window, hits him on the deck. The swings of 5-e were pumped again by a rule (kneel while the platform
+swings away from its middle), and its helmsman beaten by a rule played step by step (stand under the guard, strike while it is
+low, spin at a diving flyer nearer than 4 m).
 
 ## Can this place be reached
 

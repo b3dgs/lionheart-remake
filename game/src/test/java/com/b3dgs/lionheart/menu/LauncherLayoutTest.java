@@ -237,7 +237,7 @@ final class LauncherLayoutTest
         final LauncherPlan hidden = layout.plan(panel("Option", 40, false), MEASURE);
         assertFalse(hidden.isLarge());
         assertEquals(23, hidden.getRows(), "the rows shown of 41");
-        assertEquals(18, layout.plan(panel("Option", 40, true), MEASURE).getRows(), "fewer under the logo");
+        assertEquals(19, layout.plan(panel("Option", 40, true), MEASURE).getRows(), "fewer under the logo");
     }
 
     /**
@@ -264,7 +264,8 @@ final class LauncherLayoutTest
         final LauncherLayout original = new LauncherLayout(560, 416, true);
         final LauncherPlan home = original.plan(panel("Option", 7, true), MEASURE);
         assertTrue(home.isLarge(), "8 rows under the logo in the box of the original view");
-        assertEquals(original.getLogoY() + LauncherLayout.LOGO_HEIGHT + 8, home.getRowY(0), "right under the logo");
+        assertEquals(original.getLogoY() + LauncherLayout.LOGO_HEIGHT + 8 + 14, home.getRowY(0), "a space too");
+        assertFalse(original.plan(panel("Option", 8, true), MEASURE).isLarge(), "9 rows under the logo there");
 
         final LauncherPlan small = layout.plan(panel("Option", 12, false), MEASURE);
         assertEquals(top + 50, small.getHeadingY());
@@ -302,6 +303,30 @@ final class LauncherLayoutTest
         }
         final LauncherPlan plan = layout.plan(panel("Option", 3, false), MEASURE);
         assertEquals(640, plan.getLabelX() + plan.getValueTextX() + plan.getValueWidth() / 2 + plan.getArrowGap() * 2, 1.0);
+    }
+
+    /**
+     * Test the logo of the first panel: the logo of the main menu ({@code menu/title.png}, 192 x 66 pixels) at its own
+     * pixels, as the main menu draws it in the frame in high resolution, centred in the frame of each view.
+     */
+    @Test
+    void testTitle()
+    {
+        final ImageCache cache = new ImageCache(LauncherFixture.RESOURCES, new RecordingBackend());
+        final PixelBuffer title = cache.load(new ResourceKey("menu/title.png")).copyToBuffer();
+        final PixelBuffer logo = cache.load(new ResourceKey("menu/launcher-title.png")).copyToBuffer();
+        assertEquals(title.getWidth(), logo.getWidth());
+        assertEquals(title.getHeight(), logo.getHeight());
+        assertEquals(LauncherLayout.LOGO_WIDTH, logo.getWidth());
+        assertEquals(LauncherLayout.LOGO_HEIGHT, logo.getHeight());
+        for (final ViewSize play : VIEWS)
+        {
+            final ViewSize frame = MenuFrame.doubled(play);
+            final LauncherLayout layout = LauncherLayout.of(frame, play);
+            assertEquals(LauncherLayout.LOGO_SCALE, MenuFrame.of(frame, play).getHighScale(), 0.0, "scale " + play);
+            assertEquals(layout.getCenterX() - LauncherLayout.LOGO_WIDTH / 2, layout.getLogoX(), "centred " + play);
+            assertTrue(layout.getLogoY() > layout.getBoxY(), "in the box " + play);
+        }
     }
 
     /**

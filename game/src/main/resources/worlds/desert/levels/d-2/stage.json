@@ -1,0 +1,32 @@
+{
+  "format": "lionheart.stage",
+  "version": 1,
+  "theme": "worlds/desert/theme/d-2-day.json",
+  "level": "worlds/desert/levels/d-2/level.json",
+  "difficulties": [
+    {
+      "levels": "normal"
+    },
+    {
+      "levels": "hard"
+    }
+  ],
+  "actors": {
+    "0": "worlds/desert/sprites/hole-jumper-type.json",
+    "1": "worlds/desert/sprites/striker-type.json",
+    "2": "worlds/desert/sprites/passive-part-type.json",
+    "3": "worlds/desert/sprites/lurker-type.json",
+    "4": "worlds/desert/sprites/wave-diver-type.json",
+    "5": "worlds/desert/sprites/explosion-type.json",
+    "6": "worlds/desert/sprites/explosion-2-type.json"
+  },
+  "objects": {
+    "explosion-big": "worlds/desert/sprites/explosion-type.json",
+    "explosion-small": "worlds/desert/sprites/explosion-2-type.json"
+  },
+  "rules": {
+    "world": 10,
+    "music": "desert",
+    "song": 0
+  }
+}

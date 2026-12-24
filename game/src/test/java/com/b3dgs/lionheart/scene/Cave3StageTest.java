@@ -374,13 +374,14 @@ final class Cave3StageTest
      * 
      * @param x The place of the hero, tiles.
      * @param y The floor there.
-     * @param guard {@code true} if a big spider is in the frame.
+     * @param guard {@code true} if a big spider is in the frame: at 56 one walks in from the right, created by the window
+     *            of the logic, wider than the view (docs/remake/views.md, "Decisions", 1).
      * @throws IOException If a frame cannot be written.
      */
     @ParameterizedTest
     @CsvSource(
     {
-        "56, 31, false", "128, 30, false", "246, 8, true"
+        "56, 31, true", "128, 30, false", "246, 8, true"
     })
     void testFrames(double x, double y, boolean guard) throws IOException
     {

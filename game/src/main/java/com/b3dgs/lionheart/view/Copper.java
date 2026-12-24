@@ -369,7 +369,9 @@ public final class Copper
     }
 
     /**
-     * Get the line of an anchor.
+     * Get the line of an anchor. The anchor {@link ThemePlace#TOP} is the first line of the view: the line 0 of the
+     * original in its view, {@code -shiftY} in a taller one, so that a layer from the top fills the lines above the
+     * picture of the original too.
      * 
      * @param anchor The anchor ({@link ThemePlace}).
      * @return The line of the original.
@@ -379,6 +381,7 @@ public final class Copper
         final int h = mapHeight - cameraY;
         return switch (anchor)
         {
+            case ThemePlace.TOP -> -shiftY;
             case ThemePlace.HORIZON -> horizon;
             case ThemePlace.RIDE_U -> horizon + RIDE_U;
             case ThemePlace.RIDE_H -> h;
@@ -388,7 +391,8 @@ public final class Copper
     }
 
     /**
-     * Compute the colour of the sky of each line.
+     * Compute the colour of the sky of each line; in a view taller than the original, a list that ends on black repeats
+     * the colour before it instead ({@link ThemeSky#colorWithoutEnd(int, SkyColor)}, owner).
      * 
      * @param shown The colour shown.
      */
@@ -396,9 +400,11 @@ public final class Copper
     {
         final boolean anchored = parts.layers() != null && parts.layers().horizon() != null;
         final int start = anchored ? SKY_LINE - horizon : Math.floorDiv(cameraY, parts.sky().divisor());
+        final boolean taller = height > ORIGINAL_LINES;
         for (int line = 0; line < height; line++)
         {
-            sky[line] = parts.sky().color(start + line - shiftY, shown);
+            final int entry = start + line - shiftY;
+            sky[line] = taller ? parts.sky().colorWithoutEnd(entry, shown) : parts.sky().color(entry, shown);
         }
         if (water < height)
         {

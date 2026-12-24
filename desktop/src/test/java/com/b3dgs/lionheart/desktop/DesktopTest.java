@@ -270,8 +270,8 @@ final class DesktopTest
     }
 
     /**
-     * Test the refresh rate given to the game, for the option "original flicker": 50 on the original display, else the one
-     * of the mode of the screen, 0 when the system does not tell it.
+     * Test the refresh rate given to the game, for the flicker of the original game: 50 on the original display, else
+     * the one of the mode of the screen, 0 when the system does not tell it.
      */
     @Test
     void testRefreshRate()

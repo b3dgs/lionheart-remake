@@ -34,6 +34,13 @@ import com.b3dgs.lionengine.JsonValue;
  * {@code tide}, and no {@code shift}. No stage of the original has one.
  * </p>
  * 
+ * <p>
+ * Two optional members draw a water of the remake (docs/remake/desert.md, "Quicksand"): {@code waves}, the key of
+ * the pictures of its waves instead of {@code panel/waves.png} (7 pictures of 32 x 16 one under the other, in the
+ * colours of the converted {@code panel/waves.png}), and {@code bubbles} ({@link ThemeBubbles}). Without them the
+ * water is drawn as in the original.
+ * </p>
+ * 
  * @param line The rest line of the surface, in pixels from the bottom of the map, Y down ({@code waterLine} minus
  *            {@code mapH x 16}: -48, -128 in world 3, -46 in world 4, 0 in 7_2).
  * @param shift The shift of the wave, {@code waterHeight}: the wave goes up to {@code 64 >> shift} pixels.
@@ -49,6 +56,8 @@ import com.b3dgs.lionengine.JsonValue;
  * @param margin The depth under the surface where the hero is lost, in pixels (64, 20 in 7_2,
  *            camera-display.md, "What the hero feels").
  * @param tide The tide, {@link Tide#NONE} for a water with the wave of the original.
+ * @param waves The key of the pictures of the waves, {@code null} for those of the game ({@code panel/waves.png}).
+ * @param bubbles The bubbles of the surface, {@code null} for none.
  */
 public record ThemeWater(int line,
                          int shift,
@@ -60,7 +69,9 @@ public record ThemeWater(int line,
                          boolean wobble,
                          boolean cover,
                          int margin,
-                         Tide tide)
+                         Tide tide,
+                         String waves,
+                         ThemeBubbles bubbles)
 {
     /** Number of colours of the waves. */
     public static final int SURFACE_COLORS = 3;
@@ -76,6 +87,8 @@ public record ThemeWater(int line,
     private static final String MEMBER_SHIFT = "shift";
     /** Member of the tide. */
     private static final String MEMBER_TIDE = "tide";
+    /** Member of the bubbles. */
+    private static final String MEMBER_BUBBLES = "bubbles";
 
     // CHECKSTYLE OFF: ParameterNumber
     /**
@@ -105,6 +118,38 @@ public record ThemeWater(int line,
     // CHECKSTYLE ON: ParameterNumber
     {
         this(line, shift, climb, color, fade, surface, steps, wobble, cover, margin, Tide.NONE);
+    }
+
+    // CHECKSTYLE OFF: ParameterNumber
+    /**
+     * Create a water drawn with the waves of the game and no bubble.
+     * 
+     * @param line The rest line of the surface, in pixels from the bottom of the map, Y down.
+     * @param shift The shift of the wave.
+     * @param climb The speed of the rise at each start.
+     * @param color The colour 0 under the surface.
+     * @param fade The fade of the other colours under the surface.
+     * @param surface The colours 1 to 3 of the waves.
+     * @param steps The steps each picture of the waves is shown.
+     * @param wobble {@code true} if the lines under the surface are shifted.
+     * @param cover {@code true} if the background disappears under the surface.
+     * @param margin The depth under the surface where the hero is lost, in pixels.
+     * @param tide The tide, {@link Tide#NONE} for a water with the wave of the original.
+     */
+    public ThemeWater(int line,
+                      int shift,
+                      int climb,
+                      int color,
+                      int fade,
+                      int[] surface,
+                      int steps,
+                      boolean wobble,
+                      boolean cover,
+                      int margin,
+                      Tide tide)
+    // CHECKSTYLE ON: ParameterNumber
+    {
+        this(line, shift, climb, color, fade, surface, steps, wobble, cover, margin, tide, null, null);
     }
 
     /**
@@ -148,7 +193,9 @@ public record ThemeWater(int line,
                               ThemeJson.flag(object, "wobble"),
                               ThemeJson.flag(object, "cover"),
                               ThemeJson.integer(object, "margin", DEFAULT_MARGIN),
-                              tide);
+                              tide,
+                              ThemeJson.optionalText(object, "waves"),
+                              object.has(MEMBER_BUBBLES) ? ThemeBubbles.read(object.get(MEMBER_BUBBLES)) : null);
     }
 
     /**
@@ -188,7 +235,8 @@ public record ThemeWater(int line,
     {
         return "ThemeWater[line=" + line + ", shift=" + shift + ", climb=" + climb + ", color=" + color + ", fade="
                + fade + ", surface=" + Arrays.toString(surface) + ", steps=" + steps + ", wobble=" + wobble
-               + ", cover=" + cover + ", margin=" + margin + ", tide=" + tide + "]";
+               + ", cover=" + cover + ", margin=" + margin + ", tide=" + tide + ", waves=" + waves + ", bubbles="
+               + bubbles + "]";
     }
 
     /**
@@ -210,7 +258,9 @@ public record ThemeWater(int line,
             Boolean.valueOf(wobble),
             Boolean.valueOf(cover),
             Integer.valueOf(margin),
-            tide
+            tide,
+            waves,
+            bubbles
         };
     }
 

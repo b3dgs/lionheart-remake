@@ -48,12 +48,18 @@ import com.b3dgs.lionheart.view.ViewSize;
  */
 final class GalleryContentsTest
 {
-    /** Number of stages, with the hard version of five of them, the third cave and three of the Underworld: levels shown. */
-    private static final int LEVELS = 26;
-    /** Number of themes: one per stage, the third cave and the three of the Underworld. */
-    private static final int THEMES = 21;
-    /** Number of worlds, those of the original and the Underworld. */
-    private static final int WORLDS = 9;
+    /**
+     * Number of stages, with the hard version of five of them, the third cave, three of the Underworld and three of the
+     * Desert: levels shown.
+     */
+    private static final int LEVELS = 29;
+    /**
+     * Number of themes: one per stage, the third cave, the three of the Underworld, and the nine of the Desert with the
+     * colours its tiles were drawn with.
+     */
+    private static final int THEMES = 31;
+    /** Number of worlds, those of the original, the Underworld and the Desert. */
+    private static final int WORLDS = 10;
     /** Size of the frame. */
     private static final ViewSize SIZE = new ViewSize(426, 240);
 
@@ -319,7 +325,10 @@ final class GalleryContentsTest
             assertTrue(view.getLayers() > 0, file.path());
             assertNotNull(view.getSky(), file.path());
             assertTrue(view.getSky().getBands() > 0, file.path());
-            assertTrue(view.getSprites() > 0, file.path() + ": sprites of its world");
+            final String world = file.path().substring(0, file.path().indexOf("/levels/")) + "/sprites/";
+            assertEquals(sheets.stream().anyMatch(sheet -> sheet.path().startsWith(world)),
+                         view.getSprites() > 0,
+                         file.path() + ": sprites of its world");
             final int first = draw(view, canvas);
             assertTrue(first > view.getSprites() + view.getSky().getBands(), file.path());
             assertTrue(first <= Game.COMMAND_CAPACITY, file.path());

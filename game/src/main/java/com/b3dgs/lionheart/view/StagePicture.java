@@ -33,7 +33,6 @@ import com.b3dgs.lionheart.theme.ThemeBand;
 import com.b3dgs.lionheart.theme.ThemeGround;
 import com.b3dgs.lionheart.theme.ThemeLayer;
 import com.b3dgs.lionheart.theme.ThemeLight;
-import com.b3dgs.lionheart.theme.ThemeParts;
 import com.b3dgs.lionheart.theme.ThemePlace;
 import com.b3dgs.lionheart.theme.ThemeWater;
 
@@ -58,6 +57,11 @@ import com.b3dgs.lionheart.theme.ThemeWater;
  * and the hero included, are shifted to the right by groups of {@value WaterWobble#GROUP_LINES} ({@link WaterWobble}):
  * a line scroll after the layer {@link #LAYER_HERO}. Each line of a sprite under the surface moves with the wobble of
  * its own line, as the tiles, and its lines above the surface do not move; the waves are not shifted.
+ * </p>
+ * 
+ * <p>
+ * A water of the remake may name its own pictures of waves ({@link ThemeWater#waves()}) and have bubbles
+ * ({@link SurfaceBubbles}), drawn opaque at every step in the layer of the waves, after them.
  * </p>
  * 
  * <p>
@@ -105,7 +109,7 @@ public final class StagePicture implements AutoCloseable
      * counted from the camera of the original, {@value StageCamera#TOP} lines above the first line of the picture.
      */
     public static final int WAVE_TOP = 8;
-    /** Opacity of what the original shows one step out of two, without the option "original flicker" (V4). */
+    /** Opacity of what the original shows one step out of two, without the flicker of the original game (V4). */
     private static final float MEAN = 0.5F;
     /** Mask of the colour of a pixel. */
     static final int RGB = 0xFFFFFF;
@@ -114,8 +118,6 @@ public final class StagePicture implements AutoCloseable
 
     /** What the picture is drawn from. */
     private final PictureSetup setup;
-    /** The theme. */
-    private final ThemeParts parts;
     /** The view. */
     private final PlayerView view;
     /** The options. */
@@ -158,6 +160,10 @@ public final class StagePicture implements AutoCloseable
     private final Paletted light;
     /** Picture of the waves, {@code null} without water. */
     private final Paletted waves;
+    /** Pictures of a bubble, {@code null} without bubbles. */
+    private final IndexedPicture bubblePictures;
+    /** The bubbles of the surface, {@code null} without bubbles. */
+    private final SurfaceBubbles bubbles;
     /** The camera of the view. */
     private final StageCamera camera;
 
@@ -242,7 +248,6 @@ public final class StagePicture implements AutoCloseable
         super();
 
         this.setup = setup;
-        parts = setup.parts();
         this.view = view;
         this.camera = camera;
         this.options = options;
@@ -250,14 +255,14 @@ public final class StagePicture implements AutoCloseable
         this.given = given;
         final TileMap map = setup.map();
         mapHeight = map.getHeight() * map.getTileHeight();
-        copper = new Copper(parts,
+        copper = new Copper(setup.parts(),
                             map.getWidth() * map.getTileWidth(),
                             mapHeight,
                             view.getWidth(),
                             view.getHeight(),
                             setup.heroLine());
-        counters = new LayerCounters(parts.layers());
-        alternation = new SkyAlternation(parts.sky().interlace());
+        counters = new LayerCounters(setup.parts().layers());
+        alternation = new SkyAlternation(setup.parts().sky().interlace());
         water = createWater(line, view.getHeight(), frameHeight);
 
         skyTable = given.getSkyTable();
@@ -270,9 +275,11 @@ public final class StagePicture implements AutoCloseable
         tiles = given.getTiles();
         layerPictures = given.getLayers();
         ground = given.getGround();
-        light = parts.light() == null ? null
-                                      : new Paletted(given.getLight(), given.getLightPalette(), given.getLightTable());
+        final boolean lit = setup.parts().light() != null;
+        light = lit ? new Paletted(given.getLight(), given.getLightPalette(), given.getLightTable()) : null;
         waves = water == null ? null : new Paletted(given.getWaves(), given.getWavesPalette(), new int[0]);
+        bubblePictures = water == null ? null : given.getBubbles();
+        bubbles = SurfaceBubbles.create(setup.parts().water(), bubblePictures, map.getWidth() * map.getTileWidth());
     }
 
     /**
@@ -326,23 +333,24 @@ public final class StagePicture implements AutoCloseable
     private WaterLevel createWater(WaterLine line, int lines, int frameHeight)
     {
         final WaterLevel level;
-        if (parts.water() == null)
+        if (setup.parts().water() == null)
         {
             level = null;
         }
         else if (line == null)
         {
-            level = new WaterLevel(parts.water(), mapHeight, lines, frameHeight);
+            level = new WaterLevel(setup.parts().water(), mapHeight, lines, frameHeight);
         }
         else
         {
-            level = new WaterLevel(parts.water(), line, lines, frameHeight);
+            level = new WaterLevel(setup.parts().water(), line, lines, frameHeight);
         }
         return level;
     }
 
     /**
-     * Move the effects by one step: the counters of the layers, the alternation of the sky, the water and its wobble
+     * Move the effects by one step: the counters of the layers, the alternation of the sky, the water, its wobble and
+     * its bubbles
      * (the line of the water of a play is taken as the play stepped it). They are one step ahead of the rest
      * (camera-display.md, "Order"), so call it in the step before the picture, after the step of the play.
      */
@@ -353,6 +361,10 @@ public final class StagePicture implements AutoCloseable
         if (water != null)
         {
             water.step();
+        }
+        if (bubbles != null)
+        {
+            bubbles.step();
         }
     }
 
@@ -376,7 +388,7 @@ public final class StagePicture implements AutoCloseable
         final int top = mapHeight - view.getPixelTop(frame.getAlpha());
         copper.compute(left,
                        top,
-                       StageCamera.getOriginX(view),
+                       camera.getOriginX(view),
                        camera.getOriginY(view),
                        alternation.getShown(options.flicker()),
                        counters,
@@ -393,7 +405,7 @@ public final class StagePicture implements AutoCloseable
                 .raster(sky.indexMap(), skyPalette);
         renderLight(commands, frameLine);
         final boolean waveStep = water != null && (!options.flicker() || water.isWaveStep());
-        final int wavesLine = water == null ? height : water.getLine() + WAVE_TOP - top;
+        final int wavesLine = getWavesLine(frame.getAlpha());
         final int backgroundEnd = waveStep && options.flicker() ? Math.clamp(wavesLine, 0, height) : height;
         renderLayers(commands, backgroundEnd);
         renderGround(commands, backgroundEnd);
@@ -408,6 +420,16 @@ public final class StagePicture implements AutoCloseable
         if (waveStep)
         {
             renderWaves(commands, left - view.getGuardLeft(), wavesLine);
+        }
+        if (bubbles != null)
+        {
+            bubbles.render(commands,
+                           bubblePictures,
+                           waves.palette(),
+                           left - view.getGuardLeft(),
+                           wavesLine,
+                           view.getDrawnWidth(),
+                           height);
         }
     }
 
@@ -473,7 +495,7 @@ public final class StagePicture implements AutoCloseable
         {
             return;
         }
-        final ThemeLight source = parts.light();
+        final ThemeLight source = setup.parts().light();
         final int line = source.line() + copper.getShiftY();
         final int colors = source.sources().length;
         final int entry = Copper.SKY_LINE - copper.getHorizon();
@@ -485,8 +507,10 @@ public final class StagePicture implements AutoCloseable
             {
                 for (int k = 0; k < colors; k++)
                 {
-                    light.table()[row * colors + k] = parts.sky().color(entry + source.offsets()[k] + j,
-                                                                     alternation.getShown(options.flicker()));
+                    light.table()[row * colors + k] = setup.parts()
+                                                           .sky()
+                                                           .color(entry + source.offsets()[k] + j,
+                                                                  alternation.getShown(options.flicker()));
                 }
             }
         }
@@ -519,11 +543,11 @@ public final class StagePicture implements AutoCloseable
      */
     private void renderLayers(CommandBuffer commands, int backgroundEnd)
     {
-        if (parts.layers() == null)
+        if (setup.parts().layers() == null)
         {
             return;
         }
-        final List<ThemeLayer> list = parts.layers().list();
+        final List<ThemeLayer> list = setup.parts().layers().list();
         final int shiftY = copper.getShiftY();
         for (int i = 0; i < list.size(); i++)
         {
@@ -587,12 +611,12 @@ public final class StagePicture implements AutoCloseable
      */
     public void renderMount(CommandBuffer commands, int heroColumn, int mount, int offset)
     {
-        if (parts.layers() == null)
+        if (setup.parts().layers() == null)
         {
             return;
         }
         final int lower = MOUNT_LOWER - offset;
-        final List<ThemeLayer> list = parts.layers().list();
+        final List<ThemeLayer> list = setup.parts().layers().list();
         for (int i = 0; i < list.size(); i++)
         {
             final ThemeLayer layer = list.get(i);
@@ -618,9 +642,9 @@ public final class StagePicture implements AutoCloseable
     public boolean hasMount()
     {
         boolean found = false;
-        if (parts.layers() != null)
+        if (setup.parts().layers() != null)
         {
-            for (final ThemeLayer layer : parts.layers().list())
+            for (final ThemeLayer layer : setup.parts().layers().list())
             {
                 found |= layer.playfield() == 0 && layer.frames() > 0;
             }
@@ -654,14 +678,14 @@ public final class StagePicture implements AutoCloseable
      */
     private void renderLayer(CommandBuffer commands, int index, int first, int last, int depth)
     {
-        final ThemeLayer layer = parts.layers().list().get(index);
+        final ThemeLayer layer = setup.parts().layers().list().get(index);
         final IndexedPicture image = layerPictures[index];
         final int shiftY = copper.getShiftY();
         final int x = layer.scroll().position(copper.getLayersX()) + layer.scroll().origin();
         final int rowFirst;
         if (layer.place().bottom())
         {
-            rowFirst = image.height() - (copper.getEnd(index) + shiftY - first);
+            rowFirst = getBottomRow(image.height(), copper.getEnd(index) + shiftY - first);
         }
         else
         {
@@ -671,8 +695,47 @@ public final class StagePicture implements AutoCloseable
         final int stop = Math.min(last, first - rowFirst + image.height());
         if (stop > start)
         {
-            renderRows(commands, image, x, rowFirst + start - first, start, stop - start, depth);
+            renderRows(commands,
+                       image,
+                       x,
+                       getLayerRepeat(image.width(), layer.scroll().wrap()),
+                       rowFirst + start - first,
+                       start,
+                       stop - start,
+                       depth);
         }
+    }
+
+    /**
+     * Get the columns after which the picture of a layer repeats across the view: the largest multiple of the wrap of
+     * its scroll that the picture holds, or its width without wrap. The original only reads the columns from the
+     * scroll ({@code 0} to {@code wrap - 1}, plus the origin) to the 280th after it: a picture wider than that but not
+     * a multiple of its wrap (the mountains of 4-1: 576 for a wrap of 256) is repeated by whole periods, so that a
+     * wider view shows no seam.
+     * 
+     * @param width The width of the picture.
+     * @param wrap The wrap of the scroll of the layer, 0 for none.
+     * @return The columns of the repetition, from 1 to the width.
+     */
+    public static int getLayerRepeat(int width, int wrap)
+    {
+        return wrap > 0 && wrap <= width ? width - width % wrap : width;
+    }
+
+    /**
+     * Get the row of a picture aligned on the bottom of its lines shown on their first line: the bottom of the
+     * picture always on the last line (owner: a sky is anchored on its bottom, so that the view is the one of the
+     * original at the bottom of the map, where the play mostly is). When the lines are more than the rows of the
+     * picture (the stars of 4-1 with the horizon at its highest in a taller view), the row is negative: the lines above
+     * the picture show the colour of the sky behind it.
+     * 
+     * @param height The rows of the picture.
+     * @param lines The lines from the first line of the layer to the line after its last one.
+     * @return The row of the picture on the first line, negative above its top.
+     */
+    public static int getBottomRow(int height, int lines)
+    {
+        return height - lines;
     }
 
     /**
@@ -685,7 +748,7 @@ public final class StagePicture implements AutoCloseable
      */
     private void renderBands(CommandBuffer commands, int index, int end, int depth)
     {
-        final ThemeLayer layer = parts.layers().list().get(index);
+        final ThemeLayer layer = setup.parts().layers().list().get(index);
         final IndexedPicture image = layerPictures[index];
         int bottom = copper.getEnd(index) + copper.getShiftY();
         for (int j = 0; j < layer.bands().size(); j++)
@@ -722,8 +785,8 @@ public final class StagePicture implements AutoCloseable
         {
             return;
         }
-        final ThemeGround theme = parts.ground();
-        final int index = parts.layers() == null ? 0 : parts.layers().list().size();
+        final ThemeGround theme = setup.parts().ground();
+        final int index = setup.parts().layers() == null ? 0 : setup.parts().layers().list().size();
         final int first = copper.getFirst(index) + copper.getShiftY();
         final int last = options.groundContinued() ? end : Math.min(end, copper.getEnd(index) + copper.getShiftY());
         final int d = theme.scroll().position(copper.getLayersX());
@@ -768,11 +831,12 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
-     * Draw rows of a picture across the view, repeated by its width.
+     * Draw rows of a picture across the view, repeated by whole periods of its scroll.
      * 
      * @param commands The buffer.
      * @param image The picture.
      * @param x The column of the picture at the column 0 of the picture of the original.
+     * @param repeat The columns after which the picture repeats ({@link #getLayerRepeat(int, int)}).
      * @param row The first row of the picture.
      * @param line The first line of the view.
      * @param rows The number of rows.
@@ -781,16 +845,16 @@ public final class StagePicture implements AutoCloseable
     private void renderRows(CommandBuffer commands,
                             IndexedPicture image,
                             int x,
+                            int repeat,
                             int row,
                             int line,
                             int rows,
                             int depth)
     {
-        final int width = image.width();
         renderWrapped(commands,
                       image,
-                      Math.floorMod(x - getDrawnShiftX(), width),
-                      width,
+                      Math.floorMod(x - getDrawnShiftX(), repeat),
+                      repeat,
                       row,
                       line,
                       rows,
@@ -937,9 +1001,9 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
-     * Show the second playfield at half opacity from the top of the waves down, without the option "original flicker"
-     * (camera-display.md, "Alternating effects": the mean of the step with the playfield and of the step without it):
-     * the colour 0 of each line, the sky, drawn over it at half opacity, behind the tiles.
+     * Show the second playfield at half opacity from the top of the waves down, without the flicker of the original
+     * game (camera-display.md, "Alternating effects": the mean of the step with the playfield and of the step without
+     * it): the colour 0 of each line, the sky, drawn over it at half opacity, behind the tiles.
      * 
      * @param commands The buffer.
      * @param line The line of the view of the top of the waves.
@@ -970,7 +1034,7 @@ public final class StagePicture implements AutoCloseable
         {
             return;
         }
-        final int picture = water.getCounter() / WaterLevel.WAVE_SPEED / parts.water().steps() % WAVE_PICTURES;
+        final int picture = water.getCounter() / WaterLevel.WAVE_SPEED / setup.parts().water().steps() % WAVE_PICTURES;
         final float alpha = options.flicker() ? 1.0F : MEAN;
         for (int x = -Math.floorMod(left, WAVE_WIDTH); x < view.getDrawnWidth(); x += WAVE_WIDTH)
         {
@@ -1031,6 +1095,22 @@ public final class StagePicture implements AutoCloseable
     public LayerCounters getCounters()
     {
         return counters;
+    }
+
+    /**
+     * Get the line of the view of the top of the waves, {@value #WAVE_TOP} lines from the wave line of the map: from it
+     * down the waves and the second playfield alternate (camera-display.md, "Alternating effects").
+     * 
+     * @param alpha The part of the step drawn, from 0 to 1.
+     * @return The line of the view, the height of the view without water.
+     */
+    public int getWavesLine(double alpha)
+    {
+        if (water == null)
+        {
+            return view.getHeight();
+        }
+        return water.getLine() + WAVE_TOP - (mapHeight - view.getPixelTop(alpha));
     }
 
     /**

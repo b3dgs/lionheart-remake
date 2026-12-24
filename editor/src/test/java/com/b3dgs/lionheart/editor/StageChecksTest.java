@@ -48,6 +48,8 @@ final class StageChecksTest
     private static final Resources RESOURCES = new Resources(new FileProvider(DATA));
     /** Cells of the dusk stage with a pair of tiles never seen in the swamp (docs/editor.md). */
     private static final int DUSK_UNKNOWN = 38;
+    /** Cells of the first stage of a tileset drawn for the remake with a pair absent from its catalogue. */
+    private static final int CATALOGUE_UNKNOWN = 94;
 
     /** A stage file, its level to give. */
     private static final String STAGE = """
@@ -114,5 +116,19 @@ final class StageChecksTest
     void testUnknownPairs() throws IOException
     {
         assertEquals(DUSK_UNKNOWN, StageChecks.unknownPairs(RESOURCES, DATA, DuskStage.LEVEL).size());
+    }
+
+    /**
+     * Test that a tileset drawn for the remake, without a map of the original, learns its pairs from its catalogue
+     * ({@code brush/catalogue.json}).
+     *
+     * @throws IOException If a file cannot be read.
+     */
+    @Test
+    void testUnknownPairsOfCatalogue() throws IOException
+    {
+        assertEquals(CATALOGUE_UNKNOWN,
+                     StageChecks.unknownPairs(RESOURCES, DATA, new ResourceKey("worlds/desert/levels/d-1/level.json"))
+                                .size());
     }
 }

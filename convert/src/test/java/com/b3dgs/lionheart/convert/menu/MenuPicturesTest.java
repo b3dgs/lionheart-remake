@@ -107,9 +107,10 @@ final class MenuPicturesTest
     }
 
     /**
-     * Test the pictures of the launcher menu, from the elements that the original does not use: the larger frame and
-     * the small logo, their sizes, the colour 0 transparent, the palette of the Amiga expanded to 8 bits, every edge of
-     * the frame reached by a pixel and its middle empty for the texts.
+     * Test the pictures of the launcher menu: the larger frame, from the elements that the original does not use, its
+     * size, the colour 0 transparent, the palette of the Amiga expanded to 8 bits, every edge reached by a pixel and
+     * its middle empty for the texts; the logo of the main menu, its size, the colour 0 transparent, the pieces of the
+     * frame of the main menu at its sides cleared and the logo kept.
      * 
      * @param folder A folder.
      * @throws IOException If a file cannot be written or read.
@@ -137,15 +138,28 @@ final class MenuPicturesTest
                 assertTrue(frame.isTransparent(x, y), x + " " + y);
             }
         }
-        final IndexedPicture logo = read(folder, "launcher-logo");
-        assertEquals(131, logo.getWidth());
-        assertEquals(45, logo.getHeight());
+        final IndexedPicture logo = read(folder, "launcher-title");
+        final IndexedPicture title = read(folder, "title");
+        assertEquals(192, logo.getWidth());
+        assertEquals(66, logo.getHeight());
         assertEquals(0, logo.getTransparent());
-        final IndexedPicture.Bounds marks = logo.bounds();
-        assertEquals(0, marks.minX());
-        assertEquals(130, marks.maxX());
-        assertEquals(0, marks.minY());
-        assertEquals(44, marks.maxY());
+        int kept = 0;
+        for (int y = 0; y < logo.getHeight(); y++)
+        {
+            for (int x = 0; x < logo.getWidth(); x++)
+            {
+                final int color = logo.get(x, y);
+                assertTrue(color == 0 || color == title.get(x, y), x + " " + y);
+                assertFalse(color >= 3 && color <= 7, "frame " + x + " " + y);
+                if (color >= 10)
+                {
+                    kept++;
+                }
+            }
+        }
+        assertTrue(title.get(0, 20) >= 3 && title.get(0, 20) <= 7, "the frame in the title");
+        assertEquals(0, logo.get(0, 20), "the frame cleared");
+        assertTrue(kept > 3000, "the logo kept");
         assertTrue(Files.readString(folder.resolve("menu/provenance.json")).contains("original/unused"));
     }
 

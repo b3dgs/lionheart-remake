@@ -310,6 +310,25 @@ public final class ActorFixture
     }
 
     /**
+     * Give a player a window of the logic apart from his view (docs/remake/views.md, "Decisions", 1): the actors are
+     * created, removed and heard around it, and the shots leave it.
+     * 
+     * @param player The player.
+     * @param left The left of the window, meters.
+     * @param bottom The bottom of the window, meters.
+     * @param width The width of the window, pixels.
+     * @param height The height of the window, pixels.
+     */
+    public void window(int player, double left, double bottom, int width, int height)
+    {
+        final Camera camera = new Camera(width, height, Scale.toMeters(width));
+        simulation.setWindow(player, camera);
+        camera.setPosition(0.0, 0.0);
+        final CameraView window = simulation.getWindow(player);
+        camera.setPosition(left - window.getLeft(), bottom - window.getBottom());
+    }
+
+    /**
      * Stand the hero of a player on a line: his position is the middle of his box, 24 pixels over it.
      * 
      * @param player The player.

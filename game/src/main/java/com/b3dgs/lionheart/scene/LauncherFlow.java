@@ -126,7 +126,7 @@ final class LauncherFlow
      */
     LauncherScene create()
     {
-        scene = new LauncherScene(menus.createContext(), getModel(), menus::getSize);
+        scene = new LauncherScene(menus.createContext(), getModel(), menus::getSceneSize);
         return scene;
     }
 
@@ -139,7 +139,6 @@ final class LauncherFlow
     {
         final PlayServices services = menus.getServices();
         final LauncherModel.Features features = new LauncherModel.Features(menus.getFeatures().supported(),
-                                                                           menus.getFeatures().flicker(),
                                                                            menus.getFeatures().touch(),
                                                                            !original,
                                                                            Locale.getDefault().getLanguage());

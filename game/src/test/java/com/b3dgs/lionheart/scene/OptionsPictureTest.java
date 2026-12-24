@@ -40,7 +40,7 @@ import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * Follow the options of the picture from the file {@code options.json} to the frame drawn: the flicker of the original
+ * Follow the option "Original game" from the file {@code options.json} to the frame drawn: the flicker of the original
  * (requirement V4) and its 25 pictures per second in the flight (requirement V5).
  */
 final class OptionsPictureTest
@@ -111,7 +111,7 @@ final class OptionsPictureTest
      */
     private static int[] sky(boolean flicker, int refreshRate)
     {
-        try (DrawnStage stage = load("1-1", "\"originalFlicker\": " + flicker, refreshRate))
+        try (DrawnStage stage = load("1-1", "\"originalGame\": " + flicker, refreshRate))
         {
             stage.step(STEPS);
             assertTrue(stage.getDrawing().getPicture(0).getAlternation().isAlternating());
@@ -158,8 +158,8 @@ final class OptionsPictureTest
     @Test
     void testHalfRate()
     {
-        try (DrawnStage half = load("6-1", "\"originalHalfRate\": true", 60);
-             DrawnStage full = load("6-1", "\"originalHalfRate\": false", 60))
+        try (DrawnStage half = load("6-1", "\"originalGame\": true", 60);
+             DrawnStage full = load("6-1", "\"originalGame\": false", 60))
         {
             assertTrue(half.getPlay().getView(0).getPictureOptions().halfRate());
             assertFalse(full.getPlay().getView(0).getPictureOptions().halfRate());

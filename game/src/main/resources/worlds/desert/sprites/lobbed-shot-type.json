@@ -1,0 +1,13 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 109,
+  "sheet": "worlds/desert/sprites/lobbed-shot.json",
+  "box": {
+    "x": 8,
+    "y": 8,
+    "width": 16,
+    "height": 16
+  },
+  "baseLine": 0
+}

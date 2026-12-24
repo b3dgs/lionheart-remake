@@ -52,6 +52,8 @@ valeurs remontent. Le héros est décalé en un seul bloc. Le monde 4 n'a pas d'
 | Période de la montée et de la descente | 256 frames |
 
 ::: tip Dans le remake
-Par défaut, le jeu affiche la moyenne des deux variantes, il n'y a donc aucun scintillement quelle que soit la fréquence
-de l'écran. L'option « Scintillement original » rétablit l'alternance.
+Par défaut, le jeu affiche la moyenne de tout ce qui alterne : les couleurs du ciel, la lumière faite de celles-ci, les
+vagues de l'eau et de la lave, et le second playfield sous elles. Il n'y a donc aucun scintillement quelle que soit la
+fréquence de l'écran. L'option « Jeu original » rétablit l'alternance sur un écran à 50 Hz ou un multiple ; à une autre
+fréquence, la moyenne reste. La touche I active ou arrête toujours l'alternance du ciel.
 :::

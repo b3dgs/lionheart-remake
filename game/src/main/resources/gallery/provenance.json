@@ -18,6 +18,14 @@
         "lionheart-remake-convert"
       ]
     },
+    "desert.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ]
+    },
     "level.json": {
       "author": "Byron 3D Games Studio",
       "source": "generated",

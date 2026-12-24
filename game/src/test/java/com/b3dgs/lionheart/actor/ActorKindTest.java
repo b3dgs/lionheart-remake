@@ -39,6 +39,9 @@ import com.b3dgs.lionheart.actor.catalog.ActorCatalog;
  */
 final class ActorKindTest
 {
+    /** The first animation of the boss of bones and of its parts. */
+    private static final String STAND = "stand";
+
     /** Folder of the resources. */
     private static final Path RESOURCES = Path.of("src/main/resources");
 
@@ -65,7 +68,7 @@ final class ActorKindTest
 
     /**
      * Test every type file: its sheet, its behaviour, one of the first animations of its behaviour (an attack only for
-     * the kettle, type 31).
+     * the kettle, type 31; the stand for the boss of bones and its parts, type 108 and its parts of type 25).
      * 
      * @throws IOException If a file cannot be read.
      */
@@ -85,7 +88,8 @@ final class ActorKindTest
             assertTrue(kind.getSheet().getAnimation(Chunks.STAR) != null
                        || kind.getSheet().getAnimation(Chunks.MOVE) != null
                        || kind.getSheet().getAnimation(Chunks.TURN) != null
-                       || kind.getSheet().getAnimation(Chunks.ATCK) != null,
+                       || kind.getSheet().getAnimation(Chunks.ATCK) != null
+                       || kind.getSheet().getAnimation(STAND) != null,
                        path::toString);
         }
     }

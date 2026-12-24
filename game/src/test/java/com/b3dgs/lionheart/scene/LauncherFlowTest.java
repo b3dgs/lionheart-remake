@@ -62,7 +62,6 @@ import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
-import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -538,8 +537,8 @@ final class LauncherFlowTest
 
     /**
      * Test the view chosen in the launcher menu: the frame of the play takes its size before the mode starts, the
-     * scenes created for a size are given again, and the scene that follows is created for it; a size that the
-     * platform refuses changes nothing.
+     * scenes created for a size are given again, and the scene that follows gets the frame of the scenes for it (320 x
+     * 240 for the view of the original); a size that the platform refuses changes nothing.
      */
     @Test
     void testView()
@@ -550,14 +549,17 @@ final class LauncherFlowTest
         {
             false
         };
-        menus.setView(options -> refused[0] ? new ViewSize(4000, 3000) : options.view().size(1280, 720), resized::add);
-        saves.setOptions(saves.getOptions().change().view(ViewMode.ORIGINAL).build());
+        menus.setView(options -> refused[0] ? new ViewSize(4000, 3000) : options.playedView().size(1280, 720),
+                      resized::add);
+        saves.setOptions(saves.getOptions().change().originalGame(true).build());
         assertEquals(PLAY, menus.getSize());
 
         start();
         assertEquals(new ViewSize(280, 208), menus.getSize());
         assertEquals(List.of(new ViewSize(280, 208)), resized);
-        assertEquals(new ViewSize(280, 208), sizes.get(sizes.size() - 1), "the frame given to the scene that follows");
+        assertEquals(new ViewSize(320, 240),
+                     sizes.get(sizes.size() - 1),
+                     "the frame of the scenes given to the scene that follows: 320 x 240 in the view of the original");
 
         start();
         assertEquals(1, resized.size(), "the same view: nothing changes");

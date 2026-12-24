@@ -51,8 +51,9 @@ import com.b3dgs.lionheart.stage.StageFile;
  * <li>Missing start: each level the stage plays has an entry, where the play starts ({@link #hasStart(Level)}): a
  * warning listed by {@link #main(String[])}, as the test stages of the hero have none.</li>
  * <li>Unknown pair of tiles: the cells of the level whose pair with the cell on their right or above was never seen in
- * the original maps of their tileset, the stage itself left out ({@link #unknownPairs(Resources, File, ResourceKey)}):
- * a warning, never a refusal, listed by {@link #main(String[])}.</li>
+ * the original maps of their tileset, or its catalogue for a tileset of the remake, the stage itself left out
+ * ({@link #unknownPairs(Resources, File, ResourceKey)}): a warning, never a refusal, listed by
+ * {@link #main(String[])}.</li>
  * <li>Edges of two stages that meet: {@link SeamChecks}.</li>
  * </ul>
  * Object without ground: TO BE DEFINED, the objects of a stage are in its placement file, not in its level yet
@@ -68,6 +69,8 @@ public final class StageChecks
     private static final String WORLDS = "worlds";
     /** Name of a level file. */
     private static final String LEVEL = "level.json";
+    /** Name of the catalogue of a tileset drawn for the remake: a level with every tile beside its neighbours. */
+    private static final String CATALOGUE = "catalogue.json";
 
     /**
      * Print the unknown pairs of a stage.
@@ -203,7 +206,11 @@ public final class StageChecks
         try (LevelBrush brush = new LevelBrush(resources))
         {
             learnOthers(resources, data, brush, layer, stage);
-            cells.addAll(unknownCells(brush.getAdjacency(layer.tileset()), layer));
+            final TileAdjacency adjacency = brush.getAdjacency(layer.tileset());
+            if (adjacency != null)
+            {
+                cells.addAll(unknownCells(adjacency, layer));
+            }
         }
         return cells;
     }
@@ -235,7 +242,7 @@ public final class StageChecks
     }
 
     /**
-     * Learn the original maps of the tileset of a layer, the stage given left out.
+     * Learn the reference maps of the tileset of a layer ({@link #isReference(String)}), the stage given left out.
      * 
      * @param resources The resources.
      * @param data The data folder.
@@ -295,13 +302,25 @@ public final class StageChecks
         final Path root = data.toPath();
         try (Stream<Path> files = Files.walk(root.resolve(WORLDS)))
         {
-            return files.filter(file -> LEVEL.equals(file.getFileName().toString()))
-                        .map(file -> root.relativize(file).toString().replace(File.separatorChar, '/'))
-                        .filter(path -> path.startsWith(WORLDS + "/world-"))
+            return files.map(file -> root.relativize(file).toString().replace(File.separatorChar, '/'))
+                        .filter(StageChecks::isReference)
                         .sorted()
                         .map(ResourceKey::new)
                         .toList();
         }
+    }
+
+    /**
+     * Tell if a file is a map whose pairs of tiles are a reference: a level of a world of the original, or the
+     * catalogue of a tileset drawn for the remake ({@code brush/catalogue.json}), which has no map of the original.
+     * 
+     * @param path The path from the data folder, with slashes.
+     * @return {@code true} for a reference map.
+     */
+    private static boolean isReference(String path)
+    {
+        final boolean original = path.startsWith(WORLDS + "/world-") && path.endsWith("/" + LEVEL);
+        return original || path.endsWith("/brush/" + CATALOGUE);
     }
 
     /**

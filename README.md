@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/pictures/lionheart-title.png" alt="Lionheart, the title of the intro" width="384"></p>
+
 # Lionheart Remake
 
 [![Build](https://img.shields.io/github/actions/workflow/status/b3dgs/lionheart-remake/build.yml?branch=main&label=build&logo=github)](https://github.com/b3dgs/lionheart-remake/actions/workflows/build.yml?query=branch%3Amain)

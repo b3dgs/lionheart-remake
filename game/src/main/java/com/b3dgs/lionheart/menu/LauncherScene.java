@@ -159,7 +159,7 @@ public final class LauncherScene implements Scene
     @Override
     public void enter()
     {
-        final ViewSize applied = context.resize().apply(MenuFrame.doubled(context.size()));
+        final ViewSize applied = MenuFrame.ask(context.resize(), context.size());
         final LauncherLayout layout = LauncherLayout.of(applied, context.size());
         screen = new LauncherScreen(context.resources(), context.textures(), layout);
         page = new LauncherPage(LauncherPanels.first(model));
@@ -176,7 +176,7 @@ public final class LauncherScene implements Scene
      */
     private void askFrame()
     {
-        final ViewSize applied = context.resize().apply(MenuFrame.doubled(context.size()));
+        final ViewSize applied = MenuFrame.ask(context.resize(), context.size());
         final LauncherLayout layout = LauncherLayout.of(applied, context.size());
         if (layout.isFull())
         {

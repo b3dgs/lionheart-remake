@@ -91,6 +91,15 @@ public final class Levels
      * of all the maps that lose a wall are listed for the owner, the playtests of 1-1, 2-2, 3-1 and 3-2 fail with them.
      */
     private static final Set<String> KEPT_WALLS = Set.of("3_3");
+    /**
+     * The stages whose first column of tiles, blank, is drawn with the tiles of the next columns: the map of 7_2 is 432
+     * pixels wide, the wide view of 426 cannot leave it out and showed 16 black columns (owner, 2026-12-24,
+     * docs/remake/views.md, "Map narrower than the wide view"). The original never shows the column; its collision is
+     * the one of the blank tile, kept.
+     */
+    private static final Set<String> FILLED_FIRST_COLUMN = Set.of("7_2");
+    /** The columns read to fill the first one: the second, then the third. */
+    private static final int FILL_COLUMNS = 3;
     /** The bit 2 of a ground byte: a wall on the right of a flat cell. */
     private static final int GROUND_RIGHT = 4;
     /** The bit 5 of a ground byte: a floor on the top of the cell, or the half of a slope. */
@@ -202,9 +211,70 @@ public final class Levels
                 any |= own != 0;
             }
         }
+        if (FILLED_FIRST_COLUMN.contains(stage.id()))
+        {
+            fillFirstColumn(tiles, width, height, tilesets);
+        }
         final ResourceKey tileset = new ResourceKey(stage.getTilesetKey());
         return any ? new TileLayer(GROUND, tileset, width, height, tiles, null, marks)
                    : new TileLayer(GROUND, tileset, width, height, tiles, null);
+    }
+
+    /**
+     * Tell if a stage draws its blank first column with the tiles of the next columns ({@link #FILLED_FIRST_COLUMN}).
+     * 
+     * @param stage The id of the stage.
+     * @return {@code true} if its first column is filled.
+     */
+    static boolean fillsFirstColumn(String stage)
+    {
+        return FILLED_FIRST_COLUMN.contains(stage);
+    }
+
+    /**
+     * Draw the blank cells of the first column with the tile of the same row in the second column, or in the third when
+     * that tile has a collision of its own, so that the collision of the column stays the one of its blank tiles (its
+     * marks are computed before, from the blank tile): a drawing only.
+     * 
+     * @param tiles The tiles, rows from the bottom, changed.
+     * @param width The width of the map, tiles.
+     * @param height The height of the map, tiles.
+     * @param tilesets The usual collision.
+     */
+    private static void fillFirstColumn(int[] tiles, int width, int height, Tilesets tilesets)
+    {
+        for (int ty = 0; ty < height; ty++)
+        {
+            final int row = ty * width;
+            if (tiles[row] == 0)
+            {
+                tiles[row] = fillingTile(tiles, row, width, tilesets);
+            }
+        }
+    }
+
+    /**
+     * Get the tile that draws the blank first cell of a row: the first of the next columns without a collision of its
+     * own.
+     * 
+     * @param tiles The tiles, rows from the bottom.
+     * @param row The index of the first cell of the row.
+     * @param width The width of the map, tiles.
+     * @param tilesets The usual collision.
+     * @return The tile, {@code 0} for none.
+     */
+    private static int fillingTile(int[] tiles, int row, int width, Tilesets tilesets)
+    {
+        int filling = 0;
+        for (int tx = 1; tx < Math.min(width, FILL_COLUMNS) && filling == 0; tx++)
+        {
+            final int tile = tiles[row + tx];
+            if (tilesets.getGround(tile) == 0 && tilesets.getMarks(tile) == 0)
+            {
+                filling = tile;
+            }
+        }
+        return filling;
     }
 
     /**

@@ -35,8 +35,8 @@ import com.b3dgs.lionheart.actor.Placed;
  * <li>while its flash counter is not 0 it loses 1 in the first step of a frame of world 6 (odd passes over the
  * actors); else a hit: the effect {@value HitCheck#SOUND_HIT}, a flash of {@value #FLASH}, the strength taken; at 0 or
  * less it falls, with its animation "jump" and no contact any more;</li>
- * <li>falling, it does not move; once right of the screen ({@code screenX + 304 <= x}) it comes back, with all its
- * hit points;</li>
+ * <li>falling, it does not move; once right of the screen ({@code screenX + 304 <= x}, the screen at the right of the
+ * window of the logic, docs/remake/views.md, "Decisions", 3) it comes back, with all its hit points;</li>
  * <li>else its counter, {@value #COUNTER} at the start, loses 1: at 0 a throw begins if {@code heroY - 80 > y}, else
  * it tries again in the next step; at -{@value #THROW} the grenade (its value {@value #GRENADE_ENEMY}) starts from
  * (x, y + 18) towards the height {@code heroY - 30} of this moment, and the counter is {@value #PAUSE}.</li>
@@ -104,7 +104,7 @@ public final class GrenadeThrower implements ActorBehaviour
         actor.getAnimation().advance();
         if (falling)
         {
-            final int screen = ActorUnits.x(actors.getGround().getScreenX());
+            final int screen = ActorUnits.x(actors.getGround().getScreenRight());
             if (screen + BACK <= ActorUnits.x(actors.getTransformable(id).getX()))
             {
                 stand(actor);

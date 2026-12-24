@@ -58,8 +58,13 @@ final class StageViewsTest
     /** The stages. */
     private static final String[] STAGES =
     {
-        "1-1", "1-2", "1-3", "2-1", "2-2", "3-1", "3-2", "3-3", "4-1", "6-1", "7-1", "8-1"
+        "1-1", "1-2", "1-3", "2-1", "2-2", "2-3", "3-1", "3-2", "3-3", "4-1", "6-1", "7-1", "8-1", "d-1", "d-2"
     };
+    /**
+     * Least views compared: the others start at the left or the top of the map, where the view is kept from the first
+     * column and line the original shows (docs/remake/views.md, "Left, top and right clamp of the view").
+     */
+    private static final int LEAST_COMPARED = 12;
     /** Highest share of the picture of the original that may differ inside a larger view. */
     private static final double LIMIT = 0.005;
     /** Lines of the clouds of 1-1, the six bands (copper.md, "Clouds"). */
@@ -108,7 +113,7 @@ final class StageViewsTest
         final int y = rig.getCamera().getScreenY() + StageCamera.TOP - copper.getTop();
         final int width = copper.getWidth();
         final boolean inside = x >= 0 && x + PlayerView.ORIGINAL_WIDTH <= width;
-        final boolean kept = x != StageCamera.getOriginX(rig.getView()) || y != rig.getCamera().getOriginY(rig.getView());
+        final boolean kept = x != rig.getCamera().getOriginX(rig.getView()) || y != rig.getCamera().getOriginY(rig.getView());
         if (!inside || kept || y < 0 || y + PlayerView.ORIGINAL_HEIGHT > copper.getHeight())
         {
             return -1.0;
@@ -179,7 +184,7 @@ final class StageViewsTest
             times.append('\n');
         }
         final int count = compared;
-        assertTrue(count > STAGES.length, () -> "Compared " + count);
+        assertTrue(count >= LEAST_COMPARED, () -> "Compared " + count);
         if (folder != null)
         {
             Files.writeString(Path.of(folder, "timings.txt"), times);

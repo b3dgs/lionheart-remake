@@ -18,7 +18,6 @@ package com.b3dgs.lionheart.view;
 
 import com.b3dgs.lionengine.camera.Camera;
 import com.b3dgs.lionheart.core.Scale;
-import com.b3dgs.lionheart.hero.Hero;
 
 /**
  * The camera of a player, by the rules of the original (docs/reference/specs/camera-display.md,
@@ -31,8 +30,17 @@ import com.b3dgs.lionheart.hero.Hero;
  * the view its place, with the earthquake: the earthquake moves the picture, never the logic. The view shows the map
  * from the column {@code screenX + margin} and the line {@code screenY + 16} of the original
  * (docs/reference/formats/copper.md, "Screen"), moved in a larger view so that the hero keeps his proportion of the
- * view (requirement V3), and kept inside the map. The {@code climbOffset} of a hero who hangs or climbs is given by
- * {@link #getClimbOffset(Hero)}; {@code yWindow} by the trembling platforms.
+ * view (requirement V3), and kept inside what the original can show: from the column {@code leftLimit + margin} and
+ * the line {@value #TOP}, to the last column the original shows ({@code mapWidth - RIGHT + margin + 280}) and the last
+ * line of the map; a map too small for a view keeps it inside the map only. The {@code climbOffset} of a hero who hangs
+ * or climbs is given by {@link ClimbOffset}; {@code yWindow} by the trembling platforms.
+ * </p>
+ * 
+ * <p>
+ * The window of the logic ({@link #placeWindow(Camera, int)}): the same rules applied to a view of {@link #WINDOW},
+ * the widest view, whatever the view drawn; the actors are created and removed around it (docs/remake/views.md,
+ * "Decisions", 1). Every view drawn lies inside it. The forced scrolling holds the hero by the edges of the view drawn
+ * ({@link #place(PlayerView, int)} gives them, decision 2).
  * </p>
  * 
  * <p>
@@ -50,6 +58,10 @@ import com.b3dgs.lionheart.hero.Hero;
  */
 public final class StageCamera
 {
+    /**
+     * Size of the window of the logic: the widest view (docs/remake/views.md, "Decisions", 1), whatever the view drawn.
+     */
+    public static final ViewSize WINDOW = new ViewSize(ViewMode.WIDE.getMaxWidth(), ViewMode.WIDE.getHeight());
     /**
      * Pixels between the left of the camera and the right limit, from the right of the map (camera-display.md,
      * "Constants and tables").
@@ -82,11 +94,6 @@ public final class StageCamera
     public static final int FORCED_LEFT = 20;
     /** Farthest place of the hero from the left of the camera while the scrolling is forced. */
     public static final int FORCED_RIGHT = 230;
-    /**
-     * Full {@code climbOffset} of a hero who hangs (camera-display.md, "Constants and tables": 52, 44 in world 6, whose
-     * rules are not done here).
-     */
-    public static final int CLIMB_OFFSET = 52;
     /** Wanted {@code heroY - screenY} on the ride (game-loop.md, "Load of a stage", point 5: 144). */
     public static final int RIDE_CENTER = 144;
     /** Forced speed of the ride, 16.16 pixels by step (camera-display.md, "The three cameras": 3 in 5_1). */
@@ -109,6 +116,11 @@ public final class StageCamera
     private static final int FLIGHT_PLACE = 40;
     /** Part of the camera added to the place of the hero in the camera of the flight (B: {@code old x 100 / 250}). */
     private static final int FLIGHT_PART = 250;
+    /**
+     * Most shift of a view from the view of the original in the flight, columns: none, the columns a larger view adds
+     * go to the right, ahead of the flight.
+     */
+    private static final int FLIGHT_SHIFT = 0;
     /** Part of the vertical camera of the flight ({@code x 85 / 100}). */
     private static final int FLIGHT_VERTICAL = 85;
     /** Hundred. */
@@ -146,6 +158,10 @@ public final class StageCamera
     private int drop;
     /** Left limit of the camera, pixels: 0, or the one a boss part sets (camera-display.md, 9136 in 1_e). */
     private int leftLimit;
+    /** Width of the view drawn at its last place, pixels: the forced scrolling holds the hero by its edges. */
+    private int heldWidth = PlayerView.ORIGINAL_WIDTH;
+    /** Columns of the map left of the picture of the original at the last place of the view drawn. */
+    private int heldMargin = MARGIN_ONE;
 
     /**
      * Create the camera of a map.
@@ -190,76 +206,6 @@ public final class StageCamera
         realScreenX -= columns << FRACTION;
         screenY -= lines;
         leftLimit = 0;
-    }
-
-    /**
-     * Get the shift of a view from the view of the original, so that the hero keeps his proportion of its width
-     * (requirement V3).
-     * 
-     * @param view The view.
-     * @return The columns added left of the column of the original, 0 in the view of the original.
-     */
-    public static int getShiftX(PlayerView view)
-    {
-        return (int) Math.floor(view.getAnchorX()) - PlayerView.HERO_X;
-    }
-
-    /**
-     * Get the shift of a view from the view of the original, so that the hero keeps his proportion of its height.
-     * 
-     * @param view The view.
-     * @param heroCenter The wanted {@code heroY - screenY}.
-     * @return The lines added above the line of the original, 0 in the view of the original.
-     */
-    public static int getShiftY(PlayerView view, int heroCenter)
-    {
-        return (int) Math.floor(view.getAnchorY(heroCenter)) - heroCenter;
-    }
-
-    /**
-     * Get the vertical shift of the camera for a hero who hangs or climbs ({@code climbOffset}, camera-display.md,
-     * "Camera, vertical", 3; hero.md, "Climb"): {@code heroY} is his hands when he hangs, and the shift keeps his feet
-     * where they were, so catching a rope or a ledge does not move the view. Climbing down from a rope (CLIMB and
-     * ONROPE) or up (CLIMB and HANG): {@code F - min(climbCount, F)}; hanging: {@code F}; else 0.
-     * 
-     * <p>
-     * The counter is taken from 0: the original reads it after the first step of the climb up, at 0 (hero.md,
-     * "Climb": the shift is 52 at its start).
-     * </p>
-     * 
-     * @param hero The hero.
-     * @return The shift, in pixels, 0 to {@value #CLIMB_OFFSET}.
-     */
-    public static int getClimbOffset(Hero hero)
-    {
-        return getClimbOffset(hero.isClimbing(), hero.isOnRope(), hero.isHanging(), hero.getClimbCount());
-    }
-
-    /**
-     * Get the vertical shift of the camera for the state of a hero, as {@link #getClimbOffset(Hero)}.
-     * 
-     * @param climbing {@code true} if he climbs up or down (CLIMB).
-     * @param onRope {@code true} if he stands on a rope (ONROPE).
-     * @param hanging {@code true} if he hangs, climbing up included (HANG).
-     * @param climbCount The progress of the climb ({@code climbCount}).
-     * @return The shift, in pixels, 0 to {@value #CLIMB_OFFSET}.
-     */
-    public static int getClimbOffset(boolean climbing, boolean onRope, boolean hanging, int climbCount)
-    {
-        final int offset;
-        if (climbing && (onRope || hanging))
-        {
-            offset = CLIMB_OFFSET - Math.clamp(climbCount, 0, CLIMB_OFFSET);
-        }
-        else if (hanging)
-        {
-            offset = CLIMB_OFFSET;
-        }
-        else
-        {
-            offset = 0;
-        }
-        return offset;
     }
 
     /**
@@ -492,15 +438,29 @@ public final class StageCamera
     }
 
     /**
-     * Keep the hero between the edges of the forced scrolling, his fraction kept (A.5).
+     * Keep the hero between the edges of the forced scrolling, his fraction kept (A.5): {@value #FORCED_LEFT} right of
+     * the left edge of the view drawn, and as far left of its right edge as {@value #FORCED_RIGHT} is of the right edge
+     * of the picture of the original (docs/remake/views.md, "Decisions", 2). The view of the original keeps the edges
+     * of the original; a larger view shows its columns beyond the picture of the original, as many as its shift on each
+     * side at most, fewer where it stops at a side of the map.
      * 
      * @param heroX The horizontal place of the hero, 16.16.
      * @return The place kept.
      */
     private int holdHero(int heroX)
     {
-        final int left = (realScreenX >> FRACTION) + FORCED_LEFT;
-        final int right = (realScreenX >> FRACTION) + FORCED_RIGHT;
+        final int screen = realScreenX >> FRACTION;
+        final int shift = Math.max(0, getViewShiftX(heldWidth));
+        final int extra = Math.max(0, heldWidth - PlayerView.ORIGINAL_WIDTH - shift);
+        final int viewLeft = Math.clamp((long) screen + heldMargin - shift,
+                                        getLow(heldWidth, heldMargin),
+                                        getHigh(heldWidth, heldMargin));
+        final int behind = Math.clamp((long) screen + heldMargin - viewLeft, 0, shift);
+        final int ahead = Math.clamp((long) viewLeft + heldWidth - screen - heldMargin - PlayerView.ORIGINAL_WIDTH,
+                                     0,
+                                     extra);
+        final int left = screen + FORCED_LEFT - behind;
+        final int right = screen + FORCED_RIGHT + ahead;
         final int whole = Math.clamp(heroX >> FRACTION, left, right);
         return whole << FRACTION | heroX & FRACTION_MASK;
     }
@@ -566,9 +526,12 @@ public final class StageCamera
      * kept inside the map, then moved by the earthquake and kept inside the map again, as the original adds the
      * offsets of the earthquake to a camera already at its limits (camera-display.md, "Camera, horizontal" and "Camera,
      * vertical", 2): a taller view stopped at the bottom of the map still shakes upwards (the switch of the cheat mode
-     * of {@code cheats.mp4}, game-loop.md, "Cheat mode"). With a left limit ({@link #setLeftLimit(int)}, a boss part)
-     * the view starts at the earliest where the picture of the original starts at that limit: a wider view never shows
-     * what the original hides left of the arena. Call it between the capture of the camera and its update.
+     * of {@code cheats.mp4}, game-loop.md, "Cheat mode"). Before the earthquake the view is kept inside what the
+     * original can show (the class comment): it starts at the earliest where the picture of the original starts at
+     * the left limit ({@link #setLeftLimit(int)}, 0 or the arena of a boss part), at the line {@value #TOP} at the
+     * earliest, and ends at the last column the original shows: a wider view never shows what the original hides at
+     * the edges of the map. The earthquake then keeps it inside the map, as the original. Call it between the capture
+     * of the camera and its update. The forced scrolling holds the hero by the edges of the view of its last place.
      * 
      * @param view The view of the player.
      * @param margin The columns of the map left of the picture of the original: {@value #MARGIN_TWO} with two
@@ -576,16 +539,44 @@ public final class StageCamera
      */
     public void place(PlayerView view, int margin)
     {
-        final int width = view.getWidth();
-        final int height = view.getHeight();
-        final int low = leftLimit > 0 ? leftLimit + margin : 0;
-        final int right = Math.max(low, mapWidth - width);
-        final int bottom = Math.max(0, mapHeight - height);
-        final int stillLeft = Math.clamp((long) screenX + margin - getShiftX(view), low, right);
-        final int stillTop = Math.clamp((long) screenY + TOP - getShiftY(view, heroCenter), 0, bottom);
-        final int left = Math.clamp((long) stillLeft + earthquake.getOffsetX(), low, right);
-        final int top = Math.clamp((long) stillTop + earthquake.getOffsetY(), 0, bottom);
-        final Camera camera = view.getCamera();
+        heldWidth = view.getWidth();
+        heldMargin = margin;
+        place(view.getCamera(), view.getWidth(), view.getHeight(), margin);
+    }
+
+    /**
+     * Give the window of the logic its place for this step: the place {@link #place(PlayerView, int)} gives a view of
+     * {@link #WINDOW}, the earthquake included, whatever the view drawn (docs/remake/views.md, "Decisions", 1). The
+     * actors are created, removed and heard around it; every view drawn lies inside it.
+     * 
+     * @param window The camera of the window, of the size {@link #WINDOW}.
+     * @param margin The columns of the map left of the picture of the original: {@value #MARGIN_TWO} with two
+     *            playfields, {@value #MARGIN_ONE} with one.
+     */
+    public void placeWindow(Camera window, int margin)
+    {
+        place(window, WINDOW.width(), WINDOW.height(), margin);
+    }
+
+    /**
+     * Give a camera of a size its place for this step, as {@link #place(PlayerView, int)}.
+     * 
+     * @param camera The camera.
+     * @param width The width of its view, pixels.
+     * @param height The height of its view, pixels.
+     * @param margin The columns of the map left of the picture of the original.
+     */
+    private void place(Camera camera, int width, int height, int margin)
+    {
+        final int mapLow = getMapLow(margin);
+        final int mapRight = Math.max(mapLow, mapWidth - width);
+        final int mapBottom = Math.max(0, mapHeight - height);
+        final int stillLeft = getStillLeft(width, margin);
+        final int stillTop = Math.clamp((long) screenY + TOP - ViewShift.getY(height, heroCenter),
+                                        getTopLow(height),
+                                        getTopHigh(height));
+        final int left = Math.clamp((long) stillLeft + earthquake.getOffsetX(), mapLow, mapRight);
+        final int top = Math.clamp((long) stillTop + earthquake.getOffsetY(), 0, mapBottom);
         camera.setPosition(Scale.toMeters(left + width / 2.0), Scale.toMeters(mapHeight - top - height / 2.0));
     }
 
@@ -604,22 +595,159 @@ public final class StageCamera
     }
 
     /**
+     * Get the left column of the window of the logic in this step, without the earthquake.
+     * 
+     * @param margin The columns of the map left of the picture of the original: {@value #MARGIN_TWO} with two
+     *            playfields, {@value #MARGIN_ONE} with one.
+     * @return The left column of the window, pixels of the map.
+     */
+    public int getWindowLeft(int margin)
+    {
+        return getStillLeft(WINDOW.width(), margin);
+    }
+
+    /**
      * Get where the picture of the original lies in a view: its columns left of it, the shift of the view
-     * ({@link #getShiftX(PlayerView)}). The move that keeps the view inside the map is not added: the layers are
-     * placed from the view as it is shown, so a view stopped at a side of the map stops its layers too, whatever
-     * the camera of the logic does behind it.
+     * ({@link ViewShift#getX(PlayerView)}, at most {@value #FLIGHT_SHIFT} in the flight). The move that keeps the view
+     * inside the map is not added: the layers are placed from the view as it is shown, so a view stopped at a side of
+     * the map stops its layers too, whatever the camera of the logic does behind it.
      * 
      * @param view The view.
      * @return The column of the view of the column 0 of the picture of the original.
      */
-    public static int getOriginX(PlayerView view)
+    public int getOriginX(PlayerView view)
     {
-        return getShiftX(view);
+        return getViewShiftX(view);
+    }
+
+    /**
+     * Get the shift of a view from the view of the original for this camera: the one that keeps the proportion of the
+     * hero ({@link ViewShift#getX(PlayerView)}), except in the flight, where it is {@value #FLIGHT_SHIFT}
+     * (docs/game.md, "World 6 and the boss maps"). The flight starts at the left of the map and scrolls by itself, and
+     * no view starts left of the picture of the original there: with a shift the view stood still until the camera of
+     * the logic had moved by it (2 columns in a picture, the owner saw it in 7_1); the columns added go to the right,
+     * ahead of the flight.
+     * 
+     * @param view The view.
+     * @return The columns added left of the column of the original, 0 in the view of the original.
+     */
+    private int getViewShiftX(PlayerView view)
+    {
+        return getViewShiftX(view.getWidth());
+    }
+
+    /**
+     * Get the shift of a view of a width from the view of the original for this camera, as
+     * {@link #getViewShiftX(PlayerView)}.
+     * 
+     * @param width The width of the view, pixels.
+     * @return The columns added left of the column of the original, 0 in the view of the original.
+     */
+    private int getViewShiftX(int width)
+    {
+        final int shift = ViewShift.getX(width);
+        return flight ? Math.min(shift, FLIGHT_SHIFT) : shift;
+    }
+
+    /**
+     * Tell if a view of a width fits between the first and the last column the original can show: from the left limit
+     * plus the margin to the right limit plus the margin and the width of the picture of the original.
+     * 
+     * @param width The width of the view, pixels.
+     * @return {@code true} if it fits, else it is kept inside the map only.
+     */
+    private boolean fitsWidth(int width)
+    {
+        return (long) getRightLimit() + PlayerView.ORIGINAL_WIDTH - leftLimit >= width;
+    }
+
+    /**
+     * Get the lowest left of a view inside the map: the left of the map, or with a left limit the column where the
+     * picture of the original starts at that limit.
+     * 
+     * @param margin The columns of the map left of the picture of the original.
+     * @return The lowest left, pixels of the map.
+     */
+    private int getMapLow(int margin)
+    {
+        return leftLimit > 0 ? leftLimit + margin : 0;
+    }
+
+    /**
+     * Get the lowest left of a view of a width: the column where the picture of the original starts at the left limit,
+     * or the left of the map ({@link #getMapLow(int)}) if the view does not fit ({@link #fitsWidth(int)}).
+     * 
+     * @param width The width of the view, pixels.
+     * @param margin The columns of the map left of the picture of the original.
+     * @return The lowest left, pixels of the map.
+     */
+    private int getLow(int width, int margin)
+    {
+        return fitsWidth(width) ? leftLimit + margin : getMapLow(margin);
+    }
+
+    /**
+     * Get the highest left of a view of a width: its right at the last column the original shows, or at the right of
+     * the map if the view does not fit ({@link #fitsWidth(int)}), never left of the lowest left.
+     * 
+     * @param width The width of the view, pixels.
+     * @param margin The columns of the map left of the picture of the original.
+     * @return The highest left, pixels of the map.
+     */
+    private int getHigh(int width, int margin)
+    {
+        final int high;
+        if (fitsWidth(width))
+        {
+            high = getRightLimit() + margin + PlayerView.ORIGINAL_WIDTH - width;
+        }
+        else
+        {
+            high = Math.max(getMapLow(margin), mapWidth - width);
+        }
+        return high;
+    }
+
+    /**
+     * Get the highest top of a view of a height kept below the line {@value #TOP}: its bottom at the bottom of the map,
+     * never above the line 0.
+     * 
+     * @param height The height of the view, pixels.
+     * @return The highest top, pixels from the top of the map.
+     */
+    private int getTopHigh(int height)
+    {
+        return Math.max(0, mapHeight - height);
+    }
+
+    /**
+     * Get the lowest top of a view of a height: the line {@value #TOP}, or the line 0 for a map too low for it.
+     * 
+     * @param height The height of the view, pixels.
+     * @return The lowest top, pixels from the top of the map.
+     */
+    private int getTopLow(int height)
+    {
+        return mapHeight - height >= TOP ? TOP : 0;
+    }
+
+    /**
+     * Get the left of a view of a width in this step, kept inside what the original can show, without the earthquake.
+     * 
+     * @param width The width of the view, pixels.
+     * @param margin The columns of the map left of the picture of the original.
+     * @return The left, pixels of the map.
+     */
+    private int getStillLeft(int width, int margin)
+    {
+        return Math.clamp((long) screenX + margin - getViewShiftX(width),
+                          getLow(width, margin),
+                          getHigh(width, margin));
     }
 
     /**
      * Get where the picture of the original lies in a view: its lines above it, the shift of the view
-     * ({@link #getShiftY(PlayerView, int)}), without the move that keeps the view inside the map, as
+     * ({@link ViewShift#getY(PlayerView, int)}), without the move that keeps the view inside the map, as
      * {@link #getOriginX(PlayerView)}.
      * 
      * @param view The view.
@@ -627,7 +755,7 @@ public final class StageCamera
      */
     public int getOriginY(PlayerView view)
     {
-        return getShiftY(view, heroCenter);
+        return ViewShift.getY(view, heroCenter);
     }
 
     /**

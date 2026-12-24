@@ -66,6 +66,8 @@ public final class DebugView
     private final TextStyle textStyle = new TextStyle().layer(LAYER);
     /** The text, reused. */
     private final StringBuilder text = new StringBuilder();
+    /** A line of the text, reused. */
+    private final StringBuilder line = new StringBuilder();
     /** The actors drawn, grown when needed. */
     private long[] drawn = new long[0];
 
@@ -107,11 +109,58 @@ public final class DebugView
             for (int player = 0; player < simulation.getPlayerCount(); player++)
             {
                 describe(simulation, heroes, fights.get(player), player);
-                bitmapFont.draw(frame, text, (double) viewport.x() + LEFT, y, textStyle.tint(HERO));
-                y += bitmapFont.getLineHeight();
+                y = renderWrapped(frame, viewport.x() + LEFT, y, viewport.width() - LEFT * 2);
             }
             renderActors(frame, actors, view);
         }
+    }
+
+    /**
+     * Draw the text in lines that fit a width, broken between words, so that no line is cut by the edge of a view of
+     * 280, 320 or more columns, or of half of it with two players. A word wider than the width stays whole on its line.
+     * 
+     * @param frame The frame.
+     * @param x The left of the lines.
+     * @param top The top of the first line.
+     * @param width The width of the lines at most.
+     * @return The top of the line after the last one.
+     */
+    private int renderWrapped(CommandBuffer frame, int x, int top, int width)
+    {
+        int y = top;
+        line.setLength(0);
+        int start = 0;
+        while (start < text.length())
+        {
+            int end = text.indexOf(" ", start);
+            if (end < 0)
+            {
+                end = text.length();
+            }
+            final int before = line.length();
+            if (before > 0)
+            {
+                line.append(' ');
+            }
+            line.append(text, start, end);
+            if (before > 0 && bitmapFont.getWidth(line, 1) > width)
+            {
+                line.setLength(before);
+                bitmapFont.draw(frame, line, x, y, textStyle.tint(HERO));
+                y += bitmapFont.getLineHeight();
+                line.setLength(0);
+                line.append(text, start, end);
+            }
+            start = end + 1;
+        }
+        // CharSequence.isEmpty needs the API 35 of Android, which the minimum 26 has not
+        final int rest = line.length();
+        if (rest > 0)
+        {
+            bitmapFont.draw(frame, line, x, y, textStyle.tint(HERO));
+            y += bitmapFont.getLineHeight();
+        }
+        return y;
     }
 
     /**
@@ -156,7 +205,7 @@ public final class DebugView
     }
 
     /**
-     * Draw the hit points of the actors that can be hit, above them.
+     * Draw the hit points of the actors that can be hit, above them, kept inside the view.
      * 
      * @param frame The frame.
      * @param actors The actors.
@@ -176,10 +225,12 @@ public final class DebugView
             if (actor.isHittable())
             {
                 final Transformable place = actors.getTransformable(drawn[i]);
-                final double x = viewport.x() + view.getScreenX(place, 1.0);
-                final double y = viewport.y() + view.getScreenY(place, 1.0) - ABOVE;
                 text.setLength(0);
                 text.append(actor.getHitPoints());
+                final double right = (double) viewport.x() + viewport.width() - bitmapFont.getWidth(text, 1);
+                final double x = Math.clamp(viewport.x() + view.getScreenX(place, 1.0), viewport.x(), right);
+                final double bottom = (double) viewport.y() + viewport.height() - bitmapFont.getLineHeight();
+                final double y = Math.clamp(viewport.y() + view.getScreenY(place, 1.0) - ABOVE, viewport.y(), bottom);
                 bitmapFont.draw(frame, text, x, y, textStyle.tint(ACTOR));
             }
         }

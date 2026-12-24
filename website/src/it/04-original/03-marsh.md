@@ -42,5 +42,5 @@ velocità della più vicina. Il costo è un valore di scroll per riga, e nessuna
 
 ::: tip Nel remake
 Le viste di 240 righe richiedono più palude di quanta ne disegnava l'originale. Il suolo in prospettiva continua con la
-stessa progressione.
+stessa progressione. Con l'opzione "Gioco originale" la vista mantiene le 208 righe dell'originale.
 :::

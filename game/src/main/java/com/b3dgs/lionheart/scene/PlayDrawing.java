@@ -514,11 +514,13 @@ final class PlayDrawing implements AutoCloseable
 
     /**
      * Tell whether a pushed hero is hidden in this step (requirement V6: he blinks by steps). In a stage whose rules
-     * say so (6_1 and 6_e: {@code StageRules.blink}) he never blinks, on his dragon or on the deck of the airship, and
-     * stays invincible for the same steps: the original runs two steps of the hero per picture there, so {@code pushed}
-     * falls by 2 between two pictures and the multiples of 4 may never be shown (hero-fight.md, "Not established"); the
-     * recording of 6_1 of the owner shows its hits without a blink (frames 4778 to 4840 and 8868 to 8994; requirement
-     * V6, owner, 2026-12-21).
+     * say so (6_1 and 6_e: {@code StageRules.blink}) he does not blink on the deck of the airship, and stays invincible
+     * for the same steps: the original runs two steps of the hero per picture there, so {@code pushed} falls by 2
+     * between two pictures and the multiples of 4 may never be shown (hero-fight.md, "Not established"); the recording
+     * of 6_1 of the owner shows its hits without a blink (frames 4778 to 4840 and 8868 to 8994). A hero hit on his
+     * dragon ({@link Hero#isHurtFlying()}) blinks whatever the rule, by pictures of the flight of two steps: hidden
+     * when {@code pushed / 2} is a multiple of {@value #BLINK}, so the option of 25 pictures shows it too (owner,
+     * 2026-12-24, a departure from the recording; docs/game.md, "World 6 and the boss maps").
      *
      * @param hero The hero.
      * @param blink The rule of the stage played, {@code false} if he never blinks.
@@ -526,7 +528,21 @@ final class PlayDrawing implements AutoCloseable
      */
     static boolean isHidden(Hero hero, boolean blink)
     {
-        return blink && hero.getPushed() != 0 && hero.getPushed() % BLINK == 0;
+        final int pushed = hero.getPushed();
+        final boolean hidden;
+        if (pushed == 0)
+        {
+            hidden = false;
+        }
+        else if (hero.isHurtFlying())
+        {
+            hidden = (pushed >> 1) % BLINK == 0;
+        }
+        else
+        {
+            hidden = blink && pushed % BLINK == 0;
+        }
+        return hidden;
     }
 
     /**

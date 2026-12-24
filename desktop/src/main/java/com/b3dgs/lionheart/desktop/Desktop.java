@@ -107,8 +107,9 @@ public final class Desktop
     }
 
     /**
-     * Get the refresh rate of the display, for the option "original flicker" (requirement V4): the original display is
-     * fixed at 50, one frame per update step; else the rate of the mode of the screen, which the game never changes.
+     * Get the refresh rate of the display, for the flicker of the option "Original game" (requirement V4): the original
+     * display is fixed at 50, one frame per update step; else the rate of the mode of the screen, which the game never
+     * changes.
      * 
      * @param original {@code true} for the original display ({@value #ORIGINAL}).
      * @param mode The mode of the screen.

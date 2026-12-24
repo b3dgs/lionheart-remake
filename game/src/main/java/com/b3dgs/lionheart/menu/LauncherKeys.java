@@ -114,7 +114,7 @@ public final class LauncherKeys
     {
         if (isKey(code))
         {
-            model.setKeys(bind(model.getOptions().getBindings(0), action, code));
+            model.getControls().setKeys(bind(model.getOptions().getBindings(0), action, code));
         }
     }
 
@@ -125,7 +125,7 @@ public final class LauncherKeys
      */
     public static void reset(LauncherModel model)
     {
-        model.setKeys(Actions.createDefaultBindings());
+        model.getControls().setKeys(Actions.createDefaultBindings());
     }
 
     /**

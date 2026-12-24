@@ -1,0 +1,15 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "story.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "The story set of the Desert (requirement W5, docs/remake/desert.md): the stages d-1, d-2 and d-e, the fight of its boss, then the return to the launcher menu"
+    }
+  }
+}

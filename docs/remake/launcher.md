@@ -12,7 +12,8 @@ input, the way to each mode and back (`scene.LauncherFlow`, `scene.LauncherStart
 Elsewhere:
 
 - The main menu, the options, the continue and the game over: [menu.md](../reference/specs/menu.md), "Screens".
-- What an option does once it is set: requirement V1 (view), V4 (flicker), V5 (25 pictures), V7 (filters), S8 (dynamic effects,
+- What an option does once it is set: requirement V1 (view and "Original game", which also gives V4, the flicker, and V5, the 25
+  pictures of the flight; [views.md](views.md), "Decisions"), V7 (filters), S8 (dynamic effects,
   specified in [cinematic-effects.md](cinematic-effects.md)), P4 (assisted jump), P5 (keys), P1 and P2 (difficulty, progress).
 
 Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left", "top" and the like are inclusive.
@@ -29,11 +30,10 @@ Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left
 | `stage` | text | empty | An id of a stage of the story; empty or unknown is the member `start` of the story | When a stage mode starts |
 | `seed` | whole number | 0 | 0 to 9999 | When the random mode starts |
 | `language` | choice | `system` | `system`, `en`, `fr`, `es`, `de`, `pt`, `it` | At once |
-| `view` | choice | `wide` | `original`, `base`, `wide` | When a mode starts |
+| `originalGame` | boolean | false | | When a mode starts |
+| `view` | choice | `wide` | `base`, `wide`: the view played when `originalGame` is false, kept while it is true | When a mode starts |
 | `filter` | id of the engine | `lionengine:none` | Any id | At once |
 | `wholeScaling` | boolean | false | | At once |
-| `originalFlicker` | boolean | false | | In the next play |
-| `originalHalfRate` | boolean | false | | In the next play |
 | `cinematicEffects` | boolean | false | | At the next cinematic |
 | `musicVolume`, `effectsVolume` | number | 1.0 | 0 to 1 | At once |
 | `jumpWithUp` | boolean | true (1 button) | | In the next play |
@@ -61,7 +61,7 @@ The file takes them at the next write.
 |---|---|
 | Texts | The table of the language chosen, loaded again when the language changes |
 | Story sets | Their names, read once from `stories.json` |
-| Features | Filters the renderer supports, flicker offered, touch controls present, view that can be chosen, language of the system |
+| Features | Filters the renderer supports, touch controls present, view that can be chosen (not on the original display), language of the system |
 
 **Kept while the scene is shown** (`menu.LauncherPage`, `menu.LauncherScene`), created again at each return to the menu:
 
@@ -78,13 +78,13 @@ The file takes them at the next write.
 
 ### Frame and box
 
-The frame asked is twice the frame of the play (`MenuFrame.FACTOR` = 2). The box is centred in it, 6 pixels at least from its
+The frame asked is twice the frame of the scenes (`MenuFrame.FACTOR` = 2): the frame of the play, or 320 x 240 in the original view
+(`MenuScenes.getSceneSize`, owner 2026-12-24). The box is centred in it, 6 pixels at least from its
 sides (`MARGIN`), 620 x 448 at most (`BOX_WIDTH`, `BOX_HEIGHT`), its size rounded down to an even number.
 
-| View | Frame of the play | Frame of the menu | Box: left, top, width, height |
+| View | Frame of the scenes | Frame of the menu | Box: left, top, width, height |
 |---|---|---|---|
-| Original | 280 x 208 | 560 x 416 | 6, 6, 548, 404 |
-| Base, and the original display (`--original`) | 320 x 240 | 640 x 480 | 10, 16, 620, 448 |
+| Base, the original display (`--original`) and the original view (play of 280 x 208) | 320 x 240 | 640 x 480 | 10, 16, 620, 448 |
 | Wide on a screen of 16:9 | 426 x 240 | 852 x 480 | 116, 16, 620, 448 |
 
 The wide view is 320 to 426 wide, in the shape of the screen (`view.ViewMode`); the box is the same at any of these widths.
@@ -96,10 +96,10 @@ Places in the box (`menu.LauncherLayout`):
 | `EDGE_Y` | 24 | From the top of the box to the top line. The bottom line starts 26 above the bottom |
 | `EDGE_X` | 11 | From the left of the box to the left line. The right line starts 13 before the right |
 | `LOGO_Y` | 46 | Top of the logo |
-| `LOGO_WIDTH`, `LOGO_HEIGHT` | 262, 90 | Logo as drawn, twice its picture |
+| `LOGO_WIDTH`, `LOGO_HEIGHT`, `LOGO_SCALE` | 192, 66, 1 | Logo as drawn, at its own pixels as the main menu draws it in this frame |
 | `LARGE_HEADING_Y`, `HEADING_Y` | 46, 50 | Top of the heading, large font, small font |
 | `LARGE_ROWS_Y`, `ROWS_Y` | 78, 74 | Top of the first row, large font, small font |
-| `LOGO_ROWS_Y` | 144 | Top of the first row under the logo, both fonts |
+| `LOGO_ROWS_Y` | 120 | Top of the first row under the logo, both fonts |
 | `TITLE_GAP` | 14, 8 | Space added over the first row when there is room: large, small |
 | `ROWS_BOTTOM` | 55 | The rows end this far over the bottom of the box |
 | `CORNER_BOTTOM` | 72 | The same for a row that is not clear of the corners |
@@ -138,11 +138,15 @@ are from the left and the top of the box, for the box of 620 x 448.
 | `LEFT` | 0, 77, 24, 51 | 0, 198 |
 | `RIGHT` | 273, 77, 24, 51 | 596, 198 |
 
-`menu/launcher-logo.png` (131 x 45) is the logo, drawn at twice its size, centred.
+`menu/launcher-title.png` (192 x 66) is the logo: the blue logo of the main menu (`menu/title.png`), drawn at its own pixels as the
+main menu draws it in the frame in high resolution (owner, 2026-12-24), centred, so that it matches the pixels of the menu and of
+its font.
 
-Both pictures are made by `convert.menu.MenuPictures` from `original/unused`: the frame from `options_test.png` (part 0, 22,
-297 x 200), the logo from `options.png` (part 12, 89, 131 x 45). Colour 0 is transparent. Each component of the palette is its
-high 4 bits expanded to 8. `menu/provenance.json` gives them the licence `LicenseRef-Thalion-Lionheart`.
+Both pictures are made by `convert.menu.MenuPictures`. The frame comes from `original/unused/options_test.png` (part 0, 22,
+297 x 200), each component of its palette the high 4 bits expanded to 8. The logo is `programs/x_x_opt/title.png`, the picture of
+`menu/title.png`, with the pieces of the frame of the main menu that its rectangle holds cleared: every group of the colours 1 to 7
+(touching by a side or a corner) that holds a colour of 3 to 7, which the logo does not use. Colour 0 is transparent in both.
+`menu/provenance.json` gives them the licence `LicenseRef-Thalion-Lionheart`.
 
 ### Colours
 
@@ -196,25 +200,32 @@ played; else, for the speedrun, the best time of what is chosen, "Best time m:ss
 
 | Row | Key | Values, in order: text = what is written | Default | Disabled |
 |---|---|---|---|---|
-| View | `launcher.view` | Original = `original`, 4:3 = `base`, Wide = `wide` | Wide | On the original display |
+| Original game | `launcher.original-game` | Off = `originalGame` false, On = true | Off | On the original display, which shows On |
+| View | `launcher.view` | 4:3 = `base`, Wide = `wide`; shows Original (`launcher.view.original`) in the original game | Wide | In the original game, and on the original display |
 | Filter | `launcher.filter` | None = `lionengine:none`, Smooth = `lionengine:bilinear`, HQ2X, HQ3X, CRT; those the renderer supports | None | |
 | Whole scaling | `launcher.scaling` | Off = false, On = true | Off | |
-| Original flicker | `launcher.flicker` | Off = false, On = true | Off | When the refresh rate of the display is no multiple of 50, or is not known |
-| Flight in 25 pictures | `launcher.half-rate` | Off = false, On = true | Off | |
-| Dynamic effects | `launcher.cinematic-effects` | Off = false, On = true | Off | On the original display |
+| Dynamic effects | `launcher.cinematic-effects` | Off = false, On = true; shows Off in the original game | Off | In the original game, and on the original display |
 | | Space | | | |
 | Done | `menu.done` | | | |
 
 The line under the rows, the keys starting with `launcher.hint.`:
 
-| Row | Text | When the row is disabled |
-|---|---|---|
-| View | `view` "Applied when the game starts" | `view-fixed` "Fixed by the original display" |
-| Filter | None | |
-| Whole scaling | `scaling` "Whole pixels only, with borders" | |
-| Original flicker | `flicker` "Skies and waves flicker as on the Amiga" | `flicker-rate` "Only on a display of 50 Hz" |
-| Flight in 25 pictures | `half-rate` "The dragon flight as on the Amiga" | |
-| Dynamic effects | `cinematic-effects` "Light, dust and wind in the introduction" | `view-fixed` |
+| Row | Text | In the original game | On the original display |
+|---|---|---|---|
+| Original game | `original-game` "The whole game as on the Amiga" | The same | `view-fixed` "Fixed by the original display" |
+| View | `view` "Applied when the game starts" | `set-by-original` "Set by Original game" | `view-fixed` |
+| Filter | None | None | None |
+| Whole scaling | `scaling` "Whole pixels only, with borders" | The same | The same |
+| Dynamic effects | `cinematic-effects` "Light, dust and wind in the introduction" | `set-by-original` | `view-fixed` |
+
+**Original game** (owner, 2026-12-24; [views.md](views.md), "Decisions"). On, the remake is the original game in every aspect: the
+view of the original (play of 280 x 208, the menus, the cinematics and the loading pictures at 320 x 240) and every rule keyed on it
+(`scene.MenuScenes#isOriginalMode`: the logic, the waits, the fades, the camera), the flicker of the original on a display of 50 Hz
+or a multiple of it (requirement V4: every element that alternates, averaged at another rate), the flight of 6_1 and 6_e at 25
+pictures a second (V5), and no dynamic effect in the cinematics. Off, the view chosen (Base or Wide), the mean of the alternating
+elements, the flight at the rate of the screen. The view chosen and the dynamic effects are kept while it is on, and come back when
+it is switched off. The filter and the whole scaling stay free (owner: as in an emulator): they are how the screen shows the picture, not the game. The
+original display (`--original`) forces it on without writing it.
 
 The cursor goes on a disabled row that has such a text, so that it is read; the row does nothing.
 
@@ -290,6 +301,7 @@ is searched, in the package or outside it.
 |---|---|---|---|
 | `lionheart` | `launcher.story.lionheart` "Original" | `beginner`, `normal`, `hard`, `lionhard` | 1-1, 2-1, 1-2, 2-2, 1-3, 1-e, 3-1, 3-2, 3-3, 4-1, 8-1, 5-1, 5-e, 6-1, 6-e, 7-1, 7-2 |
 | `underworld` | `launcher.story.underworld` "Underworld" | The same four | u-1, u-2, u-e ([underworld.md](underworld.md)), then this menu without the ending of the game (`"ending": false` of the story file) |
+| `desert` | `launcher.story.desert` "Desert" | The same four | d-1, d-2, d-e ([desert.md](desert.md)), then this menu without the ending; a new game gives the hero the sword 3 (member `sword` of the story file, 1 by default) |
 | `third-cave` | `launcher.story.third-cave` "Third cave" | The same four | 2-3 ([third-cave.md](third-cave.md)) |
 | `custom` | `launcher.story.custom` "Custom" | The same four | dusk, meet-1, meet-2 |
 
@@ -329,17 +341,17 @@ The rows the box holds at most, right under the heading or the logo, clear of th
 
 | Box | Large, heading | Large, logo | Small, heading | Small, logo |
 |---|---|---|---|---|
-| 620 x 448 | 12 | 9 | 23 | 18 |
-| 548 x 404 | 10 | 8 | 19 | 14 |
+| 620 x 448 | 12 | 10 | 23 | 19 |
+| 548 x 404 | 10 | 8 | 19 | 16 |
 
-With the texts of the game the result is the same in the six languages (base and wide view by a test, original view computed
-from the widths of the fonts):
+With the texts of the game, the option "Original game" off and on, the result is the same in the six languages except where said
+(base and wide view by a test, original view measured with the fonts of the game):
 
 | Panel | Rows, hidden and spaces included | Base and wide view | Original view |
 |---|---|---|---|
-| First | 8 | Large | Large, right under the logo |
+| First | 8 | Large | Large |
 | Options | 6 | Large | Large |
-| Display | 8 | Large | Small |
+| Display | 7 | Large | Large; small in German |
 | Sound | 4 | Large | Large |
 | Controls | 7 | Large | Large |
 | Keys | 11 | Large | Small |
@@ -494,7 +506,7 @@ seed.
 | Volume | The volumes of the audio |
 | Key | The bindings of the players |
 
-Every change of a view, a filter or a language leaves the panel and the cursor as they are. The rows are placed again at the next
+Every change of the option "Original game", a view, a filter or a language leaves the panel and the cursor as they are. The rows are placed again at the next
 drawing.
 
 ## Edge cases
@@ -502,9 +514,10 @@ drawing.
 - **Frame refused.** The screen or the window is smaller than the frame of the menu, and the platform refuses it. The fallback is
   shown, and the frame is asked again at each step: the window may grow, or a phone turn, while the menu is shown. The panel and
   the cursor stay as they are when it is applied.
-- **Original display** (`--original`). The frame of the play is always 320 x 240, the one of the menu 640 x 480. View and Dynamic
-  effects are disabled, their values still shown; the display panel opens with its cursor on Filter. The option `view` is kept in
-  the file, and has no effect.
+- **Original display** (`--original`). The frame of the play is always 320 x 240, the one of the menu 640 x 480. It forces the
+  option "Original game": Original game, View and Dynamic effects are disabled and show On, Original and Off; the display panel
+  opens with its cursor on Filter. The members `originalGame`, `view` and `cinematicEffects` are kept in the file, and have no
+  effect there.
 - **Development build.** The gallery comes first, then the launcher menu. The story plays the test level from "Start game" of the
   main menu, whatever the story set. A stage mode plays the stage chosen.
 - **Story set without stages, without difficulties, or an empty list of sets.** Refused when the file is read: each list has one
@@ -531,10 +544,10 @@ drawing.
   `options.json` written before it.
 - **Mouse on the desktop.** The system cursor is shown over the launcher menu, as over the main menu and the gallery
   (`scene.FrameRender.showCursor`).
-- **Flicker.** The row is enabled when the refresh rate of the display is 50 Hz or a multiple of it (`scene.Launch`,
+- **Flicker of the original game.** Shown when the refresh rate of the display is 50 Hz or a multiple of it (`scene.Launch`,
   `refreshRate`: the mode of the screen on the desktop, the rate of the display on Android, 50 on the original display), read once
-  at the start. With another rate, or a rate that is not known, the row is disabled and a saved `originalFlicker` is not applied in
-  the play (`scene.MenuScenesTest#testFlicker`, `scene.OptionsPictureTest#testFlickerNotOffered`).
+  at the start. With another rate, or a rate that is not known, the original game shows the mean of the alternating elements
+  (`scene.MenuScenesTest#testFlicker`, `scene.OptionsPictureTest#testFlickerNotOffered`, `view.FlickerCoverageTest`).
 - **Cheat mode in a stage mode.** A stage key loads the stage that the story of the play names for it (`cheats` of its
   `story.json`; a story without the member has no stage key), and its end comes back to the launcher menu without time.
 - **Clicks before the screen is shown** are lost, as every input during a fade.
@@ -556,6 +569,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `menu.LauncherLayoutTest#testBox`, `#testRules`, `#testBoxOfEachView` | Places of the ornaments and of the lines, box of each view |
 | `menu.LauncherLayoutTest#testFontOfThePlan`, `#testSpaceUnderTheHeading` | Font by number of rows and width, space under the heading and the logo |
 | `menu.LauncherLayoutTest#testColumns`, `#testTextsClearOfTheFrame` | Columns inside the box, texts clear of the ornaments in each view |
+| `menu.LauncherLayoutTest#testTitle`, `convert.menu.MenuPicturesTest#testLauncherPictures` | The logo of the main menu at its own pixels, centred; its frame cleared, the logo kept |
 | `menu.LauncherLayoutTest#testFallback`, `#testPointer` | Rows inside the frame of the play; what the pointer is on |
 | `menu.LauncherRowTest#testLabel`, `#testChange`, `#testActivate`, `#testBar`, `#testEnabledAndShown` | Label, change, action, bar, disabled and hidden rows |
 | `menu.LauncherRowTest#testDisabledWithHint`, `menu.LauncherPageTest#testDisabledWithHint` | A disabled row with a text takes the cursor and does nothing; the cursor starts on an enabled row |
@@ -563,10 +577,11 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `menu.LauncherPageTest#testOpenAndBack`, `#testPointer` | Stack of the panels; hover, click, left arrow |
 | `menu.LauncherPageTest#testScroll`, `#testCapture` | Scroll and marks; the button waited for, a click that ends the wait |
 | `menu.LauncherPanelsTest#testHome`, `#testHomeRandom`, `#testHomeSpeedrun`, `#testHomeUnavailable`, `#testOptions`, `#testDisplay`, `#testSound`, `#testControls`, `#testKeys` | Rows, values and texts of each panel |
-| `menu.LauncherPanelsTest#testPanelsFitInEveryLanguage` | Large font in the base and wide view, no text over another, in six languages |
+| `menu.LauncherPanelsTest#testPanelsFitInEveryLanguage` | Large font in the base and wide view, no text over another, in six languages, "Original game" off and on |
+| `menu.LauncherModelTest#testOriginalGame`, `save.OptionsFileTest#testOriginalGame`, `scene.MenuScenesTest#testOriginalDisplay` | The option "Original game": its view, the view chosen kept, no dynamic effect, one member of the file, forced by the original display |
 | `menu.LauncherModelTest#testQuit`, `#testUnknownNames` | Options written before the quit; unknown story set, difficulty and stage replaced |
 | `menu.LauncherModelTest#testSeed` | The seed as a ring, kept in the options, the next one written |
-| `menu.LauncherModelTest` (the 10 other tests) | Change of each option, what is told to the game, best time of the stage chosen, how a time is written |
+| `menu.LauncherModelTest` (the other tests) | Change of each option, what is told to the game, best time of the stage chosen, how a time is written |
 | `menu.LauncherKeysTest#testNames`, `#testBind`, `#testTaken` | Names of the keys, key given, key taken from another action, cheat keys kept |
 | `menu.LauncherStoriesTest#testNames`, `#testEveryStorySet` | Sets of the game, each with its texts and its files |
 | `menu.LauncherSceneTest#testEnter`, `#testLeave` | Frame asked, fades of 15 steps, what follows run once |

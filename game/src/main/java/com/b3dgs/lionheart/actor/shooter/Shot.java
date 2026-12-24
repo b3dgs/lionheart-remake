@@ -217,7 +217,8 @@ public final class Shot implements ActorBehaviour
     }
 
     /**
-     * Tell if it is more than 64 pixels out of the screen of every view (point 2).
+     * Tell if it is more than 64 pixels out of the window of the logic of every camera (point 2;
+     * {@link Simulation#getWindow(int)}, the same whatever the view drawn).
      * 
      * @param actors The actors of the play.
      * @param id The object.
@@ -232,7 +233,7 @@ public final class Shot implements ActorBehaviour
         boolean far = true;
         for (int i = 0; i < simulation.getCameraCount(); i++)
         {
-            final CameraView view = simulation.getView(i);
+            final CameraView view = simulation.getWindow(i);
             final double left = view.getLeft();
             final double bottom = view.getBottom();
             final double x = transformable.getX();

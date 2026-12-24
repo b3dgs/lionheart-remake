@@ -83,8 +83,7 @@ final class OptionsFileTest
     @Test
     void testRoundTrip()
     {
-        final Options options = new Options(ViewMode.ORIGINAL,
-                                            true,
+        final Options options = new Options(ViewMode.BASE,
                                             true,
                                             "lionengine:crt",
                                             true,
@@ -103,7 +102,9 @@ final class OptionsFileTest
         final Options read = OptionsFile.decode(KEY, bytes);
 
         assertArrayEquals(bytes, OptionsFile.write(read));
-        assertEquals(ViewMode.ORIGINAL, read.view());
+        assertEquals(ViewMode.BASE, read.view());
+        assertTrue(read.originalGame());
+        assertEquals(ViewMode.ORIGINAL, read.playedView(), "the option Original game");
         assertEquals("de", read.getLanguage("fr"));
         assertEquals(0.25, read.effectsVolume());
         assertArrayEquals(new int[]
@@ -115,6 +116,32 @@ final class OptionsFileTest
                                                                                       .getCodes(Actions.LEFT));
         assertEquals("lionheart.options",
                      new JsonReader().read(bytes, KEY.path()).asObject().get("format").asString());
+    }
+
+    /**
+     * Test the option "Original game": one member of the file, off by default; the view of the file is Base or Wide,
+     * the view of the original refused there and in the options, where only the option gives it.
+     */
+    @Test
+    void testOriginalGame()
+    {
+        assertFalse(Options.DEFAULT.originalGame());
+        assertEquals(Options.DEFAULT_VIEW, Options.DEFAULT.playedView());
+        final Options original = Options.DEFAULT.change().view(ViewMode.BASE).originalGame(true).build();
+        final String text = new String(OptionsFile.write(original), StandardCharsets.UTF_8);
+        assertTrue(text.matches("(?s).*\"originalGame\"\\s*:\\s*true.*"), text);
+        assertFalse(text.contains("originalFlicker") || text.contains("originalHalfRate"), text);
+        final Options read = OptionsFile.decode(KEY, OptionsFile.write(original));
+        assertTrue(read.originalGame());
+        assertEquals(ViewMode.BASE, read.view(), "the view chosen, kept for the way back");
+        assertEquals(ViewMode.ORIGINAL, read.playedView());
+        assertFalse(read.change().cinematicEffects(true).build().showsCinematicEffects(), "none in the original game");
+        assertTrue(read.change().originalGame(false).cinematicEffects(true).build().showsCinematicEffects());
+        final OptionsBuilder originalView = Options.DEFAULT.change().view(ViewMode.ORIGINAL);
+        assertThrows(IllegalArgumentException.class, originalView::build);
+        final byte[] refused = "{\"format\": \"lionheart.options\", \"version\": 1, \"view\": \"original\"}"
+                                                                                                   .getBytes(StandardCharsets.UTF_8);
+        assertThrows(DefinitionException.class, () -> OptionsFile.decode(KEY, refused));
     }
 
     /**

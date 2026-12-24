@@ -1,0 +1,33 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "level.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "placement.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "stage.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    }
+  }
+}

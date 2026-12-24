@@ -20,7 +20,7 @@ features:
   - title: The whole story
     details: 14 stages in 8 worlds, five boss fights, the secret stage, both endings, the intro and the extro.
   - title: Three views
-    details: The original 280 x 208, a base view of 320 x 240 and a wide view up to 426 x 240.
+    details: Base 320 x 240 or wide up to 426 x 240, and the original 280 x 208 with the option "Original game".
   - title: Open to change
     details: Texts, pictures, sounds, levels, themes and worlds are plain files in folders, read and checked by the editor of the game.
 ---
@@ -61,9 +61,13 @@ the [repository](https://github.com/b3dgs/lionheart-remake).
 
 | View | Size | Note |
 |---|---|---|
-| Original | 280 x 208, on a screen of 320 x 240 in a window | As on the Amiga |
+| Original | 280 x 208, on a screen of 320 x 240 in a window | With the option "Original game": the game as on the Amiga |
 | Base | 320 x 240 | |
 | Wide | 240 high, up to 426 wide | As wide as your screen, then black borders |
+
+The option "Original game" makes the remake the original game in every way: its view, its rules and timings, the flicker
+of the sky and of the waves on a screen of 50 Hz, the flight at 25 pictures per second, and no dynamic effect in the
+intro. Without it you choose Base or Wide.
 
 You can play in six languages: English, French, German, Spanish, Portuguese and Italian.
 
@@ -76,9 +80,9 @@ You can play in six languages: English, French, German, Spanish, Portuguese and 
 | Bugs of the original | 13 are fixed, 4 are kept (broken tiles stay broken after a death, being hit on guard strikes back, a floating platform sinks without limit, the first boss ends its attack after it is killed) |
 | Restart | At the farthest checkpoint, not at the last one touched |
 | Picture of the hero | Shown at once, without the delay of two steps |
-| Flicker | None by default: the two sky colours and the two waves are averaged. An option brings the original back |
+| Flicker | None by default: everything that takes turns, the sky colours and the waves of water and lava, is averaged. The option "Original game" brings the original back on a screen of 50 Hz |
 | Explosions and debris | The effects of a fast Amiga everywhere, and a fire arc with twice as many parts |
-| Extras | A launcher menu, a beginner difficulty, an assisted jump, a speedrun mode and dynamic effects in the intro |
+| Extras | A launcher menu, the option "Original game", a beginner difficulty, an assisted jump, a speedrun mode and dynamic effects in the intro |
 
 ::: tip What is not done yet
 No gamepad on the desktop, a saved story cannot be resumed after you leave the game, and some texts of the intro and the

@@ -34,5 +34,5 @@ Quando o ecrã está preto, a espera pela segunda atualização é ignorada.
 <img src="/shots/original-6-1.png" alt="O céu no início do voo, com nuvens">
 
 ::: tip No remake
-O voo é desenhado à frequência do seu ecrã. A opção "Voo em 25 imagens" repõe a frequência antiga.
+O voo é desenhado à frequência do seu ecrã. A opção "Jogo original" repõe a frequência antiga de 25 imagens por segundo.
 :::

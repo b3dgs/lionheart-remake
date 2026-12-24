@@ -855,6 +855,8 @@ public final class RouteSearch
         private final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
         /** The first step of each probe met. */
         private final Map<String, Integer> seen = new TreeMap<>();
+        /** The first step of each hit given or taken ({@link HitProbes}), apart: no probe of the playtest format. */
+        private final Map<String, Integer> hits = new TreeMap<>();
         /** The keys of the step before. */
         private int before;
         /** The steps played. */
@@ -876,6 +878,7 @@ public final class RouteSearch
             super();
 
             this.play = play;
+            HitProbes.listen(play, probe -> hits.putIfAbsent(probe, Integer.valueOf(step)));
         }
 
         /**
@@ -1066,6 +1069,16 @@ public final class RouteSearch
         Map<String, Integer> getSeen()
         {
             return seen;
+        }
+
+        /**
+         * Get the first step of each hit given or taken ({@link HitProbes}).
+         * 
+         * @return The hits.
+         */
+        Map<String, Integer> getHits()
+        {
+            return hits;
         }
 
         /**

@@ -647,11 +647,42 @@ public final class ActorSprites implements AutoCloseable
             final int rows = getShownRows(top, line, sheet.getCellHeight(cell));
             renderClipped(commands, shown, sheet, cell, shownLayer, left, top, rows);
         }
-        if (palette != CommandBuffer.NO_RASTER && !boss && commands.size() == before + 1)
+        final int map = raster(commands, key, shown, flash, !boss && commands.size() == before + 1, palette);
+        if (Double.isInfinite(clip))
         {
-            final int map = flash ? getFlashMap(key, shown.getImage()) : getIndexMap(key, shown.getImage());
-            commands.raster(map, palette);
+            WideBeam.render(commands,
+                            actor.getBehaviour(),
+                            view,
+                            shown,
+                            group.get(key),
+                            cell,
+                            left,
+                            top,
+                            map,
+                            palette);
         }
+    }
+
+    /**
+     * Give the picture of an actor drawn alone the colours of the tiles of its lines.
+     * 
+     * @param commands The buffer of the view.
+     * @param key The key of the sheet.
+     * @param shown The sprite drawn, its picture or its silhouette.
+     * @param flash {@code true} for its silhouette.
+     * @param drawn {@code true} when its picture is the last command alone and not in the colours of the boss.
+     * @param palette The line palette of the tiles of the view, {@link CommandBuffer#NO_RASTER} for none.
+     * @return The index map given, {@link CommandBuffer#NO_RASTER} for none.
+     */
+    private int raster(CommandBuffer commands, ResourceKey key, Sprite shown, boolean flash, boolean drawn, int palette)
+    {
+        if (!drawn || palette == CommandBuffer.NO_RASTER)
+        {
+            return CommandBuffer.NO_RASTER;
+        }
+        final int map = flash ? getFlashMap(key, shown.getImage()) : getIndexMap(key, shown.getImage());
+        commands.raster(map, palette);
+        return map;
     }
 
     /**

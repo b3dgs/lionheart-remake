@@ -1,0 +1,42 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 108,
+  "sheet": "worlds/desert/sprites/boss-head.json",
+  "hits": 360,
+  "box": {
+    "x": 14,
+    "y": 24,
+    "width": 66,
+    "height": 46
+  },
+  "baseLine": 0,
+  "values": {
+    "wholeFight": true,
+    "happy": 200,
+    "parts": [
+      8,
+      23
+    ],
+    "boxParts": [
+      22,
+      23
+    ],
+    "hurtingParts": [
+      8,
+      17,
+      22,
+      23
+    ],
+    "risingParts": [
+      18,
+      19
+    ],
+    "shotEnemy": 24,
+    "swordHits": 120,
+    "walkEnds": [
+      128,
+      448
+    ]
+  }
+}

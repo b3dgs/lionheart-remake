@@ -1,0 +1,46 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/desert/sprites/explosion.png",
+  "cellWidth": 32,
+  "cellHeight": 32,
+  "columns": 4,
+  "rows": 3,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "star": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: the pictures of the object 29 of original/objects/1_x, an explosion of world 1, each colour number kept. Pivot: top left corner of the cell. Converted from original/objects, never edited"
+}

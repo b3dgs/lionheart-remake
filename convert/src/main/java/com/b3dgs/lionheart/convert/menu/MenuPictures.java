@@ -18,7 +18,11 @@ package com.b3dgs.lionheart.convert.menu;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -43,8 +47,9 @@ import com.b3dgs.lionheart.convert.picture.IndexedPicture;
  * assembled by the owner from elements of the options screen that the original does not use
  * ({@code original/unused/options_test.png}): a band of two corners and a crown at the top, the same at the bottom, an
  * ornament at each side;</li>
- * <li>{@code launcher-logo.png}: the small logo of these elements, 131 x 45 pixels, the colour 0 transparent
- * ({@code original/unused/options.png}).</li>
+ * <li>{@code launcher-title.png}: the logo of the main menu for the launcher menu, 192 x 66 pixels as
+ * {@code title.png}, the colour 0 transparent and the pieces of the frame of the main menu that its rectangle holds
+ * cleared ({@link #clearFrame(IndexedPicture)}), so that it stands alone on the black of the launcher menu.</li>
  * </ul>
  * 
  * <p>
@@ -73,8 +78,12 @@ public final class MenuPictures
     private static final String UNUSED = "unused/";
     /** The larger frame in {@code options_test.png}. */
     private static final Part FRAME = new Part(0, 22, 297, 200);
-    /** The small logo in {@code options.png}. */
-    private static final Part LOGO = new Part(12, 89, 131, 45);
+    /** Last colour of the frame of the main menu in {@code title.png}: the colours 1 to 7, brown and its lights. */
+    private static final int LAST_FRAME_COLOR = 7;
+    /** First colour of the frame of the main menu that the logo does not use: the logo has only its lights 1 and 2. */
+    private static final int FIRST_BROWN = 3;
+    /** Name of the logo of the main menu. */
+    private static final String TITLE = "title";
     /** What the provenance says of the pictures of the menu screens. */
     private static final String FROM_PROGRAM = "Converted from original/programs/x_x_opt. All rights reserved by their"
                                                + " holders, published by decision of the repository owner";
@@ -140,12 +149,14 @@ public final class MenuPictures
         write(output, names, "background-title", opaque(background, title));
         for (final String name : new String[]
         {
-            "emblem", "title"
+            "emblem", TITLE
         })
         {
             final IndexedPicture picture = IndexedPicture.read(original.resolve(SOURCE + name + PNG));
             write(output, names, name, opaque(picture, picture.getPalette()));
         }
+        final IndexedPicture logo = IndexedPicture.read(original.resolve(SOURCE + TITLE + PNG));
+        write(output, names, "launcher-title", clearFrame(copy(logo, logo.getPalette(), 0)));
         for (int i = 0; i < HEROES; i++)
         {
             final IndexedPicture hero = IndexedPicture.read(original.resolve(SOURCE + "hero_0" + i + PNG));
@@ -153,8 +164,6 @@ public final class MenuPictures
         }
         final IndexedPicture frame = IndexedPicture.read(original.resolve(UNUSED + "options_test.png"));
         names.put(writePart(output, "launcher-frame", frame, FRAME), FROM_UNUSED);
-        final IndexedPicture elements = IndexedPicture.read(original.resolve(UNUSED + "options.png"));
-        names.put(writePart(output, "launcher-logo", elements, LOGO), FROM_UNUSED);
         output.write(FOLDER + "/provenance.json", provenance(names));
     }
 
@@ -185,6 +194,109 @@ public final class MenuPictures
         picture.copy(source, part.x(), part.y(), part.width(), part.height(), 0, 0);
         output.write(FOLDER + SEPARATOR + name + PNG, picture.toPng());
         return name + PNG;
+    }
+
+    /**
+     * Clear the pieces of the frame of the main menu that the rectangle of its logo holds ({@code title.png} is drawn
+     * opaque over the frame): every group of pixels of the colours 1 to {@value #LAST_FRAME_COLOR}, touching by a side
+     * or a corner, that holds a pixel of the colours {@value #FIRST_BROWN} to {@value #LAST_FRAME_COLOR}, which the
+     * logo does not use. The lights of the logo, of the colours 1 and 2 alone, are kept.
+     * 
+     * @param picture The logo, changed.
+     * @return The logo given.
+     */
+    static IndexedPicture clearFrame(IndexedPicture picture)
+    {
+        final int width = picture.getWidth();
+        final int height = picture.getHeight();
+        final boolean[] seen = new boolean[width * height];
+        for (int i = 0; i < seen.length; i++)
+        {
+            if (!seen[i] && isFrameColor(picture.get(i % width, i / width)))
+            {
+                final List<Integer> group = group(picture, seen, i);
+                if (group.stream().anyMatch(at -> picture.get(at % width, at / width) >= FIRST_BROWN))
+                {
+                    group.forEach(at -> picture.set(at % width, at / width, 0));
+                }
+            }
+        }
+        return picture;
+    }
+
+    /**
+     * Tell if a colour is one of the frame of the main menu.
+     * 
+     * @param color The colour.
+     * @return {@code true} for the colours 1 to {@value #LAST_FRAME_COLOR}.
+     */
+    private static boolean isFrameColor(int color)
+    {
+        return color >= 1 && color <= LAST_FRAME_COLOR;
+    }
+
+    /**
+     * Tell if a pixel is inside a picture.
+     * 
+     * @param x The horizontal location of the pixel.
+     * @param y The vertical location of the pixel.
+     * @param width The width of the picture.
+     * @param height The height of the picture.
+     * @return {@code true} when the pixel is inside.
+     */
+    private static boolean isInside(int x, int y, int width, int height)
+    {
+        return x >= 0 && x < width && y >= 0 && y < height;
+    }
+
+    /**
+     * Get the group of pixels of the colours of the frame that holds a pixel, by sides and corners.
+     * 
+     * @param picture The picture.
+     * @param seen The pixels already in a group, completed.
+     * @param first The index of the first pixel, {@code x + y * width}.
+     * @return The indexes of the pixels of the group.
+     */
+    private static List<Integer> group(IndexedPicture picture, boolean[] seen, int first)
+    {
+        final List<Integer> group = new ArrayList<>();
+        final Deque<Integer> pending = new ArrayDeque<>();
+        seen[first] = true;
+        pending.push(Integer.valueOf(first));
+        while (!pending.isEmpty())
+        {
+            final int at = pending.pop().intValue();
+            group.add(Integer.valueOf(at));
+            pushNeighbours(picture, seen, at, pending);
+        }
+        return group;
+    }
+
+    /**
+     * Push the neighbours of a pixel, by sides and corners, that have the colours of the frame and are in no group yet.
+     * 
+     * @param picture The picture.
+     * @param seen The pixels already in a group, completed.
+     * @param at The index of the pixel, {@code x + y * width}.
+     * @param pending The pixels to visit, completed.
+     */
+    private static void pushNeighbours(IndexedPicture picture, boolean[] seen, int at, Deque<Integer> pending)
+    {
+        final int width = picture.getWidth();
+        final int height = picture.getHeight();
+        for (int dy = -1; dy <= 1; dy++)
+        {
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                final int x = at % width + dx;
+                final int y = at / width + dy;
+                if (isInside(x, y, width, height) && !seen[x + y * width] && isFrameColor(picture.get(x, y)))
+                {
+                    seen[x + y * width] = true;
+                    pending.push(Integer.valueOf(x + y * width));
+                }
+            }
+        }
     }
 
     /**

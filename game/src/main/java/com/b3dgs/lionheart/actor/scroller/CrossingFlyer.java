@@ -26,7 +26,9 @@ import com.b3dgs.lionheart.actor.Chunks;
 /**
  * Type 94, {@code QuerDurch}: a flyer of 6_1 that comes from behind the hero and crosses the screen
  * (docs/reference/specs/objects-castle-flight.md, "94 QuerDurch"). No parameter; the x of its record only says when it
- * appears: its first step puts it at {@code screenX} - {@value #BEHIND}, at the height of its record. Hit rule C with
+ * appears: its first step puts it at {@code screenX} - {@value #BEHIND}, at the height of its record. Its
+ * {@code screenX} is the one of a picture of the original at the left of the window of the logic
+ * (docs/remake/views.md, "Decisions", 3): it enters from outside every view drawn. Hit rule C with
  * {@value FlashHits#FLASH_LONG} ({@link FlashHits}). Relative to the screen:
  * <ol>
  * <li>enter: {@value #ENTER} pixels to the right by step while {@code x <= screenX}; the step that finds it inside
@@ -88,7 +90,7 @@ public final class CrossingFlyer implements ActorBehaviour
         if (!placed)
         {
             placed = true;
-            ScreenUnits.jump(actors, id, ScreenUnits.screenX(actors) - BEHIND, ActorUnits.y(transformable.getY()));
+            ScreenUnits.jump(actors, id, ScreenUnits.screenLeft(actors) - BEHIND, ActorUnits.y(transformable.getY()));
         }
         if (FlashHits.check(actors, id, actor, FlashHits.FLASH_LONG))
         {
@@ -111,7 +113,7 @@ public final class CrossingFlyer implements ActorBehaviour
      */
     private void enter(Actors actors, Actor actor, int x)
     {
-        if (x > ScreenUnits.screenX(actors))
+        if (x > ScreenUnits.screenLeft(actors))
         {
             phase = REST_PHASE;
             counter = REST;

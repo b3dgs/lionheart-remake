@@ -43,7 +43,7 @@ final class LauncherStoriesTest
     @Test
     void testNames()
     {
-        assertEquals(List.of("lionheart", "underworld", "third-cave", "custom"), stories.getNames());
+        assertEquals(List.of("lionheart", "underworld", "desert", "third-cave", "custom"), stories.getNames());
         assertEquals("custom", stories.getName("custom"));
         assertEquals("lionheart", stories.getName("other"));
         assertEquals(new ResourceKey("stories/custom/story.json"), stories.getFile("custom"));

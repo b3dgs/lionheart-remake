@@ -169,7 +169,18 @@ public final class PlayerView
      */
     public double getAnchorX()
     {
-        return HERO_X * (double) getWidth() / ORIGINAL_WIDTH;
+        return getAnchorX(getWidth());
+    }
+
+    /**
+     * Get the horizontal place of the feet of the hero in a view of a width (requirement V3).
+     * 
+     * @param width The width of the view, pixels.
+     * @return The place in pixels from the left of the view.
+     */
+    public static double getAnchorX(int width)
+    {
+        return HERO_X * (double) width / ORIGINAL_WIDTH;
     }
 
     /**
@@ -180,7 +191,19 @@ public final class PlayerView
      */
     public double getAnchorY(int heroCenter)
     {
-        return heroCenter * (double) getHeight() / ORIGINAL_HEIGHT;
+        return getAnchorY(getHeight(), heroCenter);
+    }
+
+    /**
+     * Get the vertical place of the feet of the hero in a view of a height (requirement V3).
+     * 
+     * @param height The height of the view, pixels.
+     * @param heroCenter The wanted {@code heroY - screenY} of the original, {@link #HERO_Y} when a stage is loaded.
+     * @return The place in pixels from the top of the view.
+     */
+    public static double getAnchorY(int height, int heroCenter)
+    {
+        return heroCenter * (double) height / ORIGINAL_HEIGHT;
     }
 
     /**
@@ -477,6 +500,18 @@ public final class PlayerView
     public int getWidth()
     {
         return camera.getFrameWidth();
+    }
+
+    /**
+     * Tell if this is a view of the original mode, {@link #ORIGINAL_HEIGHT} lines high (the view "Original", whole or
+     * split between the players): nothing of the remake changes its play (owner, 2026-12-24, docs/remake/views.md,
+     * "Decisions").
+     * 
+     * @return {@code true} for a view of the original mode.
+     */
+    public boolean isOriginal()
+    {
+        return getHeight() == ORIGINAL_HEIGHT;
     }
 
     /**

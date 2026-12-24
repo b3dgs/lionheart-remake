@@ -20,8 +20,13 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.camera.Camera;
+import com.b3dgs.lionengine.camera.CameraView;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -100,7 +105,7 @@ final class StageCameraTest
         camera.setLeftLimit(0);
         camera.start(0, 0);
         camera.place(view, StageCamera.MARGIN_TWO);
-        assertEquals(0, view.getPixelLeft(1.0), "without limit a view shows the left of the map");
+        assertEquals(StageCamera.MARGIN_TWO, view.getPixelLeft(1.0), "without limit from the margin of the original");
     }
 
     /**
@@ -217,7 +222,7 @@ final class StageCameraTest
         final int top = 300 + 3 + StageCamera.TOP;
         assertEquals(left + view.getWidth() / 2.0, Scale.toPixels(view.getCamera().getX()), PRECISION);
         assertEquals(HEIGHT - top - view.getHeight() / 2.0, Scale.toPixels(view.getCamera().getY()), PRECISION);
-        assertEquals(0, StageCamera.getOriginX(view));
+        assertEquals(0, camera.getOriginX(view));
         assertEquals(0, camera.getOriginY(view));
     }
 
@@ -263,20 +268,20 @@ final class StageCameraTest
     {
         final StageCamera camera = new StageCamera(WIDTH, HEIGHT);
         final PlayerView view = new PlayerView(0, ViewMode.BASE.size(1920, 1080));
-        final int shiftX = StageCamera.getShiftX(view);
-        final int shiftY = StageCamera.getShiftY(view, StageCamera.HERO_CENTER);
+        final int shiftX = ViewShift.getX(view);
+        final int shiftY = ViewShift.getY(view, StageCamera.HERO_CENTER);
         assertEquals(21, shiftX);
         assertEquals(23, shiftY);
 
         camera.start(500, 300);
         camera.snap(view, StageCamera.MARGIN_TWO);
-        assertEquals(shiftX, StageCamera.getOriginX(view));
+        assertEquals(shiftX, camera.getOriginX(view));
         assertEquals(shiftY, camera.getOriginY(view));
 
         camera.start(0, 0);
         camera.place(view, StageCamera.MARGIN_ONE);
-        assertEquals(0, view.getPixelLeft(1.0));
-        assertEquals(shiftX, StageCamera.getOriginX(view));
+        assertEquals(StageCamera.MARGIN_ONE, view.getPixelLeft(1.0));
+        assertEquals(shiftX, camera.getOriginX(view));
         assertEquals(shiftY, camera.getOriginY(view));
     }
 
@@ -288,15 +293,15 @@ final class StageCameraTest
     @Test
     void testClimbOffset()
     {
-        assertEquals(0, StageCamera.getClimbOffset(false, false, false, 0), "standing");
-        assertEquals(0, StageCamera.getClimbOffset(false, true, false, 55), "on a rope");
-        assertEquals(52, StageCamera.getClimbOffset(false, false, true, 0), "hanging");
-        assertEquals(52, StageCamera.getClimbOffset(true, false, true, -1), "climbing up, before the first step");
-        assertEquals(52, StageCamera.getClimbOffset(true, false, true, 0), "climbing up, start");
-        assertEquals(27, StageCamera.getClimbOffset(true, false, true, 25));
-        assertEquals(0, StageCamera.getClimbOffset(true, false, true, 55), "climbing up, end");
-        assertEquals(1, StageCamera.getClimbOffset(true, true, false, 51), "climbing down, start");
-        assertEquals(52, StageCamera.getClimbOffset(true, true, false, 0), "climbing down, end");
+        assertEquals(0, ClimbOffset.get(false, false, false, 0), "standing");
+        assertEquals(0, ClimbOffset.get(false, true, false, 55), "on a rope");
+        assertEquals(52, ClimbOffset.get(false, false, true, 0), "hanging");
+        assertEquals(52, ClimbOffset.get(true, false, true, -1), "climbing up, before the first step");
+        assertEquals(52, ClimbOffset.get(true, false, true, 0), "climbing up, start");
+        assertEquals(27, ClimbOffset.get(true, false, true, 25));
+        assertEquals(0, ClimbOffset.get(true, false, true, 55), "climbing up, end");
+        assertEquals(1, ClimbOffset.get(true, true, false, 51), "climbing down, start");
+        assertEquals(52, ClimbOffset.get(true, true, false, 0), "climbing down, end");
     }
 
     /**
@@ -310,11 +315,11 @@ final class StageCameraTest
         camera.start(0, 300);
         camera.step(StageCamera.DEAD_LEFT * ONE, 300 + StageCamera.HERO_CENTER, false, 0, false);
         assertEquals(300, camera.getScreenY());
-        final int hands = 300 + StageCamera.HERO_CENTER - StageCamera.CLIMB_OFFSET;
+        final int hands = 300 + StageCamera.HERO_CENTER - ClimbOffset.FULL;
         camera.step(StageCamera.DEAD_LEFT * ONE,
                     hands,
                     false,
-                    StageCamera.getClimbOffset(false, false, true, 0),
+                    ClimbOffset.get(false, false, true, 0),
                     false);
         assertEquals(300, camera.getScreenY(), "the view does not move");
     }
@@ -362,5 +367,202 @@ final class StageCameraTest
         camera.setDrop(0);
         step(camera, 150, 100);
         assertEquals(0, camera.getScreenY(), "unsigned: never above the map");
+    }
+
+    /**
+     * Get the column of the map at the left of a view after its last place.
+     * 
+     * @param view The view.
+     * @return The column, pixels from the left of the map.
+     */
+    private static int left(PlayerView view)
+    {
+        return view.getPixelLeft(1.0);
+    }
+
+    /**
+     * Get the line of the map at the top of a view after its last place.
+     * 
+     * @param view The view.
+     * @param height The height of the map, pixels.
+     * @return The line, pixels from the top of the map.
+     */
+    private static int top(PlayerView view, int height)
+    {
+        return height - view.getPixelTop(1.0);
+    }
+
+    /**
+     * Create the camera of a window of the logic.
+     * 
+     * @return The camera, of the size {@link StageCamera#WINDOW}.
+     */
+    private static Camera window()
+    {
+        return new Camera(StageCamera.WINDOW.width(),
+                          StageCamera.WINDOW.height(),
+                          Scale.toMeters(StageCamera.WINDOW.width()));
+    }
+
+    /**
+     * Test the clamp of the views (docs/remake/views.md, "Left, top and right clamp of the view"): a larger view starts
+     * at the earliest at the column of the margin and the line {@value StageCamera#TOP}, the first ones the original
+     * shows, and ends at the latest at the last column the original shows; the view of the original is placed as
+     * before, from {@code screenX + margin} and {@code screenY + 16}; a map narrower than the view from its margin is
+     * kept inside the map only (7-2, 432 columns, in the view of 426).
+     */
+    @Test
+    void testClamp()
+    {
+        for (final ViewMode mode : List.of(ViewMode.BASE, ViewMode.WIDE))
+        {
+            final PlayerView view = new PlayerView(0, mode.size(1280, 720));
+            for (final int margin : new int[]
+            {
+                StageCamera.MARGIN_ONE, StageCamera.MARGIN_TWO
+            })
+            {
+                final StageCamera camera = new StageCamera(WIDTH, HEIGHT);
+                camera.start(0, 0);
+                camera.place(view, margin);
+                assertEquals(margin, left(view), mode + " no blank column at the left");
+                assertEquals(StageCamera.TOP, top(view, HEIGHT), mode + " no line above the original");
+                camera.start(WIDTH, HEIGHT);
+                camera.place(view, margin);
+                assertEquals(camera.getRightLimit() + margin + PlayerView.ORIGINAL_WIDTH,
+                             left(view) + view.getWidth(),
+                             mode + " the last column the original shows");
+                assertEquals(HEIGHT, top(view, HEIGHT) + view.getHeight(), mode + " the bottom of the map");
+            }
+        }
+        final PlayerView original = new PlayerView(0, ViewMode.ORIGINAL.size(1280, 720));
+        final StageCamera camera = new StageCamera(WIDTH, HEIGHT);
+        for (int x = 0; x <= camera.getRightLimit(); x += 37)
+        {
+            camera.start(x, x % camera.getLowerLimit());
+            camera.place(original, StageCamera.MARGIN_ONE);
+            assertEquals(x + StageCamera.MARGIN_ONE, left(original), "the original unchanged");
+            assertEquals(camera.getScreenY() + StageCamera.TOP, top(original, HEIGHT), "the original unchanged");
+        }
+        final StageCamera small = new StageCamera(432, HEIGHT);
+        final PlayerView wide = new PlayerView(0, ViewMode.WIDE.size(1280, 720));
+        small.start(0, 0);
+        small.place(wide, StageCamera.MARGIN_TWO);
+        assertEquals(0, left(wide), "a map too narrow kept inside the map");
+        small.start(500, 0);
+        small.place(wide, StageCamera.MARGIN_TWO);
+        assertEquals(432 - wide.getWidth(), left(wide), "a map too narrow kept inside the map");
+    }
+
+    /**
+     * Test the window of the logic (docs/remake/views.md, "Decisions", 1): the view of {@link StageCamera#WINDOW}
+     * placed by the camera of the logic whatever the view drawn, the earthquake included; every view drawn lies inside
+     * it, in the flight, at the sides of the map, with a left limit, a climb and an earthquake.
+     */
+    @Test
+    void testWindowHoldsTheViews()
+    {
+        final RandomSource random = new RandomSource(7L);
+        final List<PlayerView> views = List.of(new PlayerView(0, ViewMode.ORIGINAL.size(1280, 720)),
+                                               new PlayerView(0, ViewMode.BASE.size(1280, 720)),
+                                               new PlayerView(0, ViewMode.WIDE.size(1600, 1000)),
+                                               new PlayerView(0, ViewMode.WIDE.size(1280, 720)));
+        final Camera window = window();
+        final CameraView area = new CameraView();
+        for (int i = 0; i < 4000; i++)
+        {
+            final StageCamera camera = new StageCamera(WIDTH, HEIGHT);
+            final int margin = random.nextBoolean() ? StageCamera.MARGIN_ONE : StageCamera.MARGIN_TWO;
+            camera.setFlight(random.nextInt(4) == 0);
+            camera.setLeftLimit(random.nextInt(3) == 0 ? random.nextInt(WIDTH / 2) : 0);
+            camera.start(random.nextInt(WIDTH + 200) - 100, random.nextInt(HEIGHT + 200) - 100);
+            if (random.nextBoolean())
+            {
+                camera.startEarthquake();
+            }
+            final int x = random.nextInt(WIDTH);
+            for (int j = random.nextInt(14); j >= 0; j--)
+            {
+                camera.step(x * ONE, random.nextInt(HEIGHT), false, random.nextInt(53), false);
+            }
+            camera.placeWindow(window, margin);
+            area.sample(window, 1.0);
+            final int windowLeft = (int) Math.round(Scale.toPixels(area.getLeft()));
+            final int windowTop = HEIGHT - (int) Math.round(Scale.toPixels(area.getBottom() + area.getHeight()));
+            assertEquals(StageCamera.WINDOW.width(), Math.round(Scale.toPixels(area.getWidth())));
+            assertEquals(StageCamera.WINDOW.height(), Math.round(Scale.toPixels(area.getHeight())));
+            for (final PlayerView view : views)
+            {
+                camera.place(view, margin);
+                final String at = i + " " + view.getWidth() + " at " + camera.getScreenX() + ", " + camera.getScreenY();
+                assertTrue(left(view) >= windowLeft, at);
+                assertTrue(left(view) + view.getWidth() <= windowLeft + StageCamera.WINDOW.width(), at);
+                assertTrue(top(view, HEIGHT) >= windowTop, at);
+                assertTrue(top(view, HEIGHT) + view.getHeight() <= windowTop + StageCamera.WINDOW.height(), at);
+            }
+        }
+    }
+
+    /**
+     * Test the window of a map narrower than the window from its margin (7-2, 432 columns): kept inside the map, the
+     * views drawn inside it with the margin of the creation, 16 pixels.
+     */
+    @Test
+    void testWindowOfANarrowMap()
+    {
+        final Camera window = window();
+        final CameraView area = new CameraView();
+        final PlayerView base = new PlayerView(0, ViewMode.BASE.size(1280, 720));
+        for (int x = 0; x <= 432 - StageCamera.RIGHT; x++)
+        {
+            final StageCamera camera = new StageCamera(432, HEIGHT);
+            camera.start(x, 0);
+            camera.placeWindow(window, StageCamera.MARGIN_TWO);
+            camera.place(base, StageCamera.MARGIN_TWO);
+            area.sample(window, 1.0);
+            final int windowLeft = (int) Math.round(Scale.toPixels(area.getLeft()));
+            assertTrue(left(base) >= windowLeft - 16, "at " + x);
+            assertTrue(left(base) + base.getWidth() <= windowLeft + StageCamera.WINDOW.width() + 16, "at " + x);
+        }
+    }
+
+    /**
+     * Test the forced scrolling by the edges of the view drawn (docs/remake/views.md, "Decisions", 2): the hero is held
+     * {@value StageCamera#FORCED_LEFT} right of the left edge of the view, and as far from its right edge as
+     * {@value StageCamera#FORCED_RIGHT} is from the right of the picture of the original; the view of the original keeps
+     * 20 and 230 from {@code screenX}; at the left of the map the left edge is where the view stops.
+     */
+    @Test
+    void testForcedByViewEdges()
+    {
+        final PlayerView original = new PlayerView(0, ViewMode.ORIGINAL.size(1280, 720));
+        final PlayerView wide = new PlayerView(0, ViewMode.WIDE.size(1280, 720));
+        final int shift = ViewShift.getX(wide);
+        final int ahead = wide.getWidth() - PlayerView.ORIGINAL_WIDTH - shift;
+        assertEquals(78, shift);
+        assertEquals(68, ahead);
+
+        final StageCamera camera = new StageCamera(WIDTH, HEIGHT);
+        camera.setForced(true, ONE);
+        camera.start(500, 0);
+        camera.place(original, StageCamera.MARGIN_ONE);
+        int screen = camera.getScreenX();
+        assertEquals(screen + 1 + StageCamera.FORCED_LEFT, step(camera, 0, 400), "the original unchanged");
+        screen = camera.getScreenX();
+        assertEquals(screen + 1 + StageCamera.FORCED_RIGHT, step(camera, WIDTH, 400), "the original unchanged");
+
+        camera.place(wide, StageCamera.MARGIN_ONE);
+        screen = camera.getScreenX();
+        assertEquals(screen + 1 + StageCamera.FORCED_LEFT - shift, step(camera, 0, 400), "the left edge");
+        screen = camera.getScreenX();
+        assertEquals(screen + 1 + StageCamera.FORCED_RIGHT + ahead, step(camera, WIDTH, 400), "the right edge");
+
+        camera.start(10, 0);
+        camera.place(wide, StageCamera.MARGIN_ONE);
+        assertEquals(StageCamera.MARGIN_ONE, left(wide));
+        final int held = step(camera, 0, 400);
+        assertEquals(left(wide) - StageCamera.MARGIN_ONE + StageCamera.FORCED_LEFT,
+                     held,
+                     "the left edge of the view stopped at the left of the map");
     }
 }

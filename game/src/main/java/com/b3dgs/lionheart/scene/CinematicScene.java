@@ -52,6 +52,13 @@ import com.b3dgs.lionheart.view.ViewSize;
  * The dynamic effects of the remake ({@link CinematicEffects}) are asked at the entry: chosen, the shots hold them and
  * the drawing gives them to the renderer; else the cinematic is the original one.
  * </p>
+ * 
+ * <p>
+ * At the entry the scene asks for the logical frame it was created for ({@link MenuScenes#getSceneSize(ViewSize)}): 320
+ * x 240 in the view of the original, whose play is 280 x 208. Out of the original mode
+ * ({@link MenuScenes#isOriginalMode()}) the black steps before the music are run at the entry
+ * ({@link CinematicPlayer#skipLeadIn()}); the original mode shows them, as the original.
+ * </p>
  */
 public final class CinematicScene implements Scene
 {
@@ -329,6 +336,10 @@ public final class CinematicScene implements Scene
     public void enter()
     {
         final PlayServices current = services.get();
+        if (current.menus() != null)
+        {
+            current.menus().resizeFrame(size);
+        }
         final PictureTable pictures = PictureTable.load(current.resources(), program.folder());
         final boolean shown = effects.isShown();
         player = new CinematicPlayer(CinematicFile.load(current.resources(), program.timeline()),
@@ -338,6 +349,10 @@ public final class CinematicScene implements Scene
                                      program.credits() == null ? Credits.NONE
                                                                : Credits.load(current.resources(), program.credits()),
                                      shown);
+        if (current.menus() == null || !current.menus().isOriginalMode())
+        {
+            player.skipLeadIn();
+        }
         drawing = new CinematicDrawing(current.resources(),
                                        current.textures(),
                                        pictures,

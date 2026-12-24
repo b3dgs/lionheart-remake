@@ -513,4 +513,33 @@ final class ActorSpawnTest
         }
         return places;
     }
+
+    /**
+     * Test the window of the logic apart from the view (docs/remake/views.md, "Decisions", 1): a record out of the view
+     * but within 16 pixels of the window is created, an actor in the window is heard, an actor in the view but far from
+     * the window is removed: the spawn never reads the view drawn.
+     */
+    @Test
+    void testLogicWindow()
+    {
+        final ActorFixture play = new ActorFixture(target());
+        play.view(0, 0.0, 0.0);
+        play.window(0, 0.0, 0.0, 426, 240);
+        play.getActors()
+            .getSpawn()
+            .setPlacement(ActorFixture.placement(ActorFixture.placed(1, TARGET, 5.0, 5.0, 0, 0),
+                                                 ActorFixture.placed(2, TARGET, 26.0, 5.0, 0, 0),
+                                                 ActorFixture.placed(3, TARGET, 28.0, 5.0, 0, 0)));
+        play.step(1);
+        final ActorSpawn spawn = play.getActors().getSpawn();
+        assertTrue(spawn.isInitialized(2), "26 m: out of the view of 20 m, inside the window of 26.6 m");
+        assertFalse(spawn.isInitialized(3), "28 m: beyond the creation window of 27.6 m");
+        play.step(1);
+        assertTrue(play.getActors().get(spawn.getObject(2)).isVisible(), "heard: in the window, out of the view");
+
+        play.window(0, 60.0, 0.0, 426, 240);
+        play.step(1);
+        assertFalse(play.getSimulation().getWorld().isAlive(spawn.getObject(1)), "in the view, far from the window");
+        assertEquals(World.NO_OBJECT, spawn.getObject(1));
+    }
 }

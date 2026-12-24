@@ -63,7 +63,7 @@ final class StageParallaxTest
         final Copper copper = new Copper(parts, WIDTH, HEIGHT, view.getWidth(), view.getHeight(), Copper.HERO_LINE);
         copper.compute(view.getPixelLeft(1.0),
                        HEIGHT - view.getPixelTop(1.0),
-                       StageCamera.getOriginX(view),
+                       camera.getOriginX(view),
                        camera.getOriginY(view),
                        SkyColor.FIRST,
                        new LayerCounters(parts.layers()),
@@ -82,7 +82,8 @@ final class StageParallaxTest
     }
 
     /**
-     * Test the left and the right side of the map: the camera of the logic moves, the view and its layers do not.
+     * Test the left and the right side of the map: the camera of the logic moves, the view and its layers do not; the
+     * view starts at the first column the original shows, the margin, and ends at the last one.
      */
     @Test
     void testSides()
@@ -90,12 +91,12 @@ final class StageParallaxTest
         final ThemeParts parts = ThemeExample.load();
         final StageCamera camera = new StageCamera(WIDTH, HEIGHT);
         final PlayerView view = wide();
-        final int locked = StageCamera.getShiftX(view) - StageCamera.MARGIN_TWO;
+        final int locked = ViewShift.getX(view) - StageCamera.MARGIN_TWO;
         final int left = compute(camera, view, parts, 0, MIDDLE_Y).getLayersX();
-        for (int x = 1; x < locked; x++)
+        for (int x = 1; x < ViewShift.getX(view); x++)
         {
             final Copper copper = compute(camera, view, parts, x, MIDDLE_Y);
-            assertEquals(0, view.getPixelLeft(1.0));
+            assertEquals(StageCamera.MARGIN_TWO, view.getPixelLeft(1.0), "the first column the original shows");
             assertEquals(left, copper.getLayersX(), "Camera " + x);
         }
         final int right = camera.getRightLimit();

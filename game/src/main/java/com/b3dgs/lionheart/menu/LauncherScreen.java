@@ -31,15 +31,15 @@ import com.b3dgs.lionengine.resources.Resources;
 
 /**
  * The drawing of the launcher menu: a slim frame made of the ornaments of the larger frame picture, at their own
- * pixels, joined by thin lines ({@link LauncherLayout}), the logo of the first panel, doubled as the pictures of the
- * other menu screens, and the texts of the panel: its rows in the large font of the other menu screens when the box
- * holds them, else in the small font of the loading pictures ({@link LauncherPlan}), what it says of the row of the
- * cursor in the small font. Everything is in the colours of the palette of the frame picture, through the
- * {@link MenuFade}: the lines in its gold with their shade in its dark brown, the heading in its light gold, the row
- * of the cursor in white, the other rows in grey, the values in light blue, what the panel says of a row in its brown,
- * a row that cannot be chosen in its dark brown. A value that left and right change shows an arrow at each side on the
- * row of the cursor; a volume is a bar. A small mark above or below the rows tells that some are hidden. In the
- * fallback, the frame of the play, the texts are drawn alone, in the small font.
+ * pixels, joined by thin lines ({@link LauncherLayout}), the logo of the main menu on the first panel, at its own
+ * pixels as the main menu draws it in the frame in high resolution, and the texts of the panel: its rows in the large
+ * font of the other menu screens when the box holds them, else in the small font of the loading pictures
+ * ({@link LauncherPlan}), what it says of the row of the cursor in the small font. Everything is in the colours of the
+ * palette of the frame picture, through the {@link MenuFade}: the lines in its gold with their shade in its dark brown,
+ * the heading in its light gold, the row of the cursor in white, the other rows in grey, the values in light blue, what
+ * the panel says of a row in its brown, a row that cannot be chosen in its dark brown. A value that left and right
+ * change shows an arrow at each side on the row of the cursor; a volume is a bar. A small mark above or below the rows
+ * tells that some are hidden. In the fallback, the frame of the play, the texts are drawn alone, in the small font.
  */
 public final class LauncherScreen implements AutoCloseable
 {
@@ -63,8 +63,8 @@ public final class LauncherScreen implements AutoCloseable
     private static final ResourceKey FONT_LARGE = new ResourceKey("panel/fonts/font-large.fnt");
     /** Key of the frame picture. */
     private static final ResourceKey FRAME_KEY = new ResourceKey("menu/launcher-frame.png");
-    /** Key of the logo. */
-    private static final ResourceKey LOGO_KEY = new ResourceKey("menu/launcher-logo.png");
+    /** Key of the logo: the one of the main menu, alone ({@code menu/title.png} without the frame around it). */
+    private static final ResourceKey LOGO_KEY = new ResourceKey("menu/launcher-title.png");
     /** The arrow at the left of a value. */
     private static final String PREVIOUS = "<";
     /** The arrow at the right of a value. */
@@ -254,7 +254,7 @@ public final class LauncherScreen implements AutoCloseable
                         fade,
                         (float) layout.getLogoX(),
                         (float) layout.getLogoY(),
-                        MenuFrame.FACTOR,
+                        LauncherLayout.LOGO_SCALE,
                         MenuScreen.LAYER_PICTURE);
         }
     }

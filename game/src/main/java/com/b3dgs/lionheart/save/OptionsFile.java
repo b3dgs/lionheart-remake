@@ -45,7 +45,7 @@ import com.b3dgs.lionheart.view.ViewMode;
  * {@link Actions#LIST}.
  * 
  * <pre>
- * {"format": "lionheart.options", "version": 1, "view": "wide", "originalFlicker": false, "originalHalfRate": false,
+ * {"format": "lionheart.options", "version": 1, "view": "wide", "originalGame": false,
  *  "filter": "lionengine:none", "swordLevel": false, "assistedJump": false, "language": "system",
  *  "musicVolume": 1.0, "effectsVolume": 1.0,
  *  "bindings": [{"format": "lionengine.bindings", "version": 1, "actions": {"left": ["KEY_LEFT"], ...}}]}
@@ -64,16 +64,13 @@ public final class OptionsFile
     private static final Schema SCHEMA = new Schema();
     /** View. */
     private static final Parameter<String> VIEW = SCHEMA.choice("view", viewNames())
-                                                        .description("View: original, base or wide (V1).")
+                                                        .description("View chosen: base or wide (V1).")
                                                         .defaultValue(fileName(Options.DEFAULT_VIEW));
-    /** Flicker of the original. */
-    private static final Parameter<Boolean> FLICKER = SCHEMA.bool("originalFlicker")
-                                                            .description("Flicker of the original (V4).")
-                                                            .defaultValue(Boolean.FALSE);
-    /** Half rate of the original. */
-    private static final Parameter<Boolean> HALF_RATE = SCHEMA.bool("originalHalfRate")
-                                                              .description("25 pictures in 6_1 and 6_e (V5).")
-                                                              .defaultValue(Boolean.FALSE);
+    /** The option "Original game". */
+    private static final Parameter<Boolean> ORIGINAL_GAME = SCHEMA.bool("originalGame")
+                                                                  .description("Original game: its view, rules,"
+                                                                               + " flicker and flight (V1, V4, V5).")
+                                                                  .defaultValue(Boolean.FALSE);
     /** Output filter. */
     private static final Parameter<String> FILTER = SCHEMA.registryId("filter")
                                                           .description("Output filter of the engine (V7).")
@@ -199,8 +196,7 @@ public final class OptionsFile
         final JsonObject current = Migrations.upgrade(object, version, MIGRATIONS);
         final Configuration configuration = DataFiles.open(current, FORMAT, VERSION);
         final ViewMode view = ViewMode.valueOf(VIEW.read(configuration).toUpperCase(Locale.ROOT));
-        final boolean flicker = FLICKER.readBoolean(configuration);
-        final boolean halfRate = HALF_RATE.readBoolean(configuration);
+        final boolean originalGame = ORIGINAL_GAME.readBoolean(configuration);
         final String filter = FILTER.read(configuration);
         final boolean swordLevel = SWORD_LEVEL.readBoolean(configuration);
         final boolean assistedJump = ASSISTED_JUMP.readBoolean(configuration);
@@ -227,8 +223,7 @@ public final class OptionsFile
         final int seed = SEED.readInt(configuration);
         configuration.checkAllRead();
         return new Options(view,
-                           flicker,
-                           halfRate,
+                           originalGame,
                            filter,
                            swordLevel,
                            assistedJump,
@@ -262,8 +257,7 @@ public final class OptionsFile
         writer.name(Configuration.FORMAT).value(FORMAT);
         writer.name(Configuration.VERSION).value(VERSION);
         writer.name(VIEW.getName()).value(fileName(options.view()));
-        writer.name(FLICKER.getName()).value(options.originalFlicker());
-        writer.name(HALF_RATE.getName()).value(options.originalHalfRate());
+        writer.name(ORIGINAL_GAME.getName()).value(options.originalGame());
         writer.name(FILTER.getName()).value(options.filter());
         writer.name(SWORD_LEVEL.getName()).value(options.swordLevel());
         writer.name(ASSISTED_JUMP.getName()).value(options.assistedJump());
@@ -334,19 +328,14 @@ public final class OptionsFile
     }
 
     /**
-     * Get the names of every view in the file.
+     * Get the names of the views the player chooses in the file: every view but the one of the original, which is the
+     * option "Original game".
      * 
      * @return The names.
      */
     private static String[] viewNames()
     {
-        final ViewMode[] views = ViewMode.values();
-        final String[] names = new String[views.length];
-        for (int i = 0; i < views.length; i++)
-        {
-            names[i] = fileName(views[i]);
-        }
-        return names;
+        return Options.VIEWS.stream().map(OptionsFile::fileName).toArray(String[]::new);
     }
 
     /**

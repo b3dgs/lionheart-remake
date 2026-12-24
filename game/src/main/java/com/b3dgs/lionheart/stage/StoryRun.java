@@ -172,7 +172,7 @@ public final class StoryRun
         tries = difficulty.tries();
         continues = difficulty.continues();
         crystals = 0;
-        sword = Stock.SWORD_NEW_GAME;
+        sword = story.sword();
         points = 0L;
         amuletKept = false;
         ended = false;

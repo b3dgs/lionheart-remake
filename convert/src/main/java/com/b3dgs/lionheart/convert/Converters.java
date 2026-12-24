@@ -20,6 +20,7 @@ import java.util.List;
 
 import com.b3dgs.lionheart.convert.cave.CaveConverter;
 import com.b3dgs.lionheart.convert.cinematic.CinematicConverter;
+import com.b3dgs.lionheart.convert.desert.DesertConverter;
 import com.b3dgs.lionheart.convert.level.LevelConverter;
 import com.b3dgs.lionheart.convert.menu.MenuConverter;
 import com.b3dgs.lionheart.convert.picture.PictureConverter;
@@ -52,7 +53,8 @@ public final class Converters
                        new MenuConverter(),
                        new CinematicConverter(),
                        new CaveConverter(),
-                       new UnderworldConverter());
+                       new UnderworldConverter(),
+                       new DesertConverter());
     }
 
     /**

@@ -49,8 +49,8 @@ import com.b3dgs.lionheart.input.TouchLayout;
  * @param screenshots The writable folder of the screenshots of the key F12 ({@code debug.Screenshots}), {@code null}
  *            for none.
  * @param refreshRate The refresh rate of the display, hertz: that of the screen, {@link Scale#RATE} on the original
- *            display, {@link DisplayMode#UNKNOWN} when the launcher does not know it. The option "original flicker" is
- *            offered at 50 or a multiple of it only (requirement V4).
+ *            display, {@link DisplayMode#UNKNOWN} when the launcher does not know it. The option "Original game" shows
+ *            the flicker of the original at 50 or a multiple of it only (requirement V4).
  * @param log The log of the game, over the sink of the launcher.
  */
 public record Launch(Function<Inbox, List<InputDevice>> devices,

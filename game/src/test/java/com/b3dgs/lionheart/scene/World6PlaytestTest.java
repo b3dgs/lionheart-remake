@@ -83,8 +83,6 @@ final class World6PlaytestTest
     private static final int LANTERN_HITS = 4;
     /** Steps of the pose of the victory over the metal dragon, before the end of the stage. */
     private static final int VICTORY_POSE = 200;
-    /** Fewest steps from the switch to the records of the metal dragon (about 200). */
-    private static final int RECORDS_LATER = 150;
     /**
      * Most steps from a hit on the lantern to the hero on his dragon: without ground he falls through the deck, 16
      * pixels over the saddle (objects-castle-flight.md, "101 Laterne": he lands on his dragon about 74 steps after the
@@ -349,7 +347,8 @@ final class World6PlaytestTest
 
     /**
      * Test that the script of the metal dragon 6_e, played alone from the boss point of 6_1, beats it with no restart:
-     * the new dragon never shoots, the head, the lantern and the thrower come after the switch, the lantern takes four
+     * the new dragon never shoots, the head, the lantern and the thrower come after the switch (sooner than in the
+     * original: the window of the logic of the base view is wider), the lantern takes four
      * hits, after the first one the hero without ground falls through the deck onto his dragon (no invented ground in
      * 6_e), the head explodes, and the victory pose lasts 200 steps and ends the stage.
      */
@@ -417,9 +416,12 @@ final class World6PlaytestTest
             assertFalse(play.isGameOver());
             assertEquals(0, play.getRestarts(0));
             assertTrue(seen[0] >= 0, "switched to the map of the metal dragon");
-            assertTrue(seen[1] - seen[0] >= RECORDS_LATER, "the lantern comes later: " + seen[1]);
-            assertTrue(seen[2] - seen[0] >= RECORDS_LATER, "the head comes later: " + seen[2]);
-            assertTrue(seen[3] - seen[0] >= RECORDS_LATER, "the thrower comes later: " + seen[3]);
+            // The window of the logic of the base view creates them earlier than the original (owner, 2026-12-24), never
+            // inside the frame (PlaytestViewsTest.testLargerViews); the view of the original keeps its timing
+            // (PlaytestViewsTest.testOriginalUnchanged).
+            assertTrue(seen[1] > seen[0], "the lantern comes after the switch: " + seen[1]);
+            assertTrue(seen[2] > seen[0], "the head comes after the switch: " + seen[2]);
+            assertTrue(seen[3] > seen[0], "the thrower comes after the switch: " + seen[3]);
             assertEquals(0, seen[4], "the new dragon does not shoot");
             assertEquals(LANTERN_HITS, hits[0], "the hits on the lantern");
             assertTrue(fall[1] >= 0 && fall[1] - fall[0] <= FALL_TO_DRAGON,

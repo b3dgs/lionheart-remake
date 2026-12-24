@@ -336,7 +336,18 @@
     {
       "module": "desert",
       "file": "desert.sa",
-      "songs": []
+      "songs": [
+        {
+          "song": 0,
+          "speed": 7,
+          "rows": 16,
+          "first": 0,
+          "last": 47,
+          "loop": 0,
+          "tempo": 50,
+          "track": 1
+        }
+      ]
     },
     {
       "module": "extro",

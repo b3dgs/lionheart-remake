@@ -34,5 +34,6 @@ Quando lo schermo è nero, l'attesa del secondo refresh viene saltata.
 <img src="/shots/original-6-1.png" alt="Il cielo all'inizio del volo, con le nuvole">
 
 ::: tip Nel remake
-Il volo è disegnato alla frequenza del tuo schermo. L'opzione "Volo a 25 immagini" ripristina la vecchia frequenza.
+Il volo è disegnato alla frequenza del tuo schermo. L'opzione "Gioco originale" ripristina la vecchia frequenza di 25
+immagini al secondo.
 :::

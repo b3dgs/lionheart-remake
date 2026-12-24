@@ -1,0 +1,256 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "hole-jumper-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Actors\")"
+    },
+    "striker-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Actors\")"
+    },
+    "passive-part-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Actors\")"
+    },
+    "lurker-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Actors\")"
+    },
+    "wave-diver-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Actors\")"
+    },
+    "explosion-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Actors\")"
+    },
+    "explosion-2-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Actors\")"
+    },
+    "crumbling-boss-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "boss-foot-far-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "boss-shin-far-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "boss-thigh-far-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "boss-hand-far-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "boss-arm-far-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "boss-pelvis-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "boss-chest-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "boss-thigh-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "boss-shin-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "boss-foot-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "boss-jaw-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "boss-skull-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "boss-arm-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "boss-hand-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "boss-claw-far-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "boss-claw-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    },
+    "lobbed-shot-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "Claude Code"
+      ],
+      "comment": "Type, box and values of the actor (docs/remake/desert.md, \"Boss\")"
+    }
+  }
+}

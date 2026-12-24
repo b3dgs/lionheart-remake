@@ -1,0 +1,142 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "worlds/desert/sprites/lurker.png",
+  "cellWidth": 80,
+  "cellHeight": 80,
+  "columns": 8,
+  "rows": 4,
+  "pivotX": 0,
+  "pivotY": 0,
+  "animations": {
+    "rise": {
+      "frames": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "frameDuration": 0.16,
+      "frameDurations": [
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "loop": "once"
+    },
+    "rise-2": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "frameDuration": 0.16,
+      "frameDurations": [
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "loop": "once"
+    },
+    "move": {
+      "frames": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "frameDuration": 0.16,
+      "frameDurations": [
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "loop": "loop"
+    },
+    "move-2": {
+      "frames": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "frameDuration": 0.16,
+      "frameDurations": [
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "loop": "loop"
+    },
+    "sink": {
+      "frames": [
+        13,
+        12,
+        11,
+        10,
+        9,
+        8
+      ],
+      "frameDuration": 0.16,
+      "frameDurations": [
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "loop": "once"
+    },
+    "sink-2": {
+      "frames": [
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "frameDuration": 0.16,
+      "frameDurations": [
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "loop": "once"
+    }
+  },
+  "comment": "Cells: each strip original/desert/monsters/worm-<animation>.png looking left, then the same turned to the right. Pivot: top left corner of the cell. Converted from original/desert, never edited"
+}

@@ -509,4 +509,37 @@ final class ShooterTest
                          over + " pixels");
         }
     }
+
+    /**
+     * Test the shot that leaves the screen ("Type 19", point 2) by the window of the logic (docs/remake/views.md,
+     * "Decisions", 1): a counted shot out of the view by more than 64 pixels but inside the window lives, once more
+     * than 64 pixels out of the window it ends.
+     */
+    @Test
+    void testShotLeavesTheWindow()
+    {
+        final ActorKind kind = shot();
+        final ActorFixture play = play(Integer.valueOf(19), kind);
+        play.view(0, 0.0, 0.0);
+        play.window(0, 0.0, 0.0, 640, 240);
+        final long id = flush(play, play.getActors()
+                                        .create(kind,
+                                                new Placed(0,
+                                                           19,
+                                                           19,
+                                                           new PlacedArea(30.0, 8.0, 0.0, 0.0),
+                                                           0,
+                                                           0,
+                                                           Shot.COUNTED,
+                                                           ShotParams.of(0, 0, 0, 0)),
+                                                30.0,
+                                                8.0,
+                                                0,
+                                                false));
+        play.step(2);
+        assertTrue(play.getSimulation().getWorld().isAlive(id), "30 m: 10 m out of the view, inside the window");
+        play.window(0, 0.0, 0.0, 320, 240);
+        play.step(2);
+        assertFalse(play.getSimulation().getWorld().isAlive(id), "more than 64 pixels out of the window");
+    }
 }

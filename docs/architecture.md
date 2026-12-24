@@ -42,7 +42,7 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `random` | The random levels: `RandomStage` makes the files of the level of a seed from blocks (`BlockChooser`, `JoinedLevel`), served in memory before those of the game (docs/remake/random-levels.md) | core, actor, stage |
 | `debug`, `gallery` | Debug view, plus the F12 screenshots in every build; gallery of the converted material. Development builds only, but the screenshots | all, read only |
 
-`convert` has `convert` (command line; `Converters` lists every converter), `convert.level`, `convert.picture`, `convert.theme`, `convert.sound`, `convert.text`, `convert.menu`, `convert.cinematic`, `convert.cave`, `convert.underworld`. It may call `game`.
+`convert` has `convert` (command line; `Converters` lists every converter), `convert.level`, `convert.picture`, `convert.theme`, `convert.sound`, `convert.text`, `convert.menu`, `convert.cinematic`, `convert.cave`, `convert.underworld`, `convert.desert`. It may call `game`.
 A development build ([0009](decisions/0009-development-build.md)): desktop `--development`, Android a debuggable APK with the extra `development`; it starts on the gallery.
 
 ## One step
@@ -93,7 +93,7 @@ It chooses the mode (`menu.GameMode`), the story set, the difficulty and the opt
 - the speedrun: the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu, after the time of the run ([speedrun](remake/speedrun.md)); the
   training and the random mode play a stage of their own. The random mode gives the play the files of its level, made from the seed (`PlayServices.withResources`).
 
-To offer an option, add a row to its panel in `menu.LauncherPanels` and its change to `menu.LauncherModel`; a new subject is a new panel and its row in the panel of the options;
+To offer an option, add a row to its panel in `menu.LauncherPanels` and its change to `menu.LauncherModel` (a control of the players to `menu.LauncherControls`); a new subject is a new panel and its row in the panel of the options;
 a new mode is a constant of `menu.GameMode` and its start in `scene.LauncherFlow`. The screen places the rows itself, in its large font while the box holds them, else in its small one, and scrolls them.
 
 ## Who owns what
@@ -127,7 +127,7 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `stories/<story>/story.json`, `difficulties/<difficulty>.json` | Story and difficulty files (`stage`) | By hand |
 | `stories/stories.json` | The story sets the launcher menu offers, in its order: a new story set is a folder of `stories/` and a line here | By hand |
 | `playtests/` | Editor playtest scripts | The searches of [levels.md](levels.md), "Finding a playtest" |
-| `menu/` | Pictures of the menu screens, from `original/programs/x_x_opt`; `launcher-frame.png` and `launcher-logo.png` of the launcher menu, from `original/unused` | `convert.menu` |
+| `menu/` | Pictures of the menu screens, from `original/programs/x_x_opt`, with `launcher-title.png`, the logo of the main menu alone for the launcher menu; `launcher-frame.png` of the launcher menu, from `original/unused` | `convert.menu` |
 | `cinematics/intro/`, `cinematics/extro/` | Timelines of the intro and the extro, their pictures and the credits, from `original/programs/x_*_int`, `x_*_ext` | `convert.cinematic`; `intro.json` and `extro.json` by hand |
 | `cinematics/effects/` | Fragment shaders of the dynamic effects of the cinematics, read by a renderer on the GPU from the resources of the game | By hand, each with its CPU version in `cinematic.effect` |
 | `gallery/<converter>.json` | List of the files each converter wrote (`gallery.Contents`) | `convert`, each run |
@@ -201,3 +201,5 @@ that every type is in one registry.
 | `boss.phased` | 77 PhasedBoss, 78 BossFlyer, 79 WallLander, 80 LanderShot, 81 Post, 87 ThrownPlatform, 88 ScatterBall |
 | `swimmer` | 102 TideSwimmer, a type of the remake alone, after those of the original ([underworld.md](remake/underworld.md)) |
 | `boss.deep` | 103 PitBoss, 104 AimedBubble, types of the remake alone ([underworld.md](remake/underworld.md), "Boss"); what the boss makes, `PitMaker` |
+| `ambush` | 105 Striker, 106 Lurker, 107 WaveDiver, types of the remake alone ([desert.md](remake/desert.md), "Actors") |
+| `boss.crumbling` | 108 CrumblingBoss, 109 LobbedShot, types of the remake alone ([desert.md](remake/desert.md), "Boss"); its parts `BoneParts` |

@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.scene;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.b3dgs.lionengine.camera.Camera;
 import com.b3dgs.lionengine.ecs.GameSystem;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actors;
@@ -28,12 +29,17 @@ import com.b3dgs.lionheart.actor.scroller.Flight;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.HeroSteed;
+import com.b3dgs.lionheart.view.ClimbOffset;
+import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.StageCamera;
 
 /**
  * The cameras of the original of the players of a play ({@link StageCamera}), one per player: their start at the hero,
  * the forced scrolling of the ride and of the flight, and their step after the stage rules, at
- * {@link StagePlay#CAMERA_SLOT}, which places the view of each player. It reads the play it belongs to.
+ * {@link StagePlay#CAMERA_SLOT}, which places the view of each player and, in the base and the wide views, his window
+ * of the logic ({@link StageCamera#placeWindow(Camera, int)}, given to the simulation): the actors are created and
+ * removed around it, the same in both (docs/remake/views.md, "Decisions", 1). In the view of the original mode the
+ * window is the view itself, as before the larger views: nothing changes its play. It reads the play it belongs to.
  */
 final class PlayCameras implements GameSystem
 {
@@ -42,6 +48,8 @@ final class PlayCameras implements GameSystem
 
     /** The camera of each player. */
     private final List<StageCamera> cameras = new ArrayList<>();
+    /** The camera of the window of the logic of each player, of the size {@link StageCamera#WINDOW}. */
+    private final List<Camera> windows = new ArrayList<>();
     /** The play. */
     private final StagePlay play;
     /** {@code true} if the hero rides in the stage (hero.md, "Ride, world 5"). */
@@ -72,8 +80,9 @@ final class PlayCameras implements GameSystem
     }
 
     /**
-     * Create the camera of the next player: centred for the ride, with the flight of the stage and its forced
-     * scrolling.
+     * Create the camera of the next player and his window of the logic, given to the simulation: centred for the ride,
+     * with the flight of the stage and its forced scrolling. Call it after the camera of his view is added to the
+     * simulation.
      * 
      * @param player The index of the player, the count of cameras so far.
      */
@@ -82,6 +91,10 @@ final class PlayCameras implements GameSystem
         final StageLevel stage = play.getStage();
         final StageCamera camera = new StageCamera(stage.getWidthPixels(), stage.getHeightPixels());
         cameras.add(camera);
+        final Camera window = new Camera(StageCamera.WINDOW.width(),
+                                         StageCamera.WINDOW.height(),
+                                         Scale.toMeters(StageCamera.WINDOW.width()));
+        windows.add(window);
         if (ride)
         {
             camera.setHeroCenter(StageCamera.RIDE_CENTER);
@@ -136,6 +149,7 @@ final class PlayCameras implements GameSystem
         final StageCamera camera = cameras.get(player);
         camera.move(stage.getWidthPixels(), stage.getHeightPixels(), columns, lines);
         play.getView(player).move(x, y);
+        placeWindow(player);
         setWindow(player);
     }
 
@@ -165,17 +179,41 @@ final class PlayCameras implements GameSystem
         final StageCamera camera = cameras.get(player);
         camera.startAtHero(HeroPlace.getX(place) >> FRACTION, getHeroY(place));
         camera.snap(play.getView(player), play.getStage().getMargin());
+        placeWindow(player);
+    }
+
+    /**
+     * Give the simulation the window of the logic of a player: in the base and the wide views the window of the widest
+     * view placed by his camera, in the view of the original mode the view itself.
+     * 
+     * @param player The index of the player.
+     */
+    private void placeWindow(int player)
+    {
+        final PlayerView view = play.getView(player);
+        if (view.isOriginal())
+        {
+            play.getSimulation().setWindow(player, view.getCamera());
+        }
+        else
+        {
+            final Camera window = windows.get(player);
+            cameras.get(player).placeWindow(window, play.getStage().getMargin());
+            play.getSimulation().setWindow(player, window);
+        }
     }
 
     /**
      * Move the cameras after the stage rules and place the view of each player: with the {@code climbOffset} of his
-     * hero ({@link StageCamera#getClimbOffset(Hero)}) and the vertical window set by the trembling platforms under him
+     * hero ({@link ClimbOffset#get(Hero)}) and the vertical window set by the trembling platforms under him
      * ({@link Actors#isWindow(int)}). On the ride the hero on the ground forces the scrolling while he sits on the
      * mount, and keeps it in the air (hero.md, "19. Picture", case 2); the forced scrolling carries him
      * (camera-display.md, "Camera, horizontal", A.4 and A.5); the actors read the left of the screen of the first
-     * player ({@link com.b3dgs.lionheart.actor.ActorGround#setScreenX(double)}). In the step of the switch to the map
-     * of a boss part the views jump to their cameras. The spawn reads the window of the original of each player
-     * ({@link com.b3dgs.lionheart.actor.ActorSpawn#setWindow(int, double, double)}).
+     * player ({@link com.b3dgs.lionheart.actor.ActorGround#setScreenX(double)}) and the edges of his window of the
+     * logic in the base and the wide views ({@link com.b3dgs.lionheart.actor.ActorGround#setWindow(double, double,
+     * double)}: the fire balls of the dragon live to its right edge, owner 2026-12-24; {@link #setGround(StageLevel)}).
+     * In the step of the switch to the map of a boss part the views jump to their cameras. The spawn reads the window
+     * of the original of each player ({@link com.b3dgs.lionheart.actor.ActorSpawn#setWindow(int, double, double)}).
      * 
      * @param stepSeconds The duration of the step, seconds.
      */
@@ -203,7 +241,7 @@ final class PlayCameras implements GameSystem
             final int carried = camera.step(heroX,
                                             getHeroY(place),
                                             Math.abs(hero.getSpeedX()) <= 0.0,
-                                            StageCamera.getClimbOffset(hero),
+                                            ClimbOffset.get(hero),
                                             actors.isWindow(player));
             if (carried != heroX)
             {
@@ -218,15 +256,38 @@ final class PlayCameras implements GameSystem
             {
                 camera.place(play.getView(player), stage.getMargin());
             }
+            placeWindow(player);
             setWindow(player);
         }
         if (ride || flight)
         {
-            actors.getGround().setScreenX(Scale.toMeters(cameras.get(0).getScreenX()));
+            setGround(stage);
         }
         if (flight)
         {
             Flight.get(actors).setScreenTop(Scale.toMetersY(cameras.get(0).getScreenY(), stage.getHeightPixels()));
+        }
+    }
+
+    /**
+     * Give the ground of the ride and the flight the left of the screen of the first player and, in the base and the
+     * wide views, the edges of his window of the logic (docs/remake/views.md, "Decisions"); the view of the original
+     * mode keeps the screen of the original only.
+     * 
+     * @param stage The stage played.
+     */
+    private void setGround(StageLevel stage)
+    {
+        final Actors actors = play.getActors();
+        actors.getGround().setScreenX(Scale.toMeters(cameras.get(0).getScreenX()));
+        if (!play.getView(0).isOriginal())
+        {
+            final int left = cameras.get(0).getWindowLeft(stage.getMargin());
+            final int right = left + StageCamera.WINDOW.width();
+            actors.getGround()
+                  .setWindow(Scale.toMeters(left),
+                             Scale.toMeters(right),
+                             Scale.toMeters(stage.getMargin()));
         }
     }
 

@@ -20,7 +20,7 @@ features:
   - title: La historia completa
     details: 14 niveles en 8 mundos, cinco combates contra jefes, el nivel secreto, los dos finales, la introducción y el epílogo.
   - title: Tres vistas
-    details: La original de 280 x 208, una vista base de 320 x 240 y una vista ancha de hasta 426 x 240.
+    details: Una vista base de 320 x 240 o una ancha de hasta 426 x 240, y la original de 280 x 208 con la opción «Juego original».
   - title: Abierto a cambios
     details: Textos, imágenes, sonidos, niveles, temas y mundos son archivos simples en carpetas, que el editor del juego lee y comprueba.
 ---
@@ -61,9 +61,13 @@ está en el [repositorio](https://github.com/b3dgs/lionheart-remake).
 
 | Vista | Tamaño | Nota |
 |---|---|---|
-| Original | 280 x 208, sobre una pantalla de 320 x 240 en una ventana | Como en Amiga |
+| Original | 280 x 208, sobre una pantalla de 320 x 240 en una ventana | Con la opción «Juego original»: el juego como en Amiga |
 | 4:3 | 320 x 240 | |
 | Ancha | 240 de alto, hasta 426 de ancho | Tan ancha como su pantalla, con bordes negros a partir de ahí |
+
+La opción «Juego original» convierte el remake en el juego original en todo: su vista, sus reglas y sus tiempos, el
+parpadeo del cielo y de las olas en una pantalla de 50 Hz, el vuelo a 25 imágenes por segundo y ningún efecto dinámico
+en la introducción. Sin ella, usted elige 4:3 o Ancha.
 
 Puede jugar en seis idiomas: inglés, francés, alemán, español, portugués e italiano.
 
@@ -76,9 +80,9 @@ Puede jugar en seis idiomas: inglés, francés, alemán, español, portugués e 
 | Bugs del original | 13 se corrigen, 4 se mantienen (los tiles rotos siguen rotos tras una muerte, recibir un golpe en guardia provoca un contraataque, una plataforma flotante se hunde sin límite, el primer jefe termina su ataque después de morir) |
 | Reinicio | En el checkpoint más avanzado, no en el último tocado |
 | Imagen del héroe | Se muestra de inmediato, sin el retraso de dos steps |
-| Parpadeo | Ninguno por defecto: se muestra la media de los dos colores del cielo y la de los dos estados de las olas. Una opción recupera el original |
+| Parpadeo | Ninguno por defecto: se muestra la media de todo lo que alterna, los colores del cielo y las olas del agua y de la lava. La opción «Juego original» recupera el original en una pantalla de 50 Hz |
 | Explosiones y escombros | Los efectos de un Amiga rápido en todas partes, y un arco de fuego con el doble de elementos |
-| Extras | Un menú de launcher, una dificultad Fácil, un salto asistido, un modo Speedrun y efectos dinámicos en la introducción |
+| Extras | Un menú de launcher, la opción «Juego original», una dificultad Fácil, un salto asistido, un modo Speedrun y efectos dinámicos en la introducción |
 
 ::: tip Lo que aún no está hecho
 No hay mando en la versión de escritorio, una historia guardada no se puede reanudar después de salir del juego, y

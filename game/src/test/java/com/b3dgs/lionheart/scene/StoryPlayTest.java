@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -69,6 +70,7 @@ import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.StoryRun;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -120,11 +122,23 @@ final class StoryPlayTest
      */
     private StagePlay create(StageStart start)
     {
+        return create(start, SIZE);
+    }
+
+    /**
+     * Create the play of 1_1 in a view.
+     * 
+     * @param start How it starts.
+     * @param size The size of the view.
+     * @return The play.
+     */
+    private StagePlay create(StageStart start, ViewSize size)
+    {
         play = new StagePlay(RESOURCES,
                              new SheetGroup(new ImageCache(RESOURCES, new RecordingBackend())),
                              start,
                              Actions.createPlayers(1),
-                             PlayTouch.split(SIZE, 1),
+                             PlayTouch.split(size, 1),
                              Strings.load(RESOURCES, Strings.REFERENCE));
         return play;
     }
@@ -137,6 +151,18 @@ final class StoryPlayTest
      */
     private PlayScene createScene(Saves saves)
     {
+        return createScene(saves, SIZE);
+    }
+
+    /**
+     * Create the scene of the story in a frame, entered.
+     * 
+     * @param saves The saves.
+     * @param size The frame of the play.
+     * @return The scene.
+     */
+    private PlayScene createScene(Saves saves, ViewSize size)
+    {
         final PlayServices services = new PlayServices(RESOURCES,
                                                        new RecordingBackend(),
                                                        Strings.load(RESOURCES, Strings.REFERENCE),
@@ -145,8 +171,8 @@ final class StoryPlayTest
                                                        null,
                                                        false,
                                                        saves);
-        scene = (PlayScene) services.createPlay(new CommandBuffer(SIZE.width(), SIZE.height(), 1024),
-                                                SIZE,
+        scene = (PlayScene) services.createPlay(new CommandBuffer(size.width(), size.height(), 1024),
+                                                size,
                                                 Actions.createPlayers(1));
         scene.enter();
         return scene;
@@ -440,8 +466,9 @@ final class StoryPlayTest
     }
 
     /**
-     * Test the waits of the original: 3 steps without the game after a load, 29 after a death, then 10 steps of the
-     * game drawn black (game-loop.md, "The 43 black frames of a lost life").
+     * Test the waits of the original after a load: 3 steps without the game, then 10 steps of the game drawn black
+     * (game-loop.md, "The 43 black frames of a lost life"); after a death none in the base view (owner, 2026-12-24):
+     * the hero is back in play, not drawn black, at the step after the end of his death, and the game steps from there.
      */
     @Test
     void testWaits()
@@ -456,11 +483,12 @@ final class StoryPlayTest
         assertFalse(play.isBlack());
         assertEquals(StagePlay.BLACK_STEPS, play.getSimulation().getStepCount());
         die();
+        assertEquals(1, play.getRestarts(0));
+        assertFalse(play.isBlack(), "no black after the death");
         final long restart = play.getSimulation().getStepCount();
-        step(StagePlay.RESTART_WAIT);
-        assertEquals(restart, play.getSimulation().getStepCount());
-        step(StagePlay.BLACK_STEPS);
-        assertFalse(play.isBlack());
+        step(1);
+        assertEquals(restart + 1, play.getSimulation().getStepCount(), "no wait after the death");
+        assertFalse(play.getHeroes().get(play.getHero(0)).isDying(), "the hero back in play");
     }
 
     /**
@@ -565,8 +593,8 @@ final class StoryPlayTest
 
     /**
      * Test the order of the loading picture (game-loop.md, "Load of a stage", step 3.2, owner 2026-12-21): the picture
-     * and its text fade in, 30 steps each, before the stage is loaded; the stage is loaded at the first step of the wait
-     * for the button, so "Push button" shows only once the stage is there.
+     * and its text fade in, 30 steps each, before the stage is loaded; the stage is loaded at the end of the fade in of
+     * the text.
      */
     @Test
     void testStoryLoadsAfterPicture()
@@ -587,6 +615,73 @@ final class StoryPlayTest
         assertEquals(1, scene.getLoads());
         passLoading();
         assertEquals(4, scene.getPlay().getStock(0).getHearts());
+    }
+
+    /**
+     * Test that the loading picture holds nothing out of the original mode (owner 2026-12-24, docs/game.md, "Loading
+     * window"): in the base view, without any button, the picture and its text fade in, the stage loads, the text and
+     * the picture fade out at once, 4 fades of 30 steps in all; "Push button" never shows.
+     */
+    @Test
+    void testLoadingLeavesWhenReady()
+    {
+        createScene(saves(new MemoryProvider()));
+        assertTrue(scene.isLoading());
+        input();
+        int steps = 0;
+        while (scene.isLoading() && steps < LOADING)
+        {
+            scene.step(inputs);
+            steps++;
+        }
+        assertEquals(LoadingFade.FADE_STEPS * 4, steps, "the fades alone");
+        assertEquals(1, scene.getLoads());
+
+        final LoadingFade fade = new LoadingFade();
+        for (int i = 0; i < LoadingFade.FADE_STEPS * 2; i++)
+        {
+            fade.step();
+        }
+        assertSame(LoadingFade.Phase.WAIT, fade.getPhase());
+        fade.leave();
+        assertSame(LoadingFade.Phase.TEXT_OUT, fade.getPhase(), "left without a step");
+        assertFalse(fade.isPushVisible());
+        fade.leave();
+        assertSame(LoadingFade.Phase.TEXT_OUT, fade.getPhase(), "only the wait is left");
+    }
+
+    /**
+     * Test the original mode (owner 2026-12-24): in the view of the original the loading picture waits for the button
+     * as the original, whatever the time, then {@value StagePlay#LOAD_WAIT} steps without the game follow the load.
+     */
+    @Test
+    void testLoadingWaitsInTheOriginalView()
+    {
+        createScene(saves(new MemoryProvider()), ViewMode.ORIGINAL.size(1920, 1080));
+        input();
+        for (int i = 0; i < LoadingFade.FADE_STEPS * 6; i++)
+        {
+            scene.step(inputs);
+        }
+        assertTrue(scene.isLoading(), "the button awaited");
+        assertEquals(1, scene.getLoads());
+        input(Actions.ATTACK);
+        scene.step(inputs);
+        input();
+        int steps = 1;
+        while (scene.isLoading() && steps < LOADING)
+        {
+            scene.step(inputs);
+            steps++;
+        }
+        assertEquals(LoadingFade.FADE_STEPS * 2 + 1, steps, "the step of the button, then the fades out");
+        for (int i = 0; i < StagePlay.LOAD_WAIT; i++)
+        {
+            scene.step(inputs);
+        }
+        assertEquals(0L, scene.getPlay().getSimulation().getStepCount(), "the steps without the game");
+        scene.step(inputs);
+        assertEquals(1L, scene.getPlay().getSimulation().getStepCount());
     }
 
     /**
@@ -712,5 +807,29 @@ final class StoryPlayTest
         }
         assertFalse(scene.getPlay().isGameOver());
         assertNull(scene.getTouch());
+    }
+
+    /**
+     * Test the waits of the original in the view of the original mode (owner, 2026-12-24: nothing breaks the original
+     * mode): 3 steps without the game after a load, 29 after a death, then 10 steps of the game drawn black
+     * (game-loop.md, "The 43 black frames of a lost life").
+     */
+    @Test
+    void testWaitsOriginal()
+    {
+        create(new StageStart(STAGE, StageStart.NORMAL, 1.0, LevelProgress.NO_ORDER, true), new ViewSize(280, 208));
+        step(StagePlay.LOAD_WAIT);
+        assertEquals(0, play.getSimulation().getStepCount());
+        step(StagePlay.BLACK_STEPS);
+        assertFalse(play.isBlack());
+        die();
+        final long restart = play.getSimulation().getStepCount();
+        assertTrue(play.isBlack(), "the waits of a restart");
+        step(StagePlay.RESTART_WAIT);
+        assertEquals(restart, play.getSimulation().getStepCount());
+        step(StagePlay.BLACK_STEPS - 1);
+        assertTrue(play.isBlack());
+        step(1);
+        assertFalse(play.isBlack());
     }
 }

@@ -25,8 +25,8 @@ import com.b3dgs.lionheart.theme.SkyColor;
  * the first colour. The key I inverts its bit 1: it stops the alternation or starts it, until the next stage.
  * 
  * <p>
- * The colour shown (requirement V4): without the option "original flicker", the mean of the two colours while the sky
- * alternates; with it, the colour of the step. A sky that does not alternate shows its first colour.
+ * The colour shown (requirement V4): without the flicker of the option "Original game", the mean of the two colours
+ * while the sky alternates; with it, the colour of the step. A sky that does not alternate shows its first colour.
  * </p>
  */
 public final class SkyAlternation
@@ -80,7 +80,7 @@ public final class SkyAlternation
     /**
      * Get the colour shown on the picture of this step.
      * 
-     * @param flicker {@code true} with the option "original flicker".
+     * @param flicker {@code true} with the flicker of the option "Original game".
      * @return The colour of the sky shown.
      */
     public SkyColor getShown(boolean flicker)

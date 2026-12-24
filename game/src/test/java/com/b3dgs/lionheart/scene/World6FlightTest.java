@@ -324,7 +324,8 @@ final class World6FlightTest
      * (camera-display.md, "Camera, vertical") does not move while the saddle bobs the hero by -1 to 5 pixels, because
      * its {@code dracheOffset} is the one of the same step (objects-castle-flight.md, "82 Flugdrache", parts: every
      * step, {@code dracheOffset} = {@code offsets[k]}); one step late it shook the screen by a pixel (owner,
-     * 2026-12-21).
+     * 2026-12-21). Two cycles of the saddle, before the first wave flyers reach the hero (step 146, created by the
+     * window of the logic, docs/remake/views.md, "Decisions", 1).
      */
     @Test
     void testCameraStill()
@@ -334,7 +335,7 @@ final class World6FlightTest
             step(play, LAND, null);
             final int screenY = play.getCamera(0).getScreenY();
             final Set<Double> feet = new HashSet<>();
-            for (int i = 0; i < SADDLE_CYCLE * 4; i++)
+            for (int i = 0; i < SADDLE_CYCLE * 2; i++)
             {
                 step(play, 1, null);
                 assertFlying(play);
@@ -387,7 +388,9 @@ final class World6FlightTest
      * Test a hit on the dragon against the recording of 6_1 of the owner (2 min 57 s, frames 8864 to 8994, two steps of
      * the hero per picture): a slight jump, thrown up by 6 pixels a step and 2 aside (hero-fight.md, "Sources of
      * damage"), 45 pixels up at the 14th step, the camera following him up, the dragon aligned under him and back on
-     * the saddle; on his dragon he does not blink ({@link PlayDrawing#isHidden(Hero, int)}).
+     * the saddle; hit on his dragon he blinks, in the air and back on his saddle, two steps hidden out of eight, by the
+     * pictures of the flight ({@link PlayDrawing#isHidden(Hero, boolean)}, owner, 2026-12-24), though the stage rule
+     * {@code blink} of 6_1 is off.
      */
     @Test
     void testHitJump()
@@ -410,6 +413,9 @@ final class World6FlightTest
             int apex = 0;
             int highest = camera;
             int steps = 0;
+            int hiddenInAir = 0;
+            final boolean rule = play.getBossSwitch().getFile().rules().blink();
+            assertFalse(rule, "6_1 has no blink by its rule");
             do
             {
                 step(play, 1, null);
@@ -421,7 +427,10 @@ final class World6FlightTest
                     apex = steps;
                 }
                 highest = Math.min(highest, play.getCamera(0).getScreenY());
-                assertFalse(PlayDrawing.isHidden(hero, play.getBossSwitch().getFile().rules().blink()), "no blink on the dragon at " + steps);
+                assertEquals(hero.getPushed() / 2 % PlayDrawing.BLINK == 0,
+                             PlayDrawing.isHidden(hero, rule),
+                             "blink in the air at " + steps);
+                hiddenInAir += PlayDrawing.isHidden(hero, rule) ? 1 : 0;
             }
             while (hero.isInAir() && steps < HIT_STEPS);
 
@@ -432,12 +441,23 @@ final class World6FlightTest
             final double aside = x - Scale.toPixels(play.getPlace(0).getX());
             assertTrue(aside >= JUMP_ASIDE_MIN && aside <= JUMP_ASIDE_MAX, "aside " + aside);
             assertTrue(camera - highest >= JUMP_CAMERA, "the camera follows him up by " + (camera - highest));
+            assertTrue(hiddenInAir > 0, "he blinks in the air");
+            int hiddenOnSaddle = 0;
             for (int i = steps; i < HIT_PUSHED; i++)
             {
                 step(play, 1, null);
-                assertFalse(PlayDrawing.isHidden(hero, play.getBossSwitch().getFile().rules().blink()), "no blink on the dragon at " + i);
+                if (hero.getPushed() != 0)
+                {
+                    assertEquals(hero.getPushed() / 2 % PlayDrawing.BLINK == 0,
+                                 PlayDrawing.isHidden(hero, rule),
+                                 "blink on the saddle at " + i);
+                }
+                hiddenOnSaddle += PlayDrawing.isHidden(hero, rule) ? 1 : 0;
             }
             assertEquals(0, hero.getPushed(), "invincibility over");
+            assertFalse(PlayDrawing.isHidden(hero, rule), "shown once invincible no more");
+            assertTrue(hiddenOnSaddle >= (HIT_PUSHED - JUMP_LANDING) / PlayDrawing.BLINK - 2,
+                       "he blinks on his saddle, a quarter of the steps: " + hiddenOnSaddle);
         }
     }
 

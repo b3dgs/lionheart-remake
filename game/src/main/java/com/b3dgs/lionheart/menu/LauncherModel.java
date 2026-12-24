@@ -55,8 +55,6 @@ public final class LauncherModel
     private static final String VIEW_KEY = KEY + "view.";
     /** Prefix of the key of the name of a filter. */
     private static final String FILTER_KEY = KEY + "filter.";
-    /** Prefix of the key of the name of a size of the touch controls. */
-    private static final String SIZE_KEY = KEY + "size.";
     /** Key of what the menu says of the best time of a stage. */
     private static final String BEST_KEY = "speedrun.best";
     /** Key of what the menu says of a stage without a best time. */
@@ -76,6 +74,8 @@ public final class LauncherModel
     private final LauncherStories stories;
     /** The seed of the mode whose level is made from one. */
     private final LauncherSeed seed;
+    /** The controls of the players. */
+    private final LauncherControls controls;
     /** The texts, in the language of the options. */
     private StringTable strings;
 
@@ -106,6 +106,7 @@ public final class LauncherModel
         this.sound = sound;
         stories = new LauncherStories(resources);
         seed = new LauncherSeed(saves, sound);
+        controls = new LauncherControls(this);
         settle();
     }
 
@@ -141,7 +142,7 @@ public final class LauncherModel
      * 
      * @param change Sets what changes.
      */
-    private void change(UnaryOperator<OptionsBuilder> change)
+    void change(UnaryOperator<OptionsBuilder> change)
     {
         saves.setOptions(change.apply(getOptions().change()).build());
         sound.ping();
@@ -406,6 +407,16 @@ public final class LauncherModel
     }
 
     /**
+     * Get the controls of the players: the joystick, the assisted jump, the touch controls and the keys.
+     * 
+     * @return The controls, to read and to change.
+     */
+    public LauncherControls getControls()
+    {
+        return controls;
+    }
+
+    /**
      * Get the languages offered.
      * 
      * @return The language of the system, then the languages of the game.
@@ -443,28 +454,75 @@ public final class LauncherModel
     }
 
     /**
-     * Get the name of the view chosen as the player reads it.
+     * Get the name of the view played as the player reads it: the view of the original in the original game
+     * ({@link #isOriginalGame()}), else the view chosen.
      * 
      * @return The text.
      */
     public String getViewText()
     {
-        return text(VIEW_KEY + getOptions().view().name().toLowerCase(Locale.ROOT));
+        final ViewMode view = isOriginalGame() ? ViewMode.ORIGINAL : getOptions().view();
+        return text(VIEW_KEY + view.name().toLowerCase(Locale.ROOT));
     }
 
     /**
-     * Change the view: the next one or the one before, as a ring. The frame takes its size when the game starts.
-     * Nothing changes when the display fixes the view.
+     * Tell if the player chooses the view and the dynamic effects of the cinematics: not on the original display, which
+     * fixes them, nor with the option "Original game", which sets them.
+     * 
+     * @return {@code true} if the rows of the view and of the effects change something.
+     */
+    public boolean isViewChosen()
+    {
+        return features.view() && !getOptions().originalGame();
+    }
+
+    /**
+     * Change the view: the next one of {@link Options#VIEWS} or the one before, as a ring. The frame takes its size
+     * when the game starts. Nothing changes when the display fixes the view or the option "Original game" sets it.
      * 
      * @param direction -1 or +1.
      */
     public void changeView(int direction)
     {
-        if (features.view())
+        if (isViewChosen())
         {
-            final ViewMode view = LauncherValues.next(List.of(ViewMode.values()), getOptions().view(), direction);
+            final ViewMode view = LauncherValues.next(Options.VIEWS, getOptions().view(), direction);
             change(options -> options.view(view));
         }
+    }
+
+    /**
+     * Tell if the option "Original game" is on: chosen, or forced by the original display.
+     * 
+     * @return {@code true} for the original game.
+     */
+    public boolean isOriginalGame()
+    {
+        return !features.view() || getOptions().originalGame();
+    }
+
+    /**
+     * Switch the option "Original game" (docs/remake/views.md, "Decisions"): the view of the original, its rules, its
+     * flicker and its flight, or the remake in the view chosen. The frame takes its size when the game starts. Nothing
+     * changes on the original display, which forces it.
+     */
+    public void toggleOriginalGame()
+    {
+        if (features.view())
+        {
+            final boolean original = !getOptions().originalGame();
+            change(options -> options.originalGame(original));
+        }
+    }
+
+    /**
+     * Tell if the dynamic effects of the cinematics are shown: chosen, never in the original game.
+     * 
+     * @return {@code true} if they are shown.
+     */
+    public boolean isCinematicEffectsShown()
+    {
+        return !isOriginalGame() && getOptions().cinematicEffects();
     }
 
     /**
@@ -513,56 +571,16 @@ public final class LauncherModel
     }
 
     /**
-     * Switch the flicker of the original, where the display offers it (requirement V4).
-     */
-    public void toggleFlicker()
-    {
-        if (features.flicker())
-        {
-            final boolean flicker = !getOptions().originalFlicker();
-            change(options -> options.originalFlicker(flicker));
-        }
-    }
-
-    /**
-     * Switch the 25 pictures per second of the flight (requirement V5).
-     */
-    public void toggleHalfRate()
-    {
-        final boolean half = !getOptions().originalHalfRate();
-        change(options -> options.originalHalfRate(half));
-    }
-
-    /**
-     * Switch the dynamic effects of the cinematics (requirement S8), which the original display never shows: nothing
-     * changes there.
+     * Switch the dynamic effects of the cinematics (requirement S8), which the original game never shows: nothing
+     * changes on the original display nor with the option "Original game".
      */
     public void toggleCinematicEffects()
     {
-        if (features.view())
+        if (isViewChosen())
         {
             final boolean effects = !getOptions().cinematicEffects();
             change(options -> options.cinematicEffects(effects));
         }
-    }
-
-    /**
-     * Switch the assisted jump (requirement P4).
-     */
-    public void toggleAssistedJump()
-    {
-        final boolean assisted = !getOptions().assistedJump();
-        change(options -> options.assistedJump(assisted));
-    }
-
-    /**
-     * Switch the joystick, one or two buttons (menu.md, "What the values change in the game"): the stick up jumps, or
-     * only the jump button does.
-     */
-    public void toggleJoystick()
-    {
-        final boolean up = !getOptions().jumpWithUp();
-        change(options -> options.jumpWithUp(up));
     }
 
     /**
@@ -587,56 +605,6 @@ public final class LauncherModel
         final double volume = LauncherValues.step(getOptions().effectsVolume(), direction);
         change(options -> options.effectsVolume(volume));
         requests.volumes().accept(getOptions());
-    }
-
-    /**
-     * Get the name of the size of the touch controls as the player reads it.
-     * 
-     * @return The text.
-     */
-    public String getTouchSizeText()
-    {
-        return text(SIZE_KEY + getOptions().touchSize());
-    }
-
-    /**
-     * Change the size of the touch controls: the next one or the one before, as a ring.
-     * 
-     * @param direction -1 or +1.
-     */
-    public void changeTouchSize(int direction)
-    {
-        final int size = Math.floorMod(getOptions().touchSize() + direction, Options.TOUCH_SIZES);
-        change(options -> options.touchSize(size));
-    }
-
-    /**
-     * Switch the hand of the touch controls.
-     */
-    public void toggleTouchSide()
-    {
-        final boolean left = !getOptions().touchLeftHanded();
-        change(options -> options.touchLeftHanded(left));
-    }
-
-    /**
-     * Keep the bindings of the first player and give them to him at once ({@link LauncherKeys}).
-     * 
-     * @param first The bindings of the first player.
-     */
-    public void setKeys(Bindings first)
-    {
-        final List<Bindings> bindings = new ArrayList<>(getOptions().bindings());
-        if (bindings.isEmpty())
-        {
-            bindings.add(first);
-        }
-        else
-        {
-            bindings.set(0, first);
-        }
-        change(options -> options.bindings(bindings));
-        requests.bindings().accept(getOptions().bindings());
     }
 
     /**
@@ -674,15 +642,12 @@ public final class LauncherModel
      * What the platform offers.
      * 
      * @param supported Tells if the engine renderer supports an output filter.
-     * @param flicker {@code true} if the display is at 50 Hz or a multiple of it, where the flicker of the original is
-     *            offered (requirement V4).
      * @param touch {@code true} if the device has touch controls to set.
      * @param view {@code true} if the player chooses the view, {@code false} when the display fixes it (the original
-     *            display of the desktop launcher, which shows no dynamic effect either).
+     *            display of the desktop launcher, which forces the option "Original game").
      * @param language The language of the system.
      */
-    public record Features(Predicate<OutputFilter> supported, boolean flicker, boolean touch, boolean view,
-                           String language)
+    public record Features(Predicate<OutputFilter> supported, boolean touch, boolean view, String language)
     {
         // Record
     }

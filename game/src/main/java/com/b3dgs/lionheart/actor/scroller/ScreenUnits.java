@@ -42,7 +42,9 @@ final class ScreenUnits
     }
 
     /**
-     * Tell whether an object is out of the left of the screen by a margin ({@code x + margin < screenX}).
+     * Tell whether an object is out of the left of the screen by a margin ({@code x + margin < screenX}), the screen
+     * at the left of the window of the logic ({@link com.b3dgs.lionheart.actor.ActorGround#getScreenLeft()},
+     * docs/remake/views.md, "Decisions", 3): it never vanishes inside a view drawn.
      *
      * @param actors The actors of the play.
      * @param id The object.
@@ -52,7 +54,19 @@ final class ScreenUnits
     static boolean isLeftOfScreen(Actors actors, long id, int margin)
     {
         final int left = ActorUnits.x(actors.getTransformable(id).getX());
-        return left + margin < ActorUnits.x(actors.getGround().getScreenX());
+        return left + margin < screenLeft(actors);
+    }
+
+    /**
+     * Get the whole pixel of {@code screenX} of a picture of the original at the left of the window of the logic
+     * ({@link com.b3dgs.lionheart.actor.ActorGround#getScreenLeft()}).
+     *
+     * @param actors The actors of the play.
+     * @return The x, pixels.
+     */
+    static int screenLeft(Actors actors)
+    {
+        return ActorUnits.x(actors.getGround().getScreenLeft());
     }
 
     /**

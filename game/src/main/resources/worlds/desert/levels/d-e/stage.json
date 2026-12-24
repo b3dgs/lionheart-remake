@@ -1,0 +1,52 @@
+{
+  "format": "lionheart.stage",
+  "version": 1,
+  "theme": "worlds/desert/theme/d-e-dusk.json",
+  "level": "worlds/desert/levels/d-e/level.json",
+  "difficulties": [
+    {
+      "levels": "normal"
+    },
+    {
+      "levels": "hard"
+    }
+  ],
+  "actors": {
+    "0": "worlds/desert/sprites/hole-jumper-type.json",
+    "1": "worlds/desert/sprites/striker-type.json",
+    "2": "worlds/desert/sprites/passive-part-type.json",
+    "3": "worlds/desert/sprites/lurker-type.json",
+    "4": "worlds/desert/sprites/wave-diver-type.json",
+    "5": "worlds/desert/sprites/explosion-type.json",
+    "6": "worlds/desert/sprites/explosion-2-type.json",
+    "7": "worlds/desert/sprites/crumbling-boss-type.json",
+    "8": "worlds/desert/sprites/boss-foot-far-type.json",
+    "9": "worlds/desert/sprites/boss-shin-far-type.json",
+    "10": "worlds/desert/sprites/boss-thigh-far-type.json",
+    "11": "worlds/desert/sprites/boss-hand-far-type.json",
+    "12": "worlds/desert/sprites/boss-arm-far-type.json",
+    "13": "worlds/desert/sprites/boss-pelvis-type.json",
+    "14": "worlds/desert/sprites/boss-chest-type.json",
+    "15": "worlds/desert/sprites/boss-thigh-type.json",
+    "16": "worlds/desert/sprites/boss-shin-type.json",
+    "17": "worlds/desert/sprites/boss-foot-type.json",
+    "18": "worlds/desert/sprites/boss-jaw-type.json",
+    "19": "worlds/desert/sprites/boss-skull-type.json",
+    "20": "worlds/desert/sprites/boss-arm-type.json",
+    "21": "worlds/desert/sprites/boss-hand-type.json",
+    "22": "worlds/desert/sprites/boss-claw-far-type.json",
+    "23": "worlds/desert/sprites/boss-claw-type.json",
+    "24": "worlds/desert/sprites/lobbed-shot-type.json"
+  },
+  "objects": {
+    "explosion-big": "worlds/desert/sprites/explosion-type.json",
+    "explosion-small": "worlds/desert/sprites/explosion-2-type.json"
+  },
+  "rules": {
+    "world": 10,
+    "music": "1-e",
+    "song": 0,
+    "victoryMusic": "1-e",
+    "victorySong": 2
+  }
+}
