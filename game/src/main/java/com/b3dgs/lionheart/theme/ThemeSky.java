@@ -135,6 +135,26 @@ public record ThemeSky(int[] lines, int[] first, int[] second, int[] mean, int d
         };
     }
 
+    /**
+     * Get a colour of an entry, the black of a last stop replaced by the colour of the stop before it: the lists of
+     * 3-1, 3-2, 3-3, 5-1, 7-1 and 8-1 end on black, which the original shows on a few lines at the bottom of the map
+     * and the taller views would show on more (owner: the colour before the black is repeated instead).
+     * 
+     * @param entry The entry of the list.
+     * @param shown The colour shown.
+     * @return The colour, {@code 0xRRGGBB}.
+     */
+    public int colorWithoutEnd(int entry, SkyColor shown)
+    {
+        final int color = color(entry, shown);
+        final int stop = stop(entry);
+        if (color == 0 && stop > 0 && stop == lines.length - 1)
+        {
+            return color(lines[stop - 1], shown);
+        }
+        return color;
+    }
+
     @Override
     public boolean equals(Object object)
     {

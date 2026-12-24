@@ -391,7 +391,8 @@ public final class Copper
     }
 
     /**
-     * Compute the colour of the sky of each line.
+     * Compute the colour of the sky of each line; in a view taller than the original, a list that ends on black repeats
+     * the colour before it instead ({@link ThemeSky#colorWithoutEnd(int, SkyColor)}, owner).
      * 
      * @param shown The colour shown.
      */
@@ -399,9 +400,11 @@ public final class Copper
     {
         final boolean anchored = parts.layers() != null && parts.layers().horizon() != null;
         final int start = anchored ? SKY_LINE - horizon : Math.floorDiv(cameraY, parts.sky().divisor());
+        final boolean taller = height > ORIGINAL_LINES;
         for (int line = 0; line < height; line++)
         {
-            sky[line] = parts.sky().color(start + line - shiftY, shown);
+            final int entry = start + line - shiftY;
+            sky[line] = taller ? parts.sky().colorWithoutEnd(entry, shown) : parts.sky().color(entry, shown);
         }
         if (water < height)
         {
