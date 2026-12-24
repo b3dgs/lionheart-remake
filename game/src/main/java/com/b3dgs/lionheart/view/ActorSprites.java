@@ -47,6 +47,7 @@ import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.actor.boss.BossPart;
+import com.b3dgs.lionheart.actor.boss.weakpoint.HeadBeam;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.theme.ThemeColor;
 import com.b3dgs.lionheart.theme.ThemeParts;
@@ -647,10 +648,32 @@ public final class ActorSprites implements AutoCloseable
             final int rows = getShownRows(top, line, sheet.getCellHeight(cell));
             renderClipped(commands, shown, sheet, cell, shownLayer, left, top, rows);
         }
-        if (palette != CommandBuffer.NO_RASTER && !boss && commands.size() == before + 1)
+        final boolean raster = palette != CommandBuffer.NO_RASTER && !boss && commands.size() == before + 1;
+        final int map;
+        if (raster)
         {
-            final int map = flash ? getFlashMap(key, shown.getImage()) : getIndexMap(key, shown.getImage());
+            map = flash ? getFlashMap(key, shown.getImage()) : getIndexMap(key, shown.getImage());
             commands.raster(map, palette);
+        }
+        else
+        {
+            map = CommandBuffer.NO_RASTER;
+        }
+        if (Double.isInfinite(clip) && actor.getBehaviour() instanceof final HeadBeam beam)
+        {
+            final int viewLeft = view.getGuardLeft();
+            WideBeam.render(commands,
+                            shown,
+                            group.get(key),
+                            cell,
+                            shownLayer,
+                            left,
+                            top,
+                            beam.getReach(),
+                            viewLeft,
+                            viewLeft + (long) view.getWidth(),
+                            map,
+                            palette);
         }
     }
 

@@ -25,15 +25,19 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.ActorBox;
 import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
+import com.b3dgs.lionheart.actor.ActorTypeFile;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.scene.Game;
 
 /**
  * Test the metal dragon of 6_e (docs/reference/specs/objects-castle-flight.md, "89 DracheHead, the metal dragon", "98
@@ -58,6 +62,8 @@ final class MetalDragonTest
     private static final int HEAD_X = 460;
     /** Record of the head, pixels. */
     private static final int HEAD_Y = 193;
+    /** The type file of the beam of the game. */
+    private static final ResourceKey BEAM_TYPE = new ResourceKey("worlds/world-6/sprites/head-beam-type.json");
     /** Type of a passive part. */
     private static final int PART = 25;
     /** Type of a last explosion. */
@@ -214,6 +220,25 @@ final class MetalDragonTest
         assertEquals(116, HeadBeam.getX(500, 100), "the smaller");
         assertEquals(110, HeadBeam.getX(400, 300));
         assertEquals(116, HeadBeam.getX(250, 100), "unsigned: a head left of 290 gives screenX + 16");
+    }
+
+    /**
+     * Test the reach of the beam for a view wider than the original (docs/remake/views.md, "Beam of the metal dragon"):
+     * at {@code screenX + 16} it is drawn up to 2 columns left of the head, its picture alone when the head is near;
+     * its box stays the one of its picture, 288 x 11 from its left, in every view.
+     */
+    @Test
+    void testBeamReach()
+    {
+        final int screenX = 100;
+        final int far = 900;
+        assertEquals(far - 2 - (screenX + HeadBeam.SCREEN), HeadBeam.getReach(far, HeadBeam.getX(far, screenX)));
+        assertEquals(HeadBeam.WIDTH, HeadBeam.getReach(400, HeadBeam.getX(400, 300)), "the head near");
+        assertEquals(HeadBeam.WIDTH, HeadBeam.getReach(250, HeadBeam.getX(250, screenX)), "a head left of 290");
+        final ActorBox box = ActorTypeFile.load(Game.createResources(), BEAM_TYPE).box();
+        assertEquals(0.0, box.x());
+        assertEquals(Scale.toMeters(HeadBeam.WIDTH), box.width(), "the box of its picture");
+        assertEquals(Scale.toMeters(11), box.height());
     }
 
     /**
