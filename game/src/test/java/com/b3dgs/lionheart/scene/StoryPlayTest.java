@@ -120,11 +120,23 @@ final class StoryPlayTest
      */
     private StagePlay create(StageStart start)
     {
+        return create(start, SIZE);
+    }
+
+    /**
+     * Create the play of 1_1 in a view.
+     * 
+     * @param start How it starts.
+     * @param size The size of the view.
+     * @return The play.
+     */
+    private StagePlay create(StageStart start, ViewSize size)
+    {
         play = new StagePlay(RESOURCES,
                              new SheetGroup(new ImageCache(RESOURCES, new RecordingBackend())),
                              start,
                              Actions.createPlayers(1),
-                             PlayTouch.split(SIZE, 1),
+                             PlayTouch.split(size, 1),
                              Strings.load(RESOURCES, Strings.REFERENCE));
         return play;
     }
@@ -441,8 +453,8 @@ final class StoryPlayTest
 
     /**
      * Test the waits of the original after a load: 3 steps without the game, then 10 steps of the game drawn black
-     * (game-loop.md, "The 43 black frames of a lost life"); after a death none (owner, 2026-12-24): the hero is back in
-     * play, not drawn black, at the step after the end of his death, and the game steps from there.
+     * (game-loop.md, "The 43 black frames of a lost life"); after a death none in the base view (owner, 2026-12-24):
+     * the hero is back in play, not drawn black, at the step after the end of his death, and the game steps from there.
      */
     @Test
     void testWaits()
@@ -714,5 +726,29 @@ final class StoryPlayTest
         }
         assertFalse(scene.getPlay().isGameOver());
         assertNull(scene.getTouch());
+    }
+
+    /**
+     * Test the waits of the original in the view of the original mode (owner, 2026-12-24: nothing breaks the original
+     * mode): 3 steps without the game after a load, 29 after a death, then 10 steps of the game drawn black
+     * (game-loop.md, "The 43 black frames of a lost life").
+     */
+    @Test
+    void testWaitsOriginal()
+    {
+        create(new StageStart(STAGE, StageStart.NORMAL, 1.0, LevelProgress.NO_ORDER, true), new ViewSize(280, 208));
+        step(StagePlay.LOAD_WAIT);
+        assertEquals(0, play.getSimulation().getStepCount());
+        step(StagePlay.BLACK_STEPS);
+        assertFalse(play.isBlack());
+        die();
+        final long restart = play.getSimulation().getStepCount();
+        assertTrue(play.isBlack(), "the waits of a restart");
+        step(StagePlay.RESTART_WAIT);
+        assertEquals(restart, play.getSimulation().getStepCount());
+        step(StagePlay.BLACK_STEPS - 1);
+        assertTrue(play.isBlack());
+        step(1);
+        assertFalse(play.isBlack());
     }
 }

@@ -88,6 +88,10 @@ public final class Simulation
     private final List<Camera> cameras = new ArrayList<>();
     /** The area shown by each camera, sampled when it is asked ({@link #getView(int)}). */
     private final List<CameraView> views = new ArrayList<>();
+    /** The camera of the window of the logic of each camera, the camera itself until one is set. */
+    private final List<Camera> windows = new ArrayList<>();
+    /** The area of the window of the logic of each camera, sampled when it is asked ({@link #getWindow(int)}). */
+    private final List<CameraView> windowViews = new ArrayList<>();
     /** The object of the hero of each player, by index, {@link World#NO_OBJECT} for none. */
     private final long[] heroes;
     /** The stock of each player, by index. */
@@ -138,6 +142,8 @@ public final class Simulation
     {
         cameras.add(camera);
         views.add(new CameraView());
+        windows.add(camera);
+        windowViews.add(new CameraView());
     }
 
     /**
@@ -209,7 +215,8 @@ public final class Simulation
     }
 
     /**
-     * Get a camera, in the order of {@link #addCamera(Camera)}: the actors are created near the view of any of them.
+     * Get a camera, in the order of {@link #addCamera(Camera)}: the actors are created near its window of the logic
+     * ({@link #getWindow(int)}).
      * 
      * @param index The index of the camera, from 0 to {@link #getCameraCount()} excluded.
      * @return The camera.
@@ -221,8 +228,7 @@ public final class Simulation
     }
 
     /**
-     * Get what a camera shows in its current state, without the part of a step of the drawing: the actors are created
-     * and removed around it.
+     * Get what a camera shows in its current state, without the part of a step of the drawing.
      * 
      * @param index The index of the camera, from 0 to {@link #getCameraCount()} excluded.
      * @return The view, read at once: the same object is sampled again by the next call for this camera.
@@ -233,6 +239,35 @@ public final class Simulation
         final CameraView view = views.get(index);
         view.sample(cameras.get(index), CURRENT);
         return view;
+    }
+
+    /**
+     * Set the window of the logic of a camera: the area the actors are created, removed and heard around, the same in
+     * every view (docs/remake/views.md, "Decisions", 1). The play moves it; the simulation only reads it.
+     * 
+     * @param index The index of the camera, from 0 to {@link #getCameraCount()} excluded.
+     * @param window The camera of the window.
+     * @throws IndexOutOfBoundsException If there is no camera of this index.
+     */
+    public void setWindow(int index, Camera window)
+    {
+        windows.set(index, window);
+    }
+
+    /**
+     * Get what the window of the logic of a camera covers in its current state ({@link #setWindow(int, Camera)}), the
+     * view of the camera until one is set: the actors are created, removed and heard around it, and the shots leave
+     * it.
+     * 
+     * @param index The index of the camera, from 0 to {@link #getCameraCount()} excluded.
+     * @return The window, read at once: the same object is sampled again by the next call for this camera.
+     * @throws IndexOutOfBoundsException If there is no camera of this index.
+     */
+    public CameraView getWindow(int index)
+    {
+        final CameraView window = windowViews.get(index);
+        window.sample(windows.get(index), CURRENT);
+        return window;
     }
 
     /**

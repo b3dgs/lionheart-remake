@@ -142,8 +142,9 @@ final class World6ViewsTest
 
     /**
      * Test the start of 6_1 in each view: the view moves with the camera of the logic from the first steps, never left
-     * of the map; the base and the wide view lack one column at the start, so they stand still for the first column
-     * of the camera. In the wide view it stood still for 116 steps, its left kept at the left of the map.
+     * of the first column the original shows, the margin: in the flight no view starts left of the picture of the
+     * original, its added columns go ahead. In the wide view it stood still for 116 steps, its left kept at the left of
+     * the map.
      * 
      * @param mode The view.
      */
@@ -156,25 +157,25 @@ final class World6ViewsTest
             final PlayerView view = play.getView(0);
             final int screen = play.getCamera(0).getScreenX();
             final int left = view.getPixelLeft(1.0);
-            final int lacking = mode == ViewMode.ORIGINAL ? 0 : 1;
             final List<Integer> lefts = new ArrayList<>();
             for (int i = 0; i < START_STEPS; i++)
             {
                 step(play);
                 final int moved = play.getCamera(0).getScreenX() - screen;
-                assertEquals(left + Math.max(0, moved - lacking), view.getPixelLeft(1.0), "the view at " + i);
+                assertEquals(left + moved, view.getPixelLeft(1.0), "the view at " + i);
                 lefts.add(Integer.valueOf(view.getPixelLeft(1.0)));
             }
-            assertEquals(lacking == 0 ? StageCamera.MARGIN_ONE : 0, left, "the left of the original, or of the map");
+            assertEquals(StageCamera.MARGIN_ONE, left, "the left of the original");
             assertTrue(lefts.get(START_STEPS / 4).intValue() > left, "moved in the first second: " + lefts);
             assertEquals(START_STEPS / 2, lefts.get(START_STEPS - 1).intValue() - left, 1, "half a pixel a step");
         }
     }
 
     /**
-     * Test the fire balls of the dragon in each view: in the view of the original a fire ball is removed beyond 280
-     * columns right of the left of the screen, as the original; in a wider view, once beyond the right of the view,
-     * not before. A fire ball that strikes an enemy is removed at its next step: the steps after a
+     * Test the fire balls of the dragon in each view: in the view of the original mode a fire ball is removed beyond
+     * 280 columns right of the left of the screen, as the original; in the base and the wide views once beyond the
+     * right of the window of the logic, the widest view of 426 columns, not before (docs/remake/views.md, "Decisions",
+     * 1 and 3). A fire ball that strikes an enemy is removed at its next step: the steps after a
      * step where an object loses hit points, ends or is created are not counted, nor a fire ball out of the view
      * vertically, removed by its distance as every object.
      * 
@@ -197,13 +198,13 @@ final class World6ViewsTest
             boolean untouchedBefore = true;
             for (int i = 0; i < BALL_STEPS; i++)
             {
-                if (view.getWidth() > PlayerView.ORIGINAL_WIDTH)
+                if (view.isOriginal())
                 {
-                    limit = view.getPixelLeft(1.0) + view.getWidth();
+                    limit = play.getCamera(0).getScreenX() + BALL_RIGHT;
                 }
                 else
                 {
-                    limit = play.getCamera(0).getScreenX() + BALL_RIGHT;
+                    limit = play.getCamera(0).getWindowLeft(play.getStage().getMargin()) + StageCamera.WINDOW.width();
                 }
                 top = view.getPixelTop(1.0);
                 step(play);

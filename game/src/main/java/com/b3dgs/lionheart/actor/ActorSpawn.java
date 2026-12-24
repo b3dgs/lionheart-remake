@@ -31,18 +31,19 @@ import com.b3dgs.lionheart.core.Simulation;
  * {@link com.b3dgs.lionheart.core.Slots#SPAWN}, after the cameras of the last step.
  * 
  * <p>
- * The inner window is the view of a camera. A record is created when its area touches the creation window of a camera
- * (the view and 16 pixels around) and the inner window of none, so nothing appears in sight of a player; there is no
- * limit of objects (requirement P8). A record in sight is still created when it was out of the creation window of the
- * step before: a view that jumps more than 16 pixels in a step (the flight of the cheat mode, owner 2026-12-21)
- * creates what it reaches, as the original does with the inner window of the step before (objects.md, "Creation and
- * drawing: DoGegner"). An actor is removed when it is out of the
- * window of removal of every camera (64 pixels around the view, 176 with {@link Placed#SMALL_WINDOW}, 640 with
- * {@link Placed#LARGE_WINDOW}); its record may
- * then be created again, unless {@link Placed#INIT_ONLY_ONCE}. The area of a record whose parts reach beyond it
- * ({@link ActorFactory#getReach()}) is widened by its reach plus {@link #CREATION} for both tests. An actor ended by
- * its own routine keeps its record used: a pickup taken or an enemy killed does not come back. The parts of a chain
- * are never removed for their distance.
+ * The inner window is the window of the logic of a camera ({@link Simulation#getWindow(int)}): the widest view, the
+ * same whatever the view drawn, which lies inside it (docs/remake/views.md, "Decisions", 1). A record is created
+ * when its area touches the creation window of a camera (the window and 16 pixels around) and the inner window of
+ * none, so nothing appears in sight of a player; there is no limit of objects (requirement P8). A record in sight is
+ * still created when it was out of the creation window of the step before: a view that jumps more than 16 pixels in
+ * a step (the flight of the cheat mode, owner 2026-12-21) creates what it reaches, as the original does with the
+ * inner window of the step before (objects.md, "Creation and drawing: DoGegner"). An actor is removed when it is out
+ * of the window of removal of every camera (64 pixels around the window, 176 with {@link Placed#SMALL_WINDOW}, 640
+ * with {@link Placed#LARGE_WINDOW}); its record may then be created again, unless {@link Placed#INIT_ONLY_ONCE}. The
+ * area of a record whose parts reach beyond it ({@link ActorFactory#getReach()}) is widened by its reach plus
+ * {@link #CREATION} for both tests. An actor ended by its own routine keeps its record used: a pickup taken or an
+ * enemy killed does not come back. The parts of a chain are never removed for their distance. An actor is heard
+ * ({@link Actors#sound(long, int)}) while one of its pictures is in the window of a camera.
  * 
  * <p>
  * In world 6 ({@link #setFlight(boolean, double)}) the creation from the level has no vertical limit and the inner
@@ -356,7 +357,7 @@ public final class ActorSpawn implements GameSystem
         }
         for (int i = 0; i < count; i++)
         {
-            final CameraView view = simulation.getView(i);
+            final CameraView view = simulation.getWindow(i);
             innerLeft[i] = view.getLeft();
             innerBottom[i] = view.getBottom();
             innerRight[i] = view.getLeft() + view.getWidth();
@@ -568,7 +569,7 @@ public final class ActorSpawn implements GameSystem
         boolean touches = false;
         for (int i = 0; i < simulation.getCameraCount(); i++)
         {
-            final CameraView view = simulation.getView(i);
+            final CameraView view = simulation.getWindow(i);
             final double left = view.getLeft();
             final double bottom = view.getBottom();
             final double right = left + view.getWidth();
@@ -613,7 +614,7 @@ public final class ActorSpawn implements GameSystem
         boolean in = false;
         for (int i = 0; i < simulation.getCameraCount(); i++)
         {
-            final CameraView view = simulation.getView(i);
+            final CameraView view = simulation.getWindow(i);
             final double left = view.getLeft();
             final double bottom = view.getBottom();
             in |= x < left + view.getWidth()
@@ -662,7 +663,7 @@ public final class ActorSpawn implements GameSystem
         boolean far = true;
         for (int i = 0; i < simulation.getCameraCount(); i++)
         {
-            final CameraView view = simulation.getView(i);
+            final CameraView view = simulation.getWindow(i);
             final double shift = getFlightShift(i);
             final double left = view.getLeft() - margin;
             final double bottom = view.getBottom() + shift - margin;

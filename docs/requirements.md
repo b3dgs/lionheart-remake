@@ -77,7 +77,7 @@ Modes after the story: training first, then speedrun, battle, versus, co-op, and
 | Id | Requirement | From |
 |---|---|---|
 | V1 | Three views: **original** 280 x 208, **base** 320 x 240, **wide** 240 high and as wide as the screen | R3 |
-| V2 | Wide goes up to 426 pixels (16:9), then black borders. The map of 7_2 is 432 pixels wide | Owner, 2026-12-17 |
+| V2 | Wide goes up to 426 pixels (16:9), then black borders. The map of 7_2 is 432 pixels wide: its blank first tile column is drawn with the tiles of the next columns, its collision kept | Owner, 2026-12-17; the column, owner, 2026-12-24 |
 | V3 | In the taller views the feet of the hero stay at the same proportion of the height, and 150 of 280 becomes the same proportion of the width **(default)** | R3 |
 | V4 | No flicker by default: mean of the two sky colours and of the two waves. Option "original flicker", only offered at 50 Hz or a multiple of it | R20 |
 | V5 | 6_1 and 6_e drawn at the rate of the screen. Option "original 25 pictures" | R22 |
@@ -85,6 +85,7 @@ Modes after the story: training first, then speedrun, battle, versus, co-op, and
 | V7 | Filters of the engine offered, off by default. Accidents of the Amiga display not reproduced. World 2 without gradation | R23 to R25 |
 | V8 | Under water each line of a sprite, the hero included, moves with the wobble of its own group of 8 lines, as the tiles. The original moves the hero as a whole by the group of his feet (camera-display.md "Edge cases") | Owner, 2026-12-19 |
 | V9 | The original view (`--original`) shows the play in 280 x 208 at its place on a screen of 320 x 240, in a window; the other screens use the whole 320 x 240 | Owner, 2026-12-19 |
+| V10 | The base and the wide views play alike: one window of the logic of 426 x 240 creates and removes the actors, ends the shots and gives the sounds and the edges of the objects of world 6 and of the fire balls; the forced scrolling holds the hero by the edges of the view drawn; a view starts at the column of the margin and the line 16 at the earliest and ends at the last column of the original. The view of the original mode keeps the play and the timings of before at every step (docs/remake/views.md, "Decisions") | Owner, 2026-12-24 |
 
 **What 240 lines ask for.** The original only made pictures for 208:
 

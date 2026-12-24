@@ -75,6 +75,8 @@ public final class ActorGround
     public static final int HURTS = 1 << 15;
     /** Gradient under which a slope is of 30 degrees (0.5 per meter). */
     private static final double GRADIENT_30 = 0.75;
+    /** Width of the picture of the original, m (docs/reference/specs/camera-display.md, "Size of the picture"). */
+    private static final double ORIGINAL_WIDTH = Scale.toMeters(280.0);
     /** Gradient under which a slope is of 45 degrees (1 per meter), above of 60 degrees (2 per meter). */
     private static final double GRADIENT_45 = 1.5;
     /** Size of the area that finds a slope or a wall at a point. */
@@ -115,8 +117,14 @@ public final class ActorGround
     private double rideLine = Double.NaN;
     /** The left of the screen of the first player, m. */
     private double screenX;
-    /** The right of the view of the first player where it is wider than the picture of the original, m, else 0. */
-    private double viewRight;
+    /** {@code true} once the window of the logic of the first player is set. */
+    private boolean window;
+    /** The left of the window of the logic of the first player, m. */
+    private double windowLeft;
+    /** The right of the window of the logic of the first player, m. */
+    private double windowRight;
+    /** The columns of the map left of the picture of the original, m. */
+    private double margin;
     /** The line of the water with its wave ({@code realWaterLine}), m, y upwards, {@link Double#NaN} for none. */
     private DoubleSupplier water = () -> Double.NaN;
 
@@ -266,25 +274,52 @@ public final class ActorGround
     }
 
     /**
-     * Set the right of the view of the first player, after the cameras moved: the column after its right in the map
-     * where the view is wider than the picture of the original, 0 in the view of the original, whose objects keep the
-     * rules of the original.
+     * Set the window of the logic of the first player, after the cameras moved: the same in every view drawn, which
+     * lies inside it (docs/remake/views.md, "Decisions", 1 and 3). The objects tied to the screen of the original count
+     * their limits from its edges ({@link #getScreenLeft()}, {@link #getScreenRight()}).
      *
-     * @param viewRight The column after the right of the view, m, 0 in the view of the original.
+     * @param left The left of the window, m.
+     * @param right The column after the right of the window, m.
+     * @param margin The columns of the map left of the picture of the original, m.
      */
-    public void setViewRight(double viewRight)
+    public void setWindow(double left, double right, double margin)
     {
-        this.viewRight = viewRight;
+        window = true;
+        windowLeft = left;
+        windowRight = right;
+        this.margin = margin;
     }
 
     /**
-     * Get the right of the view of the first player where it is wider than the picture of the original.
+     * Get {@code screenX} of a picture of the original whose left is the left of the window of the logic: the limits of
+     * the original counted from the left of the screen are counted from it (docs/remake/views.md, "Decisions", 3).
      *
-     * @return The column after the right of the view, m, 0 in the view of the original or until set.
+     * @return The x, m, {@link #getScreenX()} until the window is set.
      */
-    public double getViewRight()
+    public double getScreenLeft()
     {
-        return viewRight;
+        return window ? windowLeft - margin : screenX;
+    }
+
+    /**
+     * Get {@code screenX} of a picture of the original whose right is the right of the window of the logic: the limits
+     * of the original counted from the right of the screen are counted from it (docs/remake/views.md, "Decisions", 3).
+     *
+     * @return The x, m, {@link #getScreenX()} until the window is set.
+     */
+    public double getScreenRight()
+    {
+        return window ? windowRight - margin - ORIGINAL_WIDTH : screenX;
+    }
+
+    /**
+     * Get the column after the right of the window of the logic of the first player.
+     *
+     * @return The column, m, 0 until the window is set.
+     */
+    public double getWindowRight()
+    {
+        return window ? windowRight : 0.0;
     }
 
     /**

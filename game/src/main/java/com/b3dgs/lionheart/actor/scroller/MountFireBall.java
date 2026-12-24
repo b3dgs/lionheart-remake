@@ -31,9 +31,9 @@ import com.b3dgs.lionheart.actor.ShotField;
  * B9). Parameters of its record: its number 0 to 2, its own vertical speed (16.16, down), its animation part (1
  * straight, 2 up, 3 down). Each step:
  * <ol>
- * <li>removed beyond {@value #RIGHT} pixels right of the screen, or beyond the right of a view wider than the picture
- * of the original ({@link com.b3dgs.lionheart.actor.ActorGround#getViewRight()}, owner: it lives to the edge of the
- * frame), or if it touched an enemy in the step before;</li>
+ * <li>removed beyond {@value #RIGHT} pixels right of the screen and beyond the right of the window of the logic
+ * ({@link com.b3dgs.lionheart.actor.ActorGround#getWindowRight()}, owner: it lives to the edge of the frame; the same
+ * in every view, docs/remake/views.md, "Decisions", 3), or if it touched an enemy in the step before;</li>
  * <li>when its number is the fire ball tested ({@link Flight#getTested()}), each object that can be hit and is shown,
  * whose box meets its own, is struck with the strength {@value #STRENGTH} whatever the last stroke of the hero was,
  * several in the same step; it then disappears;</li>
@@ -94,7 +94,7 @@ public final class MountFireBall implements ActorBehaviour
     {
         final Transformable transformable = actors.getTransformable(id);
         final int screen = ActorUnits.x(actors.getGround().getScreenX());
-        final int right = Math.max(screen + RIGHT, ActorUnits.x(actors.getGround().getViewRight()));
+        final int right = Math.max(screen + RIGHT, ActorUnits.x(actors.getGround().getWindowRight()));
         if (touched || ActorUnits.x(transformable.getX()) > right)
         {
             actors.erase(id);

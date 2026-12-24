@@ -6,6 +6,35 @@ original, and the wide view, 240 lines and 320 to 426 columns, V2), on the drawi
 [To be defined](#to-be-defined-by-the-owner)), IN PROGRESS, DECIDED BUT NOT VERIFIED, or OPEN (a bug or no decision), with a fix
 proposed that keeps the view of the original identical.
 
+## Decisions
+
+Owner, 2026-12-24. **Nothing breaks the original mode**: in the view of the original mode (280 x 208, `PlayerView.isOriginal`)
+the play is the one before these decisions at every step: the actors created and removed, `Shot.isFar`, the sounds, the
+objects of world 6, the fire balls, the forced scrolling, the camera and the waits of a restart. The 27 playtests replayed there
+give the trace of the code before them (`scene.PlaytestViewsTest.testOriginalUnchanged`: a hash of the hero, his hit points and
+the number of actors at each step, measured with commit 0102680 on the same playtests).
+
+1. **One window of the logic** in the base and the wide views, the same for both, so that they play alike: 426 x 240
+   (`StageCamera.WINDOW`), placed by `StageCamera.placeWindow` as the widest view would be, whatever the view drawn
+   (`scene.PlayCameras`, `core.Simulation.getWindow`). The creation and the removal of the actors (`ActorSpawn`), `Shot.isFar`
+   and the sounds follow it. The view of the original mode keeps its own view as its window.
+2. **Forced scrolling** (5-1, 6-1, 6-e, boss zones): in the base and the wide views the hero is held by the edges of the view
+   drawn (`StageCamera.holdHero`); the view of the original keeps the limits of the original, `screenX + 20` to `screenX + 230`.
+   The play of the forced scrolling therefore depends on the larger view: its playtests (5-1, 5-e, 6-1, 6-e) are recorded in
+   the base view.
+3. **Objects tied to the screen of the original in world 6** (`AimingFlyer`, `MagicFire`, `CrossingFlyer`, `GrenadeThrower`)
+   and the fire balls of the dragon follow the window of the logic in the base and the wide views (`ActorGround.setWindow`,
+   `getScreenLeft`, `getScreenRight`, `getWindowRight`); `screenX` in the view of the original.
+4. **Clamp of the view**: a view starts no earlier than the column of the margin and the line 16, and ends no later than the
+   last column the original shows; a map too small for it keeps the clamp inside the map. The window of the logic is clamped
+   alike. The view of the original is unchanged (its left is `screenX + margin`, its top `screenY + 16`).
+5. **Map of 7-2 in the wide view**: its blank first tile column is drawn with the tiles of the next columns
+   (`convert.level.Levels`, `FILLED_FIRST_COLUMN`), its collision kept; the original never shows it. One cell is left blank,
+   whose neighbours carry a floor.
+6. **Waits of a restart**: after a death and after the continue (YES) the 29 steps of wait and the 10 black steps of the
+   original are kept in the view of the original mode only; the base and the wide views restart at once (`StagePlay.restart`,
+   `StoryPlayTest.testWaits`, `testWaitsOriginal`; game.md, "Flow of a story").
+
 ## Scope
 
 Covered: the frame of each scene in the three views, the picture of a stage and what it shows beyond the picture of the original,
@@ -26,7 +55,8 @@ Package: `view` (`ViewMode`, `ViewSize`, `PlayerView`, `StageCamera`, `StagePict
 | `StageCamera.MARGIN_TWO`, `MARGIN_ONE` | 24, 20 | First column of the map shown by the original, with two playfields or one |
 | `StageCamera.TOP` | 16 | First line of the map shown by the original, below `screenY` |
 | `StageCamera.RIGHT`, `BOTTOM` | 304, 224 | Right and lower limits of `screenX`, `screenY`: the original shows the map up to its last column (margin 24) or 4 columns before it (margin 20), and up to its last line |
-| `ActorSpawn.CREATION`, `REMOVAL` | 16, 64 | Margins of the creation and of the removal around the view of each camera |
+| `ActorSpawn.CREATION`, `REMOVAL` | 16, 64 | Margins of the creation and of the removal around the window of each camera |
+| `StageCamera.WINDOW` | 426 x 240 | The window of the logic of the base and the wide views (Decisions, 1) |
 
 Columns and lines a larger view shows around the picture of the original, the hero at his anchor, from
 `StageCamera.getShiftX/Y` (`floor(150 x width / 280) - 150`, `floor(heroCenter x 240 / 208) - heroCenter`, `heroCenter` 152):
@@ -62,12 +92,12 @@ Columns and lines a larger view shows around the picture of the original, the he
 | Map lower than the view (u-e, 208 lines) | The lines under the map | DONE | `UnderworldBossFramesTest` (the lines from 208) | |
 | Water: line, waves, half background | Waves repeated over the drawn width, the line and the half background to the last line | DONE | `StagePicture.renderWaves`, `renderHalfBackground`; `WaterLevelTest`, `StagePictureTest` | |
 | Wobble under the water | More than 24 groups of 8 lines when the view is taller than 192 lines | DONE | `view.WaterWobble`; `WaterWobbleTest`; game.md, "Water and line colours of the sprites" | |
-| Actors at the edges of the view | Created 16 pixels outside the view of each size, removed 64 outside: no actor appears or vanishes inside any view | DONE | `actor.ActorSpawn`; `ActorSpawnTest.testCreationWindow`, `testRemovalWindows` | The price is the play that depends on the view: Gameplay, "Actors created and removed by the view" |
-| Objects tied to the screen of the original (world 6) | They count from `screenX`, not from the view, so in the wide view some vanish or appear inside it: `AimingFlyer` removed 50 left of `screenX` (7 columns inside a view of 426, whose left is `screenX - 58`), `MagicFire` 32 left (26 inside), `CrossingFlyer` enters from `screenX - 64` (6 columns left of the view, its picture wider); `GrenadeThrower` stands again at `screenX + 304`, inside the view (right edge `screenX + 368`). Seen in the code, not drawn | OPEN | `actor.scroller.ScreenUnits`, `AimingFlyer`, `MagicFire`, `CrossingFlyer`, `thrower.GrenadeThrower` | Same rule as the fire balls of 7-1 below once it is chosen: the limits counted from the edges of the view drawn, or the play unchanged and the objects hidden past the edge of the picture of the original. Owner: yes (the first changes the play by the view). Small |
-| Fire balls of the dragon in 7-1, the hero on the dragon | The balls vanish at `screenX + 280`, before the right edge of a wider view; the hurt hero does not blink on the dragon | IN PROGRESS | `actor.scroller.MountFireBall` (`RIGHT`) | Being fixed |
+| Actors at the edges of the view | Created 16 pixels outside the window of the logic, removed 64 outside: no actor appears or vanishes inside the base or the wide view; the view of the original keeps its own view as its window | DONE | `actor.ActorSpawn`, `core.Simulation.getWindow`; `ActorSpawnTest.testLogicWindow`, `PlaytestViewsTest.testLargerViews` (no record created or removed in the frame) | |
+| Objects tied to the screen of the original (world 6) | `AimingFlyer`, `MagicFire`, `CrossingFlyer` and `GrenadeThrower` count from the edges of the window of the logic in the base and the wide views (Decisions, 3), from `screenX` in the view of the original | DONE | `actor.ActorGround.getScreenLeft/Right`, `scroller.ScreenUnits`, `CrossingFlyer`, `thrower.GrenadeThrower`; `FlightFlyersTest.testWindowEdges`, `GrenadeTest.testHits` | |
+| Fire balls of the dragon in 7-1, the hero on the dragon | The balls live to the right edge of the window of the logic in the base and the wide views, to `screenX + 280` in the view of the original; the hurt hero blinks on the dragon | DONE | `actor.scroller.MountFireBall`; `World6ViewsTest.testFireBallsToEdge` | |
 | Beam of the metal dragon (6-e) | Its picture of 288 starts at `screenX + 16` at most, so it ends 64 columns before the right edge of a view of 426 and starts 74 inside its left: the original's beam crosses the whole picture. Seen in the code, not drawn | OPEN | `actor.boss.weakpoint.HeadBeam` | Draw the beam across the view (its middle repeated to both edges), its box unchanged. Owner: no. Small |
-| Edges of the map beyond the picture of the original | See Gameplay, "Left, top and right clamp of the view" (the blank column of 1-3, 2-1, 7-2) | OPEN | | |
-| Map narrower than the wide view: 7-2 (432) | 16 black columns at the left of the view of 426 (its first tile column is blank) | OPEN | `WideStagesTest` (7-2, 16) | Owner: yes, already asked (accept, fill the column, or a narrower view in this stage) |
+| Edges of the map beyond the picture of the original | See Gameplay, "Left, top and right clamp of the view" | DONE | | |
+| Map narrower than the wide view: 7-2 (432) | Its blank first tile column is drawn with the tiles of the next columns, its collision kept (Decisions, 5); one cell stays blank, its neighbours having a floor | DONE | `convert.level.Levels` (`FILLED_FIRST_COLUMN`); `WideStagesTest` (7-2, 0 black columns) | |
 | Touch controls | Placed in the frame of the view | DONE | `scene.PlayTouch.split`; `TouchControlsTest` | |
 | Debug view | Drawn in the viewport of each view | DECIDED BUT NOT VERIFIED | `debug.DebugView`; `PlaySceneTest` draws it in one size only | A frame of the debug view at 426 x 240 in `PlaySceneTest`. Owner: no. Small |
 | Screens of the original | Compared at 280 x 208, and the picture of the original found inside the base and wide views | DONE | `StageScreensTest`, `ScreenshotsTest`, `StageViewsTest.testViews` | |
@@ -80,33 +110,27 @@ Columns and lines a larger view shows around the picture of the original, the he
 | Camera of the logic | `screenX`, `screenY`, the dead zone, the vertical window, the forced scrolling, the flight and the limits are in the numbers of the original whatever the view; the view is placed from them | DONE | `view.StageCamera.step`; `StageCameraTest` (`testLimits`, `testDeadZone`, `testVertical`, `testForced`, `testFlightFree`, `testFlightVertical`) | |
 | Anchor of the hero (V3) | 150 of 280 and the hero line of 208 become the same proportion of the view | DONE | `PlayerView.getAnchorX/Y`, `StageCamera.getShiftX/Y`, `place`; `PlayerViewTest.testProportions`, `StageCameraTest.testOrigin` | |
 | Start of a stage | The same `screenX`, `screenY` in every view (measured on every stage); the view kept inside the map | DONE | `StageCamera.startAtHero`; frames of the start of every stage at 280, 320 and 426 drawn | |
-| Left, top and right clamp of the view | The view is kept inside the map only: from column 0 and line 0. The original never shows the columns left of the margin (20 or 24) nor the 16 first lines, since `screenX` and `screenY` are never negative, and with one playfield not the last 4 columns. A larger view at the left of a map shows those columns: 21 in the base view, 20 or 24 in the wide one, so the hero leaves his anchor late; at the top the 16 first lines. Most first columns are blank tiles: 1-3 (the swamp; owner: "at least 16 px of blank view at the left of the map", confirmed by a frame at 426 x 240, the sky seen through the wall of the start), 2-1 (16 black columns at the start in the wide view), 7-2 (16 black columns in the base view too), 1-e, 5-e, 6-e, d-e. A bug of every stage | OPEN | `StageCamera.place` (`low` is 0 without a left limit, the top 0); frames of the left edge of every stage at 280, 320 and 426 | In `place`, the view starts at the column `margin` at the earliest (as with a left limit, `low = leftLimit + margin` with a limit of 0), at the line `TOP` at the earliest, and ends at the last column of the original at the latest (`mapWidth - RIGHT + margin + 280`); the original view is unchanged, since its left is `screenX + margin` and its top `screenY + 16`. A map too small for it keeps the clamp of today (7-2 in the wide view: 412 columns from its margin). Update `StageCameraTest`, `WideStagesTest` (7-2), `StageViewsTest`. Owner: no. Small |
+| Left, top and right clamp of the view | A larger view starts at the column of the margin and the line 16 at the earliest and ends at the last column of the original at the latest (Decisions, 4): the blank first columns of 1-3, 2-1, 1-e, 5-e, 6-e and d-e are no longer shown. A map too small keeps the clamp inside the map (7-2 in the wide view). The window of the logic is clamped alike; the view of the original is unchanged | DONE | `StageCamera.place`, `getLow`, `getHigh`, `getTopLow`; `StageCameraTest.testClamp`, `testWindowHoldsTheViews`, `testWindowOfANarrowMap`, `StageClampTest` (1-3, 2-1) | |
 | Boss arenas | A wider view starts at the left limit plus the margin, never left of the arena | DONE | `StageCamera.place`, `setLeftLimit`; `StageCameraTest.testLeftLimit` | |
 | Earthquake | The view kept in the map, moved, kept again: a taller view at the bottom still shakes upwards | DONE | `StageCamera.place`; `StageCameraTest.testEarthquakeAtBottom` | |
-| Forced scrolling (5-1, 6-1, 6-e, boss zones) | The hero is held between `screenX + 20` and `screenX + 230`: at the left edge of the picture of the original, but 74 to 78 columns inside a view of 426 (17 to 21 in the base view), and 142 columns before its right edge: an unseen wall inside the view | OPEN | `StageCamera.holdHero` (`FORCED_LEFT`, `FORCED_RIGHT`) | Keep the play (the wall of the original) and say so, or hold the hero by the edges of the view (the play then depends on the view). Owner: yes. Small |
-| 7-1 in the wider views | The camera does not scroll in the first seconds | IN PROGRESS | `scene.PlayCameras`, `StageCamera` | Being fixed |
+| Forced scrolling (5-1, 6-1, 6-e, boss zones) | In the base and the wide views the hero is held by the edges of the view drawn; the view of the original keeps `screenX + 20` to `screenX + 230` (Decisions, 2). The play there depends on the larger view | DONE | `StageCamera.holdHero`; `StageCameraTest.testForcedByViewEdges`, `PlaytestViewsTest` (5-1, 5-e, 6-1, 6-e by view) | |
+| 7-1 in the wider views | Every view scrolls from the start with the camera of the logic | DONE | `scene.PlayCameras`, `StageCamera`; `World6ViewsTest.testScrollFromStart` | |
 | What the player sees | 21 to 78 more columns behind, 19 to 68 ahead, 23 lines above, 9 below: the enemies are seen earlier | DONE | Requirement V3; table "Columns and lines" above | |
-| Actors created and removed by the view | Creation 16 pixels and removal 64 around the view of each camera (`Simulation.getView`, the camera of the view drawn), and in the step before for a fast view: a wider view creates enemies earlier and keeps them longer, so they act earlier, shoot and fall in other steps. The play depends on the view, and on the ratio of the screen in the wide view (320 to 426). Replayed headless at 280 x 208, 320 x 240 and 426 x 240: the 27 playtests are recorded at 320 x 240; started from the beginning of their stage, 19 end otherwise in both other views (a game over or another place, 16 of them ending their stage at 320 x 240), 1 (7-1) in the original view only, 7 the same in the three views (1-e, 7-2, d-e, u-e, dusk, meet-1, training). Even the original view does not use the windows of the original (objects.md, "Windows": creation from `camX - 16` to `camX + 352`, 336 x 224 inner), but the view plus 16 | OPEN | `actor.ActorSpawn` (`touchesView`, `touchedBefore`, `isFar`); game.md, "Playtests and the size of the view" | (a) A fixed window of the logic in every view, wide enough for the widest view: the 426 x 240 at the anchor, given by `PlayCameras` to `ActorSpawn` and `Shot` instead of the cameras of the views: the same play everywhere, no actor appearing inside any view, the original view creating its actors earlier than today (out of its picture). (b) The window of the original picture whatever the view: the original view unchanged, but in the wide view the actors appear 16 and vanish 64 columns from the picture of the original, inside the view (68 to 78 columns). (c) Keep it, and record the playtests and the routes at the default view. Owner: yes. Medium for (a): the code is small, the 27 playtests and the routes are repaired again |
-| Shots leaving the screen | Removed more than 64 pixels out of the view of each camera: a wider view keeps them longer | OPEN | `actor.shooter.Shot.isFar` | Follows the row above (the same window) |
-| Sounds of the objects | An object is heard when its picture is in a view: a wider view hears more of them. No effect on the state | OPEN | `Actors.sound`, `ActorSpawn.updateVisible` | Follows the row above (the same window), or kept as it is: what is heard is what is seen. Owner: with the row above |
+| Actors created and removed by the view | By the window of the logic in the base and the wide views (Decisions, 1): they play alike at every step, the same hero, actors and window (`PlaytestViewsTest.testLargerViews`), but in the forced scrolling. The view of the original creates and removes by its own view plus 16 and 64, as before, not by the windows of the original (objects.md, "Windows": creation from `camX - 16` to `camX + 352`, 336 x 224 inner): see the open point below | DONE | `actor.ActorSpawn` (`touchesView`, `touchedBefore`), `core.Simulation.getWindow`; `PlaytestViewsTest`; game.md, "Playtests and the size of the view" | |
+| Shots leaving the screen | Removed more than 64 pixels out of the window of the logic (the own view in the view of the original) | DONE | `actor.shooter.Shot.isFar`; `ShooterTest.testShotLeavesTheWindow` | |
+| Sounds of the objects | An object is heard when its picture is in the window of the logic (the own view in the view of the original): no effect on the state | DONE | `Actors.sound`, `ActorSpawn.updateVisible` | |
 | Generators that create even in view | Wait for the inner window of the original (336 x 224 from `screenX`, `screenY`), not for the view | DONE | `actor.device.Generator`, `ActorSpawn.touchesWindow`; `ActorSpawnTest.testWindow` | |
-| Rules tied to the screen of the original | `screenX` of the logic, the same in every view: the fire balls of the flight, the beam, the objects of world 6 | DONE | `actor.ActorGround.getScreenX`, `scroller.ScreenUnits`; `World6FlightTest`, `World7BossTest` | Their drawing: Rendering, rows of world 6, 7-1 and the beam |
+| Rules tied to the screen of the original | `screenX` of the logic, the same in every view: the beam; the objects of world 6 and the fire balls by the window in the larger views (Decisions, 3) | DONE | `actor.ActorGround.getScreenX`, `scroller.ScreenUnits`; `World6FlightTest`, `World7BossTest`, `World6ViewsTest` | Their drawing: Rendering, rows of world 6, 7-1 and the beam |
 | Checkpoints, exits, the switch to a boss | By the body of the hero and the camera of the logic, not by the view | DONE | `stage.StageProgress`, `scene.BossSwitch`; `CheckpointOrderTest`, `World1PlaytestTest` | |
-| Wall of the passage | Closes once the hero is a view width past the seam, so that it is never seen closing: later in a wider view | DONE | `scene.PassageWall`; `PassageTest` | Follows the row "Actors created" if the owner wants one play in every view |
-| Proof that a random level can be ended | Searched in the view of 320 x 240 | DONE | `reach.Reach.VIEW`; `ReachTest` | Follows the row "Actors created" |
+| Wall of the passage | Closes once the hero is the width of the window of the logic past the seam (the width of the view in the view of the original), so that it is never seen closing | DONE | `scene.PassageWall`; `PassageTest` | |
+| Proof that a random level can be ended | Searched in the view of 320 x 240, so with the window of the logic of the base and the wide views | DONE | `reach.Reach.VIEW`; `ReachTest` | |
 
 ## To be defined by the owner
 
-1. **One play in every view** (Gameplay, "Actors created and removed by the view", with the shots and the sounds): (a) a fixed
-   window of the logic as wide as the widest view, (b) the window of the original picture, or (c) the view as today with the
-   playtests recorded at the default view. Proposed: (a), the only one with the same play in every view and on every screen and no
-   actor appearing inside a view; then the playtests are replayed in the three views.
-2. **Forced scrolling in the wider views**: the wall of the original (20 to 230 from `screenX`) inside the view, or by the edges
-   of the view. Proposed: the wall of the original, if 1 is (a).
-3. **Objects tied to the screen of the original in world 6** and the fire balls of 7-1: limits by the edges of the view, or the
-   play unchanged and the drawing cut. Proposed: as decided for 7-1, by the same rule.
-4. **Scenes other than the play in the original view**: a frame of 320 x 240 (intro, extro, menus, loading pictures) as the
+1. **Scenes other than the play in the original view**: a frame of 320 x 240 (intro, extro, menus, loading pictures) as the
    original display does, or the 280 x 208 cropped as today. Proposed: 320 x 240.
-5. Already asked in [game.md](../game.md): the 16 black columns of 7-2 in the wide view, the panel in the wide views, the loading
-   window, the wobble groups of a taller view, the safe area of the touch controls, the 32 lines under the picture of the original
-   display.
+2. **The view of the original mode and the windows of the original**: it creates and removes the actors by its own view plus
+   16 and 64, not by the windows of objects.md ("Windows"), kept so that nothing of the original mode changes (Decisions).
+   Proposed: kept.
+3. Already asked in [game.md](../game.md): the panel in the wide views, the loading window, the wobble groups of a taller view,
+   the safe area of the touch controls, the 32 lines under the picture of the original display.

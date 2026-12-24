@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorFixture;
+import com.b3dgs.lionheart.actor.ActorGround;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.Placed;
@@ -566,5 +567,50 @@ final class FlightFlyersTest
                 assertNotEquals(0, placed.getParam(1), "to the hero");
             }
         }
+    }
+
+    /**
+     * Test the objects tied to the screen of the original by the window of the logic (docs/remake/views.md, "Decisions",
+     * 3), here a window that shows 78 columns left of the picture of the original and 68 right of it, the margin 20:
+     * the crossing flyer starts 64 pixels left of the window, the magic fire is removed 32 pixels left of it, the
+     * fire ball of the dragon beyond its right, whatever the view drawn.
+     */
+    @Test
+    void testWindowEdges()
+    {
+        final ActorKind fire = ActorFixture.kind(ScrollerRegistry.MAGIC_FIRE, null, "move 1 1 loop");
+        final ActorKind crossing = ActorFixture.kind(ScrollerRegistry.CROSSING_FLYER,
+                                                     "{\"chargeSound\": 59}",
+                                                     "move 2 1 loop");
+        final ActorKind ball = ActorFixture.kind(ScrollerRegistry.MOUNT_FIRE_BALL, null, "move 1 1 loop");
+        final ActorFixture play = play(Integer.valueOf(ScrollerRegistry.MAGIC_FIRE),
+                                       fire,
+                                       Integer.valueOf(ScrollerRegistry.CROSSING_FLYER),
+                                       crossing,
+                                       Integer.valueOf(ScrollerRegistry.MOUNT_FIRE_BALL),
+                                       ball);
+        play.window(0, 0.0, 0.0, 1024, 240);
+        final ActorGround ground = play.getActors().getGround();
+        final int screenX = 400;
+        final int left = screenX + 20 - 78;
+        ground.setScreenX(Scale.toMeters(screenX));
+        ground.setWindow(Scale.toMeters(left), Scale.toMeters(left + 426.0), Scale.toMeters(20.0));
+        assertEquals(screenX - 78, Scale.toPixels(ground.getScreenLeft()), EPSILON);
+        assertEquals(screenX + 68, Scale.toPixels(ground.getScreenRight()), EPSILON);
+
+        final long flyer = place(play, crossing, 10, 30.0, 10.0);
+        final long kept = place(play, fire, 0, Scale.toMeters(screenX - 40.0), 10.0, 0, 0);
+        final long gone = place(play, fire, 0, Scale.toMeters(screenX - 78 - 33.0), 10.0, 0, 0);
+        final long shot = place(play, ball, 0, Scale.toMeters(left + 426.0 - 2.0), 10.0, 0, 0, 1);
+        play.step(1);
+        assertEquals(screenX - 78 - 64 + 2.5,
+                     Scale.toPixels(play.getActors().getTransformable(flyer).getX()),
+                     EPSILON,
+                     "64 left of the window, then 2 and 0.5");
+        assertTrue(play.getSimulation().getWorld().isAlive(kept), "left of screenX, inside the window");
+        assertFalse(play.getSimulation().getWorld().isAlive(gone), "32 pixels left of the window");
+        assertTrue(play.getSimulation().getWorld().isAlive(shot), "beyond screenX + 280, inside the window");
+        play.step(1);
+        assertFalse(play.getSimulation().getWorld().isAlive(shot), "beyond the right of the window");
     }
 }

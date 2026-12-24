@@ -324,7 +324,8 @@ final class World6FlightTest
      * (camera-display.md, "Camera, vertical") does not move while the saddle bobs the hero by -1 to 5 pixels, because
      * its {@code dracheOffset} is the one of the same step (objects-castle-flight.md, "82 Flugdrache", parts: every
      * step, {@code dracheOffset} = {@code offsets[k]}); one step late it shook the screen by a pixel (owner,
-     * 2026-12-21).
+     * 2026-12-21). Two cycles of the saddle, before the first wave flyers reach the hero (step 146, created by the
+     * window of the logic, docs/remake/views.md, "Decisions", 1).
      */
     @Test
     void testCameraStill()
@@ -334,7 +335,7 @@ final class World6FlightTest
             step(play, LAND, null);
             final int screenY = play.getCamera(0).getScreenY();
             final Set<Double> feet = new HashSet<>();
-            for (int i = 0; i < SADDLE_CYCLE * 4; i++)
+            for (int i = 0; i < SADDLE_CYCLE * 2; i++)
             {
                 step(play, 1, null);
                 assertFlying(play);

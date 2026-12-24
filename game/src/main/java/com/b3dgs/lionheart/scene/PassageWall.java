@@ -20,10 +20,14 @@ import com.b3dgs.lionengine.traits.Movable;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
+import com.b3dgs.lionheart.view.PlayerView;
+import com.b3dgs.lionheart.view.StageCamera;
 
 /**
  * The wall at the seam of two stages that meet (docs/remake/passage.md, "Wall"): once the hero is past the seam by the
- * width of his view he cannot go back over it, nor see behind it. A restart opens it again.
+ * width of the window of the logic ({@link StageCamera#WINDOW}, the widest view, the same play in the base and the
+ * wide views; the width of the view in the original mode) he cannot go back over it, nor see behind it. A restart
+ * opens it again.
  */
 final class PassageWall
 {
@@ -93,13 +97,24 @@ final class PassageWall
     }
 
     /**
+     * Get the width past the seam that closes the wall: the window of the logic, or the view of the original mode.
+     * 
+     * @return The width, pixels.
+     */
+    private int getWidth()
+    {
+        final PlayerView view = play.getView(0);
+        return view.isOriginal() ? view.getWidth() : StageCamera.WINDOW.width();
+    }
+
+    /**
      * Run a step, before the cameras: close the wall behind the hero, then keep him in front of it, without horizontal
      * speed when he runs into it.
      */
     void step()
     {
         final Transformable place = play.getPlace(0);
-        if (!closed && place.getX() > Scale.toMeters((double) seam + play.getView(0).getWidth()))
+        if (!closed && place.getX() > Scale.toMeters((double) seam + getWidth()))
         {
             closed = true;
             play.getCamera(0).setLeftLimit(Math.max(0, seam - play.getStage().getMargin()));

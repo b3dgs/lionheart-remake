@@ -52,7 +52,7 @@ final class WideStagesTest
     @ParameterizedTest
     @CsvSource(
     {
-        "5-1, 0", "7-2, 16", "1-e, 0", "5-e, 0", "6-e, 0"
+        "5-1, 0", "7-2, 0", "1-e, 0", "5-e, 0", "6-e, 0"
     })
     void testNoBlackColumn(String id, int blank) throws IOException
     {
