@@ -1,0 +1,19 @@
+{
+  "format": "lionheart.stage",
+  "version": 1,
+  "theme": "worlds/desert/theme/d-2-day.json",
+  "level": "worlds/desert/levels/d-2/level.json",
+  "difficulties": [
+    {
+      "levels": "normal"
+    },
+    {
+      "levels": "hard"
+    }
+  ],
+  "rules": {
+    "world": 10,
+    "music": "desert",
+    "song": 0
+  }
+}

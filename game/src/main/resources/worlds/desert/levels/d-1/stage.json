@@ -1,0 +1,20 @@
+{
+  "format": "lionheart.stage",
+  "version": 1,
+  "theme": "worlds/desert/theme/d-1-dawn.json",
+  "level": "worlds/desert/levels/d-1/level.json",
+  "difficulties": [
+    {
+      "levels": "normal"
+    },
+    {
+      "levels": "hard"
+    }
+  ],
+  "rules": {
+    "loading": "worlds/desert/theme/loading.png",
+    "world": 10,
+    "music": "desert",
+    "song": 0
+  }
+}

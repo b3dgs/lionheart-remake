@@ -1,0 +1,269 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "worlds/desert/levels/d-1/stage.json",
+  "steps": 822,
+  "input": [
+    {
+      "step": 0,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 0,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 12,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 36,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 48,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 72,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 96,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 108,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 120,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 144,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 156,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 240,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 252,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 276,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 288,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 324,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 336,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 348,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 360,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 372,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 384,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 396,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 408,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 420,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 444,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 456,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 468,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 540,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 552,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 552,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 564,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 636,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 648,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 672,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 696,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 708,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 720,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 732,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 744,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 756,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 768,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 780,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 792,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 804,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 816,
+      "action": "up",
+      "down": false
+    }
+  ],
+  "expect": [
+    {
+      "probe": "x",
+      "atLeast": 1734,
+      "by": 822
+    },
+    {
+      "probe": "restarts",
+      "equals": 0,
+      "always": true
+    },
+    {
+      "probe": "becameDie",
+      "equals": true,
+      "by": 822
+    },
+    {
+      "probe": "becameJump",
+      "equals": true,
+      "by": 822
+    },
+    {
+      "probe": "becameRun",
+      "equals": true,
+      "by": 822
+    },
+    {
+      "probe": "sfx1",
+      "equals": true,
+      "by": 822
+    }
+  ],
+  "frames": [
+    0,
+    822
+  ]
+}

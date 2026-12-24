@@ -1,0 +1,49 @@
+{
+  "format": "lionheart.theme",
+  "version": 1,
+  "sky": {
+    "stops": [
+      {
+        "line": 0,
+        "first": "04a"
+      }
+    ]
+  },
+  "tints": {
+    "palette": [
+      "04a",
+      "fec",
+      "ec7",
+      "d94",
+      "a63",
+      "742",
+      "421",
+      "000",
+      "04a",
+      "04a",
+      "04a",
+      "04a",
+      "04a",
+      "04a",
+      "04a",
+      "04a",
+      "000",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "fff",
+      "420",
+      "753",
+      "641"
+    ]
+  },
+  "flash": 1
+}

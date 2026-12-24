@@ -1,0 +1,231 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "d-1-dawn.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "d-1-day.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "d-1-dusk.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "d-2-dawn.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "d-2-day.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "d-2-dusk.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "d-e-dawn.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "d-e-day.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "d-e-dusk.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "dawn-clouds.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "dawn-mountains-far.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "dawn-mountains-near.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "dawn-plain.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "day-clouds.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "day-mountains-far.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "day-mountains-near.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "day-plain.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "desert.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "dusk-clouds.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "dusk-mountains-far.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "dusk-mountains-near.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "dusk-plain.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "loading.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "moon.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    },
+    "sun.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026, by the program original/desert/Desert.java",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/desert. Licence of the code of the remake, by decision of the repository owner"
+    }
+  }
+}

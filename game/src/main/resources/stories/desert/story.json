@@ -1,0 +1,50 @@
+{
+  "format": "lionheart.story",
+  "version": 1,
+  "title": "launcher.story.desert",
+  "difficulties": [
+    "difficulties/beginner.json",
+    "difficulties/normal.json",
+    "difficulties/hard.json",
+    "difficulties/lionhard.json"
+  ],
+  "ending": false,
+  "sword": 3,
+  "start": "d-1",
+  "stages": [
+    {
+      "id": "d-1",
+      "stage": "worlds/desert/levels/d-1/stage.json",
+      "links": [
+        {
+          "kind": "next",
+          "to": "d-2"
+        }
+      ]
+    },
+    {
+      "id": "d-2",
+      "stage": "worlds/desert/levels/d-2/stage.json",
+      "links": [
+        {
+          "kind": "next",
+          "to": "d-e"
+        }
+      ]
+    },
+    {
+      "id": "d-e",
+      "stage": "worlds/desert/levels/d-e/stage.json",
+      "links": [
+        {
+          "kind": "boss-victory"
+        }
+      ]
+    }
+  ],
+  "cheats": [
+    "d-1",
+    "d-2",
+    "d-e"
+  ]
+}

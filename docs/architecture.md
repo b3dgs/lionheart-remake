@@ -42,7 +42,7 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `random` | The random levels: `RandomStage` makes the files of the level of a seed from blocks (`BlockChooser`, `JoinedLevel`), served in memory before those of the game (docs/remake/random-levels.md) | core, actor, stage |
 | `debug`, `gallery` | Debug view, plus the F12 screenshots in every build; gallery of the converted material. Development builds only, but the screenshots | all, read only |
 
-`convert` has `convert` (command line; `Converters` lists every converter), `convert.level`, `convert.picture`, `convert.theme`, `convert.sound`, `convert.text`, `convert.menu`, `convert.cinematic`, `convert.cave`, `convert.underworld`. It may call `game`.
+`convert` has `convert` (command line; `Converters` lists every converter), `convert.level`, `convert.picture`, `convert.theme`, `convert.sound`, `convert.text`, `convert.menu`, `convert.cinematic`, `convert.cave`, `convert.underworld`, `convert.desert`. It may call `game`.
 A development build ([0009](decisions/0009-development-build.md)): desktop `--development`, Android a debuggable APK with the extra `development`; it starts on the gallery.
 
 ## One step

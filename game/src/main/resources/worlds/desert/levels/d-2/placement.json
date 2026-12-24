@@ -1,0 +1,11 @@
+{
+  "format": "lionheart.placement",
+  "version": 1,
+  "camera": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 128.0,
+    "height": 28.0
+  },
+  "objects": []
+}

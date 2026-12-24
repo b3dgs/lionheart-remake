@@ -1,0 +1,21 @@
+{
+  "format": "lionheart.stage",
+  "version": 1,
+  "theme": "worlds/desert/theme/d-e-dusk.json",
+  "level": "worlds/desert/levels/d-e/level.json",
+  "difficulties": [
+    {
+      "levels": "normal"
+    },
+    {
+      "levels": "hard"
+    }
+  ],
+  "rules": {
+    "world": 10,
+    "music": "1-e",
+    "song": 0,
+    "victoryMusic": "1-e",
+    "victorySong": 2
+  }
+}

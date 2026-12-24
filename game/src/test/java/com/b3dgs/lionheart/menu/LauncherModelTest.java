@@ -142,7 +142,7 @@ final class LauncherModelTest
     @Test
     void testStory()
     {
-        assertEquals(List.of("lionheart", "underworld", "third-cave", "custom"), model.getStories());
+        assertEquals(List.of("lionheart", "underworld", "desert", "third-cave", "custom"), model.getStories());
         assertEquals("lionheart", model.getStory());
         assertEquals("Original", model.getStoryText());
         assertEquals(new ResourceKey("stories/lionheart/story.json"), model.getStoryFile());
@@ -155,6 +155,10 @@ final class LauncherModelTest
         assertEquals("underworld", fixture.options().story());
         assertEquals("Underworld", model.getStoryText());
         assertEquals(List.of("u-1", "u-2", "u-e"), model.getStages());
+        model.changeStory(1);
+        assertEquals("desert", fixture.options().story());
+        assertEquals("Desert", model.getStoryText());
+        assertEquals(List.of("d-1", "d-2", "d-e"), model.getStages());
         model.changeStory(1);
         assertEquals("third-cave", fixture.options().story());
         assertEquals("Third cave", model.getStoryText());

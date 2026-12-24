@@ -95,11 +95,11 @@
     "desert.sa": {
       "author": "Composed with Claude for the owner of this repository, 2026. Strings, plucked notes, drums: Thalion Software GmbH, 1993",
       "source": "generated",
-      "license": "LicenseRef-Thalion-Lionheart",
+      "license": "GPL-3.0-or-later AND LicenseRef-Thalion-Lionheart",
       "tools": [
         "lionheart-remake-convert"
       ],
-      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+      "comment": "Converted from original/. The music under the licence of the code of the remake, by decision of the repository owner (docs/remake/desert.md, \"Decisions\"); the samples: all rights reserved by their holders"
     },
     "extro.sa": {
       "author": "Thalion Software GmbH, 1993",

@@ -1,0 +1,359 @@
+{
+  "format": "lionengine.playtest",
+  "version": 1,
+  "level": "worlds/desert/levels/d-2/stage.json",
+  "steps": 1142,
+  "input": [
+    {
+      "step": 0,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 0,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 12,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 36,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 48,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 72,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 84,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 108,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 120,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 204,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 216,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 252,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 264,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 276,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 300,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 324,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 324,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 324,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 336,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 336,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 348,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 348,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 360,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 360,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 360,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 372,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 372,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 372,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 396,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 396,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 396,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 420,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 444,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 456,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 456,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 456,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 468,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 468,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 480,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 480,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 492,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 492,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 492,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 504,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 504,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 504,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 516,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 516,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 516,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 636,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 648,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 816,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 828,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 852,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 876,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 888,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 900,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 1056,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 1068,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 1092,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 1116,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 1128,
+      "action": "up",
+      "down": true
+    },
+    {
+      "step": 1140,
+      "action": "up",
+      "down": false
+    }
+  ],
+  "expect": [
+    {
+      "probe": "x",
+      "atLeast": 1990,
+      "by": 1142
+    },
+    {
+      "probe": "restarts",
+      "equals": 0,
+      "always": true
+    },
+    {
+      "probe": "becameDie",
+      "equals": true,
+      "by": 1142
+    },
+    {
+      "probe": "becameJump",
+      "equals": true,
+      "by": 1142
+    },
+    {
+      "probe": "becameRun",
+      "equals": true,
+      "by": 1142
+    },
+    {
+      "probe": "sfx1",
+      "equals": true,
+      "by": 1142
+    }
+  ],
+  "frames": [
+    0,
+    1142
+  ]
+}

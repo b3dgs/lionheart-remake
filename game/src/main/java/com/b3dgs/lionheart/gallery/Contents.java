@@ -61,7 +61,8 @@ public record Contents(String converter, List<ResourceKey> files)
                                                             "menu",
                                                             "cinematic",
                                                             "cave",
-                                                            "underworld");
+                                                            "underworld",
+                                                            "desert");
 
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();

@@ -263,6 +263,26 @@
         "Claude Code"
       ],
       "comment": "Plays u-e (batch G25) from its start to the victory over its boss at 50 steps per second, 320 x 240, normal levels, no restart, no heart lost: the hero goes to the edge of the pit while the boss rises, then strikes forward to the left every 20 steps, twenty times, in its first attack; the strokes burst the bubbles that start over the boss. Input of a scripted player of a test that reads the phase of the boss, written as scene.PlaytestSearch writes it"
+    },
+    "stage-d-1.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "scene.PlaytestSearch"
+      ],
+      "comment": "Plays d-1 (batch G37) from its start to its exit at 50 steps per second, 320 x 240, normal levels: 822 steps, no restart. Written by scene.PlaytestSearch, seed 1, budget 4000, with playtest.heart=30"
+    },
+    "stage-d-2.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "scene.PlaytestSearch"
+      ],
+      "comment": "Plays d-2 (batch G37) from its start to its exit at 50 steps per second, 320 x 240, normal levels: 1142 steps, no restart. Written by scene.PlaytestSearch, seed 1, budget 5000, with playtest.heart=30"
     }
   }
 }

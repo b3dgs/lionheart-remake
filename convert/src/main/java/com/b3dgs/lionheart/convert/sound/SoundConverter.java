@@ -106,6 +106,10 @@ public final class SoundConverter implements Converter
     private static final int OFFSETS = 8;
     /** Size of the bytes between the table and the subsongs of a module of the original. */
     private static final int HEADER_GAP = 8;
+    /** Words of a song in the table of a module. */
+    private static final int SONG_WORDS = 6;
+    /** Bytes of a song in the table of a module. */
+    private static final int SONG_BYTES = SONG_WORDS * Short.BYTES;
     /** Name of the member of the modules. */
     private static final String MODULES = "modules";
     /** Name of the member of a module. */
@@ -118,7 +122,10 @@ public final class SoundConverter implements Converter
     private static final String ORIGINAL_EXTENSION = ".mus";
     /** Name of the new module, not of the original. */
     private static final String NEW_MODULE = "underworld";
-    /** Name of the new module of the desert, with samples of the original ({@code original/provenance.json}). */
+    /**
+     * Name of the new module of the desert, with samples of the original ({@code original/provenance.json}): its song
+     * is read from its own table, {@code songs.tsv} being of the original.
+     */
     private static final String DESERT_MODULE = "desert";
 
     /**
@@ -342,15 +349,7 @@ public final class SoundConverter implements Converter
             writer.beginObject();
             writer.name(MODULE).value(name(module));
             writer.name(FILE).value(file);
-            writer.name("songs").beginArray();
-            for (final String[] row : rows)
-            {
-                if (row[0].equals(module))
-                {
-                    writeSong(writer, row);
-                }
-            }
-            writer.endArray();
+            writeSongs(writer, module, rows, folder);
             writer.endObject();
         }
         writer.endArray();
@@ -389,6 +388,65 @@ public final class SoundConverter implements Converter
             result = module;
         }
         return result;
+    }
+
+    /**
+     * Write the songs of a module: those of {@code songs.tsv}, or those of its own table for the module of the desert.
+     * 
+     * @param writer The writer.
+     * @param module The name of the module.
+     * @param rows The rows of {@code songs.tsv}.
+     * @param folder The folder {@code original/music}.
+     * @throws IOException If the module cannot be read.
+     */
+    private static void writeSongs(JsonWriter writer, String module, List<String[]> rows, Path folder)
+            throws IOException
+    {
+        writer.name("songs").beginArray();
+        for (final String[] row : rows)
+        {
+            if (row[0].equals(module))
+            {
+                writeSong(writer, row);
+            }
+        }
+        if (module.equals(DESERT_MODULE))
+        {
+            for (final String[] row : songs(module, Files.readAllBytes(folder.resolve(module + ORIGINAL_EXTENSION))))
+            {
+                writeSong(writer, row);
+            }
+        }
+        writer.endArray();
+    }
+
+    /**
+     * Read the songs of a module from its own table, in the columns of {@code songs.tsv}: the table of the songs goes
+     * from the first offset of the header to the second one, each song of 6 words: speed, rows, first, last and loop
+     * positions, tempo.
+     * 
+     * @param module The name of the module.
+     * @param bytes The bytes of the module.
+     * @return The rows: module, song, speed, rows, first, last, loop, tempo.
+     */
+    static List<String[]> songs(String module, byte[] bytes)
+    {
+        final ByteBuffer in = ByteBuffer.wrap(bytes);
+        final int first = in.getInt(0);
+        final int end = in.getInt(Integer.BYTES);
+        final List<String[]> songs = new ArrayList<>();
+        for (int offset = first; offset + SONG_BYTES <= end; offset += SONG_BYTES)
+        {
+            final String[] row = new String[SONG_WORDS + 2];
+            row[0] = module;
+            row[1] = String.valueOf(songs.size());
+            for (int i = 0; i < SONG_WORDS; i++)
+            {
+                row[i + 2] = String.valueOf(Short.toUnsignedInt(in.getShort(offset + i * Short.BYTES)));
+            }
+            songs.add(row);
+        }
+        return songs;
     }
 
     /**
@@ -438,6 +496,8 @@ public final class SoundConverter implements Converter
             return new Provenance.Origin("Byron 3D Games Studio", "GPL-3.0-or-later", "Converted from original/");
         }
         final String author;
+        String license = Provenance.THALION_LICENSE;
+        String comment = Provenance.FROM_ORIGINAL;
         if (name.startsWith(NEW_MODULE))
         {
             author = "Composed with Claude for the owner of this repository, 2026";
@@ -446,11 +506,15 @@ public final class SoundConverter implements Converter
         {
             author = "Composed with Claude for the owner of this repository, 2026. Strings, plucked notes, drums: "
                      + Provenance.THALION;
+            license = "GPL-3.0-or-later AND " + Provenance.THALION_LICENSE;
+            comment = "Converted from original/. The music under the licence of the code of the remake, by decision of"
+                      + " the repository owner (docs/remake/desert.md, \"Decisions\"); the samples: all rights"
+                      + " reserved by their holders";
         }
         else
         {
             author = Provenance.THALION;
         }
-        return new Provenance.Origin(author, Provenance.THALION_LICENSE, Provenance.FROM_ORIGINAL);
+        return new Provenance.Origin(author, license, comment);
     }
 }

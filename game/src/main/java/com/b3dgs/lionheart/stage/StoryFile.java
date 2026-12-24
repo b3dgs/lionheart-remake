@@ -28,6 +28,7 @@ import com.b3dgs.lionengine.Schema;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.core.DataFiles;
+import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.input.Actions;
 
 /**
@@ -53,15 +54,19 @@ import com.b3dgs.lionheart.input.Actions;
  *            to 4), empty if none: a key without id does nothing.
  * @param ending {@code true} if the ending of the game plays at the end of the story, by default; {@code false} to go
  *            back to the launcher menu at once.
+ * @param sword The level of the sword of the hero at a new game of the story, {@link Stock#SWORD_NEW_GAME} by default
+ *            (member {@code sword}: 3 for the Desert, docs/remake/desert.md, "Story set").
  */
 public record StoryFile(String title, List<ResourceKey> difficulties, String start, List<StoryStage> stages,
-                        List<String> cheats, boolean ending)
+                        List<String> cheats, boolean ending, int sword)
 {
     /** Name of the format. */
     public static final String FORMAT = DataFiles.PREFIX + "story";
     /** Newest version of the format. */
     public static final int VERSION = 1;
 
+    /** Highest level of the sword (hero-fight.md, "State"). */
+    private static final int SWORD_MAX = 4;
     /** Refusal of an id of no stage. */
     private static final String NO_STAGE = "No stage of id ";
 
@@ -142,6 +147,13 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
                                                                   .description("Whether the ending of the game plays "
                                                                                + "at the end of the story.")
                                                                   .defaultValue(Boolean.TRUE);
+    /** Sword of the hero at a new game. */
+    private static final Parameter<Integer> SWORD_MEMBER = SCHEMA.integer("sword")
+                                                                 .description("Level of the sword of the hero at a "
+                                                                              + "new game of the story.")
+                                                                 .min(Integer.valueOf(Stock.SWORD_NEW_GAME))
+                                                                 .max(Integer.valueOf(SWORD_MAX))
+                                                                 .defaultValue(Integer.valueOf(Stock.SWORD_NEW_GAME));
 
     static
     {
@@ -157,6 +169,7 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
      * @param stages The stages of the story.
      * @param cheats The ids of the stages of the keys of the cheat mode, in the order of the keys.
      * @param ending {@code true} if the ending of the game plays at the end of the story.
+     * @param sword The level of the sword of the hero at a new game of the story.
      */
     public StoryFile
     {
@@ -178,6 +191,22 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
                      List<String> cheats)
     {
         this(title, difficulties, start, stages, cheats, true);
+    }
+
+    /**
+     * Create a story whose hero starts with the first sword.
+     * 
+     * @param title The key of the name of the story in the strings files.
+     * @param difficulties The keys of the difficulty files of the story.
+     * @param start The id of the first stage.
+     * @param stages The stages of the story.
+     * @param cheats The ids of the stages of the keys of the cheat mode, in the order of the keys.
+     * @param ending {@code true} if the ending of the game plays at the end of the story.
+     */
+    public StoryFile(String title, List<ResourceKey> difficulties, String start, List<StoryStage> stages,
+                     List<String> cheats, boolean ending)
+    {
+        this(title, difficulties, start, stages, cheats, ending, Stock.SWORD_NEW_GAME);
     }
 
     /**
@@ -249,7 +278,8 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
                                               start,
                                               stages,
                                               cheats,
-                                              ENDING_MEMBER.read(configuration).booleanValue());
+                                              ENDING_MEMBER.read(configuration).booleanValue(),
+                                              SWORD_MEMBER.read(configuration).intValue());
         configuration.checkAllRead();
         return story;
     }
