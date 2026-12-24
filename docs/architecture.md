@@ -30,7 +30,7 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `actor.catalog` | `ActorCatalog`: every registry, one owner per type | actor.* |
 | `hero` | Moves of the hero, from the actions of his player | core, input |
 | `fight` | Strokes, hits given and taken | core, input, hero, actor |
-| `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world | core, theme, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) |
+| `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world, `ScreenFade` (the black over the frame of the fades of the menus and the cinematics) | core, theme, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) |
 | `panel` | Energy, lives, points, keys | core, strings, hero, view (`ViewMode`) |
 | `stage` | Readers of world, stage, story, difficulty; rules of a stage (checkpoints, exits, restart) | all of the above |
 | `save` | Options and saves through the engine storage | core, input, strings, view |

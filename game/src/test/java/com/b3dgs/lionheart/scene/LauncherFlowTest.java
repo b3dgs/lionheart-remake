@@ -53,7 +53,6 @@ import com.b3dgs.lionheart.menu.GameMode;
 import com.b3dgs.lionheart.menu.LauncherModel;
 import com.b3dgs.lionheart.menu.LauncherScene;
 import com.b3dgs.lionheart.menu.LauncherValues;
-import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.menu.MenuScene;
 import com.b3dgs.lionheart.random.JoinedLevel;
 import com.b3dgs.lionheart.random.RandomStage;
@@ -62,6 +61,7 @@ import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.ScreenFade;
 import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -135,13 +135,13 @@ final class LauncherFlowTest
     {
         final LauncherScene scene = (LauncherScene) menus.start();
         scene.enter();
-        for (int i = 0; i < MenuFade.STEPS; i++)
+        for (int i = 0; i < ScreenFade.LEVELS; i++)
         {
             scene.update(0.02);
         }
         flow.getModel().start();
         assertTrue(switched.isEmpty(), "the screen fades down first");
-        for (int i = 0; i < MenuFade.STEPS; i++)
+        for (int i = 0; i < ScreenFade.LEVELS; i++)
         {
             scene.update(0.02);
         }
@@ -295,7 +295,7 @@ final class LauncherFlowTest
         assertEquals("Quit", menus.getModel().text("menu.quit"));
         title.enter();
         menus.getModel().getActions().quit().run();
-        for (int i = 0; i < MenuFade.STEPS * 2; i++)
+        for (int i = 0; i < ScreenFade.LEVELS * 2; i++)
         {
             title.update(0.02);
         }
@@ -452,7 +452,7 @@ final class LauncherFlowTest
         menus.setLauncher(flow::create);
         final LauncherScene scene = (LauncherScene) menus.start();
         scene.enter();
-        for (int i = 0; i < MenuFade.STEPS; i++)
+        for (int i = 0; i < ScreenFade.LEVELS; i++)
         {
             scene.update(0.02);
         }
@@ -462,7 +462,7 @@ final class LauncherFlowTest
         flow.getModel().quit();
         assertTrue(storage.has(Saves.OPTIONS_KEY), "written before the fade down");
         assertTrue(quits.isEmpty());
-        for (int i = 0; i < MenuFade.STEPS; i++)
+        for (int i = 0; i < ScreenFade.LEVELS; i++)
         {
             scene.update(0.02);
         }

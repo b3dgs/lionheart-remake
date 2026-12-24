@@ -34,14 +34,4 @@ public interface Script
      * @param shot The shot to add to.
      */
     void draw(Shot shot);
-
-    /**
-     * Run a step of the fade to black of a skip on the colours the script holds itself, as the copper list of the
-     * scroll, faded with the screen (specs/cinematics.md 4.8: 48 colours in the scroll, with the copper list). None by
-     * default.
-     */
-    default void fadeOut()
-    {
-        // The colours of the screen alone
-    }
 }

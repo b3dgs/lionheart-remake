@@ -45,6 +45,7 @@ import com.b3dgs.lionheart.core.DataFiles;
  *                         "targets": [],
  *                         "fades": [{"at": 2472, "to": "gate", "every": 1, "steps": 1, "first": 0,
  *                                    "count": 16}],
+ *                         "screen": [{"at": 2472, "fade": "in", "every": 3, "steps": 15}],
  *                         "tables": {"durations": [61, 6]}, "effects": {"rays": [167, 90, 30, 125, 62]}}]}]}
  * </pre>
  * 
@@ -80,6 +81,8 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
     private static final String FIRST_NAME = "first";
     /** Member of a name. */
     private static final String NAME = "name";
+    /** Member of the frame of a first step. */
+    private static final String AT_NAME = "at";
     /** Member of the music. */
     private static final String MUSIC_NAME = "music";
     /** Member of a skip. */
@@ -92,7 +95,7 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
     /** Members of a fade. */
     private static final Schema FADE = new Schema();
     /** Frame of the first step. */
-    private static final Parameter<Integer> AT = FADE.integer("at")
+    private static final Parameter<Integer> AT = FADE.integer(AT_NAME)
                                                      .description(FRAME)
                                                      .min(Integer.valueOf(0))
                                                      .required();
@@ -128,6 +131,33 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
                                                                      + " when absent.")
                                                         .min(Integer.valueOf(1))
                                                         .optional();
+
+    /** A fade of the screen from black. */
+    public static final String IN = "in";
+    /** A fade of the screen to black. */
+    public static final String OUT = "out";
+    /** Members of a fade of the screen. */
+    private static final Schema COVER = new Schema();
+    /** Frame of the first level. */
+    private static final Parameter<Integer> COVER_AT = COVER.integer(AT_NAME)
+                                                            .description(FRAME)
+                                                            .min(Integer.valueOf(0))
+                                                            .required();
+    /** Way of the fade. */
+    private static final Parameter<String> COVER_FADE = COVER.choice("fade", IN, OUT)
+                                                             .description("in: from black to the colours; out: from"
+                                                                          + " the colours to black.")
+                                                             .required();
+    /** Frames of a level. */
+    private static final Parameter<Integer> COVER_EVERY = COVER.integer(EVERY_NAME)
+                                                               .description("Frames between two levels.")
+                                                               .min(Integer.valueOf(1))
+                                                               .required();
+    /** Number of levels. */
+    private static final Parameter<Integer> COVER_STEPS = COVER.integer(STEPS_NAME)
+                                                               .description("Levels; 1 is a cut.")
+                                                               .min(Integer.valueOf(1))
+                                                               .required();
 
     /** Members of a scene. */
     private static final Schema SCENE = new Schema();
@@ -186,6 +216,12 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
                                                                      .description("Steps of the palette, in order.")
                                                                      .list()
                                                                      .optional();
+    /** Fades of the screen. */
+    private static final Parameter<List<Configuration>> SCREEN = SCENE.object("screen", COVER)
+                                                                      .description("Fades of the whole screen to"
+                                                                                   + " black and back, in order.")
+                                                                      .list()
+                                                                      .optional();
     /** Flag of the play. */
     private static final Parameter<String> WHEN = SCENE.text("when")
                                                        .description("Flag of the play the scene needs (amulet or"
@@ -293,6 +329,7 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
     static
     {
         FADE.close();
+        COVER.close();
         SCENE.close();
         SKIP.close();
         PART.close();
@@ -432,6 +469,25 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
     }
 
     /**
+     * Read the fades of the screen of a scene.
+     * 
+     * @param scene The scene.
+     * @return The fades of the screen, in order.
+     */
+    private static List<Cover> readCovers(Configuration scene)
+    {
+        final List<Cover> covers = new ArrayList<>();
+        for (final Configuration cover : SCREEN.isPresent(scene) ? SCREEN.read(scene) : List.<Configuration>of())
+        {
+            covers.add(new Cover(COVER_AT.readInt(cover),
+                                 IN.equals(COVER_FADE.read(cover)),
+                                 COVER_EVERY.readInt(cover),
+                                 COVER_STEPS.readInt(cover)));
+        }
+        return covers;
+    }
+
+    /**
      * Read tables of numbers of a scene.
      * 
      * @param parameter The tables: those of the kind, or those of the effects.
@@ -478,6 +534,7 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
                              list(TEXTS, scene),
                              list(TARGETS, scene),
                              fades,
+                             readCovers(scene),
                              tables,
                              when,
                              song,
@@ -549,6 +606,21 @@ public record CinematicFile(int music, int end, Map<String, int[]> palettes, Lis
      * @param count The number of colours changed, {@link #NONE} for all those of the target.
      */
     public record Fade(int at, String to, String from, int every, int steps, int first, int count)
+    {
+        // Values only.
+    }
+
+    /**
+     * A fade of the whole screen to black or from black, drawn as a black over the frame
+     * ({@link com.b3dgs.lionheart.view.ScreenFade}); the colours do not change. Level k of n is k / n of the way, the
+     * first at the frame {@code at}, the next ones every {@code every} frames.
+     * 
+     * @param at The frame of the first level.
+     * @param in {@code true} from black to the colours, {@code false} from the colours to black.
+     * @param every The frames between two levels.
+     * @param steps The number of levels, 1 for a cut.
+     */
+    public record Cover(int at, boolean in, int every, int steps)
     {
         // Values only.
     }

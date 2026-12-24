@@ -41,6 +41,7 @@ import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.ScreenFade;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -146,7 +147,7 @@ final class MenuHighResolutionTest
     {
         scene = created;
         scene.enter();
-        for (int i = 0; i < MenuFade.STEPS; i++)
+        for (int i = 0; i < ScreenFade.LEVELS; i++)
         {
             scene.update(Scale.STEP_SECONDS);
         }

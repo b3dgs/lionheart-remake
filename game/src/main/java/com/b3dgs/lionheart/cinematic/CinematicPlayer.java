@@ -21,12 +21,14 @@ import java.util.List;
 import java.util.Set;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionheart.view.ScreenFade;
 
 /**
  * The player of a cinematic: it steps a timeline at 50 steps per second, starts each scene on its step (its
- * measured frame, or its point of the music, {@link Timeline}), runs the steps of the palette of the scene and its
- * script, and skips to the end on a press where the scene tests the button: the colours fade to black by the steps of
- * the part, then the cinematic ends (specs/cinematics.md 4.8, 12).
+ * measured frame, or its point of the music, {@link Timeline}), runs the steps of the palette of the scene, its fades
+ * of the screen and its script, and skips to the end on a press where the scene tests the button: the screen fades to
+ * black by the steps of the part, then the cinematic ends (specs/cinematics.md 4.8, 12). A fade of the screen is the
+ * black of a {@link ScreenFade} over the frame, shown at first; the colours stay as they are under it.
  * 
  * <p>
  * The music is not played here: the scene of the game starts it at {@link #getMusicStep()} and stops it at the end.
@@ -54,8 +56,8 @@ public final class CinematicPlayer
     private final RandomSource random;
     /** The shot of the last step. */
     private final Shot shot = new Shot();
-    /** Black, all colours. */
-    private final int[] black = new int[Palettes.COLORS];
+    /** The black over the screen. */
+    private final ScreenFade screen = new ScreenFade(ScreenFade.State.SHOWN);
     /** The step, -1 before the first. */
     private int step = -1;
     /** The index of the scene shown, -1 before the first. */
@@ -164,6 +166,7 @@ public final class CinematicPlayer
         else
         {
             play(pressed);
+            screen.step();
         }
     }
 
@@ -205,6 +208,10 @@ public final class CinematicPlayer
             for (final CinematicFile.Fade fade : entry.scene().fades())
             {
                 apply(fade, frame);
+            }
+            for (final CinematicFile.Cover cover : entry.scene().screen())
+            {
+                apply(cover, frame);
             }
             script.step(frame);
             if (pressed && entry.scene().isSkippable(frame))
@@ -254,7 +261,30 @@ public final class CinematicPlayer
     }
 
     /**
-     * Run a step of the fade to black after a press, then end.
+     * Start a fade of the screen at its frame: a fade in starts from black, a fade out from the black found.
+     * 
+     * @param cover The fade of the screen.
+     * @param frame The frame.
+     */
+    private void apply(CinematicFile.Cover cover, int frame)
+    {
+        if (frame == cover.at())
+        {
+            if (cover.in())
+            {
+                screen.hide();
+                screen.fadeUp(cover.steps(), cover.every());
+            }
+            else
+            {
+                screen.fadeDown(cover.steps(), cover.every());
+            }
+        }
+    }
+
+    /**
+     * Run a step of the fade to black after a press, then end: its first level comes {@code skipEvery} frames after
+     * the press, from the black found then; the fades of the scene stop at the press.
      */
     private void fadeOut()
     {
@@ -263,15 +293,15 @@ public final class CinematicPlayer
         if (time > part.skipEvery() * part.skipSteps())
         {
             finished = true;
+            return;
         }
-        else if (time % part.skipEvery() == 0)
+        if (time == part.skipEvery())
         {
-            colors.step(black, 0, black.length);
-            for (final Script before : under)
-            {
-                before.fadeOut();
-            }
-            script.fadeOut();
+            screen.fadeDown(part.skipSteps(), part.skipEvery());
+        }
+        if (time >= part.skipEvery())
+        {
+            screen.step();
         }
     }
 
@@ -357,6 +387,16 @@ public final class CinematicPlayer
     Script getScript()
     {
         return script;
+    }
+
+    /**
+     * Get the black over the screen.
+     * 
+     * @return The fade of the screen.
+     */
+    public ScreenFade getScreen()
+    {
+        return screen;
     }
 
     /**
