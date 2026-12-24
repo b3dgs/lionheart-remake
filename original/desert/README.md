@@ -81,7 +81,7 @@ those of the day, to look at them; the game applies the lists.
 | `stage-1.tsv`, `stage-2.tsv`, `stage-boss.tsv` | Tile of each cell of the two stages, 112x20 and 128x28, and of the place of the boss, 36x16 |
 | `stage-1-ground.tsv`, `stage-2-ground.tsv`, `stage-boss-ground.tsv` | Ground of each cell, the byte of a `.MAP` in hexadecimal, see below |
 | `stage-1-objects.tsv`, `stage-2-objects.tsv`, `stage-boss-objects.tsv` | Start, checkpoint, monsters and end of each stage: [Objects of the stages](#objects-of-the-stages) |
-| `loading.png` | Picture for the loading of the world: the arch of the first stage at dusk, 232x168, 31 colours after the black. Its colours are its own: no list applies |
+| `loading.png` | Picture for the loading of the world: 320x169 and 31 colours after the black, as those of the six worlds of the game. Their golden frame, taken from `original/pictures` (the part that is the same in the six), and in its opening a painting of its own, as theirs: not a view of the game. The hero from behind on a rock, the sun going down behind an arch, the ribs of a giant in the sand, table mountains far away. The opening has the shape given by the owner on 2026-12-24, 152x104 at 83, 38, kept in the program. Its colours are its own: no list applies |
 | `boss/` | Parts, animations and moves of the boss: [BOSS.md](BOSS.md) |
 | `monsters/` | One strip per animation, looking left |
 | `layers/clouds.png` | 768x128, 3 colours, six bands |
