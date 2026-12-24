@@ -78,6 +78,10 @@ final class PlayCheats
     private final int[] moveX;
     /** Move of the mouse in the last step, by player, pixels, y down. */
     private final int[] moveY;
+    /** Place of a flying hero before the move of this step, by player, m: the start of his drawing between steps. */
+    private final double[] fromX;
+    /** Place of a flying hero before the move of this step, by player, m, y up. */
+    private final double[] fromY;
     /** The ids of the stages of the keys F1 to F10 then 1 to 4, in the story played. */
     private List<String> stages = List.of();
     /** The cheat mode is on. */
@@ -121,6 +125,10 @@ final class PlayCheats
         restY = new double[players];
         moveX = new int[players];
         moveY = new int[players];
+        fromX = new double[players];
+        fromY = new double[players];
+        Arrays.fill(fromX, Double.NaN);
+        Arrays.fill(fromY, Double.NaN);
         Arrays.fill(pointerX, Double.NaN);
         Arrays.fill(pointerY, Double.NaN);
     }
@@ -520,8 +528,10 @@ final class PlayCheats
         if (flying[player])
         {
             final Transformable place = play.getPlace(player);
-            final double x = place.getX() + Scale.toMeters(moveX[player]);
-            final double y = place.getY() - Scale.toMeters(moveY[player]);
+            fromX[player] = place.getX();
+            fromY[player] = place.getY();
+            final double x = fromX[player] + Scale.toMeters(moveX[player]);
+            final double y = fromY[player] - Scale.toMeters(moveY[player]);
             place.setPosition(x, y);
             place.setPreviousPosition(x, y);
         }
@@ -557,6 +567,27 @@ final class PlayCheats
             return null;
         }
         return play.getHeroes().get(id);
+    }
+
+    /**
+     * Give each flying hero, after the step of the simulation, his place before the move of the mouse as his previous
+     * place: the step starts from the place moved to, so that the collision sees no move, then the drawing between two
+     * steps goes from the old place to the new one, as the camera does, instead of showing the hero ahead of the
+     * scenery by the move of the step.
+     *
+     * @param play The play.
+     */
+    void moved(StagePlay play)
+    {
+        for (int player = 0; player < flying.length; player++)
+        {
+            if (flying[player] && !Double.isNaN(fromX[player]))
+            {
+                play.getPlace(player).setPreviousPosition(fromX[player], fromY[player]);
+            }
+            fromX[player] = Double.NaN;
+            fromY[player] = Double.NaN;
+        }
     }
 
     /**

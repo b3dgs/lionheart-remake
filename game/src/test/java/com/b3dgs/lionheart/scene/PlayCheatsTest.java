@@ -400,8 +400,9 @@ final class PlayCheatsTest
     }
 
     /**
-     * Test the flight: CTRL starts it, the moves of the mouse move the hero, signed bytes, his rules do not run; CTRL
-     * again ends it.
+     * Test the flight: CTRL starts it, the moves of the mouse move the hero, signed bytes, his rules do not run, and
+     * between two steps he is drawn from his place before the move to the new one, as the camera moves; CTRL again ends
+     * it.
      */
     @Test
     void testFlight()
@@ -420,6 +421,8 @@ final class PlayCheatsTest
         step();
         assertEquals(x + Scale.toMeters(10.0), place.getX(), PRECISION);
         assertEquals(y + Scale.toMeters(20.0), place.getY(), PRECISION);
+        assertEquals(x, place.getPreviousX(), PRECISION, "drawn from the place before the move, as the camera");
+        assertEquals(y, place.getPreviousY(), PRECISION);
         play.getCheats().setPointer(0, 400.0, 80.0);
         step();
         assertEquals(x + Scale.toMeters(10.0 + PlayCheats.POINTER_MAX), place.getX(), PRECISION);

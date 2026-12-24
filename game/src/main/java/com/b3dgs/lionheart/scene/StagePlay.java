@@ -321,6 +321,7 @@ public final class StagePlay implements AutoCloseable
     {
         cheats.stepped();
         simulation.step(Scale.STEP_SECONDS, inputs);
+        cheats.moved(this);
         music.step(boss);
         black = Math.max(0, black - 1);
         stepRestarts();
