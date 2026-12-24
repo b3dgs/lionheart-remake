@@ -236,6 +236,20 @@ public final class MenuPictures
     }
 
     /**
+     * Tell if a pixel is inside a picture.
+     * 
+     * @param x The horizontal location of the pixel.
+     * @param y The vertical location of the pixel.
+     * @param width The width of the picture.
+     * @param height The height of the picture.
+     * @return {@code true} when the pixel is inside.
+     */
+    private static boolean isInside(int x, int y, int width, int height)
+    {
+        return x >= 0 && x < width && y >= 0 && y < height;
+    }
+
+    /**
      * Get the group of pixels of the colours of the frame that holds a pixel, by sides and corners.
      * 
      * @param picture The picture.
@@ -261,8 +275,7 @@ public final class MenuPictures
                 {
                     final int x = at % width + dx;
                     final int y = at / width + dy;
-                    if (x >= 0 && x < width && y >= 0 && y < height && !seen[x + y * width]
-                        && isFrameColor(picture.get(x, y)))
+                    if (isInside(x, y, width, height) && !seen[x + y * width] && isFrameColor(picture.get(x, y)))
                     {
                         seen[x + y * width] = true;
                         pending.push(Integer.valueOf(x + y * width));

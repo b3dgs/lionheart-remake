@@ -36,8 +36,8 @@ import com.b3dgs.lionheart.theme.ThemeParts;
 final class EffectsTest
 {
     /**
-     * Test the alternation of the sky: {@code interlace} complemented each step, the colour shown by the option
-     * "original flicker", the mean colour without it.
+     * Test the alternation of the sky: {@code interlace} complemented each step, the colour shown with the flicker
+     * of the option "Original game", the mean colour without it.
      */
     @Test
     void testAlternation()

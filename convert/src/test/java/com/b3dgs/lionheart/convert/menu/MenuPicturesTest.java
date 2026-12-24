@@ -157,8 +157,8 @@ final class MenuPicturesTest
                 }
             }
         }
-        assertTrue(title.get(0, 40) >= 3 && title.get(0, 40) <= 7, "the frame in the title");
-        assertEquals(0, logo.get(0, 40), "the frame cleared");
+        assertTrue(title.get(0, 20) >= 3 && title.get(0, 20) <= 7, "the frame in the title");
+        assertEquals(0, logo.get(0, 20), "the frame cleared");
         assertTrue(kept > 3000, "the logo kept");
         assertTrue(Files.readString(folder.resolve("menu/provenance.json")).contains("original/unused"));
     }
