@@ -1249,7 +1249,15 @@
     "steps": 8,
     "wobble": false,
     "cover": true,
-    "margin": 64
+    "margin": 64,
+    "waves": "worlds/desert/theme/waves.png",
+    "bubbles": {
+      "image": "worlds/desert/theme/bubbles.png",
+      "spacing": 37,
+      "period": 200,
+      "steps": 7,
+      "line": -3
+    }
   },
   "light": {
     "image": "worlds/desert/theme/sun.png",

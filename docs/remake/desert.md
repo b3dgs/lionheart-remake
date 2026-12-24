@@ -19,9 +19,10 @@ rule is a proposal, to tune after the play of the owner.
 - Three themes over one set of pictures, as the three stages of the swamp: `dawn`, `day`, `dusk`. Each stage has a theme file in
   each of them; its stage file names one ([Themes](#themes)).
 - Quicksand: the water of a theme with the values of the lava of world 4.
-- What the world adds to the code: two optional members of data files, `sword` of a story file ([Story set](#story-set)) and the
-  table of the songs read from the module of the Desert by the sound converter ([Music and sounds](#music-and-sounds)). No class
-  of another world changes; no name of this world in the code of the game (G1).
+- What the world adds to the code: optional members of data files, `sword` of a story file ([Story set](#story-set)), `waves` and
+  `bubbles` of the water of a theme ([Quicksand](#quicksand)), the bubbles of a surface (`view.SurfaceBubbles`), and the table
+  of the songs read from the module of the Desert by the sound converter ([Music and sounds](#music-and-sounds)). No class of
+  another world changes; no name of this world in the code of the game (G1).
 
 ## Stages
 
@@ -62,12 +63,13 @@ The converter `desert` reads `original/desert/` and writes `worlds/desert/`, the
 | `dawn/`, `day/`, `dusk/`: `lists.tsv`, `sky.tsv`, `theme.tsv` | `theme/<stage>-<theme>.json`, nine files ([Themes](#themes)) |
 | `layers/clouds.png`, `mountains_far.png`, `mountains_near.png`, `plain.png` | `theme/<theme>-clouds.png`, `-mountains-far.png`, `-mountains-near.png`, `-plain.png`: the same pixels with the colours of the theme, so that each pixel finds its index |
 | `layers/sun.png`, `layers/moon.png` | `theme/sun.png`, `theme/moon.png`, the same pictures |
+| `layers/waves.png`, `layers/bubble.png` | `theme/waves.png` (7 pictures of 32 x 16 one under the other) and `theme/bubbles.png` (8 pictures of 16 x 16 side by side): the same pixels, the colours 1 to 3 written as those of the converted `panel/waves.png` (`164`, `043`, `021`), so that the game gives them the colours of the surface of each theme ([Quicksand](#quicksand)); one picture for the three themes |
 | (the colours of `tiles.png`) | `theme/desert.json`: the registers the tileset was drawn with (`view.PictureSetup`), the colours of the day at the middle of a map; register 0 is the first colour of the sky of the day, so that no tile pixel takes it |
 | `loading.png`, 232 x 168, 31 colours after the black | `theme/loading.png`, 320 x 169, in the middle on black, as the one of Underworld |
 | `monsters/<monster>-<animation>.png` | `sprites/hole-jumper`, `striker`, `lurker`, `wave-diver` (`.png` and `.json`): each strip looking left in a row, then the same pictures turned to look right in the next row, the colour numbers kept (1 to 6 the colours of the tiles, 7 the black), so that the monsters take the colours of the theme as the tiles ([Actors](#actors)) |
 | `../objects/1_x/29.png`, `28.png` (the explosions of world 1) | `sprites/explosion`, `explosion-2`: 12 pictures of 32 x 32 and 7 of 16 x 16, 4 steps each, played once, the colour number of each pixel kept, in the colours of the tiles. Licence `LicenseRef-Thalion-Lionheart`, pictures of the original |
 | `boss/` | Batch G39 |
-| `pieces/*.png`, `catalogue.png`, `themes.png`, `<theme>/*.png`, `boss/moves.png`, `layers/waves.png`, `layers/bubble.png` | Nothing: pictures to look at and to compare with ([To be defined](#to-be-defined) for the waves and the bubbles) |
+| `pieces/*.png`, `catalogue.png`, `themes.png`, `<theme>/*.png`, `boss/moves.png` | Nothing: pictures to look at and to compare with |
 
 Provenance of every file: author "Drawn with Claude for the owner of this repository, 2026, by the program
 original/desert/Desert.java", licence `GPL-3.0-or-later`, the licence of the code of the remake, by decision of the owner
@@ -143,9 +145,37 @@ The water of the theme (`theme.ThemeWater`) with the values of the README, "Quic
 | `wobble` | false | Volcano |
 | `cover` | true: the colours 9 to 11 of the second playfield take the colour of the quicksand under the surface, the background disappears | Volcano |
 | `margin` | 64 | All |
+| `waves` | `worlds/desert/theme/waves.png`, the waves of `layers/waves.png` instead of those of the game | |
+| `bubbles` | `image` `worlds/desert/theme/bubbles.png`, `spacing` 37, `period` 200, `steps` 7, `line` -3 ([Bubbles](#bubbles)) | |
 
 The hero who sinks 64 pixels under the surface drowns as in the water of the original (hero.md, "4. Water and lava"): the sound of
-the water, his picture sinks, the restart. The waves are the pictures of the game (`panel/waves.png`) in the colours of the theme.
+the water, his picture sinks, the restart.
+
+The two last members are optional members of the water of any theme (`theme.ThemeWater`): without `waves` the water draws the
+pictures of the game, `panel/waves.png`; without `bubbles` it has none. Every water of the original and of Underworld has neither,
+so it is drawn as before, pixel for pixel. The waves of the Desert are drawn as those of the game: 7 pictures of 32 x 16 fixed to
+the map, their top 8 lines above the surface, a new picture every 8 steps, in the three colours `waves` of the theme (`surface`),
+half seen through without the option "original flicker", one step in two with it.
+
+### Bubbles
+
+Bubbles grow on the surface then burst, in front of the hero, as in the drawing of a view of `Desert.java` (its waves in front):
+nothing like them is in the water of the original (README, "Quicksand"). They do not rise: they sit on the surface.
+`view.SurfaceBubbles` holds the rule, from the member `bubbles` (`theme.ThemeBubbles`):
+
+| Number | Value | Rule |
+|---|---|---|
+| `spacing` | 37 pixels | The map is cut in places of 37 pixels from its left, as many as fit in its width: 48 in `d-1`, 55 in `d-2`, 15 in `d-e` |
+| `period` | 200 steps (4 s) | Each place shows one bubble per period. The step of the period of each place at the start is drawn at random, from 0 to 199 |
+| `steps` | 7 steps | Each picture of a bubble is shown 7 steps: the 8 pictures of `bubbles.png` (6 growing, 2 bursting) last 56 steps, then the place shows nothing for 144 steps |
+| Column | 0 to 36 pixels | At the start of each period the left of the bubble is drawn at random in its place |
+| `line` | -3 | The top of a bubble is 3 lines above the top of the waves, 11 above the surface: the bottom of its dome (line 12 of the picture) is the line under the surface |
+
+The draws come from a seeded source of the drawing (`SurfaceBubbles.SEED`), as the wobble of the water. The state moves in the
+step of the picture, after the logic (`view.StagePicture.step`); the columns are kept in meters and turned to pixels when drawn.
+The bubbles are drawn opaque at every step, after the waves, in their three colours, the line palette of the waves, as in
+`Desert.java`. A frame of the pit of `d-1` with the hero sinking:
+[d-1-pit.png](../pictures/desert/d-1-pit.png).
 
 ## Actors
 
@@ -231,9 +261,11 @@ the one he has before the lava (BOSS.md, "Decided by the owner"). The save is `s
 
 | Test | Rule |
 |---|---|
-| `convert.desert.DesertConverterTest` | Each tile against `tiles.tsv` (collision and marks); each cell of the three stages against its `-ground.tsv`, the walls of both ends as marks; for each stage in each of the three themes, the two colours of the sky at each entry and the colour of every tile pixel of every column of the map against the list `FOR` at its line; the stage files; the records of the monsters against the files of objects; the sheets of the monsters and of the explosions, their licences; same bytes |
+| `convert.desert.DesertConverterTest` | Each tile against `tiles.tsv` (collision and marks); each cell of the three stages against its `-ground.tsv`, the walls of both ends as marks; for each stage in each of the three themes, the two colours of the sky at each entry and the colour of every tile pixel of every column of the map against the list `FOR` at its line; the stage files; the records of the monsters against the files of objects; the sheets of the monsters and of the explosions, their licences; the waves and the bubbles of the quicksand pixel by pixel in the colours of `panel/waves.png`, the water of each theme naming them; same bytes |
 | `convert.sound.SoundConverterTest#testDesertSong` | The song of the module in `music.json`, its length at the rate of the game, 108.5 s decoded |
-| `scene.DesertStageTest` | Load and start of the three stages in both levels, objects and monsters by kind, the walks of the monsters on flat ground that does not hurt, exits, the quicksand that drowns, the nine themes, the story set and its sword, the frames of the start of `d-1` in the three themes and the three views |
+| `scene.DesertStageTest` | Load and start of the three stages in both levels, objects and monsters by kind, the walks of the monsters on flat ground that does not hurt, exits, the quicksand that drowns, the nine themes, the story set and its sword, the frames of the start of `d-1` in the three themes and the three views; the frame of the pit of `d-1`, drawn again without the bubbles then without the waves of the Desert: it changes only in the band of the waves and of the bubbles |
+| `theme.ThemeWaterTest#testWavesAndBubbles`, `#testRefusals` | The members `waves` and `bubbles` of a water: absent, the waves of the game and no bubble; read; refused when not a text, a number not positive, a member missing |
+| `view.SurfaceBubblesTest` | The rule of the bubbles: the places of the map, each bubble inside its place; a period, its 8 pictures of 7 steps from its start, then none, the column drawn again at each period; the same bubbles from the same seed |
 | `scene.DesertPlaytestTest` | The playtests `stage-d-1.json` and `stage-d-2.json`, from the start to the exit; each gives a hit to each monster, and together they take a hit from each (the hero has 4 hearts: `d-1` from the scarab, the scorpion and the worm, `d-2` from the worm and the vulture) |
 | `scene.DesertMonstersTest` | In the play of `d-1`: the hero hurt by each monster, each monster hit by the strokes that reach it, and not by the others |
 | `actor.ambush.StrikerTest`, `LurkerTest`, `WaveDiverTest` | The rules of the three types: the walk and its ends, the strike in front and its sting, none behind; hidden, the rise, the sway, the sink and the rest; the waves, the dive and its limits, the fall; the hits |
@@ -242,7 +274,6 @@ the one he has before the lava (BOSS.md, "Decided by the owner"). The save is `s
 
 | Point | Choice taken |
 |---|---|
-| The waves of the Desert (`layers/waves.png`, 7 pictures of 32 x 16 as `sprites/waves.png`) and its bubbles: the game draws the waves of `panel/waves.png` for every water | The waves of the game in the colours of the theme, no bubble. An optional member of the water naming its picture of waves would draw them |
 | Effect 9, "hero sinks in the water", which the README gives for the sinking: the water of the game plays the sound 13 (hero.md, "4. Water and lava") | The sound 13 of the water, the same rule for every water |
 | No effect in `d-1` and `d-2`: the module `desert` has none and the effects follow the module of the music | As in Underworld. An optional rule naming the module of the effects of a stage would give them those of `1-x` or `4-x` |
 | The top of the sun, line 26 of the drawing of a view of 240 lines, given as the line of the picture of the original | 26 |

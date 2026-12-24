@@ -61,6 +61,11 @@ import com.b3dgs.lionheart.theme.ThemeWater;
  * </p>
  * 
  * <p>
+ * A water of the remake may name its own pictures of waves ({@link ThemeWater#waves()}) and have bubbles
+ * ({@link SurfaceBubbles}), drawn opaque at every step in the layer of the waves, after them.
+ * </p>
+ * 
+ * <p>
  * Each step: {@link #step()} after the logic (the counters of the clouds, the parity of the sky and of the waves, the
  * water). Each frame, inside the renderer of the view: {@link #render(CommandBuffer, ViewFrame, PictureHook)}.
  * </p>
@@ -158,6 +163,10 @@ public final class StagePicture implements AutoCloseable
     private final Paletted light;
     /** Picture of the waves, {@code null} without water. */
     private final Paletted waves;
+    /** Pictures of a bubble, {@code null} without bubbles. */
+    private final IndexedPicture bubblePictures;
+    /** The bubbles of the surface, {@code null} without bubbles. */
+    private final SurfaceBubbles bubbles;
     /** The camera of the view. */
     private final StageCamera camera;
 
@@ -273,6 +282,8 @@ public final class StagePicture implements AutoCloseable
         light = parts.light() == null ? null
                                       : new Paletted(given.getLight(), given.getLightPalette(), given.getLightTable());
         waves = water == null ? null : new Paletted(given.getWaves(), given.getWavesPalette(), new int[0]);
+        bubblePictures = water == null ? null : given.getBubbles();
+        bubbles = SurfaceBubbles.create(parts.water(), bubblePictures, map.getWidth() * map.getTileWidth());
     }
 
     /**
@@ -342,7 +353,8 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
-     * Move the effects by one step: the counters of the layers, the alternation of the sky, the water and its wobble
+     * Move the effects by one step: the counters of the layers, the alternation of the sky, the water, its wobble and
+     * its bubbles
      * (the line of the water of a play is taken as the play stepped it). They are one step ahead of the rest
      * (camera-display.md, "Order"), so call it in the step before the picture, after the step of the play.
      */
@@ -353,6 +365,10 @@ public final class StagePicture implements AutoCloseable
         if (water != null)
         {
             water.step();
+        }
+        if (bubbles != null)
+        {
+            bubbles.step();
         }
     }
 
@@ -408,6 +424,16 @@ public final class StagePicture implements AutoCloseable
         if (waveStep)
         {
             renderWaves(commands, left - view.getGuardLeft(), wavesLine);
+        }
+        if (bubbles != null)
+        {
+            bubbles.render(commands,
+                           bubblePictures,
+                           waves.palette(),
+                           left - view.getGuardLeft(),
+                           wavesLine,
+                           view.getDrawnWidth(),
+                           height);
         }
     }
 

@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.theme;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,7 +31,8 @@ import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.JsonReader;
 
 /**
- * Test the tide of a water of a theme (docs/remake/underworld.md, "Tide").
+ * Test the tide of a water of a theme (docs/remake/underworld.md, "Tide") and its pictures of waves and bubbles
+ * (docs/remake/desert.md, "Quicksand").
  */
 final class ThemeWaterTest
 {
@@ -77,6 +79,26 @@ final class ThemeWaterTest
     }
 
     /**
+     * Test the pictures of the waves and the bubbles of a water of the remake (docs/remake/desert.md, "Quicksand"):
+     * absent, the waves of the game and no bubble; present, read as written.
+     */
+    @Test
+    void testWavesAndBubbles()
+    {
+        final ThemeWater plain = read("\"shift\": 3");
+        assertNull(plain.waves());
+        assertNull(plain.bubbles());
+
+        final ThemeWater drawn = read("\"shift\": 5, \"waves\": \"theme/waves.png\", \"bubbles\": {\"image\":"
+                                      + " \"theme/bubbles.png\", \"spacing\": 37, \"period\": 200, \"steps\": 7,"
+                                      + " \"line\": -3}");
+        assertEquals("theme/waves.png", drawn.waves());
+        assertEquals(new ThemeBubbles("theme/bubbles.png", 37, 200, 7, -3), drawn.bubbles());
+        assertNotEquals(plain, drawn);
+        assertThrows(IllegalArgumentException.class, () -> new ThemeBubbles("theme/bubbles.png", 37, 0, 7, -3));
+    }
+
+    /**
      * Test the refusals: no wave and no tide, both, a depth, a speed or a raise that has no meaning.
      * 
      * @param members The members.
@@ -88,7 +110,10 @@ final class ThemeWaterTest
         "\"tide\": {\"depth\": 0, \"speed\": 0.004}", "\"tide\": {\"depth\": 160, \"speed\": 0}",
         "\"tide\": {\"depth\": 160}", "\"tide\": {\"depth\": 160, \"speed\": 0.004, \"raise\": -1, \"raiseSpeed\": 1}",
         "\"tide\": {\"depth\": 160, \"speed\": 0.004, \"raise\": 10}",
-        "\"tide\": {\"depth\": 160, \"speed\": 0.004, \"raise\": 10, \"raiseSpeed\": -1}"
+        "\"tide\": {\"depth\": 160, \"speed\": 0.004, \"raise\": 10, \"raiseSpeed\": -1}",
+        "\"shift\": 3, \"waves\": 1",
+        "\"shift\": 3, \"bubbles\": {\"image\": \"b.png\", \"spacing\": 0, \"period\": 2, \"steps\": 7, \"line\": 0}",
+        "\"shift\": 3, \"bubbles\": {\"image\": \"b.png\", \"spacing\": 37, \"period\": 200, \"steps\": 7}"
     })
     void testRefusals(String members)
     {

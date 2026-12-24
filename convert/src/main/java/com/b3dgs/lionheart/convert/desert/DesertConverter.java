@@ -69,6 +69,15 @@ public final class DesertConverter implements Converter
     private static final String LAYERS = "layers/";
     /** The picture of the tiles. */
     private static final String TILES = "tiles.png";
+    /**
+     * Colours 1 to 3 of the pictures of the waves of the game as converted, {@code panel/waves.png}: the waves and the
+     * bubbles of the quicksand are written in them, so that the game gives them the colours of the surface of the
+     * theme.
+     */
+    private static final String[] WAVE_COLOURS =
+    {
+        "164", "043", "021"
+    };
     /** Name of the tile layer. */
     private static final String GROUND = "ground";
     /** The layer pictures of a theme: name in the game, picture in {@code layers/}, key of its colours. */
@@ -178,6 +187,10 @@ public final class DesertConverter implements Converter
             files.put(folder + "stage.json", StageFiles.writeStage(stage));
         }
         convertThemes(source);
+        files.put(ThemeFiles.WAVES,
+                  recolour(IndexedPicture.read(source.resolve(LAYERS + "waves" + PNG)), WAVE_COLOURS).toPng());
+        files.put(ThemeFiles.BUBBLES,
+                  recolour(IndexedPicture.read(source.resolve(LAYERS + "bubble" + PNG)), WAVE_COLOURS).toPng());
         fromGame.clear();
         fromGame.addAll(MonsterFiles.write(original, tiles.getPalette(), files));
         final ThemeColours drawn = ThemeColours.read(source, DesertStage.THEMES.get(1));

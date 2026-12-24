@@ -116,6 +116,22 @@ final class ThemeFiles
     private static final int WATER_STEPS = 8;
     /** Depth under the surface where the hero is lost, pixels. */
     private static final int WATER_MARGIN = 64;
+    /** Member of the pictures of the waves, and key of their colours in {@code theme.tsv}. */
+    private static final String WAVES_MEMBER = "waves";
+    /** Member of the steps of a picture. */
+    private static final String STEPS = "steps";
+    /** Key of the pictures of the waves of the quicksand: 7 pictures of 32 x 16, one under the other. */
+    static final String WAVES = DesertStage.WORLD + "theme/waves.png";
+    /** Key of the pictures of a bubble of the quicksand: 8 pictures of 16 x 16, side by side. */
+    static final String BUBBLES = DesertStage.WORLD + "theme/bubbles.png";
+    /** Width of a place of a bubble, pixels ({@code Desert.java}, the waves in front: one bubble per 37 pixels). */
+    private static final int BUBBLE_SPACING = 37;
+    /** Steps from a bubble to the next one of a place. */
+    private static final int BUBBLE_PERIOD = 200;
+    /** Steps each picture of a bubble is shown. */
+    private static final int BUBBLE_STEPS = 7;
+    /** Line of the top of a bubble from the top of the waves: 11 lines above the surface, the waves 8. */
+    private static final int BUBBLE_LINE = -3;
     /** Column of the left of the sun or the moon in the picture of the original: 29 right of the middle. */
     static final int LIGHT_X = 189;
     /** Line of the top of the sun or the moon. */
@@ -477,7 +493,8 @@ final class ThemeFiles
     }
 
     /**
-     * Write the quicksand: the lava of the volcano with the colours of the theme.
+     * Write the quicksand: the lava of the volcano with the colours of the theme, its own pictures of waves and its
+     * bubbles.
      * 
      * @param writer The writer.
      * @param colours The colours of the theme.
@@ -491,15 +508,23 @@ final class ThemeFiles
         writer.name(COLOR).value(colours.get("quicksand"));
         writer.name(FADE).value(colours.get(FADE));
         writer.name("surface").beginArray();
-        for (final String colour : colours.colours("waves"))
+        for (final String colour : colours.colours(WAVES_MEMBER))
         {
             writer.value(colour);
         }
         writer.endArray();
-        writer.name("steps").value(WATER_STEPS);
+        writer.name(STEPS).value(WATER_STEPS);
         writer.name("wobble").value(false);
         writer.name("cover").value(true);
         writer.name("margin").value(WATER_MARGIN);
+        writer.name(WAVES_MEMBER).value(WAVES);
+        writer.name("bubbles").beginObject();
+        writer.name(IMAGE).value(BUBBLES);
+        writer.name("spacing").value(BUBBLE_SPACING);
+        writer.name("period").value(BUBBLE_PERIOD);
+        writer.name(STEPS).value(BUBBLE_STEPS);
+        writer.name(LINE).value(BUBBLE_LINE);
+        writer.endObject();
         writer.endObject();
     }
 

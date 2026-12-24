@@ -49,6 +49,7 @@ import com.b3dgs.lionheart.convert.picture.IndexedPicture;
 import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.theme.SkyColor;
+import com.b3dgs.lionheart.theme.ThemeBubbles;
 import com.b3dgs.lionheart.theme.ThemeColor;
 import com.b3dgs.lionheart.theme.ThemeFile;
 import com.b3dgs.lionheart.theme.ThemeParts;
@@ -398,6 +399,62 @@ final class DesertConverterTest
         assertEquals("desert", StageFile.read(read("levels/d-2/stage.json")).rules().music());
         assertTrue(files.containsKey(WORLD + "theme/loading.png"));
         assertEquals(25, read("brush/blocks.json").get("blocks").asArray().size());
+    }
+
+    /**
+     * Test the waves and the bubbles of the quicksand: the pictures of {@code layers/} pixel by pixel, the index of each
+     * pixel kept, in the colours of the converted {@code panel/waves.png}; the water of each theme names them and keeps
+     * the colours of the surface of its theme.
+     * 
+     * @param folder A folder for the pictures to read.
+     * @throws IOException If a file cannot be read.
+     */
+    @Test
+    void testWavesAndBubbles(@TempDir Path folder) throws IOException
+    {
+        final int[] waveColours =
+        {
+            0x116644, 0x004433, 0x002211
+        };
+        for (final String[] picture : new String[][]
+        {
+            {
+                "waves", "theme/waves.png", "32", "112"
+            },
+            {
+                "bubble", "theme/bubbles.png", "128", "16"
+            }
+        })
+        {
+            final IndexedPicture source = IndexedPicture.read(SOURCE.resolve("layers").resolve(picture[0] + ".png"));
+            final Path file = folder.resolve(picture[0] + ".png");
+            Files.write(file, files.get(WORLD + picture[1]));
+            final IndexedPicture converted = IndexedPicture.read(file);
+            assertEquals(Integer.parseInt(picture[2]), converted.getWidth(), picture[1]);
+            assertEquals(Integer.parseInt(picture[3]), converted.getHeight(), picture[1]);
+            for (int i = 0; i < waveColours.length; i++)
+            {
+                assertEquals(waveColours[i], converted.getPalette()[i + 1] & 0xFFFFFF, picture[1] + " " + i);
+            }
+            for (int y = 0; y < source.getHeight(); y++)
+            {
+                for (int x = 0; x < source.getWidth(); x++)
+                {
+                    assertEquals(source.get(x, y), converted.get(x, y), picture[1] + " " + x + ", " + y);
+                }
+            }
+        }
+        for (final String theme : DesertStage.THEMES)
+        {
+            final ThemeParts parts = ThemeParts.of(ThemeFile.read(read("theme/d-1-" + theme + ".json")));
+            assertEquals(WORLD + "theme/waves.png", parts.water().waves(), theme);
+            assertEquals(new ThemeBubbles(WORLD + "theme/bubbles.png", 37, 200, 7, -3), parts.water().bubbles(), theme);
+            final String[] waves = ThemeColours.read(SOURCE, theme).colours("waves");
+            for (int i = 0; i < waves.length; i++)
+            {
+                assertEquals(ThemeColor.parse(waves[i]), parts.water().surface()[i], theme + " " + i);
+            }
+        }
     }
 
     /**

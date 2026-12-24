@@ -81,6 +81,8 @@ public final class StageTextures
     private final Part waves;
     /** Palette of the waves. */
     private final int wavesPalette;
+    /** The pictures of a bubble, {@code null} without bubbles. */
+    private final Part bubbles;
 
     /**
      * Read the pictures of a stage and compute what the renderer is given.
@@ -144,11 +146,19 @@ public final class StageTextures
         {
             waves = null;
             wavesPalette = NONE;
+            bubbles = null;
         }
         else
         {
-            waves = add(images.apply(StagePicture.WAVES_FILE), WAVE_SOURCES, ThemeWater.SURFACE_COLORS);
-            wavesPalette = addPalette(ThemeWater.SURFACE_COLORS, frameHeight, getSurface(parts.water(), frameHeight));
+            final ThemeWater water = parts.water();
+            final ResourceKey wavesFile = water.waves() == null ? StagePicture.WAVES_FILE
+                                                                : new ResourceKey(water.waves());
+            waves = add(images.apply(wavesFile), WAVE_SOURCES, ThemeWater.SURFACE_COLORS);
+            wavesPalette = addPalette(ThemeWater.SURFACE_COLORS, frameHeight, getSurface(water, frameHeight));
+            bubbles = water.bubbles() == null ? null
+                                              : add(images.apply(new ResourceKey(water.bubbles().image())),
+                                                    WAVE_SOURCES,
+                                                    ThemeWater.SURFACE_COLORS);
         }
     }
 
@@ -499,6 +509,16 @@ public final class StageTextures
     IndexedPicture getWaves()
     {
         return get(waves);
+    }
+
+    /**
+     * Get the pictures of a bubble, drawn with the palette of the waves.
+     * 
+     * @return The pictures, {@code null} without bubbles.
+     */
+    IndexedPicture getBubbles()
+    {
+        return get(bubbles);
     }
 
     /**

@@ -102,6 +102,16 @@ final class DesertStageTest
     private static final int ORIGINAL_HEIGHT = 208;
     /** Width of the wide view. */
     private static final int WIDE_WIDTH = 426;
+    /** The theme of the first stage. */
+    private static final String THEME_FILE = "worlds/desert/theme/d-1-dawn.json";
+    /** A theme of the first stage beside its pictures, written by a test. */
+    private static final String PIT_THEME = "worlds/desert/theme/d-1-pit.json";
+    /** Middle of the hero over the pit of quicksand of d-1 (columns 32 to 42), m. */
+    private static final double PIT_MIDDLE = 37.0;
+    /** Feet of the hero placed just over the quicksand, its surface 3 m over the bottom of the map, m. */
+    private static final double PIT_FEET = 3.5;
+    /** Steps after the place: the hero sinks, the camera follows him down, he has not drowned yet. */
+    private static final int PIT_STEPS = 30;
 
     /** The input of the player, no key pressed. */
     private final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
@@ -469,5 +479,110 @@ final class DesertStageTest
             }
             assertTrue(colors.size() > 16, colors.size() + " colours");
         }
+    }
+
+    /**
+     * Test the waves and the bubbles of the quicksand in a frame of the pit of d-1 (docs/remake/desert.md,
+     * "Quicksand"): the same frame drawn without the bubbles of the theme, then also without its pictures of waves
+     * (those of the game), differs only in the band of the waves and of the bubbles, which shows the pictures of the
+     * Desert. With the system property {@value StageFramesTest#FRAMES} naming a folder, the frame is written there.
+     * 
+     * @throws IOException If a frame cannot be written.
+     */
+    @Test
+    void testWavesAndBubbles() throws IOException
+    {
+        final String theme = new String(RESOURCES.readBytes(new ResourceKey(THEME_FILE), Integer.MAX_VALUE),
+                                        StandardCharsets.UTF_8);
+        final int bubbles = theme.indexOf(",\n    \"bubbles\"");
+        final int waves = theme.indexOf(",\n    \"waves\"");
+        assertTrue(waves > 0 && bubbles > waves, "members of the water");
+        final String withoutBubbles = theme.substring(0, bubbles) + theme.substring(theme.indexOf('}', bubbles) + 1);
+        final String plain = theme.substring(0, waves) + theme.substring(theme.indexOf('}', bubbles) + 1);
+        final int[] drawn = drawPit(theme, "d-1-pit.png");
+        final int[] noBubbles = drawPit(withoutBubbles, null);
+        final int[] gameWaves = drawPit(plain, null);
+        final int[] waveLines = getChangedLines(noBubbles, gameWaves);
+        assertTrue(waveLines[0] >= 0, "the waves of the Desert are drawn");
+        assertTrue(waveLines[1] - waveLines[0] < 16, waveLines[0] + " to " + waveLines[1]);
+        final int[] bubbleLines = getChangedLines(drawn, noBubbles);
+        assertTrue(bubbleLines[0] >= 0, "a bubble is drawn");
+        assertTrue(bubbleLines[0] >= waveLines[0] - 3 && bubbleLines[1] < waveLines[0] + 13,
+                   bubbleLines[0] + " to " + bubbleLines[1]);
+    }
+
+    /**
+     * Draw the pit of quicksand of d-1 with a theme, the hero sinking in it.
+     * 
+     * @param theme The text of the theme file.
+     * @param name The name of the frame written, {@code null} for none.
+     * @return The pixels.
+     * @throws IOException If a file cannot be written.
+     */
+    private int[] drawPit(String theme, String name) throws IOException
+    {
+        final MemoryProvider memory = new MemoryProvider();
+        final String folder = getFolder(FIRST);
+        final ResourceKey key = new ResourceKey(folder + "stage-pit.json");
+        final String stage = new String(RESOURCES.readBytes(getKey(FIRST), Integer.MAX_VALUE), StandardCharsets.UTF_8);
+        try (OutputStream output = memory.openWrite(key))
+        {
+            output.write(stage.replace(THEME_FILE, PIT_THEME).getBytes(StandardCharsets.UTF_8));
+        }
+        try (OutputStream output = memory.openWrite(new ResourceKey(PIT_THEME)))
+        {
+            output.write(theme.getBytes(StandardCharsets.UTF_8));
+        }
+        final Resources resources = Game.createResources(memory);
+        try (DrawnStage drawn = new DrawnStage(key,
+                                               SIZE,
+                                               services -> new PlayServices(resources,
+                                                                            services.textures(),
+                                                                            services.strings(),
+                                                                            services.audio(),
+                                                                            services.quit(),
+                                                                            services.touch(),
+                                                                            services.development(),
+                                                                            services.saves(),
+                                                                            services.menus(),
+                                                                            services.pointer(),
+                                                                            services.workers())))
+        {
+            drawn.step(LAND);
+            drawn.getPlay().place(0, PIT_MIDDLE, PIT_FEET);
+            drawn.step(PIT_STEPS);
+            final int[] pixels = drawn.draw(1.0);
+            if (name != null)
+            {
+                drawn.write(pixels, name);
+            }
+            return pixels;
+        }
+    }
+
+    /**
+     * Get the first and the last line where two frames differ.
+     * 
+     * @param first The first frame.
+     * @param second The second frame.
+     * @return The lines, {@code -1} if they are the same.
+     */
+    private static int[] getChangedLines(int[] first, int[] second)
+    {
+        int top = -1;
+        int bottom = -1;
+        for (int i = 0; i < first.length; i++)
+        {
+            if (first[i] != second[i])
+            {
+                final int line = i / SIZE.width();
+                top = top < 0 ? line : top;
+                bottom = line;
+            }
+        }
+        return new int[]
+        {
+            top, bottom
+        };
     }
 }
