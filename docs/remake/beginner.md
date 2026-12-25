@@ -93,7 +93,9 @@ bottom. In 1-3 the difference is 0.
 - `scene.WholeStoryTest`: the whole chain, both secret ways, the save of the return.
 - `stage.StoryFileTest`, `StoryRunTest`, `save.ProgressFileTest`: the chains, the return, its save.
 
-## To be defined
+## Decisions
+
+Owner, 2026-12-25:
 
 - The Underworld stays outside the beginner story, where `old` has it between the swamp and the ancient town.
 - `swamp` has the colours of 1-3, `spider-cave` those of 2-1 and `ancient-town` those of 3-3, the stages whose tiles and objects
