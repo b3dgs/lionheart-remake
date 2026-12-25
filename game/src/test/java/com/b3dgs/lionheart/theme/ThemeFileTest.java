@@ -35,6 +35,9 @@ final class ThemeFileTest
 {
     /** Name of the example. */
     private static final String EXAMPLE = "theme";
+    /** Water of the example. */
+    private static final String WATER = "\"water\": {\"line\": -128, \"shift\": 1, \"climb\": 0, \"color\": \"014\","
+                                        + " \"fade\": \"7501\", \"surface\": [\"164\", \"043\", \"021\"]}";
 
     /**
      * Test the reading of the example: the parts it has kept as written, the others absent.
@@ -62,7 +65,7 @@ final class ThemeFileTest
     void testParts()
     {
         final ThemeFile theme = ThemeFile.read(DataExamples.change(EXAMPLE,
-                                                                   "\"water\": {}",
+                                                                   WATER,
                                                                    "\"gradation\": 1, \"tints\": 2, \"layers\": 3,"
                                                                                     + " \"ground\": 4, \"water\": 5,"
                                                                                     + " \"light\": 6, \"ambience\": 7"));

@@ -50,6 +50,8 @@ public final class WaterLine
     public static final int CLIMB_BY_SPEED = 536;
     /** Bits of the fraction of the rest line. */
     public static final int FRACTION = 16;
+    /** Steps of a whole wave of the original: its table at {@value #WAVE_SPEED} entries by step. */
+    public static final int WAVE_PERIOD = SINE_ENTRIES / WAVE_SPEED;
     /** Shift of an entry of the sine table to its high byte. */
     private static final int HIGH_BYTE = 8;
     /** The line without wave, meters, y upwards, {@link Double#NaN} for none; used while the water does not move. */
@@ -70,6 +72,10 @@ public final class WaterLine
     private int climb;
     /** Place in the sine table ({@code waveCounter}), never reset by a start. */
     private int counter;
+    /** Steps of a whole wave. */
+    private int period = WAVE_PERIOD;
+    /** Step of the wave, from 0 to its period excluded, never reset by a start. */
+    private int waveStep;
     /** Line of the wave, pixels from the top of the map ({@code realWaterLine}). */
     private int real;
     /** {@code true} when the water is lava ({@code lava}, the stage of the last boss): it hurts, nobody drowns. */
@@ -159,6 +165,18 @@ public final class WaterLine
     }
 
     /**
+     * Set the steps of a whole wave, up and down (docs/remake/themes.md, "Water"): the wave of the water given, not
+     * the place in the sine table that its pictures follow ({@link #getCounter()}).
+     * 
+     * @param steps The steps, positive, {@value #WAVE_PERIOD} in the original.
+     */
+    public void setPeriod(int steps)
+    {
+        period = steps;
+        waveStep %= steps;
+    }
+
+    /**
      * Give a tide to the water of the theme, given before, and start it (docs/remake/underworld.md, "Tide"): the wave
      * of the original does not move the line then.
      * 
@@ -232,9 +250,10 @@ public final class WaterLine
         {
             rest -= climb * CLIMB_BY_SPEED;
             counter = (counter + WAVE_SPEED) % SINE_ENTRIES;
+            waveStep = (waveStep + 1) % period;
             if (tideDepth == 0)
             {
-                final int high = Sine.get(counter) >> HIGH_BYTE;
+                final int high = Sine.get(waveStep * SINE_ENTRIES / period) >> HIGH_BYTE;
                 real = (rest >> FRACTION) + (high >> shift);
             }
             else

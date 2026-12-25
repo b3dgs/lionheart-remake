@@ -24,13 +24,13 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `input` | Actions and default bindings | engine only |
 | `strings` | Texts in six languages; `StringsTest` checks the keys, the placeholders, the characters of the font of each key and its width (72 pixels for `hud.*`, 250 for the menus, 320 for the stories) | core |
 | `sound` | `SoundService`, effects and music | core |
-| `theme` | Tiles, parallax and colour effects of a world | core |
+| `theme` | Tiles, parallax, colour effects, tints and particles of a world | core |
 | `actor` | `Actor` trait, `ActorRegistry`, spawn and pickup systems, `ActorUnits` (whole pixels, hero looked at, creation of what an object makes) and the state of the play that several packages read: `WaterLine`, `ShotField`, `LevelHeight`, `HeroSight` (the `HeroLook` of the play), `Meals`, `ShotParams` | core |
 | `actor.<behaviour>` | The types of the table below, one registry each | core, actor, actor.boss; a boss, `climber` and `scroller` also `actor.part` (the parts they drive) |
 | `actor.catalog` | `ActorCatalog`: every registry, one owner per type | actor.* |
 | `hero` | Moves of the hero, from the actions of his player | core, input |
 | `fight` | Strokes, hits given and taken | core, input, hero, actor |
-| `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world | core, theme, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) |
+| `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world, tints by group and particles of its theme | core, theme, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) |
 | `panel` | Energy, lives, points, keys | core, strings, hero, view (`ViewMode`) |
 | `stage` | Readers of world, stage, story, difficulty; rules of a stage (checkpoints, exits, restart) | all of the above |
 | `save` | Options and saves through the engine storage | core, input, strings, view |

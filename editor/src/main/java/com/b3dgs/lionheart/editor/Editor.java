@@ -54,6 +54,7 @@ import com.b3dgs.lionheart.stage.StoryFile;
 import com.b3dgs.lionheart.stage.StoryIndex;
 import com.b3dgs.lionheart.stage.WorldFile;
 import com.b3dgs.lionheart.theme.ThemeFile;
+import com.b3dgs.lionheart.theme.ThemeParts;
 import com.b3dgs.lionheart.view.HeroFrames;
 import com.b3dgs.lionheart.view.ViewMode;
 
@@ -177,7 +178,7 @@ public final class Editor implements EditorExtension
      */
     private static void registerThemes(EditorRegistry registry)
     {
-        registry.addFormat(ThemeFile.FORMAT, ThemeFile.getSchema(), file -> ThemeFile.read(file.root()));
+        registry.addFormat(ThemeFile.FORMAT, ThemeFile.getSchema(), file -> ThemeParts.of(ThemeFile.read(file.root())));
         registry.addFormat(ThemeChoices.FORMAT, ThemeChoices.getSchema(), file -> ThemeChoices.read(file.root()));
         registry.addInspector(ThemeChoices.getSourceSchema(), ThemeInspector.NAME);
     }

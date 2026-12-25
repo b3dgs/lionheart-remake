@@ -60,6 +60,29 @@ final class WaterLineTest
     }
 
     /**
+     * Test the period of the wave: twice longer, the line of a step is the one of half this step in the original, and
+     * the place in the sine table that the pictures of the waves follow does not change.
+     */
+    @Test
+    void testPeriod()
+    {
+        final WaterLine water = WaterLine.create();
+        final WaterLine slow = WaterLine.create();
+        water.setWater(MAP_HEIGHT, REST, 1, 0);
+        slow.setWater(MAP_HEIGHT, REST, 1, 0);
+        slow.setPeriod(2 * WaterLine.WAVE_PERIOD);
+        for (int i = 0; i < 2 * WaterLine.WAVE_PERIOD; i++)
+        {
+            water.step();
+            slow.step();
+            slow.step();
+            assertEquals(water.getRealLine(), slow.getRealLine());
+            assertEquals(2 * water.getCounter() % WaterLine.SINE_ENTRIES, slow.getCounter());
+        }
+        assertEquals(256, WaterLine.WAVE_PERIOD);
+    }
+
+    /**
      * Test the sine table against the table of the original: 512 entries, then the first 128 again.
      *
      * @throws IOException If the table cannot be read.

@@ -112,8 +112,8 @@ seams until a picture is drawn for them.
 The source is a `RandomSource` of the drawing with the seed `AmbienceDrawing.SEED`: the same stage and the same camera give the same
 particles. Nothing is created by a step or a picture.
 
-The wave of the water: **the member `period` is read and checked, the wave does not follow it yet.** Its movement is in
-`actor.WaterLine`, which has 256 steps.
+The wave of the water follows `period` in `actor.WaterLine`: at the step `n` its line is the one of the entry `n x 512 / period` of the
+sine table of the original. The pictures of the waves and the wobble under the surface keep the steps of the original.
 
 ## Edge cases
 
@@ -135,6 +135,7 @@ The particles are drawn between their two last places, as the actors. The rest h
 |---|---|
 | `ThemeFileTest`, `ThemeGroupsTest`, `ThemeSkyTest`, `ThemePartsTest`, `ThemeWaterTest`, `ThemeAmbienceTest` | Each member read, its default, its refusals; the filled sky; the list of the marsh |
 | `GroupTintsTest` | Each group alone takes its tint, the rest keeps its pixels |
+| `WaterLineTest.testPeriod` | The wave at another period |
 | `ThemeMembersTest` | The layer moved on y, the filled sky in the picture |
 | `AmbienceDrawingTest` | The density of each kind, the water, the same particles from the same seed, the picture |
 | `StagePictureTest`, `StageScreensTest` | The stages of the original, without any of these members, unchanged |
@@ -144,7 +145,6 @@ The particles are drawn between their two last places, as the actors. The rest h
 
 | Point | Choice taken |
 |---|---|
-| Wave of the water | `period` waits for `actor.WaterLine` |
 | Tint of the enemies | Every actor takes it, platforms and pickups too |
 | Dawn and dusk | They keep the moon of 1-1 |
 | Snow, embers, dust | The values of the table above, seen on 1-1; no stage uses `cold` yet |

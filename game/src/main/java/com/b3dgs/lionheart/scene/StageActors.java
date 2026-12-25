@@ -133,6 +133,7 @@ final class StageActors
         {
             final int height = stage.getHeightPixels();
             line.setWater(height, height + water.line(), water.shift(), water.climb());
+            line.setPeriod(water.period());
             final ThemeWater.Tide tide = water.tide();
             line.setTide(tide.depth(), tide.speed(), tide.raise(), tide.raiseSpeed());
         }
