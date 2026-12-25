@@ -2,7 +2,7 @@
   "format": "lionheart.theme",
   "version": 1,
   "comment": "The smallest theme with a sky and a water; docs/remake/themes.md has every member.",
-  "sky": {},
+  "sky": {"stops": [{"line": 0, "first": "05c"}]},
   "water": {"line": -128, "shift": 1, "climb": 0, "color": "014", "fade": "7501", "surface": ["164", "043", "021"]},
   "flash": 17
 }
