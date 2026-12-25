@@ -37,6 +37,7 @@ import com.b3dgs.lionengine.JsonValue;
  * stage takes the tiles and the objects of another one in other colours, without a second picture. A colour it does
  * not name is kept. The objects are drawn with the registers of the tiles; the member {@code objects} names the
  * colours of the palette that they alone show in another colour. A key that is not a colour of the palette is refused.
+ * The member {@code groups} tints whole groups ({@link ThemeGroups}).
  * </p>
  */
 final class ThemeTints

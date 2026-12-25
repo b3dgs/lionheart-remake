@@ -155,7 +155,9 @@ final class ActorSheets
         if (sprite == null)
         {
             final SpriteSheet sheet = group.has(key) ? group.get(key) : loader.load(group, key);
-            final ColorMapping mapping = compose(getStageMapping(sheet, stageColours), objectColours);
+            final ColorMapping mapping = SheetTint.compose(sheet,
+                                                           compose(getStageMapping(sheet, stageColours), objectColours),
+                                                           parts.groups().enemies());
             if (mapping.isIdentity())
             {
                 sprite = new Sprite(sheet);
@@ -181,7 +183,8 @@ final class ActorSheets
      */
     Sprite getFlash(ResourceKey key, int[] bossColours)
     {
-        return getSilhouette(key, getFlashColour(flashRegister, registers, bossColours));
+        final int colour = getFlashColour(flashRegister, registers, bossColours);
+        return getSilhouette(key, parts.groups().enemies().apply(colour));
     }
 
     /**
@@ -220,8 +223,10 @@ final class ActorSheets
         return coloured.computeIfAbsent(colours, c ->
         {
             final SpriteSheet sheet = group.get(key);
-            final ColorMapping mapping = compose(getStageMapping(sheet, stageColours),
-                                                 BossColours.getMapping(bossKeys, bossColours));
+            final ColorMapping mapping = SheetTint.compose(sheet,
+                                                           compose(getStageMapping(sheet, stageColours),
+                                                                   BossColours.getMapping(bossKeys, bossColours)),
+                                                           parts.groups().enemies());
             final Image image = cache.bake(sheet.getImage(), ColorTransform.NONE.withMapping(mapping));
             baked.add(image);
             return new Sprite(sheet, image);

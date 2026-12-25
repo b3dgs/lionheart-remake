@@ -38,17 +38,23 @@ import com.b3dgs.lionengine.resources.ResourceKey;
  * <p>
  * Run {@code java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.theme.ThemeTool
  * game/src/main/resources worlds/custom/theme/dusk.json} from the root to make a theme again from its kept choices,
- * with {@code --hour}, {@code --warmth}, {@code --contrast}, {@code --base} or {@code --limits} to change them,
- * {@code --force} to lose the changes made by hand, {@code --check} to check a theme and write nothing.
+ * with {@code --hour}, {@code --warmth}, {@code --contrast}, {@code --base}, {@code --limits} or {@code --ambience}
+ * to change them, {@code --force} to lose the changes made by hand, {@code --check} to check a theme and write nothing.
  * </p>
  */
 public final class ThemeTool
 {
+    /** Option of the hour. */
+    private static final String HOUR = "--hour";
+    /** Between two names of a choice. */
+    private static final String OR = "|";
     /** How to run the tool. */
     private static final String USAGE = "Usage: ThemeTool <data folder> <theme file key> [--hour "
-                                        + String.join("|", Hour.names())
+                                        + String.join(OR, Hour.names())
                                         + "] [--warmth <-1 to 1>] [--contrast <0 to 1>] [--base <theme file key>]"
-                                        + " [--limits on|off] [--force] | --check";
+                                        + " [--limits on|off] [--ambience "
+                                        + String.join(OR, ThemeAmbiences.names())
+                                        + "] [--force] | --check";
     /** Arguments before the options. */
     private static final int ARGS = 2;
     /** Option to write over the changes made by hand. */
@@ -185,32 +191,46 @@ public final class ThemeTool
      */
     private static ThemeChoices change(ThemeChoices from, String option, String value)
     {
-        final Hour hour = from.hour();
+        final Hour hour = HOUR.equals(option) ? Hour.of(value) : from.hour();
         return switch (option)
         {
-            case "--hour" -> new ThemeChoices(Hour.of(value),
-                                              from.warmth(),
-                                              from.contrast(),
-                                              from.limits(),
-                                              from.base());
-            case "--warmth" -> new ThemeChoices(hour,
-                                                Double.parseDouble(value),
-                                                from.contrast(),
-                                                from.limits(),
-                                                from.base());
-            case "--contrast" -> new ThemeChoices(hour,
-                                                  from.warmth(),
-                                                  Double.parseDouble(value),
-                                                  from.limits(),
-                                                  from.base());
+            case HOUR -> change(from, hour, from.warmth(), from.contrast());
+            case "--warmth" -> change(from, hour, Double.parseDouble(value), from.contrast());
+            case "--contrast" -> change(from, hour, from.warmth(), Double.parseDouble(value));
             case "--base" -> new ThemeChoices(hour,
                                               from.warmth(),
                                               from.contrast(),
                                               from.limits(),
-                                              new ResourceKey(value));
-            case "--limits" -> new ThemeChoices(hour, from.warmth(), from.contrast(), isOn(value), from.base());
+                                              new ResourceKey(value),
+                                              from.ambience());
+            case "--limits" -> new ThemeChoices(hour,
+                                                from.warmth(),
+                                                from.contrast(),
+                                                isOn(value),
+                                                from.base(),
+                                                from.ambience());
+            case "--ambience" -> new ThemeChoices(hour,
+                                                  from.warmth(),
+                                                  from.contrast(),
+                                                  from.limits(),
+                                                  from.base(),
+                                                  value);
             default -> throw new IllegalArgumentException("Not an option: " + option + ". " + USAGE);
         };
+    }
+
+    /**
+     * Change the colours of choices.
+     * 
+     * @param from The choices.
+     * @param hour The hour.
+     * @param warmth The warmth.
+     * @param contrast The contrast.
+     * @return The choices changed.
+     */
+    private static ThemeChoices change(ThemeChoices from, Hour hour, double warmth, double contrast)
+    {
+        return new ThemeChoices(hour, warmth, contrast, from.limits(), from.base(), from.ambience());
     }
 
     /**

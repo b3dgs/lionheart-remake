@@ -245,7 +245,8 @@ public final class Copper
         {
             final ThemeLayer layer = layers.get(i);
             final ThemePlace place = layer.place();
-            first[i] = anchor(place.anchor()) + place.offset();
+            final int rise = layer.rise().lines(mapHeight - StageCamera.BOTTOM - cameraY);
+            first[i] = anchor(place.anchor()) + place.offset() + getFirstRise(place, rise);
             if (!layer.bands().isEmpty())
             {
                 end[i] = first[i];
@@ -256,7 +257,7 @@ public final class Copper
             }
             else if (place.end() != null)
             {
-                end[i] = anchor(place.end());
+                end[i] = anchor(place.end()) + rise;
             }
             else if (place.lines() > 0)
             {
@@ -275,6 +276,20 @@ public final class Copper
             first[index] = anchor(ground.place().anchor()) + ground.place().offset();
             end[index] = first[index] + ground.place().lines();
         }
+    }
+
+    /**
+     * Get the lines that the speed of a layer on y ({@link com.b3dgs.lionheart.theme.ThemeRise}) moves its first
+     * line: a layer from the top of the view to an anchor keeps its top there, only its end moves, so that no gap
+     * opens over it.
+     * 
+     * @param place The place of the layer.
+     * @param rise The lines that its speed moves it.
+     * @return The lines that its first line moves.
+     */
+    private static int getFirstRise(ThemePlace place, int rise)
+    {
+        return place.end() != null && ThemePlace.TOP.equals(place.anchor()) ? 0 : rise;
     }
 
     /**

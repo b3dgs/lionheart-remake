@@ -24,11 +24,11 @@ import java.util.Locale;
 public enum Hour
 {
     /** Dawn: a pale violet sky, a warm and pale horizon. */
-    DAWN(0x7766BB, 0xFFDDAA, 0xFFEECC, 0x665577),
+    DAWN(0x7766BB, 0xFFDDAA, 0xFFEECC, 0x665577, false),
     /** Day: a bright blue sky, a white horizon. */
-    DAY(0x0055CC, 0xBBEEFF, 0xFFFFEE, 0x559999),
+    DAY(0x0055CC, 0xBBEEFF, 0xFFFFEE, 0x559999, true),
     /** Dusk: a violet sky, an orange horizon. */
-    DUSK(0x221144, 0xEE7733, 0xFFAA66, 0x332255);
+    DUSK(0x221144, 0xEE7733, 0xFFAA66, 0x332255, false);
 
     /** Top of the sky. */
     private final int skyTop;
@@ -38,6 +38,8 @@ public enum Hour
     private final int light;
     /** Shade, at their last line. */
     private final int shade;
+    /** Tell if the light source is the sun. */
+    private final boolean sun;
 
     /**
      * Create an hour.
@@ -46,13 +48,15 @@ public enum Hour
      * @param skyHorizon The horizon of the sky.
      * @param light The light.
      * @param shade The shade.
+     * @param sun {@code true} for the sun in the sky, {@code false} for the light source of the base.
      */
-    Hour(int skyTop, int skyHorizon, int light, int shade)
+    Hour(int skyTop, int skyHorizon, int light, int shade, boolean sun)
     {
         this.skyTop = skyTop;
         this.skyHorizon = skyHorizon;
         this.light = light;
         this.shade = shade;
+        this.sun = sun;
     }
 
     /**
@@ -138,5 +142,15 @@ public enum Hour
     public int getShade()
     {
         return shade;
+    }
+
+    /**
+     * Tell if the light source is the sun ({@link SunPicture}).
+     * 
+     * @return {@code true} for the sun, {@code false} for the light source of the base.
+     */
+    public boolean hasSun()
+    {
+        return sun;
     }
 }

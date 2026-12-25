@@ -92,4 +92,23 @@ final class AmigaLimitsTest
         assertEquals("gradation.foreground.2, line 8, colour 456: a second change on its line, after the colour 1",
                      found.get(0).getMessage());
     }
+
+    /**
+     * Test the colours that the game computes, the lines of a filled sky and the tints by group: inside the limits with
+     * the depth of the Amiga alone.
+     */
+    @Test
+    void testComputed()
+    {
+        final String filled = "{\"sky\": {\"fill\": true, \"stops\": []}";
+        final String tinted = "{\"tints\": {\"groups\": {\"enemies\": {\"color\": \"138\"}}}";
+        final String depth = ", \"colorDepth\": 4}";
+
+        assertEquals(1, check(filled + "}").size());
+        assertEquals(1, check(tinted + "}").size());
+        assertEquals(1, check(tinted + ", \"colorDepth\": 8}").size());
+        assertEquals(List.of(), check(filled + depth));
+        assertEquals(List.of(), check(tinted + depth));
+        assertEquals(List.of(), check("{\"sky\": {\"fill\": false, \"stops\": []}}"));
+    }
 }

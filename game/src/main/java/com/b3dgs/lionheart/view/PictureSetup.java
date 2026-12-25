@@ -79,10 +79,11 @@ public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] t
     }
 
     /**
-     * Get a theme with the colour registers of another theme: the sky, the lists, the layers, the ground, the water and
-     * the light kept. After the switch to the map of a boss part, its tiles, its objects and their hit flash take the
-     * colours of the boss part (the airship of 5-e after the ride of 5-1), and the layers of the boss part that the
-     * theme lacks are added ({@link #withLayers(ThemeLayers, ThemeLayers)}): the strip of 5_e, the road of the ride
+     * Get a theme with the colour registers of another theme: the sky, the lists, the layers, the ground, the water,
+     * the light, the tints by group and the ambience kept. After the switch to the map of a boss part, its tiles, its
+     * objects and their hit flash take the colours of the boss part (the airship of 5-e after the ride of 5-1), and the
+     * layers of the boss part that the theme lacks are added ({@link #withLayers(ThemeLayers, ThemeLayers)}): the
+     * strip of 5_e, the road of the ride
      * drawn above the ground once the map of the airship, which has no road, replaces the one of 5_1 (copper.md,
      * "Parallax of the ride": "Strip above the ground, 5_e only").
      * 
@@ -108,7 +109,9 @@ public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] t
                               parts.water(),
                               parts.light(),
                               part.flash(),
-                              part.objects());
+                              part.objects(),
+                              parts.groups(),
+                              parts.ambience());
     }
 
     /**

@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -45,9 +46,11 @@ import com.b3dgs.lionengine.graphics.PngDecoder;
 import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionheart.theme.ThemeAmbience;
 import com.b3dgs.lionheart.theme.ThemeColor;
 import com.b3dgs.lionheart.theme.ThemeFile;
 import com.b3dgs.lionheart.theme.ThemeLayer;
+import com.b3dgs.lionheart.theme.ThemeLight;
 import com.b3dgs.lionheart.theme.ThemeParts;
 
 /**
@@ -159,7 +162,7 @@ final class ThemeMakerTest
         final byte[] ground = ThemeData.RESOURCES.readBytes(new ResourceKey(folder + parts.ground().image()), 1 << 20);
         final Set<Integer> colors = getColors(ground);
         assertEquals(GROUND_COLORS, colors.size());
-        assertTrue(colors.containsAll(toSet(parts.ground().colors())), colors.toString());
+        assertTrue(colors.containsAll(toSet(parts.ground().keys())), colors.toString());
     }
 
     /**
@@ -278,25 +281,62 @@ final class ThemeMakerTest
     }
 
     /**
-     * Test the colours of the palette of a picture changed: a colour of its own stays apart from the new ones.
-     * 
-     * @throws IOException If the picture cannot be read.
+     * Test the pictures: each one is the one of the base, byte for byte, the theme alone gives its colours.
      */
     @Test
-    void testPalette() throws IOException
+    void testPictures()
     {
-        final ResourceKey key = new ResourceKey("worlds/world-1/theme/1-1-marsh.png");
-        final byte[] png = ThemeData.RESOURCES.readBytes(key, 1 << 20);
-        final byte[] changed = PngPalette.recolor(png,
-                                                  Map.of(Integer.valueOf(ThemeColor.parse("98c")),
-                                                         Integer.valueOf(ThemeColor.parse("43b"))));
+        final String base = "worlds/world-1/theme/1-1-";
+        for (final String name : new String[]
+        {
+            "marsh", "mountains", "clouds"
+        })
+        {
+            assertArrayEquals(ThemeData.RESOURCES.readBytes(new ResourceKey(base + name + ".png"), 1 << 20),
+                              ThemeData.RESOURCES.readBytes(new ResourceKey("worlds/custom/theme/dusk-" + name + ".png"),
+                                                            1 << 20),
+                              name);
+        }
+    }
 
-        assertEquals(Set.of(Integer.valueOf(0x4433BB),
-                            Integer.valueOf(0x4433BA),
-                            Integer.valueOf(0x7766DD),
-                            Integer.valueOf(0x5555DD)),
-                     getColors(changed));
-        assertEquals(png.length, changed.length);
-        assertThrows(IllegalArgumentException.class, () -> PngPalette.recolor(new byte[8], Map.of()));
+    /**
+     * Test the light of the hours: the sun, a picture of the repository, by day, the moon of the original else.
+     */
+    @Test
+    void testSun()
+    {
+        for (final String name : new String[]
+        {
+            "day", "cold"
+        })
+        {
+            final ThemeLight light = ThemeParts.of(ThemeFile.load(ThemeData.RESOURCES, ThemeData.key(name))).light();
+            assertEquals(SunPicture.IMAGE, light.image());
+            assertArrayEquals(SunPicture.getSources(), light.sources());
+        }
+        assertEquals("panel/moon.png",
+                     ThemeParts.of(ThemeFile.load(ThemeData.RESOURCES, ThemeData.DUSK)).light().image());
+    }
+
+    /**
+     * Test the ambience of the choices: the snow of the cold theme, none in the others, and the depth of the colours
+     * computed written with the limits alone.
+     */
+    @Test
+    void testAmbience()
+    {
+        final ThemeFile cold = ThemeFile.load(ThemeData.RESOURCES, ThemeData.key("cold"));
+        assertEquals(ThemeAmbience.Kind.SNOW, ThemeParts.of(cold).ambience().kind());
+        assertEquals(ThemeColor.AMIGA_DEPTH, cold.colorDepth());
+        assertNull(ThemeParts.of(ThemeFile.load(ThemeData.RESOURCES, ThemeData.DUSK)).ambience());
+        for (final String name : ThemeAmbiences.names())
+        {
+            final ThemeChoices choices = new ThemeChoices(Hour.DAY, 0.0, 0.5, false, ThemeChoices.DEFAULT.base(), name);
+            final byte[] bytes = ThemeMaker.make(ThemeData.RESOURCES, ThemeData.DUSK, choices).get(ThemeData.DUSK);
+            final ThemeFile theme = ThemeFile.read(new JsonReader().read(bytes, "dusk.json"));
+            final ThemeAmbience ambience = ThemeParts.of(theme).ambience();
+            assertEquals(name, ambience == null ? ThemeChoices.NO_AMBIENCE : ambience.kind().getName());
+            assertEquals(ThemeColor.FULL_DEPTH, theme.colorDepth());
+        }
     }
 }

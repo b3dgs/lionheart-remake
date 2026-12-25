@@ -70,8 +70,8 @@ final class PlayDrawing implements AutoCloseable
      * the picture at the borders, as the Amiga fetched its playfields beyond the window (lionengine ADR-0452).
      */
     static final int GUARD = WaterWobble.MAX_SHIFT;
-    /** Layer of the masks of the guard columns inside the frame: after the line scroll and the foreground. */
-    static final int LAYER_MASK = StagePicture.LAYER_FOREGROUND + 1;
+    /** Layer of the masks of the guard columns inside the frame: after the line scroll and the particles. */
+    static final int LAYER_MASK = StagePicture.LAYER_AMBIENCE + 1;
     /** Colour of the masks: black, the colour outside the window of the play. */
     private static final int MASK_COLOR = 0xFF00_0000;
 
@@ -388,7 +388,7 @@ final class PlayDrawing implements AutoCloseable
             if (layer == StagePicture.LAYER_OBJECTS)
             {
                 boss.render(commands, view, frame.getAlpha());
-                actors.render(commands, frame, view, layer, picture.getForegroundPalette());
+                actors.render(commands, frame, view, layer, picture.getObjectsPalette());
             }
             else if (layer == StagePicture.LAYER_HERO)
             {

@@ -115,6 +115,8 @@ final class ThemeToolTest
                        "0.75",
                        "--limits",
                        "off",
+                       "--ambience",
+                       "embers",
                        "--base",
                        "worlds/world-1/theme/1-2.json"),
                    output);
@@ -123,7 +125,8 @@ final class ThemeToolTest
                                                       0.25,
                                                       0.75,
                                                       false,
-                                                      new ResourceKey("worlds/world-1/theme/1-2.json"));
+                                                      new ResourceKey("worlds/world-1/theme/1-2.json"),
+                                                      "embers");
         assertEquals(choices, new ThemeFiles(folder.toFile()).getKept(ThemeData.DUSK));
         assertFalse(run(ThemeData.DUSK, "--check"));
         assertTrue(output.contains("gradation."), output);
@@ -178,6 +181,7 @@ final class ThemeToolTest
         assertThrows(IllegalArgumentException.class, () -> run(ThemeData.DUSK, "--hour"));
         assertThrows(IllegalArgumentException.class, () -> run(ThemeData.DUSK, "--hour", "noon"));
         assertThrows(IllegalArgumentException.class, () -> run(ThemeData.DUSK, "--limits", "maybe"));
+        assertThrows(IllegalArgumentException.class, () -> run(ThemeData.DUSK, "--ambience", "rain"));
         assertThrows(IllegalArgumentException.class, () -> run(ThemeData.DUSK, "--colour", "red"));
     }
 

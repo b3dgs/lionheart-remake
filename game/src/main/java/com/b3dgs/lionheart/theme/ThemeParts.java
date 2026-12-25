@@ -28,11 +28,12 @@ import com.b3dgs.lionengine.resources.Resources;
  * 
  * <pre>
  * "gradation": {"foreground": {"1": [{"line": 16, "color": "ccc"}]}, "background": {"9": [...]}}
- * "tints": {"palette": ["015", "ccc", ...]}
+ * "tints": {"palette": ["015", "ccc", ...], "groups": {"enemies": {"color": "a22", "amount": 0.3}}}
  * </pre>
  * 
  * <p>
- * The tints may shift the colours of their palette ({@link ThemeTints}).
+ * The tints may shift the colours of their palette ({@link ThemeTints}) and tint the background, the tiles and the
+ * actors apart ({@link ThemeGroups}): the sky below has its tint, the other parts have none, their drawing gives it.
  * </p>
  * 
  * @param sky The sky.
@@ -49,6 +50,8 @@ import com.b3dgs.lionengine.resources.Resources;
  * @param flash The colour register of the hit flash ({@link ThemeFile#flash()}).
  * @param objects The colour registers of the objects, those of {@code palette} but the colours that the tints change
  *            for the objects alone. A register that differs is drawn in this colour on every line: no list, no water.
+ * @param groups The tints by group, {@link ThemeGroups#NONE} if none.
+ * @param ambience The particles, {@code null} if none.
  */
 public record ThemeParts(ThemeSky sky,
                          ThemeList foreground,
@@ -59,7 +62,9 @@ public record ThemeParts(ThemeSky sky,
                          ThemeWater water,
                          ThemeLight light,
                          int flash,
-                         int[] objects)
+                         int[] objects,
+                         ThemeGroups groups,
+                         ThemeAmbience ambience)
 {
     /** Member of the list of the tiles. */
     private static final String MEMBER_FOREGROUND = "foreground";
@@ -67,7 +72,7 @@ public record ThemeParts(ThemeSky sky,
     private static final String MEMBER_BACKGROUND = "background";
 
     /**
-     * Create parts whose objects have the colours of the tiles.
+     * Create parts whose objects have the colours of the tiles, without tint by group nor particles.
      * 
      * @param sky The sky.
      * @param foreground The list of the colours of the tiles.
@@ -89,7 +94,18 @@ public record ThemeParts(ThemeSky sky,
                       ThemeLight light,
                       int flash)
     {
-        this(sky, foreground, background, palette, layers, ground, water, light, flash, palette);
+        this(sky,
+             foreground,
+             background,
+             palette,
+             layers,
+             ground,
+             water,
+             light,
+             flash,
+             palette,
+             ThemeGroups.NONE,
+             null);
     }
 
     /**
@@ -127,7 +143,9 @@ public record ThemeParts(ThemeSky sky,
         final ThemeGround themeGround = theme.ground() == null ? null : ThemeGround.read(theme.ground());
         final ThemeWater themeWater = theme.water() == null ? null : ThemeWater.read(theme.water());
         final ThemeLight themeLight = theme.light() == null ? null : ThemeLight.read(theme.light());
-        return new ThemeParts(ThemeSky.read(theme.sky()),
+        final ThemeGroups themeGroups = ThemeGroups.read(theme.tints(), theme.colorDepth());
+        final ThemeSky themeSky = ThemeSky.read(theme.sky(), theme.colorDepth());
+        return new ThemeParts(themeSky.withTint(themeGroups.background()),
                               foreground,
                               background,
                               palette(theme.tints()),
@@ -136,7 +154,9 @@ public record ThemeParts(ThemeSky sky,
                               themeWater,
                               themeLight,
                               theme.flash(),
-                              ThemeTints.objects(theme.tints()));
+                              ThemeTints.objects(theme.tints()),
+                              themeGroups,
+                              theme.ambience() == null ? null : ThemeAmbience.read(theme.ambience()));
     }
 
     /**
@@ -181,7 +201,7 @@ public record ThemeParts(ThemeSky sky,
         return "ThemeParts[sky=" + sky + ", foreground=" + foreground + ", background=" + background + ", palette="
                + Arrays.toString(palette) + ", layers=" + layers + ", ground=" + ground + ", water=" + water
                + ", light=" + light + ", flash=" + flash
-               + ", objects=" + Arrays.toString(objects) + "]";
+               + ", objects=" + Arrays.toString(objects) + ", groups=" + groups + ", ambience=" + ambience + "]";
     }
 
     /**
@@ -202,7 +222,9 @@ public record ThemeParts(ThemeSky sky,
             water,
             light,
             Integer.valueOf(flash),
-            objects
+            objects,
+            groups,
+            ambience
         };
     }
 }

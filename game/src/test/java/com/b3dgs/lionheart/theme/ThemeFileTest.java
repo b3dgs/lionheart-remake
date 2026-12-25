@@ -19,9 +19,12 @@ package com.b3dgs.lionheart.theme;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionheart.core.DataExamples;
 
@@ -92,5 +95,20 @@ final class ThemeFileTest
     void testRefusals()
     {
         DataExamples.assertCommonRefusals(ThemeFile::read, EXAMPLE, ThemeFile.FORMAT, "sky");
+    }
+
+    /**
+     * Test the depth of the colours computed: 8 bits when the theme names none, 4 or 8, no other.
+     */
+    @Test
+    void testColorDepth()
+    {
+        final String flash = ",\n  \"flash\": 17";
+        assertEquals(8, ThemeFile.read(DataExamples.change(EXAMPLE, flash, "")).colorDepth());
+        assertEquals(4, ThemeFile.read(DataExamples.change(EXAMPLE, flash, ", \"colorDepth\": 4")).colorDepth());
+        final JsonValue six = DataExamples.change(EXAMPLE, flash, ", \"colorDepth\": 6");
+        final String message = assertThrows(DefinitionException.class, () -> ThemeFile.read(six)).getMessage();
+        assertTrue(message.contains("$.colorDepth"), message);
+        DataExamples.assertRefused(ThemeFile::read, EXAMPLE, flash, ", \"colorDepth\": 12", "colorDepth");
     }
 }

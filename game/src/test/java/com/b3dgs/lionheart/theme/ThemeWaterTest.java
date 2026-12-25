@@ -119,4 +119,19 @@ final class ThemeWaterTest
     {
         assertThrows(DefinitionException.class, () -> read(members));
     }
+
+    /**
+     * Test the period of the wave: the one of the original when it is not given, refused out of its bounds or beside a
+     * tide.
+     */
+    @Test
+    void testPeriod()
+    {
+        assertEquals(ThemeWater.DEFAULT_PERIOD, read("\"shift\": 3").period());
+        assertEquals(400, read("\"shift\": 3, \"period\": 400").period());
+        assertThrows(DefinitionException.class, () -> read("\"shift\": 3, \"period\": 15"));
+        assertThrows(DefinitionException.class, () -> read("\"shift\": 3, \"period\": 4097"));
+        assertThrows(DefinitionException.class,
+                     () -> read("\"tide\": {\"depth\": 160, \"speed\": 0.004}, \"period\": 400"));
+    }
 }

@@ -41,6 +41,12 @@ import com.b3dgs.lionengine.JsonValue;
  * water is drawn as in the original.
  * </p>
  * 
+ * <p>
+ * The member {@code period} gives the steps of a whole wave, up and down, where the original has
+ * {@value #DEFAULT_PERIOD}: {@code "shift": 2, "period": 400} is a high and slow swell. The pictures of the waves keep
+ * their own steps. A water with a tide has none.
+ * </p>
+ * 
  * @param line The rest line of the surface, in pixels from the bottom of the map, Y down ({@code waterLine} minus
  *            {@code mapH x 16}: -48, -128 in world 3, -46 in world 4, 0 in 7_2).
  * @param shift The shift of the wave, {@code waterHeight}: the wave goes up to {@code 64 >> shift} pixels.
@@ -58,6 +64,7 @@ import com.b3dgs.lionengine.JsonValue;
  * @param tide The tide, {@link Tide#NONE} for a water with the wave of the original.
  * @param waves The key of the pictures of the waves, {@code null} for those of the game ({@code panel/waves.png}).
  * @param bubbles The bubbles of the surface, {@code null} for none.
+ * @param period The steps of a whole wave, from {@value #MIN_PERIOD} to {@value #MAX_PERIOD}.
  */
 public record ThemeWater(int line,
                          int shift,
@@ -71,7 +78,8 @@ public record ThemeWater(int line,
                          int margin,
                          Tide tide,
                          String waves,
-                         ThemeBubbles bubbles)
+                         ThemeBubbles bubbles,
+                         int period)
 {
     /** Number of colours of the waves (docs/reference/formats/copper.md, "Water"). */
     public static final int SURFACE_COLORS = 3;
@@ -79,14 +87,24 @@ public record ThemeWater(int line,
     public static final int DEFAULT_STEPS = 4;
     /** Depth where the hero is lost by default (camera-display.md, "What the hero feels"). */
     public static final int DEFAULT_MARGIN = 64;
+    /** Steps of a wave by default (camera-display.md, "Level, each step"): 512 entries of the sine, 2 by step. */
+    public static final int DEFAULT_PERIOD = 256;
+    /** Shortest wave, steps. */
+    public static final int MIN_PERIOD = 16;
+    /** Longest wave, steps. */
+    public static final int MAX_PERIOD = 4096;
     /** Radix of the fade. */
     private static final int HEX = 16;
     /** Member of the fade. */
     private static final String MEMBER_FADE = "fade";
     /** Member of the shift of the wave. */
     private static final String MEMBER_SHIFT = "shift";
+    /** Member of the period of the wave. */
+    private static final String MEMBER_PERIOD = "period";
     /** Member of the tide. */
     private static final String MEMBER_TIDE = "tide";
+    /** Refusal of a wave beside a tide. */
+    private static final String NO_WAVE = "A water with a tide has no wave";
     /** Member of the bubbles. */
     private static final String MEMBER_BUBBLES = "bubbles";
 
@@ -149,7 +167,7 @@ public record ThemeWater(int line,
                       Tide tide)
     // CHECKSTYLE ON: ParameterNumber
     {
-        this(line, shift, climb, color, fade, surface, steps, wobble, cover, margin, tide, null, null);
+        this(line, shift, climb, color, fade, surface, steps, wobble, cover, margin, tide, null, null, DEFAULT_PERIOD);
     }
 
     /**
@@ -195,7 +213,28 @@ public record ThemeWater(int line,
                               ThemeJson.integer(object, "margin", DEFAULT_MARGIN),
                               tide,
                               ThemeJson.optionalText(object, "waves"),
-                              object.has(MEMBER_BUBBLES) ? ThemeBubbles.read(object.get(MEMBER_BUBBLES)) : null);
+                              object.has(MEMBER_BUBBLES) ? ThemeBubbles.read(object.get(MEMBER_BUBBLES)) : null,
+                              readPeriod(object, tide));
+    }
+
+    /**
+     * Read the period of the wave, that a water with a tide has not.
+     * 
+     * @param object The part of the theme file.
+     * @param tide The tide.
+     * @return The period, steps.
+     */
+    private static int readPeriod(JsonObject object, Tide tide)
+    {
+        if (!object.has(MEMBER_PERIOD))
+        {
+            return DEFAULT_PERIOD;
+        }
+        if (tide.isMoving())
+        {
+            throw ThemeJson.refuse(object.get(MEMBER_PERIOD), NO_WAVE);
+        }
+        return ThemeJson.integer(object, MEMBER_PERIOD, MIN_PERIOD, MAX_PERIOD);
     }
 
     /**
@@ -213,7 +252,7 @@ public record ThemeWater(int line,
         }
         if (object.has(MEMBER_SHIFT))
         {
-            throw ThemeJson.refuse(object.get(MEMBER_SHIFT), "A water with a tide has no wave");
+            throw ThemeJson.refuse(object.get(MEMBER_SHIFT), NO_WAVE);
         }
         return 0;
     }
@@ -236,7 +275,7 @@ public record ThemeWater(int line,
         return "ThemeWater[line=" + line + ", shift=" + shift + ", climb=" + climb + ", color=" + color + ", fade="
                + fade + ", surface=" + Arrays.toString(surface) + ", steps=" + steps + ", wobble=" + wobble
                + ", cover=" + cover + ", margin=" + margin + ", tide=" + tide + ", waves=" + waves + ", bubbles="
-               + bubbles + "]";
+               + bubbles + ", period=" + period + "]";
     }
 
     /**
@@ -260,7 +299,8 @@ public record ThemeWater(int line,
             Integer.valueOf(margin),
             tide,
             waves,
-            bubbles
+            bubbles,
+            Integer.valueOf(period)
         };
     }
 

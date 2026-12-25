@@ -50,9 +50,15 @@ import com.b3dgs.lionheart.core.DataFiles;
  * </p>
  * 
  * <p>
- * The game finds the index of a pixel of a picture by its colour ({@code keys} of a layer, else {@code colors}). A
- * layer is given the colours of the base as {@code keys}, its picture being a copy; the format has no {@code keys} for
- * the ground, so the palette of its picture takes the new colours, each one its own.
+ * The game finds the index of a pixel of a picture by its colour ({@code keys} of a layer or of the ground, else
+ * {@code colors}). The layers and the ground are given the colours of the base as {@code keys}, their pictures are
+ * copies.
+ * </p>
+ * 
+ * <p>
+ * A day has the sun in place of the light source of the base ({@link SunPicture}), and the choices may add particles
+ * ({@link ThemeAmbiences}). Inside the limits of the Amiga the theme says so ({@code colorDepth}), for the colours that
+ * the game computes.
  * </p>
  */
 public final class ThemeMaker
@@ -113,20 +119,13 @@ public final class ThemeMaker
         final JsonWriter writer = new JsonWriter();
         mapping.write(writer, root, null, false, Double.NaN);
         final byte[] theme = writer.toBytes();
-        final JsonObject made = new JsonReader().read(theme, key.path()).asObject();
         if (choices.limits())
         {
-            checkLimits(made);
+            checkLimits(new JsonReader().read(theme, key.path()).asObject());
         }
         final Map<ResourceKey, byte[]> files = new LinkedHashMap<>();
         files.put(key, theme);
         addPictures(resources, root, base, key, files);
-        if (root.has(GROUND) && root.get(GROUND).asObject().has(COLORS))
-        {
-            final JsonObject ground = made.get(GROUND).asObject();
-            files.computeIfPresent(new ResourceKey(folder(key) + ground.get(IMAGE).asString()),
-                                   (picture, png) -> recolor(png, root.get(GROUND).asObject(), ground));
-        }
         return files;
     }
 
@@ -184,27 +183,6 @@ public final class ThemeMaker
                           resources.readBytes(new ResourceKey(folder(base) + image), MAX_FILE));
             }
         }
-    }
-
-    /**
-     * Give the picture of the ground its new colours.
-     * 
-     * @param png The picture.
-     * @param before The ground of the base.
-     * @param after The ground made.
-     * @return The picture changed.
-     */
-    private static byte[] recolor(byte[] png, JsonObject before, JsonObject after)
-    {
-        final JsonArray from = before.get(COLORS).asArray();
-        final JsonArray to = after.get(COLORS).asArray();
-        final Map<Integer, Integer> changes = new HashMap<>();
-        for (int i = 0; i < from.size(); i++)
-        {
-            changes.put(Integer.valueOf(ThemeColors.parse(from.get(i).asString())),
-                        Integer.valueOf(ThemeColors.parse(to.get(i).asString())));
-        }
-        return PngPalette.recolor(png, changes);
     }
 
     /**

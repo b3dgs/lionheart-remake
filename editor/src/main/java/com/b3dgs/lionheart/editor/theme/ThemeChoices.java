@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.editor.theme;
 
+import java.util.Arrays;
 import java.util.Locale;
 
 import com.b3dgs.lionengine.Configuration;
@@ -34,7 +35,7 @@ import com.b3dgs.lionheart.core.DataFiles;
  * 
  * <pre>
  * {"format": "lionheart.theme-choices", "version": 1, "hour": "dusk", "warmth": 0.0, "contrast": 0.5, "limits": true,
- *  "source": {"theme": "worlds/world-1/theme/1-1.json"}}
+ *  "ambience": "snow", "source": {"theme": "worlds/world-1/theme/1-1.json"}}
  * </pre>
  * 
  * @param hour The hour.
@@ -42,13 +43,21 @@ import com.b3dgs.lionheart.core.DataFiles;
  * @param contrast From 0 to 1: how far the colours of the base go to the light and to the shade of the hour.
  * @param limits {@code true} to stay inside the limits of the Amiga ({@link AmigaLimits}).
  * @param base The theme file whose layers, ground, water and lists are taken.
+ * @param ambience The particles ({@link ThemeAmbiences}), {@value #NO_AMBIENCE} for those of the base, if any.
  */
-public record ThemeChoices(Hour hour, double warmth, double contrast, boolean limits, ResourceKey base)
+public record ThemeChoices(Hour hour,
+                           double warmth,
+                           double contrast,
+                           boolean limits,
+                           ResourceKey base,
+                           String ambience)
 {
     /** Name of the format. */
     public static final String FORMAT = DataFiles.PREFIX + "theme-choices";
     /** Newest version of the format. */
     public static final int VERSION = 1;
+    /** Ambience of a theme without its own. */
+    public static final String NO_AMBIENCE = "none";
     /** The choices of a theme that names none: the day over the theme of 1-1. */
     public static final ThemeChoices DEFAULT = new ThemeChoices(Hour.DAY,
                                                                 0.0,
@@ -64,6 +73,8 @@ public record ThemeChoices(Hour hour, double warmth, double contrast, boolean li
     static final String CONTRAST = "contrast";
     /** Member of the limits. */
     static final String LIMITS = "limits";
+    /** Member of the ambience. */
+    static final String AMBIENCE = "ambience";
     /** Member of the source. */
     static final String SOURCE = "source";
     /** Member of the theme file of the source. */
@@ -102,6 +113,10 @@ public record ThemeChoices(Hour hour, double warmth, double contrast, boolean li
                                                                   .description("Limits of the Amiga: 4,096 colours,"
                                                                                + " one colour change per line.")
                                                                   .defaultValue(Boolean.TRUE);
+    /** Ambience. */
+    private static final Parameter<String> AMBIENCE_MEMBER = SCHEMA.choice(AMBIENCE, ThemeAmbiences.names())
+                                                                   .description("Particles over the scene.")
+                                                                   .defaultValue(NO_AMBIENCE);
     /** Source. */
     private static final Parameter<Configuration> SOURCE_MEMBER = SCHEMA.object(SOURCE, SOURCE_SCHEMA)
                                                                         .description("What the theme is made from.")
@@ -174,7 +189,8 @@ public record ThemeChoices(Hour hour, double warmth, double contrast, boolean li
                                                       WARMTH_MEMBER.readDouble(configuration),
                                                       CONTRAST_MEMBER.readDouble(configuration),
                                                       LIMITS_MEMBER.readBoolean(configuration),
-                                                      new ResourceKey(THEME_MEMBER.read(source)));
+                                                      new ResourceKey(THEME_MEMBER.read(source)),
+                                                      AMBIENCE_MEMBER.read(configuration));
         source.checkAllRead();
         configuration.checkAllRead();
         return choices;
@@ -188,12 +204,32 @@ public record ThemeChoices(Hour hour, double warmth, double contrast, boolean li
      * @param contrast From 0 to 1.
      * @param limits {@code true} to stay inside the limits of the Amiga.
      * @param base The theme file recoloured.
-     * @throws IllegalArgumentException If a number is out of its range.
+     * @param ambience The particles.
+     * @throws IllegalArgumentException If a number is out of its range or the ambience unknown.
      */
     public ThemeChoices
     {
+        if (!Arrays.asList(ThemeAmbiences.names()).contains(ambience))
+        {
+            throw new IllegalArgumentException("Not an ambience: " + ambience);
+        }
         check(WARMTH, warmth, -1.0);
         check(CONTRAST, contrast, 0.0);
+    }
+
+    /**
+     * Create choices without particles.
+     * 
+     * @param hour The hour.
+     * @param warmth From -1 to 1.
+     * @param contrast From 0 to 1.
+     * @param limits {@code true} to stay inside the limits of the Amiga.
+     * @param base The theme file recoloured.
+     * @throws IllegalArgumentException If a number is out of its range.
+     */
+    public ThemeChoices(Hour hour, double warmth, double contrast, boolean limits, ResourceKey base)
+    {
+        this(hour, warmth, contrast, limits, base, NO_AMBIENCE);
     }
 
     /**
@@ -217,28 +253,29 @@ public record ThemeChoices(Hour hour, double warmth, double contrast, boolean li
     }
 
     /**
-     * Get the bytes of the file of the choices.
+     * Get the bytes of the file of the choices, the ambience only when there is one.
      * 
      * @return The bytes.
      */
     public byte[] write()
     {
-        return new JsonWriter().beginObject()
-                               .name(Configuration.FORMAT)
-                               .value(FORMAT)
-                               .name(Configuration.VERSION)
-                               .value(VERSION)
-                               .name(HOUR)
-                               .value(hour.getName())
-                               .name(WARMTH)
-                               .value(warmth)
-                               .name(CONTRAST)
-                               .value(contrast)
-                               .name(LIMITS)
-                               .value(limits)
-                               .name(SOURCE)
-                               .value(createSource(base.path()))
-                               .endObject()
-                               .toBytes();
+        final JsonWriter writer = new JsonWriter().beginObject()
+                                                  .name(Configuration.FORMAT)
+                                                  .value(FORMAT)
+                                                  .name(Configuration.VERSION)
+                                                  .value(VERSION)
+                                                  .name(HOUR)
+                                                  .value(hour.getName())
+                                                  .name(WARMTH)
+                                                  .value(warmth)
+                                                  .name(CONTRAST)
+                                                  .value(contrast)
+                                                  .name(LIMITS)
+                                                  .value(limits);
+        if (!NO_AMBIENCE.equals(ambience))
+        {
+            writer.name(AMBIENCE).value(ambience);
+        }
+        return writer.name(SOURCE).value(createSource(base.path())).endObject().toBytes();
     }
 }

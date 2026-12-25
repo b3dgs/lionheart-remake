@@ -42,8 +42,8 @@ import com.b3dgs.lionheart.theme.ThemeWater;
  * Layers of the frame, from the back: {@link #LAYER_SKY}, {@link #LAYER_LIGHT}, {@link #LAYER_BACKGROUND},
  * {@link #LAYER_TILES}, {@link #LAYER_OBJECTS} and {@link #LAYER_HERO} (drawn by the hook, between the tiles and the
  * waves: {@code scene.PlayDrawing} plugs the drawing of the hero and of the actors there),
- * {@link #LAYER_WAVES}, {@link #LAYER_FOREGROUND}. The objects drawn by the hook take the colours of the tiles of their
- * line with {@link #getForegroundPalette()}.
+ * {@link #LAYER_WAVES}, {@link #LAYER_FOREGROUND}, {@link #LAYER_AMBIENCE}. The objects drawn by the hook take the
+ * colours of the tiles of their line with {@link #getObjectsPalette()}, in the tint of the actors if the theme has one.
  * </p>
  * 
  * <p>
@@ -82,6 +82,8 @@ public final class StagePicture implements AutoCloseable
     public static final int LAYER_WAVES = 6;
     /** Layer of the foreground of the ride, in front of everything. */
     public static final int LAYER_FOREGROUND = 7;
+    /** Layer of the particles of the ambience, over the whole scene. */
+    public static final int LAYER_AMBIENCE = 8;
     /** Key of the pictures of the waves. */
     public static final ResourceKey WAVES_FILE = new ResourceKey("panel/waves.png");
     /** Width of a picture of the waves: their period on the map (camera-display.md, "What is drawn"). */
@@ -145,6 +147,10 @@ public final class StagePicture implements AutoCloseable
     private final LightDrawing light;
     /** The surface of the water, {@code null} without water. */
     private final WaterSurface surface;
+    /** The particles, {@code null} if none. */
+    private final AmbienceDrawing ambience;
+    /** The tints by group of the lines. */
+    private final LineTints tints;
     /** The camera of the view. */
     private final StageCamera camera;
 
@@ -242,6 +248,9 @@ public final class StagePicture implements AutoCloseable
                             view.getWidth(),
                             view.getHeight(),
                             setup.heroLine());
+        tints = new LineTints(setup.parts().groups(), given);
+        ambience = setup.parts().ambience() == null ? null
+                                                    : new AmbienceDrawing(setup.parts().ambience(), view, textures);
         counters = new LayerCounters(setup.parts().layers());
         alternation = new SkyAlternation(setup.parts().sky().interlace());
         water = createWater(line, view.getHeight(), frameHeight);
@@ -345,7 +354,7 @@ public final class StagePicture implements AutoCloseable
 
     /**
      * Move the effects by one step: the counters of the layers, the alternation of the sky, the water, its wobble and
-     * its bubbles
+     * its bubbles, the particles
      * (the line of the water of a play is taken as the play stepped it). They are one step ahead of the rest
      * (camera-display.md, "Order"), so call it in the step before the picture, after the step of the play.
      */
@@ -360,6 +369,10 @@ public final class StagePicture implements AutoCloseable
         if (surface != null)
         {
             surface.step();
+        }
+        if (ambience != null)
+        {
+            ambience.step(water == null ? Double.NEGATIVE_INFINITY : (double) mapHeight - water.getLine() - WAVE_TOP);
         }
     }
 
@@ -389,10 +402,7 @@ public final class StagePicture implements AutoCloseable
                        counters,
                        water);
         final int frameLine = frame.getViewport().y();
-        copper.copyTo(frameLine, skyTable, foregroundTable, backgroundTable);
-        textures.update(skyPalette);
-        textures.update(foregroundPalette);
-        textures.update(backgroundPalette);
+        updatePalettes(frameLine);
 
         commands.add(sky.texture(), 0, 0, width, height)
                 .position(0, 0)
@@ -419,6 +429,28 @@ public final class StagePicture implements AutoCloseable
         hook.draw(commands, frame, LAYER_HERO);
         renderWobble(commands, frameLine);
         renderSurface(commands, left - view.getGuardLeft(), wavesLine, waveStep);
+        if (ambience != null)
+        {
+            ambience.render(commands, frame.getAlpha());
+        }
+    }
+
+    /**
+     * Give the renderer the colours of the lines computed, in the tints of the theme.
+     * 
+     * @param frameLine The line of the frame of the first line of the view.
+     */
+    private void updatePalettes(int frameLine)
+    {
+        copper.copyTo(frameLine, skyTable, foregroundTable, backgroundTable);
+        tints.apply(frameLine, copper.getWaterLine(), view.getHeight());
+        textures.update(skyPalette);
+        textures.update(foregroundPalette);
+        if (given.getObjectsPalette() != foregroundPalette)
+        {
+            textures.update(given.getObjectsPalette());
+        }
+        textures.update(backgroundPalette);
     }
 
     /**
@@ -558,7 +590,7 @@ public final class StagePicture implements AutoCloseable
 
     /**
      * Set the colours an actor writes to the registers of the map, from the next frame ({@link Copper#setWritten}): the
-     * tiles, the layers and the objects drawn with {@link #getForegroundPalette()} take them.
+     * tiles, the layers and the objects drawn with {@link #getObjectsPalette()} take them.
      * 
      * @param colours The colours, the registers from 0, 12-bit words {@code 0xRGB}, empty for the colours of the stage.
      */
@@ -578,13 +610,24 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
-     * Get the line palette of the tiles: the objects drawn by the hook take it with their own index map.
+     * Get the line palette of the tiles.
      * 
      * @return The handle of the line palette, {@value Copper#FOREGROUND_COLORS} colours by line.
      */
     public int getForegroundPalette()
     {
         return foregroundPalette;
+    }
+
+    /**
+     * Get the line palette of the objects: those drawn by the hook take it with their own index map.
+     * 
+     * @return The handle of the line palette, {@value Copper#FOREGROUND_COLORS} colours by line: the one of the tiles
+     *         ({@link #getForegroundPalette()}) unless the theme tints them apart.
+     */
+    public int getObjectsPalette()
+    {
+        return given.getObjectsPalette();
     }
 
     /**
@@ -640,7 +683,12 @@ public final class StagePicture implements AutoCloseable
      */
     public List<Runnable> takeReleases()
     {
-        return given.takeReleases(textures);
+        final List<Runnable> releases = given.takeReleases(textures);
+        if (ambience != null)
+        {
+            releases.add(ambience::close);
+        }
+        return releases;
     }
 
     @Override

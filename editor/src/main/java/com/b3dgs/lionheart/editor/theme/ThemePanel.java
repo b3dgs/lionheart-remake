@@ -145,6 +145,7 @@ final class ThemePanel extends JPanel
     {
         final List<InspectorRow> rows = model.getRows();
         final JsonValue limits = find(rows, ThemeChoices.LIMITS).getValue();
+        final JsonValue ambience = find(rows, ThemeChoices.AMBIENCE).getValue();
         return new ThemeChoices(Hour.of(find(rows, ThemeChoices.HOUR).getValue().asString()),
                                 find(rows, ThemeChoices.WARMTH).getValue().asDouble(),
                                 find(rows, ThemeChoices.CONTRAST).getValue().asDouble(),
@@ -152,7 +153,8 @@ final class ThemePanel extends JPanel
                                 new ResourceKey(find(rows, ThemeChoices.SOURCE).getValue()
                                                                                .asObject()
                                                                                .get(ThemeChoices.THEME)
-                                                                               .asString()));
+                                                                               .asString()),
+                                ambience == null ? ThemeChoices.NO_AMBIENCE : ambience.asString());
     }
 
     /**
