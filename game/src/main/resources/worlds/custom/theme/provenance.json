@@ -8,9 +8,10 @@
       "license": "GPL-3.0-or-later",
       "tools": [
         "Claude Opus 5.5",
-        "lionheart-remake-editor (DuskTheme, the theme generator of the engine)"
+        "Claude Opus 5.6",
+        "lionheart-remake-editor (theme.ThemeTool, the theme generator of the engine)"
       ],
-      "comment": "Dusk theme of the short stage (batch G14): the colours of the theme of 1-1 given by the theme generator of the engine from the key colours of a dusk, 4 bits per component"
+      "comment": "Theme of a dusk: the colours of the theme of 1-1 given by the theme generator of the engine from the choices of choices/dusk.json, inside the limits of the Amiga"
     },
     "dusk-clouds.png": {
       "author": "Thalion Software GmbH, 1993",
@@ -35,9 +36,124 @@
       "source": "generated",
       "license": "LicenseRef-Thalion-Lionheart",
       "tools": [
+        "lionheart-remake-convert",
+        "lionheart-remake-editor (theme.ThemeTool, the theme generator of the engine)"
+      ],
+      "comment": "worlds/world-1/theme/1-1-marsh.png, converted from original/, its palette changed to the colours of the theme. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "day.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.6",
+        "lionheart-remake-editor (theme.ThemeTool, the theme generator of the engine)"
+      ],
+      "comment": "Theme of a day, bright and clear: the colours of the theme of 1-1 given by the theme generator of the engine from the choices of choices/day.json, inside the limits of the Amiga"
+    },
+    "day-clouds.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
         "lionheart-remake-convert"
       ],
-      "comment": "Copy of worlds/world-1/theme/1-1-marsh.png, converted from original/, its colours set by the theme. All rights reserved by their holders, published by decision of the repository owner"
+      "comment": "Copy of worlds/world-1/theme/1-1-clouds.png, converted from original/, its colours set by the theme. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "day-mountains.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Copy of worlds/world-1/theme/1-1-mountains.png, converted from original/, its colours set by the theme. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "day-marsh.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert",
+        "lionheart-remake-editor (theme.ThemeTool, the theme generator of the engine)"
+      ],
+      "comment": "worlds/world-1/theme/1-1-marsh.png, converted from original/, its palette changed to the colours of the theme. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "dawn.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.6",
+        "lionheart-remake-editor (theme.ThemeTool, the theme generator of the engine)"
+      ],
+      "comment": "Theme of a dawn, warm and pale at the horizon: the colours of the theme of 1-1 given by the theme generator of the engine from the choices of choices/dawn.json, inside the limits of the Amiga"
+    },
+    "dawn-clouds.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Copy of worlds/world-1/theme/1-1-clouds.png, converted from original/, its colours set by the theme. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "dawn-mountains.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Copy of worlds/world-1/theme/1-1-mountains.png, converted from original/, its colours set by the theme. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "dawn-marsh.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert",
+        "lionheart-remake-editor (theme.ThemeTool, the theme generator of the engine)"
+      ],
+      "comment": "worlds/world-1/theme/1-1-marsh.png, converted from original/, its palette changed to the colours of the theme. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "cold.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.6",
+        "lionheart-remake-editor (theme.ThemeTool, the theme generator of the engine)"
+      ],
+      "comment": "Theme of a cold day of low contrast: the colours of the theme of 1-1 given by the theme generator of the engine from the choices of choices/cold.json, inside the limits of the Amiga"
+    },
+    "cold-clouds.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Copy of worlds/world-1/theme/1-1-clouds.png, converted from original/, its colours set by the theme. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "cold-mountains.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Copy of worlds/world-1/theme/1-1-mountains.png, converted from original/, its colours set by the theme. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "cold-marsh.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert",
+        "lionheart-remake-editor (theme.ThemeTool, the theme generator of the engine)"
+      ],
+      "comment": "worlds/world-1/theme/1-1-marsh.png, converted from original/, its palette changed to the colours of the theme. All rights reserved by their holders, published by decision of the repository owner"
     }
   }
 }

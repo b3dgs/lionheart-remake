@@ -8,7 +8,7 @@ from the root (a window with a display, else a command: `validate`, `playtest`, 
 
 | Part | What | Where |
 |---|---|---|
-| Formats | World, stage, theme, actor type, placement, differences of a hard level, moves, strokes, difficulty, story, list of the story sets, options, save, best times, sounds, music, hero frames, gallery lists, places of the blocks of the random levels, the three formats of the cinematics | `Editor.register` |
+| Formats | World, stage, theme, choices of a theme, actor type, placement, differences of a hard level, moves, strokes, difficulty, story, list of the story sets, options, save, best times, sounds, music, hero frames, gallery lists, places of the blocks of the random levels, the three formats of the cinematics | `Editor.register` |
 | Marks of the cells | `rope`, `climbing`, `damaging`, `deadly`, `destructible`, then the floors and the walls of the original kept ([levels.md](levels.md)), by bit of `core.Marks`: the tool `Marks` of the level tab paints them | `Editor.MARK_NAMES` |
 | Start levels | The level of the first stage of the story, and the dusk stage: `View > Stage map` starts there | `Editor.startLevel` |
 | Checks of a stage | `validate` and the problems panel read each level a stage file plays, with the links of its exits (exit to nowhere). `StageChecks` lists a level without entry (missing start) and the cells whose pair of tiles was never seen in the original maps of its tileset, or in its catalogue `brush/catalogue.json` for a tileset drawn for the remake (unknown pair) | `StageChecks` |
@@ -16,7 +16,8 @@ from the root (a window with a display, else a command: `validate`, `playtest`, 
 | Play | The playtest hook plays any stage file alone; a script ends when the stage ends by its exit | `PlayScenePlaytest` |
 | Brush measure | The table and pictures below | `BrushMeasure` |
 | Line tool | A line of ground drawn as a polyline, its ends and its fill written with columns learnt from the maps, and the cut of what has no solution | `LineBrush`, `LineCut`, `LineMeasure` |
-| Dusk stage | A short stage drawn with the brush, its theme from the generator | `DuskStage`, `DuskTheme` |
+| Dusk stage | A short stage drawn with the brush, its theme from the generator | `DuskStage` |
+| Themes | A theme made from an hour, warm or cold, a contrast, inside the limits of the Amiga (below) | `theme.ThemeTool`, `theme.ThemeInspector`, `theme.AmigaLimits` |
 | Stages that meet | The two stages of the passage without interruption, and the check of their edges (below) | `MeetStages`, `SeamChecks` |
 | Random blocks | The blocks of the random levels cut from the maps of the swamp (below) | `RandomBlocks`, `RandomBlocksTable`, `RandomBlocksPicture` |
 
@@ -27,6 +28,7 @@ java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.Br
 java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.StageChecks game/src/main/resources worlds/custom/levels/dusk/stage.json
 java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.ReachCheck game/src/main/resources worlds/custom/levels/dusk/stage.json [levels]
 java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.DuskStage game/src/main/resources
+java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.theme.ThemeTool game/src/main/resources worlds/custom/theme/dusk.json [options]
 java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.RandomBlocks game/src/main/resources
 java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.RandomBlocksPicture game/src/main/resources docs/pictures/random/blocks.png
 java -jar editor/target/lionheart-remake-editor.jar playtest game/src/main/resources/playtests/stage-dusk.json game/src/main/resources
@@ -276,12 +278,47 @@ seed 40 leaves the fewest, 59 cells (38 cells with a pair never seen, `StageChec
 so the collision is the one drawn: only the picture shows a seam. Seen from a blank level, the brush reports more where the shape is
 freer: the flat floor alone 0 cells, one slope about 30, a hole about 20; painting the air above the floor as `empty` too doubles them.
 
-Its theme `worlds/custom/theme/dusk.json` is the one of 1-1 recoloured by the theme generator of the engine (`ThemeGenerator`, sky
-`#221144` to `#EE7733`, light `#FFAA66`, shade `#332255`, contrast 0.5, 4 bits per component, the Amiga limits on, T3): every colour of
-1-1 is a source colour, the lists of colour changes take the generated value at their line, the rest the value at the middle; the sky
-is a stop every 8 entries from the top to the horizon colour; the moon of 1-1 is kept, its colours taken from the sky. Its pictures are
-copies of those of 1-1, coloured by the theme.
+Its theme is `worlds/custom/theme/dusk.json` (next section).
 `playtests/stage-dusk.json` ends it: right held, one jump over the hole, the exit at step 558.
+
+## The themes
+
+The generator (T3, package `editor.theme`) makes a theme from a base theme and a few choices, with the theme generator of the engine
+(`ThemeGenerator`). `worlds/custom/theme/` holds the four it made from 1-1, any stage file can name them:
+
+| Theme | Hour | Warmth | Contrast | Look |
+|---|---|---|---|---|
+| `day` | `day` | 0 | 0.55 | Bright and clear, blue sky, white horizon |
+| `dawn` | `dawn` | 0 | 0.5 | Violet to a warm and pale horizon |
+| `dusk` | `dusk` | 0 | 0.5 | Violet to an orange horizon |
+| `cold` | `day` | -0.8 | 0.3 | Pale blue, low contrast |
+
+- The choices are kept beside the theme, `choices/<theme>.json` (format `lionheart.theme-choices`): the same choices give the same bytes
+  (tested). The game never reads them.
+
+| Choice | Option | Value |
+|---|---|---|
+| Hour | `--hour` | `dawn`, `day`, `dusk`: the top and the horizon of the sky, the light, the shade (`Hour`) |
+| Warm or cold | `--warmth` | -1 (cold) to 1 (warm): every colour goes to one cold or warm colour, half way at most |
+| Contrast | `--contrast` | 0 to 1: the colours of the base go to the light and to the shade, half way at most |
+| Limits | `--limits` | `on` (default) or `off`: the limits of the Amiga |
+| Base | `--base` | Theme file recoloured, `worlds/world-1/theme/1-1.json` by default |
+
+- Command: `ThemeTool <data folder> <theme file> [options]`. Without option, the theme is made again from its kept choices. A theme that is
+  not there is made and its choices kept.
+- Window: open `choices/<theme>.json`, set the choices, press `Make the theme`. The theme is made from the choices shown; save the file to
+  keep them.
+- Each colour can then be changed by hand in the theme file. A file that is not the one its choices gave was changed by hand: the command
+  refuses and names it (`--force` writes over it), the window asks.
+- Limits of the Amiga (`AmigaLimits`): 4,096 colours, and one colour change per line in each list of the gradation. The mean of the two
+  colours of the sky is not checked: it is what the eye sees of two colours shown in turn. A theme out of the limits is not written, each
+  line and colour in excess is named. `ThemeTool <data folder> <theme file> --check` checks a theme changed by hand.
+- Colours: the lists go from the light at their top to the shade at their last line; the registers, layers, ground and water take the middle.
+  The sky goes evenly from its top to its horizon, at the entry where the sky of the base falls to the colours seen through its ground (224 in
+  1-1); those are recoloured as the rest. The moon of the base is kept, its colours taken from the sky, twice as far under it as in the base.
+- Pictures: the game finds the index of a pixel by its colour, `keys` of a layer, else `colors`. The layers get the colours of the base as
+  `keys`, their pictures are copies. The ground has no `keys` in the format: the palette of its picture is changed, so its `colors` cannot
+  be changed by hand without the picture.
 
 ## The stages that meet
 

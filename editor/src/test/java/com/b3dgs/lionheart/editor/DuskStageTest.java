@@ -32,7 +32,7 @@ import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
- * Test {@link DuskStage} and {@link DuskTheme}: the files of the short stage are the ones they make.
+ * Test {@link DuskStage}: the level of the short stage is the one it makes.
  */
 final class DuskStageTest
 {
@@ -59,32 +59,5 @@ final class DuskStageTest
         assertEquals(DuskStage.WIDTH, level.width());
         assertEquals(DuskStage.HEIGHT, level.height());
         assertTrue(StageChecks.hasStart(level));
-    }
-
-    /**
-     * Test that the theme is the one the generator makes from the theme of 1-1.
-     * 
-     * @throws IOException If the theme cannot be read.
-     */
-    @Test
-    void testTheme() throws IOException
-    {
-        final byte[] theme = DuskTheme.generate(RESOURCES, DuskStage.BASE_THEME, DuskStage.PICTURES);
-
-        assertArrayEquals(Files.readAllBytes(new File(DATA, DuskStage.THEME.path()).toPath()), theme);
-    }
-
-    /**
-     * Test the colours of the generator: three digits of the Amiga, 4 bits per component.
-     */
-    @Test
-    void testColors()
-    {
-        assertEquals(0x112233, DuskTheme.parse("123"));
-        assertEquals(0x102030, DuskTheme.parse("#102030"));
-        assertEquals("123", DuskTheme.amiga(0x112233));
-        assertEquals(0x221144, DuskTheme.mix(DuskTheme.SKY_TOP, DuskTheme.SKY_HORIZON, 0.0));
-        assertEquals(0xEE7733, DuskTheme.mix(DuskTheme.SKY_TOP, DuskTheme.SKY_HORIZON, 1.0));
-        assertEquals(0x884444, DuskTheme.mix(DuskTheme.SKY_TOP, DuskTheme.SKY_HORIZON, 0.5));
     }
 }
