@@ -26,6 +26,7 @@ import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.boss.BossRandom;
+import com.b3dgs.lionheart.core.OriginalRandom;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -104,7 +105,7 @@ public final class Laser implements ActorBehaviour
     /** The line where the first flash stops, pixels, y downwards. */
     private int bottom;
     /** The random numbers of the dust, a decoration: apart from those of the play, which it never changes. */
-    private final BossRandom random = new BossRandom();
+    private final OriginalRandom random = BossRandom.create();
     /** Steps of burning left before the next dust. */
     private int dust;
     /** {@code true} after the first step. */

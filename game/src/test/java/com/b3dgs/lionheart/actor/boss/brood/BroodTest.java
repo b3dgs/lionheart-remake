@@ -45,6 +45,7 @@ import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.BossRandom;
 import com.b3dgs.lionheart.core.EventKind;
+import com.b3dgs.lionheart.core.OriginalRandom;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.view.ActorSprites;
@@ -706,7 +707,7 @@ final class BroodTest
     @Test
     void testRandom()
     {
-        final BossRandom random = new BossRandom();
+        final OriginalRandom random = BossRandom.create();
         assertEquals(17 * 53527 >>> 8 & 32767, random.next());
         final long seed = 17 * 53527L & 0xFFFF;
         assertEquals((int) (seed * 53527L & 0xFFFF_FFFFL) >>> 8 & 32767, random.next());

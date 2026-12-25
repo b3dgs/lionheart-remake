@@ -21,10 +21,8 @@ import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.HeroBody;
-import com.b3dgs.lionheart.actor.boss.phased.PhasedBoss;
-import com.b3dgs.lionheart.actor.chain.SwingingPlatform;
-import com.b3dgs.lionheart.actor.duel.Duelist;
-import com.b3dgs.lionheart.actor.walker.Eater;
+import com.b3dgs.lionheart.actor.HeroSight;
+import com.b3dgs.lionheart.actor.Meals;
 import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.core.Slots;
 import com.b3dgs.lionheart.core.Stock;
@@ -35,10 +33,8 @@ import com.b3dgs.lionheart.hero.Heroes;
  * The fight of a play (docs/reference/specs/hero-fight.md): the strokes of the heroes, the hits they give to the
  * actors and take from them and from the ground, their deaths. Created once per play by the scene, after the heroes
  * and the actors: it gives its rules to the moves of the heroes ({@link Heroes#setFight}) and adds, at
- * {@link Slots#FIGHT}, the end of the drowning and of the eaters. It gives the actors the body of the heroes, their
- * look to the duelists ({@link Duelist#setLook}) and to the last boss ({@link PhasedBoss#setLook}), their kneeling
- * to the swings ({@link SwingingPlatform#setKneeling}). The hit points, the lives and the sword are those of
- * {@link Simulation#getStock(int)}.
+ * {@link Slots#FIGHT}, the end of the drowning and of the eaters. It gives the actors the body of the heroes and their
+ * look ({@link HeroSight}). The hit points, the lives and the sword are those of {@link Simulation#getStock(int)}.
  * 
  * <p>
  * The stage restarts a player whose hero {@link #isRestartWanted(int) wants it}: it puts the hero at the restart
@@ -91,16 +87,12 @@ public final class Fights
     }
 
     /**
-     * Show the heroes to the actors that look at them: the duelists, the last boss, the swings. Called again when the
-     * actors start another stage ({@link Actors#startStage}).
+     * Show the heroes to the actors that look at them ({@link HeroSight}). Called again when the actors start another
+     * stage ({@link Actors#startStage}).
      */
     public void showHeroes()
     {
-        final HeroLooks looks = new HeroLooks(heroes, fighters);
-        Duelist.setLook(actors, looks);
-        PhasedBoss.setLook(actors, looks);
-        final TraitStorage<Hero> storage = heroes;
-        SwingingPlatform.setKneeling(actors, hero -> storage.has(hero) && storage.get(hero).isKneeling());
+        HeroSight.get(actors).setLook(new HeroLooks(heroes, fighters));
     }
 
     /**
@@ -210,7 +202,7 @@ public final class Fights
     public boolean isSwallowed(int player)
     {
         final Hero hero = getHero(player);
-        return actors != null && hero != null && hero.isEaten() && Eater.getEaten(actors, player) != 0L;
+        return actors != null && hero != null && hero.isEaten() && Meals.get(actors).getPlant(player) != Meals.NO_PLANT;
     }
 
     /**
@@ -232,7 +224,7 @@ public final class Fights
         }
         if (actors != null)
         {
-            Eater.release(actors, player);
+            Meals.get(actors).release(player);
         }
     }
 
@@ -273,7 +265,8 @@ public final class Fights
                     stock.setLives(stock.getLives() + 1);
                     fighters[player].lifeLost = false;
                 }
-                if (actors != null && !hero.isProtected() && !hero.isEaten() && Eater.getEaten(actors, player) != 0L)
+                if (actors != null && !hero.isProtected() && !hero.isEaten()
+                    && Meals.get(actors).getPlant(player) != Meals.NO_PLANT)
                 {
                     hero.startEaten();
                 }

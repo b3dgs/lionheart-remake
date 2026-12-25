@@ -52,6 +52,7 @@ import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.HeroLook;
+import com.b3dgs.lionheart.actor.HeroSight;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedBoss;
@@ -683,7 +684,7 @@ final class StoryWalk implements AutoCloseable
         final StagePlay play = getPlay();
         final Actors actors = play.getActors();
         final BossPart part = BossPart.get(actors);
-        PhasedBoss.setLook(actors, new Downward());
+        HeroSight.get(actors).setLook(new Downward());
         final Placed stand = findStand();
         int steps = 0;
         while (!part.isVictory() && steps < FIGHT)

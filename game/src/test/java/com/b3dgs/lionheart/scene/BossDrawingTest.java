@@ -30,6 +30,7 @@ import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.HeroLook;
+import com.b3dgs.lionheart.actor.HeroSight;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedBoss;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedFight;
@@ -321,7 +322,7 @@ final class BossDrawingTest
         try (DrawnStage stage = new DrawnStage("7-2", size, UnaryOperator.identity()))
         {
             final Actors actors = stage.getPlay().getActors();
-            PhasedBoss.setLook(actors, new Downward());
+            HeroSight.get(actors).setLook(new Downward());
             PhasedBoss demon = null;
             for (int steps = 0; steps < LIMIT && (demon == null || demon.getHits() < WEAK_HITS); steps++)
             {

@@ -30,6 +30,7 @@ import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.HeroLook;
+import com.b3dgs.lionheart.actor.HeroSight;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
 import com.b3dgs.lionheart.core.EventKind;
@@ -267,7 +268,7 @@ final class DuelTest
         final long id = duelist(play);
         final Duelist duelist = play.behaviour(id, Duelist.class);
         final Look look = new Look();
-        Duelist.setLook(play.getActors(), look);
+        HeroSight.get(play.getActors()).setLook(look);
         hero(play, X, 40);
         play.step(1);
         assertEquals(Duelist.WALK, duelist.getMode(), "33 to 80: nothing");

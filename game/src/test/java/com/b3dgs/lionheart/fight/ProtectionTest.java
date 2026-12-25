@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.Meals;
 import com.b3dgs.lionheart.actor.WaterLine;
-import com.b3dgs.lionheart.actor.walker.Eater;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Stock;
 
@@ -184,7 +184,7 @@ final class ProtectionTest
         final FightStage stage = protect(316.0, FightStage.FLOOR + 40.0);
         stage.addEater(300.0, FightStage.FLOOR + 32.0);
         stage.step(STEPS);
-        assertNotEquals(0L, Eater.getEaten(stage.actors(), 0), "bitten");
+        assertNotEquals(0L, Meals.get(stage.actors()).getPlant(0), "bitten");
         assertFalse(stage.fights().isSwallowed(0));
         checkSafe(stage);
         stage.close();

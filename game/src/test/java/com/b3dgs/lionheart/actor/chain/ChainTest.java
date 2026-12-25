@@ -32,6 +32,8 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
+import com.b3dgs.lionheart.actor.HeroLook;
+import com.b3dgs.lionheart.actor.HeroSight;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
 import com.b3dgs.lionheart.core.EventKind;
@@ -358,7 +360,7 @@ final class ChainTest
         play.step(1);
         assertEquals(6144, swing.getSpeed(), "nobody on it");
         final long end = swing.getParts()[1];
-        SwingingPlatform.setKneeling(play.getActors(), hero -> true);
+        HeroSight.get(play.getActors()).setLook(new Kneeling());
         for (int i = 0; i < 3; i++)
         {
             play.hero(0, play.getActors().getCenterX(end), play.getActors().getTop(end));
@@ -372,5 +374,35 @@ final class ChainTest
         assertEquals(SwingingPlatform.fall(before, whole, SwingingPlatform.pump(before, whole)),
                      swing.getSpeed(),
                      "his kneeling pumps");
+    }
+
+    /**
+     * The look of a hero who kneels.
+     */
+    private static final class Kneeling implements HeroLook
+    {
+        @Override
+        public boolean isFacingRight(long hero)
+        {
+            return true;
+        }
+
+        @Override
+        public int getFightType(long hero)
+        {
+            return 0;
+        }
+
+        @Override
+        public boolean isPushed(long hero)
+        {
+            return false;
+        }
+
+        @Override
+        public boolean isKneeling(long hero)
+        {
+            return true;
+        }
     }
 }

@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.menu;
 
+import com.b3dgs.lionheart.core.Rgb12;
+
 /**
  * The fade of a screen of the menu (menu.md, "Display and palettes"): once per field every component of every colour,
  * of 4 bits, moves by 1 toward its target, so a fade lasts {@value #STEPS} fields since white is in every palette.
@@ -30,8 +32,6 @@ public final class MenuFade
     private static final int BYTE = 8;
     /** Mask of a component of the colours of the frame. */
     private static final int BYTE_MASK = 0xFF;
-    /** Factor from 4 to 8 bits. */
-    private static final int EXPAND = 17;
 
     /** The state. */
     private State state = State.BLACK;
@@ -150,8 +150,8 @@ public final class MenuFade
         int color = 0;
         for (int shift = BYTE * 2; shift >= 0; shift -= BYTE)
         {
-            final int target = (rgb >> shift & BYTE_MASK) / EXPAND;
-            color |= component(target, step, up) * EXPAND << shift;
+            final int target = Rgb12.narrow(rgb >> shift & BYTE_MASK);
+            color |= Rgb12.widen(component(target, step, up)) << shift;
         }
         return color;
     }

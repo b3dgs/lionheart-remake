@@ -17,9 +17,10 @@
 package com.b3dgs.lionheart.actor;
 
 /**
- * What the duelist sees of a hero beyond his place (docs/reference/specs/objects-swamp-tower.md, "Type 41: hooded
- * fighter", "Walk (0)" and "Defence"): his direction, his attack and his flicker after a hurt. The actors do not reach
- * the hero package: the play gives this look; without it the duelist sees no attack and no flicker.
+ * What the actors see of a hero beyond his place (docs/reference/specs/objects-swamp-tower.md, "Type 41: hooded
+ * fighter", "Walk (0)" and "Defence"; bosses.md, "Boss 7: the demon"): his direction, his attack, his flicker after a
+ * hurt and whether he kneels. The actors do not reach the hero package: the play gives this look ({@link HeroSight});
+ * without it they see no attack, no flicker and no kneeling.
  */
 public interface HeroLook
 {
@@ -83,4 +84,15 @@ public interface HeroLook
      * @return {@code true} if he flickers.
      */
     boolean isPushed(long hero);
+
+    /**
+     * Tell if a hero kneels, read by the swinging platforms he stands on.
+     *
+     * @param hero The hero.
+     * @return {@code true} if he kneels.
+     */
+    default boolean isKneeling(long hero)
+    {
+        return false;
+    }
 }
