@@ -173,7 +173,8 @@ public record StageStart(ResourceKey stage, String levels, double strength, int 
         return StageFile.load(resources, stage)
                         .difficulties()
                         .stream()
-                        .filter(difficulty -> level.equals(difficulty.level()) || level.equals(difficulty.differences()))
+                        .filter(difficulty -> level.equals(difficulty.level())
+                                              || level.equals(difficulty.differences()))
                         .map(StageDifficulty::levels)
                         .findFirst();
     }
