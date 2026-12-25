@@ -19,13 +19,14 @@ package com.b3dgs.lionheart.stage;
 import java.util.Locale;
 
 /**
- * How the game passes from a stage to the next one on a link (requirement T5).
+ * How the game passes from a stage to the next one on a link that names it (requirement T5, docs/remake/passage.md,
+ * "Which links"). A link that names none passes as the original does.
  */
 public enum Passage
 {
-    /** At once. */
+    /** The next picture at once after the load: no loading picture, no black step. */
     CUT,
-    /** Through black: the passage of the original stages, which were not drawn to meet (requirement T5, default). */
+    /** The picture fades to black, the next stage is loaded, its picture fades in from black: no loading picture. */
     FADE,
     /** Without any interruption: the next stage loaded before, where the ground of both stages meets. */
     SEAMLESS;

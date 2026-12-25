@@ -1,8 +1,8 @@
 # What a theme file holds
 
 The members of a theme file that the original has no use for: tints by group, a filled sky, a layer that moves on y, a ground
-given by three numbers, the period of the wave of the water, a sun, particles. Each one is optional, and a file without it
-draws the same pixels as before.
+given by three numbers, the period of the wave of the water, a sun, particles;
+and the slide from a theme to another one. Each one is optional, and a file without it draws the same pixels as before.
 
 ## Scope
 
@@ -23,7 +23,7 @@ Nothing is kept in a save nor in the options. A theme is read once, when its sta
 loaded, the message has the file, the line and the member.
 
 The particles are the only thing that moves by itself: they are in the drawing (`view.AmbienceDrawing`), not in the play. The
-play never reads them nor their random source.
+play never reads them nor their random source. A slide between two themes is there too (`view.ThemeSlide`): one count of steps.
 
 ## Constants and tables
 
@@ -115,6 +115,45 @@ particles. Nothing is created by a step or a picture.
 The wave of the water follows `period` in `actor.WaterLine`: at the step `n` its line is the one of the entry `n x 512 / period` of the
 sine table of the original. The pictures of the waves and the wobble under the surface keep the steps of the original.
 
+### Slide between two themes
+
+Requirement T4. Two cases, the same slide of 100 steps (`SlideSteps.STEPS`, 2 seconds):
+
+- After a passage without interruption, from the theme of the stage left to that of the next one ([passage.md](passage.md)).
+- In a part of a stage: the member `themeChange` of the stage file (`stage.ThemeChange`).
+
+| Member of `themeChange` | Values | Default |
+|---|---|---|
+| `theme` | The key of a theme file | Required |
+| `from` | First column of the part, cells from the left of the level, 0 or more | Required |
+| `to` | Column where the part ends, excluded, more than `from` | The end of the level |
+
+```json
+{"themeChange": {"theme": "worlds/custom/theme/dawn.json", "from": 40}}
+```
+
+`StagePicture.step` moves the count by one towards the theme of the place of the hero of the view, so a hero who turns back slides
+back from where the colours are. A restart puts the colours of its place at once. The stage `dusk` slides to the dawn at 40 cells.
+The play reads none of it: a playtest is the same with and without the member.
+
+With the part `p` of the other theme, 0 to 1:
+
+| What | Rule |
+|---|---|
+| Sky, gradation, tiles, objects, waves, colours under the surface, tints | The colours of each line are computed for both themes, then mixed by `p`, each component rounded |
+| Layers and ground | The same pictures at the same places: their colours by line are mixed, one drawing. Else both are drawn, one at the opacity `p`, the other at `1 - p` |
+| Light | As the layers, by itself: the moon of 1-1, `dawn` and `dusk` is one picture; with the sun of `day` and `cold` both are drawn |
+| Particles | Each theme has its own, their number by its part |
+| Water | Line, waves, bubbles, wobble and the colours of a hero under it are those of the stage played, at once |
+| Pixels of the tiles and of the actors that no list of colours changes | Those of the stage played |
+
+Two pictures are the same when their pixels are, computed once at the load. The mix is in 8 bits per component, whatever
+`colorDepth`. A boss part that replaces the map has the colours of its own theme only. Everything is made at the load; a step and a
+picture create nothing.
+
+**Why not `ThemeFade` of the engine.** Its themes come only from a `lionengine.theme` file, which cannot hold two alternating skies nor
+the lists by line that the layers and the water change; and a fade has 64 steps at most, not 100. So the game mixes its own lines.
+
 ## Edge cases
 
 - A group with `amount` 0 is as a group that is not named.
@@ -139,6 +178,8 @@ The particles are drawn between their two last places, as the actors. The rest h
 | `ThemeMembersTest` | The layer moved on y, the filled sky in the picture |
 | `AmbienceDrawingTest` | The density of each kind, the water, the same particles from the same seed, the picture |
 | `StagePictureTest`, `StageScreensTest` | The stages of the original, without any of these members, unchanged |
+| `SlideStepsTest`, `scene.ThemeSlideTest` | The steps of a slide, back from its middle, ended at once; its pictures at a seam; the part of a stage, in, back and after a restart; the slide of `dusk` on the route of its playtest |
+| `StageFileTest.testThemeChange` | The member `themeChange`, its default, its refusals |
 | `ThemeMakerTest`, `SunPictureTest` | The four themes and the sun are the bytes that the tools write |
 
 ## To be defined
@@ -148,4 +189,8 @@ The particles are drawn between their two last places, as the actors. The rest h
 | Tint of the enemies | Every actor takes it, platforms and pickups too |
 | Dawn and dusk | They keep the moon of 1-1 |
 | Snow, embers, dust | The values of the table above, seen on 1-1; no stage uses `cold` yet |
+| Colours of a slide | Mixed in 8 bits per component, so between two themes of `colorDepth` 4 colours are shown that the Amiga does not have |
+| Pictures that differ | Cross fade by opacity: half way both are half seen, the sky through them |
+| Water in a slide | That of the stage played, at once. Every theme of the custom stages has the same line |
+| Stage that uses `themeChange` | `dusk`, to the dawn, from 40 of its 80 cells |
 | Speeds of a ground of the remake | No theme uses `speeds`: a picture has to be drawn for them |

@@ -60,7 +60,7 @@ final class PassagePlay implements AutoCloseable
     /** The story. */
     static final ResourceKey STORY = new ResourceKey("stories/custom/story.json");
     /** The route to the seam. */
-    static final ResourceKey ROUTE = new ResourceKey("playtests/stage-meet-1.json");
+    static final ResourceKey ROUTE = getRoute("meet-1");
     /** The size of the widest view, 426 pixels. */
     static final ViewSize WIDE = new ViewSize(426, 240);
     /** The name of the difficulty in the saves. */
@@ -133,7 +133,7 @@ final class PassagePlay implements AutoCloseable
      */
     PassagePlay(ViewSize size, Resources resources, String difficulty)
     {
-        this(size, resources, null, difficulty);
+        this(size, resources, null, difficulty, "meet-1");
     }
 
     /**
@@ -145,18 +145,48 @@ final class PassagePlay implements AutoCloseable
      */
     PassagePlay(ViewSize size, Resources resources, WorkerPool pool)
     {
-        this(size, resources, pool, NORMAL);
+        this(size, resources, pool, NORMAL, "meet-1");
     }
 
     /**
-     * Enter the stage {@code meet-1} at its start, with other resources and workers, in a difficulty.
+     * Enter a stage of the custom story at its start and run its steps without the game and its black ones, so that the
+     * steps after them are those of its playtest.
+     * 
+     * @param size The size of the view.
+     * @param stage The id of the stage.
+     * @return The play.
+     */
+    static PassagePlay enter(ViewSize size, String stage)
+    {
+        final PassagePlay play = new PassagePlay(size, Game.createResources(), null, NORMAL, stage);
+        while (play.getPlay().isBlack())
+        {
+            play.scene.step(play.inputs);
+        }
+        return play;
+    }
+
+    /**
+     * Get the key of the playtest of a stage.
+     * 
+     * @param stage The id of the stage.
+     * @return The key.
+     */
+    private static ResourceKey getRoute(String stage)
+    {
+        return new ResourceKey("playtests/stage-" + stage + ".json");
+    }
+
+    /**
+     * Enter a stage at its start, with other resources and workers, in a difficulty.
      * 
      * @param size The size of the view.
      * @param resources The resources of the game.
      * @param pool The workers, {@code null} for those run by the test.
      * @param difficulty The name of the difficulty.
+     * @param stage The id of the stage.
      */
-    private PassagePlay(ViewSize size, Resources resources, WorkerPool pool, String difficulty)
+    private PassagePlay(ViewSize size, Resources resources, WorkerPool pool, String difficulty, String stage)
     {
         super();
 
@@ -171,10 +201,10 @@ final class PassagePlay implements AutoCloseable
         textures = new Textures(backend.getTextureStore());
         saves = new Saves(new MemoryProvider(), log);
         this.difficulty = difficulty;
-        saves.setProgress(CUSTOM, difficulty, new Progress("meet-1", -1, 4, 4, 3, 2, 0, Stock.SWORD_NEW_GAME, 0L, false));
+        saves.setProgress(CUSTOM, difficulty, new Progress(stage, -1, 4, 4, 3, 2, 0, Stock.SWORD_NEW_GAME, 0L, false));
         saves.write();
         final Resources counted = new Resources(files);
-        events = DataFiles.read(resources, ROUTE).asObject().get("input").asArray();
+        events = DataFiles.read(resources, getRoute(stage)).asObject().get("input").asArray();
         final PlayServices services = new PlayServices(counted,
                                                        textures,
                                                        Strings.load(resources, Strings.REFERENCE),
@@ -353,6 +383,29 @@ final class PassagePlay implements AutoCloseable
     PixelBuffer draw(double alpha)
     {
         present(alpha);
+        return capture();
+    }
+
+    /**
+     * Draw a frame of the whole scene, the black between two stages included.
+     * 
+     * @return The picture.
+     */
+    PixelBuffer drawScene()
+    {
+        commands.clear();
+        scene.render(1.0, 0.0);
+        backend.present(commands);
+        return capture();
+    }
+
+    /**
+     * Read the frame presented.
+     * 
+     * @return The picture.
+     */
+    private PixelBuffer capture()
+    {
         final int[] pixels = new int[size.width() * size.height()];
         backend.capture(FrameSource.LOGICAL, pixels);
         final PixelBuffer picture = new PixelBuffer(size.width(), size.height());

@@ -17,9 +17,10 @@
       "source": "hand-made",
       "license": "GPL-3.0-or-later",
       "tools": [
-        "Claude Opus 5.5"
+        "Claude Opus 5.5",
+        "Claude Opus 5.6"
       ],
-      "comment": "Stage file of the short dusk stage (batch G14), its level and its theme named by path, the music of world 1"
+      "comment": "Stage file of the short dusk stage (batch G14), its level and its theme named by path, the music of world 1, the slide to the dawn of its second half"
     }
   }
 }

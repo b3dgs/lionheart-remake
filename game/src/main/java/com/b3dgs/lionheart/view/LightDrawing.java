@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.view;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionheart.theme.SkyColor;
+import com.b3dgs.lionheart.theme.ThemeColor;
 import com.b3dgs.lionheart.theme.ThemeLight;
 import com.b3dgs.lionheart.theme.ThemeParts;
 import com.b3dgs.lionheart.theme.ThemeSky;
@@ -73,16 +74,13 @@ final class LightDrawing
     }
 
     /**
-     * Draw the light: its colours are those of the sky shifted down, the colour of the sky shown, the mean in the
-     * modern mode (copper.md, "Moon"; camera-display.md, "Modern mode"). It is fixed on the screen: at the same
-     * distance from the middle of the view as in the view of the original (copper.md, "Position": the middle of the
-     * moon 45 pixels right of the middle), whatever the camera and its limits; vertically it follows the sky.
+     * Compute the colours of the light on its lines: those of the sky shifted down, the colour of the sky shown, the
+     * mean in the modern mode (copper.md, "Moon"; camera-display.md, "Modern mode").
      * 
-     * @param commands The buffer.
      * @param frameLine The line of the frame of the first line of the view.
      * @param shown The sky shown, as {@link SkyAlternation#getShown}.
      */
-    void render(CommandBuffer commands, int frameLine, SkyColor shown)
+    void fill(int frameLine, SkyColor shown)
     {
         final int line = source.line() + copper.getShiftY();
         final int colors = source.sources().length;
@@ -98,10 +96,40 @@ final class LightDrawing
                 }
             }
         }
+    }
+
+    /**
+     * Slide the colours computed to those of the light of another theme, of the same picture at the same place,
+     * computed for the same frame.
+     * 
+     * @param other The light of the other theme.
+     * @param frameLine The line of the frame of the first line of the view.
+     * @param part The part of the other theme, from 0 to 1.
+     */
+    void mix(LightDrawing other, int frameLine, double part)
+    {
+        final int colors = source.sources().length;
+        final int first = Math.max(0, frameLine + source.line() + copper.getShiftY());
+        final int last = Math.min(frameHeight, frameLine + source.line() + copper.getShiftY() + picture.height());
+        ThemeColor.mix(table, other.table, first * colors, last * colors, part);
+    }
+
+    /**
+     * Draw the light with the colours computed. It is fixed on the screen: at the same distance from the middle of the
+     * view as in the view of the original (copper.md, "Position": the middle of the moon 45 pixels right of the
+     * middle), whatever the camera and its limits; vertically it follows the sky.
+     * 
+     * @param commands The buffer.
+     * @param opacity The opacity, 1 for the light of the only theme shown.
+     */
+    void render(CommandBuffer commands, float opacity)
+    {
         textures.update(palette);
+        final int line = source.line() + copper.getShiftY();
         final int x = getLightX(source, view.getWidth()) + view.getGuardLeft();
         commands.add(picture.texture(), 0, 0, picture.width(), picture.height())
                 .position((float) x, (float) line)
+                .alpha(opacity)
                 .layer(StagePicture.LAYER_LIGHT)
                 .raster(picture.indexMap(), palette);
     }

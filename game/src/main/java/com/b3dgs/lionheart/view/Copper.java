@@ -214,6 +214,44 @@ public final class Copper
                         LayerCounters counters,
                         WaterLevel level)
     {
+        place(viewLeft, viewTop, viewShiftX, viewShiftY, counters);
+        water = level == null || level.getLine() == WaterLevel.NONE
+                ? height
+                : Math.clamp((long) level.getFirstDrawnLine() - top, 0, height);
+        computeLines(shown);
+    }
+
+    /**
+     * Compute the lines of another theme behind the same picture: the view, the water and the hero are those of the
+     * lines shown, at another place of the map for the theme of a stage left (docs/remake/passage.md, "Slide of the
+     * colours").
+     * 
+     * @param drawn The lines shown, computed before.
+     * @param columns The columns of the map of these lines right of the map shown.
+     * @param lines The lines of the map of these lines below the top of the map shown.
+     * @param shown The colour of the sky shown.
+     * @param counters The counters of the layers.
+     */
+    void follow(Copper drawn, int columns, int lines, SkyColor shown, LayerCounters counters)
+    {
+        heroStart = drawn.heroStart;
+        written = drawn.written;
+        place(drawn.left + columns, drawn.top + lines, drawn.shiftX, drawn.shiftY, counters);
+        water = parts.water() == null ? height : drawn.water;
+        computeLines(shown);
+    }
+
+    /**
+     * Place the view on the map, and the cameras of the original in it.
+     * 
+     * @param viewLeft The left of the view, in pixels of the map.
+     * @param viewTop The top of the view, in pixels of the map.
+     * @param viewShiftX The columns of the view left of the picture of the original.
+     * @param viewShiftY The lines of the view above the picture of the original.
+     * @param counters The counters of the layers.
+     */
+    private void place(int viewLeft, int viewTop, int viewShiftX, int viewShiftY, LayerCounters counters)
+    {
         left = viewLeft;
         top = viewTop;
         shiftX = viewShiftX;
@@ -224,9 +262,15 @@ public final class Copper
         horizon = parts.layers() != null && parts.layers().horizon() != null
                   ? parts.layers().horizon().line(mapHeight, cameraY)
                   : 0;
-        water = level == null || level.getLine() == WaterLevel.NONE
-                ? height
-                : Math.clamp((long) level.getFirstDrawnLine() - top, 0, height);
+    }
+
+    /**
+     * Compute the lines of the view placed.
+     * 
+     * @param shown The colour of the sky shown.
+     */
+    private void computeLines(SkyColor shown)
+    {
         spans();
         requests();
         computeSky(shown);

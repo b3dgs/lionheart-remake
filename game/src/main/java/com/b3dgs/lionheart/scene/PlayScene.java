@@ -282,6 +282,10 @@ public final class PlayScene implements Scene
         {
             current.stepLoading(actions.get(0));
         }
+        else if (current.isFading())
+        {
+            current.stepFade();
+        }
         else if (flow.isRunEnded())
         {
             flow.stepRunEnd(actions.get(0));
@@ -413,6 +417,7 @@ public final class PlayScene implements Scene
         {
             debug.render(frame, stage, current.getViews(), alpha);
         }
+        current.renderFade(frame);
     }
 
     @Override
@@ -426,8 +431,8 @@ public final class PlayScene implements Scene
         else if (!flow.isCovered())
         {
             resizeFrame(size);
-            // Nothing moves between two steps once the run is ended.
-            renderPlay(flow.isRunEnded() ? 1.0 : alpha);
+            // Nothing moves between two steps once the run is ended, nor behind the black between two stages.
+            renderPlay(flow.isRunEnded() || current.isFading() ? 1.0 : alpha);
         }
     }
 

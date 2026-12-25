@@ -40,6 +40,8 @@ final class GroundDrawing
     private final int palette;
     /** Tell if the ground goes on after its last line of the original. */
     private final boolean continued;
+    /** The opacity of the ground drawn. */
+    private float opacity = 1.0F;
 
     /**
      * Create the drawing of the ground.
@@ -74,9 +76,11 @@ final class GroundDrawing
      * 
      * @param commands The buffer.
      * @param end The line of the view where the second playfield stops.
+     * @param shown The opacity, 1 for the ground of the only theme shown.
      */
-    void render(CommandBuffer commands, int end)
+    void render(CommandBuffer commands, int end, float shown)
     {
+        opacity = shown;
         final int first = copper.getFirst(index) + copper.getShiftY();
         final int last = continued ? end : Math.min(end, copper.getEnd(index) + copper.getShiftY());
         final int d = theme.scroll().position(copper.getLayersX());
@@ -172,6 +176,7 @@ final class GroundDrawing
     {
         commands.add(ground.texture(), source, row, length, 1)
                 .position((float) column, (float) line)
+                .alpha(opacity)
                 .layer(StagePicture.LAYER_BACKGROUND);
         if (ground.indexMap() != 0)
         {

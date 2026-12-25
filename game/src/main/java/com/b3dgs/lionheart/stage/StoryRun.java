@@ -329,8 +329,10 @@ public final class StoryRun
      * Go on after the victory over a boss: from a stage, through its link to its boss part
      * ({@link Passage#SEAMLESS}), then the link {@link LinkKind#BOSS_VICTORY} of the boss part, else the link chosen
      * as by an exit; the end of the story when there is none.
+     * 
+     * @return The link followed, {@code null} if there is none.
      */
-    public void followBossVictory()
+    public StoryLink followBossVictory()
     {
         final StoryLink seamless = BossLinks.getLink(story, getStage().stage());
         if (seamless != null)
@@ -345,7 +347,9 @@ public final class StoryRun
                 victory = link;
             }
         }
-        follow(victory != null ? victory : chooseLink(null, id -> null));
+        final StoryLink followed = victory != null ? victory : chooseLink(null, id -> null);
+        follow(followed);
+        return followed;
     }
 
     /**

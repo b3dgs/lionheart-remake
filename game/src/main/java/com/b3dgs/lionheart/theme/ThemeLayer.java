@@ -178,6 +178,38 @@ public record ThemeLayer(String name,
         return keys == null ? colors : keys;
     }
 
+    /**
+     * Tell if a layer has the place, the movement and the order of another one: with the same picture, only their
+     * colours differ.
+     * 
+     * @param other The other layer.
+     * @return {@code true} if they are drawn at the same place at every step.
+     */
+    public boolean isPlacedAs(ThemeLayer other)
+    {
+        return Arrays.equals(placement(), other.placement());
+    }
+
+    /**
+     * Get the components that place the picture and move it.
+     * 
+     * @return The components.
+     */
+    private Object[] placement()
+    {
+        return new Object[]
+        {
+            Integer.valueOf(order),
+            Integer.valueOf(playfield),
+            place,
+            bands,
+            scroll,
+            Integer.valueOf(frames),
+            Integer.valueOf(follow),
+            rise
+        };
+    }
+
     @Override
     public boolean equals(Object object)
     {

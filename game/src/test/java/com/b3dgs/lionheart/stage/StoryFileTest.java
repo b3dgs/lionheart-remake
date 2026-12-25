@@ -25,6 +25,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.DataExamples;
 import com.b3dgs.lionheart.input.Actions;
 
@@ -49,13 +50,13 @@ final class StoryFileTest
         assertEquals("first", story.start());
         assertEquals(List.of("first", "secret", "second"), story.stages().stream().map(StoryStage::id).toList());
         assertEquals(DataExamples.key("stage"), story.getStage("first").stage());
-        assertEquals(List.of(new StoryLink(LinkKind.NEXT, "second", Passage.FADE, null),
+        assertEquals(List.of(new StoryLink(LinkKind.NEXT, "second", null, null),
                              new StoryLink(LinkKind.SECRET, "secret", Passage.CUT, null)),
                      story.getStage("first").links());
         assertEquals(List.of(new StoryLink(LinkKind.RETURN, "second", Passage.SEAMLESS, null)),
                      story.getStage("secret").links());
         final List<StoryLink> last = story.getStage("second").links();
-        assertEquals(new StoryLink(LinkKind.CONDITION, "first", Passage.FADE, "amulet"), last.get(0));
+        assertEquals(new StoryLink(LinkKind.CONDITION, "first", null, "amulet"), last.get(0));
         assertEquals(LinkKind.BOSS_VICTORY, last.get(1).kind());
         assertTrue(last.get(1).isEnd());
         assertFalse(last.get(0).isEnd());
@@ -65,6 +66,35 @@ final class StoryFileTest
                                                                   ",\n  \"cheats\": [\n    \"first\",\n    \"secret\"\n  ]",
                                                                   ""));
         assertEquals(List.of(), none.cheats());
+    }
+
+    /**
+     * Test the passage of a link: a link that names {@code fade} is not a link that names none.
+     */
+    @Test
+    void testPassage()
+    {
+        final StoryFile named = StoryFile.read(DataExamples.change(EXAMPLE, "\"cut\"", "\"fade\""));
+
+        assertEquals(Passage.FADE, named.getStage("first").links().get(1).passage());
+        assertNull(named.getStage("first").links().get(0).passage());
+    }
+
+    /**
+     * Test that no link of the original story names a cut or a fade: they pass as the original does.
+     */
+    @Test
+    void testOriginal()
+    {
+        final StoryFile story = StoryFile.load(DataExamples.resources(),
+                                               new ResourceKey("stories/lionheart/story.json"));
+        for (final StoryStage stage : story.stages())
+        {
+            for (final StoryLink link : stage.links())
+            {
+                assertTrue(link.passage() == null || link.passage() == Passage.SEAMLESS, stage::id);
+            }
+        }
     }
 
     /**

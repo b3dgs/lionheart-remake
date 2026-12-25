@@ -134,9 +134,11 @@ final class PassageStage
                                      registers,
                                      drawn,
                                      frameHeight,
-                                     key -> decode(resources, key));
+                                     key -> decode(resources, key),
+                                     from.groups());
         findSeams(from.level());
-        plain = !file.rules().ride() && file.hints().isEmpty() && Mount.findKind(set) == null && !hasBoss(story, stage);
+        final boolean walked = !file.rules().ride() && Mount.findKind(set) == null && !hasBoss(story, stage);
+        plain = walked && file.hints().isEmpty() && file.change() == null;
     }
 
     /**
@@ -245,8 +247,8 @@ final class PassageStage
     }
 
     /**
-     * Tell if a passage can start the stage: no ride, no flight, no hint, no boss part nor fight of a boss, no way
-     * back of a secret stage.
+     * Tell if a passage can start the stage: no ride, no flight, no hint, no other theme in a part of it, no boss part
+     * nor fight of a boss, no way back of a secret stage.
      * 
      * @return {@code true} if it can.
      */
@@ -292,8 +294,18 @@ final class PassageStage
      */
     String getFolder()
     {
-        final String theme = file.theme().path();
-        return theme.substring(0, theme.lastIndexOf('/') + 1);
+        return getFolder(file.theme());
+    }
+
+    /**
+     * Get the folder of the pictures of a theme: the one of its file.
+     * 
+     * @param theme The key of the theme file.
+     * @return The folder, with its final {@code /}.
+     */
+    static String getFolder(ResourceKey theme)
+    {
+        return theme.path().substring(0, theme.path().lastIndexOf('/') + 1);
     }
 
     /**

@@ -350,6 +350,15 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
+     * Show the play from its first step, without the steps of a load: after a link that names its passage.
+     */
+    void showAtOnce()
+    {
+        wait = 0;
+        black = 0;
+    }
+
+    /**
      * Draw the play black for {@link #BLACK_STEPS} steps: the keys of no stage of the cheat mode.
      */
     void blacken()

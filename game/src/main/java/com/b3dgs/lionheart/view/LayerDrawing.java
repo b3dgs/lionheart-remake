@@ -54,6 +54,8 @@ final class LayerDrawing
     private final IndexedPicture[] pictures;
     /** Line palette of the second playfield. */
     private final int palette;
+    /** The opacity of the layers drawn. */
+    private float opacity = 1.0F;
 
     /**
      * Create the drawing of the layers.
@@ -87,9 +89,11 @@ final class LayerDrawing
      * 
      * @param commands The buffer.
      * @param backgroundEnd The line of the view where the second playfield stops.
+     * @param shown The opacity of each layer, 1 for the layers of the only theme shown.
      */
-    void render(CommandBuffer commands, int backgroundEnd)
+    void render(CommandBuffer commands, int backgroundEnd, float shown)
     {
+        opacity = shown;
         if (layers == null)
         {
             return;
@@ -129,6 +133,7 @@ final class LayerDrawing
                 commands.add(pictures[i].texture(), 0, 0, 1, 1)
                         .position(0, (float) first)
                         .scale((float) view.getDrawnWidth(), (float) lines)
+                        .alpha(opacity)
                         .layer(depth);
             }
         }
@@ -380,6 +385,7 @@ final class LayerDrawing
             final int length = Math.min(wrap - source, width - column);
             commands.add(image.texture(), source, row, length, rows)
                     .position((float) column, (float) line)
+                    .alpha(opacity)
                     .layer(depth);
             if (image.indexMap() != 0)
             {

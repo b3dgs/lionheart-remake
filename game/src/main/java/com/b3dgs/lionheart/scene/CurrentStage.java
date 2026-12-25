@@ -23,6 +23,7 @@ import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.sound.Sounds;
+import com.b3dgs.lionheart.stage.Passage;
 import com.b3dgs.lionheart.stage.StoryRun;
 import com.b3dgs.lionheart.view.OriginalScreen;
 import com.b3dgs.lionheart.view.PlayerView;
@@ -59,7 +60,9 @@ final class CurrentStage
     private Sounds sounds;
     /** The loading picture shown, {@code null} when none. */
     private PlayLoading loading;
-    /** The load awaiting its loading picture, {@code null} for none. */
+    /** The black between two stages, {@code null} when none. */
+    private StageFade fade;
+    /** The load awaiting its loading picture or the black, {@code null} for none. */
     private PendingLoad pending;
     /** The play closed by a load, its cheat mode kept in the next one, {@code null} for none. */
     private StagePlay previous;
@@ -269,11 +272,7 @@ final class CurrentStage
      */
     void load(StageStart start, StoryRun game)
     {
-        if (play != null)
-        {
-            previous = play;
-        }
-        close();
+        leave();
         loads.start();
         loading = game != null ? PlayLoading.create(services, start, MenuScenes.getSceneSize(size)) : null;
         if (loading != null)
@@ -284,6 +283,105 @@ final class CurrentStage
         {
             loadStage(start, game);
             play.getMusic().setSounds(sounds);
+        }
+    }
+
+    /**
+     * Load the next stage of a story by the passage its link names, without loading picture nor black step
+     * (docs/remake/passage.md, "Cut and fade"): at once for a {@link Passage#CUT}, once the picture of the stage left
+     * is black for a {@link Passage#FADE}; as any other load for the other passages.
+     * 
+     * @param start How the stage starts.
+     * @param game The game of the story.
+     * @param passage The passage, {@code null} if the link names none.
+     */
+    void load(StageStart start, StoryRun game, Passage passage)
+    {
+        if (passage == Passage.FADE)
+        {
+            pending = new PendingLoad(start, game);
+            fade = new StageFade(services.textures());
+        }
+        else if (passage == Passage.CUT)
+        {
+            loadShown(start, game);
+        }
+        else
+        {
+            load(start, game);
+        }
+    }
+
+    /**
+     * Load a stage and show it from its first step, its music started.
+     * 
+     * @param start How the stage starts.
+     * @param game The game of the story.
+     */
+    private void loadShown(StageStart start, StoryRun game)
+    {
+        leave();
+        loads.start();
+        loadStage(start, game);
+        play.showAtOnce();
+        play.getMusic().setSounds(sounds);
+    }
+
+    /**
+     * Close the stage played, its cheat mode kept for the next one.
+     */
+    private void leave()
+    {
+        if (play != null)
+        {
+            previous = play;
+        }
+        closeStage();
+    }
+
+    /**
+     * Tell if the black between two stages is shown: the play stands still.
+     * 
+     * @return {@code true} from the end of the first stage until the picture of the next one is whole.
+     */
+    boolean isFading()
+    {
+        return fade != null;
+    }
+
+    /**
+     * Draw the black between two stages, if it is shown.
+     * 
+     * @param frame The frame.
+     */
+    void renderFade(CommandBuffer frame)
+    {
+        if (fade != null)
+        {
+            fade.render(frame);
+        }
+    }
+
+    /**
+     * Run a step of the black between two stages: the next stage is loaded once the picture is covered, then played
+     * once the black has lifted.
+     */
+    void stepFade()
+    {
+        if (!fade.step())
+        {
+            return;
+        }
+        if (pending != null)
+        {
+            final PendingLoad load = pending;
+            loadShown(load.start(), load.game());
+            fade.lift();
+        }
+        else
+        {
+            fade.close();
+            fade = null;
         }
     }
 
@@ -363,6 +461,19 @@ final class CurrentStage
      */
     void close()
     {
+        closeStage();
+        if (fade != null)
+        {
+            fade.close();
+            fade = null;
+        }
+    }
+
+    /**
+     * Close the play of the stage and its drawing, the black between two stages kept.
+     */
+    private void closeStage()
+    {
         if (sounds != null)
         {
             sounds.stop();
@@ -390,7 +501,7 @@ final class CurrentStage
     }
 
     /**
-     * The load of a stage awaiting its loading picture.
+     * The load of a stage awaiting its loading picture or the black.
      * 
      * @param start How the stage starts.
      * @param game The game of the story, {@code null} for a stage alone.

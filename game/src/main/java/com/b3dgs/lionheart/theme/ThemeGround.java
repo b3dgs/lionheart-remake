@@ -166,6 +166,21 @@ public record ThemeGround(String image,
         return periods[last] + (line - last) * (periods[last] - periods[last - 1]);
     }
 
+    /**
+     * Tell if the ground has the place and the movement of another one: with the same picture, only their colours
+     * differ.
+     * 
+     * @param other The other ground.
+     * @return {@code true} if they are drawn at the same place at every step.
+     */
+    public boolean isPlacedAs(ThemeGround other)
+    {
+        return divisor == other.divisor
+               && place.equals(other.place)
+               && scroll.equals(other.scroll)
+               && Arrays.equals(periods, other.periods);
+    }
+
     @Override
     public boolean equals(Object object)
     {

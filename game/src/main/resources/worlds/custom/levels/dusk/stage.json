@@ -11,5 +11,9 @@
   "rules": {
     "music": "1-x",
     "song": 0
+  },
+  "themeChange": {
+    "theme": "worlds/custom/theme/dawn.json",
+    "from": 40
   }
 }

@@ -21,6 +21,8 @@ Units: cells of the level (16 pixels, one meter), x from the left, y upwards; pi
 | The load of the next stage | `scene.PassageLoad` | From the last checkpoint to the change, or to the end of the play |
 | The files read by the worker | `scene.PassageStage` | With the load |
 | What the stage left still holds | `scene.PlayStage`, a queue | Emptied by one handle a step |
+| The colours between both themes | `view.ThemeSlide`, held by `view.StagePicture` | From the change, 100 steps; the drawing only reads the step |
+| The black of a link `fade` | `scene.StageFade`, held by `scene.CurrentStage` | From the end of a stage until the picture of the next one is whole |
 | The wall at the seam | `scene.PassageWall`, held by `scene.PassageRules`, the rules of the stage played | From the change to the end of the play |
 
 Nothing new is saved: the save names the stage reached and its checkpoint, as before.
@@ -31,7 +33,25 @@ Nothing new is saved: the save names the stage reached and its checkpoint, as be
 |---|---|
 | `seamless`, to a stage with a link `boss-victory` | The switch to a boss part (`stage.BossLinks`), unchanged: the three of the original story |
 | `seamless`, to any other stage | This passage (`stage.SeamLinks`) |
-| `cut`, `fade`, none | No code reads them: the stage ends as those of the original. The loading picture if the stage names one, else 3 steps without the game and 10 black ones. `cut` and `fade` are not built, and both look the same |
+| None | The stage ends as those of the original: the loading picture if the next stage names one, else 3 steps without the game and 10 black ones. No link of the original story names a passage but its three `seamless` |
+| `cut` | The next picture at once: "Cut and fade" |
+| `fade` | Picture to black, load, black to picture: "Cut and fade" |
+
+`stage.StoryLink.passage()` is `null` for a link that names none, so that a named `fade` is not an absent one.
+
+### Cut and fade
+
+Both work between any two stages of a story, on every kind of link. The stock, the save, the music and the start of the next stage are
+those of any other end of a stage. Neither shows the loading picture of the next stage nor the 13 steps after a load; the restarts and
+the continues of that stage keep theirs. The ending of the story and the launcher after the last stage are unchanged.
+
+| Step | `cut` | `fade` |
+|---|---|---|
+| The exit is met | The stage is closed, the next one loaded in the same step, which may last; its picture is drawn | The last picture stays, the panel included; the play stands still, its music goes on |
+| 1 to 30 after it | Played | Black comes over it, by 1/30 each step |
+| 30 | | All black: the stage is closed, the next one loaded, its music starts |
+| 31 to 60 | | The black goes, by 1/30 each step; the next stage stands still |
+| 61 | | Its first step |
 
 The link rules: the `transition` of an exit in a level file is not read. The exit taken must name the level of the next stage, else the
 stage ends as any other.
@@ -44,6 +64,9 @@ stage ends as any other.
 | Pieces a step | 1 | A texture, an index map or a line palette given to the renderer, or one handle released, never both |
 | `SeamChecks.SEAM_LEFT` | 14 cells | Least common columns before the seam |
 | `SeamChecks.SEAM_RIGHT` | 16 cells | Least common columns from the seam on |
+| `SlideSteps.STEPS` | 100 steps, 2 seconds | The slide of the colours from the theme left to the next one |
+| `StageFade.STEPS` | 30 steps, 0.6 second | Each half of a link `fade`: a fade of the loading picture (`LoadingFade.FADE_STEPS`) |
+| `StageFade.LAYER` | 51 | The black is over the panel (50), under the touch controls (60) |
 | `PassageWall.HALF` | 4 pixels | From the middle of the hero to the left of his body, kept in front of the wall |
 
 The common columns come from the widest view, 426 pixels: at the seam it starts at most 211 pixels before the middle of the hero and ends
@@ -81,11 +104,20 @@ java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.St
 
 ## Placement
 
-![The step before the change and the step after it](../pictures/passage/seam.png)
+![The step of the change, 50 steps after it and 100 steps after it](../pictures/passage/seam.png)
 
-The widest view, `meet-1` above in the step before the change and `meet-2` below in the step of the change. The colours change at once: sky,
-layers, tiles, objects and water. The tiles, the mountains and the marsh stay where they are, the clouds go on, the wave of the water
-goes on one step further.
+The widest view, `meet-2` in the step of the change, 50 steps and 100 steps after it. In the step of the change every pixel of the
+scenery has the colours of `meet-1`. The tiles, the mountains and the marsh stay where they are, the clouds go on, the wave of the
+water goes on one step further.
+
+### Slide of the colours
+
+What slides, and what does not, is in [themes.md](themes.md), "Slide between two themes". At a seam, besides:
+
+- The lists by line follow the place of the first map: the lines of its lists are moved by the offset of the seam, so that the
+  colours of the first step are those of the step before.
+- The pictures of the theme left are kept with the renderer only when they differ from those of the next one, until the last step of
+  the slide; then they are released, one handle a step. `meet-1` and `meet-2` have the same: only their lists of colours stay.
 
 ## Each step
 
@@ -121,7 +153,8 @@ In the step in which the hero meets the exit, after the world has stepped and be
 5. The hero and the camera move by the offset, with their places at the start of the step. Kept: speed, pose, hit points, stock, stroke, the
    randomness, the count of the steps, the prompts and the cheat mode.
 6. The music goes on when both stages name the same song, else the one of the next stage starts from the module kept in memory.
-7. The drawing is the one made before. The clouds keep their counters.
+7. The drawing is the one made before. The clouds keep their counters. Its colours start as those of the stage left and slide
+   to its own from the next step on ("Slide of the colours").
 8. What the stage left holds is put in the queue: pictures, index maps, maps, then the pictures of the sheets both stages do not share.
 
 ### Wall
@@ -140,13 +173,16 @@ Before that he can go back, as far as the left of the map: he never returns to t
 | Death after the seam | The restart at the start of the second stage, on the seam, or at its checkpoint; the wall opens |
 | Game over, continue after the seam | The second stage from its start |
 | Quit, stage key, game over without continue during the load | The load is cancelled and what it gave is released |
+| Restart, continue or stage key during the slide | The slide ends at once: the colours of the stage played |
+| Another passage during the slide | The new slide starts from the colours of the theme of the stage left, not from the mix shown; everything of the slide before is released |
+| Exit by a link `fade`, then quit during the black | The black is closed with the stage; the save was written at the exit |
 | Exit of `meet-2` | The end of the story set, as before |
 
 ## Edge cases
 
 - A hero who skips the last checkpoint starts the load at the exit, and waits for it.
-- These stages are not passed to nor left without interruption, they load as any other: the ride, the flight, hints, a boss part, the
-  way back of a secret stage, a fight of a boss of its own set. So is a play with several players, and a stage alone (speedrun).
+- These stages are not passed to nor left without interruption, they load as any other: the ride, the flight, hints, a boss part, a
+  theme change of its own (`themeChange`), the way back of a secret stage, a fight of a boss of its own set. So is a play with several players, and a stage alone (speedrun).
 - An object that follows the hero to the seam disappears there, with its shots and its stars.
 - In the air or in a stroke the hero crosses as he is. A dying hero meets no exit.
 - The time spent waiting counts in no rule: the world does not step. The loop drops no time, since no load is told to it.
@@ -154,6 +190,9 @@ Before that he can go back, as far as the left of the map: he never returns to t
 - A file refused during the load ends the play with its error, as at any load.
 
 ## Display between steps
+
+The slide changes by step, not between two steps: 1/100 of the way is less than the eye sees. While a link `fade` is shown the
+picture is drawn at the end of its last step.
 
 The places of the hero and of the camera at the start of the step move with them, so the step of the change is drawn between its two
 ends as any other. While the play waits, the last picture is drawn at its end.
@@ -183,6 +222,10 @@ start of each, 0.8 at the end of the last: another build ended during the first.
 The budget is held in the twelve plays: 13.7 ms at most, in a Java machine that has just started. The 29.8 ms are a step of the play before
 any load. A first measure, the same day at a load of 7 to 10, had one step of the load at 28.3 ms in eight plays.
 
+With the slide, on 2026-12-25, the tool started once while other builds ran (load 3.5 to 2.0): the change 11.2 ms at most, the release
+steps 3.4 ms at most, median 1.9 to 2.3 ms, the whole passage 11.2 ms at most. The budget is held. A step before any load took 33.0 ms
+in the Java machine that had just started.
+
 Another song at the seam, which these two stages do not have: opened from the module kept in memory in 0.8 to 1.2 ms, 9.6 ms the first time.
 
 ## Tests
@@ -193,6 +236,9 @@ Another song at the seam, which these two stages do not have: opened from the mo
 | `scene.PassageTest#testWait` | A load slower than the hero: the last picture, the log, then the same place, speed, pose, stock and time on both sides, and the same picture above the water when both stages have the same theme |
 | `scene.PassageTest#testTiles` | The tiles of the step before and of the step of the change, the same pixels in the views of 426 and 320 |
 | `scene.PassageTest#testNextStage`, `#testDeath`, `#testWall`, `#testClosed` | The second stage as at its start; the restart after the seam, then its exit; the wall; a play left during the load |
+| `scene.ThemeSlideTest` | The pictures at the change, 50 and 100 steps after it, in the views of 426 and 320: those of the first theme, the mean, those of the second theme; a restart and a play left in the middle; what is held and released with another light |
+| `scene.LinkPassageTest` | A link that names none, `cut` and `fade`: the load, the black, the first step of the next stage; a play left during the black |
+| `stage.StoryFileTest` | A named `fade` and an absent passage told apart; no `cut` nor `fade` in the original story |
 | `scene.PassageMusicTest` | The music that goes on, changes or stops |
 | `stage.SeamLinksTest` | The links: one in the custom story, none in the original one |
 | `editor.MeetStagesTest`, `editor.SeamChecksTest` | The files of the two stages; a cell that differs, too few columns, no exit |
@@ -204,6 +250,6 @@ Another song at the seam, which these two stages do not have: opened from the mo
 | What tells a boss part from a stage that meets | The link `boss-victory` of the stage the link leads to. No new member in the story file |
 | Wall after a restart | Open again, until the hero is past the seam by the width of a view once more. A play loaded from the save has none |
 | Stock at the seam | Kept as it is, hit points included. At the end of any other stage they are full again |
-| Difference of the water, of the width of the playfields | No check: two themes with another water line or without layers would jump at the seam |
-| Look of the seam | The colours jump. A slide over 2 seconds waits for the change of the colours in a play (T4) |
+| Difference of the water, of the width of the playfields | No check: two themes with another water line would jump at the seam, since the water is that of the stage played |
+| Length of a link `fade` | 30 steps each way, those of the loading picture; the play stands still in both |
 | Emulator and devices | Not measured |
