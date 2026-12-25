@@ -18,7 +18,7 @@ column names is there. The blocks are in [game-6-more.md](game-6-more.md).
 | 4 | G32, themes | Opus, high | `Run batch G32 of docs/batches/game-6-more.md.` | |
 | 5 | G34, gamepad on the desktop, safe area. **You try it** with a pad | Opus, high | `Run batch G34 of docs/batches/game-6-more.md.` | |
 | 6 | G29, battle, then versus, co-op, network: one session each. **You play** each before the next | Opus, high | `Run mode <battle, versus, co-op or network> of batch G29 of docs/batches/game-6-more.md.` | The owner played the mode before it (the speedrun for the battle). Versus, co-op: G34 |
-| 7 | G35, sound of the remake, sword level | Opus, high | `Run batch G35 of docs/batches/game-6-more.md.` | The two decisions of the owner ([game.md](../game.md), "Waiting for the owner") |
+| 7 | G35, sound of the remake, sword level | Opus, high | `Run batch G35 of docs/batches/game-6-more.md.` | |
 
 ## Which model does what
 
