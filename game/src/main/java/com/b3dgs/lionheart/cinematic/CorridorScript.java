@@ -161,6 +161,7 @@ final class CorridorScript implements Script
     @Override
     public void draw(Shot shot)
     {
+        shot.setMargin(context.margin());
         final int camera = getCamera();
         final int[] objects = context.scene().table("objects");
         final int[] flame = context.scene().effect(SceneEffects.CANDLE);

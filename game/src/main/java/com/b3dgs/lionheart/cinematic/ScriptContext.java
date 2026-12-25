@@ -29,8 +29,7 @@ import com.b3dgs.lionengine.RandomSource;
  * @param colors The colours of the screen.
  * @param random The random numbers of the cinematic.
  * @param credits The credits of the cinematic, {@link Credits#NONE} for none.
- * @param effects {@code true} to add the dynamic effects of the remake to the shots ({@link SceneEffects}),
- *            {@code false} for the pictures of the original alone.
+ * @param options What the remake adds.
  */
 public record ScriptContext(SceneData scene,
                             PictureTable pictures,
@@ -38,8 +37,28 @@ public record ScriptContext(SceneData scene,
                             ScreenColors colors,
                             RandomSource random,
                             Credits credits,
-                            boolean effects)
+                            CinematicOptions options)
 {
+    /**
+     * Tell if the dynamic effects of the remake are added to the shots.
+     * 
+     * @return {@code true} if added, {@code false} for the pictures of the original alone.
+     */
+    public boolean effects()
+    {
+        return options.effects();
+    }
+
+    /**
+     * Get the columns of the frame at each side of the screen of the original.
+     * 
+     * @return The columns, pixels, 0 for the original screen alone.
+     */
+    public int margin()
+    {
+        return options.margin();
+    }
+
     /**
      * Get a picture of the scene.
      * 

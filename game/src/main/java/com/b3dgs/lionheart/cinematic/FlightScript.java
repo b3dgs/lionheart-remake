@@ -146,9 +146,7 @@ final class FlightScript implements Script
     @Override
     public void draw(Shot shot)
     {
-        final int view = context.scene().value(FLIGHT, VIEW);
-        final Picture castle = context.picture(0);
-        shot.add(Draw.of(castle, 0, 0, 0).source(view, 0, castle.width() - view, castle.height()));
+        final int view = CastleScript.addCastle(shot, context, context.scene().value(FLIGHT, VIEW));
         if (!ended)
         {
             SceneEffects.addWind(shot, context, getX() - view, getY(), run);

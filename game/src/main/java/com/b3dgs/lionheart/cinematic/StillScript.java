@@ -69,6 +69,7 @@ final class StillScript implements Script
         {
             if (shown >= layerTable[i + FROM])
             {
+                shot.setMargin(0);
                 shot.add(Draw.of(context.picture(layerTable[i]),
                                  layerTable[i + 1],
                                  layerTable[i + 2],

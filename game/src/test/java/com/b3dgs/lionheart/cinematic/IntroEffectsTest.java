@@ -24,8 +24,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
 
@@ -150,21 +153,29 @@ final class IntroEffectsTest
     /**
      * Test that no light of the rays starts or ends in the screen: one shown at a step and not at the next, or the
      * reverse, reaches no pixel of the screen then; at the end the wall hides the whole landscape.
+     * 
+     * @param margin The columns of the frame at each side of the screen.
      */
-    @Test
-    void testRaysStartAndEndOutside()
+    @ParameterizedTest
+    @ValueSource(ints = {0, 53})
+    void testRaysStartAndEndOutside(int margin)
     {
-        final CinematicPlayer player = Intro.effects(1L);
+        final CinematicPlayer player = new CinematicPlayer(Intro.FILE,
+                                                           Intro.PICTURES,
+                                                           1L,
+                                                           Set.of(),
+                                                           Credits.NONE,
+                                                           new CinematicOptions(true, margin));
         Intro.until(player, 240);
         List<Effect> before = player.getShot().getEffects();
         int most = 0;
-        while (player.getFrame() < 2307)
+        while (player.getFrame() < 2300)
         {
             player.step(false);
             final List<Effect> now = player.getShot().getEffects();
             most = Math.max(most, now.size());
-            assertEdge(before, now, player.getFrame());
-            assertEdge(now, before, player.getFrame());
+            assertEdge(before, now, player.getFrame(), margin);
+            assertEdge(now, before, player.getFrame(), margin);
             before = now;
         }
         assertEquals(EffectFilter.lights().size(), most);
@@ -176,8 +187,9 @@ final class IntroEffectsTest
      * @param lights The lights of the shot.
      * @param others Those of the shot of the step before or after.
      * @param frame The frame.
+     * @param margin The columns of the frame at each side of the screen.
      */
-    private static void assertEdge(List<Effect> lights, List<Effect> others, int frame)
+    private static void assertEdge(List<Effect> lights, List<Effect> others, int frame, int margin)
     {
         for (final Effect light : lights)
         {
@@ -186,7 +198,8 @@ final class IntroEffectsTest
                                                           && Math.abs(other.x() - light.x()) <= 1.0
                                                           && other.value("reach") == light.value("reach"));
             final double reach = light.value("reach");
-            final boolean outside = light.x() + reach <= 1.0 || light.x() - reach >= CinematicDrawing.WIDTH - 1.0;
+            final boolean outside = light.x() + reach <= 1.0 - margin
+                                    || light.x() - reach >= CinematicDrawing.WIDTH + margin - 1.0;
             assertTrue(kept || outside, () -> "Frame " + frame + ", light at " + light.x());
         }
     }

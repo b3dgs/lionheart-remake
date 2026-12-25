@@ -172,12 +172,13 @@ final class SceneEffects
      * 
      * @param light The numbers of the light.
      * @param scroll The column of the picture at the left of the screen.
+     * @param margin The columns shown at each side of the screen.
      * @return {@code true} if some of it can show.
      */
-    private static boolean reaches(int[] light, int scroll)
+    private static boolean reaches(int[] light, int scroll, int margin)
     {
         final int x = light[0] - scroll;
-        return x + light[REACH] > 0 && x - light[REACH] < WIDTH;
+        return x + light[REACH] > -margin && x - light[REACH] < WIDTH + margin;
     }
 
     /**
@@ -197,7 +198,7 @@ final class SceneEffects
         for (int i = 0; level > 0.0 && i + RAY <= rays.length; i += RAY)
         {
             final int[] light = Arrays.copyOfRange(rays, i, i + RAY);
-            if (reaches(light, scroll) && filters.hasNext())
+            if (reaches(light, scroll, shot.getMargin()) && filters.hasNext())
             {
                 final double angle = Math.toRadians(light[ANGLE]);
                 shot.add(new Effect(filters.next(),

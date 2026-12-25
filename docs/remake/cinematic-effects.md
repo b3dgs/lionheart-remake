@@ -293,7 +293,9 @@ the flight has ended (its rows are read) there is no wind.
 
 **On the frame.** The screen of the cinematic is 320 wide, centred: left = (width of the frame - 320) / 2. Its first line is
 (height - 240) / 2 + top of the part - 48: 28 for the first part (144 lines), 8 for the second (208 lines) in a frame of 240
-lines. The place of an effect is given to the renderer with these two added, and the effect runs inside that screen only. The
+lines. The place of an effect is given to the renderer with these two added, and the effect runs inside that screen and the columns
+at its sides that the scene fills in a wider frame (`Shot.getMargin`, [views.md](views.md), "Decisions"), 53 at most: there the
+rays reach the screen from -53 to 373 instead of 0 to 320, and the landscape has the column of the wide frame. The
 frame of the cinematics is the frame of the play, or 320 x 240 in the original view, whose play is 280 x 208 (owner
 2026-12-24, [views.md](views.md), "Decisions"): the screen of 320 x 240 is then whole.
 
@@ -368,7 +370,7 @@ the shaders by their path.
   it.
 - **Candle and pillars.** The candle is applied after all objects, so a nearer picture would not hide its glow. With the present
   data no picture is drawn over the foot of the flame at the passes checked (3 to 33, every twentieth, 189 and 190).
-- **Width of the frame.** The rays give the same pixels in a frame of 320 and in the middle of one of 426. The blocks and the
+- **Width of the frame.** The rays of a light are the same in any frame, at the place of the light in it. The blocks and the
   dither of the haze, and the dither of the glow, are aligned on the frame, not on the screen of the cinematic. In a frame of 426
   the screen starts at x 53, so their patterns differ from those of a frame of 320.
 - **Wrong count of values.** `cinematic.Effect` refuses values that are not those of its filter (`IllegalArgumentException`).
@@ -399,7 +401,7 @@ as the pictures of the cinematic. Several frames drawn in the same step show the
 | `#testFlicker` | From 0 to 1 over 10000 steps, the same at the same step |
 | `#testShot` | One effect of a kind, the picture that covers, the count of values |
 | `cinematic.EffectsDrawingTest#testEffectAfterItsLayer`, `#testSeveralEffects` | Layers 70 to 73, the part of the frame, the values given to the renderer |
-| `#testWideFrame`, `#testPixels` | Centred in a frame of 426; the rays change pixels inside the screen only, the same in both widths |
+| `#testWideFrame`, `#testPixels` | Centred in a frame of 426 without margin; the rays change pixels inside the screen only, the same in both widths |
 | `#testNoEffectDrawn` | One layer and no stage without a renderer of the effects |
 | `cinematic.effect.EffectFilterTest` | The six filters, the parameters declared by each shader, registration, no change at strength 0, what each effect may reach, nothing kept between frames, other size |
 | `desktop.EffectsParityTest#testShadersAndCpuVersions` | Shader and CPU version alike; run by hand |
