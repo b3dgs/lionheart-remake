@@ -16,9 +16,11 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import java.io.File;
 import java.util.Locale;
 
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.platform.DisplayRequest;
@@ -32,6 +34,7 @@ import com.b3dgs.lionengine.resources.ClassPathProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.LoopConfig;
+import com.b3dgs.lionheart.core.DataFolder;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
@@ -62,6 +65,25 @@ public final class Game
     public static final int PLAYERS = 1;
     /** Maximum number of drawing commands in a frame. */
     public static final int COMMAND_CAPACITY = 4096;
+
+    /** Files of the player read before those of the package, {@code null} for none. */
+    private static volatile DataFolder data;
+
+    /**
+     * Use the data folder of the player (requirement G7) for every resources created from now on: the launcher calls it
+     * once, before it creates anything of the game.
+     * 
+     * @param folder The folder, {@code null} or missing for none.
+     * @param log The log of the game, told of a folder used.
+     */
+    public static void useDataFolder(File folder, Log log)
+    {
+        data = DataFolder.of(folder);
+        if (data != null)
+        {
+            log.log(LogLevel.WARNING, "Data folder " + data.getFolder());
+        }
+    }
 
     /**
      * Create the display request: the whole display without changing its video mode, the frame fitted with black
@@ -211,13 +233,15 @@ public final class Game
     }
 
     /**
-     * Create the resources of the game, read from the class path under {@link #RESOURCES} on every platform.
+     * Create the resources of the game, read from the class path under {@link #RESOURCES} on every platform, behind the
+     * data folder of the player if there is one ({@link #useDataFolder}).
      * 
      * @return The resources.
      */
     public static Resources createResources()
     {
-        return new Resources(new ClassPathProvider(Game.class.getClassLoader(), RESOURCES));
+        final DataFolder folder = data;
+        return folder == null ? new Resources(createPackaged()) : new Resources(folder, createPackaged());
     }
 
     /**
@@ -228,7 +252,19 @@ public final class Game
      */
     public static Resources createResources(ResourceProvider first)
     {
-        return new Resources(first, new ClassPathProvider(Game.class.getClassLoader(), RESOURCES));
+        final DataFolder folder = data;
+        return folder == null ? new Resources(first, createPackaged())
+                              : new Resources(first, folder.behind(first), createPackaged());
+    }
+
+    /**
+     * Create the provider of the files of the package.
+     * 
+     * @return The provider.
+     */
+    private static ResourceProvider createPackaged()
+    {
+        return new ClassPathProvider(Game.class.getClassLoader(), RESOURCES);
     }
 
     /**

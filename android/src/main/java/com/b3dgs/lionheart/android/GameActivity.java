@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.android;
 
+import java.io.File;
+
 import android.app.Activity;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Rect;
@@ -30,6 +32,7 @@ import com.b3dgs.lionengine.platform.android.AndroidPlatform;
 import com.b3dgs.lionengine.render.opengl.GlRenderBackend;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.android.ApplicationStorage;
+import com.b3dgs.lionheart.core.DataFolder;
 import com.b3dgs.lionheart.input.TouchLayout;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.scene.Game;
@@ -40,7 +43,8 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * Android launcher. The platform installs the GL view and observes the activity lifecycle events. The renderer reads
  * the shaders of the game from its resources ({@code cinematics/effects/}). The options and the saves go to the
- * private files folder of the application. The scenes are left and the sound is closed when the activity is destroyed.
+ * private files folder of the application; the folder {@code data} of its external files folder replaces and adds
+ * files of the game. The scenes are left and the sound is closed when the activity is destroyed.
  * A debuggable build started with the boolean extra
  * {@value #DEVELOPMENT} set is a development build, on the gallery (docs/decisions/0009-development-build.md):
  * {@code adb shell am start -n com.b3dgs.lionheart/.android.GameActivity --ez development true}.
@@ -69,6 +73,7 @@ public final class GameActivity extends Activity
         final Rect bounds = Devices.getWindowBounds(this);
         final ResourceProvider storage = ApplicationStorage.forFilesFolder(this);
         final Log log = new Log(new AndroidLogSink());
+        Game.useDataFolder(getDataFolder(), log);
         final Options options = Game.readOptions(storage, log);
         final ViewSize frame = Game.frame(bounds.width(), bounds.height(), options);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
@@ -103,6 +108,18 @@ public final class GameActivity extends Activity
         {
             game.close();
         }
+    }
+
+    /**
+     * Get the data folder of the player (requirement G7): {@value DataFolder#NAME} in the external files folder of the
+     * application, which the player reaches without root.
+     * 
+     * @return The folder, which may not exist, {@code null} when the external storage is absent.
+     */
+    private File getDataFolder()
+    {
+        final File files = getExternalFilesDir(null);
+        return files == null ? null : new File(files, DataFolder.NAME);
     }
 
     /**
