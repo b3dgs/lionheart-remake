@@ -53,11 +53,11 @@ import com.b3dgs.lionheart.view.OriginalScreen;
  */
 public final class CinematicDrawing implements AutoCloseable
 {
-    /** Layer of the drawing. */
+    /** Layer of the drawing, a choice of the remake. */
     public static final int LAYER = 70;
-    /** Width of the screen of the original. */
+    /** Width of the screen of the original (specs/cinematics.md 3). */
     public static final int WIDTH = 320;
-    /** Height of the frame of the original screen. */
+    /** Height of the frame of the original screen (decision 0003). */
     public static final int HEIGHT = 240;
     /** Font of the large texts. */
     private static final ResourceKey LARGE = new ResourceKey("panel/fonts/font-large.fnt");

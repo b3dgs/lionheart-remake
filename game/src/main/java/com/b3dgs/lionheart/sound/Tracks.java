@@ -70,26 +70,6 @@ public final class Tracks
     }
 
     /**
-     * Get the song of the extro once its position reaches 50, for a hero with the amulet.
-     * 
-     * @return The song, the first.
-     */
-    public static Track extroEndWithAmulet()
-    {
-        return new Track(EXTRO, 1);
-    }
-
-    /**
-     * Get the song of the extro once its position reaches 50, for a hero without the amulet.
-     * 
-     * @return The song, the second.
-     */
-    public static Track extroEndWithoutAmulet()
-    {
-        return new Track(EXTRO, 2);
-    }
-
-    /**
      * Private constructor.
      */
     private Tracks()

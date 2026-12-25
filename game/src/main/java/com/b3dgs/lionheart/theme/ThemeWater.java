@@ -73,7 +73,7 @@ public record ThemeWater(int line,
                          String waves,
                          ThemeBubbles bubbles)
 {
-    /** Number of colours of the waves. */
+    /** Number of colours of the waves (docs/reference/formats/copper.md, "Water"). */
     public static final int SURFACE_COLORS = 3;
     /** Steps by picture of the waves by default (copper.md, "Water"). */
     public static final int DEFAULT_STEPS = 4;

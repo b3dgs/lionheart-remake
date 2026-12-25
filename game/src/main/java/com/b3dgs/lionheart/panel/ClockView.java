@@ -45,7 +45,7 @@ public final class ClockView implements AutoCloseable
     public static final int PADDING_X = 4;
     /** Pixels between the top or the bottom of the band and the time. */
     public static final int PADDING_Y = 1;
-    /** Lines of the letters of the font. */
+    /** Lines of the letters of the font (hud-text.md, "Glyph table of the loading texts"). */
     public static final int LINES = 11;
     /** Key of the font. */
     private static final ResourceKey FONT = new ResourceKey("panel/fonts/font-loading.fnt");

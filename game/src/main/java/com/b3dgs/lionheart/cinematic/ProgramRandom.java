@@ -17,9 +17,9 @@
 package com.b3dgs.lionheart.cinematic;
 
 /**
- * The random numbers of the programs of the cinematics (specs/cinematics.md 1.2, {@code x_1_int 0265E},
- * {@code x_1_ext 01832}): product = seed x $D117, unsigned on 32 bits; the new seed is the low word of the product;
- * the result is (product &gt;&gt; 8) and $7FFF. The same seed gives the same numbers at each run.
+ * The random numbers of the programs of the cinematics (specs/cinematics.md 1.2): product = seed x $D117,
+ * unsigned on 32 bits; the new seed is the low word of the product; the result is (product &gt;&gt; 8) and $7FFF.
+ * The same seed gives the same numbers at each run.
  */
 final class ProgramRandom
 {

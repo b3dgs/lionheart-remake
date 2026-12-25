@@ -38,9 +38,9 @@ import java.util.List;
  */
 public final class Shot
 {
-    /** Colours above the split: those of the fifth bit plane. */
+    /** Colours above the split: those of the fifth bit plane (specs/cinematics.md 4.1). */
     public static final int UPPER = 16;
-    /** Width of the screen. */
+    /** Width of the screen (specs/cinematics.md 3). */
     private static final int WIDTH = 320;
 
     /** The colours of every line. */

@@ -32,7 +32,7 @@ import com.b3dgs.lionheart.convert.picture.HeroFrames.Frame;
  * 
  * <ul>
  * <li>{@code hero.png} and {@code hero.json} ({@code lionengine.sheet}): the body of each picture, in the cell of its
- * number in the table of the pictures ({@code spriteTable}), the same cell size and pivot for all, so that the offsets
+ * number in the table of the pictures, the same cell size and pivot for all, so that the offsets
  * of the table are in the place of the pixels. The pivot is the line of {@code heroY} and 18 pixels right of
  * {@code heroX} (the axis of the mirror). The animations: one per pose, and one per stroke with the duration of each
  * picture;</li>

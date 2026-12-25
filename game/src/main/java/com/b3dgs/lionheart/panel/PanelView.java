@@ -34,11 +34,11 @@ import com.b3dgs.lionengine.resources.Resources;
  */
 public final class PanelView implements AutoCloseable
 {
-    /** Layer of the panel, over the world. */
+    /** Layer of the panel, over the world, a choice of the remake. */
     public static final int LAYER = 50;
-    /** Colour of the text of the prompt, white. */
+    /** Colour of the text of the prompt, white (hud-text.md, "Pause and quit prompts"). */
     public static final int WHITE = 0xFFFFFFFF;
-    /** Colour of the text of the prompt, black. */
+    /** Colour of the text of the prompt, black (hud-text.md, "Pause and quit prompts"). */
     public static final int BLACK = 0xFF000000;
     /** Key of the sheet of the digits. */
     private static final ResourceKey DIGITS_KEY = new ResourceKey("panel/digits.json");

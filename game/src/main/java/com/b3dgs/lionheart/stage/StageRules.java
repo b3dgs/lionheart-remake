@@ -36,8 +36,8 @@ import com.b3dgs.lionheart.view.Copper;
  * @param song The song of the module.
  * @param heroLine The first line of the hero in the copper list, {@link Copper#HERO_LINE} by default (17 in worlds 2
  *            and 6 and the boss of 4-1, copper.md).
- * @param water The line of the water, pixels above the bottom of the map ({@code InitWater}: 48, 128 in world 3, 46
- *            in 4_1, 0 for the lava of 7_2), {@link #NO_WATER} for a stage without water.
+ * @param water The line of the water, pixels above the bottom of the map (game-loop.md, "Load of a stage": 48, 128 in
+ *            world 3, 46 in 4_1, 0 for the lava of 7_2), {@link #NO_WATER} for a stage without water.
  * @param blink {@code true} if a pushed hero blinks (requirement V6), {@code false} in 6_1 and 6_e, where only a hero
  *            hit on his dragon blinks.
  * @param bossMusic The song of the boss that fights in the map of this stage, from its start; {@code null} if the music

@@ -134,7 +134,7 @@ final class StageFileTest
 
     /**
      * Test the members added for the play of a story: the placement, the actors by enemy index, the rules of the
-     * loading picture, the songs, the hero line, the blinking and the water (game-loop.md, "Load of a stage", {@code InitWater}).
+     * loading picture, the songs, the hero line, the blinking and the water (game-loop.md, "Load of a stage").
      */
     @Test
     void testPlayMembers()

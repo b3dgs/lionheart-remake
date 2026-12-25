@@ -39,7 +39,7 @@ public final class LoadingFade
     private static final int RED = 16;
     /** Place of the green component. */
     private static final int GREEN = 8;
-    /** Value of a colour component of the original, 4 bits, in a component of 8 bits. */
+    /** Value of a colour component of the original, 4 bits, in a component of 8 bits: of the screen of the remake. */
     private static final int COMPONENT = 17;
 
     /**

@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.cinematic;
 
 /**
- * The dragon takes off from the castle (specs/cinematics.md 5, {@code flightLoop 0046C-0051E}): one pass per frame,
+ * The dragon takes off from the castle (specs/cinematics.md 5): one pass per frame,
  * pass p shown at the frame of pass 0 + p from pass 6, the passes before it the same still picture.
  * 
  * <p>

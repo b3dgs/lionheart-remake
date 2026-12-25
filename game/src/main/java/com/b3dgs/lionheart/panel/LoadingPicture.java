@@ -42,7 +42,7 @@ import com.b3dgs.lionengine.resources.Resources;
  */
 public final class LoadingPicture implements AutoCloseable
 {
-    /** Layer of the picture. */
+    /** Layer of the picture, a choice of the remake. */
     public static final int LAYER = 60;
     /** Width of the window of the original. */
     public static final int WINDOW_WIDTH = 320;

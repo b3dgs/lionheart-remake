@@ -77,7 +77,7 @@ public record ThemeLayer(String name,
     /** Name of the member of the colours of the indexes in the picture file. */
     private static final String MEMBER_KEYS = "keys";
 
-    /** Playfield of the background. */
+    /** Playfield of the background (docs/reference/formats/copper.md, "Second playfield: colours and planes"). */
     public static final int BACKGROUND = 2;
     /** Member of the plain colour. */
     private static final String MEMBER_COLOR = "color";

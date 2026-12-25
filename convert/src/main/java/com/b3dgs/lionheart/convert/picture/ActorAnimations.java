@@ -246,7 +246,7 @@ final class ActorAnimations
     }
 
     /**
-     * Find the marker that stops a jump back before its part ({@code UpdateFramePointer}, objects.md): from the target
+     * Find the marker that stops a jump back before its part (objects.md, "Animation"): from the target
      * the pictures play forward to the next marker, and a marker {@code 0,0} or {@code 0,-1} keeps the last picture.
      * 
      * @param entries The entries of the chunk.

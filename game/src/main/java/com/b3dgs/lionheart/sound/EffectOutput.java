@@ -26,8 +26,8 @@ public interface EffectOutput
      * Play an effect, cutting the one that plays.
      * 
      * @param effect The effect, with a sample.
-     * @param notes The change of its note, in half tones (0 for its own note, docs/reference/specs/audio.md
-     *            {@code fxFreq}).
+     * @param notes The change of its note, in half tones (0 for its own note, docs/reference/specs/audio.md,
+     *            "Sound effects").
      * @param x The horizontal place of the source, in meters.
      * @param y The vertical place of the source, in meters, y upwards.
      */

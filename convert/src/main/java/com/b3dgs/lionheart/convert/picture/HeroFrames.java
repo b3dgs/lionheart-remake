@@ -27,8 +27,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The table of the pictures of the hero ({@code original/hero/frames.tsv}, the {@code spriteTable} and the
- * {@code schweifTable} of the original) and the cut of a picture of its file into a body and a trail. The box of a
+ * The table of the pictures of the hero ({@code original/hero/frames.tsv}, the bodies and the sword trails of
+ * the original) and the cut of a picture of its file into a body and a trail. The box of a
  * picture in a cell of 160 pixels of the files of the original: left = 48 + its offset looking right, bottom = its
  * vertical offset + 32, 16 pixels by column; the box of a trail: left = left of the box of the picture + its offset,
  * top = top of the box of the picture + its offset, 16 pixels wide.

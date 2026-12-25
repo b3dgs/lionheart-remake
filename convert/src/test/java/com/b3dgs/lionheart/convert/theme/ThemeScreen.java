@@ -158,16 +158,6 @@ final class ThemeScreen
     }
 
     /**
-     * Get the camera.
-     * 
-     * @return The camera X and Y, in pixels of the map.
-     */
-    int[] getCamera()
-    {
-        return new int[]{cameraX, cameraY};
-    }
-
-    /**
      * Read a data file.
      * 
      * @param key The key in the resources.

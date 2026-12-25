@@ -54,7 +54,7 @@ public record Draw(String name,
 {
     /** The colours of the picture. */
     public static final int PICTURE = -1;
-    /** The colour added to the indexes of a picture drawn with its fifth bit plane set. */
+    /** The colour added to the indexes of a picture drawn with its fifth bit plane set (specs/cinematics.md 4.1). */
     public static final int PLANE_5 = 16;
 
     /**
