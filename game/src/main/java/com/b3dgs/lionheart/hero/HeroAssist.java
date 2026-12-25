@@ -41,7 +41,7 @@ public final class HeroAssist
      * 
      * @return {@code true} if assisted.
      */
-    public boolean isEnabled()
+    boolean isEnabled()
     {
         return enabled;
     }

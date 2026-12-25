@@ -41,9 +41,9 @@ import com.b3dgs.lionheart.core.Scale;
  * by step) and loses 1; when it is then 0 or less it loses 1 again, and asks for {@code forceX} = 0 and the ground of
  * the heroes ({@link DragonFight});</li>
  * <li>its animation advances;</li>
- * <li>its flash counter, if not 0, loses 1 in the first step of a frame; while it is odd the colours of the map are
- * those of the flash in the original; the remake keeps that state ({@link DragonFight#isFlashColors()}) and does not
- * draw it yet;</li>
+ * <li>its flash counter, if not 0, loses 1 in the first step of a frame; while it is odd the 16 colours of the map are
+ * those of its value {@value #FLASH_COLOURS}, else those of the stage
+ * ({@link DragonFight#getFlashColours(Actors)}): the whole scenery blinks;</li>
  * <li>else a hit: the effect of its value {@value #HIT_SOUND}, an earthquake, a flash of {@value #FLASH}, 1 hit point
  * less, kept. Left with some: the retreat of {@value #RETREAT_STEPS} steps, without ground for the heroes. At 0: the
  * last explosions ({@value #EXPLOSIONS} steps), the victory with its pose of {@value #HAPPY} steps (its value
@@ -60,6 +60,8 @@ public final class WeakPoint implements ActorBehaviour
     public static final String HIT_SOUND = "hitSound";
     /** Name of the value of the type file: the steps of the pose of the victory. */
     public static final String HAPPY_VALUE = "happy";
+    /** Name of the value of the type file: the colours 0 to 15 of the map during the flash, 12-bit words. */
+    public static final String FLASH_COLOURS = "flashColours";
     /** Line of the feet of a hero on the rope that guards it. */
     static final int HANG_LINE = 208;
     /** Counter of the last explosions. */
@@ -126,6 +128,7 @@ public final class WeakPoint implements ActorBehaviour
         explosionCount = 0;
         retreatSteps = 0;
         guarded = false;
+        DragonFight.get(actors).start(id, actor.getKind().getInts(FLASH_COLOURS));
     }
 
     @Override
@@ -263,7 +266,7 @@ public final class WeakPoint implements ActorBehaviour
      *
      * @return The hit points.
      */
-    public int getHitPoints()
+    int getHitPoints()
     {
         return hitPoints;
     }

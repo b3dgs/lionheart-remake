@@ -44,6 +44,7 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.view.BossColours;
 import com.b3dgs.lionheart.view.PlayerView;
+import com.b3dgs.lionheart.view.SheetTint;
 import com.b3dgs.lionheart.view.StagePicture;
 
 /**
@@ -194,7 +195,10 @@ final class BossDrawing implements AutoCloseable
         return sprites.computeIfAbsent(key, k ->
         {
             final SpriteSheet sheet = bank.getTileset().getSheet();
-            final ColorMapping mapping = BossColours.getMapping(kind.getInts(BossBody.PALETTE), frameColours);
+            final ColorMapping mapping = SheetTint.compose(sheet,
+                                                           BossColours.getMapping(kind.getInts(BossBody.PALETTE),
+                                                                                  frameColours),
+                                                           play.getStage().getParts().groups().enemies());
             final Image image = cache.bake(sheet.getImage(), ColorTransform.NONE.withMapping(mapping));
             baked.add(image);
             return new Sprite(sheet, image);

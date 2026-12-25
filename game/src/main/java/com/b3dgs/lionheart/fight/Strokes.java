@@ -22,8 +22,9 @@ import java.util.List;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * The tables of the strokes (docs/reference/specs/hero-fight.md, "Constants and tables"): from the strokes file, the
- * picture, the trail and the hitting indices of each index; here, the hit zones and the strength by sword level.
+ * The tables of the strokes (docs/reference/specs/hero-fight.md, "Constants and tables"; their numbers, "Strokes"):
+ * from the strokes file, the picture, the trail and the hitting indices of each index; here, the hit zones and the
+ * strength by sword level.
  */
 public final class Strokes
 {
@@ -49,9 +50,9 @@ public final class Strokes
     public static final int MOUNT = 10;
     /** Stroke on the dragon. */
     public static final int DRAGON = 11;
-    /** Lowest sword level. */
+    /** Lowest sword level (hero-fight.md, "Sword levels": 1). */
     public static final int SWORD_MIN = 1;
-    /** Highest sword level (hero-fight.md, "Sword levels"). */
+    /** Highest sword level (hero-fight.md, "Sword levels": 4). */
     public static final int SWORD_MAX = 4;
     /** No picture for an index out of the stroke. */
     public static final int NO_PICTURE = -1;

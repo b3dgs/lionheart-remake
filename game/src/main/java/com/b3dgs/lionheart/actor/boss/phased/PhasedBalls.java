@@ -17,7 +17,8 @@
 package com.b3dgs.lionheart.actor.boss.phased;
 
 /**
- * Speed rule of the balls of the last boss.
+ * Speed rule of the balls of the last boss (docs/reference/specs/bosses.md, "Horizontal speeds of the 17 balls of boss
+ * 7").
  */
 final class PhasedBalls
 {

@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.cinematic;
 
 /**
- * Extro part 2 ({@code x_2_ext}, specs/cinematics.md 10): the flight over the plain, one pass per frame. Each line of
+ * Extro part 2 (specs/cinematics.md 10): the flight over the plain, one pass per frame. Each line of
  * the plain moves to the left by its own speed, the clouds and the ground with one step, the horizon with another, its
  * 16 lines with one shift; the dragon on the second playfield, the hero as a sprite bouncing with the dragon.
  * 
@@ -25,7 +25,7 @@ package com.b3dgs.lionheart.cinematic;
  * Pictures: the plain (colours of each line), the dragon, the hero. Tables: {@code passes} (frame of pass 1, passes),
  * {@code zones} (lines, speed of the first line, change of speed per line; clouds, horizon, ground), {@code steps}
  * (passes of a cycle of the clouds and of the horizon), {@code dragon} and {@code hero} (x, y, passes of a picture),
- * {@code bounce} (rows of the hero for each picture of the dragon, {@code heroBounce 001D6}), {@code fade} (first
+ * {@code bounce} (rows of the hero for each picture of the dragon, specs/cinematics.md 10), {@code fade} (first
  * frame, frames between two steps, steps of the colours of the lines toward the plain, then toward black).
  * </p>
  */

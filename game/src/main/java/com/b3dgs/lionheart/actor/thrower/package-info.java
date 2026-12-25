@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Throwers and what they throw. Owner: batch G19. Specs: docs/reference/specs/objects-castle-flight.md.
+ * Throwers and what they throw. Specs: docs/reference/specs/objects-castle-flight.md.
  * 
  * <p>
  * Its types and their classes are in {@link ThrowerRegistry}, the only registry of the package. It calls core, actor

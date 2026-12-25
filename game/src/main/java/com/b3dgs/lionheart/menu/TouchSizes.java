@@ -22,6 +22,10 @@ import com.b3dgs.lionheart.save.Options;
 /**
  * The layout of the touch controls that the player chose: the layout of the launcher in the size of the options
  * (small, medium or large) and on the side of his hand.
+ * 
+ * <p>
+ * The factors are choices of the remake (docs/remake/launcher.md, "Constants and tables").
+ * </p>
  */
 public final class TouchSizes
 {

@@ -25,6 +25,7 @@ import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.HeroLook;
+import com.b3dgs.lionheart.actor.HeroSight;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -37,7 +38,7 @@ import com.b3dgs.lionheart.core.Scale;
  * Parameter 1: the area, how far it goes left of its start, pixels; 2: the hit points, unless the play keeps some
  * ({@code enemyHitPoints}). Values of the type file: {@code postEnemy} the object of the set of its post (type 42).
  * Every chunk has part 0 for the right and part 1 for the left. What it sees of the hero beyond his place is the look
- * of the play ({@link #setLook(Actors, HeroLook)}).
+ * of the play ({@link HeroSight}).
  */
 public final class Duelist implements ActorBehaviour
 {
@@ -152,18 +153,6 @@ public final class Duelist implements ActorBehaviour
     private boolean created;
     /** The object of the step. */
     private long self = World.NO_OBJECT;
-
-    /**
-     * Give the play the look of the heroes, read by the duelists: the actors do not reach the hero package. Without
-     * it, they see no attack and no flicker.
-     *
-     * @param actors The actors of the play.
-     * @param look The look of the heroes.
-     */
-    public static void setLook(Actors actors, HeroLook look)
-    {
-        actors.getShared(Shared.class, Shared::new).look = look;
-    }
 
     /**
      * Get the hit points kept by the play ({@code enemyHitPoints}).
@@ -331,7 +320,7 @@ public final class Duelist implements ActorBehaviour
      */
     private double rule(Actors actors, Actor actor, long hero, int x, int heroX)
     {
-        final HeroLook look = actors.getShared(Shared.class, Shared::new).look;
+        final HeroLook look = HeroSight.get(actors).getLook();
         final int area = actor.getRecord().getParam(PARAM_AREA);
         final boolean inArea = startX - x > 0 && startX - x < area;
         return switch (mode)
@@ -720,7 +709,7 @@ public final class Duelist implements ActorBehaviour
      *
      * @return 1 right, -1 left.
      */
-    public int getDir()
+    int getDir()
     {
         return dir;
     }
@@ -740,7 +729,7 @@ public final class Duelist implements ActorBehaviour
      *
      * @return The height, 1/256 pixel, negative above the ground.
      */
-    public int getHeight()
+    int getHeight()
     {
         return h;
     }
@@ -750,7 +739,7 @@ public final class Duelist implements ActorBehaviour
      *
      * @return The points.
      */
-    public int getPoints()
+    int getPoints()
     {
         return points;
     }
@@ -760,18 +749,16 @@ public final class Duelist implements ActorBehaviour
      *
      * @return The post, {@link World#NO_OBJECT} until created.
      */
-    public long getPost()
+    long getPost()
     {
         return post;
     }
 
     /**
-     * What the duelists of a play share: the look of the heroes and the hit points kept.
+     * What the duelists of a play share: the hit points kept.
      */
     private static final class Shared
     {
-        /** The look of the heroes. */
-        private HeroLook look = HeroLook.NONE;
         /** The hit points kept ({@code enemyHitPoints}), negative for none: -1 when the stage is loaded. */
         private int kept = -1;
 

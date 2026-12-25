@@ -99,8 +99,7 @@ final class MenuSceneTest
         return new MenuModel(RESOURCES,
                              saves,
                              Strings.load(RESOURCES, Strings.REFERENCE),
-                             new MenuModel.Features(filter -> true, true, false, 1),
-                             new MenuModel.Actions(() -> asked.add("start"), null, () -> asked.add("quit"), null, null),
+                             new MenuModel.Actions(() -> asked.add("start"), null, () -> asked.add("quit")),
                              new SilentMenuSound());
     }
 

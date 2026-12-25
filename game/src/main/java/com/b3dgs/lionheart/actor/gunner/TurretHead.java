@@ -43,15 +43,18 @@ public final class TurretHead implements ActorBehaviour
     public static final String SHOT_SOUND = "shotSound";
     /** Counter of the opening of the mouth. */
     static final int OPENING = 10;
-    /** Place of a shot from the position, pixels: (13, 28). */
+    /**
+     * Place of a shot from the position, pixels: (13, 28)
+     * (objects-castle-flight.md, "Shots and other objects created").
+     */
     static final int SHOT_X = 13;
-    /** Place of a shot from the position, pixels. */
+    /** Place of a shot from the position, pixels (objects-castle-flight.md, "Shots and other objects created"). */
     static final int SHOT_Y = 28;
     /** Stored speed x of a shot, 16.16, positive to the left: 2 pixels to the left. */
     static final int SHOT_SPEED = 2 * ActorUnits.ONE;
     /** Homing strength of a shot. */
     static final int HOMING = 5;
-    /** Highest speed of a shot, hundredths. */
+    /** Highest speed of a shot, hundredths (objects-castle-flight.md, "Shots and other objects created"). */
     static final int LIMIT = 200;
     /** Bit of the record of a shot: a stroke can destroy it (type 19, {@code DESTRUCTIBLE}). */
     private static final int DESTRUCTIBLE = 1;
@@ -142,7 +145,7 @@ public final class TurretHead implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getShots()
+    int getShots()
     {
         return shots;
     }
@@ -152,7 +155,7 @@ public final class TurretHead implements ActorBehaviour
      *
      * @return {@code true} between the opening and the shot.
      */
-    public boolean isOpen()
+    boolean isOpen()
     {
         return opened;
     }

@@ -18,7 +18,6 @@ package com.b3dgs.lionheart.actor.catalog;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.NavigableMap;
 import java.util.NavigableSet;
 import java.util.TreeMap;
@@ -144,19 +143,9 @@ public final class ActorCatalog
      * 
      * @return The types, ascending.
      */
-    public NavigableSet<Integer> getTypes()
+    NavigableSet<Integer> getTypes()
     {
         return registries.navigableKeySet();
-    }
-
-    /**
-     * Get the registry of each type.
-     * 
-     * @return The registry of each type, by ascending type.
-     */
-    public Map<Integer, ActorRegistry> getRegistries()
-    {
-        return registries;
     }
 
     /**

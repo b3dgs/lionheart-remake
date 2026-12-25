@@ -27,7 +27,8 @@ import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * Type 108: the head of the boss of bones (docs/remake/desert.md, "Boss"; original/desert/BOSS.md): it carries the hit
+ * Type 108: the head of the boss of bones (docs/remake/desert.md, "Boss"; original/desert/BOSS.md,
+ * "Numbers", "Each frame", "Boxes"): it carries the hit
  * points and the box of the skull, the only place that can be hit, and drives the parts it creates at its first step,
  * each an actor of type 25 that it places ({@link BoneParts}). Its place is the middle of its feet on the ground line,
  * the place of its record.
@@ -645,7 +646,7 @@ public final class CrumblingBoss implements ActorBehaviour
      *
      * @return 0 to 2.
      */
-    public int getPhase()
+    int getPhase()
     {
         return phase;
     }

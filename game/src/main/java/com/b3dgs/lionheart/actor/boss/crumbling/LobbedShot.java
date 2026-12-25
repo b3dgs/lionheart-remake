@@ -95,18 +95,8 @@ public final class LobbedShot implements ActorBehaviour
      *
      * @return The speed, pixels per step, to the right.
      */
-    public double getSpeedX()
+    double getSpeedX()
     {
         return speedX;
-    }
-
-    /**
-     * Get the place of the middle of its picture under the ground line.
-     *
-     * @return The depth, pixels, downwards; negative above the line, {@link Double#NaN} before its first step.
-     */
-    public double getDepth()
-    {
-        return depth;
     }
 }

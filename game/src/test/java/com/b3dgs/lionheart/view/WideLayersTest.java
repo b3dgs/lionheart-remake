@@ -111,10 +111,10 @@ final class WideLayersTest
     @Test
     void testLayerRepeat()
     {
-        assertEquals(512, StagePicture.getLayerRepeat(MOUNTAINS_WIDTH, MOUNTAINS_WRAP), "the mountains of 4-1");
-        assertEquals(480, StagePicture.getLayerRepeat(480, 160), "the mountains of 1-1");
-        assertEquals(320, StagePicture.getLayerRepeat(320, 0), "the stars of 4-1, without wrap");
-        assertEquals(100, StagePicture.getLayerRepeat(100, 256), "a picture narrower than its wrap");
+        assertEquals(512, LayerDrawing.getLayerRepeat(MOUNTAINS_WIDTH, MOUNTAINS_WRAP), "the mountains of 4-1");
+        assertEquals(480, LayerDrawing.getLayerRepeat(480, 160), "the mountains of 1-1");
+        assertEquals(320, LayerDrawing.getLayerRepeat(320, 0), "the stars of 4-1, without wrap");
+        assertEquals(100, LayerDrawing.getLayerRepeat(100, 256), "a picture narrower than its wrap");
     }
 
     /**
@@ -124,9 +124,9 @@ final class WideLayersTest
     @Test
     void testBottomRow()
     {
-        assertEquals(61, StagePicture.getBottomRow(STARS_ROWS, 67), "from the top of the view at the bottom of 4-1");
-        assertEquals(0, StagePicture.getBottomRow(STARS_ROWS, STARS_ROWS), "the horizon at its highest, original");
-        assertEquals(-23, StagePicture.getBottomRow(STARS_ROWS, 151), "the horizon at its highest, taller view");
+        assertEquals(61, LayerDrawing.getBottomRow(STARS_ROWS, 67), "from the top of the view at the bottom of 4-1");
+        assertEquals(0, LayerDrawing.getBottomRow(STARS_ROWS, STARS_ROWS), "the horizon at its highest, original");
+        assertEquals(-23, LayerDrawing.getBottomRow(STARS_ROWS, 151), "the horizon at its highest, taller view");
     }
 
     /**
@@ -183,7 +183,7 @@ final class WideLayersTest
     private static int checkPeriodic(Path file, int wrap, String theme) throws IOException
     {
         final PixelBuffer image = picture(file);
-        final int repeat = StagePicture.getLayerRepeat(image.getWidth(), wrap);
+        final int repeat = LayerDrawing.getLayerRepeat(image.getWidth(), wrap);
         for (int x = wrap; x < repeat; x++)
         {
             for (int y = 0; y < image.getHeight(); y++)

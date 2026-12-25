@@ -133,16 +133,6 @@ final class SpeedrunWalk
     }
 
     /**
-     * Get the scenes of the menu.
-     * 
-     * @return The scenes.
-     */
-    MenuScenes getMenus()
-    {
-        return menus;
-    }
-
-    /**
      * Get the play started.
      * 
      * @return The play.

@@ -95,7 +95,10 @@ public final class MagicCaster implements ActorBehaviour
             -16, 32
         }
     };
-    /** Place of a magic fire from the position, pixels. */
+    /**
+     * Place of a magic fire from the position, pixels
+     * (objects-castle-flight.md, "Shots and other objects created").
+     */
     static final int FIRE_X = 16;
     /** Place of a magic fire from the position, pixels. */
     static final int FIRE_Y = -30;
@@ -259,7 +262,7 @@ public final class MagicCaster implements ActorBehaviour
      *
      * @return {@link #MOVE}, {@link #CAST_MODE} or {@link #FLEE_MODE}.
      */
-    public int getMode()
+    int getMode()
     {
         return mode;
     }
@@ -269,7 +272,7 @@ public final class MagicCaster implements ActorBehaviour
      *
      * @return The place, 0 to 3.
      */
-    public int getPlace()
+    int getPlace()
     {
         return place;
     }

@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The converter of the sounds and the music. Owner: batch G03. It calls the package {@code convert}, the game and the
- * engine.
+ * The converter of the sounds and the music. It calls the package {@code convert}, the game and the engine.
  */
 package com.b3dgs.lionheart.convert.sound;

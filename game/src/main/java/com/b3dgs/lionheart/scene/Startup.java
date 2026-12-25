@@ -97,7 +97,7 @@ final class Startup
         final GameLoop loop = LoadSteps.createLoop(config, launch.clock(), log, scenes, render, render::step);
         bind(players, saves, launch.devices().apply(loop.getInbox()));
         platform.addLifecycleListener(saves);
-        final Resources resources = Game.createResources();
+        final Resources resources = Game.createPlayerResources(launch.dataFolder());
         if (launch.development())
         {
             render.setStatistics(DebugStatistics.create(resources, renderer.getTextureStore()));

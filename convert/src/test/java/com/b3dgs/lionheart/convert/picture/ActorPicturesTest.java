@@ -61,7 +61,9 @@ final class ActorPicturesTest
     {
         final ActorAnimations animations = new ActorAnimations();
         animations.add("MOVE",
+                       new int[2],
                        frames,
+                       "",
                        Map.of(ActorAnimations.key(1, 0), 0,
                               ActorAnimations.key(1, 1), 1,
                               ActorAnimations.key(1, 2), 2,

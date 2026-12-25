@@ -94,7 +94,7 @@ public final class ThrownPlatform implements ActorBehaviour
      *
      * @return {@code true} until it stops.
      */
-    public boolean isFlying()
+    boolean isFlying()
     {
         return flight > 0;
     }
@@ -104,7 +104,7 @@ public final class ThrownPlatform implements ActorBehaviour
      *
      * @return The left, pixels.
      */
-    public double getX()
+    double getX()
     {
         return x;
     }
@@ -114,7 +114,7 @@ public final class ThrownPlatform implements ActorBehaviour
      *
      * @return The top, pixels from the top of the map.
      */
-    public double getY()
+    double getY()
     {
         return y;
     }

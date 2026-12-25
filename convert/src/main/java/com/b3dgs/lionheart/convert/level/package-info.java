@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The converter of the levels: maps, tiles with their collision, objects, starts, checkpoints, exits. Owner: batch G02.
- * It calls the package {@code convert}, the game and the engine.
+ * The converter of the levels: maps, tiles with their collision, objects, starts, checkpoints, exits. It calls the
+ * package {@code convert}, the game and the engine.
  */
 package com.b3dgs.lionheart.convert.level;

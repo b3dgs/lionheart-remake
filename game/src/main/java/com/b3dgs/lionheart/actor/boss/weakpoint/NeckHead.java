@@ -604,7 +604,7 @@ public final class NeckHead implements ActorBehaviour
      *
      * @return {@link #WATCH}, {@link #ATTACK} or {@link #BEAM}.
      */
-    public int getState()
+    int getState()
     {
         if (beamPhase >= 0)
         {
@@ -618,19 +618,9 @@ public final class NeckHead implements ActorBehaviour
      *
      * @return The x, pixels.
      */
-    public int getX()
+    int getX()
     {
         return x;
-    }
-
-    /**
-     * Get the point 0 of the neck, y.
-     *
-     * @return The y, pixels from the top of the map.
-     */
-    public int getY()
-    {
-        return y >> FRACTION;
     }
 
     /**
@@ -639,7 +629,7 @@ public final class NeckHead implements ActorBehaviour
      * @param index The point, 0 to 14.
      * @return The x and the y, pixels.
      */
-    public int[] getPoint(int index)
+    int[] getPoint(int index)
     {
         return new int[]
         {
@@ -652,7 +642,7 @@ public final class NeckHead implements ActorBehaviour
      *
      * @return The heading, 0 to 48.
      */
-    public int getHeading()
+    int getHeading()
     {
         return heading;
     }
@@ -662,7 +652,7 @@ public final class NeckHead implements ActorBehaviour
      *
      * @return The steps left.
      */
-    public int getPause()
+    int getPause()
     {
         return pauseSteps;
     }
@@ -672,7 +662,7 @@ public final class NeckHead implements ActorBehaviour
      *
      * @return The counter.
      */
-    public int getBeamCounter()
+    int getBeamCounter()
     {
         return beamCounter;
     }
@@ -682,7 +672,7 @@ public final class NeckHead implements ActorBehaviour
      *
      * @return The parts.
      */
-    public long[] getParts()
+    long[] getParts()
     {
         return parts.clone();
     }

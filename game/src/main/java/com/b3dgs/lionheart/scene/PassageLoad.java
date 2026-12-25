@@ -150,7 +150,8 @@ final class PassageLoad implements AutoCloseable
         files = new Resources(kept);
         final ViewSize drawn = play.getView(0).getDrawnSize();
         final PassageOrigin origin = new PassageOrigin(play.getStage().getLevel(),
-                                                       play.getStage().getDifficulty().levels());
+                                                       play.getStage().getDifficulty().levels(),
+                                                       play.getStage().getParts().groups());
         read = AsyncLoading.submit(workers, inbox, () ->
         {
             final PassageStage next = new PassageStage(resources, kept, story, stage, origin, drawn, frameHeight);

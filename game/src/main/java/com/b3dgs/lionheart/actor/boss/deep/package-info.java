@@ -15,8 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * A boss hidden in a pit, its bubbles and the swimmers it lets fall, actors of the remake alone. Owner: batch G25.
- * Description: docs/remake/underworld.md, "Boss".
+ * A boss hidden in a pit, its bubbles and the swimmers it lets fall, actors of the remake alone. Description:
+ * docs/remake/underworld.md, "Boss".
  * 
  * <p>
  * Its types and their classes are in {@link DeepRegistry}, the only registry of the package. It calls core, actor and

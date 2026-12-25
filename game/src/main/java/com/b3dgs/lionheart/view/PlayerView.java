@@ -36,9 +36,9 @@ import com.b3dgs.lionheart.core.Scale;
  */
 public final class PlayerView
 {
-    /** Width of the picture of the original, in pixels. */
+    /** Width of the picture of the original, in pixels (camera-display.md, "Size of the picture"). */
     public static final int ORIGINAL_WIDTH = 280;
-    /** Height of the picture of the original, in pixels. */
+    /** Height of the picture of the original, in pixels (camera-display.md, "Size of the picture"). */
     public static final int ORIGINAL_HEIGHT = 208;
     /** Wanted {@code heroX - screenX} of the original, in pixels (camera-display.md, "Constants and tables"). */
     public static final int HERO_X = 150;

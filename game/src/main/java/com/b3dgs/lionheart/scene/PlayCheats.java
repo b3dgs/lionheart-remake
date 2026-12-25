@@ -16,15 +16,12 @@
  */
 package com.b3dgs.lionheart.scene;
 
-import java.util.Arrays;
 import java.util.List;
 
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
-import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.traits.Transformable;
-import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.input.Actions;
@@ -59,29 +56,9 @@ final class PlayCheats
     static final int NONE = -1;
     /** The keys 6 to 9: a stage that does not exist. */
     static final int NO_STAGE = Actions.STAGE_COUNT;
-    /** Largest move of the mouse in a step, pixels (the counters are signed bytes). */
-    static final int POINTER_MAX = 127;
-    /** Smallest move of the mouse in a step, pixels. */
-    static final int POINTER_MIN = -128;
 
-    /** Flying by the mouse, by player. */
-    private final boolean[] flying;
-    /** Last place of the mouse, by player, pixels, {@link Double#NaN} for none. */
-    private final double[] pointerX;
-    /** Last place of the mouse, by player, pixels, y down, {@link Double#NaN} for none. */
-    private final double[] pointerY;
-    /** Part of a pixel of the motions of the mouse held not moved yet, by player, pixels. */
-    private final double[] restX;
-    /** Part of a pixel of the motions of the mouse held not moved yet, by player, pixels, y down. */
-    private final double[] restY;
-    /** Move of the mouse in the last step, by player, pixels. */
-    private final int[] moveX;
-    /** Move of the mouse in the last step, by player, pixels, y down. */
-    private final int[] moveY;
-    /** Place of a flying hero before the move of this step, by player, m: the start of his drawing between steps. */
-    private final double[] fromX;
-    /** Place of a flying hero before the move of this step, by player, m, y up. */
-    private final double[] fromY;
+    /** The flight by the mouse. */
+    private final CheatFlight flight;
     /** The ids of the stages of the keys F1 to F10 then 1 to 4, in the story played. */
     private List<String> stages = List.of();
     /** The cheat mode is on. */
@@ -118,19 +95,7 @@ final class PlayCheats
     {
         super();
 
-        flying = new boolean[players];
-        pointerX = new double[players];
-        pointerY = new double[players];
-        restX = new double[players];
-        restY = new double[players];
-        moveX = new int[players];
-        moveY = new int[players];
-        fromX = new double[players];
-        fromY = new double[players];
-        Arrays.fill(fromX, Double.NaN);
-        Arrays.fill(fromY, Double.NaN);
-        Arrays.fill(pointerX, Double.NaN);
-        Arrays.fill(pointerY, Double.NaN);
+        flight = new CheatFlight(players);
     }
 
     /**
@@ -153,7 +118,7 @@ final class PlayCheats
     void start(StagePlay play)
     {
         stages = play.getCheatStages();
-        Arrays.fill(flying, false);
+        flight.land();
         held = NONE;
         jump = NONE;
         blackout = false;
@@ -236,10 +201,7 @@ final class PlayCheats
         play.getFights().setLivesKept(on);
         if (!on)
         {
-            for (int player = 0; player < flying.length; player++)
-            {
-                fly(play, player, false);
-            }
+            flight.end(play);
             stepping = false;
         }
     }
@@ -319,7 +281,7 @@ final class PlayCheats
         {
             for (int player = 0; player < inputs.size(); player++)
             {
-                move(play, player);
+                flight.move(play, player);
             }
         }
         return wait || held != NONE;
@@ -398,7 +360,7 @@ final class PlayCheats
         }
         if (input.wasPressed(Actions.CONTROL))
         {
-            fly(play, player, !flying[player]);
+            flight.fly(play, player, !flight.isFlying(player));
         }
         if (input.wasPressed(Actions.HELP))
         {
@@ -499,47 +461,6 @@ final class PlayCheats
     }
 
     /**
-     * Start or end the flight of the hero of a player.
-     *
-     * @param play The play.
-     * @param player The index of the player.
-     * @param flight {@code true} to fly by the mouse.
-     */
-    private void fly(StagePlay play, int player, boolean flight)
-    {
-        flying[player] = flight;
-        moveX[player] = 0;
-        moveY[player] = 0;
-        final Hero hero = getHero(play, player);
-        if (hero != null)
-        {
-            hero.getSteed().setCheatFlight(flight);
-        }
-    }
-
-    /**
-     * Move a flying hero by the move of the mouse.
-     *
-     * @param play The play.
-     * @param player The index of the player.
-     */
-    private void move(StagePlay play, int player)
-    {
-        if (flying[player])
-        {
-            final Transformable place = play.getPlace(player);
-            fromX[player] = place.getX();
-            fromY[player] = place.getY();
-            final double x = fromX[player] + Scale.toMeters(moveX[player]);
-            final double y = fromY[player] - Scale.toMeters(moveY[player]);
-            place.setPosition(x, y);
-            place.setPreviousPosition(x, y);
-        }
-        moveX[player] = 0;
-        moveY[player] = 0;
-    }
-
-    /**
      * Shake the screen of each player.
      *
      * @param play The play.
@@ -559,7 +480,7 @@ final class PlayCheats
      * @param player The index of the player.
      * @return The hero, {@code null} for none.
      */
-    private static Hero getHero(StagePlay play, int player)
+    static Hero getHero(StagePlay play, int player)
     {
         final long id = play.getHero(player);
         if (id == World.NO_OBJECT || !play.getHeroes().getStorage().has(id))
@@ -567,27 +488,6 @@ final class PlayCheats
             return null;
         }
         return play.getHeroes().get(id);
-    }
-
-    /**
-     * Give each flying hero, after the step of the simulation, his place before the move of the mouse as his previous
-     * place: the step starts from the place moved to, so that the collision sees no move, then the drawing between two
-     * steps goes from the old place to the new one, as the camera does, instead of showing the hero ahead of the
-     * scenery by the move of the step.
-     *
-     * @param play The play.
-     */
-    void moved(StagePlay play)
-    {
-        for (int player = 0; player < flying.length; player++)
-        {
-            if (flying[player] && !Double.isNaN(fromX[player]))
-            {
-                play.getPlace(player).setPreviousPosition(fromX[player], fromY[player]);
-            }
-            fromX[player] = Double.NaN;
-            fromY[player] = Double.NaN;
-        }
     }
 
     /**
@@ -603,56 +503,13 @@ final class PlayCheats
     }
 
     /**
-     * Set the place of the mouse of a player in this step: its move since the last step, signed bytes, moves a flying
-     * hero.
-     *
-     * @param player The index of the player.
-     * @param x The horizontal place, pixels of the frame.
-     * @param y The vertical place, pixels of the frame, y down.
+     * Get the flight by the mouse.
+     * 
+     * @return The flight.
      */
-    void setPointer(int player, double x, double y)
+    CheatFlight getFlight()
     {
-        restX[player] = 0.0;
-        restY[player] = 0.0;
-        if (!Double.isNaN(pointerX[player]))
-        {
-            moveX[player] = clamp(Math.round(x - pointerX[player]));
-            moveY[player] = clamp(Math.round(y - pointerY[player]));
-        }
-        pointerX[player] = x;
-        pointerY[player] = y;
-    }
-
-    /**
-     * Set the motion of the mouse held in the window of a player in this step ({@link PlayPointer}): it moves a flying
-     * hero by whole pixels, signed bytes, the parts of a pixel kept for the next step. The place of the mouse is
-     * forgotten: the next {@link #setPointer(int, double, double)} moves nothing.
-     *
-     * @param player The index of the player.
-     * @param x The horizontal motion, pixels of the frame.
-     * @param y The vertical motion, pixels of the frame, y down.
-     */
-    void setMotion(int player, double x, double y)
-    {
-        final long whole = Math.round(restX[player] + x);
-        final long wholeY = Math.round(restY[player] + y);
-        restX[player] += x - whole;
-        restY[player] += y - wholeY;
-        moveX[player] = clamp(whole);
-        moveY[player] = clamp(wholeY);
-        pointerX[player] = Double.NaN;
-        pointerY[player] = Double.NaN;
-    }
-
-    /**
-     * Keep a move of the mouse in a signed byte.
-     *
-     * @param move The move, pixels.
-     * @return The move kept, pixels.
-     */
-    private static int clamp(long move)
-    {
-        return Math.clamp(move, POINTER_MIN, POINTER_MAX);
+        return flight;
     }
 
     /**
@@ -703,44 +560,6 @@ final class PlayCheats
     boolean isMusicOff()
     {
         return musicOff;
-    }
-
-    /**
-     * Read the mouse of a player: on a desktop the mouse of the first player is held in the window while his hero
-     * flies by it and no prompt is shown ({@link PlayPointer}; the pause and the quit dialogue free it), and its
-     * motion moves the hero; else its place.
-     *
-     * @param play The play.
-     * @param player The index of the player.
-     * @param state The input of the player, advanced.
-     * @param pointer The mouse held of the desktop, {@code null} for none.
-     */
-    void readPointer(StagePlay play, int player, InputState state, PlayPointer pointer)
-    {
-        final boolean holder = player == 0 && pointer != null;
-        if (holder)
-        {
-            pointer.hold(flying[0] && play.getPrompt() == Prompt.NONE);
-        }
-        if (holder && pointer.isHeld())
-        {
-            setMotion(player, pointer.takeX(), pointer.takeY());
-        }
-        else
-        {
-            setPointer(player, state.getPointerX(0), state.getPointerY(0));
-        }
-    }
-
-    /**
-     * Tell whether the hero of a player flies by the mouse.
-     *
-     * @param player The index of the player.
-     * @return {@code true} while flying.
-     */
-    boolean isFlying(int player)
-    {
-        return flying[player];
     }
 
     /**

@@ -60,7 +60,7 @@ import com.b3dgs.lionheart.theme.ThemePlace;
  * stage: {@code original/objects/<set>/NN.png} for the stage that {@code original/object-colors.tsv} names, else
  * {@code original/objects/<set>-as-<stage>/NN.png}. Every object of the two sets is in a sheet, and each is checked in
  * both stages. The drawing: the sheet in its template of the tileset of the map of the stage, each pixel the register
- * of its colour among the colours of that tileset ({@link ActorSprites#getSlots(int[], int[])}), the register in the
+ * of its colour among the colours of that tileset ({@link ActorSheets#getSlots(int[], int[])}), the register in the
  * colour of the palette of the theme of the stage (5-e after the switch, {@link PictureSetup#withColours}); the ride
  * and world 2 apply no list to the tiles (copper.md, "Colours"). The picture of each sheet file is also the same as
  * the picture of the original in the colours of the stage it names, as the converter writes it.
@@ -299,7 +299,7 @@ final class ActorColoursTest
                 for (final String stage : stages)
                 {
                     final Drawing drawing = drawings.get(stage);
-                    final ColorMapping mapping = ActorSprites.getStageMapping(sheet, drawing.colours());
+                    final ColorMapping mapping = ActorSheets.getStageMapping(sheet, drawing.colours());
                     if (!mapping.isIdentity())
                     {
                         templated++;
@@ -309,7 +309,7 @@ final class ActorColoursTest
                                         : context.cache().bake(sheet.getImage(),
                                                                ColorTransform.NONE.withMapping(mapping));
                     final int[] pixels = image.copyToBuffer().copyPixels();
-                    final byte[] slots = ActorSprites.getSlots(pixels, drawing.registers());
+                    final byte[] slots = ActorSheets.getSlots(pixels, drawing.registers());
                     final PixelBuffer drawn = new PixelBuffer(image.getWidth(), image.getHeight());
                     for (int i = 0; i < pixels.length; i++)
                     {
@@ -350,7 +350,7 @@ final class ActorColoursTest
         assertTrue(tileset.find(), stage);
         final ResourceKey key = new ResourceKey(tileset.group(1));
         final ResourceKey theme = new ResourceKey(folder + "theme/" + stage + ".json");
-        return new Drawing(ActorSprites.getColours(key),
+        return new Drawing(ActorSheets.getColours(key),
                            PictureSetup.getTileRegisters(resources, key),
                            ThemeParts.load(resources, theme).palette());
     }

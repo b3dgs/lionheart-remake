@@ -24,6 +24,7 @@ import java.util.Map;
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.picture.HeroFrames.Frame;
 import com.b3dgs.lionheart.convert.picture.HeroFrames.Trail;
+import com.b3dgs.lionheart.core.Rgb12;
 
 /**
  * The data files of the hero: the two sheets ({@code lionengine.sheet}), the table of the pictures
@@ -43,8 +44,6 @@ final class HeroData
     private static final int TRAIL_COLORS = 3;
     /** Digits of the number of a sword level. */
     private static final int HEX = 16;
-    /** Factor from a digit of a colour to a component: 0xF to 0xFF. */
-    private static final int NIBBLE = 17;
     /** Number of values of a component. */
     private static final int COMPONENT = 256;
     /** Name of the member of the format. */
@@ -228,7 +227,7 @@ final class HeroData
         int rgb = 0;
         for (final char digit : digits.toCharArray())
         {
-            rgb = rgb * COMPONENT + Character.digit(digit, HEX) * NIBBLE;
+            rgb = rgb * COMPONENT + Rgb12.widen(Character.digit(digit, HEX));
         }
         return rgb;
     }

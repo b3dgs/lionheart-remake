@@ -25,7 +25,7 @@ import com.b3dgs.lionheart.core.Scale;
  */
 final class HeroPlace
 {
-    /** Bits of the fraction of a position of the original. */
+    /** Bits of the fraction of a position of the original, 16.16 (hero.md, "Variables"). */
     private static final int FRACTION = 16;
     /**
      * Column where the ground of a start is searched, right of {@code heroX}, pixels (game-loop.md, "Start and
@@ -85,8 +85,8 @@ final class HeroPlace
 
     /**
      * Get the feet of a hero at a start or a restart, as the original puts him (game-loop.md, "Start and restart",
-     * point 10; hero.md, "Variables": {@code heroY} is the screen + 152, then the ground found by
-     * {@code EnemyGroundCheck} for the point {@code heroX + 8, heroY}, limited to {@code fakeGround}): the first ground
+     * point 10; hero.md, "Variables": {@code heroY} is the screen + 152, then the ground found
+     * for the point {@code heroX + 8, heroY}, limited to {@code fakeGround}): the first ground
      * of the column {@value #START_COLUMN} pixels right of {@code heroX}, from the row of the feet of the entry or the
      * checkpoint down over {@value #START_ROWS} rows, so the hero stands at once instead of falling; it can also be up
      * to the top of the row of the feet. The invented ground of the ride or the flight ({@code fakeGround}) is the

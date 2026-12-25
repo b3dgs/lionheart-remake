@@ -251,7 +251,7 @@ final class DrifterTest
     }
 
     /**
-     * Test the aim of the ghost ({@code get_rvector}): components {@code (delta x speed x 16) / d} in 1/256 pixel.
+     * Test the aim of the ghost (objects-castle-flight.md, "Aimed speed"): components {@code (delta x speed x 16) / d} in 1/256 pixel.
      */
     @Test
     void testAim()

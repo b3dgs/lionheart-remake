@@ -56,7 +56,8 @@ import com.b3dgs.lionheart.view.Copper;
  *  "difficulties": [{"levels": "normal"}, {"levels": "hard", "differences": "worlds/swamp/levels/one/hard.json"}],
  *  "actors": {"0": "worlds/swamp/sprites/eater-type.json"},
  *  "objects": {"explosion-big": "worlds/swamp/sprites/explosion.json"}, "rules": {"ride": false, "water": 48},
- *  "hints": [{"from": 10, "to": 24, "text": "training.walk", "actions": ["left", "right"]}]}
+ *  "hints": [{"from": 10, "to": 24, "text": "training.walk", "actions": ["left", "right"]}],
+ *  "themeChange": {"theme": "worlds/custom/theme/dawn.json", "from": 44}}
  * </pre>
  * 
  * <p>
@@ -72,6 +73,7 @@ import com.b3dgs.lionheart.view.Copper;
  * @param objects The actor type files of the roles of {@link #ROLES} the stage gives, by role.
  * @param rules The rules of the stage.
  * @param hints The hints shown along the stage, in the order they are looked for, empty for none.
+ * @param change The other theme of a part of the stage, {@code null} for none.
  */
 public record StageFile(ResourceKey theme,
                         ResourceKey level,
@@ -80,7 +82,8 @@ public record StageFile(ResourceKey theme,
                         Map<Integer, ResourceKey> actors,
                         Map<String, ResourceKey> objects,
                         StageRules rules,
-                        List<StageHint> hints)
+                        List<StageHint> hints,
+                        ThemeChange change)
 {
     /** Name of the placement file beside a level file. */
     public static final String PLACEMENT_FILE = "placement.json";
@@ -252,6 +255,10 @@ public record StageFile(ResourceKey theme,
                                                                              .description("Hints along the stage.")
                                                                              .list()
                                                                              .defaultValue(List.of());
+    /** Other theme of a part. */
+    private static final Parameter<Configuration> CHANGE_MEMBER = SCHEMA.object("themeChange", ThemeChange.getSchema())
+                                                                        .description("Another theme in a part of it.")
+                                                                        .optional();
 
     static
     {
@@ -269,6 +276,7 @@ public record StageFile(ResourceKey theme,
      * @param objects The actor type files by role.
      * @param rules The rules of the stage.
      * @param hints The hints shown along the stage.
+     * @param change The other theme of a part of the stage, {@code null} for none.
      */
     public StageFile
     {
@@ -353,7 +361,10 @@ public record StageFile(ResourceKey theme,
                                               actors,
                                               objects,
                                               rules,
-                                              HINTS_MEMBER.read(configuration).stream().map(StageHint::read).toList());
+                                              HINTS_MEMBER.read(configuration).stream().map(StageHint::read).toList(),
+                                              CHANGE_MEMBER.isPresent(configuration)
+                                              ? ThemeChange.read(CHANGE_MEMBER.read(configuration))
+                                              : null);
         configuration.checkAllRead();
         return stage;
     }

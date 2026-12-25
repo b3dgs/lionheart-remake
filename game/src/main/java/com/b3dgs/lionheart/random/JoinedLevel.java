@@ -139,7 +139,7 @@ public final class JoinedLevel
      * 
      * @return The rows.
      */
-    public int getHeight()
+    int getHeight()
     {
         return height;
     }

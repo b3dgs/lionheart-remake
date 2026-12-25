@@ -20,14 +20,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionheart.menu.MenuPage.Look;
 
 /**
@@ -161,28 +159,6 @@ final class MenuPageTest
         assertEquals(3, page.getCursor());
         page.hover(320.0, 10.0);
         assertEquals(3, page.getCursor());
-    }
-
-    /**
-     * Test the wait for a button: nothing else acts, a button of the pointer is not taken, a key is.
-     */
-    @Test
-    void testCapture()
-    {
-        final MenuInput input = new MenuInput();
-        final int[] code =
-        {
-            -1
-        };
-        page.setCapture(taken -> code[0] = taken);
-        assertTrue(page.isCapturing());
-        page.update(input.press(false, false, false, true).act(false, true), 0, 0);
-        assertEquals(1, page.getCursor());
-        assertTrue(page.isCapturing());
-        page.update(input.clear().code(Key.Q), 0, 0);
-        assertEquals(Key.Q, code[0]);
-        assertFalse(page.isCapturing());
-        assertEquals(List.of(), done);
     }
 
     /**

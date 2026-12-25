@@ -15,9 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The command line of the converters ({@link com.b3dgs.lionheart.convert.Convert}), their contract and their
- * registry: the original material of {@code original/} converted to the resources of the game, never shipped. A
- * converted file is written again whole by its converter, never edited (docs/decisions/0008-converted-files.md).
- * Owner: batch G01b; each converter package has its own batch. It calls the game and the engine.
+ * The command line of the converters ({@link com.b3dgs.lionheart.convert.Convert}), their contract and their registry:
+ * the original material of {@code original/} converted to the resources of the game, never shipped. A converted file is
+ * written again whole by its converter, never edited (docs/decisions/0008-converted-files.md). It calls the game and
+ * the engine.
  */
 package com.b3dgs.lionheart.convert;

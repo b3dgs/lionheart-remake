@@ -61,7 +61,7 @@ public final class FireSpitter implements ActorBehaviour
     static final int STOP = 240;
     /** Angle added by step while it shoots. */
     static final int ANGLE_STEP = 4;
-    /** Line of a shot under the position, pixels. */
+    /** Line of a shot under the position, pixels (objects-castle-flight.md, "Shots and other objects created"). */
     static final int SHOT_Y = 22;
     /** Shift of the sine into the bob ({@code (sin >> 8) >> 1}). */
     private static final int BOB_SHIFT = 9;
@@ -183,7 +183,7 @@ public final class FireSpitter implements ActorBehaviour
      *
      * @return {@link #ARRIVE}, {@link #SHOOT} or {@link #LEAVE}.
      */
-    public int getPhase()
+    int getPhase()
     {
         return phase;
     }
@@ -193,7 +193,7 @@ public final class FireSpitter implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getShots()
+    int getShots()
     {
         return shots;
     }
@@ -203,7 +203,7 @@ public final class FireSpitter implements ActorBehaviour
      *
      * @return The bob, pixels, downwards.
      */
-    public int getBob()
+    int getBob()
     {
         return bob;
     }

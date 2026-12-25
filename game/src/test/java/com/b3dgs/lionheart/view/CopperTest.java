@@ -141,6 +141,49 @@ final class CopperTest
     }
 
     /**
+     * Test the colours an actor writes to the registers of the map (objects-castle-flight.md, "101 Laterne", 5): the
+     * registers 1 to 15 of the tiles and 9 to 15 of the second playfield on every line, over the lists; the sky and the
+     * registers from 16 stay; the colours of the stage come back once none is written.
+     */
+    @Test
+    void testWritten()
+    {
+        final ThemeParts parts = ThemeExample.load();
+        final Copper stage = compute(parts, Copper.HERO_LINE, SkyColor.FIRST, null);
+        final Copper copper = compute(parts, Copper.HERO_LINE, SkyColor.FIRST, null);
+        final int[] colours = new int[16];
+        for (int register = 0; register < colours.length; register++)
+        {
+            colours[register] = 0xF00 + register;
+        }
+        copper.setWritten(colours);
+        copper.compute(100, TOP, 0, 0, SkyColor.FIRST, new LayerCounters(parts.layers()), null);
+        for (int line = 0; line < copper.getHeight(); line++)
+        {
+            assertEquals(stage.getSky(line), copper.getSky(line));
+            for (int register = 1; register <= Copper.FOREGROUND_COLORS; register++)
+            {
+                final int expected = register < 16 ? 0xFF0000 + register * 0x11 : stage.getForeground(line, register);
+                assertEquals(expected, copper.getForeground(line, register), "register " + register);
+            }
+            for (int register = Copper.BACKGROUND_FIRST; register < 16; register++)
+            {
+                assertEquals(0xFF0000 + register * 0x11, copper.getBackground(line, register));
+            }
+        }
+        copper.setWritten(new int[0]);
+        copper.compute(100, TOP, 0, 0, SkyColor.FIRST, new LayerCounters(parts.layers()), null);
+        for (int line = 0; line < copper.getHeight(); line++)
+        {
+            for (int register = 1; register < 16; register++)
+            {
+                assertEquals(stage.getForeground(line, register), copper.getForeground(line, register));
+            }
+            assertEquals(stage.getBackground(line, 9), copper.getBackground(line, 9));
+        }
+    }
+
+    /**
      * Test the sky: the entry {@code 160 - horizon + L'} with two playfields, the colour shown.
      */
     @Test

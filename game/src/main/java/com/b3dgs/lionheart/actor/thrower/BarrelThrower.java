@@ -40,9 +40,12 @@ public final class BarrelThrower implements ActorBehaviour
     public static final String BARREL_ENEMY = "barrelEnemy";
     /** Steps of a throw, from its start to the barrel. */
     static final int THROW = 44;
-    /** Place of a barrel from the position, pixels: (13, 21). */
+    /**
+     * Place of a barrel from the position, pixels: (13, 21)
+     * (objects-castle-flight.md, "Shots and other objects created").
+     */
     static final int BARREL_X = 13;
-    /** Place of a barrel from the position, pixels. */
+    /** Place of a barrel from the position, pixels (objects-castle-flight.md, "Shots and other objects created"). */
     static final int BARREL_Y = 21;
     /** Part of the animation {@code move} at rest. */
     private static final int REST = 0;
@@ -153,7 +156,7 @@ public final class BarrelThrower implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getBarrels()
+    int getBarrels()
     {
         return barrels;
     }
@@ -163,7 +166,7 @@ public final class BarrelThrower implements ActorBehaviour
      *
      * @return {@code true} during the 44 steps of a throw.
      */
-    public boolean isThrowing()
+    boolean isThrowing()
     {
         return throwing >= 0;
     }

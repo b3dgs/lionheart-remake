@@ -16,7 +16,8 @@
  */
 /**
  * Contracts every package of the game shares: the scale and the units, the order of the step, the one world of a play
- * with its players, its seeded randomness and its events, the reading of the data files and their overrides. It calls
+ * with its players, its seeded randomness and its events,
+ * the reading of the data files, their overrides and the data folder of the player. It calls
  * only the engine. Changes go through the lead (docs/architecture.md).
  */
 package com.b3dgs.lionheart.core;

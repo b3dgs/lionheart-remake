@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The converter of the texts. Owner: batch G04. It writes nothing, see {@link TextConverter}. It calls the package
- * {@code convert}, the game and the engine.
+ * The converter of the texts. It writes nothing, see {@link TextConverter}. It calls the package {@code convert}, the
+ * game and the engine.
  */
 package com.b3dgs.lionheart.convert.text;

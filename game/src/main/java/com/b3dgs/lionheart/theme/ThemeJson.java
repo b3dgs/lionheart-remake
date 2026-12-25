@@ -16,6 +16,9 @@
  */
 package com.b3dgs.lionheart.theme;
 
+import java.util.Arrays;
+import java.util.Locale;
+
 import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
@@ -93,6 +96,88 @@ final class ThemeJson
             return integer(object, name);
         }
         return fallback;
+    }
+
+    /**
+     * Get a required whole number between two bounds.
+     * 
+     * @param object The object.
+     * @param name The name of the member.
+     * @param min The least value.
+     * @param max The most value.
+     * @return The number.
+     * @throws DefinitionException If the member is missing, not a whole number or out of the bounds.
+     */
+    static int integer(JsonObject object, String name, int min, int max)
+    {
+        final int number = integer(object, name);
+        if (number < min || number > max)
+        {
+            throw refuse(object.get(name), String.format(Locale.ROOT,
+                                                         "A whole number from %d to %d is expected",
+                                                         Integer.valueOf(min),
+                                                         Integer.valueOf(max)));
+        }
+        return number;
+    }
+
+    /**
+     * Get a required number between two bounds.
+     * 
+     * @param object The object.
+     * @param name The name of the member.
+     * @param min The least value.
+     * @param max The most value.
+     * @return The number.
+     * @throws DefinitionException If the member is missing, not a number or out of the bounds.
+     */
+    static double number(JsonObject object, String name, double min, double max)
+    {
+        final JsonValue value = member(object, name);
+        if (value.getKind() != JsonValue.Kind.LONG && value.getKind() != JsonValue.Kind.DOUBLE
+            || value.asDouble() < min
+            || value.asDouble() > max)
+        {
+            throw refuse(value, String.format(Locale.ROOT,
+                                               "A number from %s to %s is expected",
+                                               Double.valueOf(min),
+                                               Double.valueOf(max)));
+        }
+        return value.asDouble();
+    }
+
+    /**
+     * Get an optional number between two bounds.
+     * 
+     * @param object The object.
+     * @param name The name of the member.
+     * @param fallback The value when the member is missing.
+     * @param min The least value.
+     * @param max The most value.
+     * @return The number.
+     * @throws DefinitionException If the member is not a number or out of the bounds.
+     */
+    static double number(JsonObject object, String name, double fallback, double min, double max)
+    {
+        return object.has(name) ? number(object, name, min, max) : fallback;
+    }
+
+    /**
+     * Refuse a member that an object does not have.
+     * 
+     * @param object The object.
+     * @param names The names of its members.
+     * @throws DefinitionException If the object has another member.
+     */
+    static void checkMembers(JsonObject object, String... names)
+    {
+        for (int i = 0; i < object.size(); i++)
+        {
+            if (!Arrays.asList(names).contains(object.getKey(i)))
+            {
+                throw refuse(object.getValue(i), "Unknown member " + object.getKey(i));
+            }
+        }
     }
 
     /**

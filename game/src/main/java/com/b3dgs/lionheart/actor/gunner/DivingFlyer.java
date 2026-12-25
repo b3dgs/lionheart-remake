@@ -98,7 +98,7 @@ public final class DivingFlyer implements ActorBehaviour
      *
      * @return The speed, 16.16, positive to the left.
      */
-    public int getSpeed()
+    int getSpeed()
     {
         return speed;
     }

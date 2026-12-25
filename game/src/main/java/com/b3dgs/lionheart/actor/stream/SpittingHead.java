@@ -52,7 +52,7 @@ public final class SpittingHead implements ActorBehaviour
     static final int UNDER = 16;
     /** Place of a shot right of {@code floor(-p2 / 16)}, pixels. */
     static final int SHOT_X = 3;
-    /** Place of a shot under the top, pixels. */
+    /** Place of a shot under the top, pixels (objects-castle-flight.md, "Shots and other objects created"). */
     static final int SHOT_Y = 17;
     /** Shift of the 1/16 of the speed of the shot to 16.16. */
     static final int SIXTEENTHS = 12;
@@ -177,7 +177,7 @@ public final class SpittingHead implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getShots()
+    int getShots()
     {
         return shots;
     }
@@ -187,7 +187,7 @@ public final class SpittingHead implements ActorBehaviour
      *
      * @return {@code true} between the opening and the shot.
      */
-    public boolean isOpen()
+    boolean isOpen()
     {
         return opened;
     }
@@ -197,7 +197,7 @@ public final class SpittingHead implements ActorBehaviour
      *
      * @return {@code true} under the water.
      */
-    public boolean isUnder()
+    boolean isUnder()
     {
         return underWater;
     }

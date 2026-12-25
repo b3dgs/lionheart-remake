@@ -97,7 +97,7 @@ public final class WaveFlyer implements ActorBehaviour
      *
      * @return The drop, pixels, downwards.
      */
-    public int getDrop()
+    int getDrop()
     {
         return drop;
     }

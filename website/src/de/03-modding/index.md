@@ -8,7 +8,9 @@ description: Die Dateien eines Levels und die Schritte, um eines zu bauen.
 # Modding
 
 Ein Level ist ein einfacher Ordner mit Datendateien. Das Spiel liest ihn und der Editor prüft ihn. Kein Code:
-Bauen Sie das Spiel neu, um Ihre Dateien zu spielen.
+Legen Sie Ihre Dateien in einen Ordner `data` neben dem Spiel, mit den Pfaden, die sie unter `game/src/main/resources/` haben,
+und starten Sie es. Eine Datei dort ersetzt die des Spiels, eine neue Datei kommt hinzu. Auf Android ist der Ordner
+`Android/data/com.b3dgs.lionheart/files/data`.
 
 Der Ordner `worlds/custom/levels/dusk/` unter `game/src/main/resources/` ist ein vollständiges Beispiel. Beginnen Sie
 damit.

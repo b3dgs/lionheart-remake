@@ -39,6 +39,7 @@ import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.BossRandom;
 import com.b3dgs.lionheart.core.EventKind;
+import com.b3dgs.lionheart.core.OriginalRandom;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -456,10 +457,10 @@ final class PhasedBossTest
     @Test
     void testBallSpeeds()
     {
-        final BossRandom random = new BossRandom();
+        final OriginalRandom random = BossRandom.create();
         random.reseed(PhasedBoss.BALL_SEED);
         final List<Integer> speeds = new ArrayList<>();
-        for (int i = 0; i < PhasedBoss.BALL_COUNT; i++)
+        for (int i = 0; i < PhasedAttacks.BALL_COUNT; i++)
         {
             speeds.add(Integer.valueOf(PhasedBalls.getSpeed(random.next())));
         }
@@ -603,6 +604,26 @@ final class PhasedBossTest
     }
 
     /**
+     * Test the palette by hit points ("Colours of boss 7": (269 - hit points) / 53 + 1): 1 from 217 to 268 points, 2
+     * from 164, 3 from 111, 4 from 58, 5 from 5; 6, a palette the original has not, from 4 to 1.
+     */
+    @Test
+    void testPaletteOfHitPoints()
+    {
+        final int[] lowest =
+        {
+            217, 164, 111, 58, 5, 1
+        };
+        int highest = PhasedBoss.HIT_POINTS - 1;
+        for (int i = 0; i < lowest.length; i++)
+        {
+            assertEquals(i + 1, PhasedColours.getPalette(highest), highest + " points");
+            assertEquals(i + 1, PhasedColours.getPalette(lowest[i]), lowest[i] + " points");
+            highest = lowest[i] - 1;
+        }
+    }
+
+    /**
      * Test the colours of boss 7: 0 to 6 always 000 DDC 8A9 665 543 433 222; 7 to 15 those of the stage of 7_2 before
      * the statue, then the palettes 0 to 5 of "Colours of boss 7"; the palette 6 of the 1 to 4 last points keeps the
      * palette 5. The type file maps the colours 1 to 15 of the sheets.
@@ -654,7 +675,7 @@ final class PhasedBossTest
         {
             play.step(1);
             sways.add(Integer.valueOf(boss.getSway()));
-            assertEquals(boss.getSway(), boss.getShiftY());
+            assertEquals(-Scale.toMeters(boss.getSway()), play.getActors().get(id).getOffsetY(), 1.0E-9);
         }
         assertEquals(Set.of(Integer.valueOf(-2),
                             Integer.valueOf(-1),

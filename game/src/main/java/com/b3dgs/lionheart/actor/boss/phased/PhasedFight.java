@@ -18,14 +18,13 @@ package com.b3dgs.lionheart.actor.boss.phased;
 
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.HeroLook;
 
 /**
  * The state of the last fight shared by the boss and its objects (docs/reference/specs/bosses.md, "Shared":
  * {@code boss7_state}; "Boss 7: before the demon"): the state of the boss, the lava counter, the flyer and the statue
- * alive, the hits the statue takes from its own shots, the platforms that explode when the state is not the one of the
- * platforms, and the look of the heroes (their stroke, read by the demon). It starts again with the fight at each start
- * of the stage and after each death ({@link PhasedBoss#setUp(Actors)}).
+ * alive, the hits the statue takes from its own shots and the platforms that explode when the state is not the one of
+ * the platforms. It starts again with the fight at each start of the stage and after each death
+ * ({@link PhasedBoss#setUp(Actors)}).
  */
 public final class PhasedFight
 {
@@ -57,8 +56,6 @@ public final class PhasedFight
     private int statueHits;
     /** The line of the ground of the statue and of its shots, pixels from the top of the map, NaN for none. */
     private double floor = Double.NaN;
-    /** The look of the heroes. */
-    private HeroLook look = HeroLook.NONE;
 
     /**
      * Create the state, no fight.
@@ -69,7 +66,7 @@ public final class PhasedFight
     }
 
     /**
-     * Start the fight again: no state, no lava, no flyer, no statue. The look is kept.
+     * Start the fight again: no state, no lava, no flyer, no statue.
      */
     public void reset()
     {
@@ -218,25 +215,5 @@ public final class PhasedFight
         final int taken = statueHits;
         statueHits = 0;
         return taken;
-    }
-
-    /**
-     * Get the look of the heroes.
-     *
-     * @return The look, {@link HeroLook#NONE} if the play gives none.
-     */
-    public HeroLook getLook()
-    {
-        return look;
-    }
-
-    /**
-     * Set the look of the heroes: the play gives the stroke of each hero.
-     *
-     * @param look The look.
-     */
-    public void setLook(HeroLook look)
-    {
-        this.look = look;
     }
 }

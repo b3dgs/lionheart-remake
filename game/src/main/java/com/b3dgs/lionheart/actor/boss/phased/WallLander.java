@@ -35,15 +35,15 @@ import com.b3dgs.lionheart.core.Scale;
  * not hurt. It wakes 38 steps 96 pixels over the ground, falls and lands (effect 65 and, by requirement B17, an
  * earthquake of 16 as at its other landings), turns to the hero, then jumps and shoots by its attack choice. Its last
  * point taken, it still does its mode in that step, then explodes.
- *
+ * 
  * <p>
  * Value of the type file: {@value #SHOT_ENEMY}, the enemy of the set of its shot. Its animations: {@code star} and
  * {@code warn} facing right in their first parts, left in the next ones ({@code star-2}, {@code warn-3}); {@code turn}
  * to the left, its second part to the right; {@code move} the front picture of the wake and the fall, the picture of
  * the statue of the map (bosses.md, "The statue in colours 3, 4, 5"); the first turn starts from the front (docs/
- * game.md, open point of G20), the pictures of {@code slid}. A jump shows the side picture of its way ({@code star},
- * {@code star-2}) from its start to its landing, without a turn: the owner's recording of 7_2 shows the left picture
- * from the end of the first turn (video frame 1774) through the jump (1778 to 1830).
+ * game.md, "World 7, 7-2 and boss 7"), the pictures of {@code slid}. A jump shows the side picture of its
+ * way ({@code star}, {@code star-2}) from its start to its landing, without a turn: the owner's recording of 7_2 shows
+ * the left picture from the end of the first turn (video frame 1774) through the jump (1778 to 1830).
  */
 public final class WallLander implements ActorBehaviour
 {
@@ -75,8 +75,6 @@ public final class WallLander implements ActorBehaviour
     static final int TURN_STEPS = 28;
     /** Step of the shot in the shoot. */
     static final int SHOT_STEP = 35;
-    /** Step of the end of the picture of the shot. */
-    static final int SHOT_END = 45;
     /** Steps of the shoot. */
     static final int SHOOT_STEPS = 75;
     /** Farthest distance of a shot, pixels. */
@@ -500,7 +498,7 @@ public final class WallLander implements ActorBehaviour
      *
      * @return The mode.
      */
-    public int getMode()
+    int getMode()
     {
         return mode;
     }
@@ -510,7 +508,7 @@ public final class WallLander implements ActorBehaviour
      *
      * @return The hit points.
      */
-    public int getHitPoints()
+    int getHitPoints()
     {
         return hitPoints;
     }
@@ -520,7 +518,7 @@ public final class WallLander implements ActorBehaviour
      *
      * @return The left, pixels.
      */
-    public double getX()
+    double getX()
     {
         return x;
     }
@@ -530,7 +528,7 @@ public final class WallLander implements ActorBehaviour
      *
      * @return The top, pixels from the top of the map.
      */
-    public double getY()
+    double getY()
     {
         return y;
     }

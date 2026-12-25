@@ -100,7 +100,7 @@ public final class Fighter
      * 
      * @return {@code true} if refused.
      */
-    public boolean isDisabled()
+    boolean isDisabled()
     {
         return disabled;
     }
@@ -120,7 +120,7 @@ public final class Fighter
      * 
      * @return {@code true} if one waits.
      */
-    public boolean isZonePending()
+    boolean isZonePending()
     {
         return pending;
     }
@@ -130,7 +130,7 @@ public final class Fighter
      * 
      * @return The left, m.
      */
-    public double getZoneLeft()
+    double getZoneLeft()
     {
         return zoneLeft;
     }
@@ -140,7 +140,7 @@ public final class Fighter
      * 
      * @return The right, m.
      */
-    public double getZoneRight()
+    double getZoneRight()
     {
         return zoneRight;
     }
@@ -150,7 +150,7 @@ public final class Fighter
      * 
      * @return The bottom, m, y upwards.
      */
-    public double getZoneBottom()
+    double getZoneBottom()
     {
         return zoneBottom;
     }
@@ -160,7 +160,7 @@ public final class Fighter
      * 
      * @return The top, m, y upwards.
      */
-    public double getZoneTop()
+    double getZoneTop()
     {
         return zoneTop;
     }
@@ -192,7 +192,7 @@ public final class Fighter
      * 
      * @return The template, {@code sword-1} to {@code sword-4}.
      */
-    public String getTrailTemplate()
+    String getTrailTemplate()
     {
         return SWORD + getSword();
     }

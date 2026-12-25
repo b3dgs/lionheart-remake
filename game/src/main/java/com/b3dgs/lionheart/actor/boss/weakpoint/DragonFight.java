@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.actor.boss.weakpoint;
 
+import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionheart.actor.Actors;
 
 /**
@@ -27,6 +28,9 @@ import com.b3dgs.lionheart.actor.Actors;
  */
 public final class DragonFight
 {
+    /** No colour written. */
+    private static final int[] NONE = new int[0];
+
     /** The hero stands on the ground of the map, neither on an object nor jumping nor hanging. */
     private boolean grounded;
     /** The hero hangs on a rope. */
@@ -43,6 +47,10 @@ public final class DragonFight
     private boolean noGround;
     /** The flash counter of the lantern: the colours of the map are those of the flash while it is odd. */
     private int flash;
+    /** The colours of the flash, the registers from 0, 12-bit words {@code 0xRGB}, empty for none. */
+    private int[] colours = NONE;
+    /** The lantern, {@link World#NO_OBJECT} before it appears. */
+    private long lantern = World.NO_OBJECT;
 
     /**
      * Get the facts of a play.
@@ -172,6 +180,20 @@ public final class DragonFight
     }
 
     /**
+     * Start the lantern, without flash.
+     *
+     * @param lantern The lantern.
+     * @param colours The colours it writes to the registers of the map during its flash, the registers from 0,
+     *            12-bit words {@code 0xRGB}, empty for none.
+     */
+    void start(long lantern, int[] colours)
+    {
+        this.lantern = lantern;
+        this.colours = colours.clone();
+        flash = 0;
+    }
+
+    /**
      * Set the flash counter of the lantern.
      *
      * @param flash The counter.
@@ -189,5 +211,17 @@ public final class DragonFight
     public boolean isFlashColors()
     {
         return (flash & 1) != 0;
+    }
+
+    /**
+     * Get the colours written to the registers of the map in this step. A lantern removed writes none.
+     *
+     * @param actors The actors of the play.
+     * @return The colours of the flash, the registers from 0, 12-bit words {@code 0xRGB}, while
+     *         {@link #isFlashColors()}; empty for the colours of the stage.
+     */
+    public int[] getFlashColours(Actors actors)
+    {
+        return isFlashColors() && actors.exists(lantern) ? colours.clone() : NONE;
     }
 }

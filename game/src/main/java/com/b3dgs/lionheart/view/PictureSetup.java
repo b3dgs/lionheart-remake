@@ -46,13 +46,50 @@ import com.b3dgs.lionheart.theme.ThemeParts;
  * @param tileRegisters The {@value com.b3dgs.lionheart.theme.ThemeColor#REGISTER_COUNT} colour registers the tileset
  *            was drawn with, {@code 0xRRGGBB}.
  * @param heroLine The first line of the hero in the picture of the original, {@value Copper#HERO_LINE} by default.
+ * @param change The other theme of the stage, to which the colours slide in a part of it, {@code null} for none.
  */
-public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] tileRegisters, int heroLine)
+public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] tileRegisters, int heroLine,
+                           PictureChange change)
 {
     /** Folder of the tilesets in a world. */
     private static final String TILESETS = "/tilesets/";
     /** Folder of the themes in a world. */
     private static final String THEMES = "/theme/";
+
+    /**
+     * Create what the picture of a stage of one theme is drawn from.
+     * 
+     * @param parts The theme of the stage.
+     * @param folder The folder of the theme, ending with a slash.
+     * @param map The tiles of the stage.
+     * @param tileRegisters The colour registers the tileset was drawn with.
+     * @param heroLine The first line of the hero in the picture of the original.
+     */
+    public PictureSetup(ThemeParts parts, String folder, TileMap map, int[] tileRegisters, int heroLine)
+    {
+        this(parts, folder, map, tileRegisters, heroLine, null);
+    }
+
+    /**
+     * Get the same stage with another theme in a part of it.
+     * 
+     * @param other The other theme, {@code null} for none.
+     * @return What its picture is drawn from.
+     */
+    public PictureSetup withChange(PictureChange other)
+    {
+        return new PictureSetup(parts, folder, map, tileRegisters, heroLine, other);
+    }
+
+    /**
+     * Get the same stage in its other theme.
+     * 
+     * @return What its picture is drawn from there.
+     */
+    PictureSetup toChange()
+    {
+        return new PictureSetup(change.parts(), change.folder(), map, tileRegisters, heroLine);
+    }
 
     /**
      * Get the colour registers a tileset was drawn with: the palette of the theme of the same name, in the folder
@@ -79,10 +116,11 @@ public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] t
     }
 
     /**
-     * Get a theme with the colour registers of another theme: the sky, the lists, the layers, the ground, the water and
-     * the light kept. After the switch to the map of a boss part, its tiles, its objects and their hit flash take the
-     * colours of the boss part (the airship of 5-e after the ride of 5-1), and the layers of the boss part that the
-     * theme lacks are added ({@link #withLayers(ThemeLayers, ThemeLayers)}): the strip of 5_e, the road of the ride
+     * Get a theme with the colour registers of another theme: the sky, the lists, the layers, the ground, the water,
+     * the light, the tints by group and the ambience kept. After the switch to the map of a boss part, its tiles, its
+     * objects and their hit flash take the colours of the boss part (the airship of 5-e after the ride of 5-1), and the
+     * layers of the boss part that the theme lacks are added ({@link #withLayers(ThemeLayers, ThemeLayers)}): the
+     * strip of 5_e, the road of the ride
      * drawn above the ground once the map of the airship, which has no road, replaces the one of 5_1 (copper.md,
      * "Parallax of the ride": "Strip above the ground, 5_e only").
      * 
@@ -108,7 +146,9 @@ public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] t
                               parts.water(),
                               parts.light(),
                               part.flash(),
-                              part.objects());
+                              part.objects(),
+                              parts.groups(),
+                              parts.ambience());
     }
 
     /**
@@ -176,7 +216,7 @@ public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] t
     public String toString()
     {
         return "PictureSetup[parts=" + parts + ", folder=" + folder + ", map=" + map + ", tileRegisters="
-               + Arrays.toString(tileRegisters) + ", heroLine=" + heroLine + "]";
+               + Arrays.toString(tileRegisters) + ", heroLine=" + heroLine + ", change=" + change + "]";
     }
 
     /**
@@ -192,7 +232,8 @@ public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] t
             folder,
             map,
             tileRegisters,
-            Integer.valueOf(heroLine)
+            Integer.valueOf(heroLine),
+            change
         };
     }
 }

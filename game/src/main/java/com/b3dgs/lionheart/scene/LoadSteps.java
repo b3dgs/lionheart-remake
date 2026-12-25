@@ -48,20 +48,6 @@ final class LoadSteps implements UpdateCallback, RenderCallback
      * 
      * @param scenes The scenes.
      * @param render The rendering of the scenes and the frame.
-     */
-    LoadSteps(SceneManager scenes, RenderCallback render)
-    {
-        this(scenes, render, () ->
-        {
-            // Nothing to follow
-        });
-    }
-
-    /**
-     * Create the update and the rendering.
-     * 
-     * @param scenes The scenes.
-     * @param render The rendering of the scenes and the frame.
      * @param stepped Called after each step of the scenes, once their input is advanced.
      */
     LoadSteps(SceneManager scenes, RenderCallback render, Runnable stepped)

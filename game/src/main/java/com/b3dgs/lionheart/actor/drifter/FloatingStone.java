@@ -212,7 +212,7 @@ public final class FloatingStone implements ActorBehaviour
      *
      * @return The speed, 16.16, positive to the right.
      */
-    public int getSpeedX()
+    int getSpeedX()
     {
         return speedX;
     }
@@ -222,7 +222,7 @@ public final class FloatingStone implements ActorBehaviour
      *
      * @return The sink, 16 for a pixel.
      */
-    public int getBob()
+    int getBob()
     {
         return bob;
     }
@@ -232,7 +232,7 @@ public final class FloatingStone implements ActorBehaviour
      *
      * @return {@code true} on the lava.
      */
-    public boolean isFloating()
+    boolean isFloating()
     {
         return floats;
     }

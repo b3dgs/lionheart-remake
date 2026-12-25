@@ -24,8 +24,8 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: devices of a stage: checkpoints, generators, breakable tiles, targets. Owner: batch
- * G08. Specs: docs/reference/specs/objects-common.md, one section per type.
+ * The registry of the package: devices of a stage: checkpoints, generators, breakable tiles, targets. Specs:
+ * docs/reference/specs/objects-common.md, one section per type.
  */
 public final class DeviceRegistry implements ActorRegistry
 {

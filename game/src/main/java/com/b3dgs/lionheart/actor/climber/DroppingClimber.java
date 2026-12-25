@@ -487,7 +487,7 @@ public final class DroppingClimber implements ActorBehaviour
      * 
      * @return {@code true} to the left.
      */
-    public boolean isLeft()
+    boolean isLeft()
     {
         return left;
     }
@@ -497,7 +497,7 @@ public final class DroppingClimber implements ActorBehaviour
      * 
      * @return {@code true} if it hunts.
      */
-    public boolean isHunting()
+    boolean isHunting()
     {
         return hunting;
     }
@@ -507,7 +507,7 @@ public final class DroppingClimber implements ActorBehaviour
      * 
      * @return {@code true} if it falls.
      */
-    public boolean isFalling()
+    boolean isFalling()
     {
         return falling;
     }
@@ -517,7 +517,7 @@ public final class DroppingClimber implements ActorBehaviour
      * 
      * @return {@code true} on the ceiling.
      */
-    public boolean isCeiling()
+    boolean isCeiling()
     {
         return ceiling;
     }
@@ -527,7 +527,7 @@ public final class DroppingClimber implements ActorBehaviour
      * 
      * @return The speed, 16.16 pixels per step, positive downwards.
      */
-    public int getVy()
+    int getVy()
     {
         return vy;
     }
@@ -537,7 +537,7 @@ public final class DroppingClimber implements ActorBehaviour
      * 
      * @return The steps.
      */
-    public int getNoscan()
+    int getNoscan()
     {
         return noscan;
     }

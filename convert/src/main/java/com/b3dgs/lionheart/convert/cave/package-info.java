@@ -16,7 +16,7 @@
  */
 /**
  * The converter of the third spider cave of the remake (docs/remake/third-cave.md): the stage 2-3 from the tables of
- * docs/reference/formats and the places of the objects of the old remake. Owner: batch G26. It calls the packages
- * {@code convert} and {@code convert.level}, the game and the engine.
+ * docs/reference/formats and the places of the objects of the old remake. It calls the packages {@code convert} and
+ * {@code convert.level}, the game and the engine.
  */
 package com.b3dgs.lionheart.convert.cave;

@@ -21,9 +21,10 @@ import com.b3dgs.lionheart.actor.HeroLook;
 import com.b3dgs.lionheart.hero.Hero;
 
 /**
- * What the duelists see of the heroes (docs/reference/specs/objects-swamp-tower.md, "Type 41: hooded fighter", "Walk
+ * What the actors see of the heroes (docs/reference/specs/objects-swamp-tower.md, "Type 41: hooded fighter", "Walk
  * (0)" and "Defence"): the direction of the hero in this step, his stroke as {@code fightType} (the number of the
- * stroke x 4, the leg sweep 16, hero-fight.md "State") and his flicker after a hurt ({@code pushed} not 0).
+ * stroke x 4, the leg sweep 16, hero-fight.md "State"), his flicker after a hurt ({@code pushed} not 0) and his
+ * kneeling.
  */
 final class HeroLooks implements HeroLook
 {
@@ -81,5 +82,11 @@ final class HeroLooks implements HeroLook
     public boolean isPushed(long hero)
     {
         return heroes.has(hero) && heroes.get(hero).getPushed() > 0;
+    }
+
+    @Override
+    public boolean isKneeling(long hero)
+    {
+        return heroes.has(hero) && heroes.get(hero).isKneeling();
     }
 }

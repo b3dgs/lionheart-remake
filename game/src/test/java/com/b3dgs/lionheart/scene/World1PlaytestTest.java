@@ -159,7 +159,7 @@ final class World1PlaytestTest
     }
 
     /**
-     * Test that the script of 1_2 ends the stage at its exit, the owner's straight route (batch G15c).
+     * Test that the script of 1_2 ends the stage at its exit, the owner's straight route.
      */
     @Test
     void testStage12()
@@ -172,8 +172,8 @@ final class World1PlaytestTest
 
     /**
      * Test that the script of 1_3 reaches its boss point, where the play switches to the boss part 1_e, the owner's
-     * straight route (batch G15c), searched again by batch P11d with a jumping shooter that jumps in view, and by
-     * batch D1 past the tongue alien of x 376, whose box looking left now takes the offset of its frame.
+     * straight route, searched again with a jumping shooter that jumps in view, and past the tongue alien of x 376,
+     * whose box looking left now takes the offset of its frame.
      */
     @Test
     void testStage13()

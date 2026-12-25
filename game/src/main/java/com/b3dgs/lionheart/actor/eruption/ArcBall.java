@@ -152,7 +152,7 @@ public final class ArcBall implements ActorBehaviour
      *
      * @return {@code true} once its life is over.
      */
-    public boolean isDissolving()
+    boolean isDissolving()
     {
         return dissolving;
     }

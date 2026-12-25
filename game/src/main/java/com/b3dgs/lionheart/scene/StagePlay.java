@@ -72,7 +72,7 @@ import com.b3dgs.lionheart.view.StageCamera;
 public final class StagePlay implements AutoCloseable
 // CHECKSTYLE ON: ClassFanOutComplexity
 {
-    /** Number of effect numbers a playtest can tell apart (the audio table has 73). */
+    /** Number of effect numbers a playtest can tell apart, above the effects 0 to 72 (audio.md, "Which instrument"). */
     public static final int EFFECTS = 80;
 
     /** What a playtest reads of the events. */
@@ -80,8 +80,7 @@ public final class StagePlay implements AutoCloseable
     /** Slot of the cameras of the views, after the stage rules. */
     public static final int CAMERA_SLOT = Slots.STAGE + 500;
     /**
-     * Slot of the water, before the heroes and the actors: {@code DoWater} runs before {@code DoHero}
-     * (camera-display.md, "Order", 7 and 8).
+     * Slot of the water, set before the step of the heroes and the actors (camera-display.md, "Order", 7 and 8).
      */
     public static final int WATER_SLOT = Slots.HERO - 100;
     /** Steps without the game after a load: the three waits for a video frame. */
@@ -139,27 +138,6 @@ public final class StagePlay implements AutoCloseable
     private int black;
     /** {@code true} when a player has no try left at the end of his death. */
     private boolean gameOver;
-
-    /**
-     * Create the play of a stage alone, from its start, at once.
-     * 
-     * @param resources The resources of the game.
-     * @param group The sheets of the scene.
-     * @param setup The stage played alone.
-     * @param players The players, one hero each.
-     * @param views The view of each player, in the same order.
-     * @param strings The texts of the panel.
-     * @throws IllegalArgumentException If the counts of players and views differ, or the setup is a story.
-     */
-    public StagePlay(Resources resources,
-                     SheetGroup group,
-                     PlaySetup setup,
-                     List<Player> players,
-                     List<PlayerView> views,
-                     StringTable strings)
-    {
-        this(resources, group, StageStart.ofSetup(setup), players, views, strings);
-    }
 
     /**
      * Create the play.
@@ -324,7 +302,7 @@ public final class StagePlay implements AutoCloseable
     {
         cheats.stepped();
         simulation.step(Scale.STEP_SECONDS, inputs);
-        cheats.moved(this);
+        cheats.getFlight().moved(this);
         music.step(boss);
         black = Math.max(0, black - 1);
         stepRestarts();
@@ -369,6 +347,15 @@ public final class StagePlay implements AutoCloseable
     PlayCheats getCheats()
     {
         return cheats;
+    }
+
+    /**
+     * Show the play from its first step, without the steps of a load: after a link that names its passage.
+     */
+    void showAtOnce()
+    {
+        wait = 0;
+        black = 0;
     }
 
     /**

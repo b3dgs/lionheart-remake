@@ -31,7 +31,10 @@ import com.b3dgs.lionheart.core.Scale;
  */
 final class Brood
 {
-    /** Middle of the hero from {@code heroX}, pixels. */
+    /**
+     * Middle of the hero from {@code heroX}, pixels
+     * (collisions.md, "Constants and tables": the middle is heroX + 16).
+     */
     static final int HERO_MIDDLE = 16;
     /** Small offset that keeps a whole pixel whole. */
     private static final double EPSILON = 1.0E-6;

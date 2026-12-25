@@ -228,8 +228,8 @@ final class OptionsFileTest
     }
 
     /**
-     * Test that a file written before the cheat mode (G24a P7), whose bindings hold only the actions of the play, is
-     * read: its own bindings are kept, the actions it does not hold take their default bindings.
+     * Test that a file written before the cheat mode, whose bindings hold only the actions of the play, is read: its
+     * own bindings are kept, the actions it does not hold take their default bindings.
      */
     @Test
     void testBindingsBeforeCheatMode()

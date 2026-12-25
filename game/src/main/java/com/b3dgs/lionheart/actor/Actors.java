@@ -56,15 +56,15 @@ public final class Actors
     public static final int SOUND_EXPLOSION = 12;
     /** Initial delay of an object created by another: neither drawn nor touched before its second step. */
     public static final int CREATED_DELAY = -2;
-    /** Widest box replaced by a small explosion, 16 pixels. */
+    /** Widest box replaced by a small explosion, 16 pixels (objects.md, "InitExplosion and InitStars"). */
     private static final double SMALL_WIDTH = Scale.toMeters(16.0);
-    /** Half of a small explosion, 8 pixels. */
+    /** Half of a small explosion, 8 pixels (objects.md, "InitExplosion and InitStars"). */
     private static final double SMALL_HALF = Scale.toMeters(8.0);
-    /** Half of a big explosion, 16 pixels. */
+    /** Half of a big explosion, 16 pixels (objects.md, "InitExplosion and InitStars"). */
     private static final double BIG_HALF = Scale.toMeters(16.0);
-    /** Actors ready at the start. */
+    /** Actors ready at the start (a size of the remake, no limit of the original). */
     private static final int CAPACITY = 256;
-    /** Initial number of creations waiting for the flush. */
+    /** Initial number of creations waiting for the flush (a size of the remake, no limit of the original). */
     private static final int PENDING = 16;
 
     /** The play. */
@@ -453,7 +453,7 @@ public final class Actors
     }
 
     /**
-     * Create an actor by another object ({@code InitGegner}): placed in this step, it runs in the next one and is
+     * Create an actor by another object (objects.md, "InitGegner"): placed in this step, it runs in the next one and is
      * shown from its second step. It is drawn behind. Its creator reads it at once through {@link #get(long)}.
      * 
      * @param kind The kind.
@@ -523,8 +523,8 @@ public final class Actors
     }
 
     /**
-     * Erase an actor ({@code EraseGegner}): it disappears at the end of the step. Its record stays used: it does not
-     * come back. Its chain is not freed.
+     * Erase an actor (objects.md, "EraseGegner"): it disappears at the end of the step. Its record stays used: it does
+     * not come back. Its chain is not freed.
      * 
      * @param id The object.
      */
@@ -539,7 +539,8 @@ public final class Actors
     }
 
     /**
-     * End an actor by an explosion ({@code InitExplosion}, objects-common.md "End of an object"): erased, an explosion
+     * End an actor by an explosion (objects.md, "InitExplosion and InitStars"; objects-common.md, "End of an object"):
+     * erased, an explosion
      * at the middle of its box, small up to 16 pixels wide, big above; the effect of the explosion if it is visible.
      * 
      * @param id The object.
@@ -551,7 +552,8 @@ public final class Actors
     }
 
     /**
-     * Explode an actor that stays ({@code InitExplosion} without {@code EraseGegner}, as the stump of a pod): an
+     * Explode an actor that stays (objects.md, "InitExplosion and InitStars", without erasing it, as the stump of a
+     * pod): an
      * explosion at the middle of its box, small up to 16 pixels wide, big above; the effect of the explosion if it is
      * visible.
      * 
@@ -564,8 +566,8 @@ public final class Actors
     }
 
     /**
-     * End a pickup by stars ({@code InitStars}): erased, stars at the middle of its box, or a big explosion if it is
-     * wider than 16 pixels; no sound.
+     * End a pickup by stars (objects.md, "InitExplosion and InitStars"): erased, stars at the middle of its box, or a
+     * big explosion if it is wider than 16 pixels; no sound.
      * 
      * @param id The object.
      */
@@ -616,7 +618,7 @@ public final class Actors
     }
 
     /**
-     * Ask for a sound effect at the place of an actor, visible or not ({@code PLAYFX}).
+     * Ask for a sound effect at the place of an actor, visible or not (audio.md, the effects table).
      * 
      * @param id The object.
      * @param effect The number of the effect (docs/reference/specs/audio.md).
@@ -707,7 +709,7 @@ public final class Actors
     }
 
     /**
-     * Get the farthest checkpoint reached, for the restart of the stage (batch G13).
+     * Get the farthest checkpoint reached, for the restart of the stage.
      * 
      * @return The record of the checkpoint, {@code null} for none.
      */
@@ -795,7 +797,6 @@ public final class Actors
                 }
                 if (!actor.isErased())
                 {
-                    actor.countStep();
                     movables.get(id).setVelocity(actor.getMotionX() / stepSeconds, actor.getMotionY() / stepSeconds);
                     placeBox(id, actor);
                 }

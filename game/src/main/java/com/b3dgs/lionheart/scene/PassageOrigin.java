@@ -17,14 +17,16 @@
 package com.b3dgs.lionheart.scene;
 
 import com.b3dgs.lionengine.level.Level;
+import com.b3dgs.lionheart.theme.ThemeGroups;
 
 /**
  * What the load of the next stage reads of the stage played: both never change, so that a worker can read them.
  * 
  * @param level The level.
  * @param levels The version of the levels of the difficulty.
+ * @param groups The tints of its theme, from which the colours slide.
  */
-record PassageOrigin(Level level, String levels)
+record PassageOrigin(Level level, String levels, ThemeGroups groups)
 {
     // Values only
 }

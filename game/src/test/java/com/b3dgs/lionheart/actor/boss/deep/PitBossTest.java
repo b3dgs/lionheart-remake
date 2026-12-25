@@ -21,7 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -182,13 +184,14 @@ final class PitBossTest
     {
         assertEquals(PitBoss.Phase.ATTACK, boss.getPhase());
         final List<Integer> steps = new ArrayList<>();
+        final Set<Long> seen = new HashSet<>(PitPlay.find(play, DeepRegistry.AIMED_BUBBLE));
         for (int i = 0; i < TURN; i++)
         {
             final double feet = PitPlay.getFeet(play, id);
             play.step(1);
             for (final Long bubble : PitPlay.find(play, DeepRegistry.AIMED_BUBBLE))
             {
-                if (play.getActors().get(bubble.longValue()).getStateSteps() == 0)
+                if (seen.add(bubble))
                 {
                     steps.add(Integer.valueOf(i));
                     assertEquals(224.0, PitPlay.getMiddle(play, bubble.longValue()), EPSILON);

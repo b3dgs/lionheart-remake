@@ -246,7 +246,7 @@ public final class ShuttleFlyer implements ActorBehaviour
      * 
      * @return The steps of the pause left, 0 when it flies.
      */
-    public int getPause()
+    int getPause()
     {
         return pause;
     }
@@ -256,7 +256,7 @@ public final class ShuttleFlyer implements ActorBehaviour
      * 
      * @return The shell, {@link World#NO_OBJECT} before the first step.
      */
-    public long getShell()
+    long getShell()
     {
         return shell;
     }

@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * Test the search of the ground of the actors ({@code EnemyGroundCheck}, docs/reference/specs/objects.md): the first
+ * Test the search of the ground of the actors (docs/reference/specs/objects.md, "EnemyGroundCheck"): the first
  * cell is the row {@code y >> 4} of the original, so the cell under a start on a cell boundary, and a ground at the
  * bottom of the last cell is not found.
  */
@@ -69,7 +69,7 @@ final class ActorGroundTest
 
     /**
      * Test a search from a cell boundary, as from the feet plus 16 pixels of an actor standing on a cell boundary
-     * ({@code GegnerHitCheck} B.3, the walkers, the dropping climber): the shelf in the cell over the start is not seen,
+     * (objects.md, "GegnerHitCheck" B.3, the walkers, the dropping climber): the shelf in the cell over the start is not seen,
      * the ground under it is; from a pixel higher the shelf is found.
      */
     @Test

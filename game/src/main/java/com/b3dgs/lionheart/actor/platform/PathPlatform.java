@@ -263,7 +263,7 @@ public final class PathPlatform implements ActorBehaviour
 
     /**
      * Run the spring (objects-common.md, "Spring"): its offset, added to the offset of the frame shown
-     * ({@code GetOffset}, objects.md), moves the picture and the box the hero stands on. The frames of the warning of
+     * (objects.md, "GetOffset"), moves the picture and the box the hero stands on. The frames of the warning of
      * the turning platform (object 10 of world 1) have their offsets: it shakes up and down before it turns, and the
      * hero on it with it (collisions.md, "Carrying"). Not bumped and warning, it sets the vertical window of the
      * camera of the hero on it (step 2).

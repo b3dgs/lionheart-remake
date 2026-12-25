@@ -26,6 +26,7 @@ import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.platform.DisplayMode;
 import com.b3dgs.lionengine.resources.ResourceProvider;
+import com.b3dgs.lionheart.core.DataFolder;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.TouchLayout;
 
@@ -52,6 +53,8 @@ import com.b3dgs.lionheart.input.TouchLayout;
  *            display, {@link DisplayMode#UNKNOWN} when the launcher does not know it. The option "Original game" shows
  *            the flicker of the original at 50 or a multiple of it only (requirement V4).
  * @param log The log of the game, over the sink of the launcher.
+ * @param dataFolder The data folder of the player, read before the files of the package
+ *            ({@link Game#openDataFolder}), {@code null} for none.
  */
 public record Launch(Function<Inbox, List<InputDevice>> devices,
                      Function<Inbox, AudioBackend> audio,
@@ -63,7 +66,69 @@ public record Launch(Function<Inbox, List<InputDevice>> devices,
                      boolean original,
                      ResourceProvider screenshots,
                      int refreshRate,
-                     Log log)
+                     Log log,
+                     DataFolder dataFolder)
 {
-    // Values only
+    /**
+     * Create the launch of a launcher without a data folder of the player.
+     * 
+     * @param devices The input devices.
+     * @param audio The audio backend.
+     * @param storage The writable storage.
+     * @param development {@code true} for a development build.
+     * @param touch The layout of the touch controls, {@code null} for none.
+     * @param clock The clock of the loop.
+     * @param maxFrameRate The highest number of frames per second.
+     * @param original {@code true} for the original display.
+     * @param screenshots The folder of the screenshots, {@code null} for none.
+     * @param refreshRate The refresh rate of the display, hertz.
+     * @param log The log of the game.
+     */
+    public Launch(Function<Inbox, List<InputDevice>> devices,
+                  Function<Inbox, AudioBackend> audio,
+                  ResourceProvider storage,
+                  boolean development,
+                  TouchLayout touch,
+                  Clock clock,
+                  int maxFrameRate,
+                  boolean original,
+                  ResourceProvider screenshots,
+                  int refreshRate,
+                  Log log)
+    {
+        this(devices,
+             audio,
+             storage,
+             development,
+             touch,
+             clock,
+             maxFrameRate,
+             original,
+             screenshots,
+             refreshRate,
+             log,
+             null);
+    }
+
+    /**
+     * Get the same launch with the data folder of the player.
+     * 
+     * @param folder The data folder, {@code null} for none.
+     * @return The launch.
+     */
+    public Launch withDataFolder(DataFolder folder)
+    {
+        return new Launch(devices,
+                          audio,
+                          storage,
+                          development,
+                          touch,
+                          clock,
+                          maxFrameRate,
+                          original,
+                          screenshots,
+                          refreshRate,
+                          log,
+                          folder);
+    }
 }

@@ -31,6 +31,7 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.WaterLine;
+import com.b3dgs.lionheart.actor.boss.weakpoint.DragonFight;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.fight.Fighter;
 import com.b3dgs.lionheart.hero.Hero;
@@ -41,6 +42,7 @@ import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.view.ActorSprites;
 import com.b3dgs.lionheart.view.HeroSprites;
 import com.b3dgs.lionheart.view.LayerCounters;
+import com.b3dgs.lionheart.view.PictureChange;
 import com.b3dgs.lionheart.view.PictureHook;
 import com.b3dgs.lionheart.view.PictureSetup;
 import com.b3dgs.lionheart.view.PlayerView;
@@ -49,16 +51,19 @@ import com.b3dgs.lionheart.view.StagePicture;
 import com.b3dgs.lionheart.view.WaterWobble;
 
 /**
- * The drawing of a {@link StagePlay}: the picture of the stage in the view of each player (G09), the actors and the
- * heroes through its hook, the sword trail, the blinking of a pushed hero and the sinking of a drowned one, then the
- * panel of each player at the top of his view. The actors take the colours of the tiles of their lines, the heroes the
- * colours of the water under its surface, and both the wobble of the water (copper.md, "Water"). The first line of
- * the hero is the one of the boss part once switched, and the pictures follow the map of a boss part played in place.
- * It changes nothing of the play; call {@link #close()} at the end.
+ * The drawing of a {@link StagePlay}: the picture of the stage in the view of each player, the actors and the heroes
+ * through its hook, the sword trail, the blinking of a pushed hero and the sinking of a drowned one, then the panel of
+ * each player at the top of his view. The actors take the colours of the tiles of their lines, the heroes the colours
+ * of the water under its surface, and both the wobble of the water (copper.md, "Water"). The first line of the hero is
+ * the one of the boss part once switched, and the pictures follow the map of a boss part played in place. It changes
+ * nothing of the play; call {@link #close()} at the end.
  */
 final class PlayDrawing implements AutoCloseable
 {
-    /** Steps of the blinking of a pushed hero: hidden when his steps of invulnerability are a multiple of it. */
+    /**
+     * Steps of the blinking of a pushed hero: hidden when his steps of invulnerability are a multiple of it (hero.md,
+     * "Blinking").
+     */
     static final int BLINK = 4;
     /**
      * Columns of the guard band of the frame and of the picture drawn beyond the outer edges of the views: the largest
@@ -66,8 +71,8 @@ final class PlayDrawing implements AutoCloseable
      * the picture at the borders, as the Amiga fetched its playfields beyond the window (lionengine ADR-0452).
      */
     static final int GUARD = WaterWobble.MAX_SHIFT;
-    /** Layer of the masks of the guard columns inside the frame: after the line scroll and the foreground. */
-    static final int LAYER_MASK = StagePicture.LAYER_FOREGROUND + 1;
+    /** Layer of the masks of the guard columns inside the frame: after the line scroll and the particles. */
+    static final int LAYER_MASK = StagePicture.LAYER_AMBIENCE + 1;
     /** Colour of the masks: black, the colour outside the window of the play. */
     private static final int MASK_COLOR = 0xFF00_0000;
 
@@ -107,6 +112,8 @@ final class PlayDrawing implements AutoCloseable
     private final boolean[] hanging;
     /** Whether the hero of each player caught or left a rope or a ledge in the last step. */
     private final boolean[] caught;
+    /** The restarts of each player at the end of the last step. */
+    private final int[] restarts;
     /** The texture of one black pixel of the masks. */
     private final int mask;
 
@@ -133,7 +140,7 @@ final class PlayDrawing implements AutoCloseable
 
     /**
      * Create the drawing with the sheets of the heroes apart: those of the stage leave with it
-     * ({@link #change(PassagePicture)}).
+     * ({@link #change(PassagePicture, int, int)}).
      * 
      * @param play The play.
      * @param resources The resources of the game.
@@ -165,6 +172,7 @@ final class PlayDrawing implements AutoCloseable
         panel = new PanelView(cache, resources);
         hanging = new boolean[play.getPlayerCount()];
         caught = new boolean[play.getPlayerCount()];
+        restarts = new int[play.getPlayerCount()];
         for (int player = 0; player < hanging.length; player++)
         {
             hanging[player] = play.getHeroes().get(play.getHero(player)).isHanging();
@@ -192,21 +200,22 @@ final class PlayDrawing implements AutoCloseable
 
     /**
      * Create the pictures of the map played, the actors drawn with the colours of its tiles, and the renderer of each
-     * view: at the start, and again after the switch to the map of a boss part.
+     * view: at the start, and again after the switch to the map of a boss part, which has no other theme.
      */
     private void createPictures()
     {
         final StageLevel stage = play.getStage();
         version = stage.getVersion();
-        final String theme = stage.getFile().theme().path();
         final ResourceKey tileset = PassageStage.getTileset(stage.getLevel());
+        final PictureChange change = version > 0 ? null
+                                                 : PictureChange.load(resources, stage.getFile().change());
         final PictureSetup setup = new PictureSetup(PictureSetup.withColours(resources,
                                                                              stage.getParts(),
                                                                              getPartColours(stage)),
-                                                    theme.substring(0, theme.lastIndexOf('/') + 1),
+                                                    PassageStage.getFolder(stage.getFile().theme()),
                                                     stage.getMap(),
                                                     PictureSetup.getTileRegisters(resources, tileset),
-                                                    getHeroLine());
+                                                    getHeroLine()).withChange(change);
         actors = new ActorSprites(resources,
                                   cache,
                                   group,
@@ -230,6 +239,8 @@ final class PlayDrawing implements AutoCloseable
                                       ? null
                                       : createWater(stage.getParts().water().fade());
             add(view, picture, water);
+            picture.followHero(play.getPlace(player).getX());
+            picture.settle();
         }
     }
 
@@ -255,7 +266,7 @@ final class PlayDrawing implements AutoCloseable
     {
         if (skySwitched)
         {
-            picture.getAlternation().toggle();
+            picture.toggleAlternation();
         }
         pictures.add(picture);
         if (water != null)
@@ -274,19 +285,18 @@ final class PlayDrawing implements AutoCloseable
 
     /**
      * Draw the next stage from the next frame on, once the play goes on in it (docs/remake/passage.md, "Change"): the
-     * clouds go on where they are.
+     * clouds go on where they are, and the colours slide from those of the stage left.
      * 
      * @param next The drawing of the next stage, for the only view.
-     * @return The releases of the drawing of the stage left, one handle each.
+     * @param columns The columns of the map of the stage left right of the map of the next one.
+     * @param lines The lines of the map of the stage left below the top of the map of the next one.
+     * @return The releases of the drawing of the stage left, one handle each; those of the pictures the slide draws
+     *         come after it ({@link #takeLeft()}).
      */
-    List<Runnable> change(PassagePicture next)
+    List<Runnable> change(PassagePicture next, int columns, int lines)
     {
+        final StagePicture left = pictures.get(0);
         final List<Runnable> releases = new ArrayList<>();
-        final LayerCounters counters = pictures.get(0).getCounters();
-        for (final StagePicture picture : pictures)
-        {
-            releases.addAll(picture.takeReleases());
-        }
         for (final SpriteWater water : waters)
         {
             releases.add(water::close);
@@ -296,13 +306,24 @@ final class PlayDrawing implements AutoCloseable
         version = play.getStage().getVersion();
         actors = next.actors();
         final StagePicture picture = next.picture();
-        picture.getCounters().keepFrom(counters);
+        picture.getCounters().keepFrom(left.getCounters());
         if (picture.getWater() != null)
         {
             picture.getWater().step();
         }
         add(play.getView(0), picture, next.water());
+        releases.addAll(0, picture.slideFrom(left, columns, lines));
         return releases;
+    }
+
+    /**
+     * Take the releases of the pictures of the stage left that the slide of the colours drew, once it is ended.
+     * 
+     * @return The releases, one handle each, empty if there is none.
+     */
+    List<Runnable> takeLeft()
+    {
+        return pictures.get(0).takeLeft();
     }
 
     /**
@@ -384,7 +405,7 @@ final class PlayDrawing implements AutoCloseable
             if (layer == StagePicture.LAYER_OBJECTS)
             {
                 boss.render(commands, view, frame.getAlpha());
-                actors.render(commands, frame, view, layer, picture.getForegroundPalette());
+                actors.render(commands, frame, view, layer, picture.getObjectsPalette());
             }
             else if (layer == StagePicture.LAYER_HERO)
             {
@@ -549,7 +570,8 @@ final class PlayDrawing implements AutoCloseable
      * Move the effects of the pictures by one step, after a step of the play, and keep whether each hero caught or left
      * a rope or a ledge in it. When the map changes in place (a boss part without load) the pictures are made again
      * with the counters of their layers kept ({@link LayerCounters#keepFrom(LayerCounters)}) and the switch of the sky.
-     * The key I of this step switches the alternation of the sky first.
+     * The colours of a view slide to the theme of the place of its hero, at once after his restart. The key I of this
+     * step switches the alternation of the sky first.
      */
     void step()
     {
@@ -569,12 +591,19 @@ final class PlayDrawing implements AutoCloseable
         }
         final int line = getHeroLine();
         final boolean toggled = play.getCheats().isSkySwitched() != skySwitched;
-        for (final StagePicture picture : pictures)
+        for (int player = 0; player < restarts.length; player++)
         {
+            final StagePicture picture = pictures.get(player);
             picture.setHeroLine(line);
+            picture.followHero(play.getPlace(player).getX());
             if (toggled)
             {
-                picture.getAlternation().toggle();
+                picture.toggleAlternation();
+            }
+            if (play.getRestarts(player) != restarts[player])
+            {
+                restarts[player] = play.getRestarts(player);
+                picture.settle();
             }
             picture.step();
         }
@@ -590,7 +619,8 @@ final class PlayDrawing implements AutoCloseable
     /**
      * Draw the views and the panels; nothing while the play is black ({@link StagePlay#isBlack()}). The frame keeps a
      * guard band of {@link #GUARD} columns at each side, where the views at the edges of the frame draw their guard
-     * columns; the guard columns of a view inside the frame (the original display) are masked in black.
+     * columns; the guard columns of a view inside the frame (the original display) are masked in black. The scenery
+     * takes the colours of the flash of the lantern of the metal dragon ({@link DragonFight#getFlashColours(Actors)}).
      * 
      * @param frame The frame.
      * @param alpha The part of a step elapsed since the last step.
@@ -602,8 +632,10 @@ final class PlayDrawing implements AutoCloseable
             return;
         }
         frame.setGuard(GUARD);
+        final int[] written = DragonFight.get(play.getActors()).getFlashColours(play.getActors());
         for (int player = 0; player < pictures.size(); player++)
         {
+            pictures.get(player).setWritten(written);
             final PlayerView view = play.getView(player);
             view.getView().render(frame, getShown(player, alpha), renderers.get(player));
         }

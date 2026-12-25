@@ -60,8 +60,6 @@ final class TracksTest
         assertEquals(new Track("5-x", 0), Tracks.soundTest(5));
         assertEquals(new Track("intro", 0), Tracks.introSong());
         assertEquals(new Track("extro", 0), Tracks.extroSong());
-        assertEquals(new Track("extro", 1), Tracks.extroEndWithAmulet());
-        assertEquals(new Track("extro", 2), Tracks.extroEndWithoutAmulet());
     }
 
     /**
@@ -83,7 +81,7 @@ final class TracksTest
 
         service.play(Tracks.introSong());
         assertEquals("music/intro.sa#1", log.get(log.size() - 1));
-        service.play(Tracks.extroEndWithoutAmulet());
+        service.play(new Track(Tracks.EXTRO, 2));
         assertEquals("music/extro.sa#3", log.get(log.size() - 1));
         for (int world = 1; world <= 8; world++)
         {

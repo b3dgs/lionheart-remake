@@ -15,8 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Effects without contact: explosions, stars and debris. Owner: batch G08. Specs:
- * docs/reference/specs/objects-common.md.
+ * Effects without contact: explosions, stars and debris. Specs: docs/reference/specs/objects-common.md.
  * 
  * <p>
  * Its types and their classes are in {@link EffectRegistry}, the only registry of the package. It calls core, actor

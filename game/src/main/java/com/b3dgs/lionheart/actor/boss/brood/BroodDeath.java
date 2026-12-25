@@ -21,6 +21,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.BossRandom;
+import com.b3dgs.lionheart.core.OriginalRandom;
 
 /**
  * The death of the boss of the swamp (docs/reference/specs/bosses.md, "Death of boss 1"): it sinks, an explosion every
@@ -70,7 +71,7 @@ final class BroodDeath
 
     /**
      * The death: it sinks, an explosion every 4 steps for 139 steps, then every 32 steps, each with the effect
-     * {@value BroodBoss#SOUND_LAND} asked by {@code PLAYFX} (audio.md effects table): heard even before the new
+     * {@value BroodBoss#SOUND_LAND} asked whether seen or not (audio.md effects table): heard even before the new
      * explosion is visible.
      * 
      * @param actors The actors of the play.
@@ -85,7 +86,7 @@ final class BroodDeath
         final boolean slow = delay <= DEATH_FAST && delay % DEATH_SLOW_PERIOD == 0;
         if (fast || slow)
         {
-            final BossRandom random = BossRandom.get(actors);
+            final OriginalRandom random = BossRandom.get(actors);
             final int first = random.next();
             final boolean big = (first & 1) != 0;
             int shiftX = first & EXPLOSION_SHIFT_X;

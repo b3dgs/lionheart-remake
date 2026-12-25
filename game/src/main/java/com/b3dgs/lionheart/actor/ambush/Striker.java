@@ -32,7 +32,7 @@ import com.b3dgs.lionheart.core.Scale;
 
 /**
  * Type 105, a type of the remake alone: walks to and fro between the two ends of its walk, and strikes when the hero
- * is in front of it (docs/remake/desert.md, "Striker"). Its contact hurts; its sting, an object of its
+ * is in front of it (docs/remake/desert.md, "Actors"). Its contact hurts; its sting, an object of its
  * set, hurts on one picture of the strike only. A hit takes the strength of the stroke and does not push it, so that
  * it never leaves its walk; the last hit kills it after 5 steps of flash, then it explodes. It keeps the height of its
  * record: its walk is flat ground.
@@ -284,7 +284,7 @@ public final class Striker implements ActorBehaviour
      *
      * @return {@code true} to the right.
      */
-    public boolean isRight()
+    boolean isRight()
     {
         return right;
     }
@@ -294,7 +294,7 @@ public final class Striker implements ActorBehaviour
      *
      * @return The sting, {@link World#NO_OBJECT} before the first step or without one.
      */
-    public long getSting()
+    long getSting()
     {
         return sting;
     }

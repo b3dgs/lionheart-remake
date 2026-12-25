@@ -27,7 +27,7 @@ import com.b3dgs.lionheart.core.Scale;
 
 /**
  * Type 106, a type of the remake alone: hidden in the ground, it rises when the hero comes near, sways, goes back into
- * the ground and stays hidden for a while (docs/remake/desert.md, "Lurker"). Hidden, rising or going back, it shows
+ * the ground and stays hidden for a while (docs/remake/desert.md, "Actors"). Hidden, rising or going back, it shows
  * no box: nothing meets it. Out, its contact hurts and it takes the strength of the strokes without push; the last hit
  * kills it after 5 steps of flash, then it explodes. It never moves.
  *
@@ -222,7 +222,7 @@ public final class Lurker implements ActorBehaviour
      *
      * @return {@link #HIDDEN}, {@link #RISING}, {@link #SWAYING}, {@link #SINKING} or {@link #RESTING}.
      */
-    public int getPhase()
+    int getPhase()
     {
         return phase;
     }
@@ -232,7 +232,7 @@ public final class Lurker implements ActorBehaviour
      *
      * @return {@code true} looking right.
      */
-    public boolean isRight()
+    boolean isRight()
     {
         return right;
     }

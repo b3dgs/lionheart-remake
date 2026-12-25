@@ -16,9 +16,11 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import java.io.File;
 import java.util.Locale;
 
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.platform.DisplayRequest;
@@ -32,6 +34,7 @@ import com.b3dgs.lionengine.resources.ClassPathProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.LoopConfig;
+import com.b3dgs.lionheart.core.DataFolder;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
@@ -56,7 +59,7 @@ public final class Game
      * ({@code strings/}, {@code worlds/}, {@code stories/}, ...). The editor registers it as the root of the data keys.
      */
     public static final String RESOURCES = "";
-    /** The view of the game until the options choose one (batch G21). */
+    /** The view of the game until the options choose one. */
     public static final ViewMode VIEW = Options.DEFAULT_VIEW;
     /** Number of players of the story. */
     public static final int PLAYERS = 1;
@@ -64,9 +67,27 @@ public final class Game
     public static final int COMMAND_CAPACITY = 4096;
 
     /**
+     * Open the data folder of the player (requirement G7), once at the start: the launcher gives it to the game in its
+     * {@link Launch}, and to what else creates resources ({@link #createPlayerResources(DataFolder)}).
+     * 
+     * @param folder The folder, {@code null} or missing for none.
+     * @param log The log of the game, told of a folder used.
+     * @return The data folder, {@code null} for none.
+     */
+    public static DataFolder openDataFolder(File folder, Log log)
+    {
+        final DataFolder data = DataFolder.of(folder);
+        if (data != null)
+        {
+            log.log(LogLevel.WARNING, "Data folder " + data.getFolder());
+        }
+        return data;
+    }
+
+    /**
      * Create the display request: the whole display without changing its video mode, the frame fitted with black
      * borders ({@link ViewSize#SCALING}), the output filters of the view ({@link Filters#request}, none until the
-     * options choose one, batch G21).
+     * options choose one).
      * 
      * @return The display request.
      */
@@ -211,24 +232,59 @@ public final class Game
     }
 
     /**
-     * Create the resources of the game, read from the class path under {@link #RESOURCES} on every platform.
+     * Create the resources of the game, read from the class path under {@link #RESOURCES} on every platform, without
+     * any file of the player.
      * 
      * @return The resources.
      */
     public static Resources createResources()
     {
-        return new Resources(new ClassPathProvider(Game.class.getClassLoader(), RESOURCES));
+        return new Resources(createPackaged());
     }
 
     /**
-     * Create the resources of the game behind other files, such as those of a level made before its play.
+     * Create the resources of the game behind other files, without any file of the player.
      * 
      * @param first The files read first.
      * @return The resources.
      */
     public static Resources createResources(ResourceProvider first)
     {
-        return new Resources(first, new ClassPathProvider(Game.class.getClassLoader(), RESOURCES));
+        return new Resources(first, createPackaged());
+    }
+
+    /**
+     * Create the resources of the game behind the data folder of the player if there is one.
+     * 
+     * @param data The data folder, {@code null} for none.
+     * @return The resources.
+     */
+    public static Resources createPlayerResources(DataFolder data)
+    {
+        return data == null ? createResources() : new Resources(data, createPackaged());
+    }
+
+    /**
+     * Create the resources of the game behind other files, such as those of a level made before its play.
+     * 
+     * @param data The data folder of the player, {@code null} for none.
+     * @param first The files read first.
+     * @return The resources.
+     */
+    public static Resources createPlayerResources(DataFolder data, ResourceProvider first)
+    {
+        return data == null ? createResources(first)
+                            : new Resources(first, data.behind(first), createPackaged());
+    }
+
+    /**
+     * Create the provider of the files of the package.
+     * 
+     * @return The provider.
+     */
+    private static ResourceProvider createPackaged()
+    {
+        return new ClassPathProvider(Game.class.getClassLoader(), RESOURCES);
     }
 
     /**
@@ -244,7 +300,7 @@ public final class Game
     {
         final Saves saves = new Saves(launch.storage(), launch.log());
         final Options options = saves.loadOptions();
-        final StringTable strings = Strings.load(createResources(),
+        final StringTable strings = Strings.load(createPlayerResources(launch.dataFolder()),
                                                  options.getLanguage(Locale.getDefault().getLanguage()));
         final WindowAppearance window = platform.getCapability(WindowAppearance.class);
         if (window != null)

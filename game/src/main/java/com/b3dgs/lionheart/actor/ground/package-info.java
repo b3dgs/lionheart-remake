@@ -15,8 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Actors that rise from the ground or sink into it. Owner: batch G12. Specs:
- * docs/reference/specs/objects-swamp-tower.md.
+ * Actors that rise from the ground or sink into it. Specs: docs/reference/specs/objects-swamp-tower.md.
  * 
  * <p>
  * Its types and their classes are in {@link GroundRegistry}, the only registry of the package. It calls core, actor

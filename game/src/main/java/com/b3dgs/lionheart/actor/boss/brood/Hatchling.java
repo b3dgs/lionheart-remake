@@ -127,7 +127,7 @@ public final class Hatchling implements ActorBehaviour
      * 
      * @return {@link Actor#RIGHT} or {@link Actor#LEFT}.
      */
-    public int getWay()
+    int getWay()
     {
         return way;
     }
@@ -137,7 +137,7 @@ public final class Hatchling implements ActorBehaviour
      * 
      * @return {@code true} once landed.
      */
-    public boolean isGrounded()
+    boolean isGrounded()
     {
         return grounded;
     }

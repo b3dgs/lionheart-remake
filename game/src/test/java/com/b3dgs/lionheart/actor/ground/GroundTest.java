@@ -184,7 +184,7 @@ final class GroundTest
 
     /**
      * Test the floating platform of world 3 ("Type 22: floating platform"): its picture is 8 pixels lower than its
-     * place ({@code GetOffset}), its box too, the sinking added below it.
+     * place (objects.md, "GetOffset"), its box too, the sinking added below it.
      */
     @Test
     void testSinkingPlatformPictureOffset()

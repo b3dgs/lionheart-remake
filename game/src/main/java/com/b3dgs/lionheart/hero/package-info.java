@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The hero: his moves, his state and his pictures, one hero per player. Owner: batch G06. It calls core, input and the
+ * The hero: his moves, his state and his pictures, one hero per player. It calls core, input and the
  * engine.
  */
 package com.b3dgs.lionheart.hero;

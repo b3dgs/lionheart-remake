@@ -26,7 +26,8 @@ import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * The dynamic effects of the remake over the scenes of the original, an option off by default: each scene names its
+ * The dynamic effects of the remake over the scenes of the original (docs/remake/cinematic-effects.md), whose numbers
+ * come from no spec. An option off by default: each scene names its
  * effects and their numbers in its member {@code effects} of the timeline, and its script adds them to its shots where
  * they belong among its pictures. Without the option ({@link ScriptContext#effects()}), nothing is added.
  * 

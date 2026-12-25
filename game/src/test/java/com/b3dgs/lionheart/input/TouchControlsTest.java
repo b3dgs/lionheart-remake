@@ -185,10 +185,5 @@ final class TouchControlsTest
         controls.merge(frame);
         assertTrue(frame.isDown(Actions.ATTACK));
         assertFalse(frame.wasReleased(Actions.ATTACK));
-
-        controls.setLayout(new TouchLayout(64, 32, 0, true));
-        assertTrue(controls.getLayout().leftHanded());
-        assertEquals(WIDTH, controls.getWidth());
-        assertEquals(HEIGHT, controls.getHeight());
     }
 }

@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * A flying boss that lays eggs, and its brood. Owner: batch G15. Specs: docs/reference/specs/bosses.md.
+ * A flying boss that lays eggs, and its brood. Specs: docs/reference/specs/bosses.md.
  * 
  * <p>
  * Its types and their classes are in {@link BroodRegistry}, the only registry of the package. It calls core, actor,

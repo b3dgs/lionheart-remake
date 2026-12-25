@@ -40,10 +40,10 @@ import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * Acceptance of batch G01: an empty world steps 50 times per second and draws at 60 and at 144 pictures per second
- * with the right interpolation. An object at constant speed is drawn between its last two steps, exactly where it was
- * one step before the time of the picture: its drawing moves at the same constant speed, whatever the rate of the
- * screen. Headless: the loop of the game on a controllable clock, a headless platform and a recording renderer.
+ * Acceptance of the loop: an empty world steps 50 times per second and draws at 60 and at 144 pictures per second with
+ * the right interpolation. An object at constant speed is drawn between its last two steps, exactly where it was one
+ * step before the time of the picture: its drawing moves at the same constant speed, whatever the rate of the screen.
+ * Headless: the loop of the game on a controllable clock, a headless platform and a recording renderer.
  */
 final class EmptyWorldAcceptanceTest
 {

@@ -7,11 +7,10 @@ the lionengine skill: read it before any call.
 |---|---|---|---|---|
 | G26 | Beginner levels | Sonnet, medium. Opus, high for the match of the cells | | |
 | G29 | Battle, versus, co-op, network | Opus, high | The owner plays each mode before the next | |
-| G32 | Themes: tints, ambience, day, dawn, cold, generator, fade | Opus, high | | |
 | G33 | Routes of the hard levels | Opus, high | | |
 | G34 | Gamepad on the desktop, safe area of the touch controls | Opus, high | | |
-| G35 | Sound of the remake, sword level in the panel | Opus, high | The decisions of the owner | |
-| G36 | Leftovers of the code | Sonnet, medium. Opus, high for the colours and the hang | | |
+| G35 | Sound of the remake, sword level in the panel | Opus, high | | |
+| G36 | Hang of the engine | Opus, high | What the engine lacks ([game.md](../game.md), "Hang of the engine") | |
 
 ## G26: beginner levels
 
@@ -44,26 +43,6 @@ starts in `scene.LauncherFlow`. Each mode built gets its own page in `docs/remak
   screen of the first player read by the actors of the ride and the flight, one `Flight` and one `DragonFight` for all, the dragon
   that follows the nearest hero and not its rider.
 - Network: last.
-
-## G32: themes
-
-Requirements T1 to T4, and the cut and the fade of a link (T5: a link `seamless` is done, `cut` and `fade` are read by no code). Today a
-theme is one file with sky, gradation, layers, ground, water and light, and only the dusk theme was added. To do:
-
-- A tint by group (background, foreground, enemies): the tints are one palette of 32 registers.
-- The ambience: the member `ambience` is accepted and read by nothing (particles; the music stays a rule of the stage unless the owner
-  moves it).
-- The sky filled between two stops: a stop keeps its colour to the next one today, only the generator writes many stops.
-- What "Part of a theme" of the requirements asks and the file does not hold: a speed of a layer on y (`ThemeScroll` is horizontal), the
-  2.5D ground given by its far speed, its near speed and its stretch (it is a list of one period per line), the period of the wave (fixed
-  in the code), another light than the moon (`panel/moon.png`).
-- The themes day, dawn and cold. The mountains of the theme `dusk` are drawn as outlines: to correct first.
-- The choices of the generator (hour, warm or cold, contrast) as inputs of the editor: those of the dusk are constants of
-  `editor.DuskTheme`. "Amiga" limits checked: 4,096 colours, one change per line.
-- The fade between two themes, during a stage or between two: `ThemeFade` of the engine (module `lionengine-scenery`) takes a `Theme` of the
-  engine, made from a file `lionengine.theme`: see first whether the theme of the game can be given to it. The passage without
-  interruption then slides its colours over 2 seconds ([remake/transition-and-random-levels.md](../remake/transition-and-random-levels.md),
-  question 7) and a link `fade` or `cut` shows what its questions 3 and 4 say.
 
 ## G33: routes of the hard levels
 
@@ -102,25 +81,9 @@ The option "Original game" keeps the sound and the panel of the original: one ce
   of the sword pickup (type 54), small, beside the crystal counter, in the colours of the trail of the current level (hud-text.md, "The
   sword"), in every view but "Original game". The place fits the panel in the three views and with two players.
 
-## G36: leftovers of the code
+## G36: hang of the engine
 
-One session, in this order, each with its tests:
-
-- Colours of the bosses (P10): the flash of the scenery when the lantern of the metal dragon is hit (`DragonFight.isFlashColors` is
-  computed and never drawn; its palette is in game.md, "World 6 and the metal dragon"), the palette 6 of boss 7 (its last points keep the
-  palette 5).
-- The hero on the `HangSystem` of the engine (game.md, "Hang of the engine").
-- `fight.Fights` names four actor types (`PhasedBoss`, `SwingingPlatform`, `Duelist`, `Eater`): shared facts in `actor` instead.
-- `panel.PanelView` leaks three images at each load of a stage.
-- The members that nothing references (`cinematic.LandscapeScript.getUpper`, `scene.PassageRun.getWaited`; search the others), and those that only
-  a test reads where the test can do without.
-- About 20 comments that cite a private place of the source of the original (an address of a program, as in `cinematic.FortressScript`, `CastleScript`,
-  `Explosions`, `ProgramRandom`): the spec and its section instead.
-- The generator of the original written twice (`actor.boss.BossRandom`, `cinematic.ProgramRandom`) and the colour of 12 bits widened in five
-  classes (`cinematic.Palettes`, `theme.ThemeColor`, `menu.MenuFade`, `view.BossColours`, `panel.LoadingFade`).
-- The origin of about 220 constants that name a file only or nothing (the cinematic scripts first; rule 4 of game.md).
-- The long files, over 900 lines: `PhasedBoss`, `StagePicture` (ground, layers), `PlayScene`, `HeroSystem`, `BossSwitch` (cage, victory, creation),
-  `HuntingClimber` (head and ball), `BroodBoss`, `HeroContacts`, `FightRules` (hits taken, strokes); then `Actors`, `StagePlay`, `ActorSpawn`, `PlayCheats`.
-- Mods without a build (G7), decided by the owner: a data folder beside the application, read before the resources of the package
-  (a file there replaces the packaged file of the same path, a new one adds to them); on Android, the external files folder of the
-  application unless the owner chooses otherwise (game.md, "Open points", "Files replaced without a build").
+The hero on the `HangSystem` of the engine, once the engine has what the row "Hang of the engine" of [game.md](../game.md) names (a line
+that follows a slope, letting go past the end of a line, the cancel of a climb). The hang code of the hero is in one class,
+`hero.HeroRopes`, which goes; `hero.HeroHangTest` holds its numbers and the recorded playtests pass unchanged. To settle: the engine
+catches before the collision, so a hero pressed on the ground by the slope tolerance would catch a line he never reaches.

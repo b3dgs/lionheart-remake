@@ -26,12 +26,18 @@ public final class Earthquake
 {
     /** Value given to the counter at each start (camera-display.md, "Constants and tables"). */
     public static final int START_COUNTER = 16;
-    /** Horizontal offset by value of the counter, from 0 to {@value #START_COUNTER}, in pixels. */
+    /**
+     * Horizontal offset by value of the counter, from 0 to {@value #START_COUNTER}, in pixels (camera-display.md,
+     * "Earthquake").
+     */
     private static final int[] X =
     {
         0, 0, 0, 0, 0, 0, -2, -2, 2, 2, -1, -1, 1, 1, -2, -2, 2
     };
-    /** Vertical offset by value of the counter, from 0 to {@value #START_COUNTER}, in pixels, Y down. */
+    /**
+     * Vertical offset by value of the counter, from 0 to {@value #START_COUNTER}, in pixels, Y down (camera-display.md,
+     * "Earthquake").
+     */
     private static final int[] Y =
     {
         0, 0, 0, 0, 0, 0, -1, -1, 1, 1, -2, -2, 2, 2, -3, -3, 3

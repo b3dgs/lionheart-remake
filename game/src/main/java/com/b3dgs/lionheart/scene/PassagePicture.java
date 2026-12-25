@@ -22,7 +22,7 @@ import com.b3dgs.lionheart.view.StagePicture;
 
 /**
  * The drawing of the next stage, made during the play of the stage before it, drawn from the change on
- * ({@link PlayDrawing#change(PassagePicture)}).
+ * ({@link PlayDrawing#change(PassagePicture, int, int)}).
  * 
  * @param picture The picture.
  * @param actors The actors.

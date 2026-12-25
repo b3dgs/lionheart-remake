@@ -98,36 +98,6 @@ final class MenuImage implements AutoCloseable
     }
 
     /**
-     * Get the width.
-     * 
-     * @return The width of the picture, pixels.
-     */
-    int getWidth()
-    {
-        return width;
-    }
-
-    /**
-     * Get the colours.
-     * 
-     * @return A copy of the colours of the picture, {@code 0xRRGGBB}, in the order of their slots.
-     */
-    int[] getColors()
-    {
-        return colors.clone();
-    }
-
-    /**
-     * Get the height.
-     * 
-     * @return The height of the picture, pixels.
-     */
-    int getHeight()
-    {
-        return height;
-    }
-
-    /**
      * Draw the picture.
      * 
      * @param frame The frame to draw in.

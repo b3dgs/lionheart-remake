@@ -15,8 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Actors of the stages where the screen moves by itself: the mount and the flyers that move with the screen. Owner:
- * batch G19. Specs: docs/reference/specs/objects-castle-flight.md.
+ * Actors of the stages where the screen moves by itself: the mount and the flyers that move with the screen. Specs:
+ * docs/reference/specs/objects-castle-flight.md.
  * 
  * <p>
  * Its types and their classes are in {@link ScrollerRegistry}, the only registry of the package. It calls core, actor

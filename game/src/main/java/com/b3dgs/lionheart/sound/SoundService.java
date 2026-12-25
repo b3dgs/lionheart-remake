@@ -40,7 +40,7 @@ public interface SoundService extends Consumer<Event>
 
     /**
      * Change the note of the effect that waits for the end of the step, the last accepted one of this step: the
-     * original adds to {@code fxFreq} after {@code PlayFX}, so the change also falls on an effect accepted before
+     * original changes the note after it asks for the effect, so the change also falls on an effect accepted before
      * when the one just asked was refused (objects-common.md "Type 10", 2.2). Nothing if no effect waits. Nothing by
      * default.
      * 
@@ -49,14 +49,6 @@ public interface SoundService extends Consumer<Event>
     default void shift(int notes)
     {
         // No note.
-    }
-
-    /**
-     * End the step, after the dispatch of its events: play what was kept. Nothing by default.
-     */
-    default void step()
-    {
-        // Played at once.
     }
 
     /**

@@ -18,7 +18,10 @@ package com.b3dgs.lionheart.desktop;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystemNotFoundException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -31,6 +34,7 @@ import com.b3dgs.lionengine.input.awt.AwtInput;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.resources.FileStorageProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
+import com.b3dgs.lionheart.core.DataFolder;
 import com.b3dgs.lionheart.scene.Launch;
 
 /**
@@ -50,6 +54,67 @@ final class DesktopLaunch
     static final String XDG_CONFIG = "XDG_CONFIG_HOME";
     /** File of the XDG user folders in the configuration folder. */
     static final String USER_DIRS = "user-dirs.dirs";
+
+    /** Extension of the started archive. */
+    private static final String JAR = ".jar";
+    /** Folder of the archive in a packaged application (jpackage). */
+    private static final String APP = "app";
+    /** Extension of the configuration of the launcher in that folder. */
+    private static final String CONFIGURATION = ".cfg";
+    /** Folder above {@value #APP} in a packaged application on Linux. */
+    private static final String LIBRARIES = "lib";
+
+    /**
+     * Get the data folder of the player (requirement G7): {@value DataFolder#NAME} beside the application, found from
+     * where the code of the launcher is, never from the working directory. That is the folder of the started JAR; in a
+     * packaged application, whose JAR is in its own folder {@value #APP} (under {@value #LIBRARIES} on Linux), the root
+     * of the application.
+     * 
+     * @param code The location of the code of the launcher, {@code null} when it is not known.
+     * @param log The log, told of a location that cannot be read.
+     * @return The folder, which may not exist; {@code null} if the code is not a JAR file (a class folder of the
+     *         development and the tests) or its location cannot be read.
+     */
+    static File getData(URL code, Log log)
+    {
+        File data = null;
+        if (code != null)
+        {
+            try
+            {
+                final File jar = Path.of(code.toURI()).toFile().getAbsoluteFile();
+                if (jar.isFile() && jar.getName().endsWith(JAR))
+                {
+                    data = new File(getApplicationFolder(jar.getParentFile()), DataFolder.NAME);
+                }
+            }
+            catch (final URISyntaxException | IllegalArgumentException | FileSystemNotFoundException exception)
+            {
+                log.log(LogLevel.WARNING, "No data folder: the launcher is not a file of this system", exception);
+                data = null;
+            }
+        }
+        return data;
+    }
+
+    /**
+     * Get the folder of the application, for a JAR in a folder.
+     * 
+     * @param folder The folder of the JAR.
+     * @return The root of a packaged application, else the folder given.
+     */
+    private static File getApplicationFolder(File folder)
+    {
+        final String[] configurations = folder.list((parent, name) -> name.endsWith(CONFIGURATION));
+        final File above = folder.getParentFile();
+        File application = folder;
+        if (APP.equals(folder.getName()) && above != null && configurations != null && configurations.length > 0)
+        {
+            final File root = above.getParentFile();
+            application = LIBRARIES.equals(above.getName()) && root != null ? root : above;
+        }
+        return application;
+    }
 
     /**
      * Create the start of the desktop launcher.

@@ -30,7 +30,6 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
-import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.menu.MenuPage.Look;
@@ -75,25 +74,21 @@ final class MenuPagesTest
     /** The saves. */
     private Saves saves = new Saves(storage, new Log((level, message, error) -> asked.add(level + " " + message)));
     /** The model. */
-    private MenuModel model = create(true, true, true, true);
+    private MenuModel model = create(true, true);
 
     /**
      * Create the model.
      * 
      * @param intro {@code true} if the game has an introduction.
      * @param quit {@code true} if the platform can quit.
-     * @param flicker {@code true} if the flicker is offered.
-     * @param touch {@code true} if the device has touch controls.
      * @return The model.
      */
-    private MenuModel create(boolean intro, boolean quit, boolean flicker, boolean touch)
+    private MenuModel create(boolean intro, boolean quit)
     {
         saves.loadOptions();
         final MenuModel.Actions actions = new MenuModel.Actions(() -> asked.add("start"),
                                                                 intro ? () -> asked.add("intro") : null,
-                                                                quit ? () -> asked.add("quit") : null,
-                                                                table -> asked.add("language " + table.getLanguage()),
-                                                                list -> asked.add("bindings " + list.size()));
+                                                                quit ? () -> asked.add("quit") : null);
         final MenuSound sound = new MenuSound()
         {
             @Override
@@ -111,7 +106,6 @@ final class MenuPagesTest
         return new MenuModel(RESOURCES,
                              saves,
                              Strings.load(RESOURCES, Strings.REFERENCE),
-                             new MenuModel.Features(filter -> !OutputFilter.HQ3X.equals(filter), flicker, touch, 1),
                              actions,
                              sound);
     }
@@ -183,8 +177,7 @@ final class MenuPagesTest
 
     /**
      * Test the tune effect of the main menu and of the options: once per move of the cursor, by a key or as the
-     * pointer passes over another row, never when it stays on its row or hits the end of the list (menu.md, "Input",
-     * x_x_opt:00722-00772).
+     * pointer passes over another row, never when it stays on its row or hits the end of the list (menu.md, "Input").
      */
     @Test
     void testMovePing()
@@ -217,11 +210,11 @@ final class MenuPagesTest
     @Test
     void testTitleWithout()
     {
-        model = create(false, false, false, false);
+        model = create(false, false);
         final MenuPage page = MenuPages.title(model, navigator);
 
         assertEquals(List.of("Start game", "Options"), page.getRows().stream().map(MenuRow::getLabel).toList());
-        model = create(false, true, false, false);
+        model = create(false, true);
         assertEquals(200, MenuPages.title(model, navigator).getRows().get(2).getY());
     }
 
@@ -378,9 +371,6 @@ final class MenuPagesTest
         model.setTune(-3);
         assertEquals(0, model.getTune());
         assertEquals("CREDITS: 3", model.text("menu.credits", Integer.valueOf(3)));
-        assertNotNull(model.getResources());
-        assertNotNull(model.getSaves());
-        assertNotNull(model.getFeatures());
         assertNotNull(model.getActions());
         assertNotNull(model.getSound());
         final StringTable table = Strings.load(RESOURCES, "de");

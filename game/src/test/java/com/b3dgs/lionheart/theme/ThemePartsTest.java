@@ -26,6 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.DefinitionException;
+import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionheart.scene.Game;
 
 /**
  * Test {@link ThemeParts} on {@link ThemeExample}: every part of requirement T1 read, and the refusals.
@@ -253,5 +255,78 @@ final class ThemePartsTest
                                                            () -> ThemeExample.change(from, to));
         assertTrue(exception.getMessage().contains(message), exception.getMessage());
         assertTrue(exception.getMessage().contains(ThemeExample.PATH), exception.getMessage());
+    }
+
+    /**
+     * Test the speed of a layer on y: none by default, the lines it moves for a climb of the camera, the refusals.
+     */
+    @Test
+    void testRise()
+    {
+        final String far = "\"name\": \"far\", ";
+        final ThemeRise rise = ThemeExample.change(far, far + "\"rise\": {\"num\": 1, \"den\": 8}, ")
+                                           .layers()
+                                           .list()
+                                           .get(0)
+                                           .rise();
+
+        assertEquals(new ThemeRise(1, 8), rise);
+        assertEquals(12, rise.lines(100));
+        assertEquals(0, rise.lines(0));
+        assertEquals(-1, rise.lines(-4));
+        assertEquals(ThemeRise.NONE, ThemeExample.load().layers().list().get(0).rise());
+        assertEquals(0, ThemeRise.NONE.lines(1000));
+        assertRefused(far, far + "\"rise\": {\"num\": 9, \"den\": 8}, ", "from -8 to 8");
+        assertRefused(far, far + "\"rise\": {\"num\": 0, \"den\": 0}, ", "from 1 to 1024");
+        assertRefused(far, far + "\"rise\": {\"num\": 1, \"den\": 8, \"y\": 1}, ", "Unknown member y");
+    }
+
+    /**
+     * Test the ground given by three numbers: with those of its documentation, the list of 1-1 line for line; the
+     * middle line far from the even way with a stretch; the refusals.
+     */
+    @Test
+    void testSpeeds()
+    {
+        final String periods = "\"periods\": [160, 170, 180]";
+        final int[] flat = new ThemeSpeeds(0.3145, 1.0566, 1.0).periods(96, 512.0);
+        final int[] original = ThemeParts.load(Game.createResources(), new ResourceKey("worlds/world-1/theme/1-1.json"))
+                                         .ground()
+                                         .periods();
+        assertArrayEquals(original, flat);
+
+        final ThemeGround ground = ThemeExample.change(periods,
+                                                       "\"speeds\": {\"far\": 0.5, \"near\": 1.5, \"stretch\": 2}")
+                                               .ground();
+        assertEquals(20, ground.periods().length);
+        assertEquals(256, ground.period(0));
+        assertEquals(768, ground.period(19));
+        assertEquals(Math.round(256 + 512 * 81.0 / 361.0), ground.period(9));
+        assertRefused(periods, periods + ", \"speeds\": {\"far\": 0.5, \"near\": 1.5}", "not both");
+        assertRefused(periods, "\"speeds\": {\"far\": 0, \"near\": 1.5}", "from 0.01 to 8.0");
+        assertRefused(periods, "\"speeds\": {\"far\": 0.5}", "near");
+        assertRefused(periods, "\"speeds\": {\"far\": 0.5, \"near\": 1, \"stretch\": 11}", "from 0.1 to 10.0");
+    }
+
+    /**
+     * Test the keys of the ground: the colours by which its picture is read, its own colours when it has none; refused
+     * without colours.
+     */
+    @Test
+    void testGroundKeys()
+    {
+        final String colors = "\"colors\": [\"123\", \"456\"],";
+        final ThemeGround ground = ThemeExample.change(colors, colors + " \"keys\": [\"fff\", \"eee\"],").ground();
+
+        assertArrayEquals(new int[]
+        {
+            0xFFFFFF, 0xEEEEEE
+        }, ground.keys());
+        assertArrayEquals(new int[]
+        {
+            0x112233, 0x445566
+        }, ground.colors());
+        assertArrayEquals(ground.colors(), ThemeExample.load().ground().keys());
+        assertRefused(colors, "\"keys\": [\"fff\", \"eee\"],", "need the colours");
     }
 }

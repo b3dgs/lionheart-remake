@@ -24,8 +24,8 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: throwers and what they throw. Owner: batch G19. Specs:
- * docs/reference/specs/objects-castle-flight.md, one section per type.
+ * The registry of the package: throwers and what they throw. Specs: docs/reference/specs/objects-castle-flight.md, one
+ * section per type.
  */
 public final class ThrowerRegistry implements ActorRegistry
 {

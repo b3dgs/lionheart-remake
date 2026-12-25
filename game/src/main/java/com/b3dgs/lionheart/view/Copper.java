@@ -49,10 +49,15 @@ import com.b3dgs.lionheart.theme.ThemeWater;
  * before, and the hero on his line, 51 by default, moved to {@code k + 2} by the highest request {@code k} of the lines
  * 50 to 55, kept on 51 by a request on the line 56.
  * </p>
+ * 
+ * <p>
+ * An actor can write the colours of the map for a picture ({@link #setWritten(int[])}): the flash of the lantern of the
+ * metal dragon (docs/reference/specs/objects-castle-flight.md, "101 Laterne", point 5).
+ * </p>
  */
 public final class Copper
 {
-    /** Lines of the picture of the original. */
+    /** Lines of the picture of the original (camera-display.md, "Size of the picture"). */
     public static final int ORIGINAL_LINES = 208;
     /** Entry of the sky at the line 0 with two playfields, plus the horizon (copper.md, "Colours"). */
     public static final int SKY_LINE = 160;
@@ -62,43 +67,58 @@ public final class Copper
     public static final int HERO_LINE = 51;
     /** Lines before its first line where a layer raises its request (copper.md, "Lines that lose their colours"). */
     public static final int LAYER_REQUEST = 2;
-    /** Lines before its first line where the ground or a band of clouds raises its request. */
+    /**
+     * Lines before its first line where the ground or a band of clouds raises its request (copper.md, "Lines that lose
+     * their colours").
+     */
     public static final int BAND_REQUEST = 1;
-    /** First of the lines whose request moves the one of the hero, from his line. */
+    /**
+     * First of the lines whose request moves the one of the hero, from his line (copper.md, "Lines that lose their
+     * colours").
+     */
     public static final int HERO_FIRST = -1;
-    /** Last of the lines whose request moves the one of the hero, from his line. */
+    /**
+     * Last of the lines whose request moves the one of the hero, from his line (copper.md, "Lines that lose their
+     * colours").
+     */
     public static final int HERO_LAST = 4;
-    /** Line whose request keeps the one of the hero on his line, from his line. */
+    /**
+     * Line whose request keeps the one of the hero on his line, from his line (copper.md, "Lines that lose their
+     * colours").
+     */
     public static final int HERO_KEEP = 5;
-    /** Lines from the request that moves the hero to his new line. */
+    /** Lines from the request that moves the hero to his new line (copper.md, "Lines that lose their colours"). */
     public static final int HERO_MOVE = 2;
     /** Lines from the horizon to the treetops of the ride, {@code u} (copper.md, "Parallax of the ride"). */
     public static final int RIDE_U = 64;
-    /** Lines from {@code h} to the ground of the ride. */
+    /** Lines from {@code h} to the ground of the ride (copper.md, "Parallax of the ride"). */
     public static final int RIDE_GROUND = 64;
-    /** Numerator of the place of the foreground of the ride. */
+    /** Numerator of the place of the foreground of the ride (copper.md, "Parallax of the ride"). */
     public static final int RIDE_NUMERATOR = 120;
-    /** Denominator of the place of the foreground of the ride. */
+    /** Denominator of the place of the foreground of the ride (copper.md, "Parallax of the ride"). */
     public static final int RIDE_DENOMINATOR = 100;
-    /** Lines subtracted from the place of the foreground of the ride. */
+    /** Lines subtracted from the place of the foreground of the ride (copper.md, "Parallax of the ride"). */
     public static final int RIDE_FOREGROUND = 45;
-    /** First colour register of the second playfield. */
+    /** First colour register of the second playfield (copper.md, "Second playfield: colours and planes"). */
     public static final int BACKGROUND_FIRST = 9;
-    /** Number of colour registers of the second playfield, from {@value #BACKGROUND_FIRST}. */
+    /**
+     * Number of colour registers of the second playfield, from {@value #BACKGROUND_FIRST} (copper.md, "Second
+     * playfield: colours and planes").
+     */
     public static final int BACKGROUND_COLORS = 7;
     /** Number of colour registers of the tiles, from 1. */
     public static final int FOREGROUND_COLORS = ThemeColor.REGISTER_COUNT - 1;
     /** Registers of the second playfield that take the colour of the lava under its surface (copper.md, "Water"). */
     private static final int COVERED = 3;
+    /** Mask of the colour of a pixel. */
+    private static final int RGB = 0xFFFFFF;
 
     /** The theme. */
     private final ThemeParts parts;
     /** The layers, from the farthest, empty for none. */
     private final List<ThemeLayer> layers;
-    /** Width of the map, in pixels. */
-    private final int mapWidth;
-    /** Height of the map, in pixels. */
-    private final int mapHeight;
+    /** Size of the map. */
+    private final MapSize map;
     /** Width of the view. */
     private final int width;
     /** Height of the view. */
@@ -141,6 +161,8 @@ public final class Copper
     private int water;
     /** Line of the hero, in lines of the original. */
     private int heroLine;
+    /** Colours an actor writes to the registers from 0, 12-bit words, empty for those of the stage. */
+    private int[] written = new int[0];
 
     /**
      * Create the lines of a view of a stage.
@@ -158,8 +180,7 @@ public final class Copper
 
         this.parts = parts;
         layers = parts.layers() == null ? List.of() : parts.layers().list();
-        this.mapWidth = mapWidth;
-        this.mapHeight = mapHeight;
+        map = new MapSize(mapWidth, mapHeight);
         this.width = width;
         this.height = height;
         heroStart = heroLine;
@@ -190,6 +211,44 @@ public final class Copper
                         LayerCounters counters,
                         WaterLevel level)
     {
+        place(viewLeft, viewTop, viewShiftX, viewShiftY, counters);
+        water = level == null || level.getLine() == WaterLevel.NONE
+                ? height
+                : Math.clamp((long) level.getFirstDrawnLine() - top, 0, height);
+        computeLines(shown);
+    }
+
+    /**
+     * Compute the lines of another theme behind the same picture: the view, the water and the hero are those of the
+     * lines shown, at another place of the map for the theme of a stage left (docs/remake/passage.md, "Slide of the
+     * colours").
+     * 
+     * @param drawn The lines shown, computed before.
+     * @param columns The columns of the map of these lines right of the map shown.
+     * @param lines The lines of the map of these lines below the top of the map shown.
+     * @param shown The colour of the sky shown.
+     * @param counters The counters of the layers.
+     */
+    void follow(Copper drawn, int columns, int lines, SkyColor shown, LayerCounters counters)
+    {
+        heroStart = drawn.heroStart;
+        written = drawn.written;
+        place(drawn.left + columns, drawn.top + lines, drawn.shiftX, drawn.shiftY, counters);
+        water = parts.water() == null ? height : drawn.water;
+        computeLines(shown);
+    }
+
+    /**
+     * Place the view on the map, and the cameras of the original in it.
+     * 
+     * @param viewLeft The left of the view, in pixels of the map.
+     * @param viewTop The top of the view, in pixels of the map.
+     * @param viewShiftX The columns of the view left of the picture of the original.
+     * @param viewShiftY The lines of the view above the picture of the original.
+     * @param counters The counters of the layers.
+     */
+    private void place(int viewLeft, int viewTop, int viewShiftX, int viewShiftY, LayerCounters counters)
+    {
         left = viewLeft;
         top = viewTop;
         shiftX = viewShiftX;
@@ -198,16 +257,23 @@ public final class Copper
         cameraY = top - StageCamera.TOP + shiftY;
         layersX = counters.isRide() ? counters.getRide() : cameraX;
         horizon = parts.layers() != null && parts.layers().horizon() != null
-                  ? parts.layers().horizon().line(mapHeight, cameraY)
+                  ? parts.layers().horizon().line(map.height(), cameraY)
                   : 0;
-        water = level == null || level.getLine() == WaterLevel.NONE
-                ? height
-                : Math.clamp((long) level.getFirstDrawnLine() - top, 0, height);
+    }
+
+    /**
+     * Compute the lines of the view placed.
+     * 
+     * @param shown The colour of the sky shown.
+     */
+    private void computeLines(SkyColor shown)
+    {
         spans();
         requests();
         computeSky(shown);
         computeForeground();
         computeBackground();
+        applyWritten();
     }
 
     /**
@@ -220,7 +286,8 @@ public final class Copper
         {
             final ThemeLayer layer = layers.get(i);
             final ThemePlace place = layer.place();
-            first[i] = anchor(place.anchor()) + place.offset();
+            final int rise = layer.rise().lines(map.height() - StageCamera.BOTTOM - cameraY);
+            first[i] = anchor(place.anchor()) + place.offset() + getFirstRise(place, rise);
             if (!layer.bands().isEmpty())
             {
                 end[i] = first[i];
@@ -231,7 +298,7 @@ public final class Copper
             }
             else if (place.end() != null)
             {
-                end[i] = anchor(place.end());
+                end[i] = anchor(place.end()) + rise;
             }
             else if (place.lines() > 0)
             {
@@ -250,6 +317,20 @@ public final class Copper
             first[index] = anchor(ground.place().anchor()) + ground.place().offset();
             end[index] = first[index] + ground.place().lines();
         }
+    }
+
+    /**
+     * Get the lines that the speed of a layer on y ({@link com.b3dgs.lionheart.theme.ThemeRise}) moves its first
+     * line: a layer from the top of the view to an anchor keeps its top there, only its end moves, so that no gap
+     * opens over it.
+     * 
+     * @param place The place of the layer.
+     * @param rise The lines that its speed moves it.
+     * @return The lines that its first line moves.
+     */
+    private static int getFirstRise(ThemePlace place, int rise)
+    {
+        return place.end() != null && ThemePlace.TOP.equals(place.anchor()) ? 0 : rise;
     }
 
     /**
@@ -378,7 +459,7 @@ public final class Copper
      */
     private int anchor(String anchor)
     {
-        final int h = mapHeight - cameraY;
+        final int h = map.height() - cameraY;
         return switch (anchor)
         {
             case ThemePlace.TOP -> -shiftY;
@@ -474,6 +555,28 @@ public final class Copper
     }
 
     /**
+     * Give the registers of the playfields the colours an actor writes, on every line: the original runs no list of the
+     * tiles in the boss stage of world 6 (copper.md, "Colours"), so nothing changes them down the screen. The register
+     * 0 is not given: it is the sky, which has its own list by line.
+     */
+    private void applyWritten()
+    {
+        final int count = Math.min(written.length, BACKGROUND_FIRST + BACKGROUND_COLORS);
+        for (int register = 1; register < count; register++)
+        {
+            final int color = BossColours.toArgb(written[register]) & RGB;
+            for (int line = 0; line < height; line++)
+            {
+                foreground[line * FOREGROUND_COLORS + register - 1] = color;
+                if (register >= BACKGROUND_FIRST)
+                {
+                    background[line * BACKGROUND_COLORS + register - BACKGROUND_FIRST] = color;
+                }
+            }
+        }
+    }
+
+    /**
      * Write the colours of the layers that write theirs on a line (copper.md, "Second playfield: colours and planes").
      * 
      * @param line The line of the original.
@@ -483,10 +586,10 @@ public final class Copper
     {
         for (int i = 0; i <= layers.size(); i++)
         {
-            final int written = getWritten(i);
-            if (written >= 0)
+            final int writtenAt = getWritten(i);
+            if (writtenAt >= 0)
             {
-                final int at = first[i] - written;
+                final int at = first[i] - writtenAt;
                 if (at == line || top && at < line && end[i] > line)
                 {
                     final int[] colors = getColors(i);
@@ -521,16 +624,16 @@ public final class Copper
      */
     private int getWritten(int index)
     {
-        final int written;
+        final int line;
         if (getColors(index) == null)
         {
-            written = -1;
+            line = -1;
         }
         else
         {
-            written = index == layers.size() ? parts.ground().written() : layers.get(index).written();
+            line = index == layers.size() ? parts.ground().written() : layers.get(index).written();
         }
-        return written;
+        return line;
     }
 
     /**
@@ -614,6 +717,17 @@ public final class Copper
     public void setHeroStart(int line)
     {
         heroStart = line;
+    }
+
+    /**
+     * Set the colours an actor writes to the registers of the map, from the next frame until they are set again. The
+     * registers 16 and up, those of the hero and of the panel, never change.
+     * 
+     * @param colours The colours, the registers from 0, 12-bit words {@code 0xRGB}, empty for the colours of the stage.
+     */
+    public void setWritten(int[] colours)
+    {
+        written = colours.clone();
     }
 
     /**
@@ -723,7 +837,7 @@ public final class Copper
      */
     public int getMapWidth()
     {
-        return mapWidth;
+        return map.width();
     }
 
     /**
@@ -754,5 +868,16 @@ public final class Copper
     public int getHeight()
     {
         return height;
+    }
+
+    /**
+     * The size of the map.
+     * 
+     * @param width The width, in pixels.
+     * @param height The height, in pixels.
+     */
+    private record MapSize(int width, int height)
+    {
+        // Values only
     }
 }

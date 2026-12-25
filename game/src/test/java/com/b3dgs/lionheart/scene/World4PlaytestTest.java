@@ -44,10 +44,10 @@ import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * Play the playtest of world 4 in its normal levels at 50 steps per second, with no restart, and check the
- * expectations of its route: 4_1 from its start through the lava to its boss part, switched in place, without the
- * secret exit, and the fight against boss 4 with the sword of a new game up to its death, the pose of the end and the
- * end of the stage (bosses.md, "Boss 4"; batch G18c).
+ * Play the playtest of world 4 in its normal levels at 50 steps per second, with no restart, and check the expectations
+ * of its route: 4_1 from its start through the lava to its boss part, switched in place, without the secret exit, and
+ * the fight against boss 4 with the sword of a new game up to its death, the pose of the end and the end of the stage
+ * (bosses.md, "Boss 4").
  */
 final class World4PlaytestTest
 {

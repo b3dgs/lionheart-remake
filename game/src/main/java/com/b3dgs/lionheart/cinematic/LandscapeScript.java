@@ -43,7 +43,7 @@ package com.b3dgs.lionheart.cinematic;
  */
 final class LandscapeScript implements Script
 {
-    /** Draw word that keeps the one in force. */
+    /** Draw word that keeps the one in force: of the converted timeline, no draw word of the original. */
     static final int KEEP = 7;
     /** Draw word of the shape of the title. */
     private static final int SHAPE = -2;
@@ -67,7 +67,7 @@ final class LandscapeScript implements Script
     private static final int OBJECTS = 2;
     /** Index of the last object, the gate, drawn opaque. */
     private static final int GATE = 11;
-    /** Width of the screen. */
+    /** Width of the screen (specs/cinematics.md 3). */
     private static final int WIDTH = 320;
     /** Passes of the landscape for one pixel. */
     private static final int LANDSCAPE_PASSES = 2;
@@ -149,7 +149,7 @@ final class LandscapeScript implements Script
     }
 
     /**
-     * Run a pass of the script (specs/cinematics.md 4.1, {@code runScript 00E8C}, {@code 01006-01030}).
+     * Run a pass of the script (specs/cinematics.md 4.1).
      * 
      * @param t The pass, from 0.
      */
@@ -341,16 +341,6 @@ final class LandscapeScript implements Script
     private static float getOpacity(int color)
     {
         return (float) ((color >>> Integer.SIZE - Byte.SIZE) / (double) Palettes.MAX);
-    }
-
-    /**
-     * Get the colours 16 to 31 above the split.
-     * 
-     * @return The colours, a copy.
-     */
-    int[] getUpper()
-    {
-        return upper.clone();
     }
 
     /**

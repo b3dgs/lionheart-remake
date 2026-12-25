@@ -24,8 +24,8 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: what the hero takes: one class, the effect of each type in its data. Owner: batch G08.
- * Specs: docs/reference/specs/objects-common.md, one section per type.
+ * The registry of the package: what the hero takes: one class, the effect of each type in its data. Specs:
+ * docs/reference/specs/objects-common.md, one section per type.
  */
 public final class PickupRegistry implements ActorRegistry
 {

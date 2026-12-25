@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.fight;
 
 import com.b3dgs.lionengine.ecs.TraitStorage;
 import com.b3dgs.lionengine.traits.Transformable;
+import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.HeroBody;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
@@ -40,7 +41,7 @@ final class HeroBodies implements HeroBody
     static final double KNEEL = Scale.toMeters(32.0);
     /** Height of the body on the mount, m (collisions.md, "Contacts with the objects": 40 with {@code riding}). */
     static final double RIDE = Scale.toMeters(40.0);
-    /** Feet under the hands of a hanging hero, m ("Hit zones": 52). */
+    /** Feet under the hands of a hanging hero, m ("Contacts with the objects": + 52). */
     static final double HANG_FEET = Scale.toMeters(52.0);
     /** Head above the feet at the start of the step, m ({@code oldHeroY - 55}). */
     static final double OLD_HEAD = Scale.toMeters(55.0);
@@ -131,5 +132,25 @@ final class HeroBodies implements HeroBody
     public boolean isTouching(long hero)
     {
         return !heroes.has(hero) || !heroes.get(hero).getSteed().isCheatFlight();
+    }
+
+    /**
+     * Tell whether a box meets the one of an actor (hero-fight.md, "A stroke hits"): {@code x2 >= ex1}, {@code x1 <=
+     * ex2}, {@code y2 > ey1}, {@code y1 < ey2}, y downwards.
+     * 
+     * @param actors The actors.
+     * @param left The left of the box, m.
+     * @param right The right, m.
+     * @param bottom The bottom, m, y upwards.
+     * @param top The top, m.
+     * @param enemy The actor.
+     * @return {@code true} if they meet.
+     */
+    static boolean meets(Actors actors, double left, double right, double bottom, double top, long enemy)
+    {
+        return right >= actors.getLeft(enemy)
+               && left <= actors.getRight(enemy)
+               && bottom < actors.getTop(enemy)
+               && top > actors.getBottom(enemy);
     }
 }

@@ -45,10 +45,9 @@ import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * Play the playtest of world 8 in its normal levels at 50 steps per second, with no restart, and check the
- * expectations of its route: the secret stage 8_1 from its start over the swinging platforms, the spikes, the tower
- * and the flying shells to the amulet, its pose and the end of the stage (objects-common.md, "Type 60: amulet"; batch
- * G18c).
+ * Play the playtest of world 8 in its normal levels at 50 steps per second, with no restart, and check the expectations
+ * of its route: the secret stage 8_1 from its start over the swinging platforms, the spikes, the tower and the flying
+ * shells to the amulet, its pose and the end of the stage (objects-common.md, "Type 60: amulet").
  */
 final class World8PlaytestTest
 {

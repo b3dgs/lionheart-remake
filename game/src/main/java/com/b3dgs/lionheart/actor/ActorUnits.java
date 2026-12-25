@@ -41,7 +41,7 @@ public final class ActorUnits
     private static final double EPSILON = 1.0E-6;
     /** Factor of a speed in 1/16 into a speed of the aim ({@code p * 16}). */
     private static final int SIXTEENTH = 16;
-    /** The last shift of the aimed speed, to 16.16 ({@code * 256}). */
+    /** The last shift of the aimed speed, to 16.16 ({@code * 256}) (objects-castle-flight.md, "Aimed speed"). */
     private static final int AIM_SHIFT = 8;
 
     /**
@@ -239,7 +239,7 @@ public final class ActorUnits
     }
 
     /**
-     * Search the ground of an object ({@code EnemyGroundCheck}, docs/reference/specs/objects.md): down from a point
+     * Search the ground of an object (docs/reference/specs/objects.md, "EnemyGroundCheck"): down from a point
      * over cells; on the ride, when nothing is found and the search reached {@code realFakeGround}, its line (point 4).
      * 
      * @param actors The actors of the play.
@@ -254,7 +254,7 @@ public final class ActorUnits
     }
 
     /**
-     * Get the whole root of a squared distance ({@code SquareRoot}).
+     * Get the whole root of a squared distance (objects.md, "SquareRoot").
      * 
      * @param dx The distance x, pixels.
      * @param dy The distance y, pixels.
@@ -266,7 +266,7 @@ public final class ActorUnits
     }
 
     /**
-     * Get the aimed speed of {@code get_rvector} (objects-castle-flight.md, "Aimed speed"): {@code ((d * p * 16) /
+     * Get the aimed speed (objects-castle-flight.md, "Aimed speed"): {@code ((d * p * 16) /
      * dist) * 256} on each axis, {@code dist} the whole root of the squared distance, divisions towards 0.
      * 
      * @param dx The distance x, pixels, to the right.

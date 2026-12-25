@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Flyers that follow their own line. Owner: batch G12. Specs: docs/reference/specs/objects-swamp-tower.md.
+ * Flyers that follow their own line. Specs: docs/reference/specs/objects-swamp-tower.md.
  * 
  * <p>
  * Its types and their classes are in {@link FlyerRegistry}, the only registry of the package. It calls core, actor and

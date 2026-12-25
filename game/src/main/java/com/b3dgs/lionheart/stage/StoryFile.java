@@ -34,9 +34,9 @@ import com.b3dgs.lionheart.input.Actions;
 /**
  * A story file, {@code stories/<story>/story.json}: a story is a level set (requirement W2), its stages with their
  * links, the stage it starts with and its difficulties. Each link has its kind (next, secret, return, boss victory,
- * condition) and its passage (cut, fade, seamless: requirement T5, fade by default); a link without {@code to} ends the
- * story. The reader refuses two stages of one id, a start, a link or a cheat key to no stage of the story, a condition
- * link without its condition and a condition on another kind.
+ * condition) and its passage (cut, fade, seamless: requirement T5; as the original without it); a link without
+ * {@code to} ends the story. The reader refuses two stages of one id, a start, a link or a cheat key to no stage of
+ * the story, a condition link without its condition and a condition on another kind.
  * 
  * <pre>
  * {"format": "lionheart.story", "version": 1, "title": "story.original",
@@ -83,8 +83,9 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
                                                     .optional();
     /** Passage of the link. */
     private static final Parameter<String> PASSAGE = LINK.choice("passage", Passage.getFileNames())
-                                                         .description("Passage to the next stage.")
-                                                         .defaultValue(Passage.FADE.getFileName());
+                                                         .description("Passage to the next stage; none for the "
+                                                                      + "passage of the original.")
+                                                         .optional();
     /** Condition of the link. */
     private static final Parameter<String> CONDITION = LINK.text("condition")
                                                            .description("Condition of a condition link: amulet...")
@@ -328,7 +329,7 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
             throw link.createError(conditional ? CONDITION.getName() : KIND.getName(),
                                    "A condition goes with the kind " + LinkKind.CONDITION.getFileName() + " only");
         }
-        final Passage passage = Passage.fromFileName(PASSAGE.read(link));
+        final Passage passage = PASSAGE.isPresent(link) ? Passage.fromFileName(PASSAGE.read(link)) : null;
         return new StoryLink(kind, to, passage, conditional ? CONDITION.read(link) : null);
     }
 

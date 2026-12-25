@@ -31,6 +31,7 @@ import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.convert.Provenance;
 import com.b3dgs.lionheart.convert.Tables;
 import com.b3dgs.lionheart.convert.level.Stage;
+import com.b3dgs.lionheart.core.Rgb12;
 
 /**
  * The converter {@value #NAME}: the colour lists of each original stage ({@code original/colors/lists.tsv} and
@@ -74,8 +75,6 @@ public final class ThemeConverter implements Converter
     private static final int ORIGINAL_LINES = 208;
     /** Number of hexadecimal digits of a colour. */
     private static final int DIGITS = 3;
-    /** Scale from a nibble to a byte. */
-    private static final int NIBBLE = 17;
     /** Radix of the colours. */
     private static final int HEX = 16;
     /** Column of the palette in {@code stages.tsv}. */
@@ -109,7 +108,7 @@ public final class ThemeConverter implements Converter
         {
             final int a = Character.digit(first.charAt(i), HEX);
             final int b = Character.digit(second.charAt(i), HEX);
-            mean.append(String.format("%02x", ((a + b) * NIBBLE + 1) / 2));
+            mean.append(String.format("%02x", (Rgb12.widen(a + b) + 1) / 2));
         }
         return mean.toString();
     }

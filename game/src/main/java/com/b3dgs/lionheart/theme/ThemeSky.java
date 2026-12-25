@@ -31,7 +31,16 @@ import com.b3dgs.lionengine.JsonValue;
  * <pre>
  * "sky": {"lines": 208, "extend": "repeat-last", "divisor": 4, "interlace": true,
  *         "stops": [{"line": 0, "first": "030", "second": "031", "mean": "003309"}]}
+ * "sky": {"fill": true, "stops": [{"line": 0, "first": "05c"}, {"line": 160, "first": "bef"}]}
  * </pre>
+ * 
+ * <p>
+ * With {@code fill}, the entries between two stops are filled: each one is mixed from both by its place, its two
+ * colours rounded to the depth of the theme ({@link ThemeFile#colorDepth()}), and the sky here has a stop for each
+ * entry where a colour changes. An entry is one line of the picture, so the colour 0 changes once per line at most. The
+ * mean of a filled entry is the one of its two colours inside the limits of the Amiga, as the generator writes it, else
+ * it is mixed too. Without {@code fill} a stop keeps its colours to the next one, as the lists of the original do.
+ * </p>
  * 
  * @param lines The entries of the stops, increasing.
  * @param first The first colour of each stop, {@code 0xRRGGBB}.
@@ -46,21 +55,42 @@ public record ThemeSky(int[] lines, int[] first, int[] second, int[] mean, int d
 {
     /** Default part of the camera that moves the sky with one playfield (copper.md, "Colours"). */
     public static final int DEFAULT_DIVISOR = 4;
+    /** Largest number of entries from the first stop to the last one of a filled sky. */
+    public static final int MAX_FILL = 4096;
     /** Member of the second colour. */
     private static final String MEMBER_SECOND = "second";
     /** Member of the mean colour. */
     private static final String MEMBER_MEAN = "mean";
+    /** Member of the filling. */
+    private static final String MEMBER_FILL = "fill";
+    /** Arrays of a sky: the lines, the two colours, their mean. */
+    private static final int COLUMNS = 4;
+    /** Weight of the mean of two colours. */
+    private static final double HALF = 0.5;
     /** Member of the divisor. */
     private static final String MEMBER_DIVISOR = "divisor";
 
     /**
-     * Read the sky of a theme file.
+     * Read the sky of a theme file without limit of its colours.
      * 
      * @param sky The part of the theme file.
      * @return The sky.
      * @throws com.b3dgs.lionengine.DefinitionException If the part is refused.
      */
     public static ThemeSky read(JsonValue sky)
+    {
+        return read(sky, ThemeColor.FULL_DEPTH);
+    }
+
+    /**
+     * Read the sky of a theme file.
+     * 
+     * @param sky The part of the theme file.
+     * @param depth The bits per component of the entries filled.
+     * @return The sky.
+     * @throws com.b3dgs.lionengine.DefinitionException If the part is refused.
+     */
+    public static ThemeSky read(JsonValue sky, int depth)
     {
         final JsonObject object = ThemeJson.object(sky);
         final JsonArray stops = ThemeJson.array(object, "stops");
@@ -89,7 +119,95 @@ public record ThemeSky(int[] lines, int[] first, int[] second, int[] mean, int d
         {
             throw ThemeJson.refuse(object.get(MEMBER_DIVISOR), "The divisor must be positive");
         }
-        return new ThemeSky(lines, first, second, mean, divisor, ThemeJson.flag(object, "interlace"));
+        final ThemeSky read = new ThemeSky(lines,
+                                           first,
+                                           second,
+                                           mean,
+                                           divisor,
+                                           ThemeJson.flag(object, "interlace"));
+        return ThemeJson.flag(object, MEMBER_FILL) ? fill(read, object, depth) : read;
+    }
+
+    /**
+     * Fill the entries between the stops of a sky.
+     * 
+     * @param read The sky.
+     * @param object The part of the theme file.
+     * @param depth The bits per component of the colours.
+     * @return The sky filled.
+     */
+    private static ThemeSky fill(ThemeSky read, JsonObject object, int depth)
+    {
+        final int[] lines = read.lines;
+        if ((long) lines[lines.length - 1] - lines[0] > MAX_FILL)
+        {
+            throw ThemeJson.refuse(object.get(MEMBER_FILL), "At most " + MAX_FILL + " lines can be filled");
+        }
+        return read.fill(depth);
+    }
+
+    /**
+     * Fill the entries between the stops.
+     * 
+     * @param depth The bits per component of the colours.
+     * @return The sky, a stop where a colour changes.
+     */
+    private ThemeSky fill(int depth)
+    {
+        final int count = lines[lines.length - 1] - lines[0] + 1;
+        final int[][] filled = new int[COLUMNS][count];
+        int size = 0;
+        for (int entry = lines[0]; entry <= lines[lines.length - 1]; entry++)
+        {
+            final int stop = stop(entry);
+            final int next = Math.min(stop + 1, lines.length - 1);
+            final double way = next == stop ? 0.0 : (entry - lines[stop]) / (double) (lines[next] - lines[stop]);
+            final int one = ThemeColor.round(ThemeColor.mix(first[stop], first[next], way), depth);
+            final int two = ThemeColor.round(ThemeColor.mix(second[stop], second[next], way), depth);
+            final int both = way > 0.0 && depth == ThemeColor.AMIGA_DEPTH
+                             ? ThemeColor.mix(one, two, HALF)
+                             : ThemeColor.mix(mean[stop], mean[next], way);
+            final int last = size - 1;
+            if (size == 0 || filled[1][last] != one || filled[2][last] != two || filled[COLUMNS - 1][last] != both)
+            {
+                filled[0][size] = entry;
+                filled[1][size] = one;
+                filled[2][size] = two;
+                filled[COLUMNS - 1][size] = both;
+                size++;
+            }
+        }
+        return new ThemeSky(Arrays.copyOf(filled[0], size),
+                            Arrays.copyOf(filled[1], size),
+                            Arrays.copyOf(filled[2], size),
+                            Arrays.copyOf(filled[COLUMNS - 1], size),
+                            divisor,
+                            interlace);
+    }
+
+    /**
+     * Get the sky in a tint.
+     * 
+     * @param tint The tint.
+     * @return The sky, itself without tint. The mean is never rounded: it is what the eye sees of the two colours, not
+     *         a colour of the screen.
+     */
+    ThemeSky withTint(ThemeTint tint)
+    {
+        if (tint.isNone())
+        {
+            return this;
+        }
+        final int[] one = first.clone();
+        final int[] two = second.clone();
+        tint.apply(one, 0, one.length);
+        tint.apply(two, 0, two.length);
+        final int[] both = new int[mean.length];
+        for (int i = 0; i < both.length; i++)
+        {
+            both[i] = ThemeColor.mix(mean[i], tint.color(), tint.amount());
+        }
+        return new ThemeSky(lines, one, two, both, divisor, interlace);
     }
 
     /**

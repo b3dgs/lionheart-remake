@@ -31,7 +31,7 @@ import com.b3dgs.lionheart.core.Scale;
  * sword: effect 7, its x speed reversed, its y speed 0, it cannot be hit again and still hurts. Sent back, it explodes
  * when it touches the box of the statue reduced by 16 pixels on the left and the right and 6 above and below, and the
  * statue takes a point in its next routine. Any shot explodes on the ground of the statue, or when it touches the hero
- * as the common shot (docs/game.md, open point of G20), and is erased out of the map.
+ * as the common shot (docs/game.md, "World 7, 7-2 and boss 7"), and is erased out of the map.
  */
 public final class LanderShot implements ActorBehaviour
 {
@@ -154,7 +154,7 @@ public final class LanderShot implements ActorBehaviour
      *
      * @return {@code true} once hit.
      */
-    public boolean isSentBack()
+    boolean isSentBack()
     {
         return sentBack;
     }
@@ -164,7 +164,7 @@ public final class LanderShot implements ActorBehaviour
      *
      * @return The speed, 16.16 pixels per step, right positive.
      */
-    public int getSpeedX()
+    int getSpeedX()
     {
         return speedX;
     }
@@ -174,7 +174,7 @@ public final class LanderShot implements ActorBehaviour
      *
      * @return The speed, 16.16 pixels per step, down positive.
      */
-    public int getSpeedY()
+    int getSpeedY()
     {
         return speedY;
     }

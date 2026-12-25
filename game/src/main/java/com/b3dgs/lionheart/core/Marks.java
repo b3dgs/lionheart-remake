@@ -19,8 +19,8 @@ package com.b3dgs.lionheart.core;
 /**
  * The marks of the cells of a stage, as the engine masks of {@code TileMarks} (the mark {@code n} is the bit
  * {@code 1 << n}): the flags of a cell of the original (docs/reference/formats, the flags of a tile), written in the
- * tilesets and the levels by the level converter in the same numbering (batch G02), then the floor of the original
- * that a cell keeps ({@link #FLOOR}, batch P3b). The hero, the fight and the actors read them with
+ * tilesets and the levels by the level converter in the same numbering, then the floor of the original
+ * that a cell keeps ({@link #FLOOR}). The hero, the fight and the actors read them with
  * {@code MarkQuery.getMarks(x, y)}; the collision of the stage reads the kept floors.
  */
 public final class Marks
@@ -58,9 +58,9 @@ public final class Marks
     /** Every mark of a kept floor. */
     public static final int FLOOR_ALL = FLOOR | FLOOR_SLOPE_LOW | FLOOR_SLOPE_HIGH | FLOOR_TO_LEFT | FLOOR_HALF;
     /**
-     * A cell that keeps the wall on its left of the original (bit 3 of the ground byte of a cell without slope) that
-     * the usual collision of its tile lacks: without it, the hero walks into the ground there (3_3, the walls of the
-     * red pit of the start, owner's playtest of 2026-12-21).
+     * A cell that keeps the wall on its left of the original (bit 3 of the ground byte of a cell without slope,
+     * collisions.md, "Walls, ceiling, ropes") that the usual collision of its tile lacks: without it, the hero walks
+     * into the ground there (3_3, the walls of the red pit of the start, owner's playtest of 2026-12-21).
      */
     public static final int WALL_LEFT = 1 << 10;
     /** A cell that keeps the wall on its right of the original (bit 2) that the usual collision of its tile lacks. */

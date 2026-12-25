@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.panel;
 
+import com.b3dgs.lionheart.core.Rgb12;
+
 /**
  * The fades of a loading picture, step by step (hud-text.md, "Loading pictures"). A step is a frame of the original
  * (50 per second). The picture fades in in 30 steps, one level of 15 every 2 steps (each colour component goes up by 1
@@ -39,8 +41,6 @@ public final class LoadingFade
     private static final int RED = 16;
     /** Place of the green component. */
     private static final int GREEN = 8;
-    /** Value of a colour component of the original, 4 bits, in a component of 8 bits. */
-    private static final int COMPONENT = 17;
 
     /**
      * The phases, in order.
@@ -180,7 +180,7 @@ public final class LoadingFade
     /**
      * Get the colour of a colour of the picture at this step.
      * 
-     * @param rgb The colour of the palette, {@code 0xRRGGBB} with components of 4 bits scaled by 17.
+     * @param rgb The colour of the palette, {@code 0xRRGGBB} with components of 4 bits widened ({@link Rgb12}).
      * @return The colour shown, {@code 0xRRGGBB}.
      */
     public int getPictureColor(int rgb)
@@ -218,7 +218,7 @@ public final class LoadingFade
      */
     public int getTextColor()
     {
-        final int level = getTextLevel() * COMPONENT;
+        final int level = Rgb12.widen(getTextLevel());
         return level << RED | level << GREEN | level;
     }
 
@@ -282,8 +282,8 @@ public final class LoadingFade
      */
     private static int component(int rgb, int shift, int level, boolean in)
     {
-        final int value = (rgb >> shift & 0xFF) / COMPONENT;
+        final int value = Rgb12.narrow(rgb >> shift & 0xFF);
         final int result = in ? Math.min(value, level) : Math.max(0, value - level);
-        return result * COMPONENT;
+        return Rgb12.widen(result);
     }
 }

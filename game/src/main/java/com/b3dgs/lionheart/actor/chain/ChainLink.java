@@ -141,7 +141,7 @@ public final class ChainLink implements ActorBehaviour
      *
      * @return The target, pixels.
      */
-    public int getTargetX()
+    int getTargetX()
     {
         return targetX;
     }
@@ -151,7 +151,7 @@ public final class ChainLink implements ActorBehaviour
      *
      * @return The target, pixels, y downwards.
      */
-    public int getTargetY()
+    int getTargetY()
     {
         return targetY;
     }

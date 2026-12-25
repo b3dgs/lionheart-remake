@@ -159,7 +159,7 @@ public final class Generator implements ActorBehaviour
      * 
      * @return The number.
      */
-    public int getRemaining()
+    int getRemaining()
     {
         return remaining;
     }

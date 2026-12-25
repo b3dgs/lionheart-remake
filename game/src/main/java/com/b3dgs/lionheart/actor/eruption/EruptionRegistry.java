@@ -24,8 +24,8 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: columns and arcs that erupt from the ground, and what they carry. Owner: batch G18.
- * Specs: docs/reference/specs/objects-swamp-tower.md, one section per type.
+ * The registry of the package: columns and arcs that erupt from the ground, and what they carry. Specs:
+ * docs/reference/specs/objects-swamp-tower.md, one section per type.
  */
 public final class EruptionRegistry implements ActorRegistry
 {

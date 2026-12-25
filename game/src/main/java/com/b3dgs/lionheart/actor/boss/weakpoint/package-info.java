@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * A boss beaten by striking a weak point: a head on a neck, its beam, the weak point. Owner: batch G19. Specs:
+ * A boss beaten by striking a weak point: a head on a neck, its beam, the weak point. Specs:
  * docs/reference/specs/objects-castle-flight.md.
  * 
  * <p>

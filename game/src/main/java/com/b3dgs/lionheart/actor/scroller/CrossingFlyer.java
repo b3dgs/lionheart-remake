@@ -160,7 +160,7 @@ public final class CrossingFlyer implements ActorBehaviour
      *
      * @return {@link #ENTER_PHASE}, {@link #REST_PHASE} or {@link #CHARGE_PHASE}.
      */
-    public int getPhase()
+    int getPhase()
     {
         return phase;
     }

@@ -188,7 +188,7 @@ public final class DriftingMine implements ActorBehaviour
      *
      * @return {@code true} if lit.
      */
-    public boolean isLit()
+    boolean isLit()
     {
         return lit;
     }

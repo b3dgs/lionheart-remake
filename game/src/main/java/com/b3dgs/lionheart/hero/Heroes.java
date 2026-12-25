@@ -36,9 +36,12 @@ public final class Heroes
 {
     /** Width of the body, m (collisions.md, "Constants and tables": {@code heroX + 12} to {@code heroX + 19}). */
     public static final double WIDTH = Scale.toMeters(8.0);
-    /** Height of the body, m (collisions.md: the head at {@code oldHeroY - 48}). */
+    /** Height of the body, m (collisions.md, "Constants and tables": the head at {@code oldHeroY - 48}). */
     public static final double HEIGHT = Scale.toMeters(48.0);
-    /** Pivot of the pictures right of the middle of the body, m ({@code hero/frames.json}, {@code heroToPivot} 18). */
+    /**
+     * Pivot of the pictures right of the middle of the body, m (hero.md, "The 2 pixels of question A18": 2, the
+     * {@code heroToPivot} 18 of {@code hero/frames.json} less the middle at + 16).
+     */
     public static final double PIVOT_X = Scale.toMeters(2.0);
     /** Layers the hero meets. */
     public static final int MASK = CollisionLayers.PLATFORM

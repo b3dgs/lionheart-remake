@@ -36,8 +36,8 @@ import com.b3dgs.lionheart.core.Scale;
  * he can walk (docs/reference/specs/objects-swamp-tower.md, "Type 24: alien with a tongue"). A hit on the body does no
  * damage; the hits on the tongue take its points. Killed, the tongue goes back exploding piece by piece, and the alien
  * stays hidden until it is created again. It is not drawn below the bottom of its area ({@link Actor#getClip()}).
- * Each step its picture and its box take the offset of the frame shown, as the original reads it ({@code GetOffset},
- * objects.md): the pictures looking left are drawn 14 pixels right of the place, so that both ways the body rises
+ * Each step its picture and its box take the offset of the frame shown, as the original reads it (objects.md,
+ * "GetOffset"): the pictures looking left are drawn 14 pixels right of the place, so that both ways the body rises
  * from the same hole; then |{@code depth}| down (point 5).
  * 
  * <p>
@@ -509,7 +509,7 @@ public final class TongueRiser implements ActorBehaviour
      * 
      * @return The depth: above 0 rising, below 0 going down, 0 out.
      */
-    public int getDepth()
+    int getDepth()
     {
         return depth;
     }
@@ -519,7 +519,7 @@ public final class TongueRiser implements ActorBehaviour
      * 
      * @return Above 0 going out, below 0 going in, 0 none.
      */
-    public int getCount()
+    int getCount()
     {
         return count;
     }
@@ -529,7 +529,7 @@ public final class TongueRiser implements ActorBehaviour
      * 
      * @return The steps left with the tongue out, below 0 once killed.
      */
-    public int getPause()
+    int getPause()
     {
         return pause;
     }
@@ -539,7 +539,7 @@ public final class TongueRiser implements ActorBehaviour
      * 
      * @return The tip, {@link World#NO_OBJECT} for none.
      */
-    public long getTip()
+    long getTip()
     {
         return tip;
     }

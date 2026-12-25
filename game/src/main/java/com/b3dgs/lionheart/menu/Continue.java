@@ -114,7 +114,7 @@ public final class Continue
 
     /**
      * Answer: the counter is erased, the cursor goes to the answer and is drawn again with the tune effect, the hero
-     * starts his pictures (menu.md, "Continue", x_x_opt:00538-005CC).
+     * starts his pictures (menu.md, "Continue").
      * 
      * @param yes {@code true} for YES, {@code false} for NO or a time out.
      */

@@ -53,11 +53,11 @@ import com.b3dgs.lionheart.view.OriginalScreen;
  */
 public final class CinematicDrawing implements AutoCloseable
 {
-    /** Layer of the drawing. */
+    /** Layer of the drawing, a choice of the remake. */
     public static final int LAYER = 70;
-    /** Width of the screen of the original. */
+    /** Width of the screen of the original (specs/cinematics.md 3). */
     public static final int WIDTH = 320;
-    /** Height of the frame of the original screen. */
+    /** Height of the frame of the original screen (decision 0003). */
     public static final int HEIGHT = 240;
     /** Font of the large texts. */
     private static final ResourceKey LARGE = new ResourceKey("panel/fonts/font-large.fnt");
@@ -96,19 +96,6 @@ public final class CinematicDrawing implements AutoCloseable
     private final Map<String, PictureTextures> pictures = new HashMap<>();
     /** The renderer that draws the effects, {@code null} for none. */
     private final RenderBackend renderer;
-
-    /**
-     * Create the drawing.
-     * 
-     * @param resources The resources.
-     * @param textures The textures of the renderer.
-     * @param table The pictures.
-     * @param frameHeight The lines of the frame.
-     */
-    public CinematicDrawing(Resources resources, TextureStore textures, PictureTable table, int frameHeight)
-    {
-        this(resources, textures, table, frameHeight, null);
-    }
 
     /**
      * Create the drawing, with the renderer of the dynamic effects.

@@ -226,7 +226,7 @@ public final class BouncingBall implements ActorBehaviour
      *
      * @return The speed, 16.16, positive to the right.
      */
-    public int getSpeedX()
+    int getSpeedX()
     {
         return speedX;
     }
@@ -236,7 +236,7 @@ public final class BouncingBall implements ActorBehaviour
      *
      * @return The speed, 16.16, positive down.
      */
-    public int getSpeedY()
+    int getSpeedY()
     {
         return speedY;
     }

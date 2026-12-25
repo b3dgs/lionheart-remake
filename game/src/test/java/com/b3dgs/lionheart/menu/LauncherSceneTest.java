@@ -89,13 +89,13 @@ final class LauncherSceneTest
             frame.resize(applied.width(), applied.height());
             return applied;
         };
-        scene = new LauncherScene(new MenuContext(frame,
-                                                  PLAY,
-                                                  state,
-                                                  LauncherFixture.RESOURCES,
-                                                  new RecordingBackend(),
-                                                  resize),
-                                  fixture.model());
+        final MenuContext context = new MenuContext(frame,
+                                                    PLAY,
+                                                    state,
+                                                    LauncherFixture.RESOURCES,
+                                                    new RecordingBackend(),
+                                                    resize);
+        scene = new LauncherScene(context, fixture.model(), context::size);
         scene.enter();
         return scene;
     }

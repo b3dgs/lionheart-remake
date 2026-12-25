@@ -26,9 +26,11 @@ import com.b3dgs.lionengine.graphics.PixelBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.theme.ThemeColor;
+import com.b3dgs.lionheart.theme.ThemeGroups;
 import com.b3dgs.lionheart.theme.ThemeLayer;
 import com.b3dgs.lionheart.theme.ThemeLight;
 import com.b3dgs.lionheart.theme.ThemeParts;
+import com.b3dgs.lionheart.theme.ThemeTint;
 import com.b3dgs.lionheart.theme.ThemeWater;
 
 /**
@@ -46,6 +48,10 @@ public final class StageTextures
     };
     /** No piece. */
     private static final int NONE = -1;
+    /** First value of the print of a picture (FNV-1a, 64 bits). */
+    private static final long PRINT_FIRST = 0xCBF2_9CE4_8422_2325L;
+    /** Factor of the print of a picture (FNV-1a, 64 bits). */
+    private static final long PRINT_FACTOR = 0x100_0000_01B3L;
 
     /** The pieces not made yet, in their order, {@code null} once made. */
     private final List<ToIntFunction<TextureStore>> pieces = new ArrayList<>();
@@ -55,6 +61,8 @@ public final class StageTextures
     private final int[] skyTable;
     /** Colours of the tiles by line of the frame. */
     private final int[] foregroundTable;
+    /** Colours of the objects by line of the frame, those of the tiles unless the theme tints them apart. */
+    private final int[] objectsTable;
     /** Colours of the second playfield by line of the frame. */
     private final int[] backgroundTable;
     /** Colours of the light by line of the frame. */
@@ -65,9 +73,11 @@ public final class StageTextures
     private final int skyPalette;
     /** Palette of the tiles. */
     private final int foregroundPalette;
+    /** Palette of the objects, the one of the tiles unless the theme tints them apart. */
+    private final int objectsPalette;
     /** Palette of the second playfield. */
     private final int backgroundPalette;
-    /** The tileset. */
+    /** The tileset, {@code null} if none. */
     private final Part tiles;
     /** The layers. */
     private final Part[] layers;
@@ -81,6 +91,8 @@ public final class StageTextures
     private final Part waves;
     /** Palette of the waves. */
     private final int wavesPalette;
+    /** Colours of the waves by line of the frame, empty without water. */
+    private final int[] wavesTable;
     /** The pictures of a bubble, {@code null} without bubbles. */
     private final Part bubbles;
 
@@ -104,8 +116,34 @@ public final class StageTextures
                          int frameHeight,
                          Function<ResourceKey, PixelBuffer> images)
     {
+        this(parts, folder, tileset, registers, drawn, frameHeight, images, ThemeGroups.NONE);
+    }
+
+    /**
+     * Read the pictures of a stage whose colours slide to or from another theme and compute what the renderer is given.
+     * 
+     * @param parts The theme.
+     * @param folder The folder of the pictures of the theme, with its final {@code /}.
+     * @param tileset The picture of the tileset, {@code null} for a theme that draws no tile itself.
+     * @param registers The registers the tileset was drawn with.
+     * @param drawn The size of the view with its guard columns.
+     * @param frameHeight The height of the logical frame: the palettes are by line of the frame.
+     * @param images Reads a picture.
+     * @param others The tints of the other theme: the objects have their palette if it tints them apart.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a picture cannot be read.
+     */
+    public StageTextures(ThemeParts parts,
+                         String folder,
+                         PixelBuffer tileset,
+                         int[] registers,
+                         ViewSize drawn,
+                         int frameHeight,
+                         Function<ResourceKey, PixelBuffer> images,
+                         ThemeGroups others)
+    {
         super();
 
+        final ThemeTint tint = parts.groups().background();
         skyTable = new int[frameHeight];
         foregroundTable = new int[frameHeight * Copper.FOREGROUND_COLORS];
         backgroundTable = new int[frameHeight * Copper.BACKGROUND_COLORS];
@@ -113,21 +151,15 @@ public final class StageTextures
         skyPalette = addPalette(1, frameHeight, skyTable);
         foregroundPalette = addPalette(Copper.FOREGROUND_COLORS, frameHeight, foregroundTable);
         backgroundPalette = addPalette(Copper.BACKGROUND_COLORS, frameHeight, backgroundTable);
-        final int[] pixels = tileset.copyPixels();
-        tiles = add(tileset.getWidth(),
-                    tileset.getHeight(),
-                    pixels,
-                    PictureSlots.slotsOfRegisters(pixels, registers),
-                    Copper.FOREGROUND_COLORS);
-        layers = new Part[parts.layers() == null ? 0 : parts.layers().list().size()];
-        for (int i = 0; i < layers.length; i++)
-        {
-            layers[i] = addLayer(parts.layers().list().get(i), folder, images);
-        }
+        objectsTable = createObjectsTable(parts.groups(), others);
+        objectsPalette = addObjectsPalette(frameHeight);
+        tiles = tileset == null ? null : addTiles(tileset, registers, parts.groups().foreground());
+        layers = addLayers(parts, folder, images);
         ground = parts.ground() == null ? null
                                         : add(images.apply(new ResourceKey(folder + parts.ground().image())),
-                                              parts.ground().colors(),
-                                              Copper.BACKGROUND_COLORS);
+                                              parts.ground().keys(),
+                                              Copper.BACKGROUND_COLORS,
+                                              tint);
         final ThemeLight source = parts.light();
         if (source == null)
         {
@@ -138,43 +170,68 @@ public final class StageTextures
         else
         {
             final int colors = source.sources().length;
-            light = add(images.apply(new ResourceKey(source.image())), source.sources(), colors);
+            light = add(images.apply(new ResourceKey(source.image())), source.sources(), colors, tint);
             lightTable = new int[frameHeight * colors];
             lightPalette = addPalette(colors, frameHeight, lightTable);
         }
+        wavesTable = getSurface(parts.water(), frameHeight, tint);
         if (parts.water() == null)
         {
             waves = null;
             wavesPalette = NONE;
-            bubbles = null;
         }
         else
         {
             final ThemeWater water = parts.water();
-            final ResourceKey wavesFile = water.waves() == null ? StagePicture.WAVES_FILE
-                                                                : new ResourceKey(water.waves());
-            waves = add(images.apply(wavesFile), WAVE_SOURCES, ThemeWater.SURFACE_COLORS);
-            wavesPalette = addPalette(ThemeWater.SURFACE_COLORS, frameHeight, getSurface(water, frameHeight));
-            bubbles = water.bubbles() == null ? null
-                                              : add(images.apply(new ResourceKey(water.bubbles().image())),
-                                                    WAVE_SOURCES,
-                                                    ThemeWater.SURFACE_COLORS);
+            waves = add(images.apply(getWavesFile(water)), WAVE_SOURCES, ThemeWater.SURFACE_COLORS, tint);
+            wavesPalette = addPalette(ThemeWater.SURFACE_COLORS, frameHeight, wavesTable);
         }
+        bubbles = addBubbles(parts.water(), images, tint);
+    }
+
+    /**
+     * Add the pictures of a bubble of the water.
+     * 
+     * @param water The water of the theme, {@code null} for none.
+     * @param images Reads a picture.
+     * @param tint The tint of the background.
+     * @return The pictures, {@code null} without bubbles.
+     */
+    private Part addBubbles(ThemeWater water, Function<ResourceKey, PixelBuffer> images, ThemeTint tint)
+    {
+        if (water == null || water.bubbles() == null)
+        {
+            return null;
+        }
+        final PixelBuffer image = images.apply(new ResourceKey(water.bubbles().image()));
+        return add(image, WAVE_SOURCES, ThemeWater.SURFACE_COLORS, tint);
+    }
+
+    /**
+     * Get the pictures of the waves of a water.
+     * 
+     * @param water The water of the theme.
+     * @return The key of the pictures.
+     */
+    private static ResourceKey getWavesFile(ThemeWater water)
+    {
+        return water.waves() == null ? StagePicture.WAVES_FILE : new ResourceKey(water.waves());
     }
 
     /**
      * Get the colours of the surface of the water on every line.
      * 
-     * @param water The water of the theme.
+     * @param water The water of the theme, {@code null} for none.
      * @param lines The number of lines.
-     * @return The table of the palette of the waves.
+     * @param tint The tint of the background.
+     * @return The table of the palette of the waves, empty without water.
      */
-    private static int[] getSurface(ThemeWater water, int lines)
+    private static int[] getSurface(ThemeWater water, int lines, ThemeTint tint)
     {
-        final int[] surface = new int[lines * ThemeWater.SURFACE_COLORS];
+        final int[] surface = new int[water == null ? 0 : lines * ThemeWater.SURFACE_COLORS];
         for (int i = 0; i < surface.length; i++)
         {
-            surface[i] = water.surface()[i % ThemeWater.SURFACE_COLORS];
+            surface[i] = tint.apply(water.surface()[i % ThemeWater.SURFACE_COLORS]);
         }
         return surface;
     }
@@ -196,28 +253,94 @@ public final class StageTextures
     }
 
     /**
-     * Add a layer: its picture, or the texture of its plain colour.
+     * Create the table of the colours of the objects.
+     * 
+     * @param groups The tints of the theme.
+     * @param others The tints of the other theme.
+     * @return A table of its own if a theme tints the objects apart from the tiles, else the one of the tiles.
+     */
+    private int[] createObjectsTable(ThemeGroups groups, ThemeGroups others)
+    {
+        final boolean same = groups.enemies().equals(groups.foreground())
+                             && others.enemies().equals(others.foreground());
+        return same ? foregroundTable : new int[foregroundTable.length];
+    }
+
+    /**
+     * Add the palette of the objects.
+     * 
+     * @param lines The height of the logical frame.
+     * @return The palette of their own table, else the one of the tiles.
+     */
+    private int addObjectsPalette(int lines)
+    {
+        return objectsTable == foregroundTable ? foregroundPalette
+                                               : addPalette(Copper.FOREGROUND_COLORS, lines, objectsTable);
+    }
+
+    /**
+     * Add the tileset, its pixels of no register in the tint of the tiles.
+     * 
+     * @param tileset The picture of the tileset.
+     * @param registers The registers the tileset was drawn with.
+     * @param tint The tint of the tiles.
+     * @return The texture and its index map.
+     */
+    private Part addTiles(PixelBuffer tileset, int[] registers, ThemeTint tint)
+    {
+        final int[] pixels = tileset.copyPixels();
+        final byte[] slots = PictureSlots.slotsOfRegisters(pixels, registers);
+        SheetTint.apply(pixels, slots, tint);
+        return add(tileset.getWidth(), tileset.getHeight(), pixels, slots, Copper.FOREGROUND_COLORS);
+    }
+
+    /**
+     * Add the layers of a theme.
+     * 
+     * @param parts The theme.
+     * @param folder The folder of the pictures of the theme.
+     * @param images Reads a picture.
+     * @return The layers, empty if none.
+     */
+    private Part[] addLayers(ThemeParts parts, String folder, Function<ResourceKey, PixelBuffer> images)
+    {
+        final Part[] added = new Part[parts.layers() == null ? 0 : parts.layers().list().size()];
+        for (int i = 0; i < added.length; i++)
+        {
+            added[i] = addLayer(parts.layers().list().get(i), folder, images, parts.groups().background());
+        }
+        return added;
+    }
+
+    /**
+     * Add a layer: its picture, or the texture of its plain colour. The mount of the hero, on the playfield 0, takes no
+     * tint.
      * 
      * @param layer The layer.
      * @param folder The folder of the pictures of the theme.
      * @param images Reads a picture.
+     * @param tint The tint of the background.
      * @return The layer.
      */
-    private Part addLayer(ThemeLayer layer, String folder, Function<ResourceKey, PixelBuffer> images)
+    private Part addLayer(ThemeLayer layer,
+                          String folder,
+                          Function<ResourceKey, PixelBuffer> images,
+                          ThemeTint tint)
     {
         final Part part;
         if (layer.image() == null)
         {
             part = add(1, 1, new int[]
             {
-                ThemeColor.OPAQUE | layer.color()
+                ThemeColor.OPAQUE | tint.apply(layer.color())
             }, null, 0);
         }
         else
         {
             part = add(images.apply(new ResourceKey(folder + layer.image())),
                        layer.playfield() == ThemeLayer.BACKGROUND ? layer.keys() : null,
-                       Copper.BACKGROUND_COLORS);
+                       Copper.BACKGROUND_COLORS,
+                       layer.playfield() == 0 ? ThemeTint.NONE : tint);
         }
         return part;
     }
@@ -228,12 +351,14 @@ public final class StageTextures
      * @param image The picture.
      * @param colors The colours of its indexes 1 and up, {@code 0xRRGGBB}, {@code null} to draw it as it is.
      * @param count The number of colours of the line palette it is drawn with.
+     * @param tint The tint of its pixels drawn as they are.
      * @return The picture and its index map.
      */
-    private Part add(PixelBuffer image, int[] colors, int count)
+    private Part add(PixelBuffer image, int[] colors, int count, ThemeTint tint)
     {
         final int[] pixels = image.copyPixels();
         final byte[] slots = colors == null ? null : PictureSlots.slotsOfColors(pixels, colors);
+        SheetTint.apply(pixels, slots, tint);
         return add(image.getWidth(), image.getHeight(), pixels, slots, count);
     }
 
@@ -251,7 +376,29 @@ public final class StageTextures
     {
         final int indexMap = slots == null ? NONE
                                            : add(store -> store.createIndexMap(0, 0, width, height, count, slots));
-        return new Part(add(store -> store.create(width, height, pixels)), indexMap, width, height);
+        final long print = getPrint(width, height, pixels, slots);
+        return new Part(add(store -> store.create(width, height, pixels)), indexMap, width, height, print);
+    }
+
+    /**
+     * Get the print of what the renderer is given for a picture: two pictures of the same print have the same slots and
+     * the same pixels without slot, so only the colours of their palettes can differ.
+     * 
+     * @param width The width.
+     * @param height The height.
+     * @param pixels The pixels.
+     * @param slots The slot of each pixel, {@code null} for no index map.
+     * @return The print.
+     */
+    private static long getPrint(int width, int height, int[] pixels, byte[] slots)
+    {
+        long print = (PRINT_FIRST ^ width) * PRINT_FACTOR;
+        print = (print ^ height) * PRINT_FACTOR;
+        for (int i = 0; i < pixels.length; i++)
+        {
+            print = (print ^ (slots == null || slots[i] == 0 ? pixels[i] : slots[i])) * PRINT_FACTOR;
+        }
+        return print;
     }
 
     /**
@@ -311,16 +458,6 @@ public final class StageTextures
             made = make(textures);
         }
         return this;
-    }
-
-    /**
-     * Get the number of pieces.
-     * 
-     * @return The number, made or not.
-     */
-    public int getCount()
-    {
-        return pieces.size();
     }
 
     /**
@@ -387,6 +524,16 @@ public final class StageTextures
     }
 
     /**
+     * Get the table of the objects.
+     * 
+     * @return The colours by line of the frame, the table of the tiles itself unless the theme tints them apart.
+     */
+    int[] getObjectsTable()
+    {
+        return objectsTable;
+    }
+
+    /**
      * Get the table of the second playfield.
      * 
      * @return The colours by line of the frame.
@@ -437,6 +584,16 @@ public final class StageTextures
     }
 
     /**
+     * Get the palette of the objects.
+     * 
+     * @return The handle, the one of the tiles unless the theme tints them apart.
+     */
+    int getObjectsPalette()
+    {
+        return getHandle(objectsPalette);
+    }
+
+    /**
      * Get the palette of the second playfield.
      * 
      * @return The handle.
@@ -449,7 +606,7 @@ public final class StageTextures
     /**
      * Get the tileset.
      * 
-     * @return The texture and its index map.
+     * @return The texture and its index map, {@code null} if none.
      */
     IndexedPicture getTiles()
     {
@@ -522,6 +679,56 @@ public final class StageTextures
     }
 
     /**
+     * Get the table of the waves.
+     * 
+     * @return The {@value com.b3dgs.lionheart.theme.ThemeWater#SURFACE_COLORS} colours by line of the frame, the same
+     *         on every line, empty without water.
+     */
+    int[] getWavesTable()
+    {
+        return wavesTable;
+    }
+
+    /**
+     * Tell if the layers and the ground of another theme have the same pictures, but the colours of their palette.
+     * 
+     * @param other What the other theme gives to the renderer.
+     * @return {@code true} if they have.
+     */
+    boolean hasSameScenery(StageTextures other)
+    {
+        boolean same = layers.length == other.layers.length && isSame(ground, other.ground);
+        for (int i = 0; same && i < layers.length; i++)
+        {
+            same = isSame(layers[i], other.layers[i]);
+        }
+        return same;
+    }
+
+    /**
+     * Tell if the light of another theme has the same picture, but the colours of its palette.
+     * 
+     * @param other What the other theme gives to the renderer.
+     * @return {@code true} if it has, or if none has a light.
+     */
+    boolean hasSameLight(StageTextures other)
+    {
+        return isSame(light, other.light);
+    }
+
+    /**
+     * Tell if two pictures are the same.
+     * 
+     * @param first The first one, {@code null} for none.
+     * @param second The second one, {@code null} for none.
+     * @return {@code true} if they are.
+     */
+    private static boolean isSame(Part first, Part second)
+    {
+        return first == null ? second == null : second != null && first.print() == second.print();
+    }
+
+    /**
      * Get the palette of the waves.
      * 
      * @return The handle, 0 without water.
@@ -538,8 +745,9 @@ public final class StageTextures
      * @param indexMap The piece of the index map, {@link StageTextures#NONE} for none.
      * @param width The width.
      * @param height The height.
+     * @param print The print of its content.
      */
-    private record Part(int texture, int indexMap, int width, int height)
+    private record Part(int texture, int indexMap, int width, int height, long print)
     {
         // Values only
     }

@@ -55,9 +55,12 @@ public final class AimingFlyer implements ActorBehaviour
     static final int LEAVE_SPEED = -2 * ActorUnits.ONE;
     /** Margin out of the left of the screen that removes it, pixels ({@code x + 50 < screenX}). */
     static final int LEFT_MARGIN = 50;
-    /** Place of a ball from the position, pixels: (6, 12). */
+    /**
+     * Place of a ball from the position, pixels: (6, 12)
+     * (objects-castle-flight.md, "Shots and other objects created").
+     */
     static final int BALL_X = 6;
-    /** Place of a ball from the position, pixels. */
+    /** Place of a ball from the position, pixels (objects-castle-flight.md, "Shots and other objects created"). */
     static final int BALL_Y = 12;
     /** Shift of the distance into the steps of the arrival ({@code dist >> 2}). */
     private static final int STEPS_SHIFT = 2;
@@ -208,7 +211,7 @@ public final class AimingFlyer implements ActorBehaviour
      *
      * @return {@link #ARRIVE}, {@link #ATTACK} or {@link #LEAVE}.
      */
-    public int getPhase()
+    int getPhase()
     {
         return phase;
     }
@@ -218,7 +221,7 @@ public final class AimingFlyer implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getShots()
+    int getShots()
     {
         return shots;
     }

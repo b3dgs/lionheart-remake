@@ -16,26 +16,36 @@
  */
 package com.b3dgs.lionheart.theme;
 
+import com.b3dgs.lionheart.core.Rgb12;
+
 /**
  * The colours of the themes: 12 bits of the Amiga ({@code RGB}, one hexadecimal digit by component) or 24 bits
  * ({@code RRGGBB}), held as {@code 0xRRGGBB}.
  */
 public final class ThemeColor
 {
-    /** Number of colour registers of a palette of the original, the second half at half brightness. */
+    /**
+     * Number of colour registers of a palette of the original, the second half at half brightness
+     * (docs/reference/formats/stage.md, "{@code .MAC}").
+     */
     public static final int REGISTER_COUNT = 64;
-    /** Number of colours of a palette of the original, before the half brightness. */
+    /**
+     * Number of colours of a palette of the original, before the half brightness (docs/reference/formats/stage.md,
+     * "{@code .MAC}").
+     */
     public static final int COLORS = 32;
     /** Opaque alpha. */
     public static final int OPAQUE = 0xFF000000;
+    /** Bits per component of the 4,096 colours of the Amiga. */
+    public static final int AMIGA_DEPTH = 4;
+    /** Bits per component of a colour without limit. */
+    public static final int FULL_DEPTH = 8;
     /** Radix of the colours. */
     private static final int HEX = 16;
     /** Digits of a colour of 12 bits. */
     private static final int SHORT = 3;
     /** Digits of a colour of 24 bits. */
     private static final int LONG = 6;
-    /** A digit of 4 bits to a component of 8 bits. */
-    private static final int NIBBLE = 17;
     /** Mask of a digit. */
     private static final int DIGIT = 0xF;
     /** Mask of a component. */
@@ -46,6 +56,8 @@ public final class ThemeColor
     private static final int DIGIT_BITS = 4;
     /** Refusal of a value that is not a colour. */
     private static final String NOT_COLOR = "Not a colour: ";
+    /** Step of 4 bits, in 8 bits. */
+    private static final int STEP = 17;
     /** Bit of the fade that subtracts the red, then green and blue on the next lower bits (copper.md, "Water"). */
     private static final int FADE_SIGN = 14;
 
@@ -72,7 +84,7 @@ public final class ThemeColor
             }
             if (value.length() == SHORT)
             {
-                rgb = rgb << BITS | digit * NIBBLE;
+                rgb = rgb << BITS | Rgb12.widen(digit);
             }
             else
             {
@@ -111,7 +123,7 @@ public final class ThemeColor
         for (int shift = 2 * BITS; shift >= 0; shift -= BITS)
         {
             final int digit = (rgb >> shift & BYTE) >> DIGIT_BITS;
-            half = half << BITS | (digit >> 1) * NIBBLE;
+            half = half << BITS | Rgb12.widen(digit >> 1);
         }
         return half;
     }
@@ -152,9 +164,71 @@ public final class ThemeColor
             final int step = fade >> (SHORT - 1 - i) * DIGIT_BITS & DIGIT;
             final boolean minus = (fade >> FADE_SIGN - i & 1) != 0;
             final int value = Math.clamp(minus ? digit - step : digit + step, 0, DIGIT);
-            faded = faded << BITS | value * NIBBLE;
+            faded = faded << BITS | Rgb12.widen(value);
         }
         return faded;
+    }
+
+    /**
+     * Mix two colours, each component rounded.
+     * 
+     * @param from The first colour, {@code 0xRRGGBB}.
+     * @param to The second colour, {@code 0xRRGGBB}.
+     * @param weight The part of the second one, from 0 to 1.
+     * @return The colour.
+     */
+    public static int mix(int from, int to, double weight)
+    {
+        int mixed = 0;
+        for (int shift = 2 * BITS; shift >= 0; shift -= BITS)
+        {
+            final int first = from >> shift & BYTE;
+            final int second = to >> shift & BYTE;
+            mixed = mixed << BITS | (int) Math.round(first + (second - first) * weight);
+        }
+        return mixed;
+    }
+
+    /**
+     * Mix the colours of a table with those of another one, each component rounded.
+     * 
+     * @param colors The first colours, {@code 0xRRGGBB}, changed.
+     * @param others The second colours, {@code 0xRRGGBB}.
+     * @param from The first one changed.
+     * @param to The one after the last changed.
+     * @param weight The part of the second ones, from 0 to 1.
+     */
+    public static void mix(int[] colors, int[] others, int from, int to, double weight)
+    {
+        for (int i = from; i < to; i++)
+        {
+            if (colors[i] != others[i])
+            {
+                colors[i] = mix(colors[i], others[i], weight);
+            }
+        }
+    }
+
+    /**
+     * Get the nearest colour of a depth.
+     * 
+     * @param rgb The colour, {@code 0xRRGGBB}.
+     * @param depth The bits per component, {@value #AMIGA_DEPTH} or {@value #FULL_DEPTH}.
+     * @return The colour, each component a multiple of 17 with {@value #AMIGA_DEPTH} bits, else the colour itself.
+     */
+    public static int round(int rgb, int depth)
+    {
+        if (depth != AMIGA_DEPTH)
+        {
+            return rgb;
+        }
+        int rounded = 0;
+        for (int shift = 2 * BITS; shift >= 0; shift -= BITS)
+        {
+            final int digit = ((rgb >> shift & BYTE) + STEP / 2) / STEP;
+            rounded = rounded << BITS | Rgb12.widen(digit);
+        }
+        return rounded;
     }
 
     /**

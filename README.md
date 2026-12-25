@@ -51,6 +51,9 @@ python3 -I scripts/check-sonar.py    # SonarCloud check before the first push of
 
 [scripts/setup-session.sh](scripts/setup-session.sh) is the SessionStart hook of cloud sessions: it prepares the JDK, the proxy and the pinned engine.
 
+A folder `data` beside the jar or the packaged application replaces and adds files of the game without a build
+([docs/modding.md](docs/modding.md)).
+
 Once the engine publishes its snapshots, the same build resolves them from
 Central's snapshot repository and the install step becomes optional.
 

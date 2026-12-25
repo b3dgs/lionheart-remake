@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -34,7 +35,7 @@ final class TimelineTest
 {
     /** Most steps between the start of a scene and its point of the music. */
     private static final int MUSIC_TOLERANCE = 2;
-    /** Frame where the music starts (specs/cinematics.md 2.1, x_1_int 0028E). */
+    /** Frame where the music starts (specs/cinematics.md 4.1, "Setup"). */
     private static final int MUSIC = 168;
 
     /** Ticks of the song of the intro before it starts again (the decoded intro lasts 10,086 ticks). */
@@ -72,7 +73,7 @@ final class TimelineTest
     private static Map<String, Timeline.Entry> entries()
     {
         final Map<String, Timeline.Entry> entries = new LinkedHashMap<>();
-        for (final Timeline.Entry entry : new Timeline(Intro.FILE).getEntries())
+        for (final Timeline.Entry entry : new Timeline(Intro.FILE, Set.of()).getEntries())
         {
             entries.put(entry.scene().name(), entry);
         }
@@ -102,7 +103,7 @@ final class TimelineTest
         assertEquals(2472, entries.get("gate").start());
         assertEquals(2595, entries.get("zoom").start());
         assertEquals(2712, entries.get("corridor").start());
-        assertEquals(MUSIC, new Timeline(Intro.FILE).getMusicStep());
+        assertEquals(MUSIC, new Timeline(Intro.FILE, Set.of()).getMusicStep());
     }
 
     /**
@@ -112,7 +113,7 @@ final class TimelineTest
     @Test
     void testMusicPoints()
     {
-        final Timeline timeline = new Timeline(Intro.FILE);
+        final Timeline timeline = new Timeline(Intro.FILE, Set.of());
         final Map<String, Timeline.Entry> entries = entries();
         final int[][] points =
         {
@@ -157,7 +158,7 @@ final class TimelineTest
     void testScenesOnRecording()
     {
         final Map<String, Timeline.Entry> entries = entries();
-        final Timeline timeline = new Timeline(Intro.FILE);
+        final Timeline timeline = new Timeline(Intro.FILE, Set.of());
         assertTrue(Math.abs(entries.get("back").start() - 3526) <= MUSIC_TOLERANCE, "End of the corridor");
         assertTrue(Math.abs(entries.get("lightning").start() - 4326) <= MUSIC_TOLERANCE, "Light of the roar");
         assertTrue(Math.abs(entries.get("castle").start() - 4897) <= MUSIC_TOLERANCE, "Part 2");

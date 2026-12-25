@@ -29,11 +29,11 @@ final class HeroFlight
     static final int STAGE = 1;
     /** Flight of a boss part: the saddle of the dragon decides if he flies (hero.md, "Flight, world 6"). */
     static final int PART = 2;
-    /** First picture on the dragon (hero.md, "19. Picture", 1.5: 117 + ((blowingInTheWind >> 2) and 3)). */
+    /** First picture on the dragon (hero.md, "19. Picture", case 1: 117 + ((blowingInTheWind >> 2) and 3)). */
     static final int PICTURE_FLYING = 117;
-    /** Shift of the counter of the pictures on the dragon. */
+    /** Shift of the counter of the pictures on the dragon (hero.md, "19. Picture", case 1: 2). */
     private static final int PICTURE_SHIFT = 2;
-    /** Mask of the pictures on the dragon. */
+    /** Mask of the pictures on the dragon (hero.md, "19. Picture", case 1: 3). */
     private static final int PICTURE_MASK = 3;
 
     /**

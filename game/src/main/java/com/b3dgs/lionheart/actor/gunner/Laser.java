@@ -26,6 +26,7 @@ import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.boss.BossRandom;
+import com.b3dgs.lionheart.core.OriginalRandom;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -84,7 +85,10 @@ public final class Laser implements ActorBehaviour
     private static final int COLUMN = ~15;
     /** Width of a tile minus one, pixels. */
     private static final int TILE_LAST = 15;
-    /** Cells of the search of the ground: down to the bottom of the map. */
+    /**
+     * Cells of the search of the ground: down to the bottom of the map
+     * (a choice of the remake: enough cells for any map).
+     */
     private static final int GROUND_CELLS = 128;
     /** Parameter of the pause. */
     private static final int PARAM_PAUSE = 1;
@@ -104,7 +108,7 @@ public final class Laser implements ActorBehaviour
     /** The line where the first flash stops, pixels, y downwards. */
     private int bottom;
     /** The random numbers of the dust, a decoration: apart from those of the play, which it never changes. */
-    private final BossRandom random = new BossRandom();
+    private final OriginalRandom random = BossRandom.create();
     /** Steps of burning left before the next dust. */
     private int dust;
     /** {@code true} after the first step. */
@@ -351,7 +355,7 @@ public final class Laser implements ActorBehaviour
      *
      * @return {@link #OFF}, {@link #WARN}, {@link #LOWER} or {@link #BURN}.
      */
-    public int getPhase()
+    int getPhase()
     {
         return phase;
     }
@@ -361,7 +365,7 @@ public final class Laser implements ActorBehaviour
      *
      * @return The object of the beam, {@link World#NO_OBJECT} before the first burning.
      */
-    public long getBeam()
+    long getBeam()
     {
         return beam;
     }
@@ -371,7 +375,7 @@ public final class Laser implements ActorBehaviour
      *
      * @return The object, {@link World#NO_OBJECT} before the first warning.
      */
-    public long getFlash()
+    long getFlash()
     {
         return flashA;
     }

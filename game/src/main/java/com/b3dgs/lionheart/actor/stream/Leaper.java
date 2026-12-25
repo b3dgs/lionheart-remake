@@ -65,15 +65,18 @@ public final class Leaper implements ActorBehaviour
     static final int SHOT_DELAY = -10;
     /** Leaps left after the first. */
     static final int JUMPS = 2;
-    /** Place of a shot from the position, pixels: (8, 8). */
+    /**
+     * Place of a shot from the position, pixels: (8, 8)
+     * (objects-castle-flight.md, "Shots and other objects created").
+     */
     static final int SHOT_X = 8;
-    /** Place of a shot from the position, pixels. */
+    /** Place of a shot from the position, pixels (objects-castle-flight.md, "Shots and other objects created"). */
     static final int SHOT_Y = 8;
     /** Stored speed x of a shot, 16.16, positive to the left: 2 pixels. */
     static final int SHOT_SPEED = 2 * ActorUnits.ONE;
     /** Homing strength of a shot. */
     static final int HOMING = 4;
-    /** Highest speed of a shot, hundredths. */
+    /** Highest speed of a shot, hundredths (objects-castle-flight.md, "Shots and other objects created"). */
     static final int LIMIT = 200;
     /** First part of the animation facing left. */
     private static final int LEFT = 3;
@@ -240,7 +243,7 @@ public final class Leaper implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getLeaps()
+    int getLeaps()
     {
         return leaps;
     }
@@ -250,7 +253,7 @@ public final class Leaper implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getShots()
+    int getShots()
     {
         return shots;
     }
@@ -260,7 +263,7 @@ public final class Leaper implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getJumps()
+    int getJumps()
     {
         return jumpsLeft;
     }
@@ -270,7 +273,7 @@ public final class Leaper implements ActorBehaviour
      *
      * @return {@code true} if it faces right.
      */
-    public boolean isRight()
+    boolean isRight()
     {
         return right;
     }
@@ -280,7 +283,7 @@ public final class Leaper implements ActorBehaviour
      *
      * @return The speed, 16.16 pixels per step, positive downwards.
      */
-    public int getSpeedY()
+    int getSpeedY()
     {
         return speedY;
     }

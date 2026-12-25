@@ -20,17 +20,17 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 
 | Package | Role | May call |
 |---|---|---|
-| `core` | `Simulation` (the one world of a play, its cameras), `Scale`, `Slots`, `Events`, `Marks` (of the cells), `CollisionLayers`, `DataFiles`, `Stock` (hearts, lives, sword, crystals of a player), `Sine` (the one table of the sine, on `StrictMath`: the same on a desktop and on Android) | engine only |
+| `core` | `Simulation` (the one world of a play, its cameras), `Scale`, `Slots`, `Events`, `Marks` (of the cells), `CollisionLayers`, `DataFiles`, `Stock` (hearts, lives, sword, crystals of a player), `Sine` (the one table of the sine, on `StrictMath`: the same on a desktop and on Android), `OriginalRandom` (the generator of the original, for the bosses and the cinematics), `Rgb12` (the colour of 12 bits on 8 bits by component), `DataFolder` (the files of the player read before the packaged ones) | engine only |
 | `input` | Actions and default bindings | engine only |
 | `strings` | Texts in six languages; `StringsTest` checks the keys, the placeholders, the characters of the font of each key and its width (72 pixels for `hud.*`, 250 for the menus, 320 for the stories) | core |
 | `sound` | `SoundService`, effects and music | core |
-| `theme` | Tiles, parallax and colour effects of a world | core |
-| `actor` | `Actor` trait, `ActorRegistry`, spawn and pickup systems, `ActorUnits` (whole pixels, hero looked at, creation of what an object makes) and the state of the play that several packages read: `WaterLine`, `ShotField`, `LevelHeight`, `HeroLook`, `ShotParams` | core |
+| `theme` | Tiles, parallax, colour effects, tints and particles of a world | core |
+| `actor` | `Actor` trait, `ActorRegistry`, spawn and pickup systems, `ActorUnits` (whole pixels, hero looked at, creation of what an object makes) and the state of the play that several packages read: `WaterLine`, `ShotField`, `LevelHeight`, `HeroSight` (the `HeroLook` of the play), `Meals`, `ShotParams` | core |
 | `actor.<behaviour>` | The types of the table below, one registry each | core, actor, actor.boss; a boss, `climber` and `scroller` also `actor.part` (the parts they drive) |
 | `actor.catalog` | `ActorCatalog`: every registry, one owner per type | actor.* |
 | `hero` | Moves of the hero, from the actions of his player | core, input |
 | `fight` | Strokes, hits given and taken | core, input, hero, actor |
-| `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world | core, theme, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) |
+| `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world, tints by group and particles of its theme | core, theme, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) |
 | `panel` | Energy, lives, points, keys | core, strings, hero, view (`ViewMode`) |
 | `stage` | Readers of world, stage, story, difficulty; rules of a stage (checkpoints, exits, restart) | all of the above |
 | `save` | Options and saves through the engine storage | core, input, strings, view |
@@ -63,7 +63,9 @@ and at the end of the last step (`Scale.interpolate`, the engine camera and tran
 In `scene`, `StagePlay` runs the play of a stage. `PlayCameras` (a system at `StagePlay.CAMERA_SLOT`, after the stage rules) moves
 the camera of each player, places its view and gives the ride and the flight their forced scrolling. `PlayMusic` holds the sounds
 and the music of the stage, steps them after the simulation and plays the songs of the boss part. `PlayCheats` holds the cheat
-mode, which the play scene reads through `StagePlay.getCheats()`. In `hero`, `HeroSteed` (`Hero.getSteed()`) holds the mount of
+mode, which the play scene reads through `StagePlay.getCheats()`, and `CheatFlight` its flight by the mouse. In `PlayScene`,
+`CurrentStage` holds the stage and its loads, `PlayFlow` what follows a step (story, stage mode, continue). `BossSwitch` starts the
+boss part with `BossPlace` (cage and camera), `BossMap` (a part with a map of its own) and `BossVictory` (its end). In `hero`, `HeroSteed` (`Hero.getSteed()`) holds the mount of
 the ride, the orders to the dragon and the cheat flight.
 
 ## How a play is built
@@ -81,6 +83,8 @@ systems of the scene: the water at `WATER_SLOT`, before the heroes, the rules at
   own that replaces it (5-1 to 5-e, 6-1 to 6-e: `StageLevel.switchMap`, `Actors.setSet`). `stage.BossLinks` reads it from the `seamless` links of the story.
 - **Drawing.** `view.StageCamera` steps, then places the view; `view.StagePicture` draws the stage by its colour lists, with a hook
   (`PictureHook`) for the actors and the heroes between its layers; `panel.PanelView` comes last, then the touch controls and the debug view.
+  `view.ThemeScenery` holds what one theme draws, `view.ThemeSlide` mixes two of them by `view.SlideSteps`; `scene.StageFade` is the black of a
+  link `fade`.
 - **Sound.** `sound.AudioSetup` is made once at the start, over the backend of the launcher (silent without a sound line), paused in the
   background and closed at the end with the scenes (`scene.GameRun`). `sound.Sounds` listens to the events of the play and steps after the simulation.
 
@@ -104,7 +108,7 @@ a new mode is a constant of `menu.GameMode` and its start in `scene.LauncherFlow
 | Randomness | `Simulation.getRandom()`, seeded per world | No `java.util.Random`, no `Math.random` |
 | Inputs | One engine `Player` per player, `Simulation.getInput(player)` | Only actions of `input.Actions`, never keys |
 | Cameras | One per `PlayerView`, registered in `Simulation.addCamera` | The stage sets its bounds, the hero is its target |
-| Heroes | One object per player, `Simulation.setHero` by the hero package | The actors find the heroes through `getHero` and `getPlayerOf`, never through the hero package |
+| Heroes | One object per player, `Simulation.setHero` by the hero package | The actors find the heroes through `getHero`, never through the hero package |
 | Events | `Simulation.getEvents()` | Posted by systems, read by listeners: `SoundService`, panel, stage |
 | Units | `core.Scale` | 1 tile = 1 m = 16 px, y up, 50 steps per second; specs convert only through it |
 
@@ -132,6 +136,9 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `cinematics/effects/` | Fragment shaders of the dynamic effects of the cinematics, read by a renderer on the GPU from the resources of the game | By hand, each with its CPU version in `cinematic.effect` |
 | `gallery/<converter>.json` | List of the files each converter wrote (`gallery.Contents`) | `convert`, each run |
 
+The launcher opens the data folder of the player (`Game.openDataFolder`, [modding.md](modding.md)) and gives it in `scene.Launch`:
+`Game.createPlayerResources` puts its files before the packaged ones, for every reader.
+
 Converted files are written again, never edited ([0008](decisions/0008-converted-files.md)): each converter writes its whole output, the same bytes
 for the same input; `--check` lists what differs. A hand change is an override `<name>-override.<ext>` next to the converted file, read instead of it.
 
@@ -146,6 +153,7 @@ Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `
 | `worlds/<world>/levels/<stage>/stage.json` | `lionheart.stage` 1 | `stage.StageFile` | `data/stage.json` |
 | `worlds/<world>/theme/<theme>.json` | `lionheart.theme` 1 | `theme.ThemeFile` | `data/theme.json` |
 | `worlds/<world>/sprites/<actor>-type.json` | `lionheart.actor` 1 | `actor.ActorTypeFile` | `data/actor.json` |
+| `worlds/custom/theme/choices/<theme>.json` | `lionheart.theme-choices` 1 | `editor.theme.ThemeChoices` | `worlds/custom/theme/choices/dusk.json` |
 | `worlds/<world>/levels/<stage>/placement.json` | `lionheart.placement` 1 | `actor.PlacementFile` | `PlacementFileTest` |
 | `worlds/<world>/levels/<stage>/hard.json` | `lionheart.differences` 1 | `stage.DifferencesFile` | `data/differences.json` |
 | `worlds/random/places.json` | `lionheart.blocks` 1 | `random.PlacesFile` | `PlacesFileTest`; `blocks.json` beside it is a `lionengine.blocks` of the engine |

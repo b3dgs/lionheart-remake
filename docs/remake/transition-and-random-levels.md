@@ -1,7 +1,7 @@
 # Transition without interruption and random levels: what exists, what to decide
 
-Status: page of questions, all answered: owner, 2026-12-22, the default of each question is taken. Everything is built but the
-fade and the cut of a link (questions 3 and 4 of the transition): "Built so far", at the end.
+Status: page of questions, all answered: owner, 2026-12-22, the default of each question is taken. Everything is
+built: "Built so far", at the end.
 
 The tables "What exists" and the lists "What the batch must add" give the state before it was built; the specs of what the game does
 are [passage.md](passage.md) and [random-levels.md](random-levels.md).
@@ -37,7 +37,7 @@ The exit of each names its own level. None was drawn to meet another.
 4. What does a cut show? Default: the next picture at once, without the 13 steps, after a load that may last.
 5. `fade` is the default of a link that names nothing: is "as the original" a fade? Default: yes, the text of T5 is made precise.
 6. Which tiles and theme? Default: tiles of 1-1 in both, theme of 1-1 then `dusk`, so the change is seen.
-7. Do the colours jump or slide at the seam? Default: slide over 2 seconds if G32 is done (T4), else jump.
+7. Do the colours jump or slide at the seam? Done: they slide over 2 seconds (T4).
 8. When does the load start? Default: at the last checkpoint of the first stage, so a stage left early loads nothing.
 9. What if the hero is faster than the load? Default: the game waits on the last picture and the log says so. No loading picture.
 10. When is the save written? Default: when the hero crosses, as the next stage without checkpoint. A preload saves nothing.
@@ -112,6 +112,8 @@ Full speed takes 15 steps. From a slope of 60 degrees the height is 29.5. `hero/
 |---|---|
 | The tool "can this place be reached": a search and a replay with the real hero, headless, the same answer for the same input; a route ends at rest on its goal, so that routes are joined. The check of the editor on it, started by hand | `reach.Reach`, `editor.ReachCheck`; docs/levels.md, "Can this place be reached"; docs/editor.md, "The check of the routes" |
 | The random levels: 27 blocks cut from the maps of the swamp by a tool, the joiner of a seed, the mode Random and its seed row, the levels of the seeds 0 to 999 ended by the real hero with the routes of their blocks | [random-levels.md](random-levels.md); `random`, `editor.RandomBlocks`; docs/random-levels-seeds.tsv |
+| The links that name `cut` or `fade` (questions 3 to 5): the next picture at once; picture to black, load, black to picture. A link that names nothing passes as the original does | [passage.md](passage.md), "Cut and fade"; `scene.StageFade` |
+| The slide of the colours over 2 seconds (question 7), at a seam and in a part of a stage | [themes.md](themes.md), "Slide between two themes"; `view.ThemeSlide`, `stage.ThemeChange` |
 | The passage without interruption: the next stage read by workers from the last checkpoint, given to the renderer one piece a step, and put in place of the first in one step of the same play; the stages `meet-1` and `meet-2` of the custom story set; the check of the edges of two stages that meet | [passage.md](passage.md); `scene.Passage*`, `editor.MeetStages`, `editor.SeamChecks` |
 
 Limits of the reach tool: it walks, jumps, climbs and strikes but beats no enemy that bars the way (two of the four places of 2-1 get no route),

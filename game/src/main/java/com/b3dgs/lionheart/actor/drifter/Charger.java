@@ -33,8 +33,8 @@ import com.b3dgs.lionheart.core.Scale;
  *
  * <p>
  * Parameter 1: the pause, steps; 2: the speed, 1/16 pixel per step; 3: how far it goes past its target, pixels. Its
- * speeds are in 1/256 pixel per step, positive to the right and down ({@code get_rvector}, bosses.md "Constants and
- * tables").
+ * speeds are in 1/256 pixel per step, positive to the right and down (objects-castle-flight.md, "Aimed speed";
+ * bosses.md "Constants and tables").
  */
 public final class Charger implements ActorBehaviour
 {
@@ -88,7 +88,8 @@ public final class Charger implements ActorBehaviour
     private int speedY;
 
     /**
-     * Get the speed toward a point ({@code get_rvector}): each component is {@code (delta x speed x 16) / d} in 1/256
+     * Get the speed toward a point (objects-castle-flight.md, "Aimed speed"): each component is {@code (delta x speed x
+     * 16) / d} in 1/256
      * pixel per step, {@code d} the whole square root of the squared distance. A distance of 0 gives no speed (the
      * original stops on the division).
      *
@@ -248,7 +249,7 @@ public final class Charger implements ActorBehaviour
      *
      * @return {@link #WAITING}, {@link #FLY} or {@link #HURT}.
      */
-    public int getMode()
+    int getMode()
     {
         return mode;
     }
@@ -258,7 +259,7 @@ public final class Charger implements ActorBehaviour
      *
      * @return The counter.
      */
-    public int getCounter()
+    int getCounter()
     {
         return counter;
     }
@@ -268,7 +269,7 @@ public final class Charger implements ActorBehaviour
      *
      * @return The speed, 1/256 pixel per step, positive to the right.
      */
-    public int getSpeedX()
+    int getSpeedX()
     {
         return speedX;
     }
@@ -278,7 +279,7 @@ public final class Charger implements ActorBehaviour
      *
      * @return The speed, 1/256 pixel per step, positive down.
      */
-    public int getSpeedY()
+    int getSpeedY()
     {
         return speedY;
     }

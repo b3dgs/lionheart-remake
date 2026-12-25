@@ -125,7 +125,7 @@ public final class Egg implements ActorBehaviour
      * 
      * @return {@code true} once landed.
      */
-    public boolean isGrounded()
+    boolean isGrounded()
     {
         return grounded >= 0;
     }

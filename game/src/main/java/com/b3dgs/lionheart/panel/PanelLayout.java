@@ -31,11 +31,11 @@ public final class PanelLayout
     public static final int TOP = 1;
     /** Left of the hearts, the same in every view. */
     public static final int HEARTS_X = 1;
-    /** Width and height of a heart. */
+    /** Width and height of a heart (hud-text.md, "The hearts"). */
     public static final int HEART_SIZE = 8;
-    /** Hearts of a row. */
+    /** Hearts of a row (hud-text.md, "The hearts"). */
     public static final int HEARTS_PER_ROW = 4;
-    /** Slots of hearts. */
+    /** Slots of hearts (hud-text.md, "The hearts"). */
     public static final int SLOTS = 8;
     /** Left of the crystal icon. */
     public static final int CRYSTAL_ICON_X = 57;
@@ -47,15 +47,15 @@ public final class PanelLayout
     public static final int FACE_X = 245;
     /** Left of the tens of the lives, in the original view. */
     public static final int LIVES_TENS_X = 263;
-    /** Width of a digit. */
+    /** Width of a digit (hud-text.md, "Digits"). */
     public static final int DIGIT_WIDTH = 8;
-    /** Left of the first character of a prompt. */
+    /** Left of the first character of a prompt (hud-text.md, "Pause and quit prompts"). */
     public static final int TEXT_X = 3;
-    /** Top of the first line of a prompt. */
+    /** Top of the first line of a prompt (hud-text.md, "Pause and quit prompts"). */
     public static final int TEXT_Y = 3;
-    /** Top of the second line of a prompt. */
+    /** Top of the second line of a prompt (hud-text.md, "Pause and quit prompts"). */
     public static final int TEXT_Y2 = 10;
-    /** Characters of a line of a prompt. */
+    /** Characters of a line of a prompt (hud-text.md, "Pause and quit prompts"). */
     public static final int TEXT_CHARACTERS = 5;
 
     /** Distance of the right group from its place in the original view. */

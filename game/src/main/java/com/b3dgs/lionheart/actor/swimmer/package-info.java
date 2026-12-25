@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Swimmers that follow the tide, actors of the remake alone. Owner: batch G25. Description: docs/remake/underworld.md.
+ * Swimmers that follow the tide, actors of the remake alone. Description: docs/remake/underworld.md.
  * 
  * <p>
  * Its types and their classes are in {@link SwimmerRegistry}, the only registry of the package. It calls core, actor

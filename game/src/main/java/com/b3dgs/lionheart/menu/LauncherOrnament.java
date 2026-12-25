@@ -19,6 +19,10 @@ package com.b3dgs.lionheart.menu;
 /**
  * An ornament of the box of the launcher menu ({@link LauncherLayout}): its pixels in the larger frame picture, which
  * holds each of them as it is drawn, and its place on the box.
+ * 
+ * <p>
+ * The places are choices of the remake (docs/remake/launcher.md, "Constants and tables").
+ * </p>
  */
 public enum LauncherOrnament
 {

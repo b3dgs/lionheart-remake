@@ -21,7 +21,8 @@ package com.b3dgs.lionheart.stage;
  * 
  * @param kind The kind of the link.
  * @param to The id of the stage of the story it leads to, {@code null} for the end of the story.
- * @param passage The passage to the next stage.
+ * @param passage The passage to the next stage, {@code null} if the link names none: the stage ends as those of the
+ *            original (docs/remake/passage.md, "Which links").
  * @param condition The name of the condition of a {@link LinkKind#CONDITION} link (such as {@code amulet}),
  *            {@code null} for the other kinds.
  */

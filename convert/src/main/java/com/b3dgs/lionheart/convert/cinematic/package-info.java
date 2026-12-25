@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The pictures of the intro and the extro, converted from {@code original/programs/} to {@code cinematics/}. Owner:
- * batches G22 and G23. It calls the package {@code convert} and the engine.
+ * The pictures of the intro and the extro, converted from {@code original/programs/} to {@code cinematics/}. It calls
+ * the package {@code convert} and the engine.
  */
 package com.b3dgs.lionheart.convert.cinematic;

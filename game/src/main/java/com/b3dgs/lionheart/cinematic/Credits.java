@@ -28,7 +28,7 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.core.DataFiles;
 
 /**
- * The credits of the extro ({@code credits 03CB2} of {@code x_3_ext}, specs/cinematics.md 11.4), written by the
+ * The credits of the extro (specs/cinematics.md 11.4), written by the
  * converter from {@code original/programs/texts.tsv}: in English, as the original gives them, with the names of its
  * authors.
  * 
@@ -137,7 +137,7 @@ public record Credits(List<Credits.Entry> entries)
      * 
      * @return The lines.
      */
-    public int getLines()
+    int getLines()
     {
         int lines = 0;
         for (final Entry entry : entries)

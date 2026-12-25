@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.view;
 
 import com.b3dgs.lionengine.graphics.ColorMapping;
+import com.b3dgs.lionheart.core.Rgb12;
 
 /**
  * The colours of a boss over its pictures: the boss writes the registers 0 to 7 every frame from its hit points and its
@@ -26,16 +27,8 @@ import com.b3dgs.lionengine.graphics.ColorMapping;
  */
 public final class BossColours
 {
-    /** Bits of a channel of a 12-bit word. */
-    private static final int NIBBLE = 4;
-    /** Mask of a channel of a 12-bit word. */
-    private static final int CHANNEL = 0xF;
-    /** A channel of 4 bits to 8 bits. */
-    private static final int WIDEN = 0x11;
     /** Opaque alpha. */
     private static final int OPAQUE = 0xFF00_0000;
-    /** Bits of a byte. */
-    private static final int BYTE = 8;
 
     /**
      * Convert a colour of 12 bits to an opaque colour of 32 bits.
@@ -45,10 +38,7 @@ public final class BossColours
      */
     public static int toArgb(int rgb)
     {
-        final int red = (rgb >> (NIBBLE + NIBBLE) & CHANNEL) * WIDEN;
-        final int green = (rgb >> NIBBLE & CHANNEL) * WIDEN;
-        final int blue = (rgb & CHANNEL) * WIDEN;
-        return OPAQUE | red << (BYTE + BYTE) | green << BYTE | blue;
+        return OPAQUE | Rgb12.toRgb(rgb);
     }
 
     /**

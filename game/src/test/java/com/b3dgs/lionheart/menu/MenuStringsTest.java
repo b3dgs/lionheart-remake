@@ -110,8 +110,7 @@ final class MenuStringsTest
         final MenuModel model = new MenuModel(RESOURCES,
                                               saves,
                                               strings,
-                                              new MenuModel.Features(filter -> true, true, true, 1),
-                                              new MenuModel.Actions(() -> { }, () -> { }, () -> { }, null, null),
+                                              new MenuModel.Actions(() -> { }, () -> { }, () -> { }),
                                               new SilentMenuSound());
         final MenuNavigator navigator = new MenuNavigator()
         {

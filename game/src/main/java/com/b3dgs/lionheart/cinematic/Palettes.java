@@ -19,23 +19,19 @@ package com.b3dgs.lionheart.cinematic;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
+import com.b3dgs.lionheart.core.Rgb12;
+
 /**
  * The colours of the programs: 4 bits per component, red highest (specs/cinematics.md 1.1).
  */
 public final class Palettes
 {
-    /** Most colours of a palette: 5 bit planes. */
+    /** Most colours of a palette: 5 bit planes (specs/cinematics.md 3). */
     public static final int COLORS = 32;
     /** Highest value of a component. */
     public static final int MAX = 0xF;
     /** Bits of a component. */
     private static final int NIBBLE = 4;
-    /** Shift of the red component in a colour of the screen. */
-    private static final int RED = 16;
-    /** Shift of the green component in a colour of the screen. */
-    private static final int GREEN = 8;
-    /** Factor from a component to a byte. */
-    private static final int EXPAND = 17;
     /** Digits of a colour in hexadecimal. */
     private static final int DIGITS = 3;
     /** Base of the hexadecimal. */
@@ -113,26 +109,6 @@ public final class Palettes
     }
 
     /**
-     * Get the number of steps from a palette to another: the largest distance of a component.
-     * 
-     * @param from The first palette.
-     * @param to The target.
-     * @return The steps, for the colours of both.
-     */
-    public static int steps(int[] from, int[] to)
-    {
-        int steps = 0;
-        for (int i = 0; i < Math.min(from.length, to.length); i++)
-        {
-            for (int shift = 0; shift <= NIBBLE * 2; shift += NIBBLE)
-            {
-                steps = Math.max(steps, Math.abs((from[i] >> shift & MAX) - (to[i] >> shift & MAX)));
-            }
-        }
-        return steps;
-    }
-
-    /**
      * Get the colour of the screen of a colour of a program.
      * 
      * @param color The colour, 4 bits per component.
@@ -140,9 +116,6 @@ public final class Palettes
      */
     public static int toRgb(int color)
     {
-        final int red = (color >> NIBBLE * 2 & MAX) * EXPAND;
-        final int green = (color >> NIBBLE & MAX) * EXPAND;
-        final int blue = (color & MAX) * EXPAND;
-        return red << RED | green << GREEN | blue;
+        return Rgb12.toRgb(color);
     }
 }

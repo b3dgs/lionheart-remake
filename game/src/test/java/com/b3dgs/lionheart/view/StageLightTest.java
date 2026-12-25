@@ -251,8 +251,8 @@ final class StageLightTest
     {
         final ThemeLight light = new ThemeLight("panel/moon.png", LEFT, TOP, new int[0], new int[0]);
 
-        assertEquals(LEFT, StagePicture.getLightX(light, PlayerView.ORIGINAL_WIDTH));
-        assertEquals(MIDDLE + MOON_MIDDLE, StagePicture.getLightX(light, PlayerView.ORIGINAL_WIDTH) + HALF);
-        assertEquals(WIDE / 2 + MOON_MIDDLE, StagePicture.getLightX(light, WIDE) + HALF);
+        assertEquals(LEFT, LightDrawing.getLightX(light, PlayerView.ORIGINAL_WIDTH));
+        assertEquals(MIDDLE + MOON_MIDDLE, LightDrawing.getLightX(light, PlayerView.ORIGINAL_WIDTH) + HALF);
+        assertEquals(WIDE / 2 + MOON_MIDDLE, LightDrawing.getLightX(light, WIDE) + HALF);
     }
 }

@@ -24,8 +24,8 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: swimmers that follow the tide. Owner: batch G25. The original has none: its types end at
- * 101 (docs/remake/underworld.md, "Actors").
+ * The registry of the package: swimmers that follow the tide. The original has none: its types end at 101
+ * (docs/remake/underworld.md, "Actors").
  */
 public final class SwimmerRegistry implements ActorRegistry
 {

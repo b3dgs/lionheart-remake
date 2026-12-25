@@ -84,7 +84,7 @@ public final class Barrier implements ActorBehaviour
      *
      * @return {@code true} once the duelist is dead.
      */
-    public boolean isLowering()
+    boolean isLowering()
     {
         return lowering;
     }

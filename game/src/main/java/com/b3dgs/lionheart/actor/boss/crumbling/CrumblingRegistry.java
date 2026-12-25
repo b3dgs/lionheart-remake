@@ -24,8 +24,8 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: a boss of bones that falls to pieces, and the bone it throws. Owner: batch G39.
- * Description: docs/remake/desert.md, "Boss".
+ * The registry of the package: a boss of bones that falls to pieces, and the bone it throws. Description:
+ * docs/remake/desert.md, "Boss".
  */
 public final class CrumblingRegistry implements ActorRegistry
 {

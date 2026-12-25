@@ -24,16 +24,16 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: actors that wait for the hero to come near, then attack. Owner: batch G38. The original
- * has none of them (docs/remake/desert.md, "Actors").
+ * The registry of the package: actors that wait for the hero to come near, then attack. The original has none of them
+ * (docs/remake/desert.md, "Actors").
  */
 public final class AmbushRegistry implements ActorRegistry
 {
-    /** Type 105: walks to and fro, and strikes the hero in front (section "Striker"). */
+    /** Type 105: walks to and fro, and strikes the hero in front (desert.md, "Actors"). */
     public static final int STRIKER = 105;
-    /** Type 106: hidden in the ground, rises near the hero and sways (section "Lurker"). */
+    /** Type 106: hidden in the ground, rises near the hero and sways (desert.md, "Actors"). */
     public static final int LURKER = 106;
-    /** Type 107: flies in waves and dives at the hero under it (section "Wave diver"). */
+    /** Type 107: flies in waves and dives at the hero under it (desert.md, "Actors"). */
     public static final int WAVE_DIVER = 107;
     /** The factory of each type, of the package. */
     private static final NavigableMap<Integer, ActorFactory> FACTORIES;

@@ -48,7 +48,7 @@ import com.b3dgs.lionheart.core.Scale;
  * {@value #FLIGHT_MOVE} pixel by step towards the place of the hero that goes from 40 pixels at the start of the map
  * to the right as it advances (B), the vertical camera is {@code (heroY - heroCenter + drop) x 85 / 100} with the
  * {@code dracheOffset} of a flying hero ({@link #setDrop(int)}); the full {@code climbOffset} of 44 there is not
- * done (no rope in world 6). Each step of the play is a call of {@code DoHero}, two by picture in world 6
+ * done (no rope in world 6). In world 6 the original runs the step of the hero twice by picture
  * (camera-display.md, "Order"): the camera moves by half of the original by step, {@link #FLIGHT_SPEED} forced.
  * </p>
  * 
@@ -80,25 +80,38 @@ public final class StageCamera
     public static final int MARGIN_TWO = 24;
     /** Wanted {@code heroY - screenY} when a stage is loaded (camera-display.md, "State"). */
     public static final int HERO_CENTER = 152;
-    /** Place of the hero from the camera at a start: {@code x} (game-loop.md and objects-common.md, "Checkpoint"). */
+    /**
+     * Place of the hero from the camera at a start: {@code x} (game-loop.md, "Start and restart", point 9;
+     * objects-common.md, "Checkpoint").
+     */
     public static final int START_X = 144;
-    /** Place of the hero from the camera at a start: {@code y}. */
+    /** Place of the hero from the camera at a start: {@code y} (game-loop.md, "Start and restart", point 9). */
     public static final int START_Y = 152;
     /** Left edge of the horizontal dead zone, {@code heroX - screenX} (camera-display.md, "Constants and tables"). */
     public static final int DEAD_LEFT = 134;
-    /** Right edge of the horizontal dead zone. */
+    /** Right edge of the horizontal dead zone (camera-display.md, "Constants and tables"). */
     public static final int DEAD_RIGHT = 166;
-    /** Half height of the vertical dead zone while {@code yWindow} is set. */
+    /**
+     * Half height of the vertical dead zone while {@code yWindow} is set (camera-display.md, "Constants and tables").
+     */
     public static final int DEAD_Y = 4;
-    /** Nearest place of the hero from the left of the camera while the scrolling is forced. */
+    /**
+     * Nearest place of the hero from the left of the camera while the scrolling is forced (camera-display.md,
+     * "Constants and tables").
+     */
     public static final int FORCED_LEFT = 20;
-    /** Farthest place of the hero from the left of the camera while the scrolling is forced. */
+    /**
+     * Farthest place of the hero from the left of the camera while the scrolling is forced (camera-display.md,
+     * "Constants and tables").
+     */
     public static final int FORCED_RIGHT = 230;
     /** Wanted {@code heroY - screenY} on the ride (game-loop.md, "Load of a stage", point 5: 144). */
     public static final int RIDE_CENTER = 144;
-    /** Forced speed of the ride, 16.16 pixels by step (camera-display.md, "The three cameras": 3 in 5_1). */
+    /** Forced speed of the ride, 16.16 pixels by step: 3 in 5_1 (camera-display.md, "Constants and tables"). */
     public static final int RIDE_SPEED = 3 << 16;
-    /** Change of the forced speed by step, in 1/65536 pixel ({@code $1000}). */
+    /**
+     * Change of the forced speed by step, in 1/65536 pixel: {@code $1000} (camera-display.md, "Constants and tables").
+     */
     public static final int FORCE_STEP = 0x1000;
     /**
      * Change of the forced speed by step of the flight, in 1/65536 pixel: {@code $1000} by picture of two steps, for a
@@ -106,22 +119,31 @@ public final class StageCamera
      * pictures).
      */
     public static final int FLIGHT_FORCE_STEP = 0x400;
-    /** Forced speed of the flight, 16.16 pixels by step: 1 pixel by picture of two steps (camera-display.md). */
+    /**
+     * Forced speed of the flight, 16.16 pixels by step: 1 pixel by picture of two steps (camera-display.md, "Constants
+     * and tables").
+     */
     public static final int FLIGHT_SPEED = 1 << 15;
-    /** Move of the camera of the flight without forced scrolling, pixels by step: 2 by picture (B). */
+    /**
+     * Step of the camera of the flight without forced scrolling: 2 by picture (camera-display.md, "Camera, horizontal",
+     * B).
+     */
     public static final int FLIGHT_MOVE = 1;
-    /** Dead zone of the camera of the flight without forced scrolling, pixels (B: {@code e > 2}). */
+    /** Dead zone of the camera of the flight, pixels: {@code e > 2} (camera-display.md, "Camera, horizontal", B). */
     private static final int FLIGHT_DEAD = 2;
-    /** Place of the hero at the start of the map in the camera of the flight, pixels (B: + 40). */
+    /** Place of the hero at the start of the map in the flight, pixels (camera-display.md, "Camera, horizontal", B). */
     private static final int FLIGHT_PLACE = 40;
-    /** Part of the camera added to the place of the hero in the camera of the flight (B: {@code old x 100 / 250}). */
+    /**
+     * Divisor of the camera in the place of the flight: {@code x 100 / 250} (camera-display.md, "Camera, horizontal",
+     * B).
+     */
     private static final int FLIGHT_PART = 250;
     /**
      * Most shift of a view from the view of the original in the flight, columns: none, the columns a larger view adds
      * go to the right, ahead of the flight.
      */
     private static final int FLIGHT_SHIFT = 0;
-    /** Part of the vertical camera of the flight ({@code x 85 / 100}). */
+    /** Part of the vertical camera of the flight ({@code x 85 / 100}; camera-display.md, "Camera, vertical"). */
     private static final int FLIGHT_VERTICAL = 85;
     /** Hundred. */
     private static final int HUNDRED = 100;

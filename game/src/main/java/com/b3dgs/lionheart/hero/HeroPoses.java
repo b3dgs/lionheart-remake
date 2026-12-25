@@ -22,63 +22,54 @@ import com.b3dgs.lionheart.core.Scale;
 
 /**
  * The picture of each step of a hero (docs/reference/specs/hero.md, "19. Picture"), and the picture shown after the
- * delay of {@link Hero#getPictureDelay()} (hero.md, "Change of picture"; requirement P6). The attacks choose their
- * own pictures (batch G07).
+ * delay of {@link HeroDisplay#getDelay()} (hero.md, "Change of picture"; requirement P6). The attacks choose their own
+ * pictures; hanging and climbing are {@link HeroRopes}'.
  */
 final class HeroPoses
 {
-    /** Picture on his knees. */
+    /** Picture on his knees (hero.md, "19. Picture", case 3: 50). */
     static final int KNEEL = 50;
-    /** Picture of the pose of the victory (hero.md, "20. End"). */
+    /** Picture of the pose of the victory (hero.md, "20. End": 108). */
     static final int HAPPY = 108;
-    /** First picture of the run. */
+    /** First picture of the run (hero.md, "19. Picture", case 9: 1). */
     private static final int RUN_FIRST = 1;
-    /** First picture of the wobble. */
+    /** First picture of the wobble (hero.md, "Wobble": 19). */
     private static final int WOBBLE = 19;
-    /** Last position of the wobble. */
+    /** Last position of the wobble (hero.md, "Wobble": 3). */
     private static final int WOBBLE_LAST = 3;
-    /** Middle picture of the swing, position 0. */
-    private static final int SWING = 35;
-    /** First picture of the climb. */
-    private static final int CLIMB = 39;
-    /** Picture at a ledge. */
-    private static final int LEDGE = 39;
-    /** Value of the counter of the pictures at a ledge, m (hero.md, "Swing": 15.0). */
-    private static final double LEDGE_COUNT = Scale.toMeters(15.0);
-    /** First picture of the slide. */
+    /** First picture of the slide (hero.md, "19. Picture", case 10: 16). */
     private static final int SLIDE = 16;
-    /** Last picture along a rope. */
-    private static final int ROPE_LAST = 31;
-    /** Highest position of the swing. */
-    private static final int SWING_MAX = 3;
-    /** Margin of the counters of the pictures, pixels. */
+    /** Margin of the counters of the pictures, pixels: a tolerance of the remake. */
     private static final double EPSILON_PIXELS = 1.0E-6;
     /** Bound of a random byte. */
     private static final int BYTE = 256;
-    /** First picture of the climb without a picture to the left (hero.md, "Change of picture"). */
+    /** First picture of the climb without a picture to the left (hero.md, "Change of picture": 41). */
     private static final int RIGHT_ONLY_FIRST = 41;
-    /** Last picture of the climb without a picture to the left. */
+    /** Last picture of the climb without a picture to the left (hero.md, "Change of picture": 49). */
     private static final int RIGHT_ONLY_LAST = 49;
-    /** First picture of the end without a picture to the left. */
+    /** First picture of the end without a picture to the left (hero.md, "Change of picture": 104). */
     private static final int RIGHT_ONLY_END = 104;
-
     /** Tables of the moves. */
     private final Moves moves;
     /** Random of the play. */
     private final RandomSource random;
+    /** The ropes and ledges. */
+    private final HeroRopes ropes;
 
     /**
      * Create the pictures.
      * 
      * @param moves The tables of the moves.
      * @param random The random of the play.
+     * @param ropes The ropes and ledges, which choose the pictures of hanging and climbing.
      */
-    HeroPoses(Moves moves, RandomSource random)
+    HeroPoses(Moves moves, RandomSource random, HeroRopes ropes)
     {
         super();
 
         this.moves = moves;
         this.random = random;
+        this.ropes = ropes;
     }
 
     /**
@@ -133,11 +124,11 @@ final class HeroPoses
         }
         else if (hero.hang && !hero.climb)
         {
-            hang(hero);
+            ropes.hang(hero);
         }
         else if (hero.climb)
         {
-            climb(hero);
+            ropes.climb(hero, this);
         }
         else if (!hero.air)
         {
@@ -337,192 +328,11 @@ final class HeroPoses
     }
 
     /**
-     * Hanging (hero.md, "19. Picture", case 4): along a horizontal rope, else the swing.
-     * 
-     * @param hero The hero.
-     */
-    private void hang(Hero hero)
-    {
-        final boolean flat = Double.compare(moves.hangRest[hero.entry + 1], 0.0) == 0;
-        if (flat && !hero.ledge && Double.compare(hero.speedX, 0.0) != 0)
-        {
-            hero.counters.animCount += Math.abs(hero.speedX) * Scale.STEP_SECONDS;
-            if (hero.counters.animCount >= moves.pictures.hang - Scale.toMeters(EPSILON_PIXELS))
-            {
-                hero.counters.animCount = 0.0;
-                hero.picture = nextAlong(hero.picture);
-            }
-        }
-        else
-        {
-            swing(hero, flat);
-        }
-    }
-
-    /**
-     * Get the next picture along a rope.
-     * 
-     * @param picture The current picture.
-     * @return The next picture, the first one after the last or from another pose.
-     */
-    private static int nextAlong(int picture)
-    {
-        final int next = picture + 1;
-        if (next < HeroSystem.PICTURE_ROPE || next > ROPE_LAST)
-        {
-            return HeroSystem.PICTURE_ROPE;
-        }
-        return next;
-    }
-
-    /**
-     * The swing (hero.md, "Swing"): each position for 6 steps, fading on a horizontal rope.
-     * 
-     * @param hero The hero.
-     * @param flat {@code true} on a horizontal rope.
-     */
-    private void swing(Hero hero, boolean flat)
-    {
-        hero.counters.swingLock--;
-        if (hero.ledge || hero.wobble)
-        {
-            if (hero.counters.swingLock < 0)
-            {
-                hero.picture = LEDGE;
-                hero.counters.animCount = LEDGE_COUNT;
-            }
-            return;
-        }
-        if (hero.counters.swingLock < 0)
-        {
-            hero.counters.swingLock = moves.pictures.swing;
-            nextSwing(hero, flat);
-        }
-        hero.picture = SWING + hero.counters.swingFrame;
-    }
-
-    /**
-     * The next position of the swing.
-     * 
-     * @param hero The hero.
-     * @param flat {@code true} on a horizontal rope.
-     */
-    private static void nextSwing(Hero hero, boolean flat)
-    {
-        final int power = hero.counters.swingPower;
-        if (power > 0)
-        {
-            if (hero.counters.swingFrame == power)
-            {
-                hero.counters.swingPower = -power;
-                hero.counters.swingFrame--;
-            }
-            else
-            {
-                hero.counters.swingFrame++;
-            }
-        }
-        else if (power < 0)
-        {
-            if (hero.counters.swingFrame == power)
-            {
-                hero.counters.swingPower = -power - (flat ? 1 : 0);
-                hero.counters.swingFrame++;
-            }
-            else
-            {
-                hero.counters.swingFrame--;
-            }
-        }
-        if (!flat && Math.abs(hero.counters.swingPower) != SWING_MAX)
-        {
-            hero.counters.swingPower = SWING_MAX;
-        }
-    }
-
-    /**
-     * The climb (hero.md, "Climb"): up from a rope or a ledge, down from a rope.
-     * 
-     * @param hero The hero.
-     */
-    private void climb(Hero hero)
-    {
-        hero.right = true;
-        if (hero.hang)
-        {
-            hero.counters.climbCount++;
-            if (hero.counters.climbCount >= moves.pictures.climbUp)
-            {
-                endUp(hero);
-            }
-            else if (hero.counters.climbCount % moves.pictures.climb == 0)
-            {
-                hero.picture = CLIMB + hero.counters.climbCount / moves.pictures.climb;
-            }
-        }
-        else
-        {
-            hero.counters.climbCount--;
-            if (hero.counters.climbCount <= 0)
-            {
-                endDown(hero);
-            }
-            else if (hero.counters.climbCount % moves.pictures.climb == 0)
-            {
-                hero.picture = CLIMB + hero.counters.climbCount / moves.pictures.climb;
-            }
-        }
-    }
-
-    /**
-     * The end of the climb up: on the rope, wobbling, or at a ledge standing, looking left.
-     * 
-     * @param hero The hero.
-     */
-    private void endUp(Hero hero)
-    {
-        hero.climb = false;
-        hero.hang = false;
-        hero.entryHang = false;
-        if (hero.ledge)
-        {
-            hero.ledge = false;
-            hero.right = false;
-            hero.picture = Hero.STAND;
-        }
-        else
-        {
-            hero.onRope = true;
-            hero.wobble = true;
-            hero.right = hero.counters.climbRight;
-            wobble(hero);
-        }
-    }
-
-    /**
-     * The end of the climb down: he hangs, looking left; the picture is kept in this step.
-     * 
-     * @param hero The hero.
-     */
-    private static void endDown(Hero hero)
-    {
-        hero.onRope = false;
-        hero.climb = false;
-        hero.wobble = false;
-        hero.right = false;
-        hero.hang = true;
-        hero.entryHang = true;
-        hero.counters.swingFrame = 0;
-        hero.counters.swingLock = 0;
-        hero.counters.swingPower = 2;
-    }
-
-    /**
      * The wobble (hero.md, "Wobble"): a random next picture, kept for 8 to 15 steps.
      * 
      * @param hero The hero.
      */
-    private void wobble(Hero hero)
+    void wobble(Hero hero)
     {
         hero.counters.wackCount--;
         if (hero.counters.wackCount < 0)

@@ -24,7 +24,7 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: chains that turn or swing, and their links. Owner: batch G17. Specs:
+ * The registry of the package: chains that turn or swing, and their links. Specs:
  * docs/reference/specs/objects-swamp-tower.md, one section per type.
  */
 public final class ChainRegistry implements ActorRegistry

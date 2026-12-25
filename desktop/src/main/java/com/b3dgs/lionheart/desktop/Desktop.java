@@ -18,6 +18,8 @@ package com.b3dgs.lionheart.desktop;
 
 import java.awt.DisplayMode;
 import java.awt.GraphicsEnvironment;
+import java.net.URL;
+import java.security.CodeSource;
 import java.util.Arrays;
 
 import com.b3dgs.lionengine.Log;
@@ -29,6 +31,7 @@ import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
 import com.b3dgs.lionengine.resources.FileStorageProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
+import com.b3dgs.lionheart.core.DataFolder;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
@@ -40,7 +43,8 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * Borderless desktop launcher. Close with the system window shortcut: the scenes are left, then the sound line is
  * closed. The options and the saves go to the per-user data folder of the game, the screenshots of F12 to the pictures
- * folder of the user ({@link DesktopLaunch}); the argument {@value #DEVELOPMENT} starts a development build, on the
+ * folder of the user ({@link DesktopLaunch}); the folder {@code data} beside the application replaces and adds files
+ * of the game; the argument {@value #DEVELOPMENT} starts a development build, on the
  * gallery (docs/decisions/0009-development-build.md).
  */
 public final class Desktop
@@ -72,6 +76,9 @@ public final class Desktop
         final boolean original = Arrays.asList(args).contains(ORIGINAL);
         final ResourceProvider storage = FileStorageProvider.forUserData(Saves.GAME_ID);
         final Log log = new Log();
+        final CodeSource code = Desktop.class.getProtectionDomain().getCodeSource();
+        final URL location = code == null ? null : code.getLocation();
+        final DataFolder data = Game.openDataFolder(DesktopLaunch.getData(location, log), log);
         final Options options = Game.readOptions(storage, log);
         final ViewSize frame = original ? Game.frameOriginal()
                                         : Game.frame(mode.getWidth(), mode.getHeight(), options);
@@ -86,7 +93,8 @@ public final class Desktop
                                                    Arrays.asList(args).contains(DEVELOPMENT),
                                                    original,
                                                    getRefreshRate(original, mode),
-                                                   log);
+                                                   log)
+                                           .withDataFolder(data);
         try (GameRun game = Game.create(platform, new AwtRenderBackend(platform), launch))
         {
             game.start();

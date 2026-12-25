@@ -15,8 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Platforms that move by themselves and carry the hero. Owner: batch G08. Specs:
- * docs/reference/specs/objects-common.md.
+ * Platforms that move by themselves and carry the hero. Specs: docs/reference/specs/objects-common.md.
  * 
  * <p>
  * Its types and their classes are in {@link PlatformRegistry}, the only registry of the package. It calls core, actor

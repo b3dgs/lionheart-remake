@@ -148,7 +148,7 @@ public final class RotatingChain implements ActorBehaviour
      *
      * @return The angle, with 4 bits of fraction, 0 to 8191.
      */
-    public int getAngle()
+    int getAngle()
     {
         return angle;
     }
@@ -158,7 +158,7 @@ public final class RotatingChain implements ActorBehaviour
      *
      * @return The balls, from the first.
      */
-    public long[] getBalls()
+    long[] getBalls()
     {
         return balls.clone();
     }

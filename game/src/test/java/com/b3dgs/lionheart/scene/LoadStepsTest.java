@@ -97,7 +97,7 @@ final class LoadStepsTest
         final SceneManager scenes = new SceneManager();
         final PlayScene scene = createScene();
         scenes.switchTo(scene);
-        final LoadSteps steps = new LoadSteps(scenes, scenes);
+        final LoadSteps steps = new LoadSteps(scenes, scenes, () -> { });
         final GameLoop loop = new GameLoop(Game.loop(Scale.RATE, LoopDriver.UNCAPPED),
                                            () -> now,
                                            new Log((level, message, error) ->

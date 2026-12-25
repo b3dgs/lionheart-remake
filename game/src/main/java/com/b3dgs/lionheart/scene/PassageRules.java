@@ -23,6 +23,7 @@ import com.b3dgs.lionengine.ecs.GameSystem;
 import com.b3dgs.lionengine.level.LevelMaps;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StageProgress;
 
 /**
@@ -94,14 +95,16 @@ final class PassageRules implements GameSystem
     }
 
     /**
-     * Tell if the stage can be left by a passage: no ride, no flight, no hint, none of the rules of a boss part.
+     * Tell if the stage can be left by a passage: no ride, no flight, no hint, no other theme in a part of it, none of
+     * the rules of a boss part.
      * 
      * @return {@code true} if it can.
      */
     boolean isPlain()
     {
-        final boolean mounted = play.getStage().getFile().rules().ride() || play.isFlight();
-        return !mounted && !play.getBossSwitch().isActive() && play.getStage().getFile().hints().isEmpty();
+        final StageFile file = play.getStage().getFile();
+        final boolean mounted = file.rules().ride() || play.isFlight();
+        return !mounted && !play.getBossSwitch().isActive() && file.hints().isEmpty() && file.change() == null;
     }
 
     /**

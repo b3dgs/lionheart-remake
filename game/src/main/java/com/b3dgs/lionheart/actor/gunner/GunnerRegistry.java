@@ -24,7 +24,7 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: guns, their beams, and the guards of the ship. Owner: batch G19. Specs:
+ * The registry of the package: guns, their beams, and the guards of the ship. Specs:
  * docs/reference/specs/objects-castle-flight.md, one section per type.
  */
 public final class GunnerRegistry implements ActorRegistry

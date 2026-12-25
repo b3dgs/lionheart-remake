@@ -19,9 +19,12 @@ package com.b3dgs.lionheart.theme;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionheart.core.DataExamples;
 
@@ -32,6 +35,9 @@ final class ThemeFileTest
 {
     /** Name of the example. */
     private static final String EXAMPLE = "theme";
+    /** Water of the example. */
+    private static final String WATER = "\"water\": {\"line\": -128, \"shift\": 1, \"climb\": 0, \"color\": \"014\","
+                                        + " \"fade\": \"7501\", \"surface\": [\"164\", \"043\", \"021\"]}";
 
     /**
      * Test the reading of the example: the parts it has kept as written, the others absent.
@@ -59,7 +65,7 @@ final class ThemeFileTest
     void testParts()
     {
         final ThemeFile theme = ThemeFile.read(DataExamples.change(EXAMPLE,
-                                                                   "\"water\": {}",
+                                                                   WATER,
                                                                    "\"gradation\": 1, \"tints\": 2, \"layers\": 3,"
                                                                                     + " \"ground\": 4, \"water\": 5,"
                                                                                     + " \"light\": 6, \"ambience\": 7"));
@@ -92,5 +98,20 @@ final class ThemeFileTest
     void testRefusals()
     {
         DataExamples.assertCommonRefusals(ThemeFile::read, EXAMPLE, ThemeFile.FORMAT, "sky");
+    }
+
+    /**
+     * Test the depth of the colours computed: 8 bits when the theme names none, 4 or 8, no other.
+     */
+    @Test
+    void testColorDepth()
+    {
+        final String flash = ",\n  \"flash\": 17";
+        assertEquals(8, ThemeFile.read(DataExamples.change(EXAMPLE, flash, "")).colorDepth());
+        assertEquals(4, ThemeFile.read(DataExamples.change(EXAMPLE, flash, ", \"colorDepth\": 4")).colorDepth());
+        final JsonValue six = DataExamples.change(EXAMPLE, flash, ", \"colorDepth\": 6");
+        final String message = assertThrows(DefinitionException.class, () -> ThemeFile.read(six)).getMessage();
+        assertTrue(message.contains("$.colorDepth"), message);
+        DataExamples.assertRefused(ThemeFile::read, EXAMPLE, flash, ", \"colorDepth\": 12", "colorDepth");
     }
 }

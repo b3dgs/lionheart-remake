@@ -128,7 +128,7 @@ public final class StraightFlyer implements ActorBehaviour
      * 
      * @return {@code true} once started with a distance of the start.
      */
-    public boolean isStarted()
+    boolean isStarted()
     {
         return started;
     }
@@ -138,7 +138,7 @@ public final class StraightFlyer implements ActorBehaviour
      * 
      * @return The speed, 16.16, positive to the left.
      */
-    public int getSpeedX()
+    int getSpeedX()
     {
         return line.getSpeedX();
     }
@@ -148,7 +148,7 @@ public final class StraightFlyer implements ActorBehaviour
      * 
      * @return The speed, 16.16, positive upwards.
      */
-    public int getSpeedY()
+    int getSpeedY()
     {
         return line.getSpeedY();
     }

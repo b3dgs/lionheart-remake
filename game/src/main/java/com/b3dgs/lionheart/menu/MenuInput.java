@@ -126,7 +126,7 @@ public final class MenuInput
      * 
      * @return This input.
      */
-    public MenuInput clear()
+    MenuInput clear()
     {
         Arrays.fill(pressed, false);
         Arrays.fill(repeated, false);
@@ -148,7 +148,7 @@ public final class MenuInput
      * @param down {@code true} if down was pressed.
      * @return This input.
      */
-    public MenuInput press(boolean left, boolean right, boolean up, boolean down)
+    MenuInput press(boolean left, boolean right, boolean up, boolean down)
     {
         pressed[Actions.LEFT.id()] = left;
         pressed[Actions.RIGHT.id()] = right;
@@ -165,7 +165,7 @@ public final class MenuInput
      * @param right {@code true} if right repeated.
      * @return This input.
      */
-    public MenuInput repeat(boolean left, boolean right)
+    MenuInput repeat(boolean left, boolean right)
     {
         repeated[Actions.LEFT.id()] = left || pressed[Actions.LEFT.id()];
         repeated[Actions.RIGHT.id()] = right || pressed[Actions.RIGHT.id()];
@@ -179,7 +179,7 @@ public final class MenuInput
      * @param back {@code true} if the back action was pressed.
      * @return This input.
      */
-    public MenuInput act(boolean confirm, boolean back)
+    MenuInput act(boolean confirm, boolean back)
     {
         this.confirm = confirm;
         this.back = back;
@@ -193,7 +193,7 @@ public final class MenuInput
      * @param y The vertical place, pixels of the frame.
      * @return This input.
      */
-    public MenuInput click(double x, double y)
+    MenuInput click(double x, double y)
     {
         pointerInside = true;
         pointerX = x;
@@ -208,7 +208,7 @@ public final class MenuInput
      * @param code The code, {@link #NO_CODE} for none.
      * @return This input.
      */
-    public MenuInput code(int code)
+    MenuInput code(int code)
     {
         this.code = code;
         return this;
@@ -298,7 +298,7 @@ public final class MenuInput
      * @param steps The steps it has been held.
      * @return This input.
      */
-    public MenuInput hold(Action action, int steps)
+    MenuInput hold(Action action, int steps)
     {
         held[action.id()] = steps;
         return this;

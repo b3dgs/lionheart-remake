@@ -30,9 +30,9 @@ import com.b3dgs.lionheart.convert.theme.ThemeConverter;
 import com.b3dgs.lionheart.convert.underworld.UnderworldConverter;
 
 /**
- * Every converter of the command line, one per package, in the order of
- * {@link com.b3dgs.lionheart.gallery.Contents#CONVERTERS}. It is written once, with every package: a batch fills the
- * converter of its own package, never this file.
+ * Every converter of the command line, one per package, in the order of {@link
+ * com.b3dgs.lionheart.gallery.Contents#CONVERTERS}. It is written once, with every package: each converter is filled in
+ * its own package, never in this file.
  */
 // CHECKSTYLE OFF: ClassDataAbstractionCoupling
 public final class Converters

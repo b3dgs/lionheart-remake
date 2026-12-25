@@ -39,6 +39,11 @@ import com.b3dgs.lionheart.view.ViewSize;
  * When the platform refuses the larger frame (the fallback), the frame of the play has no room for the ornaments: the
  * heading, {@value #FALLBACK_ROWS} rows in the small font and the line under them are drawn alone, centred.
  * </p>
+ * 
+ * <p>
+ * The places and sizes are choices of the remake, no spec of the original gives them (docs/remake/launcher.md,
+ * "Constants and tables").
+ * </p>
  */
 public final class LauncherLayout
 {
@@ -205,7 +210,7 @@ public final class LauncherLayout
      * 
      * @return The width, pixels.
      */
-    public int getWidth()
+    int getWidth()
     {
         return width;
     }
@@ -225,7 +230,7 @@ public final class LauncherLayout
      * 
      * @return The place, pixels of the frame.
      */
-    public int getBoxX()
+    int getBoxX()
     {
         return left;
     }
@@ -235,7 +240,7 @@ public final class LauncherLayout
      * 
      * @return The place, pixels of the frame.
      */
-    public int getBoxY()
+    int getBoxY()
     {
         return top;
     }
@@ -245,7 +250,7 @@ public final class LauncherLayout
      * 
      * @return The width, pixels.
      */
-    public int getBoxWidth()
+    int getBoxWidth()
     {
         return boxWidth;
     }
@@ -255,7 +260,7 @@ public final class LauncherLayout
      * 
      * @return The height, pixels.
      */
-    public int getBoxHeight()
+    int getBoxHeight()
     {
         return boxHeight;
     }

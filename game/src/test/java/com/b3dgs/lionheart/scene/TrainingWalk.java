@@ -72,8 +72,6 @@ final class TrainingWalk implements AutoCloseable
     private final List<String> hints = new ArrayList<>();
     /** The objects struck since the last call. */
     private final List<Long> struck = new ArrayList<>();
-    /** The changes of the actions held: the step, the name, 1 when pressed. */
-    private final List<String> changes = new ArrayList<>();
     /** The steps played. */
     private int steps;
 
@@ -193,16 +191,6 @@ final class TrainingWalk implements AutoCloseable
     }
 
     /**
-     * Get the changes of the actions held.
-     * 
-     * @return A line per change.
-     */
-    List<String> getChanges()
-    {
-        return changes;
-    }
-
-    /**
      * Take the objects struck since the last call.
      * 
      * @return The objects, one per hit.
@@ -246,10 +234,6 @@ final class TrainingWalk implements AutoCloseable
             {
                 final int id = action.id();
                 input.setDigital(action, hold[id], hold[id] && !held[id], !hold[id] && held[id]);
-                if (hold[id] != held[id])
-                {
-                    changes.add(steps + " " + action.name() + " " + hold[id]);
-                }
                 held[id] = hold[id];
             }
             if (play.step(inputs))
