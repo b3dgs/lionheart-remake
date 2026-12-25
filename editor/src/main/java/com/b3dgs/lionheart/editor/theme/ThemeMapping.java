@@ -170,7 +170,7 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
     {
         return object.has(ThemeMaker.SKY)
                && (AmigaLimits.DEPTH.equals(key)
-                   || ThemeChoices.AMBIENCE.equals(key)
+                   || ThemeChoices.AMBIENCE_NAME.equals(key)
                       && !ThemeChoices.NO_AMBIENCE.equals(tones.choices().ambience()));
     }
 
@@ -189,7 +189,7 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
         final ThemeAmbience ambience = ThemeAmbiences.of(tones.choices().ambience());
         if (ambience != null)
         {
-            writer.name(ThemeChoices.AMBIENCE);
+            writer.name(ThemeChoices.AMBIENCE_NAME);
             ThemeAmbiences.write(writer, ambience);
         }
     }
@@ -270,17 +270,7 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
             writer.name(key);
             if (ThemeMaker.COLORS.equals(key))
             {
-                final JsonArray colors = ground.getValue(i).asArray();
-                final Set<Integer> taken = new HashSet<>();
-                writer.beginArray();
-                for (int j = 0; j < colors.size(); j++)
-                {
-                    final int source = ThemeColors.parse(colors.get(j).asString());
-                    final int rgb = tones.free(tones.color(source, ThemeMaker.MIDDLE), taken);
-                    taken.add(Integer.valueOf(rgb));
-                    writer.value(ThemeColors.format(rgb));
-                }
-                writer.endArray();
+                writeGroundColors(writer, ground.getValue(i).asArray());
             }
             else
             {
@@ -292,6 +282,26 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
             writer.name(KEYS).value(ground.get(ThemeMaker.COLORS));
         }
         writer.endObject();
+    }
+
+    /**
+     * Write the colours of the ground, no two the same.
+     * 
+     * @param writer The writer.
+     * @param colors The colours of the ground of the base.
+     */
+    private void writeGroundColors(JsonWriter writer, JsonArray colors)
+    {
+        final Set<Integer> taken = new HashSet<>();
+        writer.beginArray();
+        for (int i = 0; i < colors.size(); i++)
+        {
+            final int source = ThemeColors.parse(colors.get(i).asString());
+            final int rgb = tones.free(tones.color(source, ThemeMaker.MIDDLE), taken);
+            taken.add(Integer.valueOf(rgb));
+            writer.value(ThemeColors.format(rgb));
+        }
+        writer.endArray();
     }
 
     /**
@@ -323,7 +333,7 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
                           .name(SOURCE)
                           .value(color.get(SOURCE))
                           .name(OFFSET)
-                          .value(color.get(OFFSET).asInt() * LIGHT_DEPTH)
+                          .value((long) color.get(OFFSET).asInt() * LIGHT_DEPTH)
                           .endObject();
                 }
                 writer.endArray();
@@ -379,25 +389,7 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
             writer.name(base.getKey(i));
             if (ThemeMaker.STOPS.equals(base.getKey(i)))
             {
-                writer.beginArray();
-                int[] last = new int[0];
-                for (int line = 0; line <= sky.horizon(); line++)
-                {
-                    final int[] two = tones.sky(line / (double) Math.max(1, sky.horizon()));
-                    if (last.length == 0 || two[0] != last[0] || two[1] != last[1])
-                    {
-                        writeStop(writer, line, two[0], two[1]);
-                        last = two;
-                    }
-                }
-                for (final ThemeSkyLines.Stop stop : sky.ground())
-                {
-                    writeStop(writer,
-                              stop.line(),
-                              tones.color(stop.first(), ThemeMaker.MIDDLE),
-                              tones.color(stop.second(), ThemeMaker.MIDDLE));
-                }
-                writer.endArray();
+                writeStops(writer);
             }
             else
             {
@@ -405,6 +397,34 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
             }
         }
         writer.endObject();
+    }
+
+    /**
+     * Write the stops of the sky: those of the air where the colour changes, then those of the ground.
+     * 
+     * @param writer The writer.
+     */
+    private void writeStops(JsonWriter writer)
+    {
+        writer.beginArray();
+        int[] last = new int[0];
+        for (int line = 0; line <= sky.horizon(); line++)
+        {
+            final int[] two = tones.sky(line / (double) Math.max(1, sky.horizon()));
+            if (last.length == 0 || two[0] != last[0] || two[1] != last[1])
+            {
+                writeStop(writer, line, two[0], two[1]);
+                last = two;
+            }
+        }
+        for (final ThemeSkyLines.Stop stop : sky.ground())
+        {
+            writeStop(writer,
+                      stop.line(),
+                      tones.color(stop.first(), ThemeMaker.MIDDLE),
+                      tones.color(stop.second(), ThemeMaker.MIDDLE));
+        }
+        writer.endArray();
     }
 
     /**
@@ -420,7 +440,7 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
         int mean = 0;
         for (int i = 0; i < ThemeColors.COMPONENTS; i++)
         {
-            final int sum = ThemeColors.component(first, i) + ThemeColors.component(second, i);
+            final int sum = ThemeColors.getComponent(first, i) + ThemeColors.getComponent(second, i);
             mean = mean << ThemeColors.BYTE | (sum + 1) / 2;
         }
         writer.beginObject()

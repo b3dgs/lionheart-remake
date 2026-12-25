@@ -76,7 +76,7 @@ final class ThemeColors
     {
         for (int i = 0; i < COMPONENTS; i++)
         {
-            if (component(rgb, i) % NIBBLE != 0)
+            if (getComponent(rgb, i) % NIBBLE != 0)
             {
                 return false;
             }
@@ -99,7 +99,7 @@ final class ThemeColors
         final StringBuilder text = new StringBuilder(AMIGA_DIGITS);
         for (int i = 0; i < COMPONENTS; i++)
         {
-            text.append(Character.forDigit(component(rgb, i) / NIBBLE, HEX));
+            text.append(Character.forDigit(getComponent(rgb, i) / NIBBLE, HEX));
         }
         return text.toString();
     }
@@ -127,7 +127,7 @@ final class ThemeColors
      * @param index The component: red, green, blue.
      * @return The component, from 0 to 255.
      */
-    static int component(int rgb, int index)
+    static int getComponent(int rgb, int index)
     {
         return rgb >> (COMPONENTS - 1 - index) * BYTE & COMPONENT;
     }

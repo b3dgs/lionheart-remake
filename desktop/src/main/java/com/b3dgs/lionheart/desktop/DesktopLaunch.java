@@ -71,10 +71,11 @@ final class DesktopLaunch
      * of the application.
      * 
      * @param code The location of the code of the launcher, {@code null} when it is not known.
+     * @param log The log, told of a location that cannot be read.
      * @return The folder, which may not exist; {@code null} if the code is not a JAR file (a class folder of the
      *         development and the tests) or its location cannot be read.
      */
-    static File getData(URL code)
+    static File getData(URL code, Log log)
     {
         File data = null;
         if (code != null)
@@ -87,10 +88,9 @@ final class DesktopLaunch
                     data = new File(getApplicationFolder(jar.getParentFile()), DataFolder.NAME);
                 }
             }
-            catch (@SuppressWarnings("unused") final URISyntaxException | IllegalArgumentException
-                                                      | FileSystemNotFoundException exception)
+            catch (final URISyntaxException | IllegalArgumentException | FileSystemNotFoundException exception)
             {
-                // No folder: the location is not a file of this system.
+                log.log(LogLevel.WARNING, "No data folder: the launcher is not a file of this system", exception);
                 data = null;
             }
         }

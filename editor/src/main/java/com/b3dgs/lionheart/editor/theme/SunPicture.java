@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.editor.theme;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 
 import com.b3dgs.lionengine.graphics.PixelBuffer;
@@ -62,9 +63,9 @@ public final class SunPicture
      * Write the picture.
      * 
      * @param args The data folder of the game.
-     * @throws IOException If it cannot be written.
+     * @throws UncheckedIOException If it cannot be written.
      */
-    public static void main(String[] args) throws IOException // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
+    public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
         if (args.length != 1)
         {
@@ -73,6 +74,10 @@ public final class SunPicture
         try (OutputStream output = Files.newOutputStream(new File(args[0], IMAGE).toPath()))
         {
             new PngEncoder().encode(draw(), output);
+        }
+        catch (final IOException exception)
+        {
+            throw new UncheckedIOException(exception);
         }
     }
 

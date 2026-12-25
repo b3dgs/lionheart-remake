@@ -203,7 +203,8 @@ final class DataFolderTest
         Files.createSymbolicLink(folder.resolve("link"), outside);
 
         final Resources resources = resources();
-        assertThrows(ResourceException.class, () -> resources.readBytes(new ResourceKey("link"), 100));
+        final ResourceKey link = new ResourceKey("link");
+        assertThrows(ResourceException.class, () -> resources.readBytes(link, 100));
         assertThrows(IllegalArgumentException.class, () -> new ResourceKey("../secret"));
     }
 

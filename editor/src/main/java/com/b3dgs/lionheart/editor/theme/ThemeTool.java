@@ -77,6 +77,7 @@ public final class ThemeTool
         catch (final IllegalArgumentException exception)
         {
             Logger.getLogger(ThemeTool.class.getName()).severe(exception.getMessage());
+            Logger.getLogger(ThemeTool.class.getName()).log(Level.FINE, "Arguments refused", exception);
         }
         catch (final IOException exception)
         {
@@ -197,24 +198,9 @@ public final class ThemeTool
             case HOUR -> change(from, hour, from.warmth(), from.contrast());
             case "--warmth" -> change(from, hour, Double.parseDouble(value), from.contrast());
             case "--contrast" -> change(from, hour, from.warmth(), Double.parseDouble(value));
-            case "--base" -> new ThemeChoices(hour,
-                                              from.warmth(),
-                                              from.contrast(),
-                                              from.limits(),
-                                              new ResourceKey(value),
-                                              from.ambience());
-            case "--limits" -> new ThemeChoices(hour,
-                                                from.warmth(),
-                                                from.contrast(),
-                                                isOn(value),
-                                                from.base(),
-                                                from.ambience());
-            case "--ambience" -> new ThemeChoices(hour,
-                                                  from.warmth(),
-                                                  from.contrast(),
-                                                  from.limits(),
-                                                  from.base(),
-                                                  value);
+            case "--base" -> change(from, from.limits(), new ResourceKey(value), from.ambience());
+            case "--limits" -> change(from, isOn(value), from.base(), from.ambience());
+            case "--ambience" -> change(from, from.limits(), from.base(), value);
             default -> throw new IllegalArgumentException("Not an option: " + option + ". " + USAGE);
         };
     }
@@ -231,6 +217,20 @@ public final class ThemeTool
     private static ThemeChoices change(ThemeChoices from, Hour hour, double warmth, double contrast)
     {
         return new ThemeChoices(hour, warmth, contrast, from.limits(), from.base(), from.ambience());
+    }
+
+    /**
+     * Change the source and the limits of choices.
+     * 
+     * @param from The choices.
+     * @param limits {@code true} to stay inside the limits of the Amiga.
+     * @param base The base theme.
+     * @param ambience The particles.
+     * @return The choices changed.
+     */
+    private static ThemeChoices change(ThemeChoices from, boolean limits, ResourceKey base, String ambience)
+    {
+        return new ThemeChoices(from.hour(), from.warmth(), from.contrast(), limits, base, ambience);
     }
 
     /**

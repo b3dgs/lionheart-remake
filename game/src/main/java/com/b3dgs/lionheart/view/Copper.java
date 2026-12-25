@@ -117,10 +117,8 @@ public final class Copper
     private final ThemeParts parts;
     /** The layers, from the farthest, empty for none. */
     private final List<ThemeLayer> layers;
-    /** Width of the map, in pixels. */
-    private final int mapWidth;
-    /** Height of the map, in pixels. */
-    private final int mapHeight;
+    /** Size of the map. */
+    private final MapSize map;
     /** Width of the view. */
     private final int width;
     /** Height of the view. */
@@ -182,8 +180,7 @@ public final class Copper
 
         this.parts = parts;
         layers = parts.layers() == null ? List.of() : parts.layers().list();
-        this.mapWidth = mapWidth;
-        this.mapHeight = mapHeight;
+        map = new MapSize(mapWidth, mapHeight);
         this.width = width;
         this.height = height;
         heroStart = heroLine;
@@ -222,7 +219,7 @@ public final class Copper
         cameraY = top - StageCamera.TOP + shiftY;
         layersX = counters.isRide() ? counters.getRide() : cameraX;
         horizon = parts.layers() != null && parts.layers().horizon() != null
-                  ? parts.layers().horizon().line(mapHeight, cameraY)
+                  ? parts.layers().horizon().line(map.height(), cameraY)
                   : 0;
         water = level == null || level.getLine() == WaterLevel.NONE
                 ? height
@@ -245,7 +242,7 @@ public final class Copper
         {
             final ThemeLayer layer = layers.get(i);
             final ThemePlace place = layer.place();
-            final int rise = layer.rise().lines(mapHeight - StageCamera.BOTTOM - cameraY);
+            final int rise = layer.rise().lines(map.height() - StageCamera.BOTTOM - cameraY);
             first[i] = anchor(place.anchor()) + place.offset() + getFirstRise(place, rise);
             if (!layer.bands().isEmpty())
             {
@@ -418,7 +415,7 @@ public final class Copper
      */
     private int anchor(String anchor)
     {
-        final int h = mapHeight - cameraY;
+        final int h = map.height() - cameraY;
         return switch (anchor)
         {
             case ThemePlace.TOP -> -shiftY;
@@ -545,10 +542,10 @@ public final class Copper
     {
         for (int i = 0; i <= layers.size(); i++)
         {
-            final int written = getWritten(i);
-            if (written >= 0)
+            final int writtenAt = getWritten(i);
+            if (writtenAt >= 0)
             {
-                final int at = first[i] - written;
+                final int at = first[i] - writtenAt;
                 if (at == line || top && at < line && end[i] > line)
                 {
                     final int[] colors = getColors(i);
@@ -583,16 +580,16 @@ public final class Copper
      */
     private int getWritten(int index)
     {
-        final int written;
+        final int line;
         if (getColors(index) == null)
         {
-            written = -1;
+            line = -1;
         }
         else
         {
-            written = index == layers.size() ? parts.ground().written() : layers.get(index).written();
+            line = index == layers.size() ? parts.ground().written() : layers.get(index).written();
         }
-        return written;
+        return line;
     }
 
     /**
@@ -796,7 +793,7 @@ public final class Copper
      */
     public int getMapWidth()
     {
-        return mapWidth;
+        return map.width();
     }
 
     /**
@@ -827,5 +824,16 @@ public final class Copper
     public int getHeight()
     {
         return height;
+    }
+
+    /**
+     * The size of the map.
+     * 
+     * @param width The width, in pixels.
+     * @param height The height, in pixels.
+     */
+    private record MapSize(int width, int height)
+    {
+        // Values only
     }
 }

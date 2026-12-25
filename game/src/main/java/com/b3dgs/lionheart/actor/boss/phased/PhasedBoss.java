@@ -212,7 +212,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     /** The vertical offset and its gravity. */
     private final PhasedJump jump = new PhasedJump();
     /** The parts of the demon. */
-    private final PhasedParts parts = new PhasedParts();
+    private final PhasedParts demonParts = new PhasedParts();
     /** The attacks of the demon. */
     private final PhasedAttacks attacks = new PhasedAttacks();
 
@@ -401,7 +401,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     {
         PhasedFight.get(actors).setState(DEAD);
         BossPart.get(actors).win(actor.getKind().getInt(HAPPY, HAPPY_STEPS));
-        parts.erase(actors, true);
+        demonParts.erase(actors, true);
         actors.explode(id);
     }
 
@@ -437,7 +437,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     {
         enter(actors, UP);
         actor.getAnimation().start(DIE);
-        parts.create(actors, actor, x, y);
+        demonParts.create(actors, actor, x, y);
     }
 
     /**
@@ -453,7 +453,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
             walks++;
             walkedRight = (walks & 2) == 0;
             enter(actors, WALK);
-            parts.start(actors, actor, Chunks.MOVE, !walkedRight);
+            demonParts.start(actors, actor, Chunks.MOVE, !walkedRight);
         }
     }
 
@@ -473,7 +473,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
         if (steps >= WALK_STEPS)
         {
             enter(actors, LEAP);
-            parts.start(actors, actor, Chunks.JUMP, false);
+            demonParts.start(actors, actor, Chunks.JUMP, false);
         }
     }
 
@@ -492,7 +492,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
         }
         else if (steps == LEAP_UPPER)
         {
-            parts.erase(actors, false);
+            demonParts.erase(actors, false);
             jump.shift(UPPER_SHIFT);
             actor.getAnimation().start(Chunks.STAR);
         }
@@ -582,7 +582,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
         final double lift = Scale.toMeters(-jump.getOffset()) - Scale.toMeters(getSway());
         final ActorAnimation animation = actor.getAnimation();
         actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY() + lift);
-        parts.drive(actors, moveX, lift);
+        demonParts.drive(actors, moveX, lift);
     }
 
     /**
@@ -682,7 +682,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      */
     int getParts()
     {
-        return parts.getCount();
+        return demonParts.getCount();
     }
 
     /**
