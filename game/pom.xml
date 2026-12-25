@@ -71,6 +71,10 @@
         </dependency>
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-debug</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-edit</artifactId>
         </dependency>
         <dependency>

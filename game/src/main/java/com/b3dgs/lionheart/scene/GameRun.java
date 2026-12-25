@@ -35,7 +35,7 @@ public final class GameRun implements AutoCloseable
      * @param platform The platform owning the window.
      * @param loop The loop of the game.
      * @param scenes The scenes.
-     * @param sounds Releases the sounds the menu keeps between its scenes.
+     * @param sounds Releases what is kept between the scenes: the sounds of the menu first.
      * @param audio The audio backend of the launcher, closed with the game.
      * @return The game.
      */
@@ -50,7 +50,7 @@ public final class GameRun implements AutoCloseable
     private final GameLoop loop;
     /** The scenes. */
     private final SceneManager scenes;
-    /** Releases the sounds the menu keeps between its scenes. */
+    /** Releases what is kept between the scenes: the sounds of the menu, the statistics of a development build. */
     private final Runnable sounds;
     /** The audio backend of the launcher. */
     private final AudioBackend audio;
@@ -63,7 +63,7 @@ public final class GameRun implements AutoCloseable
      * @param platform The platform owning the window.
      * @param loop The loop of the game.
      * @param scenes The scenes.
-     * @param sounds Releases the sounds the menu keeps between its scenes.
+     * @param sounds Releases what is kept between the scenes: the sounds of the menu first.
      * @param audio The audio backend of the launcher, closed with the game.
      */
     private GameRun(Platform platform, GameLoop loop, SceneManager scenes, Runnable sounds, AudioBackend audio)

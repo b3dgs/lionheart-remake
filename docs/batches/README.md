@@ -7,19 +7,18 @@ and the merged pull requests, never here. Format and rules are those of LionEngi
 
 ## What to start, and when
 
-The order is a proposal: the owner chooses. One session at a time, but G31 can run beside any other. A session starts when what its last
+The order is a proposal: the owner chooses. One session at a time. A session starts when what its last
 column names is there. The blocks are in [game-6-more.md](game-6-more.md).
 
 | Order | Session | Orchestrator | Paste | After |
 |---|---|---|---|---|
 | 1 | G26, beginner levels | Opus, high | `Run batch G26 of docs/batches/game-6-more.md.` | |
-| 2 | G31, debug view of the development build | Opus, high | `Run batch G31 of docs/batches/game-6-more.md.` | |
-| 3 | G33, routes of the hard levels | Opus, high | `Run batch G33 of docs/batches/game-6-more.md.` | |
-| 4 | G36, leftovers of the code | Opus, high | `Run batch G36 of docs/batches/game-6-more.md.` | |
-| 5 | G32, themes | Opus, high | `Run batch G32 of docs/batches/game-6-more.md.` | |
-| 6 | G34, gamepad on the desktop, safe area. **You try it** with a pad | Opus, high | `Run batch G34 of docs/batches/game-6-more.md.` | |
-| 7 | G29, battle, then versus, co-op, network: one session each. **You play** each before the next | Opus, high | `Run mode <battle, versus, co-op or network> of batch G29 of docs/batches/game-6-more.md.` | The owner played the mode before it (the speedrun for the battle). Versus, co-op: G34 |
-| 8 | G35, sound of the remake, sword level | Opus, high | `Run batch G35 of docs/batches/game-6-more.md.` | The two decisions of the owner ([game.md](../game.md), "Waiting for the owner") |
+| 2 | G33, routes of the hard levels | Opus, high | `Run batch G33 of docs/batches/game-6-more.md.` | |
+| 3 | G36, leftovers of the code | Opus, high | `Run batch G36 of docs/batches/game-6-more.md.` | |
+| 4 | G32, themes | Opus, high | `Run batch G32 of docs/batches/game-6-more.md.` | |
+| 5 | G34, gamepad on the desktop, safe area. **You try it** with a pad | Opus, high | `Run batch G34 of docs/batches/game-6-more.md.` | |
+| 6 | G29, battle, then versus, co-op, network: one session each. **You play** each before the next | Opus, high | `Run mode <battle, versus, co-op or network> of batch G29 of docs/batches/game-6-more.md.` | The owner played the mode before it (the speedrun for the battle). Versus, co-op: G34 |
+| 7 | G35, sound of the remake, sword level | Opus, high | `Run batch G35 of docs/batches/game-6-more.md.` | The two decisions of the owner ([game.md](../game.md), "Waiting for the owner") |
 
 ## Which model does what
 

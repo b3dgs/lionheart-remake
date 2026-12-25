@@ -65,5 +65,4 @@ checkpoint, the new picture of the hero shown at once, no flicker by default, th
   their end in normal only (batch G33).
 - The sword level is not shown in the panel (option without effect), the effects do not overlap, and the texts of the intro, of
   the credits and of the info page of the options are in English only.
-- The debug view of the development build shows the state of the hero and the hit points only.
 - The decisions that wait for the owner are in [game.md](game.md), "Waiting for the owner", the smaller ones in its "Open points".

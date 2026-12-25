@@ -50,8 +50,8 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // The engine modules of game/pom.xml, then those of the Android frontends.
     for (module in listOf("core", "resources", "graphics", "render-api", "level", "physics", "tilemap", "runtime",
-                          "platform-api", "ecs", "traits", "camera", "composition", "scenery", "edit", "input-api",
-                          "audio-api", "render-opengl", "audio-mixer")) {
+                          "platform-api", "ecs", "traits", "camera", "composition", "scenery", "debug", "edit",
+                          "input-api", "audio-api", "render-opengl", "audio-mixer")) {
         implementation("com.b3dgs.lionengine:lionengine-$module:$engineVersion")
     }
     // The music modules: the decoder of Sonic Arranger, on the AAR of sc68 with libsc68.so for each Android ABI.

@@ -605,8 +605,7 @@ final class PlayDrawing implements AutoCloseable
         for (int player = 0; player < pictures.size(); player++)
         {
             final PlayerView view = play.getView(player);
-            final double shown = view.getPictureOptions().getAlpha(play.isFlight(), play.getSteps(), getMoving(alpha));
-            view.getView().render(frame, shown, renderers.get(player));
+            view.getView().render(frame, getShown(player, alpha), renderers.get(player));
         }
         for (int player = 0; player < pictures.size(); player++)
         {
@@ -654,6 +653,21 @@ final class PlayDrawing implements AutoCloseable
              .position((float) x, (float) y)
              .scale((float) width, (float) height)
              .layer(LAYER_MASK);
+    }
+
+    /**
+     * Get the part of the step a view is drawn at: {@link #getMoving(double)}, or the one of the last picture of the
+     * flight at 25 pictures a second (requirement V5).
+     * 
+     * @param player The player of the view.
+     * @param alpha The part of the step of the loop, in [0, 1].
+     * @return The part of the step to draw, in [0, 1].
+     */
+    double getShown(int player, double alpha)
+    {
+        return play.getView(player)
+                   .getPictureOptions()
+                   .getAlpha(play.isFlight(), play.getSteps(), getMoving(alpha));
     }
 
     /**
