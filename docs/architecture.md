@@ -52,7 +52,7 @@ A development build ([0009](decisions/0009-development-build.md)): desktop `--de
 1. the inputs of each player advance (from the devices, or from recorded `ActionFrame`s in tests and playtests);
 2. each camera captures its position;
 3. the world runs its systems by slot: transform capture (engine, first), hero `Slots.HERO` 500, actors `ACTORS` 1500, movement
-   (engine) 3000, collision (engine) 4000, hero contacts `HERO_CONTACTS` 4100, fight `FIGHT` 4500, pickups `PICKUPS` 4600, spawn `SPAWN` 6000, stage rules `STAGE` 7000;
+   (engine) 3000, collision (engine) 4000, hero on the ropes (`HangSystem` of the engine) `HERO_HANG` 4050, hero contacts `HERO_CONTACTS` 4100, fight `FIGHT` 4500, pickups `PICKUPS` 4600, spawn `SPAWN` 6000, stage rules `STAGE` 7000;
    then the world applies the creations and removals;
 4. `Events.dispatch` gives the events of the step (sound, hit, pickup, end of stage) to the listeners in posting order;
 5. each camera moves (follow, bounds, shake).

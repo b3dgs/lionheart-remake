@@ -16,16 +16,30 @@
  */
 package com.b3dgs.lionheart.hero;
 
-import com.b3dgs.lionengine.traits.CollisionSystem;
-import com.b3dgs.lionengine.traits.GroundContact;
-import com.b3dgs.lionengine.traits.GroundProbe;
+import com.b3dgs.lionengine.ecs.TraitStorage;
+import com.b3dgs.lionengine.ecs.World;
+import com.b3dgs.lionengine.traits.HangKind;
+import com.b3dgs.lionengine.traits.HangState;
+import com.b3dgs.lionengine.traits.HangSystem;
+import com.b3dgs.lionengine.traits.Hanger;
+import com.b3dgs.lionengine.traits.Jumpable;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.core.Simulation;
+import com.b3dgs.lionheart.core.Slots;
 
 /**
  * The ropes and ledges of a hero (docs/reference/specs/hero.md, "13. Walls, ceiling, rope", "Down", "Up", "Swing" and
  * "Climb"): he catches one with his hands, hangs, turns and swings, climbs up and down, and lets it go at its end.
+ *
+ * <p>
+ * The {@link HangSystem} of the engine finds the line, holds him on it, times the climbs and lets go at the end; this
+ * class tells it before the collision what the stick and the state of the hero ask ({@link #prepare}), and keeps what
+ * is of the hero: his flags, his pictures and his swing. The box of a hanging hero is over the line, his feet on it, as
+ * {@code heroY} in the original: his hands are at the bottom of his box while he hangs, {@value #HANDS_PIXELS} pixels
+ * over it while he may catch a line.
+ * </p>
  */
 final class HeroRopes
 {
@@ -37,8 +51,12 @@ final class HeroRopes
     private static final int ROPE_LAST = 31;
     /** Picture of the turn at a ledge (hero.md, "Left and right": 40). */
     private static final int PICTURE_LEDGE_TURN = 40;
-    /** Hands above the feet, m (collisions.md, "Walls, ceiling, ropes": {@code heroY - 49}). */
-    private static final double HANDS = Scale.toMeters(49.0);
+    /** Hands above the feet, pixels (collisions.md, "Walls, ceiling, ropes": {@code heroY - 49}). */
+    private static final double HANDS_PIXELS = 49.0;
+    /** Hands above the feet, m. */
+    private static final double HANDS = Scale.toMeters(HANDS_PIXELS);
+    /** Every kind of line. */
+    private static final int ALL_LINES = 0b11;
     /** Middle picture of the swing, position 0 (hero.md, "Swing": 35). */
     private static final int SWING = 35;
     /**
@@ -63,40 +81,195 @@ final class HeroRopes
     private static final double EPSILON_PIXELS = 1.0E-6;
     /** Tables of the moves. */
     private final Moves moves;
-    /** Search of the line the hands cross. */
-    private final GroundProbe probe;
-    /** Result of the probe. */
-    private final GroundContact contact = new GroundContact();
+    /** The hang of the heroes. */
+    private final TraitStorage<Hanger> hangers;
+    /** The ground under the heroes, as the engine asks it for a climb down. */
+    private final TraitStorage<Jumpable> jumpables;
+    /** The lines of the engine. */
+    private final HangSystem lines;
 
     /**
-     * Create the ropes and ledges.
+     * Create the ropes and ledges, and add their system to the world of the play.
      * 
      * @param moves The tables of the moves.
-     * @param collision The collision of the play.
+     * @param simulation The play.
      */
-    HeroRopes(Moves moves, CollisionSystem collision)
+    HeroRopes(Moves moves, Simulation simulation)
     {
         super();
 
         this.moves = moves;
-        probe = new GroundProbe(collision);
+        final World world = simulation.getWorld();
+        hangers = world.register(Hanger.TYPE);
+        jumpables = simulation.getJumpables();
+        lines = new HangSystem(world, new HangKind[]
+        {
+            HangKind.surface(Marks.CLIMBING, true, true), HangKind.surface(Marks.ROPE, true, true)
+        });
+        final HeroLines cells = new HeroLines(simulation.getCollision());
+        lines.setTiles(cells);
+        lines.setMarkQuery(cells);
+        world.addSystem(lines, Slots.HERO_HANG);
+    }
+
+    /**
+     * Give a new hero his hands: two, as far from each other as his feet, one enough to hold a line.
+     * 
+     * @param id The object of the hero.
+     */
+    void create(long id)
+    {
+        jumpables.add(id);
+        final Hanger hanger = hangers.add(id);
+        hanger.setGrip(HeroGround.FEET_DISTANCE);
+        hanger.setEndMargin(HeroGround.FEET_DISTANCE / 2.0);
+        hanger.setCatchDistance(2.0 * EPSILON);
+        hanger.setDelay(0.0);
+        hanger.setKinds(0);
+    }
+
+    /**
+     * Tell the engine, at the end of the moves before the collision, what the hero does in this step: let go, climb up
+     * or down, hang on, or catch a line.
+     * 
+     * @param id The object of the hero.
+     * @param hero The hero.
+     * @param loose {@code true} if no line can hold him: dying, drowning, or without ground.
+     */
+    void prepare(long id, Hero hero, boolean loose)
+    {
+        final Hanger hanger = hangers.get(id);
+        final boolean stopped = hero.hang && !hero.climb && hanger.getState() == HangState.CLIMBING;
+        if (loose || stopped || isOff(hero, hanger))
+        {
+            lines.cancel(id);
+        }
+        hanger.setHands(0.0, getHands(hero, stopped) - Heroes.HEIGHT);
+        final boolean open = !loose && (stopped || hero.climb || canCatch(hero));
+        hanger.setKinds(open ? ALL_LINES : 0);
+        startClimb(id, hero, hanger);
+        jumpables.get(id).setGrounded(false);
+    }
+
+    /**
+     * Get the height of the hands over the feet of the box.
+     * 
+     * @param hero The hero.
+     * @param stopped {@code true} if he catches again the line he was climbing.
+     * @return The height, m: 0 on a line, where the box is over it; a little more to catch one, so that hands just on
+     *         the line are over it.
+     */
+    private static double getHands(Hero hero, boolean stopped)
+    {
+        final double hands = hero.hang || hero.climb ? 0.0 : HANDS + EPSILON;
+        return stopped ? EPSILON : hands;
+    }
+
+    /**
+     * Tell whether a hero is no longer on the line held: let go, thrown off, killed, started again or moved elsewhere.
+     * 
+     * @param hero The hero.
+     * @param hanger His hang.
+     * @return {@code true} if he is off it.
+     */
+    private boolean isOff(Hero hero, Hanger hanger)
+    {
+        final boolean on = (hero.hang || hero.climb) && !hero.step.letGo;
+        final double distance = Math.abs(hanger.getLineY() - hero.step.startFeet);
+        return !on || distance > moves.tolerance[Math.max(0, hero.ground) + 1] + EPSILON;
+    }
+
+    /**
+     * Start in the engine the climb the hero started in this step, if any; a climb down it refuses is not started. The
+     * engine asks that he stands: the ground of the hero is his own ({@link HeroGround}), so the flag of the engine is
+     * set for this question only; it would change how the collision follows the slopes.
+     * 
+     * @param id The object of the hero.
+     * @param hero The hero, climbing.
+     * @param hanger His hang.
+     */
+    private void startClimb(long id, Hero hero, Hanger hanger)
+    {
+        if (hero.climb && hanger.isHanging())
+        {
+            hanger.setClimbDuration((moves.pictures.climbUp + 1) * Scale.STEP_SECONDS);
+            lines.climb(id);
+        }
+        else if (hero.climb && hanger.getState() == HangState.FREE)
+        {
+            hanger.setClimbDuration(moves.pictures.climbDown * Scale.STEP_SECONDS);
+            jumpables.get(id).setGrounded(true);
+            hero.climb = lines.descend(id);
+        }
+    }
+
+    /**
+     * Get the hang of a hero.
+     * 
+     * @param id The object of the hero.
+     * @return His hang.
+     */
+    Hanger getHanger(long id)
+    {
+        return hangers.get(id);
+    }
+
+    /**
+     * Tell whether a hanging hero is still on his line after the move of the step, the end of a climb up included.
+     * 
+     * @param id The object of the hero.
+     * @param hero The hero.
+     * @return {@code true} if the line holds him.
+     */
+    boolean isHeld(long id, Hero hero)
+    {
+        return hero.hang && (hero.climb || hangers.get(id).isHanging());
+    }
+
+    /**
+     * Let the line go because an object carries the hero: the object wins (collisions.md, "Ground").
+     * 
+     * @param id The object of the hero.
+     * @param hero The hero.
+     */
+    void carry(long id, Hero hero)
+    {
+        if (hero.hang && !hero.climb)
+        {
+            lines.cancel(id);
+        }
     }
 
     /**
      * Catch a rope or a ledge with the hands (collisions.md, "Walls, ceiling, ropes"; hero.md, "Catches a rope or
-     * ledge"): in the air or from an object, not rising, down released, the hands crossed its line in this step.
+     * ledge"): in the air or from an object, not rising, down released, the hands crossed its line in this step. The
+     * original compares the line under his hands at the end of the step with the height they had: moving up along a
+     * slope faster than he falls, he misses it.
      * 
+     * @param id The object of the hero.
      * @param hero The hero.
-     * @param transformable His position.
-     * @param ground The ground under the feet.
+     * @param transformable His position, on the line if the engine caught it.
      * @return {@code true} if caught.
      */
-    boolean catchLine(Hero hero, Transformable transformable, HeroGround ground)
+    boolean catchLine(long id, Hero hero, Transformable transformable)
     {
-        boolean caught = false;
-        if (canCatch(hero))
+        final Hanger hanger = hangers.get(id);
+        boolean caught = !hero.hang && !hero.climb && hanger.isHanging();
+        if (caught)
         {
-            caught = findLine(hero, transformable, ground);
+            final double line = hanger.getLineY();
+            if (line > hero.step.startFeet + HANDS + EPSILON)
+            {
+                caught = false;
+                lines.cancel(id);
+                HeroSystem.place(transformable,
+                                 transformable.getX(),
+                                 hero.step.startFeet + Math.min(0.0, hero.speedY) * Scale.STEP_SECONDS);
+            }
+            else
+            {
+                grab(hero, transformable, hanger);
+            }
         }
         return caught;
     }
@@ -114,47 +287,15 @@ final class HeroRopes
     }
 
     /**
-     * Find a rope or a ledge whose line the hands crossed in this step, and hang from it.
-     * 
-     * @param hero The hero.
-     * @param transformable His position.
-     * @param ground The ground under the feet.
-     * @return {@code true} if caught.
-     */
-    private boolean findLine(Hero hero, Transformable transformable, HeroGround ground)
-    {
-        final double start = hero.step.startFeet + HANDS;
-        final double end = HeroSystem.feet(transformable) + HANDS;
-        boolean found = false;
-        if (end <= start)
-        {
-            probe.probe(transformable.getX(), start + EPSILON, 0.0, EPSILON, start - end + 2.0 * EPSILON, contact);
-            found = contact.isFound(GroundContact.LEFT)
-                    && (contact.getMarks(GroundContact.LEFT) & (Marks.ROPE | Marks.CLIMBING)) != 0;
-            if (found)
-            {
-                grab(hero,
-                     transformable,
-                     contact.getHeight(GroundContact.LEFT),
-                     contact.getMarks(GroundContact.LEFT),
-                     ground);
-            }
-        }
-        return found;
-    }
-
-    /**
      * Hang from the line caught: hands on it, both speeds 0, the swing started by the speed he had.
      * 
      * @param hero The hero.
      * @param transformable His position.
-     * @param y The line, m.
-     * @param found The marks of the line.
-     * @param ground The ground under the feet, which reads the slope of the line.
+     * @param hanger His hang, on the line.
      */
-    private static void grab(Hero hero, Transformable transformable, double y, int found, HeroGround ground)
+    private static void grab(Hero hero, Transformable transformable, Hanger hanger)
     {
-        HeroSystem.place(transformable, transformable.getX(), y);
+        HeroSystem.place(transformable, transformable.getX(), hanger.getLineY());
         hero.speedX = 0.0;
         hero.speedY = 0.0;
         hero.hang = true;
@@ -163,8 +304,8 @@ final class HeroRopes
         hero.counters.swingFrame = 0;
         hero.counters.swingLock = 0;
         hero.assist.coyote = 0;
-        hero.ledge = (found & Marks.CLIMBING) != 0;
-        hero.ground = ground.slope(transformable.getX(), y);
+        hero.ledge = hanger.getKind() == 0;
+        hero.ground = HeroGround.type(hanger.getLineGradient());
         hero.entry = hero.ground;
         hero.entryHang = true;
         if (hero.ground == 0)
@@ -380,34 +521,29 @@ final class HeroRopes
      * The climb (hero.md, "Climb"): up from a rope or a ledge, down from a rope.
      * 
      * @param hero The hero.
+     * @param hanger His hang, which times the climb.
      * @param poses The pictures, for the wobble at the end on a rope.
      */
-    void climb(Hero hero, HeroPoses poses)
+    void climb(Hero hero, Hanger hanger, HeroPoses poses)
     {
         hero.right = true;
-        if (hero.hang)
+        final double left = hanger.getClimbLeft() / Scale.STEP_SECONDS;
+        final int steps = (int) Math.round(left);
+        hero.counters.climbCount = hero.hang ? moves.pictures.climbUp - steps : steps;
+        if (hanger.getState() != HangState.CLIMBING)
         {
-            hero.counters.climbCount++;
-            if (hero.counters.climbCount >= moves.pictures.climbUp)
+            if (hero.hang)
             {
                 endUp(hero, poses);
             }
-            else if (hero.counters.climbCount % moves.pictures.climb == 0)
-            {
-                hero.picture = CLIMB + hero.counters.climbCount / moves.pictures.climb;
-            }
-        }
-        else
-        {
-            hero.counters.climbCount--;
-            if (hero.counters.climbCount <= 0)
+            else
             {
                 endDown(hero);
             }
-            else if (hero.counters.climbCount % moves.pictures.climb == 0)
-            {
-                hero.picture = CLIMB + hero.counters.climbCount / moves.pictures.climb;
-            }
+        }
+        else if (hero.counters.climbCount % moves.pictures.climb == 0)
+        {
+            hero.picture = CLIMB + hero.counters.climbCount / moves.pictures.climb;
         }
     }
 

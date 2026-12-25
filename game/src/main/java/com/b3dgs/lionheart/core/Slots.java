@@ -37,6 +37,11 @@ public final class Slots
     /** Behaviours of the actors, their speeds and states (package actor and its packages). */
     public static final int ACTORS = 1500;
     /**
+     * Hero on the ropes and the ledges, just after the collision of the engine: its {@code HangSystem}, added after the
+     * push-out so that he only catches a line his hands reach (package hero).
+     */
+    public static final int HERO_HANG = 4050;
+    /**
      * Hero against the map and the objects, just after the collision of the engine: ropes, ledges, landing, picture
      * (package hero).
      */

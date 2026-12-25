@@ -204,6 +204,80 @@ final class HeroHangTest
     }
 
     /**
+     * Moving up along the sloping rope faster than he falls, he passes through it: the line is compared with the hands
+     * of the start of the step, at the place of its end (collisions.md, "Walls, ceiling, ropes", 3).
+     */
+    @Test
+    void testMissUpSlope()
+    {
+        final TestStage stage = new TestStage(TestStage.MOVES, SLOPE_X + 8.0, SLOPE + 8.0 - HANDS + 1.0);
+        final Hero hero = stage.hero();
+        hero.air = true;
+        for (int step = 0; step < 3; step++)
+        {
+            hero.setSpeed(Scale.toSpeed(3.0), 0.0);
+            final double feet = stage.feet();
+            stage.step(1);
+            assertFalse(hero.isHanging());
+            assertTrue(hero.isInAir());
+            assertEquals(feet, stage.feet(), EXACT);
+        }
+        assertTrue(stage.feet() + HANDS < SLOPE + stage.x() - SLOPE_X, "his hands are under the rope");
+        stage.close();
+    }
+
+    /**
+     * Put elsewhere while he hangs or climbs, he does not go back to the rope: he falls from his new place; started
+     * again, he stands.
+     */
+    @Test
+    void testMovedAway()
+    {
+        for (final boolean climbs : new boolean[]
+        {
+            false, true
+        })
+        {
+            final TestStage stage = drop(ROPE_X, ROPE + 1.0, 0.0);
+            stage.step(1).hold(Actions.UP, climbs).step(2);
+            assertEquals(climbs, stage.hero().isClimbing());
+            stage.put(ROPE_X, ROPE + 100.0);
+            stage.release().step(1);
+            assertFalse(stage.hero().isHanging());
+            assertTrue(stage.hero().isInAir());
+
+            stage.hero().reset();
+            stage.put(ROPE_X, TestStage.FLOOR);
+            stage.step(1);
+            assertEquals(TestStage.FLOOR, stage.feet(), EXACT);
+            assertFalse(stage.hero().isInAir());
+            stage.close();
+        }
+    }
+
+    /**
+     * A climb up stopped by a hit that leaves him on the rope: he still hangs, at the same place, and can climb again.
+     */
+    @Test
+    void testStoppedClimb()
+    {
+        final TestStage stage = drop(ROPE_X, ROPE + 1.0, 0.0);
+        final double x = stage.x();
+        stage.step(1).hold(Actions.UP, true).step(5);
+        assertTrue(stage.hero().isClimbing());
+        stage.hero().stopClimb();
+        stage.release().step(3);
+        assertTrue(stage.hero().isHanging());
+        assertFalse(stage.hero().isClimbing());
+        assertEquals(ROPE, stage.feet(), EXACT);
+        assertEquals(x, stage.x(), EXACT);
+        stage.hold(Actions.UP, true).step(1);
+        assertTrue(stage.hero().isClimbing());
+        assertEquals(0, stage.hero().getClimbCount());
+        stage.close();
+    }
+
+    /**
      * Check the speed on the sloping rope with the stick to a side, reached then kept.
      * 
      * @param side The side.

@@ -78,6 +78,8 @@ public final class Simulation
     private final TraitStorage<Movable> movables;
     /** Boxes of the objects, meters. */
     private final TraitStorage<Collidable> collidables;
+    /** Ground under the objects. */
+    private final TraitStorage<Jumpable> jumpables;
     /** The only collision system of the world, against the objects and, once a stage gives them, the tiles. */
     private final CollisionSystem collision;
     /** The players, by index. */
@@ -124,7 +126,7 @@ public final class Simulation
         transformables = world.register(Transformable.TYPE);
         movables = world.register(Movable.TYPE);
         collidables = world.register(Collidable.TYPE);
-        world.register(Jumpable.TYPE);
+        jumpables = world.register(Jumpable.TYPE);
         collision = new CollisionSystem(world);
         world.addSystem(new TransformCaptureSystem(world));
         world.addSystem(new MovementSystem(world));
@@ -319,6 +321,16 @@ public final class Simulation
     public TraitStorage<Collidable> getCollidables()
     {
         return collidables;
+    }
+
+    /**
+     * Get the flags of the ground under the objects, written by the collision.
+     * 
+     * @return The storage of the ground.
+     */
+    public TraitStorage<Jumpable> getJumpables()
+    {
+        return jumpables;
     }
 
     /**

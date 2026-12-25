@@ -33,7 +33,7 @@ Nothing is saved: a new play starts with the defaults. The texts are for the dev
 | `STATE` | H | `debug-state` | `StateDrawing` |
 | `HIT_POINTS` | E | `debug-hit-points` | `HitPointsDrawing` |
 | `LAYERS` | L | `debug-layers` | `LayersDrawing` |
-| `TILES` | T | `debug-tiles` | `TilesDrawing`, with `TileCollisionDrawing` of the engine for the marks |
+| `TILES` | T | `debug-tiles` | `TilesDrawing`, with `TileCollisionDrawing` of the engine over the shapes given to the collision |
 | `BOXES` | B | `debug-boxes` | `BoxesDrawing`, with `CollisionBoxes` of the engine |
 | `MARKERS` | K | `debug-markers` | `MarkersDrawing`, with `LevelMarkersDrawing` of the engine |
 | `WINDOW` | W | `debug-window` | `WindowDrawing` |
@@ -130,11 +130,6 @@ at the end of the last step, what the creation of the actors read.
 
 ## To be defined
 
-- **Drawing of the tiles by the engine.** `TileCollisionDrawing` reads a `TileMap` only, while the collision of a stage sees a
-  `TileShapes` (`scene.StageCells`). It draws the marks; the sides, the floors and the platforms are drawn by `TilesDrawing` from what
-  the collision is given, in the same colours. Asked of the engine: a constructor with a `TileShapes` and the size of a cell. The request is
-  [lionengine#1429](https://github.com/b3dgs/lionengine/issues/1429), open; when the engine has it, `TilesDrawing` keeps only
-  the names of the marks.
 - **Limits of the inset.** The removal drawn is the usual one, 64 pixels. The limits of 176 and 640 pixels of some types
   (`ActorSpawn.REMOVAL_SMALL`, `REMOVAL_LARGE`) are not drawn, nor the window of 336 x 224 of the original that some generators wait
   for (`ActorSpawn.touchesWindow`).

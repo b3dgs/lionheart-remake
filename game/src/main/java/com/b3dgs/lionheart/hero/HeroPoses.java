@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.hero;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.traits.Hanger;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;
 
@@ -104,10 +105,11 @@ final class HeroPoses
      * 
      * @param hero The hero.
      * @param transformable His position.
+     * @param hanger His hang.
      * @param flight The flight of the stage: {@link HeroFlight#NONE}, {@link HeroFlight#STAGE} or
      *            {@link HeroFlight#PART}.
      */
-    void update(Hero hero, Transformable transformable, int flight)
+    void update(Hero hero, Transformable transformable, Hanger hanger, int flight)
     {
         if (fly(hero, flight))
         {
@@ -128,7 +130,7 @@ final class HeroPoses
         }
         else if (hero.climb)
         {
-            ropes.climb(hero, this);
+            ropes.climb(hero, hanger, this);
         }
         else if (!hero.air)
         {

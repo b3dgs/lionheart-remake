@@ -26,6 +26,8 @@ import com.b3dgs.lionengine.traits.CollisionRole;
 import com.b3dgs.lionengine.traits.CollisionSystem;
 import com.b3dgs.lionengine.traits.GroundContact;
 import com.b3dgs.lionengine.traits.GroundProbe;
+import com.b3dgs.lionengine.traits.HangState;
+import com.b3dgs.lionengine.traits.Hanger;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.core.Scale;
@@ -42,7 +44,7 @@ final class HeroGround
      * Distance between the two feet, m (collisions.md, "Constants and tables": {@code heroX + 12} and {@code heroX +
      * 19}).
      */
-    private static final double FEET_DISTANCE = Scale.toMeters(7.0);
+    static final double FEET_DISTANCE = Scale.toMeters(7.0);
     /** Highest step he walks up, m (collisions.md, "Ground", "For one foot": 15 pixels). */
     private static final double STEP_UP = Scale.toMeters(15.0);
     /**
@@ -216,8 +218,25 @@ final class HeroGround
     }
 
     /**
+     * Find which feet are under the line he hangs from, as those that stand on a ground (collisions.md, "Ground"), and
+     * its ground type.
+     * 
+     * @param x The middle of the body, m.
+     * @param hanger His hang, free at the end of a climb up: both feet, flat.
+     */
+    void findOnLine(double x, Hanger hanger)
+    {
+        final boolean free = hanger.getState() == HangState.FREE;
+        final boolean left = free || x - FEET_DISTANCE / 2.0 >= hanger.getLineMinX() - EPSILON;
+        final boolean right = free || x + FEET_DISTANCE / 2.0 <= hanger.getLineMaxX() + EPSILON;
+        feet = chooseFeet(left, right, 0.0);
+        type = type(hanger.getLineGradient());
+    }
+
+    /**
      * Find the ground under both feet (collisions.md, "Ground"): in the air or from an object the ropes are not a
-     * ground, hanging from a rope only the ropes are. Sets the line, the feet, the marks and the ground type.
+     * ground, and a hanging hero has none but the line of {@link #findOnLine}. Sets the line, the feet, the marks and
+     * the ground type.
      * 
      * @param hero The hero.
      * @param x The middle of the body, m.
@@ -227,9 +246,8 @@ final class HeroGround
     {
         probe.probe(x, bottom, FEET_DISTANCE, STEP_UP, FOOT_DROP, contact);
         final boolean noRope = hero.air || hero.step.oldGround < 0;
-        final boolean ropeOnly = hero.hang && !hero.ledge;
-        final boolean left = accept(GroundContact.LEFT, noRope, ropeOnly);
-        final boolean right = accept(GroundContact.RIGHT, noRope, ropeOnly);
+        final boolean left = !hero.hang && accept(GroundContact.LEFT, noRope);
+        final boolean right = !hero.hang && accept(GroundContact.RIGHT, noRope);
         final double heightLeft = contact.getHeight(GroundContact.LEFT);
         final double heightRight = contact.getHeight(GroundContact.RIGHT);
         feet = chooseFeet(left, right, heightLeft - heightRight);
@@ -340,17 +358,16 @@ final class HeroGround
      * 
      * @param foot The foot.
      * @param noRope {@code true} if a rope is not a ground.
-     * @param ropeOnly {@code true} if only a rope is a ground.
      * @return {@code true} if it counts.
      */
-    private boolean accept(int foot, boolean noRope, boolean ropeOnly)
+    private boolean accept(int foot, boolean noRope)
     {
         if (control.isNoGround() || !contact.isFound(foot))
         {
             return false;
         }
         final boolean rope = (contact.getMarks(foot) & Marks.ROPE) != 0;
-        return rope ? !noRope : !ropeOnly;
+        return !rope || !noRope;
     }
 
     /**
@@ -360,7 +377,7 @@ final class HeroGround
      * @param y The line, m.
      * @return The ground type, 0 flat, 2 to 7 the slopes.
      */
-    int slope(double x, double y)
+    private int slope(double x, double y)
     {
         int found = 0;
         if (collision.getTiles() instanceof final TileShapes tiles)
@@ -398,7 +415,7 @@ final class HeroGround
      * @param gradient The rise in cells for a cell, positive to the right.
      * @return The ground type: 0 flat, even down to the right, odd down to the left.
      */
-    private static int type(double gradient)
+    static int type(double gradient)
     {
         final double steepness = Math.abs(gradient);
         final int down = gradient > 0.0 ? 1 : 0;

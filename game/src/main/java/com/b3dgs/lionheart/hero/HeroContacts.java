@@ -23,6 +23,7 @@ import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.physics.Box;
 import com.b3dgs.lionengine.traits.CollisionSystem;
 import com.b3dgs.lionengine.traits.GroundContact;
+import com.b3dgs.lionengine.traits.Hanger;
 import com.b3dgs.lionengine.traits.Movable;
 import com.b3dgs.lionengine.traits.MoverSide;
 import com.b3dgs.lionengine.traits.SolidContactListener;
@@ -156,6 +157,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
             if (side == MoverSide.FLOOR)
             {
                 hero.step.platform = solid;
+                ropes.carry(object, hero);
             }
             else
             {
@@ -171,7 +173,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         for (int i = 0; i < query.getCount(); i++)
         {
             final long id = query.getId(i);
-            step(heroes.get(id), transformables.get(id));
+            step(id, heroes.get(id), transformables.get(id));
         }
     }
 
@@ -181,7 +183,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
      * @param hero The hero.
      * @return {@code true} if no ground holds him.
      */
-    private static boolean isLoose(Hero hero)
+    static boolean isLoose(Hero hero)
     {
         return hero.hurt.eaten > 0 || hero.hurt.dead > 0 || hero.cheatFlight;
     }
@@ -190,10 +192,11 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
      * Run the step of a hero after the collision; as for a dying hero, no ground holds him while he flies by the
      * mouse of the cheat mode.
      * 
+     * @param id The object of the hero.
      * @param hero The hero.
      * @param transformable His position.
      */
-    private void step(Hero hero, Transformable transformable)
+    private void step(long id, Hero hero, Transformable transformable)
     {
         if (isLoose(hero))
         {
@@ -217,14 +220,18 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
                 hero.speedX = 0.0;
             }
             ground.clearInvented();
-            if (!ropes.catchLine(hero, transformable, ground))
+            if (ropes.isHeld(id, hero))
+            {
+                hangs(hero, transformable, ropes.getHanger(id));
+            }
+            else if (!ropes.catchLine(id, hero, transformable))
             {
                 stand(hero, transformable);
             }
             hero.counters.riding = ground.isInvented() && hero.step.platform == World.NO_OBJECT;
             hero.counters.mounted = hero.counters.riding && control.getFlight() == HeroFlight.NONE;
             control.getFight().block(hero, transformable);
-            poses.update(hero, transformable, control.getFlight());
+            poses.update(hero, transformable, ropes.getHanger(id), control.getFlight());
         }
         control.getFight().strike(hero, transformable);
         HeroPoses.show(hero);
@@ -254,6 +261,25 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     private void letGo(Hero hero, Transformable transformable)
     {
         startFall(hero, transformable);
+        hero.assist.coyote = 0;
+    }
+
+    /**
+     * Hang on (hero.md, "15. Stands, falls or lands"): the engine put him on the line, whose slope gives his ground
+     * type.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param hanger His hang.
+     */
+    private void hangs(Hero hero, Transformable transformable, Hanger hanger)
+    {
+        ground.findOnLine(transformable.getX(), hanger);
+        balance(hero);
+        hero.speedY = 0.0;
+        hero.ground = ground.getType();
+        hero.entry = hero.ground;
+        hero.entryHang = true;
         hero.assist.coyote = 0;
     }
 
