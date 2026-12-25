@@ -63,6 +63,7 @@ Questions and corrections the owner sends to the private repository `docs/refere
 | Point | Question or correction |
 |---|---|
 | docs/reference/README.md, "What is taken from the old remake" | The swimming pictures and the letters with accents are listed and were not taken (the old remake has no swimming picture; the converter draws the accents). The list lacks `sprite/pic7.png` and the other files copied to `original/underworld/` (listed in `original/provenance.json`) |
+| hero-fight.md, "Not established", blinking in 6_1; `rules.blink` of 6-1 and 6-e | The owner states that the hit hero blinks on his dragon: the recording `play/6_1.mp4` is at 25 pictures a second over a video of 50 Hz, so the pictures where he is hidden are not in the video. Does he also blink on the deck of 6_e, or does the parity of `pushed` (falling by 2 a picture) keep him shown there, as the stage files of the remake assume (`rules.blink` false)? |
 | Beginner levels | A table of the cells of the seven beginner levels of the old remake as tiles of the original, as `cave3-map.tsv` for the third cave (batch G26) |
 
 ## Open points
