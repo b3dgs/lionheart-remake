@@ -474,7 +474,7 @@ final class StrokeRoutines
     }
 
     /**
-     * Advance a stroke ("Advance of a stroke", {@code DoFighting}): over at its length, the spin turning him round;
+     * Advance a stroke (hero-fight.md, "Advance of a stroke"): over at its length, the spin turning him round;
      * else its zone stored at his place of this step for the test of the next one, the sound at the index 6, its
      * picture and trail.
      * 

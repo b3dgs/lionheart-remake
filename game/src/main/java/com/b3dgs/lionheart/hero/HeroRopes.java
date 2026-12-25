@@ -258,7 +258,7 @@ final class HeroRopes
     }
 
     /**
-     * Start the swing from the picture along the rope (hero.md, {@code InitiateSwinging}).
+     * Start the swing from the picture along the rope (hero.md, "Left and right").
      * 
      * @param hero The hero.
      */
@@ -312,7 +312,7 @@ final class HeroRopes
     }
 
     /**
-     * The swing (hero.md, "Swing"): each position for 6 steps, fading on a horizontal rope.
+     * The swing (hero.md, "Left and right"): each position for 6 steps, fading on a horizontal rope.
      * 
      * @param hero The hero.
      * @param flat {@code true} on a horizontal rope.

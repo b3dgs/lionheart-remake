@@ -48,7 +48,7 @@ public final class HeroDisplay
      * 
      * @return The steps.
      */
-    public int getDelay()
+    int getDelay()
     {
         return delay;
     }
@@ -61,7 +61,7 @@ public final class HeroDisplay
      * @param steps The steps, 0 or more.
      * @throws IllegalArgumentException If negative.
      */
-    public void setDelay(int steps)
+    void setDelay(int steps)
     {
         if (steps < 0)
         {

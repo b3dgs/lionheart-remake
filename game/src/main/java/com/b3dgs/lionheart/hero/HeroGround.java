@@ -63,7 +63,7 @@ final class HeroGround
     /** Distance of a slope to the line found, m: a tolerance of the remake. */
     private static final double SLOPE_NEAR = Scale.toMeters(1.0);
     /**
-     * Margin of the old feet over the old top of an object, m (collisions.md, "Ground", {@code ScanEnemies}: one
+     * Margin of the old feet over the old top of an object, m (collisions.md, "Ground" and "Objects": one
      * pixel).
      */
     private static final double OBJECT_MARGIN = Scale.toMeters(1.0);
@@ -131,7 +131,7 @@ final class HeroGround
 
     /**
      * Find which feet stand on an object (collisions.md, "Ground", "Objects" and "Balance"): each foot is searched
-     * among the walkable objects at its column ({@code ScanEnemies}), so a foot beyond the side of the box has no
+     * among the walkable objects at its column (collisions.md, "Objects"), so a foot beyond the side of the box has no
      * ground and he wobbles at its edge as at the edge of the map. The map does not count for a foot here, even with
      * ground at the same height beside the object; two objects side by side, one under each foot, are both feet. Taking
      * the object clears {@code FORCE_WACKELN} (rule 3 of the choice).
@@ -157,7 +157,7 @@ final class HeroGround
     /**
      * Tell whether a foot stands on a walkable object: the one that carries him, or another walkable object whose
      * column holds the foot, whose top is not under the feet and whose old top was not above his old feet
-     * (collisions.md, "Objects", {@code ScanEnemies}).
+     * (collisions.md, "Objects").
      * 
      * @param hero The hero.
      * @param column The column of the foot, m.

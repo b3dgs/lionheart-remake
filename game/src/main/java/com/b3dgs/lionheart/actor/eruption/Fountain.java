@@ -344,7 +344,7 @@ public final class Fountain implements ActorBehaviour
      *
      * @return {@link #DOWN}, {@link #RISING}, {@link #UP} or {@link #FALLING}.
      */
-    public int getMode()
+    int getMode()
     {
         return mode;
     }
@@ -354,7 +354,7 @@ public final class Fountain implements ActorBehaviour
      *
      * @return The height, pixels.
      */
-    public int getHigh()
+    int getHigh()
     {
         return high;
     }
@@ -364,7 +364,7 @@ public final class Fountain implements ActorBehaviour
      *
      * @return The pieces, from the lowest.
      */
-    public long[] getPieces()
+    long[] getPieces()
     {
         return pieces.stream().mapToLong(Long::longValue).toArray();
     }
@@ -374,7 +374,7 @@ public final class Fountain implements ActorBehaviour
      *
      * @return The stone, {@link World#NO_OBJECT} for none.
      */
-    public long getStone()
+    long getStone()
     {
         return stone;
     }

@@ -16,8 +16,8 @@
  */
 /**
  * The converter of the Desert of the remake (docs/remake/desert.md): the tiles, the stages, the themes and the pictures
- * drawn for the remake in {@code original/desert}. Owner: batch G37. It calls the packages {@code convert},
- * {@code convert.level} (collision of a ground byte), {@code convert.picture} (pictures of indexes) and
- * {@code convert.theme} (mean of two colours), the game and the engine.
+ * drawn for the remake in {@code original/desert}. It calls the packages {@code convert}, {@code convert.level}
+ * (collision of a ground byte), {@code convert.picture} (pictures of indexes) and {@code convert.theme} (mean of two
+ * colours), the game and the engine.
  */
 package com.b3dgs.lionheart.convert.desert;

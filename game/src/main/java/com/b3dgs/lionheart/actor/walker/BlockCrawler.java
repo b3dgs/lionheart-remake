@@ -311,7 +311,7 @@ public final class BlockCrawler implements ActorBehaviour
      * 
      * @return 0 right, 1 down, 2 left, 3 up.
      */
-    public int getDirection()
+    int getDirection()
     {
         return direction;
     }
@@ -321,7 +321,7 @@ public final class BlockCrawler implements ActorBehaviour
      * 
      * @return The waypoint, negative on the way back.
      */
-    public int getCurrent()
+    int getCurrent()
     {
         return current;
     }

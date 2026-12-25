@@ -24,8 +24,8 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: shooters and their shots. Owner: batch G12. Specs:
- * docs/reference/specs/objects-swamp-tower.md, one section per type.
+ * The registry of the package: shooters and their shots. Specs: docs/reference/specs/objects-swamp-tower.md, one
+ * section per type.
  */
 public final class ShooterRegistry implements ActorRegistry
 {

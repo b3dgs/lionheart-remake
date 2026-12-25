@@ -16,7 +16,7 @@
  */
 /**
  * Actors that wait for the hero to come near, then attack: the striker, the lurker and the wave diver, actors of the
- * remake alone. Owner: batch G38. Description: docs/remake/desert.md.
+ * remake alone. Description: docs/remake/desert.md.
  * 
  * <p>
  * Its types and their classes are in {@link AmbushRegistry}, the only registry of the package. It calls core, actor

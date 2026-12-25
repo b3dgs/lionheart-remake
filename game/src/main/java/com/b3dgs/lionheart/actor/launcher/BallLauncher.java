@@ -106,7 +106,7 @@ public final class BallLauncher implements ActorBehaviour
      *
      * @return The steps before the next ball, below 0 to launch.
      */
-    public int getCounter()
+    int getCounter()
     {
         return counter;
     }

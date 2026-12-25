@@ -156,7 +156,7 @@ public final class BarrelThrower implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getBarrels()
+    int getBarrels()
     {
         return barrels;
     }
@@ -166,7 +166,7 @@ public final class BarrelThrower implements ActorBehaviour
      *
      * @return {@code true} during the 44 steps of a throw.
      */
-    public boolean isThrowing()
+    boolean isThrowing()
     {
         return throwing >= 0;
     }

@@ -48,16 +48,6 @@ public final class Timeline
     private final int end;
 
     /**
-     * Compute the steps of a timeline, all its scenes played.
-     * 
-     * @param file The timeline.
-     */
-    public Timeline(CinematicFile file)
-    {
-        this(file, Set.of());
-    }
-
-    /**
      * Compute the steps of a timeline: a scene that needs a flag is played only when the flags hold it (the endings of
      * the extro, with and without the amulet, specs/cinematics.md 2.2, 11).
      * 

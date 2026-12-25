@@ -284,7 +284,7 @@ public final class Striker implements ActorBehaviour
      *
      * @return {@code true} to the right.
      */
-    public boolean isRight()
+    boolean isRight()
     {
         return right;
     }
@@ -294,7 +294,7 @@ public final class Striker implements ActorBehaviour
      *
      * @return The sting, {@link World#NO_OBJECT} before the first step or without one.
      */
-    public long getSting()
+    long getSting()
     {
         return sting;
     }

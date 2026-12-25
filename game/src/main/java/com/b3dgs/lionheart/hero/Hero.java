@@ -454,7 +454,7 @@ public final class Hero
     }
 
     /**
-     * Start the death (hero-fight.md, "Death", {@code HeroDead}): the push and the joystick stop, {@link #getDead()}
+     * Start the death (hero-fight.md, "Death"): the push and the joystick stop, {@link #getDead()}
      * is {@link HeroDeath#DEATH_STEPS}. If he was hanging he drops from the rope. The loss of the life is the fight's.
      * 
      * @param transformable His position.
@@ -617,7 +617,7 @@ public final class Hero
      * 
      * @return The display.
      */
-    public HeroDisplay getDisplay()
+    HeroDisplay getDisplay()
     {
         return display;
     }

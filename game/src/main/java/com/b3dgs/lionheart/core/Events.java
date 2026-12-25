@@ -63,23 +63,6 @@ public final class Events
     }
 
     /**
-     * Remove a listener.
-     * 
-     * @param listener The listener.
-     */
-    public void removeListener(Consumer<Event> listener)
-    {
-        for (int i = 0; i < listeners.size(); i++)
-        {
-            if (listeners.get(i).equals(listener))
-            {
-                listeners.remove(i);
-                return;
-            }
-        }
-    }
-
-    /**
      * Post a sound effect.
      * 
      * @param effect The number of the effect (docs/reference/specs/audio.md).
@@ -184,7 +167,7 @@ public final class Events
      * 
      * @return The number of events.
      */
-    public int getCount()
+    int getCount()
     {
         return count;
     }
@@ -196,7 +179,7 @@ public final class Events
      * @return The event, valid until the dispatch.
      * @throws IndexOutOfBoundsException If no event has this rank.
      */
-    public Event get(int index)
+    Event get(int index)
     {
         if (index < 0 || index >= count)
         {

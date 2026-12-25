@@ -179,7 +179,7 @@ public final class FireArc implements ActorBehaviour
      *
      * @return {@code true} while it throws.
      */
-    public boolean isThrowing()
+    boolean isThrowing()
     {
         return throwing;
     }

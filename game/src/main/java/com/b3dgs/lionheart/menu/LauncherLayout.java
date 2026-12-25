@@ -210,7 +210,7 @@ public final class LauncherLayout
      * 
      * @return The width, pixels.
      */
-    public int getWidth()
+    int getWidth()
     {
         return width;
     }
@@ -230,7 +230,7 @@ public final class LauncherLayout
      * 
      * @return The place, pixels of the frame.
      */
-    public int getBoxX()
+    int getBoxX()
     {
         return left;
     }
@@ -240,7 +240,7 @@ public final class LauncherLayout
      * 
      * @return The place, pixels of the frame.
      */
-    public int getBoxY()
+    int getBoxY()
     {
         return top;
     }
@@ -250,7 +250,7 @@ public final class LauncherLayout
      * 
      * @return The width, pixels.
      */
-    public int getBoxWidth()
+    int getBoxWidth()
     {
         return boxWidth;
     }
@@ -260,7 +260,7 @@ public final class LauncherLayout
      * 
      * @return The height, pixels.
      */
-    public int getBoxHeight()
+    int getBoxHeight()
     {
         return boxHeight;
     }

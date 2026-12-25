@@ -16,8 +16,7 @@
  */
 /**
  * The converter of the Underworld of the remake (docs/remake/underworld.md): the maps, the places, the tiles, the
- * pictures and the colours of the old remake, copied in {@code original/underworld}. Owner: batch G25. It calls the
- * packages {@code convert}, {@code convert.level} (records) and {@code convert.picture} (pictures of indexes), the game
- * and the engine.
+ * pictures and the colours of the old remake, copied in {@code original/underworld}. It calls the packages {@code
+ * convert}, {@code convert.level} (records) and {@code convert.picture} (pictures of indexes), the game and the engine.
  */
 package com.b3dgs.lionheart.convert.underworld;

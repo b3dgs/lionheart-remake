@@ -40,7 +40,7 @@ public final class TouchControls
     /** The actions held by touch at the previous step, by id. */
     private final boolean[] previous = new boolean[Actions.LIST.size()];
     /** The layout. */
-    private TouchLayout layout;
+    private final TouchLayout layout;
     /** Width of the frame. */
     private final int width;
     /** Height of the frame. */
@@ -60,16 +60,6 @@ public final class TouchControls
         this.layout = layout;
         this.width = width;
         this.height = height;
-    }
-
-    /**
-     * Change the layout, an option.
-     * 
-     * @param layout The layout.
-     */
-    public void setLayout(TouchLayout layout)
-    {
-        this.layout = layout;
     }
 
     /**

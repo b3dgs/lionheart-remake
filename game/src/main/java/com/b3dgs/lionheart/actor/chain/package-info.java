@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Chains that turn or swing, and their links. Owner: batch G17. Specs: docs/reference/specs/objects-swamp-tower.md.
+ * Chains that turn or swing, and their links. Specs: docs/reference/specs/objects-swamp-tower.md.
  * 
  * <p>
  * Its types and their classes are in {@link ChainRegistry}, the only registry of the package. It calls core, actor and

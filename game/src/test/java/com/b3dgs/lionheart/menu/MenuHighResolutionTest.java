@@ -126,7 +126,6 @@ final class MenuHighResolutionTest
         return new MenuModel(RESOURCES,
                              saves,
                              Strings.load(RESOURCES, Strings.REFERENCE),
-                             new MenuModel.Features(filter -> true, true, false),
                              new MenuModel.Actions(() ->
                              {
                                  // Start

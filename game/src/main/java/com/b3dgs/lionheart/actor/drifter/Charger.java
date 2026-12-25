@@ -249,7 +249,7 @@ public final class Charger implements ActorBehaviour
      *
      * @return {@link #WAITING}, {@link #FLY} or {@link #HURT}.
      */
-    public int getMode()
+    int getMode()
     {
         return mode;
     }
@@ -259,7 +259,7 @@ public final class Charger implements ActorBehaviour
      *
      * @return The counter.
      */
-    public int getCounter()
+    int getCounter()
     {
         return counter;
     }
@@ -269,7 +269,7 @@ public final class Charger implements ActorBehaviour
      *
      * @return The speed, 1/256 pixel per step, positive to the right.
      */
-    public int getSpeedX()
+    int getSpeedX()
     {
         return speedX;
     }
@@ -279,7 +279,7 @@ public final class Charger implements ActorBehaviour
      *
      * @return The speed, 1/256 pixel per step, positive down.
      */
-    public int getSpeedY()
+    int getSpeedY()
     {
         return speedY;
     }

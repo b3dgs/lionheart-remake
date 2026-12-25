@@ -509,7 +509,7 @@ public final class TongueRiser implements ActorBehaviour
      * 
      * @return The depth: above 0 rising, below 0 going down, 0 out.
      */
-    public int getDepth()
+    int getDepth()
     {
         return depth;
     }
@@ -519,7 +519,7 @@ public final class TongueRiser implements ActorBehaviour
      * 
      * @return Above 0 going out, below 0 going in, 0 none.
      */
-    public int getCount()
+    int getCount()
     {
         return count;
     }
@@ -529,7 +529,7 @@ public final class TongueRiser implements ActorBehaviour
      * 
      * @return The steps left with the tongue out, below 0 once killed.
      */
-    public int getPause()
+    int getPause()
     {
         return pause;
     }
@@ -539,7 +539,7 @@ public final class TongueRiser implements ActorBehaviour
      * 
      * @return The tip, {@link World#NO_OBJECT} for none.
      */
-    public long getTip()
+    long getTip()
     {
         return tip;
     }

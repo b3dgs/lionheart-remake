@@ -539,7 +539,7 @@ public final class HuntingClimber implements ActorBehaviour
      * 
      * @return The mode.
      */
-    public int getMode()
+    int getMode()
     {
         return mode;
     }
@@ -549,7 +549,7 @@ public final class HuntingClimber implements ActorBehaviour
      * 
      * @return The steps.
      */
-    public int getTimer()
+    int getTimer()
     {
         return timer;
     }
@@ -559,7 +559,7 @@ public final class HuntingClimber implements ActorBehaviour
      * 
      * @return {@link #CLOSED}, {@link #OPEN} or {@link #BITING}.
      */
-    public int getHead()
+    int getHead()
     {
         return head.getState();
     }
@@ -569,7 +569,7 @@ public final class HuntingClimber implements ActorBehaviour
      * 
      * @return The head, {@link World#NO_OBJECT} before the first step.
      */
-    public long getHeadId()
+    long getHeadId()
     {
         return head.getId();
     }
@@ -579,7 +579,7 @@ public final class HuntingClimber implements ActorBehaviour
      * 
      * @return The height, 1/16 pixel.
      */
-    public int getHeight()
+    int getHeight()
     {
         return height;
     }
@@ -589,7 +589,7 @@ public final class HuntingClimber implements ActorBehaviour
      * 
      * @return The speed, 1/16 pixel per step, up.
      */
-    public int getVy()
+    int getVy()
     {
         return vy;
     }
@@ -599,7 +599,7 @@ public final class HuntingClimber implements ActorBehaviour
      * 
      * @return -1 left, 0 not chosen, 1 right.
      */
-    public int getDir()
+    int getDir()
     {
         return dir;
     }
@@ -609,7 +609,7 @@ public final class HuntingClimber implements ActorBehaviour
      * 
      * @return {@code true} if it came.
      */
-    public boolean isSpiderCreated()
+    boolean isSpiderCreated()
     {
         return created;
     }
@@ -619,7 +619,7 @@ public final class HuntingClimber implements ActorBehaviour
      * 
      * @return The ball, {@link World#NO_OBJECT} without.
      */
-    public long getBall()
+    long getBall()
     {
         return ball.getId();
     }
@@ -629,7 +629,7 @@ public final class HuntingClimber implements ActorBehaviour
      * 
      * @return The value.
      */
-    public int getTableValue()
+    int getTableValue()
     {
         return head.getTableValue();
     }

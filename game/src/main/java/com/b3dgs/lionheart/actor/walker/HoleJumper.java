@@ -358,7 +358,7 @@ public final class HoleJumper implements ActorBehaviour
      * 
      * @return {@code true} to the right.
      */
-    public boolean isRight()
+    boolean isRight()
     {
         return right;
     }

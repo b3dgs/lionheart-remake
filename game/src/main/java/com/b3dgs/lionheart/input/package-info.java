@@ -16,6 +16,6 @@
  */
 /**
  * Inputs by player as actions: the actions, their default bindings, and later the touch controls and the bindings
- * files (batch G11). It calls core and the engine.
+ * files. It calls core and the engine.
  */
 package com.b3dgs.lionheart.input;

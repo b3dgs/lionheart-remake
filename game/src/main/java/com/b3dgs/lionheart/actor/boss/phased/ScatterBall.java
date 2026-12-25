@@ -108,7 +108,7 @@ public final class ScatterBall implements ActorBehaviour
      *
      * @return The speed, 1/256 pixel per step, right positive.
      */
-    public int getSpeedX()
+    int getSpeedX()
     {
         return speedX;
     }
@@ -118,7 +118,7 @@ public final class ScatterBall implements ActorBehaviour
      *
      * @return The speed, 1/256 pixel per step, down positive.
      */
-    public int getSpeedY()
+    int getSpeedY()
     {
         return speedY;
     }
@@ -128,7 +128,7 @@ public final class ScatterBall implements ActorBehaviour
      *
      * @return {@code true} once bounced.
      */
-    public boolean isBounced()
+    boolean isBounced()
     {
         return bounced;
     }

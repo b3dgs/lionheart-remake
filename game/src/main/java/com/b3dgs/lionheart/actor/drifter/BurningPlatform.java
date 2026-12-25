@@ -140,7 +140,7 @@ public final class BurningPlatform implements ActorBehaviour
      *
      * @return {@code true} once touched.
      */
-    public boolean isTouched()
+    boolean isTouched()
     {
         return touched;
     }
@@ -150,7 +150,7 @@ public final class BurningPlatform implements ActorBehaviour
      *
      * @return {@code true} at the end of its animation.
      */
-    public boolean isBurnt()
+    boolean isBurnt()
     {
         return burnt;
     }
@@ -160,7 +160,7 @@ public final class BurningPlatform implements ActorBehaviour
      *
      * @return The counter, negative while it burns.
      */
-    public int getTimer()
+    int getTimer()
     {
         return timer;
     }

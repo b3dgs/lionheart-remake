@@ -361,7 +361,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      * 
      * @return The left of the hit box, pixels.
      */
-    public int getX()
+    int getX()
     {
         return attacks.getX();
     }
@@ -371,7 +371,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      * 
      * @return The top of the hit box, pixels downwards.
      */
-    public int getY()
+    int getY()
     {
         return attacks.getY();
     }
@@ -381,7 +381,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      * 
      * @return {@link #POSE_FLYING}, {@link #POSE_TRUNK} or {@link #POSE_LYING}.
      */
-    public int getShownPose()
+    int getShownPose()
     {
         return pose.getShown();
     }
@@ -391,7 +391,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      * 
      * @return The steps left, 0 for none.
      */
-    public int getEarthquake()
+    int getEarthquake()
     {
         return quake;
     }
@@ -401,7 +401,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      * 
      * @return {@code true} if open.
      */
-    public boolean isOpen()
+    boolean isOpen()
     {
         return boxes.isOpen();
     }
@@ -411,7 +411,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      * 
      * @return {@code true} if it hurts.
      */
-    public boolean isHurting()
+    boolean isHurting()
     {
         return boxes.isHurting();
     }
@@ -421,7 +421,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      * 
      * @return {@code true} if it can.
      */
-    public boolean isHittable()
+    boolean isHittable()
     {
         return attacks.isHittable();
     }
@@ -431,7 +431,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      * 
      * @return The count.
      */
-    public int getSegments()
+    int getSegments()
     {
         return trunkPart.getAlive();
     }
@@ -441,7 +441,7 @@ public final class BroodBoss implements ActorBehaviour, BossBody
      * 
      * @return The object, {@link World#NO_OBJECT} for none.
      */
-    public long getPlatform()
+    long getPlatform()
     {
         return boxes.getPlatform();
     }
@@ -452,14 +452,22 @@ public final class BroodBoss implements ActorBehaviour, BossBody
         return pose.getPicture();
     }
 
-    @Override
-    public int getShiftX()
+    /**
+     * Get the horizontal move of the figure in this step, added to the drawn place of the boss and of its parts.
+     * 
+     * @return The move, pixels.
+     */
+    int getShiftX()
     {
         return sway.getShiftX();
     }
 
-    @Override
-    public int getShiftY()
+    /**
+     * Get the vertical move of the figure in this step, added to the drawn place of the boss and of its parts.
+     * 
+     * @return The move, pixels downwards.
+     */
+    int getShiftY()
     {
         return sway.getShiftY();
     }

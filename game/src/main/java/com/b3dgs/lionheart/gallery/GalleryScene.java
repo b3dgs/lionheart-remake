@@ -132,7 +132,7 @@ public final class GalleryScene implements Scene
      * 
      * @return The files that have something to show, in the order of the converters.
      */
-    public List<ResourceKey> getFiles()
+    List<ResourceKey> getFiles()
     {
         return Collections.unmodifiableList(files);
     }
@@ -142,7 +142,7 @@ public final class GalleryScene implements Scene
      * 
      * @return The index, 0 when there is no file.
      */
-    public int getIndex()
+    int getIndex()
     {
         return index;
     }
@@ -152,7 +152,7 @@ public final class GalleryScene implements Scene
      * 
      * @return The picture, {@code null} if the file shown is not a picture.
      */
-    public Image getImage()
+    Image getImage()
     {
         return view instanceof PictureView picture ? picture.getImage() : null;
     }

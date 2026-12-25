@@ -95,7 +95,7 @@ public final class LobbedShot implements ActorBehaviour
      *
      * @return The speed, pixels per step, to the right.
      */
-    public double getSpeedX()
+    double getSpeedX()
     {
         return speedX;
     }

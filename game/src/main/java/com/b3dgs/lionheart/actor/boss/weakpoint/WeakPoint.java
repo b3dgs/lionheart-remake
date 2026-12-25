@@ -266,7 +266,7 @@ public final class WeakPoint implements ActorBehaviour
      *
      * @return The hit points.
      */
-    public int getHitPoints()
+    int getHitPoints()
     {
         return hitPoints;
     }

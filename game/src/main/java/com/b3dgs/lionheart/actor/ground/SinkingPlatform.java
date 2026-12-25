@@ -87,7 +87,7 @@ public final class SinkingPlatform implements ActorBehaviour
      * 
      * @return The sinking, half pixels.
      */
-    public int getSink()
+    int getSink()
     {
         return sunk;
     }

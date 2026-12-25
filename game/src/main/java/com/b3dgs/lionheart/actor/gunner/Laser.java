@@ -355,7 +355,7 @@ public final class Laser implements ActorBehaviour
      *
      * @return {@link #OFF}, {@link #WARN}, {@link #LOWER} or {@link #BURN}.
      */
-    public int getPhase()
+    int getPhase()
     {
         return phase;
     }
@@ -365,7 +365,7 @@ public final class Laser implements ActorBehaviour
      *
      * @return The object of the beam, {@link World#NO_OBJECT} before the first burning.
      */
-    public long getBeam()
+    long getBeam()
     {
         return beam;
     }
@@ -375,7 +375,7 @@ public final class Laser implements ActorBehaviour
      *
      * @return The object, {@link World#NO_OBJECT} before the first warning.
      */
-    public long getFlash()
+    long getFlash()
     {
         return flashA;
     }

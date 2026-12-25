@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The pictures of the menu, the options, the continue and the game over, converted from
- * {@code original/programs/x_x_opt/}. Owner: batch G21. It calls the package {@code convert} and the engine.
+ * The pictures of the menu, the options, the continue and the game over, converted from {@code
+ * original/programs/x_x_opt/}. It calls the package {@code convert} and the engine.
  */
 package com.b3dgs.lionheart.convert.menu;

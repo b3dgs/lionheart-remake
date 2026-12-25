@@ -222,7 +222,7 @@ public final class Lurker implements ActorBehaviour
      *
      * @return {@link #HIDDEN}, {@link #RISING}, {@link #SWAYING}, {@link #SINKING} or {@link #RESTING}.
      */
-    public int getPhase()
+    int getPhase()
     {
         return phase;
     }
@@ -232,7 +232,7 @@ public final class Lurker implements ActorBehaviour
      *
      * @return {@code true} looking right.
      */
-    public boolean isRight()
+    boolean isRight()
     {
         return right;
     }

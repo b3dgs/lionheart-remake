@@ -100,7 +100,7 @@ public final class Debris implements ActorBehaviour
      * 
      * @return The steps.
      */
-    public int getLife()
+    int getLife()
     {
         return life;
     }

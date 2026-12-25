@@ -25,8 +25,8 @@ import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
  * The registry of the package: actors that drift: stones that float or burn, a charger that rushes past its target.
- * Owner: batch G18. Specs: docs/reference/specs/objects-swamp-tower.md and
- * docs/reference/specs/objects-castle-flight.md, one section per type.
+ * Specs: docs/reference/specs/objects-swamp-tower.md and docs/reference/specs/objects-castle-flight.md, one section per
+ * type.
  */
 public final class DrifterRegistry implements ActorRegistry
 {

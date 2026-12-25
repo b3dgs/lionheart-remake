@@ -140,7 +140,7 @@ public final class LauncherPlan
      * 
      * @return The lines, pixels of the frame.
      */
-    public int getPitch()
+    int getPitch()
     {
         return lines.pitch();
     }

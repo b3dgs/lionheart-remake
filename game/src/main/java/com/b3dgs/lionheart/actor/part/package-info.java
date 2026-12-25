@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Parts placed or driven by another object. Owner: batch G12. Specs: docs/reference/specs/objects-swamp-tower.md.
+ * Parts placed or driven by another object. Specs: docs/reference/specs/objects-swamp-tower.md.
  * 
  * <p>
  * Its types and their classes are in {@link PartRegistry}, the only registry of the package. It calls core, actor and

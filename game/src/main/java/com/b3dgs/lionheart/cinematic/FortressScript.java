@@ -23,7 +23,7 @@ import java.util.List;
 import com.b3dgs.lionheart.core.OriginalRandom;
 
 /**
- * Extro part 1 ({@code x_1_ext}, specs/cinematics.md 9, 8.4, 8.5): the sky, a colour per line, the dragon that comes
+ * Extro part 1 (specs/cinematics.md 9, 8.4, 8.5): the sky, a colour per line, the dragon that comes
  * near and leaves at the right, then the fortress that explodes and falls. The logic advances one pass at a time; the
  * picture of a pass stays for its measured frames (section 1, rule 2).
  * 

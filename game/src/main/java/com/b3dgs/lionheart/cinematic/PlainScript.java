@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.cinematic;
 
 /**
- * Extro part 2 ({@code x_2_ext}, specs/cinematics.md 10): the flight over the plain, one pass per frame. Each line of
+ * Extro part 2 (specs/cinematics.md 10): the flight over the plain, one pass per frame. Each line of
  * the plain moves to the left by its own speed, the clouds and the ground with one step, the horizon with another, its
  * 16 lines with one shift; the dragon on the second playfield, the hero as a sprite bouncing with the dragon.
  * 

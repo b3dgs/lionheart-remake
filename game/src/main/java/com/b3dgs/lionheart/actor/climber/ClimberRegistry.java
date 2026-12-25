@@ -24,8 +24,8 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: climbers of walls and ceilings. Owner: batch G16. Specs:
- * docs/reference/specs/objects-swamp-tower.md, one section per type.
+ * The registry of the package: climbers of walls and ceilings. Specs: docs/reference/specs/objects-swamp-tower.md, one
+ * section per type.
  */
 public final class ClimberRegistry implements ActorRegistry
 {

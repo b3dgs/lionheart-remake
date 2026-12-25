@@ -614,18 +614,6 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     }
 
     @Override
-    public int getShiftX()
-    {
-        return 0;
-    }
-
-    @Override
-    public int getShiftY()
-    {
-        return getSway();
-    }
-
-    @Override
     public boolean hasColours()
     {
         return paletteIndex >= 0;
@@ -662,7 +650,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      *
      * @return The left, pixels.
      */
-    public double getX()
+    double getX()
     {
         return x;
     }
@@ -672,7 +660,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      *
      * @return The top, pixels from the top of the map.
      */
-    public double getY()
+    double getY()
     {
         return y;
     }
@@ -682,7 +670,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      *
      * @return The offset, pixels, negative upwards.
      */
-    public double getOffset()
+    double getOffset()
     {
         return jump.getOffset();
     }
@@ -692,7 +680,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      *
      * @return The count.
      */
-    public int getParts()
+    int getParts()
     {
         return parts.getCount();
     }
@@ -702,7 +690,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      *
      * @return The count.
      */
-    public int getPlatforms()
+    int getPlatforms()
     {
         return attacks.getPlatforms();
     }
@@ -712,7 +700,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      *
      * @return The count.
      */
-    public int getShots()
+    int getShots()
     {
         return attacks.getShots();
     }
@@ -722,7 +710,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      *
      * @return The count.
      */
-    public int getBalls()
+    int getBalls()
     {
         return attacks.getBalls();
     }

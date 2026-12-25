@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.cinematic;
 
 /**
- * A scene of still pictures and texts, each shown from a frame to another (extro part 3, {@code x_3_ext},
+ * A scene of still pictures and texts, each shown from a frame to another (extro part 3,
  * specs/cinematics.md 11.1 to 11.3): the hall, the glow of the amulet, the pictures of the story, Ilene, the sparkles,
  * the magic and the eyes. The pictures are drawn in the order of the table, the texts after them, in the small font and
  * the colour 1 of the screen, as the program does.

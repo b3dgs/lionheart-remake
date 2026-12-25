@@ -47,7 +47,7 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * Play the playtests of world 5 in their normal levels at 50 steps per second, with no restart, and check the
  * expectations of their routes: the ride of 5_1 from its start to the switch to the airship at the boss point 7777
- * (hero.md, "Ride, world 5"; bosses.md, "Metal dragon and airship"; batch G18c).
+ * (hero.md, "Ride, world 5"; bosses.md, "Metal dragon and airship").
  */
 final class World5PlaytestTest
 {

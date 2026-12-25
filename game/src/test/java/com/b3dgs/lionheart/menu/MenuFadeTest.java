@@ -70,7 +70,11 @@ final class MenuFadeTest
         fade.fadeDown();
         assertEquals(State.BLACK, fade.getState());
 
-        fade.show();
+        fade.fadeUp();
+        while (fade.getState() != State.SHOWN)
+        {
+            fade.step();
+        }
         assertEquals(0xFFFFFF, fade.getColor(0xFFFFFF));
         fade.fadeDown();
         for (int step = 1; step < MenuFade.STEPS; step++)

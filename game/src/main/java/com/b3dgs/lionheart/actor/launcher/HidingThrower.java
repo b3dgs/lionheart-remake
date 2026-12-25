@@ -221,7 +221,7 @@ public final class HidingThrower implements ActorBehaviour
      *
      * @return The state, {@link #DOWN} to {@link #LOWERING}.
      */
-    public int getState()
+    int getState()
     {
         return state;
     }
@@ -231,7 +231,7 @@ public final class HidingThrower implements ActorBehaviour
      *
      * @return The depth, pixels, 32 hidden, 0 up.
      */
-    public int getLow()
+    int getLow()
     {
         return low;
     }

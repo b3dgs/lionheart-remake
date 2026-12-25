@@ -32,22 +32,22 @@ import com.b3dgs.lionengine.ecs.World;
  */
 public final class Slots
 {
-    /** Hero, from the actions of his player to his intent (package hero, batch G06). */
+    /** Hero, from the actions of his player to his intent (package hero). */
     public static final int HERO = 500;
-    /** Behaviours of the actors, their speeds and states (package actor and its packages, batch G08). */
+    /** Behaviours of the actors, their speeds and states (package actor and its packages). */
     public static final int ACTORS = 1500;
     /**
      * Hero against the map and the objects, just after the collision of the engine: ropes, ledges, landing, picture
-     * (package hero, batch G06).
+     * (package hero).
      */
     public static final int HERO_CONTACTS = 4100;
-    /** Strokes of the hero, hits given and taken (package fight, batch G07). */
+    /** Strokes of the hero, hits given and taken (package fight). */
     public static final int FIGHT = 4500;
-    /** Pickups taken by a hero (package actor, batch G08). */
+    /** Pickups taken by a hero (package actor). */
     public static final int PICKUPS = 4600;
-    /** Actors created near a view and removed far from every view (package actor, batch G08). */
+    /** Actors created near a view and removed far from every view (package actor). */
     public static final int SPAWN = 6000;
-    /** Rules of the stage: checkpoints, exits, death and restart (package stage, batch G13). */
+    /** Rules of the stage: checkpoints, exits, death and restart (package stage). */
     public static final int STAGE = 7000;
 
     /**

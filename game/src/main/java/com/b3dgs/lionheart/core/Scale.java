@@ -122,39 +122,6 @@ public final class Scale
     }
 
     /**
-     * Convert a vertical speed of the specs, y downwards, to the engine, y upwards.
-     * 
-     * @param pixelsPerStepDown The speed in pixels per step, positive downwards.
-     * @return The speed in meters per second, positive upwards.
-     */
-    public static double toSpeedY(double pixelsPerStepDown)
-    {
-        return -toSpeed(pixelsPerStepDown);
-    }
-
-    /**
-     * Convert a horizontal acceleration of the specs to the engine.
-     * 
-     * @param pixelsPerStepSquared The change of speed in pixels per step, at each step, positive to the right.
-     * @return The acceleration in meters per second squared, positive to the right.
-     */
-    public static double toAcceleration(double pixelsPerStepSquared)
-    {
-        return toMeters(pixelsPerStepSquared) * RATE * RATE;
-    }
-
-    /**
-     * Convert a vertical acceleration of the specs, y downwards, to the engine, y upwards.
-     * 
-     * @param pixelsPerStepSquaredDown The change of speed in pixels per step, at each step, positive downwards.
-     * @return The acceleration in meters per second squared, positive upwards.
-     */
-    public static double toAccelerationY(double pixelsPerStepSquaredDown)
-    {
-        return -toAcceleration(pixelsPerStepSquaredDown);
-    }
-
-    /**
      * Get the value to draw between the last two steps: the drawing never computes a state, it only interpolates.
      * 
      * @param previous The value at the start of the last step.

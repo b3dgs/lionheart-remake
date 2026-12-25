@@ -15,8 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Guns, their beams, and the guards of the ship. Owner: batch G19. Specs:
- * docs/reference/specs/objects-castle-flight.md.
+ * Guns, their beams, and the guards of the ship. Specs: docs/reference/specs/objects-castle-flight.md.
  * 
  * <p>
  * Its types and their classes are in {@link GunnerRegistry}, the only registry of the package. It calls core, actor

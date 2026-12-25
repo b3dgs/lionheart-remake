@@ -70,18 +70,6 @@ public final class CinematicPlayer
     private boolean finished;
 
     /**
-     * Create the player.
-     * 
-     * @param file The timeline.
-     * @param pictures The pictures of its folder.
-     * @param seed The seed of the random numbers.
-     */
-    public CinematicPlayer(CinematicFile file, PictureTable pictures, long seed)
-    {
-        this(file, pictures, seed, Set.of(), Credits.NONE);
-    }
-
-    /**
      * Create a player at the step before the first, with the flags of the play and the credits.
      * 
      * @param file The timeline.
@@ -314,7 +302,7 @@ public final class CinematicPlayer
      * 
      * @return The frame, -1 before the first scene.
      */
-    public int getFrame()
+    int getFrame()
     {
         return index < 0 ? -1 : step - entries.get(index).shift();
     }
@@ -363,7 +351,7 @@ public final class CinematicPlayer
      * 
      * @return The scene, {@code null} before the first.
      */
-    public SceneData getScene()
+    SceneData getScene()
     {
         return index < 0 ? null : entries.get(index).scene();
     }
@@ -383,7 +371,7 @@ public final class CinematicPlayer
      * 
      * @return The colours.
      */
-    public ScreenColors getColors()
+    ScreenColors getColors()
     {
         return colors;
     }

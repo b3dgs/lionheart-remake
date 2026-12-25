@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * A boss of a head and parts that follow its moves. Owner: batch G18. Specs: docs/reference/specs/bosses.md.
+ * A boss of a head and parts that follow its moves. Specs: docs/reference/specs/bosses.md.
  * 
  * <p>
  * Its types and their classes are in {@link SegmentedRegistry}, the only registry of the package. It calls core,

@@ -299,7 +299,7 @@ public final class TimedShooter implements ActorBehaviour
      * 
      * @return The direction of the mouth, 0 to 7.
      */
-    public int getPhase()
+    int getPhase()
     {
         return phase;
     }

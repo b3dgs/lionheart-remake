@@ -24,8 +24,8 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: a boss of a head and parts that follow its moves. Owner: batch G18. Specs:
- * docs/reference/specs/bosses.md, one section per type.
+ * The registry of the package: a boss of a head and parts that follow its moves. Specs: docs/reference/specs/bosses.md,
+ * one section per type.
  */
 public final class SegmentedRegistry implements ActorRegistry
 {

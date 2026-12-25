@@ -15,8 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Actors of the water: the stream and what lives in it. Owner: batch G20. Specs:
- * docs/reference/specs/objects-castle-flight.md.
+ * Actors of the water: the stream and what lives in it. Specs: docs/reference/specs/objects-castle-flight.md.
  * 
  * <p>
  * Its types and their classes are in {@link StreamRegistry}, the only registry of the package. It calls core, actor

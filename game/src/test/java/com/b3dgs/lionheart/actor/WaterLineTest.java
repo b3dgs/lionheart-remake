@@ -166,7 +166,8 @@ final class WaterLineTest
     {
         final WaterLine water = water();
         water.step();
-        water.setLine(1000, -4);
+        water.setRest(1000);
+        water.setClimb(-4);
         assertEquals(1000 << WaterLine.FRACTION, water.getRestFixed());
         water.step();
         assertEquals((1000 << WaterLine.FRACTION) + 4 * WaterLine.CLIMB_BY_SPEED, water.getRestFixed(), "down");

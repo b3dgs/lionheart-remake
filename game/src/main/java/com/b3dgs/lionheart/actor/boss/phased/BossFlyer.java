@@ -30,14 +30,15 @@ import com.b3dgs.lionheart.actor.HitCheck;
  * goes back, and again. In the front it hurts and can be hit; its damage throws the hero upwards only
  * ({@link Actor#DAMAGING_ONLY}). A hit: effect 7, then the flash of 9 steps and the fall of the hurt, or the death by
  * an explosion, which ends the rise of the lava.
- *
+ * 
  * <p>
  * Its animations: {@code move} in the back (the little pictures, objects 12 and 13, as the slide), {@code slid} the
  * slide, {@code jump} the come (it grows), its second part the way back, {@code star} standing in the front (the big
  * pictures, objects 16 and 17), {@code warn} the scream, {@code atck} the attack, {@code gehi} the hurt; the first part
- * faces right, the second left (docs/game.md, open point of G20). The owner's playtest of 2026-12-20 saw it big in the
- * back: the little pictures are those of the back, the big ones those of the front. It is drawn with the sway table,
- * up and down by 2 pixels in 32 steps ({@link #getSway()}), in all its modes (bosses.md, "Constants and tables").
+ * faces right, the second left (docs/game.md, "World 7, 7-2 and boss 7"). The owner's playtest of
+ * 2026-12-20 saw it big in the back: the little pictures are those of the back, the big ones those of the front. It is
+ * drawn with the sway table, up and down by 2 pixels in 32 steps ({@link #getSway()}), in all its modes (bosses.md,
+ * "Constants and tables").
  */
 public final class BossFlyer implements ActorBehaviour
 {
@@ -435,7 +436,7 @@ public final class BossFlyer implements ActorBehaviour
      *
      * @return The mode.
      */
-    public int getMode()
+    int getMode()
     {
         return mode;
     }
@@ -445,7 +446,7 @@ public final class BossFlyer implements ActorBehaviour
      *
      * @return The hit points.
      */
-    public int getHitPoints()
+    int getHitPoints()
     {
         return hitPoints;
     }
@@ -455,7 +456,7 @@ public final class BossFlyer implements ActorBehaviour
      *
      * @return The left, pixels.
      */
-    public double getX()
+    double getX()
     {
         return x;
     }
@@ -465,7 +466,7 @@ public final class BossFlyer implements ActorBehaviour
      *
      * @return The top, pixels from the top of the map.
      */
-    public double getY()
+    double getY()
     {
         return y;
     }

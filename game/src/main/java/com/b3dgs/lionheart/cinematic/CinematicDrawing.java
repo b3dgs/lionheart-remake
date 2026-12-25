@@ -98,19 +98,6 @@ public final class CinematicDrawing implements AutoCloseable
     private final RenderBackend renderer;
 
     /**
-     * Create the drawing.
-     * 
-     * @param resources The resources.
-     * @param textures The textures of the renderer.
-     * @param table The pictures.
-     * @param frameHeight The lines of the frame.
-     */
-    public CinematicDrawing(Resources resources, TextureStore textures, PictureTable table, int frameHeight)
-    {
-        this(resources, textures, table, frameHeight, null);
-    }
-
-    /**
      * Create the drawing, with the renderer of the dynamic effects.
      * 
      * @param resources The resources.

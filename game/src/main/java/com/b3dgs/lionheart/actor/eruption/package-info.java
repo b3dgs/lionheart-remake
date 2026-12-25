@@ -15,8 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Columns and arcs that erupt from the ground, and what they carry. Owner: batch G18. Specs:
- * docs/reference/specs/objects-swamp-tower.md.
+ * Columns and arcs that erupt from the ground, and what they carry. Specs: docs/reference/specs/objects-swamp-tower.md.
  * 
  * <p>
  * Its types and their classes are in {@link EruptionRegistry}, the only registry of the package. It calls core, actor

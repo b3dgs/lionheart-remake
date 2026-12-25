@@ -243,7 +243,7 @@ public record PlacementFile(double cameraX, double cameraY, double cameraWidth, 
      * @param number The number of the record, from 1.
      * @return The record, {@code null} if none.
      */
-    public Placed find(int number)
+    Placed find(int number)
     {
         for (int i = 0; i < records.size(); i++)
         {

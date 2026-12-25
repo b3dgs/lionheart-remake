@@ -24,7 +24,7 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: actors of the water: the stream and what lives in it. Owner: batch G20. Specs:
+ * The registry of the package: actors of the water: the stream and what lives in it. Specs:
  * docs/reference/specs/objects-castle-flight.md, one section per type.
  */
 public final class StreamRegistry implements ActorRegistry

@@ -545,7 +545,7 @@ public final class JumpingShooter implements ActorBehaviour
      * 
      * @return {@link #GROUND} to {@link #FALLING}.
      */
-    public int getPhase()
+    int getPhase()
     {
         return phase;
     }
@@ -555,7 +555,7 @@ public final class JumpingShooter implements ActorBehaviour
      * 
      * @return {@code true} if it faces right.
      */
-    public boolean isRight()
+    boolean isRight()
     {
         return right;
     }
@@ -565,7 +565,7 @@ public final class JumpingShooter implements ActorBehaviour
      * 
      * @return Below 0 before a shot, above 0 the pause after a salvo.
      */
-    public int getShoot()
+    int getShoot()
     {
         return shoot;
     }

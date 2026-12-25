@@ -107,7 +107,7 @@ public final class CatapultStone implements ActorBehaviour
      *
      * @return {@code true} once its catapult threw it.
      */
-    public boolean isFree()
+    boolean isFree()
     {
         return free;
     }

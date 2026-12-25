@@ -139,7 +139,7 @@ final class World2PlaytestTest
     }
 
     /**
-     * Test that the script ends 2_2, the owner's straight route that kills the two big spiders (batch G15c).
+     * Test that the script ends 2_2, the owner's straight route that kills the two big spiders.
      */
     @Test
     void testStage22()

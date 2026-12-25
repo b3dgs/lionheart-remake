@@ -112,7 +112,7 @@ public final class LauncherPage implements LauncherNavigator
      * 
      * @return The depth, 0 on the first panel.
      */
-    public int getDepth()
+    int getDepth()
     {
         return stack.size();
     }
@@ -132,7 +132,7 @@ public final class LauncherPage implements LauncherNavigator
      * 
      * @return The index of the row, {@link #NO_ROW} when the panel has none to choose.
      */
-    public int getCursor()
+    int getCursor()
     {
         return cursor == null ? NO_ROW : panel.getShown().indexOf(cursor);
     }

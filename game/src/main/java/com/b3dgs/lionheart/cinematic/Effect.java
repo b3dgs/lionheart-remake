@@ -59,7 +59,7 @@ public record Effect(EffectFilter filter, double x, double y, double strength, L
      * @return The value.
      * @throws IllegalArgumentException If the effect has no such parameter.
      */
-    public double value(String name)
+    double value(String name)
     {
         for (int i = 0; i < values.size(); i++)
         {

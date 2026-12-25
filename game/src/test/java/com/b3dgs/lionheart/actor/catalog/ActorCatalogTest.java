@@ -46,8 +46,8 @@ import com.b3dgs.lionheart.actor.walker.WalkerRegistry;
 
 /**
  * Test {@link ActorCatalog}: every type of {@code original/enemies.tsv} and of the remake in exactly one
- * package, the packages of the
- * batches that run at the same time never shared, the classes named by behaviour.
+ * package, the groups of types never
+ * sharing a package, the classes named by behaviour.
  */
 final class ActorCatalogTest
 {
@@ -88,25 +88,25 @@ final class ActorCatalogTest
                                                           "moon");
 
     /**
-     * Get the types of the batches of docs/architecture.md, "Actors".
+     * Get the types by group of docs/architecture.md, "Actors".
      * 
-     * @return The types of each batch.
+     * @return The types of each group.
      */
-    private static Map<String, Set<Integer>> batches()
+    private static Map<String, Set<Integer>> groups()
     {
-        final Map<String, Set<Integer>> batches = new TreeMap<>();
-        batches.put("G08", types(0, range(2, 8), range(10, 16), 38, 39, 40, 54, 60));
-        batches.put("G12", types(range(17, 26)));
-        batches.put("G15", types(45, 46, 47, 51, 52, 53));
-        batches.put("G16", types(27, 28));
-        batches.put("G17", types(range(29, 37), range(41, 44)));
-        batches.put("G18", types(48, 49, 50, 55, 56, 57, 58, 59, 61));
-        batches.put("G19", types(range(65, 76), range(82, 86), range(89, 101)));
-        batches.put("G20", types(62, 63, 64, 77, 78, 79, 80, 81, 87, 88));
-        batches.put("G25", types(range(102, 104)));
-        batches.put("G38", types(range(105, 107)));
-        batches.put("G39", types(108, 109));
-        return batches;
+        final Map<String, Set<Integer>> groups = new TreeMap<>();
+        groups.put("common", types(0, range(2, 8), range(10, 16), 38, 39, 40, 54, 60));
+        groups.put("shooters", types(range(17, 26)));
+        groups.put("brood", types(45, 46, 47, 51, 52, 53));
+        groups.put("climbers", types(27, 28));
+        groups.put("launchers", types(range(29, 37), range(41, 44)));
+        groups.put("eruptions", types(48, 49, 50, 55, 56, 57, 58, 59, 61));
+        groups.put("flight", types(range(65, 76), range(82, 86), range(89, 101)));
+        groups.put("water", types(62, 63, 64, 77, 78, 79, 80, 81, 87, 88));
+        groups.put("underworld", types(range(102, 104)));
+        groups.put("ambush", types(range(105, 107)));
+        groups.put("bone", types(108, 109));
+        return groups;
     }
 
     /**
@@ -181,15 +181,14 @@ final class ActorCatalogTest
     }
 
     /**
-     * Test that each package of actors has one registry, and that the batches that write actors never share a
-     * package.
+     * Test that each package of actors has one registry, whose types are of one group.
      */
     @Test
-    void testPackagesByBatch()
+    void testPackagesByGroup()
     {
-        final Map<String, Set<Integer>> batches = batches();
+        final Map<String, Set<Integer>> groups = groups();
         final Set<Integer> all = new TreeSet<>();
-        batches.values().forEach(all::addAll);
+        groups.values().forEach(all::addAll);
         assertEquals(new ActorCatalog().getTypes(), all);
 
         final Set<String> packages = new HashSet<>();
@@ -200,11 +199,11 @@ final class ActorCatalogTest
             assertTrue(name.startsWith(ROOT), name);
             assertTrue(registry.getClass().getSimpleName().endsWith("Registry"), name);
             final List<String> owners = new ArrayList<>();
-            batches.forEach((batch, types) ->
+            groups.forEach((group, types) ->
             {
                 if (types.containsAll(registry.getFactories().keySet()))
                 {
-                    owners.add(batch);
+                    owners.add(group);
                 }
             });
             assertEquals(1, owners.size(), () -> name + " " + registry.getFactories().keySet() + " in " + owners);
@@ -241,7 +240,7 @@ final class ActorCatalogTest
 
         assertEquals(HoleJumper.class, catalog.getFactory(WalkerRegistry.HOLE_JUMPER).create().getClass());
         assertEquals(WalkerRegistry.class, catalog.getRegistry(WalkerRegistry.EATER).getClass());
-        assertEquals(TYPES + REMAKE_TYPES, catalog.getRegistries().size());
+        assertEquals(TYPES + REMAKE_TYPES, catalog.getTypes().size());
         assertThrows(IllegalArgumentException.class, () -> catalog.getRegistry(1));
         final Set<Integer> types = catalog.getTypes();
         final Integer zero = Integer.valueOf(0);

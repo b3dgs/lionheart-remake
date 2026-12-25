@@ -40,8 +40,8 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * Play the playtests of world 7 in their normal levels at 50 steps per second, with no restart, and check the
  * expectations of their routes (docs/levels.md, "What a playtest expects"): 7_1 from its start to its exit while the
- * water rises behind the hero, 7_2 from its start to boss 7 beaten and the end of the story (batch G20c, routes seeded
- * from the owner's recordings of the original).
+ * water rises behind the hero, 7_2 from its start to boss 7 beaten and the end of the story (routes seeded from the
+ * owner's recordings of the original).
  */
 final class World7PlaytestTest
 {

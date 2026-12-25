@@ -514,7 +514,7 @@ public final class ActorGround
      * 
      * @return {@code true} if found.
      */
-    public boolean isFound()
+    boolean isFound()
     {
         return found;
     }

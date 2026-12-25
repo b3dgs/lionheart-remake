@@ -18,7 +18,6 @@ package com.b3dgs.lionheart.menu;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 
 /**
@@ -41,8 +40,6 @@ public final class MenuPage
     private final Runnable back;
     /** What is told when the cursor moves, {@code null} for nothing. */
     private Runnable moved;
-    /** What takes the button pressed while a binding is waited for, {@code null} when none is. */
-    private IntConsumer capture;
     /** The row of the cursor. */
     private int cursor;
     /** The place of the text of a row that has a value, bitmap pixels. */
@@ -166,26 +163,6 @@ public final class MenuPage
     }
 
     /**
-     * Wait for a button: the next button pressed goes to the consumer, nothing else acts until then.
-     * 
-     * @param capture The consumer of the code, {@code null} to stop waiting.
-     */
-    public void setCapture(IntConsumer capture)
-    {
-        this.capture = capture;
-    }
-
-    /**
-     * Tell if a button is waited for.
-     * 
-     * @return {@code true} while a binding is captured.
-     */
-    public boolean isCapturing()
-    {
-        return capture != null;
-    }
-
-    /**
      * Get the look.
      * 
      * @return The look.
@@ -274,16 +251,6 @@ public final class MenuPage
      */
     public void update(MenuInput input, double pointerX, double pointerY)
     {
-        if (capture != null)
-        {
-            if (input.isBindable())
-            {
-                final IntConsumer taker = capture;
-                capture = null;
-                taker.accept(input.getCode());
-            }
-            return;
-        }
         if (input.isBack())
         {
             if (back != null)
@@ -314,7 +281,7 @@ public final class MenuPage
     public void hover(double x, double y)
     {
         final int row = getRowAt(x, y);
-        if (row >= 0 && !isCapturing())
+        if (row >= 0)
         {
             moveTo(row);
         }

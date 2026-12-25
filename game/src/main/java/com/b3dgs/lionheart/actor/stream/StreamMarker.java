@@ -143,7 +143,7 @@ public final class StreamMarker implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getEffects()
+    int getEffects()
     {
         return effects;
     }
@@ -153,7 +153,7 @@ public final class StreamMarker implements ActorBehaviour
      *
      * @return {@code true} once its effect is done or the water passed it.
      */
-    public boolean isPassive()
+    boolean isPassive()
     {
         return passive;
     }

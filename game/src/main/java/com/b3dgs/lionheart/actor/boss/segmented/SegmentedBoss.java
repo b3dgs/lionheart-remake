@@ -649,7 +649,7 @@ public final class SegmentedBoss implements ActorBehaviour
      *
      * @return The delay.
      */
-    public int getDelay()
+    int getDelay()
     {
         return delay;
     }
@@ -659,7 +659,7 @@ public final class SegmentedBoss implements ActorBehaviour
      *
      * @return The jumps, 0 to 6.
      */
-    public int getJumps()
+    int getJumps()
     {
         return jumpsLeft;
     }
@@ -679,7 +679,7 @@ public final class SegmentedBoss implements ActorBehaviour
      *
      * @return The x, whole pixels.
      */
-    public int getX()
+    int getX()
     {
         return x;
     }

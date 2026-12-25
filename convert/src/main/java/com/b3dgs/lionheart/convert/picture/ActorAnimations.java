@@ -93,19 +93,6 @@ final class ActorAnimations
     }
 
     /**
-     * Add the animations of a chunk.
-     * 
-     * @param chunk The identifier of the chunk, for example {@code MOVE}.
-     * @param frames The column {@code frames}: entries {@code object,frame} separated by a space.
-     * @param cells The cell of the sheet of each picture, by {@link #key(int, int)}.
-     * @throws IOException If the chunk is read twice or has a picture without cell.
-     */
-    void add(String chunk, String frames, Map<Integer, Integer> cells) throws IOException
-    {
-        add(chunk, new int[2], frames, "", cells);
-    }
-
-    /**
      * Add the animations of a chunk with its offsets.
      * 
      * @param chunk The identifier of the chunk, for example {@code MOVE}.

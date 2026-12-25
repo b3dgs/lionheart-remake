@@ -134,7 +134,7 @@ public final class HeadBeam implements ActorBehaviour
      *
      * @return The steps.
      */
-    public int getSteps()
+    int getSteps()
     {
         return stepCount;
     }

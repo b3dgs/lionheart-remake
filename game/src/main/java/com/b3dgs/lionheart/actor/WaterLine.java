@@ -116,7 +116,7 @@ public final class WaterLine
      * @param index The index, from 0 to {@value #SINE_ENTRIES} excluded.
      * @return The entry.
      */
-    public static int sine(int index)
+    static int sine(int index)
     {
         return Sine.get(index);
     }
@@ -243,19 +243,6 @@ public final class WaterLine
                 real = getTideLine();
             }
         }
-    }
-
-    /**
-     * Set the rest line and the speed of its rise: a marker of the stream, the lava of the last boss.
-     * 
-     * @param rest The rest line, pixels from the top of the map.
-     * @param climb The speed of the rise, in units of {@value #CLIMB_BY_SPEED} / 65536 pixel by step, positive
-     *            upwards.
-     */
-    public void setLine(int rest, int climb)
-    {
-        setRest(rest);
-        setClimb(climb);
     }
 
     /**

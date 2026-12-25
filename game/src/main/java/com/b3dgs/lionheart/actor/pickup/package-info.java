@@ -15,8 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * What the hero takes: one class, the effect of each type in its data. Owner: batch G08. Specs:
- * docs/reference/specs/objects-common.md.
+ * What the hero takes: one class, the effect of each type in its data. Specs: docs/reference/specs/objects-common.md.
  * 
  * <p>
  * Its types and their classes are in {@link PickupRegistry}, the only registry of the package. It calls core, actor

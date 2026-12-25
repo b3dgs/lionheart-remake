@@ -337,7 +337,7 @@ public final class PassivePart implements ActorBehaviour
      * 
      * @return {@code true} if the trunk was hit since the last call.
      */
-    public boolean takeTrunkHit()
+    boolean takeTrunkHit()
     {
         final boolean hit = trunkHit;
         trunkHit = false;
@@ -349,7 +349,7 @@ public final class PassivePart implements ActorBehaviour
      * 
      * @return {@link ActorAnimation#RUNNING}, {@link ActorAnimation#END} or {@link ActorAnimation#LOOPED}.
      */
-    public int getCode()
+    int getCode()
     {
         return code;
     }

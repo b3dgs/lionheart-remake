@@ -137,7 +137,7 @@ public record Credits(List<Credits.Entry> entries)
      * 
      * @return The lines.
      */
-    public int getLines()
+    int getLines()
     {
         int lines = 0;
         for (final Entry entry : entries)

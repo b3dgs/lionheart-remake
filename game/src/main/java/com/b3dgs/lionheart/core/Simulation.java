@@ -78,8 +78,6 @@ public final class Simulation
     private final TraitStorage<Movable> movables;
     /** Boxes of the objects, meters. */
     private final TraitStorage<Collidable> collidables;
-    /** Grounded state and jump of the objects. */
-    private final TraitStorage<Jumpable> jumpables;
     /** The only collision system of the world, against the objects and, once a stage gives them, the tiles. */
     private final CollisionSystem collision;
     /** The players, by index. */
@@ -126,7 +124,7 @@ public final class Simulation
         transformables = world.register(Transformable.TYPE);
         movables = world.register(Movable.TYPE);
         collidables = world.register(Collidable.TYPE);
-        jumpables = world.register(Jumpable.TYPE);
+        world.register(Jumpable.TYPE);
         collision = new CollisionSystem(world);
         world.addSystem(new TransformCaptureSystem(world));
         world.addSystem(new MovementSystem(world));
@@ -181,27 +179,6 @@ public final class Simulation
     public Stock getStock(int player)
     {
         return stocks.get(player);
-    }
-
-    /**
-     * Get the player whose hero is an object.
-     * 
-     * @param object The object.
-     * @return The index of the player, {@link Event#NONE} when the object is the hero of no player.
-     */
-    public int getPlayerOf(long object)
-    {
-        if (object != World.NO_OBJECT)
-        {
-            for (int i = 0; i < heroes.length; i++)
-            {
-                if (heroes[i] == object)
-                {
-                    return i;
-                }
-            }
-        }
-        return Event.NONE;
     }
 
     /**
@@ -345,16 +322,6 @@ public final class Simulation
     }
 
     /**
-     * Get the grounded state and the jump of the objects.
-     * 
-     * @return The storage of the jumps.
-     */
-    public TraitStorage<Jumpable> getJumpables()
-    {
-        return jumpables;
-    }
-
-    /**
      * Get the only collision system of the world: the stage gives it its tiles, the hero and the actors listen to it.
      * 
      * @return The collision system.
@@ -392,18 +359,6 @@ public final class Simulation
     public int getPlayerCount()
     {
         return players.size();
-    }
-
-    /**
-     * Get a player.
-     * 
-     * @param index The index of the player.
-     * @return The player.
-     * @throws IndexOutOfBoundsException If there is no player of this index.
-     */
-    public Player getPlayer(int index)
-    {
-        return players.get(index);
     }
 
     /**

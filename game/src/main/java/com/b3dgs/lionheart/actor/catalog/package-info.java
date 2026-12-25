@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The catalog of every type of actor, joined from the registries of the packages of actors. Owner: batch G08. It calls
- * actor and the registries; the stage, the gallery and the editor read it.
+ * The catalog of every type of actor, joined from the registries of the packages of actors. It calls actor and the
+ * registries; the stage, the gallery and the editor read it.
  */
 package com.b3dgs.lionheart.actor.catalog;

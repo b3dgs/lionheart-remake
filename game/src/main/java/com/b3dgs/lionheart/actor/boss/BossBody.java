@@ -48,20 +48,6 @@ public interface BossBody
     int getPicture();
 
     /**
-     * Get the horizontal shift of the drawing of the body and its parts: the sway.
-     * 
-     * @return The shift, pixels to the right.
-     */
-    int getShiftX();
-
-    /**
-     * Get the vertical shift of the drawing of the body and its parts: the sway.
-     * 
-     * @return The shift, pixels downwards.
-     */
-    int getShiftY();
-
-    /**
      * Tell if the boss writes its colours in this step. A boss that does not leaves the objects of its set in the
      * colours of the stage, with the line palette of its tiles (boss 7 before the statue).
      * 

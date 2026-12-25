@@ -24,7 +24,7 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: a fighter in a duel with the hero, and what closes the way. Owner: batch G17. Specs:
+ * The registry of the package: a fighter in a duel with the hero, and what closes the way. Specs:
  * docs/reference/specs/objects-swamp-tower.md, one section per type.
  */
 public final class DuelRegistry implements ActorRegistry

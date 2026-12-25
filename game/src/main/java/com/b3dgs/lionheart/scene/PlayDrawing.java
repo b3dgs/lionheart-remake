@@ -50,12 +50,12 @@ import com.b3dgs.lionheart.view.StagePicture;
 import com.b3dgs.lionheart.view.WaterWobble;
 
 /**
- * The drawing of a {@link StagePlay}: the picture of the stage in the view of each player (G09), the actors and the
- * heroes through its hook, the sword trail, the blinking of a pushed hero and the sinking of a drowned one, then the
- * panel of each player at the top of his view. The actors take the colours of the tiles of their lines, the heroes the
- * colours of the water under its surface, and both the wobble of the water (copper.md, "Water"). The first line of
- * the hero is the one of the boss part once switched, and the pictures follow the map of a boss part played in place.
- * It changes nothing of the play; call {@link #close()} at the end.
+ * The drawing of a {@link StagePlay}: the picture of the stage in the view of each player, the actors and the heroes
+ * through its hook, the sword trail, the blinking of a pushed hero and the sinking of a drowned one, then the panel of
+ * each player at the top of his view. The actors take the colours of the tiles of their lines, the heroes the colours
+ * of the water under its surface, and both the wobble of the water (copper.md, "Water"). The first line of the hero is
+ * the one of the boss part once switched, and the pictures follow the map of a boss part played in place. It changes
+ * nothing of the play; call {@link #close()} at the end.
  */
 final class PlayDrawing implements AutoCloseable
 {

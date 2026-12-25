@@ -51,7 +51,7 @@ public final class HeroSteed
 
     /**
      * Give the hero to the flight of the cheat mode, or give him his rules back (game-loop.md, "Cheat mode",
-     * flying: {@code DoHero} only moves the objects then). The play moves him by the mouse.
+     * flying: the step of the hero only moves the objects then). The play moves him by the mouse.
      * 
      * @param flight {@code true} to fly by the mouse.
      */
