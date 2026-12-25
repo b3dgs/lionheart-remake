@@ -26,7 +26,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -46,15 +45,6 @@ final class GameDataFolderTest
     private final List<String> lines = new ArrayList<>();
     /** The log. */
     private final Log log = new Log((level, message, error) -> lines.add(message.toString()));
-
-    /**
-     * Forget the folder.
-     */
-    @AfterEach
-    void forget()
-    {
-        Game.useDataFolder(null, log);
-    }
 
     /**
      * Read a file of the resources.
@@ -85,17 +75,17 @@ final class GameDataFolderTest
         Files.writeString(replaced, "replaced");
         Files.writeString(folder.resolve("new.txt"), "new");
 
-        Game.useDataFolder(folder.toFile(), log);
+        final DataFolder data = Game.openDataFolder(folder.toFile(), log);
 
-        assertEquals("replaced", read(Game.createResources(), strings));
-        assertEquals("new", read(Game.createResources(), new ResourceKey("new.txt")));
-        assertEquals("replaced", read(Game.createResources(new MemoryProvider()), strings));
+        assertEquals("replaced", read(Game.createPlayerResources(data), strings));
+        assertEquals("new", read(Game.createPlayerResources(data), new ResourceKey("new.txt")));
+        assertEquals("replaced", read(Game.createPlayerResources(data, new MemoryProvider()), strings));
         assertEquals(1, lines.size());
         assertTrue(lines.get(0).contains(DataFolder.NAME), lines.get(0));
 
-        Game.useDataFolder(temporary.resolve("absent").toFile(), log);
+        final DataFolder absent = Game.openDataFolder(temporary.resolve("absent").toFile(), log);
 
-        assertEquals(packaged, read(Game.createResources(), strings));
+        assertEquals(packaged, read(Game.createPlayerResources(absent), strings));
         assertEquals(1, lines.size());
     }
 }

@@ -181,8 +181,7 @@ public final class MenuScenes
         touch = base.touch();
         features = new MenuModel.Features(supported,
                                           isFlickerOffered(refreshRate),
-                                          touch != null,
-                                          players.size());
+                                          touch != null);
         services = base.withMenus(this);
     }
 
@@ -589,11 +588,7 @@ public final class MenuScenes
         final Runnable introduction = intro == null ? null : this::replayIntro;
         final Runnable quit = getQuit();
         final Runnable start = () -> title.leave(() -> switcher.accept(startGame()));
-        final MenuModel.Actions actions = new MenuModel.Actions(start,
-                                                                introduction,
-                                                                quit,
-                                                                this::setStrings,
-                                                                this::setBindings);
+        final MenuModel.Actions actions = new MenuModel.Actions(start, introduction, quit);
         return new MenuModel(services.resources(), services.saves(), services.strings(), features, actions, sound());
     }
 

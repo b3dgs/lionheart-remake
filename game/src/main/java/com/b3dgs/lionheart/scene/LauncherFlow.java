@@ -24,6 +24,7 @@ import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.runtime.Scene;
+import com.b3dgs.lionheart.core.DataFolder;
 import com.b3dgs.lionheart.menu.LauncherModel;
 import com.b3dgs.lionheart.menu.LauncherScene;
 import com.b3dgs.lionheart.random.RandomStage;
@@ -66,6 +67,8 @@ final class LauncherFlow
     {
         // No display to change.
     };
+    /** The data folder of the player, read after the files of a level made from a seed, {@code null} for none. */
+    private DataFolder dataFolder;
     /** The model of the panels, created with the first scene. */
     private LauncherModel model;
     /** The launcher menu shown, {@code null} before the first. */
@@ -103,6 +106,16 @@ final class LauncherFlow
     void setDisplay(Consumer<Options> applier)
     {
         display = applier;
+    }
+
+    /**
+     * Give the flow the data folder of the player, for the resources of a level made from a seed.
+     * 
+     * @param folder The data folder, {@code null} for none.
+     */
+    void setDataFolder(DataFolder folder)
+    {
+        dataFolder = folder;
     }
 
     /**
@@ -213,9 +226,10 @@ final class LauncherFlow
         {
             return services;
         }
-        return services.withResources(Game.createResources(RandomStage.makeFiles(services.resources(),
-                                                                                 model.getStageFile(),
-                                                                                 model.getSeed().get())));
+        return services.withResources(Game.createPlayerResources(dataFolder,
+                                                                 RandomStage.makeFiles(services.resources(),
+                                                                                       model.getStageFile(),
+                                                                                       model.getSeed().get())));
     }
 
     /**

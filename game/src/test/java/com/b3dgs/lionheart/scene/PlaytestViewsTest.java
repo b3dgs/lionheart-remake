@@ -319,7 +319,7 @@ final class PlaytestViewsTest
     /**
      * Run a step of a play and check its frame, but in the step after one where the window of the logic jumped by more
      * than the margin of the creation (what it reaches is created even in sight, as in the original: a climb;
-     * objects.md, "Creation and drawing: DoGegner"), the hero restarted or the map changed (the records are created
+     * objects.md, "Each frame"), the hero restarted or the map changed (the records are created
      * again, in view at once), since the spawn of a step reads the window placed in the step before.
      * 
      * @param play The play.

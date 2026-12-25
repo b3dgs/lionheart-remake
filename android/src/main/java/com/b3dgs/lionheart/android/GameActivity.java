@@ -73,7 +73,7 @@ public final class GameActivity extends Activity
         final Rect bounds = Devices.getWindowBounds(this);
         final ResourceProvider storage = ApplicationStorage.forFilesFolder(this);
         final Log log = new Log(new AndroidLogSink());
-        Game.useDataFolder(getDataFolder(), log);
+        final DataFolder data = Game.openDataFolder(getDataFolder(), log);
         final Options options = Game.readOptions(storage, log);
         final ViewSize frame = Game.frame(bounds.width(), bounds.height(), options);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
@@ -92,8 +92,9 @@ public final class GameActivity extends Activity
                                          false,
                                          null,
                                          Devices.getRefreshRate(this),
-                                         log);
-        game = Game.start(platform, new GlRenderBackend(platform, Game.createResources()), launch);
+                                         log,
+                                         data);
+        game = Game.start(platform, new GlRenderBackend(platform, Game.createPlayerResources(data)), launch);
     }
 
     /**

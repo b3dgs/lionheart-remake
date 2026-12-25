@@ -22,6 +22,10 @@ import com.b3dgs.lionengine.render.Shapes;
 /**
  * Draws the touch controls over the frame: the pad and its held directions, the jump and the stroke, brighter while
  * held. It changes nothing of the controls.
+ * 
+ * <p>
+ * The colours and sizes are choices of the remake, no spec of the original gives them.
+ * </p>
  */
 public final class TouchView
 {

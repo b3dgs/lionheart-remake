@@ -18,17 +18,13 @@ package com.b3dgs.lionheart.menu;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
-import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import com.b3dgs.lionengine.StringTable;
-import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.save.Options;
-import com.b3dgs.lionheart.save.Progress;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.StoryFile;
@@ -270,29 +266,13 @@ public final class MenuModel
     }
 
     /**
-     * Get the saved progress of the story and the difficulty chosen.
-     * 
-     * @return The progress, empty when there is none.
-     */
-    public Optional<Progress> getProgress()
-    {
-        return saves.loadProgress(getOptions().story(), getOptions().difficulty());
-    }
-
-    /**
      * What the player's choices ask of the rest of the game.
      * 
      * @param start Start or resume the story chosen.
      * @param intro Play the introduction, {@code null} when the game has none.
      * @param quit Leave the game, {@code null} when the platform cannot quit.
-     * @param language Told the table of the texts after a change of the language.
-     * @param bindings Told the bindings of the players after a change.
      */
-    public record Actions(Runnable start,
-                          Runnable intro,
-                          Runnable quit,
-                          Consumer<StringTable> language,
-                          Consumer<List<Bindings>> bindings)
+    public record Actions(Runnable start, Runnable intro, Runnable quit)
     {
         // Record
     }
@@ -304,9 +284,8 @@ public final class MenuModel
      * @param flicker {@code true} if the display is at 50 Hz or a multiple of it, where the flicker of the original is
      *            offered (requirement V4).
      * @param touch {@code true} if the device has touch controls to set.
-     * @param players The number of players, whose bindings are set.
      */
-    public record Features(Predicate<OutputFilter> supported, boolean flicker, boolean touch, int players)
+    public record Features(Predicate<OutputFilter> supported, boolean flicker, boolean touch)
     {
         // Record
     }

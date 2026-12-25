@@ -75,6 +75,7 @@ final class LauncherStart
         menus.setView(options -> launch.original() ? fixed : Game.frame(display.platform(), options), cinematics);
         final LauncherFlow launcher = new LauncherFlow(menus, switcher, frame, players, launch.original());
         launcher.setDisplay(display::apply);
+        launcher.setDataFolder(launch.dataFolder());
         menus.setLauncher(launcher::create);
     }
 }

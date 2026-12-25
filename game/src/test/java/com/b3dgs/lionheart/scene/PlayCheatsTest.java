@@ -415,44 +415,44 @@ final class PlayCheatsTest
         create();
         switchCheats();
         tap(Actions.CONTROL);
-        assertTrue(play.getCheats().isFlying(0));
+        assertTrue(play.getCheats().getFlight().isFlying(0));
         assertTrue(getHero().getSteed().isCheatFlight());
         final Transformable place = play.getPlace(0);
-        play.getCheats().setPointer(0, 100.0, 100.0);
+        play.getCheats().getFlight().setPointer(0, 100.0, 100.0);
         step();
         final double x = place.getX();
         final double y = place.getY();
-        play.getCheats().setPointer(0, 110.0, 80.0);
+        play.getCheats().getFlight().setPointer(0, 110.0, 80.0);
         step();
         assertEquals(x + Scale.toMeters(10.0), place.getX(), PRECISION);
         assertEquals(y + Scale.toMeters(20.0), place.getY(), PRECISION);
         assertEquals(x, place.getPreviousX(), PRECISION, "drawn from the place before the move, as the camera");
         assertEquals(y, place.getPreviousY(), PRECISION);
-        play.getCheats().setPointer(0, 400.0, 80.0);
+        play.getCheats().getFlight().setPointer(0, 400.0, 80.0);
         step();
-        assertEquals(x + Scale.toMeters(10.0 + PlayCheats.POINTER_MAX), place.getX(), PRECISION);
+        assertEquals(x + Scale.toMeters(10.0 + CheatFlight.POINTER_MAX), place.getX(), PRECISION);
         step();
-        assertEquals(x + Scale.toMeters(10.0 + PlayCheats.POINTER_MAX), place.getX(), PRECISION, "still mouse");
+        assertEquals(x + Scale.toMeters(10.0 + CheatFlight.POINTER_MAX), place.getX(), PRECISION, "still mouse");
 
         final double held = place.getX();
-        play.getCheats().setMotion(0, 0.4, 0.0);
+        play.getCheats().getFlight().setMotion(0, 0.4, 0.0);
         step();
         assertEquals(held, place.getX(), PRECISION, "the mouse held: less than half a pixel kept");
-        play.getCheats().setMotion(0, 0.4, -3.0);
+        play.getCheats().getFlight().setMotion(0, 0.4, -3.0);
         step();
         assertEquals(held + Scale.toMeters(1.0), place.getX(), PRECISION, "the parts of a pixel added");
-        play.getCheats().setPointer(0, 0.0, 0.0);
+        play.getCheats().getFlight().setPointer(0, 0.0, 0.0);
         step();
         assertEquals(held + Scale.toMeters(1.0), place.getX(), PRECISION, "the mouse released: no jump");
 
         tap(Actions.CONTROL);
-        assertFalse(play.getCheats().isFlying(0));
+        assertFalse(play.getCheats().getFlight().isFlying(0));
         assertFalse(getHero().getSteed().isCheatFlight());
     }
 
     /**
      * Test that a hero takes no pickup while flying by the mouse (owner, 2026-12-21): the flight ends the step of the
-     * hero before his contacts (game-loop.md, "Inside DoHero", point 3; collisions.md, "Each frame", point 7); once the
+     * hero before his contacts (game-loop.md, "Each frame", the hero step, 3; collisions.md, "Each frame", point 7); once the
      * flight ended on a crystal of 1-1 he takes it, the mode still on (owner, 2026-12-21: pickup off only while
      * flying).
      */
@@ -462,7 +462,7 @@ final class PlayCheatsTest
         create();
         switchCheats();
         tap(Actions.CONTROL);
-        assertTrue(play.getCheats().isFlying(0));
+        assertTrue(play.getCheats().getFlight().isFlying(0));
         final Transformable place = play.getPlace(0);
         final int crystals = play.getStock(0).getCrystals();
         for (double x = CRYSTAL_X - APPROACH; x < CRYSTAL_X + CRYSTALS_WIDTH; x += FLIGHT_STEP)
@@ -489,7 +489,7 @@ final class PlayCheatsTest
         place.setPosition(x, y);
         place.setPreviousPosition(x, y);
         tap(Actions.CONTROL);
-        assertFalse(play.getCheats().isFlying(0));
+        assertFalse(play.getCheats().getFlight().isFlying(0));
         assertTrue(play.getCheats().isOn());
         assertTrue(play.getStock(0).getCrystals() > crystals, "the pickup in the cheat mode without the flight");
     }
@@ -504,7 +504,7 @@ final class PlayCheatsTest
         create();
         switchCheats();
         tap(Actions.CONTROL);
-        assertTrue(play.getCheats().isFlying(0));
+        assertTrue(play.getCheats().getFlight().isFlying(0));
         final LevelExit exit = findExit();
         final double x = exit.area().x() + exit.area().width() / 2.0;
         final double y = exit.area().y() + Scale.toMeters(1.0);
@@ -517,7 +517,7 @@ final class PlayCheatsTest
         down[Actions.CONTROL.id()] = true;
         step();
         down[Actions.CONTROL.id()] = false;
-        assertFalse(play.getCheats().isFlying(0));
+        assertFalse(play.getCheats().getFlight().isFlying(0));
         step();
         assertNotNull(play.getProgress().getExit(), "the exit once the flight ended");
     }

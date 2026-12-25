@@ -19,7 +19,7 @@ package com.b3dgs.lionheart.input;
 /**
  * Sizes and places of the touch controls (requirement G6), an option of the player: a direction pad on one side, the
  * stroke and the jump on the other, bottom of the frame, kept {@code margin} pixels inside its edges (the safe area).
- * In pixels of the logical frame.
+ * In pixels of the logical frame. The places and sizes are choices of the remake, no spec of the original gives them.
  * 
  * @param pad The diameter of the direction pad.
  * @param button The diameter of the stroke and of the jump.

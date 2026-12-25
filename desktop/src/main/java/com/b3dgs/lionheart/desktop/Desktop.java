@@ -30,6 +30,7 @@ import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
 import com.b3dgs.lionengine.resources.FileStorageProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
+import com.b3dgs.lionheart.core.DataFolder;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
@@ -75,7 +76,8 @@ public final class Desktop
         final ResourceProvider storage = FileStorageProvider.forUserData(Saves.GAME_ID);
         final Log log = new Log();
         final CodeSource code = Desktop.class.getProtectionDomain().getCodeSource();
-        Game.useDataFolder(DesktopLaunch.getData(code == null ? null : code.getLocation()), log);
+        final DataFolder data = Game.openDataFolder(DesktopLaunch.getData(code == null ? null : code.getLocation()),
+                                                    log);
         final Options options = Game.readOptions(storage, log);
         final ViewSize frame = original ? Game.frameOriginal()
                                         : Game.frame(mode.getWidth(), mode.getHeight(), options);
@@ -90,7 +92,8 @@ public final class Desktop
                                                    Arrays.asList(args).contains(DEVELOPMENT),
                                                    original,
                                                    getRefreshRate(original, mode),
-                                                   log);
+                                                   log)
+                                           .withDataFolder(data);
         try (GameRun game = Game.create(platform, new AwtRenderBackend(platform), launch))
         {
             game.start();

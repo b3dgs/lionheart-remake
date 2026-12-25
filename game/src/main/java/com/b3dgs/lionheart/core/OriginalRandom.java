@@ -18,9 +18,10 @@ package com.b3dgs.lionheart.core;
 
 /**
  * The generator of the original: p = seed x 53527 ($D117), unsigned, 32 bits; the seed becomes the low 16 bits of p;
- * the result is (p &gt;&gt; 8) and 32767. The bosses use it ({@code get_random}, docs/reference/specs/bosses.md,
- * "Constants and tables"), the programs of the cinematics too (docs/reference/specs/cinematics.md 1.2), each with its
- * own seed. The same seed gives the same numbers at each run.
+ * the result is (p &gt;&gt; 8) and 32767 (docs/reference/specs/game-loop.md, "All uses"). The bosses use it
+ * (docs/reference/specs/bosses.md, "Constants and tables"), the programs of the cinematics too
+ * (docs/reference/specs/cinematics.md, "1.2 Random numbers"), each with its own seed. The same seed gives the same
+ * numbers at each run.
  */
 public final class OriginalRandom
 {

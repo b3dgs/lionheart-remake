@@ -311,7 +311,7 @@ public final class StageLevel implements AutoCloseable
 
     /**
      * Get the line of the water for the heroes: the water of the theme, else that of the rules of the stage
-     * (game-loop.md, "Load of a stage", {@code InitWater}), else the bottom of the map, so a hero who falls out of the
+     * (game-loop.md, "Load of a stage"), else the bottom of the map, so a hero who falls out of the
      * map drowns 64 pixels under it and loses a life (docs/game.md, "Open points").
      * 
      * @return The line, m, y upwards.

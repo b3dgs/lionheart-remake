@@ -66,23 +66,22 @@ public final class Game
     /** Maximum number of drawing commands in a frame. */
     public static final int COMMAND_CAPACITY = 4096;
 
-    /** Files of the player read before those of the package, {@code null} for none. */
-    private static volatile DataFolder data;
-
     /**
-     * Use the data folder of the player (requirement G7) for every resources created from now on: the launcher calls it
-     * once, before it creates anything of the game.
+     * Open the data folder of the player (requirement G7), once at the start: the launcher gives it to the game in its
+     * {@link Launch}, and to what else creates resources ({@link #createPlayerResources(DataFolder)}).
      * 
      * @param folder The folder, {@code null} or missing for none.
      * @param log The log of the game, told of a folder used.
+     * @return The data folder, {@code null} for none.
      */
-    public static void useDataFolder(File folder, Log log)
+    public static DataFolder openDataFolder(File folder, Log log)
     {
-        data = DataFolder.of(folder);
+        final DataFolder data = DataFolder.of(folder);
         if (data != null)
         {
             log.log(LogLevel.WARNING, "Data folder " + data.getFolder());
         }
+        return data;
     }
 
     /**
@@ -233,28 +232,49 @@ public final class Game
     }
 
     /**
-     * Create the resources of the game, read from the class path under {@link #RESOURCES} on every platform, behind the
-     * data folder of the player if there is one ({@link #useDataFolder}).
+     * Create the resources of the game, read from the class path under {@link #RESOURCES} on every platform, without
+     * any file of the player.
      * 
      * @return The resources.
      */
     public static Resources createResources()
     {
-        final DataFolder folder = data;
-        return folder == null ? new Resources(createPackaged()) : new Resources(folder, createPackaged());
+        return new Resources(createPackaged());
     }
 
     /**
-     * Create the resources of the game behind other files, such as those of a level made before its play.
+     * Create the resources of the game behind other files, without any file of the player.
      * 
      * @param first The files read first.
      * @return The resources.
      */
     public static Resources createResources(ResourceProvider first)
     {
-        final DataFolder folder = data;
-        return folder == null ? new Resources(first, createPackaged())
-                              : new Resources(first, folder.behind(first), createPackaged());
+        return new Resources(first, createPackaged());
+    }
+
+    /**
+     * Create the resources of the game behind the data folder of the player if there is one.
+     * 
+     * @param data The data folder, {@code null} for none.
+     * @return The resources.
+     */
+    public static Resources createPlayerResources(DataFolder data)
+    {
+        return data == null ? createResources() : new Resources(data, createPackaged());
+    }
+
+    /**
+     * Create the resources of the game behind other files, such as those of a level made before its play.
+     * 
+     * @param data The data folder of the player, {@code null} for none.
+     * @param first The files read first.
+     * @return The resources.
+     */
+    public static Resources createPlayerResources(DataFolder data, ResourceProvider first)
+    {
+        return data == null ? createResources(first)
+                            : new Resources(first, data.behind(first), createPackaged());
     }
 
     /**
@@ -280,7 +300,7 @@ public final class Game
     {
         final Saves saves = new Saves(launch.storage(), launch.log());
         final Options options = saves.loadOptions();
-        final StringTable strings = Strings.load(createResources(),
+        final StringTable strings = Strings.load(createPlayerResources(launch.dataFolder()),
                                                  options.getLanguage(Locale.getDefault().getLanguage()));
         final WindowAppearance window = platform.getCapability(WindowAppearance.class);
         if (window != null)

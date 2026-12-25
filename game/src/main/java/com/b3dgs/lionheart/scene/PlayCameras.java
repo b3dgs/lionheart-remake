@@ -43,7 +43,7 @@ import com.b3dgs.lionheart.view.StageCamera;
  */
 final class PlayCameras implements GameSystem
 {
-    /** Pixels of a 16.16 position. */
+    /** Pixels of a 16.16 position (camera-display.md, "State"). */
     private static final int FRACTION = 16;
 
     /** The camera of each player. */

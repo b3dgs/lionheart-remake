@@ -59,7 +59,10 @@ import com.b3dgs.lionheart.view.WaterWobble;
  */
 final class PlayDrawing implements AutoCloseable
 {
-    /** Steps of the blinking of a pushed hero: hidden when his steps of invulnerability are a multiple of it. */
+    /**
+     * Steps of the blinking of a pushed hero: hidden when his steps of invulnerability are a multiple of it (hero.md,
+     * "Blinking").
+     */
     static final int BLINK = 4;
     /**
      * Columns of the guard band of the frame and of the picture drawn beyond the outer edges of the views: the largest

@@ -40,6 +40,10 @@ import com.b3dgs.lionengine.resources.Resources;
  * the panel says of a row in its brown, a row that cannot be chosen in its dark brown. A value that left and right
  * change shows an arrow at each side on the row of the cursor; a volume is a bar. A small mark above or below the rows
  * tells that some are hidden. In the fallback, the frame of the play, the texts are drawn alone, in the small font.
+ * 
+ * <p>
+ * The colours are those of docs/remake/launcher.md, "Colours".
+ * </p>
  */
 public final class LauncherScreen implements AutoCloseable
 {

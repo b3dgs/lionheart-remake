@@ -20,6 +20,10 @@ package com.b3dgs.lionheart.menu;
  * The places of the rows of a panel of the launcher menu, in the font the box holds them in
  * ({@link LauncherLayout#plan}): the heading, the rows one under the other, the column of their texts and the column
  * of their values, the marks of the rows hidden above and below, and what the pointer is on.
+ * 
+ * <p>
+ * The sizes around the rows and the marks are choices of the remake, no spec of the original gives them.
+ * </p>
  */
 public final class LauncherPlan
 {

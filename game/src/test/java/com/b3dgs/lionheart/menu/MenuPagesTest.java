@@ -91,9 +91,7 @@ final class MenuPagesTest
         saves.loadOptions();
         final MenuModel.Actions actions = new MenuModel.Actions(() -> asked.add("start"),
                                                                 intro ? () -> asked.add("intro") : null,
-                                                                quit ? () -> asked.add("quit") : null,
-                                                                table -> asked.add("language " + table.getLanguage()),
-                                                                list -> asked.add("bindings " + list.size()));
+                                                                quit ? () -> asked.add("quit") : null);
         final MenuSound sound = new MenuSound()
         {
             @Override
@@ -111,7 +109,7 @@ final class MenuPagesTest
         return new MenuModel(RESOURCES,
                              saves,
                              Strings.load(RESOURCES, Strings.REFERENCE),
-                             new MenuModel.Features(filter -> !OutputFilter.HQ3X.equals(filter), flicker, touch, 1),
+                             new MenuModel.Features(filter -> !OutputFilter.HQ3X.equals(filter), flicker, touch),
                              actions,
                              sound);
     }
