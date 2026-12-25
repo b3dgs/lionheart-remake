@@ -83,6 +83,14 @@ Files you may edit: `game/src/*/java/com/b3dgs/lionheart/hero/**`, `game/src/*/j
 
 Acceptance: no file over 900 lines, the same tests green.
 
+## S13: members only a test reads, what is left of the comments
+Model: Sonnet. Effort: medium (mechanical). Depends on: S7, S8, S12.
+Files you may edit: `game/src/*/java/com/b3dgs/lionheart/actor/**`, `game/src/*/java/com/b3dgs/lionheart/hero/**`, `game/src/*/java/com/b3dgs/lionheart/fight/**`, `game/src/*/java/com/b3dgs/lionheart/core/**`, `game/src/*/java/com/b3dgs/lionheart/menu/**`, `game/src/*/java/com/b3dgs/lionheart/panel/**`, `game/src/*/java/com/b3dgs/lionheart/save/**`, `game/src/*/java/com/b3dgs/lionheart/input/**`, `game/src/*/java/com/b3dgs/lionheart/random/**`, `game/src/*/java/com/b3dgs/lionheart/reach/**`, `game/src/*/java/com/b3dgs/lionheart/debug/**`, `game/src/*/java/com/b3dgs/lionheart/gallery/**`, `game/src/*/java/com/b3dgs/lionheart/cinematic/**`, `game/src/*/java/com/b3dgs/lionheart/scene/**`, `convert/src/**`.
+
+- The members only a test reads, the comments that still name a private place or a finished batch.
+
+Acceptance: each member of the list removed or kept for a reason; the same tests green.
+
 ## S9: themes of the generator (batch G32)
 Model: Opus. Effort: high (colours, a choice of look). Depends on: S1, S2, S3.
 Files you may edit: `editor/**`, `game/src/main/resources/worlds/custom/theme/**`, `docs/editor.md`.
@@ -92,7 +100,7 @@ Files you may edit: `editor/**`, `game/src/main/resources/worlds/custom/theme/**
 Acceptance: the four themes rendered over the dusk stage and looked at; the limits tested on each.
 
 ## S10: what a theme file holds (batch G32)
-Model: Opus. Effort: high (rendering, a file format). Depends on: S6, S9, S12.
+Model: Opus. Effort: high (rendering, a file format). Depends on: S6, S9, S13.
 Files you may edit: `game/src/*/java/com/b3dgs/lionheart/theme/**`, `game/src/*/java/com/b3dgs/lionheart/view/**`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayDrawing.java`, `docs/remake/themes.md`.
 
 - Tint by group, sky filled between two stops, speed of a layer on y, ground by its far and near speeds, period of the wave, another light, ambience.
@@ -100,7 +108,7 @@ Files you may edit: `game/src/*/java/com/b3dgs/lionheart/theme/**`, `game/src/*/
 Acceptance: each member read, refused when wrong, drawn; the original themes drawn to the same pixels as before.
 
 ## S11: fade between two themes, links cut and fade (batch G32)
-Model: Opus. Effort: high (cross-module). Depends on: S7, S8, S10, S12.
+Model: Opus. Effort: high (cross-module). Depends on: S10, S13.
 Files you may edit: `game/src/**`, `docs/remake/**`.
 
 - The colours slide over 2 seconds at a passage without interruption and during a stage; a link `fade` or `cut` shows what its question says.
