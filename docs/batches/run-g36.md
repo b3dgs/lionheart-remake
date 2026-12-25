@@ -1,4 +1,4 @@
-# Run: leftovers of the code
+# Run: leftovers of the code, then the themes
 Mode: parallel (max 4)
 Branch: claude/exciting-bell-9sxnek
 
@@ -45,7 +45,7 @@ Acceptance: tests of a replaced, a new and a missing file; the packaged desktop 
 
 ## S5: shared facts, generator, colours of 12 bits
 Model: Sonnet. Effort: medium (refactoring). Depends on: S1, S2, S3, S4.
-Files you may edit: `game/src/**`.
+Files you may edit: `game/src/*/java/**`.
 
 - The facts the actors read of the hero in `actor`; one generator of the original; one widening of the colours of 12 bits.
 
@@ -68,9 +68,33 @@ Files you may edit: `game/src/*/java/com/b3dgs/lionheart/actor/**`.
 Acceptance: no file over 900 lines, the same tests green.
 
 ## S8: long files of the hero and the fight
-Model: Sonnet. Effort: medium (refactoring). Depends on: S2, S5 (files of S5 apart: `fight/Fights.java`).
+Model: Sonnet. Effort: medium (refactoring). Depends on: S2, S5.
 Files you may edit: `game/src/*/java/com/b3dgs/lionheart/hero/**`, `game/src/*/java/com/b3dgs/lionheart/fight/**`.
 
 - `HeroSystem`, `HeroContacts`, `FightRules` cut by subject; the members nothing references and the origins of the constants of `actor`.
 
 Acceptance: no file over 900 lines, the same tests green.
+
+## S9: themes of the generator (batch G32)
+Model: Opus. Effort: high (colours, a choice of look). Depends on: S1, S2, S3.
+Files you may edit: `editor/**`, `game/src/main/resources/worlds/custom/theme/**`, `docs/editor.md`.
+
+- The mountains of the theme `dusk`, the choices of the generator as inputs, its Amiga limits, the themes day, dawn and cold.
+
+Acceptance: the four themes rendered over the dusk stage and looked at; the limits tested on each.
+
+## S10: what a theme file holds (batch G32)
+Model: Opus. Effort: high (rendering, a file format). Depends on: S6, S9.
+Files you may edit: `game/src/*/java/com/b3dgs/lionheart/theme/**`, `game/src/*/java/com/b3dgs/lionheart/view/**`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayDrawing.java`, `docs/remake/themes.md`.
+
+- Tint by group, sky filled between two stops, speed of a layer on y, ground by its far and near speeds, period of the wave, another light, ambience.
+
+Acceptance: each member read, refused when wrong, drawn; the original themes drawn to the same pixels as before.
+
+## S11: fade between two themes, links cut and fade (batch G32)
+Model: Opus. Effort: high (cross-module). Depends on: S7, S8, S10.
+Files you may edit: `game/src/**`, `docs/remake/**`.
+
+- The colours slide over 2 seconds at a passage without interruption and during a stage; a link `fade` or `cut` shows what its question says.
+
+Acceptance: tests of the slide and of both links, screenshots of a slide in the three views.
