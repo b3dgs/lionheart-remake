@@ -66,15 +66,15 @@ public record ThemeChoices(Hour hour,
                                                                 new ResourceKey("worlds/world-1/theme/1-1.json"));
 
     /** Member of the hour. */
-    static final String HOUR = "hour";
+    static final String HOUR_NAME = "hour";
     /** Member of the warmth. */
-    static final String WARMTH = "warmth";
+    static final String WARMTH_NAME = "warmth";
     /** Member of the contrast. */
-    static final String CONTRAST = "contrast";
+    static final String CONTRAST_NAME = "contrast";
     /** Member of the limits. */
-    static final String LIMITS = "limits";
+    static final String LIMITS_NAME = "limits";
     /** Member of the ambience. */
-    static final String AMBIENCE = "ambience";
+    static final String AMBIENCE_NAME = "ambience";
     /** Member of the source. */
     static final String SOURCE = "source";
     /** Member of the theme file of the source. */
@@ -91,30 +91,30 @@ public record ThemeChoices(Hour hour,
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Hour. */
-    private static final Parameter<String> HOUR_MEMBER = SCHEMA.choice(HOUR, Hour.names())
+    private static final Parameter<String> HOUR_MEMBER = SCHEMA.choice(HOUR_NAME, Hour.names())
                                                                .description("Hour: the key colours.")
                                                                .required();
     /** Warmth. */
-    private static final Parameter<Double> WARMTH_MEMBER = SCHEMA.real(WARMTH)
+    private static final Parameter<Double> WARMTH_MEMBER = SCHEMA.real(WARMTH_NAME)
                                                                  .description("From -1, cold, to 1, warm.")
                                                                  .min(Double.valueOf(-1.0))
                                                                  .max(Double.valueOf(1.0))
                                                                  .step(Double.valueOf(STEP))
                                                                  .required();
     /** Contrast. */
-    private static final Parameter<Double> CONTRAST_MEMBER = SCHEMA.real(CONTRAST)
+    private static final Parameter<Double> CONTRAST_MEMBER = SCHEMA.real(CONTRAST_NAME)
                                                                    .description("Share of the light and of the shade.")
                                                                    .min(Double.valueOf(0.0))
                                                                    .max(Double.valueOf(1.0))
                                                                    .step(Double.valueOf(STEP))
                                                                    .required();
     /** Limits. */
-    private static final Parameter<Boolean> LIMITS_MEMBER = SCHEMA.bool(LIMITS)
+    private static final Parameter<Boolean> LIMITS_MEMBER = SCHEMA.bool(LIMITS_NAME)
                                                                   .description("Limits of the Amiga: 4,096 colours,"
                                                                                + " one colour change per line.")
                                                                   .defaultValue(Boolean.TRUE);
     /** Ambience. */
-    private static final Parameter<String> AMBIENCE_MEMBER = SCHEMA.choice(AMBIENCE, ThemeAmbiences.names())
+    private static final Parameter<String> AMBIENCE_MEMBER = SCHEMA.choice(AMBIENCE_NAME, ThemeAmbiences.names())
                                                                    .description("Particles over the scene.")
                                                                    .defaultValue(NO_AMBIENCE);
     /** Source. */
@@ -213,8 +213,8 @@ public record ThemeChoices(Hour hour,
         {
             throw new IllegalArgumentException("Not an ambience: " + ambience);
         }
-        check(WARMTH, warmth, -1.0);
-        check(CONTRAST, contrast, 0.0);
+        check(WARMTH_NAME, warmth, -1.0);
+        check(CONTRAST_NAME, contrast, 0.0);
     }
 
     /**
@@ -264,17 +264,17 @@ public record ThemeChoices(Hour hour,
                                                   .value(FORMAT)
                                                   .name(Configuration.VERSION)
                                                   .value(VERSION)
-                                                  .name(HOUR)
+                                                  .name(HOUR_NAME)
                                                   .value(hour.getName())
-                                                  .name(WARMTH)
+                                                  .name(WARMTH_NAME)
                                                   .value(warmth)
-                                                  .name(CONTRAST)
+                                                  .name(CONTRAST_NAME)
                                                   .value(contrast)
-                                                  .name(LIMITS)
+                                                  .name(LIMITS_NAME)
                                                   .value(limits);
         if (!NO_AMBIENCE.equals(ambience))
         {
-            writer.name(AMBIENCE).value(ambience);
+            writer.name(AMBIENCE_NAME).value(ambience);
         }
         return writer.name(SOURCE).value(createSource(base.path())).endObject().toBytes();
     }

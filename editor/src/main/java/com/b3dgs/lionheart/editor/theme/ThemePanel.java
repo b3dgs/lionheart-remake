@@ -22,6 +22,9 @@ import java.io.IOException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -44,19 +47,19 @@ import com.b3dgs.lionengine.resources.ResourceKey;
  */
 final class ThemePanel extends JPanel
 {
-    /** Serial version. */
-    private static final long serialVersionUID = 1L;
     /** Text of the button. */
     private static final String MAKE = "Make the theme";
     /** Nothing done yet, the line kept. */
     private static final String EMPTY = " ";
     /** Space between the components, pixels. */
     private static final int GAP = 6;
+    /** Trace of what the line shows of a failure, with its cause. */
+    private static final Logger LOG = Logger.getLogger(ThemePanel.class.getName());
 
     /** The document. */
     private final transient InspectorModel model;
     /** Asks if the files changed by hand are written over. */
-    private final transient Confirm confirm;
+    private final transient Predicate<List<String>> confirm;
     /** The choices of the theme on the disk, by document. */
     private final transient Map<File, ThemeChoices> made;
     /** The base theme. */
@@ -71,9 +74,10 @@ final class ThemePanel extends JPanel
      * @param row The source of the document.
      * @param made The choices of the theme on the disk, by document: those of the last theme made, at first those of
      *            the document. The window creates a panel at each change, and may save the choices before the theme.
-     * @param confirm Asks if the files changed by hand are written over, {@code null} for a dialog.
+     * @param confirm Asks if the files changed by hand are written over, {@code true} to lose the changes,
+     *            {@code null} for a dialog.
      */
-    ThemePanel(InspectorModel model, InspectorRow row, Map<File, ThemeChoices> made, Confirm confirm)
+    ThemePanel(InspectorModel model, InspectorRow row, Map<File, ThemeChoices> made, Predicate<List<String>> confirm)
     {
         super(new BorderLayout(GAP, GAP));
 
@@ -133,6 +137,7 @@ final class ThemePanel extends JPanel
         catch (final DefinitionException | IllegalArgumentException exception)
         {
             status.setText(exception.getMessage());
+            LOG.log(Level.FINE, "Base not changed", exception);
         }
     }
 
@@ -144,11 +149,11 @@ final class ThemePanel extends JPanel
     private ThemeChoices getChoices()
     {
         final List<InspectorRow> rows = model.getRows();
-        final JsonValue limits = find(rows, ThemeChoices.LIMITS).getValue();
-        final JsonValue ambience = find(rows, ThemeChoices.AMBIENCE).getValue();
-        return new ThemeChoices(Hour.of(find(rows, ThemeChoices.HOUR).getValue().asString()),
-                                find(rows, ThemeChoices.WARMTH).getValue().asDouble(),
-                                find(rows, ThemeChoices.CONTRAST).getValue().asDouble(),
+        final JsonValue limits = find(rows, ThemeChoices.LIMITS_NAME).getValue();
+        final JsonValue ambience = find(rows, ThemeChoices.AMBIENCE_NAME).getValue();
+        return new ThemeChoices(Hour.of(find(rows, ThemeChoices.HOUR_NAME).getValue().asString()),
+                                find(rows, ThemeChoices.WARMTH_NAME).getValue().asDouble(),
+                                find(rows, ThemeChoices.CONTRAST_NAME).getValue().asDouble(),
                                 limits == null || limits.asBoolean(),
                                 new ResourceKey(find(rows, ThemeChoices.SOURCE).getValue()
                                                                                .asObject()
@@ -187,7 +192,7 @@ final class ThemePanel extends JPanel
             final ThemeFiles files = new ThemeFiles(ProjectPaths.getResourceFolder(model.getFile(), key));
             final ThemeChoices last = made.get(model.getFile());
             final List<String> changed = files.make(theme, choices, last, false);
-            if (changed.isEmpty() || confirm.isLost(changed))
+            if (changed.isEmpty() || confirm.test(changed))
             {
                 files.make(theme, choices, last, true);
                 made.put(model.getFile(), choices);
@@ -201,6 +206,7 @@ final class ThemePanel extends JPanel
         catch (final IOException | DefinitionException | ResourceException | IllegalArgumentException exception)
         {
             status.setText(exception.getMessage());
+            LOG.log(Level.FINE, "Theme not made", exception);
         }
     }
 
@@ -219,20 +225,5 @@ final class ThemePanel extends JPanel
                                              MAKE,
                                              JOptionPane.OK_CANCEL_OPTION,
                                              JOptionPane.WARNING_MESSAGE) == JOptionPane.OK_OPTION;
-    }
-
-    /**
-     * Asks if the files changed by hand are written over.
-     */
-    @FunctionalInterface
-    interface Confirm
-    {
-        /**
-         * Ask.
-         * 
-         * @param changed The files changed by hand.
-         * @return {@code true} to lose the changes.
-         */
-        boolean isLost(List<String> changed);
     }
 }

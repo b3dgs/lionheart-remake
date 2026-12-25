@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.desktop;
 
 import java.awt.DisplayMode;
 import java.awt.GraphicsEnvironment;
+import java.net.URL;
 import java.security.CodeSource;
 import java.util.Arrays;
 
@@ -76,8 +77,8 @@ public final class Desktop
         final ResourceProvider storage = FileStorageProvider.forUserData(Saves.GAME_ID);
         final Log log = new Log();
         final CodeSource code = Desktop.class.getProtectionDomain().getCodeSource();
-        final DataFolder data = Game.openDataFolder(DesktopLaunch.getData(code == null ? null : code.getLocation()),
-                                                    log);
+        final URL location = code == null ? null : code.getLocation();
+        final DataFolder data = Game.openDataFolder(DesktopLaunch.getData(location, log), log);
         final Options options = Game.readOptions(storage, log);
         final ViewSize frame = original ? Game.frameOriginal()
                                         : Game.frame(mode.getWidth(), mode.getHeight(), options);

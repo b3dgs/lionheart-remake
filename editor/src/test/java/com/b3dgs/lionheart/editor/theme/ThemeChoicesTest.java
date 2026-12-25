@@ -67,12 +67,12 @@ final class ThemeChoicesTest
             """;
 
         assertEquals(ThemeChoices.DEFAULT, read(text));
-        assertThrows(DefinitionException.class,
-                     () -> read(text.replace("\"day\"", "\"noon\"")));
-        assertThrows(DefinitionException.class,
-                     () -> read(text.replace("0.5", "1.5")));
-        assertThrows(DefinitionException.class,
-                     () -> read(text.replace("0.5,", "0.5, \"ambience\": \"rain\",")));
+        final String noon = text.replace("\"day\"", "\"noon\"");
+        assertThrows(DefinitionException.class, () -> read(noon));
+        final String strong = text.replace("0.5", "1.5");
+        assertThrows(DefinitionException.class, () -> read(strong));
+        final String rain = text.replace("0.5,", "0.5, \"ambience\": \"rain\",");
+        assertThrows(DefinitionException.class, () -> read(rain));
     }
 
     /**

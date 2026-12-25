@@ -81,7 +81,7 @@ record ThemeSkyLines(int horizon, List<Stop> ground)
         int distance = 0;
         for (int i = 0; i < ThemeColors.COMPONENTS; i++)
         {
-            distance += Math.abs(ThemeColors.component(first, i) - ThemeColors.component(second, i));
+            distance += Math.abs(ThemeColors.getComponent(first, i) - ThemeColors.getComponent(second, i));
         }
         return distance;
     }

@@ -23,6 +23,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
@@ -203,7 +204,7 @@ final class ThemeFiles
     private void write(ResourceKey key, byte[] bytes) throws IOException
     {
         final File file = getFile(key);
-        Files.createDirectories(file.getAbsoluteFile().getParentFile().toPath());
+        Files.createDirectories(Objects.requireNonNull(file.getAbsoluteFile().getParentFile()).toPath());
         Files.write(file.toPath(), bytes);
     }
 }

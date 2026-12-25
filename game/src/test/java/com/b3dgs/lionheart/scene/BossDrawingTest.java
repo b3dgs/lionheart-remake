@@ -17,6 +17,8 @@
 package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -204,7 +206,7 @@ final class BossDrawingTest
         try (DrawnStage stage = new DrawnStage("6-e", size, UnaryOperator.identity()))
         {
             final long lantern = findLantern(stage);
-            assertTrue(lantern != World.NO_OBJECT, "the lantern on the screen");
+            assertNotEquals(World.NO_OBJECT, lantern, "the lantern on the screen");
             final Actors actors = stage.getPlay().getActors();
             stage.drawWithoutHints(1.0);
             final int[][] before = getRegisters(stage);
@@ -331,7 +333,7 @@ final class BossDrawingTest
                 final long boss = BossPart.get(actors).getBoss();
                 demon = actors.exists(boss) ? (PhasedBoss) actors.get(boss).getBehaviour() : null;
             }
-            assertTrue(demon != null, "the demon");
+            assertNotNull(demon, "the demon");
             assertEquals(3, demon.getHitPoints());
             assertEquals(6, demon.getPalette());
             final long boss = BossPart.get(actors).getBoss();

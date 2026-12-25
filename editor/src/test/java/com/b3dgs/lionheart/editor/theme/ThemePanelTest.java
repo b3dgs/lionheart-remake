@@ -126,12 +126,12 @@ final class ThemePanelTest
         assertEquals(ThemeInspector.NAME, find(ThemeChoices.SOURCE).getInspector());
         create();
 
-        model.change(find(ThemeChoices.HOUR), "dawn");
+        model.change(find(ThemeChoices.HOUR_NAME), "dawn");
         workspace.save(model.getFile());
         ThemePanel panel = create();
         press(panel);
         assertTrue(panel.getStatus().startsWith("Made "), panel.getStatus());
-        model.change(find(ThemeChoices.WARMTH), Double.valueOf(0.5));
+        model.change(find(ThemeChoices.WARMTH_NAME), Double.valueOf(0.5));
         panel = create();
         press(panel);
 
@@ -157,12 +157,12 @@ final class ThemePanelTest
         assertEquals(" ", panel.getStatus());
         press(panel);
         assertTrue(panel.getStatus().startsWith("Made "), panel.getStatus());
-        final byte[] made = Files.readAllBytes(folder.resolve(ThemeData.DUSK.path()));
+        final byte[] dusk = Files.readAllBytes(folder.resolve(ThemeData.DUSK.path()));
 
         SwingUtilities.invokeAndWait(() -> panel.changeBase("worlds/world-1/theme/none.json"));
         press(panel);
         assertTrue(panel.getStatus().contains("none.json"), panel.getStatus());
-        assertArrayEquals(made, Files.readAllBytes(folder.resolve(ThemeData.DUSK.path())));
+        assertArrayEquals(dusk, Files.readAllBytes(folder.resolve(ThemeData.DUSK.path())));
     }
 
     /**

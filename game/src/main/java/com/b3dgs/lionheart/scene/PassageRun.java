@@ -175,13 +175,10 @@ final class PassageRun implements AutoCloseable
             start();
         }
         final boolean awaited = !load.isReady() && (!load.isRead() || !load.isRefused() && isLeading(exit));
-        if (awaited)
+        if (awaited && !waited)
         {
-            if (!waited)
-            {
-                services.getWorkers().log().log(LogLevel.WARNING, WAIT + getNext().path());
-                waited = true;
-            }
+            services.getWorkers().log().log(LogLevel.WARNING, WAIT + getNext().path());
+            waited = true;
         }
         return awaited;
     }

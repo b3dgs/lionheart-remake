@@ -69,11 +69,11 @@ final class ThemeTonesTest
         final int black = 0;
         for (int i = 0; i < ThemeColors.COMPONENTS; i++)
         {
-            assertEquals(ThemeColors.component(ThemeTones.WARM, i) * ThemeTones.MOST_TINT,
-                         ThemeColors.component(create(1.0, false).color(SOURCE, black), i),
+            assertEquals(ThemeColors.getComponent(ThemeTones.WARM, i) * ThemeTones.MOST_TINT,
+                         ThemeColors.getComponent(create(1.0, false).color(SOURCE, black), i),
                          1.0);
-            assertEquals(ThemeColors.component(ThemeTones.COLD, i) * ThemeTones.MOST_TINT / 2.0,
-                         ThemeColors.component(create(-0.5, false).color(SOURCE, black), i),
+            assertEquals(ThemeColors.getComponent(ThemeTones.COLD, i) * ThemeTones.MOST_TINT / 2.0,
+                         ThemeColors.getComponent(create(-0.5, false).color(SOURCE, black), i),
                          1.0);
         }
     }

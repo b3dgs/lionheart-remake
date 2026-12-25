@@ -177,7 +177,8 @@ final class ThemeToolTest
     @Test
     void testArguments()
     {
-        assertThrows(IllegalArgumentException.class, () -> run(new ResourceKey("worlds/custom/theme/dusk.png")));
+        final ResourceKey picture = new ResourceKey("worlds/custom/theme/dusk.png");
+        assertThrows(IllegalArgumentException.class, () -> run(picture));
         assertThrows(IllegalArgumentException.class, () -> run(ThemeData.DUSK, "--hour"));
         assertThrows(IllegalArgumentException.class, () -> run(ThemeData.DUSK, "--hour", "noon"));
         assertThrows(IllegalArgumentException.class, () -> run(ThemeData.DUSK, "--limits", "maybe"));
