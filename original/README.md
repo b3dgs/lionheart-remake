@@ -17,7 +17,7 @@ Decoded from the Amiga game. Never edited: the converters read it, the game neve
 | `desert/` | **Not original**: the Desert, a new world drawn for the remake. Tiles, pieces, two stages and the place of the boss, three themes, layers, monsters, boss, loading picture: [desert/README.md](desert/README.md), [desert/BOSS.md](desert/BOSS.md). `Desert.java` is the program that drew it, in another repository where it is `tools/Desert.java`: kept as the reference of the rules, not built here. The two videos that the documents name are not here. Batches G37 to G39 |
 | `screenshots/`, `frames/` | Pictures of an emulator, PAL screen with borders: 720 x 568 for the screenshots |
 | `timelines/` | Measured times of the intro and the extro |
-| `unused/` | Elements of the options screen that the game never shows, given by the owner (2026-12-21): a corner, a crown, a side ornament and a small logo (`options.png`), and a larger frame assembled from them (`options_test.png`). The launcher menu of the remake uses them |
+| `unused/` | Elements of the options screen that the game never shows, given by the owner (2026-12-21): a corner, a crown, a side ornament and a small logo (`options.png`), and a larger frame assembled from them (`options_test.png`). Nothing uses them: the frame of the launcher menu comes from `programs/x_3_ext/hall.png` |
 
 `replay.bin`: 6,530 bytes, taken from a music file of the old remake. It starts with the seven jumps that `SonicArrangerDecoder` asks for.
 Not played yet with the decoder of LionEngine 11: batch G03 does it.
