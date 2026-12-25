@@ -62,7 +62,7 @@ public record MovesFile(List<Ground> grounds, Accelerations accelerations, Jump 
     public static final ResourceKey FILE = new ResourceKey("hero/moves.json");
     /** Ground type on an object (hero.md, "Speeds by ground type"). */
     public static final int OBJECT = -1;
-    /** Highest ground type: 60 degrees, down to the left. */
+    /** Highest ground type: 60 degrees, down to the left (hero.md, "Speeds by ground type": 7). */
     public static final int LAST = 7;
 
     /** Name of the lowest speed. */

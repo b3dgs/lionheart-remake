@@ -157,7 +157,7 @@ final class DamageTest
         final long dummy = stage.addDummy();
         stage.step(2);
         stage.hold(Actions.ATTACK, true).step(7);
-        assertEquals(FightRules.GUARD, stage.fighter().getCounter());
+        assertEquals(StrokeRoutines.GUARD, stage.fighter().getCounter());
         stage.actors().get(dummy).set(Actor.DAMAGING);
         stage.step(1);
         assertEquals(PUSHED, stage.hero().getPushed());
@@ -185,7 +185,7 @@ final class DamageTest
         assertEquals(Stock.LIVES_NEW_GAME - 1, stock.getLives());
         assertTrue(hero.isDying());
         assertEquals(DEATH, hero.getDead());
-        assertEquals(1, stage.countSounds(FightRules.SOUND_DEATH));
+        assertEquals(1, stage.countSounds(HeroWounds.SOUND_DEATH));
         final double x = stage.x();
         final double feet = stage.feet();
         for (int dead = DEATH - 1; dead > 0; dead--)
@@ -313,7 +313,7 @@ final class DamageTest
         assertEquals(Stock.LIVES_NEW_GAME - 1, stock.getLives());
         stage.step(10);
         assertEquals(Stock.LIVES_NEW_GAME - 1, stock.getLives());
-        assertEquals(1, stage.countSounds(FightRules.SOUND_DEATH));
+        assertEquals(1, stage.countSounds(HeroWounds.SOUND_DEATH));
         stage.close();
     }
 

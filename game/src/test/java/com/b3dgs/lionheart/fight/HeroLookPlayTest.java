@@ -138,7 +138,7 @@ final class HeroLookPlayTest
     private static void guard(FightStage stage)
     {
         stage.hold(Actions.ATTACK, true).step(RAISE + 1);
-        assertEquals(FightRules.GUARD, stage.fighter().getCounter());
+        assertEquals(StrokeRoutines.GUARD, stage.fighter().getCounter());
     }
 
     /**

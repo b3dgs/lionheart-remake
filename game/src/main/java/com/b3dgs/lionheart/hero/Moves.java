@@ -25,7 +25,7 @@ import com.b3dgs.lionheart.core.Scale;
  */
 final class Moves
 {
-    /** Ground types of the table, -1 to 7. */
+    /** Ground types of the table, -1 to 7 (hero.md, "Speeds by ground type"). */
     private static final int TYPES = MovesFile.LAST + 2;
 
     /** Lowest speed of each ground type, index type + 1, m/s. */

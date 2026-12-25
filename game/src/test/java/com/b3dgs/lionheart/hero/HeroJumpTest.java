@@ -186,7 +186,7 @@ final class HeroJumpTest
         stage.hold(Actions.UP, false).step(1).hold(Actions.UP, true).step(1);
 
         assertTrue(stage.hero().isInAir());
-        assertEquals(HeroSystem.PICTURE_JUMP, stage.hero().getPicture());
+        assertEquals(HeroJumps.PICTURE_JUMP, stage.hero().getPicture());
         stage.close();
     }
 
@@ -202,15 +202,15 @@ final class HeroJumpTest
         for (int step = 1; step <= 4; step++)
         {
             stage.step(1);
-            assertEquals(HeroSystem.PICTURE_JUMP, stage.hero().getPicture(), "Step " + step);
+            assertEquals(HeroJumps.PICTURE_JUMP, stage.hero().getPicture(), "Step " + step);
         }
         stage.step(1);
-        assertEquals(HeroSystem.PICTURE_RISE, stage.hero().getPicture());
+        assertEquals(HeroJumps.PICTURE_RISE, stage.hero().getPicture());
         while (stage.speedY() >= 0.0)
         {
             stage.step(1);
         }
-        assertEquals(HeroSystem.PICTURE_RISE, stage.hero().getPicture());
+        assertEquals(HeroJumps.PICTURE_RISE, stage.hero().getPicture());
         stage.step(1);
         assertEquals(HeroSystem.PICTURE_FALL, stage.hero().getPicture());
         stage.close();

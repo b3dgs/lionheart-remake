@@ -332,15 +332,15 @@ final class HeroStateTest
 
         assertTrue(stage.hero().die(stage.simulation().getTransformables().get(stage.simulation().getHero(0))));
         double frozen = Double.NaN;
-        for (int step = 1; step <= HeroSystem.DEATH_STEPS; step++)
+        for (int step = 1; step <= HeroDeath.DEATH_STEPS; step++)
         {
             stage.step(1);
             assertEquals(x, stage.x(), EXACT, "step " + step + " of the death");
-            if (step == HeroSystem.DEATH_STEPS - HeroSystem.DEATH_FREEZE + 1)
+            if (step == HeroDeath.DEATH_STEPS - HeroDeath.DEATH_FREEZE + 1)
             {
                 frozen = stage.feet();
             }
-            else if (stage.hero().isFrozen() && step < HeroSystem.DEATH_STEPS)
+            else if (stage.hero().isFrozen() && step < HeroDeath.DEATH_STEPS)
             {
                 assertEquals(frozen, stage.feet(), EXACT, "frozen at step " + step);
             }
@@ -393,7 +393,7 @@ final class HeroStateTest
                     : wanted.get(step - HeroSystem.ORIGINAL_PICTURE_DELAY).intValue();
             assertEquals(shown, original.hero().getPicture(), "Step " + step);
         }
-        assertEquals(HeroSystem.PICTURE_JUMP, wanted.get(0).intValue());
+        assertEquals(HeroJumps.PICTURE_JUMP, wanted.get(0).intValue());
         stage.close();
         original.close();
     }

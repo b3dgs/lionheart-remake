@@ -21,10 +21,10 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * The state of a hero, the variables of docs/reference/specs/hero.md, "State", in the units of the game: a trait of
- * the object of the hero, changed by {@link HeroSystem} and {@link HeroContacts} only, read by the view, the fight and
- * the panel. The position is the one of the object ({@code Transformable}): its box is the body, its bottom the feet
- * ({@code heroY} of the spec), its middle {@code heroX} + 16.
+ * The state of a hero, the variables of docs/reference/specs/hero.md, "State", in the units of the game: a trait of the
+ * object of the hero, changed by the systems of the moves ({@link HeroSystem}, {@link HeroContacts}) only, read by the
+ * view, the fight and the panel. The position is the one of the object ({@code Transformable}): its box is the body,
+ * its bottom the feet ({@code heroY} of the spec), its middle {@code heroX} + 16.
  */
 public final class Hero
 {
@@ -46,9 +46,9 @@ public final class Hero
 
     /** Jump allowed: up was released since the last jump (hero.md, "Variables", {@code jump_power} negative). */
     static final double JUMP_ALLOWED = -1.0;
-    /** Picture of the stand (hero.md, "Table of the pictures"). */
+    /** Picture of the stand (hero.md, "19. Picture", case 8: 11). */
     static final int STAND = 11;
-    /** Distance a drowned hero sinks in one step, pixels (hero.md, "3. Eaten or drowned"). */
+    /** Distance a drowned hero sinks in one step, pixels (hero.md, "3. Eaten or drowned": 1). */
     private static final double SINK_PER_STEP = 1.0;
 
     /** Player of the hero. */
@@ -175,7 +175,7 @@ public final class Hero
 
     /**
      * Tell whether he hangs from a rope or a ledge, climbing up included. His feet are then
-     * {@link HeroSystem#HANG_DEPTH} under the bottom of his box, his hands on it.
+     * {@link HeroRopes#HANG_DEPTH} under the bottom of his box, his hands on it.
      * 
      * @return {@code true} if hanging.
      */
@@ -341,7 +341,7 @@ public final class Hero
 
     /**
      * Tell whether his last hit came while he flew on his dragon: he then blinks while he is invincible, thrown off
-     * his saddle and back on it, whatever the rule of the stage (owner, 2026-12-24).
+     * his saddle and back on it, whatever the rule of the stage (owner).
      * 
      * @return {@code true} if hit on his dragon.
      */
@@ -367,7 +367,7 @@ public final class Hero
      */
     public boolean isDrowned()
     {
-        return hurt.eaten >= HeroSystem.DROWNED;
+        return hurt.eaten >= HeroDeath.DROWNED;
     }
 
     /**
@@ -415,7 +415,7 @@ public final class Hero
     /**
      * Get the steps of the death left.
      * 
-     * @return The steps, {@link HeroSystem#DEATH_STEPS} at the start of the death, 0 alive or at its end.
+     * @return The steps, {@link HeroDeath#DEATH_STEPS} at the start of the death, 0 alive or at its end.
      */
     public int getDead()
     {
@@ -425,7 +425,7 @@ public final class Hero
     /**
      * Tell whether he no longer moves while dying ({@code freeze}).
      * 
-     * @return {@code true} once {@link #getDead()} is under {@link HeroSystem#DEATH_FREEZE}.
+     * @return {@code true} once {@link #getDead()} is under {@link HeroDeath#DEATH_FREEZE}.
      */
     public boolean isFrozen()
     {
@@ -455,7 +455,7 @@ public final class Hero
 
     /**
      * Start the death (hero-fight.md, "Death", {@code HeroDead}): the push and the joystick stop, {@link #getDead()}
-     * is {@link HeroSystem#DEATH_STEPS}. If he was hanging he drops from the rope. The loss of the life is the fight's.
+     * is {@link HeroDeath#DEATH_STEPS}. If he was hanging he drops from the rope. The loss of the life is the fight's.
      * 
      * @param transformable His position.
      * @return {@code true} if the death starts, {@code false} if he was already dying.
@@ -468,7 +468,7 @@ public final class Hero
         }
         hurt.pushedFlag = true;
         hurt.pushed = 0;
-        hurt.dead = HeroSystem.DEATH_STEPS;
+        hurt.dead = HeroDeath.DEATH_STEPS;
         picture = HeroSystem.PICTURE_HIT;
         if (hang)
         {
@@ -476,7 +476,7 @@ public final class Hero
             ledge = false;
             climb = false;
             air = true;
-            final double feet = HeroSystem.feet(transformable) - HeroSystem.HANG_DEPTH;
+            final double feet = HeroSystem.feet(transformable) - HeroRopes.HANG_DEPTH;
             HeroSystem.place(transformable, transformable.getX(), feet);
         }
         return true;
