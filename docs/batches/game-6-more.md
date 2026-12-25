@@ -116,5 +116,6 @@ One session, in this order, each with its tests:
 - The origin of about 220 constants that name a file only or nothing (the cinematic scripts first; rule 4 of game.md).
 - The long files, over 900 lines: `PhasedBoss`, `StagePicture` (ground, layers), `PlayScene`, `HeroSystem`, `BossSwitch` (cage, victory, creation),
   `HuntingClimber` (head and ball), `BroodBoss`, `HeroContacts`, `FightRules` (hits taken, strokes); then `Actors`, `StagePlay`, `ActorSpawn`, `PlayCheats`.
-- Mods without a build (G7), once the owner has decided: a data folder beside the application, read before the resources of the
-  package.
+- Mods without a build (G7), decided by the owner: a data folder beside the application, read before the resources of the package
+  (a file there replaces the packaged file of the same path, a new one adds to them); on Android, the external files folder of the
+  application unless the owner chooses otherwise (game.md, "Open points", "Files replaced without a build").
