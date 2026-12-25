@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.b3dgs.lionheart.convert.Tables;
+import com.b3dgs.lionheart.core.Rgb12;
 
 /**
  * The tables of the original that the sprites of the actors need: the types, the animations, the objects, and the
@@ -50,8 +51,6 @@ final class ActorTables
     private static final int DIGITS = 3;
     /** Radix of the colours. */
     private static final int HEX = 16;
-    /** Scale from a nibble to a byte. */
-    private static final int NIBBLE = 17;
     /** Bits of a component of a colour. */
     private static final int BYTE = 8;
 
@@ -238,7 +237,7 @@ final class ActorTables
             {
                 component >>= 1;
             }
-            rgb = rgb << BYTE | component * NIBBLE;
+            rgb = rgb << BYTE | Rgb12.widen(component);
         }
         return rgb;
     }

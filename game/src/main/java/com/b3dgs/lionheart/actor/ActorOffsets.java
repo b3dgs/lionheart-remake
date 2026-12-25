@@ -20,7 +20,7 @@ package com.b3dgs.lionheart.actor;
  * The offsets of an animation of the original (docs/reference/formats/nmy.md, "Animation"): the offset of its chunk,
  * added to the position of the object for its picture and its box in every step ({@code geg_chunkOffX},
  * {@code geg_chunkOffY}, docs/reference/specs/objects.md, "One object in the step", 7), and the offset of each frame,
- * which only the routines that call {@code GetOffset} add. Pixels, y downwards, as in the original.
+ * which only the types that read it add (objects.md, "GetOffset"). Pixels, y downwards, as in the original.
  */
 public final class ActorOffsets
 {

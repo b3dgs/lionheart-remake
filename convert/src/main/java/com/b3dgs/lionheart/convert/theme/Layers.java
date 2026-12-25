@@ -27,6 +27,7 @@ import java.util.List;
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.level.Stage;
 import com.b3dgs.lionheart.convert.picture.IndexedPicture;
+import com.b3dgs.lionheart.core.Rgb12;
 
 /**
  * The parallax layers of a stage ({@code docs/reference/formats/copper.md}, "Parallax of world 1 and 4" and
@@ -207,8 +208,6 @@ final class Layers
     private static final int CHANNEL_BITS = 8;
     /** Number of the channels of a colour. */
     private static final int CHANNELS = 3;
-    /** Value of a channel of 8 bits that repeats one digit: 0x11. */
-    private static final int REPEATED = 0x11;
 
     /** Column of the lines of a band of {@link #CLOUDS}. */
     private static final int CLOUD_LINES = 0;
@@ -600,8 +599,8 @@ final class Layers
         for (int channel = CHANNELS - 1; channel >= 0; channel--)
         {
             final int value = rgb >> channel * CHANNEL_BITS & CHANNEL;
-            amiga &= value % REPEATED == 0;
-            digits.append(Integer.toHexString(value / REPEATED));
+            amiga &= Rgb12.widen(Rgb12.narrow(value)) == value;
+            digits.append(Integer.toHexString(Rgb12.narrow(value)));
         }
         return amiga ? digits.toString() : String.format("%06x", Integer.valueOf(rgb));
     }

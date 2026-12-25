@@ -33,8 +33,8 @@ import com.b3dgs.lionheart.core.Scale;
  * 
  * <p>
  * It sits on the line of the water ({@link WaterLine}), its top at the line plus its base line, then lowered by
- * the offset of its picture ({@code GetOffset}: 8 pixels in world 3, none in world 1) and by the sinking. Parameters
- * are not used.
+ * the offset of its picture (objects.md, "GetOffset": 8 pixels in world 3, none in world 1) and by the sinking.
+ * Parameters are not used.
  */
 public final class SinkingPlatform implements ActorBehaviour
 {

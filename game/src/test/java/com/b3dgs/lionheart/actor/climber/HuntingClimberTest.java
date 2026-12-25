@@ -153,18 +153,18 @@ final class HuntingClimberTest
     @Test
     void testTables()
     {
-        assertEquals(71, HuntingClimber.JUMP_TABLE.length);
-        assertEquals(12, HuntingClimber.JUMP_TABLE[9]);
-        assertEquals(43, HuntingClimber.JUMP_TABLE[10]);
-        assertEquals(43, HuntingClimber.JUMP_TABLE[14]);
-        assertEquals(12, HuntingClimber.JUMP_TABLE[15]);
-        assertEquals(12, HuntingClimber.JUMP_TABLE[19]);
-        assertEquals(22, HuntingClimber.JUMP_TABLE[20]);
-        assertEquals(22, HuntingClimber.JUMP_TABLE[69]);
-        assertEquals(17, HuntingClimber.JUMP_TABLE[70]);
-        assertEquals(12, HuntingClimber.WALK_TABLE[0]);
-        assertEquals(22, HuntingClimber.POISON_TABLE[0]);
-        assertEquals(43, HuntingClimber.LANDING_TABLE[0]);
+        assertEquals(71, SpiderHead.JUMP_TABLE.length);
+        assertEquals(12, SpiderHead.JUMP_TABLE[9]);
+        assertEquals(43, SpiderHead.JUMP_TABLE[10]);
+        assertEquals(43, SpiderHead.JUMP_TABLE[14]);
+        assertEquals(12, SpiderHead.JUMP_TABLE[15]);
+        assertEquals(12, SpiderHead.JUMP_TABLE[19]);
+        assertEquals(22, SpiderHead.JUMP_TABLE[20]);
+        assertEquals(22, SpiderHead.JUMP_TABLE[69]);
+        assertEquals(17, SpiderHead.JUMP_TABLE[70]);
+        assertEquals(12, SpiderHead.WALK_TABLE[0]);
+        assertEquals(22, SpiderHead.POISON_TABLE[0]);
+        assertEquals(43, SpiderHead.LANDING_TABLE[0]);
     }
 
     /**
@@ -462,7 +462,7 @@ final class HuntingClimberTest
     }
 
     /**
-     * Test the offsets of the frames ({@code GetOffset}, objects.md): the taller pictures of the poison (-1, -25) and of
+     * Test the offsets of the frames (objects.md, "GetOffset"): the taller pictures of the poison (-1, -25) and of
      * the death (-2, -25) are drawn 25 pixels higher, the head with the body (owner's playtest of 2026-12-20: too low).
      */
     @Test

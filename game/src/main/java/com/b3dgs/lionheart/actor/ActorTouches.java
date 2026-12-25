@@ -30,7 +30,7 @@ import com.b3dgs.lionheart.core.Simulation;
  */
 final class ActorTouches
 {
-    /** Distance under which a hero stands on an actor, half a pixel. */
+    /** Distance under which a hero stands on an actor, half a pixel (a tolerance of the remake). */
     private static final double STANDING = Scale.toMeters(0.5);
 
     /** The actors. */

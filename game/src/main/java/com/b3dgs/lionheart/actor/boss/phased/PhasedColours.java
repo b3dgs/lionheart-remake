@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.boss.phased;
 
 /**
- * Colours of the last boss ("Colours of boss 7").
+ * Colours of the last boss (docs/reference/specs/bosses.md, "Colours of boss 7").
  */
 final class PhasedColours
 {

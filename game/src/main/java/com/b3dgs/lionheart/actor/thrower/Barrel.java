@@ -57,7 +57,7 @@ public final class Barrel implements ActorBehaviour
     static final int FALL_LIMIT = 4 * ActorUnits.ONE;
     /** Place of the blast from the position, pixels: (-8, -16). */
     static final int BLAST_X = -8;
-    /** Place of the blast from the position, pixels. */
+    /** Place of the blast from the position, pixels (objects-castle-flight.md, "Shots and other objects created"). */
     static final int BLAST_Y = -16;
 
     /** Life: 1 at the start, -1 and less when lit. */

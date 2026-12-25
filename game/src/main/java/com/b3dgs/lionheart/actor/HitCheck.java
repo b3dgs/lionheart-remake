@@ -20,7 +20,7 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * The common reaction of an actor to the strokes ({@code GegnerHitCheck}, docs/reference/specs/objects.md), one per
+ * The common reaction of an actor to the strokes (docs/reference/specs/objects.md, "GegnerHitCheck"), one per
  * object, holding its push: the sound, the hit points, the flash, the push back and the death by explosion. During the
  * reaction the routine of the object stops and its animation does not advance. An object that dies by falling
  * explodes once its middle is under the water line ({@code realWaterLine}, {@link ActorGround#getWater()}) or its box
@@ -34,21 +34,21 @@ public final class HitCheck
     public static final int FALLS = -2;
     /** Effect of a hit (objects.md, "GegnerHitCheck", A.2). */
     public static final int SOUND_HIT = 7;
-    /** Steps of flash after a hit that leaves hit points (A.3). */
+    /** Steps of flash after a hit that leaves hit points (objects.md, "GegnerHitCheck", A.3). */
     public static final int FLASH_HIT = 10;
-    /** Steps of flash after a fatal hit (A.4). */
+    /** Steps of flash after a fatal hit (objects.md, "GegnerHitCheck", A.4). */
     public static final int FLASH_DEATH = 5;
     /** Chunk of the pose when hit. */
     private static final String JUMP = "jump";
     /** Push after a hit, 2 pixels per step ({@code $20000}). */
     private static final double PUSH = Scale.toMeters(2.0);
-    /** Change of the push per step, 0.125 pixel ({@code $2000}). */
+    /** Change of the push per step, 0.125 pixel ({@code $2000}) (objects.md, "GegnerHitCheck"). */
     private static final double PUSH_CHANGE = Scale.toMeters(0.125);
     /** Step against a wall, 2 pixels. */
     private static final double WALL = Scale.toMeters(2.0);
-    /** Start of the search of the ground above the feet, 16 pixels. */
+    /** Start of the search of the ground above the feet, 16 pixels (objects.md, "GegnerHitCheck"). */
     private static final double GROUND_START = Scale.toMeters(16.0);
-    /** Cells of the search of the ground. */
+    /** Cells of the search of the ground (objects.md, "GegnerHitCheck"). */
     private static final int GROUND_CELLS = 3;
     /** Pixels the middle of a falling object goes under the water line before it explodes (C, {@code m > line}). */
     private static final double UNDER_WATER = 1.0;

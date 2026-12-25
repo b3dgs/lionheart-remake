@@ -31,8 +31,8 @@ import com.b3dgs.lionheart.core.CollisionLayers;
 public interface ActorBehaviour
 {
     /**
-     * Initialise the object: its animation, its bits, its variables from its record ({@code InitGegner}). It cannot
-     * create other objects. The position is already the one of the record.
+     * Initialise the object: its animation, its bits, its variables from its record (objects.md, "InitGegner"). It
+     * cannot create other objects. The position is already the one of the record.
      * 
      * @param actors The actors of the play.
      * @param id The object.

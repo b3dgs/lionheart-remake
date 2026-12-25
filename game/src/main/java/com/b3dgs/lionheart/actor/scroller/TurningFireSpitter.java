@@ -89,7 +89,7 @@ public final class TurningFireSpitter implements ActorBehaviour
     static final int FLEE = 2;
     /** Speed of the flight and of the shots, 1/16 pixel by step: 2 pixels. */
     static final int AIM_SPEED = 32;
-    /** Line of a shot under the position, pixels. */
+    /** Line of a shot under the position, pixels (objects-castle-flight.md, "Shots and other objects created"). */
     static final int SHOT_Y = 24;
     /** Height of the aim over the feet of the hero, pixels. */
     static final int AIM_HEIGHT = 22;

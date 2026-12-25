@@ -34,8 +34,8 @@ import com.b3dgs.lionheart.core.Scale;
  * Parameter 1: the speed, 100 for 1 pixel per step; parameter 2: the other end, in tiles. Parts: {@code move} 0 to
  * the right, 1 to the left; {@code turn} 0 to the left, 1 to the right; {@code jump} from part 0 to the right, 4 to
  * the left, one part per phase of the jump. Its picture and its box are moved by the offset of the chunk and of the
- * frame shown ({@code GetOffset} at the end of the step, original/animations.tsv: the chunk {@code JUMP} is 8 pixels
- * higher, its rising frame 14 more), so that its taller frames of the jump stand on its feet.
+ * frame shown (objects.md, "GetOffset", at the end of the step; original/animations.tsv: the chunk {@code JUMP} is 8
+ * pixels higher, its rising frame 14 more), so that its taller frames of the jump stand on its feet.
  */
 public final class HoleJumper implements ActorBehaviour
 {

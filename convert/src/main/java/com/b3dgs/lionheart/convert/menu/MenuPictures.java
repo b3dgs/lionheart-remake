@@ -29,6 +29,7 @@ import java.util.TreeMap;
 import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.convert.Provenance;
 import com.b3dgs.lionheart.convert.picture.IndexedPicture;
+import com.b3dgs.lionheart.core.Rgb12;
 
 /**
  * The pictures of the menu screens of the original to the folder {@code menu/} (menu.md, "Pictures and their
@@ -104,8 +105,6 @@ public final class MenuPictures
     private static final int BYTE = 8;
     /** Mask of a component of the Amiga palette. */
     private static final int MASK = 0xF;
-    /** Factor from 4 to 8 bits. */
-    private static final int EXPAND = 17;
 
     /**
      * Create the helper, never used.
@@ -113,20 +112,6 @@ public final class MenuPictures
     private MenuPictures()
     {
         super();
-    }
-
-    /**
-     * Get a colour of the Amiga palette as 8 bits per component.
-     * 
-     * @param rgb The colour, {@code 0xRGB} of 4 bits per component.
-     * @return The colour, {@code 0xRRGGBB}.
-     */
-    public static int expand(int rgb)
-    {
-        final int red = (rgb >> NIBBLE * 2 & MASK) * EXPAND;
-        final int green = (rgb >> NIBBLE & MASK) * EXPAND;
-        final int blue = (rgb & MASK) * EXPAND;
-        return red << BYTE * 2 | green << BYTE | blue;
     }
 
     /**
@@ -144,7 +129,7 @@ public final class MenuPictures
         final int[] title = background.getPalette();
         for (int i = 0; i < TITLE_COLORS.length; i++)
         {
-            title[FIRST_TITLE_COLOR + i] = expand(TITLE_COLORS[i]);
+            title[FIRST_TITLE_COLOR + i] = Rgb12.toRgb(TITLE_COLORS[i]);
         }
         write(output, names, "background-title", opaque(background, title));
         for (final String name : new String[]
@@ -188,7 +173,7 @@ public final class MenuPictures
             final int red = palette[i] >> BYTE * 2 + NIBBLE & MASK;
             final int green = palette[i] >> BYTE + NIBBLE & MASK;
             final int blue = palette[i] >> NIBBLE & MASK;
-            colors[i] = expand(red << NIBBLE * 2 | green << NIBBLE | blue);
+            colors[i] = Rgb12.toRgb(red << NIBBLE * 2 | green << NIBBLE | blue);
         }
         final IndexedPicture picture = new IndexedPicture(part.width(), part.height(), colors, 0);
         picture.copy(source, part.x(), part.y(), part.width(), part.height(), 0, 0);

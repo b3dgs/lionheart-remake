@@ -35,7 +35,7 @@ import com.b3dgs.lionheart.core.Sine;
  * owner when it is hit; {@link #DRIVEN} moves by the speed its owner gives; {@link #HALF_RATE} advances its animation
  * every second step; {@link #DRAGON} and {@link #SADDLE} the flying dragon of the hero; {@link #NECK} a part of the
  * neck of the metal dragon, moved to the place its owner gives. Without a mark it stays where its owner puts it, its
- * picture and its box at the offset of the frame shown ({@code GetOffset}, objects.md) plus the offset its owner gives
+ * picture and its box at the offset of the frame shown (objects.md, "GetOffset") plus the offset its owner gives
  * ({@link #setPartOffset(double, double)}, none by default): a piece of the tongue of type 24 is drawn 2 pixels under
  * its place, on the line of the bar of the tip; the head of the big spider takes the offset of the body.
  */

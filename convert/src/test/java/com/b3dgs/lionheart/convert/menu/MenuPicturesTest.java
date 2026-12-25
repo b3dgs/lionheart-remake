@@ -32,6 +32,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.convert.picture.IndexedPicture;
+import com.b3dgs.lionheart.core.Rgb12;
 
 /**
  * Test {@link MenuPictures}.
@@ -60,10 +61,10 @@ final class MenuPicturesTest
     @Test
     void testExpand()
     {
-        assertEquals(0xFFFFFF, MenuPictures.expand(0xFFF));
-        assertEquals(0xFFEE99, MenuPictures.expand(0xFE9));
-        assertEquals(0x000000, MenuPictures.expand(0x000));
-        assertEquals(0x99CCEE, MenuPictures.expand(0x9CE));
+        assertEquals(0xFFFFFF, Rgb12.toRgb(0xFFF));
+        assertEquals(0xFFEE99, Rgb12.toRgb(0xFE9));
+        assertEquals(0x000000, Rgb12.toRgb(0x000));
+        assertEquals(0x99CCEE, Rgb12.toRgb(0x9CE));
     }
 
     /**
@@ -82,12 +83,12 @@ final class MenuPicturesTest
         final IndexedPicture background = read(folder, "background");
         assertEquals(240, background.getWidth());
         assertEquals(141, background.getHeight());
-        assertEquals(MenuPictures.expand(0xACE), background.getPalette()[9] & 0xFFFFFF);
-        assertEquals(MenuPictures.expand(0x820), background.getPalette()[10] & 0xFFFFFF);
+        assertEquals(Rgb12.toRgb(0xACE), background.getPalette()[9] & 0xFFFFFF);
+        assertEquals(Rgb12.toRgb(0x820), background.getPalette()[10] & 0xFFFFFF);
         final IndexedPicture title = read(folder, "background-title");
-        assertEquals(MenuPictures.expand(0xCC9), title.getPalette()[10] & 0xFFFFFF);
-        assertEquals(MenuPictures.expand(0x135), title.getPalette()[15] & 0xFFFFFF);
-        assertEquals(MenuPictures.expand(0x888), title.getPalette()[8] & 0xFFFFFF);
+        assertEquals(Rgb12.toRgb(0xCC9), title.getPalette()[10] & 0xFFFFFF);
+        assertEquals(Rgb12.toRgb(0x135), title.getPalette()[15] & 0xFFFFFF);
+        assertEquals(Rgb12.toRgb(0x888), title.getPalette()[8] & 0xFFFFFF);
         assertEquals(96, read(folder, "emblem").getWidth());
         assertEquals(50, read(folder, "emblem").getHeight());
         assertEquals(-1, read(folder, "emblem").getTransparent());
@@ -123,9 +124,9 @@ final class MenuPicturesTest
         assertEquals(297, frame.getWidth());
         assertEquals(200, frame.getHeight());
         assertEquals(0, frame.getTransparent());
-        assertEquals(MenuPictures.expand(0xFE9), frame.getPalette()[2] & 0xFFFFFF);
-        assertEquals(MenuPictures.expand(0x8BE), frame.getPalette()[8] & 0xFFFFFF);
-        assertEquals(MenuPictures.expand(0x999), frame.getPalette()[15] & 0xFFFFFF);
+        assertEquals(Rgb12.toRgb(0xFE9), frame.getPalette()[2] & 0xFFFFFF);
+        assertEquals(Rgb12.toRgb(0x8BE), frame.getPalette()[8] & 0xFFFFFF);
+        assertEquals(Rgb12.toRgb(0x999), frame.getPalette()[15] & 0xFFFFFF);
         final IndexedPicture.Bounds bounds = frame.bounds();
         assertEquals(0, bounds.minX());
         assertEquals(296, bounds.maxX());

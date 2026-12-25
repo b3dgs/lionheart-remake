@@ -29,7 +29,7 @@ import com.b3dgs.lionheart.core.Scale;
 
 /**
  * Type 107, a type of the remake alone: flies to and fro around its place in waves over its line, dives at the hero
- * who passes under it, then climbs back to its line (docs/remake/desert.md, "Wave diver"). Its contact hurts; a hit
+ * who passes under it, then climbs back to its line (docs/remake/desert.md, "Actors"). Its contact hurts; a hit
  * takes the strength of the stroke without push; the last hit makes it fall, and it explodes on the ground or in the
  * water. It ignores the walls and the ground.
  *
@@ -55,7 +55,7 @@ public final class WaveDiver implements ActorBehaviour
     public static final int PERIOD = 128;
     /** Highest distance aside between its middle and the middle of the hero at which it dives, pixels. */
     public static final int DIVE_X = 48;
-    /** Height of the middle of the hero over his feet, pixels. */
+    /** Height of the middle of the hero over his feet, pixels (a choice of the remake). */
     private static final double HERO_MIDDLE = Scale.toMeters(24.0);
     /** Speed of a speed parameter of 1, pixels per step. */
     private static final double SIXTEENTH = 16.0;
@@ -250,15 +250,5 @@ public final class WaveDiver implements ActorBehaviour
     public int getPhase()
     {
         return phase;
-    }
-
-    /**
-     * Tell if it goes right.
-     *
-     * @return {@code true} to the right.
-     */
-    public boolean isRight()
-    {
-        return right;
     }
 }

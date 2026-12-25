@@ -38,8 +38,6 @@ public final class Placed
     public static final int SMALL_WINDOW = 1 << 14;
     /** Flag: removed much later, from the large window of removal. */
     public static final int LARGE_WINDOW = 1 << 13;
-    /** Flag: drawn as a full rectangle, without its mask. */
-    public static final int BLOCKED = 1 << 12;
     /** Flag: wants to be drawn among the objects in front. */
     public static final int FORE_ENEMY = 1 << 11;
     /** Flag: never created from the level, only by a generator. */

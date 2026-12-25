@@ -124,8 +124,8 @@ public final class ActorAnimation
     }
 
     /**
-     * Start part 0 of a chunk ({@code FindChunk}): it starts again even if it is the current one. Nothing changes if
-     * the sheet has no such animation.
+     * Start part 0 of a chunk (objects.md, "FindChunk"): it starts again even if it is the current one. Nothing changes
+     * if the sheet has no such animation.
      * 
      * @param chunk The name of the chunk, lower case.
      * @return {@code true} if it exists.
@@ -136,7 +136,7 @@ public final class ActorAnimation
     }
 
     /**
-     * Start a part of a chunk ({@code FindChunk} then {@code NextPhase} part times). Nothing changes if the sheet has
+     * Start a part of a chunk (objects.md, "FindChunk", then "NextPhase" part times). Nothing changes if the sheet has
      * no such animation.
      * 
      * @param chunk The name of the chunk, lower case.
@@ -187,7 +187,7 @@ public final class ActorAnimation
     }
 
     /**
-     * Go to the next part of the chunk ({@code NextPhase}). Nothing changes if there is none.
+     * Go to the next part of the chunk (objects.md, "NextPhase"). Nothing changes if there is none.
      * 
      * @return {@code true} if it exists.
      */
@@ -201,7 +201,7 @@ public final class ActorAnimation
     }
 
     /**
-     * Advance by one step ({@code UpdateFramePointer}).
+     * Advance by one step (objects.md, "UpdateFramePointer").
      * 
      * @return {@link #RUNNING}, {@link #END} or {@link #LOOPED}.
      */
@@ -443,7 +443,7 @@ public final class ActorAnimation
     }
 
     /**
-     * Get the horizontal offset of the frame shown ({@code GetOffset}), which a behaviour adds by its offset.
+     * Get the horizontal offset of the frame shown (objects.md, "GetOffset"), which a behaviour adds by its offset.
      * 
      * @return The offset, meters.
      */
@@ -453,7 +453,7 @@ public final class ActorAnimation
     }
 
     /**
-     * Get the vertical offset of the frame shown ({@code GetOffset}).
+     * Get the vertical offset of the frame shown (objects.md, "GetOffset").
      * 
      * @return The offset, meters, y upwards.
      */
