@@ -9,7 +9,7 @@ the lionengine skill: read it before any call.
 | G29 | Battle, versus, co-op, network | Opus, high | The owner plays each mode before the next | |
 | G33 | Routes of the hard levels | Opus, high | | |
 | G34 | Gamepad on the desktop, safe area of the touch controls | Opus, high | | |
-| G35 | Sound of the remake, sword level in the panel | Opus, high | The decisions of the owner | |
+| G35 | Sound of the remake, sword level in the panel | Opus, high | | |
 | G36 | Hang of the engine | Opus, high | What the engine lacks ([game.md](../game.md), "Hang of the engine") | |
 
 ## G26: beginner levels

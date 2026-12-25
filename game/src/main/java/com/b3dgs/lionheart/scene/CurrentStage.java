@@ -302,7 +302,22 @@ final class CurrentStage
             pending = new PendingLoad(start, game);
             fade = new StageFade(services.textures());
         }
-        else if (passage == Passage.CUT)
+        else
+        {
+            loadNow(start, game, passage == Passage.CUT);
+        }
+    }
+
+    /**
+     * Load the next stage of a story in this step.
+     * 
+     * @param start How the stage starts.
+     * @param game The game of the story.
+     * @param shown {@code true} to show it at once, {@code false} to load it as any other.
+     */
+    private void loadNow(StageStart start, StoryRun game, boolean shown)
+    {
+        if (shown)
         {
             loadShown(start, game);
         }

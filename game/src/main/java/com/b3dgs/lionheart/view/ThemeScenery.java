@@ -371,7 +371,7 @@ final class ThemeScenery
     {
         if (layers == null || others == null)
         {
-            return layers == others;
+            return layers == null && others == null;
         }
         final List<ThemeLayer> list = layers.list();
         boolean same = layers.counter() == others.counter()
@@ -393,7 +393,7 @@ final class ThemeScenery
      */
     private static boolean isPlaced(ThemeGround ground, ThemeGround other)
     {
-        return ground == null || other == null ? ground == other : ground.isPlacedAs(other);
+        return ground == null ? other == null : other != null && ground.isPlacedAs(other);
     }
 
     /**

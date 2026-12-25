@@ -725,7 +725,7 @@ public final class StageTextures
      */
     private static boolean isSame(Part first, Part second)
     {
-        return first == null || second == null ? first == second : first.print() == second.print();
+        return first == null ? second == null : second != null && first.print() == second.print();
     }
 
     /**

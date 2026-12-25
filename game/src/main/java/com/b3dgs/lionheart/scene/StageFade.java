@@ -42,7 +42,7 @@ final class StageFade implements AutoCloseable
     /** The black. */
     private final ScreenFlash flash;
     /** The steps left. */
-    private int steps = STEPS;
+    private int left = STEPS;
 
     /**
      * Start to cover the picture.
@@ -62,7 +62,7 @@ final class StageFade implements AutoCloseable
      */
     void lift()
     {
-        steps = STEPS;
+        left = STEPS;
         flash.fade(BLACK, SECONDS, 1.0, 0.0);
     }
 
@@ -73,10 +73,10 @@ final class StageFade implements AutoCloseable
      */
     boolean step()
     {
-        steps--;
+        left--;
         // The last step ends the fade, whatever the sum of the seconds of the steps before.
-        flash.update(steps > 0 ? Scale.STEP_SECONDS : SECONDS);
-        return steps <= 0;
+        flash.update(left > 0 ? Scale.STEP_SECONDS : SECONDS);
+        return left <= 0;
     }
 
     /**

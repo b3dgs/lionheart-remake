@@ -117,8 +117,6 @@ public final class StagePicture implements AutoCloseable
     private final PlayerView view;
     /** The options. */
     private final PictureOptions options;
-    /** The store of the textures. */
-    private final TextureStore textures;
     /** What the theme draws. */
     private final ThemeScenery scenery;
     /** The lines of the picture. */
@@ -241,7 +239,6 @@ public final class StagePicture implements AutoCloseable
         this.view = view;
         this.camera = camera;
         this.options = options;
-        this.textures = textures;
         this.given = given;
         final TileMap map = setup.map();
         mapHeight = map.getHeight() * map.getTileHeight();
