@@ -59,3 +59,7 @@ The steps work in `game/src/main/resources/` of the sources; copy the finished f
    and the pairs of tiles never seen, and `python3 -I scripts/check-assets.py --require-editor` for the names and the provenance.
 
 A stage played alone starts again at its end. To put it in the game, a story names it (`stories/<story>/story.json`, `lionheart.story` 1).
+The `passage` of a story link is optional: `cut`, `fade` or `seamless`; without it the stage ends as in the original.
+
+`themeChange` of `stage.json` (`theme`, `from`, optional `to`, in cells) slides the colours to another theme in a part of the stage:
+[themes.md](remake/themes.md), "Slide between two themes".

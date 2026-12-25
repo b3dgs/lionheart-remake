@@ -83,6 +83,8 @@ systems of the scene: the water at `WATER_SLOT`, before the heroes, the rules at
   own that replaces it (5-1 to 5-e, 6-1 to 6-e: `StageLevel.switchMap`, `Actors.setSet`). `stage.BossLinks` reads it from the `seamless` links of the story.
 - **Drawing.** `view.StageCamera` steps, then places the view; `view.StagePicture` draws the stage by its colour lists, with a hook
   (`PictureHook`) for the actors and the heroes between its layers; `panel.PanelView` comes last, then the touch controls and the debug view.
+  `view.ThemeScenery` holds what one theme draws, `view.ThemeSlide` mixes two of them by `view.SlideSteps`; `scene.StageFade` is the black of a
+  link `fade`.
 - **Sound.** `sound.AudioSetup` is made once at the start, over the backend of the launcher (silent without a sound line), paused in the
   background and closed at the end with the scenes (`scene.GameRun`). `sound.Sounds` listens to the events of the play and steps after the simulation.
 
