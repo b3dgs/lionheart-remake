@@ -65,16 +65,21 @@ areas of the system, an engine change request first. The pad and the buttons hav
 
 ## G35: sound of the remake, sword level
 
-After the decisions of the owner ([game.md](../game.md), "Waiting for the owner").
+Decided by the owner ([game.md](../game.md), "Open points", rows "Sound of the remake (S6)" and "Sword level in the panel (S1)").
+The option "Original game" keeps the sound and the panel of the original: one centred voice, no sword.
 
-- S6 asks that the effects overlap with the priorities of the original, a softer stereo and the three unused effects. The code plays one
-  centred voice as the original does (game.md, "Sounds of the remake"; `sound.AudioEffects` stops the running effect, and
-  `AudioEffectsTest#testFullGainAnywhere` asserts one voice). The three unused effects of S6 are 9, played when the hero sinks in the water,
-  23 when the metal dragon spits its beam, and 57 when the dragon of the hero spits (requirements.md, S6; audio.md, table of the effects):
-  each one asked at that event, with a headless test of the event and its effect. The other effects with a sample that are never asked
-  (10, 20, 24, 32, 33, 42, 44, 47, 54) stay silent; Underworld plays the effect 24 for a bubble.
-- S1 asks for an option that shows the sword level in the panel: `swordLevel` is saved and read by nothing, no row of the launcher menu sets
-  it, and its look is not defined.
+- Overlap (S6), base and wide views: `sound.SoundArbiter` keeps the priority and the lock of the original to accept an effect, and
+  `sound.AudioEffects` no longer stops the running effect: 4 voices, the lowest priority cut when they are busy, then the oldest.
+  `AudioEffectsTest#testFullGainAnywhere` (one voice) stays true with "Original game" only.
+- Stereo (S6), base and wide views: an effect is panned by the place of its source in the view, from the centre to at most 50 % to one
+  side at the edges; the effects of the hero stay centred (`sound.SoundService` already takes the x of the source).
+- The three unused effects of S6, in every view: 9 when the hero sinks in the water, 23 when the metal dragon spits its beam, 57 when the
+  dragon of the hero spits (requirements.md, S6; audio.md, table of the effects): each one asked at that event, with a headless test of the
+  event and its effect. The other effects with a sample that are never asked (10, 20, 24, 32, 33, 42, 44, 47, 54) stay silent; Underworld
+  plays the effect 24 for a bubble.
+- Sword level (S1): a row of the launcher menu sets `swordLevel` (off by default, strings in six languages); on, the panel shows the picture
+  of the sword pickup (type 54), small, beside the crystal counter, in the colours of the trail of the current level (hud-text.md, "The
+  sword"), in every view but "Original game". The place fits the panel in the three views and with two players.
 
 ## G36: hang of the engine
 
