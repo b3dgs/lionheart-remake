@@ -18,6 +18,7 @@
  * The dynamic effects of the cinematics, an option of the remake: each one is a custom post filter of the engine run
  * after a layer of the frame, with a fragment shader for the renderers drawing on the GPU and the same arithmetic on
  * the CPU for the others. It calls the engine only; {@code cinematic} places the effects, {@code scene} registers
- * them on the renderer.
+ * them on the renderer. The numbers of the effects come from no spec: they are choices of the remake
+ * (docs/remake/cinematic-effects.md).
  */
 package com.b3dgs.lionheart.cinematic.effect;

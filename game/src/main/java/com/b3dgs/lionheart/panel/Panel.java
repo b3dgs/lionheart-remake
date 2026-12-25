@@ -35,9 +35,9 @@ import com.b3dgs.lionheart.core.Stock;
  */
 public final class Panel implements Consumer<Event>
 {
-    /** Steps of each colour of the flash of a prompt. */
+    /** Steps of each colour of the flash of a prompt (hud-text.md, "Pause and quit prompts"). */
     public static final int FLASH_STEPS = 11;
-    /** Largest number shown, the panel has two digits. */
+    /** Largest number shown, the panel has two digits (hud-text.md, "Numbers"). */
     public static final int MAX_NUMBER = 99;
     /** Key of the text of the pause. */
     public static final String PAUSE = "hud.pause";

@@ -30,12 +30,12 @@ import java.util.List;
  * {@code sky} (colour of each line, 12 bits), {@code fade} (first frame, frames between two steps, steps of the colours
  * of the lines toward the sky, then toward black), {@code approach} (first frame, passes of the same frames, those
  * frames), {@code late} (frames of each later pass of the approach), {@code fall} (runs of passes and their frames),
- * {@code random} (seed), {@code offsets} (dx, dy of each picture of the dragon, {@code dragonOffsets 00692}).
+ * {@code random} (seed), {@code offsets} (dx, dy of each picture of the dragon, specs/cinematics.md 9.1).
  * </p>
  */
 final class FortressScript implements Script
 {
-    /** First distance of the dragon ({@code 00188-001C4}). */
+    /** First distance of the dragon (specs/cinematics.md 9.1). */
     private static final int DISTANCE = 8000;
     /** First speed of the dragon. */
     private static final int SPEED = 1120;
@@ -151,7 +151,7 @@ final class FortressScript implements Script
         random = new ProgramRandom(scene.value("random", 0));
         explosions = new Explosions(random);
         // The setup draws the fortress before the fade in: the sky and the fortress fade in together, frames 10 to 57
-        // (original/timelines/extro.tsv, x_1_ext 00130-00184), the first pass draws it again at frame 58.
+        // (original/timelines/extro.tsv, specs/cinematics.md 9), the first pass draws it again at frame 58.
         drawn.add(Draw.of(context.picture(1), 0, FORTRESS_X, 0));
     }
 
@@ -181,7 +181,7 @@ final class FortressScript implements Script
     }
 
     /**
-     * Play a pass of the approach ({@code approachLoop 001CE}, 9.1).
+     * Play a pass of the approach (specs/cinematics.md 9.1).
      */
     private void approach()
     {
@@ -212,7 +212,7 @@ final class FortressScript implements Script
     }
 
     /**
-     * Play a pass of the fall ({@code fallLoop 00352}, 9.2).
+     * Play a pass of the fall (specs/cinematics.md 9.2).
      */
     private void fall()
     {

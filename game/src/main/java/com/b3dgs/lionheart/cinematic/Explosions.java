@@ -20,9 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The explosions over the fortress of the extro (specs/cinematics.md 9.3, {@code addExplosion 005B8},
- * {@code drawExplosions 0053E}): at most {@value #SLOTS}, each a smoke or an explosion that falls at half the speed of
- * the fortress, its y in 1/32 pixel.
+ * The explosions over the fortress of the extro (specs/cinematics.md 9.3): at most {@value #SLOTS}, each a smoke or an
+ * explosion that falls at half the speed of the fortress, its y in 1/32 pixel.
  */
 final class Explosions
 {
@@ -34,7 +33,7 @@ final class Explosions
     {
         1, 2, 3, 4, 5, 6, 7, 8, 9
     };
-    /** Pictures of an explosion, in its sheet ({@code 0062E}, {@code 00642}). */
+    /** Pictures of an explosion, in its sheet (specs/cinematics.md 9.3). */
     private static final int[] EXPLOSION =
     {
         2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11

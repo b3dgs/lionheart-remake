@@ -213,16 +213,6 @@ final class PassagePlay implements AutoCloseable
     }
 
     /**
-     * Get the workers.
-     * 
-     * @return The workers.
-     */
-    Workers getWorkers()
-    {
-        return workers;
-    }
-
-    /**
      * Get the textures.
      * 
      * @return The textures.

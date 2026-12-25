@@ -34,7 +34,7 @@ final class TimelineTest
 {
     /** Most steps between the start of a scene and its point of the music. */
     private static final int MUSIC_TOLERANCE = 2;
-    /** Frame where the music starts (specs/cinematics.md 2.1, x_1_int 0028E). */
+    /** Frame where the music starts (specs/cinematics.md 4.1, "Setup"). */
     private static final int MUSIC = 168;
 
     /** Ticks of the song of the intro before it starts again (the decoded intro lasts 10,086 ticks). */

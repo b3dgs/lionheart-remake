@@ -55,8 +55,8 @@ final class PassageRun implements AutoCloseable
     private final int last;
     /** The load of the next stage, {@code null} until started. */
     private PassageLoad load;
-    /** The steps the play waited for the load. */
-    private int waited;
+    /** Set once the play waited for the load. */
+    private boolean waited;
 
     /**
      * Create the passage of the stage played.
@@ -177,11 +177,11 @@ final class PassageRun implements AutoCloseable
         final boolean awaited = !load.isReady() && (!load.isRead() || !load.isRefused() && isLeading(exit));
         if (awaited)
         {
-            if (waited == 0)
+            if (!waited)
             {
                 services.getWorkers().log().log(LogLevel.WARNING, WAIT + getNext().path());
+                waited = true;
             }
-            waited++;
         }
         return awaited;
     }
@@ -195,16 +195,6 @@ final class PassageRun implements AutoCloseable
     private boolean isLeading(LevelExit exit)
     {
         return load.getStage().getSeam(exit) != null;
-    }
-
-    /**
-     * Get the steps the play waited for the load.
-     * 
-     * @return The steps, 0 when the load was faster than the hero.
-     */
-    int getWaited()
-    {
-        return waited;
     }
 
     /**

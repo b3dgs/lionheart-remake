@@ -51,7 +51,7 @@ public final class CaveConverter implements Converter
     /** Name of the converter. */
     public static final String NAME = "cave";
     /** The stage: the tileset and the set of objects of 2_2, one version for every difficulty. */
-    static final Stage STAGE = new Stage("2_3", 2, "2_1", "cave3-map", Stage.Hard.NONE, 4, "2_x", false);
+    static final Stage STAGE = new Stage("2_3", 2, "2_1", "cave3-map", Stage.Hard.NONE, "2_x", false);
     /** Folder of the tables, from the folder that holds {@code original}. */
     private static final String FORMATS = "docs/reference/formats";
     /** Name of the level file. */

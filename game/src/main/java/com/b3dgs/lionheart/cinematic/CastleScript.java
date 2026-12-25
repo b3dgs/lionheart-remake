@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.cinematic;
 
 /**
- * The hero walks to the dragon in the castle and climbs on it (specs/cinematics.md 5, {@code walkLoop 001B2-003AE}):
+ * The hero walks to the dragon in the castle and climbs on it (specs/cinematics.md 5):
  * one pass per frame, pass p shown at the frame of pass 0 + p.
  * 
  * <p>
@@ -131,7 +131,7 @@ final class CastleScript implements Script
     }
 
     /**
-     * Run a pass ({@code 0022C-00358}).
+     * Run a pass (specs/cinematics.md 5).
      * 
      * @param p The pass, from 1.
      */

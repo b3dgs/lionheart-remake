@@ -91,7 +91,9 @@ public final class EffectService implements SoundService
         }
     }
 
-    @Override
+    /**
+     * End the step, after the dispatch of its events: play the effect kept, if it has a sample.
+     */
     public void step()
     {
         final SoundEffect kept = arbiter.step();

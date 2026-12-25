@@ -22,9 +22,15 @@ package com.b3dgs.lionheart.theme;
  */
 public final class ThemeColor
 {
-    /** Number of colour registers of a palette of the original, the second half at half brightness. */
+    /**
+     * Number of colour registers of a palette of the original, the second half at half brightness
+     * (docs/reference/formats/stage.md, "{@code .MAC}").
+     */
     public static final int REGISTER_COUNT = 64;
-    /** Number of colours of a palette of the original, before the half brightness. */
+    /**
+     * Number of colours of a palette of the original, before the half brightness (docs/reference/formats/stage.md,
+     * "{@code .MAC}").
+     */
     public static final int COLORS = 32;
     /** Opaque alpha. */
     public static final int OPAQUE = 0xFF000000;
@@ -34,7 +40,7 @@ public final class ThemeColor
     private static final int SHORT = 3;
     /** Digits of a colour of 24 bits. */
     private static final int LONG = 6;
-    /** A digit of 4 bits to a component of 8 bits. */
+    /** A digit of 4 bits to a component of 8 bits: of the 8-bit screen of the remake, from no spec. */
     private static final int NIBBLE = 17;
     /** Mask of a digit. */
     private static final int DIGIT = 0xF;

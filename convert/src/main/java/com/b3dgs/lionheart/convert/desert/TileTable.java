@@ -39,13 +39,9 @@ final class TileTable
     private static final int BYTE = 0xFF;
     /** Shift of the flags. */
     private static final int FLAGS_SHIFT = 8;
-    /** Column of the kind. */
-    private static final int KIND = 1;
     /** Column of the ground. */
     private static final int GROUND = 5;
 
-    /** The kind of each tile. */
-    private final String[] kinds;
     /** The ground byte of each tile. */
     private final int[] grounds;
     /** The flags of each tile, the marks of the game ({@link com.b3dgs.lionheart.core.Marks}). */
@@ -62,7 +58,6 @@ final class TileTable
         super();
 
         final List<String[]> rows = Tables.rows(file);
-        kinds = new String[rows.size()];
         grounds = new int[rows.size()];
         flags = new int[rows.size()];
         for (int i = 0; i < rows.size(); i++)
@@ -73,31 +68,9 @@ final class TileTable
                 throw new IOException("Tile " + i + " expected in " + file + ", found " + row[0]);
             }
             final int value = Integer.parseInt(row[GROUND], CellGrid.HEXADECIMAL);
-            kinds[i] = row[KIND];
             grounds[i] = value & BYTE;
             flags[i] = value >>> FLAGS_SHIFT;
         }
-    }
-
-    /**
-     * Get the number of tiles.
-     * 
-     * @return The number of tiles, the empty tile 0 included.
-     */
-    int size()
-    {
-        return grounds.length;
-    }
-
-    /**
-     * Get the kind of a tile.
-     * 
-     * @param tile The tile.
-     * @return Its kind: {@code flat}, {@code rise}, {@code tree}...
-     */
-    String getKind(int tile)
-    {
-        return kinds[tile];
     }
 
     /**
@@ -109,17 +82,6 @@ final class TileTable
     int getGround(int tile)
     {
         return grounds[tile];
-    }
-
-    /**
-     * Get the flags of a tile.
-     * 
-     * @param tile The tile.
-     * @return The flags, the marks of the game.
-     */
-    int getFlags(int tile)
-    {
-        return flags[tile];
     }
 
     /**

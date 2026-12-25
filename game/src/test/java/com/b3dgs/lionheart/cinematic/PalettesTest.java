@@ -20,6 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Arrays;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -27,6 +29,27 @@ import org.junit.jupiter.api.Test;
  */
 final class PalettesTest
 {
+    /**
+     * Count the steps of the fade from a palette to another.
+     * 
+     * @param from The first palette.
+     * @param to The target.
+     * @return The steps until the colours of both are those of the target.
+     */
+    private static int countSteps(int[] from, int[] to)
+    {
+        final int count = Math.min(from.length, to.length);
+        final int[] colors = Arrays.copyOf(from, count);
+        final int[] target = Arrays.copyOf(to, count);
+        int steps = 0;
+        while (!Arrays.equals(colors, target))
+        {
+            Palettes.step(colors, target, 0, count);
+            steps++;
+        }
+        return steps;
+    }
+
     /**
      * Test that each component moves by 1 toward its target, and stays when equal.
      */
@@ -57,13 +80,13 @@ final class PalettesTest
     void testStepsOfTheFades()
     {
         final int[] black = new int[Palettes.COLORS];
-        assertEquals(14, Palettes.steps(black, Intro.palette("landscape")));
-        assertEquals(15, Palettes.steps(black, Intro.palette("corridor-0")));
-        assertEquals(12, Palettes.steps(black, Intro.palette("dressing")));
-        assertEquals(11, Palettes.steps(black, Intro.palette("roar")));
-        assertEquals(13, Palettes.steps(black, Intro.palette("castle")));
-        assertEquals(13, Palettes.steps(black, Intro.palette("story")));
-        assertEquals(14, Palettes.steps(Intro.palette("roar"), Intro.FILE.getPalette("lightning")));
+        assertEquals(14, countSteps(black, Intro.palette("landscape")));
+        assertEquals(15, countSteps(black, Intro.palette("corridor-0")));
+        assertEquals(12, countSteps(black, Intro.palette("dressing")));
+        assertEquals(11, countSteps(black, Intro.palette("roar")));
+        assertEquals(13, countSteps(black, Intro.palette("castle")));
+        assertEquals(13, countSteps(black, Intro.palette("story")));
+        assertEquals(14, countSteps(Intro.palette("roar"), Intro.FILE.getPalette("lightning")));
     }
 
     /**

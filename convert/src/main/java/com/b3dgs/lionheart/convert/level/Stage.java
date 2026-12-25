@@ -27,12 +27,10 @@ import java.util.List;
  * @param tileset The name of its tileset, the stage whose tile picture it uses.
  * @param file The name of its map file in {@code original/levels}.
  * @param hard How the hard version differs.
- * @param script The number of the stage in the script of the game, {@code 0} for a boss set, a part of another stage.
  * @param objects The set of the types of objects of {@code enemies.tsv}.
  * @param ride {@code true} if the hero rides (script flag of the ride).
  */
-public record Stage(String id, int world, String tileset, String file, Hard hard, int script, String objects,
-                    boolean ride)
+public record Stage(String id, int world, String tileset, String file, Hard hard, String objects, boolean ride)
 {
     /** How the hard version of a stage differs from the normal one. */
     public enum Hard
@@ -52,24 +50,23 @@ public record Stage(String id, int world, String tileset, String file, Hard hard
 
     // CHECKSTYLE OFF: MultipleStringLiterals|LineLength
     /** Every stage, in the order of the script, each boss set after its stage. */
-    public static final List<Stage> ALL = List.of(new Stage("1_1", 1, "1_1", "1_1", Hard.OWN, 1, "1_x", false),
-                                                  new Stage("2_1", 2, "2_1", "2_1", Hard.OWN, 2, "2_x", false),
-                                                  new Stage("1_2", 1, "1_1", "1_2", Hard.DIFFERENCES, 3, "1_x", false),
-                                                  new Stage("2_2", 2, "2_1", "2_2", Hard.OWN, 4, "2_x", false),
-                                                  new Stage("1_3", 1, "1_1", "1_3", Hard.DIFFERENCES, 5, "1_x", false),
-                                                  new Stage("1_e", 1, "1_e", "1_e", Hard.NONE, 0, "1_e", false),
-                                                  new Stage("3_1", 3, "3_1", "3_1", Hard.OWN, 6, "3_x", false),
-                                                  new Stage("3_2", 3, "3_1", "3_2", Hard.OWN, 7, "3_x", false),
-                                                  new Stage("3_3", 3, "3_1", "3_3", Hard.DIFFERENCES, 8, "3_x", false),
-                                                  new Stage("4_1", 4, "4_1", "4_1", Hard.DIFFERENCES, 9, "4_x", false),
-                                                  new Stage("5_1", 5, "5_1", "5_1", Hard.DIFFERENCES, 10, "5_x", true),
-                                                  new Stage("5_e", 5, "5_e", "5_e", Hard.NONE, 0, "5_x", false),
-                                                  new Stage("6_1", 6, "6_1", "6_1", Hard.DIFFERENCES, 11, "6_x", false),
-                                                  new Stage("6_e", 6, "6_e", "6_e", Hard.NONE, 0, "6_e", false),
-                                                  new Stage("7_1", 7, "7_1", "7_1", Hard.DIFFERENCES, 12, "7_x", false),
-                                                  new Stage("7_2", 7, "7_2", "7_e", Hard.NONE, 13, "7_e", false),
-                                                  new Stage("8_1", 8, "8_1", "8_1", Hard.DIFFERENCES, 14, "8_x",
-                                                            false));
+    public static final List<Stage> ALL = List.of(new Stage("1_1", 1, "1_1", "1_1", Hard.OWN, "1_x", false),
+                                                  new Stage("2_1", 2, "2_1", "2_1", Hard.OWN, "2_x", false),
+                                                  new Stage("1_2", 1, "1_1", "1_2", Hard.DIFFERENCES, "1_x", false),
+                                                  new Stage("2_2", 2, "2_1", "2_2", Hard.OWN, "2_x", false),
+                                                  new Stage("1_3", 1, "1_1", "1_3", Hard.DIFFERENCES, "1_x", false),
+                                                  new Stage("1_e", 1, "1_e", "1_e", Hard.NONE, "1_e", false),
+                                                  new Stage("3_1", 3, "3_1", "3_1", Hard.OWN, "3_x", false),
+                                                  new Stage("3_2", 3, "3_1", "3_2", Hard.OWN, "3_x", false),
+                                                  new Stage("3_3", 3, "3_1", "3_3", Hard.DIFFERENCES, "3_x", false),
+                                                  new Stage("4_1", 4, "4_1", "4_1", Hard.DIFFERENCES, "4_x", false),
+                                                  new Stage("5_1", 5, "5_1", "5_1", Hard.DIFFERENCES, "5_x", true),
+                                                  new Stage("5_e", 5, "5_e", "5_e", Hard.NONE, "5_x", false),
+                                                  new Stage("6_1", 6, "6_1", "6_1", Hard.DIFFERENCES, "6_x", false),
+                                                  new Stage("6_e", 6, "6_e", "6_e", Hard.NONE, "6_e", false),
+                                                  new Stage("7_1", 7, "7_1", "7_1", Hard.DIFFERENCES, "7_x", false),
+                                                  new Stage("7_2", 7, "7_2", "7_e", Hard.NONE, "7_e", false),
+                                                  new Stage("8_1", 8, "8_1", "8_1", Hard.DIFFERENCES, "8_x", false));
     // CHECKSTYLE ON: MultipleStringLiterals|LineLength
 
     /**
@@ -111,16 +108,6 @@ public record Stage(String id, int world, String tileset, String file, Hard hard
     public String getMapFile(boolean hard)
     {
         return file + "." + (hard && this.hard != Hard.NONE ? HARD_EXTENSION : NORMAL);
-    }
-
-    /**
-     * Check if the stage is a boss set, a part of another stage with no row in the script.
-     * 
-     * @return {@code true} for a boss set (script number 0).
-     */
-    public boolean isBossSet()
-    {
-        return script == 0;
     }
 
     /**

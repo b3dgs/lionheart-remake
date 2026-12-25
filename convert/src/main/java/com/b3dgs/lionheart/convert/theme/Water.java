@@ -148,9 +148,9 @@ public final class Water
     }
 
     /**
-     * Get the line of the water or the lava of a stage, as the stage rules hold it ({@code InitWater},
-     * camera-display.md, "What the hero feels"): 48, 128 in world 3, 46 for the lava of world 4, 0 for the lava of
-     * 7_2.
+     * Get the line of the water or the lava of a stage, as the stage rules hold it (game-loop.md, "Load of a
+     * stage"; camera-display.md, "What the hero feels"): 48, 128 in world 3, 46 for the lava of world 4, 0 for the
+     * lava of 7_2.
      *
      * @param stage The stage, with water ({@link #has(Stage)}).
      * @return The line, pixels above the bottom of the map.

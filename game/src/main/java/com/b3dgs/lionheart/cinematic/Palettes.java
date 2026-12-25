@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
  */
 public final class Palettes
 {
-    /** Most colours of a palette: 5 bit planes. */
+    /** Most colours of a palette: 5 bit planes (specs/cinematics.md 3). */
     public static final int COLORS = 32;
     /** Highest value of a component. */
     public static final int MAX = 0xF;
@@ -34,7 +34,7 @@ public final class Palettes
     private static final int RED = 16;
     /** Shift of the green component in a colour of the screen. */
     private static final int GREEN = 8;
-    /** Factor from a component to a byte. */
+    /** Factor from a component to a byte, 0xF to 0xFF: of the 8-bit screen of the remake, from no spec. */
     private static final int EXPAND = 17;
     /** Digits of a colour in hexadecimal. */
     private static final int DIGITS = 3;
@@ -110,26 +110,6 @@ public final class Palettes
         {
             colors[first + i] = step(colors[first + i], target[i]);
         }
-    }
-
-    /**
-     * Get the number of steps from a palette to another: the largest distance of a component.
-     * 
-     * @param from The first palette.
-     * @param to The target.
-     * @return The steps, for the colours of both.
-     */
-    public static int steps(int[] from, int[] to)
-    {
-        int steps = 0;
-        for (int i = 0; i < Math.min(from.length, to.length); i++)
-        {
-            for (int shift = 0; shift <= NIBBLE * 2; shift += NIBBLE)
-            {
-                steps = Math.max(steps, Math.abs((from[i] >> shift & MAX) - (to[i] >> shift & MAX)));
-            }
-        }
-        return steps;
     }
 
     /**
