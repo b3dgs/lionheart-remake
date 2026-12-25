@@ -51,17 +51,25 @@ Files you may edit: `game/src/*/java/**`.
 
 Acceptance: `fight.Fights` imports no `actor.<behaviour>`; one class each.
 
-## S6: long files of view and scene
+## S6: long files of the view
 Model: Sonnet. Effort: medium (refactoring). Depends on: S5.
-Files you may edit: `game/src/*/java/com/b3dgs/lionheart/view/**`, `game/src/*/java/com/b3dgs/lionheart/scene/**`, `game/src/*/java/com/b3dgs/lionheart/theme/**`, `game/src/*/java/com/b3dgs/lionheart/stage/**`, `game/src/*/java/com/b3dgs/lionheart/core/**`, `game/src/*/java/com/b3dgs/lionheart/menu/**`, `game/src/*/java/com/b3dgs/lionheart/panel/**`.
+Files you may edit: `game/src/*/java/com/b3dgs/lionheart/view/**`, `game/src/*/java/com/b3dgs/lionheart/theme/**`, `game/src/*/java/com/b3dgs/lionheart/stage/**`, `game/src/*/java/com/b3dgs/lionheart/sound/**`.
 
-- `StagePicture`, `PlayScene`, `BossSwitch`, `StagePlay`, `PlayCheats` cut by subject; the origins of the constants of these packages.
+- `StagePicture` cut by subject (ground, layers); the origins of the constants of these packages.
+
+Acceptance: no file over 900 lines, the same pictures.
+
+## S12: long files of the scenes
+Model: Sonnet. Effort: medium (refactoring). Depends on: S5.
+Files you may edit: `game/src/*/java/com/b3dgs/lionheart/scene/**`, `game/src/*/java/com/b3dgs/lionheart/core/**`, `game/src/*/java/com/b3dgs/lionheart/menu/**`, `game/src/*/java/com/b3dgs/lionheart/panel/**`, `game/src/*/java/com/b3dgs/lionheart/save/**`, `game/src/*/java/com/b3dgs/lionheart/input/**`, `desktop/src/**`, `android/src/**`.
+
+- `PlayScene`, `BossSwitch`, `StagePlay`, `PlayCheats` cut by subject; the data folder given by the launch, not by a static field; the origins of the constants.
 
 Acceptance: no file over 900 lines, the same tests green.
 
 ## S7: long files of the actors
 Model: Sonnet. Effort: medium (refactoring). Depends on: S5.
-Files you may edit: `game/src/*/java/com/b3dgs/lionheart/actor/**`.
+Files you may edit: `game/src/*/java/com/b3dgs/lionheart/actor/**`, `convert/src/**`.
 
 - `PhasedBoss`, `HuntingClimber`, `BroodBoss`, `Actors`, `ActorSpawn` cut by subject; the members nothing references and the origins of the constants of `actor`.
 
@@ -84,7 +92,7 @@ Files you may edit: `editor/**`, `game/src/main/resources/worlds/custom/theme/**
 Acceptance: the four themes rendered over the dusk stage and looked at; the limits tested on each.
 
 ## S10: what a theme file holds (batch G32)
-Model: Opus. Effort: high (rendering, a file format). Depends on: S6, S9.
+Model: Opus. Effort: high (rendering, a file format). Depends on: S6, S9, S12.
 Files you may edit: `game/src/*/java/com/b3dgs/lionheart/theme/**`, `game/src/*/java/com/b3dgs/lionheart/view/**`, `game/src/main/java/com/b3dgs/lionheart/scene/PlayDrawing.java`, `docs/remake/themes.md`.
 
 - Tint by group, sky filled between two stops, speed of a layer on y, ground by its far and near speeds, period of the wave, another light, ambience.
@@ -92,7 +100,7 @@ Files you may edit: `game/src/*/java/com/b3dgs/lionheart/theme/**`, `game/src/*/
 Acceptance: each member read, refused when wrong, drawn; the original themes drawn to the same pixels as before.
 
 ## S11: fade between two themes, links cut and fade (batch G32)
-Model: Opus. Effort: high (cross-module). Depends on: S7, S8, S10.
+Model: Opus. Effort: high (cross-module). Depends on: S7, S8, S10, S12.
 Files you may edit: `game/src/**`, `docs/remake/**`.
 
 - The colours slide over 2 seconds at a passage without interruption and during a stage; a link `fade` or `cut` shows what its question says.

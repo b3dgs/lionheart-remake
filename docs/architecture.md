@@ -20,12 +20,12 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 
 | Package | Role | May call |
 |---|---|---|
-| `core` | `Simulation` (the one world of a play, its cameras), `Scale`, `Slots`, `Events`, `Marks` (of the cells), `CollisionLayers`, `DataFiles`, `Stock` (hearts, lives, sword, crystals of a player), `Sine` (the one table of the sine, on `StrictMath`: the same on a desktop and on Android) | engine only |
+| `core` | `Simulation` (the one world of a play, its cameras), `Scale`, `Slots`, `Events`, `Marks` (of the cells), `CollisionLayers`, `DataFiles`, `Stock` (hearts, lives, sword, crystals of a player), `Sine` (the one table of the sine, on `StrictMath`: the same on a desktop and on Android), `OriginalRandom` (the generator of the original, for the bosses and the cinematics), `Rgb12` (the colour of 12 bits on 8 bits by component), `DataFolder` (the files of the player read before the packaged ones) | engine only |
 | `input` | Actions and default bindings | engine only |
 | `strings` | Texts in six languages; `StringsTest` checks the keys, the placeholders, the characters of the font of each key and its width (72 pixels for `hud.*`, 250 for the menus, 320 for the stories) | core |
 | `sound` | `SoundService`, effects and music | core |
 | `theme` | Tiles, parallax and colour effects of a world | core |
-| `actor` | `Actor` trait, `ActorRegistry`, spawn and pickup systems, `ActorUnits` (whole pixels, hero looked at, creation of what an object makes) and the state of the play that several packages read: `WaterLine`, `ShotField`, `LevelHeight`, `HeroLook`, `ShotParams` | core |
+| `actor` | `Actor` trait, `ActorRegistry`, spawn and pickup systems, `ActorUnits` (whole pixels, hero looked at, creation of what an object makes) and the state of the play that several packages read: `WaterLine`, `ShotField`, `LevelHeight`, `HeroSight` (the `HeroLook` of the play), `Meals`, `ShotParams` | core |
 | `actor.<behaviour>` | The types of the table below, one registry each | core, actor, actor.boss; a boss, `climber` and `scroller` also `actor.part` (the parts they drive) |
 | `actor.catalog` | `ActorCatalog`: every registry, one owner per type | actor.* |
 | `hero` | Moves of the hero, from the actions of his player | core, input |
