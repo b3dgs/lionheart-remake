@@ -25,6 +25,7 @@ import java.util.Map;
 import com.b3dgs.lionheart.convert.Converter;
 import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.convert.Provenance;
+import com.b3dgs.lionheart.convert.level.CheckpointOrder;
 import com.b3dgs.lionheart.convert.level.Exits;
 import com.b3dgs.lionheart.convert.level.LevelConverter;
 import com.b3dgs.lionheart.convert.level.Levels;
@@ -119,7 +120,8 @@ public final class BeginnerConverter implements Converter
                                              material.tilesets().get(stage.tileset()),
                                              objects,
                                              types,
-                                             exits);
+                                             exits,
+                                             CheckpointOrder.load(stage));
             final String folder = stage.getFolder() + "/";
             output.write(folder + LEVEL, levels.getLevel());
             output.write(folder + PLACEMENT, levels.getPlacement());

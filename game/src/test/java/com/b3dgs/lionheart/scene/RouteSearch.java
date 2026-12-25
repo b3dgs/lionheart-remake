@@ -54,7 +54,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonReader;
-import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.Action;
@@ -379,8 +378,8 @@ public final class RouteSearch
     /**
      * Run the tool.
      * 
-     * @param args The stage file, the playtest to extend or {@code -}, the output, the steps of a hold, the most holds
-     *            added, the width of the beam, the steps of the look ahead, the goals ({@link #goals(String)}), and
+     * @param args The stage file (or the hard level or differences of a stage), the playtest to extend or {@code -},
+     *            the output, the steps of a hold, the most holds added, the width of the beam, the steps of the look ahead, the goals ({@link #goals(String)}), and
      *            optionally the hit points he may lose and the type file of the enemies to beat on the way.
      * @throws IOException If a file cannot be read or written.
      * @throws InterruptedException If interrupted.
@@ -432,7 +431,7 @@ public final class RouteSearch
     /**
      * Create the search.
      * 
-     * @param stage The stage file, played in its normal levels.
+     * @param stage The stage file, played in its normal levels, or the hard level or differences of a stage.
      * @param size The size of the view.
      * @param seg The steps of a hold of the search.
      * @param beam The width of the beam.
@@ -802,9 +801,9 @@ public final class RouteSearch
     }
 
     /**
-     * Create the play of a stage in its normal levels, for one player.
+     * Create the play of a stage for one player, in the levels its key names ({@link StageStart#ofLevel}).
      * 
-     * @param stage The stage file.
+     * @param stage The stage file, or the hard level or differences of a stage.
      * @param size The size of the view.
      * @return The play.
      */
@@ -812,7 +811,7 @@ public final class RouteSearch
     {
         return new StagePlay(RESOURCES,
                              new SheetGroup(new ImageCache(RESOURCES, new RecordingBackend())),
-                             new StageStart(stage, StageStart.NORMAL, 1.0, LevelProgress.NO_ORDER, false),
+                             StageStart.ofLevel(RESOURCES, stage),
                              Actions.createPlayers(1),
                              PlayTouch.split(size, 1),
                              Strings.load(RESOURCES, Strings.REFERENCE));
@@ -971,13 +970,14 @@ public final class RouteSearch
 
         /**
          * Tell if the run is over: the stage ended, or switched to its boss part. A switch in the first
-         * {@link #ALONE} steps is that of a boss part played alone (5-e switches to the airship at step 2): it goes on.
+         * {@link #ALONE} steps is that of a boss part played alone (5-e switches to the airship at step 2) and a switch
+         * in place (4-1) keeps the map: it goes on.
          * 
          * @return {@code true} if over.
          */
         boolean isOver()
         {
-            return play.isEnded() || switched > ALONE;
+            return play.isEnded() || switched > ALONE && !play.getBossSwitch().isInPlace();
         }
 
         /**

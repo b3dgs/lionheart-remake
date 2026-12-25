@@ -135,77 +135,27 @@
     {
       "op": "replace",
       "path": "/layers/1/checkpoints/9/name",
-      "value": "checkpoint-102"
-    },
-    {
-      "op": "replace",
-      "path": "/layers/1/checkpoints/9/area/0",
-      "value": 866.0
-    },
-    {
-      "op": "replace",
-      "path": "/layers/1/checkpoints/9/restart/0",
-      "value": 865.625
-    },
-    {
-      "op": "replace",
-      "path": "/layers/1/checkpoints/10/name",
-      "value": "checkpoint-103"
-    },
-    {
-      "op": "replace",
-      "path": "/layers/1/checkpoints/10/area/0",
-      "value": 868.0
-    },
-    {
-      "op": "replace",
-      "path": "/layers/1/checkpoints/10/restart/0",
-      "value": 867.625
-    },
-    {
-      "op": "replace",
-      "path": "/layers/1/checkpoints/11/name",
-      "value": "checkpoint-104"
-    },
-    {
-      "op": "replace",
-      "path": "/layers/1/checkpoints/11/area/0",
-      "value": 870.0
-    },
-    {
-      "op": "replace",
-      "path": "/layers/1/checkpoints/11/restart/0",
-      "value": 869.625
-    },
-    {
-      "op": "replace",
-      "path": "/layers/1/checkpoints/12/name",
-      "value": "checkpoint-105"
-    },
-    {
-      "op": "replace",
-      "path": "/layers/1/checkpoints/12/area/0",
-      "value": 872.0
-    },
-    {
-      "op": "replace",
-      "path": "/layers/1/checkpoints/12/restart/0",
-      "value": 871.625
-    },
-    {
-      "op": "replace",
-      "path": "/layers/1/checkpoints/13/name",
       "value": "checkpoint-106"
     },
     {
       "op": "replace",
-      "path": "/layers/1/checkpoints/13/area/0",
-      "value": 874.0
+      "path": "/layers/1/checkpoints/10/name",
+      "value": "checkpoint-102"
     },
     {
       "op": "replace",
-      "path": "/layers/1/checkpoints/13/restart/0",
-      "value": 873.625
+      "path": "/layers/1/checkpoints/11/name",
+      "value": "checkpoint-103"
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/12/name",
+      "value": "checkpoint-104"
+    },
+    {
+      "op": "replace",
+      "path": "/layers/1/checkpoints/13/name",
+      "value": "checkpoint-105"
     },
     {
       "op": "replace",

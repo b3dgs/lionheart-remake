@@ -6,7 +6,6 @@ the lionengine skill: read it before any call.
 | Batch | Subject | Model, effort | Waits for | Can run with |
 |---|---|---|---|---|
 | G29 | Battle, versus, co-op, network | Opus, high | The owner plays each mode before the next | |
-| G33 | Routes of the hard levels | Opus, high | | |
 | G34 | Gamepad on the desktop, safe area of the touch controls | Opus, high | | |
 | G35 | Sound of the remake, sword level in the panel | Opus, high | | |
 
@@ -25,15 +24,6 @@ starts in `scene.LauncherFlow`. Each mode built gets its own page in `docs/remak
   screen of the first player read by the actors of the ride and the flight, one `Flight` and one `DragonFight` for all, the dragon
   that follows the nearest hero and not its rider.
 - Network: last.
-
-## G33: routes of the hard levels
-
-Requirements section 2, "Enemies, bosses". The hard levels are loaded and played 200 steps by `scene.HardLevelsTest`, and
-`scene.WholeStoryTest` walks the story in hard and lionhard without playing the stages; no route plays one to its end. One playtest per
-hard level, found with the tools of [levels.md](../levels.md), "Finding a playtest": the five levels of their own (1-1, 2-1, 2-2, 3-1, 3-2),
-then the six made of differences (1-2, 1-3, 3-3, 4-1, 7-1, 8-1), each with the effects and poses it meets. The order of their checkpoints
-by first touch (game.md, "Order of the checkpoints": the levels of their own keep x then y until then, since the converter does not tell
-`Levels` the difficulty it builds). A whole story in hard chained from them, as `scene.WholeStoryRoutesTest` does in normal.
 
 ## G34: gamepad on the desktop, safe area
 

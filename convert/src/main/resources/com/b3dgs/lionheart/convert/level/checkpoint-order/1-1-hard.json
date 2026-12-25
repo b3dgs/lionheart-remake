@@ -1,0 +1,6 @@
+{
+  "format": "lionheart.checkpoint-order",
+  "version": 1,
+  "playtest": "playtests/stage-1-1-hard.json",
+  "records": [79, 96, 102, 111, 135, 158]
+}

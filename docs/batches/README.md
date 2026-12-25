@@ -12,10 +12,9 @@ column names is there. The blocks are in [game-6-more.md](game-6-more.md).
 
 | Order | Session | Orchestrator | Paste | After |
 |---|---|---|---|---|
-| 1 | G33, routes of the hard levels | Opus, high | `Run batch G33 of docs/batches/game-6-more.md.` | |
-| 2 | G34, gamepad on the desktop, safe area. **You try it** with a pad | Opus, high | `Run batch G34 of docs/batches/game-6-more.md.` | |
-| 3 | G29, battle, then versus, co-op, network: one session each. **You play** each before the next | Opus, high | `Run mode <battle, versus, co-op or network> of batch G29 of docs/batches/game-6-more.md.` | The owner played the mode before it (the speedrun for the battle). Versus, co-op: G34 |
-| 4 | G35, sound of the remake, sword level | Opus, high | `Run batch G35 of docs/batches/game-6-more.md.` | |
+| 1 | G34, gamepad on the desktop, safe area. **You try it** with a pad | Opus, high | `Run batch G34 of docs/batches/game-6-more.md.` | |
+| 2 | G29, battle, then versus, co-op, network: one session each. **You play** each before the next | Opus, high | `Run mode <battle, versus, co-op or network> of batch G29 of docs/batches/game-6-more.md.` | The owner played the mode before it (the speedrun for the battle). Versus, co-op: G34 |
+| 3 | G35, sound of the remake, sword level | Opus, high | `Run batch G35 of docs/batches/game-6-more.md.` | |
 
 ## Which model does what
 

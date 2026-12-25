@@ -30,19 +30,18 @@ import com.b3dgs.lionengine.JsonReader;
 /**
  * The order of the checkpoints of a stage (docs/game.md, "Order of the checkpoints"): the order in which the playtest
  * of the stage first touches them. A file written by hand, {@code checkpoint-order/<stage>.json} next to this class
- * ({@code 1-1.json}), lists the record numbers of the revive points in that order ({@code records}); the points not
- * listed follow by x, then y, then record; a stage without a file is ordered by x, then y, then record. The list
- * applies to a level of the stage only if each listed record is a revive point of it: the hard level of its own of a
- * stage (1_1, 2_1, 2_2, 3_1, 3_2) has other records, some numbers the same at other places, and stays by x, then y.
+ * ({@code 1-1.json}, {@code 1-1-hard.json} for its hard level, whose records have other numbers), lists the record
+ * numbers of the revive points in that order ({@code records}); the points not listed follow by x, then y, then record;
+ * a level without a file is ordered by x, then y, then record.
  *
  * @param records The records listed first, in their order.
  */
-record CheckpointOrder(List<Integer> records)
+public record CheckpointOrder(List<Integer> records)
 {
     /** Name of the format of an order file. */
     static final String FORMAT = "lionheart.checkpoint-order";
     /** The order of a stage without a file: by x, then y. */
-    static final CheckpointOrder NONE = new CheckpointOrder(List.of());
+    public static final CheckpointOrder NONE = new CheckpointOrder(List.of());
 
     /** Key of the format in a file. */
     private static final String KEY_FORMAT = "format";
@@ -50,6 +49,8 @@ record CheckpointOrder(List<Integer> records)
     private static final String FOLDER = "checkpoint-order/";
     /** Extension of an order file. */
     private static final String JSON = ".json";
+    /** End of the name of the order file of a hard level. */
+    private static final String HARD = "-hard";
     /** The order of the points not listed. */
     private static final Comparator<Placement> BY_PLACE = Comparator.comparingInt(Placement::x)
                                                                     .thenComparingInt(Placement::y)
@@ -61,7 +62,7 @@ record CheckpointOrder(List<Integer> records)
      * @param records The records listed first, in their order.
      * @throws IllegalArgumentException If a record is listed twice.
      */
-    CheckpointOrder
+    public CheckpointOrder
     {
         if (records.stream().distinct().count() != records.size())
         {
@@ -71,15 +72,39 @@ record CheckpointOrder(List<Integer> records)
     }
 
     /**
-     * Load the order of a stage from its file, {@link #NONE} without a file.
+     * Load the order of the normal level of a stage from its file, {@link #NONE} without a file.
      *
      * @param stage The stage.
      * @return The order.
      * @throws UncheckedIOException If the file cannot be read.
      */
-    static CheckpointOrder load(Stage stage)
+    public static CheckpointOrder load(Stage stage)
     {
-        final String name = FOLDER + stage.getName() + JSON;
+        return load(stage.getName());
+    }
+
+    /**
+     * Load the order of the hard level of a stage from its file, {@link #NONE} without a file.
+     *
+     * @param stage The stage.
+     * @return The order.
+     * @throws UncheckedIOException If the file cannot be read.
+     */
+    public static CheckpointOrder loadHard(Stage stage)
+    {
+        return load(stage.getName() + HARD);
+    }
+
+    /**
+     * Load an order from its file, {@link #NONE} without a file.
+     *
+     * @param file The name of the file, without extension.
+     * @return The order.
+     * @throws UncheckedIOException If the file cannot be read.
+     */
+    private static CheckpointOrder load(String file)
+    {
+        final String name = FOLDER + file + JSON;
         try (InputStream input = CheckpointOrder.class.getResourceAsStream(name))
         {
             if (input == null)
@@ -119,22 +144,19 @@ record CheckpointOrder(List<Integer> records)
     }
 
     /**
-     * Sort the revive points of a level: the listed ones in their order, then the others by x, then y, then record; all
-     * by x, then y, then record if a listed record is not among them (another level of the stage).
+     * Sort the revive points of a level: the listed ones in their order, then the others by x, then y, then record.
      *
      * @param points The revive points, sorted in place.
+     * @throws IllegalArgumentException If a listed record is not among them.
      */
     void sort(List<Placement> points)
     {
         final List<Integer> numbers = points.stream().map(point -> Integer.valueOf(point.number())).toList();
-        if (numbers.containsAll(records))
+        if (!numbers.containsAll(records))
         {
-            points.sort(Comparator.comparingInt(this::rank).thenComparing(BY_PLACE));
+            throw new IllegalArgumentException("A record listed is no revive point: " + records + " in " + numbers);
         }
-        else
-        {
-            points.sort(BY_PLACE);
-        }
+        points.sort(Comparator.comparingInt(this::rank).thenComparing(BY_PLACE));
     }
 
     /**
