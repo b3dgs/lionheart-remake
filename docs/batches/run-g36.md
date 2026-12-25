@@ -68,7 +68,7 @@ Files you may edit: `game/src/*/java/com/b3dgs/lionheart/actor/**`.
 Acceptance: no file over 900 lines, the same tests green.
 
 ## S8: long files of the hero and the fight
-Model: Sonnet. Effort: medium (refactoring). Depends on: S2, S5.
+Model: Sonnet. Effort: medium (refactoring). Depends on: S2, S5 (files of S5 apart: `fight/Fights.java`).
 Files you may edit: `game/src/*/java/com/b3dgs/lionheart/hero/**`, `game/src/*/java/com/b3dgs/lionheart/fight/**`.
 
 - `HeroSystem`, `HeroContacts`, `FightRules` cut by subject; the members nothing references and the origins of the constants of `actor`.
