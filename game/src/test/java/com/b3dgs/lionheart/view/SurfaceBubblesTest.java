@@ -153,7 +153,8 @@ final class SurfaceBubblesTest
         assertNull(SurfaceBubbles.create(plain, new IndexedPicture(1, 2, 128, 16), WIDTH));
         assertNull(SurfaceBubbles.create(null, null, WIDTH));
         final ThemeWater drawn = new ThemeWater(-48, 5, 0, 0, 0x7233, plain.surface(), 8, false, true, 64,
-                                                ThemeWater.Tide.NONE, "theme/waves.png", BUBBLES);
+                                                ThemeWater.Tide.NONE, "theme/waves.png", BUBBLES,
+                                                ThemeWater.DEFAULT_PERIOD);
         assertNull(SurfaceBubbles.create(drawn, null, WIDTH));
         assertEquals(WIDTH / 37, SurfaceBubbles.create(drawn, new IndexedPicture(1, 2, 128, 16), WIDTH).getCount());
     }

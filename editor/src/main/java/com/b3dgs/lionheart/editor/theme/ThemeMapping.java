@@ -23,6 +23,8 @@ import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.JsonWriter;
+import com.b3dgs.lionheart.theme.ThemeAmbience;
+import com.b3dgs.lionheart.theme.ThemeColor;
 
 /**
  * Writes a base theme again with the generated colours: the lists, the registers, the pictures and the sky; every
@@ -41,9 +43,21 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
      * generated sky goes evenly to its horizon, where the one of the swamp does most of its way in its lower half.
      */
     private static final int LIGHT_DEPTH = 2;
+    /** Column of the sun in the picture of the original. */
+    private static final int SUN_X = 200;
+    /** Line of the sun in the picture of the original. */
+    private static final int SUN_LINE = 10;
+    /**
+     * Entries of the sky of the colours of the sun, from its edge to its middle: as far down as its last line can go
+     * without the colours behind the ground, when the camera is at the bottom of a map.
+     */
+    private static final int[] SUN_OFFSETS =
+    {
+        36, 50, 64
+    };
     /** Member of a layer: its playfield. */
     private static final String PLAYFIELD = "playfield";
-    /** Member of a layer: the colours of the indexes in its picture. */
+    /** Member of a layer or of the ground: the colours of the indexes in its picture. */
     private static final String KEYS = "keys";
     /** Member of a colour of the light source: the colour in its picture. */
     private static final String SOURCE = "source";
@@ -102,25 +116,82 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
         for (int i = 0; i < object.size(); i++)
         {
             final String key = object.getKey(i);
-            writer.name(key);
-            switch (key)
+            if (!isReplaced(object, key))
             {
-                case ThemeMaker.SKY -> writeSky(writer, object.getValue(i).asObject());
-                case ThemeMaker.LIGHT -> writeLight(writer, object.getValue(i));
-                case ThemeMaker.GROUND -> writeGround(writer, object.getValue(i).asObject());
-                case ThemeMaker.GRADATION -> writeLists(writer, object.getValue(i).asObject());
-                default ->
-                {
-                    final boolean color = ThemeColors.COLOR.contains(key) || ThemeColors.COLORS.contains(key);
-                    write(writer, object.getValue(i), key, color, getShare(object, weight));
-                }
+                writer.name(key);
+                writeMember(writer, object, i, weight);
             }
         }
         if (object.has(PLAYFIELD) && object.has(ThemeMaker.COLORS) && !object.has(KEYS))
         {
             writer.name(KEYS).value(object.get(ThemeMaker.COLORS));
         }
+        if (object.has(ThemeMaker.SKY))
+        {
+            writeAdded(writer);
+        }
         writer.endObject();
+    }
+
+    /**
+     * Write the value of a member of an object of the base.
+     * 
+     * @param writer The writer, after the name of the member.
+     * @param object The object.
+     * @param index The index of the member.
+     * @param weight The share of the list of the object, {@link Double#NaN} outside a list.
+     */
+    private void writeMember(JsonWriter writer, JsonObject object, int index, double weight)
+    {
+        final String key = object.getKey(index);
+        final JsonValue value = object.getValue(index);
+        switch (key)
+        {
+            case ThemeMaker.SKY -> writeSky(writer, value.asObject());
+            case ThemeMaker.LIGHT -> writeLight(writer, value);
+            case ThemeMaker.GROUND -> writeGround(writer, value.asObject());
+            case ThemeMaker.GRADATION -> writeLists(writer, value.asObject());
+            default ->
+            {
+                final boolean color = ThemeColors.COLOR.contains(key) || ThemeColors.COLORS.contains(key);
+                write(writer, value, key, color, getShare(object, weight));
+            }
+        }
+    }
+
+    /**
+     * Tell if a member of the root of the base is replaced by one of the choices.
+     * 
+     * @param object The object of the member.
+     * @param key The member.
+     * @return {@code true} if it is not taken from the base.
+     */
+    private boolean isReplaced(JsonObject object, String key)
+    {
+        return object.has(ThemeMaker.SKY)
+               && (AmigaLimits.DEPTH.equals(key)
+                   || ThemeChoices.AMBIENCE.equals(key)
+                      && !ThemeChoices.NO_AMBIENCE.equals(tones.choices().ambience()));
+    }
+
+    /**
+     * Write the members of the root that the choices add: the depth of the colours computed by the game inside the
+     * limits of the Amiga, and the particles.
+     * 
+     * @param writer The writer.
+     */
+    private void writeAdded(JsonWriter writer)
+    {
+        if (tones.choices().limits())
+        {
+            writer.name(AmigaLimits.DEPTH).value(ThemeColor.AMIGA_DEPTH);
+        }
+        final ThemeAmbience ambience = ThemeAmbiences.of(tones.choices().ambience());
+        if (ambience != null)
+        {
+            writer.name(ThemeChoices.AMBIENCE);
+            ThemeAmbiences.write(writer, ambience);
+        }
     }
 
     /**
@@ -184,7 +255,8 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
     }
 
     /**
-     * Write the ground: its colours find the pixels of its picture, so that each one must be its own.
+     * Write the ground: its colours, each one its own so that its drawing is seen, and those of the base as its keys,
+     * its picture being the one of the base.
      * 
      * @param writer The writer.
      * @param ground The ground of the base.
@@ -215,17 +287,26 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
                 write(writer, ground.getValue(i), key, false, Double.NaN);
             }
         }
+        if (ground.has(ThemeMaker.COLORS) && !ground.has(KEYS))
+        {
+            writer.name(KEYS).value(ground.get(ThemeMaker.COLORS));
+        }
         writer.endObject();
     }
 
     /**
-     * Write the light source: its picture is the one of the base, its colours are taken from the sky.
+     * Write the light source, its colours taken from the sky: the sun of a day, else the one of the base.
      * 
      * @param writer The writer.
      * @param light The light source of the base.
      */
-    private static void writeLight(JsonWriter writer, JsonValue light)
+    private void writeLight(JsonWriter writer, JsonValue light)
     {
+        if (tones.choices().hour().hasSun())
+        {
+            writeSun(writer);
+            return;
+        }
         final JsonObject object = light.asObject();
         writer.beginObject();
         for (int i = 0; i < object.size(); i++)
@@ -253,6 +334,35 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
             }
         }
         writer.endObject();
+    }
+
+    /**
+     * Write the sun.
+     * 
+     * @param writer The writer.
+     */
+    private static void writeSun(JsonWriter writer)
+    {
+        writer.beginObject()
+              .name(ThemeMaker.IMAGE)
+              .value(SunPicture.IMAGE)
+              .name("x")
+              .value(SUN_X)
+              .name(ThemeMaker.LINE)
+              .value(SUN_LINE)
+              .name(ThemeMaker.COLORS)
+              .beginArray();
+        final int[] sources = SunPicture.getSources();
+        for (int i = 0; i < sources.length; i++)
+        {
+            writer.beginObject()
+                  .name(SOURCE)
+                  .value(ThemeColors.format(sources[i]))
+                  .name(OFFSET)
+                  .value(SUN_OFFSETS[i])
+                  .endObject();
+        }
+        writer.endArray().endObject();
     }
 
     /**

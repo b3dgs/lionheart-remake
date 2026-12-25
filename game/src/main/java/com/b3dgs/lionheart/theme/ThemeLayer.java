@@ -56,6 +56,7 @@ import com.b3dgs.lionengine.JsonValue;
  * @param keys The colours of the indexes 1 and up in the picture file, {@code 0xRRGGBB}, {@code null} for
  *            {@code colors}: given when two indexes of {@code colors} share a colour (the wood of the ride), so that
  *            each pixel finds its index.
+ * @param rise The speed on y beside the one of its anchor, {@link ThemeRise#NONE} by default.
  */
 public record ThemeLayer(String name,
                          String image,
@@ -70,12 +71,16 @@ public record ThemeLayer(String name,
                          int written,
                          int frames,
                          int follow,
-                         int[] keys)
+                         int[] keys,
+                         ThemeRise rise)
 {
     /** Name of the member of the colours. */
     private static final String MEMBER_COLORS = "colors";
     /** Name of the member of the colours of the indexes in the picture file. */
     private static final String MEMBER_KEYS = "keys";
+
+    /** Name of the member of the speed on y. */
+    private static final String MEMBER_RISE = "rise";
 
     /** Playfield of the background (docs/reference/formats/copper.md, "Second playfield: colours and planes"). */
     public static final int BACKGROUND = 2;
@@ -135,7 +140,8 @@ public record ThemeLayer(String name,
                               ThemeJson.integer(object, "written", -1),
                               ThemeJson.integer(object, "frames", 0),
                               ThemeJson.integer(object, "follow", 0),
-                              optionalColors(object, MEMBER_KEYS));
+                              optionalColors(object, MEMBER_KEYS),
+                              object.has(MEMBER_RISE) ? ThemeRise.read(object.get(MEMBER_RISE)) : ThemeRise.NONE);
     }
 
     /**
@@ -190,7 +196,7 @@ public record ThemeLayer(String name,
         return "ThemeLayer[name=" + name + ", image=" + image + ", color=" + color + ", order=" + order
                + ", playfield=" + playfield + ", planes=" + planes + ", place=" + place + ", bands=" + bands
                + ", scroll=" + scroll + ", colors=" + Arrays.toString(colors) + ", written=" + written + ", frames="
-               + frames + ", follow=" + follow + ", keys=" + Arrays.toString(keys) + "]";
+               + frames + ", follow=" + follow + ", keys=" + Arrays.toString(keys) + ", rise=" + rise + "]";
     }
 
     /**
@@ -215,7 +221,8 @@ public record ThemeLayer(String name,
             Integer.valueOf(written),
             Integer.valueOf(frames),
             Integer.valueOf(follow),
-            keys
+            keys,
+            rise
         };
     }
 }

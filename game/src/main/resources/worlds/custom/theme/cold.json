@@ -1526,6 +1526,11 @@
       533,
       537,
       541
+    ],
+    "keys": [
+      "98c",
+      "76d",
+      "55d"
     ]
   },
   "water": {
@@ -1545,22 +1550,29 @@
     "margin": 64
   },
   "light": {
-    "image": "panel/moon.png",
-    "x": 169,
-    "line": 18,
+    "image": "worlds/custom/theme/sun.png",
+    "x": 200,
+    "line": 10,
     "colors": [
       {
-        "source": "888",
-        "offset": 78
+        "source": "fc7",
+        "offset": 36
       },
       {
-        "source": "bbb",
+        "source": "fe9",
+        "offset": 50
+      },
+      {
+        "source": "fff",
         "offset": 64
-      },
-      {
-        "source": "eee",
-        "offset": 44
       }
     ]
+  },
+  "colorDepth": 4,
+  "ambience": {
+    "kind": "snow",
+    "density": 0.25,
+    "color": "fff",
+    "wind": -0.6
   }
 }

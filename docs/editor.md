@@ -288,10 +288,10 @@ The generator (T3, package `editor.theme`) makes a theme from a base theme and a
 
 | Theme | Hour | Warmth | Contrast | Look |
 |---|---|---|---|---|
-| `day` | `day` | 0 | 0.55 | Bright and clear, blue sky, white horizon |
+| `day` | `day` | 0 | 0.55 | Bright and clear, blue sky, white horizon, the sun |
 | `dawn` | `dawn` | 0 | 0.5 | Violet to a warm and pale horizon |
 | `dusk` | `dusk` | 0 | 0.5 | Violet to an orange horizon |
-| `cold` | `day` | -0.8 | 0.3 | Pale blue, low contrast |
+| `cold` | `day` | -0.8 | 0.3 | Pale blue, low contrast, a pale sun, snow |
 
 - The choices are kept beside the theme, `choices/<theme>.json` (format `lionheart.theme-choices`): the same choices give the same bytes
   (tested). The game never reads them.
@@ -302,6 +302,7 @@ The generator (T3, package `editor.theme`) makes a theme from a base theme and a
 | Warm or cold | `--warmth` | -1 (cold) to 1 (warm): every colour goes to one cold or warm colour, half way at most |
 | Contrast | `--contrast` | 0 to 1: the colours of the base go to the light and to the shade, half way at most |
 | Limits | `--limits` | `on` (default) or `off`: the limits of the Amiga |
+| Ambience | `--ambience` | `none` (default), `snow`, `embers` or `dust`: the particles of the theme ([remake/themes.md](remake/themes.md)) |
 | Base | `--base` | Theme file recoloured, `worlds/world-1/theme/1-1.json` by default |
 
 - Command: `ThemeTool <data folder> <theme file> [options]`. Without option, the theme is made again from its kept choices. A theme that is
@@ -312,13 +313,15 @@ The generator (T3, package `editor.theme`) makes a theme from a base theme and a
   refuses and names it (`--force` writes over it), the window asks.
 - Limits of the Amiga (`AmigaLimits`): 4,096 colours, and one colour change per line in each list of the gradation. The mean of the two
   colours of the sky is not checked: it is what the eye sees of two colours shown in turn. A theme out of the limits is not written, each
-  line and colour in excess is named. `ThemeTool <data folder> <theme file> --check` checks a theme changed by hand.
+  line and colour in excess is named. A theme inside them has `"colorDepth": 4`, so the
+  colours that the game computes stay inside too. `ThemeTool <data folder> <theme file> --check` checks a theme changed by hand.
 - Colours: the lists go from the light at their top to the shade at their last line; the registers, layers, ground and water take the middle.
   The sky goes evenly from its top to its horizon, at the entry where the sky of the base falls to the colours seen through its ground (224 in
-  1-1); those are recoloured as the rest. The moon of the base is kept, its colours taken from the sky, twice as far under it as in the base.
-- Pictures: the game finds the index of a pixel by its colour, `keys` of a layer, else `colors`. The layers get the colours of the base as
-  `keys`, their pictures are copies. The ground has no `keys` in the format: the palette of its picture is changed, so its `colors` cannot
-  be changed by hand without the picture.
+  1-1); those are recoloured as the rest. The hour `day` has the sun; dawn and dusk keep the moon of the base, its colours
+  taken from the sky, twice as far under it as in the base.
+- Sun: `worlds/custom/theme/sun.png`, drawn by `theme.SunPicture <data folder>`, the same bytes each time (tested).
+- Pictures: the game finds the index of a pixel by its colour, `keys` of a layer or of the ground, else `colors`. The layers and the ground
+  get the colours of the base as `keys`, their pictures are copies: every colour can be changed by hand without a picture.
 
 ## The stages that meet
 

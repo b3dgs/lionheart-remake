@@ -5,6 +5,7 @@
   "warmth": -0.8,
   "contrast": 0.3,
   "limits": true,
+  "ambience": "snow",
   "source": {
     "theme": "worlds/world-1/theme/1-1.json"
   }

@@ -50,6 +50,9 @@ final class ThemeChoicesTest
         final ThemeChoices choices = new ThemeChoices(Hour.DAWN, -0.25, 0.75, false, new ResourceKey("a/b.json"));
 
         assertEquals(choices, ThemeChoices.read(new JsonReader().read(choices.write(), "choices.json")));
+        final ThemeChoices snow = new ThemeChoices(Hour.DAY, -0.8, 0.3, true, choices.base(), "snow");
+        assertEquals(snow, ThemeChoices.read(new JsonReader().read(snow.write(), "choices.json")));
+        assertEquals("none", choices.ambience());
     }
 
     /**
@@ -68,6 +71,8 @@ final class ThemeChoicesTest
                      () -> read(text.replace("\"day\"", "\"noon\"")));
         assertThrows(DefinitionException.class,
                      () -> read(text.replace("0.5", "1.5")));
+        assertThrows(DefinitionException.class,
+                     () -> read(text.replace("0.5,", "0.5, \"ambience\": \"rain\",")));
     }
 
     /**

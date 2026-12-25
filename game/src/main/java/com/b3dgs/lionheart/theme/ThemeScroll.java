@@ -85,6 +85,21 @@ public record ThemeScroll(int[] numerators, int[] denominators, int wrap, int or
         return wrap > 0 ? Math.floorMod(sum, wrap) : sum;
     }
 
+    /**
+     * Get the part of the camera that the scroll follows.
+     * 
+     * @return The sum of its parts, 1 with the tiles.
+     */
+    double speed()
+    {
+        double sum = 0.0;
+        for (int i = 0; i < numerators.length; i++)
+        {
+            sum += numerators[i] / (double) denominators[i];
+        }
+        return sum;
+    }
+
     @Override
     public boolean equals(Object object)
     {

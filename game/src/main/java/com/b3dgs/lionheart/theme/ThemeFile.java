@@ -33,12 +33,18 @@ import com.b3dgs.lionheart.core.DataFiles;
  * The reader of this file keeps each part as a JSON value; {@link ThemeParts} reads the members of each of them.
  * 
  * <pre>
- * {"format": "lionheart.theme", "version": 1, "sky": {}, "water": {}, "flash": 17}
+ * {"format": "lionheart.theme", "version": 1, "sky": {}, "water": {}, "flash": 17, "colorDepth": 4}
  * </pre>
  * 
  * <p>
  * The colour register of the hit flash is of the theme too: a silhouette takes the colour the theme gives it
  * (docs/reference/specs/objects.md, "Colour of the hit flash").
+ * </p>
+ * 
+ * <p>
+ * The depth of the colours limits those the game computes from the file, the lines of a filled sky and the tints by
+ * group, as {@code colorDepth} of a theme of the engine: with {@value ThemeColor#AMIGA_DEPTH} bits they are rounded to
+ * the 4,096 colours of the Amiga. The colours written in the file are kept as they are.
  * </p>
  * 
  * @param sky The sky: colours at chosen heights.
@@ -48,8 +54,10 @@ import com.b3dgs.lionheart.core.DataFiles;
  * @param ground The 2.5D ground, {@code null} if none.
  * @param water The water or the lava, {@code null} if none.
  * @param light The light source, moon or sun, {@code null} if none.
- * @param ambience The particles and the music, {@code null} if none.
+ * @param ambience The particles, {@code null} if none.
  * @param flash The colour register of the hit flash, {@value #DEFAULT_FLASH} by default.
+ * @param colorDepth The bits per component of the colours computed, {@value ThemeColor#AMIGA_DEPTH} or
+ *            {@value ThemeColor#FULL_DEPTH}, the default.
  */
 public record ThemeFile(JsonValue sky,
                         JsonValue gradation,
@@ -59,7 +67,8 @@ public record ThemeFile(JsonValue sky,
                         JsonValue water,
                         JsonValue light,
                         JsonValue ambience,
-                        int flash)
+                        int flash,
+                        int colorDepth)
 {
     /** Name of the format. */
     public static final String FORMAT = DataFiles.PREFIX + "theme";
@@ -101,7 +110,7 @@ public record ThemeFile(JsonValue sky,
                                                                    .optional();
     /** Ambience. */
     private static final Parameter<JsonValue> AMBIENCE_MEMBER = SCHEMA.value("ambience")
-                                                                      .description("Particles and music.")
+                                                                      .description("Particles.")
                                                                       .optional();
     /** Hit flash. */
     private static final Parameter<Integer> FLASH_MEMBER = SCHEMA.integer("flash")
@@ -109,6 +118,13 @@ public record ThemeFile(JsonValue sky,
                                                                  .min(Integer.valueOf(0))
                                                                  .max(Integer.valueOf(ThemeColor.REGISTER_COUNT - 1))
                                                                  .defaultValue(Integer.valueOf(DEFAULT_FLASH));
+    /** Depth of the colours. */
+    private static final Parameter<Integer> DEPTH_MEMBER = SCHEMA.integer("colorDepth")
+                                                                 .description("Bits per component of the colours"
+                                                                              + " computed: 4 for the Amiga, or 8.")
+                                                                 .min(Integer.valueOf(ThemeColor.AMIGA_DEPTH))
+                                                                 .max(Integer.valueOf(ThemeColor.FULL_DEPTH))
+                                                                 .defaultValue(Integer.valueOf(ThemeColor.FULL_DEPTH));
 
     static
     {
@@ -157,7 +173,12 @@ public record ThemeFile(JsonValue sky,
                                               readPart(WATER_MEMBER, configuration),
                                               readPart(LIGHT_MEMBER, configuration),
                                               readPart(AMBIENCE_MEMBER, configuration),
-                                              FLASH_MEMBER.readInt(configuration));
+                                              FLASH_MEMBER.readInt(configuration),
+                                              DEPTH_MEMBER.readInt(configuration));
+        if (theme.colorDepth() != ThemeColor.AMIGA_DEPTH && theme.colorDepth() != ThemeColor.FULL_DEPTH)
+        {
+            throw ThemeJson.refuse(root.asObject().get(DEPTH_MEMBER.getName()), "4 or 8 bits are expected");
+        }
         configuration.checkAllRead();
         return theme;
     }

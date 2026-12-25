@@ -25,6 +25,7 @@ import java.util.Map;
 import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonValue;
+import com.b3dgs.lionheart.theme.ThemeColor;
 
 /**
  * The limits of the Amiga over a theme file (requirement T3): each colour is one of 4,096, 4 bits per component, and a
@@ -35,11 +36,24 @@ import com.b3dgs.lionengine.JsonValue;
  * sky changes the colour 0 alone, once per line at most (its reader refuses two stops of one line): neither is
  * checked. The background and the foreground are two lists, each with its own change per line.
  * </p>
+ * 
+ * <p>
+ * The colours that the game computes, the lines of a filled sky and the tints by group, are inside the limits when the
+ * theme has {@code "colorDepth": 4}: without it, each of these members is in excess.
+ * </p>
  */
 public final class AmigaLimits
 {
     /** Member of the lists of colour changes. */
     private static final String GRADATION = "gradation";
+    /** Member of the depth of the colours that the game computes. */
+    static final String DEPTH = "colorDepth";
+    /** Member of the filling of the sky. */
+    private static final String FILL = "fill";
+    /** Member of the tints. */
+    private static final String TINTS = "tints";
+    /** Member of the tints by group. */
+    private static final String GROUPS = "groups";
     /** Member of a line. */
     private static final String LINE = "line";
     /** Separator of the members of a place. */
@@ -55,6 +69,17 @@ public final class AmigaLimits
     {
         final List<Excess> found = new ArrayList<>();
         checkObject(theme, "", Excess.NO_LINE, found);
+        if (!theme.has(DEPTH) || theme.get(DEPTH).asInt() != ThemeColor.AMIGA_DEPTH)
+        {
+            if (hasComputed(theme, ThemeMaker.SKY, FILL) && theme.get(ThemeMaker.SKY).asObject().get(FILL).asBoolean())
+            {
+                found.add(createComputed(ThemeMaker.SKY + DOT + FILL));
+            }
+            if (hasComputed(theme, TINTS, GROUPS))
+            {
+                found.add(createComputed(TINTS + DOT + GROUPS));
+            }
+        }
         if (theme.has(GRADATION))
         {
             final JsonObject gradation = theme.get(GRADATION).asObject();
@@ -64,6 +89,33 @@ public final class AmigaLimits
             }
         }
         return found;
+    }
+
+    /**
+     * Tell if a theme has a member whose colours are computed.
+     * 
+     * @param theme The theme.
+     * @param part A part of it.
+     * @param member The member of the part.
+     * @return {@code true} if it is there.
+     */
+    private static boolean hasComputed(JsonObject theme, String part, String member)
+    {
+        return theme.has(part) && theme.get(part).asObject().has(member);
+    }
+
+    /**
+     * Create the excess of a member whose colours are computed, in a theme without the depth of the Amiga.
+     * 
+     * @param place The member.
+     * @return The excess.
+     */
+    private static Excess createComputed(String place)
+    {
+        return new Excess(place,
+                          Excess.NO_LINE,
+                          "computed",
+                          "8 bits per component without \"" + DEPTH + "\": " + ThemeColor.AMIGA_DEPTH);
     }
 
     /**

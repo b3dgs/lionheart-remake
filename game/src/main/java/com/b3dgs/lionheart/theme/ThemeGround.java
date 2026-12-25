@@ -34,6 +34,11 @@ import com.b3dgs.lionengine.JsonValue;
  *            "divisor": 256, "periods": [161, 165, 169]}
  * </pre>
  * 
+ * <p>
+ * The member {@code speeds} may take the place of {@code periods}: the list is then computed from three numbers
+ * ({@link ThemeSpeeds}).
+ * </p>
+ * 
  * @param image The name of the picture in the theme folder.
  * @param colors The colours of the indexes 1 and up of the picture, {@code 0xRRGGBB}, {@code null} if not given.
  * @param written The lines before the first line where the ground writes its colours in the registers, -1 if it does
@@ -42,6 +47,8 @@ import com.b3dgs.lionengine.JsonValue;
  * @param scroll The scroll {@code d} of the camera; its origin is added to each line.
  * @param divisor The divisor of the product of a period and the scroll.
  * @param periods The period of each line, from the farthest.
+ * @param keys The colours of the indexes 1 and up in the picture file, {@code 0xRRGGBB}, {@code null} for
+ *            {@code colors}: given when the picture has other colours than the ground, as {@link ThemeLayer#keys()}.
  */
 public record ThemeGround(String image,
                           int[] colors,
@@ -49,10 +56,17 @@ public record ThemeGround(String image,
                           ThemePlace place,
                           ThemeScroll scroll,
                           int divisor,
-                          int[] periods)
+                          int[] periods,
+                          int[] keys)
 {
     /** Name of the member of the colours. */
     private static final String MEMBER_COLORS = "colors";
+    /** Name of the member of the colours of the indexes in the picture file. */
+    private static final String MEMBER_KEYS = "keys";
+    /** Name of the member of the periods. */
+    private static final String MEMBER_PERIODS = "periods";
+    /** Name of the member of the three numbers that give the periods. */
+    private static final String MEMBER_SPEEDS = "speeds";
 
     /** Member of the divisor. */
     private static final String MEMBER_DIVISOR = "divisor";
@@ -67,7 +81,51 @@ public record ThemeGround(String image,
     public static ThemeGround read(JsonValue ground)
     {
         final JsonObject object = ThemeJson.object(ground);
-        final JsonArray array = ThemeJson.array(object, "periods");
+        final int divisor = ThemeJson.integer(object, MEMBER_DIVISOR);
+        if (divisor < 1)
+        {
+            throw ThemeJson.refuse(object.get(MEMBER_DIVISOR), "The divisor must be positive");
+        }
+        if (object.has(MEMBER_KEYS) && !object.has(MEMBER_COLORS))
+        {
+            throw ThemeJson.refuse(object.get(MEMBER_KEYS), "The keys need the colours");
+        }
+        final ThemePlace place = ThemePlace.read(ThemeJson.member(object, "place"));
+        final ThemeScroll scroll = ThemeScroll.read(ThemeJson.member(object, "scroll"));
+        return new ThemeGround(ThemeJson.text(object, "image"),
+                               object.has(MEMBER_COLORS) ? ThemeJson.colors(object, MEMBER_COLORS) : null,
+                               ThemeJson.integer(object, "written", -1),
+                               place,
+                               scroll,
+                               divisor,
+                               readPeriods(object, place.lines(), divisor / scroll.speed()),
+                               object.has(MEMBER_KEYS) ? ThemeJson.colors(object, MEMBER_KEYS) : null);
+    }
+
+    /**
+     * Read the period of each line, listed or computed from the speeds.
+     * 
+     * @param ground The part of the theme file.
+     * @param lines The lines of the ground.
+     * @param unit The period of a line that follows the whole camera.
+     * @return The periods.
+     */
+    private static int[] readPeriods(JsonObject ground, int lines, double unit)
+    {
+        if (ground.has(MEMBER_SPEEDS))
+        {
+            final JsonValue speeds = ground.get(MEMBER_SPEEDS);
+            if (ground.has(MEMBER_PERIODS))
+            {
+                throw ThemeJson.refuse(speeds, "The periods are listed or computed from the speeds, not both");
+            }
+            if (lines < 2 || !Double.isFinite(unit) || unit <= 0.0)
+            {
+                throw ThemeJson.refuse(speeds, "The speeds need a scroll to the right and a place of two lines");
+            }
+            return ThemeSpeeds.read(speeds).periods(lines, unit);
+        }
+        final JsonArray array = ThemeJson.array(ground, MEMBER_PERIODS);
         if (array.size() < 2)
         {
             throw ThemeJson.refuse(array, "At least two periods are expected");
@@ -77,18 +135,18 @@ public record ThemeGround(String image,
         {
             periods[i] = array.get(i).asInt();
         }
-        final int divisor = ThemeJson.integer(object, MEMBER_DIVISOR);
-        if (divisor < 1)
-        {
-            throw ThemeJson.refuse(object.get(MEMBER_DIVISOR), "The divisor must be positive");
-        }
-        return new ThemeGround(ThemeJson.text(object, "image"),
-                               object.has(MEMBER_COLORS) ? ThemeJson.colors(object, MEMBER_COLORS) : null,
-                               ThemeJson.integer(object, "written", -1),
-                               ThemePlace.read(ThemeJson.member(object, "place")),
-                               ThemeScroll.read(ThemeJson.member(object, "scroll")),
-                               divisor,
-                               periods);
+        return periods;
+    }
+
+    /**
+     * Get the colours by which a pixel of the picture finds its index: {@code keys}, else {@code colors}.
+     * 
+     * @return The colours of the indexes 1 and up in the picture file, {@code null} if the ground has no colours.
+     */
+    @Override
+    public int[] keys()
+    {
+        return keys == null ? colors : keys;
     }
 
     /**
@@ -125,7 +183,7 @@ public record ThemeGround(String image,
     {
         return "ThemeGround[image=" + image + ", colors=" + Arrays.toString(colors) + ", written=" + written
                + ", place=" + place + ", scroll=" + scroll + ", divisor=" + divisor + ", periods="
-               + Arrays.toString(periods) + "]";
+               + Arrays.toString(periods) + ", keys=" + Arrays.toString(keys) + "]";
     }
 
     /**
@@ -143,7 +201,8 @@ public record ThemeGround(String image,
             place,
             scroll,
             Integer.valueOf(divisor),
-            periods
+            periods,
+            keys
         };
     }
 }
