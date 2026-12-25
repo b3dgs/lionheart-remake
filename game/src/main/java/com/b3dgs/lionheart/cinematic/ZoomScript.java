@@ -85,6 +85,7 @@ final class ZoomScript implements Script
         {
             return;
         }
+        shot.setMargin(context.margin());
         final Picture gate = context.picture(0);
         final int frame = gate.frames() - 1;
         final int base = gate.height();

@@ -84,6 +84,17 @@ final class PlainScript implements Script
     }
 
     /**
+     * Get the passes after which the lines of a zone are the same.
+     * 
+     * @param zone The zone.
+     * @return The passes.
+     */
+    private int getSteps(int zone)
+    {
+        return context.scene().value("steps", zone == HORIZON ? 1 : 0);
+    }
+
+    /**
      * Get the shift of a line, pixels to the left.
      * 
      * @param speed The speed of the line.
@@ -92,8 +103,43 @@ final class PlainScript implements Script
      */
     int getShift(int speed, int zone)
     {
-        final int step = pass % context.scene().value("steps", zone == HORIZON ? 1 : 0);
+        final int step = pass % getSteps(zone);
         return speed * step >> SHIFT;
+    }
+
+    /**
+     * Get the shift after which a line is the same.
+     * 
+     * @param speed The speed of the line.
+     * @param zone The zone of the line.
+     * @return The shift.
+     */
+    private int getPeriod(int speed, int zone)
+    {
+        return speed * getSteps(zone) >> SHIFT;
+    }
+
+    /**
+     * Add lines of the plain, from the left margin of the shot to its right one. The picture has the columns at the
+     * right; those at the left that it has not are the ones one period further.
+     * 
+     * @param shot The shot.
+     * @param line The first line.
+     * @param lines The number of lines.
+     * @param shift The shift of the lines.
+     * @param period The shift after which they are the same.
+     */
+    private void addLines(Shot shot, int line, int lines, int shift, int period)
+    {
+        final Draw plain = Draw.of(context.picture(0), 0, 0, line);
+        final int margin = shot.getMargin();
+        final int before = Math.min(margin, shift);
+        if (before < margin)
+        {
+            final int missing = margin - before;
+            shot.add(plain.source(period - missing, line, missing, lines).at(-margin, line));
+        }
+        shot.add(plain.source(shift - before, line, before + WIDTH + margin, lines).at(-before, line));
     }
 
     /**
@@ -123,22 +169,22 @@ final class PlainScript implements Script
             return;
         }
         shot.setLines(colors.get(), context.picture(0).palette().length);
-        final Picture plain = context.picture(0);
+        shot.setMargin(context.margin());
         int line = 0;
         for (int zone = 0; zone < zones.length / ZONE; zone++)
         {
             final int lines = zones[zone * ZONE];
             if (zone == HORIZON)
             {
-                final int shift = getShift(zones[zone * ZONE + 1], zone);
-                shot.add(Draw.of(plain, 0, 0, line).source(shift, line, WIDTH, lines).at(0, line));
+                final int speed = zones[zone * ZONE + 1];
+                addLines(shot, line, lines, getShift(speed, zone), getPeriod(speed, zone));
             }
             else
             {
                 for (int j = 0; j < lines; j++)
                 {
-                    final int shift = getShift(zones[zone * ZONE + 1] + zones[zone * ZONE + 2] * j, zone);
-                    shot.add(Draw.of(plain, 0, 0, line + j).source(shift, line + j, WIDTH, 1).at(0, line + j));
+                    final int speed = zones[zone * ZONE + 1] + zones[zone * ZONE + 2] * j;
+                    addLines(shot, line + j, 1, getShift(speed, zone), getPeriod(speed, zone));
                 }
             }
             line += lines;

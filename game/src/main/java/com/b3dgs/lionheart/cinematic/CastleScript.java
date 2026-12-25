@@ -218,6 +218,27 @@ final class CastleScript implements Script
     }
 
     /**
+     * Add the castle, with as many columns at each side of the screen as its picture has on both: the view then moves
+     * less, or not at all.
+     * 
+     * @param shot The shot.
+     * @param context The scene, its first picture the castle.
+     * @param view The left of the view of the original in the castle.
+     * @return The left of the screen in the castle.
+     */
+    static int addCastle(Shot shot, ScriptContext context, int view)
+    {
+        final Picture castle = context.picture(0);
+        final int free = castle.width() - CinematicDrawing.WIDTH;
+        final int margin = Math.min(context.margin(), free / 2);
+        final int left = Math.clamp(view, margin, free - margin);
+        shot.setMargin(margin);
+        shot.add(Draw.of(castle, 0, -margin, 0)
+                     .source(left - margin, 0, CinematicDrawing.WIDTH + 2 * margin, castle.height()));
+        return left;
+    }
+
+    /**
      * Get the passes of the walk: until the hero reaches the x where it stops.
      * 
      * @return The passes.
@@ -302,9 +323,7 @@ final class CastleScript implements Script
     @Override
     public void draw(Shot shot)
     {
-        final int view = getView();
-        final Picture castle = context.picture(0);
-        shot.add(Draw.of(castle, 0, 0, 0).source(view, 0, castle.width() - value(VIEW, 1), castle.height()));
+        final int view = addCastle(shot, context, getView());
         final int[] dragon = getDragon();
         shot.add(Draw.of(context.picture(WING), dragon[0], value(PLACES, 0) - view, value(PLACES, 1)));
         shot.add(Draw.of(context.picture(HEAD), dragon[1], value(PLACES, 2) - view, value(PLACES, HEAD_Y)));

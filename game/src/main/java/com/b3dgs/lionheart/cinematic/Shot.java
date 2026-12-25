@@ -61,6 +61,8 @@ public final class Shot
     private int lineColors;
     /** The step of the cinematic, from 0. */
     private int step;
+    /** The columns shown at each side of the screen. */
+    private int margin;
 
     /**
      * Create an empty shot.
@@ -83,6 +85,7 @@ public final class Shot
         split = 0;
         perLine = null;
         lineColors = 0;
+        margin = 0;
         items.clear();
     }
 
@@ -122,6 +125,28 @@ public final class Shot
     }
 
     /**
+     * Set the columns shown at each side of the screen, where the pictures of the scene go on. Set it before the
+     * pictures.
+     * 
+     * @param columns The columns, 0 for the screen of the original alone.
+     */
+    public void setMargin(int columns)
+    {
+        margin = columns;
+    }
+
+    /**
+     * Get the columns shown at each side of the screen: a picture there has a place under 0, or from the width of the
+     * screen.
+     * 
+     * @return The columns, 0 for the screen of the original alone.
+     */
+    public int getMargin()
+    {
+        return margin;
+    }
+
+    /**
      * Set the step of the cinematic that the shot shows.
      * 
      * @param current The step, from 0.
@@ -150,7 +175,7 @@ public final class Shot
     private boolean covers(Draw draw)
     {
         final boolean opaque = !draw.zero() && draw.flat() == Draw.PICTURE && draw.alpha() >= 1.0F;
-        final boolean wide = draw.x() <= 0 && draw.x() + draw.width() >= WIDTH;
+        final boolean wide = draw.x() <= -margin && draw.x() + draw.width() >= WIDTH + margin;
         return opaque && wide && draw.y() <= 0 && draw.y() + draw.height() >= lines;
     }
 

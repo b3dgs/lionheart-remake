@@ -62,7 +62,7 @@ final class Intro
      */
     static CinematicPlayer effects(long seed)
     {
-        return new CinematicPlayer(FILE, PICTURES, seed, Set.of(), Credits.NONE, true);
+        return new CinematicPlayer(FILE, PICTURES, seed, Set.of(), Credits.NONE, new CinematicOptions(true, 0));
     }
 
     /**

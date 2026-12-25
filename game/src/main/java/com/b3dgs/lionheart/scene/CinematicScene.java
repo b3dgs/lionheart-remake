@@ -28,6 +28,7 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.cinematic.CinematicDrawing;
 import com.b3dgs.lionheart.cinematic.CinematicFile;
+import com.b3dgs.lionheart.cinematic.CinematicOptions;
 import com.b3dgs.lionheart.cinematic.CinematicPlayer;
 import com.b3dgs.lionheart.cinematic.Credits;
 import com.b3dgs.lionheart.cinematic.PictureTable;
@@ -348,7 +349,7 @@ public final class CinematicScene implements Scene
                                      program.flags(),
                                      program.credits() == null ? Credits.NONE
                                                                : Credits.load(current.resources(), program.credits()),
-                                     shown);
+                                     CinematicOptions.of(shown, size.width()));
         if (current.menus() == null || !current.menus().isOriginalMode())
         {
             player.skipLeadIn();

@@ -77,7 +77,8 @@ Columns and lines a larger view shows around the picture of the original, the he
 | Panel | Hearts and crystals at the left, amulet, face and lives follow the right edge | DONE | `panel.PanelLayout.of`; `PanelTest.testThreeViews` | |
 | Prompts, pause, speedrun clock, training hints | Placed by the width of the view | DONE | `PanelTest.testPrompts`, `PlayPauseTest`, `SpeedrunDrawingTest`, `TrainingTextsTest` (280, 320 and 426 wide) | |
 | Launcher menu | A box of at most 620 x 448 in the doubled frame | DONE | `menu.LauncherLayout`; `LauncherPanelsTest`, `LauncherLayoutTest` | |
-| Intro, extro, menus of the original in the base and wide views | The screen of 320 is centred, black at its sides in a wider frame | DONE | [cinematic-effects.md](cinematic-effects.md), "On the frame"; `ExtroSceneTest` | |
+| Intro and extro in the wide view | The scenes whose pictures go on at the sides fill the frame, the picture of the original in its middle: the landscape, the gate and the corridor, the castle and the take-off (the whole picture of 400, so 13 black columns at each side of 426), the fortress (its sky of 320 mirrored at its edges), the plain. The pictures drawn for 320 keep black sides: the armour, the roar and its lightning, the story pages, the hall, the reunion, the credits. [Decision](#decisions) | DONE | `cinematic.CinematicOptions`, `cinematic.Shot.getMargin`; `WideCinematicTest` | |
+| Menus of the original in the base and wide views | The screen of 320 is centred, black at its sides in a wider frame | DONE | `menu.MenuFrame` | |
 | Intro, extro, menus of the original, game over, continue in the original view | Every scene other than the play gets the frame of 320 x 240 of the original display (`MenuScenes.getSceneSize`, `OriginalScreen.FRAME`), the menus twice it (640 x 480), the play its 280 x 208: each scene asks for its frame when it starts (menus, cinematics) and the play before it draws (`PlayScene.resizeFrame`), so it gets its frame back after the continue shown over it; a screen smaller than 640 x 480 gives the menus 320 x 240 (`MenuFrame.ask`). [Decision](#decisions) | DONE | `scene.MenuScenes`, `scene.FrameSwitch`, `scene.PlayScene`, `scene.CinematicScene`, `menu.MenuFrame`; `OriginalViewFramesTest` (intro, main menu, game over, continue then the play, extro, a small screen), `LauncherFlowTest.testView` | |
 | Loading pictures | The window of 320 x 240 is centred; in the original view the loading picture gets the frame of 320 x 240, whole with its story text (lines 190 to 240), and the play its 280 x 208 once the picture is left. [Decision](#decisions) | DONE | `panel.LoadingPicture`, `scene.PlayScene`; game.md, "Loading window"; `OriginalViewFramesTest.testContinueYes` | |
 | Skies above the picture of the original | Anchored on their bottom (owner): the bottom of the map is drawn as in the original, the lines above show the colour behind; a list that ends on black repeats the colour before it in the taller views (owner) | DONE | `LayerDrawing.getBottomRow`, `theme.ThemeSky.colorWithoutEnd`, `Copper.computeSky`; `WideLayersTest.testBottomRow`, `ThemeSkyTest`, `StageViewsTest.testSkyAboveClouds` | |
@@ -130,6 +131,13 @@ Columns and lines a larger view shows around the picture of the original, the he
   game over, the continue and the loading pictures use a frame of 320 x 240, as the original display did; only the play is
   280 x 208. The window changes its scale between the play and the other scenes (rows "Intro, extro, menus of the original, game
   over, continue in the original view" and "Loading pictures").
+- **The cinematics in the wide view**, asked by the owner (2026-12-25), the ways below chosen by the remake: they cover the
+  wide frame as far as their pictures go, nothing is stretched and the lines, the texts, the timing and the music do not
+  change. The landscape (960 columns) starts with its first column at the left of the frame instead of 53 columns inside it,
+  so the sun is that much further left, and scrolls up to 13 % slower than in the original until the wall hides its end; the
+  objects in front of it keep their places and their speed. The view of the castle moves by the columns left, 0 in a frame of
+  400 or more. The lines of the plain repeat by their period. The base view (320) and the view of the original draw the
+  original. Tests: `WideCinematicTest`, `IntroEffectsTest.testRaysStartAndEndOutside`.
 - **The option "Original game"** (owner, 2026-12-24): one row of the launcher menu, first of the display panel, and one boolean
   `originalGame` of `options.json` (no code for older option files). On, the remake is the original game in every aspect: it
   plays the view of the original (play of 280 x 208, the other scenes at 320 x 240), so every rule keyed on the original mode
@@ -155,5 +163,7 @@ Columns and lines a larger view shows around the picture of the original, the he
 1. **The view of the original mode and the windows of the original**: it creates and removes the actors by its own view plus
    16 and 64, not by the windows of objects.md ("Windows"), kept so that nothing of the original mode changes (Decisions).
    Proposed: kept.
-2. Already asked in [game.md](../game.md): the panel in the wide views, the loading window, the wobble groups of a taller view,
+2. **The cinematics in the wide view**: the sky of the fortress mirrored at its edges, the slower scroll of the landscape, and black
+   sides kept for the pictures drawn for 320 columns. Proposed: kept.
+3. Already asked in [game.md](../game.md): the panel in the wide views, the loading window, the wobble groups of a taller view,
    the safe area of the touch controls, the 32 lines under the picture of the original display.

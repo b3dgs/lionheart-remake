@@ -41,9 +41,9 @@ import com.b3dgs.lionheart.view.OriginalScreen;
 
 /**
  * The drawing of the shots of a cinematic in the frame: the screen of the original, 320 pixels wide, its raster line
- * {@link OriginalScreen#FRAME_TOP} on the first line of a frame of 240 lines, centred in the frame, black around
- * (decision 0003). Each picture is drawn with the index of each pixel ({@link PictureTable#indexOf(int)}) and the
- * colours of the shot, line by line.
+ * {@link OriginalScreen#FRAME_TOP} on the first line of a frame of 240 lines, centred in the frame, with the columns at
+ * its sides where the pictures of the shot go on ({@link Shot#getMargin()}), black around (decision 0003). Each picture
+ * is drawn with the index of each pixel ({@link PictureTable#indexOf(int)}) and the colours of the shot, line by line.
  * 
  * <p>
  * The dynamic effects of the remake ({@link Effect}) are drawn by a renderer that has them ({@link EffectFilter}):
@@ -179,7 +179,8 @@ public final class CinematicDrawing implements AutoCloseable
             }
             textures.update(palette);
             final int left = (frameWidth - WIDTH) / 2;
-            frame.setViewport(new Viewport(left, top, WIDTH, bottom - top));
+            final int margin = Math.clamp(left, 0, shot.getMargin());
+            frame.setViewport(new Viewport(left - margin, top, WIDTH + 2 * margin, bottom - top));
             final int dy = origin - top;
             final double clock = shot.getStep() * Scale.STEP_SECONDS;
             int layer = LAYER;
@@ -187,11 +188,11 @@ public final class CinematicDrawing implements AutoCloseable
             {
                 if (item instanceof final Draw draw)
                 {
-                    draw(frame, draw, dy, layer);
+                    draw(frame, draw, margin, dy, layer);
                 }
                 else if (item instanceof final Text text)
                 {
-                    write(frame, text, strings, dy, layer);
+                    write(frame, text, strings, margin, dy, layer);
                 }
                 else if (item instanceof final Effect effect && isDrawn(effect))
                 {
@@ -255,10 +256,11 @@ public final class CinematicDrawing implements AutoCloseable
      * 
      * @param frame The frame.
      * @param draw The picture.
+     * @param dx The column of the viewport where the screen starts.
      * @param dy The line of the frame of the screen minus that of the viewport.
      * @param layer The layer.
      */
-    private void draw(CommandBuffer frame, Draw draw, int dy, int layer)
+    private void draw(CommandBuffer frame, Draw draw, int dx, int dy, int layer)
     {
         if (draw.sw() <= 0 || draw.sh() <= 0 || draw.width() <= 0 || draw.height() <= 0)
         {
@@ -268,7 +270,7 @@ public final class CinematicDrawing implements AutoCloseable
         final int sx = draw.frame() * picture.getWidth() + draw.sx();
         final float scaleX = (float) (draw.width() / (double) draw.sw());
         final float scaleY = (float) (draw.height() / (double) draw.sh());
-        final float x = draw.mirror() ? (float) (draw.x() + draw.width()) : draw.x();
+        final float x = draw.mirror() ? (float) (dx + draw.x() + draw.width()) : (float) (dx + draw.x());
         frame.add(draw.zero() ? picture.getZeroTexture() : picture.getTexture(), sx, draw.sy(), draw.sw(), draw.sh())
              .pivot(0, 0)
              .position(x, (float) ((double) draw.y() + dy))
@@ -290,10 +292,11 @@ public final class CinematicDrawing implements AutoCloseable
      * @param frame The frame.
      * @param text The text.
      * @param strings The texts of the player.
+     * @param dx The column of the viewport where the screen starts.
      * @param dy The line of the frame of the screen minus that of the viewport.
      * @param layer The layer.
      */
-    private void write(CommandBuffer frame, Text text, StringTable strings, int dy, int layer)
+    private void write(CommandBuffer frame, Text text, StringTable strings, int dx, int dy, int layer)
     {
         if (text.key().isEmpty() || !text.literal() && !strings.has(text.key()))
         {
@@ -305,7 +308,7 @@ public final class CinematicDrawing implements AutoCloseable
         final String[] rows = (text.literal() ? text.key() : strings.get(text.key())).split("\n");
         for (int i = 0; i < rows.length; i++)
         {
-            font.draw(frame, rows[i], text.x(), (double) text.y() + i * text.line() + dy, textStyle);
+            font.draw(frame, rows[i], (double) text.x() + dx, (double) text.y() + i * text.line() + dy, textStyle);
         }
     }
 

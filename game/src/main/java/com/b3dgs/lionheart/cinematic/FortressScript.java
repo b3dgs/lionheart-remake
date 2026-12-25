@@ -272,8 +272,18 @@ final class FortressScript implements Script
     @Override
     public void draw(Shot shot)
     {
+        final Picture clouds = context.picture(0);
+        final int margin = Math.min(context.margin(), clouds.width());
+        shot.setMargin(margin);
         shot.setLines(sky.get(), 1);
-        shot.add(Draw.of(context.picture(0), 0, 0, 0));
+        shot.add(Draw.of(clouds, 0, 0, 0));
+        if (margin > 0)
+        {
+            final Draw side = Draw.of(clouds, 0, 0, 0).mirrored();
+            final int last = clouds.width() - margin;
+            shot.add(side.source(0, 0, margin, clouds.height()).at(-margin, 0));
+            shot.add(side.source(last, 0, margin, clouds.height()).at(clouds.width(), 0));
+        }
         for (final Draw draw : drawn)
         {
             shot.add(draw);

@@ -64,6 +64,7 @@ final class GateScript implements Script
     @Override
     public void draw(Shot shot)
     {
+        shot.setMargin(context.margin());
         final int left = context.scene().value(PLACES, 0);
         if (shown == 0)
         {

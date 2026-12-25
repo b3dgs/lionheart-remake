@@ -209,32 +209,52 @@ final class LandscapeScript implements Script
     @Override
     public void draw(Shot shot)
     {
+        final int margin = context.margin();
+        shot.setMargin(margin);
         shot.setUpper(upper, value(SPLIT, 0));
         final int scroll = getScroll();
         final int landscape = current >= value(PASS, 1) ? (current - value(PASS, 1) + LANDSCAPE_PASSES) / 2 : 0;
         final Picture picture = context.picture(LANDSCAPE);
-        int width = Math.min(WIDTH, picture.width() - landscape);
+        final int column = getColumn(landscape, picture.width());
+        int right = Math.min(WIDTH + margin, picture.width() - column - margin);
         final int wall = OBJECTS + value(WALL, 0) - 1;
         final int wallRight = value(PLACES, wall - OBJECTS) - scroll + context.picture(wall).width();
-        if (wallRight <= WIDTH + value(WALL, 1))
+        if (wallRight <= WIDTH + margin + value(WALL, 1))
         {
-            width = Math.min(width, wallRight - value(WALL, 1) / 2);
+            right = Math.min(right, wallRight - value(WALL, 1) / 2);
         }
-        if (width > 0)
+        if (right > -margin)
         {
-            shot.add(Draw.of(picture, 0, 0, 0).source(landscape, 0, width, picture.height()));
-            SceneEffects.addRays(shot, context, landscape);
+            shot.add(Draw.of(picture, 0, -margin, 0).source(column, 0, right + margin, picture.height()));
+            SceneEffects.addRays(shot, context, column + margin);
         }
         drawPlane5(shot);
         for (int i = OBJECTS; i <= GATE; i++)
         {
             final Picture object = context.picture(i);
             final int x = value(PLACES, i - OBJECTS) - scroll;
-            if (x < WIDTH && x + object.width() > 0)
+            if (x < WIDTH + margin && x + object.width() > -margin)
             {
                 shot.add(Draw.of(object, 0, x, picture.height() - object.height()).plane5());
             }
         }
+    }
+
+    /**
+     * Get the column of the landscape at the left of the frame. Its first column is there at the start, and its last
+     * one reaches the right of the frame once the wall is there to hide it: in a wider frame the landscape scrolls a
+     * little slower until then. In the frame of the original it is the column of the original.
+     * 
+     * @param landscape The column at the left of the screen of the original.
+     * @param width The width of the landscape.
+     * @return The column.
+     */
+    private int getColumn(int landscape, int width)
+    {
+        final int margin = context.margin();
+        final int last = width - WIDTH - 2 * margin;
+        final int end = width - WIDTH - margin / 2;
+        return landscape < end ? landscape * last / end : landscape - end + last;
     }
 
     /**
