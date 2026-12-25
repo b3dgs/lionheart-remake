@@ -260,6 +260,15 @@ final class FortressScript implements Script
         return gap;
     }
 
+    /**
+     * Fade the colours of the lines with the screen.
+     */
+    @Override
+    public void fadeOut()
+    {
+        sky.fadeOut();
+    }
+
     @Override
     public void draw(Shot shot)
     {

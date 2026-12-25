@@ -112,9 +112,8 @@ final class IntroEffectsTest
     }
 
     /**
-     * Test the rays: over the landscape and under its texts and objects, one effect for each of the four lights
-     * nearest to the middle of the screen, the sun first, warm, along its rays of 30 degrees, then the pale rays of
-     * the clouds; the lights scroll with the picture, and each leaves once it left the screen.
+     * Test the rays: over the landscape and under its texts and objects, one effect for each of the lights
+     * that reach the screen, the sun first, warm, along its rays of 30 degrees, then the pale rays of the clouds; the lights scroll with the picture, and each leaves once it left the screen.
      */
     @Test
     void testRays()
@@ -122,7 +121,7 @@ final class IntroEffectsTest
         final CinematicPlayer player = Intro.effects(1L);
         Intro.until(player, 500);
         final Shot still = player.getShot();
-        assertEquals(EffectFilter.lights(), still.getEffects().stream().map(Effect::filter).toList());
+        assertEquals(EffectFilter.lights().subList(0, 5), still.getEffects().stream().map(Effect::filter).toList());
         final Effect rays = still.getEffects().get(0);
         assertEquals(167.0, rays.x(), DELTA);
         assertEquals(90.0, rays.y(), DELTA);
@@ -133,8 +132,8 @@ final class IntroEffectsTest
         assertEquals(62.0, rays.value("spread"), DELTA);
         assertEquals(0.0, rays.value("tone"), DELTA);
         assertEquals(indexOf(still, "landscape") + 1, still.getItems().indexOf(rays));
-        assertEquals(List.of(185.0, 232.0, 15.0), still.getEffects().stream().skip(1).map(Effect::x).toList());
-        for (final Effect pale : still.getEffects().subList(1, 4))
+        assertEquals(List.of(15.0, 185.0, 232.0, 348.0), still.getEffects().stream().skip(1).map(Effect::x).toList());
+        for (final Effect pale : still.getEffects().subList(1, 5))
         {
             assertEquals(1.0, pale.value("tone"), DELTA);
         }
@@ -144,8 +143,52 @@ final class IntroEffectsTest
 
         Intro.until(player, 234 + 438 + 1200);
         final List<Effect> end = player.getShot().getEffects();
-        assertEquals(List.of(772.0 - 601, 614.0 - 601, 910.0 - 601), end.stream().map(Effect::x).toList());
+        assertEquals(List.of(614.0 - 601, 772.0 - 601, 910.0 - 601), end.stream().map(Effect::x).toList());
         assertEquals(0.0, end.get(2).value("tone"), DELTA);
+    }
+
+    /**
+     * Test that no light of the rays starts or ends in the screen: one shown at a step and not at the next, or the
+     * reverse, reaches no pixel of the screen then; at the end the wall hides the whole landscape.
+     */
+    @Test
+    void testRaysStartAndEndOutside()
+    {
+        final CinematicPlayer player = Intro.effects(1L);
+        Intro.until(player, 240);
+        List<Effect> before = player.getShot().getEffects();
+        int most = 0;
+        while (player.getFrame() < 2307)
+        {
+            player.step(false);
+            final List<Effect> now = player.getShot().getEffects();
+            most = Math.max(most, now.size());
+            assertEdge(before, now, player.getFrame());
+            assertEdge(now, before, player.getFrame());
+            before = now;
+        }
+        assertEquals(EffectFilter.lights().size(), most);
+    }
+
+    /**
+     * Check that each light of a shot is in the shot beside, or at the edge of the screen.
+     * 
+     * @param lights The lights of the shot.
+     * @param others Those of the shot of the step before or after.
+     * @param frame The frame.
+     */
+    private static void assertEdge(List<Effect> lights, List<Effect> others, int frame)
+    {
+        for (final Effect light : lights)
+        {
+            final boolean kept = others.stream()
+                                       .anyMatch(other -> other.y() == light.y()
+                                                          && Math.abs(other.x() - light.x()) <= 1.0
+                                                          && other.value("reach") == light.value("reach"));
+            final double reach = light.value("reach");
+            final boolean outside = light.x() + reach <= 1.0 || light.x() - reach >= CinematicDrawing.WIDTH - 1.0;
+            assertTrue(kept || outside, () -> "Frame " + frame + ", light at " + light.x());
+        }
     }
 
     /**

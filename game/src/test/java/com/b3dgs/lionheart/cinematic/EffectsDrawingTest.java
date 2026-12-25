@@ -128,10 +128,10 @@ final class EffectsDrawingTest
         final OutputFilter rays = EffectFilter.RAYS.getFilter();
 
         final List<RecordedStage> stages = renderer.getStages(0);
-        assertEquals(4, stages.size());
-        assertEquals(EffectFilter.lights().stream().map(EffectFilter::getFilter).toList(),
+        assertEquals(5, stages.size());
+        assertEquals(EffectFilter.lights().stream().limit(5).map(EffectFilter::getFilter).toList(),
                      stages.stream().map(RecordedStage::filter).toList());
-        assertEquals(CinematicDrawing.LAYER + 3, stages.get(3).layer());
+        assertEquals(CinematicDrawing.LAYER + 4, stages.get(4).layer());
         assertEquals(StageKind.EFFECT, stages.get(0).kind());
         assertEquals(rays, stages.get(0).filter());
         assertEquals(CinematicDrawing.LAYER, stages.get(0).layer());
@@ -142,7 +142,7 @@ final class EffectsDrawingTest
         assertTrue(commands.size() >= 2);
         for (final RecordedCommand command : commands.subList(1, commands.size()))
         {
-            assertEquals(CinematicDrawing.LAYER + 4, command.getLayer());
+            assertEquals(CinematicDrawing.LAYER + 5, command.getLayer());
         }
 
         assertEquals(167.0F, renderer.getParameter(rays, "originX"), DELTA);
@@ -151,7 +151,7 @@ final class EffectsDrawingTest
         assertEquals(1.0F, renderer.getParameter(rays, "strength"), DELTA);
         assertEquals(125.0F, renderer.getParameter(rays, "reach"), DELTA);
         assertEquals(62.0F, renderer.getParameter(rays, "spread"), DELTA);
-        assertEquals(185.0F, renderer.getParameter(EffectFilter.RAYS_2.getFilter(), "originX"), DELTA);
+        assertEquals(15.0F, renderer.getParameter(EffectFilter.RAYS_2.getFilter(), "originX"), DELTA);
         assertEquals(1.0F, renderer.getParameter(EffectFilter.RAYS_2.getFilter(), "tone"), DELTA);
     }
 
