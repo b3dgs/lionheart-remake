@@ -26,7 +26,7 @@ final class HeroHurt
     int pushed;
     /** No control and no change of direction. */
     boolean pushedFlag;
-    /** The last hit came while he flew on his dragon: he blinks whatever the rule of the stage (owner, 2026-12-24). */
+    /** The last hit came while he flew on his dragon: he blinks whatever the rule of the stage (owner). */
     boolean flying;
     /** Steps since he drowned, 0: not drowned. */
     int eaten;

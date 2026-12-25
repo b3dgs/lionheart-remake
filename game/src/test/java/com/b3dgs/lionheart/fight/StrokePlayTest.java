@@ -69,12 +69,12 @@ final class StrokePlayTest
         for (int i = 0; i < RAISE; i++)
         {
             stage.step(1);
-            assertEquals(FightRules.PICTURE_LOWER, stage.hero().getPicture());
+            assertEquals(StrokeRoutines.PICTURE_LOWER, stage.hero().getPicture());
             assertEquals(i + 1, stage.fighter().getCounter());
         }
         stage.step(1);
-        assertEquals(FightRules.PICTURE_GUARD, stage.hero().getPicture());
-        assertEquals(FightRules.GUARD, stage.fighter().getCounter());
+        assertEquals(StrokeRoutines.PICTURE_GUARD, stage.hero().getPicture());
+        assertEquals(StrokeRoutines.GUARD, stage.fighter().getCounter());
     }
 
     /**
@@ -129,8 +129,8 @@ final class StrokePlayTest
         final double x = stage.x();
         stage.takeEvents();
         stage.hold(Actions.RIGHT, true);
-        assertEquals(expected(Strokes.FORWARD, FightRules.PICTURE_GUARD), play(stage));
-        assertEquals(1, stage.countSounds(FightRules.SOUND_STROKE));
+        assertEquals(expected(Strokes.FORWARD, StrokeRoutines.PICTURE_GUARD), play(stage));
+        assertEquals(1, stage.countSounds(StrokeRoutines.SOUND_STROKE));
         assertEquals(x, stage.x(), 1.0E-9);
         stage.step(10);
         assertEquals(0, stage.fighter().getType());
@@ -148,10 +148,10 @@ final class StrokePlayTest
         final FightStage stage = new FightStage(FightStage.FLAT_X, FightStage.FLOOR);
         stage.step(2);
         stage.hold(Actions.ATTACK, true).hold(Actions.RIGHT, true).step(1);
-        assertEquals(FightRules.PICTURE_LOWER, stage.hero().getPicture());
+        assertEquals(StrokeRoutines.PICTURE_LOWER, stage.hero().getPicture());
         stage.step(1);
         assertEquals(Strokes.FORWARD, stage.fighter().getType());
-        assertEquals(FightRules.GUARD + 2, stage.fighter().getCounter());
+        assertEquals(StrokeRoutines.GUARD + 2, stage.fighter().getCounter());
         stage.close();
     }
 
@@ -164,11 +164,11 @@ final class StrokePlayTest
         final FightStage stage = new FightStage(FightStage.FLAT_X, FightStage.FLOOR);
         guard(stage);
         stage.hold(Actions.UP, true).hold(Actions.LEFT, true);
-        assertEquals(expected(Strokes.UP, FightRules.PICTURE_GUARD), play(stage));
+        assertEquals(expected(Strokes.UP, StrokeRoutines.PICTURE_GUARD), play(stage));
         stage.hold(Actions.UP, false).hold(Actions.LEFT, false).step(1);
         assertTrue(stage.hero().isRight());
         stage.hold(Actions.LEFT, true);
-        assertEquals(expected(Strokes.SPIN, FightRules.PICTURE_GUARD), play(stage));
+        assertEquals(expected(Strokes.SPIN, StrokeRoutines.PICTURE_GUARD), play(stage));
         assertFalse(stage.hero().isRight());
         stage.close();
     }
@@ -185,16 +185,16 @@ final class StrokePlayTest
         guard(stage);
         stage.hold(Actions.DOWN, true).step(1);
         assertTrue(stage.hero().isKneeling());
-        assertEquals(FightRules.PICTURE_KNEEL_GUARD, stage.hero().getPicture());
+        assertEquals(StrokeRoutines.PICTURE_KNEEL_GUARD, stage.hero().getPicture());
         stage.hold(Actions.DOWN, false).step(1);
         assertTrue(stage.hero().isKneeling());
         stage.hold(Actions.LEFT, true);
-        assertEquals(expected(Strokes.SWEEP, FightRules.PICTURE_KNEEL_GUARD), play(stage));
+        assertEquals(expected(Strokes.SWEEP, StrokeRoutines.PICTURE_KNEEL_GUARD), play(stage));
         assertFalse(stage.hero().isRight());
         assertEquals(10, stage.fighter().getStrength());
         stage.hold(Actions.LEFT, false).step(2).hold(Actions.UP, true).step(1);
         assertFalse(stage.hero().isKneeling());
-        assertEquals(FightRules.PICTURE_GUARD, stage.hero().getPicture());
+        assertEquals(StrokeRoutines.PICTURE_GUARD, stage.hero().getPicture());
         stage.close();
     }
 
@@ -297,7 +297,7 @@ final class StrokePlayTest
             if (!bounced && stage.fighter().getCounter() > 1)
             {
                 assertEquals(Strokes.DOWNWARD, stage.fighter().getType());
-                assertTrue(stage.fighter().getCounter() <= FightRules.GUARD);
+                assertTrue(stage.fighter().getCounter() <= StrokeRoutines.GUARD);
             }
         }
         assertTrue(bounced);

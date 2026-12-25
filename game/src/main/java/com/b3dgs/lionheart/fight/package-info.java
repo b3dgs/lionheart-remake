@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The fight of the hero: strokes, hits given and taken, damage and death. Owner: batch G07. It calls core, input, hero,
+ * The fight of the hero: strokes, hits given and taken, damage and death. It calls core, input, hero,
  * actor and the engine.
  */
 package com.b3dgs.lionheart.fight;

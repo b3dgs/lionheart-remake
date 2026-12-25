@@ -29,7 +29,7 @@ final class HeroRide
     static final int PIXELS_BY_PICTURE = 8;
     /** First picture of the rider (hero.md, "19. Picture", case 2: 109). */
     static final int PICTURE_RIDER = 109;
-    /** Mask of the picture of the rider: {@code (blowingInTheWind >> 1) and 3}. */
+    /** Mask of the picture of the rider: {@code (blowingInTheWind >> 1) and 3} (hero.md, "19. Picture", case 2). */
     private static final int RIDER_MASK = 3;
     /**
      * Vertical offset of the mount and of its rider by picture of the mount, pixels, y downwards (hero.md, "Ride, world

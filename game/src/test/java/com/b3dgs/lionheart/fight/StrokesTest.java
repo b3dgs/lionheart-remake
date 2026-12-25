@@ -277,7 +277,7 @@ final class StrokesTest
         final Hero hero = stage.hero();
         final Transformable place = stage.place(0);
         final Fighter fighter = stage.fighter();
-        final FightRules rules = stage.fights().getRules();
+        final StrokeRoutines rules = stage.fights().getRules().getRoutines();
         final Strokes strokes = load();
         final double middle = place.getX();
         final double feet = place.getY() - place.getHeight() / 2.0;
@@ -323,7 +323,7 @@ final class StrokesTest
                     hero.setRight(right);
                     assertTrue(rules.advance(hero, place, fighter, number, stroke.length()));
                     assertEquals(0, fighter.getType());
-                    assertEquals(FightRules.OVER, fighter.getCounter());
+                    assertEquals(StrokeRoutines.OVER, fighter.getCounter());
                     assertEquals(number == Strokes.SPIN ? !right : right, hero.isRight());
                 }
             }
