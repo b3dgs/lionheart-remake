@@ -20,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -618,36 +617,30 @@ final class StoryPlayTest
     }
 
     /**
-     * Test that the loading picture holds nothing out of the original mode (owner 2026-12-24, docs/game.md, "Loading
-     * window"): in the base view, without any button, the picture and its text fade in, the stage loads, the text and
-     * the picture fade out at once, 4 fades of 30 steps in all; "Push button" never shows.
+     * Test that the loading picture waits for the button in the base view as in the original: without a button the
+     * picture stays, "Push button" blinking, whatever the time; the button then fades the text and the picture out.
      */
     @Test
-    void testLoadingLeavesWhenReady()
+    void testLoadingWaitsInTheBaseView()
     {
         createScene(saves(new MemoryProvider()));
-        assertTrue(scene.isLoading());
         input();
-        int steps = 0;
+        for (int i = 0; i < LoadingFade.FADE_STEPS * 6; i++)
+        {
+            scene.step(inputs);
+        }
+        assertTrue(scene.isLoading(), "the button awaited");
+        assertEquals(1, scene.getLoads());
+        input(Actions.JUMP);
+        scene.step(inputs);
+        input();
+        int steps = 1;
         while (scene.isLoading() && steps < LOADING)
         {
             scene.step(inputs);
             steps++;
         }
-        assertEquals(LoadingFade.FADE_STEPS * 4, steps, "the fades alone");
-        assertEquals(1, scene.getLoads());
-
-        final LoadingFade fade = new LoadingFade();
-        for (int i = 0; i < LoadingFade.FADE_STEPS * 2; i++)
-        {
-            fade.step();
-        }
-        assertSame(LoadingFade.Phase.WAIT, fade.getPhase());
-        fade.leave();
-        assertSame(LoadingFade.Phase.TEXT_OUT, fade.getPhase(), "left without a step");
-        assertFalse(fade.isPushVisible());
-        fade.leave();
-        assertSame(LoadingFade.Phase.TEXT_OUT, fade.getPhase(), "only the wait is left");
+        assertEquals(LoadingFade.FADE_STEPS * 2 + 1, steps, "the step of the button, then the fades out");
     }
 
     /**

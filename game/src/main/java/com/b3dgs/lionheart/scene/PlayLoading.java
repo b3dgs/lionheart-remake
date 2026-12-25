@@ -157,15 +157,6 @@ final class PlayLoading implements AutoCloseable
     }
 
     /**
-     * Go on as soon as the stage is loaded, out of the original mode: the text fades out from the next step, without
-     * the wait for the button of the original (owner 2026-12-24, docs/game.md, "Loading window").
-     */
-    void leave()
-    {
-        fade.leave();
-    }
-
-    /**
      * Tell if the picture and its text are in: the time to load the files of the stage (game-loop.md, "Load of a
      * stage", step 3.2).
      * 

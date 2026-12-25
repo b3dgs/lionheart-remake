@@ -457,9 +457,8 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Run a step of the loading picture: the stage loaded once the picture is shown, then the button awaited in the
-     * original mode, else the picture left as soon as the stage is loaded (owner 2026-12-24), the music of the stage
-     * started once the picture is gone.
+     * Run a step of the loading picture: the stage loaded once the picture is shown, then the button awaited in every
+     * view, as the original, the music of the stage started once the picture is gone.
      * 
      * @param input The actions of the first player.
      */
@@ -469,10 +468,6 @@ public final class PlayScene implements Scene
         if (pending != null && loading.isLoadTime())
         {
             loadPending();
-        }
-        if (pending == null && !original && !MenuScenes.isOriginalView(size))
-        {
-            loading.leave();
         }
         if (done)
         {
