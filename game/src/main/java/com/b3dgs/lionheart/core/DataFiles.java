@@ -34,7 +34,9 @@ import com.b3dgs.lionengine.resources.Resources;
  * <p>
  * Override (docs/decisions/0008-converted-files.md): a converted file is never edited. A file written by hand to
  * replace it lies next to it, with {@value #OVERRIDE} before the extension ({@code stage-override.json} for
- * {@code stage.json}), and the game reads it instead of the converted one.
+ * {@code stage.json}), and the game reads it instead of the converted one. The files of the player
+ * ({@link DataFolder}) come before both: a file of the data folder, or its override there, wins over a packaged
+ * override.
  */
 public final class DataFiles
 {
@@ -64,7 +66,28 @@ public final class DataFiles
     }
 
     /**
-     * Get the key the game reads for a file: its override when there is one, else the file.
+     * Get the key of the file an override replaces.
+     * 
+     * @param key A key.
+     * @return The key of the file replaced, {@code null} if the key is not one of an override.
+     */
+    public static ResourceKey getReplaced(ResourceKey key)
+    {
+        final String path = key.path();
+        final int slash = path.lastIndexOf('/');
+        final int dot = path.lastIndexOf('.');
+        final int end = dot > slash + 1 ? dot : path.length();
+        final int start = end - OVERRIDE.length();
+        if (start > slash + 1 && path.startsWith(OVERRIDE, start))
+        {
+            return new ResourceKey(path.substring(0, start) + path.substring(end));
+        }
+        return null;
+    }
+
+    /**
+     * Get the key the game reads for a file: its override when there is one, else the file. The data folder of the
+     * player comes first: its override, else its file, else the packaged override, else the packaged file.
      * 
      * @param resources The resources of the game.
      * @param key The key of the file.
@@ -73,7 +96,8 @@ public final class DataFiles
     public static ResourceKey resolve(Resources resources, ResourceKey key)
     {
         final ResourceKey override = getOverride(key);
-        if (resources.exists(override))
+        if (resources.exists(DataFolder.own(override))
+            || !resources.exists(DataFolder.own(key)) && resources.exists(override))
         {
             return override;
         }

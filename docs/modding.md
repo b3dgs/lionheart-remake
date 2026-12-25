@@ -1,8 +1,35 @@
 # Making a stage
 
 A stage of the remake is a plain folder of data files (requirement E5), read by the game and checked by the editor
-([editor.md](editor.md)). It needs no code. The game reads the files of its package only, so build it again to play a new or
-changed file (requirement G7 asks for more: [game.md](game.md), "Waiting for the owner"). `worlds/custom/levels/dusk/` under `game/src/main/resources/` is a complete example.
+([editor.md](editor.md)). It needs no code and no build: the game reads your files from its data folder
+([below](#playing-your-files)). `worlds/custom/levels/dusk/` under `game/src/main/resources/` is a complete example.
+
+## Playing your files
+
+The game looks for a folder named `data` when it starts, and reads it before the files of its package:
+
+- a file there replaces the packaged file of the same path (texts, pictures, sounds, music, levels, themes, worlds);
+- a new file adds to them; a list that names files, such as `stories/stories.json`, is replaced by your copy to name a new one;
+- without the folder, or with an empty one, nothing changes.
+
+| System | Where the folder is |
+|---|---|
+| Windows package | `data` beside `LionheartRemake.exe` |
+| Linux package | `bin/data`, beside the launcher `bin/LionheartRemake` |
+| Jar (`java -jar`) | `data` beside the jar, whatever the folder you start it from |
+| Android | `Android/data/com.b3dgs.lionheart/files/data` of the shared storage; recent systems hide it from file managers, copy to it from a computer (USB or `adb push`) |
+
+The paths in the folder are those of `game/src/main/resources/`, which are also those inside the jar (a jar is a zip
+archive). Names are compared with their case. A link that leaves the folder is not followed.
+
+For example, to change a text on Linux, copy `strings/en.json` of the package to `bin/data/strings/en.json`, change a
+value and start the game. The whole file replaces the packaged one, so keep all its keys.
+
+A file `<name>-override.<ext>` is read instead of `<name>.<ext>`. Your files come first: your `stage.json` wins over a
+packaged `stage-override.json`, and your `stage-override.json` wins over both.
+
+The log tells the folder used when the game starts (`Data folder ...`). A broken file of the folder is refused as a
+packaged one would be, with its name. Remove the folder to play the game as released.
 
 ## The files
 
@@ -20,6 +47,8 @@ the colours of its tiles then come from the theme of the stage. The collision co
 the marks (`rope`, `climbing`, `damaging`, `deadly`, `destructible`) are painted over a cell where it must differ.
 
 ## Steps
+
+The steps work in `game/src/main/resources/` of the sources; copy the finished files to the data folder to play them in a released game.
 
 1. Copy the folder of the dusk stage and rename it; change the keys of `stage.json`.
 2. Open `level.json` in the editor: draw the ground with the `Brush` (floors, slopes and the ground under them), or put `Block`s cut
