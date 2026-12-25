@@ -8,7 +8,9 @@ description: Os ficheiros de uma fase e os passos para criar uma.
 # Como fazer mods
 
 Uma fase é uma simples pasta de ficheiros de dados. O jogo lê-a e o editor verifica-a. Sem código:
-compile o jogo de novo para jogar com os seus ficheiros.
+ponha os seus ficheiros numa pasta `data` ao lado do jogo, com os caminhos que têm em `game/src/main/resources/`, e
+inicie-o. Um ficheiro dessa pasta substitui o do jogo, um ficheiro novo junta-se a ele. No Android a pasta é
+`Android/data/com.b3dgs.lionheart/files/data`.
 
 A pasta `worlds/custom/levels/dusk/` em `game/src/main/resources/` é um exemplo completo. Comece por ela.
 

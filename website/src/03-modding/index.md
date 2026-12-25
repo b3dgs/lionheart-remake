@@ -8,7 +8,9 @@ description: The files of a stage and the steps to make one.
 # How to mod
 
 A stage is a plain folder of data files. The game reads it and the editor checks it. No code:
-build the game again to play your files.
+put your files in a folder `data` beside the game, with the paths they have under `game/src/main/resources/`, and start it.
+A file there replaces the one of the game, a new file adds to it. On Android the folder is
+`Android/data/com.b3dgs.lionheart/files/data`.
 
 The folder `worlds/custom/levels/dusk/` under `game/src/main/resources/` is a complete example. Start from it.
 

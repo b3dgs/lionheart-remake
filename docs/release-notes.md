@@ -24,6 +24,7 @@ the decision of the owner, after playing the whole game ([game.md](game.md), "Wa
 - The music of the original modules played by their own replay program, the effects with the priorities of the original.
 - Six languages: English, French, German, Spanish, Portuguese, Italian.
 - The cheat mode of the original, with its keys.
+- Mods without a build: the files of a folder `data` beside the game replace its own or add to them ([modding.md](modding.md)).
 - F12 saves a screenshot of the unscaled picture.
 - A [website](https://b3dgs.github.io/lionheart-remake/) on the game, the downloads, the remake, modding and the original.
 

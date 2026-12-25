@@ -8,7 +8,9 @@ description: Les fichiers d'un niveau et les étapes pour en créer un.
 # Comment modder
 
 Un niveau est un simple dossier de fichiers de données. Le jeu le lit et l'éditeur le vérifie. Pas de code :
-recompilez le jeu pour jouer avec vos fichiers.
+placez vos fichiers dans un dossier `data` à côté du jeu, avec les chemins qu'ils ont sous `game/src/main/resources/`, et
+lancez-le. Un fichier y remplace celui du jeu, un nouveau fichier s'y ajoute. Sur Android, le dossier est
+`Android/data/com.b3dgs.lionheart/files/data`.
 
 Le dossier `worlds/custom/levels/dusk/` sous `game/src/main/resources/` est un exemple complet. Prenez-le comme point de
 départ.

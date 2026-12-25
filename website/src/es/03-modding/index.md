@@ -8,7 +8,9 @@ description: Los archivos de un nivel y los pasos para crear uno.
 # Cómo hacer mods
 
 Un nivel es una simple carpeta de archivos de datos. El juego la lee y el editor la comprueba. Sin código:
-compile el juego de nuevo para jugar con sus archivos.
+ponga sus archivos en una carpeta `data` junto al juego, con las rutas que tienen en `game/src/main/resources/`, e
+inícielo. Un archivo de esa carpeta sustituye al del juego, un archivo nuevo se añade. En Android la carpeta es
+`Android/data/com.b3dgs.lionheart/files/data`.
 
 La carpeta `worlds/custom/levels/dusk/` dentro de `game/src/main/resources/` es un ejemplo completo. Empiece por ella.
 
