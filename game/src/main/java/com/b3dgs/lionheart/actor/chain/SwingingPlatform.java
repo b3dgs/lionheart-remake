@@ -17,7 +17,6 @@
 package com.b3dgs.lionheart.actor.chain;
 
 import java.util.Arrays;
-import java.util.function.LongPredicate;
 
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.traits.Transformable;
@@ -28,6 +27,7 @@ import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.HeroSight;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.core.Scale;
 
@@ -200,18 +200,6 @@ public final class SwingingPlatform implements ActorBehaviour
     }
 
     /**
-     * Give the play the test of the kneeling of the heroes, read by the platforms of mode 2: the actors do not reach
-     * the hero package. Without it, no hero kneels for them.
-     * 
-     * @param actors The actors of the play.
-     * @param kneeling Tells if a hero kneels.
-     */
-    public static void setKneeling(Actors actors, LongPredicate kneeling)
-    {
-        actors.getShared(Kneeling.class, Kneeling::new).test = kneeling;
-    }
-
-    /**
      * Get the reach of the links and the end piece around the position: 8 + links x distance + the size of the end
      * piece.
      * 
@@ -320,7 +308,7 @@ public final class SwingingPlatform implements ActorBehaviour
             return false;
         }
         final long hero = actors.getSimulation().getHero(actors.get(last).getContacts().getStanding());
-        return actors.getShared(Kneeling.class, Kneeling::new).test.test(hero);
+        return HeroSight.get(actors).getLook().isKneeling(hero);
     }
 
     /**
@@ -412,22 +400,5 @@ public final class SwingingPlatform implements ActorBehaviour
     public long[] getParts()
     {
         return parts.clone();
-    }
-
-    /**
-     * The test of the kneeling of the heroes of a play.
-     */
-    private static final class Kneeling
-    {
-        /** Tells if a hero kneels. */
-        private LongPredicate test = hero -> false;
-
-        /**
-         * Create the test: no hero kneels.
-         */
-        Kneeling()
-        {
-            super();
-        }
     }
 }

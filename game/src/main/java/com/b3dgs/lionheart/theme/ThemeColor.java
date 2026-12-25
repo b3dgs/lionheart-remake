@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.theme;
 
+import com.b3dgs.lionheart.core.Rgb12;
+
 /**
  * The colours of the themes: 12 bits of the Amiga ({@code RGB}, one hexadecimal digit by component) or 24 bits
  * ({@code RRGGBB}), held as {@code 0xRRGGBB}.
@@ -40,8 +42,6 @@ public final class ThemeColor
     private static final int SHORT = 3;
     /** Digits of a colour of 24 bits. */
     private static final int LONG = 6;
-    /** A digit of 4 bits to a component of 8 bits: of the 8-bit screen of the remake, from no spec. */
-    private static final int NIBBLE = 17;
     /** Mask of a digit. */
     private static final int DIGIT = 0xF;
     /** Mask of a component. */
@@ -78,7 +78,7 @@ public final class ThemeColor
             }
             if (value.length() == SHORT)
             {
-                rgb = rgb << BITS | digit * NIBBLE;
+                rgb = rgb << BITS | Rgb12.widen(digit);
             }
             else
             {
@@ -117,7 +117,7 @@ public final class ThemeColor
         for (int shift = 2 * BITS; shift >= 0; shift -= BITS)
         {
             final int digit = (rgb >> shift & BYTE) >> DIGIT_BITS;
-            half = half << BITS | (digit >> 1) * NIBBLE;
+            half = half << BITS | Rgb12.widen(digit >> 1);
         }
         return half;
     }
@@ -158,7 +158,7 @@ public final class ThemeColor
             final int step = fade >> (SHORT - 1 - i) * DIGIT_BITS & DIGIT;
             final boolean minus = (fade >> FADE_SIGN - i & 1) != 0;
             final int value = Math.clamp(minus ? digit - step : digit + step, 0, DIGIT);
-            faded = faded << BITS | value * NIBBLE;
+            faded = faded << BITS | Rgb12.widen(value);
         }
         return faded;
     }

@@ -27,8 +27,8 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.HeroLook;
+import com.b3dgs.lionheart.actor.HeroSight;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedBoss;
-import com.b3dgs.lionheart.actor.boss.phased.PhasedFight;
 import com.b3dgs.lionheart.actor.device.Target;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Scale;
@@ -415,7 +415,7 @@ final class StrokePlayTest
         assertEquals(Strokes.DOWNWARD, fighter.getType(), "turned into the downward stroke");
         assertTrue(stage.hero().getSpeedY() < 0.0, "no bounce: still falling");
         assertFalse(fighter.isDisabled());
-        final HeroLook look = PhasedFight.get(stage.actors()).getLook();
+        final HeroLook look = HeroSight.get(stage.actors()).getLook();
         final long hero = stage.simulation().getHero(0);
         assertEquals(PhasedBoss.DOWNWARD, look.getFightType(hero));
         assertEquals(15, look.getStrength(hero), "15 x sword, read in the next step");

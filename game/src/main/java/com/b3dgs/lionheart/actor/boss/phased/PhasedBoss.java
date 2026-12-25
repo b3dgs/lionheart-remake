@@ -26,7 +26,7 @@ import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
-import com.b3dgs.lionheart.actor.HeroLook;
+import com.b3dgs.lionheart.actor.HeroSight;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.ShotParams;
 import com.b3dgs.lionheart.actor.WaterLine;
@@ -262,17 +262,6 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
                 return;
             }
         }
-    }
-
-    /**
-     * Give the boss the look of the heroes: their stroke.
-     *
-     * @param actors The actors of the play.
-     * @param look The look.
-     */
-    public static void setLook(Actors actors, HeroLook look)
-    {
-        PhasedFight.get(actors).setLook(look);
     }
 
     /** The left, pixels. */
@@ -612,7 +601,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     private static int getStrength(Actors actors, long id, Actor actor)
     {
         final long hero = actors.findHero(id);
-        final int read = hero == World.NO_OBJECT ? 0 : PhasedFight.get(actors).getLook().getStrength(hero);
+        final int read = hero == World.NO_OBJECT ? 0 : HeroSight.get(actors).getLook().getStrength(hero);
         return read > 0 ? read : actor.getContacts().getStrength();
     }
 
@@ -626,7 +615,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     private static boolean isDownward(Actors actors, long id)
     {
         final long hero = actors.findHero(id);
-        return hero != World.NO_OBJECT && PhasedFight.get(actors).getLook().getFightType(hero) == DOWNWARD;
+        return hero != World.NO_OBJECT && HeroSight.get(actors).getLook().getFightType(hero) == DOWNWARD;
     }
 
     /**

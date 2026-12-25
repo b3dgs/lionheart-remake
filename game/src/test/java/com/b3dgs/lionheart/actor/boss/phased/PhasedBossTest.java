@@ -39,6 +39,7 @@ import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.BossRandom;
 import com.b3dgs.lionheart.core.EventKind;
+import com.b3dgs.lionheart.core.OriginalRandom;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -456,7 +457,7 @@ final class PhasedBossTest
     @Test
     void testBallSpeeds()
     {
-        final BossRandom random = new BossRandom();
+        final OriginalRandom random = BossRandom.create();
         random.reseed(PhasedBoss.BALL_SEED);
         final List<Integer> speeds = new ArrayList<>();
         for (int i = 0; i < PhasedBoss.BALL_COUNT; i++)

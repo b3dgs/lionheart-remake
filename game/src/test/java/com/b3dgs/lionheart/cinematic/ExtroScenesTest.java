@@ -27,6 +27,8 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionheart.core.OriginalRandom;
+
 /**
  * Test the scenes of the extro (specs/cinematics.md 2.2, 7, 9 to 11, requirement S3).
  */
@@ -220,7 +222,7 @@ final class ExtroScenesTest
     @Test
     void testRandom()
     {
-        final ProgramRandom random = new ProgramRandom(17);
+        final OriginalRandom random = new OriginalRandom(17);
         final long product = 17L * 0xD117;
         assertEquals((int) (product >> 8 & 0x7FFF), random.next());
         final long second = (product & 0xFFFF) * 0xD117 & 0xFFFF_FFFFL;

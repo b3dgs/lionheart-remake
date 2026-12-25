@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import com.b3dgs.lionheart.core.OriginalRandom;
+
 /**
  * Extro part 1 ({@code x_1_ext}, specs/cinematics.md 9, 8.4, 8.5): the sky, a colour per line, the dragon that comes
  * near and leaves at the right, then the fortress that explodes and falls. The logic advances one pass at a time; the
@@ -99,7 +101,7 @@ final class FortressScript implements Script
     /** The explosions. */
     private final Explosions explosions;
     /** The random numbers. */
-    private final ProgramRandom random;
+    private final OriginalRandom random;
     /** The pictures of the last shown pass, over the sky. */
     private final List<Draw> drawn = new ArrayList<>();
     /** The next pass, in {@link #starts}. */
@@ -148,7 +150,7 @@ final class FortressScript implements Script
         }
         offsets = scene.table("offsets");
         sky = new LineColors(scene.table("sky"), scene.table("fade"));
-        random = new ProgramRandom(scene.value("random", 0));
+        random = new OriginalRandom(scene.value("random", 0));
         explosions = new Explosions(random);
         // The setup draws the fortress before the fade in: the sky and the fortress fade in together, frames 10 to 57
         // (original/timelines/extro.tsv, specs/cinematics.md 9), the first pass draws it again at frame 58.

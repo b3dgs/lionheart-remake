@@ -16,13 +16,12 @@
  */
 package com.b3dgs.lionheart.actor.walker;
 
-import java.util.Arrays;
-
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.Meals;
 import com.b3dgs.lionheart.core.CollisionLayers;
 import com.b3dgs.lionheart.core.Event;
 
@@ -31,9 +30,9 @@ import com.b3dgs.lionheart.core.Event;
  * can only be walked on: the touch from the side is harmless and the sword does nothing. Now and then it snaps.
  * 
  * <p>
- * A hero eaten is posted ({@code Events.eaten}) and known to the play through {@link #getEaten(Actors, int)}: the
+ * A hero eaten is posted ({@code Events.eaten}) and known to the play through {@link Meals}: the
  * hero counts the steps he is swallowed and dies at the end (hero-fight.md), the view draws him behind the
- * foreground; the stage releases him at a restart ({@link #release(Actors, int)}).
+ * foreground; the stage releases him at a restart ({@link Meals#release(int)}).
  */
 public final class Eater implements ActorBehaviour
 {
@@ -44,36 +43,10 @@ public final class Eater implements ActorBehaviour
     /** Number of delays drawn. */
     public static final int DELAY_RANGE = 256;
 
-    /** No plant. */
-    private static final long NO_PLANT = 0L;
-
     /** Steps before the next snap. */
     private int delay;
     /** Player eaten by this plant, {@link Event#NONE} for none. */
     private int eating = Event.NONE;
-
-    /**
-     * Get the plant eating the hero of a player.
-     * 
-     * @param actors The actors of the play.
-     * @param player The index of the player.
-     * @return The plant, {@code 0} for none.
-     */
-    public static long getEaten(Actors actors, int player)
-    {
-        return actors.getShared(Meals.class, Meals::new).get(player);
-    }
-
-    /**
-     * Release the hero of a player: at a restart of the stage.
-     * 
-     * @param actors The actors of the play.
-     * @param player The index of the player.
-     */
-    public static void release(Actors actors, int player)
-    {
-        actors.getShared(Meals.class, Meals::new).set(player, NO_PLANT);
-    }
 
     /**
      * Create the behaviour.
@@ -95,13 +68,13 @@ public final class Eater implements ActorBehaviour
     public void step(Actors actors, long id, Actor actor)
     {
         final ActorAnimation animation = actor.getAnimation();
-        final Meals meals = actors.getShared(Meals.class, Meals::new);
+        final Meals meals = Meals.get(actors);
         final int player = actor.getContacts().getStanding();
-        if (player != Event.NONE && meals.get(player) == NO_PLANT)
+        if (player != Event.NONE && meals.getPlant(player) == Meals.NO_PLANT)
         {
             actors.soundAlways(id, SOUND_BITE);
             actors.getSimulation().getEvents().eaten(player, id);
-            meals.set(player, id);
+            meals.setPlant(player, id);
             eating = player;
             animation.start(Chunks.MOVE);
         }
@@ -146,58 +119,12 @@ public final class Eater implements ActorBehaviour
      */
     private boolean isEating(Meals meals)
     {
-        return eating != Event.NONE && meals.get(eating) != NO_PLANT;
+        return eating != Event.NONE && meals.getPlant(eating) != Meals.NO_PLANT;
     }
 
     @Override
     public int getLayer()
     {
         return CollisionLayers.PLATFORM;
-    }
-
-    /**
-     * The plants eating the heroes of a play, by player.
-     */
-    private static final class Meals
-    {
-        /** Players ready at the start. */
-        private static final int PLAYERS = 4;
-
-        /** The plant eating each player. */
-        private long[] plants = new long[PLAYERS];
-
-        /**
-         * Create the meals.
-         */
-        Meals()
-        {
-            super();
-        }
-
-        /**
-         * Get the plant eating a player.
-         * 
-         * @param player The player.
-         * @return The plant, 0 for none.
-         */
-        long get(int player)
-        {
-            return player < plants.length ? plants[player] : 0L;
-        }
-
-        /**
-         * Set the plant eating a player.
-         * 
-         * @param player The player.
-         * @param plant The plant, 0 for none.
-         */
-        void set(int player, long plant)
-        {
-            if (player >= plants.length)
-            {
-                plants = Arrays.copyOf(plants, player + 1);
-            }
-            plants[player] = plant;
-        }
     }
 }

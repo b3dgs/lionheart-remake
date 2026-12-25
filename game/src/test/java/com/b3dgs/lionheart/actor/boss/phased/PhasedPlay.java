@@ -31,6 +31,7 @@ import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.ActorTypeFile;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.HeroLook;
+import com.b3dgs.lionheart.actor.HeroSight;
 import com.b3dgs.lionheart.actor.LevelHeight;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
@@ -178,7 +179,7 @@ final class PhasedPlay
         WaterLine.get(actors).setWater(MAP_HEIGHT, MAP_HEIGHT, 5, 0);
         BossPart.get(actors).start(set, MAP_HEIGHT);
         PhasedBoss.setUp(actors);
-        PhasedBoss.setLook(actors, new HeroLook()
+        HeroSight.get(actors).setLook(new HeroLook()
         {
             @Override
             public boolean isFacingRight(long hero)

@@ -43,6 +43,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.HeroLook;
+import com.b3dgs.lionheart.actor.HeroSight;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacementFile;
 import com.b3dgs.lionheart.actor.WaterLine;
@@ -352,7 +353,7 @@ final class World7BossTest
         try (StagePlay play = play())
         {
             final Actors actors = play.getActors();
-            PhasedBoss.setLook(actors, new Downward());
+            HeroSight.get(actors).setLook(new Downward());
             final PhasedFight fight = PhasedFight.get(actors);
             final Stock stock = play.getStock(0);
             int steps = 0;

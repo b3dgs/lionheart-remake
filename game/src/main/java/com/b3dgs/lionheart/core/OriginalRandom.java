@@ -14,38 +14,49 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package com.b3dgs.lionheart.cinematic;
+package com.b3dgs.lionheart.core;
 
 /**
- * The random numbers of the programs of the cinematics (specs/cinematics.md 1.2): product = seed x $D117,
- * unsigned on 32 bits; the new seed is the low word of the product; the result is (product &gt;&gt; 8) and $7FFF.
- * The same seed gives the same numbers at each run.
+ * The generator of the original: p = seed x 53527 ($D117), unsigned, 32 bits; the seed becomes the low 16 bits of p;
+ * the result is (p &gt;&gt; 8) and 32767. The bosses use it ({@code get_random}, docs/reference/specs/bosses.md,
+ * "Constants and tables"), the programs of the cinematics too (docs/reference/specs/cinematics.md 1.2), each with its
+ * own seed. The same seed gives the same numbers at each run.
  */
-final class ProgramRandom
+public final class OriginalRandom
 {
     /** Factor of the seed. */
     private static final long FACTOR = 0xD117L;
     /** Mask of 32 bits. */
     private static final long LONG_WORD = 0xFFFF_FFFFL;
     /** Mask of a word. */
-    private static final long WORD = 0xFFFFL;
+    private static final int WORD = 0xFFFF;
     /** Shift of the result. */
     private static final int SHIFT = 8;
     /** Mask of the result. */
-    private static final long RESULT = 0x7FFFL;
+    private static final int RESULT = 0x7FFF;
 
     /** The seed, a word. */
-    private long seed;
+    private int seed;
 
     /**
      * Create the generator.
      * 
-     * @param seed The first seed, a word.
+     * @param seed The first seed, its low 16 bits.
      */
-    ProgramRandom(int seed)
+    public OriginalRandom(int seed)
     {
         super();
 
+        reseed(seed);
+    }
+
+    /**
+     * Set the seed.
+     * 
+     * @param seed The seed, its low 16 bits.
+     */
+    public void reseed(int seed)
+    {
         this.seed = seed & WORD;
     }
 
@@ -54,10 +65,10 @@ final class ProgramRandom
      * 
      * @return The number, from 0 to $7FFF.
      */
-    int next()
+    public int next()
     {
         final long product = seed * FACTOR & LONG_WORD;
-        seed = product & WORD;
-        return (int) (product >> SHIFT & RESULT);
+        seed = (int) (product & WORD);
+        return (int) (product >>> SHIFT) & RESULT;
     }
 }

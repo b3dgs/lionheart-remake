@@ -33,6 +33,7 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.Meals;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.core.Scale;
@@ -261,12 +262,12 @@ final class WalkerTest
         final List<String> events = play.takeEvents();
         assertEquals(1, events.stream().filter(event -> event.startsWith("SOUND " + Eater.SOUND_BITE + " ")).count());
         assertEquals(1, events.stream().filter("EATEN 0 1"::equals).count());
-        assertEquals(id, Eater.getEaten(play.getActors(), 1));
-        assertEquals(0L, Eater.getEaten(play.getActors(), 0));
+        assertEquals(id, Meals.get(play.getActors()).getPlant(1));
+        assertEquals(0L, Meals.get(play.getActors()).getPlant(0));
         play.step(40);
         assertTrue(actor.getAnimation().is(Chunks.MOVE), "it keeps the hero");
-        Eater.release(play.getActors(), 1);
-        assertEquals(0L, Eater.getEaten(play.getActors(), 1));
+        Meals.get(play.getActors()).release(1);
+        assertEquals(0L, Meals.get(play.getActors()).getPlant(1));
     }
 
     /**

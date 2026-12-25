@@ -22,7 +22,8 @@
  * ({@link com.b3dgs.lionheart.actor.Actors}): the behaviours run in the shared step, the creation just outside the
  * view of any player and the removal ({@link com.b3dgs.lionheart.actor.ActorSpawn}), the hits, explosions and stars,
  * the ground of the walkers, and what the packages of actors share: {@code ActorUnits}, {@code ShotParams} and the
- * state of the play {@code WaterLine}, {@code ShotField}, {@code LevelHeight} and {@code HeroLook}. It calls core and
+ * state of the play {@code WaterLine}, {@code ShotField}, {@code LevelHeight}, {@code HeroSight}
+ * (the {@code HeroLook} of the play) and {@code Meals}. It calls core and
  * the engine; each package of actors below it calls it.
  */
 package com.b3dgs.lionheart.actor;

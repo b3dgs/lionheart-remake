@@ -19,6 +19,8 @@ package com.b3dgs.lionheart.cinematic;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
+import com.b3dgs.lionheart.core.Rgb12;
+
 /**
  * The colours of the programs: 4 bits per component, red highest (specs/cinematics.md 1.1).
  */
@@ -30,12 +32,6 @@ public final class Palettes
     public static final int MAX = 0xF;
     /** Bits of a component. */
     private static final int NIBBLE = 4;
-    /** Shift of the red component in a colour of the screen. */
-    private static final int RED = 16;
-    /** Shift of the green component in a colour of the screen. */
-    private static final int GREEN = 8;
-    /** Factor from a component to a byte, 0xF to 0xFF: of the 8-bit screen of the remake, from no spec. */
-    private static final int EXPAND = 17;
     /** Digits of a colour in hexadecimal. */
     private static final int DIGITS = 3;
     /** Base of the hexadecimal. */
@@ -120,9 +116,6 @@ public final class Palettes
      */
     public static int toRgb(int color)
     {
-        final int red = (color >> NIBBLE * 2 & MAX) * EXPAND;
-        final int green = (color >> NIBBLE & MAX) * EXPAND;
-        final int blue = (color & MAX) * EXPAND;
-        return red << RED | green << GREEN | blue;
+        return Rgb12.toRgb(color);
     }
 }
