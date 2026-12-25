@@ -33,7 +33,7 @@ public final class OptionsBuilder
     /** The output filter. */
     private String filter;
     /** The sword level. */
-    private final boolean swordLevel;
+    private boolean swordLevel;
     /** The assisted jump. */
     private boolean assistedJump;
     /** The language. */
@@ -128,6 +128,18 @@ public final class OptionsBuilder
     public OptionsBuilder filter(String filter)
     {
         this.filter = filter;
+        return this;
+    }
+
+    /**
+     * Set the option that shows the level of the sword.
+     * 
+     * @param swordLevel {@code true} to show the level of the sword in the panel.
+     * @return This builder.
+     */
+    public OptionsBuilder swordLevel(boolean swordLevel)
+    {
+        this.swordLevel = swordLevel;
         return this;
     }
 

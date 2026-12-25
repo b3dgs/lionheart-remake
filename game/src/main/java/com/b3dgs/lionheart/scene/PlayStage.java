@@ -86,6 +86,7 @@ final class PlayStage implements AutoCloseable
             final Hero hero = play.getHeroes().get(play.getHero(player));
             hero.getAssist().setEnabled(services.assistedJump());
             hero.getStick().setJumpWithUp(services.jumpWithUp());
+            play.getPanel(player).setSwordVisible(services.swordLevel());
             views.get(player).setPictureOptions(services.pictureOptions());
         }
         drawing = new PlayDrawing(play,

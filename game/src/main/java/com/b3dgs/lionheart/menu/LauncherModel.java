@@ -526,6 +526,29 @@ public final class LauncherModel
     }
 
     /**
+     * Tell if the panel of the play shows the level of the sword (requirement S1): chosen, never in the original game.
+     * 
+     * @return {@code true} if it is shown.
+     */
+    public boolean isSwordLevelShown()
+    {
+        return !isOriginalGame() && getOptions().swordLevel();
+    }
+
+    /**
+     * Switch the level of the sword in the panel of the play (requirement S1), which the original game never shows:
+     * nothing changes on the original display nor with the option "Original game".
+     */
+    public void toggleSwordLevel()
+    {
+        if (isViewChosen())
+        {
+            final boolean shown = !getOptions().swordLevel();
+            change(options -> options.swordLevel(shown));
+        }
+    }
+
+    /**
      * Get the filters offered: none, then those the renderer supports.
      * 
      * @return The ids of the filters.

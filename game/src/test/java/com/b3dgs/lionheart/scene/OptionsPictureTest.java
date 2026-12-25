@@ -25,23 +25,32 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.graphics.PixelBuffer;
+import com.b3dgs.lionengine.graphics.PngEncoder;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.panel.PanelLayout;
+import com.b3dgs.lionheart.panel.PieceKind;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * Follow the option "Original game" from the file {@code options.json} to the frame drawn: the flicker of the original
- * (requirement V4) and its 25 pictures per second in the flight (requirement V5).
+ * (requirement V4) and its 25 pictures per second in the flight (requirement V5); and the option of the sword level
+ * (requirement S1) to the panel drawn. With the system property {@value StageFramesTest#FRAMES} naming a folder, the
+ * pictures of the levels of the sword are written there.
  */
 final class OptionsPictureTest
 {
@@ -177,6 +186,110 @@ final class OptionsPictureTest
                 moved += Arrays.equals(full.draw(EARLY), full.draw(LATE)) ? 0 : 1;
             }
             assertTrue(moved > 0, "drawn between two steps without the option");
+        }
+    }
+
+    /**
+     * Count the pixels of a colour where the panel has the sword.
+     * 
+     * @param pixels The pixels of the view.
+     * @param rgb The colour, {@code 0xRRGGBB}.
+     * @return The number of pixels.
+     */
+    private static int count(int[] pixels, int rgb)
+    {
+        int count = 0;
+        for (int y = 0; y < 18; y++)
+        {
+            for (int x = PanelLayout.SWORD_X; x < PanelLayout.SWORD_X + PanelLayout.SWORD_WIDTH; x++)
+            {
+                if ((pixels[y * SIZE.width() + x] & 0xFFFFFF) == rgb)
+                {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Test the sword of the panel: with the option, in the three colours of the trail of each level, over its black
+     * outline, from the pickup on; without it or in the original game, the panel of the original.
+     * 
+     * @throws IOException If a picture cannot be written.
+     */
+    @Test
+    void testSwordLevel() throws IOException
+    {
+        final int[][] colors =
+        {
+            {
+                0x99AA99, 0x778877, 0x666666
+            },
+            {
+                0x44BB66, 0x229900, 0x006600
+            },
+            {
+                0xDDCC00, 0x998800, 0x776600
+            },
+            {
+                0xFFDD00, 0xFF6600, 0xFF3300
+            }
+        };
+        try (DrawnStage plain = load("1-1", "\"swordLevel\": false", 60);
+             DrawnStage original = load("1-1", "\"swordLevel\": true, \"originalGame\": true", 60);
+             DrawnStage shown = load("1-1", "\"swordLevel\": true", 60))
+        {
+            plain.step(STEPS);
+            original.step(STEPS);
+            shown.step(STEPS);
+            final PanelLayout layout = new PanelLayout(SIZE.width());
+            for (final DrawnStage stage : List.of(plain, original))
+            {
+                assertTrue(stage.getPlay().getPanel(0).getPieces(layout).stream()
+                                .noneMatch(piece -> piece.kind() == PieceKind.SWORD));
+            }
+            final int[] none = plain.draw(1.0);
+            for (int level = 1; level <= colors.length; level++)
+            {
+                shown.getPlay().getSimulation().getStock(0).setSword(level);
+                shown.getPlay().getPanel(0).refresh();
+                final int[] pixels = shown.draw(1.0);
+                write(pixels, "sword-" + level + ".png");
+                for (final int rgb : colors[level - 1])
+                {
+                    assertTrue(count(pixels, rgb) >= 9, "level " + level + " " + Integer.toHexString(rgb));
+                }
+                for (int i = 0; i < pixels.length; i++)
+                {
+                    final int x = i % SIZE.width();
+                    final boolean sword = i / SIZE.width() < 18 && x >= PanelLayout.SWORD_X
+                                          && x < PanelLayout.SWORD_X + PanelLayout.SWORD_WIDTH;
+                    assertTrue(sword || pixels[i] == none[i], "nothing else changes " + i);
+                }
+            }
+        }
+    }
+
+    /**
+     * Write a picture if the property names a folder.
+     * 
+     * @param pixels The pixels.
+     * @param name The name of the file.
+     * @throws IOException If it cannot be written.
+     */
+    private static void write(int[] pixels, String name) throws IOException
+    {
+        final String folder = System.getProperty(StageFramesTest.FRAMES);
+        if (folder != null)
+        {
+            final PixelBuffer buffer = new PixelBuffer(SIZE.width(), SIZE.height());
+            buffer.setPixels(pixels);
+            Files.createDirectories(Path.of(folder));
+            try (OutputStream output = Files.newOutputStream(Path.of(folder, name)))
+            {
+                new PngEncoder().encode(buffer, output);
+            }
         }
     }
 }

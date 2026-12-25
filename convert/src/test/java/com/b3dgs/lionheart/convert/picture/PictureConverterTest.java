@@ -432,6 +432,48 @@ final class PictureConverterTest
     }
 
     /**
+     * Test the sword of the panel: a cell of 11 x 18 pixels for each level, the shape of the pickup without its glow, in
+     * the colours of the trail of the level (hero-fight.md, "Sword levels"), in a black outline.
+     * 
+     * @param folder The output folder.
+     * @throws IOException If a file cannot be read or written.
+     */
+    @Test
+    void testSword(@TempDir Path folder) throws IOException
+    {
+        new PictureConverter().convert(ORIGINAL, new Output(folder));
+
+        final IndexedPicture source = IndexedPicture.read(ORIGINAL.resolve("objects/3_x/54.png"));
+        final IndexedPicture sword = IndexedPicture.read(folder.resolve("panel/sword.png"));
+        assertEquals(44, sword.getWidth());
+        assertEquals(18, sword.getHeight());
+        assertEquals(0, sword.getTransparent());
+        assertArrayEquals(new int[]
+        {
+            0, 0, 0x99AA99, 0x778877, 0x666666, 0x44BB66, 0x229900, 0x006600, 0xDDCC00, 0x998800, 0x776600, 0xFFDD00,
+            0xFF6600, 0xFF3300
+        }, Arrays.copyOf(sword.getPalette(), 14));
+        for (int y = 0; y < 16; y++)
+        {
+            for (int x = 0; x < 9; x++)
+            {
+                final int color = source.get(20 + x, y);
+                for (int level = 0; level < 4; level++)
+                {
+                    final int drawn = sword.get(level * 11 + 1 + x, 1 + y);
+                    final boolean inside = color == 11 || color == 5;
+                    assertEquals(Boolean.valueOf(inside), Boolean.valueOf(drawn >= 2), level + " " + x + " " + y);
+                    assertTrue(!inside || drawn >= 2 + level * 3 && drawn < 5 + level * 3, level + " " + x + " " + y);
+                }
+            }
+        }
+        final String sheet = Files.readString(folder.resolve("panel/sword.json"), StandardCharsets.UTF_8);
+        assertEquals(4, number(sheet, "columns"));
+        assertEquals(11, number(sheet, "cellWidth"));
+        assertEquals(18, number(sheet, "cellHeight"));
+    }
+
+    /**
      * Test the same bytes for two runs.
      * 
      * @param first The first folder.

@@ -64,6 +64,5 @@ checkpoint, the new picture of the hero shown at once, no flicker by default, th
 - A saved story cannot be resumed after the game was left.
 - No route is recorded for the hard levels: the tests load them and walk the whole story in hard and lionhard, but play them to
   their end in normal only (batch G33).
-- The sword level is not shown in the panel (option without effect), the effects do not overlap, and the texts of the intro, of
-  the credits and of the info page of the options are in English only.
+- The effects do not overlap, and the texts of the intro, of the credits and of the info page of the options are in English only.
 - The decisions that wait for the owner are in [game.md](game.md), "Waiting for the owner", the smaller ones in its "Open points".

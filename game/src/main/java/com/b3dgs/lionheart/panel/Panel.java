@@ -45,6 +45,8 @@ public final class Panel implements Consumer<Event>
     public static final String OK_TO = "hud.ok-to";
     /** Key of the second line of the quit prompt. */
     public static final String QUIT = "hud.quit";
+    /** Levels of the sword (hero-fight.md, "Sword levels"). */
+    public static final int SWORDS = 4;
     /** Radix of the digits. */
     private static final int TEN = 10;
     /** Type of a full heart. */
@@ -66,6 +68,10 @@ public final class Panel implements Consumer<Event>
     private int shownCrystals;
     /** Lives shown. */
     private int shownLives;
+    /** Level of the sword shown. */
+    private int shownSword;
+    /** {@code true} when the sword is in the panel, the option of the remake (requirement S1). */
+    private boolean swordVisible;
     /** Amulet shown. */
     private boolean shownAmulet;
     /** The prompt. */
@@ -96,7 +102,18 @@ public final class Panel implements Consumer<Event>
         refreshHearts();
         shownCrystals = stock.getCrystals();
         shownLives = stock.getLives();
+        shownSword = stock.getSword();
         shownAmulet = stock.hasAmulet();
+    }
+
+    /**
+     * Put the sword in the panel, in the colours of its level, or leave the panel as the original has it.
+     * 
+     * @param visible {@code true} to show the sword.
+     */
+    public void setSwordVisible(boolean visible)
+    {
+        swordVisible = visible;
     }
 
     /**
@@ -204,7 +221,8 @@ public final class Panel implements Consumer<Event>
     }
 
     /**
-     * List what to draw: the hearts or the prompt, the crystals, the amulet, the face and the lives.
+     * List what to draw: the hearts or the prompt, the crystals, the sword with the option of the remake, the amulet,
+     * the face and the lives.
      * 
      * @param layout The layout of the view.
      * @return The pieces, in the order of drawing.
@@ -230,6 +248,11 @@ public final class Panel implements Consumer<Event>
         }
         pieces.add(new Piece(PieceKind.CRYSTAL_ICON, 0, "", PanelLayout.CRYSTAL_ICON_X, PanelLayout.TOP));
         addNumber(pieces, PieceKind.CRYSTAL_DIGIT, shownCrystals, PanelLayout.CRYSTAL_TENS_X);
+        if (swordVisible)
+        {
+            final int level = Math.clamp(shownSword, 1, SWORDS);
+            pieces.add(new Piece(PieceKind.SWORD, level, "", PanelLayout.SWORD_X, PanelLayout.SWORD_Y));
+        }
         if (shownAmulet)
         {
             pieces.add(new Piece(PieceKind.AMULET, 0, "", layout.getAmuletX(), PanelLayout.TOP));

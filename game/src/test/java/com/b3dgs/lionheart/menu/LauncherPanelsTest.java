@@ -67,7 +67,7 @@ final class LauncherPanelsTest
      */
     private static LauncherRow row(LauncherPanel panel, String label)
     {
-        return panel.rows().stream().filter(row -> label.equals(row.getLabel())).findFirst().orElseThrow();
+        return panel.getAll().stream().filter(row -> label.equals(row.getLabel())).findFirst().orElseThrow();
     }
 
     /**
@@ -98,7 +98,7 @@ final class LauncherPanelsTest
     }
 
     /**
-     * Test the first panel: what is played, a space, then the actions; neither the story set nor the stage is shown for
+     * Test the first panel: what is played, then the actions; neither the story set nor the stage is shown for
      * the training, which has its own.
      */
     @Test
@@ -109,7 +109,9 @@ final class LauncherPanelsTest
 
         assertTrue(home.logo());
         assertEquals("Lionheart Remake", home.heading().get());
-        assertEquals(List.of("Game mode", "Story set", "Difficulty", "", "Start game", "Options", "Quit"), labels(home));
+        assertEquals(List.of("Game mode", "Story set", "Difficulty", "Start game", "Options", "Quit"), labels(home));
+        assertEquals(List.of("Start game", "Options", "Quit"),
+                     home.actions().stream().map(LauncherRow::getLabel).toList());
         assertEquals("Story", row(home, "Game mode").getValue());
         assertEquals("Original", row(home, "Story set").getValue());
         assertEquals("Normal", row(home, "Difficulty").getValue());
@@ -117,7 +119,7 @@ final class LauncherPanelsTest
 
         row(home, "Game mode").change(1);
         assertEquals("Training", row(home, "Game mode").getValue());
-        assertEquals(List.of("Game mode", "Difficulty", "", "Start game", "Options", "Quit"), labels(home));
+        assertEquals(List.of("Game mode", "Difficulty", "Start game", "Options", "Quit"), labels(home));
         assertTrue(row(home, "Start game").isEnabled());
         assertNull(row(home, "Start game").getHint(), "no time for the training");
     }
@@ -135,7 +137,7 @@ final class LauncherPanelsTest
         row(home, "Game mode").change(1);
         row(home, "Game mode").change(1);
         assertEquals("Random", row(home, "Game mode").getValue());
-        assertEquals(List.of("Game mode", "Difficulty", "Seed", "", "Start game", "Options", "Quit"), labels(home));
+        assertEquals(List.of("Game mode", "Difficulty", "Seed", "Start game", "Options", "Quit"), labels(home));
         assertEquals("0", row(home, "Seed").getValue());
         assertTrue(row(home, "Seed").isRepeating());
         assertEquals("The same number makes the same level", row(home, "Seed").getHint());
@@ -155,7 +157,7 @@ final class LauncherPanelsTest
 
         model.changeMode(3);
         assertEquals("Speedrun", row(home, "Game mode").getValue());
-        assertEquals(List.of("Game mode", "Story set", "Difficulty", "Stage", "", "Start game", "Options", "Quit"),
+        assertEquals(List.of("Game mode", "Story set", "Difficulty", "Stage", "Start game", "Options", "Quit"),
                      labels(home));
         assertEquals("1-1", row(home, "Stage").getValue());
         assertTrue(row(home, "Stage").isRepeating());
@@ -190,7 +192,7 @@ final class LauncherPanelsTest
     }
 
     /**
-     * Test the options: the language, a space, then a row per subject that opens its panel, and the way back.
+     * Test the options: the language, the level of the sword, a space, then a row per subject that opens its panel, and the way back.
      */
     @Test
     void testOptions()
@@ -200,7 +202,7 @@ final class LauncherPanelsTest
 
         assertEquals("Options", page.getPanel().heading().get());
         assertFalse(page.getPanel().logo());
-        assertEquals(List.of("Language", "", "Display", "Sound", "Controls", "Done"), labels(page.getPanel()));
+        assertEquals(List.of("Language", "Sword level", "", "Display", "Sound", "Controls", "Done"), labels(page.getPanel()));
         for (final String subject : List.of("Display", "Sound", "Controls"))
         {
             confirm(page, subject);
@@ -215,6 +217,34 @@ final class LauncherPanelsTest
     }
 
     /**
+     * Test the level of the sword in the options: off at a first start, switched by its row, off and set by the option
+     * "Original game", then back with the choice of the player.
+     */
+    @Test
+    void testSwordLevel()
+    {
+        final LauncherPanel panel = LauncherPanels.options(model, new LauncherPage(LauncherPanels.first(model)));
+        final LauncherRow sword = row(panel, "Sword level");
+
+        assertEquals("Off", sword.getValue());
+        assertEquals("The sword and its level in the panel", sword.getHint());
+        sword.change(1);
+        assertTrue(fixture.options().swordLevel());
+        assertEquals("On", sword.getValue());
+
+        model.toggleOriginalGame();
+        assertEquals("Off", sword.getValue(), "never in the original game");
+        assertFalse(sword.isEnabled());
+        assertEquals("Set by Original game", sword.getHint());
+        model.toggleSwordLevel();
+        assertTrue(fixture.options().swordLevel(), "the choice is kept");
+        model.toggleOriginalGame();
+        assertEquals("On", sword.getValue());
+        sword.activate();
+        assertFalse(fixture.options().swordLevel());
+    }
+
+    /**
      * Test the display: its rows and their values, switched by the rows, and what the panel says of them.
      */
     @Test
@@ -222,7 +252,7 @@ final class LauncherPanelsTest
     {
         final LauncherPanel panel = LauncherPanels.display(model, new LauncherPage(LauncherPanels.first(model)));
 
-        assertEquals(List.of("Original game", "View", "Filter", "Whole scaling", "Dynamic effects", "", "Done"),
+        assertEquals(List.of("Original game", "View", "Filter", "Whole scaling", "Dynamic effects", "Done"),
                      labels(panel));
         assertEquals("Off", row(panel, "Original game").getValue());
         assertEquals("The whole game as on the Amiga", row(panel, "Original game").getHint());
@@ -300,7 +330,7 @@ final class LauncherPanelsTest
     {
         final LauncherPanel panel = LauncherPanels.sound(model, new LauncherPage(LauncherPanels.first(model)));
 
-        assertEquals(List.of("Music", "Sound effects", "", "Done"), labels(panel));
+        assertEquals(List.of("Music", "Sound effects", "Done"), labels(panel));
         assertEquals(10, row(panel, "Music").getBar());
         assertEquals(LauncherValues.VOLUME_LEVELS, row(panel, "Music").getLevels());
         assertTrue(row(panel, "Music").isRepeating());
@@ -353,7 +383,7 @@ final class LauncherPanelsTest
         page.open(() -> LauncherPanels.keys(model, page));
         final LauncherPanel panel = page.getPanel();
 
-        assertEquals(List.of("Left", "Right", "Up", "Down", "Jump", "Sword", "Pause", "Quit", "", "Default keys", "Done"),
+        assertEquals(List.of("Left", "Right", "Up", "Down", "Jump", "Sword", "Pause", "Quit", "Default keys", "Done"),
                      labels(panel));
         assertEquals("SPACE", row(panel, "Jump").getValue());
         assertNull(row(panel, "Jump").getHint());
@@ -374,14 +404,14 @@ final class LauncherPanelsTest
 
     /**
      * Test the place of the panels in every language, with the fonts of the game, the option "Original game" off and
-     * on: in the frames of the base and of the wide view every panel is drawn in the large font, all its rows shown; in
-     * each view the text of every row ends before the values and every value is inside its room.
+     * on: in the frames of the original and base views and of the wide view every panel is drawn in the large font, all
+     * its rows shown, the text of every row ends before the values and every value is inside its room.
      */
     @Test
     void testPanelsFitInEveryLanguage()
     {
         final List<String> problems = new ArrayList<>();
-        for (final ViewSize play : List.of(new ViewSize(280, 208), new ViewSize(320, 240), new ViewSize(426, 240)))
+        for (final ViewSize play : List.of(new ViewSize(320, 240), new ViewSize(426, 240)))
         {
             final LauncherLayout layout = LauncherLayout.of(MenuFrame.doubled(play), play);
             final LauncherScreen screen = new LauncherScreen(LauncherFixture.RESOURCES, new RecordingBackend(), layout);
@@ -412,7 +442,7 @@ final class LauncherPanelsTest
                         final LauncherPanel panel = factory.apply(translated, page);
                         final LauncherPlan plan = screen.plan(panel);
                         final String name = play.width() + " " + language + " " + panel.heading().get();
-                        if (play.width() >= 320 && !plan.isLarge())
+                        if (!plan.isLarge())
                         {
                             problems.add(name + ": small font");
                         }

@@ -364,9 +364,29 @@ public record PlayServices(Resources resources,
         {
             return PictureOptions.DEFAULT;
         }
-        final boolean original = menus == null ? saves.getOptions().originalGame() : menus.isOriginalGame();
+        final boolean original = isOriginalGame();
         final boolean flicker = original && menus != null && menus.getFeatures().flicker();
         return PictureOptions.of(flicker, original);
+    }
+
+    /**
+     * Tell if the game is the original one: the option "Original game", which the original display forces.
+     * 
+     * @return {@code true} for the original game.
+     */
+    private boolean isOriginalGame()
+    {
+        return menus == null ? saves.getOptions().originalGame() : menus.isOriginalGame();
+    }
+
+    /**
+     * Tell if the panel shows the level of the sword (requirement S1).
+     * 
+     * @return {@code true} if the player chose it, {@code false} without saves and in the original game.
+     */
+    public boolean swordLevel()
+    {
+        return saves != null && saves.getOptions().swordLevel() && !isOriginalGame();
     }
 
     /**

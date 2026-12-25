@@ -196,6 +196,33 @@ final class PanelTest
     }
 
     /**
+     * Test the sword of the option of the remake: hidden by default, its level at once when a sword is picked up, right
+     * of the crystals.
+     */
+    @Test
+    void testSword()
+    {
+        final Stock stock = Stock.createNewGame();
+        final Panel panel = new Panel(stock, STRINGS);
+        final PanelLayout layout = PanelLayout.of(ViewMode.WIDE, 426);
+        assertTrue(of(panel.getPieces(layout), PieceKind.SWORD).isEmpty());
+
+        panel.setSwordVisible(true);
+        assertEquals(List.of(new Piece(PieceKind.SWORD, 1, "", 90, 0)), of(panel.getPieces(layout), PieceKind.SWORD));
+        assertTrue(PanelLayout.SWORD_X > PanelLayout.CRYSTAL_TENS_X + 2 * PanelLayout.DIGIT_WIDTH, "after the digits");
+
+        stock.setSword(3);
+        final Simulation simulation = new Simulation(Simulation.DEFAULT_SEED, Actions.createPlayers(1));
+        simulation.getEvents().addListener(panel);
+        simulation.getWorld().addSystem(step -> simulation.getEvents().pickup(0, 3L, 54), Slots.PICKUPS);
+        assertEquals(1, of(panel.getPieces(layout), PieceKind.SWORD).get(0).value());
+        simulation.step(Scale.STEP_SECONDS);
+        assertEquals(3, of(panel.getPieces(layout), PieceKind.SWORD).get(0).value());
+        panel.setSwordVisible(false);
+        assertTrue(of(panel.getPieces(layout), PieceKind.SWORD).isEmpty());
+    }
+
+    /**
      * Test the prompts: the text replaces the hearts, flashes white then black every 11 steps, and the end draws the
      * hearts.
      */

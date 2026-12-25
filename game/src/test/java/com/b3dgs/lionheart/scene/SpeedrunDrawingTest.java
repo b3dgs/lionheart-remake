@@ -91,6 +91,9 @@ final class SpeedrunDrawingTest
         final float right = left + band.getScaleX();
         assertEquals(view.x() + view.width() / 2.0F, (left + right) / 2.0F, 0.5F, message);
         assertTrue(left >= view.x() + PanelLayout.CRYSTAL_TENS_X + DIGITS * PanelLayout.DIGIT_WIDTH, message);
+        assertTrue(view.width() == PanelLayout.BASE_WIDTH
+                   || left >= view.x() + PanelLayout.SWORD_X + PanelLayout.SWORD_WIDTH,
+                   "right of the sword, which the original game does not show " + message);
         assertTrue(right <= view.x() + layout.getAmuletX(), message);
         assertEquals(view.y() + PanelLayout.TOP, band.getY(), message);
         for (final RenderCommand entry : draw(walk, ClockView.LAYER + 1))

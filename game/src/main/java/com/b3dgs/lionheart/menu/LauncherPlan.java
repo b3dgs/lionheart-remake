@@ -18,8 +18,9 @@ package com.b3dgs.lionheart.menu;
 
 /**
  * The places of the rows of a panel of the launcher menu, in the font the box holds them in
- * ({@link LauncherLayout#plan}): the heading, the rows one under the other, the column of their texts and the column
- * of their values, the marks of the rows hidden above and below, and what the pointer is on.
+ * ({@link LauncherLayout#plan}): the heading, the rows one under the other, the actions under them, the column of their
+ * texts and the column of their values, the line of what the panel says of a row, the marks of the rows hidden above
+ * and below when the rows scroll, and what the pointer is on.
  * 
  * <p>
  * The sizes around the rows and the marks are choices of the remake, no spec of the original gives them.
@@ -102,7 +103,7 @@ public final class LauncherPlan
      */
     public int getBlock()
     {
-        return getValueTextX() + getValueWidth() + columns.arrow() - columns.label();
+        return columns.block();
     }
 
     /**
@@ -126,7 +127,17 @@ public final class LauncherPlan
     }
 
     /**
-     * Get the number of rows shown at most.
+     * Get the top of the text of what the panel says of the row of the cursor, in the small font.
+     * 
+     * @return The place, pixels of the frame.
+     */
+    public int getHintY()
+    {
+        return lines.hint();
+    }
+
+    /**
+     * Get the number of rows shown at most, actions included.
      * 
      * @return The number of rows.
      */
@@ -153,7 +164,9 @@ public final class LauncherPlan
      */
     public int getRowY(int slot)
     {
-        return lines.first() + slot * lines.pitch();
+        final LauncherPlan.Groups groups = lines.groups();
+        return slot < groups.count() || groups.scrolled() ? groups.first() + slot * lines.pitch()
+                                                          : groups.actions() + (slot - groups.count()) * lines.pitch();
     }
 
     /**
@@ -227,11 +240,12 @@ public final class LauncherPlan
     public int getSlotAt(double x, double y)
     {
         final int slot;
-        if (isMark(x, y, getAboveY() - 1))
+        final boolean scrolled = lines.groups().scrolled();
+        if (scrolled && isMark(x, y, getAboveY() - 1))
         {
             slot = SLOT_ABOVE;
         }
-        else if (isMark(x, y, getBelowY()))
+        else if (scrolled && isMark(x, y, getBelowY()))
         {
             slot = SLOT_BELOW;
         }
@@ -264,10 +278,28 @@ public final class LauncherPlan
      */
     private int getRowAt(double x, double y)
     {
-        final double line = Math.floor((y - lines.first()) / lines.pitch());
+        final LauncherPlan.Groups groups = lines.groups();
         final double reach = Math.max((double) columns.center() - columns.label(), columns.span() / 2.0) + REACH;
-        final boolean inside = Math.abs(x - columns.center()) < reach && line >= 0 && line < lines.rows();
-        return inside ? (int) line : NO_SLOT;
+        final double row = Math.floor((y - groups.first()) / lines.pitch());
+        final double action = Math.floor((y - groups.actions()) / lines.pitch()) + groups.count();
+        final int slot;
+        if (Math.abs(x - columns.center()) >= reach)
+        {
+            slot = NO_SLOT;
+        }
+        else if (row >= 0 && row < groups.count())
+        {
+            slot = (int) row;
+        }
+        else if (!groups.scrolled() && action >= groups.count() && action < lines.rows())
+        {
+            slot = (int) action;
+        }
+        else
+        {
+            slot = NO_SLOT;
+        }
+        return slot;
     }
 
     /**
@@ -288,22 +320,37 @@ public final class LauncherPlan
      * @param label The left of the texts of the rows that have a value.
      * @param value The left of the values: the place of their left arrow.
      * @param arrow The room from the left arrow of a value to its text, pixels.
+     * @param block The width of the two columns together, from the texts to the right arrow of a value, pixels.
      * @param span The width of the widest row, where the pointer chooses a row, pixels.
      */
-    record Columns(int center, int label, int value, int arrow, int span)
+    record Columns(int center, int label, int value, int arrow, int block, int span)
     {
         // Record
     }
 
     /**
-     * The lines of the rows.
+     * The lines of a panel.
      * 
      * @param heading The top of the heading, pixels of the frame.
-     * @param first The top of the first row.
+     * @param hint The top of what the panel says of a row, pixels of the frame.
      * @param pitch The lines from a row to the next.
-     * @param rows The number of rows shown at most.
+     * @param rows The number of rows shown at most, actions included.
+     * @param groups The places of the rows and of the actions.
      */
-    record Lines(int heading, int first, int pitch, int rows)
+    record Lines(int heading, int hint, int pitch, int rows, Groups groups)
+    {
+        // Record
+    }
+
+    /**
+     * The places of the rows and of the actions.
+     * 
+     * @param first The top of the first row, pixels of the frame.
+     * @param count The number of rows before the first action.
+     * @param actions The top of the first action, pixels of the frame.
+     * @param scrolled {@code true} when the actions follow the rows in one list, of which some are hidden.
+     */
+    record Groups(int first, int count, int actions, boolean scrolled)
     {
         // Record
     }

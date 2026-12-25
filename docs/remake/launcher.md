@@ -14,7 +14,8 @@ Elsewhere:
 - The main menu, the options, the continue and the game over: [menu.md](../reference/specs/menu.md), "Screens".
 - What an option does once it is set: requirement V1 (view and "Original game", which also gives V4, the flicker, and V5, the 25
   pictures of the flight; [views.md](views.md), "Decisions"), V7 (filters), S8 (dynamic effects,
-  specified in [cinematic-effects.md](cinematic-effects.md)), P4 (assisted jump), P5 (keys), P1 and P2 (difficulty, progress).
+  specified in [cinematic-effects.md](cinematic-effects.md)), P4 (assisted jump), S1 (sword level,
+  [game.md](../game.md), "Sword level in the panel"), P5 (keys), P1 and P2 (difficulty, progress).
 
 Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left", "top" and the like are inclusive.
 
@@ -35,14 +36,13 @@ Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left
 | `filter` | id of the engine | `lionengine:none` | Any id | At once |
 | `wholeScaling` | boolean | false | | At once |
 | `cinematicEffects` | boolean | false | | At the next cinematic |
+| `swordLevel` | boolean | false | | When a stage is loaded; off in the original game, its value kept |
 | `musicVolume`, `effectsVolume` | number | 1.0 | 0 to 1 | At once |
 | `jumpWithUp` | boolean | true (1 button) | | In the next play |
 | `assistedJump` | boolean | false | | In the next play |
 | `touchSize` | whole number | 1 | 0 to 2 | When a play starts |
 | `touchLeftHanded` | boolean | false | | When a play starts |
 | `bindings` | list, a document per player | the default keys | The menu changes the first player only | At once |
-
-`swordLevel` is in the file too. No row changes it: the menu keeps it.
 
 **When it is written.** A change goes at once to the options held in memory. The file is written, if its content changed:
 
@@ -79,33 +79,29 @@ The file takes them at the next write.
 ### Frame and box
 
 The frame asked is twice the frame of the scenes (`MenuFrame.FACTOR` = 2): the frame of the play, or 320 x 240 in the original view
-(`MenuScenes.getSceneSize`, owner 2026-12-24). The box is centred in it, 6 pixels at least from its
-sides (`MARGIN`), 620 x 448 at most (`BOX_WIDTH`, `BOX_HEIGHT`), its size rounded down to an even number.
+(`MenuScenes.getSceneSize`, owner 2026-12-24). The box is the frame picture, 620 x 420 (`BOX_WIDTH`, `BOX_HEIGHT`), centred in it.
 
-| View | Frame of the scenes | Frame of the menu | Box: left, top, width, height |
+| View | Frame of the scenes | Frame of the menu | Box: left, top |
 |---|---|---|---|
-| Base, the original display (`--original`) and the original view (play of 280 x 208) | 320 x 240 | 640 x 480 | 10, 16, 620, 448 |
-| Wide on a screen of 16:9 | 426 x 240 | 852 x 480 | 116, 16, 620, 448 |
+| Base, the original display (`--original`) and the original view (play of 280 x 208) | 320 x 240 | 640 x 480 | 10, 30 |
+| Wide on a screen of 16:9 | 426 x 240 | 852 x 480 | 116, 30 |
 
-The wide view is 320 to 426 wide, in the shape of the screen (`view.ViewMode`); the box is the same at any of these widths.
+The wide view is 320 to 426 wide, in the shape of the screen (`view.ViewMode`); the box is the same at any of these widths, so a panel
+looks the same in every view.
 
 Places in the box (`menu.LauncherLayout`):
 
 | Constant | Value | Meaning |
 |---|---|---|
-| `EDGE_Y` | 24 | From the top of the box to the top line. The bottom line starts 26 above the bottom |
-| `EDGE_X` | 11 | From the left of the box to the left line. The right line starts 13 before the right |
-| `LOGO_Y` | 46 | Top of the logo |
+| `BAND` | 30 | Lines of the frame picture at the top and at the bottom |
+| `EDGE` | 32 | Columns of the frame picture at each side |
+| `LOGO_Y` | 42 | Top of the logo |
 | `LOGO_WIDTH`, `LOGO_HEIGHT`, `LOGO_SCALE` | 192, 66, 1 | Logo as drawn, at its own pixels as the main menu draws it in this frame |
-| `LARGE_HEADING_Y`, `HEADING_Y` | 46, 50 | Top of the heading, large font, small font |
-| `LARGE_ROWS_Y`, `ROWS_Y` | 78, 74 | Top of the first row, large font, small font |
-| `LOGO_ROWS_Y` | 120 | Top of the first row under the logo, both fonts |
-| `TITLE_GAP` | 14, 8 | Space added over the first row when there is room: large, small |
-| `ROWS_BOTTOM` | 55 | The rows end this far over the bottom of the box |
-| `CORNER_BOTTOM` | 72 | The same for a row that is not clear of the corners |
-| `CORNER_SIDE` | 97 | From each side of the box: a row inside is clear of the corners |
-| `HINT_BOTTOM` | 53 | The line under the rows starts this far over the bottom of the box |
-| `SIDE` | 30 | Kept at each side of the box by the columns |
+| `HEADING_Y` | 44 | Top of the heading |
+| `ACTIONS_BOTTOM` | 42 | The last action ends this far over the bottom of the box |
+| `HINT_GAP` | 12 | From the line under the rows to the first action |
+| `ROWS_GAP` | 10 | Kept at least between the title and the first row, and between the last row and the line under the rows |
+| `SIDE` | 40 | Kept at each side of the box by the columns |
 
 Fonts:
 
@@ -122,28 +118,23 @@ Fonts:
 Widest texts in the small font, checked by a test for each language: row 160 (`LABEL_WIDTH`), value 140, heading 150
 (`HEADING_WIDTH`), line under the rows 300 (`HINT_WIDTH`).
 
-### Ornaments
+### Pictures
 
-`menu/launcher-frame.png` (297 x 200) holds the eight ornaments, drawn at their own pixels (`menu.LauncherOrnament`). The places
-are from the left and the top of the box, for the box of 620 x 448.
+`menu/launcher-frame.png` (620 x 420) is the frame, drawn whole at its own pixels: gold leaves and red gems all around, nothing inside.
+`convert.menu.LauncherFrame` builds it from the frame of a picture of the ending of the original, `programs/x_3_ext/hall.png` (320 x 248):
 
-| Ornament | Part of the picture: x, y, width, height | Place in the box |
-|---|---|---|
-| `TOP_LEFT` | 16, 21, 95, 48 | 0, 21 |
-| `TOP_RIGHT` | 188, 21, 95, 48 | 525, 21 |
-| `BOTTOM_LEFT` | 16, 136, 95, 48 | 0, 379 |
-| `BOTTOM_RIGHT` | 188, 136, 95, 48 | 525, 379 |
-| `TOP` | 112, 0, 75, 41 | 272, 0 |
-| `BOTTOM` | 112, 159, 75, 41 | 272, 407 |
-| `LEFT` | 0, 77, 24, 51 | 0, 198 |
-| `RIGHT` | 273, 77, 24, 51 | 596, 198 |
+- The frame of the original is the same in its four quarters, but for the light of the gems, always at their top left. Each quarter is
+  built from the same quarter of the original, so that each gem keeps its light.
+- The leaf of the top (a tail, its curls, a gem, its feather) is there three times between the crown and a corner, twice in the original.
+  The leaf of the side is there twice between the ornament of the side and a corner, once in the original. The feather of a leaf
+  flows into the tail of the next one, as in the original into the corner. No line is drawn, nothing is stretched.
+- The man of the picture hides the crown of the bottom: it is the one of the top upside down, its gem with its light at the top.
 
 `menu/launcher-title.png` (192 x 66) is the logo: the blue logo of the main menu (`menu/title.png`), drawn at its own pixels as the
 main menu draws it in the frame in high resolution (owner, 2026-12-24), centred, so that it matches the pixels of the menu and of
 its font.
 
-Both pictures are made by `convert.menu.MenuPictures`. The frame comes from `original/unused/options_test.png` (part 0, 22,
-297 x 200), each component of its palette the high 4 bits expanded to 8. The logo is `programs/x_x_opt/title.png`, the picture of
+Both pictures are made by `convert.menu.MenuPictures`. The logo is `programs/x_x_opt/title.png`, the picture of
 `menu/title.png`, with the pieces of the frame of the main menu that its rectangle holds cleared: every group of the colours 1 to 7
 (touching by a side or a corner) that holds a colour of 3 to 7, which the logo does not use. Colour 0 is transparent in both.
 `menu/provenance.json` gives them the licence `LicenseRef-Thalion-Lionheart`.
@@ -158,14 +149,13 @@ Constants of `menu.LauncherScreen`, before the fade:
 | `GREY` | `0x999999` | Other rows |
 | `BLUE` | `0x88BBEE` | Values, full levels of a bar |
 | `GOLD` | `0xFFEE99` | Heading, marks of the hidden rows |
-| `LINE` | `0xFFBB66` | Lines of the box |
 | `BROWN` | `0xBB7744` | Line under the rows, disabled row of the cursor |
-| `DARK` | `0x775533` | Other disabled rows, value of a disabled row, empty levels of a bar, shade of the lines |
+| `DARK` | `0x775533` | Other disabled rows, value of a disabled row, empty levels of a bar |
 
 ### Panels
 
 Defined by `menu.LauncherPanels`. "Value" is a text and its value, changed by left, right and the confirmation. "Action" is
-centred. "Link" is an action that opens a panel. "Space" is an empty row that the cursor skips. The texts are those of
+centred. "Link" is an action that opens a panel. The last actions of a panel, under the line in its table, are at the bottom of the box. "Space" is an empty row that the cursor skips. The texts are those of
 `strings/en.json`. A default is the one of a first start. Every list of values is a ring, except the volumes.
 
 **First panel** (`home`), heading `game.title` "Lionheart Remake", with the logo:
@@ -185,16 +175,20 @@ centred. "Link" is an action that opens a panel. "Space" is an empty row that th
 The line under these rows, except the last two, says: "Not available yet" (`launcher.hint.unavailable`) for a mode that cannot be
 played; else, for the speedrun, the best time of what is chosen, "Best time m:ss.hh" (`speedrun.best`) or
 "No best time yet" (`speedrun.none`); else nothing. Under Seed it says "The same number makes the same level"
-(`launcher.hint.seed`). Stage and Seed are the same row of the panel, since no mode has both: it keeps 8 rows, and its large font.
+(`launcher.hint.seed`). Stage and Seed are the same row of the panel, since no mode has both: it has 4 rows at most.
 
 **Options** (`options`), heading `menu.options` "Options":
 
 | Row | Kind | Key | Values, in order |
 |---|---|---|---|
 | Language | Value | `launcher.language` | System, English, Français, Español, Deutsch, Português, Italiano |
+| Sword level | Value | `launcher.sword-level` | Off = `swordLevel` false, On = true; shows Off in the original game |
 | | Space | | |
 | Display, Sound, Controls | Links | `launcher.display`, `launcher.sound`, `launcher.controls` | |
 | Done | Action | `menu.done` | Back to the panel before |
+
+Under Sword level: "The sword and its level in the panel" (`launcher.hint.sword-level`). It is disabled in the original game, with
+`launcher.hint.set-by-original`, and on the original display, with `launcher.hint.view-fixed`.
 
 **Display** (`display`), heading `launcher.display`:
 
@@ -222,8 +216,8 @@ The line under the rows, the keys starting with `launcher.hint.`:
 view of the original (play of 280 x 208, the menus, the cinematics and the loading pictures at 320 x 240) and every rule keyed on it
 (`scene.MenuScenes#isOriginalMode`: the logic, the waits, the fades, the camera), the flicker of the original on a display of 50 Hz
 or a multiple of it (requirement V4: every element that alternates, averaged at another rate), the flight of 6_1 and 6_e at 25
-pictures a second (V5), and no dynamic effect in the cinematics. Off, the view chosen (Base or Wide), the mean of the alternating
-elements, the flight at the rate of the screen. The view chosen and the dynamic effects are kept while it is on, and come back when
+pictures a second (V5), no dynamic effect in the cinematics and no sword in the panel. Off, the view chosen (Base or Wide), the mean of the alternating
+elements, the flight at the rate of the screen. The view chosen, the dynamic effects and the sword level are kept while it is on, and come back when
 it is switched off. The filter and the whole scaling stay free (owner: as in an emulator): they are how the screen shows the picture, not the game. The
 original display (`--original`) forces it on without writing it.
 
@@ -320,47 +314,48 @@ What a stage mode takes of the difficulty:
 
 ## Screens
 
-**Drawing.** Background to front: the lines of the box (layer 80), the ornaments and the logo (layer 81), the texts, bars and
-marks (layer 82). Everything else is black.
-
-**Lines.** Eight, 2 pixels thick: 1 pixel of `LINE`, then 1 of `DARK` under it (horizontal) or at its right (vertical). Two at
-the top and two at the bottom, from each corner to the crown. Two at each side, from each corner to the ornament of the side.
+**Drawing.** Background to front: the frame and the logo (layer 81), the texts, bars and marks (layer 82). Everything else is black.
 
 **Logo and heading.** The first panel shows the logo in place of its heading. The others show their heading, centred, in the font
 of their rows.
 
+**Sharing of the box** (`LauncherLayout.share`). The title is at the top, the actions at the bottom, one under the other, the last one 42
+over the bottom of the box. The rows are in the middle of what is left between the title and the first action; they go up when they
+would reach the line under the rows. The first panel places its rows as if it had three (`LauncherPanels.HOME_PLACES`), so that they stay where they are
+when a mode adds or removes a row.
+
 **Columns.** A row with a value has its text at the left of a column as wide as the widest text of these rows, then the gap, the
 left arrow, the value, its right arrow. The two columns are centred together as if a value took half its room. They then move left
-as needed to keep the whole room of the values 30 pixels from the side of the box. A row without value is centred.
+as needed to keep the whole room of the values 40 pixels from the side of the box. A row without value is centred.
 
 **Font.** Decided for each panel at each drawing (`LauncherLayout.plan`), from all its rows, hidden ones and spaces included:
 
-1. The large font needs the two columns within the box less 60 pixels, and a place for every row: its bottom at most 55 over the
-   bottom of the box, and 72 if the row is less than 97 pixels from a side of the box.
-2. The rows start `TITLE_GAP` lower when they still all fit; else right under the heading or the logo.
-3. If the large font does not fit, the same is tried in the small font.
-4. If the small font does not hold them all, the rows start right under the heading, as many as fit are drawn, and they scroll.
+1. The large font needs the two columns within the box less 80 pixels, and a place for every row between the title and the line under
+   the rows, 20 lines more at least.
+2. If the large font does not fit, the rows and the actions are shared the same way in the small font.
+3. If the small font does not hold them all, the rows and the actions are one list which starts right under the title. As many as fit
+   are drawn, and it scrolls.
 
-The rows the box holds at most, right under the heading or the logo, clear of the corners:
+The rows the box holds at most, over the actions:
 
-| Box | Large, heading | Large, logo | Small, heading | Small, logo |
-|---|---|---|---|---|
-| 620 x 448 | 12 | 10 | 23 | 19 |
-| 548 x 404 | 10 | 8 | 19 | 16 |
-
-With the texts of the game, the option "Original game" off and on, the result is the same in the six languages except where said
-(base and wide view by a test, original view measured with the fonts of the game):
-
-| Panel | Rows, hidden and spaces included | Base and wide view | Original view |
+| Font | Heading, 1 action | Heading, 2 actions | Logo, 3 actions |
 |---|---|---|---|
-| First | 8 | Large | Large |
-| Options | 6 | Large | Large |
-| Display | 7 | Large | Large; small in German |
-| Sound | 4 | Large | Large |
-| Controls | 7 | Large | Large |
-| Keys | 11 | Large | Small |
+| Large | 9 | 8 | 6 |
+| Small | 19 | 18 | 13 |
 
-No panel of the menu scrolls outside the fallback, and none does in it: 11 rows at most for 13 places.
+With the texts of the game, the option "Original game" off and on, every panel is in the large font in the six languages and in every
+view:
+
+| Panel | Rows, hidden and spaces included | Actions |
+|---|---|---|
+| First | 4 | 3 |
+| Options | 6 | 1 |
+| Display | 5 | 1 |
+| Sound | 2 | 1 |
+| Controls | 6 | 1 |
+| Keys | 8 | 2 |
+
+No panel of the menu scrolls, in the fallback neither: 10 rows and actions at most, for 12.
 
 **Values.** The arrows `<` and `>` are drawn on the row of the cursor only, when it is enabled and left and right change it. A bar
 has a level each 1/12 of the room of a value, less a quarter for the space between two levels: 17 pixels apart and 13 wide in the
@@ -369,11 +364,12 @@ large font, 11 apart and 9 wide in the small one. A level is 14 lines high in th
 **Marks of the hidden rows.** A triangle of `GOLD`, 6 lines high, 10 pixels wide at its base, in the middle: 9 lines over the
 first row when rows are hidden above, 2 lines over the end of the last place when rows are hidden below.
 
-**Line under the rows.** The text of the row of the cursor, centred, always in the small font.
+**Line under the rows.** The text of the row of the cursor, centred, over the first action, always in the small font.
 
 **Fallback.** While the platform applies less than twice the frame of the play, the texts are drawn alone, in the small font: no
-box, no ornament, no logo; the first panel shows its heading. The block is 190 lines high and at most 320 wide, centred: heading,
-first row 18 lower, 13 rows (`FALLBACK_ROWS`) of 12 lines, then the line under them, 176 under the heading.
+frame, no logo; the first panel shows its heading. The block is 190 lines high and at most 320 wide, centred: heading,
+first row 18 lower, 13 rows (`FALLBACK_ROWS`) of 12 lines, then the line under them, 176 under the heading. The actions follow the rows
+after an empty one; rows and actions that need more than 13 are one list, which scrolls.
 
 **Fade.** `menu.MenuFade`, 15 steps (`STEPS`): the components of the colours, 4 bits each, go up from 0 to their value, or down to
 0, by 1 per step. The scene fades up when it starts and down when it is left. A panel opens and closes without a fade.
@@ -519,8 +515,8 @@ drawing.
   shown, and the frame is asked again at each step: the window may grow, or a phone turn, while the menu is shown. The panel and
   the cursor stay as they are when it is applied.
 - **Original display** (`--original`). The frame of the play is always 320 x 240, the one of the menu 640 x 480. It forces the
-  option "Original game": Original game, View and Dynamic effects are disabled and show On, Original and Off; the display panel
-  opens with its cursor on Filter. The members `originalGame`, `view` and `cinematicEffects` are kept in the file, and have no
+  option "Original game": Original game, View, Dynamic effects and Sword level are disabled and show On, Original, Off and Off; the display
+  panel opens with its cursor on Filter. The members `originalGame`, `view`, `cinematicEffects` and `swordLevel` are kept in the file, and have no
   effect there.
 - **Debug view alone (`--debug`).** The launcher menu and the story are those of a player.
 - **Development build.** The gallery comes first, then the launcher menu. The story plays the test level from "Start game" of the
@@ -571,17 +567,19 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | Test | What it asserts |
 |---|---|
 | `menu.GameModeTest#testIds`, `#testFlows`, `#testNames` | Ids, unknown id as the story, the four modes played, names in the strings |
-| `menu.LauncherLayoutTest#testBox`, `#testRules`, `#testBoxOfEachView` | Places of the ornaments and of the lines, box of each view |
-| `menu.LauncherLayoutTest#testFontOfThePlan`, `#testSpaceUnderTheHeading` | Font by number of rows and width, space under the heading and the logo |
-| `menu.LauncherLayoutTest#testColumns`, `#testTextsClearOfTheFrame` | Columns inside the box, texts clear of the ornaments in each view |
-| `menu.LauncherLayoutTest#testTitle`, `convert.menu.MenuPicturesTest#testLauncherPictures` | The logo of the main menu at its own pixels, centred; its frame cleared, the logo kept |
+| `menu.LauncherLayoutTest#testBox` | Box of each view, on the size of the frame picture |
+| `menu.LauncherLayoutTest#testShare`, `#testPlacesKept` | Actions at the bottom, rows in the middle; places kept when a row is added |
+| `menu.LauncherLayoutTest#testFontOfThePlan` | Font by number of rows and width |
+| `menu.LauncherLayoutTest#testColumns`, `#testTextsClearOfTheFrame` | Columns inside the box, texts clear of the frame in each view |
+| `menu.LauncherLayoutTest#testTitle`, `convert.menu.MenuPicturesTest#testLauncherTitle` | The logo of the main menu at its own pixels, centred; its frame cleared, the logo kept |
 | `menu.LauncherLayoutTest#testFallback`, `#testPointer` | Rows inside the frame of the play; what the pointer is on |
+| `menu.LauncherPictureTest` | Every panel drawn in six languages in the base and the wide view, nothing over the frame picture; same places in every mode. `-Dlionheart.frames=<folder>` writes the pictures |
 | `menu.LauncherRowTest#testLabel`, `#testChange`, `#testActivate`, `#testBar`, `#testEnabledAndShown` | Label, change, action, bar, disabled and hidden rows |
 | `menu.LauncherRowTest#testDisabledWithHint`, `menu.LauncherPageTest#testDisabledWithHint` | A disabled row with a text takes the cursor and does nothing; the cursor starts on an enabled row |
 | `menu.LauncherPageTest#testCursor`, `#testRepeat`, `#testSettle` | Moves of the cursor, repeat, cursor of a row that disappears |
 | `menu.LauncherPageTest#testOpenAndBack`, `#testPointer` | Stack of the panels; hover, click, left arrow |
 | `menu.LauncherPageTest#testScroll`, `#testCapture` | Scroll and marks; the button waited for, a click that ends the wait |
-| `menu.LauncherPanelsTest#testHome`, `#testHomeRandom`, `#testHomeSpeedrun`, `#testHomeUnavailable`, `#testOptions`, `#testDisplay`, `#testSound`, `#testControls`, `#testKeys` | Rows, values and texts of each panel |
+| `menu.LauncherPanelsTest#testHome`, `#testHomeRandom`, `#testHomeSpeedrun`, `#testHomeUnavailable`, `#testOptions`, `#testSwordLevel`, `#testDisplay`, `#testSound`, `#testControls`, `#testKeys` | Rows, values and texts of each panel |
 | `menu.LauncherPanelsTest#testPanelsFitInEveryLanguage` | Large font in the base and wide view, no text over another, in six languages, "Original game" off and on |
 | `menu.LauncherModelTest#testOriginalGame`, `save.OptionsFileTest#testOriginalGame`, `scene.MenuScenesTest#testOriginalDisplay` | The option "Original game": its view, the view chosen kept, no dynamic effect, one member of the file, forced by the original display |
 | `menu.LauncherModelTest#testQuit`, `#testUnknownNames` | Options written before the quit; unknown story set, difficulty and stage replaced |
@@ -604,7 +602,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `stage.StoryIndexTest#testExample`, `#testGame`, `#testRefused` | List of the story sets, documents refused |
 | `save.OptionsFileTest#testModeAndStage` | `mode` and `stage` written, read, defaults of a file without them, empty mode refused |
 | `strings.StringsTest#testMenuTextsFitTheLauncher`, `#testLauncherWidths` | Widths of the texts |
-| `convert.menu.MenuPicturesTest#testLauncherPictures` (module convert) | Size, palette and transparency of the two pictures |
+| `convert.menu.MenuPicturesTest#testLauncherFrame` (module convert) | Size and transparency of the frame, nothing inside, its corners, crown and leaves those of the original |
 | `game/src/test/resources/first-scene-check.json` (desktop screen test, `scripts/check-android.py`) | Within 30 s, at least 0.1 % of the display in `#999999`, tolerance 8 |
 
 ## To be defined
@@ -615,7 +613,9 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | Speedrun: boss part offered as a stage | It starts from the stage that holds it. The other open points of the mode are in [speedrun.md](speedrun.md) |
 | Introduction and extro of a custom story set | Those of the original |
 | Random mode: a way to type the seed | None: one by one, held to repeat |
-| Keys of the second player, buttons of a gamepad, `swordLevel` | No row |
+| Frame: which picture of the ending, its size | The gold one of `hall.png`, at its own pixels, as slim as the texts and the logo; the silver one of `reunion.png` has thin straight bars, and doubled the gold one touches the edges of the screen and leaves less room for the texts |
+| Title of the first panel | The blue logo of the main menu, near the blue of the values; the golden one of the introduction looks olive beside this frame |
+| Keys of the second player, buttons of a gamepad | No row |
 | Key also used by the cheat mode or the screenshot | Accepted without a warning, both actions answer |
 | Touch controls by pixels | Three sizes and a hand only |
 | Default view | Wide (`Options.DEFAULT_VIEW`) |

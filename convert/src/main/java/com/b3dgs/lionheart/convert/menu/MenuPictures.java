@@ -44,10 +44,8 @@ import com.b3dgs.lionheart.core.Rgb12;
  * <li>{@code title.png}: the logo of 192 x 66 pixels, opaque;</li>
  * <li>{@code hero-0.png} to {@code hero-6.png}: the seven pictures of the hero of the continue, 64 x 63 pixels, the
  * colour 0 transparent, with the colours 16 to 31 of the menu palette;</li>
- * <li>{@code launcher-frame.png}: the larger frame of the launcher menu, 297 x 200 pixels, the colour 0 transparent,
- * assembled by the owner from elements of the options screen that the original does not use
- * ({@code original/unused/options_test.png}): a band of two corners and a crown at the top, the same at the bottom, an
- * ornament at each side;</li>
+ * <li>{@code launcher-frame.png}: the frame of the launcher menu, 620 x 420 pixels, the colour 0 transparent, built
+ * from the frame of the picture {@code programs/x_3_ext/hall.png} of the ending ({@link LauncherFrame});</li>
  * <li>{@code launcher-title.png}: the logo of the main menu for the launcher menu, 192 x 66 pixels as
  * {@code title.png}, the colour 0 transparent and the pieces of the frame of the main menu that its rectangle holds
  * cleared ({@link #clearFrame(IndexedPicture)}), so that it stands alone on the black of the launcher menu.</li>
@@ -75,36 +73,28 @@ public final class MenuPictures
     };
     /** Folder of the source pictures, in the original material. */
     private static final String SOURCE = "programs/x_x_opt/";
-    /** Folder of the elements that the original does not use, in the original material. */
-    private static final String UNUSED = "unused/";
-    /** The larger frame in {@code options_test.png}. */
-    private static final Part FRAME = new Part(0, 22, 297, 200);
+    /** Picture of the ending whose frame is the one of the launcher menu, in the original material. */
+    private static final String HALL = "programs/x_3_ext/hall.png";
     /** Last colour of the frame of the main menu in {@code title.png}: the colours 1 to 7, brown and its lights. */
     private static final int LAST_FRAME_COLOR = 7;
     /** First colour of the frame of the main menu that the logo does not use: the logo has only its lights 1 and 2. */
     private static final int FIRST_BROWN = 3;
     /** Name of the logo of the main menu. */
     private static final String TITLE = "title";
+    /** What the provenance says of the rights on every picture. */
+    private static final String RIGHTS = " All rights reserved by their holders, published by decision of the"
+                                         + " repository owner";
     /** What the provenance says of the pictures of the menu screens. */
-    private static final String FROM_PROGRAM = "Converted from original/programs/x_x_opt. All rights reserved by their"
-                                               + " holders, published by decision of the repository owner";
-    /** What the provenance says of the pictures of the launcher menu. */
-    private static final String FROM_UNUSED = "Converted from original/unused, elements of the options screen that the"
-                                              + " original does not use, given by the repository owner. All rights"
-                                              + " reserved by their holders, published by decision of the repository"
-                                              + " owner";
+    private static final String FROM_PROGRAM = "Converted from original/programs/x_x_opt." + RIGHTS;
+    /** What the provenance says of the frame of the launcher menu. */
+    private static final String FROM_ENDING = "Built from the frame of the picture original/programs/x_3_ext/hall.png,"
+                                              + " chosen by the repository owner." + RIGHTS;
     /** Name of the picture of the frame. */
     private static final String BACKGROUND = "background";
     /** Extension of a picture. */
     private static final String PNG = ".png";
     /** Between a folder and a file. */
     private static final String SEPARATOR = "/";
-    /** Bits of a component of the Amiga palette. */
-    private static final int NIBBLE = 4;
-    /** Bits of a byte. */
-    private static final int BYTE = 8;
-    /** Mask of a component of the Amiga palette. */
-    private static final int MASK = 0xF;
 
     /**
      * Create the helper, never used.
@@ -147,38 +137,10 @@ public final class MenuPictures
             final IndexedPicture hero = IndexedPicture.read(original.resolve(SOURCE + "hero_0" + i + PNG));
             write(output, names, "hero-" + i, copy(hero, hero.getPalette(), 0));
         }
-        final IndexedPicture frame = IndexedPicture.read(original.resolve(UNUSED + "options_test.png"));
-        names.put(writePart(output, "launcher-frame", frame, FRAME), FROM_UNUSED);
+        final String frame = "launcher-frame";
+        write(output, names, frame, LauncherFrame.create(IndexedPicture.read(original.resolve(HALL))));
+        names.put(frame + PNG, FROM_ENDING);
         output.write(FOLDER + "/provenance.json", provenance(names));
-    }
-
-    /**
-     * Write a part of a picture of the unused elements, the colour 0 transparent. Their palette holds each component
-     * of the Amiga in the high half of a byte ({@code F0} for 15): it is written as the other pictures have it, the
-     * 4 bits expanded to 8.
-     * 
-     * @param output The output.
-     * @param name The name of the picture, without extension.
-     * @param source The source picture.
-     * @param part The part.
-     * @return The name of the file written.
-     * @throws IOException If the file cannot be written.
-     */
-    private static String writePart(Output output, String name, IndexedPicture source, Part part) throws IOException
-    {
-        final int[] palette = source.getPalette();
-        final int[] colors = new int[COLORS];
-        for (int i = 0; i < COLORS; i++)
-        {
-            final int red = palette[i] >> BYTE * 2 + NIBBLE & MASK;
-            final int green = palette[i] >> BYTE + NIBBLE & MASK;
-            final int blue = palette[i] >> NIBBLE & MASK;
-            colors[i] = Rgb12.toRgb(red << NIBBLE * 2 | green << NIBBLE | blue);
-        }
-        final IndexedPicture picture = new IndexedPicture(part.width(), part.height(), colors, 0);
-        picture.copy(source, part.x(), part.y(), part.width(), part.height(), 0, 0);
-        output.write(FOLDER + SEPARATOR + name + PNG, picture.toPng());
-        return name + PNG;
     }
 
     /**
@@ -350,18 +312,5 @@ public final class MenuPictures
                       new Provenance.Origin(Provenance.THALION, Provenance.THALION_LICENSE, entry.getValue()));
         }
         return Provenance.bytes(files);
-    }
-
-    /**
-     * A part of a picture.
-     * 
-     * @param x The left of its pixels.
-     * @param y The top of its pixels.
-     * @param width The width of its pixels.
-     * @param height The height of its pixels.
-     */
-    private record Part(int x, int y, int width, int height)
-    {
-        // Record
     }
 }

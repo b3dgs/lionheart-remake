@@ -8,7 +8,7 @@ the lionengine skill: read it before any call.
 | G29 | Battle, versus, co-op, network | Opus, high | The owner plays each mode before the next | |
 | G33 | Routes of the hard levels | Opus, high | | |
 | G34 | Gamepad on the desktop, safe area of the touch controls | Opus, high | | |
-| G35 | Sound of the remake, sword level in the panel | Opus, high | | |
+| G35 | Sound of the remake | Opus, high | | |
 
 ## G29: other modes
 
@@ -48,10 +48,10 @@ menu, and the keys of the second player. The owner tries it with a pad: the clou
 keeps the surface clear of the display cutout on Android but gives the game no insets; if the controls must also avoid the gesture
 areas of the system, an engine change request first. The pad and the buttons have three sizes and a hand in the menu, no size in pixels.
 
-## G35: sound of the remake, sword level
+## G35: sound of the remake
 
-Decided by the owner ([game.md](../game.md), "Open points", rows "Sound of the remake (S6)" and "Sword level in the panel (S1)").
-The option "Original game" keeps the sound and the panel of the original: one centred voice, no sword.
+Decided by the owner ([game.md](../game.md), "Open points", row "Sound of the remake (S6)").
+The option "Original game" keeps the sound of the original: one centred voice.
 
 - Overlap (S6), base and wide views: `sound.SoundArbiter` keeps the priority and the lock of the original to accept an effect, and
   `sound.AudioEffects` no longer stops the running effect: 4 voices, the lowest priority cut when they are busy, then the oldest.
@@ -62,6 +62,3 @@ The option "Original game" keeps the sound and the panel of the original: one ce
   dragon of the hero spits (requirements.md, S6; audio.md, table of the effects): each one asked at that event, with a headless test of the
   event and its effect. The other effects with a sample that are never asked (10, 20, 24, 32, 33, 42, 44, 47, 54) stay silent; Underworld
   plays the effect 24 for a bubble.
-- Sword level (S1): a row of the launcher menu sets `swordLevel` (off by default, strings in six languages); on, the panel shows the picture
-  of the sword pickup (type 54), small, beside the crystal counter, in the colours of the trail of the current level (hud-text.md, "The
-  sword"), in every view but "Original game". The place fits the panel in the three views and with two players.

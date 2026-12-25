@@ -108,37 +108,91 @@ final class MenuPicturesTest
     }
 
     /**
-     * Test the pictures of the launcher menu: the larger frame, from the elements that the original does not use, its
-     * size, the colour 0 transparent, the palette of the Amiga expanded to 8 bits, every edge reached by a pixel and
-     * its middle empty for the texts; the logo of the main menu, its size, the colour 0 transparent, the pieces of the
-     * frame of the main menu at its sides cleared and the logo kept.
+     * Find in the picture of the ending the rectangle of the frame of the launcher menu that starts at a place.
+     * 
+     * @param frame The frame.
+     * @param hall The picture of the ending.
+     * @param place The left and the top in the frame, the left and the top in the picture, the width and the height.
+     * @return The number of pixels whose colour is not the same.
+     */
+    private static int different(IndexedPicture frame, IndexedPicture hall, int... place)
+    {
+        int different = 0;
+        for (int y = 0; y < place[5]; y++)
+        {
+            for (int x = 0; x < place[4]; x++)
+            {
+                final int color = frame.get(place[0] + x, place[1] + y);
+                final int source = hall.get(place[2] + x, place[3] + y);
+                if (color == 0 ? source != 0 : frame.getPalette()[color] != hall.getPalette()[source])
+                {
+                    different++;
+                }
+            }
+        }
+        return different;
+    }
+
+    /**
+     * Test the frame of the launcher menu: its size, the colour 0 transparent, nothing inside; the four corners with
+     * their first leaves, the ornament of each side and the crown of the top as the picture of the ending has them; its
+     * leaves repeated; the crown of the bottom, hidden in the picture, the one of the top upside down but for its gem.
      * 
      * @param folder A folder.
      * @throws IOException If a file cannot be written or read.
      */
     @Test
-    void testLauncherPictures(@TempDir Path folder) throws IOException
+    void testLauncherFrame(@TempDir Path folder) throws IOException
     {
         MenuPictures.convert(ORIGINAL, new Output(folder));
         final IndexedPicture frame = read(folder, "launcher-frame");
-        assertEquals(297, frame.getWidth());
-        assertEquals(200, frame.getHeight());
+        final IndexedPicture hall = IndexedPicture.read(ORIGINAL.resolve("programs/x_3_ext/hall.png"));
+        assertEquals(620, frame.getWidth());
+        assertEquals(420, frame.getHeight());
         assertEquals(0, frame.getTransparent());
-        assertEquals(Rgb12.toRgb(0xFE9), frame.getPalette()[2] & 0xFFFFFF);
-        assertEquals(Rgb12.toRgb(0x8BE), frame.getPalette()[8] & 0xFFFFFF);
-        assertEquals(Rgb12.toRgb(0x999), frame.getPalette()[15] & 0xFFFFFF);
-        final IndexedPicture.Bounds bounds = frame.bounds();
-        assertEquals(0, bounds.minX());
-        assertEquals(296, bounds.maxX());
-        assertEquals(0, bounds.minY());
-        assertEquals(199, bounds.maxY());
-        for (int y = 78; y < 122; y++)
+        for (int y = LauncherFrame.BAND; y < LauncherFrame.HEIGHT - LauncherFrame.BAND; y++)
         {
-            for (int x = 30; x < 266; x++)
+            for (int x = LauncherFrame.SIDE; x < LauncherFrame.WIDTH - LauncherFrame.SIDE; x++)
             {
                 assertTrue(frame.isTransparent(x, y), x + " " + y);
             }
         }
+        assertEquals(0, different(frame, hall, 0, 0, 2, 0, 118, 30), "top left");
+        assertEquals(0, different(frame, hall, 502, 0, 202, 0, 118, 30), "top right");
+        assertEquals(0, different(frame, hall, 0, 390, 2, 218, 118, 30), "bottom left");
+        assertEquals(0, different(frame, hall, 502, 390, 202, 218, 118, 30), "bottom right");
+        assertEquals(0, different(frame, hall, 588, 30, 288, 30, 32, 80), "side at the top right");
+        assertEquals(0, different(frame, hall, 0, 130, 2, 44, 32, 160), "side and ornament at the left");
+        assertEquals(0, different(frame, hall, 588, 130, 288, 44, 32, 160), "side and ornament at the right");
+        assertEquals(0, different(frame, hall, 300, 0, 151, 0, 20, 30), "crown");
+        for (int y = 0; y < LauncherFrame.BAND; y++)
+        {
+            for (int x = 400; x < 480; x++)
+            {
+                assertEquals(frame.get(x, y), frame.get(x + 83, y), "leaf " + x + " " + y);
+            }
+            for (int x = 303; x < 319; x++)
+            {
+                if (y < 8 || y > 17 || x < 307 || x > 314)
+                {
+                    assertEquals(frame.get(x, y), frame.get(x, 419 - y), "crown " + x + " " + y);
+                }
+            }
+        }
+        assertTrue(Files.readString(folder.resolve("menu/provenance.json")).contains("x_3_ext/hall.png"));
+    }
+
+    /**
+     * Test the logo of the launcher menu, the one of the main menu: its size, the colour 0 transparent, the pieces of
+     * the frame of the main menu at its sides cleared and the logo kept.
+     * 
+     * @param folder A folder.
+     * @throws IOException If a file cannot be written or read.
+     */
+    @Test
+    void testLauncherTitle(@TempDir Path folder) throws IOException
+    {
+        MenuPictures.convert(ORIGINAL, new Output(folder));
         final IndexedPicture logo = read(folder, "launcher-title");
         final IndexedPicture title = read(folder, "title");
         assertEquals(192, logo.getWidth());
@@ -161,7 +215,6 @@ final class MenuPicturesTest
         assertTrue(title.get(0, 20) >= 3 && title.get(0, 20) <= 7, "the frame in the title");
         assertEquals(0, logo.get(0, 20), "the frame cleared");
         assertTrue(kept > 3000, "the logo kept");
-        assertTrue(Files.readString(folder.resolve("menu/provenance.json")).contains("original/unused"));
     }
 
     /**

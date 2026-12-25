@@ -64,6 +64,9 @@ public final class LauncherPanels
     /** Prefix of the key of the name of an action in the panel of the keys. */
     private static final String KEY_PREFIX = "launcher.key.";
 
+    /** Rows of the first panel in most modes, which keep their places when a mode shows one more or one less. */
+    private static final int HOME_PLACES = 3;
+
     /**
      * Create the helper, never used.
      */
@@ -97,16 +100,16 @@ public final class LauncherPanels
                                               .onChange(model::changeDifficulty)
                                               .hint(state));
         rows.add(level(model, state));
-        rows.add(LauncherRow.space());
-        rows.add(row(model, "menu.start").onActivate(model::start)
-                                         .enabledWhen(() -> model.getMode().isAvailable())
-                                         .hint(state));
-        rows.add(link(model, navigator, OPTIONS, LauncherPanels::options));
+        final List<LauncherRow> actions = new ArrayList<>();
+        actions.add(row(model, "menu.start").onActivate(model::start)
+                                            .enabledWhen(() -> model.getMode().isAvailable())
+                                            .hint(state));
+        actions.add(link(model, navigator, OPTIONS, LauncherPanels::options));
         if (model.getRequests().quit() != null)
         {
-            rows.add(row(model, "menu.quit").onActivate(model::quit));
+            actions.add(row(model, "menu.quit").onActivate(model::quit));
         }
-        return new LauncherPanel(() -> model.text("game.title"), rows, true);
+        return new LauncherPanel(() -> model.text("game.title"), rows, actions, true, HOME_PLACES);
     }
 
     /**
@@ -163,7 +166,8 @@ public final class LauncherPanels
     }
 
     /**
-     * Create the panel of the options: the language, and a row per subject.
+     * Create the panel of the options: the language, the level of the sword in the panel of the play (requirement S1),
+     * which the option "Original game" hides, and a row per subject.
      * 
      * @param model The model.
      * @param navigator The navigator.
@@ -173,12 +177,16 @@ public final class LauncherPanels
     {
         final List<LauncherRow> rows = new ArrayList<>();
         rows.add(row(model, "launcher.language").value(model::getLanguageText).onChange(model::changeLanguage));
+        final LauncherRow sword = toggle(model,
+                                         "launcher.sword-level",
+                                         model::isSwordLevelShown,
+                                         model::toggleSwordLevel);
+        rows.add(sword.enabledWhen(model::isViewChosen).hint(set(model, "launcher.hint.sword-level")));
         rows.add(LauncherRow.space());
         rows.add(link(model, navigator, DISPLAY, LauncherPanels::display));
         rows.add(link(model, navigator, SOUND, LauncherPanels::sound));
         rows.add(link(model, navigator, CONTROLS, LauncherPanels::controls));
-        rows.add(done(model, navigator));
-        return new LauncherPanel(() -> model.text(OPTIONS), rows);
+        return new LauncherPanel(() -> model.text(OPTIONS), rows, List.of(done(model, navigator)));
     }
 
     /**
@@ -213,9 +221,7 @@ public final class LauncherPanels
                                            model::isCinematicEffectsShown,
                                            model::toggleCinematicEffects);
         rows.add(effects.enabledWhen(chosen).hint(set(model, "launcher.hint.cinematic-effects")));
-        rows.add(LauncherRow.space());
-        rows.add(done(model, navigator));
-        return new LauncherPanel(() -> model.text(DISPLAY), rows);
+        return new LauncherPanel(() -> model.text(DISPLAY), rows, List.of(done(model, navigator)));
     }
 
     /**
@@ -263,9 +269,7 @@ public final class LauncherPanels
         rows.add(row(model, "launcher.effects").bar(() -> LauncherValues.getLevel(model.getOptions().effectsVolume()),
                                                     LauncherValues.VOLUME_LEVELS)
                                                .onRepeatedChange(model::changeEffects));
-        rows.add(LauncherRow.space());
-        rows.add(done(model, navigator));
-        return new LauncherPanel(() -> model.text(SOUND), rows);
+        return new LauncherPanel(() -> model.text(SOUND), rows, List.of(done(model, navigator)));
     }
 
     /**
@@ -300,8 +304,7 @@ public final class LauncherPanels
                                                   .shownWhen(touch));
         rows.add(LauncherRow.space());
         rows.add(link(model, navigator, KEYS, LauncherPanels::keys));
-        rows.add(done(model, navigator));
-        return new LauncherPanel(() -> model.text(CONTROLS), rows);
+        return new LauncherPanel(() -> model.text(CONTROLS), rows, List.of(done(model, navigator)));
     }
 
     /**
@@ -330,10 +333,8 @@ public final class LauncherPanels
                                                            .onActivate(capture)
                                                            .hint(waiting));
         }
-        rows.add(LauncherRow.space());
-        rows.add(row(model, "launcher.keys-reset").onActivate(() -> LauncherKeys.reset(model)));
-        rows.add(done(model, navigator));
-        return new LauncherPanel(() -> model.text(KEYS), rows);
+        final LauncherRow reset = row(model, "launcher.keys-reset").onActivate(() -> LauncherKeys.reset(model));
+        return new LauncherPanel(() -> model.text(KEYS), rows, List.of(reset, done(model, navigator)));
     }
 
     /**

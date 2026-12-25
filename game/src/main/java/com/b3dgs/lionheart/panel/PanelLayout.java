@@ -41,6 +41,12 @@ public final class PanelLayout
     public static final int CRYSTAL_ICON_X = 57;
     /** Left of the tens of the crystals. */
     public static final int CRYSTAL_TENS_X = 73;
+    /** Left of the sword, after the crystals, a choice of the remake (requirement S1). */
+    public static final int SWORD_X = 90;
+    /** Top of the sword: a line over the panel, for the outline of a picture as high as the panel. */
+    public static final int SWORD_Y = TOP - 1;
+    /** Width of the sword with its outline. */
+    public static final int SWORD_WIDTH = 11;
     /** Left of the amulet, in the original view. */
     public static final int AMULET_X = 201;
     /** Left of the face, in the original view. */

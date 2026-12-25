@@ -27,6 +27,8 @@ public enum PieceKind
     CRYSTAL_ICON,
     /** A digit of the crystals: the value is the digit. */
     CRYSTAL_DIGIT,
+    /** The sword, only with the option that shows its level: the value is the level, from 1. */
+    SWORD,
     /** The icon of the amulet, only with the amulet. */
     AMULET,
     /** The face of the hero. */
