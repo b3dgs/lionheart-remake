@@ -175,8 +175,6 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     static final int GROUND_STEPS = 71;
     /** Steps of the flash of a hit. */
     static final int FLASH = 39;
-    /** Points of a palette of the demon. */
-    static final int PALETTE_POINTS = 53;
     /** Effect of a hit. */
     static final int SOUND_HIT = 68;
     /** Effect of the landing of the fall. */
@@ -591,7 +589,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
             actor.clear(Actor.DAMAGING | Actor.HITABLE);
             hitPoints -= getStrength(actors, id, actor);
             actor.setHitPoints(Math.max(1, hitPoints));
-            paletteIndex = (HIT_POINTS - hitPoints) / PALETTE_POINTS + 1;
+            paletteIndex = PhasedColours.getPalette(hitPoints);
             dead = hitPoints <= 0;
             if (dead)
             {

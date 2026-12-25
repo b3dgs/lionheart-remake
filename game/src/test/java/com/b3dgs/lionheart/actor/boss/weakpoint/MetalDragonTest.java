@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.actor.boss.weakpoint;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -25,6 +26,8 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.Configuration;
+import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBox;
@@ -32,6 +35,7 @@ import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
 import com.b3dgs.lionheart.actor.ActorTypeFile;
+import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
 import com.b3dgs.lionheart.actor.boss.BossPart;
@@ -64,6 +68,13 @@ final class MetalDragonTest
     private static final int HEAD_Y = 193;
     /** The type file of the beam of the game. */
     private static final ResourceKey BEAM_TYPE = new ResourceKey("worlds/world-6/sprites/head-beam-type.json");
+    /** The type file of the lantern of the game. */
+    private static final ResourceKey LANTERN_TYPE = new ResourceKey("worlds/world-6/sprites/weak-point-type.json");
+    /** "Flash colours, entries 0 to 15" of "101 Laterne". */
+    private static final int[] FLASH_COLOURS =
+    {
+        0x000, 0xCFF, 0x7EE, 0x5CC, 0x5AA, 0x388, 0x066, 0xDA0, 0xB60, 0x930, 0x164, 0x5FF, 0x0DF, 0x09C, 0x610, 0x420
+    };
     /** Type of a passive part. */
     private static final int PART = 25;
     /** Type of a last explosion. */
@@ -92,7 +103,8 @@ final class MetalDragonTest
         enemies.put(Integer.valueOf(BEAM), ActorFixture.kind(WeakPointRegistry.HEAD_BEAM, 288, 11, 0, null, "move 17 3 once"));
         enemies.put(Integer.valueOf(LANTERN),
                     ActorFixture.kind(WeakPointRegistry.WEAK_POINT,
-                                      "{\"explosionEnemy\": 17, \"hitSound\": 25, \"happy\": 200}",
+                                      "{\"explosionEnemy\": 17, \"hitSound\": 25, \"happy\": 200,"
+                                      + " \"flashColours\": [0, 3327, 2030]}",
                                       "warn 7 4 once",
                                       "move 7 4 once"));
         enemies.put(Integer.valueOf(EXPLOSION), ActorFixture.kind(RISING, 32, 32, 0, null, "move 10 4 once"));
@@ -346,6 +358,69 @@ final class MetalDragonTest
         assertEquals(0, play.count(PART), "and the neck");
         play.step(WeakPoint.FAST * 3);
         assertTrue(play.count(RISING) >= 2, "the last explosions every 4 steps");
+    }
+
+    /**
+     * Test the colours of the flash in the type file of the game: the entries 0 to 15 of the spec.
+     */
+    @Test
+    void testFlashColoursOfTheGame()
+    {
+        final ActorTypeFile file = ActorTypeFile.load(Game.createResources(), LANTERN_TYPE);
+        final JsonArray colours = new Configuration(file.values().asObject()).getArray(WeakPoint.FLASH_COLOURS, null);
+        assertEquals(FLASH_COLOURS.length, colours.size());
+        for (int i = 0; i < FLASH_COLOURS.length; i++)
+        {
+            assertEquals(FLASH_COLOURS[i], colours.get(i).asInt(), "colour " + i);
+        }
+    }
+
+    /**
+     * Test the flash of the scenery ("101 Laterne", 5): the counter of 20 loses 1 in the first step of each frame of two
+     * steps, and the colours are those of the flash while it is odd: 10 times 2 steps on, 2 steps off between them,
+     * from the first frame after the hit, then those of the stage. A lantern removed in the middle gives them back.
+     */
+    @Test
+    void testFlash()
+    {
+        final ActorFixture play = play();
+        hero(play, HEAD_X - 100, HEAD_Y + 30);
+        final long lantern = place(play, LANTERN, 512, 192);
+        play.step(2);
+        final Actors actors = play.getActors();
+        final DragonFight fight = DragonFight.get(actors);
+        assertEquals(0, fight.getFlashColours(actors).length, "the colours of the stage before the hit");
+        assertTrue(actors.get(lantern).strike(1, Actor.RIGHT));
+        while (actors.get(lantern).getFlashSteps() == 0)
+        {
+            play.step(1);
+        }
+        assertEquals(WeakPoint.FLASH, actors.get(lantern).getFlashSteps());
+        assertEquals(0, fight.getFlashColours(actors).length, "not in the step of the hit");
+        while (!fight.isFlashColors())
+        {
+            play.step(1);
+        }
+        for (int step = 0; step < 2 * WeakPoint.FLASH; step++)
+        {
+            final int[] shown = step % 4 < 2 ? new int[]
+            {
+                0x000, 0xCFF, 0x7EE
+            } : new int[0];
+            assertArrayEquals(shown, fight.getFlashColours(actors), "step " + step);
+            play.step(1);
+        }
+        assertEquals(0, actors.get(lantern).getFlashSteps(), "the end of the flash");
+        play.step(1);
+        assertEquals(0, fight.getFlashColours(actors).length, "the colours of the stage after it");
+        assertTrue(actors.get(lantern).strike(1, Actor.RIGHT), "it can be hit again");
+        while (!fight.isFlashColors())
+        {
+            play.step(1);
+        }
+        actors.erase(lantern);
+        play.getSimulation().getWorld().flush();
+        assertEquals(0, fight.getFlashColours(actors).length, "a lantern removed writes none");
     }
 
     /**

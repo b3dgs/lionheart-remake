@@ -1058,6 +1058,17 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
+     * Set the colours an actor writes to the registers of the map, from the next frame ({@link Copper#setWritten}): the
+     * tiles, the layers and the objects drawn with {@link #getForegroundPalette()} take them.
+     * 
+     * @param colours The colours, the registers from 0, 12-bit words {@code 0xRGB}, empty for the colours of the stage.
+     */
+    public void setWritten(int[] colours)
+    {
+        copper.setWritten(colours);
+    }
+
+    /**
      * Get the lines of the picture.
      * 
      * @return The lines, as computed by the last frame.

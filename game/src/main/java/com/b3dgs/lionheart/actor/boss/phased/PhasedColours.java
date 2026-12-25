@@ -34,6 +34,8 @@ final class PhasedColours
     {
         0x967, 0x745, 0x534, 0x323, 0x300, 0x572, 0x252, 0xA53, 0x000
     };
+    /** Points of a palette of the demon: "Palette after a hit = (269 - hit points) / 53 + 1". */
+    private static final int PALETTE_POINTS = 53;
     /** Colours 7 to 15 of each palette ("Colours of boss 7"). */
     private static final int[][] PALETTES =
     {
@@ -58,8 +60,21 @@ final class PhasedColours
     };
 
     /**
+     * Get the palette of the demon after a hit ("Colours of boss 7").
+     *
+     * @param hitPoints The hit points left.
+     * @return The palette: 1 from 217 points, 2 from 164, 3 from 111, 4 from 58, 5 from 5, else 6.
+     */
+    static int getPalette(int hitPoints)
+    {
+        return (PhasedBoss.HIT_POINTS - hitPoints) / PALETTE_POINTS + 1;
+    }
+
+    /**
      * Get the colours 0 to 15 of a palette ("Colours of boss 7"): 0 to 6 always the same, 7 to 15 those of the stage
-     * for -1, else of the palette, the palette 5 for the 1 to 4 last points (palette 6).
+     * for -1, else of the palette. The palette 6, the 1 to 4 last points, keeps the palette 5: the original has no such
+     * palette and reads its own code there, whose words for the colours 3, 4, 6 and 7 are halves of memory addresses,
+     * other ones on each machine ("Edge cases").
      *
      * @param palette The palette, -1 to 6.
      * @param colours The colours 0 to 15, written as 12-bit words {@code 0xRGB}, {@code BossBody.COLOURS} long.
