@@ -148,15 +148,15 @@ final class StageParallaxTest
     @Test
     void testGround()
     {
-        assertEquals(80, StagePicture.getGroundRepeat(161, MARSH));
-        assertEquals(270, StagePicture.getGroundRepeat(541, MARSH));
-        assertEquals(MARSH, StagePicture.getGroundRepeat(2000, MARSH));
-        assertEquals(1, StagePicture.getGroundRepeat(1, MARSH));
+        assertEquals(80, GroundDrawing.getGroundRepeat(161, MARSH));
+        assertEquals(270, GroundDrawing.getGroundRepeat(541, MARSH));
+        assertEquals(MARSH, GroundDrawing.getGroundRepeat(2000, MARSH));
+        assertEquals(1, GroundDrawing.getGroundRepeat(1, MARSH));
 
-        assertEquals(30, StagePicture.getGroundStart(30, 0, 80));
-        assertEquals(0, StagePicture.getGroundStart(78, 78, 80));
-        assertEquals(32, StagePicture.getGroundStart(30, 78, 80));
-        assertEquals(197, StagePicture.getGroundStart(5, 78, 270));
-        assertEquals(79, StagePicture.getGroundStart(5, 166, 80));
+        assertEquals(30, GroundDrawing.getGroundStart(30, 0, 80));
+        assertEquals(0, GroundDrawing.getGroundStart(78, 78, 80));
+        assertEquals(32, GroundDrawing.getGroundStart(30, 78, 80));
+        assertEquals(197, GroundDrawing.getGroundStart(5, 78, 270));
+        assertEquals(79, GroundDrawing.getGroundStart(5, 166, 80));
     }
 }

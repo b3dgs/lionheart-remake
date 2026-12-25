@@ -30,15 +30,15 @@ public final class OriginalScreen
 {
     /** The frame: the base view, the window of the loading pictures. */
     public static final ViewSize FRAME = ViewMode.BASE.size(ViewMode.BASE.getMinWidth(), ViewMode.BASE.getHeight());
-    /** Hardware x of the left of the frame, {@code $81}. */
+    /** Hardware x of the left of the frame, {@code $81} (hud-text.md, "Loading pictures"). */
     public static final int FRAME_LEFT = 0x81;
-    /** Hardware line of the top of the frame, {@code $30}. */
+    /** Hardware line of the top of the frame, {@code $30} (hud-text.md, "Loading pictures"). */
     public static final int FRAME_TOP = 0x30;
-    /** Hardware x of the left of the picture of the play with one playfield, {@code $94}. */
+    /** Hardware x of the left of the picture of the play with one playfield, {@code $94} (copper.md, "Screen"). */
     public static final int PICTURE_LEFT_ONE = 0x94;
-    /** Hardware x of the left of the picture of the play with two playfields, {@code $98}. */
+    /** Hardware x of the left of the picture of the play with two playfields, {@code $98} (copper.md, "Screen"). */
     public static final int PICTURE_LEFT_TWO = 0x98;
-    /** Hardware line of the top of the picture of the play, {@code $30}. */
+    /** Hardware line of the top of the picture of the play, {@code $30} (copper.md, "Position"). */
     public static final int PICTURE_TOP = 0x30;
     /** Width of the picture of the play. */
     public static final int PICTURE_WIDTH = PlayerView.ORIGINAL_WIDTH;

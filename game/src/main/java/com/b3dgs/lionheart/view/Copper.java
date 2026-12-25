@@ -57,7 +57,7 @@ import com.b3dgs.lionheart.theme.ThemeWater;
  */
 public final class Copper
 {
-    /** Lines of the picture of the original. */
+    /** Lines of the picture of the original (camera-display.md, "Size of the picture"). */
     public static final int ORIGINAL_LINES = 208;
     /** Entry of the sky at the line 0 with two playfields, plus the horizon (copper.md, "Colours"). */
     public static final int SKY_LINE = 160;
@@ -67,29 +67,44 @@ public final class Copper
     public static final int HERO_LINE = 51;
     /** Lines before its first line where a layer raises its request (copper.md, "Lines that lose their colours"). */
     public static final int LAYER_REQUEST = 2;
-    /** Lines before its first line where the ground or a band of clouds raises its request. */
+    /**
+     * Lines before its first line where the ground or a band of clouds raises its request (copper.md, "Lines that lose
+     * their colours").
+     */
     public static final int BAND_REQUEST = 1;
-    /** First of the lines whose request moves the one of the hero, from his line. */
+    /**
+     * First of the lines whose request moves the one of the hero, from his line (copper.md, "Lines that lose their
+     * colours").
+     */
     public static final int HERO_FIRST = -1;
-    /** Last of the lines whose request moves the one of the hero, from his line. */
+    /**
+     * Last of the lines whose request moves the one of the hero, from his line (copper.md, "Lines that lose their
+     * colours").
+     */
     public static final int HERO_LAST = 4;
-    /** Line whose request keeps the one of the hero on his line, from his line. */
+    /**
+     * Line whose request keeps the one of the hero on his line, from his line (copper.md, "Lines that lose their
+     * colours").
+     */
     public static final int HERO_KEEP = 5;
-    /** Lines from the request that moves the hero to his new line. */
+    /** Lines from the request that moves the hero to his new line (copper.md, "Lines that lose their colours"). */
     public static final int HERO_MOVE = 2;
     /** Lines from the horizon to the treetops of the ride, {@code u} (copper.md, "Parallax of the ride"). */
     public static final int RIDE_U = 64;
-    /** Lines from {@code h} to the ground of the ride. */
+    /** Lines from {@code h} to the ground of the ride (copper.md, "Parallax of the ride"). */
     public static final int RIDE_GROUND = 64;
-    /** Numerator of the place of the foreground of the ride. */
+    /** Numerator of the place of the foreground of the ride (copper.md, "Parallax of the ride"). */
     public static final int RIDE_NUMERATOR = 120;
-    /** Denominator of the place of the foreground of the ride. */
+    /** Denominator of the place of the foreground of the ride (copper.md, "Parallax of the ride"). */
     public static final int RIDE_DENOMINATOR = 100;
-    /** Lines subtracted from the place of the foreground of the ride. */
+    /** Lines subtracted from the place of the foreground of the ride (copper.md, "Parallax of the ride"). */
     public static final int RIDE_FOREGROUND = 45;
-    /** First colour register of the second playfield. */
+    /** First colour register of the second playfield (copper.md, "Second playfield: colours and planes"). */
     public static final int BACKGROUND_FIRST = 9;
-    /** Number of colour registers of the second playfield, from {@value #BACKGROUND_FIRST}. */
+    /**
+     * Number of colour registers of the second playfield, from {@value #BACKGROUND_FIRST} (copper.md, "Second
+     * playfield: colours and planes").
+     */
     public static final int BACKGROUND_COLORS = 7;
     /** Number of colour registers of the tiles, from 1. */
     public static final int FOREGROUND_COLORS = ThemeColor.REGISTER_COUNT - 1;

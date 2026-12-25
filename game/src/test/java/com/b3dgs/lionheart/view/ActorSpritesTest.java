@@ -91,8 +91,8 @@ final class ActorSpritesTest
     @Test
     void testColours()
     {
-        assertEquals("5-e", ActorSprites.getColours(new ResourceKey("worlds/world-5/theme/5-e.json")));
-        assertEquals("2-2", ActorSprites.getColours(new ResourceKey("2-2")));
+        assertEquals("5-e", ActorSheets.getColours(new ResourceKey("worlds/world-5/theme/5-e.json")));
+        assertEquals("2-2", ActorSheets.getColours(new ResourceKey("2-2")));
     }
 
     /**
@@ -105,14 +105,14 @@ final class ActorSpritesTest
         final ColorMapping stage = ColorMapping.NONE.with(0xFF11_1111, 0xFF22_2222).with(0xFF33_3333, 0xFF44_4444);
         final ColorMapping boss = ColorMapping.NONE.with(0xFF22_2222, 0xFF55_5555).with(0xFF11_1111, 0xFF66_6666)
                                                    .with(0xFF77_7777, 0xFF88_8888);
-        final ColorMapping both = ActorSprites.compose(stage, boss);
+        final ColorMapping both = ActorSheets.compose(stage, boss);
         assertEquals(0xFF55_5555, both.apply(0xFF11_1111));
         assertEquals(0xFF44_4444, both.apply(0xFF33_3333));
         assertEquals(0xFF88_8888, both.apply(0xFF77_7777));
         assertEquals(0xFF55_5555, both.apply(0xFF22_2222));
         assertEquals(4, both.size());
-        assertTrue(ActorSprites.compose(ColorMapping.NONE, ColorMapping.NONE).isIdentity());
-        assertEquals(boss, ActorSprites.compose(ColorMapping.NONE, boss));
+        assertTrue(ActorSheets.compose(ColorMapping.NONE, ColorMapping.NONE).isIdentity());
+        assertEquals(boss, ActorSheets.compose(ColorMapping.NONE, boss));
     }
 
     /**
@@ -126,20 +126,20 @@ final class ActorSpritesTest
     {
         final Resources resources = Game.createResources();
         final int[] world2 = PictureSetup.getTileRegisters(resources, new ResourceKey("worlds/world-2/tilesets/2-1.json"));
-        assertEquals(0x88BB88, ActorSprites.getFlashColour(17, world2, null), "2_1");
+        assertEquals(0x88BB88, ActorSheets.getFlashColour(17, world2, null), "2_1");
         final int[] world7 = PictureSetup.getTileRegisters(resources, new ResourceKey("worlds/world-7/tilesets/7-2.json"));
-        assertEquals(0x88AA99, ActorSprites.getFlashColour(2, world7, null), "7_2");
+        assertEquals(0x88AA99, ActorSheets.getFlashColour(2, world7, null), "7_2");
         final int[] boss7 =
         {
             0x000, 0xDDC, 0x8A9, 0x665, 0x543, 0x433, 0x222, 0x669, 0x447, 0x335, 0xE42, 0, 0, 0, 0, 0
         };
-        assertEquals(0x88AA99, ActorSprites.getFlashColour(2, world7, boss7), "boss 7 never changes its colour 2");
+        assertEquals(0x88AA99, ActorSheets.getFlashColour(2, world7, boss7), "boss 7 never changes its colour 2");
         final int[] boss1 =
         {
             0x000, 0xEB9, 0xF85, 0xB64, 0x954, 0x733, 0x512, 0x000, 0, 0, 0, 0, 0, 0, 0, 0
         };
         final int[] world1 = PictureSetup.getTileRegisters(resources, new ResourceKey("worlds/world-1/tilesets/1-e.json"));
-        assertEquals(0xEEBB99, ActorSprites.getFlashColour(1, world1, boss1), "1_e, boss 1 between 20 and 39 points");
+        assertEquals(0xEEBB99, ActorSheets.getFlashColour(1, world1, boss1), "1_e, boss 1 between 20 and 39 points");
     }
 
     /**
@@ -153,7 +153,7 @@ final class ActorSpritesTest
         {
             0, 0xFF123456, 0x80FFFFFF, 0
         };
-        final byte[] slots = ActorSprites.getFlashSlots(pixels, 2);
+        final byte[] slots = ActorSheets.getFlashSlots(pixels, 2);
         assertEquals(0, slots[0]);
         assertEquals(2, slots[1]);
         assertEquals(2, slots[2]);

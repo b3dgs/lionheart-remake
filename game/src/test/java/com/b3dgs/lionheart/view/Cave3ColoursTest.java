@@ -358,19 +358,19 @@ final class Cave3ColoursTest
         {
             final int[] registers = PictureSetup.getTileRegisters(resources, new ResourceKey(TILESET + ".json"));
             final ThemeParts cave = theme(CAVE);
-            final ColorMapping objects = ActorSprites.getObjectMapping(registers, cave.palette(), cave.objects());
+            final ColorMapping objects = ActorSheets.getObjectMapping(registers, cave.palette(), cave.objects());
             final SheetLoader loader = new SheetLoader(resources);
             int own = 0;
             for (final ResourceKey type : types(stageFile(CAVE)))
             {
                 final SpriteSheet sheet = loader.load(rig.getGroup(), ActorTypeFile.load(resources, type).sheet());
-                final ColorMapping stage = ActorSprites.getStageMapping(sheet, "2-1");
+                final ColorMapping stage = ActorSheets.getStageMapping(sheet, "2-1");
                 final int[] pixels = sheet.getImage().copyToBuffer().copyPixels();
                 for (int i = 0; i < pixels.length; i++)
                 {
                     pixels[i] = stage.apply(pixels[i]);
                 }
-                final byte[] slots = ActorSprites.getSlots(pixels, registers, cave.palette(), cave.objects());
+                final byte[] slots = ActorSheets.getSlots(pixels, registers, cave.palette(), cave.objects());
                 for (int i = 0; i < pixels.length; i++)
                 {
                     if (pixels[i] >>> StagePicture.ALPHA != 0)
@@ -398,6 +398,6 @@ final class Cave3ColoursTest
         final ThemeParts base = theme(BASE);
 
         assertArrayEquals(base.palette(), base.objects());
-        assertTrue(ActorSprites.getObjectMapping(registers, base.palette(), base.objects()).isIdentity());
+        assertTrue(ActorSheets.getObjectMapping(registers, base.palette(), base.objects()).isIdentity());
     }
 }
