@@ -32,6 +32,14 @@ package com.b3dgs.lionheart.cinematic;
  * </p>
  * 
  * <p>
+ * The landscape has the place and the scroll of the original in every frame. In a wider one, the columns shown before
+ * its first are others of its columns, chosen where they join without a seam, by the table {@code before}: the column
+ * that takes the place of the first one, the lines of a band, then for each band from the top the columns kept from
+ * there before those of the start. The few shown after its last, among the stones of the wall, are its last ones
+ * mirrored.
+ * </p>
+ * 
+ * <p>
  * The texts and the shape of the title take the colours 16 to 31 of the landscape under them. They are drawn in one
  * colour: white as bright as the script colours above the landscape, or black as dark as they are below it. The
  * remake draws no pass between two steps.
@@ -91,6 +99,10 @@ final class LandscapeScript implements Script
     private static final String SPLIT = "split";
     /** Table script. */
     private static final String SCRIPT = "script";
+    /** Table before. */
+    private static final String BEFORE = "before";
+    /** Index of the first band in the table before. */
+    private static final int BANDS = 2;
     /** White. */
     private static final int WHITE = 0xFFFFFF;
     /** Black. */
@@ -215,18 +227,17 @@ final class LandscapeScript implements Script
         final int scroll = getScroll();
         final int landscape = current >= value(PASS, 1) ? (current - value(PASS, 1) + LANDSCAPE_PASSES) / 2 : 0;
         final Picture picture = context.picture(LANDSCAPE);
-        final int column = getColumn(landscape, picture.width());
-        int right = Math.min(WIDTH + margin, picture.width() - column - margin);
         final int wall = OBJECTS + value(WALL, 0) - 1;
         final int wallRight = value(PLACES, wall - OBJECTS) - scroll + context.picture(wall).width();
-        if (wallRight <= WIDTH + margin + value(WALL, 1))
+        int right = WIDTH + margin;
+        if (wallRight <= right + value(WALL, 1))
         {
-            right = Math.min(right, wallRight - value(WALL, 1) / 2);
+            right = wallRight - value(WALL, 1) / 2;
         }
         if (right > -margin)
         {
-            shot.add(Draw.of(picture, 0, -margin, 0).source(column, 0, right + margin, picture.height()));
-            SceneEffects.addRays(shot, context, column + margin);
+            drawLandscape(shot, picture, landscape, right);
+            SceneEffects.addRays(shot, context, landscape);
         }
         drawPlane5(shot);
         for (int i = OBJECTS; i <= GATE; i++)
@@ -241,20 +252,58 @@ final class LandscapeScript implements Script
     }
 
     /**
-     * Get the column of the landscape at the left of the frame. Its first column is there at the start, and its last
-     * one reaches the right of the frame once the wall is there to hide it: in a wider frame the landscape scrolls a
-     * little slower until then. In the frame of the original it is the column of the original.
+     * Draw the landscape: its columns at the place of the original in every frame, and in a wider one the columns that
+     * go on before its first and after its last.
      * 
-     * @param landscape The column at the left of the screen of the original.
-     * @param width The width of the landscape.
-     * @return The column.
+     * @param shot The shot.
+     * @param picture The landscape.
+     * @param column The column at the left of the screen of the original.
+     * @param right The right of what is drawn, on the screen.
      */
-    private int getColumn(int landscape, int width)
+    private void drawLandscape(Shot shot, Picture picture, int column, int right)
     {
-        final int margin = context.margin();
-        final int last = width - WIDTH - 2 * margin;
-        final int end = width - WIDTH - margin / 2;
-        return landscape < end ? landscape * last / end : landscape - end + last;
+        final int left = -shot.getMargin();
+        final int start = Math.max(left, -column);
+        final int end = Math.min(right, picture.width() - column);
+        shot.add(Draw.of(picture, 0, start, 0).source(column + start, 0, end - start, picture.height()));
+        if (start > left)
+        {
+            drawBefore(shot, picture, left, start);
+        }
+        if (right > end)
+        {
+            final int width = right - end;
+            shot.add(Draw.of(picture, 0, end, 0)
+                         .source(picture.width() - width, 0, width, picture.height())
+                         .mirrored());
+        }
+    }
+
+    /**
+     * Draw the columns that go on before the first column of the landscape. They end further in the landscape on some
+     * bands of lines, along what hides the join.
+     * 
+     * @param shot The shot.
+     * @param picture The landscape.
+     * @param left The left of the frame, on the screen.
+     * @param start The first column of the landscape, on the screen.
+     */
+    private void drawBefore(Shot shot, Picture picture, int left, int start)
+    {
+        final int[] before = context.scene().table(BEFORE);
+        final int lines = before[1];
+        int first = BANDS;
+        for (int i = BANDS; i < before.length; i++)
+        {
+            if (i == before.length - 1 || before[i + 1] != before[i])
+            {
+                final int top = (first - BANDS) * lines;
+                final int width = start - left + before[i];
+                shot.add(Draw.of(picture, 0, left, top)
+                             .source(before[0] + left - start, top, width, (i + 1 - first) * lines));
+                first = i + 1;
+            }
+        }
     }
 
     /**

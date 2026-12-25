@@ -133,9 +133,14 @@ Columns and lines a larger view shows around the picture of the original, the he
   over, continue in the original view" and "Loading pictures").
 - **The cinematics in the wide view**, asked by the owner (2026-12-25), the ways below chosen by the remake: they cover the
   wide frame as far as their pictures go, nothing is stretched and the lines, the texts, the timing and the music do not
-  change. The landscape (960 columns) starts with its first column at the left of the frame instead of 53 columns inside it,
-  so the sun is that much further left, and scrolls up to 13 % slower than in the original until the wall hides its end; the
-  objects in front of it keep their places and their speed. The view of the castle moves by the columns left, 0 in a frame of
+  change. The landscape (960 columns) has in every frame the place and the scroll of the original: one pixel every second
+  step, never a value that depends on the width (owner: a scroll scaled by the width is not smooth, some steps last twice as
+  long). In a wide frame up to 53 columns are missing before its first column until pass 542, and up to 17 after its last one
+  for about a second, as the wall comes in. The first ones are other columns of the landscape, those before column 266, which
+  end on the first 18 columns along the shape of the clouds (table `before` of `intro.json`), so that no join shows; the last
+  ones, seen between the stones of the wall, are its last columns mirrored. The objects in front of it keep their places and
+  their speed. The pictures of the cinematics are drawn at whole pixels and not interpolated between two steps, in every view:
+  a display of 60 Hz shows a column of the landscape for 2 or 3 of its pictures, as with the view of the original. The view of the castle moves by the columns left, 0 in a frame of
   400 or more. The lines of the plain repeat by their period. The base view (320) and the view of the original draw the
   original. Tests: `WideCinematicTest`, `IntroEffectsTest.testRaysStartAndEndOutside`.
 - **The option "Original game"** (owner, 2026-12-24): one row of the launcher menu, first of the display panel, and one boolean
@@ -163,7 +168,7 @@ Columns and lines a larger view shows around the picture of the original, the he
 1. **The view of the original mode and the windows of the original**: it creates and removes the actors by its own view plus
    16 and 64, not by the windows of objects.md ("Windows"), kept so that nothing of the original mode changes (Decisions).
    Proposed: kept.
-2. **The cinematics in the wide view**: the sky of the fortress mirrored at its edges, the slower scroll of the landscape, and black
+2. **The cinematics in the wide view**: the sky of the fortress mirrored at its edges, the columns that go on at the ends of the landscape, and black
    sides kept for the pictures drawn for 320 columns. Proposed: kept.
 3. Already asked in [game.md](../game.md): the panel in the wide views, the loading window, the wobble groups of a taller view,
    the safe area of the touch controls, the 32 lines under the picture of the original display.

@@ -23,8 +23,8 @@ from the right; the waves of the formulas are in radians, with the clock in seco
 | `rays` | `landscape` | The lights of the landscape shimmer along their own rays: the sun, the grey rays of the clouds, the glow at its right end |
 | `fall` | `gate` | Dust falls from the lintel and the seam of the gate as it opens |
 | `candle` | `corridor` | The flame dances and glows, the hall follows its flicker |
-| `haze` | `corridor` | A low fog on the floor, which passes under the camera |
-| `dust` | `corridor` | Motes just over the floor, which pass by the camera |
+| `haze` | `corridor` | A low fog on the floor between the pillars, which passes under the camera |
+| `dust` | `corridor` | Motes just over the floor between the pillars, which pass by the camera |
 | `wind` | `flight` | Streaks of air at two beats of the wings, behind the ride |
 
 ## State
@@ -75,6 +75,7 @@ Shared functions (`cinematic.effect.Shading`, and in each shader that needs them
 - `dither(x, y)`, the threshold of a pixel in an ordered dither of 4 x 4: b(floor(x / 2), floor(y / 2)) / 4 + b(x, y), with
   b(x, y) = fract(x / 2 + 0.75 y y). It is from 0 to 0.9375.
 - `warm` = clamp(3 x (red - blue)): 1 for a pixel of the sun or the flame, 0 for a grey or blue one.
+- `fade(a, from, to)` = s s (3 - 2 s), s = clamp((to - a) / max(to - from, 1)): 1 up to `from`, 0 from `to`.
 
 ### rays
 
@@ -163,7 +164,10 @@ min(8 t, 1) x clamp(1 - t / (1 + 0.9 n4)). A pixel adds min(sum of the motes on 
 
 ### haze
 
-`intro.json`, `effects.haze`: 180, `ground`, the height of the camera over the floor in units of the world of the corridor.
+`intro.json`, `effects.haze`, in units of the world of the corridor: 180, `ground`, the height of the camera over the floor;
+304, `side`, how far the pillars are from the middle of the hall (the x of the objects of the corridor, on both sides); 460,
+`wall`, where the dark at the sides is whole (owner: past the pillars the fog and the dust must darken away, else the hall
+looks too large for the place of its pillars).
 
 | Constant | Value | Meaning |
 |---|---|---|
@@ -187,14 +191,15 @@ For the middle (dx, dy) of a block, from the vanishing point, only where dy > 0:
 1. For each sheet i (0, 1): far = ground (1 - 0.3 i) / dy; x = dx far / screen / 0.45 + 19.7 i + 0.09 clock;
    z = (far + travel) / 0.45 + 7.9 i + 0.25 sin(0.23 clock + i). Add max(cloud(x, z) - 0.42, 0). `cloud` blends the `hash` of the
    four corners of the cell of (x, z), each share s smoothed as s s (3 - 2 s).
-2. haze = the sum x clamp((dy - 5) / 26).
+2. haze = the sum x clamp((dy - 5) / 26) x fade(|dx| ground / dy, side, wall): |dx| ground / dy is the place of the floor seen
+   there, from the middle of the hall, so the edge of the fog follows the line of the pillars to the vanishing point.
 3. near = clamp(1 - distance to the light / lightReach); light = strength x haze x 0.2 x (0.5 + 0.5 near).
 4. For each pixel of the block: dark = clamp(1 - 2.5 x its highest channel), level = floor(48 x light x dark + dither) / 48, and
    level x (0.7, 0.6, 0.44) is added.
 
 ### dust
 
-`intro.json`, `effects.dust`: 180, `ground`, as for the haze.
+`intro.json`, `effects.dust`: 180, `ground`, 304, `side`, 460, `wall`, as for the haze.
 
 | Constant | Value | Meaning |
 |---|---|---|
@@ -219,7 +224,8 @@ For the middle (dx, dy) of a block, from the vanishing point, only where dy > 0:
 3. The mote is at (0.2 + 0.6 n1, 0.2 + 0.6 n2) in the cell. It is drawn if n3 >= 0.62 and its height over the floor,
    ground - 30 (cy + 0.2 + 0.6 n2), is from 0 to 80, on the pixels at most 0.5 + 0.75 come from it on each axis.
 4. Its light is min(5 come, 1) x min(4 (1 - come), 1) x (0.6 + 0.4 sin(clock (1.5 + 2 n1) + 6.2832 n2)).
-5. A pixel adds strength x sum of the motes x (0.5 + 0.5 near) x (0.21, 0.18, 0.12), `near` as for the haze.
+5. A pixel adds strength x sum of the motes x fade(|dx| ground / max(dy, 1), side, wall) x (0.5 + 0.5 near) x
+   (0.21, 0.18, 0.12), `near` as for the haze: a mote that comes nearer keeps its share.
 
 ### wind and gusts
 
@@ -266,7 +272,7 @@ An effect changes what the shot holds before it. What comes after it is drawn ov
 | `equipment` | The same, until the picture `dressing` covers the screen | To 3777: the hall is black from 3778 |
 | `flight` | Picture `castle`, **wind**, picture `ride` | 5364 to 5406 and 5416 to 5454 |
 
-**Rays.** For each light, x = its x - column of the picture at the left of the screen, y = its y. The column is 0 before pass 438
+**Rays.** For each light, x = its x - column of the picture at the left of the screen of the original, y = its y. The column is 0 before pass 438
 of the landscape, then (pass - 438 + 2) / 2, whole: a light moves by one pixel every two steps, with its picture. Every light
 with x + reach > 0 and x - reach < 320 is shown, in the order of the data, each with its own filter (`lionheart:rays`, `-2` to
 `-8`) and one layer above the one before: a light starts and ends out of the screen, never inside it (owner, 2026-12-25). At most
@@ -281,6 +287,8 @@ last pass. px, py, pw and ph are whole, so the place moves by small jumps, as th
 The haze and the dust are placed at the vanishing point of the corridor, x 160, y 72, with the distance of the screen 256:
 
 - `travel` = camera / 256, camera = 640 + 32 (pass - 1): from 2.75 at pass 3 to 26.125 at pass 190;
+- `side` = 304, `wall` = 460: on the last line of the screen (72 under y 72) the fog and the motes start to darken at 121 pixels
+  from the middle and end at 184, so they leave the corners of a frame of 320 and never reach the sides of a frame of 426;
 - `ground` = 180: the floor is 180 x 256 / d lines under y 72 at the distance d, as the feet of the objects;
 - `screen` = 256 (haze only);
 - `lightX`, `lightY` = the foot of the flame minus (160, 72); 0, 0 when the candle is not drawn;
@@ -295,7 +303,7 @@ the flight has ended (its rows are read) there is no wind.
 (height - 240) / 2 + top of the part - 48: 28 for the first part (144 lines), 8 for the second (208 lines) in a frame of 240
 lines. The place of an effect is given to the renderer with these two added, and the effect runs inside that screen and the columns
 at its sides that the scene fills in a wider frame (`Shot.getMargin`, [views.md](views.md), "Decisions"), 53 at most: there the
-rays reach the screen from -53 to 373 instead of 0 to 320, and the landscape has the column of the wide frame. The
+rays reach the screen from -53 to 373 instead of 0 to 320; the landscape has the column of the original in every frame. The
 frame of the cinematics is the frame of the play, or 320 x 240 in the original view, whose play is 280 x 208 (owner
 2026-12-24, [views.md](views.md), "Decisions"): the screen of 320 x 240 is then whole.
 
@@ -341,6 +349,7 @@ renderer adds.
 
 **Tolerance.** `desktop.EffectsParityTest` compares both on a frame of 160 x 120, 13 cases. A pixel is far when a channel differs
 by more than 2 of 255 (`TOLERANCE`); up to 9 pixels of the 19200 may be far (`OUTLIERS`), for the edges of motes and streaks. The
+cases of the haze and the dust leave `side` and `wall` at their largest: they do not cover the sides of the hall. The
 test needs a display with OpenGL: `xvfb-run -a mvn -B -pl desktop -am verify -DshaderTest=true`. The builds skip it.
 
 **Android.** `GameActivity` gives `GlRenderBackend` the resources of the game (`Game.createResources`), where the renderer reads
@@ -365,7 +374,8 @@ the shaders by their path.
 - **`--original`.** The choice is false whatever `options.json` says. The effects are registered all the same.
 - **Renderer without the effects.** `CinematicDrawing` asks `isSupported`: an unsupported effect is left out and takes no layer.
 - **Scene without numbers.** No effect. `candle` needs exactly 4 numbers, `fall` and `wind` exactly 5: with another count they
-  are left out, without an error. `rays` is read by 6 and `gusts` by 3, a rest is ignored. `haze` and `dust` read the first number.
+  are left out, without an error, as `haze` and `dust` with another count than 3. `rays` is read by 6 and `gusts` by 3, a rest is
+  ignored.
 - **Candle not drawn.** The haze and the dust are lit from the vanishing point, over 130 pixels. The present corridor always draws
   it.
 - **Candle and pillars.** The candle is applied after all objects, so a nearer picture would not hide its glow. With the present
@@ -403,6 +413,7 @@ as the pictures of the cinematic. Several frames drawn in the same step show the
 | `cinematic.EffectsDrawingTest#testEffectAfterItsLayer`, `#testSeveralEffects` | Layers 70 to 73, the part of the frame, the values given to the renderer |
 | `#testWideFrame`, `#testPixels` | Centred in a frame of 426 without margin; the rays change pixels inside the screen only, the same in both widths |
 | `#testNoEffectDrawn` | One layer and no stage without a renderer of the effects |
+| `cinematic.effect.EffectFilterTest#testSidesOfTheHall` | The fog and the motes whole between the pillars, none at the walls, never more than in an open hall |
 | `cinematic.effect.EffectFilterTest` | The six filters, the parameters declared by each shader, registration, no change at strength 0, what each effect may reach, nothing kept between frames, other size |
 | `desktop.EffectsParityTest#testShadersAndCpuVersions` | Shader and CPU version alike; run by hand |
 | `scene.CinematicSceneTest#testEffects` | The choice read at the entry, the renderer needed, none without saves |

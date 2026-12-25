@@ -275,6 +275,8 @@ final class IntroEffectsTest
             assertEquals(candle.y() - 72, effect.value("lightY"), DELTA);
             assertEquals(Math.max(130.0F, candle.value("size") * 9), effect.value("lightReach"), DELTA);
             assertEquals(1.0F, effect.strength(), DELTA);
+            assertEquals(304.0F, effect.value("side"), DELTA);
+            assertEquals(460.0F, effect.value("wall"), DELTA);
         }
         assertEquals(256.0F, haze.value("screen"), DELTA);
         assertTrue(dust.value("travel") > start);

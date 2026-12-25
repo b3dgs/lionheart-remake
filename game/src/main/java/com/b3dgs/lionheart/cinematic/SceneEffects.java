@@ -42,7 +42,9 @@ import com.b3dgs.lionheart.core.Scale;
  * opens;</li>
  * <li>{@code candle} (number of the object in the objects of the corridor, x and y of the foot of its flame in its
  * picture, height of the flame): the flame dances, glows, and its light flickers on the hall;</li>
- * <li>{@code haze} and {@code dust} (height of the camera over the floor of the hall, in units of the world): a low
+ * <li>{@code haze} and {@code dust} (height of the camera over the floor of the hall, then from the middle of the hall
+ * the pillars at its sides and its walls, in units of the world; they fall into the dark from the pillars to the walls,
+ * so that the hall is no wider than its pillars show it): a low
  * fog lies on the floor and motes of dust float just over it, both lit by the flame; they come to the camera and pass
  * under it as it moves forward, as the floor does, which shows the way made;</li>
  * <li>{@code wind} (x and y of the start of the wind in the picture of the ride, angle of the wind in degrees, half
@@ -93,6 +95,8 @@ final class SceneEffects
     private static final int CANDLE_NUMBERS = 4;
     /** Index of the height of the flame in the candle. */
     private static final int FLAME = 3;
+    /** Numbers of the haze, and of the dust. */
+    private static final int HALL_NUMBERS = 3;
     /** Smallest flame, pixels. */
     private static final double SMALLEST = 0.5;
     /** Reach of the light of the candle on the haze and the dust, in heights of the flame. */
@@ -273,7 +277,7 @@ final class SceneEffects
                                 level,
                                 List.of(Double.valueOf(size), Double.valueOf(flicker(shot.getStep())))));
         }
-        if (level > 0.0 && haze.length > 0)
+        if (level > 0.0 && haze.length == HALL_NUMBERS)
         {
             shot.add(new Effect(EffectFilter.HAZE,
                                 hall[0],
@@ -284,9 +288,11 @@ final class SceneEffects
                                         Double.valueOf(hall[2]),
                                         Double.valueOf(lightX),
                                         Double.valueOf(lightY),
-                                        Double.valueOf(reach))));
+                                        Double.valueOf(reach),
+                                        Double.valueOf(haze[1]),
+                                        Double.valueOf(haze[2]))));
         }
-        if (level > 0.0 && dust.length > 0)
+        if (level > 0.0 && dust.length == HALL_NUMBERS)
         {
             shot.add(new Effect(EffectFilter.DUST,
                                 hall[0],
@@ -296,7 +302,9 @@ final class SceneEffects
                                         Double.valueOf(dust[0]),
                                         Double.valueOf(lightX),
                                         Double.valueOf(lightY),
-                                        Double.valueOf(reach))));
+                                        Double.valueOf(reach),
+                                        Double.valueOf(dust[1]),
+                                        Double.valueOf(dust[2]))));
         }
     }
 

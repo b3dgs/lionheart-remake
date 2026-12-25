@@ -10,7 +10,7 @@
         "Claude Opus 5.5",
         "Claude Code"
       ],
-      "comment": "Timeline of the intro: scenes, fades and tables of docs/reference/specs/cinematics.md 4 to 8 and frames of original/timelines/intro.tsv; the palettes lightning and lightning-base read from original/frames/intro_04385.png and intro_04418.png (batch G22); the numbers of the dynamic effects of the remake (member effects of the scenes landscape, gate, corridor and flight) are a design of the remake, placed on the converted pictures (docs/game.md, Dynamic effects of the cinematics)"
+      "comment": "Timeline of the intro: scenes, fades and tables of docs/reference/specs/cinematics.md 4 to 8 and frames of original/timelines/intro.tsv; the palettes lightning and lightning-base read from original/frames/intro_04385.png and intro_04418.png (batch G22); the numbers of the dynamic effects of the remake (member effects of the scenes landscape, gate, corridor and flight) and the columns shown before the landscape in a wide frame (table before) are a design of the remake, placed on the converted pictures (docs/game.md, Dynamic effects of the cinematics)"
     }
   }
 }

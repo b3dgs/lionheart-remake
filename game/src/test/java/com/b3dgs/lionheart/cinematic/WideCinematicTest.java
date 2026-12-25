@@ -174,32 +174,96 @@ final class WideCinematicTest
     }
 
     /**
-     * Test the landscape: it fills the frame from the first step of its scroll to the wall, in every width.
+     * Get the part of the landscape that holds its column at the left of the screen, or the first after it.
+     * 
+     * @param player The player.
+     * @return The first picture of the shot.
+     */
+    private static Draw landscape(CinematicPlayer player)
+    {
+        final Draw landscape = player.getShot().getDraws().get(0);
+        assertEquals("landscape", landscape.name());
+        return landscape;
+    }
+
+    /**
+     * Test the scroll of the landscape by step, in every width: the column at the left of the screen of the original
+     * is the one of the original, one pixel every second step without a longer or a shorter one, up to the wall.
      * 
      * @param width The width of the frame.
      */
     @ParameterizedTest
-    @ValueSource(ints = {384, WIDE})
-    void testLandscape(int width)
+    @ValueSource(ints = {WIDTH, 384, WIDE})
+    void testLandscapeScroll(int width)
+    {
+        final CinematicPlayer player = player(false, CinematicOptions.of(false, width));
+        final int start = 234 + 438;
+        Intro.until(player, 240);
+        while (player.getFrame() < start + 1450)
+        {
+            final Draw landscape = landscape(player);
+            final int frame = player.getFrame();
+            final int expected = frame < start ? 0 : (frame - start + 2) / 2;
+            assertEquals(expected, landscape.sx() - landscape.x(), () -> "Frame " + frame);
+            player.step(false);
+        }
+    }
+
+    /**
+     * Test that the landscape fills the frame from the first step to the wall, in every width: its parts leave no
+     * column out and read none out of the picture.
+     * 
+     * @param width The width of the frame.
+     */
+    @ParameterizedTest
+    @ValueSource(ints = {WIDTH, 384, WIDE})
+    void testLandscapeFills(int width)
     {
         final int margin = (width - WIDTH) / 2;
         final CinematicPlayer player = player(false, CinematicOptions.of(false, width));
         final int wall = 1508;
-        int column = 0;
-        for (int frame = 240; frame < 2200; frame += 10)
+        for (int frame = 240; frame < 2200; frame++)
         {
             Intro.until(player, frame);
-            final Draw landscape = player.getShot().getDraws().get(0);
-            assertEquals("landscape", landscape.name());
             assertEquals(margin, player.getShot().getMargin());
-            assertEquals(-margin, landscape.x());
-            assertTrue(landscape.sx() >= column && landscape.sx() + landscape.sw() <= 960, "Frame " + frame);
-            column = landscape.sx();
-            final int right = landscape.x() + landscape.width();
             final int opaque = wall - Math.max(0, frame - 234 - 438) + 71;
-            assertTrue(right >= Math.min(WIDTH + margin, opaque), "Frame " + frame + ", right " + right);
+            for (int line = 0; line < 144; line += 4)
+            {
+                int left = WIDTH;
+                int right = -margin;
+                for (final Draw draw : player.getShot().getDraws())
+                {
+                    if ("landscape".equals(draw.name()) && line >= draw.y() && line < draw.y() + draw.height())
+                    {
+                        assertTrue(draw.sx() >= 0 && draw.sx() + draw.sw() <= 960, "Frame " + frame);
+                        assertTrue(draw.x() <= right || draw.x() + draw.width() >= left, "Frame " + frame);
+                        left = Math.min(left, draw.x());
+                        right = Math.max(right, draw.x() + draw.width());
+                    }
+                }
+                assertEquals(-margin, left, "Frame " + frame + ", line " + line);
+                assertTrue(right >= Math.min(WIDTH + margin, opaque), "Frame " + frame + ", right " + right);
+            }
         }
-        assertTrue(column > 600);
+    }
+
+    /**
+     * Test the picture of the landscape in the wide frame: the picture of the original in the middle, but for the few
+     * columns where what goes on before the first one ends, only as long as they are in the frame.
+     * 
+     * @param frame The frame of the recording.
+     * @param joined The columns where the two may differ, from the left of the screen of the original.
+     */
+    @ParameterizedTest
+    @CsvSource({"500, 18", "760, 0", "1300, 0", "1870, 0", "2000, 0"})
+    void testLandscapePicture(int frame, int joined)
+    {
+        final int[] wide = pixels(false, WIDE, frame);
+        final int margin = (WIDE - WIDTH) / 2;
+        final int count = WIDTH - joined;
+        assertArrayEquals(columns(pixels(false, WIDTH, frame), WIDTH, joined, count),
+                          columns(wide, WIDE, margin + joined, count));
+        assertTrue(lit(columns(wide, WIDE, 0, margin)) > margin * 25);
     }
 
     /**

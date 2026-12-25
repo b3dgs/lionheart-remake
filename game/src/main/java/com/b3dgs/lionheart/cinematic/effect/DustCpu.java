@@ -29,7 +29,9 @@ import com.b3dgs.lionengine.render.FilterParameter;
  * <p>
  * Parameters: {@code travel} (the way of the view, in distances of the screen), {@code ground} (how far under the
  * vanishing point the floor is at the distance of the screen, pixels), {@code lightX}, {@code lightY} (the light from
- * the vanishing point, pixels), {@code lightReach} (where its light ends, pixels).
+ * the vanishing point, pixels), {@code lightReach} (where its light ends, pixels), {@code side}, {@code wall} (from the
+ * middle of the hall, pixels at the distance of the screen: the pillars, past which the motes fall into the dark, and
+ * the walls, where there is none).
  * </p>
  * 
  * <p>
@@ -59,6 +61,14 @@ final class DustCpu extends CpuEffect
                                                         new FilterParameter("lightReach",
                                                                             1.0F,
                                                                             1.0F,
+                                                                            EffectFilter.FARTHEST),
+                                                        new FilterParameter("side",
+                                                                            EffectFilter.FARTHEST,
+                                                                            0.0F,
+                                                                            EffectFilter.FARTHEST),
+                                                        new FilterParameter("wall",
+                                                                            EffectFilter.FARTHEST,
+                                                                            0.0F,
                                                                             EffectFilter.FARTHEST));
     /** Index of the horizontal place of the light. */
     private static final int LIGHT_X = 2;
@@ -66,6 +76,10 @@ final class DustCpu extends CpuEffect
     private static final int LIGHT_Y = 3;
     /** Index of the reach of the light. */
     private static final int LIGHT_REACH = 4;
+    /** Index of the pillars at the sides. */
+    private static final int SIDE = 5;
+    /** Index of the walls. */
+    private static final int WALL = 6;
     /** Sheets of motes. */
     private static final int SHEETS = 6;
     /** Distance of the farthest sheet, in distances of the screen. */
@@ -229,6 +243,20 @@ final class DustCpu extends CpuEffect
     }
 
     /**
+     * Get the share of the light left at a pixel: less past the pillars, at the place of the floor it shows.
+     * 
+     * @param x The column.
+     * @param y The row.
+     * @return The share, from 0 to 1.
+     */
+    private double open(int x, int y)
+    {
+        final double under = Math.max(y + Shading.HALF - getOriginY(), 1.0);
+        final double away = Math.abs(x + Shading.HALF - getOriginX()) * value(1) / under;
+        return Shading.fade(away, value(SIDE), value(WALL));
+    }
+
+    /**
      * Shade a pixel a mote lights.
      * 
      * @param pixel The pixel.
@@ -264,7 +292,7 @@ final class DustCpu extends CpuEffect
                 final int index = y * getWidth() + x;
                 if (sums[index] > 0.0)
                 {
-                    target[index] = shade(target[index], sums[index], x - lightX, y - lightY);
+                    target[index] = shade(target[index], sums[index] * open(x, y), x - lightX, y - lightY);
                     sums[index] = 0.0;
                 }
             }
