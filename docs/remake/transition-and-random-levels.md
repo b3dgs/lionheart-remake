@@ -37,7 +37,7 @@ The exit of each names its own level. None was drawn to meet another.
 4. What does a cut show? Default: the next picture at once, without the 13 steps, after a load that may last.
 5. `fade` is the default of a link that names nothing: is "as the original" a fade? Default: yes, the text of T5 is made precise.
 6. Which tiles and theme? Default: tiles of 1-1 in both, theme of 1-1 then `dusk`, so the change is seen.
-7. Do the colours jump or slide at the seam? Default: slide over 2 seconds if G32 is done (T4), else jump.
+7. Do the colours jump or slide at the seam? Done: they slide over 2 seconds (T4).
 8. When does the load start? Default: at the last checkpoint of the first stage, so a stage left early loads nothing.
 9. What if the hero is faster than the load? Default: the game waits on the last picture and the log says so. No loading picture.
 10. When is the save written? Default: when the hero crosses, as the next stage without checkpoint. A preload saves nothing.
