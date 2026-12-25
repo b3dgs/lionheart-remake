@@ -49,6 +49,11 @@ import com.b3dgs.lionheart.theme.ThemeWater;
  * before, and the hero on his line, 51 by default, moved to {@code k + 2} by the highest request {@code k} of the lines
  * 50 to 55, kept on 51 by a request on the line 56.
  * </p>
+ * 
+ * <p>
+ * An actor can write the colours of the map for a picture ({@link #setWritten(int[])}): the flash of the lantern of the
+ * metal dragon (docs/reference/specs/objects-castle-flight.md, "101 Laterne", point 5).
+ * </p>
  */
 public final class Copper
 {
@@ -90,6 +95,8 @@ public final class Copper
     public static final int FOREGROUND_COLORS = ThemeColor.REGISTER_COUNT - 1;
     /** Registers of the second playfield that take the colour of the lava under its surface (copper.md, "Water"). */
     private static final int COVERED = 3;
+    /** Mask of the colour of a pixel. */
+    private static final int RGB = 0xFFFFFF;
 
     /** The theme. */
     private final ThemeParts parts;
@@ -141,6 +148,8 @@ public final class Copper
     private int water;
     /** Line of the hero, in lines of the original. */
     private int heroLine;
+    /** Colours an actor writes to the registers from 0, 12-bit words, empty for those of the stage. */
+    private int[] written = new int[0];
 
     /**
      * Create the lines of a view of a stage.
@@ -208,6 +217,7 @@ public final class Copper
         computeSky(shown);
         computeForeground();
         computeBackground();
+        applyWritten();
     }
 
     /**
@@ -474,6 +484,28 @@ public final class Copper
     }
 
     /**
+     * Give the registers of the playfields the colours an actor writes, on every line: the original runs no list of the
+     * tiles in the boss stage of world 6 (copper.md, "Colours"), so nothing changes them down the screen. The register
+     * 0 is not given: it is the sky, which has its own list by line.
+     */
+    private void applyWritten()
+    {
+        final int count = Math.min(written.length, BACKGROUND_FIRST + BACKGROUND_COLORS);
+        for (int register = 1; register < count; register++)
+        {
+            final int color = BossColours.toArgb(written[register]) & RGB;
+            for (int line = 0; line < height; line++)
+            {
+                foreground[line * FOREGROUND_COLORS + register - 1] = color;
+                if (register >= BACKGROUND_FIRST)
+                {
+                    background[line * BACKGROUND_COLORS + register - BACKGROUND_FIRST] = color;
+                }
+            }
+        }
+    }
+
+    /**
      * Write the colours of the layers that write theirs on a line (copper.md, "Second playfield: colours and planes").
      * 
      * @param line The line of the original.
@@ -614,6 +646,17 @@ public final class Copper
     public void setHeroStart(int line)
     {
         heroStart = line;
+    }
+
+    /**
+     * Set the colours an actor writes to the registers of the map, from the next frame until they are set again. The
+     * registers 16 and up, those of the hero and of the panel, never change.
+     * 
+     * @param colours The colours, the registers from 0, 12-bit words {@code 0xRGB}, empty for the colours of the stage.
+     */
+    public void setWritten(int[] colours)
+    {
+        written = colours.clone();
     }
 
     /**

@@ -31,6 +31,7 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.WaterLine;
+import com.b3dgs.lionheart.actor.boss.weakpoint.DragonFight;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.fight.Fighter;
 import com.b3dgs.lionheart.hero.Hero;
@@ -590,7 +591,8 @@ final class PlayDrawing implements AutoCloseable
     /**
      * Draw the views and the panels; nothing while the play is black ({@link StagePlay#isBlack()}). The frame keeps a
      * guard band of {@link #GUARD} columns at each side, where the views at the edges of the frame draw their guard
-     * columns; the guard columns of a view inside the frame (the original display) are masked in black.
+     * columns; the guard columns of a view inside the frame (the original display) are masked in black. The scenery
+     * takes the colours of the flash of the lantern of the metal dragon ({@link DragonFight#getFlashColours(Actors)}).
      * 
      * @param frame The frame.
      * @param alpha The part of a step elapsed since the last step.
@@ -602,8 +604,10 @@ final class PlayDrawing implements AutoCloseable
             return;
         }
         frame.setGuard(GUARD);
+        final int[] written = DragonFight.get(play.getActors()).getFlashColours(play.getActors());
         for (int player = 0; player < pictures.size(); player++)
         {
+            pictures.get(player).setWritten(written);
             final PlayerView view = play.getView(player);
             view.getView().render(frame, getShown(player, alpha), renderers.get(player));
         }
