@@ -53,7 +53,7 @@ The steps work in `game/src/main/resources/` of the sources; copy the finished f
 1. Copy the folder of the dusk stage and rename it; change the keys of `stage.json`.
 2. Open `level.json` in the editor: draw the ground with the `Brush` (floors, slopes and the ground under them), or put `Block`s cut
    from the original maps; fix the red cells by hand. Place the entry (`Entry`), the checkpoints and the exit (`Exit`, its level and entry).
-3. Make the theme: copy a theme of the original and run the generator on it (`DuskTheme` does it for a dusk), then change any colour.
+3. Make the theme: copy a theme of the original and run the generator on it (`editor.theme.ThemeTool`, [editor.md](editor.md), "The themes"), then change any colour.
 4. Write a playtest that ends the stage and run it: `java -jar editor/target/lionheart-remake-editor.jar playtest <script> game/src/main/resources`.
 5. Check: `java -jar editor/target/lionheart-remake-editor.jar validate game/src/main/resources`, then `StageChecks` for a missing start
    and the pairs of tiles never seen, and `python3 -I scripts/check-assets.py --require-editor` for the names and the provenance.
