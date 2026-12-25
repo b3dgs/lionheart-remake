@@ -63,7 +63,9 @@ and at the end of the last step (`Scale.interpolate`, the engine camera and tran
 In `scene`, `StagePlay` runs the play of a stage. `PlayCameras` (a system at `StagePlay.CAMERA_SLOT`, after the stage rules) moves
 the camera of each player, places its view and gives the ride and the flight their forced scrolling. `PlayMusic` holds the sounds
 and the music of the stage, steps them after the simulation and plays the songs of the boss part. `PlayCheats` holds the cheat
-mode, which the play scene reads through `StagePlay.getCheats()`. In `hero`, `HeroSteed` (`Hero.getSteed()`) holds the mount of
+mode, which the play scene reads through `StagePlay.getCheats()`, and `CheatFlight` its flight by the mouse. In `PlayScene`,
+`CurrentStage` holds the stage and its loads, `PlayFlow` what follows a step (story, stage mode, continue). `BossSwitch` starts the
+boss part with `BossPlace` (cage and camera), `BossMap` (a part with a map of its own) and `BossVictory` (its end). In `hero`, `HeroSteed` (`Hero.getSteed()`) holds the mount of
 the ride, the orders to the dragon and the cheat flight.
 
 ## How a play is built
@@ -131,6 +133,9 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `cinematics/intro/`, `cinematics/extro/` | Timelines of the intro and the extro, their pictures and the credits, from `original/programs/x_*_int`, `x_*_ext` | `convert.cinematic`; `intro.json` and `extro.json` by hand |
 | `cinematics/effects/` | Fragment shaders of the dynamic effects of the cinematics, read by a renderer on the GPU from the resources of the game | By hand, each with its CPU version in `cinematic.effect` |
 | `gallery/<converter>.json` | List of the files each converter wrote (`gallery.Contents`) | `convert`, each run |
+
+The launcher opens the data folder of the player (`Game.openDataFolder`, [modding.md](modding.md)) and gives it in `scene.Launch`:
+`Game.createPlayerResources` puts its files before the packaged ones, for every reader.
 
 Converted files are written again, never edited ([0008](decisions/0008-converted-files.md)): each converter writes its whole output, the same bytes
 for the same input; `--check` lists what differs. A hand change is an override `<name>-override.<ext>` next to the converted file, read instead of it.
