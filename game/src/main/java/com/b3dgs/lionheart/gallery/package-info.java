@@ -16,10 +16,10 @@
  */
 /**
  * The gallery of the converted material, a scene of the development builds only
- * (docs/decisions/0009-development-build.md): the files each converter wrote, listed by
- * {@code gallery/<converter>.json}, shown one after the other: every picture, sprite sheet with its animations, level,
- * theme and sound, and the music modules by their size (a {@link com.b3dgs.lionheart.gallery.Jukebox} of the launcher
- * plays them). Owner: batch G01b, then G05. It reads every package of the game and changes none; nothing calls it but
- * {@code scene}, and the module {@code convert}, which writes its lists.
+ * (docs/decisions/0009-development-build.md): the files each converter wrote, listed by {@code
+ * gallery/<converter>.json}, shown one after the other: every picture, sprite sheet with its animations, level, theme
+ * and sound, and the music modules by their size (a {@link com.b3dgs.lionheart.gallery.Jukebox} of the launcher plays
+ * them). It reads every package of the game and changes none; nothing calls it but {@code scene}, and the module {@code
+ * convert}, which writes its lists.
  */
 package com.b3dgs.lionheart.gallery;

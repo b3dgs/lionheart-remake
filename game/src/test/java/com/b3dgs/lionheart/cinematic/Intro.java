@@ -51,7 +51,7 @@ final class Intro
      */
     static CinematicPlayer player(long seed)
     {
-        return new CinematicPlayer(FILE, PICTURES, seed);
+        return new CinematicPlayer(FILE, PICTURES, seed, Set.of(), Credits.NONE);
     }
 
     /**

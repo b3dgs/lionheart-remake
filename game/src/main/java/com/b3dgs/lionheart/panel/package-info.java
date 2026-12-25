@@ -15,8 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The panel of the player: hearts, crystals, lives, amulet and the pause and quit prompts, drawn from the stock of
- * the player, and the loading pictures with their fades (batch G10). It calls core and strings and never changes the
- * stock.
+ * The panel of the player: hearts, crystals, lives, amulet and the pause and quit prompts, drawn from the stock of the
+ * player, and the loading pictures with their fades. It calls core and strings and never changes the stock.
  */
 package com.b3dgs.lionheart.panel;

@@ -212,7 +212,7 @@ public final class Shot
      * 
      * @return The line, 0 for none above.
      */
-    public int getSplit()
+    int getSplit()
     {
         return split;
     }
@@ -242,7 +242,7 @@ public final class Shot
      * 
      * @return The texts, in the order drawn.
      */
-    public List<Text> getTexts()
+    List<Text> getTexts()
     {
         return items.stream().filter(Text.class::isInstance).map(Text.class::cast).toList();
     }

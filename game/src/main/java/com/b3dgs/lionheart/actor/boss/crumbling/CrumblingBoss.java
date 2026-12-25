@@ -646,7 +646,7 @@ public final class CrumblingBoss implements ActorBehaviour
      *
      * @return 0 to 2.
      */
-    public int getPhase()
+    int getPhase()
     {
         return phase;
     }

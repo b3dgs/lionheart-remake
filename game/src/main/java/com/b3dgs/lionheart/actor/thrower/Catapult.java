@@ -128,7 +128,7 @@ public final class Catapult implements ActorBehaviour
      *
      * @return {@code true} after the first stroke.
      */
-    public boolean isThrown()
+    boolean isThrown()
     {
         return thrown;
     }
@@ -138,7 +138,7 @@ public final class Catapult implements ActorBehaviour
      *
      * @return The object of the stone.
      */
-    public long getStone()
+    long getStone()
     {
         return stone;
     }

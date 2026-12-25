@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The converter of the themes: one theme per original stage, from its colour lists. Owner: batch G03. It calls the
- * package {@code convert}, the game and the engine.
+ * The converter of the themes: one theme per original stage, from its colour lists. It calls the package {@code
+ * convert}, the game and the engine.
  */
 package com.b3dgs.lionheart.convert.theme;

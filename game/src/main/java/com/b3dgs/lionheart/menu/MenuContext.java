@@ -48,7 +48,7 @@ public record MenuContext(CommandBuffer frame,
      * @param resources The resources of the game.
      * @param textures The texture store of the renderer.
      */
-    public MenuContext(CommandBuffer frame, ViewSize size, InputState input, Resources resources, TextureStore textures)
+    MenuContext(CommandBuffer frame, ViewSize size, InputState input, Resources resources, TextureStore textures)
     {
         this(frame, size, input, resources, textures, FrameResize.fixed(size));
     }

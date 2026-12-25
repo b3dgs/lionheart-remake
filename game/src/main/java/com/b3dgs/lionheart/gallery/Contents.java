@@ -50,8 +50,8 @@ public record Contents(String converter, List<ResourceKey> files)
     /** Folder of the lists in the resources. */
     public static final String FOLDER = "gallery/";
     /**
-     * Names of the converters, in the order of the gallery: levels (G02), pictures, themes and sounds (G03), texts
-     * (G04), then the third cave (G26). The command line of {@code convert} registers one converter of each name.
+     * Names of the converters, in the order of the gallery: levels, pictures, themes and sounds, texts, then the third
+     * cave. The command line of {@code convert} registers one converter of each name.
      */
     public static final List<String> CONVERTERS = List.of("level",
                                                             "picture",

@@ -675,7 +675,7 @@ final class PhasedBossTest
         {
             play.step(1);
             sways.add(Integer.valueOf(boss.getSway()));
-            assertEquals(boss.getSway(), boss.getShiftY());
+            assertEquals(-Scale.toMeters(boss.getSway()), play.getActors().get(id).getOffsetY(), 1.0E-9);
         }
         assertEquals(Set.of(Integer.valueOf(-2),
                             Integer.valueOf(-1),

@@ -113,7 +113,7 @@ public final class MountFireBall implements ActorBehaviour
 
     /**
      * Strike each object that can be hit, shown, whose box meets the box of the fire ball
-     * ({@code DoFireballCollisions}, collisions.md, "Fire balls of the flight").
+     * (collisions.md, "Fire balls of the flight").
      * 
      * @param actors The actors of the play.
      * @param id The fire ball.

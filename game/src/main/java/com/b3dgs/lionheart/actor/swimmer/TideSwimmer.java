@@ -305,7 +305,7 @@ public final class TideSwimmer implements ActorBehaviour
      * 
      * @return {@code true} to the left.
      */
-    public boolean isLeft()
+    boolean isLeft()
     {
         return left;
     }
@@ -315,7 +315,7 @@ public final class TideSwimmer implements ActorBehaviour
      * 
      * @return {@code true} at an end of its way.
      */
-    public boolean isTurning()
+    boolean isTurning()
     {
         return state == State.TURN;
     }
@@ -325,7 +325,7 @@ public final class TideSwimmer implements ActorBehaviour
      * 
      * @return {@code true} out of it.
      */
-    public boolean isOut()
+    boolean isOut()
     {
         return state == State.HOP || state == State.FALL;
     }

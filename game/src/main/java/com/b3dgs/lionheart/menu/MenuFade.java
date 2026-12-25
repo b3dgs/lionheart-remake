@@ -69,15 +69,6 @@ public final class MenuFade
     }
 
     /**
-     * Show the colours at once.
-     */
-    public void show()
-    {
-        state = State.SHOWN;
-        step = 0;
-    }
-
-    /**
      * Go to the next field: the fade of the state moves by one step, and ends after {@value #STEPS}.
      */
     public void step()
@@ -115,7 +106,7 @@ public final class MenuFade
      * 
      * @return {@code true} while the colours go up or down.
      */
-    public boolean isRunning()
+    boolean isRunning()
     {
         return state == State.UP || state == State.DOWN;
     }

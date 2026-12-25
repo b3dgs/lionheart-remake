@@ -24,7 +24,7 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: actors that rise from the ground or sink into it. Owner: batch G12. Specs:
+ * The registry of the package: actors that rise from the ground or sink into it. Specs:
  * docs/reference/specs/objects-swamp-tower.md, one section per type.
  */
 public final class GroundRegistry implements ActorRegistry

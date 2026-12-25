@@ -141,7 +141,7 @@ public final class Nest implements ActorBehaviour
      * 
      * @return The number.
      */
-    public int getLiving()
+    int getLiving()
     {
         return living;
     }

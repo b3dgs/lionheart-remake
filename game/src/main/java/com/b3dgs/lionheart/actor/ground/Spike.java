@@ -157,7 +157,7 @@ public final class Spike implements ActorBehaviour
      * 
      * @return The height, pixels.
      */
-    public int getPos()
+    int getPos()
     {
         return pos;
     }

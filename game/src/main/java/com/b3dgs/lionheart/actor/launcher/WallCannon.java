@@ -168,7 +168,7 @@ public final class WallCannon implements ActorBehaviour
      *
      * @return The steps before the next shot, below 0 to shoot.
      */
-    public int getCounter()
+    int getCounter()
     {
         return counter;
     }

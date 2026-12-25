@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Actors that drift: stones that float or burn, a charger that rushes past its target. Owner: batch G18. Specs:
+ * Actors that drift: stones that float or burn, a charger that rushes past its target. Specs:
  * docs/reference/specs/objects-swamp-tower.md and docs/reference/specs/objects-castle-flight.md.
  * 
  * <p>

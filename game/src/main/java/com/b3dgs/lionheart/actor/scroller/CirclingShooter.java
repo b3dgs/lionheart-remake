@@ -236,7 +236,7 @@ public final class CirclingShooter implements ActorBehaviour
      *
      * @return {@link #FLY}, {@link #ATTACK} or {@link #LEAVE}.
      */
-    public int getPhase()
+    int getPhase()
     {
         return phase;
     }
@@ -246,7 +246,7 @@ public final class CirclingShooter implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getShots()
+    int getShots()
     {
         return shots;
     }
@@ -256,7 +256,7 @@ public final class CirclingShooter implements ActorBehaviour
      *
      * @return The angle, 1/16 of an entry of the sine.
      */
-    public int getAngle()
+    int getAngle()
     {
         return angle;
     }

@@ -78,17 +78,6 @@ public final class LauncherScene implements Scene
     }
 
     /**
-     * Create the scene in a frame of the play that never changes.
-     * 
-     * @param context What the scene draws with and reads from.
-     * @param model The model of the panels.
-     */
-    public LauncherScene(MenuContext context, LauncherModel model)
-    {
-        this(context, model, context::size);
-    }
-
-    /**
      * Get the model of the panels.
      * 
      * @return The model.
@@ -113,7 +102,7 @@ public final class LauncherScene implements Scene
      * 
      * @return The screen, {@code null} outside the scene.
      */
-    public LauncherScreen getScreen()
+    LauncherScreen getScreen()
     {
         return screen;
     }

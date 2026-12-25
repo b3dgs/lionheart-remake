@@ -16,6 +16,6 @@
  */
 /**
  * The converter of the pictures: sprite sheets with their animations, panel, fonts, loading pictures, parallax layers.
- * Owner: batch G03. It calls the package {@code convert}, the game and the engine.
+ * It calls the package {@code convert}, the game and the engine.
  */
 package com.b3dgs.lionheart.convert.picture;

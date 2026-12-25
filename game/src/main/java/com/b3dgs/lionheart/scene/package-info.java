@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The application and its scenes: the start on a platform, the loop at the rate of the step, the scenes and their
- * flow. Owner: G01, then batch G13 for the flow of the stages and G21 for the menus. It calls every package.
+ * The application and its scenes: the start on a platform, the loop at the rate of the step, the scenes and their flow.
+ * It calls every package.
  */
 package com.b3dgs.lionheart.scene;

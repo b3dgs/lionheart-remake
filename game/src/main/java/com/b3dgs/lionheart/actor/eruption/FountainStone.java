@@ -112,7 +112,7 @@ public final class FountainStone implements ActorBehaviour
      *
      * @return The speed, 16.16, positive up.
      */
-    public int getSpeed()
+    int getSpeed()
     {
         return speed;
     }
@@ -122,7 +122,7 @@ public final class FountainStone implements ActorBehaviour
      *
      * @return {@code true} while it falls.
      */
-    public boolean isFalling()
+    boolean isFalling()
     {
         return falling;
     }

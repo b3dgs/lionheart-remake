@@ -172,7 +172,7 @@ final class StoryPlayTest
                                                        saves);
         scene = (PlayScene) services.createPlay(new CommandBuffer(size.width(), size.height(), 1024),
                                                 size,
-                                                Actions.createPlayers(1));
+                                                Actions.createPlayers(1), false);
         scene.enter();
         return scene;
     }
@@ -276,8 +276,8 @@ final class StoryPlayTest
     }
 
     /**
-     * Test the data of 1_1: its actors of the type files written, its music, its water line ({@code InitWater}: 48
-     * pixels above the bottom of the map), its start.
+     * Test the data of 1_1: its actors of the type files written, its music, its water line (game-loop.md, "Load of
+     * a stage": 48 pixels above the bottom of the map), its start.
      */
     @Test
     void testStage()

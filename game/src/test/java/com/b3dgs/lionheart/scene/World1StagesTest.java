@@ -69,7 +69,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  */
 final class World1StagesTest
 {
-    /** The stages of the batch. */
+    /** The stages of world 1 tested here. */
     private static final List<String> STAGES = List.of("1-2", "1-3");
     /** The resources of the game. */
     private static final Resources RESOURCES = Game.createResources();

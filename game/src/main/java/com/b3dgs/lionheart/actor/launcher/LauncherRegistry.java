@@ -24,7 +24,7 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: launchers of balls, shots and stones, and what they launch. Owner: batch G17. Specs:
+ * The registry of the package: launchers of balls, shots and stones, and what they launch. Specs:
  * docs/reference/specs/objects-swamp-tower.md, one section per type.
  */
 public final class LauncherRegistry implements ActorRegistry

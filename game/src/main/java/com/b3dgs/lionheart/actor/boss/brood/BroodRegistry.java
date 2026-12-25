@@ -24,8 +24,8 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: a flying boss that lays eggs, and its brood. Owner: batch G15. Specs:
- * docs/reference/specs/bosses.md, one section per type.
+ * The registry of the package: a flying boss that lays eggs, and its brood. Specs: docs/reference/specs/bosses.md, one
+ * section per type.
  */
 public final class BroodRegistry implements ActorRegistry
 {

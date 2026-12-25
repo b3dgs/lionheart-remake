@@ -125,21 +125,16 @@ final class EventsTest
     }
 
     /**
-     * Test that a removed listener gets nothing more, and that a rank out of the step is refused.
+     * Test that a rank out of the step is refused.
      */
     @Test
-    void testRemoveAndRange()
+    void testRange()
     {
         final Events events = new Events();
-        final List<EventKind> received = new ArrayList<>();
-        final Consumer<Event> listener = e -> received.add(e.getKind());
-        events.addListener(listener);
-        events.removeListener(listener);
 
         events.stageEnd(0, 0);
         events.dispatch();
 
-        assertEquals(List.of(), received);
         assertThrows(IndexOutOfBoundsException.class, () -> events.get(0));
         assertThrows(IndexOutOfBoundsException.class, () -> events.get(-1));
     }

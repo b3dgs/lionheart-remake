@@ -257,7 +257,7 @@ public final class LauncherModel
      * 
      * @return The names of the story sets, their folders in {@code stories/}, in the order of the menu.
      */
-    public List<String> getStories()
+    List<String> getStories()
     {
         return stories.getNames();
     }

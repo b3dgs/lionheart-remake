@@ -24,8 +24,8 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: a boss of several phases and its objects. Owner: batch G20. Specs:
- * docs/reference/specs/bosses.md, one section per type.
+ * The registry of the package: a boss of several phases and its objects. Specs: docs/reference/specs/bosses.md, one
+ * section per type.
  */
 public final class PhasedRegistry implements ActorRegistry
 {

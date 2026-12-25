@@ -36,9 +36,9 @@ import com.b3dgs.lionheart.theme.ThemeColor;
 /**
  * The converter {@value #NAME}: the world Desert drawn for the remake (requirement W5, docs/remake/desert.md), from
  * {@code original/desert} to {@code worlds/desert}: the world file, the tileset, three stages with their level,
- * placement and stage file, the nine themes (each stage in each of the three themes) and their pictures, the picture
- * of the loading, the blocks and the catalogue of the editor, the records of the monsters and their sheets
- * ({@link MonsterFiles}); the type files of the actors are made by hand. The boss is written by batch G39.
+ * placement and stage file, the nine themes (each stage in each of the three themes) and their pictures, the picture of
+ * the loading, the blocks and the catalogue of the editor, the records of the monsters and their sheets ({@link
+ * MonsterFiles}); the type files of the actors are made by hand, the boss too.
  */
 // CHECKSTYLE OFF: ClassDataAbstractionCoupling|ClassFanOutComplexity
 public final class DesertConverter implements Converter

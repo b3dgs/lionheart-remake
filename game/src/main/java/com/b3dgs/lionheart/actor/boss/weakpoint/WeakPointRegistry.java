@@ -25,7 +25,7 @@ import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
  * The registry of the package: a boss beaten by striking a weak point: a head on a neck, its beam, the weak point.
- * Owner: batch G19. Specs: docs/reference/specs/objects-castle-flight.md, one section per type.
+ * Specs: docs/reference/specs/objects-castle-flight.md, one section per type.
  */
 public final class WeakPointRegistry implements ActorRegistry
 {

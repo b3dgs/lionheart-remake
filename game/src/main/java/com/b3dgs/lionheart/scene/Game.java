@@ -59,7 +59,7 @@ public final class Game
      * ({@code strings/}, {@code worlds/}, {@code stories/}, ...). The editor registers it as the root of the data keys.
      */
     public static final String RESOURCES = "";
-    /** The view of the game until the options choose one (batch G21). */
+    /** The view of the game until the options choose one. */
     public static final ViewMode VIEW = Options.DEFAULT_VIEW;
     /** Number of players of the story. */
     public static final int PLAYERS = 1;
@@ -87,7 +87,7 @@ public final class Game
     /**
      * Create the display request: the whole display without changing its video mode, the frame fitted with black
      * borders ({@link ViewSize#SCALING}), the output filters of the view ({@link Filters#request}, none until the
-     * options choose one, batch G21).
+     * options choose one).
      * 
      * @return The display request.
      */

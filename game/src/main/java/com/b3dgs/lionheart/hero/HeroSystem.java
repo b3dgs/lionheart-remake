@@ -210,7 +210,8 @@ final class HeroSystem implements GameSystem
     /**
      * Set whether the heroes have no ground ({@code noGround}, collisions.md, "TestBlocks" and "Search on one column"):
      * the map gives them neither ground nor wall; the objects they stand on, as the saddle of the dragon, still hold
-     * them ({@code ScanEnemies} has no test of it).
+     * them (collisions.md, "Objects": that search has no
+     * test of it).
      * 
      * @param noGround {@code true} for no ground.
      */

@@ -183,7 +183,7 @@ public final class Flutterer implements ActorBehaviour
      * 
      * @return The overlay, {@link World#NO_OBJECT} before the first step or for none.
      */
-    public long getOverlay()
+    long getOverlay()
     {
         return overlayId;
     }
@@ -193,7 +193,7 @@ public final class Flutterer implements ActorBehaviour
      * 
      * @return {@code true} from its hit on.
      */
-    public boolean isHit()
+    boolean isHit()
     {
         return stopLeft >= 0;
     }

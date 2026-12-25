@@ -24,7 +24,7 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: parts placed or driven by another object. Owner: batch G12. Specs:
+ * The registry of the package: parts placed or driven by another object. Specs:
  * docs/reference/specs/objects-swamp-tower.md, one section per type.
  */
 public final class PartRegistry implements ActorRegistry

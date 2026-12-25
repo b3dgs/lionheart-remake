@@ -243,7 +243,7 @@ public final class Leaper implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getLeaps()
+    int getLeaps()
     {
         return leaps;
     }
@@ -253,7 +253,7 @@ public final class Leaper implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getShots()
+    int getShots()
     {
         return shots;
     }
@@ -263,7 +263,7 @@ public final class Leaper implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getJumps()
+    int getJumps()
     {
         return jumpsLeft;
     }
@@ -273,7 +273,7 @@ public final class Leaper implements ActorBehaviour
      *
      * @return {@code true} if it faces right.
      */
-    public boolean isRight()
+    boolean isRight()
     {
         return right;
     }
@@ -283,7 +283,7 @@ public final class Leaper implements ActorBehaviour
      *
      * @return The speed, 16.16 pixels per step, positive downwards.
      */
-    public int getSpeedY()
+    int getSpeedY()
     {
         return speedY;
     }

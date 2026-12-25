@@ -51,8 +51,6 @@ public final class MenuModel
     private final Saves saves;
     /** What the choices ask. */
     private final Actions actions;
-    /** What the platform offers. */
-    private final Features features;
     /** The sounds. */
     private final MenuSound sound;
     /** The texts. */
@@ -68,14 +66,12 @@ public final class MenuModel
      * @param resources The resources of the game.
      * @param saves The options and the saves.
      * @param strings The texts.
-     * @param features What the platform offers.
      * @param actions What the choices ask of the rest of the game.
      * @param sound The sounds.
      */
     public MenuModel(Resources resources,
                      Saves saves,
                      StringTable strings,
-                     Features features,
                      Actions actions,
                      MenuSound sound)
     {
@@ -84,7 +80,6 @@ public final class MenuModel
         this.resources = resources;
         this.saves = saves;
         this.strings = strings;
-        this.features = features;
         this.actions = actions;
         this.sound = sound;
     }
@@ -115,36 +110,6 @@ public final class MenuModel
     public void write()
     {
         saves.write();
-    }
-
-    /**
-     * Get the saves.
-     * 
-     * @return The saves.
-     */
-    public Saves getSaves()
-    {
-        return saves;
-    }
-
-    /**
-     * Get the resources.
-     * 
-     * @return The resources of the game.
-     */
-    public Resources getResources()
-    {
-        return resources;
-    }
-
-    /**
-     * Get what the platform offers.
-     * 
-     * @return The features.
-     */
-    public Features getFeatures()
-    {
-        return features;
     }
 
     /**

@@ -15,9 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * A boss of bones that rises from the ground, walks to the hero, strikes the ground with a hand, throws bones and
- * falls to pieces at each third of its hit points before it assembles again, faster: a type of the remake alone. Owner:
- * batch G39. Description: docs/remake/desert.md, "Boss".
+ * A boss of bones that rises from the ground, walks to the hero, strikes the ground with a hand, throws bones and falls
+ * to pieces at each third of its hit points before it assembles again, faster: a type of the remake alone. Description:
+ * docs/remake/desert.md, "Boss".
  * 
  * <p>
  * Its types and their classes are in {@link CrumblingRegistry}, the only registry of the package. It calls core, actor,

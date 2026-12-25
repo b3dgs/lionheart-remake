@@ -177,7 +177,7 @@ public final class SpittingHead implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getShots()
+    int getShots()
     {
         return shots;
     }
@@ -187,7 +187,7 @@ public final class SpittingHead implements ActorBehaviour
      *
      * @return {@code true} between the opening and the shot.
      */
-    public boolean isOpen()
+    boolean isOpen()
     {
         return opened;
     }
@@ -197,7 +197,7 @@ public final class SpittingHead implements ActorBehaviour
      *
      * @return {@code true} under the water.
      */
-    public boolean isUnder()
+    boolean isUnder()
     {
         return underWater;
     }

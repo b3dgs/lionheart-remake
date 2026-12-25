@@ -24,7 +24,7 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: platforms that move by themselves and carry the hero. Owner: batch G08. Specs:
+ * The registry of the package: platforms that move by themselves and carry the hero. Specs:
  * docs/reference/specs/objects-common.md, one section per type.
  */
 public final class PlatformRegistry implements ActorRegistry

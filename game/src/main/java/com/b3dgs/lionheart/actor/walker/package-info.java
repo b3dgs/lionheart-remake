@@ -15,8 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Creatures of the ground: they walk, crawl or wait on it. Owner: batch G08. Specs:
- * docs/reference/specs/objects-common.md.
+ * Creatures of the ground: they walk, crawl or wait on it. Specs: docs/reference/specs/objects-common.md.
  * 
  * <p>
  * Its types and their classes are in {@link WalkerRegistry}, the only registry of the package. It calls core, actor

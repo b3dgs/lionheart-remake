@@ -253,7 +253,7 @@ public final class StageLevel implements AutoCloseable
      * 
      * @return The cells.
      */
-    public Cells getCells()
+    Cells getCells()
     {
         return cells;
     }
@@ -284,7 +284,7 @@ public final class StageLevel implements AutoCloseable
      * 
      * @return The key of the placement file, which may not exist.
      */
-    public ResourceKey getPlacement()
+    ResourceKey getPlacement()
     {
         return placement;
     }

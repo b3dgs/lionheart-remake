@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The intro and the extro on the points of the music (requirement S3). Owner: batches G22 and G23. It calls core,
- * strings, input, sound, view and the engine.
+ * The intro and the extro on the points of the music (requirement S3). It calls core, strings, input, sound, view and
+ * the engine.
  */
 package com.b3dgs.lionheart.cinematic;

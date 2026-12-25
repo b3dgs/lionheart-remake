@@ -709,7 +709,7 @@ public final class Actors
     }
 
     /**
-     * Get the farthest checkpoint reached, for the restart of the stage (batch G13).
+     * Get the farthest checkpoint reached, for the restart of the stage.
      * 
      * @return The record of the checkpoint, {@code null} for none.
      */
@@ -797,7 +797,6 @@ public final class Actors
                 }
                 if (!actor.isErased())
                 {
-                    actor.countStep();
                     movables.get(id).setVelocity(actor.getMotionX() / stepSeconds, actor.getMotionY() / stepSeconds);
                     placeBox(id, actor);
                 }

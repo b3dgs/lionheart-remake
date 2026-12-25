@@ -22,9 +22,9 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * The storage records of the original, left out of the converted placements (docs/levels.md, "Objects of a level";
- * owner's decision of 2026-12-21, batch G24d F2).
- *
+ * The storage records of the original, left out of the converted placements (docs/levels.md, "Objects of a level"; a
+ * decision of the owner).
+ * 
  * <p>
  * The Amiga game keeps one record of each enemy kind of a stage packed in an area the hero never reaches (a storage
  * cluster), so that its objects created at runtime (explosions, parts, invisibility, crystal stars, shots) have their
@@ -33,7 +33,7 @@ import java.util.TreeSet;
  * spawn of a record seen by a fast view (cheat flight), they would appear inside the ground. Each listed record is
  * packed with records of other kinds, on no ground the hero reaches, not attached and attached by none, of no revive
  * type, and referenced by no stage file, playtest or test. The other records keep their numbers.
- *
+ * 
  * <p>
  * Kept as doubtful (not listed): 1_e record 2, 2_2 normal records 100 to 104, 6_e records 1 to 4, and the generator of
  * 4_1 and its ball (normal records 32 and 33).

@@ -678,7 +678,7 @@ public final class AreaGuard implements ActorBehaviour
      *
      * @return The mode.
      */
-    public int getMode()
+    int getMode()
     {
         return mode;
     }
@@ -688,7 +688,7 @@ public final class AreaGuard implements ActorBehaviour
      *
      * @return The height, 8.8, negative upwards.
      */
-    public int getHeight()
+    int getHeight()
     {
         return height;
     }
@@ -698,7 +698,7 @@ public final class AreaGuard implements ActorBehaviour
      *
      * @return The hit points, alive at 0, below 0 once killed.
      */
-    public int getLife()
+    int getLife()
     {
         return life;
     }
@@ -708,7 +708,7 @@ public final class AreaGuard implements ActorBehaviour
      *
      * @return {@code true} for the boss of the airship.
      */
-    public boolean isHelmsman()
+    boolean isHelmsman()
     {
         return helmsmanId;
     }

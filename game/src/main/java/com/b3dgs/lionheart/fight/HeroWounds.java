@@ -97,7 +97,7 @@ final class HeroWounds
     }
 
     /**
-     * Start the death of a hero (hero-fight.md, "Death", {@code HeroDead}): a life lost, unless the cheat mode keeps
+     * Start the death of a hero (hero-fight.md, "Death"): a life lost, unless the cheat mode keeps
      * them, the sound 13 unless he is eaten or drowns. Nothing if he dies already or is protected (requirement P11).
      * 
      * @param hero The hero.
@@ -173,7 +173,7 @@ final class HeroWounds
     }
 
     /**
-     * A hit received ("What a hit does", {@code HeroDamaged}): a heart less, the climb stopped, then the death at 0 or
+     * A hit received (hero-fight.md, "What a hit does"): a heart less, the climb stopped, then the death at 0 or
      * the sound 1 and the invincibility. Nothing while invincible, dying or protected (requirement P11),
      * nor in the last step of a death, which runs as a living one: it would take a second life.
      * 

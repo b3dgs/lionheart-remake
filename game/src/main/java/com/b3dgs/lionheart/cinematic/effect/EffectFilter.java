@@ -138,7 +138,7 @@ public final class EffectFilter implements CustomFilter
      * 
      * @return The effects.
      */
-    public static List<EffectFilter> all()
+    static List<EffectFilter> all()
     {
         return ALL;
     }

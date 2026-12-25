@@ -145,7 +145,7 @@ public final class Explosion implements ActorBehaviour
      * @return The change, {@link #LOWEST_NOTE} to {@link #LOWEST_NOTE} + {@link #NOTES} - 1 half tones, 0 before the
      *         first sound.
      */
-    public int getNotes()
+    int getNotes()
     {
         return variant;
     }
@@ -155,7 +155,7 @@ public final class Explosion implements ActorBehaviour
      * 
      * @return The sounds left, 0 to {@link #EXPLOSION_SOUNDS}.
      */
-    public int getRemaining()
+    int getRemaining()
     {
         return remaining;
     }

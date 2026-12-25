@@ -262,7 +262,7 @@ public final class MagicCaster implements ActorBehaviour
      *
      * @return {@link #MOVE}, {@link #CAST_MODE} or {@link #FLEE_MODE}.
      */
-    public int getMode()
+    int getMode()
     {
         return mode;
     }
@@ -272,7 +272,7 @@ public final class MagicCaster implements ActorBehaviour
      *
      * @return The place, 0 to 3.
      */
-    public int getPlace()
+    int getPlace()
     {
         return place;
     }

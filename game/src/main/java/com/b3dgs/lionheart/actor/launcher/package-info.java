@@ -15,8 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Launchers of balls, shots and stones, and what they launch. Owner: batch G17. Specs:
- * docs/reference/specs/objects-swamp-tower.md.
+ * Launchers of balls, shots and stones, and what they launch. Specs: docs/reference/specs/objects-swamp-tower.md.
  * 
  * <p>
  * Its types and their classes are in {@link LauncherRegistry}, the only registry of the package. It calls core, actor

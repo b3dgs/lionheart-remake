@@ -24,7 +24,7 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: effects without contact: explosions, stars and debris. Owner: batch G08. Specs:
+ * The registry of the package: effects without contact: explosions, stars and debris. Specs:
  * docs/reference/specs/objects-common.md, one section per type.
  */
 public final class EffectRegistry implements ActorRegistry

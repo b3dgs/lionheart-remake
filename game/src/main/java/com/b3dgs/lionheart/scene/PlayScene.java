@@ -156,7 +156,7 @@ public final class PlayScene implements Scene
      * 
      * @return The game, {@code null} for a stage alone.
      */
-    public StoryRun getRun()
+    StoryRun getRun()
     {
         return flow.getRun();
     }
@@ -217,7 +217,7 @@ public final class PlayScene implements Scene
      * 
      * @return The controls, {@code null} if the launcher has no touch.
      */
-    public TouchControls getTouch()
+    TouchControls getTouch()
     {
         return touch == null ? null : touch.getControls();
     }

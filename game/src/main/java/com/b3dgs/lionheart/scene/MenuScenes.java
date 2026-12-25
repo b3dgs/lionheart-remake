@@ -52,10 +52,10 @@ import com.b3dgs.lionheart.view.ViewSize;
  * menu; for a stage mode, the stage chosen at once, then the launcher menu.
  * 
  * <p>
- * The introduction and the extro are scenes of another batch: they are given to {@link #setIntro(Function)} and
- * {@link #setExtro(Function)} as a factory that takes the scene to show next, so that the menu knows neither what they
- * are nor how they end. Without them the story starts on the main menu, which has no row "Introduction", and the end
- * of the story goes to the main menu.
+ * The introduction and the extro are scenes of the package cinematic: they are given to {@link #setIntro(Function)}
+ * and {@link #setExtro(Function)} as a factory that takes the scene to show next, so that the menu knows neither what
+ * they are nor how they end. Without them the story starts on the main menu, which has no row "Introduction", and the
+ * end of the story goes to the main menu.
  * </p>
  * 
  * <p>
@@ -128,7 +128,7 @@ public final class MenuScenes
      * @param refreshRate The refresh rate of the display, hertz, 0 when it is not known.
      * @throws IllegalArgumentException If the services have no saves.
      */
-    public MenuScenes(PlayServices base,
+    MenuScenes(PlayServices base,
                       Consumer<Scene> switcher,
                       CommandBuffer frame,
                       ViewSize size,
@@ -372,7 +372,7 @@ public final class MenuScenes
      * 
      * @return The model, created at the first main menu.
      */
-    public MenuModel getModel()
+    MenuModel getModel()
     {
         return model;
     }
@@ -434,7 +434,7 @@ public final class MenuScenes
     /**
      * Go to the end of the story, the ending without the amulet.
      */
-    public void end()
+    void end()
     {
         end(false);
     }
@@ -589,7 +589,7 @@ public final class MenuScenes
         final Runnable quit = getQuit();
         final Runnable start = () -> title.leave(() -> switcher.accept(startGame()));
         final MenuModel.Actions actions = new MenuModel.Actions(start, introduction, quit);
-        return new MenuModel(services.resources(), services.saves(), services.strings(), features, actions, sound());
+        return new MenuModel(services.resources(), services.saves(), services.strings(), actions, sound());
     }
 
     /**

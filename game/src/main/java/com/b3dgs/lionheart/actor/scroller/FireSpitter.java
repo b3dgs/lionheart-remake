@@ -183,7 +183,7 @@ public final class FireSpitter implements ActorBehaviour
      *
      * @return {@link #ARRIVE}, {@link #SHOOT} or {@link #LEAVE}.
      */
-    public int getPhase()
+    int getPhase()
     {
         return phase;
     }
@@ -193,7 +193,7 @@ public final class FireSpitter implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getShots()
+    int getShots()
     {
         return shots;
     }
@@ -203,7 +203,7 @@ public final class FireSpitter implements ActorBehaviour
      *
      * @return The bob, pixels, downwards.
      */
-    public int getBob()
+    int getBob()
     {
         return bob;
     }

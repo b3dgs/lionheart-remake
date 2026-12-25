@@ -74,10 +74,6 @@ public final class Actor
     private int actorType = NO_TYPE;
     /** Hit points left, {@link #CANNOT_BE_HIT} if it counts no hit. */
     private int hitPoints = CANNOT_BE_HIT;
-    /** Number of the state of the behaviour. */
-    private int state;
-    /** Steps spent in the state. */
-    private int stateSteps;
     /** Steps of flash left. */
     private int flashSteps;
     /** The kind, {@code null} until created. */
@@ -138,7 +134,7 @@ public final class Actor
      * 
      * @param type The type: the column {@code tactic} of {@code original/enemies.tsv}.
      */
-    public void setType(int type)
+    void setType(int type)
     {
         actorType = type;
     }
@@ -197,48 +193,6 @@ public final class Actor
     public boolean isDead()
     {
         return isHittable() && hitPoints <= 0;
-    }
-
-    /**
-     * Get the state of the behaviour.
-     * 
-     * @return The number of the state.
-     */
-    public int getState()
-    {
-        return state;
-    }
-
-    /**
-     * Change the state of the behaviour. A new state starts its count of steps at 0, the same state keeps it.
-     * 
-     * @param state The number of the state.
-     */
-    public void setState(int state)
-    {
-        if (state != this.state)
-        {
-            this.state = state;
-            stateSteps = 0;
-        }
-    }
-
-    /**
-     * Count one step in the state, once per step by the system of the behaviour.
-     */
-    public void countStep()
-    {
-        stateSteps++;
-    }
-
-    /**
-     * Get the steps spent in the state.
-     * 
-     * @return The number of steps.
-     */
-    public int getStateSteps()
-    {
-        return stateSteps;
     }
 
     /**
@@ -557,8 +511,8 @@ public final class Actor
     }
 
     /**
-     * Strike the actor: the fight gives the stroke of a hero that meets its box (batch G07). The behaviour sees it in
-     * the next step ({@code GOT_HIT}, objects.md "From a stroke to the reaction"), only if the actor can be hit.
+     * Strike the actor: the fight gives the stroke of a hero that meets its box (package fight). The behaviour sees it
+     * in the next step ({@code GOT_HIT}, objects.md "From a stroke to the reaction"), only if the actor can be hit.
      * 
      * @param strength The strength of the stroke, positive.
      * @param way The way the hero pushes it: {@link #RIGHT} or {@link #LEFT}.
@@ -651,8 +605,6 @@ public final class Actor
     {
         actorType = NO_TYPE;
         hitPoints = CANNOT_BE_HIT;
-        state = 0;
-        stateSteps = 0;
         flashSteps = 0;
         kind = null;
         behaviour = null;

@@ -276,7 +276,7 @@ public final class SlopeWalker implements ActorBehaviour
      * 
      * @return {@code true} to the right.
      */
-    public boolean isRight()
+    boolean isRight()
     {
         return right;
     }

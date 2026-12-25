@@ -15,8 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Devices of a stage: checkpoints, generators, breakable tiles, targets. Owner: batch G08. Specs:
- * docs/reference/specs/objects-common.md.
+ * Devices of a stage: checkpoints, generators, breakable tiles, targets. Specs: docs/reference/specs/objects-common.md.
  * 
  * <p>
  * Its types and their classes are in {@link DeviceRegistry}, the only registry of the package. It calls core, actor

@@ -111,7 +111,7 @@ public final class CinematicScene implements Scene
      * @param switcher Switches to a scene.
      * @param next Creates the scene after the cinematic.
      */
-    public CinematicScene(Supplier<PlayServices> services,
+    CinematicScene(Supplier<PlayServices> services,
                           CommandBuffer frame,
                           ViewSize size,
                           InputState input,
@@ -186,7 +186,7 @@ public final class CinematicScene implements Scene
      * @param switcher Switches to a scene.
      * @return The factory, given the scene after the intro.
      */
-    public static Function<Supplier<Scene>, Scene> intro(Supplier<PlayServices> services,
+    static Function<Supplier<Scene>, Scene> intro(Supplier<PlayServices> services,
                                                          CommandBuffer frame,
                                                          ViewSize size,
                                                          InputState input,
@@ -264,7 +264,7 @@ public final class CinematicScene implements Scene
      * @param switcher Switches to a scene.
      * @return The factory, given the scene after the extro.
      */
-    public static Function<Supplier<Scene>, Scene> extro(MenuScenes menus,
+    static Function<Supplier<Scene>, Scene> extro(MenuScenes menus,
                                                          CommandBuffer frame,
                                                          ViewSize size,
                                                          InputState input,
@@ -327,7 +327,7 @@ public final class CinematicScene implements Scene
      * 
      * @return The player, {@code null} before the entry.
      */
-    public CinematicPlayer getPlayer()
+    CinematicPlayer getPlayer()
     {
         return player;
     }

@@ -20,8 +20,8 @@ import java.util.NavigableMap;
 
 /**
  * The registry of a package of actors: the types of the package, each mapped to the factory of its behaviour, a class
- * named by behaviour. Each package of actors has exactly one registry, its only file shared with nobody, so that the
- * batches that write actors never edit the same file (docs/architecture.md, "Actors").
+ * named by behaviour. Each package of actors has exactly one registry, so that packages written at the same time
+ * never edit the same file (docs/architecture.md, "Actors").
  * 
  * <p>
  * A type may map to a behaviour of another package.

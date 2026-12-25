@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Climbers of walls and ceilings. Owner: batch G16. Specs: docs/reference/specs/objects-swamp-tower.md.
+ * Climbers of walls and ceilings. Specs: docs/reference/specs/objects-swamp-tower.md.
  * 
  * <p>
  * Its types and their classes are in {@link ClimberRegistry}, the only registry of the package. It calls core, actor

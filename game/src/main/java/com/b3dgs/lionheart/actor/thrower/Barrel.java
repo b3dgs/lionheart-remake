@@ -165,7 +165,7 @@ public final class Barrel implements ActorBehaviour
      *
      * @return 1 at the start, below 0 when lit.
      */
-    public int getLife()
+    int getLife()
     {
         return life;
     }
@@ -175,7 +175,7 @@ public final class Barrel implements ActorBehaviour
      *
      * @return The speed, 16.16, down.
      */
-    public int getSpeedY()
+    int getSpeedY()
     {
         return speedY;
     }

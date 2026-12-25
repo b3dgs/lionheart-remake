@@ -181,7 +181,7 @@ final class CinematicFramesTest
         try (CinematicDrawing drawing = new CinematicDrawing(Intro.RESOURCES,
                                                              backend.getTextureStore(),
                                                              Intro.PICTURES,
-                                                             HEIGHT))
+                                                             HEIGHT, null))
         {
             for (final Path file : files)
             {

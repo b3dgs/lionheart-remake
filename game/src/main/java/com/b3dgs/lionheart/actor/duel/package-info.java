@@ -15,8 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * A fighter in a duel with the hero, and what closes the way. Owner: batch G17. Specs:
- * docs/reference/specs/objects-swamp-tower.md.
+ * A fighter in a duel with the hero, and what closes the way. Specs: docs/reference/specs/objects-swamp-tower.md.
  * 
  * <p>
  * Its types and their classes are in {@link DuelRegistry}, the only registry of the package. It calls core, actor and

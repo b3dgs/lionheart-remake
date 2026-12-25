@@ -16,8 +16,8 @@
  */
 /**
  * A boss of several phases and its objects: the last boss of 7_2, its flyer, its statue and its shot, its posts, its
- * platforms and its balls, and the fight they share ({@link PhasedFight}). Owner: batch G20. Specs:
- * docs/reference/specs/bosses.md, "Boss 7" to "The statue in colours 3, 4, 5".
+ * platforms and its balls, and the fight they share ({@link PhasedFight}). Specs: docs/reference/specs/bosses.md, "Boss
+ * 7" to "The statue in colours 3, 4, 5".
  * 
  * <p>
  * Its types and their classes are in {@link PhasedRegistry}, the only registry of the package. It calls core, actor,

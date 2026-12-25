@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The menus, the continue and the loading pages, the options (requirements S2 and P4). Owner: batch G21. It calls
- * core, strings, input, sound, view, save and the engine.
+ * The menus, the continue and the loading pages, the options (requirements S2 and P4). It calls core, strings, input,
+ * sound, view, save and the engine.
  */
 package com.b3dgs.lionheart.menu;

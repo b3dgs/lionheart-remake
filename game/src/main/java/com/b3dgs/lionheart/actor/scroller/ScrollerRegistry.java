@@ -25,7 +25,7 @@ import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
  * The registry of the package: actors of the stages where the screen moves by itself: the mount and the flyers that
- * move with the screen. Owner: batch G19. Specs: docs/reference/specs/objects-castle-flight.md, one section per type.
+ * move with the screen. Specs: docs/reference/specs/objects-castle-flight.md, one section per type.
  */
 public final class ScrollerRegistry implements ActorRegistry
 {

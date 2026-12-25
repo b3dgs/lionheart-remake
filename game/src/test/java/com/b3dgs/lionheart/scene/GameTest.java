@@ -420,7 +420,7 @@ final class GameTest
     }
 
     /**
-     * Test the start in the original display: the platform of 320 x 240, the intro first (G22), black for its setup
+     * Test the start in the original display: the platform of 320 x 240, the intro first, black for its setup
      * (specs/cinematics.md 4.1): no picture of the main menu.
      */
     @Test

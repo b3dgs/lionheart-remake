@@ -104,7 +104,7 @@ public final class ThrownStone implements ActorBehaviour
      *
      * @return The speed, 16.16, positive down.
      */
-    public int getSpeedY()
+    int getSpeedY()
     {
         return speedY;
     }

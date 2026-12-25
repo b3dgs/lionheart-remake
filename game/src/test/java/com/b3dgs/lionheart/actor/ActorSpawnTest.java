@@ -266,7 +266,7 @@ final class ActorSpawnTest
     /**
      * Test that a generator is refused by the area of its attached record alone (objects-common.md, "Type 13:
      * generator", point 5), not by its area widened by the reach of its parts: the swing at 23, 44 of 7_1, whose chain
-     * hangs below its record, is created by its generator while its record is out of the view (G24a P9).
+     * hangs below its record, is created by its generator while its record is out of the view.
      */
     @Test
     void testGenerateIgnoresReach()

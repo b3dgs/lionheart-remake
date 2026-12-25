@@ -138,7 +138,7 @@ public final class FreezablePlatform implements ActorBehaviour
      * 
      * @return The steps left, 0 when it turns.
      */
-    public int getTimer()
+    int getTimer()
     {
         return timer;
     }

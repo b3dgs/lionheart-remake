@@ -24,8 +24,8 @@ import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
 
 /**
- * The registry of the package: actors that wait for the hero to come near, then attack. Owner: batch G38. The original
- * has none of them (docs/remake/desert.md, "Actors").
+ * The registry of the package: actors that wait for the hero to come near, then attack. The original has none of them
+ * (docs/remake/desert.md, "Actors").
  */
 public final class AmbushRegistry implements ActorRegistry
 {

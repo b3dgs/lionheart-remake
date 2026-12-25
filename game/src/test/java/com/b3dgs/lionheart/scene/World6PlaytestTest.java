@@ -59,7 +59,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  * Play the playtests of world 6 in their normal levels at 50 steps per second, with no restart, and check the
  * expectations of their routes: the flight of 6_1 from its start to the switch to the metal dragon at the boss point
  * 7777, and the metal dragon 6_e played alone to its victory (hero.md, "8. Flight"; objects-castle-flight.md, "82
- * Flugdrache", "89 DracheHead", "101 Laterne"; batch G18c).
+ * Flugdrache", "89 DracheHead", "101 Laterne").
  */
 final class World6PlaytestTest
 {

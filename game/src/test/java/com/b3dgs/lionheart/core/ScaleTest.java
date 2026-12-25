@@ -105,17 +105,12 @@ final class ScaleTest
     }
 
     /**
-     * Test the speeds and accelerations: the egg of the first boss starts upwards at 1.75 pixels per frame and gains
-     * 0.25 downwards each frame (bosses.md, "Objects of boss 1"); the ride scrolls at 3 pixels per step
-     * (camera-display.md, "Constants and tables").
+     * Test the speeds: the ride scrolls at 3 pixels per step (camera-display.md, "Constants and tables").
      */
     @Test
     void testSpeeds()
     {
         assertEquals(9.375, Scale.toSpeed(3.0), PRECISION);
-        assertEquals(5.46875, Scale.toSpeedY(-1.75), PRECISION);
-        assertEquals(-39.0625, Scale.toAccelerationY(0.25), PRECISION);
-        assertEquals(39.0625, Scale.toAcceleration(0.25), PRECISION);
     }
 
     /**

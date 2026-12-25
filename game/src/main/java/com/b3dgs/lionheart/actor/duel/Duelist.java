@@ -709,7 +709,7 @@ public final class Duelist implements ActorBehaviour
      *
      * @return 1 right, -1 left.
      */
-    public int getDir()
+    int getDir()
     {
         return dir;
     }
@@ -729,7 +729,7 @@ public final class Duelist implements ActorBehaviour
      *
      * @return The height, 1/256 pixel, negative above the ground.
      */
-    public int getHeight()
+    int getHeight()
     {
         return h;
     }
@@ -739,7 +739,7 @@ public final class Duelist implements ActorBehaviour
      *
      * @return The points.
      */
-    public int getPoints()
+    int getPoints()
     {
         return points;
     }
@@ -749,7 +749,7 @@ public final class Duelist implements ActorBehaviour
      *
      * @return The post, {@link World#NO_OBJECT} until created.
      */
-    public long getPost()
+    long getPost()
     {
         return post;
     }

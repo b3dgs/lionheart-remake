@@ -289,7 +289,7 @@ public final class PitBoss implements ActorBehaviour
      * 
      * @return {@code true} for the second kind.
      */
-    public boolean isNext()
+    boolean isNext()
     {
         return next;
     }

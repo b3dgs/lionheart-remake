@@ -247,7 +247,7 @@ public final class WaveDiver implements ActorBehaviour
      *
      * @return {@link #FLYING}, {@link #DIVING} or {@link #CLIMBING}.
      */
-    public int getPhase()
+    int getPhase()
     {
         return phase;
     }

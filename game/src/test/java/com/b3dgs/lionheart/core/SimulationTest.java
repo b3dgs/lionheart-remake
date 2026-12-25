@@ -34,6 +34,7 @@ import com.b3dgs.lionengine.camera.CameraView;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.traits.Movable;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.input.Actions;
@@ -102,7 +103,8 @@ final class SimulationTest
     @Test
     void testInputsByPlayer()
     {
-        final Simulation simulation = new Simulation(SEED, Actions.createPlayers(2));
+        final List<Player> players = Actions.createPlayers(2);
+        final Simulation simulation = new Simulation(SEED, players);
         final List<String> seen = new ArrayList<>();
         simulation.getWorld()
                   .addSystem(step -> seen.add(simulation.getInput(0).wasPressed(Actions.JUMP)
@@ -110,7 +112,7 @@ final class SimulationTest
                                               + simulation.getInput(1).isDown(Actions.JUMP)),
                              Slots.HERO);
 
-        simulation.getPlayer(0).getState().press(Key.SPACE);
+        players.get(0).getState().press(Key.SPACE);
         simulation.step(Scale.STEP_SECONDS);
         simulation.step(Scale.STEP_SECONDS);
 
@@ -140,14 +142,13 @@ final class SimulationTest
     }
 
     /**
-     * Test the heroes of the players: none at the start, then one object each, found back by its player.
+     * Test the heroes of the players: none at the start, then one object each, kept by its player.
      */
     @Test
     void testHeroes()
     {
         final Simulation simulation = new Simulation(SEED, Actions.createPlayers(2));
         assertEquals(World.NO_OBJECT, simulation.getHero(0));
-        assertEquals(Event.NONE, simulation.getPlayerOf(World.NO_OBJECT));
 
         final long first = simulation.getWorld().create();
         final long second = simulation.getWorld().create();
@@ -156,9 +157,6 @@ final class SimulationTest
 
         assertEquals(first, simulation.getHero(0));
         assertEquals(second, simulation.getHero(1));
-        assertEquals(0, simulation.getPlayerOf(first));
-        assertEquals(1, simulation.getPlayerOf(second));
-        assertEquals(Event.NONE, simulation.getPlayerOf(World.NO_OBJECT));
         assertThrows(IndexOutOfBoundsException.class, () -> simulation.setHero(2, first));
     }
 
@@ -228,7 +226,7 @@ final class SimulationTest
         final Simulation simulation = new Simulation(SEED, Actions.createPlayers(1));
         final long id = simulation.getWorld().create();
         simulation.getTransformables().add(id).setPosition(1.0, 2.0);
-        simulation.getMovables().add(id).setVelocity(Scale.toSpeed(3.0), Scale.toSpeedY(1.0));
+        simulation.getMovables().add(id).setVelocity(Scale.toSpeed(3.0), -Scale.toSpeed(1.0));
         simulation.getCollidables().add(id).setSize(1.0, 1.0);
         simulation.getWorld().flush();
 
@@ -240,7 +238,6 @@ final class SimulationTest
         assertEquals(1.0 + Scale.toMeters(3.0), position.getX(), PRECISION);
         assertEquals(2.0 - Scale.toMeters(1.0), position.getY(), PRECISION);
         assertEquals(Scale.toSpeed(3.0), speed.getVelocityX(), PRECISION);
-        assertNotNull(simulation.getJumpables());
         assertNotNull(simulation.getCollision());
     }
 }

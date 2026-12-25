@@ -199,7 +199,7 @@ public final class GrenadeThrower implements ActorBehaviour
      *
      * @return {@code true} if falling.
      */
-    public boolean isFalling()
+    boolean isFalling()
     {
         return falling;
     }
@@ -209,7 +209,7 @@ public final class GrenadeThrower implements ActorBehaviour
      *
      * @return The counter.
      */
-    public int getCounter()
+    int getCounter()
     {
         return counterSteps;
     }

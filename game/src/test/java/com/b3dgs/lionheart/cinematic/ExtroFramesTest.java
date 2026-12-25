@@ -181,7 +181,7 @@ final class ExtroFramesTest
         try (CinematicDrawing drawing = new CinematicDrawing(Extro.RESOURCES,
                                                              backend.getTextureStore(),
                                                              Extro.PICTURES,
-                                                             HEIGHT))
+                                                             HEIGHT, null))
         {
             for (final Path file : files)
             {

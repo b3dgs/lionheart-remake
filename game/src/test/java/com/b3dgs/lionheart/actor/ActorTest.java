@@ -112,23 +112,15 @@ final class ActorTest
     }
 
     /**
-     * Test the state and the flash, counted in steps.
+     * Test the flash, counted in steps.
      */
     @Test
-    void testStateAndFlash()
+    void testFlash()
     {
         final Simulation simulation = new Simulation(Simulation.DEFAULT_SEED, Actions.createPlayers(1));
         final TraitStorage<Actor> actors = simulation.getWorld().register(Actor.TYPE);
         final Actor actor = actors.get(create(simulation, actors));
 
-        actor.setState(2);
-        actor.countStep();
-        actor.countStep();
-        actor.setState(2);
-        assertEquals(2, actor.getStateSteps());
-        actor.setState(1);
-        assertEquals(1, actor.getState());
-        assertEquals(0, actor.getStateSteps());
         actor.setFlashSteps(FLASH);
         assertEquals(FLASH, actor.getFlashSteps());
     }
@@ -145,7 +137,6 @@ final class ActorTest
         final Actor actor = actors.get(first);
         actor.setType(NEST);
         actor.setHitPoints(NEST_HIT_POINTS);
-        actor.setState(3);
         actor.setFlashSteps(FLASH);
         simulation.getWorld().remove(first);
         simulation.getWorld().flush();
@@ -154,8 +145,6 @@ final class ActorTest
 
         assertEquals(Actor.NO_TYPE, next.getType());
         assertEquals(Actor.CANNOT_BE_HIT, next.getHitPoints());
-        assertEquals(0, next.getState());
-        assertEquals(0, next.getStateSteps());
         assertEquals(0, next.getFlashSteps());
     }
 }

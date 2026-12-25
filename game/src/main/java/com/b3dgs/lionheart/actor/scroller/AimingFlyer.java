@@ -211,7 +211,7 @@ public final class AimingFlyer implements ActorBehaviour
      *
      * @return {@link #ARRIVE}, {@link #ATTACK} or {@link #LEAVE}.
      */
-    public int getPhase()
+    int getPhase()
     {
         return phase;
     }
@@ -221,7 +221,7 @@ public final class AimingFlyer implements ActorBehaviour
      *
      * @return The count.
      */
-    public int getShots()
+    int getShots()
     {
         return shots;
     }

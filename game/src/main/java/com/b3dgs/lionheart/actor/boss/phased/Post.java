@@ -181,7 +181,7 @@ public final class Post implements ActorBehaviour
      *
      * @return The height, pixels.
      */
-    public double getHeight()
+    double getHeight()
     {
         return height / HALF;
     }

@@ -164,28 +164,6 @@ final class MenuPageTest
     }
 
     /**
-     * Test the wait for a button: nothing else acts, a button of the pointer is not taken, a key is.
-     */
-    @Test
-    void testCapture()
-    {
-        final MenuInput input = new MenuInput();
-        final int[] code =
-        {
-            -1
-        };
-        page.setCapture(taken -> code[0] = taken);
-        assertTrue(page.isCapturing());
-        page.update(input.press(false, false, false, true).act(false, true), 0, 0);
-        assertEquals(1, page.getCursor());
-        assertTrue(page.isCapturing());
-        page.update(input.clear().code(Key.Q), 0, 0);
-        assertEquals(Key.Q, code[0]);
-        assertFalse(page.isCapturing());
-        assertEquals(List.of(), done);
-    }
-
-    /**
      * Test the continue's way: left and right move the cursor and up and down do nothing.
      */
     @Test
