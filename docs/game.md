@@ -43,7 +43,6 @@ section "To be defined".
 | A hero already dying when the boss falls (B2) | He gets his life back, restarts, and the victory goes on |
 | Sound (S6): overlap of the effects, softer stereo, the three unused effects 9, 23 and 57 (requirements.md, S6) | One centred voice, as the original; the three effects are not asked yet. Batch G35 waits for it |
 | Sword level in the panel (S1): its look | Not drawn: the option `swordLevel` is saved and read by nothing. Batch G35 waits for it |
-| Files replaced without a build (G7): the game reads its packaged resources only | Nothing. Proposal: a data folder beside the application, read first (batch G36) |
 | Gamepad on the desktop: does the release wait for it (batch G34)? It cannot be tried without a pad | Not wired |
 | The same play at each start: every play starts from the same seed (`Simulation.DEFAULT_SEED`) | Kept: the recorded routes need it |
 | Without a sound device, the end of a boss stage waits as long as the jingle it does not play | Kept: the same pace everywhere (row "Victory jingle before the load") |
@@ -70,6 +69,7 @@ Questions and corrections the owner sends to the private repository `docs/refere
 
 | Point | State |
 |---|---|
+| Files replaced without a build (G7) | Owner, 2026-12-25: a data folder beside the application, read before the packaged resources: a file there replaces the packaged file of the same path, a new file adds to them. Not built yet (batch G36); the game reads its packaged resources only. TO BE DEFINED, proposed: on Android, where an application has no folder beside it, the external files folder of the application |
 | How the hero swims | Owner: no swimming now; the free cells of the hero sheets (125 and up) are kept for a future feature. There is no swimming state in `hero`; water follows hero.md "4. Water and lava": the hero drowns when his feet are 64 pixels under the line (`Heroes.setWaterLine`), shallower water has no effect and does not slow him |
 | Swimming pictures of the hero | None: the old remake has no swimming picture or animation (`hero/valdyn/Valdyn.png` and `.xml`; the only water variant is `raster/hero/valdyn`, the same poses as on land, drawn in the water). The sheets of `hero/` stop at the 125 pictures of the original, the cells after 124 are free. Kept as is for a future feature (owner) |
 | Durations of the poses of the hero | The moves choose the picture of each step as the original does (hero.md), with the numbers in `hero/moves.json` "pictures" (landing 10 steps, a running picture every 6 pixels, climbs of 56 and 51 steps, wobble 5 then 8 to 15 steps, ...); the view draws `Hero.getPicture()`. The frame durations of `hero/hero.json` are not used for the moves |
